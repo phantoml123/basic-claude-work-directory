@@ -21,16 +21,18 @@ class SwipeCounter {
     private var burstActive = false
     private var lastFrom = -1
     private var lastTo = -1
+    private var netDeltaX = 0
     private var netDeltaY = 0
     private var hasDelta = false
 
-    /** @param deltaY vertical pixels moved by this event, or null if unknown. */
-    fun onScroll(fromIndex: Int, toIndex: Int, deltaY: Int?) {
+    /** @param deltaX/deltaY pixels moved by this event, or null if unknown. */
+    fun onScroll(fromIndex: Int, toIndex: Int, deltaX: Int?, deltaY: Int?) {
         burstActive = true
         lastFrom = fromIndex
         lastTo = toIndex
-        if (deltaY != null) {
-            netDeltaY += deltaY
+        if (deltaX != null || deltaY != null) {
+            netDeltaX += deltaX ?: 0
+            netDeltaY += deltaY ?: 0
             hasDelta = true
         }
     }
@@ -39,10 +41,15 @@ class SwipeCounter {
     fun onBurstEnd(pageHeightPx: Int): Int {
         if (!burstActive) return 0
         burstActive = false
+        val dx = netDeltaX
         val delta = netDeltaY
         val deltaKnown = hasDelta
+        netDeltaX = 0
         netDeltaY = 0
         hasDelta = false
+
+        // Sideways scroll (e.g. a row of buttons): not a swipe to the next Short.
+        if (deltaKnown && abs(dx) > abs(delta)) return 0
 
         if (lastFrom >= 0 && lastTo >= 0) {
             val settled: Int
@@ -68,11 +75,8 @@ class SwipeCounter {
         return 1
     }
 
-    /** Forget where we were (e.g. after leaving and re-entering Shorts). */
+    /** Forget which video we were on (e.g. after leaving and re-entering Shorts). */
     fun resetPosition() {
         committedIndex = null
-        burstActive = false
-        netDeltaY = 0
-        hasDelta = false
     }
 }

@@ -84,6 +84,9 @@ class AppGraph private constructor(context: Context) {
 object LiveState {
     val serviceConnected = MutableStateFlow(false)
     val shortsThisSession = MutableStateFlow(0)
-    /** Human-readable note about the most recent scroll the watcher saw (for troubleshooting). */
+    /** Human-readable note about the most recent swipe the watcher saw (for troubleshooting). */
     val lastScroll = MutableStateFlow<String?>(null)
+    /** Anything at all received from YouTube this session (proves the service is hearing it). */
+    val youtubeEvents = MutableStateFlow(0)
+    val scrollEvents = MutableStateFlow(0)
 }

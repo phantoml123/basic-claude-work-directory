@@ -47,6 +47,11 @@ class Settings(private val prefs: SharedPreferences) {
         get() = prefs.getStringSet("disabledPacks", emptySet())!!.toSet()
         set(v) = edit { putStringSet("disabledPacks", v) }
 
+    /** Pop up a little message each time a Short is counted (for checking detection works). */
+    var toastOnCount: Boolean
+        get() = prefs.getBoolean("toastOnCount", false)
+        set(v) = edit { putBoolean("toastOnCount", v) }
+
     var hasImportedBefore: Boolean
         get() = prefs.getBoolean("hasImported", false)
         set(v) = edit { putBoolean("hasImported", v) }

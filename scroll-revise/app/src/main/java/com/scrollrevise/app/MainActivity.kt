@@ -1,9 +1,12 @@
 package com.scrollrevise.app
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
@@ -19,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.scrollrevise.app.data.PackFormatException
+import com.scrollrevise.app.detect.DetectionLog
 import com.scrollrevise.app.ui.HomeScreen
 import com.scrollrevise.app.ui.ScrollReviseTheme
 
@@ -55,6 +59,7 @@ class MainActivity : ComponentActivity() {
                         graph.content.deletePack(id)
                         graph.settings.touch()
                     },
+                    onCopyLog = ::copyDetectionLog,
                 )
                 importError?.let { msg ->
                     AlertDialog(
@@ -109,6 +114,23 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun copyDetectionLog() {
+        val youtube = runCatching {
+            packageManager.getPackageInfo("com.google.android.youtube", 0).versionName
+        }.getOrNull() ?: "not found"
+        val s = graph.settings
+        val header = listOf(
+            "ScrollRevise ${BuildConfigInfo.versionName(this)} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}",
+            "YouTube $youtube · counter ${if (isWatcherEnabled()) "on" else "off"} · revision mode ${if (s.enabled) "on" else "off"} · lenient ${if (s.lenientDetection) "on" else "off"}",
+            "Heard: ${LiveState.youtubeEvents.value} events, ${LiveState.scrollEvents.value} scrolls · Shorts counted: ${LiveState.shortsThisSession.value}",
+            "",
+        )
+        val text = (header + DetectionLog.snapshot()).joinToString("\n")
+        val clipboard = getSystemService(ClipboardManager::class.java)
+        clipboard.setPrimaryClip(ClipData.newPlainText("ScrollRevise detection log", text))
+        if (Build.VERSION.SDK_INT < 33) Toast.makeText(this, "Log copied", Toast.LENGTH_SHORT).show()
+    }
+
     private fun open(intent: Intent) {
         runCatching { startActivity(intent) }.onFailure {
             Toast.makeText(this, "Couldn't open that settings page on this phone.", Toast.LENGTH_SHORT).show()
@@ -118,4 +140,9 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val MAX_PACK_BYTES = 2 * 1024 * 1024
     }
+}
+
+private object BuildConfigInfo {
+    fun versionName(activity: ComponentActivity): String =
+        runCatching { activity.packageManager.getPackageInfo(activity.packageName, 0).versionName }.getOrNull() ?: "?"
 }

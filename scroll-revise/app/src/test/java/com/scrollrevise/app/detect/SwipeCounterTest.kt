@@ -8,7 +8,7 @@ class SwipeCounterTest {
 
     /** Simulates one swipe gesture: a series of (from, to) scroll events, then the pause. */
     private fun SwipeCounter.swipe(vararg positions: Pair<Int, Int>): Int {
-        for ((f, t) in positions) onScroll(f, t, null)
+        for ((f, t) in positions) onScroll(f, t, null, null)
         return onBurstEnd(page)
     }
 
@@ -47,16 +47,25 @@ class SwipeCounterTest {
 
     @Test fun fallsBackToScrollDistance() {
         val c = SwipeCounter()
-        repeat(5) { c.onScroll(-1, -1, 400) }
+        repeat(5) { c.onScroll(-1, -1, 0, 400) }
         assertEquals(1, c.onBurstEnd(page))
-        c.onScroll(-1, -1, 300); c.onScroll(-1, -1, -280)
+        c.onScroll(-1, -1, 0, 300); c.onScroll(-1, -1, 0, -280)
         assertEquals("dragged and let go", 0, c.onBurstEnd(page))
     }
 
     @Test fun noInformationCountsEveryBurst() {
         val c = SwipeCounter()
-        c.onScroll(-1, -1, null)
+        c.onScroll(-1, -1, null, null)
         assertEquals(1, c.onBurstEnd(page))
         assertEquals("no scroll since", 0, c.onBurstEnd(page))
+    }
+
+    @Test fun sidewaysScrollsDontCount() {
+        val c = SwipeCounter()
+        repeat(4) { c.onScroll(-1, -1, 300, 5) }
+        assertEquals(0, c.onBurstEnd(page))
+        c.onScroll(2, 2, 0, 0); c.onBurstEnd(page)
+        c.onScroll(3, 3, 400, 0)
+        assertEquals("indices change but it moved sideways", 0, c.onBurstEnd(page))
     }
 }

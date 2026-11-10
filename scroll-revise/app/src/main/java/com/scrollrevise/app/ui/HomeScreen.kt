@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -34,6 +35,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import com.scrollrevise.app.AppGraph
 import com.scrollrevise.app.LiveState
 import com.scrollrevise.app.data.stats
+import com.scrollrevise.app.detect.DetectionLog
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -61,6 +65,7 @@ fun HomeScreen(
     onImport: () -> Unit,
     onShowCard: () -> Unit,
     onDeletePack: (String) -> Unit,
+    onCopyLog: () -> Unit,
 ) {
     graph.observe()
     Column(
@@ -83,7 +88,7 @@ fun HomeScreen(
         FrequencyCard(graph)
         SubjectsCard(graph, onImport, onShowCard, onDeletePack)
         StatsCard(graph)
-        DetectionCard(graph, watcherEnabled)
+        DetectionCard(graph, watcherEnabled, onCopyLog)
 
         Text(
             "Placeholder content: swap in your own revision by importing a pack (.json). " +
@@ -336,11 +341,15 @@ private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun DetectionCard(graph: AppGraph, watcherEnabled: Boolean) {
+private fun DetectionCard(graph: AppGraph, watcherEnabled: Boolean, onCopyLog: () -> Unit) {
     graph.observe()
     val s = graph.settings
     val connected by LiveState.serviceConnected.collectAsState()
     val last by LiveState.lastScroll.collectAsState()
+    val events by LiveState.youtubeEvents.collectAsState()
+    val scrolls by LiveState.scrollEvents.collectAsState()
+    var showLog by remember { mutableStateOf(false) }
+
     Section("Detection") {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -358,22 +367,92 @@ private fun DetectionCard(graph: AppGraph, watcherEnabled: Boolean) {
                 color = Palette.Text, fontSize = 14.sp,
             )
         }
-        Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Lenient detection", color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                Text(
-                    "Count any full-screen swipe in YouTube. Turn on if your Shorts aren't being counted " +
-                        "(YouTube updates can rename things).",
-                    color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
-                )
-            }
-            Spacer(Modifier.width(10.dp))
-            Switch(checked = s.lenientDetection, onCheckedChange = { s.lenientDetection = it })
+        if (watcherEnabled && s.enabled) {
+            Text(
+                "Heard from YouTube this session: $events events, $scrolls of them scrolls",
+                color = Palette.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(start = 17.dp, top = 2.dp),
+            )
         }
+        Spacer(Modifier.height(12.dp))
+        SettingSwitch(
+            title = "Count any swipe in YouTube",
+            description = "Lenient mode: counts every up/down swipe in the YouTube app, not only ones it can " +
+                "confirm are Shorts. Use this if Shorts aren't being counted.",
+            checked = s.lenientDetection,
+            onChange = { s.lenientDetection = it },
+        )
+        Spacer(Modifier.height(10.dp))
+        SettingSwitch(
+            title = "Pop-up when a Short is counted",
+            description = "Shows a small message in YouTube each time, so you can check counting works.",
+            checked = s.toastOnCount,
+            onChange = { s.toastOnCount = it },
+        )
         if (last != null) {
             Spacer(Modifier.height(10.dp))
-            Text("Last scroll seen: $last", color = Palette.TextMuted, fontSize = 12.sp)
+            Text("Last swipe: $last", color = Palette.TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
         }
+        TextButton(onClick = { showLog = true }, modifier = Modifier.padding(top = 4.dp)) { Text("Detection log") }
     }
+
+    if (showLog) DetectionLogDialog(onCopy = onCopyLog, onDismiss = { showLog = false })
+}
+
+@Composable
+private fun SettingSwitch(title: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text(description, color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
+        }
+        Spacer(Modifier.width(10.dp))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+private fun DetectionLogDialog(onCopy: () -> Unit, onDismiss: () -> Unit) {
+    val version by DetectionLog.version.collectAsState()
+    val lines = remember(version) { DetectionLog.snapshot() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Detection log") },
+        text = {
+            Column {
+                Text(
+                    "What the Shorts counter saw, newest at the bottom. It holds only layout names and " +
+                        "numbers, never text from YouTube. Copy it to send to whoever is helping you.",
+                    fontSize = 12.sp, color = Palette.TextMuted, lineHeight = 16.sp,
+                )
+                Spacer(Modifier.height(8.dp))
+                val scroll = rememberScrollState()
+                LaunchedEffect(lines.size) { scroll.scrollTo(scroll.maxValue) }
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 380.dp)
+                        .background(Palette.Background, RoundedCornerShape(10.dp))
+                        .verticalScroll(scroll)
+                        .padding(10.dp)
+                ) {
+                    if (lines.isEmpty()) {
+                        Text(
+                            "Nothing yet. Make sure Revision mode is on, scroll some Shorts in YouTube, then come back.",
+                            fontSize = 12.sp, color = Palette.TextMuted,
+                        )
+                    }
+                    for (line in lines) {
+                        Text(line, fontSize = 11.sp, lineHeight = 15.sp, fontFamily = FontFamily.Monospace, color = Palette.Text)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onCopy) { Text("Copy") } },
+        dismissButton = {
+            Row {
+                TextButton(onClick = { DetectionLog.clear() }) { Text("Clear") }
+                TextButton(onClick = onDismiss) { Text("Close") }
+            }
+        },
+    )
 }
