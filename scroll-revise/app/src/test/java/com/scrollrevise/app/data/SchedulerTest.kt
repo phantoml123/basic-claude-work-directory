@@ -116,4 +116,39 @@ class SchedulerTest {
         val odd = Pack("o", "O", "", listOf(q(2, "o"), info(2, "o")), true)
         assertEquals("o/i2", Scheduler(Random(1)).pick(listOf(odd), emptyMap(), now)!!.id)
     }
+
+    @Test fun wrongAnswerBringsTheFactBackBeforeTheQuestion() {
+        val a = Pack("a", "A", "", listOf(info(1, "a"), q(1, "a"), info(2, "a"), q(2, "a")), true)
+        val b = Pack("b", "B", "", listOf(info(1, "b"), q(1, "b")), true)
+        val progress = mutableMapOf(
+            "a/i1" to Leitner.infoSeen(CardProgress(), now - 120_000),
+            "b/i1" to Leitner.infoSeen(CardProgress(), now - 900_000),
+            "b/q1" to CardProgress(box = 2, dueAt = now - 1, lastShownAt = now - 800_000), // review due
+        )
+        progress["a/q1"] = Leitner.answered(CardProgress(), correct = false, now = now - 60_000)
+        assertTrue(progress.getValue("a/q1").lastWrong)
+
+        // Next card: the fact again, whatever else is waiting.
+        repeat(20) { seed ->
+            val s = Scheduler(Random(seed), reviewChance = 1.0)
+            assertEquals("a/i1", s.pick(listOf(a, b), progress, now, lastShownId = "a/q1")!!.id)
+        }
+        // Once it's been shown again it doesn't repeat, and the question waits until it's due.
+        progress["a/i1"] = Leitner.infoSeen(progress.getValue("a/i1"), now)
+        val next = Scheduler(Random(1), reviewChance = 0.0).pick(listOf(a, b), progress, now + 1000, lastShownId = "a/i1")!!
+        assertNotEquals("a/i1", next.id)
+        assertNotEquals("a/q1", next.id)
+        val later = now + Leitner.RETRY_AFTER_WRONG
+        assertEquals("question returns once due", "a/q1",
+            Scheduler(Random(1), reviewChance = 1.0).pick(listOf(a), progress.filterKeys { it.startsWith("a/") }, later, lastShownId = "a/i2")!!.id)
+
+        // Wrong again: the fact comes back again.
+        progress["a/q1"] = Leitner.answered(progress.getValue("a/q1"), correct = false, now = later)
+        assertEquals("a/i1", Scheduler(Random(1)).pick(listOf(a, b), progress, later + 1000, lastShownId = "a/q1")!!.id)
+
+        // Right this time: no repeat of the fact.
+        progress["a/i1"] = Leitner.infoSeen(progress.getValue("a/i1"), later + 2000)
+        progress["a/q1"] = Leitner.answered(progress.getValue("a/q1"), correct = true, now = later + 3000)
+        assertNotEquals("a/i1", Scheduler(Random(1)).pick(listOf(a, b), progress, later + 4000, lastShownId = "a/q1")!!.id)
+    }
 }

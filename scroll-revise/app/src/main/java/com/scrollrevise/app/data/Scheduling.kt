@@ -11,6 +11,8 @@ data class CardProgress(
     val correct: Int = 0,
     val wrong: Int = 0,
     val lastShownAt: Long = 0L,
+    /** The last answer to this question was wrong (so its fact gets shown again first). */
+    val lastWrong: Boolean = false,
 ) {
     val seen: Boolean get() = box > 0
 }
@@ -34,9 +36,9 @@ object Leitner {
     fun answered(p: CardProgress, correct: Boolean, now: Long): CardProgress =
         if (correct) {
             val box = min(p.box + 1, MAX_BOX)
-            p.copy(box = box, dueAt = now + INTERVALS[box], correct = p.correct + 1, lastShownAt = now)
+            p.copy(box = box, dueAt = now + INTERVALS[box], correct = p.correct + 1, lastShownAt = now, lastWrong = false)
         } else {
-            p.copy(box = 1, dueAt = now + RETRY_AFTER_WRONG, wrong = p.wrong + 1, lastShownAt = now)
+            p.copy(box = 1, dueAt = now + RETRY_AFTER_WRONG, wrong = p.wrong + 1, lastShownAt = now, lastWrong = true)
         }
 
     fun infoSeen(p: CardProgress, now: Long): CardProgress =
@@ -46,6 +48,7 @@ object Leitner {
 /**
  * Picks the next card. Order of preference:
  *  1. a question you dodged last time (pressed Home instead of answering);
+ *     then, if you got a question wrong, the fact it's about (again, before the question returns);
  *  2. the rest of the topic you're in the middle of: once a fact has been shown, its questions come
  *     next, before anything else (and if you've been away a while, the fact is shown again first);
  *  3. a mix of questions that are due for review and starting the next topic (packs are worked
@@ -72,6 +75,15 @@ class Scheduler(
         fun infoFor(q: QuestionCard) = q.infoId?.let { byId[it] } as? InfoCard
 
         if (pendingId != null) byId[pendingId]?.let { return it }
+
+        // Got a question wrong? Its fact comes back first, as a full card, before the question does.
+        val relearn = all.asSequence()
+            .filterIsInstance<QuestionCard>()
+            .filter { p(it).lastWrong }
+            .mapNotNull { q -> infoFor(q)?.takeIf { p(it).lastShownAt < p(q).lastShownAt }?.let { q to it } }
+            .filter { (_, info) -> info.id != lastShownId }
+            .minByOrNull { (q, _) -> p(q).lastShownAt }
+        if (relearn != null) return relearn.second
 
         // Finish the current topic: a new question whose fact has already been shown.
         val inProgress = packs.mapNotNull { pack ->

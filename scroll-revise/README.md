@@ -7,7 +7,7 @@ Switch **Revision mode** on and keep scrolling as normal. Every 5 or so Shorts (
 - **Quick fact.** A short piece of info. Read it, tap **Got it**, and you're back in Shorts.
 - **Question.** You have to answer it before you can go back. Multiple-choice questions are marked straight away. Typed answers are marked too, and small slips in spelling, capitals, "the/a" and number formats don't count against you. You get the right answer and an explanation either way.
 
-Each fact comes with a looping animated diagram, and **its questions come straight after it**, before any other topic. If you come back to a half-finished topic much later, you see the fact again first. Get a question wrong and the fact it was about is shown as a reminder. Questions you get wrong come back within a few minutes. Ones you get right come back less and less often (after 10 minutes, then 1 hour, 8 hours, 1 day, 3 days, 7 days). So over time it builds up what you know instead of repeating random facts.
+Each fact comes with a looping animated diagram, and **its questions come straight after it**, before any other topic. If you come back to a half-finished topic much later, you see the fact again first. Get a question wrong and the fact it was about is shown as a reminder straight away. The next card is that fact again (the full card, with its diagram), and the question comes back a few minutes after that. This happens every time you get it wrong. Ones you get right come back less and less often (after 10 minutes, then 1 hour, 8 hours, 1 day, 3 days, 7 days). So over time it builds up what you know instead of repeating random facts.
 
 The content in the app right now is **placeholder**: two small sample packs (Biology – Cells, Chemistry – Atoms). You can replace them with your own revision without touching any code. See [Making your own revision packs](#making-your-own-revision-packs).
 
@@ -114,7 +114,7 @@ Optional on any question:
 
 - `explanation`: shown after answering.
 - `strict: true`: turns off spelling tolerance. Use it when a near-miss is a different word, e.g. *neutron* vs *neuron*.
-- `about`: the `id` of the info card this question tests. You normally don't need it: a question is about the nearest info card **before** it. The app never asks a question before showing its info card, and shows that card as a reminder if you get the question wrong.
+- `about`: the `id` of the info card this question tests. You normally don't need it: a question is about the nearest info card **before** it. The app never asks a question before showing its info card. If you get the question wrong, it shows that card again before asking again.
 - `image`: a picture or GIF shown above the question.
 
 Optional on any card: `id`. If you leave it out, one is made from the card's text. Then editing the text resets that card's progress, but moving cards around doesn't.

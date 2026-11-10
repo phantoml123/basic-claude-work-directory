@@ -324,7 +324,11 @@ private fun Feedback(card: QuestionCard, o: Outcome, relatedInfo: InfoCard?, don
         }
         if (!o.correct) {
             Spacer(Modifier.height(8.dp))
-            Text("This one will come back again soon.", color = Palette.TextMuted, fontSize = 14.sp)
+            Text(
+                if (relatedInfo != null) "You'll see this fact again next, then this question comes back."
+                else "This one will come back again soon.",
+                color = Palette.TextMuted, fontSize = 14.sp,
+            )
         }
         Spacer(Modifier.height(24.dp))
         Button(
