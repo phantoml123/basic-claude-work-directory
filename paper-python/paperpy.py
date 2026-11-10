@@ -7,7 +7,7 @@ PaperPy helper: does the boring parts of running Python on paper for you.
     python3 paperpy.py program.py                 # answer key: what your sheet should say
     python3 paperpy.py program.py --sheet key.html  # answer key as a filled-in sheet
     python3 paperpy.py program.py --trace         # answer key + every write, in order
-    python3 paperpy.py program.py -i 5 -i bob     # answers for input() calls
+    python3 paperpy.py program.py -i 5 -i bob     # INPUT values for input() calls
 
 Only the standard library is needed (Python 3.10+).
 """
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import shlex
 import builtins
 import inspect
 import sys
@@ -26,10 +27,11 @@ from dataclasses import dataclass, field
 
 # Every error is one of four kinds, written circled on paper with its line: (!) L10
 #   S  can't read it  -- found by the syntax check, before anything runs
-#   ?  not there      -- a name with no value, an index with no cell, a missing key
+#   ?  not there      -- a name with no value, an index with no cell, a missing key,
+#                        no INPUT value left
 #   !  not allowed    -- wrong kinds mixed, / 0, int('x'), a method the value lacks
 #   ∞  never ends     -- a loop lap (or a call) that changes nothing, forever
-MISSING = {"NameError", "IndexError", "KeyError", "ImportError"}   # and their subclasses
+MISSING = {"NameError", "IndexError", "KeyError", "ImportError", "EOFError"}  # + subclasses
 
 CODE_INFO = {  # code -> (what it means, the question that catches it)
     "S": ("can't read it", "syntax check"),
@@ -150,7 +152,7 @@ def guard_allowed(tree: ast.AST) -> bool:
         if isinstance(node, (ast.Yield, ast.YieldFrom, ast.Await, ast.ClassDef,
                              ast.Global, ast.Nonlocal)):
             return False
-        if isinstance(node, ast.Name) and node.id in ("input", "iter", "next", "open"):
+        if isinstance(node, ast.Name) and node.id in ("iter", "next", "open"):
             return False
         if isinstance(node, ast.Import) and any(a.name.split(".")[0] not in SAFE_IMPORTS for a in node.names):
             return False
@@ -230,6 +232,8 @@ class Result:
     log: list = field(default_factory=list)
     guard: bool = False
     note: str | None = None
+    inputs: list = field(default_factory=list)    # INPUT values given
+    inputs_used: int = 0
 
 
 class NeverEnds(BaseException):
@@ -306,6 +310,7 @@ class Tracer:
         self.executed: set = set()
         self.marks: dict = {}
         self.internal: str | None = None
+        self.inputs_left = lambda: 0  # INPUT values not yet taken (part of the loop state)
 
     # -- trace callbacks ---------------------------------------------------
     def on_call_event(self, frame, event, arg):
@@ -482,7 +487,7 @@ class Tracer:
                 items.append((k, repr(v)))
             parts.append((f.f_code.co_name, f.f_lineno, tuple(sorted(items))))
             f = f.f_back
-        return repr(parts)
+        return repr((parts, self.inputs_left()))
 
 
 # ------------------------------------------------------------- running
@@ -511,10 +516,13 @@ def run(path: str, src: str | None = None, inputs: list[str] | None = None,
     out = Out(tracer)
     answers = list(inputs or [])
 
+    tracer.inputs_left = lambda: len(answers)
+    res.inputs = list(inputs or [])
+
     def paper_input(prompt=""):
         out.write(str(prompt))
         if not answers:
-            raise EOFError("input() has no answer -- pass one with -i VALUE")
+            raise EOFError("input() found no INPUT value left -- give one with -i VALUE")
         value = answers.pop(0)
         out.write(value + "\n")
         return value
@@ -549,6 +557,7 @@ def run(path: str, src: str | None = None, inputs: list[str] | None = None,
 
     res.scopes, res.out, res.steps = tracer.scopes, out.lines(), tracer.steps
     res.executed, res.marks, res.log = tracer.executed, tracer.marks, tracer.log
+    res.inputs_used = len(res.inputs) - len(answers)
     if tracer.internal:
         res.note = f"answer-key tracer hiccup (results may be incomplete): {tracer.internal}"
     return res
@@ -556,7 +565,7 @@ def run(path: str, src: str | None = None, inputs: list[str] | None = None,
 
 # ------------------------------------------------------------- prep (no running)
 
-SAFE_CALLS = {"print", "str", "repr", "bool", "type", "input"}   # calls that can't fail
+SAFE_CALLS = {"print", "str", "repr", "bool", "type"}   # calls that can't fail
 BUILTIN_NAMES = set(dir(builtins))
 
 
@@ -570,7 +579,9 @@ class Prep:
     waits: set = field(default_factory=set)      # lines inside def blocks
     heads: dict = field(default_factory=dict)    # line -> 'laps' | 'T/F' | 'def'
     names: list = field(default_factory=list)    # RAM rows: [(name, fixed value or None)]
-    frames: list = field(default_factory=list)   # [(function, [its names, inputs first])]
+    frames: list = field(default_factory=list)   # [(function, [its names, parameters first])]
+    inputs: list = field(default_factory=list)   # INPUT values to print on the sheet
+    reads_input: int = 0                         # how many input() calls the code has
 
 
 def line_hints(tree: ast.AST) -> dict:
@@ -600,7 +611,10 @@ def line_hints(tree: ast.AST) -> dict:
             if any(isinstance(op, (ast.Lt, ast.Gt, ast.LtE, ast.GtE, ast.In, ast.NotIn)) for op in node.ops):
                 add(node, "!")
         elif isinstance(node, ast.Call):
-            if not (isinstance(node.func, ast.Name) and node.func.id in SAFE_CALLS):
+            name = node.func.id if isinstance(node.func, ast.Name) else None
+            if name == "input":
+                add(node, "?")            # the INPUT row might be empty
+            elif name not in SAFE_CALLS:
                 add(node, "!")
         elif isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
             add(node, "!")
@@ -682,13 +696,13 @@ def frame_names(fn) -> list[str]:
     return inputs + [n for n, _ in bound_names(fn.body) if n not in shared and n not in inputs]
 
 
-def prep(path: str, src: str | None = None) -> Prep:
+def prep(path: str, src: str | None = None, inputs: list[str] | None = None) -> Prep:
     """Do everything that doesn't need running: the syntax check, block marks,
     RAM names, frame templates and the ?/! hint on every line."""
     if src is None:
         with open(path, encoding="utf-8") as fh:
             src = fh.read()
-    p = Prep(path, src.splitlines())
+    p = Prep(path, src.splitlines(), inputs=list(inputs or []))
     try:
         compile(src, path, "exec")
     except SyntaxError as e:
@@ -704,6 +718,8 @@ def prep(path: str, src: str | None = None) -> Prep:
             p.heads[node.lineno] = "laps"
         elif isinstance(node, ast.If):
             p.heads[node.lineno] = "T/F"
+    p.reads_input = sum(1 for n in ast.walk(tree) if isinstance(n, ast.Call)
+                        and isinstance(n.func, ast.Name) and n.func.id == "input")
     p.names = bound_names(tree.body)
     p.frames = [(n.name, frame_names(n)) for n in tree.body
                 if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
@@ -724,11 +740,17 @@ def render_prep(p: Prep, sheet_path: str) -> str:
     w.append("RAM          names listed: " + (", ".join(n for n, _ in p.names) or "(none)"))
     for fn, names in p.frames[:4]:
         w.append(f"FRAMES       {fn}: {', '.join(names) or '(no names)'}")
+    if p.inputs:
+        w.append("INPUT        " + ", ".join(p.inputs))
+    elif p.reads_input:
+        w.append("INPUT        the program calls input(): write your test values in the INPUT row "
+                 "(or pass them with -i)")
     asks = sum(1 for h in p.hints.values() if h)
     w.append(f"HINTS        {asks} of {sum(1 for x in p.lines if x.strip())} lines marked "
              "(? might be missing · ! might not be allowed); the rest can't fail")
     w.append(f"sheet ready: {sheet_path}  ─ print it, then run the program by hand")
-    w.append(f"check your run afterwards:  python3 paperpy.py {p.path}")
+    given = "".join(f" -i {shlex.quote(v)}" for v in p.inputs)
+    w.append(f"check your run afterwards:  python3 paperpy.py {p.path}{given}")
     return "\n".join(w)
 
 
@@ -760,10 +782,10 @@ def describe(err: ErrorInfo, res) -> list[str]:
         out.append("     every call opens a new frame and none ever returns -- no stopping case.")
     elif err.code == "∞":
         if err.proven:
-            out.append("     the lap ended with RAM exactly as it started, so it repeats forever.")
+            out.append("     the lap changed nothing in RAM or INPUT, so it repeats forever.")
         else:
-            out.append(f"     {err.msg} (not proven: the program reads input or keeps "
-                       "hidden state, so check by hand)")
+            out.append(f"     {err.msg} (not proven: the program keeps hidden state, "
+                       "so check by hand)")
     else:
         out.append(f"     Python says: {err.kind}: {err.msg}")
     return out
@@ -817,6 +839,12 @@ def render_text(res: Result, trace: bool = False, full: bool = False) -> str:
         else:
             w.append("  ⏎       … (still running when the program stopped)")
 
+    if res.inputs:
+        w.append("")
+        left = len(res.inputs) - res.inputs_used
+        w.append("INPUT   used: " + (" ".join(res.inputs[:res.inputs_used]) or "(none)")
+                 + (f"   left over: {' '.join(res.inputs[res.inputs_used:])}" if left else ""))
+
     w.append("")
     w.append("OUT")
     if res.out:
@@ -867,7 +895,8 @@ def main(argv=None) -> int:
                     help="write a ready-to-run sheet (code copied, checked, names listed, "
                          "?/! hints) instead of the answer key")
     ap.add_argument("-i", "--input", action="append", default=[], metavar="VALUE",
-                    help="answer for the next input() call (repeat for more)")
+                    help="an INPUT value for the next input() call (repeat for more); "
+                         "works with --prep too")
     ap.add_argument("--trace", action="store_true", help="also list every RAM write in order")
     ap.add_argument("--full", action="store_true", help="never shorten long histories")
     ap.add_argument("--sheet", metavar="FILE.html", help="also write the answer key as a filled-in sheet")
@@ -875,7 +904,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     import sheets
-    p = prep(args.program)
+    p = prep(args.program, inputs=args.input)
 
     if args.prep is not None:
         stem = args.program.rsplit("/", 1)[-1].rsplit(".", 1)[0]

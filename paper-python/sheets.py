@@ -3,8 +3,9 @@
 Printable PaperPy worksheet (HTML, sized to fit both A4 and US Letter).
 
     python3 sheets.py            # writes print/paperpy-kit.html
-                                 #   page 1  blank worksheet
-                                 #   page 2  worked example (examples/01_scores.py)
+                                 #   page 1  rules
+                                 #   page 2  blank worksheet
+                                 #   page 3  worked example (examples/01_scores.py, input 6)
 
 `paperpy.py prog.py --prep` fills in the printed part of a sheet (code, names,
 hints); `paperpy.py prog.py --sheet key.html` fills in a whole run as an answer key.
@@ -20,7 +21,8 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "fonts", "PatrickHand-latin.woff2")
 
-CODE_ROWS, RAM_ROWS, RAM_CELLS, FRAME_BOXES, FRAME_ROWS, OUT_ROWS = 30, 13, 10, 2, 4, 7
+CODE_ROWS, RAM_ROWS, RAM_CELLS, FRAME_BOXES, FRAME_ROWS, OUT_ROWS = 30, 11, 10, 2, 4, 7
+INPUT_CELLS = 20
 CELL_CHARS = 4          # characters that fit in one RAM cell
 CODE_WIDTH_MM = 66.5    # room for code text in one CODE row
 ERRORS = [              # the four ERR boxes: code, which Python errors
@@ -134,6 +136,14 @@ body{font-family:var(--sans);color:var(--rule);-webkit-print-color-adjust:exact;
 .fbox.dead::after{content:'';position:absolute;inset:0;
   background:linear-gradient(to top right,transparent calc(50% - .3mm),rgba(29,63,174,.28) calc(50% - .3mm),rgba(29,63,174,.28) calc(50% + .3mm),transparent calc(50% + .3mm))}
 
+/* input */
+.inp{display:grid;grid-template-columns:repeat(10,1fr)}
+.inp>div{height:6.5mm;border-right:.2mm solid var(--faint);border-bottom:.2mm solid var(--line);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;white-space:nowrap}
+.inp>div:nth-child(10n){border-right:0}
+.inp>div i{position:absolute;left:.6mm;top:.3mm;font-style:normal;font-family:var(--mono);font-size:4.6pt;color:var(--muted)}
+.inp .typed{font-size:7.4pt}
+.inp>div.used::after{content:'';position:absolute;left:12%;right:12%;top:55%;border-top:.45mm solid var(--ink);opacity:.8;transform:rotate(-6deg)}
+
 /* bottom */
 .bottom{display:flex;gap:2.5mm;height:49mm;flex:none}
 .out{flex:1}
@@ -160,7 +170,7 @@ def document(pages: list[str], title: str = "PaperPy") -> str:
     return (
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-        f"<title>{e(title)}</title><style>{_font_face()}{CSS}</style></head><body>"
+        f"<title>{e(title)}</title><style>{_font_face()}{CSS}{RULES_CSS}</style></head><body>"
         + "".join(pages) + "</body></html>"
     )
 
@@ -360,6 +370,25 @@ def worksheet(prep=None, res=None, stamp: str | None = None, note: str | None = 
         + "</section>"
     )
 
+    # INPUT -------------------------------------------------------------------------
+    vals = prep.inputs if prep is not None else []
+    used = res.inputs_used if res is not None else 0
+    cells, n = [], 0
+    for i, v in enumerate(vals):
+        span = min(span_of(v), 10)
+        n += 1
+        cls = " class='used'" if i < used else ""
+        cells.append(f"<div{cls} style='grid-column:span {span}'><i>{n}</i>{typed(e(v))}</div>")
+    filled = sum(min(span_of(v), 10) for v in vals)
+    for _ in range(max(0, INPUT_CELLS - filled)):
+        n += 1
+        cells.append(f"<div><i>{n}</i></div>")
+    inp = (
+        "<section class='panel'>"
+        "<div class='ptitle'>INPUT <small>one value per <b>input()</b>, in order · strike it when taken</small></div>"
+        f"<div class='inp'>{''.join(cells)}</div></section>"
+    )
+
     # frames --------------------------------------------------------------------
     boxes = []
     calls = res.scopes[1:] if res is not None else []
@@ -431,7 +460,7 @@ def worksheet(prep=None, res=None, stamp: str | None = None, note: str | None = 
     stamp_html = f"<div class='stamp'>{stamp}</div>" if stamp else ""
     return (
         f"<section class='page sheet'>{stamp_html}{head}"
-        f"<div class='main'>{code}<div class='right'>{ram}{frames}</div></div>"
+        f"<div class='main'>{code}<div class='right'>{ram}{inp}{frames}</div></div>"
         f"<div class='bottom'>{out}{errp}</div></section>"
     )
 
@@ -447,19 +476,147 @@ def short_note(err) -> str:
     return msg if len(msg) <= 56 else msg[:53] + "…"
 
 
+# ----------------------------------------------------------------- rules page
+
+RULES_CSS = r"""
+.rules{gap:3.5mm}
+.rules .head{height:13mm}
+.rules .head .t1{font-weight:800;font-size:13pt;letter-spacing:-.01em}
+.rules .head .t2{font-size:8pt;color:var(--muted)}
+.rbody{flex:1;display:grid;grid-template-columns:70mm 1fr;gap:7mm;min-height:0}
+.side{display:flex;flex-direction:column;gap:5mm}
+.lbl{font-size:6.5pt;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:1.6mm}
+.map{position:relative;width:70mm;height:96mm}
+.map>div{position:absolute;border:.3mm solid var(--rule);border-radius:1mm;padding:1mm 1.3mm;overflow:hidden;background:#fff}
+.map b{display:block;font-size:6.5pt;letter-spacing:.1em}
+.map span{display:block;font-size:5.8pt;line-height:1.25;color:var(--muted);margin-top:.3mm}
+.map .hd{border:0;border-bottom:.4mm solid var(--rule);border-radius:0;padding:0 0 .6mm}
+.map .hd,.map .row{display:flex;gap:2mm;align-items:center}
+.map .hd b,.map .row b,.map .hd span,.map .row span{display:inline;margin:0}
+.map .hd{align-items:flex-end}
+.errs{display:grid;grid-template-columns:7mm 1fr;gap:1.4mm 2.4mm;align-items:baseline;font-size:7.4pt;line-height:1.3}
+.errs .k{font-weight:800;font-size:10pt;color:var(--err);text-align:center}
+.legend{display:grid;grid-template-columns:17mm 1fr;gap:1.6mm 2.4mm;align-items:center;font-size:7.4pt;line-height:1.25}
+.legend .k{text-align:center}
+.legend .k .typed{font-size:8pt;font-weight:700}
+.legend .k .ink{font-size:12pt}
+.legend .shade{display:inline-block;width:14mm;height:4mm;background:var(--wait);border:.2mm solid var(--line)}
+.legend .circ{width:4.6mm;height:4.6mm}
+.steps{display:flex;flex-direction:column;gap:4.2mm;font-size:9.1pt;line-height:1.42}
+.phase{font-size:6.8pt;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--rule);border-radius:.8mm;padding:.7mm 2mm;display:flex;gap:2mm;align-items:baseline}
+.phase small{font-weight:500;letter-spacing:.01em;text-transform:none;font-size:7.4pt;opacity:.85}
+.step{display:grid;grid-template-columns:6.5mm 1fr;gap:1.6mm;align-items:start}
+.step .no{width:5.4mm;height:5.4mm;border-radius:50%;background:var(--soft);border:.3mm solid var(--line);display:grid;place-items:center;font-weight:800;font-size:7.4pt;margin-top:.2mm}
+.step b{font-weight:800}
+.step code,.legend code{font-family:var(--mono);font-size:7.8pt;background:var(--soft);border-radius:.6mm;padding:0 .7mm;font-variant-ligatures:none}
+.step .cmd{display:block;font-family:var(--mono);font-size:7.8pt;background:var(--rule);color:#fff;border-radius:.8mm;padding:1mm 2mm;margin:1mm 0 .4mm;font-variant-ligatures:none}
+.step .q{font-family:var(--mono);font-weight:800;color:var(--err)}
+"""
+
+
+def rules() -> str:
+    """One page: how to use the sheet. Python itself works the way you know it."""
+    q = lambda t: f"<span class='q'>{t}</span>"  # noqa: E731
+
+    zones = [  # (left, top, width, height) on a 70 x 96 mm map of the sheet
+        ("hd", (0, 0, 70, 4.4), "PaperPy", "header · tick: syntax checked"),
+        ("", (0, 5.6, 38.2, 70.2), "CODE", "your program, one line per row · ?/! marks the lines to check · "
+                                           "laps · tests on the right · shaded = waits for a call"),
+        ("", (39.4, 5.6, 30.6, 31), "RAM", "every variable · slash the old value, write the new one to its right"),
+        ("row", (39.4, 37.6, 30.6, 6.6), "INPUT", "values for input()"),
+        ("", (39.4, 45.2, 30.6, 30.6), "FRAMES", "one box per function call"),
+        ("", (0, 77, 44.6, 19), "OUT", "what the program prints"),
+        ("", (45.6, 77, 24.4, 19), "ERR", "first error: tick its kind, line, why"),
+    ]
+    boxes = []
+    for cls, (x, y, w, h), name, desc in zones:
+        c = f" class='{cls}'" if cls else ""
+        boxes.append(f"<div{c} style='left:{x}mm;top:{y}mm;width:{w}mm;height:{h}mm'>"
+                     f"<b>{name}</b><span>{desc}</span></div>")
+    sheet_map = f"<div><div class='lbl'>The sheet</div><div class='map'>{''.join(boxes)}</div></div>"
+
+    legend_rows = [
+        (typed("?"), "this line reads something that might be missing"),
+        (typed("!"), "this line does something that might not be allowed"),
+        ("<span class='shade'></span>", "a function body: waits until it's called"),
+        (ink("<s>0</s> <s>8</s> 13"), "old values slashed, the last one is current"),
+        (ink("→ a"), "the same object as row <code>a</code>"),
+        (typed("def L1"), "a function, defined on line 1"),
+        (ink("<s>||||</s> ||"), "laps (strike every fifth)"),
+        (ink("T F"), "if tests"),
+        (ink("<s>8</s> <s>5</s> <s>9</s>"), "for-loop items, struck as they're used"),
+        ("<span class='circ'>!</span>", "where the run stopped"),
+    ]
+    legend = ("<div><div class='lbl'>Marks</div><div class='legend'>"
+              + "".join(f"<div class='k'>{k}</div><div>{v}</div>" for k, v in legend_rows)
+              + "</div></div>")
+
+    errs = ("<div><div class='lbl'>Errors (tick one in ERR)</div><div class='errs'>"
+            "<div class='k'>S</div><div>SyntaxError, IndentationError: nothing runs</div>"
+            "<div class='k'>?</div><div>NameError, IndexError, KeyError, or no INPUT value left</div>"
+            "<div class='k'>!</div><div>TypeError, ValueError, ZeroDivisionError, AttributeError</div>"
+            "<div class='k'>∞</div><div>never ends: a lap that changed nothing</div>"
+            "</div></div>")
+
+    def step(n, body):
+        return f"<div class='step'><div class='no'>{n}</div><div>{body}</div></div>"
+
+    steps = "".join([
+        "<div class='phase'>Before <small>let paperpy do this part</small></div>",
+        step(1, "<b>Fill in the sheet.</b> This prints your code, ticks the syntax check, lists the "
+                "variables, puts in your inputs and marks every line that can fail:"
+                "<span class='cmd'>python3 paperpy.py prog.py --prep -i 6 -i bob</span>"
+                "By hand instead: copy one line per row (one indent = one guide), check the syntax, tick the box."),
+        step(2, "<b>Write your test inputs</b> in INPUT, in the order the program will ask for them."),
+        "<div class='phase'>Run <small>from line 1, pen on the line that's running</small></div>",
+        step(3, f"<b>On a marked line, ask first.</b> {q('?')} Is everything it reads there: the variable has "
+                f"a value, the index has a cell, the key exists, an INPUT value is left? "
+                f"{q('!')} Is what it does allowed for these values? A no is an error, see 8."),
+        step(4, "<b>Storing a value:</b> slash the variable's old value and write the new one to its right. "
+                "Never erase. A list or dict gets one item per cell (cell number = index). "
+                "A second name for the same object: write <code>→ name</code>."),
+        step(5, "<b>input():</b> take the first INPUT value that isn't struck, strike it, and copy the prompt "
+                "and the value onto the next OUT line."),
+        step(6, "<b>Loops and ifs:</b> in <i>laps · tests</i> add a tally for every lap and T or F for every "
+                "test. For loops: write the items there and strike each one as it's used."),
+        step(7, "<b>Calls:</b> fill the next FRAME box with the function, the call number, the line it came "
+                "from and the parameters. On return, write the value at RETURN, cross the box out and carry "
+                "on at the calling line."),
+        "<div class='phase'>Stop</div>",
+        step(8, "<b>The first error stops the run.</b> Circle it in the ?! column, tick its kind in ERR, "
+                "write the line and why. OUT keeps what was already printed."),
+        step(9, "<b>Never ends:</b> back at the top of a loop, and the last lap slashed nothing in RAM and "
+                "struck nothing in INPUT? Then nothing can change: tick ∞."),
+        "<div class='phase'>After</div>",
+        step(10, "<b>Check your run</b> against the answer key (<code>--sheet key.html</code> draws it as a "
+                 "filled-in sheet):<span class='cmd'>python3 paperpy.py prog.py -i 6 -i bob</span>"),
+    ])
+
+    head = (
+        "<header class='head'><div class='brand'>Paper<b>Py</b></div>"
+        "<div><div class='t1'>Rules</div>"
+        "<div class='t2'>How to use the sheet. Python itself works the way you already know it.</div></div>"
+        "</header>"
+    )
+    return (f"<section class='page rules'>{head}<div class='rbody'>"
+            f"<div class='side'>{sheet_map}{legend}{errs}</div><div class='steps'>{steps}</div>"
+            "</div></section>")
+
+
 # ----------------------------------------------------------------- build
 
 def main():
     import paperpy
 
     example = os.path.join(HERE, "examples", "01_scores.py")
-    p, res = paperpy.prep(example), paperpy.run(example)
+    p, res = paperpy.prep(example, inputs=["6"]), paperpy.run(example, inputs=["6"])
     p.path = res.path = "01_scores.py"
     os.makedirs(os.path.join(HERE, "print"), exist_ok=True)
     pages = [
+        rules(),
         worksheet(),
         worksheet(p, res, note="'best: ' + 9 — str + int",
-                  stamp="WORKED EXAMPLE<small>typed: paperpy --prep · handwritten: the run</small>"),
+                  stamp="WORKED EXAMPLE<small>typed: paperpy --prep -i 6 · handwritten: the run</small>"),
     ]
     target = os.path.join(HERE, "print", "paperpy-kit.html")
     with open(target, "w", encoding="utf-8") as fh:

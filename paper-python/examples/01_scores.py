@@ -5,7 +5,8 @@ def avg(nums):
     return total / len(nums)
 
 scores = [8, 5, 9]
-scores.append(6)
+extra = input("score? ")
+scores.append(int(extra))
 print("avg:", avg(scores))
 label = "best: " + max(scores)
 print(label)

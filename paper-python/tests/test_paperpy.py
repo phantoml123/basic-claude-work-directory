@@ -31,12 +31,14 @@ class Examples(unittest.TestCase):
         return paperpy.run(os.path.join(ROOT, "examples", name), **kw)
 
     def test_scores_type_error(self):
-        res = self.ex("01_scores.py")
-        self.assertEqual((res.error.code, res.error.line), ("!", 10))
-        self.assertEqual(out(res), ["avg: 7.0"])
+        res = self.ex("01_scores.py", inputs=["6"])
+        self.assertEqual((res.error.code, res.error.line), ("!", 11))
+        self.assertEqual(out(res), ["score? 6", "avg: 7.0"])
+        self.assertEqual(ram(res, "extra"), ["'6'"])
+        self.assertEqual(res.inputs_used, 1)
         frame = res.scopes[1]
         self.assertEqual(frame.label, "avg#1")
-        self.assertEqual(frame.call_line, 9)
+        self.assertEqual(frame.call_line, 10)
         self.assertEqual(frame.ret, "7.0")
         self.assertEqual(paperpy.row_history(frame.rows["nums"]), ["→ scores"])
         self.assertEqual(paperpy.row_history(frame.rows["total"]), ["0", "8", "13", "22", "28"])
@@ -146,8 +148,18 @@ class LoopGuard(unittest.TestCase):
         res = run("x = 1\nwhile x: pass\n")
         self.assertEqual(res.error.code, "∞")
 
-    def test_input_falls_back_to_step_limit(self):
+    def test_input_loop_is_proven(self):
         res = run("x = input()\nwhile x:\n    pass\n", inputs=["go"], step_limit=200)
+        self.assertEqual(res.error.code, "∞")
+        self.assertTrue(res.error.proven)
+
+    def test_loop_that_takes_input_is_not_stuck(self):
+        res = run("while input() != 'q':\n    pass\nprint('done')\n", inputs=["a", "a", "q"])
+        self.assertIsNone(res.error)
+        self.assertEqual(res.inputs_used, 3)
+
+    def test_hidden_state_falls_back_to_step_limit(self):
+        res = run("it = iter([1, 1])\nx = 1\nwhile x:\n    pass\n", step_limit=200)
         self.assertEqual(res.error.code, "∞")
         self.assertFalse(res.error.proven)
 
@@ -183,25 +195,35 @@ class RamNotation(unittest.TestCase):
         self.assertEqual(out(res), ["hi 5 7.0 True None ['a', 1]", "ab", ""])
 
     def test_input_answers(self):
-        res = run("n = input('n? ')\nprint(int(n) * 2)\n", inputs=["21"])
+        res = run("n = input('n? ')\nprint(int(n) * 2)\n", inputs=["21", "unused"])
         self.assertEqual(out(res), ["n? 21", "42"])
+        self.assertEqual((res.inputs, res.inputs_used), (["21", "unused"], 1))
+
+    def test_running_out_of_input_is_not_there(self):
+        res = run("a = input()\nb = input()\n", inputs=["1"])
+        self.assertEqual((res.error.code, res.error.line), ("?", 2))
 
 
 class Prep(unittest.TestCase):
     """The parts paperpy fills in before you run anything."""
 
     def test_scores(self):
-        p = paperpy.prep(os.path.join(ROOT, "examples", "01_scores.py"))
+        p = paperpy.prep(os.path.join(ROOT, "examples", "01_scores.py"), inputs=["6"])
         self.assertIsNone(p.error)
-        self.assertEqual(p.names, [("avg", "def L1"), ("scores", None), ("label", None)])
+        self.assertEqual(p.names, [("avg", "def L1"), ("scores", None), ("extra", None), ("label", None)])
         self.assertEqual(p.frames, [("avg", ["nums", "total", "n"])])
         self.assertEqual(p.waits, {2, 3, 4, 5})
         self.assertEqual(p.heads, {1: "def", 3: "laps"})
-        self.assertEqual(p.hints, {3: "?", 4: "?!", 5: "?!", 8: "?!", 9: "?!", 10: "?!", 11: "?"})
+        self.assertEqual(p.hints, {3: "?", 4: "?!", 5: "?!", 8: "?", 9: "?!", 10: "?!", 11: "?!", 12: "?"})
+        self.assertEqual((p.inputs, p.reads_input), (["6"], 1))
 
     def test_lines_that_cannot_fail_get_no_hint(self):
-        p = paperpy.prep("<t>", "x = 5\nprint('hi')\nname = input()\nL = [1, 2]\n")
+        p = paperpy.prep("<t>", "x = 5\nprint('hi')\nL = [1, 2]\n")
         self.assertEqual(p.hints, {})
+
+    def test_input_line_might_run_out(self):
+        p = paperpy.prep("<t>", "name = input('name? ')\nn = int(input())\n")
+        self.assertEqual(p.hints, {1: "?", 2: "?!"})
 
     def test_hint_kinds(self):
         p = paperpy.prep("<t>", "a = b\nc = 1 + 2\nd = e[0]\nf = int('7')\nif g < 3:\n    pass\n")
@@ -225,6 +247,18 @@ class Sheets(unittest.TestCase):
             p, res = paperpy.prep(path), paperpy.run(path)
             for page in (sheets.worksheet(p), sheets.worksheet(p, res)):
                 self.assertIn("class='page sheet'", page, name)
+
+    def test_input_row(self):
+        path = os.path.join(ROOT, "examples", "01_scores.py")
+        p = paperpy.prep(path, inputs=["6", "7"])
+        page = sheets.worksheet(p, paperpy.run(path, inputs=["6", "7"]))
+        self.assertIn("class='used' style='grid-column:span 1'><i>1</i>", page)
+        self.assertIn("<div style='grid-column:span 1'><i>2</i>", page)   # 7 was never taken
+
+    def test_kit_has_rules_page(self):
+        page = sheets.document([sheets.rules(), sheets.worksheet()])
+        self.assertEqual(page.count("class='page "), 2)
+        self.assertIn("Rules", page)
 
     def test_blank_sheet(self):
         page = sheets.document([sheets.worksheet()])
