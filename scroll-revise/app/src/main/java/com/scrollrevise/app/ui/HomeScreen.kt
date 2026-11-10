@@ -1,0 +1,378 @@
+package com.scrollrevise.app.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.scrollrevise.app.AppGraph
+import com.scrollrevise.app.LiveState
+import com.scrollrevise.app.data.stats
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+@Composable
+fun HomeScreen(
+    graph: AppGraph,
+    watcherEnabled: Boolean,
+    onOpenAccessibility: () -> Unit,
+    onOpenAppInfo: () -> Unit,
+    onImport: () -> Unit,
+    onShowCard: () -> Unit,
+    onDeletePack: (String) -> Unit,
+) {
+    graph.observe()
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Palette.Background)
+            .verticalScroll(rememberScrollState())
+            .safeDrawingPadding()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
+            Text("ScrollRevise", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Palette.Text)
+            Text("Little bits of revision between your Shorts.", color = Palette.TextMuted, fontSize = 15.sp)
+        }
+
+        if (!watcherEnabled) SetupCard(onOpenAccessibility, onOpenAppInfo)
+
+        ToggleCard(graph, watcherEnabled)
+        FrequencyCard(graph)
+        SubjectsCard(graph, onImport, onShowCard, onDeletePack)
+        StatsCard(graph)
+        DetectionCard(graph, watcherEnabled)
+
+        Text(
+            "Placeholder content: swap in your own revision by importing a pack (.json). " +
+                "The format is explained in the project's README.",
+            color = Palette.TextMuted,
+            fontSize = 13.sp,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+        )
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
+/**
+ * Redraw the calling composable whenever a setting, stat or pack changes. (Composables that return
+ * a value aren't restartable themselves, so the state read is recorded in the caller.)
+ */
+@Composable
+private fun AppGraph.observe(): AppGraph {
+    settings.version.collectAsState().value
+    return this
+}
+
+@Composable
+private fun Section(
+    title: String? = null,
+    highlight: Color? = null,
+    content: @Composable () -> Unit,
+) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Palette.Surface),
+        border = highlight?.let { BorderStroke(1.5.dp, it) },
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(18.dp)) {
+            if (title != null) {
+                Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Palette.Text)
+                Spacer(Modifier.height(10.dp))
+            }
+            content()
+        }
+    }
+}
+
+@Composable
+private fun SetupCard(onOpenAccessibility: () -> Unit, onOpenAppInfo: () -> Unit) {
+    Section("One-time setup", highlight = Palette.Accent) {
+        Text(
+            "ScrollRevise needs to see when you swipe in YouTube. Open Accessibility settings, " +
+                "find ScrollRevise (sometimes under \"Downloaded apps\" or \"Installed apps\") and switch it on.",
+            color = Palette.Text, fontSize = 15.sp, lineHeight = 21.sp,
+        )
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = onOpenAccessibility, modifier = Modifier.fillMaxWidth()) { Text("Open Accessibility settings") }
+        Spacer(Modifier.height(14.dp))
+        Text(
+            "Switch greyed out, or a \"Restricted setting\" message? Android does that for apps installed " +
+                "from an APK file. Open App info, tap ⋮ (top right) → \"Allow restricted settings\", then try again.",
+            color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 19.sp,
+        )
+        TextButton(onClick = onOpenAppInfo) { Text("Open App info") }
+    }
+}
+
+@Composable
+private fun ToggleCard(graph: AppGraph, watcherEnabled: Boolean) {
+    graph.observe()
+    val s = graph.settings
+    val shorts by LiveState.shortsThisSession.collectAsState()
+    Section(highlight = if (s.enabled && watcherEnabled) Palette.Accent.copy(alpha = 0.5f) else null) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Revision mode", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.Text)
+                Text(
+                    if (s.enabled) "On — cards pop up while you watch Shorts" else "Off — Shorts as normal",
+                    color = if (s.enabled) Palette.Accent else Palette.TextMuted,
+                    fontSize = 14.sp,
+                )
+            }
+            Switch(checked = s.enabled, onCheckedChange = { s.enabled = it })
+        }
+        if (s.enabled && !watcherEnabled) {
+            Spacer(Modifier.height(10.dp))
+            Text("Finish the one-time setup above for this to work.", color = Palette.Wrong, fontSize = 14.sp)
+        } else if (s.enabled) {
+            Spacer(Modifier.height(12.dp))
+            val left = max(1, s.nextCardAfter - s.videosSinceCard)
+            Text(
+                "Shorts counted this session: $shorts  ·  next card in $left",
+                color = Palette.TextMuted, fontSize = 14.sp,
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Tip: add the \"Revision mode\" tile to your Quick Settings to flip this without opening the app.",
+            color = Palette.TextMuted.copy(alpha = 0.8f), fontSize = 12.sp,
+        )
+    }
+}
+
+@Composable
+private fun FrequencyCard(graph: AppGraph) {
+    graph.observe()
+    val s = graph.settings
+    Section("How often") {
+        Text("A card about every ${s.every} videos", color = Palette.Text, fontSize = 15.sp)
+        Slider(
+            value = s.every.toFloat(),
+            onValueChange = { s.every = it.roundToInt() },
+            valueRange = 2f..20f,
+            steps = 17,
+        )
+        Text("Randomness: ± ${s.spread}", color = Palette.Text, fontSize = 15.sp)
+        Slider(
+            value = s.spread.toFloat(),
+            onValueChange = { s.spread = it.roundToInt() },
+            valueRange = 0f..5f,
+            steps = 4,
+        )
+        val lo = max(1, s.every - s.spread)
+        val hi = s.every + s.spread
+        Text(
+            if (lo == hi) "A card after every $lo videos." else "A card after somewhere between $lo and $hi videos.",
+            color = Palette.TextMuted, fontSize = 13.sp,
+        )
+    }
+}
+
+@Composable
+private fun SubjectsCard(
+    graph: AppGraph,
+    onImport: () -> Unit,
+    onShowCard: () -> Unit,
+    onDeletePack: (String) -> Unit,
+) {
+    graph.observe()
+    val s = graph.settings
+    val packs = graph.content.allPacks()
+    val progress = graph.progress.all()
+    var confirmDelete by remember { mutableStateOf<String?>(null) }
+
+    Section("Subjects") {
+        if (packs.isEmpty()) {
+            Text("No subjects yet — import a pack.", color = Palette.TextMuted)
+        }
+        for (pack in packs) {
+            val st = pack.stats(progress)
+            val on = pack.id !in s.disabledPacks
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                Checkbox(
+                    checked = on,
+                    onCheckedChange = { checked ->
+                        s.disabledPacks = if (checked) s.disabledPacks - pack.id else s.disabledPacks + pack.id
+                    },
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(pack.name, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                    if (pack.description.isNotEmpty()) {
+                        Text(
+                            pack.description, color = Palette.TextMuted, fontSize = 13.sp,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    LinearProgressIndicator(
+                        progress = { if (st.total == 0) 0f else st.seen / st.total.toFloat() },
+                        modifier = Modifier.fillMaxWidth().height(5.dp),
+                        color = Palette.Accent,
+                        trackColor = Palette.SurfaceHigh,
+                        drawStopIndicator = {},
+                    )
+                    Text(
+                        "${st.seen}/${st.total} seen · ${st.mastered} mastered" + if (pack.builtIn) " · sample" else "",
+                        color = Palette.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+                if (!pack.builtIn) {
+                    IconButton(onClick = { confirmDelete = pack.id }) {
+                        Icon(Icons.Filled.Delete, contentDescription = "Delete ${pack.name}", tint = Palette.TextMuted)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(onClick = onImport, modifier = Modifier.weight(1f)) { Text("Import pack") }
+            Button(onClick = onShowCard, modifier = Modifier.weight(1f)) { Text("Try a card") }
+        }
+    }
+
+    confirmDelete?.let { id ->
+        val name = packs.firstOrNull { it.id == id }?.name ?: id
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("Delete \"$name\"?") },
+            text = { Text("You can import it again later. Progress on its cards is kept.") },
+            confirmButton = { TextButton(onClick = { onDeletePack(id); confirmDelete = null }) { Text("Delete") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun StatsCard(graph: AppGraph) {
+    graph.observe()
+    val s = graph.settings
+    var confirmReset by remember { mutableStateOf(false) }
+    Section("Your progress") {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Stat("Answered", s.answered.toString(), Modifier.weight(1f))
+            Stat(
+                "Accuracy",
+                if (s.answered == 0) "–" else "${(100f * s.correct / s.answered).roundToInt()}%",
+                Modifier.weight(1f),
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Stat("Streak (best)", "${s.streak} (${s.bestStreak})", Modifier.weight(1f))
+            Stat("Shorts counted", s.totalShorts.toString(), Modifier.weight(1f))
+        }
+        TextButton(onClick = { confirmReset = true }, modifier = Modifier.padding(top = 6.dp)) {
+            Text("Reset progress", color = Palette.TextMuted)
+        }
+    }
+    if (confirmReset) {
+        AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            title = { Text("Reset all progress?") },
+            text = { Text("Every card goes back to unseen and your stats are cleared. This can't be undone.") },
+            confirmButton = {
+                TextButton(onClick = { graph.resetProgress(); confirmReset = false }) { Text("Reset", color = Palette.Wrong) }
+            },
+            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .background(Palette.SurfaceHigh, RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Text(value, color = Palette.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = Palette.TextMuted, fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun DetectionCard(graph: AppGraph, watcherEnabled: Boolean) {
+    graph.observe()
+    val s = graph.settings
+    val connected by LiveState.serviceConnected.collectAsState()
+    val last by LiveState.lastScroll.collectAsState()
+    Section("Detection") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(9.dp).background(
+                    if (watcherEnabled && connected) Palette.Accent else Palette.Wrong, CircleShape
+                )
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                when {
+                    watcherEnabled && connected -> "Shorts counter is running"
+                    watcherEnabled -> "Shorts counter is switched on (waiting for Android to start it)"
+                    else -> "Shorts counter is off — see setup above"
+                },
+                color = Palette.Text, fontSize = 14.sp,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Lenient detection", color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text(
+                    "Count any full-screen swipe in YouTube. Turn on if your Shorts aren't being counted " +
+                        "(YouTube updates can rename things).",
+                    color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Switch(checked = s.lenientDetection, onCheckedChange = { s.lenientDetection = it })
+        }
+        if (last != null) {
+            Spacer(Modifier.height(10.dp))
+            Text("Last scroll seen: $last", color = Palette.TextMuted, fontSize = 12.sp)
+        }
+    }
+}

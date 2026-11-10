@@ -1,0 +1,146 @@
+package com.scrollrevise.app.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** User settings plus a few counters. Everything lives in SharedPreferences on the phone. */
+class Settings(private val prefs: SharedPreferences) {
+
+    private val _version = MutableStateFlow(0)
+    /** Bumped on every change so the UI can redraw (also when the Quick Settings tile flips the switch). */
+    val version: StateFlow<Int> = _version
+
+    private fun edit(block: SharedPreferences.Editor.() -> Unit) {
+        prefs.edit().apply(block).apply()
+        _version.value++
+    }
+
+    /** Ask the UI to redraw (e.g. after progress or packs changed). */
+    fun touch() {
+        _version.value++
+    }
+
+    var enabled: Boolean
+        get() = prefs.getBoolean("enabled", false)
+        set(v) = edit { putBoolean("enabled", v) }
+
+    /** Show a card about every N videos... */
+    var every: Int
+        get() = prefs.getInt("every", 5)
+        set(v) = edit { putInt("every", v); putInt("nextCardAfter", -1) }
+
+    /** ...give or take this many. */
+    var spread: Int
+        get() = prefs.getInt("spread", 2)
+        set(v) = edit { putInt("spread", v); putInt("nextCardAfter", -1) }
+
+    /** Count any full-screen vertical swipe in YouTube, not just ones we can confirm are Shorts. */
+    var lenientDetection: Boolean
+        get() = prefs.getBoolean("lenient", false)
+        set(v) = edit { putBoolean("lenient", v) }
+
+    var disabledPacks: Set<String>
+        get() = prefs.getStringSet("disabledPacks", emptySet())!!.toSet()
+        set(v) = edit { putStringSet("disabledPacks", v) }
+
+    var hasImportedBefore: Boolean
+        get() = prefs.getBoolean("hasImported", false)
+        set(v) = edit { putBoolean("hasImported", v) }
+
+    // --- Card timing -------------------------------------------------------------------------
+
+    var videosSinceCard: Int
+        get() = prefs.getInt("videosSinceCard", 0)
+        set(v) = edit { putInt("videosSinceCard", v) }
+
+    /** Videos between the last card and the next one; rolled at random each time. */
+    var nextCardAfter: Int
+        get() = prefs.getInt("nextCardAfter", -1).let { if (it > 0) it else CardFrequency.nextGap(every, spread).also { n -> nextCardAfter = n } }
+        set(v) = edit { putInt("nextCardAfter", v) }
+
+    var totalShorts: Long
+        get() = prefs.getLong("totalShorts", 0)
+        set(v) = edit { putLong("totalShorts", v) }
+
+    /** Last card shown, so the same one doesn't come up twice in a row. */
+    var lastShownId: String?
+        get() = prefs.getString("lastShownId", null)
+        set(v) = edit { putString("lastShownId", v) }
+
+    /** A question that was shown but not answered yet (it comes back next time). */
+    var pendingId: String?
+        get() = prefs.getString("pendingId", null)
+        set(v) = edit { putString("pendingId", v) }
+
+    // --- Stats -------------------------------------------------------------------------------
+
+    val answered: Int get() = prefs.getInt("answered", 0)
+    val correct: Int get() = prefs.getInt("correct", 0)
+    val streak: Int get() = prefs.getInt("streak", 0)
+    val bestStreak: Int get() = prefs.getInt("bestStreak", 0)
+
+    fun recordAnswer(isCorrect: Boolean) {
+        val newStreak = if (isCorrect) streak + 1 else 0
+        edit {
+            putInt("answered", answered + 1)
+            putInt("correct", correct + if (isCorrect) 1 else 0)
+            putInt("streak", newStreak)
+            putInt("bestStreak", maxOf(bestStreak, newStreak))
+        }
+    }
+
+    fun resetStats() = edit {
+        remove("answered"); remove("correct"); remove("streak"); remove("bestStreak")
+        remove("lastShownId"); remove("pendingId")
+    }
+}
+
+/** Spaced-repetition state for every card, stored as one small JSON blob. */
+class ProgressStore(context: Context) {
+    private val prefs = context.getSharedPreferences("progress", Context.MODE_PRIVATE)
+    private var cache: MutableMap<String, CardProgress>? = null
+
+    fun all(): Map<String, CardProgress> = load()
+
+    operator fun get(id: String): CardProgress = load()[id] ?: CardProgress()
+
+    fun update(id: String, transform: (CardProgress) -> CardProgress) {
+        val map = load()
+        map[id] = transform(map[id] ?: CardProgress())
+        save(map)
+    }
+
+    fun clear() {
+        cache = mutableMapOf()
+        prefs.edit().clear().apply()
+    }
+
+    private fun load(): MutableMap<String, CardProgress> {
+        cache?.let { return it }
+        val map = HashMap<String, CardProgress>()
+        runCatching {
+            val obj = JSONObject(prefs.getString("json", "{}")!!)
+            for (key in obj.keys()) {
+                val a = obj.getJSONArray(key)
+                map[key] = CardProgress(
+                    box = a.getInt(0), dueAt = a.getLong(1), correct = a.getInt(2),
+                    wrong = a.getInt(3), lastShownAt = a.getLong(4),
+                )
+            }
+        }
+        cache = map
+        return map
+    }
+
+    private fun save(map: Map<String, CardProgress>) {
+        val obj = JSONObject()
+        for ((k, p) in map) {
+            obj.put(k, JSONArray().put(p.box).put(p.dueAt).put(p.correct).put(p.wrong).put(p.lastShownAt))
+        }
+        prefs.edit().putString("json", obj.toString()).apply()
+    }
+}

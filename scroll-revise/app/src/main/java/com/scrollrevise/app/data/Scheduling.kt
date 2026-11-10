@@ -1,0 +1,115 @@
+package com.scrollrevise.app.data
+
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.random.Random
+
+/** What the app remembers about one card. box 0 = not met yet. */
+data class CardProgress(
+    val box: Int = 0,
+    val dueAt: Long = 0L,
+    val correct: Int = 0,
+    val wrong: Int = 0,
+    val lastShownAt: Long = 0L,
+) {
+    val seen: Boolean get() = box > 0
+}
+
+/**
+ * Simple Leitner-box spaced repetition: get a question right and it moves up a box and comes back
+ * later; get it wrong and it drops to box 1 and comes back in a few minutes.
+ */
+object Leitner {
+    private const val MINUTE = 60_000L
+    private const val HOUR = 60 * MINUTE
+    private const val DAY = 24 * HOUR
+
+    const val MAX_BOX = 6
+    const val MASTERED_BOX = 4
+
+    /** How long until a question in box N is due again. */
+    val INTERVALS = longArrayOf(0, 10 * MINUTE, 1 * HOUR, 8 * HOUR, 1 * DAY, 3 * DAY, 7 * DAY)
+    const val RETRY_AFTER_WRONG = 3 * MINUTE
+
+    fun answered(p: CardProgress, correct: Boolean, now: Long): CardProgress =
+        if (correct) {
+            val box = min(p.box + 1, MAX_BOX)
+            p.copy(box = box, dueAt = now + INTERVALS[box], correct = p.correct + 1, lastShownAt = now)
+        } else {
+            p.copy(box = 1, dueAt = now + RETRY_AFTER_WRONG, wrong = p.wrong + 1, lastShownAt = now)
+        }
+
+    fun infoSeen(p: CardProgress, now: Long): CardProgress =
+        p.copy(box = max(p.box, 1), dueAt = now + DAY, lastShownAt = now)
+}
+
+/**
+ * Picks the next card. Order of preference:
+ *  1. a question you dodged last time (pressed Home instead of answering),
+ *  2. a mix of questions that are due for review and brand-new cards (in pack order, so info comes
+ *     before the questions about it and knowledge builds up),
+ *  3. once everything has been seen and nothing is due: the question closest to being due, or now
+ *     and then an info card as a refresher.
+ */
+class Scheduler(
+    private val random: Random = Random.Default,
+    private val reviewChance: Double = 0.5,
+    private val refresherChance: Double = 0.25,
+) {
+    fun pick(
+        packs: List<Pack>,
+        progress: Map<String, CardProgress>,
+        now: Long,
+        lastShownId: String? = null,
+        pendingId: String? = null,
+    ): Card? {
+        val all = packs.flatMap { it.cards }
+        if (all.isEmpty()) return null
+        fun p(c: Card) = progress[c.id] ?: CardProgress()
+
+        if (pendingId != null) all.firstOrNull { it.id == pendingId }?.let { return it }
+
+        val due = all.asSequence()
+            .filterIsInstance<QuestionCard>()
+            .filter { it.id != lastShownId && p(it).seen && p(it).dueAt <= now }
+            .sortedBy { p(it).dueAt }
+            .toList()
+
+        val nextNewPerPack = packs.mapNotNull { pack -> pack.cards.firstOrNull { !p(it).seen && it.id != lastShownId } }
+        val nextNew = if (nextNewPerPack.isEmpty()) null else nextNewPerPack[random.nextInt(nextNewPerPack.size)]
+
+        if (due.isNotEmpty() && (nextNew == null || random.nextDouble() < reviewChance)) return due.first()
+        if (nextNew != null) return nextNew
+
+        // Everything has been met and nothing is due yet: keep practising.
+        val candidates = all.filter { it.id != lastShownId }.ifEmpty { all }
+        val infos = candidates.filterIsInstance<InfoCard>()
+        val questions = candidates.filterIsInstance<QuestionCard>()
+        if (infos.isNotEmpty() && (questions.isEmpty() || random.nextDouble() < refresherChance)) {
+            return infos.minBy { p(it).lastShownAt }
+        }
+        return questions.minBy { p(it).dueAt }
+    }
+}
+
+object CardFrequency {
+    /** How many videos until the next card: [every] ± [spread], never less than 1. */
+    fun nextGap(every: Int, spread: Int, random: Random = Random.Default): Int {
+        val s = max(0, spread)
+        return max(1, every + random.nextInt(-s, s + 1))
+    }
+}
+
+/** Per-pack progress shown on the home screen. */
+data class PackStats(val total: Int, val seen: Int, val mastered: Int)
+
+fun Pack.stats(progress: Map<String, CardProgress>): PackStats {
+    var seen = 0
+    var mastered = 0
+    for (c in cards) {
+        val p = progress[c.id] ?: continue
+        if (p.seen) seen++
+        if (c is QuestionCard && p.box >= Leitner.MASTERED_BOX) mastered++
+    }
+    return PackStats(cards.size, seen, mastered)
+}

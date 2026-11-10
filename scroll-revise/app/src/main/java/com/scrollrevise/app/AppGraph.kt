@@ -1,0 +1,89 @@
+package com.scrollrevise.app
+
+import android.annotation.SuppressLint
+import android.content.Context
+import com.scrollrevise.app.data.Card
+import com.scrollrevise.app.data.CardFrequency
+import com.scrollrevise.app.data.ContentRepository
+import com.scrollrevise.app.data.InfoCard
+import com.scrollrevise.app.data.Leitner
+import com.scrollrevise.app.data.Pack
+import com.scrollrevise.app.data.ProgressStore
+import com.scrollrevise.app.data.QuestionCard
+import com.scrollrevise.app.data.Scheduler
+import com.scrollrevise.app.data.Settings
+import kotlinx.coroutines.flow.MutableStateFlow
+
+/** Holds the app's shared objects. Everything runs on the main thread, so no locking needed. */
+class AppGraph private constructor(context: Context) {
+    val settings = Settings(context.getSharedPreferences("settings", Context.MODE_PRIVATE))
+    val progress = ProgressStore(context)
+    val content = ContentRepository(context)
+    private val scheduler = Scheduler()
+
+    fun activePacks(): List<Pack> {
+        val disabled = settings.disabledPacks
+        return content.allPacks().filter { it.id !in disabled }
+    }
+
+    fun hasActiveCards(): Boolean = activePacks().any { it.cards.isNotEmpty() }
+
+    fun packFor(card: Card): Pack? = content.allPacks().firstOrNull { it.id == card.packId }
+
+    /** Chooses the next card and remembers it (questions stay "pending" until answered). */
+    fun pickCard(now: Long = System.currentTimeMillis()): Card? {
+        val card = scheduler.pick(activePacks(), progress.all(), now, settings.lastShownId, settings.pendingId)
+            ?: return null
+        settings.lastShownId = card.id
+        settings.pendingId = if (card is QuestionCard) card.id else null
+        if (card is InfoCard) progress.update(card.id) { Leitner.infoSeen(it, now) }
+        return card
+    }
+
+    fun findCard(id: String): Card? = content.allPacks().asSequence().flatMap { it.cards }.firstOrNull { it.id == id }
+
+    fun recordAnswer(card: QuestionCard, correct: Boolean, now: Long = System.currentTimeMillis()) {
+        progress.update(card.id) { Leitner.answered(it, correct, now) }
+        settings.recordAnswer(correct)
+        if (settings.pendingId == card.id) settings.pendingId = null
+    }
+
+    /** Called by the watcher for each new Short. Returns true when it's time for a card. */
+    fun onShortWatched(): Boolean {
+        LiveState.shortsThisSession.value++
+        settings.totalShorts = settings.totalShorts + 1
+        val seen = settings.videosSinceCard + 1
+        val target = settings.nextCardAfter
+        return if (seen >= target && hasActiveCards()) {
+            settings.videosSinceCard = 0
+            settings.nextCardAfter = CardFrequency.nextGap(settings.every, settings.spread)
+            true
+        } else {
+            settings.videosSinceCard = seen
+            false
+        }
+    }
+
+    fun resetProgress() {
+        progress.clear()
+        settings.resetStats()
+    }
+
+    companion object {
+        @SuppressLint("StaticFieldLeak") // application context only
+        @Volatile private var instance: AppGraph? = null
+
+        fun get(context: Context): AppGraph =
+            instance ?: synchronized(this) {
+                instance ?: AppGraph(context.applicationContext).also { instance = it }
+            }
+    }
+}
+
+/** Live, in-memory status shared between the watcher service and the home screen. */
+object LiveState {
+    val serviceConnected = MutableStateFlow(false)
+    val shortsThisSession = MutableStateFlow(0)
+    /** Human-readable note about the most recent scroll the watcher saw (for troubleshooting). */
+    val lastScroll = MutableStateFlow<String?>(null)
+}
