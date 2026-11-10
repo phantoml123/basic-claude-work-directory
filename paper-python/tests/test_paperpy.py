@@ -32,13 +32,13 @@ class Examples(unittest.TestCase):
 
     def test_scores_type_error(self):
         res = self.ex("01_scores.py")
-        self.assertEqual((res.error.code, res.error.line), ("T", 10))
+        self.assertEqual((res.error.code, res.error.line), ("!", 10))
         self.assertEqual(out(res), ["avg: 7.0"])
         frame = res.scopes[1]
         self.assertEqual(frame.label, "avg#1")
         self.assertEqual(frame.call_line, 9)
         self.assertEqual(frame.ret, "7.0")
-        self.assertEqual(paperpy.row_history(frame.rows["nums"]), ["@scores"])
+        self.assertEqual(paperpy.row_history(frame.rows["nums"]), ["→ scores"])
         self.assertEqual(paperpy.row_history(frame.rows["total"]), ["0", "8", "13", "22", "28"])
         self.assertEqual(res.marks[3], ["8", "5", "9", "6"])
 
@@ -55,12 +55,12 @@ class Examples(unittest.TestCase):
     def test_colon_syntax(self):
         res = self.ex("04_colon.py")
         self.assertFalse(res.compiled)
-        self.assertEqual((res.error.code, res.error.line, res.error.bicep), ("S", 2, "C"))
+        self.assertEqual((res.error.code, res.error.line), ("S", 2))
         self.assertEqual(res.out, [])
 
     def test_typo_name(self):
         res = self.ex("05_typo.py")
-        self.assertEqual((res.error.code, res.error.line), ("N", 5))
+        self.assertEqual((res.error.code, res.error.line), ("?", 5))
         self.assertEqual(out(res), ["cost 12"])
 
     def test_fizz_marks(self):
@@ -71,26 +71,19 @@ class Examples(unittest.TestCase):
 
     def test_alias(self):
         res = self.ex("07_alias.py")
-        self.assertEqual(ram(res, "b"), ["@a"])
+        self.assertEqual(ram(res, "b"), ["→ a"])
         self.assertEqual(ram(res, "a"), ["[1, 2]", "[1, 2, 3]"])
         self.assertEqual(ram(res, "c")[-1], "[99, 2, 3]")
-        self.assertEqual((res.error.code, res.error.line), ("X", 7))
+        self.assertEqual((res.error.code, res.error.line), ("?", 7))
 
 
-class Pass1(unittest.TestCase):
-    def letter(self, src):
-        res = run(src)
-        self.assertFalse(res.compiled)
-        return res.error.code, res.error.bicep
-
-    def test_bicep_letters(self):
-        self.assertEqual(self.letter("x = (1, 2\n"), ("S", "B"))
-        self.assertEqual(self.letter("x = 'abc\n"), ("S", "B"))
-        self.assertEqual(self.letter("if True:\nprint(1)\n"), ("I", "I"))
-        self.assertEqual(self.letter("while x < 3\n    x = 1\n"), ("S", "C"))
-        self.assertEqual(self.letter("if x = 3:\n    pass\n"), ("S", "E"))
-        self.assertEqual(self.letter("3 = x\n"), ("S", "E"))
-        self.assertEqual(self.letter("print 'hi'\n"), ("S", "P"))
+class Syntax(unittest.TestCase):
+    def test_all_syntax_errors_are_S(self):
+        for src in ["x = (1, 2\n", "if True:\nprint(1)\n", "while x < 3\n    x = 1\n",
+                    "if x = 3:\n    pass\n", "print 'hi'\n", "break\n"]:
+            res = run(src)
+            self.assertFalse(res.compiled, src)
+            self.assertEqual(res.error.code, "S", src)
 
     def test_syntax_error_anywhere_means_no_output(self):
         res = run("print('first')\nprint('second'\n")
@@ -102,17 +95,22 @@ class Gates(unittest.TestCase):
         return run(src).error.code
 
     def test_codes(self):
-        self.assertEqual(self.code("print(5 / 0)"), "Z")
-        self.assertEqual(self.code("d = {}\nd['k']"), "K")
-        self.assertEqual(self.code("int('3.5')"), "V")
-        self.assertEqual(self.code("'abc'.append(1)"), "A")
-        self.assertEqual(self.code("len(5)"), "T")
-        self.assertEqual(self.code("def f():\n    print(y)\n    y = 1\nf()"), "N")  # UnboundLocalError
+        # ? not there
+        self.assertEqual(self.code("d = {}\nd['k']"), "?")
+        self.assertEqual(self.code("[1][5]"), "?")
+        self.assertEqual(self.code("print(zz)"), "?")
+        self.assertEqual(self.code("def f():\n    print(y)\n    y = 1\nf()"), "?")  # UnboundLocalError
+        self.assertEqual(self.code("import nosuchmodule_xyz"), "?")
+        # ! not allowed
+        self.assertEqual(self.code("print(5 / 0)"), "!")
+        self.assertEqual(self.code("int('3.5')"), "!")
+        self.assertEqual(self.code("'abc'.append(1)"), "!")
+        self.assertEqual(self.code("len(5)"), "!")
 
     def test_output_before_error_is_kept(self):
         res = run("print('a')\nprint(1 + 'b')\nprint('never')")
         self.assertEqual(out(res), ["a"])
-        self.assertEqual((res.error.code, res.error.line), ("T", 2))
+        self.assertEqual((res.error.code, res.error.line), ("!", 2))
 
 
 class LoopGuard(unittest.TestCase):
@@ -159,17 +157,21 @@ class LoopGuard(unittest.TestCase):
 
 
 class RamNotation(unittest.TestCase):
-    def test_values_show_their_type(self):
+    def test_values_written_as_python_shows_them(self):
         res = run("a = 5\nb = 5.0\nc = '5'\nd = True\ne = None\nf = 6 / 2\n")
-        self.assertEqual([ram(res, n)[-1] for n in "abcdef"], ["5", "5.0", "'5'", "T", "Ø", "3.0"])
+        self.assertEqual([ram(res, n)[-1] for n in "abcdef"], ["5", "5.0", "'5'", "True", "None", "3.0"])
 
     def test_function_row(self):
         res = run("x = 1\n\ndef f():\n    return 2\n")
-        self.assertEqual(ram(res, "f"), ["ƒL3"])
+        self.assertEqual(ram(res, "f"), ["def L3"])
+
+    def test_dict_with_colon_in_text(self):
+        res = run("d = {'a:b': 1}\n")
+        self.assertEqual(ram(res, "d"), ["{'a:b': 1}"])
 
     def test_mutator_returns_none(self):
         res = run("L = [3, 1]\nx = L.sort()\n")
-        self.assertEqual(ram(res, "x"), ["Ø"])
+        self.assertEqual(ram(res, "x"), ["None"])
         self.assertEqual(ram(res, "L"), ["[3, 1]", "[1, 3]"])
 
     def test_returned_list_is_not_an_alias(self):
@@ -185,16 +187,60 @@ class RamNotation(unittest.TestCase):
         self.assertEqual(out(res), ["n? 21", "42"])
 
 
+class Prep(unittest.TestCase):
+    """The parts paperpy fills in before you run anything."""
+
+    def test_scores(self):
+        p = paperpy.prep(os.path.join(ROOT, "examples", "01_scores.py"))
+        self.assertIsNone(p.error)
+        self.assertEqual(p.names, [("avg", "def L1"), ("scores", None), ("label", None)])
+        self.assertEqual(p.frames, [("avg", ["nums", "total", "n"])])
+        self.assertEqual(p.waits, {2, 3, 4, 5})
+        self.assertEqual(p.heads, {1: "def", 3: "laps"})
+        self.assertEqual(p.hints, {3: "?", 4: "?!", 5: "?!", 8: "?!", 9: "?!", 10: "?!", 11: "?"})
+
+    def test_lines_that_cannot_fail_get_no_hint(self):
+        p = paperpy.prep("<t>", "x = 5\nprint('hi')\nname = input()\nL = [1, 2]\n")
+        self.assertEqual(p.hints, {})
+
+    def test_hint_kinds(self):
+        p = paperpy.prep("<t>", "a = b\nc = 1 + 2\nd = e[0]\nf = int('7')\nif g < 3:\n    pass\n")
+        self.assertEqual(p.hints, {1: "?", 2: "!", 3: "?", 4: "!", 5: "?!"})
+
+    def test_names_in_order_with_fixed_values(self):
+        p = paperpy.prep("<t>", "import math\nfor i in range(3):\n    total = i\n"
+                         "def f(a, *rest):\n    global g\n    g = 1\n    loc = a\n")
+        self.assertEqual(p.names, [("math", "module math"), ("i", None), ("total", None), ("f", "def L4")])
+        self.assertEqual(p.frames, [("f", ["a", "rest", "loc"])])
+
+    def test_syntax_error(self):
+        p = paperpy.prep(os.path.join(ROOT, "examples", "04_colon.py"))
+        self.assertEqual((p.error.code, p.error.line), ("S", 2))
+
+
 class Sheets(unittest.TestCase):
     def test_every_example_renders(self):
         for name in sorted(os.listdir(os.path.join(ROOT, "examples"))):
-            res = paperpy.run(os.path.join(ROOT, "examples", name))
-            page = sheets.document([sheets.worksheet(res)])
-            self.assertIn("class='page sheet'", page, name)
+            path = os.path.join(ROOT, "examples", name)
+            p, res = paperpy.prep(path), paperpy.run(path)
+            for page in (sheets.worksheet(p), sheets.worksheet(p, res)):
+                self.assertIn("class='page sheet'", page, name)
 
-    def test_kit_pages(self):
-        page = sheets.document([sheets.card(), sheets.worksheet()])
-        self.assertEqual(page.count("class='page "), 2)
+    def test_blank_sheet(self):
+        page = sheets.document([sheets.worksheet()])
+        self.assertEqual(page.count("class='page "), 1)
+
+    def test_cli_prep_writes_sheet(self):
+        import contextlib
+        import io
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            target = os.path.join(tmp, "s.html")
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = paperpy.main([os.path.join(ROOT, "examples", "02_countdown.py"), "--prep", target])
+            self.assertEqual(code, 0)
+            with open(target, encoding="utf-8") as fh:
+                self.assertIn("while n &gt; 0:", fh.read())
 
 
 if __name__ == "__main__":

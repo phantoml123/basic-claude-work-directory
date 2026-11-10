@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
 """
-PaperPy answer key.
+PaperPy helper: does the boring parts of running Python on paper for you.
 
-Runs a Python program the same way the PaperPy paper system does --
-PASS 1 (compile: the BICEP scan) and PASS 2 (run: RAM, OUT, FRAMES and the
-NAME -> TYPE -> VALUE gates) -- and prints what your paper sheet should say,
-so you can check a run you did by hand.
-
-    python3 paperpy.py program.py                 # RAM / FRAMES / OUT / ERR
-    python3 paperpy.py program.py --trace         # + every write, in order
-    python3 paperpy.py program.py --sheet key.html  # filled-in worksheet page
+    python3 paperpy.py program.py --prep          # ready-to-run sheet: code copied,
+                                                  #   checked, names listed, ?/! hints
+    python3 paperpy.py program.py                 # answer key: what your sheet should say
+    python3 paperpy.py program.py --sheet key.html  # answer key as a filled-in sheet
+    python3 paperpy.py program.py --trace         # answer key + every write, in order
     python3 paperpy.py program.py -i 5 -i bob     # answers for input() calls
 
 Only the standard library is needed (Python 3.10+).
@@ -27,63 +24,29 @@ from dataclasses import dataclass, field
 
 # ---------------------------------------------------------------- error codes
 
-# One capital letter per error, written circled on paper: (T) at L10.
-ERROR_CODES = {
-    "IndentationError": "I",
-    "SyntaxError": "S",
-    "UnboundLocalError": "N",
-    "NameError": "N",
-    "TypeError": "T",
-    "AttributeError": "A",
-    "ZeroDivisionError": "Z",
-    "IndexError": "X",
-    "KeyError": "K",
-    "ValueError": "V",
-    "RecursionError": "∞",
-}
+# Every error is one of four kinds, written circled on paper with its line: (!) L10
+#   S  can't read it  -- found by the syntax check, before anything runs
+#   ?  not there      -- a name with no value, an index with no cell, a missing key
+#   !  not allowed    -- wrong kinds mixed, / 0, int('x'), a method the value lacks
+#   ∞  never ends     -- a loop lap (or a call) that changes nothing, forever
+MISSING = {"NameError", "IndexError", "KeyError", "ImportError"}   # and their subclasses
 
-CODE_INFO = {  # code -> (name, where it is caught on paper)
-    "S": ("syntax", "PASS 1"),
-    "I": ("indent", "PASS 1"),
-    "N": ("name", "NAME gate"),
-    "T": ("type", "TYPE gate"),
-    "A": ("attribute", "TYPE gate"),
-    "Z": ("zero division", "VALUE gate"),
-    "X": ("index", "VALUE gate"),
-    "K": ("key", "VALUE gate"),
-    "V": ("value", "VALUE gate"),
-    "∞": ("never ends", "LOOP guard"),
-    "?": ("other", "not on the card"),
+CODE_INFO = {  # code -> (what it means, the question that catches it)
+    "S": ("can't read it", "syntax check"),
+    "?": ("not there", "is it there?"),
+    "!": ("not allowed", "is it allowed?"),
+    "∞": ("never ends", "loop check"),
 }
-
-BICEP = {
-    "B": "Brackets and quotes must balance",
-    "I": "Indent: a ':' line is followed by a deeper block; dedent only to an old level",
-    "C": "Colon: if/elif/else/for/while/def/class/try/except/with lines end in ':'",
-    "E": "Equals: '=' only stores into a name; tests use '=='",
-    "P": "Python words: keywords spelled and used right, print(...) has brackets",
-}
-
 
 def error_code(exc_type: type) -> str:
-    for klass in exc_type.__mro__:
-        if klass.__name__ in ERROR_CODES:
-            return ERROR_CODES[klass.__name__]
-    return "?"
+    if issubclass(exc_type, SyntaxError):
+        return "S"
+    if issubclass(exc_type, RecursionError):
+        return "∞"
+    if {k.__name__ for k in exc_type.__mro__} & MISSING:
+        return "?"
+    return "!"
 
-
-def bicep_letter(exc: SyntaxError) -> str:
-    """Which BICEP check a compile error belongs to."""
-    if isinstance(exc, IndentationError):
-        return "I"
-    m = (exc.msg or "").lower()
-    if any(s in m for s in ("never closed", "unmatched", "does not match", "unterminated")):
-        return "B"
-    if "expected ':'" in m:
-        return "C"
-    if "'=='" in m or "cannot assign" in m:
-        return "E"
-    return "P"
 
 
 # ------------------------------------------------------------- paper notation
@@ -93,14 +56,10 @@ MAX_ITEMS = 12
 
 
 def paper(v, home: str | None = None, depth: int = 0) -> str:
-    """A value the way you write it on paper. The value shows its own type:
-    5 int, 5.0 float, '5' str, T/F bool, Ø None, [..] list, ƒL3 function."""
-    if v is None:
-        return "Ø"
-    if v is True:
-        return "T"
-    if v is False:
-        return "F"
+    """A value the way you write it on paper: as Python shows it, shortened
+    where Python's own form is unreadable (functions, modules)."""
+    if v is None or isinstance(v, bool):
+        return repr(v)
     if isinstance(v, (int, float)):
         return repr(v)
     if isinstance(v, str):
@@ -130,12 +89,12 @@ def paper(v, home: str | None = None, depth: int = 0) -> str:
         return f"range({v.start}, {v.stop}{step})"
     if isinstance(v, types.FunctionType):
         if home and v.__code__.co_filename == home and v.__name__ != "<lambda>":
-            return f"ƒL{v.__code__.co_firstlineno}"
-        return f"ƒ{v.__name__}"
+            return f"def L{v.__code__.co_firstlineno}"
+        return f"function {v.__name__}"
     if isinstance(v, (types.BuiltinFunctionType, types.MethodType)):
-        return f"ƒ{getattr(v, '__name__', '?')}"
+        return f"builtin {getattr(v, '__name__', '?')}"
     if isinstance(v, types.ModuleType):
-        return f"⟨{v.__name__}⟩"
+        return f"module {v.__name__}"
     if isinstance(v, type):
         return f"class {v.__name__}"
     return f"<{type(v).__name__}>"
@@ -146,7 +105,7 @@ def snapshot(obj, home) -> tuple:
     if isinstance(obj, list):
         return tuple(paper(x, home, 1) for x in obj)
     if isinstance(obj, dict):
-        return tuple(f"{paper(k, home, 1)}:{paper(x, home, 1)}" for k, x in obj.items())
+        return tuple(f"{paper(k, home, 1)}: {paper(x, home, 1)}" for k, x in obj.items())
     return tuple(sorted(paper(x, home, 1) for x in obj))
 
 
@@ -155,7 +114,7 @@ def box_text(obj_type: type, cells: tuple) -> str:
     if obj_type is list:
         return f"[{inner}]"
     if obj_type is dict:
-        return "{" + inner.replace(":", ": ") + "}"
+        return "{" + inner + "}"
     return "{" + inner + "}" if cells else "set()"
 
 
@@ -205,7 +164,7 @@ def guard_allowed(tree: ast.AST) -> bool:
 @dataclass
 class Entry:
     """One thing written in a RAM row."""
-    kind: str               # 'v' value | '@' alias | 'box' list/dict/set (cells)
+    kind: str               # 'v' value | '@' same object as another row | 'box' list/dict/set
     line: int | None
     text: str = ""
     vtype: type | None = None
@@ -253,7 +212,6 @@ class ErrorInfo:
     line: int | None
     kind: str
     msg: str
-    bicep: str | None = None
     col: int | None = None
     proven: bool = True
 
@@ -472,7 +430,7 @@ class Tracer:
             own = self.owners.get(id(val))
             if own and own[0] is val and own[1].status == "active" and not (own[1] is scope and own[2] == name):
                 where = "" if own[1] in (scope, self.ram) else f" ({own[1].label})"
-                return Entry("@", line, f"@{own[2]}{where}", obj=val)
+                return Entry("@", line, f"→ {own[2]}{where}", obj=val)
             entry = Entry("box", line, obj=val, versions=[(line, snapshot(val, self.path))])
             self.owners[id(val)] = (val, scope, name, entry)
             return entry
@@ -536,16 +494,15 @@ def run(path: str, src: str | None = None, inputs: list[str] | None = None,
             src = fh.read()
     res = Result(path=path, lines=src.splitlines())
 
-    # PASS 1 -- Python compiles the whole file before running a single line.
+    # Syntax check -- Python reads the whole file before running a single line.
     try:
         code = compile(src, path, "exec")
     except SyntaxError as e:
-        res.error = ErrorInfo(error_code(type(e)), e.lineno, type(e).__name__, e.msg,
-                              bicep=bicep_letter(e), col=e.offset)
+        res.error = ErrorInfo("S", e.lineno, type(e).__name__, e.msg, col=e.offset)
         return res
     res.compiled = True
 
-    # PASS 2 -- run it.
+    # RUN it.
     tree = ast.parse(src)
     tracer = Tracer(path, scan_headers(tree), step_limit, guard_allowed(tree))
     res.guard = tracer.guard
@@ -583,7 +540,7 @@ def run(path: str, src: str | None = None, inputs: list[str] | None = None,
         msg = str(e) if not isinstance(e, KeyError) else f"key {e} is not in the dict"
         if isinstance(e, RecursionError):
             line = ours[-2] if len(ours) > 1 else line    # the call that keeps recursing
-            msg = "frames never stop stacking (no base case reached)"
+            msg = "frames never stop stacking (no stopping case reached)"
         res.error = ErrorInfo(error_code(type(e)), line, type(e).__name__, msg)
     finally:
         sys.settrace(None)
@@ -595,6 +552,184 @@ def run(path: str, src: str | None = None, inputs: list[str] | None = None,
     if tracer.internal:
         res.note = f"answer-key tracer hiccup (results may be incomplete): {tracer.internal}"
     return res
+
+
+# ------------------------------------------------------------- prep (no running)
+
+SAFE_CALLS = {"print", "str", "repr", "bool", "type", "input"}   # calls that can't fail
+BUILTIN_NAMES = set(dir(builtins))
+
+
+@dataclass
+class Prep:
+    """Everything the computer can fill in before you run a program by hand."""
+    path: str
+    lines: list
+    error: ErrorInfo | None = None
+    hints: dict = field(default_factory=dict)    # line -> '?', '!' or '?!'
+    waits: set = field(default_factory=set)      # lines inside def blocks
+    heads: dict = field(default_factory=dict)    # line -> 'laps' | 'T/F' | 'def'
+    names: list = field(default_factory=list)    # RAM rows: [(name, fixed value or None)]
+    frames: list = field(default_factory=list)   # [(function, [its names, inputs first])]
+
+
+def line_hints(tree: ast.AST) -> dict:
+    """Which question(s) each line needs: '?' it reads something that might not
+    be there, '!' it does something that might not be allowed."""
+    found: dict = {}
+
+    def add(node, mark):
+        found.setdefault(node.lineno, set()).add(mark)
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name):
+            if isinstance(node.ctx, (ast.Load, ast.Del)) and node.id not in BUILTIN_NAMES:
+                add(node, "?")
+        elif isinstance(node, ast.Subscript):
+            add(node, "?")
+        elif isinstance(node, ast.AugAssign):
+            add(node, "!")
+            if isinstance(node.target, ast.Name):
+                add(node, "?")
+        elif isinstance(node, ast.BinOp):
+            add(node, "!")
+        elif isinstance(node, ast.UnaryOp):
+            if not isinstance(node.op, ast.Not) and not isinstance(node.operand, ast.Constant):
+                add(node, "!")
+        elif isinstance(node, ast.Compare):
+            if any(isinstance(op, (ast.Lt, ast.Gt, ast.LtE, ast.GtE, ast.In, ast.NotIn)) for op in node.ops):
+                add(node, "!")
+        elif isinstance(node, ast.Call):
+            if not (isinstance(node.func, ast.Name) and node.func.id in SAFE_CALLS):
+                add(node, "!")
+        elif isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
+            add(node, "!")
+        elif isinstance(node, ast.Assign):
+            if any(isinstance(t, (ast.Tuple, ast.List)) for t in node.targets) \
+                    and not isinstance(node.value, (ast.Tuple, ast.List)):
+                add(node, "!")            # a, b = x  -- x must have exactly 2 items
+    return {ln: "".join(m for m in "?!" if m in marks) for ln, marks in found.items()}
+
+
+def bound_names(body: list) -> list:
+    """Names a block of code stores into, in the order they first appear.
+    Functions, classes and modules come with the value they will have."""
+    found: dict = {}
+
+    def target(t):
+        if isinstance(t, ast.Name):
+            found.setdefault(t.id, None)
+        elif isinstance(t, (ast.Tuple, ast.List)):
+            for elt in t.elts:
+                target(elt)
+        elif isinstance(t, ast.Starred):
+            target(t.value)
+
+    def visit(stmts):
+        for s in stmts:
+            if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                first = min([d.lineno for d in s.decorator_list] + [s.lineno])
+                found.setdefault(s.name, f"def L{first}")
+            elif isinstance(s, ast.ClassDef):
+                found.setdefault(s.name, f"class {s.name}")
+            elif isinstance(s, ast.Import):
+                for a in s.names:
+                    found.setdefault(a.asname or a.name.split(".")[0],
+                                     f"module {a.name if a.asname else a.name.split('.')[0]}")
+            elif isinstance(s, ast.ImportFrom):
+                for a in s.names:
+                    if a.name != "*":
+                        found.setdefault(a.asname or a.name, None)
+            elif isinstance(s, ast.Assign):
+                for t in s.targets:
+                    target(t)
+            elif isinstance(s, (ast.AugAssign, ast.AnnAssign)):
+                target(s.target)
+            elif isinstance(s, (ast.For, ast.AsyncFor)):
+                target(s.target)
+                visit(s.body)
+                visit(s.orelse)
+            elif isinstance(s, (ast.While, ast.If)):
+                visit(s.body)
+                visit(s.orelse)
+            elif isinstance(s, (ast.With, ast.AsyncWith)):
+                for item in s.items:
+                    if item.optional_vars is not None:
+                        target(item.optional_vars)
+                visit(s.body)
+            elif isinstance(s, ast.Try) or type(s).__name__ == "TryStar":
+                visit(s.body)
+                for h in s.handlers:
+                    if h.name:
+                        found.setdefault(h.name, None)
+                    visit(h.body)
+                visit(s.orelse)
+                visit(s.finalbody)
+            elif type(s).__name__ == "Match":
+                for case in s.cases:
+                    visit(case.body)
+
+    visit(body)
+    return list(found.items())
+
+
+def frame_names(fn) -> list[str]:
+    a = fn.args
+    inputs = [x.arg for x in a.posonlyargs + a.args]
+    inputs += [a.vararg.arg] if a.vararg else []
+    inputs += [x.arg for x in a.kwonlyargs] + ([a.kwarg.arg] if a.kwarg else [])
+    shared = {n for node in ast.walk(fn) if isinstance(node, (ast.Global, ast.Nonlocal)) for n in node.names}
+    return inputs + [n for n, _ in bound_names(fn.body) if n not in shared and n not in inputs]
+
+
+def prep(path: str, src: str | None = None) -> Prep:
+    """Do everything that doesn't need running: the syntax check, block marks,
+    RAM names, frame templates and the ?/! hint on every line."""
+    if src is None:
+        with open(path, encoding="utf-8") as fh:
+            src = fh.read()
+    p = Prep(path, src.splitlines())
+    try:
+        compile(src, path, "exec")
+    except SyntaxError as e:
+        p.error = ErrorInfo("S", e.lineno, type(e).__name__, e.msg, col=e.offset)
+        return p
+    tree = ast.parse(src)
+    p.hints = line_hints(tree)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            p.waits.update(range(node.body[0].lineno, node.end_lineno + 1))
+            p.heads[node.lineno] = "def"
+        elif isinstance(node, (ast.For, ast.AsyncFor, ast.While)):
+            p.heads[node.lineno] = "laps"
+        elif isinstance(node, ast.If):
+            p.heads[node.lineno] = "T/F"
+    p.names = bound_names(tree.body)
+    p.frames = [(n.name, frame_names(n)) for n in tree.body
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    return p
+
+
+def render_prep(p: Prep, sheet_path: str) -> str:
+    w = [f"PaperPy prep ─ {p.path}", "═" * 64]
+    if p.error:
+        w.append("SYNTAX       ✗ can't read it ─ fix this before running:")
+        w.extend(describe(p.error, p)[1:])
+        w.append(f"sheet (with the problem marked): {sheet_path}")
+        return "\n".join(w)
+    waits = sorted(p.waits)
+    w.append("SYNTAX       ✓ checked for you")
+    w.append(f"CODE         {len(p.lines)} lines copied"
+             + (f" · {len(waits)} lines shaded: they wait until called" if waits else ""))
+    w.append("RAM          names listed: " + (", ".join(n for n, _ in p.names) or "(none)"))
+    for fn, names in p.frames[:4]:
+        w.append(f"FRAMES       {fn}: {', '.join(names) or '(no names)'}")
+    asks = sum(1 for h in p.hints.values() if h)
+    w.append(f"HINTS        {asks} of {sum(1 for x in p.lines if x.strip())} lines marked "
+             "(? might be missing · ! might not be allowed); the rest can't fail")
+    w.append(f"sheet ready: {sheet_path}  ─ print it, then run the program by hand")
+    w.append(f"check your run afterwards:  python3 paperpy.py {p.path}")
+    return "\n".join(w)
 
 
 # ------------------------------------------------------------- text report
@@ -609,8 +744,8 @@ def squeeze(items: list[str], full: bool, keep: int = 4) -> str:
     return " → ".join(items)
 
 
-def describe(err: ErrorInfo, res: Result) -> list[str]:
-    name, where = CODE_INFO.get(err.code, CODE_INFO["?"])
+def describe(err: ErrorInfo, res) -> list[str]:
+    name, where = CODE_INFO[err.code]
     src = res.lines[err.line - 1].strip() if err.line and err.line <= len(res.lines) else ""
     head = f"ERR  ({err.code}) {name}"
     head += f" at L{err.line}" if err.line else ""
@@ -618,17 +753,14 @@ def describe(err: ErrorInfo, res: Result) -> list[str]:
     out = [head]
     if src:
         out.append(f"     L{err.line}: {src}")
-    if err.code in ("S", "I"):
-        out.append(f"     BICEP check {err.bicep}: {BICEP[err.bicep]}")
+    if err.code == "S":
         out.append(f"     Python says: {err.kind}: {err.msg}")
-        out.append("     PASS 1 failed, so nothing runs: RAM and OUT stay empty.")
+        out.append("     nothing runs: RAM and OUT stay empty")
     elif err.kind == "RecursionError":
-        out.append("     loop guard: every call opens a new frame and none ever returns "
-                   "-- no base case is reached.")
+        out.append("     every call opens a new frame and none ever returns -- no stopping case.")
     elif err.code == "∞":
         if err.proven:
-            out.append("     loop guard: the lap ended with RAM exactly as it started, "
-                       "so the test can never change.")
+            out.append("     the lap ended with RAM exactly as it started, so it repeats forever.")
         else:
             out.append(f"     {err.msg} (not proven: the program reads input or keeps "
                        "hidden state, so check by hand)")
@@ -643,13 +775,13 @@ def render_text(res: Result, trace: bool = False, full: bool = False) -> str:
     w.append(f"PaperPy answer key ─ {res.path}")
     w.append(bar)
     if not res.compiled:
-        w.append("PASS 1 · COMPILE   ✗ BICEP check failed")
+        w.append("SYNTAX       ✗ can't read it")
         w.append("")
         w.extend(describe(res.error, res))
         w.append(bar)
         return "\n".join(w)
-    w.append(f"PASS 1 · COMPILE   ✓ BICEP clean ({len(res.lines)} lines)")
-    w.append(f"PASS 2 · RUN       {res.steps} line steps")
+    w.append(f"SYNTAX       ✓ ok ({len(res.lines)} lines)")
+    w.append(f"RUN          {res.steps} line steps")
 
     def scope_rows(scope: Scope):
         width = max([len(n) for n in scope.rows] + [6])
@@ -696,7 +828,7 @@ def render_text(res: Result, trace: bool = False, full: bool = False) -> str:
 
     if res.marks:
         w.append("")
-        w.append("CODE MARKS  (| = one lap, values = for-loop items, T/F = if tests)")
+        w.append("LAPS · TESTS  (| = one lap, values = for-loop items, T/F = if tests)")
         for line in sorted(res.marks):
             w.append(f"  L{line:<3} {squeeze(res.marks[line], full, keep=6).replace(' → ', ' ')}")
 
@@ -721,23 +853,41 @@ def render_text(res: Result, trace: bool = False, full: bool = False) -> str:
 
 # ------------------------------------------------------------- CLI
 
+def write_sheet(path: str, page: str, title: str):
+    import sheets
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(sheets.document([page], title=title))
+
+
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="PaperPy answer key: what your paper sheet should say.")
-    ap.add_argument("program", help="the .py file you ran on paper")
+    ap = argparse.ArgumentParser(
+        description="PaperPy: prepare a sheet for a program, or check a run you did by hand.")
+    ap.add_argument("program", help="the .py file to run on paper")
+    ap.add_argument("--prep", nargs="?", const="", metavar="FILE.html",
+                    help="write a ready-to-run sheet (code copied, checked, names listed, "
+                         "?/! hints) instead of the answer key")
     ap.add_argument("-i", "--input", action="append", default=[], metavar="VALUE",
                     help="answer for the next input() call (repeat for more)")
     ap.add_argument("--trace", action="store_true", help="also list every RAM write in order")
     ap.add_argument("--full", action="store_true", help="never shorten long histories")
-    ap.add_argument("--sheet", metavar="FILE.html", help="also write a filled-in worksheet page")
-    ap.add_argument("--steps", type=int, default=5000, help="step limit for the loop guard")
+    ap.add_argument("--sheet", metavar="FILE.html", help="also write the answer key as a filled-in sheet")
+    ap.add_argument("--steps", type=int, default=5000, help="step limit for the loop check")
     args = ap.parse_args(argv)
+
+    import sheets
+    p = prep(args.program)
+
+    if args.prep is not None:
+        stem = args.program.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+        target = args.prep or f"{stem}-sheet.html"
+        write_sheet(target, sheets.worksheet(prep=p), "PaperPy sheet")
+        print(render_prep(p, target))
+        return 1 if p.error else 0
 
     res = run(args.program, inputs=args.input, step_limit=args.steps)
     print(render_text(res, trace=args.trace, full=args.full))
     if args.sheet:
-        import sheets
-        with open(args.sheet, "w", encoding="utf-8") as fh:
-            fh.write(sheets.document([sheets.worksheet(res)], title="PaperPy answer key"))
+        write_sheet(args.sheet, sheets.worksheet(prep=p, res=res), "PaperPy answer key")
         print(f"sheet written: {args.sheet}")
     return 1 if res.error else 0
 
