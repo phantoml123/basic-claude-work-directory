@@ -138,7 +138,8 @@ Save the reply as a `.json` file and import it. If the format is wrong, the app 
 
 - Revision mode has to be on: the counter ignores YouTube completely while it's off.
 - In the **Detection** section, check it says *Shorts counter is running*, and that *Heard from YouTube* goes up after you scroll in YouTube. If not, redo the one-time setup. Some phones switch accessibility services off after an update or to save battery. Setting ScrollRevise's battery usage to *Unrestricted* helps.
-- Turn on **Count any swipe in YouTube** (lenient mode). It counts every up/down swipe in the YouTube app, not only ones it can confirm are Shorts.
+- Turn on **Count any swipe in YouTube** (lenient mode). It counts any big up/down swipe in the YouTube app, not only ones it can confirm are Shorts. Leave it off if normal mode works, since lenient mode can also count scrolling in YouTube's home feed.
+- Scrolling comments, the description or any other pop-up panel never counts, in either mode.
 - Turn on **Pop-up when a Short is counted** to see each count happen while you scroll.
 - Still stuck? Open **Detection log**, tap **Copy** and send it to whoever is helping you. It lists each swipe the counter saw and why it did or didn't count it. It only contains layout names and numbers, never text from YouTube.
 

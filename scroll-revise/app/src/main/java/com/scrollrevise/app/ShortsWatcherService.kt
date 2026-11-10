@@ -11,6 +11,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
 import com.scrollrevise.app.detect.DetectionLog
+import com.scrollrevise.app.detect.ShortsViewRules
 import com.scrollrevise.app.detect.SwipeCounter
 import kotlin.math.max
 
@@ -190,57 +191,31 @@ class ShortsWatcherService : AccessibilityService() {
         runCatching { startActivity(intent) }.onFailure { DetectionLog.add("couldn't open the card: ${it.message}") }
     }
 
-    /** Is this scrolling view the Shorts pager? In lenient mode: any up/down swipe in YouTube counts. */
+    /**
+     * Is this scrolling view the Shorts video pager? Comments, description and other panels never
+     * count. In lenient mode any big up/down scroll in YouTube counts, apart from those panels.
+     */
     private fun classify(node: AccessibilityNodeInfo?, lenient: Boolean): Verdict {
         val screenHeight = resources.displayMetrics.heightPixels.coerceAtLeast(1)
         if (node == null) {
-            if (lenient) return Verdict(true, "unnamed view", "", screenHeight / 2)
-            val shorts = rootInActiveWindow?.let(::containsShortsPlayer) == true
-            return Verdict(shorts, "unnamed view", "no Shorts player found on screen", screenHeight)
+            return Verdict(lenient, "unnamed view", "Android didn't say which view scrolled", screenHeight / 2)
         }
 
         val height = Rect().also(node::getBoundsInScreen).height()
         val percent = 100 * height / screenHeight
-        val name = node.viewIdResourceName?.substringAfter(":id/") ?: shortName(node.className)
-        val label = "$name ($percent% of screen height)"
-        val pageHeight = max(height, screenHeight / 2)
+        val ownId = node.viewIdResourceName?.substringAfter(":id/")
+        val label = "${ownId ?: shortName(node.className)} ($percent% of screen height)"
 
-        if (lenient) return Verdict(true, label, "", pageHeight)
-
-        // The pager itself, or one of its parents, has a Shorts-looking name ("reel_recycler" etc.).
-        var n: AccessibilityNodeInfo? = node
+        val ancestors = ArrayList<String>()
+        var parent = node.parent
         var depth = 0
-        while (n != null && depth++ < 6) {
-            val id = n.viewIdResourceName?.lowercase()
-            if (id != null && looksLikeShortsContainer(id)) return Verdict(true, label, "", pageHeight)
-            n = n.parent
+        while (parent != null && depth++ < MAX_PARENTS) {
+            parent.viewIdResourceName?.let { ancestors += it.substringAfter(":id/") }
+            parent = parent.parent
         }
 
-        if (percent < 50) return Verdict(false, label, "small view, not the Shorts player", pageHeight)
-
-        // Otherwise look for the Shorts player's own controls elsewhere on screen.
-        val root = rootInActiveWindow
-        if (root != null && containsShortsPlayer(root)) return Verdict(true, label, "", pageHeight)
-        return Verdict(false, label, "no Shorts player found on screen", pageHeight)
-    }
-
-    private fun looksLikeShortsContainer(id: String): Boolean {
-        val name = id.substringAfter(":id/")
-        return ("reel" in name || "shorts" in name) && "shelf" !in name
-    }
-
-    private fun containsShortsPlayer(root: AccessibilityNodeInfo): Boolean {
-        val queue = ArrayDeque<AccessibilityNodeInfo>()
-        queue.add(root)
-        var visited = 0
-        while (queue.isNotEmpty() && visited < MAX_NODES_TO_SCAN) {
-            val n = queue.removeFirst()
-            visited++
-            val id = n.viewIdResourceName?.substringAfter(":id/")?.lowercase()
-            if (id != null && SHORTS_PLAYER_IDS.any { it in id }) return true
-            for (i in 0 until n.childCount) n.getChild(i)?.let(queue::add)
-        }
-        return false
+        val decision = ShortsViewRules.judge(ownId, ancestors, percent, lenient)
+        return Verdict(decision.counts, label, decision.reason, max(height, screenHeight / 2))
     }
 
     private fun shortName(cls: CharSequence?): String = cls?.toString()?.substringAfterLast('.') ?: "?"
@@ -248,10 +223,7 @@ class ShortsWatcherService : AccessibilityService() {
     private companion object {
         /** How long the pager must be still before we decide where the swipe landed. */
         const val QUIET_MS = 350L
-        const val MAX_NODES_TO_SCAN = 600
-        val SHORTS_PLAYER_IDS = listOf(
-            "reel_recycler", "reel_player", "reel_watch", "reel_time_bar", "reel_progress",
-            "reel_dyn_remix", "reel_like", "reel_comment", "shorts_player",
-        )
+        /** How far up the layout to look for "this is inside the comments panel". */
+        const val MAX_PARENTS = 12
     }
 }

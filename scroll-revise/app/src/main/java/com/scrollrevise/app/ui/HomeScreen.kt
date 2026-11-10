@@ -376,8 +376,8 @@ private fun DetectionCard(graph: AppGraph, watcherEnabled: Boolean, onCopyLog: (
         Spacer(Modifier.height(12.dp))
         SettingSwitch(
             title = "Count any swipe in YouTube",
-            description = "Lenient mode: counts every up/down swipe in the YouTube app, not only ones it can " +
-                "confirm are Shorts. Use this if Shorts aren't being counted.",
+            description = "Lenient mode: counts any big up/down swipe in YouTube, not only ones it can confirm " +
+                "are Shorts. Comments and other panels are still ignored. Only use this if Shorts aren't being counted.",
             checked = s.lenientDetection,
             onChange = { s.lenientDetection = it },
         )
