@@ -56,8 +56,17 @@ class SwipeCounterTest {
         val c = SwipeCounter()
         repeat(5) { c.onScroll(-1, -1, 0, 400) }
         assertEquals(1, c.end())
-        c.onScroll(-1, -1, 0, 300); c.onScroll(-1, -1, 0, -280)
-        assertEquals("dragged and let go", 0, c.end())
+        c.onScroll(-1, -1, 0, 40)
+        assertEquals("a single small nudge", 0, c.end())
+    }
+
+    /** YouTube 21.41 / Android 16 (log from a Galaxy S24 Ultra): moves, then jumps back, net 0. */
+    @Test fun viewThatResetsAfterEachSwipeStillCounts() {
+        val c = SwipeCounter()
+        repeat(5) {
+            c.onScroll(-1, -1, 0, 900); c.onScroll(-1, -1, 0, 1100); c.onScroll(-1, -1, 0, -2000)
+            assertEquals(1, c.end())
+        }
     }
 
     @Test fun noInformationCountsEveryBurst() {
@@ -84,6 +93,14 @@ class SwipeCounterTest {
         assertEquals(0, c.onBurstEnd(page, 10_400))
         c.onScroll(-1, -1, 0, 0)
         assertEquals("next real swipe", 1, c.onBurstEnd(page, 11_500))
+    }
+
+    @Test fun tailEventRightAfterASwipeIsNotASecondSwipe() {
+        val c = SwipeCounter()
+        repeat(3) { c.onScroll(-1, -1, 0, 0) }
+        assertEquals(1, c.onBurstEnd(page, 50_000))
+        c.onScroll(-1, -1, 0, 270)
+        assertEquals(0, c.onBurstEnd(page, 50_300))
     }
 
     @Test fun sidewaysScrollsDontCount() {

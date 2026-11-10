@@ -47,6 +47,8 @@ class ShortsWatcherService : AccessibilityService() {
     private var burstDy = 0
     private var burstHasDelta = false
     private var burstPageHeight = 0
+    private val burstDys = ArrayList<Int>()
+    private var burstStartedAt = 0L
 
     private var contentChanges = 0
     private var lastScreenLine = ""
@@ -106,6 +108,7 @@ class ShortsWatcherService : AccessibilityService() {
                 cachedVerdict = it
             }
 
+        if (burstEvents == 0) burstStartedAt = SystemClock.uptimeMillis()
         burstEvents++
         burstViews[verdict.label] = (burstViews[verdict.label] ?: 0) + 1
 
@@ -117,6 +120,7 @@ class ShortsWatcherService : AccessibilityService() {
             burstDx += dx
             burstDy += dy
             burstHasDelta = true
+            if (burstDys.size < 12) burstDys += dy
         }
 
         if (verdict.counts) {
@@ -143,7 +147,11 @@ class ShortsWatcherService : AccessibilityService() {
         val views = burstViews.entries.take(3).joinToString(", ") { (k, v) -> if (v > 1) "$k ×$v" else k }
         val details = buildString {
             if (burstStartIdx != null) append(" · item $burstStartIdx → $burstEndIdx")
-            if (burstHasDelta) append(" · moved x=$burstDx y=$burstDy")
+            if (burstHasDelta) {
+                append(" · moved x=$burstDx y=$burstDy")
+                if (burstDys.isNotEmpty()) append(" [y: ${burstDys.joinToString(" ")}]")
+            }
+            append(" · ${SystemClock.uptimeMillis() - burstStartedAt - QUIET_MS}ms")
         }
 
         var cardDue = false
@@ -152,7 +160,7 @@ class ShortsWatcherService : AccessibilityService() {
                 cardDue = graph.onShortWatched()
                 "COUNTED #${LiveState.shortsThisSession.value}" + if (cardDue) " → card" else ""
             }
-            burstCountable -> "not counted (same Short, or sideways)"
+            burstCountable -> "not counted (same Short, sideways, or too soon after the last one)"
             else -> "ignored: $burstReason"
         }
         DetectionLog.add("swipe: $views$details → $outcome${contentNote()}")
@@ -175,6 +183,7 @@ class ShortsWatcherService : AccessibilityService() {
         burstDx = 0
         burstDy = 0
         burstHasDelta = false
+        burstDys.clear()
 
         if (cardDue) showCard()
     }
@@ -222,7 +231,7 @@ class ShortsWatcherService : AccessibilityService() {
 
     private companion object {
         /** How long the pager must be still before we decide where the swipe landed. */
-        const val QUIET_MS = 350L
+        const val QUIET_MS = 250L
         /** How far up the layout to look for "this is inside the comments panel". */
         const val MAX_PARENTS = 12
     }
