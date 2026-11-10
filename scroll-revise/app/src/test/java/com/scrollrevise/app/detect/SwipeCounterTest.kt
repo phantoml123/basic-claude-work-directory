@@ -5,11 +5,18 @@ import org.junit.Test
 
 class SwipeCounterTest {
     private val page = 2000
+    private var clock = 0L
+
+    /** Burst ends a couple of seconds after the previous one, like separate real swipes. */
+    private fun SwipeCounter.end(): Int {
+        clock += 2000
+        return onBurstEnd(page, clock)
+    }
 
     /** Simulates one swipe gesture: a series of (from, to) scroll events, then the pause. */
     private fun SwipeCounter.swipe(vararg positions: Pair<Int, Int>): Int {
         for ((f, t) in positions) onScroll(f, t, null, null)
-        return onBurstEnd(page)
+        return end()
     }
 
     @Test fun countsEachSwipeToANewVideo() {
@@ -48,24 +55,43 @@ class SwipeCounterTest {
     @Test fun fallsBackToScrollDistance() {
         val c = SwipeCounter()
         repeat(5) { c.onScroll(-1, -1, 0, 400) }
-        assertEquals(1, c.onBurstEnd(page))
+        assertEquals(1, c.end())
         c.onScroll(-1, -1, 0, 300); c.onScroll(-1, -1, 0, -280)
-        assertEquals("dragged and let go", 0, c.onBurstEnd(page))
+        assertEquals("dragged and let go", 0, c.end())
     }
 
     @Test fun noInformationCountsEveryBurst() {
         val c = SwipeCounter()
         c.onScroll(-1, -1, null, null)
-        assertEquals(1, c.onBurstEnd(page))
-        assertEquals("no scroll since", 0, c.onBurstEnd(page))
+        assertEquals(1, c.end())
+        assertEquals("no scroll since", 0, c.end())
+    }
+
+    /** What YouTube Shorts actually sends on a Galaxy S24 Ultra / Android 16: no positions, 0 distance. */
+    @Test fun zeroDistanceMeansNoInformation() {
+        val c = SwipeCounter()
+        repeat(3) {
+            c.onScroll(-1, -1, 0, 0); c.onScroll(-1, -1, 0, 0); c.onScroll(-1, -1, 0, 0)
+            assertEquals(1, c.end())
+        }
+    }
+
+    @Test fun oneSlowSwipeSplitIntoTwoBurstsCountsOnce() {
+        val c = SwipeCounter()
+        c.onScroll(-1, -1, 0, 0)
+        assertEquals(1, c.onBurstEnd(page, 10_000))
+        c.onScroll(-1, -1, 0, 0)
+        assertEquals(0, c.onBurstEnd(page, 10_400))
+        c.onScroll(-1, -1, 0, 0)
+        assertEquals("next real swipe", 1, c.onBurstEnd(page, 11_500))
     }
 
     @Test fun sidewaysScrollsDontCount() {
         val c = SwipeCounter()
         repeat(4) { c.onScroll(-1, -1, 300, 5) }
-        assertEquals(0, c.onBurstEnd(page))
-        c.onScroll(2, 2, 0, 0); c.onBurstEnd(page)
+        assertEquals(0, c.end())
+        c.onScroll(2, 2, 0, 0); c.end()
         c.onScroll(3, 3, 400, 0)
-        assertEquals("indices change but it moved sideways", 0, c.onBurstEnd(page))
+        assertEquals("indices change but it moved sideways", 0, c.end())
     }
 }

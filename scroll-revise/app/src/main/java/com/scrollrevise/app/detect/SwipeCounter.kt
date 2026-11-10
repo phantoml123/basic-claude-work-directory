@@ -12,7 +12,8 @@ import kotlin.math.abs
  * Three levels of evidence, best first:
  *  - item positions (RecyclerView pagers report the first/last visible item),
  *  - scroll distance (Android 9+ reports how far each scroll moved),
- *  - nothing at all: assume every burst is one swipe.
+ *  - nothing at all: assume every burst is one swipe. (YouTube's Shorts player on Samsung/Android 16
+ *    does this: scroll events with no positions and a distance of 0.)
  */
 class SwipeCounter {
     private var committedIndex: Int? = null
@@ -25,20 +26,24 @@ class SwipeCounter {
     private var netDeltaY = 0
     private var hasDelta = false
 
+    private var lastBlindCountAt = Long.MIN_VALUE / 2
+
     /** @param deltaX/deltaY pixels moved by this event, or null if unknown. */
     fun onScroll(fromIndex: Int, toIndex: Int, deltaX: Int?, deltaY: Int?) {
         burstActive = true
         lastFrom = fromIndex
         lastTo = toIndex
-        if (deltaX != null || deltaY != null) {
-            netDeltaX += deltaX ?: 0
-            netDeltaY += deltaY ?: 0
-            hasDelta = true
-        }
+        netDeltaX += deltaX ?: 0
+        netDeltaY += deltaY ?: 0
+        // Some apps always report 0: that tells us nothing, so only trust deltas once one isn't 0.
+        if ((deltaX ?: 0) != 0 || (deltaY ?: 0) != 0) hasDelta = true
     }
 
-    /** @return how many new videos were reached in this burst (0 or 1). */
-    fun onBurstEnd(pageHeightPx: Int): Int {
+    /**
+     * @param nowMs current time, used so one slow swipe that arrives as two bursts isn't counted twice.
+     * @return how many new videos were reached in this burst (0 or 1).
+     */
+    fun onBurstEnd(pageHeightPx: Int, nowMs: Long): Int {
         if (!burstActive) return 0
         burstActive = false
         val dx = netDeltaX
@@ -72,7 +77,16 @@ class SwipeCounter {
         if (deltaKnown && pageHeightPx > 0) {
             return if (abs(delta) >= pageHeightPx * 0.3) 1 else 0
         }
+
+        // No positions, no distance: every burst is a swipe, unless it came right after the last one.
+        if (nowMs - lastBlindCountAt < MIN_GAP_WITHOUT_INFO_MS) return 0
+        lastBlindCountAt = nowMs
         return 1
+    }
+
+    private companion object {
+        /** Bursts ending closer together than this are treated as one swipe (when we have nothing else to go on). */
+        const val MIN_GAP_WITHOUT_INFO_MS = 600L
     }
 
     /** Forget which video we were on (e.g. after leaving and re-entering Shorts). */

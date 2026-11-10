@@ -6,6 +6,7 @@ import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
@@ -137,7 +138,7 @@ class ShortsWatcherService : AccessibilityService() {
     }
 
     private fun finishBurst() {
-        val newVideos = if (burstCountable) counter.onBurstEnd(burstPageHeight) else 0
+        val newVideos = if (burstCountable) counter.onBurstEnd(burstPageHeight, SystemClock.uptimeMillis()) else 0
         val views = burstViews.entries.take(3).joinToString(", ") { (k, v) -> if (v > 1) "$k ×$v" else k }
         val details = buildString {
             if (burstStartIdx != null) append(" · item $burstStartIdx → $burstEndIdx")
