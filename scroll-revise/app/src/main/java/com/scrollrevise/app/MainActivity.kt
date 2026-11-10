@@ -48,7 +48,9 @@ class MainActivity : ComponentActivity() {
                         open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
                     },
                     onImport = { pickPack.launch(arrayOf("application/json", "text/*", "application/octet-stream")) },
-                    onShowCard = { startActivity(Intent(this, RevisionCardActivity::class.java)) },
+                    onShowCard = {
+                        startActivity(Intent(this, RevisionCardActivity::class.java).putExtra(RevisionCardActivity.EXTRA_PREVIEW, true))
+                    },
                     onDeletePack = { id ->
                         graph.content.deletePack(id)
                         graph.settings.touch()

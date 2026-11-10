@@ -59,7 +59,12 @@ class Settings(private val prefs: SharedPreferences) {
 
     /** Videos between the last card and the next one; rolled at random each time. */
     var nextCardAfter: Int
-        get() = prefs.getInt("nextCardAfter", -1).let { if (it > 0) it else CardFrequency.nextGap(every, spread).also { n -> nextCardAfter = n } }
+        get() {
+            val stored = prefs.getInt("nextCardAfter", -1)
+            if (stored > 0) return stored
+            // Roll quietly (no redraw), since this can be read while the UI is drawing.
+            return CardFrequency.nextGap(every, spread).also { prefs.edit().putInt("nextCardAfter", it).apply() }
+        }
         set(v) = edit { putInt("nextCardAfter", v) }
 
     var totalShorts: Long

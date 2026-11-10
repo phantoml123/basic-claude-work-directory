@@ -70,6 +70,7 @@ class RevisionCardActivity : ComponentActivity() {
                             subject = graph.packFor(current)?.name.orEmpty(),
                             footer = footerText(),
                             backPresses = backPresses,
+                            doneLabel = if (intent.getBooleanExtra(EXTRA_PREVIEW, false)) "Done" else "Back to Shorts",
                             onAnswered = { q, correct ->
                                 graph.recordAnswer(q, correct)
                                 answered = true
@@ -84,6 +85,7 @@ class RevisionCardActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         // Another card was requested while this one was still around (e.g. you pressed Home on it).
         // An unanswered question stays; otherwise move on to a fresh card.
         if (answered) showCard(graph.pickCard())
@@ -110,8 +112,10 @@ class RevisionCardActivity : ComponentActivity() {
         outState.putBoolean(KEY_ANSWERED, answered && card is QuestionCard)
     }
 
-    private companion object {
-        const val KEY_CARD = "cardId"
-        const val KEY_ANSWERED = "answered"
+    companion object {
+        /** Opened from the app's own "Try a card" button rather than from YouTube. */
+        const val EXTRA_PREVIEW = "preview"
+        private const val KEY_CARD = "cardId"
+        private const val KEY_ANSWERED = "answered"
     }
 }

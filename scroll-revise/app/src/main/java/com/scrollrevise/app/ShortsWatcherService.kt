@@ -86,7 +86,8 @@ class ShortsWatcherService : AccessibilityService() {
 
     private fun showCard() {
         val intent = Intent(this, RevisionCardActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            // NO_USER_ACTION: don't tell YouTube "the user left" (that can make it jump into picture-in-picture).
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
         runCatching { startActivity(intent) }
     }
 

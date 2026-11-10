@@ -75,6 +75,7 @@ fun CardScreen(
     backPresses: Int,
     onAnswered: (QuestionCard, Boolean) -> Unit,
     onDone: () -> Unit,
+    doneLabel: String = "Back to Shorts",
 ) {
     // Ignore taps for a moment so the tail end of a swipe can't dismiss the card by accident.
     var armed by remember(card.id) { mutableStateOf(false) }
@@ -96,7 +97,7 @@ fun CardScreen(
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) {
                 when (card) {
                     is InfoCard -> InfoBody(card)
-                    is QuestionCard -> QuestionBody(card, armed, backPresses, onAnswered, onDone)
+                    is QuestionCard -> QuestionBody(card, armed, backPresses, doneLabel, onAnswered, onDone)
                 }
             }
         }
@@ -106,7 +107,12 @@ fun CardScreen(
                 enabled = armed,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 shape = RoundedCornerShape(16.dp),
-            ) { Text("Got it — back to Shorts", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+            ) {
+                Text(
+                    if (doneLabel == "Done") "Got it" else "Got it — back to Shorts",
+                    fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                )
+            }
         }
         Text(
             footer,
@@ -153,6 +159,7 @@ private fun QuestionBody(
     card: QuestionCard,
     armed: Boolean,
     backPresses: Int,
+    doneLabel: String,
     onAnswered: (QuestionCard, Boolean) -> Unit,
     onDone: () -> Unit,
 ) {
@@ -194,7 +201,7 @@ private fun QuestionBody(
     }
 
     AnimatedVisibility(visible = o != null, enter = fadeIn() + slideInVertically { it / 4 }) {
-        if (o != null) Feedback(card, o, onDone)
+        if (o != null) Feedback(card, o, doneLabel, onDone)
     }
 }
 
@@ -294,7 +301,7 @@ private fun NudgeHint(backPresses: Int) {
         for (x in listOf(14f, -12f, 9f, -6f, 3f, 0f)) shake.animateTo(x)
     }
     Text(
-        "Answer to get back to your Shorts",
+        "Answer to carry on",
         color = if (backPresses > 0) Palette.Wrong else Palette.TextMuted.copy(alpha = 0.7f),
         fontSize = 14.sp,
         modifier = Modifier.padding(top = 16.dp).offset(x = shake.value.dp),
@@ -302,7 +309,7 @@ private fun NudgeHint(backPresses: Int) {
 }
 
 @Composable
-private fun Feedback(card: QuestionCard, o: Outcome, onDone: () -> Unit) {
+private fun Feedback(card: QuestionCard, o: Outcome, doneLabel: String, onDone: () -> Unit) {
     Column(Modifier.padding(top = 24.dp)) {
         val headline = when {
             o.correct && o.typo -> "Correct! (check the spelling)"
@@ -333,7 +340,7 @@ private fun Feedback(card: QuestionCard, o: Outcome, onDone: () -> Unit) {
             onClick = onDone,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             shape = RoundedCornerShape(16.dp),
-        ) { Text("Back to Shorts", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+        ) { Text(doneLabel, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
     }
 }
 
