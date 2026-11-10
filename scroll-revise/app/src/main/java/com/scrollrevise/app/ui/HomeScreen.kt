@@ -141,7 +141,8 @@ private fun SetupCard(onOpenAccessibility: () -> Unit, onOpenAppInfo: () -> Unit
         Spacer(Modifier.height(14.dp))
         Text(
             "Switch greyed out, or a \"Restricted setting\" message? Android does that for apps installed " +
-                "from an APK file. Open App info, tap ⋮ (top right) → \"Allow restricted settings\", then try again.",
+                "from an APK file. Try the switch once first and tap OK on that message. Then open App info " +
+                "below: a ⋮ menu appears top right with \"Allow restricted settings\". Tap it, then try the switch again.",
             color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 19.sp,
         )
         TextButton(onClick = onOpenAppInfo) { Text("Open App info") }

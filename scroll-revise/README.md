@@ -33,7 +33,7 @@ Open the APK on your phone. Android will ask you to allow installing apps from t
 
 1. Open **ScrollRevise**.
 2. Tap **Open Accessibility settings**. Find **ScrollRevise** (it may be under *Downloaded apps* or *Installed apps*) and switch it on.
-   - **If the switch is greyed out or you see "Restricted setting":** Android does this for apps installed from an APK. Go back to ScrollRevise and tap **Open App info**. Tap **⋮** in the top right, then **Allow restricted settings**. Then try step 2 again.
+   - **If the switch is greyed out or you see "Restricted setting":** Android does this for apps installed from an APK. Tap the switch once anyway and tap **OK** on the message. The **⋮** menu in App info only appears *after* you've seen that message. Then go back to ScrollRevise and tap **Open App info**. Tap **⋮** in the top right, then **Allow restricted settings**, and confirm with your PIN/fingerprint. Then try step 2 again.
 3. Back in ScrollRevise, turn on **Revision mode**.
 4. Optional: add the **Revision mode** tile to your Quick Settings (pull down the notification shade, tap the pencil/edit button, drag the tile in). Then you can flip it on and off without opening the app.
 
