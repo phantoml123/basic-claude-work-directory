@@ -8,7 +8,9 @@ import kotlin.random.Random
 
 class SchedulerTest {
     private fun info(n: Int) = InfoCard("p/i$n", "p", null, "info $n")
-    private fun q(n: Int) = QuestionCard("p/q$n", "p", "q $n?", emptyList(), -1, listOf("a"), null, false)
+    private fun q(n: Int, pack: String = "p") =
+        QuestionCard("$pack/q$n", pack, "q $n?", emptyList(), -1, listOf("a"), null, false, infoId = "$pack/i$n")
+    private fun info(n: Int, pack: String) = InfoCard("$pack/i$n", pack, null, "info $n")
     private val pack = Pack("p", "P", "", listOf(info(1), q(1), info(2), q(2)), builtIn = true)
     private val now = 1_000_000_000L
 
@@ -82,5 +84,36 @@ class SchedulerTest {
     @Test fun packStats() {
         val progress = mapOf("p/i1" to CardProgress(box = 1), "p/q1" to CardProgress(box = 5), "p/q2" to CardProgress(box = 1))
         assertEquals(PackStats(total = 4, seen = 3, mastered = 1), pack.stats(progress))
+    }
+
+    @Test fun questionsComeStraightAfterTheirFactEvenWithOtherPacksAndReviews() {
+        val a = Pack("a", "A", "", listOf(info(1, "a"), q(1, "a"), q(2, "a").copy(infoId = "a/i1"), info(3, "a")), true)
+        val b = Pack("b", "B", "", listOf(info(1, "b"), q(1, "b")), true)
+        val progress = mutableMapOf(
+            "a/i1" to CardProgress(box = 1, lastShownAt = now - 60_000),
+            "b/i1" to CardProgress(box = 1, lastShownAt = now - 600_000),
+            "b/q1" to CardProgress(box = 1, dueAt = now - 1), // a review that's due
+        )
+        repeat(20) { seed ->
+            val s = Scheduler(Random(seed), reviewChance = 1.0)
+            assertEquals("a/q1", s.pick(listOf(a, b), progress, now, lastShownId = "a/i1")!!.id)
+        }
+        progress["a/q1"] = CardProgress(box = 1, dueAt = now + 600_000)
+        assertEquals("second question on the same fact", "a/q2",
+            Scheduler(Random(1), reviewChance = 1.0).pick(listOf(a, b), progress, now, lastShownId = "a/q1")!!.id)
+    }
+
+    @Test fun factIsShownAgainAfterALongBreak() {
+        val progress = mapOf("p/i1" to CardProgress(box = 1, lastShownAt = now - 3 * 3_600_000L))
+        val s = Scheduler(Random(1))
+        assertEquals("p/i1", s.pick(listOf(pack), progress, now)!!.id)
+        val fresh = mapOf("p/i1" to CardProgress(box = 1, lastShownAt = now - 60_000))
+        assertEquals("p/q1", s.pick(listOf(pack), fresh, now)!!.id)
+    }
+
+    @Test fun neverAsksAQuestionBeforeItsFact() {
+        // Question first in the pack but "about" a later fact: the fact comes first.
+        val odd = Pack("o", "O", "", listOf(q(2, "o"), info(2, "o")), true)
+        assertEquals("o/i2", Scheduler(Random(1)).pick(listOf(odd), emptyMap(), now)!!.id)
     }
 }

@@ -12,6 +12,8 @@ data class InfoCard(
     override val packId: String,
     val title: String?,
     val text: String,
+    /** Optional picture/animated GIF, as "asset:path" or "file:/absolute/path". */
+    val image: String? = null,
 ) : Card()
 
 /**
@@ -28,6 +30,9 @@ data class QuestionCard(
     val explanation: String?,
     /** Turn off typo tolerance (e.g. when "neuron" must not pass for "neutron"). */
     val strict: Boolean,
+    /** The info card this question tests (the nearest one before it, unless the pack says otherwise). */
+    val infoId: String? = null,
+    val image: String? = null,
 ) : Card() {
     val isMultipleChoice: Boolean get() = choices.isNotEmpty()
 

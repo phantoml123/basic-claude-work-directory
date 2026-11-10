@@ -45,11 +45,13 @@ object Leitner {
 
 /**
  * Picks the next card. Order of preference:
- *  1. a question you dodged last time (pressed Home instead of answering),
- *  2. a mix of questions that are due for review and brand-new cards (in pack order, so info comes
- *     before the questions about it and knowledge builds up),
- *  3. once everything has been seen and nothing is due: the question closest to being due, or now
- *     and then an info card as a refresher.
+ *  1. a question you dodged last time (pressed Home instead of answering);
+ *  2. the rest of the topic you're in the middle of: once a fact has been shown, its questions come
+ *     next, before anything else (and if you've been away a while, the fact is shown again first);
+ *  3. a mix of questions that are due for review and starting the next topic (packs are worked
+ *     through in order, so a fact always comes before the questions about it);
+ *  4. once everything has been seen and nothing is due: the question closest to being due, or now
+ *     and then a fact as a refresher.
  */
 class Scheduler(
     private val random: Random = Random.Default,
@@ -65,9 +67,23 @@ class Scheduler(
     ): Card? {
         val all = packs.flatMap { it.cards }
         if (all.isEmpty()) return null
+        val byId = all.associateBy { it.id }
         fun p(c: Card) = progress[c.id] ?: CardProgress()
+        fun infoFor(q: QuestionCard) = q.infoId?.let { byId[it] } as? InfoCard
 
-        if (pendingId != null) all.firstOrNull { it.id == pendingId }?.let { return it }
+        if (pendingId != null) byId[pendingId]?.let { return it }
+
+        // Finish the current topic: a new question whose fact has already been shown.
+        val inProgress = packs.mapNotNull { pack ->
+            val next = pack.cards.firstOrNull { !p(it).seen } as? QuestionCard ?: return@mapNotNull null
+            val info = infoFor(next) ?: return@mapNotNull null
+            if (p(info).seen) next to info else null
+        }.maxByOrNull { (_, info) -> p(info).lastShownAt }
+        if (inProgress != null) {
+            val (question, info) = inProgress
+            val longAgo = now - p(info).lastShownAt > INFO_REFRESH_MS
+            return if (longAgo && info.id != lastShownId) info else question
+        }
 
         val due = all.asSequence()
             .filterIsInstance<QuestionCard>()
@@ -75,7 +91,14 @@ class Scheduler(
             .sortedBy { p(it).dueAt }
             .toList()
 
-        val nextNewPerPack = packs.mapNotNull { pack -> pack.cards.firstOrNull { !p(it).seen && it.id != lastShownId } }
+        // The next topic to start in each pack. If a pack's next card is a question whose fact
+        // hasn't been shown (it points at a later card), show that fact first.
+        val nextNewPerPack = packs.mapNotNull { pack ->
+            when (val next = pack.cards.firstOrNull { !p(it).seen }) {
+                is QuestionCard -> infoFor(next)?.takeIf { !p(it).seen } ?: next
+                else -> next
+            }
+        }
         val nextNew = if (nextNewPerPack.isEmpty()) null else nextNewPerPack[random.nextInt(nextNewPerPack.size)]
 
         if (due.isNotEmpty() && (nextNew == null || random.nextDouble() < reviewChance)) return due.first()
@@ -89,6 +112,11 @@ class Scheduler(
             return infos.minBy { p(it).lastShownAt }
         }
         return questions.minBy { p(it).dueAt }
+    }
+
+    private companion object {
+        /** Come back to a half-finished topic after this long and you get the fact again first. */
+        const val INFO_REFRESH_MS = 60 * 60_000L
     }
 }
 

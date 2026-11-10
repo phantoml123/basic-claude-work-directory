@@ -7,13 +7,17 @@ Switch **Revision mode** on and keep scrolling as normal. Every 5 or so Shorts (
 - **Quick fact.** A short piece of info. Read it, tap **Got it**, and you're back in Shorts.
 - **Question.** You have to answer it before you can go back. Multiple-choice questions are marked straight away. Typed answers are marked too, and small slips in spelling, capitals, "the/a" and number formats don't count against you. You get the right answer and an explanation either way.
 
-Cards come in order, so you see a fact first and get asked about it a bit later. Questions you get wrong come back within a few minutes. Ones you get right come back less and less often (after 10 minutes, then 1 hour, 8 hours, 1 day, 3 days, 7 days). So over time it builds up what you know instead of repeating random facts.
+Each fact comes with a looping animated diagram, and **its questions come straight after it**, before any other topic. If you come back to a half-finished topic much later, you see the fact again first. Get a question wrong and the fact it was about is shown as a reminder. Questions you get wrong come back within a few minutes. Ones you get right come back less and less often (after 10 minutes, then 1 hour, 8 hours, 1 day, 3 days, 7 days). So over time it builds up what you know instead of repeating random facts.
 
 The content in the app right now is **placeholder**: two small sample packs (Biology – Cells, Chemistry – Atoms). You can replace them with your own revision without touching any code. See [Making your own revision packs](#making-your-own-revision-packs).
 
 | Home screen | Quick fact | Question (wrong answer) | Typed answer |
 |---|---|---|---|
 | <img src="docs/1-home.png" width="200"> | <img src="docs/2-info.png" width="200"> | <img src="docs/4-question-wrong.png" width="200"> | <img src="docs/5-typed-correct.png" width="200"> |
+
+One of the diagrams (all 17 are in `app/src/main/assets/packs/images/`):
+
+<img src="app/src/main/assets/packs/images/osmosis.gif" width="420">
 
 ---
 
@@ -53,6 +57,7 @@ A pack is a small JSON text file. Make one, save it on your phone (e.g. in Downl
 
 - The first time you import a pack, the sample packs get switched off. Tick them again if you want them back.
 - If you import a pack with the same `id` again, it **replaces** the old one and keeps your progress. So you can keep adding cards to the same file over time.
+- **With pictures or GIFs:** put the `.json` file and the images in a folder, zip it (on Samsung: My Files → long-press the folder → Compress), and import the `.zip`. In the JSON, point at an image with `"image": "images/osmosis.gif"` (the path inside the zip, next to the `.json`). GIF, PNG, JPG and WebP all work; GIFs animate.
 
 ### Format
 
@@ -98,7 +103,7 @@ A pack is a small JSON text file. Make one, save it on your phone (e.g. in Downl
 | `description` | no | One-liner under the name |
 | `cards` | yes | The cards, **in the order you want them introduced** |
 
-**Info card:** `"type": "info"`, `text` (needed), `title` (optional).
+**Info card:** `"type": "info"`, `text` (needed), `title` (optional), `image` (optional, see above).
 
 **Question card:** `"type": "question"`, `question`, then either:
 
@@ -109,6 +114,8 @@ Optional on any question:
 
 - `explanation`: shown after answering.
 - `strict: true`: turns off spelling tolerance. Use it when a near-miss is a different word, e.g. *neutron* vs *neuron*.
+- `about`: the `id` of the info card this question tests. You normally don't need it: a question is about the nearest info card **before** it. The app never asks a question before showing its info card, and shows that card as a reminder if you get the question wrong.
+- `image`: a picture or GIF shown above the question.
 
 Optional on any card: `id`. If you leave it out, one is made from the card's text. Then editing the text resets that card's progress, but moving cards around doesn't.
 
@@ -121,7 +128,7 @@ Optional on any card: `id`. If you leave it out, one is made from the card's tex
 **Tips**
 
 - Keep each card small: one fact, one question. You're reading it between Shorts.
-- Put a fact right before the questions about it.
+- Put a fact right before the questions about it. They're asked straight after the fact, so 1–3 questions per fact works well.
 - Typed answers work best when the answer is 1–3 words or a number.
 
 ### Let an AI write a pack from your notes
@@ -176,7 +183,10 @@ app/src/main/
     data/                            packs, parser, marking, spaced repetition, storage
     ui/                              Compose screens and theme
 app/src/test/                        unit tests
+tools/make_diagrams.py               draws the sample packs' animated diagrams
 ```
+
+The diagrams are drawn by `tools/make_diagrams.py` (Python + Pillow): `python3 tools/make_diagrams.py` redraws all of them, `python3 tools/make_diagrams.py osmosis` just one.
 
 ## Building from source
 

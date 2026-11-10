@@ -51,7 +51,11 @@ class MainActivity : ComponentActivity() {
                     onOpenAppInfo = {
                         open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
                     },
-                    onImport = { pickPack.launch(arrayOf("application/json", "text/*", "application/octet-stream")) },
+                    onImport = {
+                        pickPack.launch(
+                            arrayOf("application/json", "text/*", "application/zip", "application/x-zip-compressed", "application/octet-stream")
+                        )
+                    },
                     onShowCard = {
                         startActivity(Intent(this, RevisionCardActivity::class.java).putExtra(RevisionCardActivity.EXTRA_PREVIEW, true))
                     },
@@ -90,8 +94,8 @@ class MainActivity : ComponentActivity() {
         try {
             val text = contentResolver.openInputStream(uri)?.use { input ->
                 val bytes = input.readBytes()
-                if (bytes.size > MAX_PACK_BYTES) throw PackFormatException("That file is too big for a pack (max 2 MB).")
-                String(bytes, Charsets.UTF_8)
+                if (bytes.size > MAX_PACK_BYTES) throw PackFormatException("That file is too big for a pack (max 25 MB).")
+                bytes
             } ?: throw PackFormatException("Couldn't open that file.")
 
             val pack = graph.content.importPack(text)
@@ -138,7 +142,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
-        const val MAX_PACK_BYTES = 2 * 1024 * 1024
+        const val MAX_PACK_BYTES = 25 * 1024 * 1024
     }
 }
 

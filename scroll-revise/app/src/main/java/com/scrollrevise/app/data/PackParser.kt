@@ -20,7 +20,11 @@ class PackFormatException(message: String) : Exception(message)
  */
 object PackParser {
 
-    fun parse(json: String, builtIn: Boolean): Pack {
+    /**
+     * @param imageRoot prefix for card "image" paths: "asset:packs/" for built-in packs, or
+     *   "file:/…/packs/<id>/" for packs imported from a .zip.
+     */
+    fun parse(json: String, builtIn: Boolean, imageRoot: String = ""): Pack {
         val root = try {
             JSONObject(json.trim().removePrefix("﻿"))
         } catch (e: JSONException) {
@@ -38,12 +42,23 @@ object PackParser {
 
         val usedIds = HashSet<String>()
         val cards = ArrayList<Card>(cardsJson.length())
+        var lastInfoId: String? = null
         for (i in 0 until cardsJson.length()) {
             val obj = cardsJson.optJSONObject(i)
                 ?: throw PackFormatException("Card ${i + 1} isn't an object { ... }.")
-            cards += parseCard(obj, i, packId, usedIds)
+            val card = parseCard(obj, i, packId, usedIds, imageRoot, lastInfoId)
+            if (card is InfoCard) lastInfoId = card.id
+            cards += card
         }
         if (cards.isEmpty()) throw PackFormatException("The pack has no cards.")
+
+        // "about" may point at an info card by its id; check those all exist.
+        val infoIds = cards.filterIsInstance<InfoCard>().map { it.id }.toSet()
+        for ((i, c) in cards.withIndex()) {
+            if (c is QuestionCard && c.infoId != null && c.infoId !in infoIds) {
+                throw PackFormatException("Card ${i + 1}: \"about\" doesn't match the id of any info card in this pack.")
+            }
+        }
 
         return Pack(
             id = packId,
@@ -54,8 +69,16 @@ object PackParser {
         )
     }
 
-    private fun parseCard(obj: JSONObject, index: Int, packId: String, usedIds: MutableSet<String>): Card {
+    private fun parseCard(
+        obj: JSONObject,
+        index: Int,
+        packId: String,
+        usedIds: MutableSet<String>,
+        imageRoot: String,
+        lastInfoId: String?,
+    ): Card {
         val where = "Card ${index + 1}"
+        val image = imagePath(obj, where, imageRoot)
         val type = obj.optString("type").trim().lowercase().ifEmpty {
             // Be forgiving: guess the type from the fields that are present.
             if (obj.has("question") || obj.has("answer")) "question" else "info"
@@ -66,7 +89,7 @@ object PackParser {
                     throw PackFormatException("$where (info) needs some \"text\".")
                 }
                 val title = obj.optString("title").trim().ifEmpty { null }
-                InfoCard(cardId(obj, packId, "i:" + (title ?: "") + text, usedIds), packId, title, text)
+                InfoCard(cardId(obj, packId, "i:" + (title ?: "") + text, usedIds), packId, title, text, image)
             }
 
             "question", "q" -> {
@@ -79,6 +102,8 @@ object PackParser {
                 val explanation = obj.optString("explanation").trim().ifEmpty { null }
                 val strict = obj.optBoolean("strict", false)
                 val id = cardId(obj, packId, "q:$prompt", usedIds)
+                val about = obj.optString("about").trim()
+                val infoId = if (about.isNotEmpty()) "$packId/$about" else lastInfoId
 
                 if (choices.isNotEmpty()) {
                     if (choices.size < 2) throw PackFormatException("$where needs at least 2 \"choices\".")
@@ -96,7 +121,7 @@ object PackParser {
                             "$where: \"answer\" must be the position of the right choice (0 = first) or exactly match one of the choices."
                         )
                     }
-                    QuestionCard(id, packId, prompt, choices, correct, emptyList(), explanation, strict)
+                    QuestionCard(id, packId, prompt, choices, correct, emptyList(), explanation, strict, infoId, image)
                 } else {
                     val accepted = buildList {
                         when (answer) {
@@ -106,12 +131,21 @@ object PackParser {
                         addAll(stringList(obj.optJSONArray("also_accept")))
                     }.filter { it.isNotEmpty() }.distinct()
                     if (accepted.isEmpty()) throw PackFormatException("$where (\"$prompt\") has an empty \"answer\".")
-                    QuestionCard(id, packId, prompt, emptyList(), -1, accepted, explanation, strict)
+                    QuestionCard(id, packId, prompt, emptyList(), -1, accepted, explanation, strict, infoId, image)
                 }
             }
 
             else -> throw PackFormatException("$where has unknown type \"$type\" (use \"info\" or \"question\").")
         }
+    }
+
+    /** A relative path inside the pack ("images/cell.gif"); never allowed to point outside it. */
+    private fun imagePath(obj: JSONObject, where: String, imageRoot: String): String? {
+        val path = obj.optString("image").trim().replace('\\', '/').ifEmpty { return null }
+        if (path.startsWith("/") || ":" in path || path.split('/').any { it == ".." }) {
+            throw PackFormatException("$where: \"image\" must be a file name inside the pack, like \"images/cell.gif\".")
+        }
+        return imageRoot + path
     }
 
     /** Stable id so progress survives edits/reordering of a pack. */

@@ -22,8 +22,18 @@ class PackParserTest {
             val pack = PackParser.parse(f.readText(), builtIn = true)
             assertTrue(pack.cards.size >= 10)
             assertTrue("pack starts with info", pack.cards.first() is InfoCard)
+            val position = pack.cards.withIndex().associate { (i, c) -> c.id to i }
             for (c in pack.cards) {
                 assertTrue("duplicate id ${c.id}", ids.add(c.id))
+                if (c is InfoCard) {
+                    assertTrue("${c.id} has no diagram", c.image != null)
+                    assertTrue("missing ${c.image}", File(f.parentFile, c.image!!).isFile)
+                }
+                if (c is QuestionCard) {
+                    val info = c.infoId
+                    assertTrue("${c.id} isn't linked to a fact", info != null && position.containsKey(info))
+                    assertTrue("${c.id} comes before its fact", position.getValue(info!!) < position.getValue(c.id))
+                }
                 if (c is QuestionCard) {
                     if (c.isMultipleChoice) assertTrue(c.correctChoice in c.choices.indices)
                     else {
@@ -91,5 +101,34 @@ class PackParserTest {
         expectError("""{"name":"x","cards":[{"type":"question","question":"q"}]}""", "answer")
         expectError("""{"name":"x","cards":[{"type":"question","question":"q","choices":["a","b"],"answer":"c"}]}""", "answer")
         expectError("""{"name":"x","cards":[{"type":"poem","text":"t"}]}""", "unknown type")
+    }
+
+    @Test fun questionsAreLinkedToTheirFactAndImagesResolve() {
+        val pack = PackParser.parse(
+            """{"id":"x","name":"X","cards":[
+                {"type":"info","id":"f1","text":"fact 1","image":"images/one.gif"},
+                {"question":"q1","answer":"a"},
+                {"type":"info","id":"f2","text":"fact 2"},
+                {"question":"q2","answer":"a"},
+                {"question":"q3","answer":"a","about":"f1"}
+            ]}""",
+            builtIn = true, imageRoot = "asset:packs/",
+        )
+        val q = pack.cards.filterIsInstance<QuestionCard>()
+        assertEquals(listOf("x/f1", "x/f2", "x/f1"), q.map { it.infoId })
+        assertEquals("asset:packs/images/one.gif", (pack.cards[0] as InfoCard).image)
+    }
+
+    @Test fun imagePathsCantEscapeThePack() {
+        for (bad in listOf("../secret.gif", "/sdcard/x.gif", "http://x/y.gif", "a/../../b.gif")) {
+            try {
+                PackParser.parse("""{"name":"X","cards":[{"text":"t","image":"$bad"}]}""", false)
+                fail("accepted $bad")
+            } catch (e: PackFormatException) { }
+        }
+        try {
+            PackParser.parse("""{"name":"X","cards":[{"text":"t"},{"question":"q","answer":"a","about":"nope"}]}""", false)
+            fail("accepted a bad about")
+        } catch (e: PackFormatException) { }
     }
 }

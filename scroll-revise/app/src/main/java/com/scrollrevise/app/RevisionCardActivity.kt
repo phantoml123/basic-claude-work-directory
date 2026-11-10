@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.scrollrevise.app.data.Card
+import com.scrollrevise.app.data.InfoCard
 import com.scrollrevise.app.data.QuestionCard
 import com.scrollrevise.app.ui.CardScreen
 import com.scrollrevise.app.ui.EmptyCardScreen
@@ -67,8 +68,7 @@ class RevisionCardActivity : ComponentActivity() {
                     key(current.id) {
                         CardScreen(
                             card = current,
-                            subject = graph.packFor(current)?.name.orEmpty(),
-                            footer = footerText(),
+                            relatedInfo = (current as? QuestionCard)?.infoId?.let(graph::findCard) as? InfoCard,
                             backPresses = backPresses,
                             doneLabel = if (intent.getBooleanExtra(EXTRA_PREVIEW, false)) "Done" else "Back to Shorts",
                             onAnswered = { q, correct ->
@@ -95,15 +95,6 @@ class RevisionCardActivity : ComponentActivity() {
         card = c
         answered = c !is QuestionCard
         backPresses = 0
-    }
-
-    private fun footerText(): String {
-        val s = graph.settings
-        return when {
-            s.streak >= 2 -> "${s.streak} in a row · ${s.correct}/${s.answered} correct overall"
-            s.answered > 0 -> "${s.correct}/${s.answered} correct overall"
-            else -> "Little and often adds up"
-        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

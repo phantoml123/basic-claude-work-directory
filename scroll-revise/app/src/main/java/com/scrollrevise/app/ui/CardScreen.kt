@@ -9,7 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -70,8 +68,8 @@ data class Outcome(
 @Composable
 fun CardScreen(
     card: Card,
-    subject: String,
-    footer: String,
+    /** For a question: the fact it's about, shown as a reminder if you get it wrong. */
+    relatedInfo: InfoCard?,
     backPresses: Int,
     onAnswered: (QuestionCard, Boolean) -> Unit,
     onDone: () -> Unit,
@@ -92,12 +90,11 @@ fun CardScreen(
             .imePadding()
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
-        Header(card, subject)
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) {
                 when (card) {
                     is InfoCard -> InfoBody(card)
-                    is QuestionCard -> QuestionBody(card, armed, backPresses, doneLabel, onAnswered, onDone)
+                    is QuestionCard -> QuestionBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onDone)
                 }
             }
         }
@@ -114,39 +111,14 @@ fun CardScreen(
                 )
             }
         }
-        Text(
-            footer,
-            color = Palette.TextMuted,
-            fontSize = 13.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-        )
-    }
-}
-
-@Composable
-private fun Header(card: Card, subject: String) {
-    val (label, color) = when (card) {
-        is InfoCard -> "QUICK FACT" to Palette.Info
-        is QuestionCard -> "QUESTION" to Palette.Accent
-    }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(8.dp).background(color, CircleShape))
-        Text(
-            label,
-            color = color,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.5.sp,
-            modifier = Modifier.padding(start = 8.dp),
-        )
-        Spacer(Modifier.weight(1f))
-        Text(subject, color = Palette.TextMuted, fontSize = 13.sp, maxLines = 1)
     }
 }
 
 @Composable
 private fun InfoBody(card: InfoCard) {
+    if (card.image != null) {
+        AnimatedImage(card.image, Modifier.fillMaxWidth().padding(bottom = 20.dp))
+    }
     if (card.title != null) {
         Text(card.title, color = Palette.Text, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
@@ -157,6 +129,7 @@ private fun InfoBody(card: InfoCard) {
 @Composable
 private fun QuestionBody(
     card: QuestionCard,
+    relatedInfo: InfoCard?,
     armed: Boolean,
     backPresses: Int,
     doneLabel: String,
@@ -170,6 +143,9 @@ private fun QuestionBody(
         onAnswered(card, o.correct)
     }
 
+    if (card.image != null) {
+        AnimatedImage(card.image, Modifier.fillMaxWidth().padding(bottom = 20.dp))
+    }
     Text(card.prompt, color = Palette.Text, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold)
     Spacer(Modifier.height(24.dp))
 
@@ -201,7 +177,7 @@ private fun QuestionBody(
     }
 
     AnimatedVisibility(visible = o != null, enter = fadeIn() + slideInVertically { it / 4 }) {
-        if (o != null) Feedback(card, o, doneLabel, onDone)
+        if (o != null) Feedback(card, o, relatedInfo, doneLabel, onDone)
     }
 }
 
@@ -309,7 +285,7 @@ private fun NudgeHint(backPresses: Int) {
 }
 
 @Composable
-private fun Feedback(card: QuestionCard, o: Outcome, doneLabel: String, onDone: () -> Unit) {
+private fun Feedback(card: QuestionCard, o: Outcome, relatedInfo: InfoCard?, doneLabel: String, onDone: () -> Unit) {
     Column(Modifier.padding(top = 24.dp)) {
         val headline = when {
             o.correct && o.typo -> "Correct! (check the spelling)"
@@ -330,6 +306,21 @@ private fun Feedback(card: QuestionCard, o: Outcome, doneLabel: String, onDone: 
         if (card.explanation != null) {
             Spacer(Modifier.height(10.dp))
             Text(card.explanation, color = Palette.Text.copy(alpha = 0.85f), fontSize = 17.sp, lineHeight = 25.sp)
+        }
+        if (!o.correct && relatedInfo != null) {
+            Spacer(Modifier.height(16.dp))
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(Palette.Surface, RoundedCornerShape(14.dp))
+                    .padding(14.dp)
+            ) {
+                Text("Remember", color = Palette.Info, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                if (relatedInfo.title != null) {
+                    Text(relatedInfo.title, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Text(relatedInfo.text, color = Palette.Text.copy(alpha = 0.85f), fontSize = 15.sp, lineHeight = 22.sp)
+            }
         }
         if (!o.correct) {
             Spacer(Modifier.height(8.dp))
