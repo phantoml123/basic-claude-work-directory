@@ -6,21 +6,10 @@
  "cards": [
   {
    "type": "info",
-   "text": "Array: a fixed-size collection of items of the same data type, accessed by index (0-based in OCR pseudocode); can be 1D, 2D (board[x,y]) or 3D. Record: a collection of related fields of different types (e.g. a student's name, age, form). List: an ordered collection that can grow/shrink and hold different types. Tuple: an ordered collection that is immutable — it can't be changed once created.",
-   "title": "Arrays, records, lists and tuples",
-   "id": "ff5a930cdf"
-  },
-  {
-   "type": "question",
-   "question": "Which data structure is immutable?",
-   "choices": [
-    "Tuple",
-    "List",
-    "Array",
-    "Record"
-   ],
-   "answer": "Tuple",
-   "id": "8b2a754de8"
+   "text": "An array is a fixed-size collection of items of the same type, accessed by index (from 0 in OCR pseudocode). Arrays can be 1D, 2D (board[x,y]) or 3D.",
+   "title": "Arrays",
+   "image": "images/t/11d3690bc0fa.gif",
+   "id": "e866cfeb16"
   },
   {
    "type": "question",
@@ -44,9 +33,36 @@
   },
   {
    "type": "info",
-   "text": "A linked list is a dynamic structure of nodes; each node holds data and a pointer to the next node. A start pointer shows the first node, and the last node points to null. Adding or removing items just changes pointers (no shifting of data), but items can't be accessed directly by index — you have to follow the pointers from the start. A free list tracks unused nodes.",
+   "text": "A record groups related fields of different types (a student's name, age, form). A list is ordered and can grow, shrink and mix types. A tuple is ordered but immutable: it can't be changed.",
+   "title": "Records, lists and tuples",
+   "image": "images/t/4b925072a6c2.gif",
+   "id": "592339afb9"
+  },
+  {
+   "type": "question",
+   "question": "Which data structure is immutable?",
+   "choices": [
+    "Tuple",
+    "List",
+    "Array",
+    "Record"
+   ],
+   "answer": "Tuple",
+   "id": "8b2a754de8"
+  },
+  {
+   "type": "info",
+   "text": "A linked list is a dynamic structure of nodes, each holding data and a pointer to the next node. A start pointer shows the first node; the last points to null. A free list tracks unused nodes.",
    "title": "Linked lists",
-   "id": "daf80d5774"
+   "image": "images/t/1845d5120a80.gif",
+   "id": "f8a18a3723"
+  },
+  {
+   "type": "info",
+   "text": "Adding or removing items just changes pointers, with no data shifted. But you can't jump to an item by index: you follow the pointers from the start.",
+   "title": "Using linked lists",
+   "image": "images/t/19ecf784cf82.gif",
+   "id": "fd013e10f2"
   },
   {
    "type": "written",
@@ -97,21 +113,10 @@
   },
   {
    "type": "info",
-   "text": "A graph is a set of nodes (vertices) connected by edges (arcs). Directed graphs have edges with a direction; undirected graphs don't. Weighted graphs have values (e.g. distance) on edges. Graphs model networks like roads or social connections. Stored as an adjacency matrix (a 2D grid — quick to check an edge, but wastes space if few edges) or an adjacency list (each node lists its neighbours — space-efficient for sparse graphs).",
+   "text": "A graph is nodes (vertices) joined by edges (arcs). Directed graphs' edges have a direction; weighted graphs have values such as distances on their edges. Graphs model networks like roads.",
    "title": "Graphs",
-   "id": "6792bf8623"
-  },
-  {
-   "type": "question",
-   "question": "Which storage method is better for a graph with many nodes but few edges?",
-   "choices": [
-    "Adjacency list",
-    "Adjacency matrix",
-    "A stack",
-    "A tuple"
-   ],
-   "answer": "Adjacency list",
-   "id": "dacaf57fac"
+   "image": "images/t/aaba6e5896e7.gif",
+   "id": "4c45c7c25e"
   },
   {
    "type": "question",
@@ -127,22 +132,29 @@
   },
   {
    "type": "info",
-   "text": "A stack is LIFO (last in, first out). push adds an item to the top; pop removes the top item; peek looks at the top without removing it. A pointer tracks the top. Popping an empty stack is underflow; pushing onto a full stack is overflow. Uses: undo, storing return addresses/registers for subroutine calls and interrupts, backtracking, reversing.",
-   "title": "Stacks",
-   "image": "images/stack_queue.gif",
-   "id": "76c5b399a3"
+   "text": "An adjacency matrix is a 2D grid: quick to check for an edge but wastes space if there are few edges. An adjacency list gives each node its neighbours: efficient for sparse graphs.",
+   "title": "Storing graphs",
+   "image": "images/t/ca24764ed9aa.gif",
+   "id": "bed108b7d3"
   },
   {
    "type": "question",
-   "question": "Which data structure is used to store return addresses when subroutines are called?",
+   "question": "Which storage method is better for a graph with many nodes but few edges?",
    "choices": [
-    "Stack",
-    "Queue",
-    "Tree",
-    "Hash table"
+    "Adjacency list",
+    "Adjacency matrix",
+    "A stack",
+    "A tuple"
    ],
-   "answer": "Stack",
-   "id": "8d599df243"
+   "answer": "Adjacency list",
+   "id": "dacaf57fac"
+  },
+  {
+   "type": "info",
+   "text": "A stack is LIFO: last in, first out. push adds to the top, pop removes the top, and peek looks at the top without removing it. A pointer tracks the top.",
+   "title": "Stacks",
+   "image": "images/stack_queue.gif",
+   "id": "17d25eade8"
   },
   {
    "type": "question",
@@ -189,9 +201,44 @@
   },
   {
    "type": "info",
-   "text": "A queue is FIFO (first in, first out). enqueue adds to the back (rear); dequeue removes from the front. Front and rear pointers track the ends. In a linear queue array the space at the front is wasted as items leave; a circular queue wraps the rear pointer back to the start (using MOD) so space is reused. Uses: print queues, keyboard buffers, scheduling, breadth-first search.",
+   "text": "Popping an empty stack is underflow; pushing onto a full stack is overflow. Stacks are used for undo, return addresses for subroutines and interrupts, backtracking and reversing.",
+   "title": "Stack errors and uses",
+   "image": "images/t/6ebd8482ee33.gif",
+   "id": "b124748d4a"
+  },
+  {
+   "type": "question",
+   "question": "Which data structure is used to store return addresses when subroutines are called?",
+   "choices": [
+    "Stack",
+    "Queue",
+    "Tree",
+    "Hash table"
+   ],
+   "answer": "Stack",
+   "id": "8d599df243"
+  },
+  {
+   "type": "info",
+   "text": "A queue is FIFO: first in, first out. enqueue adds to the rear; dequeue removes from the front. Front and rear pointers track the ends. Uses: print queues, keyboard buffers, breadth-first search.",
    "title": "Queues",
-   "id": "1fbbb9dafa"
+   "image": "images/t/1e05b026dc74.gif",
+   "id": "d2e4b92abe"
+  },
+  {
+   "type": "question",
+   "question": "Enqueue A, enqueue B, enqueue C, dequeue, enqueue D, dequeue. Which item is now at the front?",
+   "answer": [
+    "C"
+   ],
+   "id": "10d9f61edd"
+  },
+  {
+   "type": "info",
+   "text": "In a linear queue array, space at the front is wasted as items leave. A circular queue wraps the rear pointer back to the start (using MOD), so the space is reused.",
+   "title": "Circular queues",
+   "image": "images/t/e43f026674a3.gif",
+   "id": "297a26d2e8"
   },
   {
    "type": "question",
@@ -206,18 +253,18 @@
    "id": "2a3a5d76c0"
   },
   {
-   "type": "question",
-   "question": "Enqueue A, enqueue B, enqueue C, dequeue, enqueue D, dequeue. Which item is now at the front?",
-   "answer": [
-    "C"
-   ],
-   "id": "10d9f61edd"
+   "type": "info",
+   "text": "A tree is a connected graph with no cycles: a root node, branches, and leaf nodes with no children. A binary tree has at most two children per node.",
+   "title": "Trees",
+   "image": "images/t/c2090379b32b.gif",
+   "id": "eb5af4dd41"
   },
   {
    "type": "info",
-   "text": "A tree is a connected graph with no cycles: a root node, branches, and leaf nodes with no children. A binary tree has at most two children per node. In a binary search tree, for every node, values in the left subtree are smaller and values in the right subtree are larger, so searching can discard half the remaining tree each step. To add an item, compare from the root, going left if smaller and right if larger, until an empty place is found.",
-   "title": "Trees and binary search trees",
-   "id": "7202935f91"
+   "text": "In a binary search tree, each node's left subtree holds smaller values and the right subtree larger ones. To add an item, start at the root and go left if smaller, right if larger, until there's a space.",
+   "title": "Binary search trees",
+   "image": "images/t/af1d6b6517e5.gif",
+   "id": "a16eef185d"
   },
   {
    "type": "question",
@@ -268,9 +315,25 @@
   },
   {
    "type": "info",
-   "text": "A hash table stores data at a position calculated by a hash function from its key (e.g. key MOD table size), so items can be found almost instantly without searching. A collision happens when two keys hash to the same position; it's handled by e.g. putting the item in the next free slot (linear probing) or chaining items in a linked list at that position. A good hash function spreads items evenly and is quick to calculate.",
+   "text": "A hash table stores data at a position worked out by a hash function from its key (e.g. key MOD table size), so items are found almost instantly. A good hash function is quick and spreads items evenly.",
    "title": "Hash tables",
-   "id": "60cc45c95c"
+   "image": "images/t/6c95c8bc2eb6.gif",
+   "id": "ecf63ec34d"
+  },
+  {
+   "type": "question",
+   "question": "A hash function is key MOD 10. Which position does key 4357 go to?",
+   "answer": [
+    "7"
+   ],
+   "id": "6941556389"
+  },
+  {
+   "type": "info",
+   "text": "A collision is when two keys hash to the same position. Fix it by putting the item in the next free slot (linear probing), or by chaining items in a linked list at that position.",
+   "title": "Collisions",
+   "image": "images/t/5f43a001b031.gif",
+   "id": "c731826e6c"
   },
   {
    "type": "question",
@@ -283,14 +346,6 @@
    ],
    "answer": "Two keys produce the same hash value",
    "id": "2a7c86cd33"
-  },
-  {
-   "type": "question",
-   "question": "A hash function is key MOD 10. Which position does key 4357 go to?",
-   "answer": [
-    "7"
-   ],
-   "id": "6941556389"
   },
   {
    "type": "written",

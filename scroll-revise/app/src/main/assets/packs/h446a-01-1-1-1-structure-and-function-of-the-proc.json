@@ -6,21 +6,10 @@
  "cards": [
   {
    "type": "info",
-   "text": "The Arithmetic Logic Unit (ALU) carries out arithmetic (add, subtract), logical operations (AND, OR, NOT, XOR), shifts and comparisons. The Control Unit (CU) decodes instructions and sends control signals to coordinate the other components, and manages the fetch-decode-execute cycle.",
-   "title": "The ALU and Control Unit",
-   "id": "3bfe568c90"
-  },
-  {
-   "type": "question",
-   "question": "Which part of the CPU decodes instructions and sends control signals?",
-   "choices": [
-    "Control Unit",
-    "Arithmetic Logic Unit",
-    "Memory Data Register",
-    "Program Counter"
-   ],
-   "answer": "Control Unit",
-   "id": "c09656511e"
+   "text": "The Arithmetic Logic Unit (ALU) does arithmetic (add, subtract), logical operations (AND, OR, NOT, XOR), shifts and comparisons.",
+   "title": "The ALU",
+   "image": "images/t/c23e1550c8f8.gif",
+   "id": "707d4baf55"
   },
   {
    "type": "question",
@@ -36,9 +25,29 @@
   },
   {
    "type": "info",
-   "text": "PC (Program Counter): address of the next instruction. ACC (Accumulator): holds results of calculations from the ALU. MAR (Memory Address Register): address of the location to be read from or written to. MDR (Memory Data Register): the data/instruction just fetched, or about to be written. CIR (Current Instruction Register): the instruction currently being decoded/executed.",
-   "title": "The registers",
-   "id": "1428cdd9ac"
+   "text": "The Control Unit (CU) decodes instructions and sends control signals to coordinate the other components. It manages the fetch-decode-execute cycle.",
+   "title": "The Control Unit",
+   "image": "images/t/81cba6455e32.gif",
+   "id": "bce65eaa52"
+  },
+  {
+   "type": "question",
+   "question": "Which part of the CPU decodes instructions and sends control signals?",
+   "choices": [
+    "Control Unit",
+    "Arithmetic Logic Unit",
+    "Memory Data Register",
+    "Program Counter"
+   ],
+   "answer": "Control Unit",
+   "id": "c09656511e"
+  },
+  {
+   "type": "info",
+   "text": "The Program Counter (PC) holds the address of the next instruction to fetch. The Accumulator (ACC) holds the results of calculations done by the ALU.",
+   "title": "PC and ACC",
+   "image": "images/t/87584af43461.gif",
+   "id": "86657f30d9"
   },
   {
    "type": "question",
@@ -53,13 +62,11 @@
    "id": "6d10e78c3c"
   },
   {
-   "type": "question",
-   "question": "Which register holds the instruction currently being decoded and executed? (give the abbreviation)",
-   "answer": [
-    "CIR",
-    "current instruction register"
-   ],
-   "id": "9169acdd3d"
+   "type": "info",
+   "text": "The Memory Address Register (MAR) holds the address to read from or write to. The Memory Data Register (MDR) holds the data or instruction just fetched, or about to be written.",
+   "title": "MAR and MDR",
+   "image": "images/t/37346d63d30c.gif",
+   "id": "cd5fd22db6"
   },
   {
    "type": "question",
@@ -102,9 +109,33 @@
   },
   {
    "type": "info",
-   "text": "Data bus: carries data and instructions between the CPU and memory (two-way). Address bus: carries memory addresses from the CPU to memory (one-way); its width sets how many locations can be addressed (n lines → 2^n addresses). Control bus: carries control signals such as read/write, clock and interrupt signals (two-way). In an assembly program, an instruction like LDA 20 puts address 20 on the address bus and the value comes back on the data bus.",
-   "title": "Buses",
-   "id": "54d4af758f"
+   "text": "The Current Instruction Register (CIR) holds the instruction that is currently being decoded and executed.",
+   "title": "The CIR",
+   "image": "images/t/5aa11eccc8f1.gif",
+   "id": "35b0138484"
+  },
+  {
+   "type": "question",
+   "question": "Which register holds the instruction currently being decoded and executed? (give the abbreviation)",
+   "answer": [
+    "CIR",
+    "current instruction register"
+   ],
+   "id": "9169acdd3d"
+  },
+  {
+   "type": "info",
+   "text": "The data bus carries data and instructions between the CPU and memory, both ways. The control bus carries signals such as read/write, clock and interrupts, both ways.",
+   "title": "Data and control buses",
+   "image": "images/t/558493388b9f.gif",
+   "id": "3e66f4aaa8"
+  },
+  {
+   "type": "info",
+   "text": "The address bus carries memory addresses one way, from the CPU to memory. Its width sets how many locations can be addressed: n lines give 2ⁿ addresses.",
+   "title": "The address bus",
+   "image": "images/t/64eeb218d09f.gif",
+   "id": "c7b33567e5"
   },
   {
    "type": "question",
@@ -157,10 +188,10 @@
   },
   {
    "type": "info",
-   "text": "Fetch: the address in the PC is copied to the MAR; the PC is incremented; the address is sent along the address bus and a read signal on the control bus; the instruction at that address is sent along the data bus into the MDR; it's copied from the MDR to the CIR. Decode: the CU decodes the instruction in the CIR. Execute: the instruction is carried out (e.g. ALU does a calculation, data is loaded/stored, or the PC is changed by a branch).",
-   "title": "The fetch-decode-execute cycle",
-   "image": "images/fde_cycle.gif",
-   "id": "decca8c325"
+   "text": "Fetch starts by copying the address in the PC to the MAR. The PC is then incremented, ready for the next instruction.",
+   "title": "Fetch: getting the address out",
+   "image": "images/t/8c588d820c30.gif",
+   "id": "e778e023ba"
   },
   {
    "type": "question",
@@ -173,6 +204,13 @@
    ],
    "answer": "MAR",
    "id": "b1ed1ec482"
+  },
+  {
+   "type": "info",
+   "text": "The address goes along the address bus with a read signal on the control bus. The instruction comes back along the data bus into the MDR, then is copied to the CIR.",
+   "title": "Fetch: bringing the instruction in",
+   "image": "images/fde_cycle.gif",
+   "id": "ca8f6c988a"
   },
   {
    "type": "question",
@@ -232,6 +270,13 @@
    "id": "699538e5fb"
   },
   {
+   "type": "info",
+   "text": "The CU decodes the instruction in the CIR. Then it is executed: the ALU does a calculation, data is loaded or stored, or a branch changes the PC.",
+   "title": "Decode and execute",
+   "image": "images/t/12c0ba390769.gif",
+   "id": "2ffa4b970f"
+  },
+  {
    "type": "question",
    "question": "A branch instruction is executed. Which register's contents are changed to make the jump happen?",
    "choices": [
@@ -245,9 +290,29 @@
   },
   {
    "type": "info",
-   "text": "Clock speed: number of fetch-decode-execute cycles per second (e.g. 3 GHz = 3 billion); higher = more instructions per second. Number of cores: each core can process instructions independently, so more can run at once — but only if the software can be split into parallel tasks. Cache: small, very fast memory on/near the CPU holding frequently used data and instructions, so fewer slow fetches from RAM are needed (levels L1, L2, L3).",
-   "title": "CPU performance",
-   "id": "4354392cac"
+   "text": "Clock speed is the number of fetch-decode-execute cycles per second, e.g. 3 GHz is 3 billion. A higher clock speed means more instructions per second.",
+   "title": "Clock speed",
+   "image": "images/t/c32e8872e468.gif",
+   "id": "6842063c17"
+  },
+  {
+   "type": "question",
+   "question": "A 3.2 GHz processor can carry out roughly how many fetch-decode-execute cycles per second?",
+   "choices": [
+    "3.2 billion",
+    "3.2 million",
+    "3.2 thousand",
+    "320 million"
+   ],
+   "answer": "3.2 billion",
+   "id": "9adafa888f"
+  },
+  {
+   "type": "info",
+   "text": "Each core can process instructions independently, so more can run at once. But this only helps if the software can be split into tasks that run in parallel.",
+   "title": "Cores",
+   "image": "images/t/a84039da40a8.gif",
+   "id": "292d19c216"
   },
   {
    "type": "question",
@@ -260,6 +325,13 @@
    ],
    "answer": "Not all programs can be split into tasks that run in parallel",
    "id": "c014a3766e"
+  },
+  {
+   "type": "info",
+   "text": "Cache is a small, very fast memory on or near the CPU. It holds frequently used data and instructions, so fewer slow fetches from RAM are needed. Levels: L1, L2, L3.",
+   "title": "Cache",
+   "image": "images/t/c09cf633e601.gif",
+   "id": "ca5cd00df0"
   },
   {
    "type": "written",
@@ -300,23 +372,11 @@
    "id": "d397262337"
   },
   {
-   "type": "question",
-   "question": "A 3.2 GHz processor can carry out roughly how many fetch-decode-execute cycles per second?",
-   "choices": [
-    "3.2 billion",
-    "3.2 million",
-    "3.2 thousand",
-    "320 million"
-   ],
-   "answer": "3.2 billion",
-   "id": "9adafa888f"
-  },
-  {
    "type": "info",
-   "text": "Pipelining overlaps the stages of different instructions: while one instruction is being executed, the next is being decoded and the one after is being fetched. This means the CPU is never idle, so more instructions are completed per second. If a branch (jump) is taken, the instructions already fetched are the wrong ones, so the pipeline is flushed and refilled.",
+   "text": "Pipelining overlaps instructions: while one is executed, the next is decoded and the one after is fetched. The CPU is never idle, so more instructions are completed per second.",
    "title": "Pipelining",
    "image": "images/pipelining.gif",
-   "id": "9af32bf9d4"
+   "id": "708e21707d"
   },
   {
    "type": "written",
@@ -357,6 +417,13 @@
    "id": "784a6ce49f"
   },
   {
+   "type": "info",
+   "text": "If a branch is taken, the instructions already fetched into the pipeline are the wrong ones. The pipeline is flushed and refilled, which wastes time.",
+   "title": "Branches and pipelines",
+   "image": "images/t/29d5e7f0fea9.gif",
+   "id": "fdc8e4371d"
+  },
+  {
    "type": "question",
    "question": "What has to happen to a pipeline when a branch instruction changes the flow of a program?",
    "choices": [
@@ -370,9 +437,17 @@
   },
   {
    "type": "info",
-   "text": "Von Neumann: a single memory and a single set of buses shared by data and instructions — simpler and cheaper but data and instructions can't be fetched at the same time (the \"Von Neumann bottleneck\"). Harvard: separate memories and buses for instructions and data, so both can be fetched at once; memories can be different sizes/types; used in embedded systems and DSPs. Contemporary processors mix them, e.g. separate instruction and data caches (Harvard) with a single main memory (Von Neumann).",
-   "title": "Von Neumann, Harvard and contemporary architecture",
-   "id": "c744bfb4fc"
+   "text": "Von Neumann uses one memory and one set of buses for data and instructions. It's simpler and cheaper, but data and instructions can't be fetched at the same time (the Von Neumann bottleneck).",
+   "title": "Von Neumann architecture",
+   "image": "images/t/091208ca6047.gif",
+   "id": "b05e027bf2"
+  },
+  {
+   "type": "info",
+   "text": "Harvard uses separate memories and buses for instructions and data, so both can be fetched at once. The memories can be different sizes and types. Used in embedded systems and DSPs.",
+   "title": "Harvard architecture",
+   "image": "images/t/382758bb797c.gif",
+   "id": "a1395f944b"
   },
   {
    "type": "question",
@@ -424,6 +499,13 @@
    "marks": 2,
    "model_answer": "Instructions and data can be fetched at the same time, so it's faster with no shared-bus bottleneck; and the instruction and data memories can be different sizes or types, e.g. program in ROM and data in RAM.",
    "id": "3c42d30b10"
+  },
+  {
+   "type": "info",
+   "text": "Modern processors mix the two: separate instruction and data caches (Harvard) with a single main memory (Von Neumann).",
+   "title": "Contemporary architecture",
+   "image": "images/t/556cc1a07fae.gif",
+   "id": "d4790f264c"
   },
   {
    "type": "question",

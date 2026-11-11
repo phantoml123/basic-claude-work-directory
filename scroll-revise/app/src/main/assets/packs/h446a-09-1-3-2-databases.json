@@ -6,9 +6,10 @@
  "cards": [
   {
    "type": "info",
-   "text": "A flat file database stores all data in one table, which leads to redundancy (repeated data) and inconsistency. A relational database stores data in several linked tables, each about one entity. Tables are linked by keys, which reduces redundancy, keeps data consistent and makes updates easier.",
-   "title": "Flat file and relational databases",
-   "id": "4a187db18a"
+   "text": "A flat file database stores everything in one table. Data gets repeated (redundancy), which leads to inconsistency.",
+   "title": "Flat file databases",
+   "image": "images/t/040a26516fca.gif",
+   "id": "33ee10e075"
   },
   {
    "type": "question",
@@ -24,9 +25,24 @@
   },
   {
    "type": "info",
-   "text": "Primary key: a field that uniquely identifies each record in a table. Composite key: a primary key made of two or more fields. Foreign key: a field in one table that is the primary key of another table, linking them. Secondary key: an indexed field (not the primary key) used to search/sort records quickly, e.g. surname.",
-   "title": "Keys",
-   "id": "a9fa9461c1"
+   "text": "A relational database stores data in several linked tables, each about one entity, joined by keys. This reduces redundancy, keeps data consistent and makes updates easier.",
+   "title": "Relational databases",
+   "image": "images/t/4b014f467433.gif",
+   "id": "798b9a436d"
+  },
+  {
+   "type": "info",
+   "text": "A primary key uniquely identifies each record in a table. A composite key is a primary key made of two or more fields.",
+   "title": "Primary and composite keys",
+   "image": "images/t/82f338cbd956.gif",
+   "id": "4e012a95e1"
+  },
+  {
+   "type": "info",
+   "text": "A foreign key is a field that is the primary key of another table, linking the two. A secondary key is an indexed field, not the primary key, used to search quickly (e.g. surname).",
+   "title": "Foreign and secondary keys",
+   "image": "images/t/1bca04673a0c.gif",
+   "id": "718e69bd98"
   },
   {
    "type": "question",
@@ -54,9 +70,17 @@
   },
   {
    "type": "info",
-   "text": "An entity is a thing about which data is stored (e.g. Student, Course); each becomes a table. ER diagrams show entities as boxes joined by lines showing relationships: one-to-one, one-to-many (crow's foot at the \"many\" end) and many-to-many. A many-to-many relationship can't be implemented directly and is resolved with a link table (e.g. Enrolment between Student and Course).",
-   "title": "Entity relationship modelling",
-   "id": "2d0e0a5154"
+   "text": "An entity is a thing data is stored about (Student, Course); each becomes a table. ER diagrams show relationships: one-to-one, one-to-many (crow's foot at the \"many\" end) and many-to-many.",
+   "title": "Entities and relationships",
+   "image": "images/t/7f0b566d716d.gif",
+   "id": "6083c98974"
+  },
+  {
+   "type": "info",
+   "text": "A many-to-many relationship can't be built directly. It's resolved with a link table, e.g. Enrolment between Student and Course.",
+   "title": "Many-to-many relationships",
+   "image": "images/t/f54c4e0a384b.gif",
+   "id": "79108553c9"
   },
   {
    "type": "question",
@@ -72,9 +96,10 @@
   },
   {
    "type": "info",
-   "text": "Normalisation organises data to reduce redundancy. 1NF: no repeating attributes/groups; every field holds a single (atomic) value; each record unique (has a primary key). 2NF: in 1NF and no partial dependencies — every non-key field depends on the whole of the primary key (only an issue with composite keys). 3NF: in 2NF and no transitive (non-key) dependencies — every non-key field depends only on the key (\"the key, the whole key and nothing but the key\").",
-   "title": "Normalisation to 3NF",
-   "id": "0336b6e512"
+   "text": "Normalisation organises data to reduce redundancy. 1NF: no repeating attributes or groups, every field holds one atomic value, and each record is unique (has a primary key).",
+   "title": "First normal form",
+   "image": "images/t/0e02d6f015e5.gif",
+   "id": "7695b5fdcc"
   },
   {
    "type": "question",
@@ -89,6 +114,13 @@
    "id": "9480505a23"
   },
   {
+   "type": "info",
+   "text": "2NF: in 1NF with no partial dependencies. Every non-key field depends on the whole primary key, which only matters with composite keys.",
+   "title": "Second normal form",
+   "image": "images/t/581111aab224.gif",
+   "id": "d6e2d9ca90"
+  },
+  {
    "type": "question",
    "question": "A table has a composite key (StudentID, CourseID) and a field StudentName that depends only on StudentID. Which normal form does it break?",
    "choices": [
@@ -99,6 +131,13 @@
    ],
    "answer": "2NF (partial dependency)",
    "id": "a20508a33c"
+  },
+  {
+   "type": "info",
+   "text": "3NF: in 2NF with no transitive dependencies. Every non-key field depends only on the key: \"the key, the whole key and nothing but the key\".",
+   "title": "Third normal form",
+   "image": "images/t/cdfbfbe3d45b.gif",
+   "id": "3e4c74be4d"
   },
   {
    "type": "written",
@@ -129,9 +168,10 @@
   },
   {
    "type": "info",
-   "text": "An index is a separate data structure holding the values of a key field and where each record is stored, so records can be found quickly without searching the whole table — like an index in a book. Primary keys are indexed automatically; secondary keys can be indexed too. Indexes speed up searches but take extra space and slow down inserts/updates, because the index must be updated as well.",
+   "text": "An index stores the values of a key field with where each record is, so records are found fast without searching the whole table. It speeds up searches but slows inserts and updates.",
    "title": "Indexing",
-   "id": "c982c13bf8"
+   "image": "images/t/57a5f480d7d9.gif",
+   "id": "94ae20dec8"
   },
   {
    "type": "question",
@@ -147,9 +187,10 @@
   },
   {
    "type": "info",
-   "text": "Capturing: getting data into the system — forms (paper or online), OCR (optical character recognition), OMR (optical mark recognition, e.g. multiple-choice sheets), sensors, barcodes. Selecting/managing: querying with SQL or query-by-example to find, sort and update data. Exchanging: moving data between systems using agreed formats such as CSV, XML and JSON, or EDI (electronic data interchange) between organisations.",
-   "title": "Capturing, selecting, managing and exchanging data",
-   "id": "9284843fcf"
+   "text": "Data is captured with forms (paper or online), OCR (reading printed text), OMR (reading marks, e.g. multiple-choice sheets), sensors and barcodes.",
+   "title": "Capturing data",
+   "image": "images/t/1fe4297db1de.gif",
+   "id": "9d8db068a6"
   },
   {
    "type": "question",
@@ -162,6 +203,13 @@
    ],
    "answer": "OMR",
    "id": "15e76bfff6"
+  },
+  {
+   "type": "info",
+   "text": "Data is selected and managed with SQL or query-by-example. It's exchanged between systems in agreed formats such as CSV, XML and JSON, or by EDI between organisations.",
+   "title": "Managing and exchanging data",
+   "image": "images/t/cb962293f66b.gif",
+   "id": "f8b67a41f4"
   },
   {
    "type": "question",
@@ -177,21 +225,17 @@
   },
   {
    "type": "info",
-   "text": "SELECT fields FROM table WHERE condition — e.g. SELECT Name, Age FROM Student WHERE Age > 16 AND Form = '12B'. LIKE with % (any number of characters) for pattern matching: WHERE Name LIKE 'J%'. SELECT * selects all fields. JOIN (inner join) combines tables: SELECT … FROM Student JOIN Class ON Student.ClassID = Class.ClassID. INSERT INTO table (fields) VALUES (…). DELETE FROM table WHERE … removes records. DROP TABLE removes a whole table. Nested SELECTs use one query's result inside another.",
-   "title": "SQL",
-   "id": "30bcd36e2a"
+   "text": "SELECT fields FROM table WHERE condition. For example: SELECT Name, Age FROM Student WHERE Age > 16. SELECT * selects every field.",
+   "title": "SELECT",
+   "image": "images/t/ee6969146009.gif",
+   "id": "515dd4cad5"
   },
   {
-   "type": "question",
-   "question": "Which SQL statement removes an entire table, including its structure?",
-   "choices": [
-    "DROP TABLE",
-    "DELETE FROM",
-    "REMOVE TABLE",
-    "SELECT *"
-   ],
-   "answer": "DROP TABLE",
-   "id": "9b24540e9a"
+   "type": "info",
+   "text": "LIKE matches patterns: % means any characters, so WHERE Name LIKE 'J%' finds names starting with J. JOIN combines tables: FROM Student JOIN Class ON Student.ClassID = Class.ClassID.",
+   "title": "LIKE and JOIN",
+   "image": "images/t/c85c2c94657f.gif",
+   "id": "7419eaafcc"
   },
   {
    "type": "question",
@@ -204,6 +248,25 @@
    ],
    "answer": "WHERE Name LIKE 'Sa%'",
    "id": "419819b6fe"
+  },
+  {
+   "type": "info",
+   "text": "INSERT INTO table (fields) VALUES (…) adds a record. DELETE FROM table WHERE … removes records. DROP TABLE removes a whole table.",
+   "title": "INSERT, DELETE and DROP",
+   "image": "images/t/ea810fcf4c22.gif",
+   "id": "da748a08bd"
+  },
+  {
+   "type": "question",
+   "question": "Which SQL statement removes an entire table, including its structure?",
+   "choices": [
+    "DROP TABLE",
+    "DELETE FROM",
+    "REMOVE TABLE",
+    "SELECT *"
+   ],
+   "answer": "DROP TABLE",
+   "id": "9b24540e9a"
   },
   {
    "type": "question",
@@ -227,9 +290,10 @@
   },
   {
    "type": "info",
-   "text": "Referential integrity means every foreign key must match an existing primary key in the linked table, so there are no references to records that don't exist. The database enforces it, e.g. by stopping you deleting a customer who still has orders, or by cascading the delete to the related orders.",
+   "text": "Referential integrity means every foreign key must match an existing primary key. The database stops you deleting a customer who still has orders, or cascades the delete.",
    "title": "Referential integrity",
-   "id": "d90e020793"
+   "image": "images/t/ffd84bccc5ac.gif",
+   "id": "8e77111493"
   },
   {
    "type": "question",
@@ -245,9 +309,10 @@
   },
   {
    "type": "info",
-   "text": "A transaction is a single logical operation (e.g. transferring money). ACID: Atomicity — all of the transaction happens or none of it does. Consistency — it takes the database from one valid state to another, keeping rules. Isolation — concurrent transactions don't interfere; the result is as if they ran one after another. Durability — once committed, changes survive even a power failure (saved to secondary storage). Record locking stops two users changing the same record at once (avoiding lost updates), but can cause deadlock. Redundancy (copies of data on separate systems) keeps data available if one fails.",
-   "title": "Transactions and ACID",
-   "id": "10b194a01c"
+   "text": "A transaction is one logical operation, like a money transfer. Atomicity: all of it happens or none does. Consistency: it moves the database from one valid state to another.",
+   "title": "Atomicity and consistency",
+   "image": "images/t/1ec7b0b8921e.gif",
+   "id": "7957230cdb"
   },
   {
    "type": "question",
@@ -262,6 +327,13 @@
    "id": "d74d6e8f8b"
   },
   {
+   "type": "info",
+   "text": "Isolation: concurrent transactions don't interfere; the result is as if they ran one after another. Durability: once committed, changes survive even a power cut.",
+   "title": "Isolation and durability",
+   "image": "images/t/68459b73737c.gif",
+   "id": "9a66a8fe9a"
+  },
+  {
    "type": "question",
    "question": "Which property ensures committed changes aren't lost in a power cut?",
    "choices": [
@@ -272,6 +344,13 @@
    ],
    "answer": "Durability",
    "id": "2655ae1b3c"
+  },
+  {
+   "type": "info",
+   "text": "Record locking stops two users changing the same record at once, avoiding lost updates. But two transactions can each wait forever for the other's record: deadlock.",
+   "title": "Record locking",
+   "image": "images/t/7f374b24b47c.gif",
+   "id": "092e5d4987"
   },
   {
    "type": "written",
@@ -315,6 +394,13 @@
     "deadlock"
    ],
    "id": "6c535def9f"
+  },
+  {
+   "type": "info",
+   "text": "Redundancy keeps copies of data on separate systems, so the data is still available if one system fails.",
+   "title": "Redundancy",
+   "image": "images/t/2d87e8b2cb8c.gif",
+   "id": "ef6c5c66e9"
   }
  ]
 }

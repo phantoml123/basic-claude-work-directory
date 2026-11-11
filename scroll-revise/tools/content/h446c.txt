@@ -4,14 +4,22 @@
 == 2.1.1 Thinking abstractly
 >> The nature of and need for abstraction, abstraction vs reality, abstract models
 
-i: The nature of abstraction :: Abstraction means removing unnecessary detail from a problem to focus on what's important. Representational abstraction: a simplified representation of something real (e.g. the London Underground map shows connections and stations, not real distances or streets). Abstraction by generalisation: grouping things by common characteristics to find a general solution (e.g. a single "Vehicle" class).
+i: Abstraction :: Abstraction means removing unnecessary detail from a problem so you can focus on what's important.
+d: flow Real problem :: lots of detail | Remove what doesn't matter | Simple model
+
+i: Representational abstraction :: A representational abstraction is a simplified version of something real. The London Underground map shows stations and connections, not real distances or streets.
+d: vs Kept | stations | connections | line colours || Left out | real distances | streets | buildings
 mc: The London Underground map ignores real distances and shows only stations and connections. This is an example of…
 * Abstraction
 - Decomposition
 - Concurrency
 - Caching
 
-i: The need for abstraction :: Abstraction makes problems simpler and easier to solve: programmers can focus on the key parts, programs need less memory and processing power, solutions are quicker to design and code, and they can be reused for similar problems. Layers of abstraction (e.g. high-level languages hiding machine code, the OS hiding hardware) let people use systems without knowing how they work underneath.
+i: Abstraction by generalisation :: Abstraction by generalisation groups things by what they have in common to find a general solution, e.g. one Vehicle class for cars, vans and buses.
+d: tree Vehicle | Car | Van | Bus
+
+i: Why use abstraction? :: Abstraction makes problems simpler: programmers focus on the key parts, programs need less memory and processing, solutions are quicker to build, and they can be reused.
+d: list Focus on what matters | Less memory and processing | Quicker to design and code | Reusable for similar problems
 w: Explain why abstraction is used when designing a computer simulation of traffic.
 marks: 2
 + Removes unnecessary detail (e.g. car colour, driver names) {unnecessary | irrelevant | detail* | not needed | remov*}
@@ -19,7 +27,11 @@ marks: 2
 + Reduces processing/memory needed / faster to develop {processing | memory | resource* | faster | quick* | time}
 model: Abstraction removes details that don't affect the result, like the colour of each car, so the programmer can focus on what matters (speed, junctions, traffic lights). This makes it simpler to program and needs less processing power.
 
-i: Abstraction vs reality :: An abstraction is a model: it is simpler than reality and leaves things out. So it may not behave exactly like the real thing, and results from it are approximations — e.g. a weather model can't include every air molecule. You should be able to say what an abstraction has kept and what it has left out.
+i: Layers of abstraction :: Layers of abstraction let people use systems without knowing how they work underneath: high-level languages hide machine code, and the OS hides the hardware.
+d: stack High-level language | Machine code | Operating system | Hardware
+
+i: Abstraction vs reality :: An abstraction is a model: simpler than reality, with things left out. So results from it are approximations — a weather model can't include every air molecule.
+d: vs Model | simplified | approximate results || Reality | every detail | exact behaviour
 mc: Why might the results of a simulation differ from what happens in reality?
 * The simulation is an abstraction that leaves out some details of reality
 - Simulations always contain syntax errors
@@ -32,7 +44,8 @@ marks: 2
 + Fewer details represented (graphics, players as sprites, fixed timings) {graphic* | sprite* | shape* | time | fewer}
 model: The game probably ignores factors such as weather, crowd noise and player fatigue, and players follow simplified rules and statistics rather than real human decision making.
 
-i: Devising abstract models :: To build an abstract model, identify the key features of the situation that affect the outcome, decide what can be ignored, and choose suitable representations (e.g. a graph for a road network with junctions as nodes and roads as weighted edges, a queue for a checkout, variables for key quantities).
+i: Devising abstract models :: To build a model: find the key features that affect the outcome, decide what to ignore, and choose representations — e.g. a weighted graph for roads, a queue for a checkout.
+d: grid Situation ; Model | Road network ; weighted graph | Shop checkout ; queue | Key quantities ; variables
 mc: Which abstraction suits finding the shortest driving route between towns?
 * A weighted graph with towns as nodes and roads as edges
 - A stack of town names
@@ -42,7 +55,8 @@ mc: Which abstraction suits finding the shortest driving route between towns?
 == 2.1.2 Thinking ahead
 >> Inputs and outputs, preconditions, caching, reusable components
 
-i: Inputs and outputs :: Before designing a solution, identify what inputs are needed (the data the solution must take in, and where from) and what outputs are required (what it must produce, in what form). Thinking about these first makes the design clearer and helps spot what data must be collected or validated.
+i: Inputs and outputs :: Before designing a solution, identify the inputs (what data it needs, and from where) and the outputs (what it must produce, in what form).
+d: flow Inputs :: distance, time | Processing | Output :: taxi fare
 w: A program calculates the cost of a taxi journey. Identify two inputs and one output.
 marks: 3
 + Input: distance / miles / journey length {distance | mile* | km | kilomet* | length}
@@ -50,24 +64,24 @@ marks: 3
 + Output: total cost/fare {cost | fare | price | total | charge}
 model: Inputs: the distance travelled and the time of day (or number of passengers). Output: the total fare.
 
-i: Preconditions :: Preconditions are conditions that must be true before an algorithm or subroutine runs, e.g. a binary search needs a sorted list, a stack pop needs a non-empty stack. Stating preconditions means the code doesn't have to check them itself, makes subroutines reusable, and makes it clear to other programmers how to use them.
+i: Preconditions :: Preconditions must be true before an algorithm or subroutine runs: a binary search needs a sorted list; popping needs a non-empty stack.
+d: flow Precondition :: list is sorted | Binary search runs | Correct result
 mc: What is a precondition of a binary search?
 * The list must be sorted
 - The list must contain only numbers
 - The list must be stored in a stack
 - The list must have an even number of items
+
+i: Why state preconditions? :: Stating preconditions means the subroutine doesn't need to check them itself, it's more reusable, and other programmers can see how to use it.
+d: list No need to check inside | More reusable | Clear to other programmers
 w: Explain one benefit of specifying preconditions for a subroutine.
 + The subroutine doesn't need to check them itself / shorter, simpler code {check* | shorter | simpl* | less code}
 + Makes it clear to other programmers how to use it / easier to reuse {clear | reus* | other programmer* | document* | know*}
 marks: 1
 model: The subroutine can assume the conditions are true, so its code is simpler, and other programmers can see exactly what must be true before they call it, making it easier to reuse.
 
-i: Caching :: Caching stores data or instructions that have been used recently (or are likely to be needed) in a faster store so they can be fetched quickly next time — e.g. CPU cache, web browser caches pages and images, DNS caches addresses. Benefits: faster access, less network traffic and load. Drawbacks: cached data can become out of date (stale), it takes extra space, and it's complex to decide what to cache.
-mc: What is a drawback of caching web pages?
-* The cached copy may be out of date
-- Pages always load more slowly
-- It increases network traffic
-- It prevents the page loading at all
+i: Caching :: Caching keeps recently used (or likely) data in a faster store so it's quick to fetch next time: the CPU cache, a browser's cache of pages and images, DNS caches.
+d: flow Request | In cache? :: yes: fast | Otherwise fetch it :: then keep a copy
 w: Explain how a web browser uses caching to make websites load faster.
 + Stores copies of pages/images/files locally after they're first downloaded {stor* | save* | copy | copies | local*}
 + Next visit it loads them from the cache instead of downloading again {instead | again | next time | not download* | without download* | reload*}
@@ -75,7 +89,16 @@ w: Explain how a web browser uses caching to make websites load faster.
 marks: 2
 model: The browser stores copies of pages and images on the device the first time they're downloaded. On later visits it loads them from this local cache instead of downloading them again, which is faster and reduces network traffic.
 
-i: Reusable program components :: Reusable components are pieces of code (subroutines, classes, libraries) written to be used in many programs. Benefits: saves development time, components are already tested so more reliable, consistent behaviour, and it's easier to maintain because a fix is made in one place. They need to be well documented and general enough.
+i: Caching: pros and cons :: Caching gives faster access and less network traffic. But cached data can go out of date (stale), takes extra space, and deciding what to cache is complex.
+d: vs Benefits | faster access | less traffic || Drawbacks | can be out of date | extra space
+mc: What is a drawback of caching web pages?
+* The cached copy may be out of date
+- Pages always load more slowly
+- It increases network traffic
+- It prevents the page loading at all
+
+i: Reusable components :: Reusable components (subroutines, classes, libraries) are written for use in many programs. They save time, are already tested, behave consistently, and a fix in one place fixes every program.
+d: tree Reusable component | Program A | Program B | Program C
 w: Give two benefits of using reusable program components.
 + Saves time — don't have to write the code again {time | quick* | again | rewrit*}
 + Already tested so more reliable / fewer errors {test* | reliab* | error* | bug*}
@@ -86,7 +109,11 @@ model: They save time because code doesn't have to be written again, and they're
 == 2.1.3 Thinking procedurally
 >> Components of a problem and a solution, order of steps, sub-procedures
 
-i: Decomposing a problem :: Thinking procedurally means breaking a problem down into its component parts (decomposition), each simple enough to understand and solve separately. The components of the solution are the parts that will solve each sub-problem; together they solve the whole problem. This makes the work easier to manage, test, and share between a team.
+i: Decomposition :: Thinking procedurally means decomposing a problem into parts, each simple enough to solve on its own. Together, the parts' solutions solve the whole problem.
+d: tree Big problem | Part 1 | Part 2 | Part 3
+
+i: Why decompose? :: Decomposition makes the work easier to manage, to test, and to share out within a team.
+d: list Easier to manage | Easier to test | Easy to share out in a team
 w: Explain two benefits of breaking a large problem into smaller sub-problems.
 + Each part is simpler / easier to understand and solve {simpl* | easier | manageable | understand*}
 + Parts can be worked on by different people/in parallel {team | different people | different programmer* | parallel | split* the work | divide* the work}
@@ -95,27 +122,27 @@ w: Explain two benefits of breaking a large problem into smaller sub-problems.
 marks: 2
 model: Each sub-problem is simpler to understand and solve, and different programmers can work on different parts at the same time, which can then be tested separately.
 
-i: Order of steps and sub-procedures :: Some steps depend on others (you must read data before processing it), so the order of steps must be worked out. Identify sub-procedures — tasks that can be written as separate subroutines, especially ones needed more than once — e.g. a game might have sub-procedures for drawing the board, getting a move, checking for a winner.
-mc: In a quiz program, which task is most sensibly made into a sub-procedure?
-* Checking whether an answer is correct, as it is done for every question
-- Displaying the program's title once
-- Declaring one variable
-- Ending the program
+i: Order of steps :: Some steps depend on others — you must read data before processing it — so the order of steps has to be worked out.
+d: flow Read the data | Process it | Show the result
 mc: Why does the order of steps matter when solving a problem?
 * Some steps depend on the results of earlier steps
 - Computers can only run one step per second
 - Steps must always be done alphabetically
 - It doesn't matter, steps can be done in any order
 
+i: Sub-procedures :: Identify tasks that can be separate subroutines, especially ones needed more than once. A game might have sub-procedures to draw the board, get a move and check for a winner.
+d: tree Game | drawBoard() | getMove() | checkWinner()
+mc: In a quiz program, which task is most sensibly made into a sub-procedure?
+* Checking whether an answer is correct, as it is done for every question
+- Displaying the program's title once
+- Declaring one variable
+- Ending the program
+
 == 2.1.4 Thinking logically
 >> Decision points, logical conditions, how decisions affect flow
 
-i: Decisions in a solution :: Thinking logically means identifying the points in a solution where a decision has to be made (selection or the condition of a loop), working out the logical conditions that determine the outcome (e.g. age >= 17 AND hasLicence == true), and how each decision changes the flow through the program — which code runs next.
-mc: In "while attempts < 3 AND NOT loggedIn", when does the loop stop?
-* When attempts reaches 3 or the user logs in
-- Only when attempts reaches 3
-- Only when the user logs in
-- Never
+i: Decision points :: Thinking logically means finding where a solution makes decisions (selection, or a loop's condition), and the conditions that decide them, e.g. age >= 17 AND hasLicence == true.
+d: code if age >= 17 AND hasLicence then\n    print("Can drive")\nelse\n    print("Can't drive")\nendif
 q: What is printed?\nx = 12\nif x MOD 2 == 0 AND x > 10 then\n   print("A")\nelseif x > 5 then\n   print("B")\nelse\n   print("C")\nendif
 = A
 w: A cinema allows entry if you are 15 or over, or if you are with an adult. Write the logical condition using age and withAdult.
@@ -123,26 +150,43 @@ w: A cinema allows entry if you are 15 or over, or if you are with an adult. Wri
 + OR withAdult (== true) {or withadult | or with adult | or}
 model: age >= 15 OR withAdult == true
 
+i: Decisions change the flow :: Each decision changes which code runs next. A loop's condition decides whether it repeats: while attempts < 3 AND NOT loggedIn stops when either part becomes false.
+d: flow Check the condition | True: run the loop again | False: carry on after it
+mc: In "while attempts < 3 AND NOT loggedIn", when does the loop stop?
+* When attempts reaches 3 or the user logs in
+- Only when attempts reaches 3
+- Only when the user logs in
+- Never
+
 == 2.1.5 Thinking concurrently
 >> Parts of a problem that can be tackled at the same time, benefits and trade-offs
 
-i: Concurrent thinking :: Concurrency means more than one task being processed at the same time (or appearing to, by switching). Identify parts of a problem that don't depend on each other's results, so they can be done at the same time — e.g. loading images while the user reads text, rendering separate parts of a frame. Parts that depend on each other's results must be done in order.
+i: Concurrent thinking :: Concurrency means processing more than one task at the same time, or appearing to. Find parts of a problem that don't depend on each other, so they can run at once.
+d: vs Independent | loading images | rendering parts of a frame | → at the same time || Dependent | needs another's result | → must wait
 mc: Which tasks could be done concurrently in a weather-forecast program?
 * Processing the data from different weather stations
 - Reading a value and then using that value
 - Printing a result before calculating it
 - Steps that each need the previous step's output
 
-i: Benefits and trade-offs of concurrency :: Benefits: tasks finish faster overall; better use of the processor while waiting (e.g. for input or the network); the program stays responsive. Trade-offs: harder to design, program and debug; tasks may need to share data, causing problems if two change it at once (needs locking/coordination); some tasks have to wait for others, so the speed-up is limited; extra overhead managing the tasks.
+i: Benefits of concurrency :: Concurrency finishes tasks faster overall, makes better use of the processor while waiting (e.g. for the network), and keeps a program responsive.
+d: list Finishes sooner | Uses waiting time | Stays responsive
 w: Outline one benefit and one drawback of concurrent processing.
 + Benefit: faster completion / more efficient use of the processor / more responsive {faster | quick* | sooner | efficien* | responsive | less time | throughput | idle | same time}
 + Drawback: harder to program/debug, shared data conflicts, waiting/limited speed-up, overhead {harder | difficult | complex | debug* | shared | conflict* | wait* | depend* | overhead | deadlock | race}
 model: Tasks can finish sooner because independent parts run at the same time, but it's more complex to program and debug, and tasks sharing data must be coordinated so they don't interfere.
 
+i: Drawbacks of concurrency :: Concurrent programs are harder to design and debug. Shared data can be corrupted if two tasks change it at once, needing locking; some tasks must wait; managing tasks adds overhead.
+d: list Harder to write and debug | Shared data needs locking | Some tasks must wait | Overhead
+
 == 2.2.1 Programming techniques
 >> Constructs, recursion, scope, modularity, parameters, IDEs, object-oriented techniques
 
-i: Programming constructs :: Every algorithm uses three constructs: sequence (instructions run one after another), selection/branching (choosing a path with if/elseif/else or switch/case) and iteration (repeating code: count-controlled for loops, condition-controlled while (checked at the start) and do…until (checked at the end, so runs at least once)).
+i: Sequence and selection :: Every algorithm uses three constructs. Sequence: instructions run one after another. Selection (branching): choosing a path with if/elseif/else or switch/case.
+d: list Sequence :: one after another | Selection :: if / switch | Iteration :: loops
+
+i: Iteration :: Iteration repeats code: count-controlled for loops; condition-controlled while loops (checked at the start); and do…until loops (checked at the end, so they always run at least once).
+d: grid Loop ; Type ; Checked | for ; count-controlled ; – | while ; condition ; at the start | do…until ; condition ; at the end
 mc: Which loop always runs its body at least once?
 * do … until
 - while … endwhile
@@ -151,14 +195,21 @@ mc: Which loop always runs its body at least once?
 q: How many times is "Hello" printed?\nfor i = 2 to 6\n   print("Hello")\nnext i
 = 5
 
-i: Recursion :: A recursive subroutine calls itself. It needs a base case (a condition where it stops calling itself) and must move towards the base case with each call. Each call adds a stack frame (parameters, local variables, return address) to the call stack. Compared with iteration: often shorter and more natural for problems like tree traversal or factorial, but uses more memory and can cause a stack overflow if it recurses too deeply; iteration is usually more efficient.
+i: Recursion :: A recursive subroutine calls itself. It needs a base case where it stops, and each call must move towards that base case.
+d: code function countdown(n)\n    if n == 0 then\n        print("Go!")\n    else\n        print(n)\n        countdown(n - 1)\n    endif\nendfunction @ 1 2 5 6 1 2 5 6 1 2 3
 q: What does this return for fact(4)?\nfunction fact(n)\n   if n == 1 then\n      return 1\n   else\n      return n * fact(n - 1)\n   endif\nendfunction
 = 24
+
+i: Recursion and the stack :: Each recursive call adds a stack frame (parameters, local variables, return address) to the call stack. Without a base case, the stack fills up: stack overflow.
+d: stack countdown(1) | countdown(2) | countdown(3) | main program
 mc: What happens if a recursive function has no base case?
 * It keeps calling itself until the stack overflows
 - It returns 0
 - It runs once and stops
 - It becomes an iterative function
+
+i: Recursion vs iteration :: Recursion is often shorter and more natural, e.g. for tree traversal. But it uses more memory and can overflow the stack, so iteration is usually more efficient.
+d: vs Recursion | shorter, natural | more memory | stack overflow risk || Iteration | often longer | less memory | usually faster
 w: Compare recursion with iteration.
 marks: 3
 + Recursion is often shorter / more natural / easier to read for some problems {shorter | natural | elegant | fewer lines | less code | easier to read | readab*}
@@ -167,7 +218,11 @@ marks: 3
 + Iteration is usually faster/more efficient {faster | efficien* | quicker}
 model: Recursive solutions are often shorter and more natural for problems like tree traversal. But every call adds a stack frame, so recursion uses more memory and can overflow the stack if it goes too deep; iteration is usually faster and more memory-efficient.
 
-i: Global and local variables :: A local variable is declared inside a subroutine and only exists (is in scope) while it runs. A global variable is declared in the main program (with global in OCR pseudocode) and can be used anywhere. Local variables are better: they avoid accidental changes from other parts of the program, the same name can be reused in different subroutines, memory is freed when the subroutine ends, and subroutines are self-contained and reusable. Global variables use memory for the whole program run and make bugs harder to trace.
+i: Local and global variables :: A local variable is declared in a subroutine and only exists while it runs. A global variable is declared in the main program (global in OCR pseudocode) and can be used anywhere.
+d: vs Local | inside a subroutine | exists while it runs || Global | main program | usable anywhere
+
+i: Why prefer local variables? :: Local variables can't be changed by accident elsewhere, names can be reused, memory is freed when the subroutine ends, and subroutines stay self-contained. Globals use memory all run and make bugs hard to trace.
+d: list No accidental changes | Names can be reused | Memory freed afterwards | Self-contained subroutines
 mc: Why are local variables usually preferred to global variables?
 * They can't be changed accidentally by other parts of the program
 - They can be used anywhere in the program
@@ -180,7 +235,15 @@ w: Give two drawbacks of using global variables.
 marks: 2
 model: Any part of the program can change a global variable, so errors are hard to trace; and it stays in memory for the whole time the program is running.
 
-i: Modularity, functions and procedures, parameters :: Modular programs are split into subroutines. A function returns a value; a procedure doesn't. Parameters pass data in. By value (byVal): a copy is passed, so changes inside the subroutine don't affect the original. By reference (byRef): the address of the original is passed, so changes affect the original variable. OCR pseudocode assumes by value unless stated.
+i: Functions and procedures :: Modular programs are split into subroutines. A function returns a value; a procedure doesn't. Parameters pass data in.
+d: vs Function | returns a value | e.g. area(r) || Procedure | no return value | e.g. drawBoard()
+w: Explain the difference between a function and a procedure.
++ A function returns a value {function return*}
++ A procedure does not return a value {procedure | doesn't | does not | no value}
+model: A function returns a value to the code that called it (so it can be used in an expression); a procedure carries out a task but doesn't return a value.
+
+i: By value and by reference :: By value (byVal) passes a copy, so the original doesn't change. By reference (byRef) passes the original's address, so changes affect it. OCR pseudocode assumes by value.
+d: vs byVal | a copy is passed | original unchanged || byRef | the address is passed | original changes
 mc: A variable passed by reference is changed inside a procedure. What happens to the original variable?
 * It changes too
 - It stays the same
@@ -189,12 +252,12 @@ mc: A variable passed by reference is changed inside a procedure. What happens t
 q: What is printed?\nprocedure addOne(x:byVal)\n   x = x + 1\nendprocedure\nn = 5\naddOne(n)\nprint(n)
 = 5
 x: By value: only a copy was changed.
-w: Explain the difference between a function and a procedure.
-+ A function returns a value {function return*}
-+ A procedure does not return a value {procedure | doesn't | does not | no value}
-model: A function returns a value to the code that called it (so it can be used in an expression); a procedure carries out a task but doesn't return a value.
 
-i: Using an IDE :: An Integrated Development Environment provides tools for writing and debugging code: an editor with syntax highlighting, auto-completion and auto-indentation; error diagnostics that report and highlight errors; a translator to run code; and debugging tools — breakpoints (pause at a line), stepping through code line by line, and watch windows/variable inspectors that show values as the program runs.
+i: IDE editing tools :: An IDE helps you write code: an editor with syntax highlighting, auto-completion and auto-indentation, error diagnostics that highlight mistakes, and a translator to run the code.
+d: term IDE | Syntax highlighting | Auto-complete | Error diagnostics | Translator
+
+i: IDE debugging tools :: Debugging tools: breakpoints pause the program at a chosen line, stepping runs it line by line, and watch windows show variables' values as it runs.
+d: flow Breakpoint :: pause here | Step :: line by line | Watch :: see the values
 mc: Which IDE feature pauses a program at a chosen line so values can be inspected?
 * Breakpoint
 - Syntax highlighting
@@ -207,54 +270,67 @@ w: Describe two IDE features that help a programmer find logic errors.
 marks: 2
 model: Breakpoints stop the program at a chosen line so you can inspect its state, and a watch window shows the values of variables as you step through the code line by line, so you can see where values go wrong.
 
-i: Object-oriented techniques :: Use classes to model the things in a problem, with private attributes and public methods (encapsulation), constructors (new) to set up objects, inheritance (class Dog inherits Pet, super.new()) to reuse and extend code, and polymorphism so subclasses can override methods. OCR pseudocode: objectName = new ClassName(params), and object.method() calls a method.
-q: In OCR pseudocode, which keyword is used to call the superclass's constructor from a subclass? (as in ____.new())
-= super
+i: Object-oriented techniques :: Model the things in a problem as classes with private attributes and public methods. Create objects with objectName = new ClassName(params) and call methods with object.method().
+d: code myDog = new Dog("Fido", "Terrier")\nmyDog.bark()\nprint(myDog.getName())
 mc: Which line correctly creates a new Dog object in OCR pseudocode?
 * myDog = new Dog("Fido", "Terrier")
 - myDog = Dog.create("Fido")
 - new myDog = Dog("Fido")
 - Dog myDog("Fido")
 
+i: Inheritance in pseudocode :: A subclass is written class Dog inherits Pet. Its constructor calls the parent's with super.new(), and it can override methods (polymorphism).
+d: code class Dog inherits Pet\n    public procedure new(name)\n        super.new(name)\n    endprocedure\nendclass
+q: In OCR pseudocode, which keyword is used to call the superclass's constructor from a subclass? (as in ____.new())
+= super
+
 == 2.2.2 Computational methods
 >> Problems solvable by computation, recognition, decomposition, divide and conquer, abstraction, backtracking, data mining, heuristics, performance modelling, pipelining, visualisation
 
-i: Features of a computable problem :: A problem is solvable by computational methods if it can be solved using an algorithm in a reasonable time with the available resources. Good candidates involve calculations, data processing, or many repeated steps; the inputs, processing and outputs can be clearly defined; and it can be broken into well-defined sub-problems. Some problems are intractable (would take too long) or need human judgement.
+i: Computable problems :: A problem suits computational methods if an algorithm can solve it in reasonable time with the resources available, its inputs and outputs are clear, and it breaks into sub-problems.
+d: vs Good fit | calculations | lots of repetition | clear inputs and outputs || Poor fit | intractable | needs human judgement
 mc: Which problem is least suited to being solved by computational methods?
 * Deciding which painting is the most beautiful
 - Calculating payroll for 10,000 employees
 - Finding the shortest route between two cities
 - Sorting a million records
 
-i: Problem recognition and decomposition :: Problem recognition means identifying exactly what the problem is and recognising whether it's similar to one that's been solved before, so existing methods can be used. Problem decomposition means breaking it into smaller sub-problems repeatedly until each one is simple enough to solve; this helps teamwork, testing and reuse.
+i: Problem recognition :: Problem recognition means working out exactly what the problem is, and spotting whether it's like one already solved, so existing methods can be used.
+d: flow Delivery routes | Like shortest path in a graph | Use Dijkstra
 mc: Recognising that a delivery-route problem is like the shortest-path problem in a graph is an example of…
 * Problem recognition
 - Backtracking
 - Data mining
 - Concurrency
 
-i: Divide and conquer :: Divide and conquer repeatedly splits a problem into smaller sub-problems of the same type, solves them, and (if needed) combines the results. Examples: binary search (halve the list each time), merge sort and quick sort. It often gives logarithmic or n log n efficiency.
+i: Problem decomposition :: Problem decomposition breaks a problem into smaller sub-problems, again and again, until each one is simple to solve. This helps teamwork, testing and reuse.
+d: tree Problem | Sub-problem :: split again | Sub-problem :: simple | Sub-problem :: simple
+
+i: Divide and conquer :: Divide and conquer splits a problem into smaller ones of the same type, solves them and combines the results: binary search, merge sort, quick sort. Often O(log n) or O(n log n).
+d: tree Whole list | Half | Half
 mc: Which algorithm uses divide and conquer?
 * Merge sort
 - Bubble sort
 - Linear search
 - Insertion sort
 
-i: Use of abstraction :: When solving problems computationally, abstraction removes details that don't matter so the problem can be modelled simply, e.g. a satnav models roads as a graph with weights for distance or time, ignoring buildings and scenery.
+i: Abstraction in problem solving :: Abstraction removes details that don't matter so the problem can be modelled simply: a satnav models roads as a weighted graph, ignoring buildings and scenery.
+d: vs Satnav keeps | roads | distances or times || Satnav ignores | buildings | scenery
 mc: Which detail would a satnav's route-finding abstraction most likely ignore?
 * The colour of the buildings
 - Road lengths
 - Junctions
 - Speed limits
 
-i: Backtracking :: Backtracking builds a solution step by step, trying an option at each stage; if it hits a dead end (the partial solution can't work), it goes back to the last decision point and tries the next option. Used for mazes, puzzles like sudoku, and depth-first search. Stacks are often used to remember the decision points.
+i: Backtracking :: Backtracking builds a solution step by step. At a dead end it goes back to the last decision point and tries the next option. Used for mazes, sudoku and depth-first search, often with a stack.
+d: flow Try a path | Dead end | Back to last junction | Try the next path
 mc: In solving a maze, reaching a dead end and returning to the last junction to try another path is…
 * Backtracking
 - Heuristics
 - Data mining
 - Pipelining
 
-i: Data mining :: Data mining searches through very large data sets (big data) to find patterns, trends and relationships that aren't obvious — e.g. shops finding products bought together, banks spotting fraud, predicting customer behaviour. It needs a lot of processing power and raises privacy issues.
+i: Data mining :: Data mining searches huge data sets for patterns that aren't obvious: products bought together, fraud, likely customer behaviour. It needs lots of processing power and raises privacy issues.
+d: flow Big data | Search for patterns | e.g. bought together | Targeted offers
 w: Explain how a supermarket could use data mining.
 + Analyses large amounts of sales/customer data (loyalty cards) {large | big data | sales | customer* | loyalty | purchas* | transaction*}
 + To find patterns/trends/relationships {pattern* | trend* | relationship* | correlat* | bought together | habit*}
@@ -262,7 +338,8 @@ w: Explain how a supermarket could use data mining.
 marks: 2
 model: The supermarket can mine millions of loyalty-card transactions to find patterns, such as products often bought together, and use them to target offers or plan stock and store layout.
 
-i: Heuristics :: A heuristic is a "rule of thumb" approach that finds a good-enough solution quickly when finding the perfect one would take too long (e.g. intractable problems like the travelling salesman). The solution may not be optimal. Example: A* uses a heuristic estimate of the distance to the goal to guide its search; antivirus software uses heuristics to spot new viruses.
+i: Heuristics :: A heuristic is a rule of thumb that finds a good-enough solution quickly, when the perfect one would take too long (e.g. the travelling salesman problem). It may not be optimal.
+d: vs Perfect solution | best possible | could take years || Heuristic | good enough | quick
 mc: Why are heuristics used?
 * To find a good-enough solution quickly when an exact one would take too long
 - To guarantee the optimal solution
@@ -274,14 +351,22 @@ w: Explain why a heuristic approach might be used for the travelling salesman pr
 marks: 2
 model: The number of possible routes grows so fast that checking them all would take too long; a heuristic gives a good enough route in a reasonable time, even if it isn't the best one.
 
-i: Performance modelling :: Performance modelling uses mathematical models or simulations to predict how a system will behave under different loads before it's built or used for real — e.g. how a web server copes with a million users, or testing safety-critical systems in simulation. It's cheaper and safer than real-world testing.
+i: Examples of heuristics :: A* uses a heuristic estimate of the distance to the goal to guide its search. Antivirus software uses heuristics to spot new viruses.
+d: list A* :: estimates distance to goal | Antivirus :: spots new viruses by behaviour
+
+i: Performance modelling :: Performance modelling uses maths or simulations to predict how a system behaves under load before it's used for real — e.g. a million users on a web server. Cheaper and safer than real tests.
+d: bars 1k users :: 1 | 10k :: 2 | 100k :: 5 | 1M :: 30 @ s
 mc: A company simulates 100,000 people using its website at once before launch. This is…
 * Performance modelling
 - Data mining
 - Backtracking
 - Pipelining
 
-i: Pipelining and visualisation (as problem-solving methods) :: Pipelining: splitting a task into stages where the output of one stage is the input of the next, so different items can be at different stages at the same time (like a production line), increasing throughput. Visualisation: presenting data or problems graphically (graphs, charts, diagrams, flowcharts, trees) so patterns and solutions are easier for people to understand.
+i: Pipelining (problem solving) :: Pipelining splits a task into stages, each stage's output being the next one's input, so different items can be at different stages at once — like a production line.
+d: flow Stage 1 | Stage 2 | Stage 3 | Finished items
+
+i: Visualisation :: Visualisation presents data or problems graphically — graphs, charts, diagrams, flowcharts, trees — so patterns and solutions are easier to see.
+d: bars Mon :: 3 | Tue :: 5 | Wed :: 4 | Thu :: 8 | Fri :: 6
 mc: Representing a large data set as an interactive chart so trends are easy to spot is an example of…
 * Visualisation
 - Pipelining
@@ -291,49 +376,66 @@ mc: Representing a large data set as an interactive chart so trends are easy to 
 == 2.3.1 Algorithms
 >> Analysis and design, suitability, Big O, data structure algorithms, traversals, standard sorts and searches, Dijkstra, A*
 
-i: Analysing and designing algorithms :: When designing an algorithm for a situation, think about inputs, outputs, the processing needed and the data structures to use. Analyse it by tracing with test data (normal, boundary, erroneous) and by considering its efficiency — time (how the number of steps grows with the input size) and space (memory needed). Suitability depends on the data: e.g. binary search needs sorted data; insertion sort is good for nearly sorted data.
+i: Designing algorithms :: When designing an algorithm, think about its inputs, outputs, processing and the data structures to use. Test it by tracing with normal, boundary and erroneous data.
+d: grid Test data ; Example (valid 1–10) | Normal ; 5 | Boundary ; 1 and 10 | Erroneous ; 42 or "cat"
+
+i: Choosing an algorithm :: Analyse efficiency: time (how steps grow with input size) and space (memory needed). Suitability depends on the data: binary search needs sorted data; insertion sort suits nearly sorted data.
+d: grid Data ; Good choice | Unsorted, small ; linear search | Sorted ; binary search | Nearly sorted ; insertion sort
 mc: Which search should be used on a small, unsorted list?
 * Linear search
 - Binary search
 - A*
 - Dijkstra's algorithm
 
-i: Big O notation :: Big O describes how an algorithm's time (or space) grows as the input size n grows, in the worst case, ignoring constants. Constant O(1): same time whatever n (e.g. accessing an array element). Logarithmic O(log n): halves the problem each step (binary search). Linear O(n): grows in proportion to n (linear search). Polynomial O(n²), O(n³): e.g. nested loops, bubble sort. Exponential O(2ⁿ): doubles with each extra item — quickly impractical.
+i: Big O notation :: Big O describes how an algorithm's time (or space) grows with input size n in the worst case, ignoring constants.
 img: big_o.gif
-mc: What is the time complexity of a binary search?
-* O(log n)
-- O(n)
-- O(n²)
-- O(1)
 mc: Which complexity grows fastest as n increases?
 * O(2ⁿ)
 - O(n²)
 - O(n log n)
 - O(log n)
-mc: Two nested loops each running n times have complexity…
-* O(n²)
-- O(2n)
+
+i: O(1), O(log n) and O(n) :: Constant O(1): the same time for any n, like accessing an array element. Logarithmic O(log n): halves the problem each step (binary search). Linear O(n): grows with n (linear search).
+d: grid Complexity ; Example | O(1) ; array access | O(log n) ; binary search | O(n) ; linear search
+mc: What is the time complexity of a binary search?
+* O(log n)
 - O(n)
-- O(log n)
+- O(n²)
+- O(1)
 mc: Accessing the 500th element of an array has complexity…
 * O(1)
 - O(n)
 - O(log n)
 - O(n²)
 
-i: Comparing algorithms :: Standard time complexities: linear search O(n); binary search O(log n); bubble sort O(n²) (best case O(n) with an early-exit check); insertion sort O(n²) (best O(n) on nearly sorted data); merge sort O(n log n) in all cases but needs extra memory; quick sort O(n log n) on average but O(n²) in the worst case. Space complexity matters too: merge sort needs extra space; bubble and insertion sort sort in place.
-mc: Which sort has O(n log n) time in the worst case?
-* Merge sort
-- Quick sort
-- Bubble sort
-- Insertion sort
+i: Polynomial and exponential :: Polynomial O(n²), O(n³): e.g. nested loops and bubble sort. Exponential O(2ⁿ): doubles with every extra item, so it quickly becomes impractical.
+d: graph x^2 :: O(n²) ; 2^x :: O(2ⁿ) @ 0 6 0 40 @ n @ time
+mc: Two nested loops each running n times have complexity…
+* O(n²)
+- O(2n)
+- O(n)
+- O(log n)
+
+i: Search and simple sort complexities :: Linear search O(n), binary search O(log n). Bubble sort O(n²), or O(n) best case with an early exit. Insertion sort O(n²), or O(n) on nearly sorted data.
+d: grid Algorithm ; Time | Linear search ; O(n) | Binary search ; O(log n) | Bubble sort ; O(n²) | Insertion sort ; O(n²), best O(n)
 mc: Which sort is usually fastest on data that is already nearly sorted?
 * Insertion sort
 - Merge sort
 - Quick sort with the first item as pivot
 - Bubble sort without an early exit
 
-i: Searching: linear and binary search :: Linear search checks each item in turn until it finds the target or reaches the end; works on unsorted data; O(n). Binary search needs sorted data: look at the middle item; if it's the target, stop; if the target is smaller, discard the upper half, otherwise the lower half; repeat on the remaining half; O(log n).
+i: Merge and quick sort complexities :: Merge sort is O(n log n) in every case but needs extra memory. Quick sort is O(n log n) on average but O(n²) at worst. Bubble and insertion sort sort in place.
+d: grid Algorithm ; Time ; Extra space | Merge sort ; O(n log n) ; yes | Quick sort ; O(n log n), worst O(n²) ; little | Bubble, insertion ; O(n²) ; none
+mc: Which sort has O(n log n) time in the worst case?
+* Merge sort
+- Quick sort
+- Bubble sort
+- Insertion sort
+
+i: Linear search :: Linear search checks each item in turn until it finds the target or reaches the end. It works on unsorted data and is O(n).
+d: grid 7 ; 2 ; 9 ; 4 ; 6 | ✗ ; ✗ ; ✗ ; ✓ ; –
+
+i: Binary search :: Binary search needs sorted data. Check the middle item: if it's the target, stop; if the target is smaller, discard the upper half, otherwise the lower half. Repeat. O(log n).
 img: binary_search.gif
 w: Describe how a binary search finds an item in a sorted list.
 marks: 3
@@ -346,18 +448,22 @@ q: What is the maximum number of comparisons a binary search needs for a sorted 
 = 10
 x: 2^10 = 1024 ≥ 1000.
 
-i: Bubble sort :: Bubble sort goes through the list comparing each pair of adjacent items and swapping them if they're in the wrong order. After each pass, the largest remaining item has "bubbled" to its correct place at the end. Passes repeat until a pass makes no swaps. Simple, but O(n²) — slow for large lists.
+i: Bubble sort :: Bubble sort compares each pair of adjacent items and swaps them if they're in the wrong order. After each pass, the largest remaining item has bubbled to the end.
 img: bubble_sort.gif
 q: Show the list after the first pass of a bubble sort (ascending) on 5, 1, 4, 2, 8. Use commas.
 = 1, 4, 2, 5, 8
 = 1,4,2,5,8
+
+i: When bubble sort stops :: Passes repeat until a pass makes no swaps. Bubble sort is simple but O(n²), so it's slow for large lists.
+d: flow Pass with swaps | Another pass | Pass with no swaps | Sorted
 mc: How does bubble sort know the list is sorted?
 * A pass is completed with no swaps
 - The first item is the smallest
 - It has done n² passes
 - The last item is the largest
 
-i: Insertion sort :: Insertion sort builds a sorted section at the start of the list. Take the next item from the unsorted part and move it left past every larger item in the sorted part, inserting it into its correct position; repeat until all items are inserted. O(n²) in general but efficient for small or nearly sorted lists, and sorts in place.
+i: Insertion sort :: Insertion sort builds a sorted section at the start of the list. Each next item is moved left past every larger item until it's in place. O(n²), but good for small or nearly sorted lists.
+d: grid List ; Step | 5, 2, 9, 1 ; start | 2, 5, 9, 1 ; insert 2 | 2, 5, 9, 1 ; insert 9 | 1, 2, 5, 9 ; insert 1
 q: Insertion sort on 6, 3, 8, 2. What is the list after the first two items are sorted (i.e. after inserting 3)? Use commas.
 = 3, 6, 8, 2
 = 3,6,8,2
@@ -367,8 +473,11 @@ mc: Insertion sort works by…
 - Splitting the list in half and merging
 - Choosing a pivot and partitioning
 
-i: Merge sort :: Merge sort is divide and conquer: split the list in half repeatedly until each sublist has one item (which is sorted), then merge pairs of sublists, comparing their front items to build sorted lists, until one sorted list remains. Always O(n log n), but uses extra memory for the sublists.
+i: Merge sort: splitting :: Merge sort is divide and conquer. First split the list in half again and again until every sublist has one item, which counts as sorted.
 img: merge_sort.gif
+
+i: Merge sort: merging :: Then merge pairs of sublists, comparing their front items to build sorted lists, until one sorted list is left. Always O(n log n), but it uses extra memory.
+d: flow [3] [8] | [3, 8] | [1, 3, 5, 8]
 w: Describe how merge sort works.
 marks: 3
 + The list is repeatedly split/divided in half {split* | divid* | halv* | half}
@@ -377,19 +486,24 @@ marks: 3
 + By comparing the first items of each sublist / until one sorted list {compar* | first item* | front | one sorted list | until}
 model: The list is repeatedly split in half until each sublist has just one item. Pairs of sublists are then merged by repeatedly comparing their first items and taking the smaller, until a single sorted list remains.
 
-i: Quick sort :: Quick sort picks a pivot item, then partitions the list so items smaller than the pivot go before it and larger items after it; the pivot is now in its final place. The same is done recursively on each side. Average O(n log n) and sorts in place, but O(n²) worst case (e.g. if the pivot is always the smallest or largest item).
-mc: When does quick sort perform worst?
-* When the pivot is always the smallest or largest item (e.g. already-sorted data with the first item as pivot)
-- When the list is random
-- When the list has an even number of items
-- When the pivot is the median
+i: Quick sort :: Quick sort picks a pivot and partitions the list: smaller items before it, larger after. The pivot is now in its final place. Repeat on each side recursively.
+d: flow 5, 9, 2, 7, 1 :: pivot 5 | 2, 1 | 5 :: in place | 9, 7
 w: Describe the first step of a quick sort on a list.
 + Choose a pivot {pivot}
 + Move items smaller than the pivot before it and larger items after it (partition) {smaller | less | larger | greater | partition* | either side | before | after}
 marks: 2
 model: Choose a pivot (e.g. the first item), then partition the list so all items smaller than the pivot are placed before it and all larger items after it.
 
-i: Algorithms for stacks, queues, linked lists and trees :: You need to be able to write and trace algorithms to add and remove items: push/pop (check for full/empty, update the top pointer), enqueue/dequeue (check full/empty, update front/rear pointers, wrap around with MOD in a circular queue), add/delete/traverse a linked list (follow pointers from start, update pointers, use the free list), and add/search/traverse a binary tree.
+i: Quick sort efficiency :: Quick sort is O(n log n) on average and sorts in place. But it's O(n²) at worst, when the pivot is always the smallest or largest item.
+d: vs Average | O(n log n) | in place || Worst case | O(n²) | pivot always smallest or largest
+mc: When does quick sort perform worst?
+* When the pivot is always the smallest or largest item (e.g. already-sorted data with the first item as pivot)
+- When the list is random
+- When the list has an even number of items
+- When the pivot is the median
+
+i: Stack and queue algorithms :: Push and pop check whether the stack is full or empty, then update the top pointer. Enqueue and dequeue check full/empty, update front or rear, and wrap round with MOD in a circular queue.
+d: code procedure enqueue(item)\n    if size == max then\n        print("Queue full")\n    else\n        rear = (rear + 1) MOD max\n        q[rear] = item\n        size = size + 1\n    endif\nendprocedure
 mc: What must be checked before dequeuing from a queue?
 * That the queue is not empty
 - That the queue is not full
@@ -398,22 +512,31 @@ mc: What must be checked before dequeuing from a queue?
 q: A circular queue has 5 slots (indexes 0–4). The rear pointer is 4. Using rear = (rear + 1) MOD 5, what is the new rear pointer after an enqueue?
 = 0
 
-i: Tree traversals: depth-first and breadth-first :: Depth-first (post-order) traversal: visit the left subtree, then the right subtree, then the node itself — so a node is visited after all its children; it goes as deep as possible before backtracking and uses a stack (or recursion). Breadth-first traversal visits nodes level by level, left to right, starting at the root; it uses a queue.
+i: Linked list and tree algorithms :: For a linked list, follow pointers from the start, update pointers to add or delete, and use the free list. For a binary tree, add, search and traverse by going left or right.
+d: flow Start at head or root | Follow pointers | Update pointers
+
+i: Depth-first (post-order) traversal :: Post-order traversal visits the left subtree, then the right subtree, then the node itself. It goes as deep as possible before backtracking, using a stack or recursion.
 img: traversal.gif
+q: A tree has root A with children B (left) and C (right); B has children D (left) and E (right). Give the post-order (depth-first) traversal (no spaces).
+= DEBCA
+= d,e,b,c,a
+x: Left subtree (D, E, then B), right subtree (C), then the root A.
+
+i: Breadth-first traversal :: Breadth-first traversal visits the nodes level by level, left to right, starting at the root. It uses a queue.
+d: tree Level 1: root | Level 2 :: left to right | Level 3 :: left to right
 mc: Which data structure does a breadth-first traversal use?
 * Queue
 - Stack
 - Hash table
 - Linked list only
-q: A tree has root A with children B (left) and C (right); B has children D (left) and E (right). Give the post-order (depth-first) traversal (no spaces).
-= DEBCA
-= d,e,b,c,a
-x: Left subtree (D, E, then B), right subtree (C), then the root A.
 q: Same tree (A root; B, C children; D, E children of B). Give the breadth-first traversal (no spaces).
 = ABCDE
 
-i: Dijkstra's shortest path algorithm :: Finds the shortest path from a start node to every other node in a weighted graph (no negative weights). Set the start's distance to 0 and every other node to infinity. Repeatedly: choose the unvisited node with the smallest distance, mark it visited, and for each neighbour, if (current distance + edge weight) is smaller than the neighbour's recorded distance, update it and record the previous node. When done, follow the previous nodes back from the destination to get the path.
+i: Dijkstra's algorithm :: Dijkstra's algorithm finds the shortest path from a start node to every other node in a weighted graph with no negative weights. Start at distance 0; every other node is infinity.
 img: dijkstra.gif
+
+i: Dijkstra's: each step :: Pick the unvisited node with the smallest distance and mark it visited. For each neighbour, if current distance + edge weight beats its recorded distance, update it and note the previous node.
+d: flow Smallest unvisited node | Check each neighbour | Shorter? Update it | Mark visited
 mc: Which node does Dijkstra's algorithm visit next?
 * The unvisited node with the smallest current distance
 - The node with the most edges
@@ -425,12 +548,19 @@ marks: 2
 + If this is less than the neighbour's recorded distance, replace it (and record the previous node) {less | smaller | shorter | lower | replac* | updat*}
 model: For each neighbour, add the weight of the connecting edge to the current node's shortest distance. If the total is smaller than the neighbour's recorded distance, update its distance and record the current node as its previous node.
 
-i: The A* algorithm :: A* finds the shortest path from a start node to one goal node. Each node gets f = g + h, where g is the actual distance from the start and h is a heuristic estimate of the distance to the goal (e.g. straight-line distance). It always explores the open node with the lowest f. Because the heuristic guides it towards the goal, it usually explores fewer nodes than Dijkstra's algorithm. The heuristic must not overestimate (be admissible) to guarantee the shortest path.
+i: Dijkstra's: the path :: When every node is visited, follow the recorded previous nodes back from the destination to read off the shortest path.
+d: flow Destination | Previous node | Previous node | Start
+
+i: The A* algorithm :: A* finds the shortest path from a start node to one goal. Each node has f = g + h: g is the distance from the start, h a heuristic estimate to the goal. Lowest f goes first.
+d: eq f = g + h | g :: actual distance from the start | h :: estimated distance to the goal | f :: explore the lowest first
 mc: In A*, f = g + h. What does h represent?
 * A heuristic estimate of the distance from the node to the goal
 - The actual distance travelled from the start
 - The number of edges from the node
 - The highest edge weight
+
+i: A* vs Dijkstra :: Because the heuristic steers it towards the goal, A* usually explores fewer nodes than Dijkstra's. The heuristic must never overestimate (admissible) to guarantee the shortest path.
+d: vs Dijkstra | every direction | shortest path to all nodes || A* | towards the goal | fewer nodes explored
 w: Explain why A* is often faster than Dijkstra's algorithm for finding a route to one destination.
 + It uses a heuristic (estimate of the remaining distance to the goal) {heuristic* | estimat* | straight line | remaining}
 + So it explores the most promising nodes first / heads towards the goal / visits fewer nodes {fewer | less nodes | towards | direct* | promising | not explore* | doesn't explore | does not explore | goal}

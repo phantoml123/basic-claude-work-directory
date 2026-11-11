@@ -6,9 +6,10 @@
  "cards": [
   {
    "type": "info",
-   "text": "A protocol is a set of rules for how data is transmitted and communicated between devices (e.g. format, error checking, how to start and end). Standards are agreed specifications (e.g. Wi-Fi, Ethernet, HTML) so that hardware and software made by different manufacturers can work together. Without them, devices couldn't communicate reliably.",
+   "text": "A protocol is a set of rules for communicating: data format, error checking, how to start and end. Standards (Wi-Fi, Ethernet, HTML) let products from different manufacturers work together.",
    "title": "Protocols and standards",
-   "id": "e17e01a6fc"
+   "image": "images/t/075f7bad0416.gif",
+   "id": "9215d9fb8f"
   },
   {
    "type": "question",
@@ -24,34 +25,10 @@
   },
   {
    "type": "info",
-   "text": "Four layers. Application: provides network services to applications using protocols like HTTP/HTTPS, FTP, SMTP. Transport: TCP splits data into packets, numbers them, adds port numbers and handles error checking and re-sending lost packets. Internet (network): IP adds source and destination IP addresses and routes packets across networks. Link: transmits data across the physical network, adding MAC addresses. Each layer adds its own header; the receiver works back up the layers.",
+   "text": "TCP/IP has four layers: application, transport, internet, link. Each layer adds its own header; the receiver works back up the layers.",
    "title": "The TCP/IP stack",
    "image": "images/tcpip.gif",
-   "id": "ccd4f20920"
-  },
-  {
-   "type": "question",
-   "question": "Which TCP/IP layer splits data into packets, numbers them and adds port numbers?",
-   "choices": [
-    "Transport",
-    "Application",
-    "Internet",
-    "Link"
-   ],
-   "answer": "Transport",
-   "id": "fe8d99aaf0"
-  },
-  {
-   "type": "question",
-   "question": "Which layer adds IP addresses and routes packets?",
-   "choices": [
-    "Internet (network)",
-    "Transport",
-    "Application",
-    "Link"
-   ],
-   "answer": "Internet (network)",
-   "id": "b5abc6f0d9"
+   "id": "ce77926f3d"
   },
   {
    "type": "question",
@@ -67,9 +44,48 @@
   },
   {
    "type": "info",
-   "text": "Networking is divided into layers, each with its own job and protocols, communicating only with the layers directly above and below. Advantages: each layer can be developed and changed independently; problems are easier to isolate; it's easier to understand; manufacturers can make products for one layer that work with others.",
+   "text": "Application: network services for apps, with protocols like HTTP, FTP and SMTP. Transport: TCP splits data into numbered packets, adds port numbers and re-sends lost packets.",
+   "title": "Application and transport layers",
+   "image": "images/t/664b819653ff.gif",
+   "id": "72f4f0ad5c"
+  },
+  {
+   "type": "question",
+   "question": "Which TCP/IP layer splits data into packets, numbers them and adds port numbers?",
+   "choices": [
+    "Transport",
+    "Application",
+    "Internet",
+    "Link"
+   ],
+   "answer": "Transport",
+   "id": "fe8d99aaf0"
+  },
+  {
+   "type": "info",
+   "text": "Internet (network) layer: IP adds source and destination IP addresses and routes packets. Link layer: sends data over the physical network, adding MAC addresses.",
+   "title": "Internet and link layers",
+   "image": "images/t/8e4d7a3d6958.gif",
+   "id": "988601712c"
+  },
+  {
+   "type": "question",
+   "question": "Which layer adds IP addresses and routes packets?",
+   "choices": [
+    "Internet (network)",
+    "Transport",
+    "Application",
+    "Link"
+   ],
+   "answer": "Internet (network)",
+   "id": "b5abc6f0d9"
+  },
+  {
+   "type": "info",
+   "text": "Networking is split into layers, each with its own job, talking only to the layers above and below. Layers can be changed independently, problems are easier to isolate, and products for one layer work with others.",
    "title": "Protocol layering",
-   "id": "c58d8fdbf5"
+   "image": "images/t/751922fca95f.gif",
+   "id": "87406e0f88"
   },
   {
    "type": "written",
@@ -112,9 +128,10 @@
   },
   {
    "type": "info",
-   "text": "The Domain Name System translates domain names (e.g. ocr.org.uk) into IP addresses. The browser asks a DNS resolver; if it doesn't know the address, the request is passed up a hierarchy of DNS servers (root, then top-level domain, then authoritative server) until it's found. The IP address is returned to the browser (and cached for next time), which then connects to the web server.",
+   "text": "The Domain Name System translates domain names (e.g. ocr.org.uk) into IP addresses.",
    "title": "DNS",
-   "id": "cd7656b675"
+   "image": "images/t/d1d8626fe844.gif",
+   "id": "54b8308e55"
   },
   {
    "type": "question",
@@ -127,6 +144,13 @@
    ],
    "answer": "Converts domain names into IP addresses",
    "id": "93a5161cfb"
+  },
+  {
+   "type": "info",
+   "text": "The browser asks a DNS resolver. If it doesn't know, the request goes up a hierarchy: root, then top-level domain, then authoritative server. The IP comes back and is cached.",
+   "title": "How DNS finds an address",
+   "image": "images/t/dc52e05fe22e.gif",
+   "id": "4b6f1895a3"
   },
   {
    "type": "written",
@@ -179,9 +203,10 @@
   },
   {
    "type": "info",
-   "text": "LAN (Local Area Network): covers a small area such as one building or site; the hardware is usually owned by the organisation. WAN (Wide Area Network): covers a large geographical area, connecting LANs, often using telecoms infrastructure leased from other companies (e.g. phone lines, satellites). The internet is the largest WAN.",
+   "text": "A LAN covers a small area such as one site, using hardware the organisation owns. A WAN covers a large area, connecting LANs, often over leased telecoms lines. The internet is the largest WAN.",
    "title": "LANs and WANs",
-   "id": "a543ff0277"
+   "image": "images/t/5066015acd6a.gif",
+   "id": "d18b8961e2"
   },
   {
    "type": "question",
@@ -197,9 +222,10 @@
   },
   {
    "type": "info",
-   "text": "Packet switching: data is split into packets, each with a header (source and destination address, packet number); packets travel independently by any available route and are reassembled in order at the destination. Efficient use of lines and robust if a route fails, but packets can arrive out of order or be delayed. Circuit switching: a dedicated path is set up between the two devices for the whole communication (like a traditional phone call); data arrives in order with no delays, but the line is unusable by others even when idle.",
-   "title": "Packet and circuit switching",
-   "id": "ff8af9fff9"
+   "text": "Data is split into packets, each with a header (source, destination, packet number). Packets travel independently by any route and are reassembled in order. Efficient and robust, but they may arrive out of order.",
+   "title": "Packet switching",
+   "image": "images/t/c31b9fd924d0.gif",
+   "id": "ab0d7a9fd7"
   },
   {
    "type": "question",
@@ -212,6 +238,13 @@
    ],
    "answer": "May take different routes and are reassembled at the destination",
    "id": "bb9c58bc7d"
+  },
+  {
+   "type": "info",
+   "text": "Circuit switching sets up a dedicated path for the whole communication, like a phone call. Data arrives in order with no delays, but nobody else can use the line, even when it's idle.",
+   "title": "Circuit switching",
+   "image": "images/t/25d75c4c8288.gif",
+   "id": "e59f76cb57"
   },
   {
    "type": "written",
@@ -246,9 +279,17 @@
   },
   {
    "type": "info",
-   "text": "Threats include hacking (unauthorised access), malware (viruses, worms, trojans, ransomware), phishing, denial of service attacks and interception of data. Firewalls inspect incoming and outgoing packets and block those that break set rules (e.g. by IP address or port), separating a trusted network from the internet. Proxy servers sit between users and the internet, making requests on their behalf — hiding users' IP addresses, filtering content and caching pages. Encryption means intercepted data can't be understood.",
-   "title": "Network security and threats",
-   "id": "59c61d0ed6"
+   "text": "Threats include hacking (unauthorised access), malware (viruses, worms, trojans, ransomware), phishing, denial of service attacks and interception of data.",
+   "title": "Network threats",
+   "image": "images/t/e4163cfe6a72.gif",
+   "id": "fafce974ea"
+  },
+  {
+   "type": "info",
+   "text": "A firewall inspects incoming and outgoing packets and blocks those that break set rules, e.g. by IP address or port. It separates a trusted network from the internet.",
+   "title": "Firewalls",
+   "image": "images/t/34011e05d908.gif",
+   "id": "bf3f110cc3"
   },
   {
    "type": "question",
@@ -261,6 +302,13 @@
    ],
    "answer": "Firewall",
    "id": "b189af2471"
+  },
+  {
+   "type": "info",
+   "text": "A proxy server makes requests for users: it hides their IP addresses, filters content and caches pages. Encryption means intercepted data can't be understood.",
+   "title": "Proxy servers and encryption",
+   "image": "images/t/cffeab65313b.gif",
+   "id": "a24eb6235e"
   },
   {
    "type": "written",
@@ -302,9 +350,10 @@
   },
   {
    "type": "info",
-   "text": "NIC (network interface card): lets a device connect to a network; has a unique MAC address. Switch: connects devices on a LAN and sends data only to the device it's addressed to (using MAC addresses). Router: forwards packets between different networks (e.g. a LAN and the internet) using IP addresses. WAP (wireless access point): lets wireless devices join a wired network. Modem: converts digital signals to analogue and back for transmission over phone lines. Cables (copper, fibre optic) or wireless carry the data.",
-   "title": "Network hardware",
-   "id": "2ed8b63f63"
+   "text": "A NIC connects a device to a network and has a unique MAC address. A switch sends data only to the addressed device on a LAN. A router forwards packets between networks using IP addresses.",
+   "title": "NICs, switches and routers",
+   "image": "images/t/d1143b8832de.gif",
+   "id": "d512669d5e"
   },
   {
    "type": "question",
@@ -332,9 +381,17 @@
   },
   {
    "type": "info",
-   "text": "Client-server: clients request services or resources (files, web pages, logins) from a central server. Easy to manage, back up and secure centrally, but the server is costly and a single point of failure. Peer-to-peer: all computers are equal and share resources directly with each other. Cheap and no single point of failure, but harder to manage and secure, and performance depends on the peers. Used for file sharing and some communication apps.",
-   "title": "Client-server and peer-to-peer",
-   "id": "021f6c1d45"
+   "text": "A wireless access point lets wireless devices join a wired network. A modem converts between digital and analogue signals for phone lines. Copper, fibre optic or wireless links carry the data.",
+   "title": "WAPs, modems and cables",
+   "image": "images/t/5afb88b99277.gif",
+   "id": "ff1d99b1fa"
+  },
+  {
+   "type": "info",
+   "text": "Clients request services (files, web pages, logins) from a central server. Easy to manage, back up and secure, but the server is costly and a single point of failure.",
+   "title": "Client-server networks",
+   "image": "images/t/a69c4ade86dc.gif",
+   "id": "2809f22452"
   },
   {
    "type": "question",
@@ -347,6 +404,13 @@
    ],
    "answer": "Security and backups can be managed centrally",
    "id": "58240aacf7"
+  },
+  {
+   "type": "info",
+   "text": "In peer-to-peer, all computers are equal and share resources directly. It's cheap with no single point of failure, but harder to manage and secure. Used for file sharing.",
+   "title": "Peer-to-peer networks",
+   "image": "images/t/d328e6533bf7.gif",
+   "id": "00d05ebd6c"
   },
   {
    "type": "written",

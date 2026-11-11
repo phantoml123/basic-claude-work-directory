@@ -14,8 +14,11 @@ Format (one card per tag; indented lines continue the previous line; "\\n" makes
     == 1.1.1 The processor                a new topic (pack)
     >> optional one-line description
 
-    i: Title :: The fact itself.          info card ("Title ::" is optional)
-    img: fde_cycle.gif                    picture for the card above (in assets/packs/images)
+    i: Title :: The fact itself.          info card ("Title ::" is optional). Keep it short:
+                                          at most 40 words, one idea.
+    d: flow Fetch | Decode | Execute      its animated diagram, drawn from a template (see
+                                          tools/templates.py for all of them)...
+    img: fde_cycle.gif                    ...or a hand-drawn one (in assets/packs/images)
 
     q: A typed question?                  typed answer...
     = answer                              ...accepted answers, one per line
@@ -39,18 +42,28 @@ Format (one card per tag; indented lines continue the previous line; "\\n" makes
     %% a comment line
 
 Questions always belong to the nearest info card above them: the app shows that fact first, and
-again whenever the question is got wrong.
+again whenever the question is got wrong. Every info card needs a diagram (d: or img:).
+
+Template diagrams are drawn into assets/packs/images/t/, named by a hash of the d: line, so only
+new or changed ones are drawn; ones no card uses any more are deleted. --draft skips the
+"every fact needs a diagram" and "at most 40 words" checks while you're writing.
 """
 import hashlib
 import json
 import os
 import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
+
+import templates
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONTENT = os.path.join(HERE, "content")
 OUT = os.path.join(HERE, "..", "app", "src", "main", "assets", "packs")
 IMAGES = os.path.join(OUT, "images")
+TEMPLATE_DIR = os.path.join(IMAGES, "t")
+MAX_WORDS = 40
+DRAFT = "--draft" in sys.argv
 
 
 class BuildError(Exception):
@@ -58,6 +71,7 @@ class BuildError(Exception):
 
 
 MISSING = set()
+DIAGRAMS = {}  # file name -> (spec, where)
 
 
 def slug(s):
@@ -112,7 +126,7 @@ def parse_file(path):
                 fail(lineno, "description before any topic")
             pack["description"] = text(line[3:])
         else:
-            m = re.match(r"^(i|q|mc|w|x|img|tol|marks|model|=|\*|-|\+|strict|calc)(:\s?|\s|$)(.*)$", line)
+            m = re.match(r"^(i|q|mc|w|x|img|d|tol|marks|model|=|\*|-|\+|strict|calc)(:\s?|\s|$)(.*)$", line)
             if not m:
                 fail(lineno, f"don't understand this line: {line[:60]}")
             tag, rest = m.group(1), m.group(3)
@@ -176,9 +190,24 @@ def parse_file(path):
                 need_card(lineno, ["question", "mc", "written"])
                 card["explanation"] = text(rest)
                 last_field = (card, "explanation")
+            elif tag == "d":
+                if card is None or card["type"] != "info":
+                    fail(lineno, "d: must follow an info card (i:)")
+                if "image" in card:
+                    fail(lineno, "this card already has a picture")
+                spec = rest.strip()
+                try:
+                    templates.parse(spec)
+                except templates.SpecError as e:
+                    fail(lineno, f"diagram: {e}")
+                name = templates.name_for(spec)
+                DIAGRAMS.setdefault(name, (spec, f"{os.path.basename(path)}:{lineno}"))
+                card["image"] = "images/t/" + name
             elif tag == "img":
                 if card is None:
                     fail(lineno, "img: must follow a card")
+                if "image" in card:
+                    fail(lineno, "this card already has a picture")
                 name = rest.strip()
                 if not os.path.isfile(os.path.join(IMAGES, name)):
                     if "--allow-missing-images" not in sys.argv:
@@ -200,6 +229,12 @@ def finish(pack, src):
     for c in pack["cards"]:
         c = dict(c)
         q = c.get("question", c.get("text", ""))[:50]
+        if c["type"] == "info" and not DRAFT:
+            if "image" not in c:
+                raise BuildError(f"{where}: '{q}' needs a diagram (d: or img:)")
+            words = len(c["text"].split())
+            if words > MAX_WORDS:
+                raise BuildError(f"{where}: '{q}' is {words} words; split it (at most {MAX_WORDS})")
         if c["type"] == "mc":
             if c["answer"] is None:
                 raise BuildError(f"{where}: '{q}' has no right answer (*)")
@@ -228,6 +263,31 @@ def finish(pack, src):
             "description": pack["description"], "cards": out}
 
 
+def _draw(job):
+    name, spec, where = job
+    try:
+        templates.render(spec, os.path.join(TEMPLATE_DIR, name))
+        return None
+    except templates.SpecError as e:
+        return f"{where}: diagram: {e}"
+
+
+def draw_diagrams():
+    """Draw new template diagrams and delete ones no card uses."""
+    os.makedirs(TEMPLATE_DIR, exist_ok=True)
+    todo = [(n, spec, where) for n, (spec, where) in DIAGRAMS.items()
+            if not os.path.isfile(os.path.join(TEMPLATE_DIR, n))]
+    if todo:
+        print(f"Drawing {len(todo)} diagram(s)...", flush=True)
+        with ProcessPoolExecutor() as pool:
+            errors = [e for e in pool.map(_draw, todo, chunksize=4) if e]
+        if errors:  # (a diagram is only saved once it has drawn without errors)
+            sys.exit("ERROR " + "\nERROR ".join(errors))
+    for f in os.listdir(TEMPLATE_DIR):
+        if f not in DIAGRAMS:
+            os.remove(os.path.join(TEMPLATE_DIR, f))
+
+
 def main():
     sources = sorted(f for f in os.listdir(CONTENT) if f.endswith(".txt"))
     built = []
@@ -242,6 +302,7 @@ def main():
     ids = [p["id"] for p in built]
     if len(ids) != len(set(ids)):
         sys.exit("ERROR duplicate pack ids")
+    draw_diagrams()
     for f in os.listdir(OUT):
         if f.endswith(".json"):
             os.remove(os.path.join(OUT, f))
@@ -262,6 +323,8 @@ def main():
                 t["typed"] += 1
     if MISSING:
         print("WARNING missing images:", ", ".join(sorted(MISSING)))
+    size = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(IMAGES) for f in fs)
+    print(f"diagrams: {len(DIAGRAMS)} from templates, {size / 1e6:.1f} MB of pictures in all")
     for subject, t in totals.items():
         cards = t["info"] + t["mc"] + t["typed"] + t["written"]
         print(f"{subject}: {t['topics']} topics, {cards} cards "

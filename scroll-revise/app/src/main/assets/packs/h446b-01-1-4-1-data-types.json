@@ -6,9 +6,10 @@
  "cards": [
   {
    "type": "info",
-   "text": "Integer: whole numbers (e.g. 42, −7). Real/floating point: numbers with a fractional part (3.14). Character: a single letter, digit or symbol ('A'). String: a sequence of characters (\"Hello\"). Boolean: True or False. Choosing the right type saves memory and stops invalid operations.",
+   "text": "Integer: whole numbers (42, −7). Real/float: numbers with a fractional part (3.14). Character: one letter, digit or symbol ('A'). String: a sequence of characters. Boolean: True or False.",
    "title": "Primitive data types",
-   "id": "a9f8b2ad86"
+   "image": "images/t/8229194a5bea.gif",
+   "id": "83b53747b5"
   },
   {
    "type": "question",
@@ -21,6 +22,13 @@
    ],
    "answer": "Boolean",
    "id": "5321b87aa4"
+  },
+  {
+   "type": "info",
+   "text": "Choosing the right type saves memory and stops invalid operations. Data that is never calculated with, like a phone number with a leading 0, should be a string.",
+   "title": "Choosing a data type",
+   "image": "images/t/1d8a35cc8868.gif",
+   "id": "9c5c74be77"
   },
   {
    "type": "question",
@@ -37,9 +45,10 @@
   },
   {
    "type": "info",
-   "text": "Binary uses place values that double each time: 128, 64, 32, 16, 8, 4, 2, 1 for 8 bits. To convert denary to binary, subtract the largest place values that fit. To convert binary to denary, add the place values with a 1. 8 bits (a byte) hold 0–255; n bits hold 0 to 2^n − 1.",
-   "title": "Positive integers in binary",
-   "id": "363481b359"
+   "text": "Binary place values double each time: 128, 64, 32, 16, 8, 4, 2, 1 for 8 bits. To convert binary to denary, add the place values that have a 1.",
+   "title": "Binary place values",
+   "image": "images/t/994e9cc3d29d.gif",
+   "id": "0228e20209"
   },
   {
    "type": "question",
@@ -48,6 +57,13 @@
     "107"
    ],
    "id": "9eb0bd1fac"
+  },
+  {
+   "type": "info",
+   "text": "To convert denary to binary, subtract the largest place values that fit, writing 1 for each one used. 8 bits (a byte) hold 0–255; n bits hold 0 to 2ⁿ − 1.",
+   "title": "Denary to binary",
+   "image": "images/t/93d4718b4da0.gif",
+   "id": "4767f84589"
   },
   {
    "type": "question",
@@ -68,9 +84,10 @@
   },
   {
    "type": "info",
-   "text": "In sign and magnitude, the most significant bit is the sign (0 = positive, 1 = negative) and the other bits are the size of the number. In 8 bits: +5 = 00000101, −5 = 10000101. Range −127 to +127. Drawbacks: two representations of zero (00000000 and 10000000) and normal binary addition doesn't work.",
+   "text": "The most significant bit is the sign (0 positive, 1 negative); the rest give the size. In 8 bits: +5 = 00000101 and −5 = 10000101. Range −127 to +127.",
    "title": "Sign and magnitude",
-   "id": "f8ecdfd0db"
+   "image": "images/t/121094ba08d7.gif",
+   "id": "aa35771682"
   },
   {
    "type": "question",
@@ -79,6 +96,13 @@
     "10001100"
    ],
    "id": "60a2ca95c9"
+  },
+  {
+   "type": "info",
+   "text": "Sign and magnitude has two zeros (00000000 and 10000000), and normal binary addition doesn't work with it.",
+   "title": "Problems with sign and magnitude",
+   "image": "images/t/45ba4f15736b.gif",
+   "id": "071b7d81f0"
   },
   {
    "type": "question",
@@ -94,17 +118,10 @@
   },
   {
    "type": "info",
-   "text": "In two's complement the most significant bit has a negative place value (−128 in 8 bits). To make a negative number: write the positive binary, flip all the bits, add 1 (or: copy from the right up to and including the first 1, then flip the rest). 8-bit range: −128 to +127, with only one zero. Normal binary addition works, and subtraction is done by adding the negative.",
+   "text": "In two's complement the most significant bit has a negative place value: −128 in 8 bits. The 8-bit range is −128 to +127, with only one zero.",
    "title": "Two's complement",
-   "id": "2db5fb1499"
-  },
-  {
-   "type": "question",
-   "question": "Write −20 in 8-bit two's complement.",
-   "answer": [
-    "11101100"
-   ],
-   "id": "ada05d1dc0"
+   "image": "images/t/b57eb7bf4b09.gif",
+   "id": "f4c68d1e6e"
   },
   {
    "type": "question",
@@ -129,9 +146,25 @@
   },
   {
    "type": "info",
-   "text": "Add column by column from the right: 0+0=0, 0+1=1, 1+1=0 carry 1, 1+1+1=1 carry 1. If the result needs more bits than are available, there's an overflow. To subtract in two's complement, add the two's complement (negative) of the second number and ignore any carry out of the most significant bit.",
-   "title": "Adding and subtracting binary integers",
-   "id": "e18d7f9787"
+   "text": "To make a negative in two's complement: write the positive in binary, flip all the bits, then add 1. Or copy from the right up to the first 1, then flip the rest.",
+   "title": "Making a negative number",
+   "image": "images/t/02142633f7b6.gif",
+   "id": "7d15b76418"
+  },
+  {
+   "type": "question",
+   "question": "Write −20 in 8-bit two's complement.",
+   "answer": [
+    "11101100"
+   ],
+   "id": "ada05d1dc0"
+  },
+  {
+   "type": "info",
+   "text": "Add column by column from the right: 0+0=0, 0+1=1, 1+1=0 carry 1, and 1+1+1=1 carry 1. If the result needs more bits than are available, it's an overflow.",
+   "title": "Adding binary",
+   "image": "images/t/c69cb3579cd2.gif",
+   "id": "af0e927b2d"
   },
   {
    "type": "question",
@@ -154,6 +187,13 @@
    "id": "31a584e294"
   },
   {
+   "type": "info",
+   "text": "To subtract in two's complement, add the negative (two's complement) of the second number and ignore any carry out of the most significant bit.",
+   "title": "Subtracting binary",
+   "image": "images/t/b16bf728b7cc.gif",
+   "id": "8f526a37bb"
+  },
+  {
    "type": "question",
    "question": "Work out 00011001 − 00001110 in binary (8-bit result).",
    "answer": [
@@ -165,9 +205,10 @@
   },
   {
    "type": "info",
-   "text": "Hexadecimal is base 16, using 0–9 then A–F (10–15). Each hex digit represents exactly 4 bits (a nibble), so it's a short, easy-to-read way of writing binary, e.g. colour codes (#FF0000) and memory addresses, with less chance of errors than long binary strings.",
+   "text": "Hexadecimal is base 16: digits 0–9, then A–F for 10–15. Each hex digit stands for exactly 4 bits (a nibble).",
    "title": "Hexadecimal",
-   "id": "939f9ec607"
+   "image": "images/t/c97736b11f92.gif",
+   "id": "4e46ceb6f7"
   },
   {
    "type": "question",
@@ -193,6 +234,13 @@
     "FA"
    ],
    "id": "2783a43595"
+  },
+  {
+   "type": "info",
+   "text": "Hex is a short, easy-to-read way of writing binary, e.g. colour codes (#FF0000) and memory addresses, with less chance of errors than long binary strings.",
+   "title": "Why hex is used",
+   "image": "images/t/02f13ecc9c13.gif",
+   "id": "2125df50d8"
   },
   {
    "type": "written",
@@ -235,9 +283,10 @@
   },
   {
    "type": "info",
-   "text": "Binary → hex: split into groups of 4 bits from the right and convert each. Hex → binary: write each digit as 4 bits. Hex → denary: first digit × 16 + second digit (e.g. 2F = 2 × 16 + 15 = 47). Denary → hex: divide by 16 for the first digit, the remainder is the second (or go via binary).",
-   "title": "Converting between binary, hex and denary",
-   "id": "822076c1d7"
+   "text": "Binary to hex: split into groups of 4 bits from the right and convert each group. Hex to binary: write each digit as 4 bits.",
+   "title": "Binary ↔ hex",
+   "image": "images/t/4f422b41ab0b.gif",
+   "id": "bd379408bd"
   },
   {
    "type": "question",
@@ -249,6 +298,13 @@
    "id": "aa30751861"
   },
   {
+   "type": "info",
+   "text": "Hex to denary: first digit × 16 + second digit, e.g. 4D = 4 × 16 + 13 = 77. Denary to hex: divide by 16 for the first digit; the remainder is the second.",
+   "title": "Hex ↔ denary",
+   "image": "images/t/0660915f077e.gif",
+   "id": "921afa855d"
+  },
+  {
    "type": "question",
    "question": "Convert 47 from denary to hexadecimal.",
    "answer": [
@@ -258,33 +314,10 @@
   },
   {
    "type": "info",
-   "text": "A floating point number has a mantissa (the significant digits, with an implied binary point after the first bit) and an exponent (how far to move the point), both in two's complement. Value = mantissa × 2^exponent. Normalised means the mantissa starts 01 (positive) or 10 (negative), giving the maximum precision for the bits available and one unique representation for each number. Bigger mantissa = more precision; bigger exponent = larger range.",
-   "title": "Floating point representation and normalisation",
-   "id": "b9c0b8546f"
-  },
-  {
-   "type": "question",
-   "question": "A normalised positive floating point mantissa always begins with…",
-   "choices": [
-    "0.1",
-    "1.0",
-    "0.0",
-    "1.1"
-   ],
-   "answer": "0.1",
-   "id": "034a29087d"
-  },
-  {
-   "type": "question",
-   "question": "Increasing the number of bits in the exponent (keeping the total the same) gives…",
-   "choices": [
-    "A larger range but less precision",
-    "More precision but a smaller range",
-    "More precision and a larger range",
-    "No change"
-   ],
-   "answer": "A larger range but less precision",
-   "id": "a0f1a841c0"
+   "text": "A floating point number has a mantissa (the digits, with the binary point after the first bit) and an exponent (how far to move the point), both in two's complement. Value = mantissa × 2^exponent.",
+   "title": "Floating point",
+   "image": "images/t/b24feb322a41.gif",
+   "id": "b12c3c4911"
   },
   {
    "type": "question",
@@ -303,6 +336,25 @@
    ],
    "explanation": "Exponent −1: 0.01010000 = 0.25 + 0.0625.",
    "id": "e41932246c"
+  },
+  {
+   "type": "info",
+   "text": "A normalised mantissa starts 01 (positive) or 10 (negative). This gives the most precision for the bits available and one unique way to write each number.",
+   "title": "Normalisation",
+   "image": "images/t/8693a40f8a1c.gif",
+   "id": "17a37063e4"
+  },
+  {
+   "type": "question",
+   "question": "A normalised positive floating point mantissa always begins with…",
+   "choices": [
+    "0.1",
+    "1.0",
+    "0.0",
+    "1.1"
+   ],
+   "answer": "0.1",
+   "id": "034a29087d"
   },
   {
    "type": "written",
@@ -333,9 +385,29 @@
   },
   {
    "type": "info",
-   "text": "To add or subtract floating point numbers: make the exponents the same (shift the mantissa of the smaller number right and increase its exponent), add or subtract the mantissas, then normalise the result (shift the mantissa left until it starts 01 or 10, decreasing the exponent to match).",
-   "title": "Floating point arithmetic",
-   "id": "7f884bd32a"
+   "text": "More mantissa bits give more precision. More exponent bits give a larger range.",
+   "title": "Mantissa vs exponent bits",
+   "image": "images/t/7f51253fb628.gif",
+   "id": "b741935304"
+  },
+  {
+   "type": "question",
+   "question": "Increasing the number of bits in the exponent (keeping the total the same) gives…",
+   "choices": [
+    "A larger range but less precision",
+    "More precision but a smaller range",
+    "More precision and a larger range",
+    "No change"
+   ],
+   "answer": "A larger range but less precision",
+   "id": "a0f1a841c0"
+  },
+  {
+   "type": "info",
+   "text": "To add or subtract: make the exponents the same (shift the smaller number's mantissa right, raising its exponent), add or subtract the mantissas, then normalise the result.",
+   "title": "Floating point addition",
+   "image": "images/t/f5ab0b62d529.gif",
+   "id": "b98d2ac48e"
   },
   {
    "type": "question",
@@ -363,9 +435,10 @@
   },
   {
    "type": "info",
-   "text": "Logical shift left moves bits left, filling with 0s: each place multiplies by 2. Logical shift right moves bits right: each place divides by 2 (integer division). Masks combine a value with a pattern using bitwise operators: AND with a mask clears bits (0 in mask) and checks bits (1 in mask); OR sets bits to 1 (1 in mask); XOR flips/toggles bits (1 in mask).",
-   "title": "Bitwise manipulation and masks",
-   "id": "7388d7bcbd"
+   "text": "A logical shift left moves bits left, filling with 0s: each place multiplies by 2. A logical shift right divides by 2 each place (integer division).",
+   "title": "Shifts",
+   "image": "images/t/2f39f0e89cde.gif",
+   "id": "c79ae50971"
   },
   {
    "type": "question",
@@ -374,6 +447,25 @@
     "01011000"
    ],
    "id": "1cfddf086b"
+  },
+  {
+   "type": "question",
+   "question": "A logical shift right by 1 place has what effect on an unsigned number?",
+   "choices": [
+    "Divides it by 2 (ignoring any remainder)",
+    "Multiplies it by 2",
+    "Makes it negative",
+    "Has no effect"
+   ],
+   "answer": "Divides it by 2 (ignoring any remainder)",
+   "id": "5bb5d4c4a9"
+  },
+  {
+   "type": "info",
+   "text": "Masks combine a value with a pattern. AND clears bits where the mask has 0 (and checks the 1s). OR sets bits to 1 where the mask has 1. XOR flips bits where the mask has 1.",
+   "title": "Masks",
+   "image": "images/t/77ebf6df6990.gif",
+   "id": "e6ce09ffdb"
   },
   {
    "type": "question",
@@ -406,22 +498,26 @@
    "id": "c7afd763af"
   },
   {
+   "type": "info",
+   "text": "A character set maps each character to a binary code. ASCII uses 7 bits, so 128 characters (extended ASCII: 8 bits, 256) — enough for English letters, digits and symbols.",
+   "title": "ASCII",
+   "image": "images/t/1077bdffba8b.gif",
+   "id": "e37da129cd"
+  },
+  {
    "type": "question",
-   "question": "A logical shift right by 1 place has what effect on an unsigned number?",
-   "choices": [
-    "Divides it by 2 (ignoring any remainder)",
-    "Multiplies it by 2",
-    "Makes it negative",
-    "Has no effect"
+   "question": "How many characters can standard 7-bit ASCII represent?",
+   "answer": [
+    "128"
    ],
-   "answer": "Divides it by 2 (ignoring any remainder)",
-   "id": "5bb5d4c4a9"
+   "id": "c1a3d614d6"
   },
   {
    "type": "info",
-   "text": "A character set maps each character to a binary code. ASCII uses 7 bits (128 characters; extended ASCII 8 bits, 256) — enough for English letters, digits and symbols. Unicode uses up to 32 bits (variable-length UTF-8/UTF-16), so it can represent over a million characters, covering all the world's languages and emoji. Unicode's first 128 codes are the same as ASCII. Drawback: Unicode text can take more storage.",
-   "title": "Character sets: ASCII and Unicode",
-   "id": "dc1261ceb7"
+   "text": "Unicode uses up to 32 bits (UTF-8, UTF-16), covering over a million characters: all languages and emoji. Its first 128 codes match ASCII. Drawback: text can take more storage.",
+   "title": "Unicode",
+   "image": "images/t/7d90bda006eb.gif",
+   "id": "3494d7380d"
   },
   {
    "type": "question",
@@ -434,14 +530,6 @@
    ],
    "answer": "ASCII couldn't represent the characters of all the world's languages",
    "id": "affcdfca6b"
-  },
-  {
-   "type": "question",
-   "question": "How many characters can standard 7-bit ASCII represent?",
-   "answer": [
-    "128"
-   ],
-   "id": "c1a3d614d6"
   }
  ]
 }

@@ -6,9 +6,17 @@
  "cards": [
   {
    "type": "info",
-   "text": "Compression reduces file size, so files take less storage and transfer faster. Lossless: no data is lost; the original can be perfectly rebuilt — needed for text, program files and some images. Lossy: some data is permanently removed (detail people are unlikely to notice), giving much smaller files — used for photos (JPEG), music (MP3) and video. Lossy can't be used where every bit matters.",
-   "title": "Lossy and lossless compression",
-   "id": "64c9c7fa70"
+   "text": "Compression reduces file size, so files take less storage and transfer faster.",
+   "title": "Why compress?",
+   "image": "images/t/8c9524c30e08.gif",
+   "id": "bba370148f"
+  },
+  {
+   "type": "info",
+   "text": "Lossless compression loses no data: the original can be rebuilt perfectly. It's needed for text, program files and some images.",
+   "title": "Lossless compression",
+   "image": "images/t/c6e6e768398d.gif",
+   "id": "289e25e746"
   },
   {
    "type": "question",
@@ -21,6 +29,13 @@
    ],
    "answer": "Data would be permanently lost, so the program wouldn't work",
    "id": "f5b359c3c4"
+  },
+  {
+   "type": "info",
+   "text": "Lossy compression permanently removes detail people are unlikely to notice, making much smaller files: photos (JPEG), music (MP3), video. It can't be used where every bit matters.",
+   "title": "Lossy compression",
+   "image": "images/t/791e810b9ae8.gif",
+   "id": "27a94c7396"
   },
   {
    "type": "written",
@@ -64,9 +79,10 @@
   },
   {
    "type": "info",
-   "text": "Run length encoding (RLE) replaces runs of repeated data with the value and how many times it repeats, e.g. WWWWWBBB → 5W3B. It works well for data with long runs (simple images) but can make files bigger if there are few repeats. Dictionary coding replaces repeated words or patterns with short references to a dictionary of those patterns; the dictionary is stored with the file so it can be decoded. Both are lossless.",
-   "title": "Run length encoding and dictionary coding",
-   "id": "27d921fef2"
+   "text": "Run length encoding replaces each run of repeated data with the value and how many times it repeats: WWWWWBBB becomes 5W3B. Great for long runs; with few repeats files can get bigger.",
+   "title": "Run length encoding",
+   "image": "images/t/6a27f3964829.gif",
+   "id": "26d1b36c68"
   },
   {
    "type": "question",
@@ -88,6 +104,13 @@
     "4a3b2c1d"
    ],
    "id": "fcb93e9f2e"
+  },
+  {
+   "type": "info",
+   "text": "Dictionary coding replaces repeated words or patterns with short references to a dictionary. The dictionary is stored with the file so it can be decoded. Both methods are lossless.",
+   "title": "Dictionary coding",
+   "image": "images/t/9429b632973c.gif",
+   "id": "a30edb0b8e"
   },
   {
    "type": "written",
@@ -134,22 +157,10 @@
   },
   {
    "type": "info",
-   "text": "Encryption scrambles data so it can't be understood if intercepted. Symmetric: the same key encrypts and decrypts; it's fast, but the key must be shared securely — if it's intercepted, all messages can be read. Asymmetric: each user has a public key (shared with everyone) and a private key (kept secret). Data encrypted with someone's public key can only be decrypted with their private key, so no secret key needs to be exchanged. Encrypting with your private key creates a digital signature that anyone can check with your public key.",
-   "title": "Symmetric and asymmetric encryption",
-   "image": "images/asymmetric.gif",
-   "id": "9f0925956f"
-  },
-  {
-   "type": "question",
-   "question": "Alice wants to send Bob a message only Bob can read. Which key should she encrypt it with?",
-   "choices": [
-    "Bob's public key",
-    "Bob's private key",
-    "Alice's private key",
-    "Alice's public key"
-   ],
-   "answer": "Bob's public key",
-   "id": "24ffb330fb"
+   "text": "Encryption scrambles data so it can't be understood if intercepted. Symmetric encryption uses the same key to encrypt and decrypt: fast, but the key must be shared securely.",
+   "title": "Symmetric encryption",
+   "image": "images/t/f0b9c8178f3a.gif",
+   "id": "29b576a7aa"
   },
   {
    "type": "question",
@@ -162,6 +173,25 @@
    ],
    "answer": "The key has to be shared securely with the recipient",
    "id": "dc602f297a"
+  },
+  {
+   "type": "info",
+   "text": "Each user has a public key (shared) and a private key (secret). Data encrypted with someone's public key can only be decrypted with their private key, so no secret key is exchanged.",
+   "title": "Asymmetric encryption",
+   "image": "images/asymmetric.gif",
+   "id": "dc89aa8261"
+  },
+  {
+   "type": "question",
+   "question": "Alice wants to send Bob a message only Bob can read. Which key should she encrypt it with?",
+   "choices": [
+    "Bob's public key",
+    "Bob's private key",
+    "Alice's private key",
+    "Alice's public key"
+   ],
+   "answer": "Bob's public key",
+   "id": "24ffb330fb"
   },
   {
    "type": "written",
@@ -201,9 +231,24 @@
   },
   {
    "type": "info",
-   "text": "A hash function turns data into a fixed-size value (hash). It's one-way: you can't get the original data back from the hash. Uses: storing passwords (the hash is stored; at login the entered password is hashed and compared, so a stolen database doesn't reveal passwords); hash tables (the hash gives the location where data is stored, for fast lookup); checking data integrity (compare hashes/checksums of files before and after transfer); digital signatures.",
-   "title": "Uses of hashing",
-   "id": "3e81203335"
+   "text": "Encrypting with your own private key creates a digital signature. Anyone can check it with your public key, which proves the message came from you.",
+   "title": "Digital signatures",
+   "image": "images/t/4ba9ee84bcd3.gif",
+   "id": "fab05ba7c5"
+  },
+  {
+   "type": "info",
+   "text": "A hash function turns data into a fixed-size value. It's one-way: you can't get the original data back from the hash.",
+   "title": "Hashing",
+   "image": "images/t/e763e2eefe43.gif",
+   "id": "171f4038c0"
+  },
+  {
+   "type": "info",
+   "text": "Passwords are stored as hashes. At login the entered password is hashed and compared with the stored hash, so a stolen database doesn't reveal passwords.",
+   "title": "Hashing passwords",
+   "image": "images/t/3d70c0867aef.gif",
+   "id": "b3464841a5"
   },
   {
    "type": "question",
@@ -251,6 +296,13 @@
    ],
    "model_answer": "Only the hash of each password is stored. When the user logs in, the password they type is hashed with the same function and compared with the stored hash; if they match, the password was correct.",
    "id": "6d18f62ecf"
+  },
+  {
+   "type": "info",
+   "text": "Hash tables use the hash as the location of data, for fast lookup. Comparing hashes of a file before and after transfer checks its integrity. Hashes are also used in digital signatures.",
+   "title": "Other uses of hashing",
+   "image": "images/t/8f6a6107c11d.gif",
+   "id": "21f76a1815"
   },
   {
    "type": "question",

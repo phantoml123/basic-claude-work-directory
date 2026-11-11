@@ -6,9 +6,10 @@
  "cards": [
   {
    "type": "info",
-   "text": "OCR notation: ∧ means AND (conjunction), ∨ means OR (disjunction), ¬ means NOT (negation), ⊻ means XOR (exclusive or), ≡ means equivalence. Alternatives like A.B, A+B, Ā or ~A are accepted. Problems can be written as Boolean expressions, e.g. \"the alarm sounds if the door is open and the system is armed, or the panic button is pressed\": (D ∧ S) ∨ P.",
-   "title": "Boolean logic",
-   "id": "47b57287ba"
+   "text": "OCR notation: ∧ is AND (conjunction), ∨ is OR (disjunction), ¬ is NOT (negation), ⊻ is XOR, and ≡ is equivalence. A.B, A+B and Ā are also accepted.",
+   "title": "Boolean notation",
+   "image": "images/t/e49fcbe62467.gif",
+   "id": "3972d3aaeb"
   },
   {
    "type": "question",
@@ -34,18 +35,17 @@
   },
   {
    "type": "info",
-   "text": "AND gate: output 1 only if both inputs are 1. OR: 1 if at least one input is 1. NOT: inverts the input. XOR: 1 if the inputs are different. A truth table lists every combination of inputs and the output; with n inputs there are 2^n rows. You can draw a logic circuit from an expression and write the expression from a circuit.",
-   "title": "Logic gates and truth tables",
-   "image": "images/logic_gates.gif",
-   "id": "bcbd08539a"
+   "text": "Problems can be written as expressions. \"The alarm sounds if the door is open and the system is armed, or the panic button is pressed\" is (D ∧ S) ∨ P.",
+   "title": "Writing Boolean expressions",
+   "image": "images/t/8f0feffdb48a.gif",
+   "id": "5023c47ca4"
   },
   {
-   "type": "question",
-   "question": "How many rows does a truth table with 3 inputs have?",
-   "answer": [
-    "8"
-   ],
-   "id": "4838c5e6ec"
+   "type": "info",
+   "text": "AND outputs 1 only if both inputs are 1. OR outputs 1 if at least one input is 1. NOT inverts its input. XOR outputs 1 if the inputs are different.",
+   "title": "Logic gates",
+   "image": "images/logic_gates.gif",
+   "id": "489930f2d8"
   },
   {
    "type": "question",
@@ -61,9 +61,25 @@
   },
   {
    "type": "info",
-   "text": "De Morgan's: ¬(A ∧ B) ≡ ¬A ∨ ¬B and ¬(A ∨ B) ≡ ¬A ∧ ¬B (\"break the line, change the sign\"). Distribution: A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C), and A ∨ (B ∧ C) ≡ (A ∨ B) ∧ (A ∨ C). Association: (A ∧ B) ∧ C ≡ A ∧ (B ∧ C) (and the same for ∨). Commutation: A ∧ B ≡ B ∧ A. Double negation: ¬¬A ≡ A. Also useful: A ∧ ¬A = 0, A ∨ ¬A = 1, A ∨ (A ∧ B) ≡ A.",
-   "title": "Boolean laws",
-   "id": "0a47f4aa48"
+   "text": "A truth table lists every combination of inputs with the output; n inputs give 2ⁿ rows. You can draw a circuit from an expression, and write the expression from a circuit.",
+   "title": "Truth tables",
+   "image": "images/t/def16828bc60.gif",
+   "id": "8c9ce6c976"
+  },
+  {
+   "type": "question",
+   "question": "How many rows does a truth table with 3 inputs have?",
+   "answer": [
+    "8"
+   ],
+   "id": "4838c5e6ec"
+  },
+  {
+   "type": "info",
+   "text": "¬(A ∧ B) ≡ ¬A ∨ ¬B and ¬(A ∨ B) ≡ ¬A ∧ ¬B. \"Break the line, change the sign.\"",
+   "title": "De Morgan's laws",
+   "image": "images/t/f498d8dee547.gif",
+   "id": "d7965fa40c"
   },
   {
    "type": "question",
@@ -76,6 +92,32 @@
    ],
    "answer": "¬A ∧ ¬B",
    "id": "938a262547"
+  },
+  {
+   "type": "info",
+   "text": "Distribution: A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C). Association: (A ∧ B) ∧ C ≡ A ∧ (B ∧ C). Commutation: A ∧ B ≡ B ∧ A. The same work with ∨.",
+   "title": "Distribution, association, commutation",
+   "image": "images/t/a33341263e16.gif",
+   "id": "b07ffd1474"
+  },
+  {
+   "type": "question",
+   "question": "Which law says A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)?",
+   "choices": [
+    "Distribution",
+    "Association",
+    "Commutation",
+    "De Morgan's"
+   ],
+   "answer": "Distribution",
+   "id": "c0e8f4653f"
+  },
+  {
+   "type": "info",
+   "text": "Double negation: ¬¬A ≡ A. Also A ∧ ¬A = 0, A ∨ ¬A = 1, and absorption: A ∨ (A ∧ B) ≡ A.",
+   "title": "Useful simplifications",
+   "image": "images/t/e68406f61ed4.gif",
+   "id": "e32b081fa7"
   },
   {
    "type": "question",
@@ -91,18 +133,6 @@
   },
   {
    "type": "question",
-   "question": "Which law says A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)?",
-   "choices": [
-    "Distribution",
-    "Association",
-    "Commutation",
-    "De Morgan's"
-   ],
-   "answer": "Distribution",
-   "id": "c0e8f4653f"
-  },
-  {
-   "type": "question",
    "question": "Simplify ¬¬A ∧ (B ∨ ¬B).",
    "choices": [
     "A",
@@ -115,10 +145,10 @@
   },
   {
    "type": "info",
-   "text": "A Karnaugh map is a grid of output values, with rows and columns labelled in Gray code (00, 01, 11, 10) so only one variable changes between neighbouring cells. Group the 1s in rectangles whose sizes are powers of 2 (1, 2, 4, 8), as large as possible; groups can wrap around the edges and overlap. Each group gives one term, keeping only the variables that don't change within it; OR the terms together for the simplified expression.",
+   "text": "A Karnaugh map is a grid of outputs whose rows and columns are labelled in Gray code (00, 01, 11, 10), so only one variable changes between neighbouring cells.",
    "title": "Karnaugh maps",
    "image": "images/kmap.gif",
-   "id": "6cee974326"
+   "id": "e5be1e31c4"
   },
   {
    "type": "question",
@@ -131,6 +161,13 @@
    ],
    "answer": "So only one variable changes between neighbouring cells",
    "id": "194d5ad4b8"
+  },
+  {
+   "type": "info",
+   "text": "Group the 1s in rectangles of 1, 2, 4 or 8 cells, as large as possible; groups can wrap round edges and overlap. Each group's term keeps only the variables that don't change. OR the terms together.",
+   "title": "Grouping in a Karnaugh map",
+   "image": "images/t/b7bb20c95256.gif",
+   "id": "94d5f530cc"
   },
   {
    "type": "question",
@@ -178,9 +215,10 @@
   },
   {
    "type": "info",
-   "text": "A D-type flip-flop stores one bit. It has a data input (D) and a clock input. On the rising edge of the clock (when it changes from 0 to 1), the output Q takes the value of D, and it holds that value until the next rising edge, whatever D does in between. Flip-flops are used to build registers and memory, and as counters.",
+   "text": "A D-type flip-flop stores one bit. On the rising edge of the clock (0 to 1), output Q takes the value of D, and holds it until the next rising edge whatever D does.",
    "title": "D-type flip-flops",
-   "id": "4380f8d2ab"
+   "image": "images/t/0d8285ae77f8.gif",
+   "id": "a95aa9a305"
   },
   {
    "type": "question",
@@ -193,6 +231,13 @@
    ],
    "answer": "On the rising edge of the clock, Q takes the value of D",
    "id": "1326b0d846"
+  },
+  {
+   "type": "info",
+   "text": "Because a flip-flop holds its value between clock edges, it works as one bit of memory. Flip-flops build registers and memory, and are used as counters.",
+   "title": "Uses of flip-flops",
+   "image": "images/t/d0b632398ddc.gif",
+   "id": "4f18f944a1"
   },
   {
    "type": "written",
@@ -225,10 +270,10 @@
   },
   {
    "type": "info",
-   "text": "A half adder adds two bits A and B, giving Sum = A ⊻ B (XOR) and Carry = A ∧ B (AND). It can't take a carry in. A full adder adds three bits (A, B and a carry in), giving a sum and a carry out; it can be built from two half adders and an OR gate. Full adders are chained, each carry out feeding the next carry in, to add multi-bit numbers.",
-   "title": "Half adders and full adders",
+   "text": "A half adder adds two bits: Sum = A ⊻ B (XOR) and Carry = A ∧ B (AND). It can't take a carry in.",
+   "title": "Half adders",
    "image": "images/adders.gif",
-   "id": "4c0fb68217"
+   "id": "073ac39cec"
   },
   {
    "type": "question",
@@ -241,6 +286,13 @@
    ],
    "answer": "AND",
    "id": "b8bc4c2756"
+  },
+  {
+   "type": "info",
+   "text": "A full adder adds A, B and a carry in, giving a sum and a carry out. It's built from two half adders and an OR gate. Full adders are chained to add multi-bit numbers.",
+   "title": "Full adders",
+   "image": "images/t/612429201915.gif",
+   "id": "ac8b1e970d"
   },
   {
    "type": "question",

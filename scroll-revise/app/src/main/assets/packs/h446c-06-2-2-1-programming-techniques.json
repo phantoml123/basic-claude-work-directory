@@ -6,9 +6,17 @@
  "cards": [
   {
    "type": "info",
-   "text": "Every algorithm uses three constructs: sequence (instructions run one after another), selection/branching (choosing a path with if/elseif/else or switch/case) and iteration (repeating code: count-controlled for loops, condition-controlled while (checked at the start) and do…until (checked at the end, so runs at least once)).",
-   "title": "Programming constructs",
-   "id": "aab0a82cd9"
+   "text": "Every algorithm uses three constructs. Sequence: instructions run one after another. Selection (branching): choosing a path with if/elseif/else or switch/case.",
+   "title": "Sequence and selection",
+   "image": "images/t/91db0909dfa5.gif",
+   "id": "26589a4ad9"
+  },
+  {
+   "type": "info",
+   "text": "Iteration repeats code: count-controlled for loops; condition-controlled while loops (checked at the start); and do…until loops (checked at the end, so they always run at least once).",
+   "title": "Iteration",
+   "image": "images/t/b9b5fab665c5.gif",
+   "id": "70b2c25cdb"
   },
   {
    "type": "question",
@@ -32,9 +40,10 @@
   },
   {
    "type": "info",
-   "text": "A recursive subroutine calls itself. It needs a base case (a condition where it stops calling itself) and must move towards the base case with each call. Each call adds a stack frame (parameters, local variables, return address) to the call stack. Compared with iteration: often shorter and more natural for problems like tree traversal or factorial, but uses more memory and can cause a stack overflow if it recurses too deeply; iteration is usually more efficient.",
+   "text": "A recursive subroutine calls itself. It needs a base case where it stops, and each call must move towards that base case.",
    "title": "Recursion",
-   "id": "8aa31488b4"
+   "image": "images/t/5bf7095cde1b.gif",
+   "id": "ec56f6b375"
   },
   {
    "type": "question",
@@ -43,6 +52,13 @@
     "24"
    ],
    "id": "0a54d306cd"
+  },
+  {
+   "type": "info",
+   "text": "Each recursive call adds a stack frame (parameters, local variables, return address) to the call stack. Without a base case, the stack fills up: stack overflow.",
+   "title": "Recursion and the stack",
+   "image": "images/t/82c9c3fd47c7.gif",
+   "id": "892bcd4f6c"
   },
   {
    "type": "question",
@@ -55,6 +71,13 @@
    ],
    "answer": "It keeps calling itself until the stack overflows",
    "id": "b924b60d2b"
+  },
+  {
+   "type": "info",
+   "text": "Recursion is often shorter and more natural, e.g. for tree traversal. But it uses more memory and can overflow the stack, so iteration is usually more efficient.",
+   "title": "Recursion vs iteration",
+   "image": "images/t/6c9b8d82ec21.gif",
+   "id": "2b2383355b"
   },
   {
    "type": "written",
@@ -101,9 +124,17 @@
   },
   {
    "type": "info",
-   "text": "A local variable is declared inside a subroutine and only exists (is in scope) while it runs. A global variable is declared in the main program (with global in OCR pseudocode) and can be used anywhere. Local variables are better: they avoid accidental changes from other parts of the program, the same name can be reused in different subroutines, memory is freed when the subroutine ends, and subroutines are self-contained and reusable. Global variables use memory for the whole program run and make bugs harder to trace.",
-   "title": "Global and local variables",
-   "id": "5dfb82d8ed"
+   "text": "A local variable is declared in a subroutine and only exists while it runs. A global variable is declared in the main program (global in OCR pseudocode) and can be used anywhere.",
+   "title": "Local and global variables",
+   "image": "images/t/0c76d1c0a6e2.gif",
+   "id": "59f56c7840"
+  },
+  {
+   "type": "info",
+   "text": "Local variables can't be changed by accident elsewhere, names can be reused, memory is freed when the subroutine ends, and subroutines stay self-contained. Globals use memory all run and make bugs hard to trace.",
+   "title": "Why prefer local variables?",
+   "image": "images/t/d5c8b2ef3738.gif",
+   "id": "b31970d5b5"
   },
   {
    "type": "question",
@@ -157,30 +188,10 @@
   },
   {
    "type": "info",
-   "text": "Modular programs are split into subroutines. A function returns a value; a procedure doesn't. Parameters pass data in. By value (byVal): a copy is passed, so changes inside the subroutine don't affect the original. By reference (byRef): the address of the original is passed, so changes affect the original variable. OCR pseudocode assumes by value unless stated.",
-   "title": "Modularity, functions and procedures, parameters",
-   "id": "5ae7a5b43b"
-  },
-  {
-   "type": "question",
-   "question": "A variable passed by reference is changed inside a procedure. What happens to the original variable?",
-   "choices": [
-    "It changes too",
-    "It stays the same",
-    "It is deleted",
-    "It becomes global"
-   ],
-   "answer": "It changes too",
-   "id": "6c7d1d0a0f"
-  },
-  {
-   "type": "question",
-   "question": "What is printed?\nprocedure addOne(x:byVal)\n   x = x + 1\nendprocedure\nn = 5\naddOne(n)\nprint(n)",
-   "answer": [
-    "5"
-   ],
-   "explanation": "By value: only a copy was changed.",
-   "id": "df95debec7"
+   "text": "Modular programs are split into subroutines. A function returns a value; a procedure doesn't. Parameters pass data in.",
+   "title": "Functions and procedures",
+   "image": "images/t/18b585baf0cf.gif",
+   "id": "6d120a872e"
   },
   {
    "type": "written",
@@ -207,9 +218,45 @@
   },
   {
    "type": "info",
-   "text": "An Integrated Development Environment provides tools for writing and debugging code: an editor with syntax highlighting, auto-completion and auto-indentation; error diagnostics that report and highlight errors; a translator to run code; and debugging tools — breakpoints (pause at a line), stepping through code line by line, and watch windows/variable inspectors that show values as the program runs.",
-   "title": "Using an IDE",
-   "id": "f61caeb817"
+   "text": "By value (byVal) passes a copy, so the original doesn't change. By reference (byRef) passes the original's address, so changes affect it. OCR pseudocode assumes by value.",
+   "title": "By value and by reference",
+   "image": "images/t/1ceda6887972.gif",
+   "id": "3a750f418f"
+  },
+  {
+   "type": "question",
+   "question": "A variable passed by reference is changed inside a procedure. What happens to the original variable?",
+   "choices": [
+    "It changes too",
+    "It stays the same",
+    "It is deleted",
+    "It becomes global"
+   ],
+   "answer": "It changes too",
+   "id": "6c7d1d0a0f"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nprocedure addOne(x:byVal)\n   x = x + 1\nendprocedure\nn = 5\naddOne(n)\nprint(n)",
+   "answer": [
+    "5"
+   ],
+   "explanation": "By value: only a copy was changed.",
+   "id": "df95debec7"
+  },
+  {
+   "type": "info",
+   "text": "An IDE helps you write code: an editor with syntax highlighting, auto-completion and auto-indentation, error diagnostics that highlight mistakes, and a translator to run the code.",
+   "title": "IDE editing tools",
+   "image": "images/t/de4a3d64a457.gif",
+   "id": "6ef6430d50"
+  },
+  {
+   "type": "info",
+   "text": "Debugging tools: breakpoints pause the program at a chosen line, stepping runs it line by line, and watch windows show variables' values as it runs.",
+   "title": "IDE debugging tools",
+   "image": "images/t/2be266b6dd2a.gif",
+   "id": "293d7af07b"
   },
   {
    "type": "question",
@@ -261,17 +308,10 @@
   },
   {
    "type": "info",
-   "text": "Use classes to model the things in a problem, with private attributes and public methods (encapsulation), constructors (new) to set up objects, inheritance (class Dog inherits Pet, super.new()) to reuse and extend code, and polymorphism so subclasses can override methods. OCR pseudocode: objectName = new ClassName(params), and object.method() calls a method.",
+   "text": "Model the things in a problem as classes with private attributes and public methods. Create objects with objectName = new ClassName(params) and call methods with object.method().",
    "title": "Object-oriented techniques",
-   "id": "c4d2db9ca8"
-  },
-  {
-   "type": "question",
-   "question": "In OCR pseudocode, which keyword is used to call the superclass's constructor from a subclass? (as in ____.new())",
-   "answer": [
-    "super"
-   ],
-   "id": "d137b35c9f"
+   "image": "images/t/c9f3a8a57b49.gif",
+   "id": "2acb61e5ef"
   },
   {
    "type": "question",
@@ -284,6 +324,21 @@
    ],
    "answer": "myDog = new Dog(\"Fido\", \"Terrier\")",
    "id": "225e95c7df"
+  },
+  {
+   "type": "info",
+   "text": "A subclass is written class Dog inherits Pet. Its constructor calls the parent's with super.new(), and it can override methods (polymorphism).",
+   "title": "Inheritance in pseudocode",
+   "image": "images/t/c809d80479eb.gif",
+   "id": "2ff13b3200"
+  },
+  {
+   "type": "question",
+   "question": "In OCR pseudocode, which keyword is used to call the superclass's constructor from a subclass? (as in ____.new())",
+   "answer": [
+    "super"
+   ],
+   "id": "d137b35c9f"
   }
  ]
 }

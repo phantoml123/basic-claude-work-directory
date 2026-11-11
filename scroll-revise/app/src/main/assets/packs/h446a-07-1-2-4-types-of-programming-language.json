@@ -6,21 +6,10 @@
  "cards": [
   {
    "type": "info",
-   "text": "A paradigm is a style or approach to programming. Different paradigms suit different problems: procedural (sequence of instructions grouped into procedures — e.g. Python, C), object-oriented (objects with attributes and methods — e.g. Java), declarative (describe what result is wanted, not how — e.g. SQL, Prolog), functional (programs built from functions without changing state — e.g. Haskell). Low-level languages (assembly, machine code) give direct control of hardware.",
+   "text": "A paradigm is a style of programming, and different ones suit different problems: procedural, object-oriented, declarative and functional. Low-level languages give direct control of the hardware.",
    "title": "Programming paradigms",
-   "id": "bd99af1a6d"
-  },
-  {
-   "type": "question",
-   "question": "Which paradigm describes WHAT result is wanted rather than HOW to get it, as in SQL?",
-   "choices": [
-    "Declarative",
-    "Procedural",
-    "Object-oriented",
-    "Assembly"
-   ],
-   "answer": "Declarative",
-   "id": "64ee025e93"
+   "image": "images/t/711a4fcf750b.gif",
+   "id": "91fd30858e"
   },
   {
    "type": "written",
@@ -52,9 +41,29 @@
   },
   {
    "type": "info",
-   "text": "Procedural programs are a sequence of instructions, using sequence, selection and iteration, organised into procedures and functions that can be called and reused. Data is stored in variables and data structures, and procedures change it. Good for many general problems and structured design. Examples: Python, C, Pascal.",
+   "text": "Declarative languages describe what result is wanted, not how to get it, e.g. SQL and Prolog.",
+   "title": "Declarative languages",
+   "image": "images/t/21d8ffa46aa4.gif",
+   "id": "f3bb14d294"
+  },
+  {
+   "type": "question",
+   "question": "Which paradigm describes WHAT result is wanted rather than HOW to get it, as in SQL?",
+   "choices": [
+    "Declarative",
+    "Procedural",
+    "Object-oriented",
+    "Assembly"
+   ],
+   "answer": "Declarative",
+   "id": "64ee025e93"
+  },
+  {
+   "type": "info",
+   "text": "Procedural programs are a sequence of instructions using sequence, selection and iteration, organised into reusable procedures and functions that change data in variables. Examples: Python, C, Pascal.",
    "title": "Procedural languages",
-   "id": "7e58c88b42"
+   "image": "images/t/619b1adbe187.gif",
+   "id": "5ce24ff1ee"
   },
   {
    "type": "question",
@@ -71,9 +80,10 @@
   },
   {
    "type": "info",
-   "text": "Assembly language uses mnemonics (e.g. LDA, ADD) that map (mostly one-to-one) to machine code instructions for a specific processor. Little Man Computer instructions: ADD (add), SUB (subtract), STA (store accumulator to memory), LDA (load accumulator from memory), BRA (branch always), BRZ (branch if ACC is zero), BRP (branch if ACC is zero or positive), INP (input to ACC), OUT (output ACC), HLT (stop), DAT (label a data location). Labels name memory addresses.",
-   "title": "Assembly language and the LMC",
-   "id": "f7cc1e9950"
+   "text": "Assembly language uses mnemonics (e.g. LDA, ADD) that map mostly one-to-one onto machine code instructions for one specific processor. Labels name memory addresses.",
+   "title": "Assembly language",
+   "image": "images/t/1d3d5f502032.gif",
+   "id": "1a22b55cdf"
   },
   {
    "type": "question",
@@ -86,27 +96,6 @@
    ],
    "answer": "STA",
    "id": "fba3e6704b"
-  },
-  {
-   "type": "question",
-   "question": "BRZ loop will jump to the label \"loop\" only if…",
-   "choices": [
-    "The accumulator is zero",
-    "The accumulator is positive",
-    "The input was zero",
-    "Always"
-   ],
-   "answer": "The accumulator is zero",
-   "id": "105ef03066"
-  },
-  {
-   "type": "question",
-   "question": "This LMC program inputs two numbers. What does it output if the inputs are 7 then 4?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT",
-   "answer": [
-    "-3"
-   ],
-   "explanation": "It outputs second − first = 4 − 7 = −3.",
-   "id": "9d7576a1b3"
   },
   {
    "type": "written",
@@ -136,6 +125,22 @@
    "id": "4d928a53ca"
   },
   {
+   "type": "info",
+   "text": "Little Man Computer: INP inputs a value into the ACC, OUT outputs the ACC, HLT stops, and DAT labels a memory location for data.",
+   "title": "LMC input, output and data",
+   "image": "images/t/64739d0f973c.gif",
+   "id": "408d9ca960"
+  },
+  {
+   "type": "question",
+   "question": "This LMC program inputs two numbers. What does it output if the inputs are 7 then 4?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT",
+   "answer": [
+    "-3"
+   ],
+   "explanation": "It outputs second − first = 4 − 7 = −3.",
+   "id": "9d7576a1b3"
+  },
+  {
    "type": "question",
    "question": "Which LMC instruction labels a memory location used to hold data?",
    "choices": [
@@ -149,9 +154,29 @@
   },
   {
    "type": "info",
-   "text": "Immediate: the operand is the actual value (ADD #5 adds 5). Direct: the operand is the memory address of the value (ADD 5 adds the value stored at address 5). Indirect: the operand is an address that holds the address of the value — useful for addresses too big for the operand. Indexed: the address is the operand plus the value in an index register — useful for stepping through arrays.",
-   "title": "Addressing modes",
-   "id": "ffdce75ecb"
+   "text": "BRA always branches. BRZ branches only if the ACC is zero. BRP branches only if the ACC is zero or positive.",
+   "title": "LMC branches",
+   "image": "images/t/85fabb791ef4.gif",
+   "id": "016a89a8cd"
+  },
+  {
+   "type": "question",
+   "question": "BRZ loop will jump to the label \"loop\" only if…",
+   "choices": [
+    "The accumulator is zero",
+    "The accumulator is positive",
+    "The input was zero",
+    "Always"
+   ],
+   "answer": "The accumulator is zero",
+   "id": "105ef03066"
+  },
+  {
+   "type": "info",
+   "text": "Immediate: the operand is the actual value (ADD #5 adds 5). Direct: the operand is the address of the value (ADD 5 adds the value stored at address 5).",
+   "title": "Immediate and direct addressing",
+   "image": "images/t/a351a3d32eb9.gif",
+   "id": "f7f199a6c3"
   },
   {
    "type": "question",
@@ -164,6 +189,21 @@
    ],
    "answer": "The actual value to be used",
    "id": "1301156c06"
+  },
+  {
+   "type": "question",
+   "question": "Same memory (address 20 holds 30, address 30 holds 40). Using direct addressing, what does LDA 20 load?",
+   "answer": [
+    "30"
+   ],
+   "id": "dbfe0382dd"
+  },
+  {
+   "type": "info",
+   "text": "Indirect: the operand is an address holding the address of the value. Indexed: the address is the operand plus the index register, useful for stepping through arrays.",
+   "title": "Indirect and indexed addressing",
+   "image": "images/t/bf72228fa1ec.gif",
+   "id": "885b560e77"
   },
   {
    "type": "question",
@@ -187,18 +227,11 @@
    "id": "a77757fa48"
   },
   {
-   "type": "question",
-   "question": "Same memory (address 20 holds 30, address 30 holds 40). Using direct addressing, what does LDA 20 load?",
-   "answer": [
-    "30"
-   ],
-   "id": "dbfe0382dd"
-  },
-  {
    "type": "info",
-   "text": "A class is a template defining attributes (data) and methods (procedures/functions). An object is an instance of a class, created with a constructor (in OCR pseudocode, a procedure called new, e.g. myDog = new Dog(\"Fido\")). Encapsulation: attributes are private and only accessed through public methods (getters/setters), protecting data. Inheritance: a subclass (class Dog inherits Pet) gets the superclass's attributes and methods and can add its own; super.new() calls the parent constructor. Polymorphism: the same method name can behave differently in different classes (e.g. overriding).",
-   "title": "Object-oriented programming",
-   "id": "e15fcf1b8e"
+   "text": "A class is a template defining attributes (data) and methods. An object is an instance of a class, made by a constructor: in OCR pseudocode, myDog = new Dog(\"Fido\").",
+   "title": "Classes and objects",
+   "image": "images/t/176866e8e1a4.gif",
+   "id": "5e1166c5be"
   },
   {
    "type": "question",
@@ -213,6 +246,13 @@
    "id": "4c91da6dfd"
   },
   {
+   "type": "info",
+   "text": "Encapsulation makes attributes private, so they can only be reached through public methods (getters and setters). This protects the data from being changed incorrectly.",
+   "title": "Encapsulation",
+   "image": "images/t/ab629a7bba91.gif",
+   "id": "aa7b3f4355"
+  },
+  {
    "type": "question",
    "question": "Making attributes private and only accessible through public methods is called…",
    "choices": [
@@ -225,16 +265,39 @@
    "id": "1e07bf7533"
   },
   {
-   "type": "question",
-   "question": "A Car class and a Bike class both have a method called move(), which works differently in each. This is…",
-   "choices": [
-    "Polymorphism",
-    "Encapsulation",
-    "Instantiation",
-    "A constructor"
+   "type": "written",
+   "question": "Explain how encapsulation helps to protect data.",
+   "points": [
+    {
+     "text": "Attributes are private / can't be accessed directly from outside",
+     "keywords": [
+      "private",
+      "directly",
+      "outside",
+      "hidden",
+      "hide"
+     ]
+    },
+    {
+     "text": "Changes only via public methods (setters) which can validate the data",
+     "keywords": [
+      "method*",
+      "setter*",
+      "getter*",
+      "valid*",
+      "control*"
+     ]
+    }
    ],
-   "answer": "Polymorphism",
-   "id": "47b294150a"
+   "model_answer": "Attributes are made private so other code can't change them directly; they can only be accessed through public methods such as setters, which can check (validate) any new value.",
+   "id": "1f4c396691"
+  },
+  {
+   "type": "info",
+   "text": "A subclass (class Dog inherits Pet) gets the superclass's attributes and methods and can add its own. super.new() calls the parent's constructor.",
+   "title": "Inheritance",
+   "image": "images/t/be6a622054a0.gif",
+   "id": "a435a2b75c"
   },
   {
    "type": "written",
@@ -278,32 +341,23 @@
    "id": "6de65dbed3"
   },
   {
-   "type": "written",
-   "question": "Explain how encapsulation helps to protect data.",
-   "points": [
-    {
-     "text": "Attributes are private / can't be accessed directly from outside",
-     "keywords": [
-      "private",
-      "directly",
-      "outside",
-      "hidden",
-      "hide"
-     ]
-    },
-    {
-     "text": "Changes only via public methods (setters) which can validate the data",
-     "keywords": [
-      "method*",
-      "setter*",
-      "getter*",
-      "valid*",
-      "control*"
-     ]
-    }
+   "type": "info",
+   "text": "Polymorphism means the same method name can behave differently in different classes, e.g. by overriding an inherited method.",
+   "title": "Polymorphism",
+   "image": "images/t/12ab6eefd1a7.gif",
+   "id": "d9d2498043"
+  },
+  {
+   "type": "question",
+   "question": "A Car class and a Bike class both have a method called move(), which works differently in each. This is…",
+   "choices": [
+    "Polymorphism",
+    "Encapsulation",
+    "Instantiation",
+    "A constructor"
    ],
-   "model_answer": "Attributes are made private so other code can't change them directly; they can only be accessed through public methods such as setters, which can check (validate) any new value.",
-   "id": "1f4c396691"
+   "answer": "Polymorphism",
+   "id": "47b294150a"
   }
  ]
 }

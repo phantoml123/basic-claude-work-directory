@@ -6,21 +6,10 @@
  "cards": [
   {
    "type": "info",
-   "text": "An operating system manages the computer's hardware and provides a platform for software. Functions: memory management, processor scheduling (multitasking), managing peripherals via drivers, file management, handling interrupts, security (user accounts, permissions) and providing a user interface. It hides the complexity of the hardware from users and programs.",
-   "title": "Operating systems",
-   "id": "0844516068"
-  },
-  {
-   "type": "question",
-   "question": "Which is NOT a function of an operating system?",
-   "choices": [
-    "Compiling source code into machine code",
-    "Memory management",
-    "Scheduling processes",
-    "Managing peripherals"
-   ],
-   "answer": "Compiling source code into machine code",
-   "id": "bf5c7fad70"
+   "text": "An operating system manages the hardware and provides a platform for software. It hides the hardware's complexity from users and programs.",
+   "title": "What an OS does",
+   "image": "images/t/2f682fae0a20.gif",
+   "id": "f28fc1b90b"
   },
   {
    "type": "written",
@@ -56,9 +45,36 @@
   },
   {
    "type": "info",
-   "text": "Paging: memory is split into fixed-size physical blocks (pages); a program's pages can be stored anywhere in memory, tracked by a page table. Segmentation: memory is split into variable-size logical blocks (segments) that match parts of a program, e.g. a function or data. Virtual memory: when RAM is full, part of secondary storage is used as extra RAM; pages not currently needed are swapped out. Too much swapping slows the computer (\"disk thrashing\").",
-   "title": "Memory management: paging, segmentation, virtual memory",
-   "id": "cd7bf6e2ba"
+   "text": "An OS handles memory management, processor scheduling, peripherals (via drivers), files, interrupts, security (accounts, permissions) and the user interface.",
+   "title": "Functions of an OS",
+   "image": "images/t/d57b5c34e9b9.gif",
+   "id": "95fa7a8924"
+  },
+  {
+   "type": "question",
+   "question": "Which is NOT a function of an operating system?",
+   "choices": [
+    "Compiling source code into machine code",
+    "Memory management",
+    "Scheduling processes",
+    "Managing peripherals"
+   ],
+   "answer": "Compiling source code into machine code",
+   "id": "bf5c7fad70"
+  },
+  {
+   "type": "info",
+   "text": "Paging splits memory into fixed-size physical blocks called pages. A program's pages can be stored anywhere in memory, tracked by a page table.",
+   "title": "Paging",
+   "image": "images/t/e23c30530364.gif",
+   "id": "50ce65b9b8"
+  },
+  {
+   "type": "info",
+   "text": "Segmentation splits memory into variable-size logical blocks (segments) that match parts of a program, such as a function or its data.",
+   "title": "Segmentation",
+   "image": "images/t/07fba5f120f3.gif",
+   "id": "a1d73ba45a"
   },
   {
    "type": "question",
@@ -71,6 +87,13 @@
    ],
    "answer": "Pages are fixed size physical divisions; segments are variable size logical divisions",
    "id": "aa8a16a721"
+  },
+  {
+   "type": "info",
+   "text": "When RAM is full, part of secondary storage is used as extra RAM. Pages not needed right now are swapped out. Too much swapping slows the computer: disk thrashing.",
+   "title": "Virtual memory",
+   "image": "images/t/f2897b9b0c56.gif",
+   "id": "c61df557f1"
   },
   {
    "type": "question",
@@ -129,9 +152,10 @@
   },
   {
    "type": "info",
-   "text": "An interrupt is a signal to the processor that a device or program needs attention (e.g. a key press, printer out of paper, timer, error). At the end of each fetch-decode-execute cycle the CPU checks for interrupts. If one has higher priority than the current task, the current register contents (including the PC) are saved on a stack, and the Interrupt Service Routine (ISR) for that interrupt is loaded and run. Afterwards the saved values are restored and the original task continues.",
-   "title": "Interrupts and ISRs",
-   "id": "115e80a1ec"
+   "text": "An interrupt is a signal that a device or program needs attention, e.g. a key press, printer out of paper, a timer or an error. The CPU checks for interrupts at the end of each FDE cycle.",
+   "title": "Interrupts",
+   "image": "images/t/13901806e09b.gif",
+   "id": "f12c375042"
   },
   {
    "type": "question",
@@ -144,6 +168,13 @@
    ],
    "answer": "At the end of each fetch-decode-execute cycle",
    "id": "c655a10939"
+  },
+  {
+   "type": "info",
+   "text": "If an interrupt has higher priority than the current task, the registers (including the PC) are saved on a stack and its Interrupt Service Routine runs. Then the values are restored and the task continues.",
+   "title": "Interrupt Service Routines",
+   "image": "images/t/594740bbe30d.gif",
+   "id": "d677289c15"
   },
   {
    "type": "written",
@@ -194,9 +225,10 @@
   },
   {
    "type": "info",
-   "text": "Round robin: each job gets a fixed time slice in turn, then goes to the back of the queue. First come first served: jobs run in arrival order to completion. Shortest job first: the job with the shortest total run time goes next (not pre-emptive). Shortest remaining time: the job with the least time left goes next, and a new shorter job can pre-empt the current one. Multi-level feedback queues: several queues of different priorities; jobs move between queues depending on their behaviour (e.g. using lots of CPU time drops a job to a lower priority).",
-   "title": "Scheduling algorithms",
-   "id": "37550cb39e"
+   "text": "Round robin gives each job a fixed time slice in turn, then sends it to the back of the queue. First come first served runs jobs to completion in arrival order.",
+   "title": "Round robin and FCFS",
+   "image": "images/t/b3787d581e3c.gif",
+   "id": "56044ab206"
   },
   {
    "type": "question",
@@ -209,6 +241,25 @@
    ],
    "answer": "Round robin",
    "id": "c2174490e4"
+  },
+  {
+   "type": "question",
+   "question": "Why is first come first served poor for interactive systems?",
+   "choices": [
+    "A long job blocks everything behind it until it finishes",
+    "It needs the length of every job in advance",
+    "Short jobs always go first",
+    "It uses multiple queues"
+   ],
+   "answer": "A long job blocks everything behind it until it finishes",
+   "id": "3ebf424e94"
+  },
+  {
+   "type": "info",
+   "text": "Shortest job first runs the job with the shortest total time next, without pre-empting. Shortest remaining time runs the job with least time left, and a new shorter job can pre-empt.",
+   "title": "Shortest job first and shortest remaining time",
+   "image": "images/t/38c87d6f0348.gif",
+   "id": "6818a7a3dc"
   },
   {
    "type": "question",
@@ -253,34 +304,18 @@
    "id": "a63058dee6"
   },
   {
-   "type": "question",
-   "question": "Why is first come first served poor for interactive systems?",
-   "choices": [
-    "A long job blocks everything behind it until it finishes",
-    "It needs the length of every job in advance",
-    "Short jobs always go first",
-    "It uses multiple queues"
-   ],
-   "answer": "A long job blocks everything behind it until it finishes",
-   "id": "3ebf424e94"
+   "type": "info",
+   "text": "Multi-level feedback queues use several queues of different priority. Jobs move between queues depending on how they behave, e.g. a job using lots of CPU time drops to a lower priority.",
+   "title": "Multi-level feedback queues",
+   "image": "images/t/5a261ebfb372.gif",
+   "id": "5e2a1b3bcf"
   },
   {
    "type": "info",
-   "text": "Distributed: one OS runs across several computers, sharing the load so they act as one. Embedded: built into a device to do one specific job (washing machine, car), with limited resources. Multi-tasking: appears to run several programs at once by quickly switching between them (time slicing). Multi-user: several users share one computer's resources at the same time (e.g. a mainframe), needing scheduling and security. Real-time: guarantees a response within a set time — used where delays are dangerous, e.g. aircraft controls, life support, self-driving cars.",
-   "title": "Types of operating system",
-   "id": "6454fc22a3"
-  },
-  {
-   "type": "question",
-   "question": "An OS that must respond to sensor input within a guaranteed time, e.g. in an aircraft, is a…",
-   "choices": [
-    "Real-time OS",
-    "Distributed OS",
-    "Multi-user OS",
-    "Batch OS"
-   ],
-   "answer": "Real-time OS",
-   "id": "e7d544ae38"
+   "text": "A distributed OS runs across several computers so they act as one. An embedded OS is built into a device to do one specific job, like a washing machine, with limited resources.",
+   "title": "Distributed and embedded OSs",
+   "image": "images/t/9ac2bc404651.gif",
+   "id": "4d033763ca"
   },
   {
    "type": "question",
@@ -327,9 +362,52 @@
   },
   {
    "type": "info",
-   "text": "The BIOS (Basic Input/Output System) is stored in ROM (now flash/EEPROM). When the computer is switched on, it runs a POST (Power-On Self Test) to check hardware like RAM and the keyboard, sets up basic hardware settings, then runs the bootstrap loader, which finds the operating system and loads it into RAM.",
-   "title": "BIOS",
-   "id": "0944a29ab3"
+   "text": "Multi-tasking appears to run several programs at once by switching quickly between them (time slicing). Multi-user lets several users share one computer's resources at once, needing scheduling and security.",
+   "title": "Multi-tasking and multi-user OSs",
+   "image": "images/t/be012d91c72e.gif",
+   "id": "1aaee5807c"
+  },
+  {
+   "type": "info",
+   "text": "A real-time OS guarantees a response within a set time. It's used where delays are dangerous: aircraft controls, life support, self-driving cars.",
+   "title": "Real-time OSs",
+   "image": "images/t/630b84ab915d.gif",
+   "id": "e8d3957976"
+  },
+  {
+   "type": "question",
+   "question": "An OS that must respond to sensor input within a guaranteed time, e.g. in an aircraft, is a…",
+   "choices": [
+    "Real-time OS",
+    "Distributed OS",
+    "Multi-user OS",
+    "Batch OS"
+   ],
+   "answer": "Real-time OS",
+   "id": "e7d544ae38"
+  },
+  {
+   "type": "info",
+   "text": "The BIOS is stored in ROM (now flash). At switch-on it runs the POST (Power-On Self Test) to check hardware such as RAM and the keyboard, and sets up basic settings.",
+   "title": "BIOS and POST",
+   "image": "images/t/0d213f67b4ee.gif",
+   "id": "07dddeb96e"
+  },
+  {
+   "type": "question",
+   "question": "What is the name of the hardware check the BIOS carries out at startup? (abbreviation)",
+   "answer": [
+    "POST",
+    "power on self test"
+   ],
+   "id": "356efc5cd2"
+  },
+  {
+   "type": "info",
+   "text": "After the POST, the BIOS runs the bootstrap loader, which finds the operating system and loads it into RAM.",
+   "title": "The bootstrap loader",
+   "image": "images/t/e07442ae1dd1.gif",
+   "id": "091ca69666"
   },
   {
    "type": "question",
@@ -344,19 +422,11 @@
    "id": "66785aa664"
   },
   {
-   "type": "question",
-   "question": "What is the name of the hardware check the BIOS carries out at startup? (abbreviation)",
-   "answer": [
-    "POST",
-    "power on self test"
-   ],
-   "id": "356efc5cd2"
-  },
-  {
    "type": "info",
-   "text": "A device driver is software that lets the operating system communicate with a particular piece of hardware. It translates general OS commands into the specific instructions that device understands. Drivers are specific to both the device and the operating system, so a new device or OS may need a new driver.",
+   "text": "A device driver lets the OS communicate with a piece of hardware. It translates general OS commands into the specific instructions that device understands.",
    "title": "Device drivers",
-   "id": "cf0ef3e774"
+   "image": "images/t/61d9641d99e8.gif",
+   "id": "5893ed98c1"
   },
   {
    "type": "question",
@@ -369,6 +439,13 @@
    ],
    "answer": "They translate OS commands into instructions a specific device understands",
    "id": "264b828542"
+  },
+  {
+   "type": "info",
+   "text": "Drivers are specific to both the device and the operating system, so a new device or a different OS may need a new driver.",
+   "title": "Drivers are specific",
+   "image": "images/t/0fe2a2eece2b.gif",
+   "id": "08355607fe"
   },
   {
    "type": "written",
@@ -400,21 +477,10 @@
   },
   {
    "type": "info",
-   "text": "A virtual machine is any case where software takes on the function of a machine. Examples: running intermediate code (e.g. Java bytecode) on a virtual machine/interpreter so the same code runs on any platform; running one operating system inside another (e.g. Linux inside Windows) to test software or use old programs safely. Downsides: slower than running directly on hardware.",
+   "text": "A virtual machine is software taking on the function of a machine. Intermediate code (e.g. Java bytecode) runs on a virtual machine, so the same code runs on any platform.",
    "title": "Virtual machines",
-   "id": "454f23b811"
-  },
-  {
-   "type": "question",
-   "question": "Why might a developer run a different operating system in a virtual machine?",
-   "choices": [
-    "To test software on that OS without needing another physical computer",
-    "To make the program run faster than on real hardware",
-    "To avoid needing any operating system at all",
-    "To compile the program into machine code"
-   ],
-   "answer": "To test software on that OS without needing another physical computer",
-   "id": "1c57052fc6"
+   "image": "images/t/e66f7bf561a5.gif",
+   "id": "786f9acce3"
   },
   {
    "type": "written",
@@ -454,6 +520,25 @@
    ],
    "model_answer": "The program is compiled once into intermediate code (bytecode). Each type of computer has a virtual machine that interprets this bytecode, so the same compiled code runs on any platform that has the VM.",
    "id": "2f3b302262"
+  },
+  {
+   "type": "info",
+   "text": "Virtual machines can run one OS inside another (e.g. Linux inside Windows) to test software or run old programs safely. The downside: slower than running directly on hardware.",
+   "title": "Uses of virtual machines",
+   "image": "images/t/8798ecd9f869.gif",
+   "id": "a0b31a3fa0"
+  },
+  {
+   "type": "question",
+   "question": "Why might a developer run a different operating system in a virtual machine?",
+   "choices": [
+    "To test software on that OS without needing another physical computer",
+    "To make the program run faster than on real hardware",
+    "To avoid needing any operating system at all",
+    "To compile the program into machine code"
+   ],
+   "answer": "To test software on that OS without needing another physical computer",
+   "id": "1c57052fc6"
   }
  ]
 }
