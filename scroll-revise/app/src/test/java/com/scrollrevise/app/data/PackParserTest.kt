@@ -27,6 +27,12 @@ class PackParserTest {
             val position = pack.cards.withIndex().associate { (i, c) -> c.id to i }
             for (c in pack.cards) {
                 assertTrue("duplicate id ${c.id}", ids.add(c.id))
+                if (c is InfoCard) {
+                    // Facts are bite-sized and every one has a diagram.
+                    val words = c.text.split(Regex("\\s+")).size
+                    check(words <= 40, "FACT '${c.title}' is $words words (max 40)")
+                    check(c.image != null, "FACT '${c.title}' has no diagram")
+                }
                 if (c is QuestionCard) {
                     val info = c.infoId
                     assertTrue("${c.id} isn't linked to a fact", info != null && position.containsKey(info))

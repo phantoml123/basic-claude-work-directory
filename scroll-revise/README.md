@@ -4,20 +4,20 @@ An Android app that slips small bits of revision into your YouTube Shorts scroll
 
 Switch **Revision mode** on and keep scrolling as normal. Every 5 or so Shorts (a bit random, and you can change it) the screen turns black and shows you one card:
 
-- **Quick fact.** A short piece of info, often with a looping animated diagram. Read it, tap **Got it**, and you're back in Shorts.
+- **Quick fact.** One small idea (40 words at most) with a looping animated diagram. Read it, tap **Got it**, and you're back in Shorts.
 - **Question.** You have to answer it before you can go back. There are three kinds:
   - **Multiple choice**, marked straight away.
   - **Typed answer**: a word, a term or a number. Small spelling slips don't count against you. Numbers are compared by value, so units, `3.0×10^8`, `3e8` and fractions all work, and calculation questions allow a little rounding.
   - **Written answer**: "explain" or "describe" questions worth 1–4 marks. You write a sentence or two and it's marked against the mark scheme points (see [How written answers are marked](#how-written-answers-are-marked)).
 - **Calculator.** Questions that need one (Physics and Maths calculations) have a **Calculator** button that opens a scientific calculator under the question. Other questions don't have one. That includes Computer Science, because calculators aren't allowed in the H446 exams.
 
-Each question's fact **comes first**. A topic's questions follow its fact straight away, before any other topic. If you come back to a half-finished topic much later, you see the fact again first. Get a question wrong and the fact is shown as a reminder straight away. The next card is that fact again (the full card, with its diagram), and the question comes back a few minutes after that. This happens every time you get it wrong. Ones you get right come back less and less often (after 10 minutes, then 1 hour, 8 hours, 1 day, 3 days, 7 days). So over time it builds up what you know instead of repeating random facts.
+**Not too much at once:** the facts are bite-sized, and each one's questions come straight after it, so you learn a little, get tested on it, then learn the next bit. A question's fact always **comes first**. If you come back to a half-finished topic much later, you see the fact again first. Get a question wrong and the fact is shown as a reminder straight away. The next card is that fact again (the full card, with its diagram), and the question comes back a few minutes after that. This happens every time you get it wrong. Ones you get right come back less and less often (after 10 minutes, then 1 hour, 8 hours, 1 day, 3 days, 7 days). So over time it builds up what you know instead of repeating random facts.
 
 | Home screen | Quick fact | Wrong answer | Written answer | Calculator |
 |---|---|---|---|---|
 | <img src="docs/1-home.png" width="160"> | <img src="docs/2-info.png" width="160"> | <img src="docs/3-question-wrong.png" width="160"> | <img src="docs/4-written.png" width="160"> | <img src="docs/5-calculator.png" width="160"> |
 
-One of the 48 diagrams (they're all in `app/src/main/assets/packs/images/`):
+Every fact has its own diagram: about 820 in all, in `app/src/main/assets/packs/images/`. One of them:
 
 <img src="app/src/main/assets/packs/images/fde_cycle.gif" width="420">
 
@@ -27,40 +27,40 @@ One of the 48 diagrams (they're all in `app/src/main/assets/packs/images/`):
 
 Three OCR A Level subjects are built in, written from the current specifications. Each subject is split into topics that follow the specification's own numbering and headings. The cards cover what the specification lists and leave out what it doesn't.
 
-| Subject | Topics | Cards | Facts | Multiple choice | Typed | Written | With calculator |
+| Subject | Topics | Cards | Facts (each with a diagram) | Multiple choice | Typed | Written | With calculator |
 |---|---|---|---|---|---|---|---|
-| Computer Science (H446) | 24 | 455 | 143 | 179 | 51 | 82 | 0 |
-| Physics A (H556) | 24 | 531 | 164 | 135 | 159 | 73 | 139 |
-| Maths B MEI (H640) | 32 | 372 | 106 | 116 | 120 | 30 | 48 |
+| Computer Science (H446) | 24 | 605 | 293 | 179 | 51 | 82 | 0 |
+| Physics A (H556) | 24 | 693 | 326 | 135 | 159 | 73 | 139 |
+| Maths B MEI (H640) | 32 | 465 | 199 | 116 | 120 | 30 | 48 |
 
 <details><summary><b>Computer Science (H446)</b>: the topics</summary>
 
 Component 01 (Computer systems) is sections 1.1–1.5 and component 02 (Algorithms and programming) is sections 2.1–2.3. The programming project (component 03/04) is coursework, not an exam, so it isn't included.
 
-- 1.1.1 Structure and function of the processor (28 cards)
-- 1.1.2 Types of processor (10)
-- 1.1.3 Input, output and storage (14)
-- 1.2.1 Systems software (28)
-- 1.2.2 Applications generation (22)
-- 1.2.3 Software development (20)
-- 1.2.4 Types of programming language (22)
-- 1.3.1 Compression, encryption and hashing (15)
-- 1.3.2 Databases (28)
-- 1.3.3 Networks (25)
-- 1.3.4 Web technologies (18)
-- 1.4.1 Data types (44)
-- 1.4.2 Data structures (24)
-- 1.4.3 Boolean algebra (22)
-- 1.5.1 Computing related legislation (11)
-- 1.5.2 Moral and ethical issues (16)
-- 2.1.1 Thinking abstractly (9)
-- 2.1.2 Thinking ahead (10)
-- 2.1.3 Thinking procedurally (5)
-- 2.1.4 Thinking logically (4)
-- 2.1.5 Thinking concurrently (4)
-- 2.2.1 Programming techniques (20)
-- 2.2.2 Computational methods (19)
-- 2.3.1 Algorithms (37)
+- 1.1.1 Structure and function of the processor (39 cards)
+- 1.1.2 Types of processor (14)
+- 1.1.3 Input, output and storage (19)
+- 1.2.1 Systems software (39)
+- 1.2.2 Applications generation (32)
+- 1.2.3 Software development (24)
+- 1.2.4 Types of programming language (29)
+- 1.3.1 Compression, encryption and hashing (22)
+- 1.3.2 Databases (39)
+- 1.3.3 Networks (33)
+- 1.3.4 Web technologies (25)
+- 1.4.1 Data types (55)
+- 1.4.2 Data structures (31)
+- 1.4.3 Boolean algebra (29)
+- 1.5.1 Computing related legislation (13)
+- 1.5.2 Moral and ethical issues (22)
+- 2.1.1 Thinking abstractly (12)
+- 2.1.2 Thinking ahead (12)
+- 2.1.3 Thinking procedurally (7)
+- 2.1.4 Thinking logically (5)
+- 2.1.5 Thinking concurrently (5)
+- 2.2.1 Programming techniques (27)
+- 2.2.2 Computational methods (22)
+- 2.3.1 Algorithms (50)
 
 </details>
 
@@ -68,30 +68,30 @@ Component 01 (Computer systems) is sections 1.1–1.5 and component 02 (Algorith
 
 Modules 1–6. Module 1 covers the practical skills that are tested in the written papers (1.1). The practical endorsement (1.2) is assessed in class, not on paper, so it isn't included.
 
-- 1.1 Practical skills (11 cards)
-- 2.1 Physical quantities and units (14)
-- 2.2 Making measurements and analysing data (13)
-- 2.3 Scalars and vectors (10)
-- 3.1 Motion (23)
-- 3.2 Forces in action (26)
-- 3.3 Work, energy and power (14)
-- 3.4 Materials (13)
-- 3.5 Newton's laws of motion and momentum (14)
-- 4.1 Charge and current (14)
-- 4.2 Energy, power and resistance (25)
-- 4.3 Electrical circuits (17)
-- 4.4 Waves (49)
-- 4.5 Quantum physics (23)
-- 5.1 Thermal physics (32)
-- 5.2 Circular motion (8)
-- 5.3 Oscillations (17)
-- 5.4 Gravitational fields (19)
-- 5.5 Astrophysics and cosmology (44)
-- 6.1 Capacitors (18)
-- 6.2 Electric fields (19)
-- 6.3 Electromagnetism (21)
-- 6.4 Nuclear and particle physics (57)
-- 6.5 Medical imaging (30)
+- 1.1 Practical skills (16 cards)
+- 2.1 Physical quantities and units (17)
+- 2.2 Making measurements and analysing data (16)
+- 2.3 Scalars and vectors (12)
+- 3.1 Motion (29)
+- 3.2 Forces in action (35)
+- 3.3 Work, energy and power (16)
+- 3.4 Materials (17)
+- 3.5 Newton's laws of motion and momentum (17)
+- 4.1 Charge and current (17)
+- 4.2 Energy, power and resistance (33)
+- 4.3 Electrical circuits (22)
+- 4.4 Waves (65)
+- 4.5 Quantum physics (28)
+- 5.1 Thermal physics (44)
+- 5.2 Circular motion (11)
+- 5.3 Oscillations (25)
+- 5.4 Gravitational fields (24)
+- 5.5 Astrophysics and cosmology (57)
+- 6.1 Capacitors (23)
+- 6.2 Electric fields (26)
+- 6.3 Electromagnetism (30)
+- 6.4 Nuclear and particle physics (74)
+- 6.5 Medical imaging (39)
 
 </details>
 
@@ -99,38 +99,38 @@ Modules 1–6. Module 1 covers the practical skills that are tested in the writt
 
 Pure maths, statistics and mechanics, grouped the way the MEI specification groups its content. Mechanics uses g = 9.8 m s⁻².
 
-- Pure: Proof (10 cards)
-- Pure: Algebra and equations (16)
-- Pure: Surds, indices and proportion (14)
-- Pure: Partial fractions and rational expressions (6)
-- Pure: Polynomials and functions (18)
-- Pure: Graphs, curve sketching and transformations (9)
-- Pure: Coordinate geometry (11)
-- Pure: Parametric equations (6)
-- Pure: The binomial expansion (8)
-- Pure: Sequences and series (15)
-- Pure: Trigonometry 1 (16)
-- Pure: Trigonometry 2 (22)
-- Pure: Exponentials and logarithms (20)
-- Pure: Differentiation (27)
-- Pure: Integration (20)
-- Pure: Differential equations (4)
-- Pure: Numerical methods (14)
-- Pure: Vectors (6)
-- Statistics: Sampling (8)
-- Statistics: Data presentation and interpretation (14)
-- Statistics: Summary measures and outliers (10)
-- Statistics: Probability (11)
-- Statistics: The binomial distribution and discrete distributions (8)
-- Statistics: The Normal distribution (9)
-- Statistics: Hypothesis testing (binomial) (7)
-- Statistics: Hypothesis tests for a mean and for correlation (10)
-- Mechanics: Models and units (5)
-- Mechanics: Kinematics in one dimension (12)
-- Mechanics: Kinematics in two dimensions and projectiles (10)
-- Mechanics: Forces and equilibrium (12)
-- Mechanics: Newton's laws of motion (9)
-- Mechanics: Moments (5)
+- Pure: Proof (13 cards)
+- Pure: Algebra and equations (21)
+- Pure: Surds, indices and proportion (17)
+- Pure: Partial fractions and rational expressions (7)
+- Pure: Polynomials and functions (22)
+- Pure: Graphs, curve sketching and transformations (13)
+- Pure: Coordinate geometry (15)
+- Pure: Parametric equations (7)
+- Pure: The binomial expansion (10)
+- Pure: Sequences and series (18)
+- Pure: Trigonometry 1 (21)
+- Pure: Trigonometry 2 (26)
+- Pure: Exponentials and logarithms (25)
+- Pure: Differentiation (35)
+- Pure: Integration (25)
+- Pure: Differential equations (5)
+- Pure: Numerical methods (18)
+- Pure: Vectors (8)
+- Statistics: Sampling (10)
+- Statistics: Data presentation and interpretation (18)
+- Statistics: Summary measures and outliers (13)
+- Statistics: Probability (14)
+- Statistics: The binomial distribution and discrete distributions (10)
+- Statistics: The Normal distribution (11)
+- Statistics: Hypothesis testing (binomial) (9)
+- Statistics: Hypothesis tests for a mean and for correlation (12)
+- Mechanics: Models and units (6)
+- Mechanics: Kinematics in one dimension (13)
+- Mechanics: Kinematics in two dimensions and projectiles (12)
+- Mechanics: Forces and equilibrium (14)
+- Mechanics: Newton's laws of motion (11)
+- Mechanics: Moments (6)
 
 </details>
 
@@ -197,7 +197,9 @@ The format, one card per line:
 >> One-line description            (optional)
 
 i: Simple harmonic motion :: Acceleration is proportional to displacement and directed towards equilibrium: a = −ω²x.
-img: shm.gif                       diagram for the fact above (from assets/packs/images)
+d: eq a = −ω²x | a :: acceleration | ω :: angular frequency | x :: displacement
+                                   the fact's animated diagram (see below), or instead…
+img: shm.gif                       …a hand-drawn one from assets/packs/images
 
 q: An oscillator has A = 0.050 m and ω = 10 rad s⁻¹. What is its maximum speed (in m s⁻¹)?
 = 0.5                              accepted answer (add more "=" lines for alternatives)
@@ -219,18 +221,42 @@ model: a = −ω²x: the acceleration is proportional to the displacement and al
 %% a comment
 ```
 
+- Keep facts small: one idea, **at most 40 words**. Every fact needs a diagram (`d:` or `img:`). The build refuses anything else; `--draft` relaxes these two checks while you're writing.
 - Lines starting with spaces continue the line above. `\n` starts a new line in the card.
 - In a written question, `{a | b | c}` lists the key words or phrases for that point. Every word of a phrase has to appear in the answer. A `*` at the end of a word matches anything starting with it, e.g. `collid*` matches *collide*, *collides* and *collision*. The unit tests (`./gradlew testDebugUnitTest`) check that every model answer gets full marks from its own mark scheme, so run them after editing.
 - `strict` on a typed question turns off spelling tolerance (for when a near miss is a different word).
 - Questions belong to the nearest fact above them.
 
-The diagrams are drawn with Python and Pillow by `tools/make_diagrams.py`. The drawings themselves are in `tools/diagrams_cs.py`, `diagrams_physics.py` and `diagrams_maths.py`.
+### Diagrams
+
+Most diagrams come from a one-line `d:` description, drawn by `tools/templates.py` when you run `build_packs.py` (into `assets/packs/images/t/`, named by a hash of the line, so only new or changed ones are redrawn). Each is complete in its first frame, then a highlight walks through its parts in order:
+
+| `d:` line | Draws |
+|---|---|
+| `flow A \| B \| C` | boxes joined by arrows, with a dot travelling along them |
+| `cycle A \| B \| C \| D` | boxes round a loop |
+| `eq F = ma \| F :: force \| m :: mass` | an equation; each symbol lights up with its meaning |
+| `vs Left \| a \| b \|\| Right \| c \| d` | two columns compared row by row |
+| `list First \| Second :: detail` | numbered key points |
+| `tree Root \| Child \| Child` | a root with branches |
+| `stack Top :: detail \| Middle \| Bottom` | layers, top to bottom |
+| `term Idea \| point \| point` | a key idea with linked points |
+| `code x = 0\nx = x + 1 @ 1 2 2` | code, stepping through the lines in the order given |
+| `grid A ; B \| 0 ; 1` | a table (rows `\|`, cells `;`) |
+| `bits 128,64,…,1 = 0,1,…,1` | binary place values adding up |
+| `scale A \| B \| C @ left @ right` | an ordered scale |
+| `bars Label :: 12 \| Label :: 30 @ unit` | a bar chart |
+| `graph x^2 :: y = x² ; pt 1,1 @ -3 3 -1 9 equal @ x @ y` | curves traced by a dot (`equal` keeps the axes to the same scale) |
+
+`Title :: small print` works in any box, and `Heading ## ` at the start adds a heading. Text must be readable on a phone, so the build stops if a diagram's text would be too small: shorten it. Use `abs(…)` or `∣` rather than `|` inside a diagram, because `|` separates its parts.
+
+The hand-drawn diagrams (`img:`) are made with Python and Pillow by `tools/make_diagrams.py`; the drawings are in `tools/diagrams_cs.py`, `diagrams_physics.py` and `diagrams_maths.py`.
 
 ```bash
 python3 tools/make_diagrams.py              # redraw all of them
 python3 tools/make_diagrams.py shm tcpip    # just these
 python3 tools/make_diagrams.py --list       # names
-python3 tools/render_sheet.py shm           # contact sheet of frames, to check a drawing
+python3 tools/render_sheet.py out.png shm   # contact sheet of frames, to check a drawing
 ```
 
 ## Making your own packs
@@ -356,7 +382,8 @@ ScrollRevise only listens to the YouTube app (`com.google.android.youtube`, plus
 ```
 app/src/main/
   assets/packs/                      built-in packs (generated by tools/build_packs.py)
-  assets/packs/images/               the animated diagrams (generated by tools/make_diagrams.py)
+  assets/packs/images/               hand-drawn diagrams (tools/make_diagrams.py)
+  assets/packs/images/t/             template diagrams (from the d: lines, by tools/build_packs.py)
   java/com/scrollrevise/app/
     ShortsWatcherService.kt          watches YouTube for Shorts swipes
     RevisionCardActivity.kt          the black card screen
@@ -369,7 +396,8 @@ app/src/main/
 app/src/test/                        unit tests (including checks on every built-in card)
 tools/content/                       the built-in subjects, in the easy-to-edit text format
 tools/build_packs.py                 text format → pack JSON
-tools/make_diagrams.py               draws the diagrams (diagrams_*.py, diagramkit.py)
+tools/templates.py                   the d: diagram templates
+tools/make_diagrams.py               draws the hand-drawn diagrams (diagrams_*.py, diagramkit.py)
 ```
 
 ## Building from source
@@ -384,4 +412,4 @@ cd scroll-revise
 
 Or open the `scroll-revise` folder in Android Studio and press Run with your phone plugged in (USB debugging on).
 
-Min Android version: 8.0 (API 26).
+Min Android version: 8.0 (API 26). Animated diagrams need Android 9+; older phones show each diagram's first frame. The APK is about 39 MB, mostly diagrams.

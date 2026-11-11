@@ -4,14 +4,19 @@
 == Statistics: Sampling
 >> Population and sample, informal inference, random sampling, sampling techniques, choosing a technique (Mp21–p25)
 
-i: Populations and samples :: A population is the whole set of items of interest (e.g. all students in a school). A sample is a subset of the population used to find out about it, because a census (whole population) is often too costly, slow or impossible (e.g. if testing destroys items). Different samples can give different results, so conclusions from a sample are uncertain.
+i: Populations and samples :: A population is the whole set of items of interest, e.g. all students in a school. A sample is a subset used to find out about it, because a census is often too costly, slow or impossible.
+d: vs Census | the whole population | costly, slow | can be impossible || Sample | part of the population | quicker, cheaper | results uncertain
 mc: Why might a sample be used instead of a census?
 * A census may be too expensive or time-consuming, or testing may destroy the items
 - A sample always gives the exact population value
 - A census is never accurate
 - Samples don't need to be random
 
-i: Random sampling :: In a simple random sample, every possible sample of size n is equally likely to be chosen (so every item has an equal chance) — e.g. number the population and use a random number generator. Random sampling avoids bias and allows valid statistical inference.
+i: Sampling variation :: Different samples give different results, so any conclusion drawn from a sample is uncertain.
+d: bars Sample 1 :: 52 | Sample 2 :: 47 | Sample 3 :: 55 | Sample 4 :: 49 @ %
+
+i: Simple random sampling :: In a simple random sample, every possible sample of size n is equally likely, so every item has an equal chance. Number the population and use a random number generator. It avoids bias.
+d: flow Number every item | Random number generator | Pick those numbers :: ignore repeats
 w: Describe how to take a simple random sample of 30 students from a school of 900.
 marks: 3
 + Number the students from 1 to 900 (using a list / sampling frame) {number | list | sampling frame | label*}
@@ -19,7 +24,8 @@ marks: 3
 + Select 30 different numbers, ignoring repeats {30 | repeat* | different | without replacement}
 model: Get a list of all 900 students and number them 1 to 900. Use a random number generator to select 30 different numbers (ignoring repeats) and survey those students.
 
-i: Sampling techniques :: Systematic: choose every kth item from a list after a random start. Stratified: split the population into groups (strata) and sample randomly from each in proportion to its size. Quota: the interviewer fills quotas for each group (not random — may be biased). Opportunity (convenience): use whoever is available (quick but likely biased). Cluster: split into clusters, randomly pick whole clusters. Self-selected: volunteers (biased). Choose the method that fits the context and avoids bias.
+i: Systematic and stratified sampling :: Systematic: every kth item from a list after a random start. Stratified: split the population into groups (strata) and sample randomly from each, in proportion to its size.
+d: grid Year ; Students ; In a sample of 40 | Year 12 ; 300 ; 300/500 × 40 = 24 | Year 13 ; 200 ; 200/500 × 40 = 16
 mc: A school has 600 boys and 400 girls. A stratified sample of 50 is taken. How many girls should be in it?
 * 20
 - 25
@@ -30,6 +36,9 @@ mc: Taking every 10th name on a list after a random start is…
 - Stratified sampling
 - Quota sampling
 - Opportunity sampling
+
+i: Other sampling methods :: Quota: fill quotas for each group (not random, may be biased). Opportunity: whoever's available (quick, likely biased). Cluster: randomly choose whole clusters. Self-selected: volunteers (biased).
+d: grid Method ; Random? ; Bias risk | Quota ; no ; yes | Opportunity ; no ; high | Cluster ; yes ; some | Self-selected ; no ; high
 w: Give one advantage and one disadvantage of opportunity sampling.
 + Advantage: quick/easy/cheap {quick | easy | cheap | convenient | simple}
 + Disadvantage: likely to be biased / not representative / not random {bias* | representative | not random}
@@ -38,25 +47,37 @@ model: It's quick, cheap and easy to carry out, but it's not random so the sampl
 == Statistics: Data presentation and interpretation
 >> Types of data, diagrams, histograms, cumulative frequency, distribution shapes, scatter diagrams, correlation vs causation (MD1–D9)
 
-i: Types of data and diagrams :: Categorical (qualitative, e.g. colour), discrete (counts, e.g. number of goals), continuous (measurements, e.g. height), ranked (order, e.g. positions in a race). Diagrams: bar charts and pie charts (categorical), vertical line charts (discrete), stem-and-leaf diagrams, box-and-whisker plots, histograms and cumulative frequency diagrams (grouped continuous data).
+i: Types of data :: Categorical: categories like colour. Discrete: counts, like goals. Continuous: measurements, like height. Ranked: positions, like places in a race.
+d: grid Type ; Example | Categorical ; colour | Discrete ; goals scored | Continuous ; height | Ranked ; race positions
 mc: Shoe size is an example of…
 * Discrete data
 - Continuous data
 - Categorical data only
 - Ranked data only
+
+i: Choosing a diagram :: Categorical data: bar and pie charts. Discrete: vertical line charts. Grouped continuous: histograms and cumulative frequency diagrams. Also stem-and-leaf and box-and-whisker plots.
+d: tree Diagrams | Categorical :: bar, pie | Discrete :: vertical line chart | Continuous :: histogram, cumulative frequency
 mc: Which diagram is suitable for grouped continuous data?
 * Histogram
 - Pie chart
 - Vertical line chart
 - Bar chart with gaps for categories
 
-i: Histograms :: In a histogram the area of each bar is proportional to the frequency. Frequency density = frequency ÷ class width. Proportions (and estimated probabilities) can be found from areas. Bars touch because the data are continuous; class widths can differ.
+i: Histograms :: In a histogram, a bar's area is proportional to its frequency. Frequency density = frequency ÷ class width. Bars touch because the data are continuous, and class widths can differ.
+d: eq f.d. = frequency / class width | f.d. :: frequency density | frequency :: number in the class | class width :: upper − lower boundary
 q: A class 10 ≤ x < 25 has frequency 45. What is its frequency density?
 = 3
 q: A histogram bar for 20 ≤ x < 30 has frequency density 2.4. What is the frequency?
 = 24
 
-i: Cumulative frequency and describing distributions :: A cumulative frequency diagram plots the running total against the upper class boundary; read off the median (n/2), quartiles (n/4, 3n/4) and percentiles. Describe a distribution's shape (symmetrical, positively skewed — tail to the right, negatively skewed — tail to the left, unimodal/bimodal), its centre and spread, and any outliers.
+i: Areas in histograms :: Proportions, and estimated probabilities, come from areas: the area of the bars in a range ÷ the total area.
+d: bars 0–10 :: 1.2 | 10–15 :: 3.6 | 15–20 :: 4.0 | 20–40 :: 0.9 @ f.d.
+
+i: Cumulative frequency :: A cumulative frequency diagram plots the running total against the upper class boundary. Read off the median at n/2, quartiles at n/4 and 3n/4, and percentiles.
+d: graph 100 / (1 + exp(-(x - 30)/6)) :: cumulative frequency ; 50 :: median at n/2 @ 0 60 0 105 @ value @ cumulative frequency
+
+i: Describing distributions :: Describe a distribution's shape — symmetrical, positively skewed (tail to the right), negatively skewed (tail to the left), unimodal or bimodal — plus its centre, spread and any outliers.
+d: graph x * exp(-x/1.5) * 0.9 :: positive skew, tail right @ 0 10 0 0.6 @ value @ frequency
 mc: A distribution with a long tail to the right is…
 * Positively skewed
 - Negatively skewed
@@ -68,19 +89,24 @@ mc: Diagrams of larger random samples from a population tend to…
 - Have more outliers
 - Look less like the population
 
-i: Scatter diagrams and correlation :: Scatter diagrams show bivariate data (two variables per item). Describe correlation as positive/negative, strong/weak, or none. A regression line (or other best-fit model) can be used to predict: interpolation (within the data range) is usually reliable; extrapolation (outside it) might not be justified. Look out for outliers and for distinct sections (separate groups) in the data, which may need treating separately. Correlation does not imply causation — a third factor may be responsible.
+i: Scatter diagrams :: Scatter diagrams show bivariate data. Describe correlation as positive or negative, strong or weak, or none. Correlation doesn't imply causation: a third factor may be responsible.
+d: graph 0.8*x + 1 :: strong positive ; pt 1,2 ; pt 2,2.4 ; pt 3,3.6 ; pt 4,4.1 ; pt 5,5.2 ; pt 6,5.6 @ 0 7 0 7 @ x @ y
 mc: Ice cream sales and drowning incidents are strongly positively correlated. The best explanation is…
 * Both are linked to a third factor (hot weather); correlation doesn't imply causation
 - Ice cream causes drowning
 - Drowning causes ice cream sales
 - The data must be wrong
+
+i: Interpolation and extrapolation :: A regression line predicts well within the data's range (interpolation); predictions outside it (extrapolation) may not be justified. Watch for outliers and separate groups in the data.
+d: vs Interpolation | inside the data range | usually reliable || Extrapolation | outside the range | may not hold
 w: Explain why using a regression line to predict outside the range of the data may be unreliable.
 + This is extrapolation {extrapolat*}
 + The relationship may not continue / may change outside the data range {may not continue | change* | not hold | different | not valid | outside the range | beyond}
 marks: 2
 model: Predicting outside the data is extrapolation. There's no evidence that the linear relationship continues beyond the range of the data, so the prediction may be unreliable.
 
-i: Choosing and critiquing presentations :: Pick diagrams suitable for the type of data and the question being asked, and spot misleading presentations (axes not starting at zero, unequal class widths shown as bar heights, 3D effects, missing labels).
+i: Misleading presentations :: Choose diagrams that suit the data and the question. Spot misleading ones: axes not starting at zero, unequal class widths shown as bar heights, 3D effects, missing labels.
+d: list Axis doesn't start at 0 | Unequal widths drawn as heights | 3D effects | Missing labels
 mc: A histogram with unequal class widths plots frequency (not frequency density) as the bar height. This is misleading because…
 * Wider classes look more frequent than they are
 - Histograms can't have unequal classes
@@ -90,7 +116,8 @@ mc: A histogram with unequal class widths plots frequency (not frequency density
 == Statistics: Summary measures and outliers
 >> Mean, median, mode, range, IQR, variance, standard deviation, outliers, cleaning data (MD10–D14)
 
-i: Measures of central tendency and spread :: Mean x̄ = Σx/n (uses all values but affected by outliers); median (middle value — not affected by outliers, good for skewed data); mode (most common — for categorical data). Spread: range (affected by extremes), interquartile range IQR = Q₃ − Q₁ (spread of the middle 50%, resistant to outliers), standard deviation (uses all values).
+i: Averages :: Mean x̄ = Σx/n uses every value but is affected by outliers. Median: the middle value, not affected by outliers, good for skewed data. Mode: the most common, for categorical data.
+d: grid Average ; Good for ; Outliers? | Mean ; using all values ; affected | Median ; skewed data ; resistant | Mode ; categories ; resistant
 q: Find the mean of 4, 7, 7, 9, 13.
 = 8
 mc: Which average is best for house prices, where a few houses are extremely expensive?
@@ -99,17 +126,25 @@ mc: Which average is best for house prices, where a few houses are extremely exp
 - The mode
 - The range
 
-i: Variance and standard deviation :: Sxx = Σ(x − x̄)² = Σx² − n x̄². Sample variance s² = Sxx/(n − 1); sample standard deviation s = √(s²). (MEI uses the n − 1 divisor for s.) For grouped data use midpoints and frequencies: Σfx², Σf. Use a calculator's statistical functions for raw data.
+i: Measures of spread :: The range is affected by extremes. The interquartile range IQR = Q₃ − Q₁ is the spread of the middle 50%, resistant to outliers. Standard deviation uses every value.
+d: grid Measure ; Uses ; Outliers? | Range ; largest − smallest ; affected | IQR ; Q₃ − Q₁ ; resistant | Standard deviation ; every value ; affected
+
+i: Sxx :: Sxx = Σ(x − x̄)² = Σx² − nx̄². For grouped data, use midpoints with Σfx² and Σf.
+d: grid x ; x − x̄ ; (x − x̄)² | 1 ; −2 ; 4 | 3 ; 0 ; 0 | 5 ; 2 ; 4 | x̄ = 3 ; ; Sxx = 8
 q: For 2, 4, 6, 8, find Sxx.
 = 20
 x: x̄ = 5; deviations −3, −1, 1, 3; squares sum to 9 + 1 + 1 + 9 = 20.
+
+i: Variance and standard deviation :: Sample variance s² = Sxx/(n − 1), and the sample standard deviation s = √(s²). MEI uses the n − 1 divisor. Use your calculator's statistics functions for raw data.
+d: eq s = √(Sxx / (n − 1)) | s :: sample standard deviation | Sxx :: sum of squared deviations | n :: number of values
 q: For the same data (Sxx = 20, n = 4), find the sample standard deviation s to 3 s.f.
 = 2.58
 tol: 0.5%
 calc
 x: s² = 20/3, s ≈ 2.58.
 
-i: Outliers and cleaning data :: An outlier is a value that is unusual compared with the rest of the data. Definitions used: at least 2 standard deviations from the mean, OR at least 1.5 × IQR beyond the nearer quartile. Before analysing, clean data: deal with missing values, obvious errors (e.g. a height of 17 m) and outliers — investigate them, and only remove values that are errors, not genuine unusual values.
+i: Outliers :: An outlier is unusual compared with the rest. Rules: at least 2 standard deviations from the mean, or at least 1.5 × IQR beyond the nearer quartile.
+d: flow Q₁ = 10, Q₃ = 18 | IQR = 8, 1.5 × IQR = 12 | Outliers below −2 or above 30
 q: Q₁ = 20, Q₃ = 30. Using the 1.5 × IQR rule, what is the smallest value above which data would be outliers?
 = 45
 mc: A data set has mean 50 and standard deviation 6. Using the 2 standard deviation rule, which value is an outlier?
@@ -117,6 +152,9 @@ mc: A data set has mean 50 and standard deviation 6. Using the 2 standard deviat
 - 60
 - 55
 - 40
+
+i: Cleaning data :: Before analysing, clean the data: deal with missing values, obvious errors (a height of 17 m) and outliers. Investigate outliers, and only remove values that are errors, not genuine unusual values.
+d: vs Error | e.g. height 17 m | remove or correct || Genuine but unusual | a real extreme value | keep it
 w: A survey records a person's age as 250. Explain what should be done.
 + It must be an error (impossible value) {error | impossible | mistake | not possible | invalid}
 + Remove it / correct it if possible (cleaning the data) {remov* | delet* | correct* | exclud* | clean* | check*}
@@ -126,32 +164,44 @@ model: An age of 250 is impossible, so it must be a recording error. It should b
 == Statistics: Probability
 >> Events, complements, expected frequency, diagrams, mutually exclusive and independent events, Venn diagrams, conditional probability (Mu1–u7)
 
-i: Probability and expected frequency :: P(A) = number of favourable outcomes ÷ total number of equally likely outcomes. Complementary event: P(not A) = P(A′) = 1 − P(A). Expected frequency = n × P(A). Use diagrams (sample space diagrams, tree diagrams, two-way tables, Venn diagrams) to organise outcomes.
+i: Probability :: P(A) = favourable outcomes ÷ total equally likely outcomes. The complement: P(A′) = 1 − P(A). Sample spaces, tree diagrams, two-way tables and Venn diagrams organise outcomes.
+d: grid Coin 1 ; Coin 2 ; Outcome | H ; H ; HH | H ; T ; HT | T ; H ; TH | T ; T ; TT
 q: Two fair dice are rolled. What is the probability the total is 7? (fraction or decimal)
 = 1/6
 = 0.167
 tol: 1%
+
+i: Expected frequency :: Expected frequency = number of trials × probability: n × P(A).
+d: eq expected frequency = n × P(A) | n :: number of trials | P(A) :: probability each time
 q: A biased coin has P(head) = 0.3. In 200 throws, how many heads would you expect?
 = 60
 
-i: Mutually exclusive and independent events :: Mutually exclusive events can't happen together: P(A ∩ B) = 0 and P(A ∪ B) = P(A) + P(B). Independent events don't affect each other: P(A ∩ B) = P(A) × P(B). In general (not mutually exclusive): P(A ∪ B) = P(A) + P(B) − P(A ∩ B).
-q: P(A) = 0.4, P(B) = 0.5, A and B independent. Find P(A ∩ B).
-= 0.2
+i: Mutually exclusive events :: Mutually exclusive events can't happen together: P(A ∩ B) = 0, so P(A ∪ B) = P(A) + P(B). In general, P(A ∪ B) = P(A) + P(B) − P(A ∩ B).
+d: eq P(A ∪ B) = P(A) + P(B) − P(A ∩ B) | P(A ∩ B) :: both happen (0 if mutually exclusive) | P(A ∪ B) :: A or B or both
 q: P(A) = 0.4, P(B) = 0.5, P(A ∩ B) = 0.2. Find P(A ∪ B).
 = 0.7
+
+i: Independent events :: Independent events don't affect each other: P(A ∩ B) = P(A) × P(B).
+d: flow P(A) = 0.6 | P(B) = 0.3 | Independent: P(A ∩ B) = 0.18
+q: P(A) = 0.4, P(B) = 0.5, A and B independent. Find P(A ∩ B).
+= 0.2
 mc: Events A and B are mutually exclusive with P(A) = 0.3 and P(B) = 0.4. Are they independent?
 * No — P(A ∩ B) = 0 but P(A)P(B) = 0.12
 - Yes
 - Only if P(A ∪ B) = 0.7
 - It can't be determined
 
-i: Conditional probability :: P(B | A) means the probability of B given that A has happened: P(B | A) = P(A ∩ B)/P(A). Find it from tree diagrams (the second-level branches), two-way tables, Venn diagrams or sample spaces. A and B are independent if and only if P(B | A) = P(B).
+i: Conditional probability :: P(B ∣ A) is the probability of B given that A has happened: P(B ∣ A) = P(A ∩ B) / P(A). Read it from tree diagrams' second branches, two-way tables or Venn diagrams.
+d: eq P(B ∣ A) = P(A ∩ B) / P(A) | P(B ∣ A) :: B, given A happened | P(A ∩ B) :: both | P(A) :: A
 q: P(A) = 0.5, P(A ∩ B) = 0.2. Find P(B | A).
 = 0.4
 q: In a class, 12 of 30 students study physics; 8 of those 12 also study maths. Find P(maths | physics) (fraction or decimal).
 = 2/3
 = 0.667
 tol: 1%
+
+i: Testing independence :: A and B are independent if and only if P(B ∣ A) = P(B), or equivalently P(A ∩ B) = P(A) × P(B).
+d: vs Independent | P(B ∣ A) = P(B) | P(A ∩ B) = P(A)P(B) || Not independent | P(B ∣ A) ≠ P(B) | A changes B's chances
 w: P(A) = 0.6, P(B) = 0.5, P(A ∩ B) = 0.3. Show whether A and B are independent.
 + P(A) × P(B) = 0.6 × 0.5 = 0.3 {0.6 × 0.5 | 0.6 x 0.5 | 0.3 | p(a) × p(b) | p(a)p(b)}
 + This equals P(A ∩ B), so they are independent {equal* | same | independent}
@@ -161,14 +211,8 @@ model: P(A) × P(B) = 0.6 × 0.5 = 0.3, which equals P(A ∩ B), so A and B are 
 == Statistics: The binomial distribution and discrete distributions
 >> Binomial situations, P(X = r), mean np, expected frequencies, probability functions, discrete uniform (MR1–R7)
 
-i: The binomial distribution :: X ~ B(n, p) models the number of successes when: a fixed number n of trials; each has exactly two outcomes (success/failure); the probability p of success is the same for each trial; trials are independent. P(X = r) = ⁿCᵣ pʳ(1 − p)ⁿ⁻ʳ. Mean E(X) = np. Expected frequencies = (number of repeats) × P(X = r). Use the calculator's binomial functions for cumulative probabilities P(X ≤ r).
-q: X ~ B(5, 0.3). Find P(X = 2) to 4 d.p.
-= 0.3087
-tol: 0.05%
-calc
-x: ⁵C₂ × 0.3² × 0.7³ = 10 × 0.09 × 0.343 = 0.3087.
-q: X ~ B(20, 0.15). Find E(X).
-= 3
+i: Binomial conditions :: X ~ B(n, p) counts successes when there's a fixed number n of trials, each with two outcomes, the same probability p of success, and independent trials.
+d: list Fixed number of trials, n | Two outcomes each time | Same probability p each time | Trials independent
 mc: Which is NOT a condition for a binomial model?
 * The probability of success changes from trial to trial
 - There is a fixed number of trials
@@ -180,10 +224,24 @@ w: A bag has 5 red and 5 blue counters. Four are taken without replacement and t
 marks: 2
 model: Because the counters are not replaced, the probability of picking a red changes after each draw, so the trials aren't independent and p isn't constant — the conditions for a binomial model aren't met.
 
-i: Discrete random variables :: A discrete random variable takes countable values, each with a probability; the probabilities sum to 1. Probability functions may be given as a formula, e.g. P(X = r) = kr for r = 1, 2, 3, 4, or in a table. A discrete uniform distribution gives equal probability to each value (e.g. a fair die).
+i: Binomial probabilities :: P(X = r) = ⁿCᵣ pʳ(1 − p)ⁿ⁻ʳ. The mean is E(X) = np. Use your calculator's binomial functions for cumulative probabilities like P(X ≤ r).
+d: bars X = 0 :: 0.0625 | 1 :: 0.25 | 2 :: 0.375 | 3 :: 0.25 | 4 :: 0.0625 @ B(4, ½)
+q: X ~ B(5, 0.3). Find P(X = 2) to 4 d.p.
+= 0.3087
+tol: 0.05%
+calc
+x: ⁵C₂ × 0.3² × 0.7³ = 10 × 0.09 × 0.343 = 0.3087.
+q: X ~ B(20, 0.15). Find E(X).
+= 3
+
+i: Discrete random variables :: A discrete random variable takes countable values, each with a probability, and the probabilities add up to 1. They're given as a formula or a table.
+d: grid r ; 1 ; 2 ; 3 | P(X = r) ; 0.2 ; 0.5 ; 0.3 | ; ; ; total 1
 q: P(X = r) = kr for r = 1, 2, 3, 4. Find k (fraction or decimal).
 = 1/10
 = 0.1
+
+i: Discrete uniform distribution :: A discrete uniform distribution gives every value the same probability, like a fair die.
+d: bars 1 :: 1 | 2 :: 1 | 3 :: 1 | 4 :: 1 | 5 :: 1 | 6 :: 1 @ /6
 mc: A fair 8-sided die is rolled. What is P(X = 3)?
 * 1/8
 - 3/8
@@ -193,30 +251,38 @@ mc: A fair 8-sided die is rolled. What is P(X = 3)?
 == Statistics: The Normal distribution
 >> Normal as a model, shape, linear transformations, standardising, probabilities, points of inflection, appropriateness (MR8–R13)
 
-i: The Normal distribution :: X ~ N(μ, σ²) is a continuous model: a symmetrical bell-shaped curve centred on the mean μ, with points of inflection one standard deviation either side (at μ ± σ). About 68% of values are within 1σ of the mean, 95% within 2σ and 99.7% within 3σ. Histograms of large samples from a Normal population approach the Normal curve. Many natural measurements (heights, masses) are approximately Normal.
+i: The Normal distribution :: X ~ N(μ, σ²) is a continuous, symmetrical, bell-shaped model centred on the mean μ, with points of inflection at μ ± σ. Heights and masses are often roughly Normal.
 img: normal_curve.gif
 mc: Where are the points of inflection of a Normal curve?
 * At μ − σ and μ + σ
 - At μ
 - At μ ± 2σ
 - It has none
+
+i: The 68–95–99.7 rule :: About 68% of values lie within 1σ of the mean, 95% within 2σ and 99.7% within 3σ. Histograms of large Normal samples approach the curve.
+d: bars Within 1σ :: 68 | Within 2σ :: 95 | Within 3σ :: 99.7 @ %
 q: Heights are Normally distributed with mean 170 cm and standard deviation 8 cm. Using the 95% rule, approximately what height is exceeded by only 2.5% of people (in cm)?
 = 186
 tol: 1%
 
-i: Standardising :: If X ~ N(μ, σ²), then Z = (X − μ)/σ ~ N(0, 1), the standard Normal. A linear transformation Y = aX + b of a Normal variable is also Normal, with mean aμ + b and standard deviation |a|σ. Use the calculator's Normal functions to find probabilities and inverse Normal values.
+i: Standardising :: If X ~ N(μ, σ²), then Z = (X − μ)/σ follows the standard Normal N(0, 1). Use your calculator's Normal functions for probabilities and inverse Normal values.
+d: eq z = (x − μ) / σ | x :: the value | μ :: mean | σ :: standard deviation
 q: X ~ N(50, 16). Standardise x = 56: what is z?
 = 1.5
 x: σ = √16 = 4, so z = (56 − 50)/4 = 1.5.
+q: Given P(Z < 1.96) = 0.975, find P(−1.96 < Z < 1.96).
+= 0.95
+
+i: Transforming Normal variables :: If X is Normal, Y = aX + b is Normal too, with mean aμ + b and standard deviation |a|σ.
+d: grid ; X ; Y = aX + b | Mean ; μ ; aμ + b | Standard deviation ; σ ; size of a × σ
 mc: X ~ N(20, 9). If Y = 2X + 5, what is the distribution of Y?
 * N(45, 36)
 - N(45, 18)
 - N(40, 9)
 - N(25, 36)
-q: Given P(Z < 1.96) = 0.975, find P(−1.96 < Z < 1.96).
-= 0.95
 
-i: Modelling with probability distributions :: Choose a model that fits the situation and check whether it's appropriate: a Normal model may be unsuitable if the data are skewed, bounded (e.g. can't be negative when μ − 3σ < 0), discrete with few values, or bimodal. Compare predictions with data and refine the model if needed.
+i: Is a Normal model suitable? :: A Normal model may not suit data that are skewed, bounded (can't go below 0 but μ − 3σ < 0), discrete with few values, or bimodal. Compare predictions with data and refine.
+d: list Skewed data | Bounded: μ − 3σ below 0 | Discrete with few values | Bimodal
 w: A shop's daily number of customers has mean 6 and standard deviation 5. Explain why a Normal model is not suitable.
 + The Normal model would predict a significant probability of negative values / mean is less than 2–3 sd from zero {negative | below zero | less than zero | 2 standard deviation* | 3 standard deviation*}
 + But the number of customers can't be negative / data are discrete counts and skewed {can't be negative | cannot be negative | discrete | count* | skew*}
@@ -226,40 +292,49 @@ model: The mean is only about one standard deviation above zero, so a Normal mod
 == Statistics: Hypothesis testing (binomial)
 >> The process and language, 1-tail and 2-tail tests, significance level, hypotheses for p, conducting tests, critical regions (MH1–H6)
 
-i: The hypothesis testing process :: A hypothesis test uses sample data to decide whether there's enough evidence to reject a default claim about a population. The null hypothesis H₀ is the default (e.g. p = 0.5); the alternative H₁ is what you're looking for evidence of (p > 0.5, p < 0.5 — 1-tail; or p ≠ 0.5 — 2-tail). The significance level (e.g. 5%) is the probability of rejecting H₀ when it is actually true. A sample is used to make an inference about the population, so conclusions are never certain — state them non-assertively, in context.
+i: Hypotheses :: A hypothesis test uses sample data to decide whether there's enough evidence to reject a default claim. The null hypothesis H₀ is the default; the alternative H₁ is what you're looking for evidence of.
+d: grid Test ; H₁ | 1-tailed ; p > 0.5 or p < 0.5 | 2-tailed ; p ≠ 0.5
 mc: When should a 2-tailed test be used?
 * When looking for a change in either direction
 - When the sample is small
 - When the significance level is 10%
 - When p is known to have increased
+
+i: Significance and conclusions :: The significance level (e.g. 5%) is the probability of rejecting H₀ when it's actually true. A sample can't prove anything about a population, so state conclusions non-assertively, in context.
+d: vs Say | "there is evidence to suggest…" || Don't say | "this proves…"
 mc: What does a 5% significance level mean?
 * There is a 5% probability of rejecting H₀ when it is actually true
 - There is a 5% chance H₁ is true
 - 5% of the sample is wrong
 - The test is 95% certain to reject H₀
 
-i: Binomial hypothesis tests :: Hypotheses are about the population parameter p: H₀: p = p₀; H₁: p > p₀, p < p₀ or p ≠ p₀. Assuming H₀, X ~ B(n, p₀). Find the probability of the observed value or something more extreme (the p-value), e.g. P(X ≥ x) for H₁: p > p₀. If p-value < significance level, reject H₀. For a 2-tail test, compare with half the significance level in each tail. The critical region is the set of values that would lead to rejecting H₀; the acceptance region is the rest.
+i: Binomial tests :: H₀: p = p₀ against H₁: p > p₀, p < p₀ or p ≠ p₀. Assuming H₀, X ~ B(n, p₀). The p-value is the chance of the result or one more extreme. Below the significance level? Reject H₀.
+d: flow State H₀ and H₁ | X ~ B(n, p₀) | Find the p-value | Compare with significance level | Conclude in context
 w: A coin is thrown 20 times and gives 15 heads. Testing at 5% whether it's biased towards heads, P(X ≥ 15) = 0.0207 under H₀: p = 0.5. Complete the test.
 marks: 3
 + H₀: p = 0.5, H₁: p > 0.5 (p = probability of a head) {h0 | h₀ | p = 0.5 | h1 | h₁ | p > 0.5}
 + 0.0207 < 0.05 so reject H₀ (significant) {0.0207 < 0.05 | less than 0.05 | less than 5% | reject* | significant}
 + Conclusion in context: there is sufficient evidence to suggest the coin is biased towards heads {sufficient evidence | enough evidence | evidence to suggest | evidence that}
 model: H₀: p = 0.5, H₁: p > 0.5, where p is the probability of getting a head. Under H₀, P(X ≥ 15) = 0.0207 < 0.05, so the result is significant and H₀ is rejected. There is sufficient evidence to suggest that the coin is biased towards heads.
-mc: In a 2-tailed binomial test at 10%, how much probability goes in each tail?
-* 5%
-- 10%
-- 2.5%
-- 20%
 mc: Which conclusion is worded correctly?
 * There is not enough evidence to suggest that the proportion has increased
 - This proves the proportion has not increased
 - The proportion is definitely 0.3
 - H₁ is true
 
+i: Two tails and critical regions :: For a 2-tailed test, compare with half the significance level in each tail. The critical region is the values that would lead to rejecting H₀; the acceptance region is the rest.
+d: grid B(20, 0.5), 2-tailed 5% ; Values of X | Lower critical region ; X ≤ 5 | Acceptance region ; 6 ≤ X ≤ 14 | Upper critical region ; X ≥ 15
+mc: In a 2-tailed binomial test at 10%, how much probability goes in each tail?
+* 5%
+- 10%
+- 2.5%
+- 20%
+
 == Statistics: Hypothesis tests for a mean and for correlation
 >> Distribution of the sample mean, Normal tests for a mean, critical regions, correlation coefficients and tests (MH7–H11)
 
-i: The distribution of the sample mean :: If X ~ N(μ, σ²), the mean of a random sample of size n is Normally distributed: X̄ ~ N(μ, σ²/n). So the sample mean is less variable than individual values, and its standard deviation σ/√n gets smaller as n increases.
+i: The sample mean :: If X ~ N(μ, σ²), the mean of a random sample of size n is X̄ ~ N(μ, σ²/n). It's less variable than single values, and its standard deviation σ/√n shrinks as n grows.
+d: graph exp(-x^2/2) :: individual values ; 2*exp(-2*x^2) :: sample means, n = 4 @ -3.5 3.5 0 2.2 @ x @ density
 q: X ~ N(100, 36). Find the standard deviation of the mean of a random sample of size 9.
 = 2
 mc: As the sample size increases, the distribution of the sample mean…
@@ -268,9 +343,13 @@ mc: As the sample size increases, the distribution of the sample mean…
 - Moves to a larger mean
 - Stops being Normal
 
-i: Hypothesis test for a Normal mean :: H₀: μ = μ₀; H₁: μ > μ₀, μ < μ₀ or μ ≠ μ₀ (σ known). Under H₀, X̄ ~ N(μ₀, σ²/n). Calculate z = (x̄ − μ₀)/(σ/√n) and compare with the critical value (e.g. 1.645 for a 1-tail 5% test, 1.96 for 2-tail 5%), or find the p-value P(X̄ ≥ x̄). Identify the critical region for x̄ and interpret the result in context.
+i: Testing a Normal mean :: H₀: μ = μ₀ against H₁ (σ known). Under H₀, X̄ ~ N(μ₀, σ²/n). Work out z = (x̄ − μ₀)/(σ/√n), or find the p-value.
+d: eq z = (x̄ − μ₀) / (σ / √n) | x̄ :: sample mean | μ₀ :: mean under H₀ | σ :: known standard deviation | n :: sample size
 q: H₀: μ = 50, σ = 4, n = 16, sample mean 52. Find the test statistic z.
 = 2
+
+i: Critical values :: Compare z with the critical value: 1.645 for a 1-tailed 5% test, 1.96 for a 2-tailed 5% test. Find the critical region for x̄ and interpret the result in context.
+d: grid Test at 5% ; Critical z | 1-tailed ; 1.645 | 2-tailed ; 1.96
 mc: For a 1-tailed test at 5% with H₁: μ > μ₀, the critical value of z is…
 * 1.645
 - 1.96
@@ -282,12 +361,16 @@ w: The test statistic is z = 2.0 and the critical value is 1.645 (H₁: μ > 50)
 marks: 2
 model: 2.0 > 1.645, so the result lies in the critical region and H₀ is rejected. There is sufficient evidence to suggest that the population mean is greater than 50.
 
-i: Testing correlation :: The product moment correlation coefficient (pmcc, r) measures how close points lie to a straight line (−1 to 1). Spearman's rank correlation coefficient measures association using the ranks of the data (monotonic relationship), useful when the relationship isn't linear or the data are ranked. Test using the given coefficient from a sample: H₀: ρ = 0 (no correlation in the population) vs H₁: ρ > 0, ρ < 0 or ρ ≠ 0; compare the sample coefficient with the critical value (or compare the p-value with the significance level). Outliers or distinct sections can distort a correlation coefficient.
+i: Correlation coefficients :: The pmcc, r, measures how close points lie to a straight line (−1 to 1). Spearman's rank coefficient uses ranks, so it suits ranked data or a non-linear but always-increasing relationship.
+d: vs pmcc, r | linear relationship | −1 to 1 || Spearman's | ranks | monotonic relationship
 mc: Which coefficient is more appropriate when the relationship is non-linear but always increasing?
 * Spearman's rank correlation coefficient
 - The pmcc
 - The mean
 - The standard deviation
+
+i: Testing correlation :: H₀: ρ = 0 (no correlation in the population) against H₁: ρ > 0, ρ < 0 or ρ ≠ 0. Compare the sample coefficient with the critical value. Outliers or separate groups can distort it.
+d: flow H₀: ρ = 0 | Sample coefficient | Bigger than critical value? | Evidence of correlation
 w: A sample of 12 gives r = 0.62. The 5% critical value for a 1-tail test is 0.4973. Test for positive correlation.
 marks: 3
 + H₀: ρ = 0, H₁: ρ > 0 (ρ = population pmcc) {ρ = 0 | rho = 0 | h0 | h₀ | ρ > 0}
@@ -298,7 +381,8 @@ model: H₀: ρ = 0, H₁: ρ > 0, where ρ is the population pmcc. Since 0.62 >
 == Mechanics: Models and units
 >> Modelling assumptions, the particle model, SI units, derived units (Mp31–p35)
 
-i: Modelling assumptions :: Mechanics problems use simplifying assumptions: particle (an object's size is ignored, all mass at one point — no rotation), light (mass is negligible, e.g. a light string), inextensible (a string doesn't stretch), smooth (no friction), rough (friction must be considered), uniform (mass spread evenly, centre of mass in the middle), rigid body (doesn't bend), air resistance ignored. Results are only as good as the assumptions.
+i: Particles, light strings, smooth surfaces :: A particle has its size ignored: all its mass at one point, no rotation. Light means negligible mass. Inextensible strings don't stretch. Smooth means no friction; rough means friction counts.
+d: grid Word ; Meaning | Particle ; size ignored, no rotation | Light ; negligible mass | Inextensible ; doesn't stretch | Smooth ; no friction
 mc: In mechanics, "a light inextensible string" means…
 * It has negligible mass and doesn't stretch
 - It's very strong
@@ -310,7 +394,11 @@ mc: Modelling a car as a particle means…
 - Friction is ignored
 - It moves in a straight line only
 
-i: Units :: Fundamental SI quantities used: length (metre, m), time (second, s), mass (kilogram, kg). Derived: velocity (m s⁻¹), acceleration (m s⁻²), force and weight (newton, N = kg m s⁻²), moment of a force (newton metre, N m).
+i: More modelling assumptions :: Uniform: mass spread evenly, so the centre of mass is in the middle. Rigid body: doesn't bend. Air resistance is often ignored. Results are only as good as the assumptions.
+d: list Uniform :: centre of mass in the middle | Rigid :: doesn't bend | No air resistance
+
+i: Units :: SI base units: metre (m), second (s), kilogram (kg). Derived: velocity m s⁻¹, acceleration m s⁻², force N = kg m s⁻², moment of a force N m.
+d: grid Quantity ; Unit | Velocity ; m s⁻¹ | Acceleration ; m s⁻² | Force, weight ; N = kg m s⁻² | Moment ; N m
 mc: What are the units of the moment of a force?
 * N m
 - N
@@ -320,20 +408,26 @@ mc: What are the units of the moment of a force?
 == Mechanics: Kinematics in one dimension
 >> Language, position/displacement/distance, velocity/speed, graphs, calculus, constant acceleration formulae, problem solving (Mk1–k8)
 
-i: The language of kinematics :: Position: where something is relative to a fixed origin. Displacement: change in position (vector). Distance travelled: total length of the path (scalar). Velocity: rate of change of displacement (vector); speed is its magnitude. Acceleration: rate of change of velocity; deceleration/retardation means slowing down.
+i: The language of kinematics :: Position is relative to a fixed origin. Displacement: change in position (vector). Distance travelled: total path length (scalar). Velocity: rate of change of displacement; speed is its size. Acceleration: rate of change of velocity.
+d: vs Displacement | change in position | vector || Distance travelled | total path length | scalar
 mc: A ball is thrown up 5 m and falls back to its starting point. Which is correct?
 * Displacement 0 m, distance travelled 10 m
 - Displacement 10 m, distance 0 m
 - Displacement 5 m, distance 5 m
 - Displacement 10 m, distance 10 m
 
-i: Kinematics graphs :: Position–time (displacement–time) graph: gradient = velocity. Velocity–time graph: gradient = acceleration; area under the graph = displacement (areas below the time axis count as negative displacement; add their sizes for distance travelled). Speed–time and distance–time graphs work similarly for magnitudes.
+i: Kinematics graphs :: On a position–time graph, the gradient is the velocity. On a velocity–time graph, the gradient is the acceleration and the area under it is the displacement.
+d: graph (x < 3) * 2*x + (x >= 3) * 6 :: velocity–time @ 0 8 0 8 @ t / s @ v / m s⁻¹
 q: A velocity–time graph goes from (0, 0) to (4, 12) then stays at 12 m s⁻¹ until t = 10. What distance is travelled in 10 s (in m)?
 = 96
 calc
 x: Triangle ½ × 4 × 12 = 24, plus rectangle 6 × 12 = 72.
 
-i: Calculus in kinematics :: v = dr/dt (differentiate displacement), a = dv/dt = d²r/dt². Going the other way: v = ∫a dt and r = ∫v dt, using initial conditions to find the constants. Use calculus whenever the acceleration is not constant.
+i: Areas below the axis :: On a velocity–time graph, area below the time axis is negative displacement. For distance travelled, add the sizes of the areas.
+d: graph 4 - x :: velocity @ 0 7 -4 5 @ t @ v
+
+i: Calculus in kinematics :: v = dr/dt and a = dv/dt = d²r/dt². Going back: v = ∫a dt and r = ∫v dt, using initial conditions for the constants. Use calculus whenever acceleration isn't constant.
+d: flow r = t² + 2t | v = dr/dt = 2t + 2 | a = dv/dt = 2
 q: The displacement of a particle is s = t³ − 6t² + 9t. Find its velocity when t = 4.
 = 9
 q: For s = t³ − 6t² + 9t, at what positive time (other than t = 3) is the particle instantaneously at rest?
@@ -344,7 +438,8 @@ mc: a = 6t m s⁻², and v = 2 m s⁻¹ when t = 0. What is v?
 - v = 3t²
 - v = 6t² + 2
 
-i: Constant acceleration formulae :: Only when acceleration is constant: v = u + at; s = ut + ½at²; s = ½(u + v)t; v² = u² + 2as; s = vt − ½at². MEI uses g = 9.8 m s⁻² for free fall. Choose the formula that uses the three known quantities and the one you want.
+i: Constant acceleration formulae :: Only for constant acceleration: v = u + at; s = ut + ½at²; s = ½(u + v)t; v² = u² + 2as; s = vt − ½at². MEI uses g = 9.8 m s⁻².
+d: grid Formula ; Doesn't use | v = u + at ; s | s = ut + ½at² ; v | s = ½(u + v)t ; a | v² = u² + 2as ; t | s = vt − ½at² ; u
 q: A stone is thrown upwards at 14 m s⁻¹. What is its maximum height (in m)? Use g = 9.8 m s⁻².
 = 10
 calc
@@ -360,7 +455,13 @@ model: The formulae only apply when acceleration is constant, but here a = 3t va
 == Mechanics: Kinematics in two dimensions and projectiles
 >> Vectors in kinematics, cartesian equation of a path, projectiles: position, velocity, range, height, launch velocity, trajectory (Mk9–k12, My1–y5)
 
-i: Motion in two dimensions :: Use vectors: r = xi + yj, v = dr/dt, a = dv/dt (component by component), and v = u + at, r = ut + ½at² as vectors when a is constant. Speed is |v|; direction from the components. If x and y are given in terms of t, eliminate t to get the cartesian equation of the path.
+i: Vectors in kinematics :: Use r = xi + yj, v = dr/dt and a = dv/dt component by component. With constant a, v = u + at and r = ut + ½at² work as vectors.
+d: flow r = 3t i + t² j | v = 3i + 2t j | a = 2j
+q: A particle starts at rest at the origin with constant acceleration (2i + 3j) m s⁻². Find the i-component of its position after 4 s.
+= 16
+
+i: Speed and paths :: Speed is the magnitude of v; direction comes from its components. If x and y are given in terms of t, eliminate t to find the cartesian equation of the path.
+d: flow x = 3t, y = t² | t = x/3 | y = x²/9
 q: A particle has velocity v = (3t)i + (4t)j. Find its speed when t = 2.
 = 10
 calc
@@ -369,11 +470,17 @@ mc: A particle has position r = 2t i + t² j. What is the cartesian equation of 
 - y = 2x²
 - y = x/2
 - y = x²
-q: A particle starts at rest at the origin with constant acceleration (2i + 3j) m s⁻². Find the i-component of its position after 4 s.
-= 16
 
-i: Projectile motion :: With no air resistance: acceleration is g downwards only. Launch speed U at angle θ: horizontal velocity U cos θ (constant); vertical: v = U sin θ − gt, y = Ut sin θ − ½gt². Time of flight (back to launch height): 2U sin θ/g. Maximum height: U² sin² θ/(2g) (when vertical velocity is 0). Range: U² sin 2θ/g (maximum at 45°). Eliminating t gives the trajectory y = x tan θ − gx²/(2U² cos² θ), a parabola. You may need to find U and θ from given information.
+i: Projectiles :: With no air resistance, acceleration is g downwards only. Launched at U at angle θ: horizontal velocity U cos θ stays constant; vertically v = U sin θ − gt and y = Ut sin θ − ½gt².
 img: projectile.gif
+mc: At the top of its path, a projectile's velocity is…
+* Horizontal, equal to U cos θ
+- Zero
+- Vertical
+- Equal to U
+
+i: Projectile results :: Time of flight 2U sin θ / g. Maximum height U² sin²θ / 2g. Range U² sin 2θ / g, greatest at 45°. The path is a parabola: y = x tan θ − gx²/(2U² cos²θ).
+d: grid Quantity ; Formula | Time of flight ; 2U sin θ / g | Maximum height ; U² sin²θ / 2g | Range ; U² sin 2θ / g
 q: A ball is projected at 20 m s⁻¹ at 30° above the horizontal from level ground. What is its time of flight (in s, 3 s.f.)? g = 9.8 m s⁻²
 = 2.04
 tol: 0.5%
@@ -386,11 +493,6 @@ q: What is its maximum height (in m, 3 s.f.)?
 = 5.10
 tol: 0.5%
 calc
-mc: At the top of its path, a projectile's velocity is…
-* Horizontal, equal to U cos θ
-- Zero
-- Vertical
-- Equal to U
 w: State two modelling assumptions in a simple projectile model and the effect of one of them.
 marks: 2
 + The object is a particle / no air resistance / g constant / no spin / flat ground {particle | air resistance | g is constant | constant g | no spin | flat}
@@ -400,14 +502,19 @@ model: The ball is modelled as a particle and air resistance is ignored. Ignorin
 == Mechanics: Forces and equilibrium
 >> Language of forces, g, force diagrams, internal/external forces, resultants, resolving, equilibrium, polygons of forces, friction and normal contact force (MF1–F12)
 
-i: Forces and force diagrams :: Common forces: weight (mg, acts at the centre of mass), normal contact force (R, perpendicular to the surface), friction (F, along the surface, opposing sliding), tension (T, in strings — pulls), thrust (in rods — pushes), resistance (drag). The acceleration due to gravity varies with location (on Earth from about 9.78 to 9.83 m s⁻²) but is usually modelled as a constant g = 9.8 m s⁻². Draw a force diagram for each object. External forces act on a system from outside; internal forces act between parts of the system (e.g. tension in a coupling).
+i: Common forces :: Weight mg acts at the centre of mass. Normal contact R is perpendicular to the surface. Friction F runs along it, opposing sliding. Tension pulls in strings; thrust pushes in rods.
+d: term Forces | Weight :: mg, down | Normal :: perpendicular to surface | Friction :: along surface | Tension :: pulls
 mc: Which force always acts perpendicular to the surface?
 * The normal contact force
 - Friction
 - Weight
 - Tension
 
-i: Resultants and resolving :: The resultant of several forces is their vector sum. Resolve each force into components in two perpendicular directions (e.g. F cos θ and F sin θ), add the components, then find the magnitude √(X² + Y²) and direction (tan θ = Y/X). Choose sensible directions — e.g. along and perpendicular to a slope.
+i: g and force diagrams :: g varies from about 9.78 to 9.83 m s⁻² on Earth but is modelled as 9.8. Draw a force diagram for each object. External forces act from outside a system; internal ones act between its parts.
+d: vs External forces | from outside the system | e.g. weight, driving force || Internal forces | between parts | e.g. tension in a coupling
+
+i: Resultants and resolving :: Resolve each force into components in two perpendicular directions, add them, then the resultant has size √(X² + Y²) and direction tan θ = Y/X. On a slope, resolve along and perpendicular to it.
+d: eq R = √(X² + Y²) | X :: sum of horizontal components | Y :: sum of vertical components | R :: resultant
 q: Forces of (3i + 4j) N and (5i − 10j) N act on a particle. Find the magnitude of the resultant (in N).
 = 10
 calc
@@ -415,7 +522,8 @@ q: A 10 N force acts at 60° to the horizontal. What is its horizontal component
 = 5
 calc
 
-i: Equilibrium :: A particle is in equilibrium if and only if the resultant force on it is zero (all components sum to zero). The force vectors then form a closed polygon (a triangle for three forces). Solve problems by resolving in two directions (or using a triangle of forces with the sine/cosine rule).
+i: Equilibrium :: A particle is in equilibrium if and only if the resultant force is zero: every component sums to zero. The forces then form a closed polygon (a triangle for three forces).
+d: list Resolve in two directions | Each direction sums to 0 | Or: triangle of forces with sine/cosine rule
 q: A particle hangs from two strings and is in equilibrium. Horizontal components: one string pulls 12 N left. What horizontal force must the other string exert (in N, to the right)?
 = 12
 w: A 5 kg mass hangs at rest from a string. Explain why the tension in the string is 49 N. (g = 9.8 m s⁻²)
@@ -424,16 +532,20 @@ w: A 5 kg mass hangs at rest from a string. Explain why the tension in the strin
 marks: 2
 model: The mass is at rest, so it's in equilibrium and the resultant force is zero. The tension therefore balances the weight: T = mg = 5 × 9.8 = 49 N.
 
-i: Friction :: The contact force between surfaces has two components: the normal contact force R (which can't be negative — if it would be, the objects separate) and friction F along the surface, which opposes sliding. F ≤ μR, where μ is the coefficient of friction. When sliding occurs, or when friction is limiting (on the point of sliding), F = μR. "Smooth" means no friction; "rough" means friction must be included.
-q: A 4 kg box rests on rough horizontal ground with μ = 0.3. What is the maximum friction force (in N, 3 s.f.)? g = 9.8 m s⁻²
-= 11.8
-tol: 0.5%
-calc
+i: Friction :: Contact force has a normal part R (never negative — otherwise the objects separate) and friction F along the surface, opposing sliding. F ≤ μR, where μ is the coefficient of friction.
+d: eq F ≤ μR | F :: friction (N) | μ :: coefficient of friction | R :: normal contact force (N)
 mc: A box is pushed with 5 N on rough ground where the limiting friction is 8 N. What is the friction force?
 * 5 N, and the box stays at rest
 - 8 N, and the box moves backwards
 - 3 N
 - 13 N
+
+i: Limiting friction :: When sliding, or on the point of sliding (limiting friction), F = μR. "Smooth" means no friction; "rough" means friction must be included.
+d: vs At rest | F ≤ μR | just enough to stop sliding || Sliding or limiting | F = μR | maximum friction
+q: A 4 kg box rests on rough horizontal ground with μ = 0.3. What is the maximum friction force (in N, 3 s.f.)? g = 9.8 m s⁻²
+= 11.8
+tol: 0.5%
+calc
 q: A particle is on the point of sliding down a rough slope at 25°. Find μ (3 s.f.).
 = 0.466
 tol: 0.5%
@@ -443,7 +555,11 @@ x: At limiting friction mg sin θ = μ mg cos θ, so μ = tan 25° ≈ 0.466.
 == Mechanics: Newton's laws of motion
 >> Newton's three laws, equations of motion, motion along a line and in a plane, connected particles, pulleys (Mn1–n7)
 
-i: Newton's laws for a particle :: First law: a particle stays at rest or moves with constant velocity unless a resultant force acts. Second law: F = ma (resultant force = mass × acceleration, as vectors). Third law: if A exerts a force on B, B exerts an equal and opposite force on A. An equation of motion is F = ma written for a particular particle (forces in the direction of the acceleration). For vectors, F = ma applies component by component, so motion in a plane can be handled with i and j components.
+i: Newton's laws :: First law: no resultant force means rest or constant velocity. Second: F = ma (as vectors). Third: if A pushes on B, B pushes equally and oppositely on A.
+d: list 1st :: no resultant force, no change in motion | 2nd :: F = ma | 3rd :: equal and opposite pairs
+
+i: Equations of motion :: An equation of motion is F = ma for one particle, with forces in the direction of acceleration as positive. With vectors, apply F = ma to the i and j components separately.
+d: flow Driving force − resistance | = mass × acceleration | a = (D − R) / m
 q: A resultant force of (6i − 8j) N acts on a 2 kg particle. Find the magnitude of its acceleration (in m s⁻²).
 = 5
 calc
@@ -455,17 +571,8 @@ q: A lift of mass 500 kg accelerates downwards at 1.2 m s⁻². Find the tension
 calc
 x: mg − T = ma ⇒ T = 500(9.8 − 1.2) = 4300 N.
 
-i: Connected particles :: For connected particles (trains, objects joined by strings over pulleys), write an equation of motion for each particle separately (internal forces like tension appear in both), or treat the whole system as one particle if there's no relative motion (internal forces cancel). Over a smooth pulley with a light inextensible string, the tension is the same on both sides and the particles have the same magnitude of acceleration.
-img: pulley.gif
-q: Masses of 5 kg and 3 kg hang either side of a smooth pulley. Find the acceleration (in m s⁻²). g = 9.8 m s⁻²
-= 2.45
-calc
-x: Whole system: (5 − 3)g = 8a ⇒ a = 2g/8 = 2.45.
-q: Find the tension in the string for that system (in N, 3 s.f.).
-= 36.8
-tol: 0.5%
-calc
-x: For the 3 kg mass: T − 3g = 3a ⇒ T = 3(9.8 + 2.45) = 36.75 N.
+i: Connected particles :: Write an equation of motion for each particle, with internal forces like tension in both. Or treat the whole system as one particle if nothing moves relative to anything else: internal forces cancel.
+d: vs Each particle | own equation | tension appears in both || Whole system | one equation | tension cancels out
 q: A 1500 kg car tows a 500 kg trailer with a driving force of 4000 N (no resistance). Find the tension in the tow bar (in N).
 = 1000
 calc
@@ -476,10 +583,22 @@ w: Explain why a car and trailer can be modelled as a single particle when findi
 marks: 2
 model: The car and trailer move together with the same acceleration, so the tension in the tow bar is an internal force that cancels out when they're considered as one particle of total mass.
 
+i: Pulleys :: Over a smooth pulley with a light inextensible string, the tension is the same on both sides and both particles have the same size of acceleration.
+img: pulley.gif
+q: Masses of 5 kg and 3 kg hang either side of a smooth pulley. Find the acceleration (in m s⁻²). g = 9.8 m s⁻²
+= 2.45
+calc
+x: Whole system: (5 − 3)g = 8a ⇒ a = 2g/8 = 2.45.
+q: Find the tension in the string for that system (in N, 3 s.f.).
+= 36.8
+tol: 0.5%
+calc
+x: For the 3 kg mass: T − 3g = 3a ⇒ T = 3(9.8 + 2.45) = 36.75 N.
+
 == Mechanics: Moments
 >> Moment of a force, equilibrium of rigid bodies, couples, centre of mass (MF13–F16)
 
-i: Moments and rigid bodies :: The moment of a force about a point = force × perpendicular distance from the point to the line of action of the force (N m), clockwise or anticlockwise. A rigid body is in equilibrium if the resultant force is zero AND the sum of the moments about any point is zero. A system of forces can have a turning effect even if the resultant force is zero (a couple). The weight of a body acts at its centre of mass; for a uniform rod or rectangular lamina, that's the centre.
+i: Moments :: The moment of a force about a point = force × perpendicular distance to its line of action (N m), clockwise or anticlockwise. A uniform rod's weight acts at its centre.
 img: moments.gif
 q: A uniform 4 m rod of weight 60 N rests on supports at its ends. A 40 N weight hangs 1 m from end A. Find the reaction at end B (in N).
 = 40
@@ -489,6 +608,9 @@ q: For the same rod, find the reaction at end A (in N).
 = 60
 calc
 x: Vertical forces: R_A + 40 = 60 + 40 ⇒ R_A = 60 N.
+
+i: Rigid bodies in equilibrium :: A rigid body is in equilibrium if the resultant force is zero AND the moments about any point sum to zero. Forces with zero resultant can still turn it: a couple.
+d: list Resultant force = 0 | Moments about any point = 0
 mc: Two equal and opposite parallel forces not in the same line act on a body. The body…
 * Rotates, but has no resultant force (a couple)
 - Is in equilibrium
