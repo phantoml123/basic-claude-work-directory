@@ -4,12 +4,16 @@
 == 6.1 Capacitors
 >> Capacitance, charging and discharging, series and parallel, energy stored, uses, time constant, exponential decay
 
-i: Capacitance :: A capacitor stores charge: two conducting plates separated by an insulator (dielectric). Capacitance C = Q/V — the charge stored per unit p.d. — measured in farads (F; 1 F = 1 C V⁻¹). When charging, electrons are pushed onto one plate and removed from the other by the supply, so the plates gain equal and opposite charges; no charge flows across the gap. When discharging, electrons flow back through the circuit from the negative plate to the positive plate.
+i: Capacitance :: A capacitor stores charge on two conducting plates separated by an insulator (dielectric). Capacitance C = Q/V, the charge stored per volt, in farads (1 F = 1 C V⁻¹).
+d: eq C = Q / V | C :: capacitance (F) | Q :: charge stored (C) | V :: p.d. across it (V)
 q: A 470 μF capacitor is charged to 12 V. How much charge does it store (in C)?
 = 5.64e-3
 = 0.00564
 tol: 1%
 calc
+
+i: Charging and discharging :: Charging, the supply pushes electrons onto one plate and pulls them off the other: equal and opposite charges, with no charge crossing the gap. Discharging, electrons flow back round the circuit.
+d: flow Supply pushes electrons | One plate −, other plate + | No charge crosses the gap
 w: Describe what happens to the electrons when a capacitor is charged by a battery.
 marks: 3
 + Electrons flow from the negative terminal onto one plate, which becomes negative {onto one plate | negative plate | to one plate | negative terminal}
@@ -17,20 +21,25 @@ marks: 3
 + The plates gain equal and opposite charges; no electrons cross the insulating gap/dielectric {equal | opposite | gap | dielectric | insulator | don't cross | do not cross}
 model: Electrons flow from the battery's negative terminal onto one plate, making it negative, while electrons are pulled off the other plate towards the positive terminal, leaving it positively charged. The plates end up with equal and opposite charges; no electrons cross the insulating gap.
 
-i: Capacitors in series and parallel :: Parallel: C = C₁ + C₂ + … (the same p.d. across each; the charges add). Series: 1/C = 1/C₁ + 1/C₂ + … (each capacitor has the same charge; the p.d.s add); the total is less than the smallest. Circuits with capacitors and resistors can be analysed like resistor circuits, remembering no steady current flows through a fully charged capacitor.
+i: Capacitors in parallel :: In parallel, C = C₁ + C₂ + …. Each has the same p.d., and the charges add.
+d: vs Parallel | C = C₁ + C₂ | same p.d. | charges add || Series | 1/C = 1/C₁ + 1/C₂ | same charge | p.d.s add
+q: What is the total capacitance of 100 μF and 50 μF in parallel (in μF)?
+= 150
+
+i: Capacitors in series :: In series, 1/C = 1/C₁ + 1/C₂ + …. Each has the same charge, the p.d.s add, and the total is less than the smallest. No steady current flows through a charged capacitor.
+d: eq 1/C = 1/C₁ + 1/C₂ | C :: total capacitance | C₁, C₂ :: each capacitor
 q: What is the total capacitance of 100 μF and 50 μF in series (in μF, 3 s.f.)?
 = 33.3
 tol: 1%
 calc
-q: What is the total capacitance of 100 μF and 50 μF in parallel (in μF)?
-= 150
 mc: Capacitors connected in series all have the same…
 * Charge
 - P.d.
 - Capacitance
 - Energy
 
-i: Energy stored by a capacitor :: On a graph of p.d. against charge, the energy stored is the area under the line: W = ½QV = ½Q²/C = ½CV². (It's ½QV, not QV, because the p.d. rises from zero as the charge builds up.) Capacitors are used to store energy for a quick release, e.g. camera flashes, defibrillators, back-up power to keep memory running, and smoothing power supplies.
+i: Energy stored :: The energy stored is the area under a graph of p.d. against charge: W = ½QV = ½Q²/C = ½CV². It's ½QV, not QV, because the p.d. rises from zero as charge builds up.
+d: graph 2*x :: V against Q, area = energy @ 0 3 0 7 @ Q @ V
 q: How much energy is stored in a 2200 μF capacitor charged to 9.0 V (in J, 2 s.f.)?
 = 0.089
 tol: 2%
@@ -46,23 +55,33 @@ w: Explain why the energy stored by a capacitor is ½QV and not QV.
 marks: 2
 model: As charge is added the p.d. rises from zero to V, so the average p.d. is ½V. The energy is the area under the p.d.–charge graph, which is a triangle: ½QV.
 
-i: Charging and discharging through a resistor :: Discharging: current, charge and p.d. all decay exponentially: x = x₀e^(−t/CR). Charging: the p.d. across the capacitor and its charge rise as V = V₀(1 − e^(−t/CR)), while the current decays as I = I₀e^(−t/CR). The time constant τ = CR is the time for a discharging quantity to fall to 1/e (≈ 37%) of its starting value. Investigate with a voltmeter/ammeter and stopwatch or a data-logger.
+i: Uses of capacitors :: Capacitors store energy for a quick release: camera flashes and defibrillators. They also give back-up power for memory and smooth power supplies.
+d: term Capacitor uses | Camera flash | Defibrillator | Back-up power | Smoothing
+
+i: Discharging through a resistor :: Discharging, the current, charge and p.d. all decay exponentially: x = x₀e^(−t/CR). The time constant τ = CR is the time to fall to 1/e, about 37%.
 img: capacitor_discharge.gif
 q: What is the time constant of a 220 μF capacitor discharging through a 10 kΩ resistor (in s)?
 = 2.2
 calc
-q: That capacitor (τ = 2.2 s) starts at 12 V. What is the p.d. after 4.4 s (in V, 2 s.f.)?
-= 1.6
-tol: 3%
-calc
-x: V = 12e^(−4.4/2.2) = 12e⁻² ≈ 1.62 V.
 mc: After one time constant, a discharging capacitor's charge has fallen to about…
 * 37% of its starting value
 - 50% of its starting value
 - 63% of its starting value
 - 0
 
-i: Exponential decay and ln graphs :: Discharge obeys ΔQ/Δt = −Q/CR: the rate of decrease is proportional to the amount left. This can be modelled step by step on a spreadsheet. An exponential decay graph has a constant-ratio property: in equal time intervals the quantity falls by the same fraction. Taking logs: ln V = ln V₀ − t/CR, so a graph of ln V against t is a straight line with gradient −1/CR.
+i: Charging through a resistor :: Charging, the p.d. and charge rise as V = V₀(1 − e^(−t/CR)), while the current decays as I = I₀e^(−t/CR). Investigate with meters and a stopwatch, or a data-logger.
+d: graph 1 - exp(-x) :: V charging ; exp(-x) :: I charging @ 0 5 0 1.1 @ t / CR @ fraction
+q: That capacitor (τ = 2.2 s) starts at 12 V. What is the p.d. after 4.4 s (in V, 2 s.f.)?
+= 1.6
+tol: 3%
+calc
+x: V = 12e^(−4.4/2.2) = 12e⁻² ≈ 1.62 V.
+
+i: Exponential decay :: Discharge follows ΔQ/Δt = −Q/CR: the rate of decrease is proportional to what's left. In equal times it falls by the same fraction, and it can be modelled step by step on a spreadsheet.
+d: grid Time ; Charge left | 0 ; 100% | τ ; 37% | 2τ ; 14% | 3τ ; 5%
+
+i: ln graphs :: Taking logs: ln V = ln V₀ − t/CR. A graph of ln V against t is a straight line with gradient −1/CR, which gives the time constant.
+d: graph 2.5 - 0.5*x :: ln V against t @ 0 5 0 2.8 @ t @ ln V
 mc: A graph of ln V against t for a discharging capacitor is a straight line. Its gradient is…
 * −1/CR
 - −CR
@@ -77,17 +96,22 @@ model: Measure V at regular times and plot ln V against t. This gives a straight
 == 6.2 Electric fields
 >> Field lines, field strength, Coulomb's law, comparison with gravity, uniform fields, parallel plates, permittivity, motion of charges, electric potential and energy
 
-i: Electric fields and field strength :: An electric field is a region where a charged object experiences a force; fields are caused by charges. A uniformly charged sphere can be modelled as a point charge at its centre. Field lines point in the direction of the force on a positive charge (away from +, towards −). Electric field strength E = F/Q — the force per unit positive charge (N C⁻¹). Electric fields are one of several kinds of field that give rise to a force, like gravitational fields.
-q: A charge of 2.0 μC feels a force of 0.050 N in an electric field. What is the field strength (in N C⁻¹)?
-= 25000
-calc
+i: Electric fields :: An electric field is a region where a charged object feels a force. Field lines show the force on a positive charge: away from +, towards −. A charged sphere acts like a point charge at its centre.
+d: vs Positive charge | lines point outwards || Negative charge | lines point inwards
 mc: Electric field lines show the direction of the force on…
 * A positive charge
 - A negative charge
 - An electron always
 - A neutral particle
 
-i: Coulomb's law :: The force between two point charges: F = Qq/(4πε₀r²), with ε₀ = 8.85 × 10⁻¹² F m⁻¹ (permittivity of free space). Like charges repel, unlike attract. Field strength of a point charge: E = Q/(4πε₀r²). Both follow an inverse square law.
+i: Electric field strength :: Electric field strength E = F/Q, the force per unit positive charge, in N C⁻¹.
+d: eq E = F / Q | E :: field strength (N C⁻¹) | F :: force (N) | Q :: charge (C)
+q: A charge of 2.0 μC feels a force of 0.050 N in an electric field. What is the field strength (in N C⁻¹)?
+= 25000
+calc
+
+i: Coulomb's law :: The force between two point charges: F = Qq/(4πε₀r²), where ε₀ = 8.85 × 10⁻¹² F m⁻¹. Like charges repel, unlike attract. It's an inverse square law.
+d: eq F = Qq / 4πε₀r² | Q, q :: the two charges (C) | ε₀ :: 8.85 × 10⁻¹² F m⁻¹ | r :: separation (m)
 q: What is the force between two charges of 1.0 μC, 0.10 m apart in air (in N, 2 s.f.)? ε₀ = 8.85 × 10⁻¹² F m⁻¹
 = 0.90
 tol: 2%
@@ -98,17 +122,28 @@ mc: The distance between two point charges is halved. The force between them…
 - Halves
 - Decreases by a factor of 4
 
-i: Comparing gravitational and electric fields :: Similarities: both inverse square laws for point masses/charges (F ∝ 1/r²); field lines radial for point sources; potential ∝ 1/r and zero at infinity; uniform fields have parallel field lines. Differences: gravitational forces are always attractive, but electric forces can attract or repel; gravity acts on mass, electric fields on charge; the gravitational force between two particles is far weaker than the electric force.
+i: Field of a point charge :: The field strength of a point charge is E = Q/(4πε₀r²), also an inverse square law.
+d: graph 4 / x^2 :: E ∝ 1/r² @ 0.5 4 0 12 @ r @ E
+
+i: Gravity vs electric fields: similarities :: Both follow inverse square laws for point sources, have radial field lines around points, have potentials ∝ 1/r that are zero at infinity, and have parallel lines in uniform fields.
+d: list Inverse square laws | Radial lines round a point | Potential ∝ 1/r, zero at infinity | Uniform fields: parallel lines
+
+i: Gravity vs electric fields: differences :: Gravity always attracts, but electric forces can attract or repel. Gravity acts on mass, electric fields on charge. Between two particles, gravity is far weaker.
+d: vs Gravitational | always attracts | acts on mass | very weak || Electric | attracts or repels | acts on charge | much stronger
 w: Give one similarity and one difference between the gravitational field of a point mass and the electric field of a point charge.
 + Similarity: both inverse square laws / radial field lines / potential zero at infinity {inverse square | 1/r2 | 1/r² | radial | infinity | proportional}
 + Difference: gravity is always attractive, electric forces can repel / acts on mass vs charge {attract* | repel* | mass | charge}
 marks: 2
 model: Both fields follow an inverse square law with radial field lines. But gravitational forces are always attractive, whereas electric forces can be attractive or repulsive.
 
-i: Uniform electric fields and parallel plates :: Between two parallel plates with p.d. V and separation d, the field is uniform (except near the edges): E = V/d (V m⁻¹ = N C⁻¹). Capacitance of a parallel plate capacitor: C = ε₀A/d, or C = εA/d with a dielectric, where ε = εr ε₀ (εr is the relative permittivity of the dielectric).
+i: Uniform fields between plates :: Between parallel plates with p.d. V and separation d, the field is uniform (except near the edges): E = V/d, in V m⁻¹ (= N C⁻¹).
+d: eq E = V / d | E :: field strength (V m⁻¹) | V :: p.d. between plates (V) | d :: plate separation (m)
 q: Two plates 2.0 cm apart have a p.d. of 500 V between them. What is the field strength (in V m⁻¹)?
 = 25000
 calc
+
+i: Parallel plate capacitors :: A parallel plate capacitor has C = ε₀A/d, or C = εA/d with a dielectric between the plates, where ε = εr ε₀ and εr is the relative permittivity.
+d: eq C = εr ε₀ A / d | εr :: relative permittivity | A :: plate area (m²) | d :: separation (m)
 q: Parallel plates of area 0.010 m² are 1.0 mm apart in air. What is the capacitance (in F, 2 s.f.)? ε₀ = 8.85 × 10⁻¹² F m⁻¹
 = 8.9e-11
 tol: 1%
@@ -119,22 +154,33 @@ mc: A dielectric with relative permittivity 3 is placed between the plates. The 
 - Becomes a third
 - Doubles
 
-i: Charged particles in uniform electric fields :: A charged particle in a uniform field feels a constant force F = EQ = VQ/d, so constant acceleration a = EQ/m in the direction of the field (for +) or against it (for −). A particle entering at right angles to the field moves in a parabola, like a projectile: constant velocity parallel to the plates, constant acceleration perpendicular to them. Energy gained moving through p.d. V: QV.
-mc: An electron enters the space between parallel plates at right angles to the field. Its path between the plates is…
-* A parabola
-- A circle
-- A straight line
-- A spiral
+i: Charges in uniform fields :: A charge in a uniform field feels a constant force F = EQ = VQ/d, giving constant acceleration a = EQ/m. Moving through p.d. V, it gains energy QV.
+d: eq a = EQ / m | E :: field strength | Q :: charge | m :: mass
 q: What is the acceleration of an electron in a field of 2.0 × 10⁴ V m⁻¹ (in m s⁻², 2 s.f.)? e = 1.60 × 10⁻¹⁹ C, mₑ = 9.11 × 10⁻³¹ kg
 = 3.5e15
 tol: 2%
 calc
 
-i: Electric potential :: Electric potential at a point is the work done in bringing unit positive charge from infinity to that point; it's zero at infinity. For a point charge: V = Q/(4πε₀r) (positive near a + charge, negative near a − charge). The electric potential energy of a charge q at distance r from Q: E = Vq = Qq/(4πε₀r). Work done moving a charge = qΔV, which is the area under a force–distance graph. An isolated charged sphere of radius R has capacitance C = 4πε₀R (from V = Q/4πε₀R and C = Q/V).
+i: Paths in uniform fields :: A charged particle entering at right angles to the field follows a parabola, like a projectile: constant velocity along the plates, constant acceleration across them.
+d: graph 0.35 * x^2 :: parabola, like a projectile @ 0 3 0 3.4 @ along the plates @ deflection
+mc: An electron enters the space between parallel plates at right angles to the field. Its path between the plates is…
+* A parabola
+- A circle
+- A straight line
+- A spiral
+
+i: Electric potential :: Electric potential is the work done bringing unit positive charge from infinity to a point; it's zero at infinity. For a point charge V = Q/(4πε₀r): positive near +, negative near −.
+d: eq V = Q / 4πε₀r | V :: potential (V) | Q :: point charge (C) | r :: distance (m)
 q: What is the electric potential 0.20 m from a +3.0 nC point charge (in V, 3 s.f.)? ε₀ = 8.85 × 10⁻¹² F m⁻¹
 = 135
 tol: 4%
 calc
+
+i: Electric potential energy :: A charge q at distance r from Q has potential energy E = Vq = Qq/(4πε₀r). The work done moving a charge is qΔV: the area under a force–distance graph.
+d: eq W = qΔV | q :: charge moved (C) | ΔV :: change in potential (V)
+
+i: Capacitance of a sphere :: An isolated charged sphere of radius R has V = Q/(4πε₀R), so its capacitance C = Q/V = 4πε₀R.
+d: flow V = Q / 4πε₀R | C = Q / V | C = 4πε₀R
 q: What is the capacitance of an isolated sphere of radius 0.10 m (in F, 2 s.f.)? ε₀ = 8.85 × 10⁻¹² F m⁻¹
 = 1.1e-11
 tol: 2%
@@ -148,22 +194,33 @@ model: The potential at the sphere's surface is V = Q/(4πε₀R). Capacitance C
 == 6.3 Electromagnetism
 >> Magnetic fields, Fleming's left-hand rule, F = BIL sin θ, flux density, F = BQv, circular orbits, velocity selector, flux, flux linkage, Faraday and Lenz, generators, transformers
 
-i: Magnetic fields :: Magnetic fields are produced by moving charges (currents) or permanent magnets. Field lines go from north to south; closer lines mean a stronger field. Long straight wire: concentric circles around the wire (direction by the right-hand grip rule). Flat coil: like a short magnet, field lines through the centre. Long solenoid: uniform field inside (parallel lines), like a bar magnet outside.
-mc: What is the shape of the magnetic field around a long straight current-carrying wire?
-* Concentric circles around the wire
-- Straight lines parallel to the wire
-- Radial lines pointing away from the wire
-- Uniform throughout
+i: Magnetic fields :: Magnetic fields come from moving charges (currents) and permanent magnets. Field lines run from north to south; closer lines mean a stronger field.
+d: vs Bar magnet | lines N → S | strongest at the poles || Long solenoid | uniform inside | bar-magnet shape outside
 mc: Where is the magnetic field uniform for a long solenoid?
 * Inside the solenoid
 - Outside the solenoid
 - At the ends only
 - Nowhere
 
-i: Force on a current-carrying conductor :: A current-carrying wire in a magnetic field feels a force F = BIL sin θ, where θ is the angle between the wire and the field (maximum when perpendicular). Direction: Fleming's left-hand rule — First finger = Field, seCond finger = Current, thuMb = Motion (force). Magnetic flux density B is measured in tesla (T): 1 T is the flux density that gives a force of 1 N on a 1 m wire carrying 1 A at right angles to the field. B can be measured by putting a magnet on a digital balance and a wire carrying current between its poles: the change in reading gives the force.
+i: Fields from currents :: A long straight wire has circular field lines round it (direction by the right-hand grip rule). A flat coil acts like a short magnet. A long solenoid has a uniform field inside.
+d: tree Current-carrying | Straight wire :: circles round it | Flat coil :: like a short magnet | Solenoid :: uniform inside
+mc: What is the shape of the magnetic field around a long straight current-carrying wire?
+* Concentric circles around the wire
+- Straight lines parallel to the wire
+- Radial lines pointing away from the wire
+- Uniform throughout
+
+i: Force on a wire :: A current-carrying wire in a magnetic field feels F = BIL sin θ, where θ is the angle between wire and field. The force is greatest when they're perpendicular.
+d: eq F = BIL sin θ | B :: flux density (T) | I :: current (A) | L :: length in field (m) | θ :: angle to the field
 q: A wire 0.050 m long carries 3.0 A at right angles to a 0.20 T field. What is the force on it (in N)?
 = 0.03
 calc
+
+i: Fleming's left-hand rule :: First finger: Field. Second finger: Current. Thumb: Motion (force). One tesla gives 1 N on 1 m of wire carrying 1 A at right angles to the field.
+d: grid Finger ; Shows | First finger ; Field | Second finger ; Current | Thumb ; Motion (force)
+
+i: Measuring B :: Put a magnet on a digital balance and pass a current through a wire between its poles. The change in reading gives the force, and B = F/(IL).
+d: flow Magnet on a balance | Current through wire | Reading changes | B = F / IL
 w: Describe how a digital balance can be used to measure the magnetic flux density between the poles of a magnet.
 marks: 3
 + Place the magnet on the balance with a wire held between its poles at right angles to the field {balance | wire | between the poles}
@@ -171,15 +228,8 @@ marks: 3
 + Use F = BIL — plot F against I; B = gradient ÷ L {bil | gradient | f = bil}
 model: Put a U-shaped magnet on a digital balance and clamp a wire between its poles at right angles to the field. When a current flows, the force on the wire causes an equal and opposite force on the magnet, changing the balance reading. Force = change in mass × g. Repeat for several currents and plot F against I: the gradient is BL, so B = gradient ÷ L.
 
-i: Charged particles in magnetic fields :: A particle with charge Q moving at speed v at right angles to a uniform field B feels a force F = BQv, perpendicular to its velocity. This force does no work, so the speed is constant and the particle moves in a circle: BQv = mv²/r, so r = mv/(BQ). Faster or heavier particles make bigger circles. A velocity selector uses crossed electric and magnetic fields: only particles with v = E/B pass straight through undeflected (EQ = BQv).
-img: velocity_selector.gif
-q: A proton (m = 1.67 × 10⁻²⁷ kg, Q = 1.60 × 10⁻¹⁹ C) moves at 2.0 × 10⁶ m s⁻¹ at right angles to a 0.50 T field. What is the radius of its path (in m, 2 s.f.)?
-= 0.042
-tol: 2%
-calc
-q: In a velocity selector, E = 4.0 × 10⁴ V m⁻¹ and B = 0.20 T. What speed do undeflected particles have (in m s⁻¹)?
-= 2.0e5
-calc
+i: Charges in magnetic fields :: A charge Q moving at v at right angles to a field B feels F = BQv, perpendicular to its velocity. The force does no work, so the speed is constant and the path is a circle.
+d: eq F = BQv | B :: flux density (T) | Q :: charge (C) | v :: speed (m s⁻¹)
 w: Explain why a charged particle moves in a circle in a uniform magnetic field.
 + The magnetic force is always perpendicular to the velocity {perpendicular | right angle*}
 + So it does no work and the speed stays constant, while the direction changes {no work | speed constant | constant speed | direction}
@@ -187,15 +237,33 @@ w: Explain why a charged particle moves in a circle in a uniform magnetic field.
 marks: 2
 model: The force BQv is always at right angles to the particle's velocity, so it does no work — the speed stays the same but the direction keeps changing. It acts as a centripetal force, so the particle moves in a circle with BQv = mv²/r.
 
-i: Magnetic flux and flux linkage :: Magnetic flux Φ = BA cos θ (weber, Wb), where θ is the angle between the field and the normal to the area. Magnetic flux linkage = NΦ, for a coil of N turns.
+i: Radius of the circle :: BQv = mv²/r, so r = mv/(BQ). Faster or heavier particles make bigger circles.
+d: eq r = mv / BQ | m :: mass (kg) | v :: speed (m s⁻¹) | B :: flux density (T) | Q :: charge (C)
+q: A proton (m = 1.67 × 10⁻²⁷ kg, Q = 1.60 × 10⁻¹⁹ C) moves at 2.0 × 10⁶ m s⁻¹ at right angles to a 0.50 T field. What is the radius of its path (in m, 2 s.f.)?
+= 0.042
+tol: 2%
+calc
+
+i: Velocity selectors :: A velocity selector uses crossed electric and magnetic fields. Only particles with v = E/B go straight through undeflected, because then EQ = BQv.
+img: velocity_selector.gif
+q: In a velocity selector, E = 4.0 × 10⁴ V m⁻¹ and B = 0.20 T. What speed do undeflected particles have (in m s⁻¹)?
+= 2.0e5
+calc
+
+i: Magnetic flux and flux linkage :: Magnetic flux Φ = BA cos θ, in webers (Wb), where θ is between the field and the normal to the area. Flux linkage = NΦ for a coil of N turns.
+d: eq NΦ = NBA cos θ | N :: turns | B :: flux density (T) | A :: coil area (m²) | θ :: field to normal angle
 q: A coil of 200 turns and area 4.0 × 10⁻³ m² is perpendicular to a 0.15 T field. What is the flux linkage (in Wb turns)?
 = 0.12
 calc
 
-i: Faraday's and Lenz's laws :: Faraday's law: the magnitude of the induced e.m.f. equals the rate of change of magnetic flux linkage: ε = −Δ(NΦ)/Δt. Lenz's law: the direction of the induced e.m.f. (and current) is such that it opposes the change that caused it — this is the minus sign, and follows from conservation of energy. Search coils connected to an oscilloscope can be used to investigate changing flux.
+i: Faraday's law :: The induced e.m.f. equals the rate of change of flux linkage: ε = −Δ(NΦ)/Δt. Search coils connected to an oscilloscope can investigate changing flux.
+d: eq ε = −Δ(NΦ) / Δt | ε :: induced e.m.f. (V) | Δ(NΦ) :: change in flux linkage | Δt :: time taken (s)
 q: The flux linkage through a coil falls from 0.60 Wb turns to zero in 0.20 s. What is the average induced e.m.f. (in V)?
 = 3
 calc
+
+i: Lenz's law :: The induced e.m.f. and current always oppose the change that caused them — that's the minus sign. It follows from conservation of energy.
+d: flow Magnet pushed in | Induced current | Opposes the magnet | Work needed
 w: A magnet is pushed into a coil connected to a meter. Use Lenz's law to explain why work must be done to push it in.
 marks: 3
 + A current is induced in the coil (changing flux linkage) {induc* | current}
@@ -203,30 +271,45 @@ marks: 3
 + So a force opposes the motion and work must be done; energy is conserved (work done → electrical energy) {conserv* | energy | work}
 model: Moving the magnet changes the flux linkage, inducing a current in the coil. By Lenz's law the induced current flows so that the coil's field opposes the change — it repels the approaching magnet. So work must be done against this force, and that work becomes the electrical energy in the circuit, conserving energy.
 
-i: The a.c. generator :: In a simple a.c. generator, a coil rotates in a magnetic field, so the flux linkage changes continuously (sinusoidally). This induces an alternating e.m.f. whose peak value increases with the speed of rotation, the number of turns, the area of the coil and the flux density. The e.m.f. is maximum when the plane of the coil is parallel to the field (flux linkage changing fastest) and zero when it's perpendicular.
+i: The a.c. generator :: In an a.c. generator a coil spins in a magnetic field, so its flux linkage changes sinusoidally and an alternating e.m.f. is induced.
+d: graph sin(x) :: e.m.f. ; cos(x) :: flux linkage @ 0 12.6 -1.3 1.3 @ t @ value
+
+i: Peak e.m.f. :: The peak e.m.f. rises with rotation speed, number of turns, coil area and flux density. It's greatest when the coil's plane is parallel to the field and zero when perpendicular.
+d: list Spin faster | More turns | Bigger coil | Stronger field
 mc: Which change would NOT increase the peak e.m.f. of a generator?
 * Using a thicker wire with the same number of turns
 - Rotating the coil faster
 - Using more turns
 - Using a stronger magnet
 
-i: Transformers :: A transformer has primary and secondary coils wound on a laminated iron core. An alternating current in the primary produces a changing magnetic flux in the core, which links the secondary and induces an alternating e.m.f. in it. For an ideal (100% efficient) transformer: Ns/Np = Vs/Vp = Ip/Is. Step-up: Ns > Np. The core is laminated to reduce eddy currents (and so energy losses). Transformers are used in the National Grid to transmit electricity at high voltage and low current, reducing I²R heating losses.
-q: A transformer steps 230 V down to 12 V. The primary has 1150 turns. How many turns does the secondary have?
-= 60
-calc
-q: An ideal transformer steps up 20 V to 400 V. The primary current is 5.0 A. What is the secondary current (in A)?
-= 0.25
-calc
+i: Transformers :: A transformer has primary and secondary coils on a laminated iron core. A.c. in the primary makes a changing flux in the core, which induces an alternating e.m.f. in the secondary.
+d: flow A.c. in primary | Changing flux in core | E.m.f. induced in secondary
 w: Explain why a transformer only works with alternating current.
 + An alternating current produces a changing magnetic field/flux in the core {changing | alternating | varying}
 + A changing flux linkage is needed to induce an e.m.f. in the secondary (Faraday's law); d.c. gives constant flux, so no e.m.f. {induce* | faraday | constant | steady | no e.m.f | no emf}
 marks: 2
 model: An e.m.f. is only induced in the secondary when the flux linking it changes. Alternating current produces a continually changing flux in the core, whereas direct current produces a constant flux, which induces nothing.
 
+i: The transformer equation :: For an ideal transformer, Ns/Np = Vs/Vp = Ip/Is. A step-up transformer has Ns > Np.
+d: eq Ns / Np = Vs / Vp = Ip / Is | N :: turns | V :: voltage | I :: current | p, s :: primary, secondary
+q: A transformer steps 230 V down to 12 V. The primary has 1150 turns. How many turns does the secondary have?
+= 60
+calc
+q: An ideal transformer steps up 20 V to 400 V. The primary current is 5.0 A. What is the secondary current (in A)?
+= 0.25
+calc
+
+i: Transformers in the grid :: The core is laminated to reduce eddy currents and energy loss. The National Grid transmits at high voltage and low current, cutting I²R heating in the cables.
+d: flow Power station | Step up :: high V, low I | Cables :: little I²R loss | Step down | Homes
+
 == 6.4 Nuclear and particle physics
 >> Alpha scattering, nuclear model, sizes, notation, strong force, nuclear radius and density, particles and antiparticles, hadrons, leptons, quarks, beta decay, radioactivity, half-life, decay equations, dating, E = mc², binding energy, fission, fusion
 
-i: Alpha-particle scattering :: Rutherford's experiment fired alpha particles at thin gold foil in a vacuum. Most passed straight through, so the atom is mostly empty space. A few were deflected through large angles, and about 1 in 8000 bounced back, so there must be a tiny, dense, positively charged nucleus containing almost all the mass.
+i: Alpha-particle scattering :: Rutherford fired alpha particles at thin gold foil in a vacuum. Most went straight through, so the atom is mostly empty space.
+d: bars Straight through :: 99.9 | Deflected :: 0.1 @ %
+
+i: The nucleus :: A few alphas were deflected through large angles, and about 1 in 8000 bounced back. So there's a tiny, dense, positively charged nucleus with nearly all the mass.
+d: grid Result ; Shows | Most pass straight through ; mostly empty space | A few deflected ; positive nucleus | Some bounce back ; tiny, dense, massive
 mc: Why were a few alpha particles deflected back towards the source?
 * They approached a tiny, massive, positively charged nucleus head-on and were repelled
 - They hit electrons
@@ -239,7 +322,7 @@ marks: 3
 + Very few bounced back, so the nucleus is very small and contains most of the mass {back | rebound* | very small | tiny | dense | most of the mass}
 model: Most alpha particles went straight through, showing the atom is mostly empty space. A few were deflected through large angles, showing the nucleus is positively charged, and a very few bounced back, showing the nucleus is tiny and dense, containing most of the atom's mass.
 
-i: The nuclear atom :: Simple model: a tiny nucleus of protons and neutrons (nucleons) surrounded by electrons. Nuclear notation: ᴬ₍Z₎X, where A is the nucleon number (protons + neutrons), Z the proton number, X the element. Isotopes: nuclei of the same element with the same Z but different numbers of neutrons. A nucleus is about 10⁻¹⁵–10⁻¹⁴ m across; an atom about 10⁻¹⁰ m — around 100 000 times bigger.
+i: Nuclear notation :: An atom is a tiny nucleus of protons and neutrons (nucleons) with electrons around it. In ᴬ_Z X, A is the nucleon number, Z the proton number, X the element.
 img: atom.gif
 mc: How many neutrons are in the nucleus ²³₁₁Na?
 * 12
@@ -247,35 +330,47 @@ mc: How many neutrons are in the nucleus ²³₁₁Na?
 - 23
 - 34
 img: mass_number.gif
+
+i: Isotopes :: Isotopes have the same proton number Z but different numbers of neutrons.
+d: grid Isotope ; Protons ; Neutrons | Carbon-12 ; 6 ; 6 | Carbon-13 ; 6 ; 7 | Carbon-14 ; 6 ; 8
 mc: Isotopes of an element have the same number of…
 * Protons
 - Neutrons
 - Nucleons
 - Neutrons and protons
 img: isotopes.gif
+
+i: Size of the nucleus :: A nucleus is about 10⁻¹⁵–10⁻¹⁴ m across, an atom about 10⁻¹⁰ m. The atom is around 100 000 times bigger.
+d: grid Thing ; Diameter | Nucleus ; 10⁻¹⁵ – 10⁻¹⁴ m | Atom ; 10⁻¹⁰ m
 q: Roughly how many times larger is the diameter of an atom than that of its nucleus? (order of magnitude)
 = 100000
 = 1e5
 tol: 50%
 
-i: The strong nuclear force :: The strong nuclear force holds nucleons together, overcoming the electrostatic repulsion between protons. It is very short range: attractive up to about 3 fm (1 fm = 10⁻¹⁵ m) and repulsive below about 0.5 fm (stopping the nucleus collapsing). It acts equally between protons and neutrons.
+i: The strong nuclear force :: The strong force holds nucleons together against the protons' electrostatic repulsion. It's attractive up to about 3 fm and repulsive below about 0.5 fm. It acts equally on protons and neutrons.
+d: graph 60*exp(-x/0.18) - 12*exp(-x/0.5) :: strong force @ 0 3.5 -2.5 6 @ separation / fm @ force (+ = repel)
 mc: Below about 0.5 fm, the strong nuclear force is…
 * Repulsive
 - Attractive
 - Zero
 - The same as gravity
 
-i: Nuclear radius and density :: The radius of a nucleus R = r₀A^(1/3), where A is the nucleon number and r₀ ≈ 1.2 fm. So the nuclear volume is proportional to A, and all nuclei have about the same density (~10¹⁷ kg m⁻³) — vastly greater than the density of atoms/everyday matter (~10³–10⁴ kg m⁻³), because atoms are mostly empty space.
+i: Nuclear radius :: A nucleus has radius R = r₀A^(1/3), where A is the nucleon number and r₀ ≈ 1.2 fm. So nuclear volume is proportional to A.
+d: eq R = r₀ A^(1/3) | R :: nuclear radius (fm) | r₀ :: about 1.2 fm | A :: nucleon number
 q: Estimate the radius of a ¹²⁵Te nucleus (in fm), using r₀ = 1.2 fm.
 = 6
 calc
+
+i: Nuclear density :: Since volume ∝ A, every nucleus has about the same density, ~10¹⁷ kg m⁻³ — vastly more than everyday matter (~10³–10⁴ kg m⁻³), because atoms are mostly empty space.
+d: grid Matter ; Density | Nucleus ; ~10¹⁷ kg m⁻³ | Everyday matter ; 10³ – 10⁴ kg m⁻³
 mc: Why do all nuclei have roughly the same density?
 * Nuclear volume is proportional to the nucleon number A
 - All nuclei have the same radius
 - All nuclei have the same mass
 - Nuclei contain only protons
 
-i: Particles and antiparticles :: Every particle has an antiparticle with the same mass but opposite charge (and other properties): electron and positron, proton and antiproton, neutron and antineutron (both neutral), neutrino and antineutrino.
+i: Particles and antiparticles :: Every particle has an antiparticle with the same mass but opposite charge: electron and positron, proton and antiproton, neutron and antineutron, neutrino and antineutrino.
+d: grid Particle ; Antiparticle | electron ; positron | proton ; antiproton | neutron ; antineutron | neutrino ; antineutrino
 mc: What is the antiparticle of the electron?
 * Positron
 - Proton
@@ -287,7 +382,8 @@ mc: How do a proton and an antiproton compare?
 - Different mass and charge
 - Identical in every way
 
-i: Hadrons and leptons :: Hadrons are made of quarks and feel the strong nuclear force (as well as the weak force), e.g. protons and neutrons. Leptons are fundamental particles that do not feel the strong force but do feel the weak force, e.g. electrons and neutrinos.
+i: Hadrons and leptons :: Hadrons are made of quarks and feel the strong force, e.g. protons and neutrons. Leptons are fundamental and don't feel the strong force, only the weak one, e.g. electrons and neutrinos.
+d: vs Hadrons | made of quarks | feel the strong force | protons, neutrons || Leptons | fundamental | no strong force | electrons, neutrinos
 mc: Which particle is a lepton?
 * Neutrino
 - Proton
@@ -299,9 +395,8 @@ w: Explain the difference between hadrons and leptons.
 marks: 2
 model: Hadrons, like protons and neutrons, are made of quarks and feel the strong nuclear force. Leptons, like electrons and neutrinos, are fundamental particles that don't feel the strong force — only the weak force.
 
-i: The quark model :: Hadrons are made of quarks: up (u, charge +⅔e), down (d, −⅓e) and strange (s, −⅓e); antiquarks have the opposite charge: anti-up (−⅔e), anti-down (+⅓e), anti-strange (+⅓e). Proton = uud (charge +1); neutron = udd (charge 0).
-q: What is the quark composition of a proton? (three letters)
-= uud
+i: Quarks :: Up (u) has charge +⅔e, down (d) −⅓e and strange (s) −⅓e. Antiquarks have opposite charges: anti-up −⅔e, anti-down +⅓e, anti-strange +⅓e.
+d: grid Quark ; Charge ; Antiquark charge | up, u ; +⅔e ; −⅔e | down, d ; −⅓e ; +⅓e | strange, s ; −⅓e ; +⅓e
 q: What is the charge of a strange quark, as a fraction of e?
 = -1/3
 mc: What is the charge of a particle made of quarks u, d̄ (anti-down)?
@@ -310,31 +405,45 @@ mc: What is the charge of a particle made of quarks u, d̄ (anti-down)?
 - −1
 - +⅓
 
-i: Beta decay and the quark model :: β⁻ decay: a neutron turns into a proton, emitting an electron and an electron antineutrino: n → p + e⁻ + ν̄. In quark terms, a down quark changes to an up quark: d → u + ⁰₋₁e + ν̄. β⁺ decay: a proton turns into a neutron, emitting a positron and an electron neutrino: in quark terms u → d + ⁰₊₁e + ν. These are caused by the weak interaction. Charge is conserved: check by adding the charges on each side.
+i: Protons and neutrons :: A proton is uud, with charge +1. A neutron is udd, with charge 0.
+d: vs Proton | uud | +⅔ +⅔ −⅓ = +1 || Neutron | udd | +⅔ −⅓ −⅓ = 0
+q: What is the quark composition of a proton? (three letters)
+= uud
+
+i: β⁻ decay :: In β⁻ decay a neutron becomes a proton, emitting an electron and an electron antineutrino. In quarks, a down quark becomes an up: d → u + ⁰₋₁e + ν̄.
+d: flow d quark :: −⅓ | u quark :: +⅔ | + electron :: −1 | + antineutrino :: 0
 mc: In β⁻ decay, what happens to the quarks?
 * A down quark changes into an up quark
 - An up quark changes into a down quark
 - A strange quark is created
 - Nothing, only electrons change
+
+i: β⁺ decay :: In β⁺ decay a proton becomes a neutron, emitting a positron and an electron neutrino: u → d + ⁰₊₁e + ν. Both decays are caused by the weak interaction, and charge is conserved.
+d: flow u quark :: +⅔ | d quark :: −⅓ | + positron :: +1 | + neutrino :: 0
 w: Show that charge is conserved in u → d + e⁺ + ν.
 + Charge on the left: +⅔e {2/3 | 2/3e | ⅔e | up quark}
 + Charge on the right: −⅓e + 1e + 0 = +⅔e, the same {-1/3 | −1/3 | ⅓ | same | equal | conserved}
 marks: 2
 model: Left side: up quark charge = +⅔e. Right side: down quark −⅓e + positron +1e + neutrino 0 = +⅔e. The charges are equal, so charge is conserved.
 
-i: Radioactive decay :: Radioactive decay is spontaneous (not affected by external conditions like temperature or pressure) and random (you can't predict which nucleus will decay next, or when; each has a constant probability of decaying per unit time).
+i: Radioactive decay :: Radioactive decay is spontaneous — unaffected by temperature or pressure — and random: you can't predict which nucleus will decay next, or when. Each has a constant probability per unit time.
+d: vs Spontaneous | not affected by conditions || Random | can't predict which or when | constant probability
 mc: Radioactive decay is described as random. This means…
 * You can't predict which nucleus will decay next or when
 - The decay rate changes with temperature
 - All nuclei decay at the same time
 - Decay only happens when nuclei collide
 
-i: Alpha, beta and gamma radiation :: Alpha (α): helium nucleus (2p + 2n), charge +2e; strongly ionising; range a few cm in air; stopped by paper. Beta-minus (β⁻): fast electron, charge −e; moderately ionising; range about a metre in air; stopped by a few mm of aluminium. Gamma (γ): high-energy EM photon, no charge; weakly ionising; very penetrating; intensity reduced by several cm of lead. Investigate absorption with a Geiger–Müller tube and counter, subtracting background radiation.
+i: Alpha and beta :: Alpha: a helium nucleus (+2e), strongly ionising, a few cm in air, stopped by paper. Beta-minus: a fast electron (−e), moderately ionising, about a metre in air, stopped by a few mm of aluminium.
+d: grid ; Alpha ; Beta ; Gamma | Is ; He nucleus ; electron ; EM photon | Ionising ; strongly ; moderately ; weakly | Stopped by ; paper ; few mm Al ; cm of lead
 mc: Which radiation is stopped by a few millimetres of aluminium but passes through paper?
 * Beta
 - Alpha
 - Gamma
 - Neutrons
+
+i: Gamma and absorption tests :: Gamma: a high-energy photon with no charge, weakly ionising, very penetrating; several cm of lead reduce it. Test absorbers with a Geiger–Müller tube, subtracting background radiation.
+d: flow Measure background | Count with no absorber | Add paper, Al, lead | Compare counts
 w: Describe how you could find out which types of radiation a source emits, using absorbers.
 marks: 3
 + Measure the background count first and subtract it {background}
@@ -342,9 +451,13 @@ marks: 3
 + A drop with paper → alpha; drop with aluminium → beta; counts remaining through aluminium/reduced by lead → gamma {alpha | beta | gamma}
 model: Measure the background count rate and subtract it from all readings. Measure the count rate from the source with a GM tube with no absorber, then with paper, a few mm of aluminium, and lead in between. A big drop with paper shows alpha; a further drop with aluminium shows beta; counts that still get through aluminium (reduced by lead) show gamma.
 
-i: Nuclear decay equations :: Balance nucleon numbers (top) and proton numbers (bottom). Alpha: ᴬ_Z X → ᴬ⁻⁴_Z₋₂ Y + ⁴₂He. Beta-minus: ᴬ_Z X → ᴬ_Z₊₁ Y + ⁰₋₁e + ν̄. Beta-plus: ᴬ_Z X → ᴬ_Z₋₁ Y + ⁰₊₁e + ν. Gamma emission doesn't change A or Z.
+i: Alpha decay equations :: Balance the nucleon numbers (top) and proton numbers (bottom). Alpha: ᴬ_Z X → ᴬ⁻⁴_Z₋₂ Y + ⁴₂He.
+d: grid Decay ; Nucleon number A ; Proton number Z | Alpha ; − 4 ; − 2 | Beta-minus ; same ; + 1 | Beta-plus ; same ; − 1 | Gamma ; same ; same
 q: Uranium-238 (Z = 92) emits an alpha particle. What is the nucleon number of the new nucleus?
 = 234
+
+i: Beta decay equations :: Beta-minus: ᴬ_Z X → ᴬ_Z₊₁ Y + ⁰₋₁e + ν̄. Beta-plus: ᴬ_Z X → ᴬ_Z₋₁ Y + ⁰₊₁e + ν. Gamma emission doesn't change A or Z.
+d: vs Beta-minus | Z goes up 1 | electron + antineutrino || Beta-plus | Z goes down 1 | positron + neutrino
 q: Carbon-14 (Z = 6) undergoes β⁻ decay. What is the proton number of the daughter nucleus?
 = 7
 mc: In β⁺ decay, the nucleon number…
@@ -353,12 +466,17 @@ mc: In β⁺ decay, the nucleon number…
 - Stays the same and the proton number increases by 1
 - Increases by 1
 
-i: Activity and the decay constant :: Activity A is the number of nuclei decaying per second (becquerel, Bq). The decay constant λ is the probability that a nucleus decays per unit time (s⁻¹). A = λN, where N is the number of undecayed nuclei. N can be found from the mass using the molar mass and Avogadro's number.
+i: Activity and the decay constant :: Activity A is the number of decays per second (becquerel, Bq). The decay constant λ is the probability a nucleus decays per second. A = λN.
+d: eq A = λN | A :: activity (Bq) | λ :: decay constant (s⁻¹) | N :: undecayed nuclei
 q: A sample contains 2.0 × 10²⁰ nuclei with λ = 3.0 × 10⁻⁹ s⁻¹. What is its activity (in Bq)?
 = 6.0e11
 calc
 
-i: Half-life and exponential decay :: Half-life t½ is the average time for the number of undecayed nuclei (or the activity) to halve. λt½ = ln 2. N = N₀e^(−λt) and A = A₀e^(−λt). Half-life can be measured with protactinium-234 (t½ ≈ 70 s) using a GM tube; plot ln(count rate) against t — gradient = −λ. Decay can be simulated with dice (each throw, remove dice showing a chosen number), and modelled on a spreadsheet using ΔN/Δt = −λN.
+i: Finding N :: The number of nuclei N can be found from a sample's mass using its molar mass and Avogadro's number.
+d: flow Mass | ÷ molar mass = moles | × NA = nuclei N
+
+i: Half-life :: Half-life t½ is the average time for the number of undecayed nuclei, or the activity, to halve. λt½ = ln 2.
+d: eq λt½ = ln 2 | λ :: decay constant | t½ :: half-life
 q: An isotope has a half-life of 8.0 days. What is its decay constant (in day⁻¹, 3 s.f.)?
 = 0.0866
 tol: 1%
@@ -366,37 +484,58 @@ calc
 q: A source has activity 1600 Bq and half-life 2 hours. What is its activity after 8 hours (in Bq)?
 = 100
 calc
+
+i: Exponential decay :: N = N₀e^(−λt) and A = A₀e^(−λt).
+d: graph 100 * exp(-0.693 * x) :: N = N₀e^(−λt) @ 0 4 0 105 @ t / half-lives @ N (%)
 q: A sample has N₀ = 1.0 × 10¹⁸ nuclei and λ = 0.10 s⁻¹. How many are left after 10 s (2 s.f.)?
 = 3.7e17
 tol: 2%
 calc
+
+i: Measuring and modelling decay :: Measure protactinium-234's half-life (about 70 s) with a GM tube; ln(count rate) against t has gradient −λ. Dice or a spreadsheet using ΔN/Δt = −λN model decay.
+d: flow Throw dice | Remove the sixes | Count what's left | Repeat
 mc: In a dice simulation, each throw removes dice showing a six. What does this model?
 * Random decay with a constant probability per unit time (λ = 1/6 per throw)
 - Fission chain reactions
 - Constant activity
 - Alpha particle scattering
 
-i: Radioactive dating :: Carbon dating: living things take in carbon-14 (t½ ≈ 5700 years) and keep a constant ratio of C-14 to C-12 while alive. After death no new carbon is absorbed, so the C-14 decays. Comparing the activity of the sample with that of living material gives its age using A = A₀e^(−λt). Useful up to tens of thousands of years; limitations include assuming the C-14 ratio in the atmosphere was constant, and low activity for old samples.
+i: Carbon dating :: Living things keep a constant ratio of carbon-14 (t½ ≈ 5700 years) to carbon-12. After death the C-14 decays; comparing activity with living material gives the age, using A = A₀e^(−λt).
+d: graph 100 * 0.5^(x / 5700) :: C-14 activity @ 0 23000 0 105 @ years after death @ activity (%)
 q: A wooden artefact's C-14 activity is one quarter of that of living wood. Taking t½ = 5700 years, how old is it (in years)?
 = 11400
 calc
+
+i: Limits of carbon dating :: Carbon dating works up to tens of thousands of years. It assumes the atmosphere's C-14 ratio was constant, and very old samples have activity too low to measure well.
+d: list Assumes constant C-14 in the air | Old samples: very low activity | Only up to tens of thousands of years
 w: Give one limitation of carbon dating.
 + Assumes the amount/ratio of C-14 in the atmosphere has been constant {constant | ratio | atmosphere}
 + Very old samples have very low activity, close to background, so it's unreliable / small samples / contamination {background | low activity | very old | old | small | contaminat*}
 marks: 1
 model: It assumes the ratio of carbon-14 in the atmosphere has always been the same, and very old samples have such low activity that it's hard to distinguish from background radiation.
 
-i: Mass–energy equivalence :: ΔE = Δmc²: mass and energy are equivalent. In nuclear reactions, the total mass of the products is slightly less than the reactants; the "missing" mass has been released as energy (kinetic energy of products and photons). Pair production: a high-energy photon can create a particle–antiparticle pair (e.g. an electron and positron), needing at least the energy equivalent of their rest masses. Annihilation: a particle and its antiparticle meet and are converted into two photons (in opposite directions, conserving momentum).
+i: Mass–energy equivalence :: ΔE = Δmc²: mass and energy are equivalent. In nuclear reactions the products have slightly less mass; the missing mass is released as kinetic energy and photons.
+d: eq ΔE = Δmc² | ΔE :: energy released (J) | Δm :: mass lost (kg) | c :: 3.00 × 10⁸ m s⁻¹
 q: How much energy is released when 1.0 × 10⁻²⁸ kg of mass is converted to energy (in J)? c = 3.00 × 10⁸ m s⁻¹
 = 9.0e-12
 calc
+
+i: Pair production and annihilation :: Pair production: a high-energy photon makes a particle–antiparticle pair, needing at least their rest-mass energy. Annihilation: a particle and its antiparticle become two photons going in opposite directions.
+d: vs Pair production | photon → particle + antiparticle || Annihilation | particle + antiparticle → two photons
 mc: When an electron and a positron annihilate, they produce…
 * Two gamma photons travelling in opposite directions
 - One gamma photon
 - A neutron
 - Nothing — they disappear completely
 
-i: Mass defect and binding energy :: The mass of a nucleus is less than the total mass of its separate nucleons: this difference is the mass defect. The binding energy is the energy needed to separate a nucleus into its individual nucleons (= mass defect × c²). Binding energy per nucleon shows how stable a nucleus is: a graph of binding energy per nucleon against nucleon number rises steeply, peaks around iron-56 (most stable), then slowly falls. Fusing light nuclei or splitting heavy nuclei both move towards iron, increasing binding energy per nucleon and releasing energy.
+i: Mass defect and binding energy :: A nucleus has less mass than its separate nucleons: the mass defect. Binding energy is the energy needed to split a nucleus into separate nucleons: mass defect × c².
+d: flow Separate nucleons | Join together | Mass lost :: mass defect | Energy released :: binding energy
+q: A nucleus has a mass defect of 0.0304 u. What is its binding energy in MeV (1 u ≡ 931.5 MeV, 3 s.f.)?
+= 28.3
+tol: 1%
+calc
+
+i: Binding energy per nucleon :: Binding energy per nucleon rises steeply, peaks at iron-56 (most stable), then falls slowly. Fusing light nuclei or splitting heavy ones moves towards iron, releasing energy.
 img: binding_energy.gif
 mc: Which nucleus has the highest binding energy per nucleon?
 * Iron-56
@@ -409,12 +548,12 @@ marks: 3
 + Fission of heavy nuclei and fusion of light nuclei both produce nuclei closer to iron with higher binding energy per nucleon {closer | higher binding | increase* | both}
 + The increase in total binding energy (mass defect) is released as energy {released | mass defect | energy}
 model: Binding energy per nucleon is greatest around iron-56. Splitting a heavy nucleus (fission) or joining light nuclei (fusion) both make products closer to iron, with higher binding energy per nucleon. The increase in binding energy corresponds to a loss of mass, which is released as energy.
-q: A nucleus has a mass defect of 0.0304 u. What is its binding energy in MeV (1 u ≡ 931.5 MeV, 3 s.f.)?
-= 28.3
-tol: 1%
-calc
 
-i: Nuclear fission and reactors :: Induced fission: a slow (thermal) neutron is absorbed by a large nucleus (e.g. uranium-235), which becomes unstable and splits into two smaller nuclei, releasing 2–3 neutrons and energy. These neutrons can cause further fissions: a chain reaction. In a reactor: fuel rods contain enriched uranium; a moderator (e.g. water, graphite) slows the neutrons so they're more likely to cause fission; control rods (e.g. boron) absorb neutrons to control the rate so it stays steady; a coolant removes the heat. Waste is highly radioactive with long half-lives and must be stored safely for thousands of years.
+i: Induced fission :: A slow (thermal) neutron is absorbed by a big nucleus like uranium-235, which splits into two smaller nuclei, releasing 2–3 neutrons and energy. Those neutrons can cause more fissions: a chain reaction.
+d: flow Neutron | U-235 absorbs it | Splits :: 2 nuclei + energy | 2–3 neutrons :: more fissions
+
+i: Inside a reactor :: Fuel rods hold enriched uranium. A moderator (water, graphite) slows neutrons so fission is more likely. Control rods (boron) absorb neutrons to keep the rate steady. A coolant removes the heat.
+d: grid Part ; Job | Fuel rods ; enriched uranium | Moderator ; slows neutrons | Control rods ; absorb neutrons | Coolant ; carries heat away
 mc: What is the purpose of the moderator in a fission reactor?
 * To slow neutrons down so they are more likely to cause fission
 - To absorb neutrons and stop the reaction
@@ -425,6 +564,9 @@ mc: What do control rods do?
 - Slow neutrons down
 - Contain the uranium fuel
 - Carry heat to the turbines
+
+i: Nuclear waste :: Nuclear waste is highly radioactive with long half-lives, so it must be stored safely for thousands of years.
+d: flow Spent fuel | Highly radioactive | Stored safely for thousands of years
 w: Describe the environmental impact of nuclear waste.
 + Waste is highly radioactive and dangerous (ionising) {radioactive | dangerous | harmful | ionising | ionizing}
 + It has long half-lives so must be stored safely for thousands of years {long half-li* | thousands | long time | long-lived | stored | storage}
@@ -432,7 +574,11 @@ w: Describe the environmental impact of nuclear waste.
 marks: 2
 model: Spent fuel is highly radioactive and dangerous, and some products have half-lives of thousands of years, so it must be stored securely for a very long time; leaks could contaminate land and water.
 
-i: Nuclear fusion :: In fusion, light nuclei (e.g. isotopes of hydrogen) join to form a heavier nucleus, releasing energy. Nuclei must get very close (within ~fm) for the strong force to act, overcoming the electrostatic repulsion between their positive charges. This needs very high temperatures (~10⁷ K or more) so they have enough kinetic energy (and high density/pressure so collisions are frequent) — as in the cores of stars.
+i: Nuclear fusion :: In fusion, light nuclei such as hydrogen isotopes join to make a heavier nucleus, releasing energy. It happens in the cores of stars.
+d: flow ²H + ³H | Fuse | ⁴He + neutron + energy
+
+i: Why fusion needs high temperatures :: Nuclei must get within a few fm for the strong force to act, overcoming their electrostatic repulsion. That needs temperatures of about 10⁷ K or more, and high density so collisions are frequent.
+d: flow Very high temperature | Nuclei move very fast | Overcome repulsion | Strong force: fusion
 w: Explain why fusion requires extremely high temperatures.
 marks: 2
 + Nuclei are positively charged and repel each other (electrostatic repulsion) {repel* | repulsion | positive* | electrostatic}
@@ -442,7 +588,11 @@ model: Nuclei are positively charged, so they repel. Only at extremely high temp
 == 6.5 Medical imaging
 >> X-ray tubes, attenuation mechanisms, contrast media, CAT scans, tracers, gamma cameras, PET, ultrasound, acoustic impedance, Doppler
 
-i: X-ray production :: An X-ray tube: a heated cathode (filament) emits electrons by thermionic emission; a high p.d. (tens of kV) accelerates them towards the anode; they hit a target metal (e.g. tungsten) and decelerate, producing X-ray photons (about 1% of the energy; the rest is heat, so the anode is cooled, often rotating). The maximum photon energy equals the electrons' kinetic energy, eV.
+i: The X-ray tube :: A heated cathode emits electrons (thermionic emission). A p.d. of tens of kV accelerates them onto a metal target like tungsten, where they decelerate and make X-ray photons.
+d: flow Hot cathode :: emits electrons | High p.d. | Tungsten anode | X-rays
+
+i: X-ray tube energy :: Only about 1% of the energy becomes X-rays; the rest is heat, so the anode is cooled and often rotated. The maximum photon energy equals the electrons' kinetic energy, eV.
+d: bars X-rays :: 1 | Heat :: 99 @ %
 q: Electrons in an X-ray tube are accelerated through 80 kV. What is the maximum X-ray photon energy (in J, 2 s.f.)? e = 1.60 × 10⁻¹⁹ C
 = 1.3e-14
 tol: 2%
@@ -453,23 +603,31 @@ mc: Why is the anode in an X-ray tube often rotated and cooled?
 - To change the X-ray wavelength
 - To focus the beam
 
-i: X-ray attenuation :: X-rays are attenuated (absorbed/scattered) in matter by: simple (Rayleigh) scattering — low-energy photons (1–20 keV) bounce off electrons without losing energy; photoelectric effect — the photon (< 100 keV) is absorbed by an electron, which is ejected (dominant in diagnostic imaging, strongly depends on proton number, so bone absorbs more than soft tissue); Compton effect — the photon (0.5–5 MeV) gives some energy to an electron and scatters with less energy; pair production — photons above 1.02 MeV create an electron–positron pair. Intensity falls exponentially: I = I₀e^(−μx), where μ is the attenuation coefficient.
-q: X-rays pass through 2.0 cm of material with μ = 0.35 cm⁻¹. What fraction of the intensity gets through (2 s.f.)?
-= 0.50
-tol: 2%
-calc
-mc: Which attenuation mechanism needs photon energies above 1.02 MeV?
-* Pair production
-- Photoelectric effect
-- Simple scatter
-- Compton effect
+i: Scattering and the photoelectric effect :: Simple scattering: low-energy photons (1–20 keV) bounce off electrons. Photoelectric effect: a photon under 100 keV is absorbed and an electron ejected; it rises with proton number, so bone absorbs more than soft tissue.
+d: grid Mechanism ; Photon energy | Simple scattering ; 1 – 20 keV | Photoelectric effect ; under 100 keV | Compton effect ; 0.5 – 5 MeV | Pair production ; over 1.02 MeV
 mc: Why do bones show up clearly on X-ray images?
 * Bone has a higher proton number, so it absorbs more X-rays (photoelectric effect)
 - Bone reflects X-rays
 - Bone emits X-rays
 - Soft tissue is opaque to X-rays
 
-i: Contrast media :: Contrast media have high proton numbers, so they strongly absorb X-rays, making soft tissues that would otherwise barely show up clearly visible. Barium sulfate is swallowed (a "barium meal") to image the digestive tract; iodine-based fluids are injected to show blood vessels.
+i: Compton effect and pair production :: Compton effect: a photon (0.5–5 MeV) gives some energy to an electron and scatters. Pair production: a photon over 1.02 MeV makes an electron–positron pair.
+d: vs Compton effect | photon scatters | loses some energy || Pair production | over 1.02 MeV | electron + positron made
+mc: Which attenuation mechanism needs photon energies above 1.02 MeV?
+* Pair production
+- Photoelectric effect
+- Simple scatter
+- Compton effect
+
+i: Attenuation :: X-ray intensity falls exponentially through matter: I = I₀e^(−μx), where μ is the attenuation coefficient.
+d: eq I = I₀e^(−μx) | I₀ :: starting intensity | μ :: attenuation coefficient | x :: thickness
+q: X-rays pass through 2.0 cm of material with μ = 0.35 cm⁻¹. What fraction of the intensity gets through (2 s.f.)?
+= 0.50
+tol: 2%
+calc
+
+i: Contrast media :: Contrast media have high proton numbers, so they absorb X-rays strongly and make soft tissues show up. Barium sulfate is swallowed for the gut; iodine-based fluids are injected for blood vessels.
+d: vs Barium meal | swallowed | digestive tract || Iodine | injected | blood vessels
 mc: Which contrast medium is used to image blood vessels?
 * Iodine
 - Barium
@@ -481,12 +639,8 @@ w: Explain why contrast media are used in X-ray imaging.
 marks: 2
 model: Different soft tissues absorb X-rays by similar amounts, so they don't show up well. Contrast media like barium or iodine have a high proton number, so they absorb X-rays strongly and outline the organ or blood vessel clearly.
 
-i: CAT scans :: Computerised axial tomography: an X-ray tube rotates around the patient producing a thin fan-shaped beam; a ring of detectors measures the intensity transmitted from many angles. A computer combines the data to produce cross-sectional slices, which can be built into a 3D image, displayed on a screen. Advantages over a plain X-ray: 3D images, can distinguish soft tissues with similar attenuation, shows the depth of structures. Disadvantages: a much higher radiation dose, more expensive, takes longer.
-mc: Which is an advantage of a CAT scan over a single X-ray image?
-* It produces 3D images and distinguishes soft tissues
-- It uses a lower radiation dose
-- It's cheaper
-- It doesn't use X-rays
+i: CAT scans :: An X-ray tube rotates round the patient, sending a thin fan-shaped beam. A ring of detectors measures it from many angles, and a computer builds cross-sectional slices into a 3D image.
+d: flow Rotating X-ray tube | Ring of detectors | Computer | 3D image
 w: Name the main components of a CAT scanner.
 marks: 3
 + A rotating X-ray tube producing a thin fan-shaped beam {rotat* | fan | x-ray tube}
@@ -494,7 +648,19 @@ marks: 3
 + A computer (software) and display to build the image {computer | software | display | screen}
 model: A rotating X-ray tube producing a thin fan-shaped beam, a ring of detectors around the patient, and a computer with software to reconstruct the image, shown on a display.
 
-i: Medical tracers :: A medical tracer is a radioactive substance put into the body to show how an organ is working. Technetium-99m: emits only gamma rays (detectable outside the body, low ionisation), half-life of 6 hours (long enough to scan, short enough to limit dose), can be bound to different compounds to target organs. Fluorine-18: a positron emitter (half-life ~110 minutes) used in fluorodeoxyglucose (FDG) for PET scans, where it collects in active cells like cancers.
+i: CAT scans vs X-rays :: CAT scans give 3D images, separate soft tissues with similar attenuation, and show depth. But they give a much higher radiation dose, cost more and take longer.
+d: vs Advantages | 3D images | soft tissues | shows depth || Disadvantages | higher dose | expensive | slower
+mc: Which is an advantage of a CAT scan over a single X-ray image?
+* It produces 3D images and distinguishes soft tissues
+- It uses a lower radiation dose
+- It's cheaper
+- It doesn't use X-rays
+
+i: Medical tracers :: A medical tracer is a radioactive substance put into the body to show how an organ is working.
+d: flow Tracer injected | Collects in the organ | Gamma rays detected outside
+
+i: Technetium-99m and fluorine-18 :: Technetium-99m emits only gamma rays and has a 6-hour half-life: long enough to scan, short enough to limit the dose. Fluorine-18 is a positron emitter (t½ ~110 min) used in FDG for PET scans.
+d: vs Technetium-99m | gamma only | half-life 6 hours | gamma camera || Fluorine-18 | positron emitter | half-life ~110 min | PET scans
 w: Explain why technetium-99m is a suitable medical tracer.
 marks: 3
 + It emits only gamma rays, which can be detected outside the body {gamma}
@@ -503,7 +669,8 @@ marks: 3
 + It can be combined with different compounds to target different organs {compound* | target* | bind* | organ*}
 model: It emits only gamma rays, which escape the body to be detected and are only weakly ionising. Its 6-hour half-life is long enough to carry out the scan but short enough to keep the dose low, and it can be attached to different compounds to target particular organs.
 
-i: The gamma camera :: Components: a collimator (lead tubes that only let through gamma rays travelling parallel to them, giving a sharp image), a scintillator (a sodium iodide crystal that emits a flash of light when hit by a gamma photon), photomultiplier tubes (convert each light flash into an electrical pulse, amplified), and a computer that works out where each flash happened and builds an image on a display. Used to diagnose problems by showing where the tracer collects, e.g. blockages, poor blood flow, tumours.
+i: The gamma camera :: A collimator of lead tubes lets through only gamma rays parallel to them, for a sharp image. A sodium iodide scintillator flashes when hit, and photomultiplier tubes turn each flash into a pulse.
+d: stack Collimator :: only parallel gamma rays | Scintillator :: gamma ray → light flash | Photomultiplier tubes :: flash → electrical pulse | Computer :: builds the image
 mc: What is the job of the collimator in a gamma camera?
 * To only allow gamma rays travelling parallel to the tubes to reach the scintillator
 - To turn gamma rays into light
@@ -515,12 +682,19 @@ w: Describe the function of the scintillator and photomultiplier tubes in a gamm
 marks: 2
 model: When a gamma photon hits the sodium iodide scintillator crystal, it gives out a flash of visible light. The photomultiplier tubes convert these flashes into electrical pulses and amplify them so the computer can locate each event.
 
-i: PET scans :: Positron emission tomography: the patient is injected with a positron-emitting tracer such as fluorine-18 in FDG, which collects in active tissue. Each positron annihilates with a nearby electron, producing two gamma photons travelling in opposite directions. A ring of detectors detects photon pairs arriving at the same time; the difference in arrival times locates the annihilation. A computer builds a 3D image of activity, used to diagnose cancers and brain conditions. PET scanners are very expensive, and the tracer must be produced nearby (cyclotron) because of its short half-life.
+i: Using a gamma camera :: The computer works out where each flash happened and builds an image of where the tracer collects, showing blockages, poor blood flow or tumours.
+d: term Gamma camera finds | Blockages | Poor blood flow | Tumours
+
+i: PET scans :: The patient gets a positron-emitting tracer such as F-18 in FDG, which collects in active tissue. Each positron annihilates with an electron, making two gamma photons travelling in opposite directions.
+d: flow Positron emitted | Meets an electron | Two gammas, opposite ways | Detector ring
 mc: In PET scanning, what does each annihilation produce?
 * Two gamma photons travelling in opposite directions
 - One alpha particle
 - An X-ray photon
 - A beam of positrons
+
+i: Locating the annihilation :: Detectors pick up photon pairs arriving at almost the same time; the difference in arrival times locates the annihilation. PET is expensive, and the tracer must be made nearby because of its short half-life.
+d: vs Photon A | reaches one detector || Photon B | reaches the opposite one | time difference gives position
 w: Explain how the location of an annihilation event is found in a PET scanner.
 marks: 3
 + Annihilation produces two gamma photons moving in opposite directions {two | opposite}
@@ -528,22 +702,30 @@ marks: 3
 + The difference in their arrival times shows where along the line between the detectors the event happened {arrival time* | difference in time | time difference | timing | delay}
 model: Each annihilation produces two gamma photons moving in opposite directions, which are detected by a pair of detectors on opposite sides of the ring. The event lies on the line between them, and the difference in their arrival times locates where along that line it happened.
 
-i: Ultrasound :: Ultrasound is a longitudinal wave with frequency above 20 kHz (beyond human hearing); medical scans use 1–15 MHz. A transducer produces and detects it using the piezoelectric effect: an alternating p.d. makes a piezoelectric crystal vibrate, producing ultrasound; returning ultrasound makes the crystal vibrate, generating a p.d. A-scan: a single beam; reflections are shown as spikes on a time axis, used to measure distances (e.g. eye). B-scan: the transducer is moved across the body and the reflections are combined into a 2D image (e.g. fetal scans).
+i: Ultrasound and transducers :: Ultrasound is longitudinal sound above 20 kHz; scans use 1–15 MHz. A transducer uses the piezoelectric effect: an alternating p.d. makes a crystal vibrate, and returning ultrasound makes it produce a p.d.
+d: vs Sending | p.d. → crystal vibrates || Receiving | vibrations → p.d.
 mc: What is the piezoelectric effect?
 * A crystal produces a p.d. when deformed, and deforms when a p.d. is applied
 - A crystal glows when hit by gamma rays
 - Electrons are emitted when light hits a metal
 - A magnet induces a current
+
+i: A-scans and B-scans :: An A-scan sends one beam and shows reflections as spikes on a time axis, to measure distances (e.g. the eye). A B-scan moves the transducer and combines reflections into a 2D image.
+d: vs A-scan | one beam | spikes on a time axis | distances || B-scan | transducer moved | 2D image | fetal scans
 q: An ultrasound pulse returns from a boundary after 80 μs. The speed of sound in tissue is 1500 m s⁻¹. How deep is the boundary (in m)?
 = 0.06
 calc
 x: The pulse travels there and back: depth = (1500 × 80 × 10⁻⁶)/2 = 0.060 m.
 
-i: Acoustic impedance and gel :: Acoustic impedance Z = ρc (density × speed of sound in the medium; kg m⁻² s⁻¹). At a boundary, the fraction of intensity reflected is Ir/I₀ = (Z₂ − Z₁)²/(Z₂ + Z₁)². A big difference in Z means most ultrasound is reflected. Air and skin have very different impedances, so without a coupling gel almost all ultrasound would be reflected at the skin. The gel has an impedance similar to skin (impedance matching), so most of the ultrasound enters the body.
+i: Acoustic impedance :: Acoustic impedance Z = ρc: density × speed of sound. The fraction reflected at a boundary is Ir/I₀ = (Z₂ − Z₁)²/(Z₂ + Z₁)², so a big difference in Z reflects most of it.
+d: eq Ir / I₀ = (Z₂ − Z₁)² / (Z₂ + Z₁)² | Z₁, Z₂ :: impedances either side | Ir / I₀ :: fraction reflected
 q: Muscle has Z = 1.70 × 10⁶ and bone Z = 7.80 × 10⁶ kg m⁻² s⁻¹. What fraction of ultrasound intensity is reflected at the boundary (2 s.f.)?
 = 0.41
 tol: 2%
 calc
+
+i: Coupling gel :: Air and skin have very different impedances, so without gel almost all the ultrasound would reflect at the skin. Gel has an impedance like skin's (impedance matching), so most of it enters.
+d: vs No gel | air gap | almost all reflected || Gel | impedance like skin | most gets in
 w: Explain why gel is used between the transducer and the skin.
 marks: 3
 + Air has a very different acoustic impedance from skin {air | impedance}
@@ -551,7 +733,8 @@ marks: 3
 + The gel has an impedance similar to skin (impedance matching), so most ultrasound is transmitted into the body {similar | match* | transmit* | enters | into the body}
 model: Without gel, there would be a layer of air, whose acoustic impedance is very different from skin's, so almost all the ultrasound would be reflected. The gel's impedance is similar to skin's (impedance matching), so most of the ultrasound passes into the body.
 
-i: Doppler ultrasound and blood flow :: Ultrasound reflected from moving blood cells has its frequency shifted (Doppler effect). Δf/f = 2v cos θ/c, where v is the speed of the blood, θ the angle between the ultrasound beam and the blood flow, and c the speed of ultrasound in tissue. The 2 is because the shift happens twice (the cells receive a shifted frequency and re-emit it while moving). Used to check blood flow and detect blockages.
+i: Doppler ultrasound :: Ultrasound reflected from moving blood cells changes frequency: Δf/f = 2v cos θ/c. The 2 is there because the shift happens twice: when the cells receive it and when they re-emit it.
+d: eq Δf / f = 2v cos θ / c | v :: blood speed | θ :: angle between beam and flow | c :: speed of ultrasound in tissue
 q: Ultrasound of 4.0 MHz meets blood moving at 0.30 m s⁻¹ along the beam (θ = 0). c = 1500 m s⁻¹. What is the frequency shift (in Hz)?
 = 1600
 calc
