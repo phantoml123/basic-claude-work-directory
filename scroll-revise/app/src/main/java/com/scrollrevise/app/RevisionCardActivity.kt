@@ -66,8 +66,11 @@ class RevisionCardActivity : ComponentActivity() {
                     )
                 } else {
                     key(current.id) {
+                        val pack = graph.packFor(current)
                         CardScreen(
                             card = current,
+                            subject = pack?.subject.orEmpty(),
+                            section = pack?.name.orEmpty(),
                             relatedInfo = (current as? QuestionCard)?.infoId?.let(graph::findCard) as? InfoCard,
                             backPresses = backPresses,
                             doneLabel = if (intent.getBooleanExtra(EXTRA_PREVIEW, false)) "Done" else "Back to Shorts",

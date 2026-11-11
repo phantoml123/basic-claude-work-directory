@@ -47,6 +47,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -80,6 +81,9 @@ fun CardScreen(
     doneLabel: String = "Back to Shorts",
     /** Written questions: the result changed because you gave yourself a mark the auto-marker missed. */
     onRegrade: (QuestionCard, Boolean) -> Unit = { _, _ -> },
+    /** Shown at the top of the card: the subject and the section (topic) it's from. */
+    subject: String = "",
+    section: String = "",
 ) {
     // Ignore taps for a moment so the tail end of a swipe can't dismiss the card by accident.
     var armed by remember(card.id) { mutableStateOf(false) }
@@ -96,6 +100,7 @@ fun CardScreen(
             .imePadding()
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
+        CardHeader(subject, section)
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) {
                 when (card) {
@@ -118,6 +123,26 @@ fun CardScreen(
                     fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
                 )
             }
+        }
+    }
+}
+
+/** "PHYSICS A (H556)" over "5.3 Oscillations", so you know where a card fits. */
+@Composable
+private fun CardHeader(subject: String, section: String) {
+    if (subject.isBlank() && section.isBlank()) return
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        if (subject.isNotBlank()) {
+            Text(
+                subject.uppercase(), color = Palette.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (section.isNotBlank()) {
+            Text(
+                section, color = Palette.TextMuted, fontSize = 15.sp, lineHeight = 20.sp,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
