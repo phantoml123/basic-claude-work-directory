@@ -8,7 +8,7 @@ import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 /**
- * Loads the built-in sample packs (assets/packs, with pictures in assets/packs/images) and any
+ * Loads the built-in packs (assets/packs, with pictures in assets/packs/images) and any
  * packs you've imported. Imported packs live in app storage: packs/<id>.json, plus packs/<id>/…
  * for pictures when the pack was imported as a .zip.
  */
@@ -76,7 +76,7 @@ class ContentRepository(private val context: Context) {
     private fun save(json: String, images: Map<String, ByteArray>): Pack {
         val parsed = PackParser.parse(json, builtIn = false)
         if (allPacks().any { it.builtIn && it.id == parsed.id }) {
-            throw PackFormatException("The id \"${parsed.id}\" is used by a built-in sample pack. Give your pack a different \"id\".")
+            throw PackFormatException("The id \"${parsed.id}\" is used by a built-in pack. Give your pack a different \"id\".")
         }
         val dir = File(importedDir(), parsed.id)
         if (images.isNotEmpty() || dir.exists()) {

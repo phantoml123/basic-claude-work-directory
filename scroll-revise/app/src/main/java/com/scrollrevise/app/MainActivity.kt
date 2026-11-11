@@ -100,17 +100,9 @@ class MainActivity : ComponentActivity() {
 
             val pack = graph.content.importPack(text)
             val s = graph.settings
-            var note = ""
-            if (!s.hasImportedBefore) {
-                // First real content: switch the placeholder samples off so only your stuff shows up.
-                s.disabledPacks = graph.content.allPacks().filter { it.builtIn }.map { it.id }.toSet()
-                s.hasImportedBefore = true
-                note = " Sample subjects switched off (tick them to bring them back)."
-            } else {
-                s.disabledPacks = s.disabledPacks - pack.id
-            }
+            s.disabledPacks = s.disabledPacks - pack.id
             s.touch()
-            Toast.makeText(this, "Imported \"${pack.name}\" (${pack.cards.size} cards).$note", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Imported \"${pack.name}\" (${pack.cards.size} cards).", Toast.LENGTH_LONG).show()
         } catch (e: PackFormatException) {
             importError = e.message
         } catch (e: Exception) {

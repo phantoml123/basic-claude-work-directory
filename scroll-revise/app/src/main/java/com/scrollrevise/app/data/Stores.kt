@@ -52,10 +52,6 @@ class Settings(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean("toastOnCount", false)
         set(v) = edit { putBoolean("toastOnCount", v) }
 
-    var hasImportedBefore: Boolean
-        get() = prefs.getBoolean("hasImported", false)
-        set(v) = edit { putBoolean("hasImported", v) }
-
     // --- Card timing -------------------------------------------------------------------------
 
     var videosSinceCard: Int

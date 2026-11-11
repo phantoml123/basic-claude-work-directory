@@ -97,8 +97,9 @@ fun HomeScreen(
         DetectionCard(graph, watcherEnabled, onCopyLog)
 
         Text(
-            "Placeholder content: swap in your own revision by importing a pack (.json). " +
-                "The format is explained in the project's README.",
+            "Built in: OCR A Level Computer Science (H446), Physics A (H556) and Maths B MEI (H640), " +
+                "following each specification's topic list. You can add your own packs too " +
+                "(the format is in the project's README).",
             color = Palette.TextMuted,
             fontSize = 13.sp,
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
@@ -277,7 +278,8 @@ private fun SubjectsCard(
                 Column(Modifier.weight(1f)) {
                     Text(subject, color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "$onCount of ${topics.size} topic" + (if (topics.size == 1) "" else "s") + " on · $seen/$total seen · $mastered mastered",
+                        "$onCount of ${topics.size} topic" + (if (topics.size == 1) "" else "s") + " on · " +
+                            "$seen/$total\u00A0seen · $mastered\u00A0mastered",
                         color = Palette.TextMuted, fontSize = 12.sp,
                     )
                     Spacer(Modifier.height(5.dp))
@@ -309,7 +311,7 @@ private fun SubjectsCard(
                         Column(Modifier.weight(1f)) {
                             Text(pack.name, color = if (on) Palette.Text else Palette.TextMuted, fontSize = 15.sp)
                             Text(
-                                "${st.seen}/${st.total} seen · ${st.mastered} mastered",
+                                "${st.seen}/${st.total}\u00A0seen · ${st.mastered}\u00A0mastered",
                                 color = Palette.TextMuted, fontSize = 12.sp,
                             )
                         }
