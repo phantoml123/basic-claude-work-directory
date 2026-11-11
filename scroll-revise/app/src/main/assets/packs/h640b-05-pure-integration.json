@@ -6,9 +6,10 @@
  "cards": [
   {
    "type": "info",
-   "text": "∫xⁿ dx = xⁿ⁺¹/(n + 1) + c (n ≠ −1). Don't forget the constant of integration c in indefinite integrals; find it using a given point. The Fundamental Theorem of Calculus links integration to differentiation.",
-   "title": "Integration as the reverse of differentiation",
-   "id": "26359e8b24"
+   "text": "Integration reverses differentiation: ∫xⁿ dx = xⁿ⁺¹/(n + 1) + c, for n ≠ −1. The Fundamental Theorem of Calculus links the two.",
+   "title": "Integrating xⁿ",
+   "image": "images/t/9d8caaa82a2c.gif",
+   "id": "8a6f5ee70f"
   },
   {
    "type": "question",
@@ -23,6 +24,13 @@
    "id": "7731bcaf64"
   },
   {
+   "type": "info",
+   "text": "Indefinite integrals need the constant c. Find it by substituting a point the curve passes through.",
+   "title": "The constant of integration",
+   "image": "images/t/8f0d89e9f3b9.gif",
+   "id": "31c2720865"
+  },
+  {
    "type": "question",
    "question": "dy/dx = 2x + 3 and the curve passes through (1, 6). Find the value of y when x = 0.",
    "answer": [
@@ -33,9 +41,10 @@
   },
   {
    "type": "info",
-   "text": "A definite integral ∫ₐᵇ f(x) dx = [F(x)]ₐᵇ = F(b) − F(a) — no constant needed. It gives the area between the curve and the x-axis from a to b, but areas below the axis come out negative, so integrate the parts separately and add their sizes. Integration can be understood as the limit of a sum of thin rectangles: Σ y δx → ∫ y dx as δx → 0.",
-   "title": "Definite integrals and areas",
-   "id": "edb696c772"
+   "text": "∫ from a to b of f(x) dx = [F(x)] from a to b = F(b) − F(a), with no constant needed.",
+   "title": "Definite integrals",
+   "image": "images/t/f58186f7cabd.gif",
+   "id": "27a508d3fa"
   },
   {
    "type": "question",
@@ -44,6 +53,13 @@
     "8"
    ],
    "id": "8d5eee2588"
+  },
+  {
+   "type": "info",
+   "text": "A definite integral gives the area between the curve and the x-axis. Areas below the axis come out negative, so integrate the parts separately and add their sizes.",
+   "title": "Areas under curves",
+   "image": "images/t/7b73f44b2a51.gif",
+   "id": "869201612a"
   },
   {
    "type": "question",
@@ -58,9 +74,17 @@
   },
   {
    "type": "info",
-   "text": "∫eᵏˣ dx = (1/k)eᵏˣ + c. ∫(1/x) dx = ln|x| + c. ∫sin kx dx = −(1/k) cos kx + c. ∫cos kx dx = (1/k) sin kx + c. ∫sec² kx dx = (1/k) tan kx + c. Including sums, differences and constant multiples.",
-   "title": "Standard integrals",
-   "id": "88beeffc85"
+   "text": "Integration is the limit of a sum of thin rectangles: Σ y δx → ∫ y dx as δx → 0.",
+   "title": "Integration as a sum",
+   "image": "images/t/d53fb9d7bb35.gif",
+   "id": "112c02cd1e"
+  },
+  {
+   "type": "info",
+   "text": "∫eᵏˣ dx = (1/k)eᵏˣ + c. ∫(1/x) dx = ln|x| + c.",
+   "title": "Standard integrals: exponentials and 1/x",
+   "image": "images/t/055bc575cc80.gif",
+   "id": "d36a92fb06"
   },
   {
    "type": "question",
@@ -76,6 +100,21 @@
   },
   {
    "type": "question",
+   "question": "Evaluate ∫ from 1 to e of (1/x) dx.",
+   "answer": [
+    "1"
+   ],
+   "id": "bdd237d4eb"
+  },
+  {
+   "type": "info",
+   "text": "∫sin kx dx = −(1/k) cos kx + c. ∫cos kx dx = (1/k) sin kx + c. ∫sec² kx dx = (1/k) tan kx + c. They work with sums and constant multiples too.",
+   "title": "Standard integrals: trig",
+   "image": "images/t/8ee6dd296bfc.gif",
+   "id": "dbb40dd754"
+  },
+  {
+   "type": "question",
    "question": "∫cos 3x dx = ?",
    "choices": [
     "⅓ sin 3x + c",
@@ -87,18 +126,11 @@
    "id": "b878ac5890"
   },
   {
-   "type": "question",
-   "question": "Evaluate ∫ from 1 to e of (1/x) dx.",
-   "answer": [
-    "1"
-   ],
-   "id": "bdd237d4eb"
-  },
-  {
    "type": "info",
-   "text": "Area between y = f(x) (upper) and y = g(x) (lower) from a to b = ∫ₐᵇ (f(x) − g(x)) dx. Find a and b where the curves intersect.",
+   "text": "Area between y = f(x) (above) and y = g(x) (below) from a to b = ∫ from a to b of (f(x) − g(x)) dx. Find a and b where the curves meet.",
    "title": "Area between two curves",
-   "id": "80f59d164b"
+   "image": "images/t/0d4917fcd164.gif",
+   "id": "7606de095e"
   },
   {
    "type": "question",
@@ -112,9 +144,10 @@
   },
   {
    "type": "info",
-   "text": "Use when the integrand is (close to) a composite function times the derivative of its inside: choose u, find du/dx and replace dx, change limits for definite integrals (or substitute back). E.g. ∫2x(x² + 1)⁴ dx with u = x² + 1 gives ∫u⁴ du = u⁵/5 + c = (x² + 1)⁵/5 + c. Recognise reverse chain rule cases like ∫f′(x)/f(x) dx = ln|f(x)| + c.",
+   "text": "Use substitution when the integrand is a composite times the derivative of its inside: choose u, replace dx using du/dx, and change the limits (or substitute back).",
    "title": "Integration by substitution",
-   "id": "6fdd0338e7"
+   "image": "images/t/960e8e7d7cb9.gif",
+   "id": "44d72f8e9b"
   },
   {
    "type": "question",
@@ -127,6 +160,13 @@
    ],
    "answer": "(x² + 1)⁵/5 + c",
    "id": "5b1c2610e7"
+  },
+  {
+   "type": "info",
+   "text": "Recognise reverse chain rule patterns: ∫f′(x)/f(x) dx = ln|f(x)| + c.",
+   "title": "Reverse chain rule",
+   "image": "images/t/c2babe86063c.gif",
+   "id": "0ccdad64d5"
   },
   {
    "type": "question",
@@ -142,9 +182,10 @@
   },
   {
    "type": "info",
-   "text": "∫u (dv/dx) dx = uv − ∫v (du/dx) dx. Choose u to be the factor that gets simpler when differentiated (usually a power of x — but take u = ln x when ln x appears). Sometimes needs applying twice.",
+   "text": "∫u (dv/dx) dx = uv − ∫v (du/dx) dx. Choose u as the factor that gets simpler when differentiated, usually a power of x — but u = ln x when ln x appears. You may need it twice.",
    "title": "Integration by parts",
-   "id": "3d9144175e"
+   "image": "images/t/6563937e73b3.gif",
+   "id": "4767a145c4"
   },
   {
    "type": "question",
@@ -172,9 +213,10 @@
   },
   {
    "type": "info",
-   "text": "Split rational functions with linear factors in the denominator into partial fractions, then integrate each term: ∫A/(ax + b) dx = (A/a) ln|ax + b| + c.",
-   "title": "Integration using partial fractions",
-   "id": "45fff39f73"
+   "text": "Split a rational function with linear factors into partial fractions, then integrate each: ∫A/(ax + b) dx = (A/a) ln|ax + b| + c.",
+   "title": "Integrating with partial fractions",
+   "image": "images/t/15f2bd4df881.gif",
+   "id": "30db5784e5"
   },
   {
    "type": "question",

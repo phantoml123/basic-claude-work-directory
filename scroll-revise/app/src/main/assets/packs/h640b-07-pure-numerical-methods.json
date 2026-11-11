@@ -6,9 +6,10 @@
  "cards": [
   {
    "type": "info",
-   "text": "If f(x) is continuous on [a, b] and f(a) and f(b) have opposite signs, there is a root between a and b. This can fail if f has a discontinuity (e.g. an asymptote, like 1/x changes sign at 0 without a root), or if there are two roots close together (no sign change), or a repeated root (touches the axis).",
-   "title": "Locating roots by change of sign",
-   "id": "ec410b6b75"
+   "text": "If f(x) is continuous on [a, b] and f(a) and f(b) have opposite signs, there's a root between a and b.",
+   "title": "Change of sign",
+   "image": "images/t/8edd2c913890.gif",
+   "id": "49aeb7a077"
   },
   {
    "type": "question",
@@ -27,6 +28,13 @@
    "id": "aa80184e08"
   },
   {
+   "type": "info",
+   "text": "A sign change can mislead at a discontinuity: 1/x changes sign at 0 with no root. And two close roots, or a repeated root, give no sign change at all.",
+   "title": "When change of sign fails",
+   "image": "images/t/86f2ae2025ca.gif",
+   "id": "013764e872"
+  },
+  {
    "type": "question",
    "question": "Why might a change of sign NOT show a root of f(x) = 1/(x − 2) between 1 and 3?",
    "choices": [
@@ -40,10 +48,10 @@
   },
   {
    "type": "info",
-   "text": "Rearrange f(x) = 0 into x = g(x) and iterate xₙ₊₁ = g(xₙ). Shown with a staircase diagram (converging monotonically) or a cobweb diagram (oscillating). It converges if |g′(x)| < 1 near the root; otherwise it may diverge — a different rearrangement may be needed.",
+   "text": "Rearrange f(x) = 0 into x = g(x) and iterate xₙ₊₁ = g(xₙ). A staircase diagram shows steady convergence; a cobweb diagram shows it oscillating in.",
    "title": "Fixed-point iteration",
    "image": "images/cobweb.gif",
-   "id": "498a16db89"
+   "id": "9851a0fbf2"
   },
   {
    "type": "question",
@@ -54,6 +62,13 @@
    "tolerance": "0.5%",
    "calculator": true,
    "id": "393ccd63d3"
+  },
+  {
+   "type": "info",
+   "text": "Iteration converges if the gradient of g near the root is between −1 and 1. Otherwise it may diverge, and a different rearrangement is needed.",
+   "title": "When iteration converges",
+   "image": "images/t/ffffa615a322.gif",
+   "id": "3bb46c765f"
   },
   {
    "type": "question",
@@ -69,10 +84,10 @@
   },
   {
    "type": "info",
-   "text": "xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ). Geometrically, each step follows the tangent at xₙ down to where it crosses the x-axis. It usually converges very quickly, but can fail if f′(xₙ) is zero or close to zero (tangent nearly horizontal) or the starting value is far from the root.",
+   "text": "xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ). Each step follows the tangent at xₙ down to where it crosses the x-axis. It usually converges very fast.",
    "title": "The Newton–Raphson method",
    "image": "images/newton_raphson.gif",
-   "id": "75eff94e1f"
+   "id": "00cad932b3"
   },
   {
    "type": "question",
@@ -82,6 +97,13 @@
    ],
    "calculator": true,
    "id": "90bfd3adde"
+  },
+  {
+   "type": "info",
+   "text": "It can fail if f′(xₙ) is zero or nearly zero, so the tangent is almost flat, or if the starting value is far from the root.",
+   "title": "When Newton–Raphson fails",
+   "image": "images/t/43901a77ca3f.gif",
+   "id": "2f7893ffe6"
   },
   {
    "type": "written",
@@ -115,10 +137,10 @@
   },
   {
    "type": "info",
-   "text": "Trapezium rule: ∫ₐᵇ y dx ≈ (h/2)[y₀ + 2(y₁ + y₂ + … + yₙ₋₁) + yₙ], with strip width h = (b − a)/n. More strips give a better approximation. It overestimates if the curve is concave upwards (convex) and underestimates if it's concave downwards. The sum of rectangles (heights from the left or right ends) gives lower and upper bounds for an increasing or decreasing function.",
-   "title": "Numerical integration",
+   "text": "∫ from a to b of y dx ≈ (h/2)[y₀ + 2(y₁ + … + yₙ₋₁) + yₙ], with strip width h = (b − a)/n. More strips give a better approximation.",
+   "title": "The trapezium rule",
    "image": "images/trapezium.gif",
-   "id": "d64afcc89d"
+   "id": "990136b30d"
   },
   {
    "type": "question",
@@ -128,18 +150,6 @@
    ],
    "explanation": "h = 1: ½ × 1 × [0 + 2(1) + 4] = 3 (true value 8/3).",
    "id": "29b3993142"
-  },
-  {
-   "type": "question",
-   "question": "The trapezium rule gives an over-estimate when the curve is…",
-   "choices": [
-    "Concave upwards (convex)",
-    "Concave downwards",
-    "A straight line",
-    "Decreasing"
-   ],
-   "answer": "Concave upwards (convex)",
-   "id": "48ccc00b49"
   },
   {
    "type": "written",
@@ -159,6 +169,25 @@
    "marks": 1,
    "model_answer": "Use more strips (a smaller strip width h), so the trapeziums follow the curve more closely.",
    "id": "9cb3262bc8"
+  },
+  {
+   "type": "info",
+   "text": "The trapezium rule overestimates if the curve is concave upwards (convex) and underestimates if it's concave downwards. Rectangle sums give lower and upper bounds for increasing or decreasing functions.",
+   "title": "Over- and underestimates",
+   "image": "images/t/ef7cdc697f8a.gif",
+   "id": "2a1ea6f393"
+  },
+  {
+   "type": "question",
+   "question": "The trapezium rule gives an over-estimate when the curve is…",
+   "choices": [
+    "Concave upwards (convex)",
+    "Concave downwards",
+    "A straight line",
+    "Decreasing"
+   ],
+   "answer": "Concave upwards (convex)",
+   "id": "48ccc00b49"
   }
  ]
 }

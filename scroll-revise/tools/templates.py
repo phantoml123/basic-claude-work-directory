@@ -33,7 +33,7 @@ import diagramkit as K
 from diagramkit import (BLACK, BLUE, FAINT, GREEN, H, MINT, MUTED, ORANGE, PINK, PURPLE, RED, S, W, WHITE,
                         YELLOW, Axes, Frame, ease, fade, mix)
 
-VERSION = "3"  # bump to redraw every template diagram
+VERSION = "4"  # bump to redraw every template diagram
 COLORS = [BLUE, MINT, YELLOW, PURPLE, ORANGE, PINK, GREEN, RED]
 HOLD, TRANS, TRAVEL = 1600, 70, 7
 DIM_TEXT = fade(WHITE, 0.74)
@@ -71,9 +71,22 @@ def _dejavu(size, weight):
     return ImageFont.truetype(DEJAVU[weight], int(size * S))
 
 
+@functools.lru_cache(None)
+def _missing_dejavu(weight, ch):
+    def draw(c):
+        im = Image.new("L", (160, 160))
+        ImageDraw.Draw(im).text((20, 20), c, font=_dejavu(30, weight), fill=255)
+        return im.tobytes()
+    return draw(ch) == draw("\U000F0000")
+
+
 def fnt(size, weight, s):
     size = max(8, int(round(size)))
-    if any(ord(ch) > 127 and not ch.isspace() and _missing(weight, ch) for ch in set(s)):
+    missing = [ch for ch in set(s) if ord(ch) > 127 and not ch.isspace() and _missing(weight, ch)]
+    if missing:
+        bad = [ch for ch in missing if _missing_dejavu(weight, ch)]
+        if bad:
+            raise SpecError(f"no font can draw {''.join(bad)} — use another symbol or words")
         return _dejavu(size, weight)
     return K.font(size, weight)
 
@@ -769,11 +782,53 @@ def expr_fn(src):
     return fn
 
 
+def _y(fn, x):
+    try:
+        return fn(x)
+    except (ValueError, ZeroDivisionError, OverflowError):
+        return None
+
+
+def trace(fn, x0, x1, n=480):
+    """Pieces of y = fn(x), extended to the exact edge wherever the function stops existing
+    (so a semicircle reaches the axis instead of stopping just short)."""
+    pieces, cur = [], []
+    prev_x, prev_y = None, None
+    for k in range(n + 1):
+        x = x0 + (x1 - x0) * k / n
+        y = _y(fn, x)
+        if (y is None) != (prev_y is None) and prev_x is not None:
+            a, b = (prev_x, x) if prev_y is not None else (x, prev_x)  # a: defined, b: not
+            for _ in range(30):
+                m = (a + b) / 2
+                if _y(fn, m) is None:
+                    b = m
+                else:
+                    a = m
+            edge = (a, _y(fn, a))
+            if prev_y is not None:
+                cur.append(edge)
+            else:
+                cur = [edge]
+        if y is None:
+            if cur:
+                pieces.append(cur)
+            cur = []
+        else:
+            cur.append((x, y))
+        prev_x, prev_y = x, y
+    if cur:
+        pieces.append(cur)
+    return pieces
+
+
 def t_graph(body, area):
     parts = [p.strip() for p in body.split(" @ ")]
     need(len(parts) >= 2, "graph needs 'curves @ xmin xmax ymin ymax [@ x label @ y label]'")
-    rng = [float(v.replace("−", "-")) for v in parts[1].split()]
-    need(len(rng) == 4, "graph: the range is 'xmin xmax ymin ymax'")
+    words = parts[1].split()
+    equal = "equal" in words  # same scale on both axes (circles look round, right angles look right)
+    rng = [float(v.replace("−", "-")) for v in words if v != "equal"]
+    need(len(rng) == 4, "graph: the range is 'xmin xmax ymin ymax' (optionally followed by 'equal')")
     xl = parts[2] if len(parts) > 2 else "x"
     yl = parts[3] if len(parts) > 3 else "y"
     curves, points = [], []
@@ -796,6 +851,17 @@ def t_graph(body, area):
     L, T, R, B = area
     legend_h = 30 if any(name for _, name in curves) else 0
     ax_box = (L + 30, T + 24 + legend_h, R - 34, B - 30)
+    if equal:
+        bw, bh = ax_box[2] - ax_box[0], ax_box[3] - ax_box[1]
+        unit = min(bw / (rng[1] - rng[0]), bh / (rng[3] - rng[2]))
+        w, h = unit * (rng[1] - rng[0]), unit * (rng[3] - rng[2])
+        cx, cy = (ax_box[0] + ax_box[2]) / 2, (ax_box[1] + ax_box[3]) / 2
+        ax_box = (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+    # curves with the same name (e.g. the two halves of a circle) share a colour and a legend entry
+    keys = [name or f"#{i}" for i, (_, name) in enumerate(curves)]
+    order = list(dict.fromkeys(keys))
+    single = len(order) == 1
+    colour = [MINT if single else COLORS[(order.index(k) + 1) % 8] for k in keys]
     samples = []
     for fn, _ in curves:
         pts = []
@@ -807,6 +873,7 @@ def t_graph(body, area):
                 y = None
             pts.append((x, y))
         samples.append(pts)
+    pieces = [trace(fn, rng[0], rng[1]) for fn, _ in curves]
     nc = len(curves)
     sched = []
     for i in range(nc):
@@ -825,25 +892,35 @@ def t_graph(body, area):
         ci = min(nc - 1, int(p))
         t = p - ci
         for i, ((fn, name), pts) in enumerate(zip(curves, samples)):
-            col = COLORS[(i + 1) % 8] if nc > 1 else MINT
-            ax.curve(fn, col if i == ci else fade(col, 0.45), 4 if i == ci else 3, steps=240)
+            on = keys[i] == keys[ci]
+            col = colour[i] if on else fade(colour[i], 0.45)
+            for piece in pieces[i]:
+                run = []
+                for x, y in piece:  # break the line where it leaves the plotted y range
+                    if rng[2] - 1e-9 <= y <= rng[3] + 1e-9:
+                        run.append(ax.px(x, y))
+                    else:
+                        f.line(run, col, 4 if on else 3)
+                        run = []
+                f.line(run, col, 4 if on else 3)
         fn, _ = curves[ci]
         pts = [q for q in samples[ci] if q[1] is not None and rng[2] <= q[1] <= rng[3]]
         if pts:
             x, y = pts[min(len(pts) - 1, int(t * len(pts)))]
             X, Y = ax.px(x, y)
-            dot(f, X, Y, COLORS[(ci + 1) % 8] if nc > 1 else MINT, 7)
+            dot(f, X, Y, colour[ci], 7)
         for x, y, name in points:
             X, Y = ax.px(x, y)
             f.circle(X, Y, 7, fill=YELLOW)
             if name:
                 put(f, X + 12, Y - 16, name, 21, YELLOW, "SemiBold", "lm")
         x = L + 34
-        for i, (fn, name) in enumerate(curves):
-            if not name:
+        for key in order:
+            if key.startswith("#"):
                 continue
-            col = COLORS[(i + 1) % 8] if nc > 1 else MINT
-            k = 1.0 if i == ci else 0.45
+            i = keys.index(key)
+            name, col = key, colour[i]
+            k = 1.0 if key == keys[ci] else 0.45
             f.rect(x, T + 8, x + 24, T + 13, fill=fade(col, k))
             put(f, x + 32, T + 10, name, 22, fade(WHITE, 0.6 + 0.4 * k), "SemiBold", "lm")
             x += 32 + width(name, 22) + 30
