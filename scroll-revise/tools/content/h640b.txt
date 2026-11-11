@@ -281,11 +281,6 @@ model: The model predicts the population grows without limit, which is unrealist
 
 i: Gradients and tangents :: A curve's gradient at a point is the gradient of its tangent there: the limit of the gradient of chord AP as P approaches A. dy/dx, or f′(x), is the rate of change of y with x.
 d: graph x^2 :: y = x² ; 2*x - 1 :: tangent at (1, 1) ; 3*x - 2 :: chord to (2, 4) @ -0.5 2.5 -1 5 @ x @ y
-mc: The gradient function of y = f(x) is zero where…
-* The curve has a stationary point
-- The curve crosses the x-axis
-- The curve crosses the y-axis
-- f(x) is negative
 
 i: First principles :: Differentiating from first principles: f′(x) = the limit as h → 0 of [f(x + h) − f(x)] / h.
 d: eq f′(x) = lim (h→0) [f(x + h) − f(x)] / h | h :: a small step in x | f(x + h) − f(x) :: the change in y
@@ -376,6 +371,11 @@ mc: For y = x³ − 3x, the point where x = 1 is a…
 - Maximum
 - Point of inflection
 - Not a stationary point
+mc: The gradient function of y = f(x) is zero where…
+* The curve has a stationary point
+- The curve crosses the x-axis
+- The curve crosses the y-axis
+- f(x) is negative
 
 i: Increasing and decreasing :: A function is increasing where f′(x) > 0 and decreasing where f′(x) < 0. The second derivative is the rate of change of the gradient.
 d: vs f′(x) > 0 | increasing || f′(x) < 0 | decreasing
@@ -595,12 +595,6 @@ mc: The trapezium rule gives an over-estimate when the curve is…
 
 i: Vectors :: A vector has magnitude and direction, written as a column or as ai + bj (+ ck in 3D). Add and subtract component by component; multiplying by a negative scalar reverses the direction.
 d: flow (2i + j) + (i + 3j) | 3i + 4j
-w: Show that the points A(1, 2), B(3, 5) and C(7, 11) are collinear, using vectors.
-marks: 3
-+ AB = 2i + 3j {2i + 3j | 2i+3j | (2, 3)}
-+ BC = 4i + 6j = 2 × AB (or AC = 6i + 9j = 3 × AB) {4i + 6j | 4i+6j | 6i + 9j | 6i+9j | multiple}
-+ They are parallel with a common point B, so A, B, C are collinear {parallel | common point | shared point | collinear}
-model: AB = 2i + 3j and BC = 4i + 6j = 2AB, so AB and BC are parallel. Since they share the point B, A, B and C lie on a straight line.
 
 i: Magnitude and direction :: The magnitude of ai + bj + ck is √(a² + b² + c²). In 2D, the angle with the x-axis has tan θ = b/a.
 d: eq ∣ai + bj + ck∣ = √(a² + b² + c²) | a, b, c :: the components | θ :: in 2D, tan θ = b/a
@@ -620,3 +614,12 @@ mc: A has position vector 2i + j and B has position vector 5i + 5j. What is AB?
 - 7i + 6j
 - −3i − 4j
 - 3i + 6j
+
+i: Parallel vectors and collinear points :: Vectors are parallel if one is a multiple of the other, e.g. 6i − 3j = 3(2i − j). If AB and BC are parallel and share point B, then A, B and C are collinear.
+d: flow AB = 2i − j | BC = 6i − 3j = 3(2i − j) | Parallel, common point B | A, B, C collinear
+w: Show that the points A(1, 2), B(3, 5) and C(7, 11) are collinear, using vectors.
+marks: 3
++ AB = 2i + 3j {2i + 3j | 2i+3j | (2, 3)}
++ BC = 4i + 6j = 2 × AB (or AC = 6i + 9j = 3 × AB) {4i + 6j | 4i+6j | 6i + 9j | 6i+9j | multiple}
++ They are parallel with a common point B, so A, B, C are collinear {parallel | common point | shared point | collinear}
+model: AB = 2i + 3j and BC = 4i + 6j = 2AB, so AB and BC are parallel. Since they share the point B, A, B and C lie on a straight line.

@@ -224,7 +224,7 @@ model: Not every program can be split into independent parts — where each step
 i: Choosing devices :: Choose input, output and storage devices to fit the problem: the data, the environment (dirty, wet, moving), the users (e.g. accessibility needs) and the cost.
 d: term Choosing a device | Data | Environment | Users | Cost
 
-i: Example devices :: Barcode scanners and RFID give fast, accurate stock entry. Touchscreens suit kiosks; sensors monitor automatically; braille displays help visually impaired users; actuators make physical movement.
+i: Example devices :: Barcode scanners give fast, accurate stock entry; RFID tags are read by radio, so items needn't be scanned one by one. Touchscreens suit kiosks, sensors monitor automatically, braille displays help visually impaired users, actuators move things.
 d: grid Need ; Device | Fast stock entry ; Barcode or RFID | Kiosk ; Touchscreen | Automatic monitoring ; Sensors | Visually impaired user ; Braille display | Movement ; Actuator
 mc: A warehouse wants to track pallets without scanning each one by hand. Which input is best?
 * RFID tags and readers
@@ -357,7 +357,7 @@ marks: 3
 + It's checked at the end of the fetch-decode-execute cycle / priority compared {end of | priority | higher}
 model: At the end of the current fetch-decode-execute cycle the CPU checks the interrupt's priority. Because it's higher, the register contents (including the PC) are saved on a stack, and the address of the matching Interrupt Service Routine is loaded into the PC and run. When it finishes, the saved values are restored and the original program resumes.
 
-i: Round robin and FCFS :: Round robin gives each job a fixed time slice in turn, then sends it to the back of the queue. First come first served runs jobs to completion in arrival order.
+i: Round robin and FCFS :: Round robin gives each job a fixed time slice in turn, then sends it to the back of the queue. First come first served runs jobs in arrival order, so one long job holds up all the rest.
 d: cycle Job A :: time slice | Job B :: time slice | Job C :: time slice
 mc: Which scheduling algorithm gives each process a fixed time slice in turn?
 * Round robin
@@ -377,6 +377,9 @@ mc: Which algorithm can let a newly arrived short job interrupt (pre-empt) the j
 - Shortest job first
 - First come first served
 - Round robin with no time slice
+
+i: Drawbacks of shortest job first :: Shortest job first needs each job's run time to be known or estimated in advance. And long jobs can wait for ever if short ones keep arriving: starvation.
+d: list Run times must be known in advance | Long jobs can starve :: if short jobs keep coming
 w: Give one disadvantage of the shortest job first algorithm.
 + Longer jobs may be delayed indefinitely / starved if short jobs keep arriving {starv* | never | long job* | longer job* | wait | delay* | indefinite*}
 + The run time of each job has to be known/estimated in advance {know* | estimat* | predict* | in advance}
@@ -472,7 +475,7 @@ model: A spreadsheet, because formulas can total payments automatically and the 
 i: Utilities :: Utilities are small programs that maintain and manage the computer: compression, defragmentation, antivirus, backup, file managers, encryption and disk cleanup.
 d: term Utilities | Compression | Defragmenter | Antivirus | Backup | File manager | Encryption
 
-i: Defragmentation :: A defragmenter puts the scattered parts of files back together on a hard disk, so the read head moves less and access is faster.
+i: Defragmentation :: A defragmenter puts the scattered parts of files back together on a hard disk, so the read head moves less and access is faster. It's pointless on an SSD, which has no moving read head.
 d: flow Fragments scattered | Defragment | Parts together :: faster access
 mc: Which utility rearranges file fragments on a hard disk to speed up access?
 * Disk defragmenter
@@ -712,7 +715,7 @@ mc: Which is a characteristic of procedural languages?
 - Programs are written directly in binary
 - Programs can't use variables
 
-i: Assembly language :: Assembly language uses mnemonics (e.g. LDA, ADD) that map mostly one-to-one onto machine code instructions for one specific processor. Labels name memory addresses.
+i: Assembly language :: Assembly language uses mnemonics that map mostly one-to-one onto one processor's machine code. LDA loads the ACC from memory; STA stores the ACC in memory; ADD and SUB add and subtract. Labels name addresses.
 d: grid Mnemonic ; Meaning | LDA ; load ACC from memory | STA ; store ACC to memory | ADD / SUB ; add / subtract
 mc: Which LMC instruction copies the value in the accumulator into memory?
 * STA

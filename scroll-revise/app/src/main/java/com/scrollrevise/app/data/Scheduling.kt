@@ -73,6 +73,9 @@ class Scheduler(
         val byId = all.associateBy { it.id }
         fun p(c: Card) = progress[c.id] ?: CardProgress()
         fun infoFor(q: QuestionCard) = q.infoId?.let { byId[it] } as? InfoCard
+        // Never ask a question whose fact hasn't been shown (e.g. a review of a question answered
+        // before its fact was rewritten): show the fact instead, and the question comes next.
+        fun taught(c: Card): Card = (c as? QuestionCard)?.let { q -> infoFor(q)?.takeIf { !p(it).seen } } ?: c
 
         if (pendingId != null) byId[pendingId]?.let { return it }
 
@@ -116,7 +119,7 @@ class Scheduler(
         val bySubject = nextNewPerPack.groupBy { card -> packs.first { it.id == card.packId }.subject }
         val nextNew = if (bySubject.isEmpty()) null else bySubject.values.toList()[random.nextInt(bySubject.size)].first()
 
-        if (due.isNotEmpty() && (nextNew == null || random.nextDouble() < reviewChance)) return due.first()
+        if (due.isNotEmpty() && (nextNew == null || random.nextDouble() < reviewChance)) return taught(due.first())
         if (nextNew != null) return nextNew
 
         // Everything has been met and nothing is due yet: keep practising.
@@ -126,7 +129,7 @@ class Scheduler(
         if (infos.isNotEmpty() && (questions.isEmpty() || random.nextDouble() < refresherChance)) {
             return infos.minBy { p(it).lastShownAt }
         }
-        return questions.minBy { p(it).dueAt }
+        return taught(questions.minBy { p(it).dueAt })
     }
 
     private companion object {

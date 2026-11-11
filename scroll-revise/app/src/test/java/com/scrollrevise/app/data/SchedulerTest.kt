@@ -111,6 +111,17 @@ class SchedulerTest {
         assertEquals("p/q1", s.pick(listOf(pack), fresh, now)!!.id)
     }
 
+    @Test fun reviewOfAQuestionWhoseFactWasNeverShownShowsTheFactFirst() {
+        // q1 was answered (it's due for review) but its fact is new and unseen, e.g. after facts were rewritten.
+        val progress = HashMap(mapOf("p/q1" to CardProgress(box = 2, dueAt = now - 1, lastShownAt = now - 5_000_000)))
+        val s = Scheduler(Random(1), reviewChance = 1.0)
+        val first = s.pick(listOf(pack), progress, now)!!
+        assertEquals("p/i1", first.id)
+        progress["p/i1"] = Leitner.infoSeen(CardProgress(), now)
+        val second = s.pick(listOf(pack), progress, now + 1, lastShownId = "p/i1")!!
+        assertEquals("p/q1", second.id)
+    }
+
     @Test fun neverAsksAQuestionBeforeItsFact() {
         // Question first in the pack but "about" a later fact: the fact comes first.
         val odd = Pack("o", "O", "", listOf(q(2, "o"), info(2, "o")), true)

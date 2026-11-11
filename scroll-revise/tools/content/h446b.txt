@@ -67,6 +67,9 @@ i: Adding binary :: Add column by column from the right: 0+0=0, 0+1=1, 1+1=0 car
 d: grid Add ; Result ; Carry | 0 + 0 ; 0 ; 0 | 0 + 1 ; 1 ; 0 | 1 + 1 ; 0 ; 1 | 1 + 1 + 1 ; 1 ; 1
 q: Add the 8-bit binary numbers 01011010 + 00101111. Give the 8-bit result.
 = 10001001
+
+i: Overflow in two's complement :: Adding two positive two's complement numbers should give a positive answer. If the result starts with 1, it has overflowed: the true answer needs more bits than there are.
+d: flow 01100000 + 01000000 :: 96 + 64 | = 10100000 | Starts with 1 :: overflow!
 mc: Adding two positive 8-bit two's complement numbers gives a result starting with 1. This shows…
 * An overflow has occurred
 - The answer is correct and negative
@@ -248,12 +251,6 @@ i: Stacks :: A stack is LIFO: last in, first out. push adds to the top, pop remo
 img: stack_queue.gif
 q: Push 3, push 7, push 2, pop, push 9, pop, pop. What value is now on top of the stack?
 = 3
-w: Describe the steps to push an item onto a stack implemented with an array.
-marks: 3
-+ Check whether the stack is full (overflow) {full | overflow}
-+ Increment the top pointer {increment* | add 1 | top pointer | pointer +}
-+ Insert the item at the position given by the top pointer {insert* | put | store* | place* | add the item}
-model: Check if the stack is full and report an error if it is. Otherwise increment the top pointer and store the new item at the position it points to.
 
 i: Stack errors and uses :: Popping an empty stack is underflow; pushing onto a full stack is overflow. Stacks are used for undo, return addresses for subroutines and interrupts, backtracking and reversing.
 d: term Stacks | Undo | Return addresses | Backtracking | Reversing
@@ -262,6 +259,12 @@ mc: Which data structure is used to store return addresses when subroutines are 
 - Queue
 - Tree
 - Hash table
+w: Describe the steps to push an item onto a stack implemented with an array.
+marks: 3
++ Check whether the stack is full (overflow) {full | overflow}
++ Increment the top pointer {increment* | add 1 | top pointer | pointer +}
++ Insert the item at the position given by the top pointer {insert* | put | store* | place* | add the item}
+model: Check if the stack is full and report an error if it is. Otherwise increment the top pointer and store the new item at the position it points to.
 
 i: Queues :: A queue is FIFO: first in, first out. enqueue adds to the rear; dequeue removes from the front. Front and rear pointers track the ends. Uses: print queues, keyboard buffers, breadth-first search.
 d: flow Rear :: enqueue here | C | B | A | Front :: dequeue here
@@ -314,7 +317,7 @@ model: Linear probing: move on to the next free position in the table and store 
 == 1.4.3 Boolean algebra
 >> Boolean logic, Karnaugh maps, laws, logic gates and truth tables, flip-flops and adders
 
-i: Boolean notation :: OCR notation: ∧ is AND (conjunction), ∨ is OR (disjunction), ¬ is NOT (negation), ⊻ is XOR, and ≡ is equivalence. A.B, A+B and Ā are also accepted.
+i: Boolean notation :: OCR notation: ∧ is AND (conjunction), ∨ is OR (disjunction), ¬ is NOT (negation), ⊻ is XOR (true when exactly one is true), and ≡ is equivalence. A.B, A+B and Ā are also accepted.
 d: grid Symbol ; Meaning | ∧ ; AND | ∨ ; OR | ¬ ; NOT | ⊻ ; XOR | ≡ ; equivalence
 mc: What is the value of ¬(A ∧ B) when A = 1 and B = 1?
 * 0
