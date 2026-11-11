@@ -1,0 +1,442 @@
+{
+ "id": "h446a-01-1-1-1-structure-and-function-of-the-proc",
+ "subject": "Computer Science (H446)",
+ "name": "1.1.1 Structure and function of the processor",
+ "description": "ALU, CU, registers, buses, fetch-decode-execute, performance, pipelining, architectures",
+ "cards": [
+  {
+   "type": "info",
+   "text": "The Arithmetic Logic Unit (ALU) carries out arithmetic (add, subtract), logical operations (AND, OR, NOT, XOR), shifts and comparisons. The Control Unit (CU) decodes instructions and sends control signals to coordinate the other components, and manages the fetch-decode-execute cycle.",
+   "title": "The ALU and Control Unit",
+   "id": "3bfe568c90"
+  },
+  {
+   "type": "question",
+   "question": "Which part of the CPU decodes instructions and sends control signals?",
+   "choices": [
+    "Control Unit",
+    "Arithmetic Logic Unit",
+    "Memory Data Register",
+    "Program Counter"
+   ],
+   "answer": "Control Unit",
+   "id": "c09656511e"
+  },
+  {
+   "type": "question",
+   "question": "Comparing two values to see which is bigger is done by the…",
+   "choices": [
+    "ALU",
+    "Control Unit",
+    "MAR",
+    "Address bus"
+   ],
+   "answer": "ALU",
+   "id": "da697491f7"
+  },
+  {
+   "type": "info",
+   "text": "PC (Program Counter): address of the next instruction. ACC (Accumulator): holds results of calculations from the ALU. MAR (Memory Address Register): address of the location to be read from or written to. MDR (Memory Data Register): the data/instruction just fetched, or about to be written. CIR (Current Instruction Register): the instruction currently being decoded/executed.",
+   "title": "The registers",
+   "id": "1428cdd9ac"
+  },
+  {
+   "type": "question",
+   "question": "Which register holds the address of the next instruction to be fetched?",
+   "choices": [
+    "PC",
+    "MAR",
+    "CIR",
+    "ACC"
+   ],
+   "answer": "PC",
+   "id": "6d10e78c3c"
+  },
+  {
+   "type": "question",
+   "question": "Which register holds the instruction currently being decoded and executed? (give the abbreviation)",
+   "answer": [
+    "CIR",
+    "current instruction register"
+   ],
+   "id": "9169acdd3d"
+  },
+  {
+   "type": "question",
+   "question": "Which register temporarily holds data or instructions that have just been fetched from memory?",
+   "choices": [
+    "MDR",
+    "MAR",
+    "PC",
+    "CIR"
+   ],
+   "answer": "MDR",
+   "id": "d69c6d3a6f"
+  },
+  {
+   "type": "written",
+   "question": "Describe the role of the MAR and the MDR.",
+   "points": [
+    {
+     "text": "MAR holds the address of the memory location being accessed",
+     "keywords": [
+      "mar address",
+      "memory address register address",
+      "address"
+     ]
+    },
+    {
+     "text": "MDR holds the data/instruction read from or to be written to memory",
+     "keywords": [
+      "mdr data",
+      "memory data register data",
+      "data being",
+      "data read",
+      "data to be written",
+      "data fetched"
+     ]
+    }
+   ],
+   "model_answer": "The MAR holds the address of the memory location that is about to be read from or written to. The MDR holds the data or instruction that has been fetched from that location, or that is about to be written to it.",
+   "id": "ca224e81e8"
+  },
+  {
+   "type": "info",
+   "text": "Data bus: carries data and instructions between the CPU and memory (two-way). Address bus: carries memory addresses from the CPU to memory (one-way); its width sets how many locations can be addressed (n lines → 2^n addresses). Control bus: carries control signals such as read/write, clock and interrupt signals (two-way). In an assembly program, an instruction like LDA 20 puts address 20 on the address bus and the value comes back on the data bus.",
+   "title": "Buses",
+   "id": "54d4af758f"
+  },
+  {
+   "type": "question",
+   "question": "Which bus is one-way (unidirectional), from the CPU to memory?",
+   "choices": [
+    "Address bus",
+    "Data bus",
+    "Control bus"
+   ],
+   "answer": "Address bus",
+   "id": "b82a36182f"
+  },
+  {
+   "type": "question",
+   "question": "An address bus has 16 lines. How many different memory locations can it address?",
+   "answer": [
+    "65536",
+    "2^16"
+   ],
+   "calculator": true,
+   "explanation": "2^16 = 65 536 addresses.",
+   "id": "415603c7be"
+  },
+  {
+   "type": "written",
+   "question": "Explain the effect of increasing the width of the address bus.",
+   "points": [
+    {
+     "text": "More bits per address / wider addresses",
+     "keywords": [
+      "more bits",
+      "more lines",
+      "more wires",
+      "larger address"
+     ]
+    },
+    {
+     "text": "So more memory locations can be addressed",
+     "keywords": [
+      "more memory",
+      "more locations",
+      "more addresses",
+      "larger memory",
+      "more ram",
+      "address more"
+     ]
+    }
+   ],
+   "model_answer": "A wider address bus means each address has more bits, so more unique addresses (2^n) are possible and more memory locations can be addressed.",
+   "id": "bc78377f2f"
+  },
+  {
+   "type": "info",
+   "text": "Fetch: the address in the PC is copied to the MAR; the PC is incremented; the address is sent along the address bus and a read signal on the control bus; the instruction at that address is sent along the data bus into the MDR; it's copied from the MDR to the CIR. Decode: the CU decodes the instruction in the CIR. Execute: the instruction is carried out (e.g. ALU does a calculation, data is loaded/stored, or the PC is changed by a branch).",
+   "title": "The fetch-decode-execute cycle",
+   "image": "images/fde_cycle.gif",
+   "id": "decca8c325"
+  },
+  {
+   "type": "question",
+   "question": "In the fetch stage, where is the address in the PC copied to first?",
+   "choices": [
+    "MAR",
+    "MDR",
+    "CIR",
+    "ACC"
+   ],
+   "answer": "MAR",
+   "id": "b1ed1ec482"
+  },
+  {
+   "type": "question",
+   "question": "In the fetch stage, the instruction is copied from the MDR into which register?",
+   "answer": [
+    "CIR",
+    "current instruction register"
+   ],
+   "id": "7dbcafb30a"
+  },
+  {
+   "type": "written",
+   "question": "Describe the fetch stage of the fetch-decode-execute cycle.",
+   "points": [
+    {
+     "text": "The contents of the PC are copied to the MAR",
+     "keywords": [
+      "pc mar",
+      "program counter mar",
+      "program counter memory address"
+     ]
+    },
+    {
+     "text": "The PC is incremented",
+     "keywords": [
+      "increment*",
+      "pc add*",
+      "pc goes up",
+      "pc increases",
+      "pc + 1"
+     ]
+    },
+    {
+     "text": "The instruction at the address in the MAR is copied/fetched into the MDR",
+     "keywords": [
+      "mdr",
+      "memory data register"
+     ]
+    },
+    {
+     "text": "The contents of the MDR are copied to the CIR",
+     "keywords": [
+      "cir",
+      "current instruction register"
+     ]
+    },
+    {
+     "text": "The address goes along the address bus / the instruction along the data bus",
+     "keywords": [
+      "address bus",
+      "data bus"
+     ]
+    }
+   ],
+   "marks": 4,
+   "model_answer": "The address in the PC is copied to the MAR and the PC is incremented. The address is sent along the address bus with a read signal on the control bus. The instruction at that location is sent along the data bus to the MDR, then copied into the CIR.",
+   "id": "699538e5fb"
+  },
+  {
+   "type": "question",
+   "question": "A branch instruction is executed. Which register's contents are changed to make the jump happen?",
+   "choices": [
+    "PC",
+    "MAR",
+    "CIR",
+    "MDR"
+   ],
+   "answer": "PC",
+   "id": "27ef5a6db3"
+  },
+  {
+   "type": "info",
+   "text": "Clock speed: number of fetch-decode-execute cycles per second (e.g. 3 GHz = 3 billion); higher = more instructions per second. Number of cores: each core can process instructions independently, so more can run at once — but only if the software can be split into parallel tasks. Cache: small, very fast memory on/near the CPU holding frequently used data and instructions, so fewer slow fetches from RAM are needed (levels L1, L2, L3).",
+   "title": "CPU performance",
+   "id": "4354392cac"
+  },
+  {
+   "type": "question",
+   "question": "Why might doubling the number of cores NOT double the performance?",
+   "choices": [
+    "Not all programs can be split into tasks that run in parallel",
+    "Cores share the same clock, so they slow each other down",
+    "Extra cores reduce the clock speed by half",
+    "Cache memory is lost when cores are added"
+   ],
+   "answer": "Not all programs can be split into tasks that run in parallel",
+   "id": "c014a3766e"
+  },
+  {
+   "type": "written",
+   "question": "Explain how cache memory improves CPU performance.",
+   "points": [
+    {
+     "text": "Cache is faster (to access) than RAM",
+     "keywords": [
+      "faster",
+      "quicker",
+      "fast"
+     ]
+    },
+    {
+     "text": "Stores frequently used data/instructions",
+     "keywords": [
+      "frequent*",
+      "often",
+      "recent*",
+      "common*",
+      "repeat*"
+     ]
+    },
+    {
+     "text": "So fewer/slower fetches from RAM are needed",
+     "keywords": [
+      "less ram",
+      "fewer",
+      "not fetch",
+      "reduce*",
+      "without accessing",
+      "instead of ram",
+      "from ram"
+     ]
+    }
+   ],
+   "model_answer": "Cache is much faster to access than RAM. It stores frequently used data and instructions close to the CPU, so they don't need to be fetched from the slower main memory as often.",
+   "id": "d397262337"
+  },
+  {
+   "type": "question",
+   "question": "A 3.2 GHz processor can carry out roughly how many fetch-decode-execute cycles per second?",
+   "choices": [
+    "3.2 billion",
+    "3.2 million",
+    "3.2 thousand",
+    "320 million"
+   ],
+   "answer": "3.2 billion",
+   "id": "9adafa888f"
+  },
+  {
+   "type": "info",
+   "text": "Pipelining overlaps the stages of different instructions: while one instruction is being executed, the next is being decoded and the one after is being fetched. This means the CPU is never idle, so more instructions are completed per second. If a branch (jump) is taken, the instructions already fetched are the wrong ones, so the pipeline is flushed and refilled.",
+   "title": "Pipelining",
+   "image": "images/pipelining.gif",
+   "id": "9af32bf9d4"
+  },
+  {
+   "type": "written",
+   "question": "Explain how pipelining improves the performance of a processor.",
+   "points": [
+    {
+     "text": "Different stages of different instructions happen at the same time",
+     "keywords": [
+      "same time",
+      "simultaneous*",
+      "overlap*",
+      "parallel",
+      "while"
+     ]
+    },
+    {
+     "text": "e.g. the next instruction is fetched while the current one is decoded/executed",
+     "keywords": [
+      "fetch* next",
+      "next instruction",
+      "while"
+     ]
+    },
+    {
+     "text": "So the processor is not idle / more instructions per second",
+     "keywords": [
+      "idle",
+      "throughput",
+      "more instructions",
+      "faster",
+      "less time",
+      "quicker"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Pipelining lets the fetch, decode and execute stages of different instructions happen at the same time — the next instruction is fetched while the current one is being executed — so the processor isn't left idle and more instructions are completed per second.",
+   "id": "784a6ce49f"
+  },
+  {
+   "type": "question",
+   "question": "What has to happen to a pipeline when a branch instruction changes the flow of a program?",
+   "choices": [
+    "It is flushed, because the instructions already fetched are no longer needed",
+    "It is paused until the cache is cleared",
+    "It runs twice as fast to catch up",
+    "Nothing, pipelines always predict branches correctly"
+   ],
+   "answer": "It is flushed, because the instructions already fetched are no longer needed",
+   "id": "f47e2f1202"
+  },
+  {
+   "type": "info",
+   "text": "Von Neumann: a single memory and a single set of buses shared by data and instructions — simpler and cheaper but data and instructions can't be fetched at the same time (the \"Von Neumann bottleneck\"). Harvard: separate memories and buses for instructions and data, so both can be fetched at once; memories can be different sizes/types; used in embedded systems and DSPs. Contemporary processors mix them, e.g. separate instruction and data caches (Harvard) with a single main memory (Von Neumann).",
+   "title": "Von Neumann, Harvard and contemporary architecture",
+   "id": "c744bfb4fc"
+  },
+  {
+   "type": "question",
+   "question": "Which architecture uses separate memories and buses for data and instructions?",
+   "choices": [
+    "Harvard",
+    "Von Neumann",
+    "CISC",
+    "RISC"
+   ],
+   "answer": "Harvard",
+   "id": "9c0e322985"
+  },
+  {
+   "type": "written",
+   "question": "Give two advantages of the Harvard architecture over the Von Neumann architecture.",
+   "points": [
+    {
+     "text": "Instructions and data can be fetched at the same time / in parallel",
+     "keywords": [
+      "same time",
+      "simultaneous*",
+      "parallel",
+      "both at once",
+      "concurrent*"
+     ]
+    },
+    {
+     "text": "The two memories can be different sizes/types/word lengths (e.g. instructions in ROM)",
+     "keywords": [
+      "different size*",
+      "different type*",
+      "different word",
+      "rom",
+      "optimis*",
+      "own size"
+     ]
+    },
+    {
+     "text": "Avoids the bottleneck of a shared bus / faster",
+     "keywords": [
+      "bottleneck",
+      "faster",
+      "quicker",
+      "performance"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Instructions and data can be fetched at the same time, so it's faster with no shared-bus bottleneck; and the instruction and data memories can be different sizes or types, e.g. program in ROM and data in RAM.",
+   "id": "3c42d30b10"
+  },
+  {
+   "type": "question",
+   "question": "Most modern CPUs have separate instruction and data caches but one main memory. This is…",
+   "choices": [
+    "A mix of Harvard and Von Neumann ideas",
+    "Pure Von Neumann",
+    "Pure Harvard",
+    "A RISC-only design"
+   ],
+   "answer": "A mix of Harvard and Von Neumann ideas",
+   "id": "d2415bd1b4"
+  }
+ ]
+}

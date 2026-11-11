@@ -1,0 +1,268 @@
+{
+ "id": "h446b-03-1-4-3-boolean-algebra",
+ "subject": "Computer Science (H446)",
+ "name": "1.4.3 Boolean algebra",
+ "description": "Boolean logic, Karnaugh maps, laws, logic gates and truth tables, flip-flops and adders",
+ "cards": [
+  {
+   "type": "info",
+   "text": "OCR notation: ∧ means AND (conjunction), ∨ means OR (disjunction), ¬ means NOT (negation), ⊻ means XOR (exclusive or), ≡ means equivalence. Alternatives like A.B, A+B, Ā or ~A are accepted. Problems can be written as Boolean expressions, e.g. \"the alarm sounds if the door is open and the system is armed, or the panic button is pressed\": (D ∧ S) ∨ P.",
+   "title": "Boolean logic",
+   "id": "47b57287ba"
+  },
+  {
+   "type": "question",
+   "question": "What is the value of ¬(A ∧ B) when A = 1 and B = 1?",
+   "choices": [
+    "0",
+    "1"
+   ],
+   "answer": "0",
+   "id": "11d7c490fa"
+  },
+  {
+   "type": "question",
+   "question": "A ⊻ B is true when…",
+   "choices": [
+    "Exactly one of A and B is true",
+    "Both A and B are true",
+    "Neither A nor B is true",
+    "At least one of A and B is false"
+   ],
+   "answer": "Exactly one of A and B is true",
+   "id": "3cbc8f8b90"
+  },
+  {
+   "type": "info",
+   "text": "AND gate: output 1 only if both inputs are 1. OR: 1 if at least one input is 1. NOT: inverts the input. XOR: 1 if the inputs are different. A truth table lists every combination of inputs and the output; with n inputs there are 2^n rows. You can draw a logic circuit from an expression and write the expression from a circuit.",
+   "title": "Logic gates and truth tables",
+   "image": "images/logic_gates.gif",
+   "id": "bcbd08539a"
+  },
+  {
+   "type": "question",
+   "question": "How many rows does a truth table with 3 inputs have?",
+   "answer": [
+    "8"
+   ],
+   "id": "4838c5e6ec"
+  },
+  {
+   "type": "question",
+   "question": "Which gate outputs 1 only when its two inputs are different?",
+   "choices": [
+    "XOR",
+    "AND",
+    "OR",
+    "NOT"
+   ],
+   "answer": "XOR",
+   "id": "1e39506419"
+  },
+  {
+   "type": "info",
+   "text": "De Morgan's: ¬(A ∧ B) ≡ ¬A ∨ ¬B and ¬(A ∨ B) ≡ ¬A ∧ ¬B (\"break the line, change the sign\"). Distribution: A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C), and A ∨ (B ∧ C) ≡ (A ∨ B) ∧ (A ∨ C). Association: (A ∧ B) ∧ C ≡ A ∧ (B ∧ C) (and the same for ∨). Commutation: A ∧ B ≡ B ∧ A. Double negation: ¬¬A ≡ A. Also useful: A ∧ ¬A = 0, A ∨ ¬A = 1, A ∨ (A ∧ B) ≡ A.",
+   "title": "Boolean laws",
+   "id": "0a47f4aa48"
+  },
+  {
+   "type": "question",
+   "question": "Using De Morgan's law, ¬(A ∨ B) is equivalent to…",
+   "choices": [
+    "¬A ∧ ¬B",
+    "¬A ∨ ¬B",
+    "A ∧ B",
+    "¬A ∨ B"
+   ],
+   "answer": "¬A ∧ ¬B",
+   "id": "938a262547"
+  },
+  {
+   "type": "question",
+   "question": "Simplify A ∨ (A ∧ B).",
+   "choices": [
+    "A",
+    "B",
+    "A ∧ B",
+    "A ∨ B"
+   ],
+   "answer": "A",
+   "id": "6d9b1d4497"
+  },
+  {
+   "type": "question",
+   "question": "Which law says A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)?",
+   "choices": [
+    "Distribution",
+    "Association",
+    "Commutation",
+    "De Morgan's"
+   ],
+   "answer": "Distribution",
+   "id": "c0e8f4653f"
+  },
+  {
+   "type": "question",
+   "question": "Simplify ¬¬A ∧ (B ∨ ¬B).",
+   "choices": [
+    "A",
+    "B",
+    "0",
+    "1"
+   ],
+   "answer": "A",
+   "id": "7a889c19fb"
+  },
+  {
+   "type": "info",
+   "text": "A Karnaugh map is a grid of output values, with rows and columns labelled in Gray code (00, 01, 11, 10) so only one variable changes between neighbouring cells. Group the 1s in rectangles whose sizes are powers of 2 (1, 2, 4, 8), as large as possible; groups can wrap around the edges and overlap. Each group gives one term, keeping only the variables that don't change within it; OR the terms together for the simplified expression.",
+   "title": "Karnaugh maps",
+   "image": "images/kmap.gif",
+   "id": "6cee974326"
+  },
+  {
+   "type": "question",
+   "question": "Why are Karnaugh map rows and columns ordered 00, 01, 11, 10?",
+   "choices": [
+    "So only one variable changes between neighbouring cells",
+    "Because that's counting order in binary",
+    "To make the map symmetrical",
+    "So that groups can't wrap around"
+   ],
+   "answer": "So only one variable changes between neighbouring cells",
+   "id": "194d5ad4b8"
+  },
+  {
+   "type": "question",
+   "question": "Which group sizes are allowed in a Karnaugh map?",
+   "choices": [
+    "1, 2, 4 or 8 cells",
+    "Any number of cells",
+    "Only 2 or 4 cells",
+    "3, 6 or 9 cells"
+   ],
+   "answer": "1, 2, 4 or 8 cells",
+   "id": "70ea10f62f"
+  },
+  {
+   "type": "written",
+   "question": "Explain how a group in a Karnaugh map is turned into a term of the simplified expression.",
+   "points": [
+    {
+     "text": "Find which variables stay the same / don't change in the group",
+     "keywords": [
+      "same",
+      "don't change",
+      "do not change",
+      "constant",
+      "unchanged",
+      "stay*"
+     ]
+    },
+    {
+     "text": "Keep those variables (NOT form if 0) and AND them together; variables that change are dropped",
+     "keywords": [
+      "and*",
+      "drop*",
+      "remov*",
+      "eliminat*",
+      "ignor*",
+      "left out",
+      "not includ*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Look at which variables stay the same across every cell in the group. Those variables (negated if their value is 0) are ANDed together to make the term; variables that change within the group are dropped.",
+   "id": "9dacfeb4ac"
+  },
+  {
+   "type": "info",
+   "text": "A D-type flip-flop stores one bit. It has a data input (D) and a clock input. On the rising edge of the clock (when it changes from 0 to 1), the output Q takes the value of D, and it holds that value until the next rising edge, whatever D does in between. Flip-flops are used to build registers and memory, and as counters.",
+   "title": "D-type flip-flops",
+   "id": "4380f8d2ab"
+  },
+  {
+   "type": "question",
+   "question": "When does the output Q of a D-type flip-flop change?",
+   "choices": [
+    "On the rising edge of the clock, Q takes the value of D",
+    "Whenever D changes",
+    "On every falling edge, Q becomes NOT D",
+    "Only when the power is turned on"
+   ],
+   "answer": "On the rising edge of the clock, Q takes the value of D",
+   "id": "1326b0d846"
+  },
+  {
+   "type": "written",
+   "question": "Explain how a D-type flip-flop can be used as memory.",
+   "points": [
+    {
+     "text": "It stores/holds one bit",
+     "keywords": [
+      "store*",
+      "hold*",
+      "one bit",
+      "single bit",
+      "remember*"
+     ]
+    },
+    {
+     "text": "Q only changes to D on the clock's rising edge and keeps its value until the next one, regardless of D",
+     "keywords": [
+      "rising edge",
+      "clock",
+      "until",
+      "regardless",
+      "keeps"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "It holds a single bit: on the rising edge of the clock Q takes the value of D, then keeps that value until the next rising edge however D changes, so it remembers it.",
+   "id": "a028e5336f"
+  },
+  {
+   "type": "info",
+   "text": "A half adder adds two bits A and B, giving Sum = A ⊻ B (XOR) and Carry = A ∧ B (AND). It can't take a carry in. A full adder adds three bits (A, B and a carry in), giving a sum and a carry out; it can be built from two half adders and an OR gate. Full adders are chained, each carry out feeding the next carry in, to add multi-bit numbers.",
+   "title": "Half adders and full adders",
+   "image": "images/adders.gif",
+   "id": "4c0fb68217"
+  },
+  {
+   "type": "question",
+   "question": "In a half adder, which gate produces the carry?",
+   "choices": [
+    "AND",
+    "XOR",
+    "OR",
+    "NOT"
+   ],
+   "answer": "AND",
+   "id": "b8bc4c2756"
+  },
+  {
+   "type": "question",
+   "question": "Why is a full adder needed to add multi-bit numbers?",
+   "choices": [
+    "It can accept a carry in from the previous column",
+    "It is faster than a half adder",
+    "It doesn't need any carry",
+    "A half adder can't add two bits"
+   ],
+   "answer": "It can accept a carry in from the previous column",
+   "id": "cfe1ad3554"
+  },
+  {
+   "type": "question",
+   "question": "A full adder has inputs A = 1, B = 1, carry in = 1. What are the sum and carry out? (sum then carry, e.g. 0,1)",
+   "answer": [
+    "1,1",
+    "1 1",
+    "11"
+   ],
+   "id": "cdcd707f80"
+  }
+ ]
+}

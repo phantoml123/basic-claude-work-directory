@@ -103,6 +103,12 @@ class Settings(private val prefs: SharedPreferences) {
         }
     }
 
+    fun statsSnapshot(): IntArray = intArrayOf(answered, correct, streak, bestStreak)
+
+    fun restoreStats(stats: IntArray) = edit {
+        putInt("answered", stats[0]); putInt("correct", stats[1]); putInt("streak", stats[2]); putInt("bestStreak", stats[3])
+    }
+
     fun resetStats() = edit {
         remove("answered"); remove("correct"); remove("streak"); remove("bestStreak")
         remove("lastShownId"); remove("pendingId")

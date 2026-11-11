@@ -14,9 +14,13 @@ class PackFormatException(message: String) : Exception(message)
  *   "cards": [
  *     { "type": "info", "title": "optional", "text": "..." },
  *     { "type": "question", "question": "...", "choices": ["A", "B"], "answer": 0, "explanation": "optional" },
- *     { "type": "question", "question": "...", "answer": "mitochondria", "also_accept": ["mitochondrion"] }
+ *     { "type": "question", "question": "...", "answer": "mitochondria", "also_accept": ["mitochondrion"] },
+ *     { "type": "question", "question": "g on Earth in m s^-2?", "answer": "9.81", "tolerance": "2%" },
+ *     { "type": "written", "question": "Explain ...", "marks": 2, "model_answer": "...",
+ *       "points": [ { "text": "mark scheme point", "keywords": ["phrase", "other wording", "prefix*"] } ] }
  *   ]
  * }
+ * Optional "subject" groups packs (topics) under one subject on the home screen.
  */
 object PackParser {
 
@@ -66,6 +70,7 @@ object PackParser {
             description = root.optString("description").trim(),
             cards = cards,
             builtIn = builtIn,
+            subject = root.optString("subject").trim(),
         )
     }
 
@@ -81,7 +86,11 @@ object PackParser {
         val image = imagePath(obj, where, imageRoot)
         val type = obj.optString("type").trim().lowercase().ifEmpty {
             // Be forgiving: guess the type from the fields that are present.
-            if (obj.has("question") || obj.has("answer")) "question" else "info"
+            when {
+                obj.has("points") -> "written"
+                obj.has("question") || obj.has("answer") -> "question"
+                else -> "info"
+            }
         }
         return when (type) {
             "info", "fact", "note" -> {
@@ -121,7 +130,10 @@ object PackParser {
                             "$where: \"answer\" must be the position of the right choice (0 = first) or exactly match one of the choices."
                         )
                     }
-                    QuestionCard(id, packId, prompt, choices, correct, emptyList(), explanation, strict, infoId, image)
+                    QuestionCard(
+                        id, packId, prompt, choices, correct, emptyList(), explanation, strict, infoId, image,
+                        calculator = obj.optBoolean("calculator", false),
+                    )
                 } else {
                     val accepted = buildList {
                         when (answer) {
@@ -131,12 +143,72 @@ object PackParser {
                         addAll(stringList(obj.optJSONArray("also_accept")))
                     }.filter { it.isNotEmpty() }.distinct()
                     if (accepted.isEmpty()) throw PackFormatException("$where (\"$prompt\") has an empty \"answer\".")
-                    QuestionCard(id, packId, prompt, emptyList(), -1, accepted, explanation, strict, infoId, image)
+                    QuestionCard(
+                        id, packId, prompt, emptyList(), -1, accepted, explanation, strict, infoId, image,
+                        tolerance = tolerance(obj, where),
+                        calculator = obj.optBoolean("calculator", false),
+                    )
                 }
             }
 
-            else -> throw PackFormatException("$where has unknown type \"$type\" (use \"info\" or \"question\").")
+            "written", "long", "text" -> {
+                val prompt = (obj.optString("question").ifBlank { obj.optString("prompt") }).trim().ifEmpty {
+                    throw PackFormatException("$where needs a \"question\".")
+                }
+                val pointsJson = obj.optJSONArray("points")
+                    ?: throw PackFormatException("$where (written) needs a \"points\" list: the mark scheme.")
+                val points = (0 until pointsJson.length()).map { k ->
+                    val pt = pointsJson.optJSONObject(k)
+                        ?: throw PackFormatException("$where: mark point ${k + 1} must be { \"text\": ..., \"keywords\": [...] }.")
+                    val text = pt.optString("text").trim().ifEmpty {
+                        throw PackFormatException("$where: mark point ${k + 1} needs \"text\".")
+                    }
+                    val keywords = stringList(pt.optJSONArray("keywords"))
+                    if (keywords.isEmpty()) throw PackFormatException("$where: mark point ${k + 1} needs some \"keywords\".")
+                    MarkPoint(text, keywords)
+                }
+                if (points.isEmpty()) throw PackFormatException("$where (written) has no mark points.")
+                val marks = obj.optInt("marks", points.size)
+                if (marks !in 1..points.size) {
+                    throw PackFormatException("$where: \"marks\" must be between 1 and the number of points (${points.size}).")
+                }
+                val about = obj.optString("about").trim()
+                QuestionCard(
+                    id = cardId(obj, packId, "w:$prompt", usedIds),
+                    packId = packId,
+                    prompt = prompt,
+                    choices = emptyList(),
+                    correctChoice = -1,
+                    accepted = emptyList(),
+                    explanation = obj.optString("explanation").trim().ifEmpty { null },
+                    strict = false,
+                    infoId = if (about.isNotEmpty()) "$packId/$about" else lastInfoId,
+                    image = image,
+                    points = points,
+                    marks = marks,
+                    modelAnswer = obj.optString("model_answer").trim().ifEmpty { null },
+                    calculator = obj.optBoolean("calculator", false),
+                )
+            }
+
+            else -> throw PackFormatException("$where has unknown type \"$type\" (use \"info\", \"question\" or \"written\").")
         }
+    }
+
+    /** "tolerance": 0.02, "2%" or "2 %" → 0.02 (relative error allowed for numeric answers). */
+    private fun tolerance(obj: JSONObject, where: String): Double {
+        val raw = obj.opt("tolerance") ?: return 0.0
+        val value = when (raw) {
+            is Number -> raw.toDouble()
+            else -> {
+                val t = raw.toString().trim()
+                if (t.endsWith("%")) t.removeSuffix("%").trim().toDoubleOrNull()?.div(100) else t.toDoubleOrNull()
+            }
+        }
+        if (value == null || value < 0 || value >= 1) {
+            throw PackFormatException("$where: \"tolerance\" should be like 0.02 or \"2%\".")
+        }
+        return value
     }
 
     /** A relative path inside the pack ("images/cell.gif"); never allowed to point outside it. */

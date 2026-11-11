@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import com.scrollrevise.app.data.Card
 import com.scrollrevise.app.data.CardFrequency
+import com.scrollrevise.app.data.CardProgress
 import com.scrollrevise.app.data.ContentRepository
 import com.scrollrevise.app.data.InfoCard
 import com.scrollrevise.app.data.Leitner
@@ -42,10 +43,24 @@ class AppGraph private constructor(context: Context) {
 
     fun findCard(id: String): Card? = content.allPacks().asSequence().flatMap { it.cards }.firstOrNull { it.id == id }
 
+    /** What things looked like just before the last answer, so it can be re-marked. */
+    private class Undo(val cardId: String, val progress: CardProgress, val stats: IntArray, val pendingId: String?, val at: Long)
+    private var lastUndo: Undo? = null
+
     fun recordAnswer(card: QuestionCard, correct: Boolean, now: Long = System.currentTimeMillis()) {
+        lastUndo = Undo(card.id, progress[card.id], settings.statsSnapshot(), settings.pendingId, now)
         progress.update(card.id) { Leitner.answered(it, correct, now) }
         settings.recordAnswer(correct)
         if (settings.pendingId == card.id) settings.pendingId = null
+    }
+
+    /** Change the result of the answer just given (e.g. you gave yourself a mark the auto-marker missed). */
+    fun regrade(card: QuestionCard, correct: Boolean) {
+        val undo = lastUndo?.takeIf { it.cardId == card.id } ?: return
+        progress.update(card.id) { undo.progress }
+        settings.restoreStats(undo.stats)
+        settings.pendingId = undo.pendingId
+        recordAnswer(card, correct, undo.at)
     }
 
     /** Called by the watcher for each new Short. Returns true when it's time for a card. */

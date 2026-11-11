@@ -1,0 +1,448 @@
+@subject Computer Science (H446)
+@id h446b
+
+== 1.4.1 Data types
+>> Primitive types, binary, sign and magnitude, two's complement, hex, floating point, bitwise operations, character sets
+
+i: Primitive data types :: Integer: whole numbers (e.g. 42, −7). Real/floating point: numbers with a fractional part (3.14). Character: a single letter, digit or symbol ('A'). String: a sequence of characters ("Hello"). Boolean: True or False. Choosing the right type saves memory and stops invalid operations.
+mc: Which data type is best for storing whether a user is logged in?
+* Boolean
+- String
+- Integer
+- Real
+mc: Which data type should store a phone number like 07700900123?
+* String
+- Integer
+- Real
+- Boolean
+x: It's not used in calculations and the leading 0 would be lost as an integer.
+
+i: Positive integers in binary :: Binary uses place values that double each time: 128, 64, 32, 16, 8, 4, 2, 1 for 8 bits. To convert denary to binary, subtract the largest place values that fit. To convert binary to denary, add the place values with a 1. 8 bits (a byte) hold 0–255; n bits hold 0 to 2^n − 1.
+q: Convert 01101011 from binary to denary.
+= 107
+q: Convert 200 from denary to 8-bit binary.
+= 11001000
+q: What is the largest number that can be stored in 10 bits (unsigned)?
+= 1023
+calc
+
+i: Sign and magnitude :: In sign and magnitude, the most significant bit is the sign (0 = positive, 1 = negative) and the other bits are the size of the number. In 8 bits: +5 = 00000101, −5 = 10000101. Range −127 to +127. Drawbacks: two representations of zero (00000000 and 10000000) and normal binary addition doesn't work.
+q: Write −12 in 8-bit sign and magnitude.
+= 10001100
+mc: Which is a drawback of sign and magnitude?
+* It has two representations of zero, and binary addition doesn't work directly
+- It can't represent negative numbers
+- It needs 16 bits for any negative number
+- The most significant bit has a value of −128
+
+i: Two's complement :: In two's complement the most significant bit has a negative place value (−128 in 8 bits). To make a negative number: write the positive binary, flip all the bits, add 1 (or: copy from the right up to and including the first 1, then flip the rest). 8-bit range: −128 to +127, with only one zero. Normal binary addition works, and subtraction is done by adding the negative.
+q: Write −20 in 8-bit two's complement.
+= 11101100
+q: What denary value is 10110100 in 8-bit two's complement?
+= -76
+x: −128 + 32 + 16 + 4 = −76.
+mc: What is the range of an 8-bit two's complement number?
+* −128 to +127
+- −127 to +127
+- 0 to 255
+- −255 to +255
+
+i: Adding and subtracting binary integers :: Add column by column from the right: 0+0=0, 0+1=1, 1+1=0 carry 1, 1+1+1=1 carry 1. If the result needs more bits than are available, there's an overflow. To subtract in two's complement, add the two's complement (negative) of the second number and ignore any carry out of the most significant bit.
+q: Add the 8-bit binary numbers 01011010 + 00101111. Give the 8-bit result.
+= 10001001
+mc: Adding two positive 8-bit two's complement numbers gives a result starting with 1. This shows…
+* An overflow has occurred
+- The answer is correct and negative
+- An underflow has occurred
+- The numbers were in sign and magnitude
+q: Work out 00011001 − 00001110 in binary (8-bit result).
+= 00001011
+= 1011
+x: 25 − 14 = 11 = 00001011.
+
+i: Hexadecimal :: Hexadecimal is base 16, using 0–9 then A–F (10–15). Each hex digit represents exactly 4 bits (a nibble), so it's a short, easy-to-read way of writing binary, e.g. colour codes (#FF0000) and memory addresses, with less chance of errors than long binary strings.
+q: Convert 3C from hexadecimal to denary.
+= 60
+q: Convert 10110111 from binary to hexadecimal.
+= B7
+x: 1011 = B, 0111 = 7.
+q: Convert 250 from denary to hexadecimal.
+= FA
+w: Explain why hexadecimal is often used instead of binary.
++ It's shorter / more compact {short* | fewer digits | compact | less digits | concise}
++ Easier for humans to read/remember, so fewer mistakes {easier | read* | remember | mistake* | error*}
++ Converts easily to binary (one hex digit = 4 bits) {4 bits | four bits | nibble | convert* easily | easy to convert}
+marks: 2
+model: Hex is much shorter than binary, so it's easier for people to read and remember with fewer mistakes, and it converts easily because each hex digit is exactly 4 bits.
+
+i: Converting between binary, hex and denary :: Binary → hex: split into groups of 4 bits from the right and convert each. Hex → binary: write each digit as 4 bits. Hex → denary: first digit × 16 + second digit (e.g. 2F = 2 × 16 + 15 = 47). Denary → hex: divide by 16 for the first digit, the remainder is the second (or go via binary).
+q: Convert the hexadecimal number 2F to binary (8 bits).
+= 00101111
+= 101111
+q: Convert 47 from denary to hexadecimal.
+= 2F
+
+i: Floating point representation and normalisation :: A floating point number has a mantissa (the significant digits, with an implied binary point after the first bit) and an exponent (how far to move the point), both in two's complement. Value = mantissa × 2^exponent. Normalised means the mantissa starts 01 (positive) or 10 (negative), giving the maximum precision for the bits available and one unique representation for each number. Bigger mantissa = more precision; bigger exponent = larger range.
+mc: A normalised positive floating point mantissa always begins with…
+* 0.1
+- 1.0
+- 0.0
+- 1.1
+mc: Increasing the number of bits in the exponent (keeping the total the same) gives…
+* A larger range but less precision
+- More precision but a smaller range
+- More precision and a larger range
+- No change
+q: Mantissa 0.1100000, exponent 0011 (both two's complement). What is the denary value?
+= 6
+x: Move the point 3 places right: 0110.0000 = 6.
+q: Mantissa 0.1010000, exponent 1111. What is the denary value?
+= 0.3125
+x: Exponent −1: 0.01010000 = 0.25 + 0.0625.
+w: Explain why floating point numbers are normalised.
++ To give the maximum precision for the bits available {precision | precise | accura*}
++ So each number has only one (unique) representation {unique | one way | only one | single representation | one representation}
+marks: 2
+model: Normalising uses all the mantissa bits for significant digits, giving the maximum precision for the number of bits, and ensures every number has exactly one representation.
+
+i: Floating point arithmetic :: To add or subtract floating point numbers: make the exponents the same (shift the mantissa of the smaller number right and increase its exponent), add or subtract the mantissas, then normalise the result (shift the mantissa left until it starts 01 or 10, decreasing the exponent to match).
+mc: What must be done first when adding two floating point numbers?
+* Make the exponents equal
+- Add the exponents
+- Normalise both mantissas to start with 1
+- Multiply the mantissas
+mc: What is the final step after adding the mantissas?
+* Normalise the result
+- Make the exponents equal
+- Flip the bits
+- Add 1 to the exponent
+
+i: Bitwise manipulation and masks :: Logical shift left moves bits left, filling with 0s: each place multiplies by 2. Logical shift right moves bits right: each place divides by 2 (integer division). Masks combine a value with a pattern using bitwise operators: AND with a mask clears bits (0 in mask) and checks bits (1 in mask); OR sets bits to 1 (1 in mask); XOR flips/toggles bits (1 in mask).
+q: Shift 00010110 two places to the left. Give the 8-bit result.
+= 01011000
+mc: Which bitwise operation would you use to set the last bit of a byte to 1 without changing the other bits?
+* OR with 00000001
+- AND with 00000001
+- AND with 11111110
+- XOR with 11111111
+q: What is 10110110 AND 00001111?
+= 00000110
+= 110
+q: What is 10110110 XOR 11111111?
+= 01001001
+= 1001001
+mc: A logical shift right by 1 place has what effect on an unsigned number?
+* Divides it by 2 (ignoring any remainder)
+- Multiplies it by 2
+- Makes it negative
+- Has no effect
+
+i: Character sets: ASCII and Unicode :: A character set maps each character to a binary code. ASCII uses 7 bits (128 characters; extended ASCII 8 bits, 256) — enough for English letters, digits and symbols. Unicode uses up to 32 bits (variable-length UTF-8/UTF-16), so it can represent over a million characters, covering all the world's languages and emoji. Unicode's first 128 codes are the same as ASCII. Drawback: Unicode text can take more storage.
+mc: Why was Unicode introduced?
+* ASCII couldn't represent the characters of all the world's languages
+- ASCII used too much memory
+- ASCII couldn't store numbers
+- Unicode is faster to process
+q: How many characters can standard 7-bit ASCII represent?
+= 128
+
+== 1.4.2 Data structures
+>> Arrays, records, lists, tuples, linked lists, graphs, stacks, queues, trees, BSTs, hash tables
+
+i: Arrays, records, lists and tuples :: Array: a fixed-size collection of items of the same data type, accessed by index (0-based in OCR pseudocode); can be 1D, 2D (board[x,y]) or 3D. Record: a collection of related fields of different types (e.g. a student's name, age, form). List: an ordered collection that can grow/shrink and hold different types. Tuple: an ordered collection that is immutable — it can't be changed once created.
+mc: Which data structure is immutable?
+* Tuple
+- List
+- Array
+- Record
+mc: Which is best for storing a 9×9 sudoku grid?
+* A 2D array
+- A tuple of tuples that can be changed
+- A queue
+- A stack
+q: In OCR pseudocode, array names[5] is declared. What is the index of the last element?
+= 4
+
+i: Linked lists :: A linked list is a dynamic structure of nodes; each node holds data and a pointer to the next node. A start pointer shows the first node, and the last node points to null. Adding or removing items just changes pointers (no shifting of data), but items can't be accessed directly by index — you have to follow the pointers from the start. A free list tracks unused nodes.
+w: Describe how an item is removed from a linked list.
++ Traverse/follow pointers from the start to find the item {traverse | follow* | start* | search* | find*}
++ Change the pointer of the previous node to point to the node after the removed one {previous | pointer | point* to the next | bypass | skip*}
++ The removed node is added to the free list / memory freed {free}
+marks: 2
+model: Follow the pointers from the start to find the node. Change the previous node's pointer so it points to the node after the one being removed, and add the removed node to the free list.
+mc: What is a disadvantage of a linked list compared with an array?
+* Items can't be accessed directly by index; you must follow pointers
+- Its size is fixed
+- Adding an item means shifting all the others
+- It can only store numbers
+
+i: Graphs :: A graph is a set of nodes (vertices) connected by edges (arcs). Directed graphs have edges with a direction; undirected graphs don't. Weighted graphs have values (e.g. distance) on edges. Graphs model networks like roads or social connections. Stored as an adjacency matrix (a 2D grid — quick to check an edge, but wastes space if few edges) or an adjacency list (each node lists its neighbours — space-efficient for sparse graphs).
+mc: Which storage method is better for a graph with many nodes but few edges?
+* Adjacency list
+- Adjacency matrix
+- A stack
+- A tuple
+mc: A graph in which edges only go one way is…
+* Directed
+- Undirected
+- Weighted
+- Complete
+
+i: Stacks :: A stack is LIFO (last in, first out). push adds an item to the top; pop removes the top item; peek looks at the top without removing it. A pointer tracks the top. Popping an empty stack is underflow; pushing onto a full stack is overflow. Uses: undo, storing return addresses/registers for subroutine calls and interrupts, backtracking, reversing.
+img: stack_queue.gif
+mc: Which data structure is used to store return addresses when subroutines are called?
+* Stack
+- Queue
+- Tree
+- Hash table
+q: Push 3, push 7, push 2, pop, push 9, pop, pop. What value is now on top of the stack?
+= 3
+w: Describe the steps to push an item onto a stack implemented with an array.
+marks: 3
++ Check whether the stack is full (overflow) {full | overflow}
++ Increment the top pointer {increment* | add 1 | top pointer | pointer +}
++ Insert the item at the position given by the top pointer {insert* | put | store* | place* | add the item}
+model: Check if the stack is full and report an error if it is. Otherwise increment the top pointer and store the new item at the position it points to.
+
+i: Queues :: A queue is FIFO (first in, first out). enqueue adds to the back (rear); dequeue removes from the front. Front and rear pointers track the ends. In a linear queue array the space at the front is wasted as items leave; a circular queue wraps the rear pointer back to the start (using MOD) so space is reused. Uses: print queues, keyboard buffers, scheduling, breadth-first search.
+mc: Why is a circular queue used instead of a linear queue in an array?
+* It reuses the spaces freed at the front
+- It allows items to be removed from both ends
+- It makes the queue LIFO
+- It doesn't need pointers
+q: Enqueue A, enqueue B, enqueue C, dequeue, enqueue D, dequeue. Which item is now at the front?
+= C
+
+i: Trees and binary search trees :: A tree is a connected graph with no cycles: a root node, branches, and leaf nodes with no children. A binary tree has at most two children per node. In a binary search tree, for every node, values in the left subtree are smaller and values in the right subtree are larger, so searching can discard half the remaining tree each step. To add an item, compare from the root, going left if smaller and right if larger, until an empty place is found.
+mc: In a binary search tree, where are values smaller than a node stored?
+* In its left subtree
+- In its right subtree
+- In the parent node
+- Anywhere in the tree
+w: Describe how to add the value 15 to a binary search tree.
+marks: 3
++ Start at the root and compare 15 with the node {root | start* at the top | compare*}
++ Go left if 15 is smaller, right if it is larger {left | right}
++ Repeat until an empty position is reached, and add it as a new leaf node there {empty | null | leaf | no child* | free space | repeat*}
+model: Start at the root and compare 15 with it: go left if 15 is smaller and right if larger. Repeat at each node until you reach an empty position, and insert 15 there as a new leaf.
+
+i: Hash tables :: A hash table stores data at a position calculated by a hash function from its key (e.g. key MOD table size), so items can be found almost instantly without searching. A collision happens when two keys hash to the same position; it's handled by e.g. putting the item in the next free slot (linear probing) or chaining items in a linked list at that position. A good hash function spreads items evenly and is quick to calculate.
+mc: What is a collision in a hash table?
+* Two keys produce the same hash value
+- The table is full
+- A key has no hash value
+- Two tables share a key
+q: A hash function is key MOD 10. Which position does key 4357 go to?
+= 7
+w: Describe one way of dealing with a collision in a hash table.
++ Linear probing: put the item in the next free position {next free | next available | next empty | next position | linear prob* | next slot}
++ Chaining: store a linked list/overflow list at that position {chain* | linked list | list at | overflow}
+marks: 1
+model: Linear probing: move on to the next free position in the table and store the item there. (Or chaining: keep a linked list of all items that hash to the same position.)
+
+== 1.4.3 Boolean algebra
+>> Boolean logic, Karnaugh maps, laws, logic gates and truth tables, flip-flops and adders
+
+i: Boolean logic :: OCR notation: ∧ means AND (conjunction), ∨ means OR (disjunction), ¬ means NOT (negation), ⊻ means XOR (exclusive or), ≡ means equivalence. Alternatives like A.B, A+B, Ā or ~A are accepted. Problems can be written as Boolean expressions, e.g. "the alarm sounds if the door is open and the system is armed, or the panic button is pressed": (D ∧ S) ∨ P.
+mc: What is the value of ¬(A ∧ B) when A = 1 and B = 1?
+* 0
+- 1
+mc: A ⊻ B is true when…
+* Exactly one of A and B is true
+- Both A and B are true
+- Neither A nor B is true
+- At least one of A and B is false
+
+i: Logic gates and truth tables :: AND gate: output 1 only if both inputs are 1. OR: 1 if at least one input is 1. NOT: inverts the input. XOR: 1 if the inputs are different. A truth table lists every combination of inputs and the output; with n inputs there are 2^n rows. You can draw a logic circuit from an expression and write the expression from a circuit.
+img: logic_gates.gif
+q: How many rows does a truth table with 3 inputs have?
+= 8
+mc: Which gate outputs 1 only when its two inputs are different?
+* XOR
+- AND
+- OR
+- NOT
+
+i: Boolean laws :: De Morgan's: ¬(A ∧ B) ≡ ¬A ∨ ¬B and ¬(A ∨ B) ≡ ¬A ∧ ¬B ("break the line, change the sign"). Distribution: A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C), and A ∨ (B ∧ C) ≡ (A ∨ B) ∧ (A ∨ C). Association: (A ∧ B) ∧ C ≡ A ∧ (B ∧ C) (and the same for ∨). Commutation: A ∧ B ≡ B ∧ A. Double negation: ¬¬A ≡ A. Also useful: A ∧ ¬A = 0, A ∨ ¬A = 1, A ∨ (A ∧ B) ≡ A.
+mc: Using De Morgan's law, ¬(A ∨ B) is equivalent to…
+* ¬A ∧ ¬B
+- ¬A ∨ ¬B
+- A ∧ B
+- ¬A ∨ B
+mc: Simplify A ∨ (A ∧ B).
+* A
+- B
+- A ∧ B
+- A ∨ B
+mc: Which law says A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)?
+* Distribution
+- Association
+- Commutation
+- De Morgan's
+mc: Simplify ¬¬A ∧ (B ∨ ¬B).
+* A
+- B
+- 0
+- 1
+
+i: Karnaugh maps :: A Karnaugh map is a grid of output values, with rows and columns labelled in Gray code (00, 01, 11, 10) so only one variable changes between neighbouring cells. Group the 1s in rectangles whose sizes are powers of 2 (1, 2, 4, 8), as large as possible; groups can wrap around the edges and overlap. Each group gives one term, keeping only the variables that don't change within it; OR the terms together for the simplified expression.
+img: kmap.gif
+mc: Why are Karnaugh map rows and columns ordered 00, 01, 11, 10?
+* So only one variable changes between neighbouring cells
+- Because that's counting order in binary
+- To make the map symmetrical
+- So that groups can't wrap around
+mc: Which group sizes are allowed in a Karnaugh map?
+* 1, 2, 4 or 8 cells
+- Any number of cells
+- Only 2 or 4 cells
+- 3, 6 or 9 cells
+w: Explain how a group in a Karnaugh map is turned into a term of the simplified expression.
++ Find which variables stay the same / don't change in the group {same | don't change | do not change | constant | unchanged | stay*}
++ Keep those variables (NOT form if 0) and AND them together; variables that change are dropped {and* | drop* | remov* | eliminat* | ignor* | left out | not includ*}
+marks: 2
+model: Look at which variables stay the same across every cell in the group. Those variables (negated if their value is 0) are ANDed together to make the term; variables that change within the group are dropped.
+
+i: D-type flip-flops :: A D-type flip-flop stores one bit. It has a data input (D) and a clock input. On the rising edge of the clock (when it changes from 0 to 1), the output Q takes the value of D, and it holds that value until the next rising edge, whatever D does in between. Flip-flops are used to build registers and memory, and as counters.
+mc: When does the output Q of a D-type flip-flop change?
+* On the rising edge of the clock, Q takes the value of D
+- Whenever D changes
+- On every falling edge, Q becomes NOT D
+- Only when the power is turned on
+w: Explain how a D-type flip-flop can be used as memory.
++ It stores/holds one bit {store* | hold* | one bit | single bit | remember*}
++ Q only changes to D on the clock's rising edge and keeps its value until the next one, regardless of D {rising edge | clock | until | regardless | keeps}
+marks: 2
+model: It holds a single bit: on the rising edge of the clock Q takes the value of D, then keeps that value until the next rising edge however D changes, so it remembers it.
+
+i: Half adders and full adders :: A half adder adds two bits A and B, giving Sum = A ⊻ B (XOR) and Carry = A ∧ B (AND). It can't take a carry in. A full adder adds three bits (A, B and a carry in), giving a sum and a carry out; it can be built from two half adders and an OR gate. Full adders are chained, each carry out feeding the next carry in, to add multi-bit numbers.
+img: adders.gif
+mc: In a half adder, which gate produces the carry?
+* AND
+- XOR
+- OR
+- NOT
+mc: Why is a full adder needed to add multi-bit numbers?
+* It can accept a carry in from the previous column
+- It is faster than a half adder
+- It doesn't need any carry
+- A half adder can't add two bits
+q: A full adder has inputs A = 1, B = 1, carry in = 1. What are the sum and carry out? (sum then carry, e.g. 0,1)
+= 1,1
+= 1 1
+= 11
+
+== 1.5.1 Computing related legislation
+>> Data Protection Act 1998, Computer Misuse Act 1990, Copyright Designs and Patents Act 1988, RIPA 2000
+
+i: The Data Protection Act 1998 :: Controls how personal data is collected and used. Its 8 principles: data must be processed fairly and lawfully; obtained only for specified purposes; adequate, relevant and not excessive; accurate and up to date; not kept longer than necessary; processed in line with the data subject's rights (e.g. to see their data); kept secure; not transferred outside the EEA without adequate protection. (It was replaced by the Data Protection Act 2018/GDPR, which is accepted in exams too.)
+mc: Under the Data Protection Act, which of these is a right of the data subject?
+* To see the personal data held about them
+- To delete any company's database
+- To access other people's data
+- To have their data kept forever
+w: State three principles of the Data Protection Act.
+marks: 3
++ Processed fairly and lawfully {fair* | lawful*}
++ Used only for the specified purpose {purpose* | specified | specific}
++ Adequate, relevant, not excessive {adequate | relevant | excessive}
++ Accurate and up to date {accura* | up to date}
++ Not kept longer than necessary {longer | necessary | too long}
++ Processed in line with the subject's rights {right*}
++ Kept secure {secur* | safe*}
++ Not transferred outside the EEA without adequate protection {eea | outside | abroad | countr* | europe*}
+model: Personal data must be processed fairly and lawfully, kept accurate and up to date, and kept secure (also: used only for the specified purpose, not kept longer than necessary, etc.).
+
+i: The Computer Misuse Act 1990 :: Makes three things illegal: 1) unauthorised access to computer material (e.g. guessing someone's password to look at files); 2) unauthorised access with intent to commit or facilitate further offences (e.g. accessing a bank system to steal money); 3) unauthorised modification of computer material (e.g. deleting files, spreading viruses). Later amendments added making or supplying tools for these offences.
+mc: Logging into a friend's account without permission just to look at their files breaks which act?
+* Computer Misuse Act 1990
+- Data Protection Act 1998
+- Copyright, Designs and Patents Act 1988
+- RIPA 2000
+w: State the three offences in the Computer Misuse Act 1990.
+marks: 3
++ Unauthorised access to computer material {unauthori* access | access without permission | without authori*}
++ Unauthorised access with intent to commit further offences {intent | further offence* | further crime* | commit}
++ Unauthorised modification of computer material {modif* | alter* | chang* | delet* | virus*}
+model: 1) Unauthorised access to computer material. 2) Unauthorised access with intent to commit or facilitate further offences. 3) Unauthorised modification of computer material.
+
+i: The Copyright, Designs and Patents Act 1988 :: Protects the creators of original work — including software, music, images, films and books — from having it copied, distributed or modified without permission. Breaking it includes copying software illegally, sharing pirated music or films, or using someone else's code without a licence.
+mc: Downloading and sharing a film without permission breaks…
+* The Copyright, Designs and Patents Act 1988
+- The Computer Misuse Act 1990
+- The Data Protection Act 1998
+- RIPA 2000
+
+i: The Regulation of Investigatory Powers Act 2000 :: RIPA sets out when public bodies (e.g. police, security services) can carry out surveillance and access communications, such as intercepting emails and phone calls, and requires internet service providers to provide access and help. It's controversial: it helps fight crime and terrorism but raises concerns about privacy.
+mc: Which act governs when the police can intercept communications?
+* Regulation of Investigatory Powers Act 2000
+- Computer Misuse Act 1990
+- Data Protection Act 1998
+- Copyright, Designs and Patents Act 1988
+w: Give one argument for and one argument against the powers given by RIPA.
++ For: helps prevent/detect crime and terrorism / national security {crime | terror* | security | protect* | catch | criminal*}
++ Against: invades privacy / could be misused / innocent people monitored {privacy | private | misuse* | abuse* | innocent | civil libert* | surveillance}
+model: For: it helps the police and security services prevent and detect serious crime and terrorism. Against: it can invade the privacy of innocent people and the powers could be misused.
+
+== 1.5.2 Moral and ethical issues
+>> Workforce, automated decisions, AI, environment, censorship, monitoring, personal data, piracy, layout and character sets
+
+i: Computers in the workforce :: Automation and robots have replaced many manual and routine jobs (e.g. manufacturing, checkouts), increasing productivity and doing dangerous work, but causing unemployment for some and requiring retraining. New jobs are created in technology. Remote working is easier, but can blur work–life boundaries.
+w: Discuss one benefit and one drawback of replacing factory workers with robots.
++ Benefit: faster / more productive / work 24/7 / consistent / safer / cheaper long term {faster | productiv* | 24 | constant* | consisten* | accura* | safe* | danger* | cheaper | cost | tired*}
++ Drawback: job losses / unemployment / retraining needed / expensive to set up / less flexible {job* | unemploy* | redundan* | retrain* | expensive | initial cost | set up | flexib* | skill*}
+model: Robots can work 24/7 consistently and do dangerous jobs, increasing productivity, but many workers may lose their jobs and need retraining, and robots are expensive to install.
+
+i: Automated decision making and AI :: Computers make decisions automatically — credit scores, insurance quotes, stock trading, medical diagnosis, self-driving cars. They're fast and consistent, but decisions are only as good as the data and algorithms; bias in training data can lead to unfair results, and it can be unclear who is accountable when things go wrong. Artificial intelligence lets machines learn and act intelligently (e.g. recognising images, language), raising issues of job loss, bias, transparency and responsibility.
+mc: Why might an AI system used to shortlist job applicants be unfair?
+* It may learn biases present in its training data
+- It can only process a few applications
+- It always picks applicants at random
+- It cannot read text
+w: A bank uses an algorithm to decide who gets a loan. Give two ethical concerns.
++ Bias / discrimination from the data or algorithm {bias* | discriminat* | unfair* | prejudic*}
++ Lack of transparency — people can't see why they were refused / can't challenge {explain* | transparen* | why | understand* | challenge* | appeal}
++ Accountability — who is responsible if it's wrong / errors in data {responsib* | accountab* | blame | error* | mistake* | wrong}
+marks: 2
+model: The algorithm could be biased, unfairly discriminating against certain groups because of its training data, and people may not be told why they were refused or be able to challenge a decision made by a machine.
+
+i: Environmental effects :: Manufacturing devices uses energy and scarce raw materials (rare metals), and mining them can damage the environment. Data centres and devices use large amounts of electricity. E-waste often contains toxic materials and may be dumped in poorer countries. On the positive side, computers allow remote working (less travel), smart energy management, and modelling of climate change.
+mc: Which is a negative environmental impact of computing?
+* E-waste containing toxic materials is often dumped
+- Video conferencing reduces travel
+- Smart thermostats reduce heating use
+- Climate modelling
+- Paperless offices
+
+i: Censorship and the Internet :: Censorship means controlling what information people can access or publish. Governments may block sites (for political, moral or security reasons); schools and parents filter content to protect children; platforms remove harmful posts. Issues: protecting people from illegal or harmful material vs freedom of speech and access to information.
+w: Give one argument for and one against censoring the internet.
++ For: protects children/people from harmful or illegal content / extremism / security {protect* | child* | harm* | illegal | extrem* | terror* | safe*}
++ Against: limits freedom of speech/information / can be abused by governments to control people {freedom | free speech | expression | information | abuse* | control* | government* | oppress* | rights}
+model: It can protect children from harmful or illegal content, but it restricts freedom of speech and access to information, and governments can abuse it to silence critics.
+
+i: Monitoring behaviour and analysing personal information :: Organisations can monitor behaviour (employers checking emails and web use, CCTV, phone location tracking, keystroke logging) and analyse huge amounts of personal data (shopping habits, browsing, social media) to target adverts, set prices or predict behaviour. Benefits: security, crime prevention, personalised services. Concerns: loss of privacy, data misuse or leaks, people not knowing what is collected.
+mc: A supermarket analyses loyalty-card data to target offers. What is the main ethical concern?
+* Customers' privacy and how their personal data is used
+- The offers might be too cheap
+- Loyalty cards are illegal
+- It uses too much electricity
+
+i: Piracy and offensive communications :: Piracy is illegally copying and distributing copyrighted material (software, music, films) — it costs creators income and breaks copyright law. Offensive communications include online bullying, trolling and hate speech; anonymity can encourage it, and it can be harmful and illegal.
+mc: Software piracy most directly harms…
+* The people who created the software, through lost income
+- The internet service provider
+- The person who bought the original legally
+- Nobody
+
+i: Layout, colour paradigms and character sets :: When designing for different users and cultures, think about: layout (some languages read right to left), colour meanings differ between cultures (e.g. red means danger in the West but luck in China; white is linked to mourning in some cultures), accessibility (colour-blind users, contrast, font size) and character sets (use Unicode so all languages display correctly).
+mc: Why might a website designed for a worldwide audience use Unicode?
+* So text in any language displays correctly
+- So pages load faster
+- So colours display the same everywhere
+- To stop the site being copied
+w: Give two things a designer should consider when making software for users in different countries.
++ Language / character set (e.g. Unicode) / reading direction {language | unicode | character set | right to left | translat* | direction}
++ Colour meanings differ between cultures {colour* | color* | culture*}
++ Layout / accessibility / icons and symbols {layout | accessib* | icon* | symbol* | contrast | font}
+marks: 2
+model: Use a character set like Unicode so every language displays (and allow for right-to-left layouts), and consider that colours carry different meanings in different cultures.

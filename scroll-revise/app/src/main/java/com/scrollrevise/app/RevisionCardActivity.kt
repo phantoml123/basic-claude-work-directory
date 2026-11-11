@@ -75,6 +75,7 @@ class RevisionCardActivity : ComponentActivity() {
                                 graph.recordAnswer(q, correct)
                                 answered = true
                             },
+                            onRegrade = { q, correct -> graph.regrade(q, correct) },
                             onDone = ::finish,
                         )
                     }

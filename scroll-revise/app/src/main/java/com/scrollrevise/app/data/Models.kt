@@ -17,8 +17,17 @@ data class InfoCard(
 ) : Card()
 
 /**
- * A question you have to answer before you get back to your Shorts.
- * If [choices] is empty it's a typed answer, marked against [accepted].
+ * One creditworthy point in a written answer, like a line of a mark scheme. It's awarded if the
+ * answer matches any of [keywords]; each keyword is a phrase whose words must all appear somewhere
+ * in the answer ("fetch*" matches fetch, fetched, fetching...).
+ */
+data class MarkPoint(val text: String, val keywords: List<String>)
+
+/**
+ * A question you have to answer before you get back to your Shorts. Three kinds:
+ *  - multiple choice: [choices] is not empty;
+ *  - written (a sentence or two, marked against a mark scheme): [points] is not empty;
+ *  - typed short answer: otherwise, marked against [accepted].
  */
 data class QuestionCard(
     override val id: String,
@@ -33,19 +42,38 @@ data class QuestionCard(
     /** The info card this question tests (the nearest one before it, unless the pack says otherwise). */
     val infoId: String? = null,
     val image: String? = null,
+    /** Written questions: the mark scheme. */
+    val points: List<MarkPoint> = emptyList(),
+    /** Written questions: marks available (can be fewer than the number of points: "any 2 from..."). */
+    val marks: Int = points.size,
+    /** Written questions: an example full-mark answer. */
+    val modelAnswer: String? = null,
+    /** Typed numeric answers: allowed relative error, e.g. 0.02 for ±2%. */
+    val tolerance: Double = 0.0,
+    /** Calculation question: show the calculator. */
+    val calculator: Boolean = false,
 ) : Card() {
     val isMultipleChoice: Boolean get() = choices.isNotEmpty()
+    val isWritten: Boolean get() = points.isNotEmpty()
 
     /** The answer shown to the user when they get it wrong. */
     val displayAnswer: String
-        get() = if (isMultipleChoice) choices[correctChoice] else accepted.first()
+        get() = when {
+            isMultipleChoice -> choices[correctChoice]
+            isWritten -> modelAnswer ?: points.joinToString("; ") { it.text }
+            else -> accepted.first()
+        }
 }
 
-/** A subject: an ordered list of cards. Earlier cards are introduced first. */
+/**
+ * A topic: an ordered list of cards (earlier cards are introduced first). Packs with the same
+ * [subject] are shown together and worked through in order of [id].
+ */
 data class Pack(
     val id: String,
     val name: String,
     val description: String,
     val cards: List<Card>,
     val builtIn: Boolean,
+    val subject: String = "",
 )

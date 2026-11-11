@@ -151,4 +151,11 @@ class SchedulerTest {
         progress["a/q1"] = Leitner.answered(progress.getValue("a/q1"), correct = true, now = later + 3000)
         assertNotEquals("a/i1", Scheduler(Random(1)).pick(listOf(a, b), progress, later + 4000, lastShownId = "a/q1")!!.id)
     }
+
+    @Test fun topicsInASubjectAreTakenInOrderWhileSubjectsAreMixed() {
+        fun topic(id: String, subject: String) = Pack(id, id, "", listOf(info(1, id), q(1, id)), true, subject)
+        val packs = listOf(topic("cs1", "CS"), topic("cs2", "CS"), topic("cs3", "CS"), topic("ph1", "Physics"), topic("ph2", "Physics"))
+        val firstCards = (0 until 40).map { seed -> Scheduler(Random(seed)).pick(packs, emptyMap(), now)!!.id }.toSet()
+        assertEquals(setOf("cs1/i1", "ph1/i1"), firstCards)
+    }
 }

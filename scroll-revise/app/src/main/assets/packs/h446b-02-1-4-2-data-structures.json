@@ -1,0 +1,325 @@
+{
+ "id": "h446b-02-1-4-2-data-structures",
+ "subject": "Computer Science (H446)",
+ "name": "1.4.2 Data structures",
+ "description": "Arrays, records, lists, tuples, linked lists, graphs, stacks, queues, trees, BSTs, hash tables",
+ "cards": [
+  {
+   "type": "info",
+   "text": "Array: a fixed-size collection of items of the same data type, accessed by index (0-based in OCR pseudocode); can be 1D, 2D (board[x,y]) or 3D. Record: a collection of related fields of different types (e.g. a student's name, age, form). List: an ordered collection that can grow/shrink and hold different types. Tuple: an ordered collection that is immutable — it can't be changed once created.",
+   "title": "Arrays, records, lists and tuples",
+   "id": "ff5a930cdf"
+  },
+  {
+   "type": "question",
+   "question": "Which data structure is immutable?",
+   "choices": [
+    "Tuple",
+    "List",
+    "Array",
+    "Record"
+   ],
+   "answer": "Tuple",
+   "id": "8b2a754de8"
+  },
+  {
+   "type": "question",
+   "question": "Which is best for storing a 9×9 sudoku grid?",
+   "choices": [
+    "A 2D array",
+    "A tuple of tuples that can be changed",
+    "A queue",
+    "A stack"
+   ],
+   "answer": "A 2D array",
+   "id": "bab127aa14"
+  },
+  {
+   "type": "question",
+   "question": "In OCR pseudocode, array names[5] is declared. What is the index of the last element?",
+   "answer": [
+    "4"
+   ],
+   "id": "e379171925"
+  },
+  {
+   "type": "info",
+   "text": "A linked list is a dynamic structure of nodes; each node holds data and a pointer to the next node. A start pointer shows the first node, and the last node points to null. Adding or removing items just changes pointers (no shifting of data), but items can't be accessed directly by index — you have to follow the pointers from the start. A free list tracks unused nodes.",
+   "title": "Linked lists",
+   "id": "daf80d5774"
+  },
+  {
+   "type": "written",
+   "question": "Describe how an item is removed from a linked list.",
+   "points": [
+    {
+     "text": "Traverse/follow pointers from the start to find the item",
+     "keywords": [
+      "traverse",
+      "follow*",
+      "start*",
+      "search*",
+      "find*"
+     ]
+    },
+    {
+     "text": "Change the pointer of the previous node to point to the node after the removed one",
+     "keywords": [
+      "previous",
+      "pointer",
+      "point* to the next",
+      "bypass",
+      "skip*"
+     ]
+    },
+    {
+     "text": "The removed node is added to the free list / memory freed",
+     "keywords": [
+      "free"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Follow the pointers from the start to find the node. Change the previous node's pointer so it points to the node after the one being removed, and add the removed node to the free list.",
+   "id": "f17f9cc798"
+  },
+  {
+   "type": "question",
+   "question": "What is a disadvantage of a linked list compared with an array?",
+   "choices": [
+    "Items can't be accessed directly by index; you must follow pointers",
+    "Its size is fixed",
+    "Adding an item means shifting all the others",
+    "It can only store numbers"
+   ],
+   "answer": "Items can't be accessed directly by index; you must follow pointers",
+   "id": "afc58ca782"
+  },
+  {
+   "type": "info",
+   "text": "A graph is a set of nodes (vertices) connected by edges (arcs). Directed graphs have edges with a direction; undirected graphs don't. Weighted graphs have values (e.g. distance) on edges. Graphs model networks like roads or social connections. Stored as an adjacency matrix (a 2D grid — quick to check an edge, but wastes space if few edges) or an adjacency list (each node lists its neighbours — space-efficient for sparse graphs).",
+   "title": "Graphs",
+   "id": "6792bf8623"
+  },
+  {
+   "type": "question",
+   "question": "Which storage method is better for a graph with many nodes but few edges?",
+   "choices": [
+    "Adjacency list",
+    "Adjacency matrix",
+    "A stack",
+    "A tuple"
+   ],
+   "answer": "Adjacency list",
+   "id": "dacaf57fac"
+  },
+  {
+   "type": "question",
+   "question": "A graph in which edges only go one way is…",
+   "choices": [
+    "Directed",
+    "Undirected",
+    "Weighted",
+    "Complete"
+   ],
+   "answer": "Directed",
+   "id": "35d3dd838c"
+  },
+  {
+   "type": "info",
+   "text": "A stack is LIFO (last in, first out). push adds an item to the top; pop removes the top item; peek looks at the top without removing it. A pointer tracks the top. Popping an empty stack is underflow; pushing onto a full stack is overflow. Uses: undo, storing return addresses/registers for subroutine calls and interrupts, backtracking, reversing.",
+   "title": "Stacks",
+   "image": "images/stack_queue.gif",
+   "id": "76c5b399a3"
+  },
+  {
+   "type": "question",
+   "question": "Which data structure is used to store return addresses when subroutines are called?",
+   "choices": [
+    "Stack",
+    "Queue",
+    "Tree",
+    "Hash table"
+   ],
+   "answer": "Stack",
+   "id": "8d599df243"
+  },
+  {
+   "type": "question",
+   "question": "Push 3, push 7, push 2, pop, push 9, pop, pop. What value is now on top of the stack?",
+   "answer": [
+    "3"
+   ],
+   "id": "06bb2031be"
+  },
+  {
+   "type": "written",
+   "question": "Describe the steps to push an item onto a stack implemented with an array.",
+   "points": [
+    {
+     "text": "Check whether the stack is full (overflow)",
+     "keywords": [
+      "full",
+      "overflow"
+     ]
+    },
+    {
+     "text": "Increment the top pointer",
+     "keywords": [
+      "increment*",
+      "add 1",
+      "top pointer",
+      "pointer +"
+     ]
+    },
+    {
+     "text": "Insert the item at the position given by the top pointer",
+     "keywords": [
+      "insert*",
+      "put",
+      "store*",
+      "place*",
+      "add the item"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Check if the stack is full and report an error if it is. Otherwise increment the top pointer and store the new item at the position it points to.",
+   "id": "19dd348099"
+  },
+  {
+   "type": "info",
+   "text": "A queue is FIFO (first in, first out). enqueue adds to the back (rear); dequeue removes from the front. Front and rear pointers track the ends. In a linear queue array the space at the front is wasted as items leave; a circular queue wraps the rear pointer back to the start (using MOD) so space is reused. Uses: print queues, keyboard buffers, scheduling, breadth-first search.",
+   "title": "Queues",
+   "id": "1fbbb9dafa"
+  },
+  {
+   "type": "question",
+   "question": "Why is a circular queue used instead of a linear queue in an array?",
+   "choices": [
+    "It reuses the spaces freed at the front",
+    "It allows items to be removed from both ends",
+    "It makes the queue LIFO",
+    "It doesn't need pointers"
+   ],
+   "answer": "It reuses the spaces freed at the front",
+   "id": "2a3a5d76c0"
+  },
+  {
+   "type": "question",
+   "question": "Enqueue A, enqueue B, enqueue C, dequeue, enqueue D, dequeue. Which item is now at the front?",
+   "answer": [
+    "C"
+   ],
+   "id": "10d9f61edd"
+  },
+  {
+   "type": "info",
+   "text": "A tree is a connected graph with no cycles: a root node, branches, and leaf nodes with no children. A binary tree has at most two children per node. In a binary search tree, for every node, values in the left subtree are smaller and values in the right subtree are larger, so searching can discard half the remaining tree each step. To add an item, compare from the root, going left if smaller and right if larger, until an empty place is found.",
+   "title": "Trees and binary search trees",
+   "id": "7202935f91"
+  },
+  {
+   "type": "question",
+   "question": "In a binary search tree, where are values smaller than a node stored?",
+   "choices": [
+    "In its left subtree",
+    "In its right subtree",
+    "In the parent node",
+    "Anywhere in the tree"
+   ],
+   "answer": "In its left subtree",
+   "id": "7b9a36ea8a"
+  },
+  {
+   "type": "written",
+   "question": "Describe how to add the value 15 to a binary search tree.",
+   "points": [
+    {
+     "text": "Start at the root and compare 15 with the node",
+     "keywords": [
+      "root",
+      "start* at the top",
+      "compare*"
+     ]
+    },
+    {
+     "text": "Go left if 15 is smaller, right if it is larger",
+     "keywords": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "text": "Repeat until an empty position is reached, and add it as a new leaf node there",
+     "keywords": [
+      "empty",
+      "null",
+      "leaf",
+      "no child*",
+      "free space",
+      "repeat*"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Start at the root and compare 15 with it: go left if 15 is smaller and right if larger. Repeat at each node until you reach an empty position, and insert 15 there as a new leaf.",
+   "id": "ea13d74e63"
+  },
+  {
+   "type": "info",
+   "text": "A hash table stores data at a position calculated by a hash function from its key (e.g. key MOD table size), so items can be found almost instantly without searching. A collision happens when two keys hash to the same position; it's handled by e.g. putting the item in the next free slot (linear probing) or chaining items in a linked list at that position. A good hash function spreads items evenly and is quick to calculate.",
+   "title": "Hash tables",
+   "id": "60cc45c95c"
+  },
+  {
+   "type": "question",
+   "question": "What is a collision in a hash table?",
+   "choices": [
+    "Two keys produce the same hash value",
+    "The table is full",
+    "A key has no hash value",
+    "Two tables share a key"
+   ],
+   "answer": "Two keys produce the same hash value",
+   "id": "2a7c86cd33"
+  },
+  {
+   "type": "question",
+   "question": "A hash function is key MOD 10. Which position does key 4357 go to?",
+   "answer": [
+    "7"
+   ],
+   "id": "6941556389"
+  },
+  {
+   "type": "written",
+   "question": "Describe one way of dealing with a collision in a hash table.",
+   "points": [
+    {
+     "text": "Linear probing: put the item in the next free position",
+     "keywords": [
+      "next free",
+      "next available",
+      "next empty",
+      "next position",
+      "linear prob*",
+      "next slot"
+     ]
+    },
+    {
+     "text": "Chaining: store a linked list/overflow list at that position",
+     "keywords": [
+      "chain*",
+      "linked list",
+      "list at",
+      "overflow"
+     ]
+    }
+   ],
+   "marks": 1,
+   "model_answer": "Linear probing: move on to the next free position in the table and store the item there. (Or chaining: keep a linked list of all items that hash to the same position.)",
+   "id": "7810a87b9f"
+  }
+ ]
+}

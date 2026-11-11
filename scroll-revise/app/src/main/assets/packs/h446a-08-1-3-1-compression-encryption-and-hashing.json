@@ -1,0 +1,268 @@
+{
+ "id": "h446a-08-1-3-1-compression-encryption-and-hashing",
+ "subject": "Computer Science (H446)",
+ "name": "1.3.1 Compression, encryption and hashing",
+ "description": "Lossy/lossless, run length and dictionary coding, symmetric/asymmetric encryption, hashing",
+ "cards": [
+  {
+   "type": "info",
+   "text": "Compression reduces file size, so files take less storage and transfer faster. Lossless: no data is lost; the original can be perfectly rebuilt — needed for text, program files and some images. Lossy: some data is permanently removed (detail people are unlikely to notice), giving much smaller files — used for photos (JPEG), music (MP3) and video. Lossy can't be used where every bit matters.",
+   "title": "Lossy and lossless compression",
+   "id": "64c9c7fa70"
+  },
+  {
+   "type": "question",
+   "question": "Why can't lossy compression be used for a program file?",
+   "choices": [
+    "Data would be permanently lost, so the program wouldn't work",
+    "Program files are already as small as possible",
+    "Lossy compression only works on images",
+    "Program files can't be compressed at all"
+   ],
+   "answer": "Data would be permanently lost, so the program wouldn't work",
+   "id": "f5b359c3c4"
+  },
+  {
+   "type": "written",
+   "question": "Explain why lossy compression is often used for images on websites.",
+   "points": [
+    {
+     "text": "It produces much smaller files",
+     "keywords": [
+      "small*",
+      "reduc*",
+      "less space",
+      "file size"
+     ]
+    },
+    {
+     "text": "So pages load/download faster / less bandwidth",
+     "keywords": [
+      "faster",
+      "quick*",
+      "load*",
+      "download*",
+      "bandwidth",
+      "transfer*"
+     ]
+    },
+    {
+     "text": "The loss of detail is not noticeable to people",
+     "keywords": [
+      "notice*",
+      "visible",
+      "see",
+      "perceiv*",
+      "detail",
+      "quality"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Lossy compression makes image files much smaller, so web pages load faster and use less bandwidth, and the lost detail usually isn't noticeable to viewers.",
+   "id": "67c1d68e34"
+  },
+  {
+   "type": "info",
+   "text": "Run length encoding (RLE) replaces runs of repeated data with the value and how many times it repeats, e.g. WWWWWBBB → 5W3B. It works well for data with long runs (simple images) but can make files bigger if there are few repeats. Dictionary coding replaces repeated words or patterns with short references to a dictionary of those patterns; the dictionary is stored with the file so it can be decoded. Both are lossless.",
+   "title": "Run length encoding and dictionary coding",
+   "id": "27d921fef2"
+  },
+  {
+   "type": "question",
+   "question": "Run length encoding works best on…",
+   "choices": [
+    "Data with long runs of the same value, like simple images with large blocks of colour",
+    "Random data with no repeats",
+    "Photographs with lots of fine detail",
+    "Encrypted files"
+   ],
+   "answer": "Data with long runs of the same value, like simple images with large blocks of colour",
+   "id": "c7e60b25e8"
+  },
+  {
+   "type": "question",
+   "question": "Encode the string AAAABBBCCD using run length encoding in the form 4A...",
+   "answer": [
+    "4A3B2C1D",
+    "4a3b2c1d"
+   ],
+   "id": "fcb93e9f2e"
+  },
+  {
+   "type": "written",
+   "question": "Describe how dictionary coding compresses a text file.",
+   "points": [
+    {
+     "text": "Repeated words/patterns are identified and stored in a dictionary",
+     "keywords": [
+      "dictionary",
+      "repeat*",
+      "pattern*",
+      "common"
+     ]
+    },
+    {
+     "text": "Each occurrence is replaced by a shorter reference/index/token",
+     "keywords": [
+      "replac*",
+      "reference",
+      "index",
+      "number",
+      "token",
+      "code"
+     ]
+    },
+    {
+     "text": "The dictionary is stored/sent with the file so it can be rebuilt (lossless)",
+     "keywords": [
+      "stor*",
+      "sent",
+      "send*",
+      "included",
+      "with the file",
+      "rebuil*",
+      "lossless",
+      "decod*",
+      "decompress*"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Frequently repeated words are stored once in a dictionary and each occurrence in the text is replaced with a short reference to its dictionary entry. The dictionary is stored with the compressed file so the original text can be rebuilt exactly.",
+   "id": "e2fd817826"
+  },
+  {
+   "type": "info",
+   "text": "Encryption scrambles data so it can't be understood if intercepted. Symmetric: the same key encrypts and decrypts; it's fast, but the key must be shared securely — if it's intercepted, all messages can be read. Asymmetric: each user has a public key (shared with everyone) and a private key (kept secret). Data encrypted with someone's public key can only be decrypted with their private key, so no secret key needs to be exchanged. Encrypting with your private key creates a digital signature that anyone can check with your public key.",
+   "title": "Symmetric and asymmetric encryption",
+   "image": "images/asymmetric.gif",
+   "id": "9f0925956f"
+  },
+  {
+   "type": "question",
+   "question": "Alice wants to send Bob a message only Bob can read. Which key should she encrypt it with?",
+   "choices": [
+    "Bob's public key",
+    "Bob's private key",
+    "Alice's private key",
+    "Alice's public key"
+   ],
+   "answer": "Bob's public key",
+   "id": "24ffb330fb"
+  },
+  {
+   "type": "question",
+   "question": "What is the main weakness of symmetric encryption?",
+   "choices": [
+    "The key has to be shared securely with the recipient",
+    "It is too slow for large files",
+    "It needs two different keys",
+    "Data can never be decrypted"
+   ],
+   "answer": "The key has to be shared securely with the recipient",
+   "id": "dc602f297a"
+  },
+  {
+   "type": "written",
+   "question": "Explain how asymmetric encryption avoids the key exchange problem of symmetric encryption.",
+   "points": [
+    {
+     "text": "Each person has a public key and a private key",
+     "keywords": [
+      "public",
+      "private"
+     ]
+    },
+    {
+     "text": "The sender encrypts with the recipient's public key, which can be shared openly",
+     "keywords": [
+      "public key",
+      "recipient* public",
+      "receiver* public",
+      "their public"
+     ]
+    },
+    {
+     "text": "Only the recipient's private key can decrypt it, and the private key is never sent",
+     "keywords": [
+      "only",
+      "private key",
+      "never sent",
+      "not shared",
+      "kept secret",
+      "secret"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Each user has a public and a private key. Anyone can use the recipient's public key to encrypt a message, but only the matching private key — which is never shared — can decrypt it, so no secret key has to be exchanged.",
+   "id": "c8e63a2a70"
+  },
+  {
+   "type": "info",
+   "text": "A hash function turns data into a fixed-size value (hash). It's one-way: you can't get the original data back from the hash. Uses: storing passwords (the hash is stored; at login the entered password is hashed and compared, so a stolen database doesn't reveal passwords); hash tables (the hash gives the location where data is stored, for fast lookup); checking data integrity (compare hashes/checksums of files before and after transfer); digital signatures.",
+   "title": "Uses of hashing",
+   "id": "3e81203335"
+  },
+  {
+   "type": "question",
+   "question": "Why are passwords stored as hashes rather than encrypted?",
+   "choices": [
+    "Hashing is one-way, so the passwords can't be recovered even if the database is stolen",
+    "Hashes take up more space, which is more secure",
+    "Hashing can be reversed with the right key",
+    "Hashes never produce the same output twice"
+   ],
+   "answer": "Hashing is one-way, so the passwords can't be recovered even if the database is stolen",
+   "id": "0a05364be1"
+  },
+  {
+   "type": "written",
+   "question": "Describe how hashing is used to check a password when a user logs in.",
+   "points": [
+    {
+     "text": "The stored value is a hash of the password, not the password itself",
+     "keywords": [
+      "stored hash",
+      "hash is stored",
+      "hash stored",
+      "store* the hash",
+      "hashed password",
+      "hash of"
+     ]
+    },
+    {
+     "text": "The entered password is hashed (with the same function)",
+     "keywords": [
+      "entered",
+      "input*",
+      "typed",
+      "user* password"
+     ]
+    },
+    {
+     "text": "The two hashes are compared; if they match, access is given",
+     "keywords": [
+      "compar*",
+      "match*"
+     ]
+    }
+   ],
+   "model_answer": "Only the hash of each password is stored. When the user logs in, the password they type is hashed with the same function and compared with the stored hash; if they match, the password was correct.",
+   "id": "6d18f62ecf"
+  },
+  {
+   "type": "question",
+   "question": "Which is NOT a use of hashing?",
+   "choices": [
+    "Compressing a file so it can be decompressed later",
+    "Storing passwords",
+    "Finding where to store data in a hash table",
+    "Checking a downloaded file hasn't been changed"
+   ],
+   "answer": "Compressing a file so it can be decompressed later",
+   "id": "647b290b0d"
+  }
+ ]
+}

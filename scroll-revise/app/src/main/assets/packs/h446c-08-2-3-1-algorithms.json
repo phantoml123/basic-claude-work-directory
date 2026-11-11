@@ -1,0 +1,488 @@
+{
+ "id": "h446c-08-2-3-1-algorithms",
+ "subject": "Computer Science (H446)",
+ "name": "2.3.1 Algorithms",
+ "description": "Analysis and design, suitability, Big O, data structure algorithms, traversals, standard sorts and searches, Dijkstra, A*",
+ "cards": [
+  {
+   "type": "info",
+   "text": "When designing an algorithm for a situation, think about inputs, outputs, the processing needed and the data structures to use. Analyse it by tracing with test data (normal, boundary, erroneous) and by considering its efficiency — time (how the number of steps grows with the input size) and space (memory needed). Suitability depends on the data: e.g. binary search needs sorted data; insertion sort is good for nearly sorted data.",
+   "title": "Analysing and designing algorithms",
+   "id": "bde1fdf603"
+  },
+  {
+   "type": "question",
+   "question": "Which search should be used on a small, unsorted list?",
+   "choices": [
+    "Linear search",
+    "Binary search",
+    "A*",
+    "Dijkstra's algorithm"
+   ],
+   "answer": "Linear search",
+   "id": "94701961da"
+  },
+  {
+   "type": "info",
+   "text": "Big O describes how an algorithm's time (or space) grows as the input size n grows, in the worst case, ignoring constants. Constant O(1): same time whatever n (e.g. accessing an array element). Logarithmic O(log n): halves the problem each step (binary search). Linear O(n): grows in proportion to n (linear search). Polynomial O(n²), O(n³): e.g. nested loops, bubble sort. Exponential O(2ⁿ): doubles with each extra item — quickly impractical.",
+   "title": "Big O notation",
+   "image": "images/big_o.gif",
+   "id": "07de55d2da"
+  },
+  {
+   "type": "question",
+   "question": "What is the time complexity of a binary search?",
+   "choices": [
+    "O(log n)",
+    "O(n)",
+    "O(n²)",
+    "O(1)"
+   ],
+   "answer": "O(log n)",
+   "id": "c78674ef2e"
+  },
+  {
+   "type": "question",
+   "question": "Which complexity grows fastest as n increases?",
+   "choices": [
+    "O(2ⁿ)",
+    "O(n²)",
+    "O(n log n)",
+    "O(log n)"
+   ],
+   "answer": "O(2ⁿ)",
+   "id": "14f0e56612"
+  },
+  {
+   "type": "question",
+   "question": "Two nested loops each running n times have complexity…",
+   "choices": [
+    "O(n²)",
+    "O(2n)",
+    "O(n)",
+    "O(log n)"
+   ],
+   "answer": "O(n²)",
+   "id": "b15676eda0"
+  },
+  {
+   "type": "question",
+   "question": "Accessing the 500th element of an array has complexity…",
+   "choices": [
+    "O(1)",
+    "O(n)",
+    "O(log n)",
+    "O(n²)"
+   ],
+   "answer": "O(1)",
+   "id": "8daa52f718"
+  },
+  {
+   "type": "info",
+   "text": "Standard time complexities: linear search O(n); binary search O(log n); bubble sort O(n²) (best case O(n) with an early-exit check); insertion sort O(n²) (best O(n) on nearly sorted data); merge sort O(n log n) in all cases but needs extra memory; quick sort O(n log n) on average but O(n²) in the worst case. Space complexity matters too: merge sort needs extra space; bubble and insertion sort sort in place.",
+   "title": "Comparing algorithms",
+   "id": "91f8bfa38f"
+  },
+  {
+   "type": "question",
+   "question": "Which sort has O(n log n) time in the worst case?",
+   "choices": [
+    "Merge sort",
+    "Quick sort",
+    "Bubble sort",
+    "Insertion sort"
+   ],
+   "answer": "Merge sort",
+   "id": "2a710e15f9"
+  },
+  {
+   "type": "question",
+   "question": "Which sort is usually fastest on data that is already nearly sorted?",
+   "choices": [
+    "Insertion sort",
+    "Merge sort",
+    "Quick sort with the first item as pivot",
+    "Bubble sort without an early exit"
+   ],
+   "answer": "Insertion sort",
+   "id": "28185c792c"
+  },
+  {
+   "type": "info",
+   "text": "Linear search checks each item in turn until it finds the target or reaches the end; works on unsorted data; O(n). Binary search needs sorted data: look at the middle item; if it's the target, stop; if the target is smaller, discard the upper half, otherwise the lower half; repeat on the remaining half; O(log n).",
+   "title": "Searching: linear and binary search",
+   "image": "images/binary_search.gif",
+   "id": "7d929b6442"
+  },
+  {
+   "type": "written",
+   "question": "Describe how a binary search finds an item in a sorted list.",
+   "points": [
+    {
+     "text": "Compare the target with the middle item",
+     "keywords": [
+      "middle",
+      "midpoint",
+      "mid"
+     ]
+    },
+    {
+     "text": "If they match, the item is found / stop",
+     "keywords": [
+      "found",
+      "match*",
+      "stop",
+      "equal"
+     ]
+    },
+    {
+     "text": "If the target is smaller, discard the upper half (search the lower half), otherwise discard the lower half",
+     "keywords": [
+      "half",
+      "lower",
+      "upper",
+      "discard*",
+      "left",
+      "right"
+     ]
+    },
+    {
+     "text": "Repeat until found or the list is empty / no items left",
+     "keywords": [
+      "repeat*",
+      "until",
+      "empty",
+      "no items",
+      "not found"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Look at the middle item. If it's the target, stop. If the target is smaller, discard the upper half; if larger, discard the lower half. Repeat with the remaining half until the item is found or there are no items left.",
+   "id": "62383fad48"
+  },
+  {
+   "type": "question",
+   "question": "What is the maximum number of comparisons a binary search needs for a sorted list of 1000 items?",
+   "answer": [
+    "10"
+   ],
+   "explanation": "2^10 = 1024 ≥ 1000.",
+   "calculator": true,
+   "id": "992885dd77"
+  },
+  {
+   "type": "info",
+   "text": "Bubble sort goes through the list comparing each pair of adjacent items and swapping them if they're in the wrong order. After each pass, the largest remaining item has \"bubbled\" to its correct place at the end. Passes repeat until a pass makes no swaps. Simple, but O(n²) — slow for large lists.",
+   "title": "Bubble sort",
+   "image": "images/bubble_sort.gif",
+   "id": "4ee2052e64"
+  },
+  {
+   "type": "question",
+   "question": "Show the list after the first pass of a bubble sort (ascending) on 5, 1, 4, 2, 8. Use commas.",
+   "answer": [
+    "1, 4, 2, 5, 8",
+    "1,4,2,5,8"
+   ],
+   "id": "2e870ac511"
+  },
+  {
+   "type": "question",
+   "question": "How does bubble sort know the list is sorted?",
+   "choices": [
+    "A pass is completed with no swaps",
+    "The first item is the smallest",
+    "It has done n² passes",
+    "The last item is the largest"
+   ],
+   "answer": "A pass is completed with no swaps",
+   "id": "c5f915a116"
+  },
+  {
+   "type": "info",
+   "text": "Insertion sort builds a sorted section at the start of the list. Take the next item from the unsorted part and move it left past every larger item in the sorted part, inserting it into its correct position; repeat until all items are inserted. O(n²) in general but efficient for small or nearly sorted lists, and sorts in place.",
+   "title": "Insertion sort",
+   "id": "fb411e7b58"
+  },
+  {
+   "type": "question",
+   "question": "Insertion sort on 6, 3, 8, 2. What is the list after the first two items are sorted (i.e. after inserting 3)? Use commas.",
+   "answer": [
+    "3, 6, 8, 2",
+    "3,6,8,2"
+   ],
+   "id": "a3e530a5eb"
+  },
+  {
+   "type": "question",
+   "question": "Insertion sort works by…",
+   "choices": [
+    "Taking each item in turn and inserting it into the correct place in the sorted part",
+    "Repeatedly swapping adjacent pairs until no swaps happen",
+    "Splitting the list in half and merging",
+    "Choosing a pivot and partitioning"
+   ],
+   "answer": "Taking each item in turn and inserting it into the correct place in the sorted part",
+   "id": "fea9034cf8"
+  },
+  {
+   "type": "info",
+   "text": "Merge sort is divide and conquer: split the list in half repeatedly until each sublist has one item (which is sorted), then merge pairs of sublists, comparing their front items to build sorted lists, until one sorted list remains. Always O(n log n), but uses extra memory for the sublists.",
+   "title": "Merge sort",
+   "image": "images/merge_sort.gif",
+   "id": "8e802fa935"
+  },
+  {
+   "type": "written",
+   "question": "Describe how merge sort works.",
+   "points": [
+    {
+     "text": "The list is repeatedly split/divided in half",
+     "keywords": [
+      "split*",
+      "divid*",
+      "halv*",
+      "half"
+     ]
+    },
+    {
+     "text": "Until each sublist contains one item",
+     "keywords": [
+      "one item",
+      "single item",
+      "one element",
+      "length 1",
+      "each item"
+     ]
+    },
+    {
+     "text": "Sublists are merged in pairs, in order",
+     "keywords": [
+      "merg*"
+     ]
+    },
+    {
+     "text": "By comparing the first items of each sublist / until one sorted list",
+     "keywords": [
+      "compar*",
+      "first item*",
+      "front",
+      "one sorted list",
+      "until"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "The list is repeatedly split in half until each sublist has just one item. Pairs of sublists are then merged by repeatedly comparing their first items and taking the smaller, until a single sorted list remains.",
+   "id": "8f40c257f3"
+  },
+  {
+   "type": "info",
+   "text": "Quick sort picks a pivot item, then partitions the list so items smaller than the pivot go before it and larger items after it; the pivot is now in its final place. The same is done recursively on each side. Average O(n log n) and sorts in place, but O(n²) worst case (e.g. if the pivot is always the smallest or largest item).",
+   "title": "Quick sort",
+   "id": "f32283909a"
+  },
+  {
+   "type": "question",
+   "question": "When does quick sort perform worst?",
+   "choices": [
+    "When the pivot is always the smallest or largest item (e.g. already-sorted data with the first item as pivot)",
+    "When the list is random",
+    "When the list has an even number of items",
+    "When the pivot is the median"
+   ],
+   "answer": "When the pivot is always the smallest or largest item (e.g. already-sorted data with the first item as pivot)",
+   "id": "d77064f99f"
+  },
+  {
+   "type": "written",
+   "question": "Describe the first step of a quick sort on a list.",
+   "points": [
+    {
+     "text": "Choose a pivot",
+     "keywords": [
+      "pivot"
+     ]
+    },
+    {
+     "text": "Move items smaller than the pivot before it and larger items after it (partition)",
+     "keywords": [
+      "smaller",
+      "less",
+      "larger",
+      "greater",
+      "partition*",
+      "either side",
+      "before",
+      "after"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Choose a pivot (e.g. the first item), then partition the list so all items smaller than the pivot are placed before it and all larger items after it.",
+   "id": "2237736109"
+  },
+  {
+   "type": "info",
+   "text": "You need to be able to write and trace algorithms to add and remove items: push/pop (check for full/empty, update the top pointer), enqueue/dequeue (check full/empty, update front/rear pointers, wrap around with MOD in a circular queue), add/delete/traverse a linked list (follow pointers from start, update pointers, use the free list), and add/search/traverse a binary tree.",
+   "title": "Algorithms for stacks, queues, linked lists and trees",
+   "id": "6461becad0"
+  },
+  {
+   "type": "question",
+   "question": "What must be checked before dequeuing from a queue?",
+   "choices": [
+    "That the queue is not empty",
+    "That the queue is not full",
+    "That the front pointer is 0",
+    "That the item is the largest"
+   ],
+   "answer": "That the queue is not empty",
+   "id": "67c9a8801a"
+  },
+  {
+   "type": "question",
+   "question": "A circular queue has 5 slots (indexes 0–4). The rear pointer is 4. Using rear = (rear + 1) MOD 5, what is the new rear pointer after an enqueue?",
+   "answer": [
+    "0"
+   ],
+   "id": "59a7632914"
+  },
+  {
+   "type": "info",
+   "text": "Depth-first (post-order) traversal: visit the left subtree, then the right subtree, then the node itself — so a node is visited after all its children; it goes as deep as possible before backtracking and uses a stack (or recursion). Breadth-first traversal visits nodes level by level, left to right, starting at the root; it uses a queue.",
+   "title": "Tree traversals: depth-first and breadth-first",
+   "image": "images/traversal.gif",
+   "id": "13fa32131a"
+  },
+  {
+   "type": "question",
+   "question": "Which data structure does a breadth-first traversal use?",
+   "choices": [
+    "Queue",
+    "Stack",
+    "Hash table",
+    "Linked list only"
+   ],
+   "answer": "Queue",
+   "id": "f60636d947"
+  },
+  {
+   "type": "question",
+   "question": "A tree has root A with children B (left) and C (right); B has children D (left) and E (right). Give the post-order (depth-first) traversal (no spaces).",
+   "answer": [
+    "DEBCA",
+    "d,e,b,c,a"
+   ],
+   "explanation": "Left subtree (D, E, then B), right subtree (C), then the root A.",
+   "id": "4631d5653d"
+  },
+  {
+   "type": "question",
+   "question": "Same tree (A root; B, C children; D, E children of B). Give the breadth-first traversal (no spaces).",
+   "answer": [
+    "ABCDE"
+   ],
+   "id": "849bd35c34"
+  },
+  {
+   "type": "info",
+   "text": "Finds the shortest path from a start node to every other node in a weighted graph (no negative weights). Set the start's distance to 0 and every other node to infinity. Repeatedly: choose the unvisited node with the smallest distance, mark it visited, and for each neighbour, if (current distance + edge weight) is smaller than the neighbour's recorded distance, update it and record the previous node. When done, follow the previous nodes back from the destination to get the path.",
+   "title": "Dijkstra's shortest path algorithm",
+   "image": "images/dijkstra.gif",
+   "id": "2b86e7cabb"
+  },
+  {
+   "type": "question",
+   "question": "Which node does Dijkstra's algorithm visit next?",
+   "choices": [
+    "The unvisited node with the smallest current distance",
+    "The node with the most edges",
+    "The node nearest to the destination by straight line",
+    "The node added most recently"
+   ],
+   "answer": "The unvisited node with the smallest current distance",
+   "id": "a4bf5adfbd"
+  },
+  {
+   "type": "written",
+   "question": "Explain how Dijkstra's algorithm updates the distance to a neighbouring node.",
+   "points": [
+    {
+     "text": "Add the edge weight to the current node's distance",
+     "keywords": [
+      "add*",
+      "sum",
+      "plus",
+      "weight"
+     ]
+    },
+    {
+     "text": "If this is less than the neighbour's recorded distance, replace it (and record the previous node)",
+     "keywords": [
+      "less",
+      "smaller",
+      "shorter",
+      "lower",
+      "replac*",
+      "updat*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "For each neighbour, add the weight of the connecting edge to the current node's shortest distance. If the total is smaller than the neighbour's recorded distance, update its distance and record the current node as its previous node.",
+   "id": "da69ec91d2"
+  },
+  {
+   "type": "info",
+   "text": "A* finds the shortest path from a start node to one goal node. Each node gets f = g + h, where g is the actual distance from the start and h is a heuristic estimate of the distance to the goal (e.g. straight-line distance). It always explores the open node with the lowest f. Because the heuristic guides it towards the goal, it usually explores fewer nodes than Dijkstra's algorithm. The heuristic must not overestimate (be admissible) to guarantee the shortest path.",
+   "title": "The A* algorithm",
+   "id": "1026efb8a1"
+  },
+  {
+   "type": "question",
+   "question": "In A*, f = g + h. What does h represent?",
+   "choices": [
+    "A heuristic estimate of the distance from the node to the goal",
+    "The actual distance travelled from the start",
+    "The number of edges from the node",
+    "The highest edge weight"
+   ],
+   "answer": "A heuristic estimate of the distance from the node to the goal",
+   "id": "e58dcd2771"
+  },
+  {
+   "type": "written",
+   "question": "Explain why A* is often faster than Dijkstra's algorithm for finding a route to one destination.",
+   "points": [
+    {
+     "text": "It uses a heuristic (estimate of the remaining distance to the goal)",
+     "keywords": [
+      "heuristic*",
+      "estimat*",
+      "straight line",
+      "remaining"
+     ]
+    },
+    {
+     "text": "So it explores the most promising nodes first / heads towards the goal / visits fewer nodes",
+     "keywords": [
+      "fewer",
+      "less nodes",
+      "towards",
+      "direct*",
+      "promising",
+      "not explore*",
+      "doesn't explore",
+      "does not explore",
+      "goal"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "A* adds a heuristic estimate of the remaining distance to the goal, so it explores the most promising nodes first, heading towards the goal and visiting fewer nodes than Dijkstra's, which spreads out in all directions.",
+   "id": "74016903fc"
+  }
+ ]
+}

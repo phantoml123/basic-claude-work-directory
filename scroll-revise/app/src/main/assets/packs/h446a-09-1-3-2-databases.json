@@ -1,0 +1,320 @@
+{
+ "id": "h446a-09-1-3-2-databases",
+ "subject": "Computer Science (H446)",
+ "name": "1.3.2 Databases",
+ "description": "Relational databases, keys, ERDs, normalisation, indexing, SQL, referential integrity, transactions",
+ "cards": [
+  {
+   "type": "info",
+   "text": "A flat file database stores all data in one table, which leads to redundancy (repeated data) and inconsistency. A relational database stores data in several linked tables, each about one entity. Tables are linked by keys, which reduces redundancy, keeps data consistent and makes updates easier.",
+   "title": "Flat file and relational databases",
+   "id": "4a187db18a"
+  },
+  {
+   "type": "question",
+   "question": "What is the main problem with a flat file database?",
+   "choices": [
+    "Data is repeated (redundancy), which can cause inconsistencies",
+    "It can't store text",
+    "It needs SQL to be used",
+    "It must have foreign keys"
+   ],
+   "answer": "Data is repeated (redundancy), which can cause inconsistencies",
+   "id": "9dcd2bacd7"
+  },
+  {
+   "type": "info",
+   "text": "Primary key: a field that uniquely identifies each record in a table. Composite key: a primary key made of two or more fields. Foreign key: a field in one table that is the primary key of another table, linking them. Secondary key: an indexed field (not the primary key) used to search/sort records quickly, e.g. surname.",
+   "title": "Keys",
+   "id": "a9fa9461c1"
+  },
+  {
+   "type": "question",
+   "question": "A field in one table that is the primary key of another table is a…",
+   "choices": [
+    "Foreign key",
+    "Secondary key",
+    "Composite key",
+    "Candidate key"
+   ],
+   "answer": "Foreign key",
+   "id": "d192864ff7"
+  },
+  {
+   "type": "question",
+   "question": "A field used to index and quickly search a table, other than the primary key, is a…",
+   "choices": [
+    "Secondary key",
+    "Foreign key",
+    "Composite key",
+    "Primary key"
+   ],
+   "answer": "Secondary key",
+   "id": "8eccab3401"
+  },
+  {
+   "type": "info",
+   "text": "An entity is a thing about which data is stored (e.g. Student, Course); each becomes a table. ER diagrams show entities as boxes joined by lines showing relationships: one-to-one, one-to-many (crow's foot at the \"many\" end) and many-to-many. A many-to-many relationship can't be implemented directly and is resolved with a link table (e.g. Enrolment between Student and Course).",
+   "title": "Entity relationship modelling",
+   "id": "2d0e0a5154"
+  },
+  {
+   "type": "question",
+   "question": "Students take many courses and each course has many students. How is this implemented in a relational database?",
+   "choices": [
+    "With a link table containing foreign keys to both tables",
+    "By storing a list of courses in one field of the student table",
+    "With a one-to-one relationship",
+    "By merging both tables into one"
+   ],
+   "answer": "With a link table containing foreign keys to both tables",
+   "id": "260e8611a1"
+  },
+  {
+   "type": "info",
+   "text": "Normalisation organises data to reduce redundancy. 1NF: no repeating attributes/groups; every field holds a single (atomic) value; each record unique (has a primary key). 2NF: in 1NF and no partial dependencies — every non-key field depends on the whole of the primary key (only an issue with composite keys). 3NF: in 2NF and no transitive (non-key) dependencies — every non-key field depends only on the key (\"the key, the whole key and nothing but the key\").",
+   "title": "Normalisation to 3NF",
+   "id": "0336b6e512"
+  },
+  {
+   "type": "question",
+   "question": "A table where a field holds several values, e.g. \"Maths, Physics\", is not in…",
+   "choices": [
+    "First normal form",
+    "Second normal form",
+    "Third normal form only",
+    "Any form — this is allowed"
+   ],
+   "answer": "First normal form",
+   "id": "9480505a23"
+  },
+  {
+   "type": "question",
+   "question": "A table has a composite key (StudentID, CourseID) and a field StudentName that depends only on StudentID. Which normal form does it break?",
+   "choices": [
+    "2NF (partial dependency)",
+    "1NF",
+    "3NF only",
+    "None"
+   ],
+   "answer": "2NF (partial dependency)",
+   "id": "a20508a33c"
+  },
+  {
+   "type": "written",
+   "question": "State what is required for a table to be in third normal form.",
+   "points": [
+    {
+     "text": "It must be in second normal form",
+     "keywords": [
+      "2nf",
+      "second normal"
+     ]
+    },
+    {
+     "text": "No transitive / non-key dependencies — every non-key attribute depends only on the primary key",
+     "keywords": [
+      "transitive",
+      "non-key",
+      "non key",
+      "only on the key",
+      "only on the primary key",
+      "nothing but the key",
+      "depend*"
+     ]
+    }
+   ],
+   "model_answer": "The table must already be in 2NF, and there must be no transitive dependencies: every non-key field depends only on the primary key and not on another non-key field.",
+   "id": "8a29a0121c"
+  },
+  {
+   "type": "info",
+   "text": "An index is a separate data structure holding the values of a key field and where each record is stored, so records can be found quickly without searching the whole table — like an index in a book. Primary keys are indexed automatically; secondary keys can be indexed too. Indexes speed up searches but take extra space and slow down inserts/updates, because the index must be updated as well.",
+   "title": "Indexing",
+   "id": "c982c13bf8"
+  },
+  {
+   "type": "question",
+   "question": "What is a drawback of adding more indexes to a table?",
+   "choices": [
+    "Inserting and updating records becomes slower and more storage is used",
+    "Searching becomes slower",
+    "Primary keys can no longer be used",
+    "Records can no longer be sorted"
+   ],
+   "answer": "Inserting and updating records becomes slower and more storage is used",
+   "id": "d54e14f752"
+  },
+  {
+   "type": "info",
+   "text": "Capturing: getting data into the system — forms (paper or online), OCR (optical character recognition), OMR (optical mark recognition, e.g. multiple-choice sheets), sensors, barcodes. Selecting/managing: querying with SQL or query-by-example to find, sort and update data. Exchanging: moving data between systems using agreed formats such as CSV, XML and JSON, or EDI (electronic data interchange) between organisations.",
+   "title": "Capturing, selecting, managing and exchanging data",
+   "id": "9284843fcf"
+  },
+  {
+   "type": "question",
+   "question": "Multiple-choice exam answer sheets marked by shading boxes are read using…",
+   "choices": [
+    "OMR",
+    "OCR",
+    "RFID",
+    "EDI"
+   ],
+   "answer": "OMR",
+   "id": "15e76bfff6"
+  },
+  {
+   "type": "question",
+   "question": "Which format is commonly used to exchange data between systems as plain text with values separated by commas?",
+   "choices": [
+    "CSV",
+    "SQL",
+    "HTML",
+    "EDI"
+   ],
+   "answer": "CSV",
+   "id": "c9fee99513"
+  },
+  {
+   "type": "info",
+   "text": "SELECT fields FROM table WHERE condition — e.g. SELECT Name, Age FROM Student WHERE Age > 16 AND Form = '12B'. LIKE with % (any number of characters) for pattern matching: WHERE Name LIKE 'J%'. SELECT * selects all fields. JOIN (inner join) combines tables: SELECT … FROM Student JOIN Class ON Student.ClassID = Class.ClassID. INSERT INTO table (fields) VALUES (…). DELETE FROM table WHERE … removes records. DROP TABLE removes a whole table. Nested SELECTs use one query's result inside another.",
+   "title": "SQL",
+   "id": "30bcd36e2a"
+  },
+  {
+   "type": "question",
+   "question": "Which SQL statement removes an entire table, including its structure?",
+   "choices": [
+    "DROP TABLE",
+    "DELETE FROM",
+    "REMOVE TABLE",
+    "SELECT *"
+   ],
+   "answer": "DROP TABLE",
+   "id": "9b24540e9a"
+  },
+  {
+   "type": "question",
+   "question": "Which condition finds every name beginning with \"Sa\"?",
+   "choices": [
+    "WHERE Name LIKE 'Sa%'",
+    "WHERE Name = 'Sa%'",
+    "WHERE Name LIKE '%Sa'",
+    "WHERE Name LIKE 'Sa'"
+   ],
+   "answer": "WHERE Name LIKE 'Sa%'",
+   "id": "419819b6fe"
+  },
+  {
+   "type": "question",
+   "question": "Complete the SQL to add a record: ____ INTO Student (ID, Name) VALUES (7, 'Ali')",
+   "answer": [
+    "INSERT"
+   ],
+   "id": "4c91964aab"
+  },
+  {
+   "type": "question",
+   "question": "What does DELETE FROM Orders WHERE Paid = 'No' do?",
+   "choices": [
+    "Removes every record in Orders where Paid is No",
+    "Removes the Paid field from Orders",
+    "Deletes the whole Orders table",
+    "Removes only the first unpaid order"
+   ],
+   "answer": "Removes every record in Orders where Paid is No",
+   "id": "641316355d"
+  },
+  {
+   "type": "info",
+   "text": "Referential integrity means every foreign key must match an existing primary key in the linked table, so there are no references to records that don't exist. The database enforces it, e.g. by stopping you deleting a customer who still has orders, or by cascading the delete to the related orders.",
+   "title": "Referential integrity",
+   "id": "d90e020793"
+  },
+  {
+   "type": "question",
+   "question": "Deleting a customer while their orders still reference them would break…",
+   "choices": [
+    "Referential integrity",
+    "Normalisation",
+    "Atomicity",
+    "Indexing"
+   ],
+   "answer": "Referential integrity",
+   "id": "48091f103e"
+  },
+  {
+   "type": "info",
+   "text": "A transaction is a single logical operation (e.g. transferring money). ACID: Atomicity — all of the transaction happens or none of it does. Consistency — it takes the database from one valid state to another, keeping rules. Isolation — concurrent transactions don't interfere; the result is as if they ran one after another. Durability — once committed, changes survive even a power failure (saved to secondary storage). Record locking stops two users changing the same record at once (avoiding lost updates), but can cause deadlock. Redundancy (copies of data on separate systems) keeps data available if one fails.",
+   "title": "Transactions and ACID",
+   "id": "10b194a01c"
+  },
+  {
+   "type": "question",
+   "question": "A bank transfer debits one account but the system crashes before crediting the other. Which ACID property should prevent this?",
+   "choices": [
+    "Atomicity",
+    "Consistency",
+    "Isolation",
+    "Durability"
+   ],
+   "answer": "Atomicity",
+   "id": "d74d6e8f8b"
+  },
+  {
+   "type": "question",
+   "question": "Which property ensures committed changes aren't lost in a power cut?",
+   "choices": [
+    "Durability",
+    "Atomicity",
+    "Isolation",
+    "Consistency"
+   ],
+   "answer": "Durability",
+   "id": "2655ae1b3c"
+  },
+  {
+   "type": "written",
+   "question": "Explain how record locking prevents problems when two users update the same record.",
+   "points": [
+    {
+     "text": "When one user accesses a record it is locked so others can't edit/access it",
+     "keywords": [
+      "lock*"
+     ]
+    },
+    {
+     "text": "The lock is released when they finish, then the other user can use the updated record",
+     "keywords": [
+      "releas*",
+      "unlock*",
+      "finished",
+      "finish*",
+      "then"
+     ]
+    },
+    {
+     "text": "Prevents one update overwriting/losing the other",
+     "keywords": [
+      "overwrit*",
+      "lost",
+      "lose",
+      "inconsisten*",
+      "both"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "When the first user opens the record it is locked, so the second user can't change it until the first finishes and the lock is released. This stops one update overwriting the other.",
+   "id": "8077a4ed28"
+  },
+  {
+   "type": "question",
+   "question": "What is the name for a situation where two transactions each wait forever for a record the other has locked?",
+   "answer": [
+    "deadlock"
+   ],
+   "id": "6c535def9f"
+  }
+ ]
+}

@@ -2,6 +2,7 @@ package com.scrollrevise.app.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,11 +22,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -44,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -231,47 +237,91 @@ private fun SubjectsCard(
     val progress = graph.progress.all()
     var confirmDelete by remember { mutableStateOf<String?>(null) }
 
+    var expanded by remember { mutableStateOf(setOf<String>()) }
+    val groups = packs.groupBy { it.subject.ifEmpty { "My packs" } }
+
     Section("Subjects") {
         if (packs.isEmpty()) {
             Text("No subjects yet — import a pack.", color = Palette.TextMuted)
         }
-        for (pack in packs) {
-            val st = pack.stats(progress)
-            val on = pack.id !in s.disabledPacks
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
-                Checkbox(
-                    checked = on,
-                    onCheckedChange = { checked ->
-                        s.disabledPacks = if (checked) s.disabledPacks - pack.id else s.disabledPacks + pack.id
+        Text(
+            "Tick the topics you want cards from. Tap a subject to see its topics.",
+            color = Palette.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(bottom = 6.dp),
+        )
+        for ((subject, topics) in groups) {
+            val disabled = s.disabledPacks
+            val onCount = topics.count { it.id !in disabled }
+            val stats = topics.map { it.stats(progress) }
+            val total = stats.sumOf { it.total }
+            val seen = stats.sumOf { it.seen }
+            val mastered = stats.sumOf { it.mastered }
+            val open = subject in expanded
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { expanded = if (open) expanded - subject else expanded + subject }
+                    .padding(vertical = 6.dp),
+            ) {
+                TriStateCheckbox(
+                    state = when (onCount) {
+                        0 -> ToggleableState.Off
+                        topics.size -> ToggleableState.On
+                        else -> ToggleableState.Indeterminate
+                    },
+                    onClick = {
+                        val ids = topics.map { it.id }.toSet()
+                        s.disabledPacks = if (onCount == topics.size) disabled + ids else disabled - ids
                     },
                 )
                 Column(Modifier.weight(1f)) {
-                    Text(pack.name, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                    if (pack.description.isNotEmpty()) {
-                        Text(
-                            pack.description, color = Palette.TextMuted, fontSize = 13.sp,
-                            maxLines = 2, overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    Spacer(Modifier.height(6.dp))
+                    Text(subject, color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "$onCount of ${topics.size} topic" + (if (topics.size == 1) "" else "s") + " on · $seen/$total seen · $mastered mastered",
+                        color = Palette.TextMuted, fontSize = 12.sp,
+                    )
+                    Spacer(Modifier.height(5.dp))
                     LinearProgressIndicator(
-                        progress = { if (st.total == 0) 0f else st.seen / st.total.toFloat() },
+                        progress = { if (total == 0) 0f else seen / total.toFloat() },
                         modifier = Modifier.fillMaxWidth().height(5.dp),
                         color = Palette.Accent,
                         trackColor = Palette.SurfaceHigh,
                         drawStopIndicator = {},
                     )
-                    Text(
-                        "${st.seen}/${st.total} seen · ${st.mastered} mastered" + if (pack.builtIn) " · sample" else "",
-                        color = Palette.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp),
-                    )
                 }
-                if (!pack.builtIn) {
-                    IconButton(onClick = { confirmDelete = pack.id }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Delete ${pack.name}", tint = Palette.TextMuted)
+                Icon(
+                    if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                    contentDescription = if (open) "Hide topics" else "Show topics",
+                    tint = Palette.TextMuted,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+            if (open) {
+                for ((pack, st) in topics.zip(stats)) {
+                    val on = pack.id !in disabled
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 20.dp, top = 2.dp, bottom = 2.dp)) {
+                        Checkbox(
+                            checked = on,
+                            onCheckedChange = { checked ->
+                                s.disabledPacks = if (checked) s.disabledPacks - pack.id else s.disabledPacks + pack.id
+                            },
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(pack.name, color = if (on) Palette.Text else Palette.TextMuted, fontSize = 15.sp)
+                            Text(
+                                "${st.seen}/${st.total} seen · ${st.mastered} mastered",
+                                color = Palette.TextMuted, fontSize = 12.sp,
+                            )
+                        }
+                        if (!pack.builtIn) {
+                            IconButton(onClick = { confirmDelete = pack.id }) {
+                                Icon(Icons.Filled.Delete, contentDescription = "Delete ${pack.name}", tint = Palette.TextMuted)
+                            }
+                        }
                     }
                 }
             }
+            HorizontalDivider(color = Palette.SurfaceHigh, modifier = Modifier.padding(vertical = 4.dp))
         }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -1,0 +1,235 @@
+{
+ "id": "h446c-07-2-2-2-computational-methods",
+ "subject": "Computer Science (H446)",
+ "name": "2.2.2 Computational methods",
+ "description": "Problems solvable by computation, recognition, decomposition, divide and conquer, abstraction, backtracking, data mining, heuristics, performance modelling, pipelining, visualisation",
+ "cards": [
+  {
+   "type": "info",
+   "text": "A problem is solvable by computational methods if it can be solved using an algorithm in a reasonable time with the available resources. Good candidates involve calculations, data processing, or many repeated steps; the inputs, processing and outputs can be clearly defined; and it can be broken into well-defined sub-problems. Some problems are intractable (would take too long) or need human judgement.",
+   "title": "Features of a computable problem",
+   "id": "d9f4963e46"
+  },
+  {
+   "type": "question",
+   "question": "Which problem is least suited to being solved by computational methods?",
+   "choices": [
+    "Deciding which painting is the most beautiful",
+    "Calculating payroll for 10,000 employees",
+    "Finding the shortest route between two cities",
+    "Sorting a million records"
+   ],
+   "answer": "Deciding which painting is the most beautiful",
+   "id": "95e98dfd78"
+  },
+  {
+   "type": "info",
+   "text": "Problem recognition means identifying exactly what the problem is and recognising whether it's similar to one that's been solved before, so existing methods can be used. Problem decomposition means breaking it into smaller sub-problems repeatedly until each one is simple enough to solve; this helps teamwork, testing and reuse.",
+   "title": "Problem recognition and decomposition",
+   "id": "b8f8ec65a5"
+  },
+  {
+   "type": "question",
+   "question": "Recognising that a delivery-route problem is like the shortest-path problem in a graph is an example of…",
+   "choices": [
+    "Problem recognition",
+    "Backtracking",
+    "Data mining",
+    "Concurrency"
+   ],
+   "answer": "Problem recognition",
+   "id": "eb90547735"
+  },
+  {
+   "type": "info",
+   "text": "Divide and conquer repeatedly splits a problem into smaller sub-problems of the same type, solves them, and (if needed) combines the results. Examples: binary search (halve the list each time), merge sort and quick sort. It often gives logarithmic or n log n efficiency.",
+   "title": "Divide and conquer",
+   "id": "98d30d3e6a"
+  },
+  {
+   "type": "question",
+   "question": "Which algorithm uses divide and conquer?",
+   "choices": [
+    "Merge sort",
+    "Bubble sort",
+    "Linear search",
+    "Insertion sort"
+   ],
+   "answer": "Merge sort",
+   "id": "c49350e045"
+  },
+  {
+   "type": "info",
+   "text": "When solving problems computationally, abstraction removes details that don't matter so the problem can be modelled simply, e.g. a satnav models roads as a graph with weights for distance or time, ignoring buildings and scenery.",
+   "title": "Use of abstraction",
+   "id": "0e114e8bf5"
+  },
+  {
+   "type": "question",
+   "question": "Which detail would a satnav's route-finding abstraction most likely ignore?",
+   "choices": [
+    "The colour of the buildings",
+    "Road lengths",
+    "Junctions",
+    "Speed limits"
+   ],
+   "answer": "The colour of the buildings",
+   "id": "511d58fa06"
+  },
+  {
+   "type": "info",
+   "text": "Backtracking builds a solution step by step, trying an option at each stage; if it hits a dead end (the partial solution can't work), it goes back to the last decision point and tries the next option. Used for mazes, puzzles like sudoku, and depth-first search. Stacks are often used to remember the decision points.",
+   "title": "Backtracking",
+   "id": "cc2b973fb8"
+  },
+  {
+   "type": "question",
+   "question": "In solving a maze, reaching a dead end and returning to the last junction to try another path is…",
+   "choices": [
+    "Backtracking",
+    "Heuristics",
+    "Data mining",
+    "Pipelining"
+   ],
+   "answer": "Backtracking",
+   "id": "bca689b1ba"
+  },
+  {
+   "type": "info",
+   "text": "Data mining searches through very large data sets (big data) to find patterns, trends and relationships that aren't obvious — e.g. shops finding products bought together, banks spotting fraud, predicting customer behaviour. It needs a lot of processing power and raises privacy issues.",
+   "title": "Data mining",
+   "id": "bda23ec658"
+  },
+  {
+   "type": "written",
+   "question": "Explain how a supermarket could use data mining.",
+   "points": [
+    {
+     "text": "Analyses large amounts of sales/customer data (loyalty cards)",
+     "keywords": [
+      "large",
+      "big data",
+      "sales",
+      "customer*",
+      "loyalty",
+      "purchas*",
+      "transaction*"
+     ]
+    },
+    {
+     "text": "To find patterns/trends/relationships",
+     "keywords": [
+      "pattern*",
+      "trend*",
+      "relationship*",
+      "correlat*",
+      "bought together",
+      "habit*"
+     ]
+    },
+    {
+     "text": "Uses them, e.g. targeted offers, stock levels, store layout",
+     "keywords": [
+      "offer*",
+      "advert*",
+      "target*",
+      "stock*",
+      "layout",
+      "promot*",
+      "predict*",
+      "recommend*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The supermarket can mine millions of loyalty-card transactions to find patterns, such as products often bought together, and use them to target offers or plan stock and store layout.",
+   "id": "b14d4fc990"
+  },
+  {
+   "type": "info",
+   "text": "A heuristic is a \"rule of thumb\" approach that finds a good-enough solution quickly when finding the perfect one would take too long (e.g. intractable problems like the travelling salesman). The solution may not be optimal. Example: A* uses a heuristic estimate of the distance to the goal to guide its search; antivirus software uses heuristics to spot new viruses.",
+   "title": "Heuristics",
+   "id": "22265ab567"
+  },
+  {
+   "type": "question",
+   "question": "Why are heuristics used?",
+   "choices": [
+    "To find a good-enough solution quickly when an exact one would take too long",
+    "To guarantee the optimal solution",
+    "To make algorithms use more memory",
+    "To remove the need for an algorithm"
+   ],
+   "answer": "To find a good-enough solution quickly when an exact one would take too long",
+   "id": "5d50e5882b"
+  },
+  {
+   "type": "written",
+   "question": "Explain why a heuristic approach might be used for the travelling salesman problem.",
+   "points": [
+    {
+     "text": "Finding the perfect/optimal solution takes too long (intractable — huge number of routes)",
+     "keywords": [
+      "too long",
+      "intractable",
+      "number of routes",
+      "combination*",
+      "impractical",
+      "exponential",
+      "time"
+     ]
+    },
+    {
+     "text": "A heuristic gives a good enough / near-optimal solution in reasonable time",
+     "keywords": [
+      "good enough",
+      "near",
+      "approximat*",
+      "reasonable",
+      "quick*",
+      "fast"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The number of possible routes grows so fast that checking them all would take too long; a heuristic gives a good enough route in a reasonable time, even if it isn't the best one.",
+   "id": "6298fff858"
+  },
+  {
+   "type": "info",
+   "text": "Performance modelling uses mathematical models or simulations to predict how a system will behave under different loads before it's built or used for real — e.g. how a web server copes with a million users, or testing safety-critical systems in simulation. It's cheaper and safer than real-world testing.",
+   "title": "Performance modelling",
+   "id": "39316e2140"
+  },
+  {
+   "type": "question",
+   "question": "A company simulates 100,000 people using its website at once before launch. This is…",
+   "choices": [
+    "Performance modelling",
+    "Data mining",
+    "Backtracking",
+    "Pipelining"
+   ],
+   "answer": "Performance modelling",
+   "id": "ab21ab666e"
+  },
+  {
+   "type": "info",
+   "text": "Pipelining: splitting a task into stages where the output of one stage is the input of the next, so different items can be at different stages at the same time (like a production line), increasing throughput. Visualisation: presenting data or problems graphically (graphs, charts, diagrams, flowcharts, trees) so patterns and solutions are easier for people to understand.",
+   "title": "Pipelining and visualisation (as problem-solving methods)",
+   "id": "0eea254fcb"
+  },
+  {
+   "type": "question",
+   "question": "Representing a large data set as an interactive chart so trends are easy to spot is an example of…",
+   "choices": [
+    "Visualisation",
+    "Pipelining",
+    "Backtracking",
+    "Heuristics"
+   ],
+   "answer": "Visualisation",
+   "id": "29dc538440"
+  }
+ ]
+}

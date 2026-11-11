@@ -111,7 +111,10 @@ class Scheduler(
                 else -> next
             }
         }
-        val nextNew = if (nextNewPerPack.isEmpty()) null else nextNewPerPack[random.nextInt(nextNewPerPack.size)]
+        // Mix subjects, but within a subject work through its topics in order (packs are listed in
+        // spec order), so you're not starting ten topics at once.
+        val bySubject = nextNewPerPack.groupBy { card -> packs.first { it.id == card.packId }.subject }
+        val nextNew = if (bySubject.isEmpty()) null else bySubject.values.toList()[random.nextInt(bySubject.size)].first()
 
         if (due.isNotEmpty() && (nextNew == null || random.nextDouble() < reviewChance)) return due.first()
         if (nextNew != null) return nextNew

@@ -1,0 +1,385 @@
+{
+ "id": "h446a-10-1-3-3-networks",
+ "subject": "Computer Science (H446)",
+ "name": "1.3.3 Networks",
+ "description": "Protocols and standards, TCP/IP stack, DNS, layering, LANs/WANs, switching, security, hardware, client-server/P2P",
+ "cards": [
+  {
+   "type": "info",
+   "text": "A protocol is a set of rules for how data is transmitted and communicated between devices (e.g. format, error checking, how to start and end). Standards are agreed specifications (e.g. Wi-Fi, Ethernet, HTML) so that hardware and software made by different manufacturers can work together. Without them, devices couldn't communicate reliably.",
+   "title": "Protocols and standards",
+   "id": "e17e01a6fc"
+  },
+  {
+   "type": "question",
+   "question": "Why are standards important in networking?",
+   "choices": [
+    "They allow equipment from different manufacturers to work together",
+    "They make networks faster",
+    "They encrypt all data",
+    "They remove the need for protocols"
+   ],
+   "answer": "They allow equipment from different manufacturers to work together",
+   "id": "47ec290918"
+  },
+  {
+   "type": "info",
+   "text": "Four layers. Application: provides network services to applications using protocols like HTTP/HTTPS, FTP, SMTP. Transport: TCP splits data into packets, numbers them, adds port numbers and handles error checking and re-sending lost packets. Internet (network): IP adds source and destination IP addresses and routes packets across networks. Link: transmits data across the physical network, adding MAC addresses. Each layer adds its own header; the receiver works back up the layers.",
+   "title": "The TCP/IP stack",
+   "image": "images/tcpip.gif",
+   "id": "ccd4f20920"
+  },
+  {
+   "type": "question",
+   "question": "Which TCP/IP layer splits data into packets, numbers them and adds port numbers?",
+   "choices": [
+    "Transport",
+    "Application",
+    "Internet",
+    "Link"
+   ],
+   "answer": "Transport",
+   "id": "fe8d99aaf0"
+  },
+  {
+   "type": "question",
+   "question": "Which layer adds IP addresses and routes packets?",
+   "choices": [
+    "Internet (network)",
+    "Transport",
+    "Application",
+    "Link"
+   ],
+   "answer": "Internet (network)",
+   "id": "b5abc6f0d9"
+  },
+  {
+   "type": "question",
+   "question": "Which lists the TCP/IP layers from top to bottom?",
+   "choices": [
+    "Application, transport, internet, link",
+    "Transport, application, link, internet",
+    "Application, internet, transport, link",
+    "Link, internet, transport, application"
+   ],
+   "answer": "Application, transport, internet, link",
+   "id": "4026b382e0"
+  },
+  {
+   "type": "info",
+   "text": "Networking is divided into layers, each with its own job and protocols, communicating only with the layers directly above and below. Advantages: each layer can be developed and changed independently; problems are easier to isolate; it's easier to understand; manufacturers can make products for one layer that work with others.",
+   "title": "Protocol layering",
+   "id": "c58d8fdbf5"
+  },
+  {
+   "type": "written",
+   "question": "Give two advantages of designing network protocols in layers.",
+   "points": [
+    {
+     "text": "Each layer can be changed/developed independently without affecting others",
+     "keywords": [
+      "independent*",
+      "without affecting",
+      "changed",
+      "modif*",
+      "separate*"
+     ]
+    },
+    {
+     "text": "Easier to understand/debug/isolate problems",
+     "keywords": [
+      "easier",
+      "debug*",
+      "isolat*",
+      "understand*",
+      "simpler",
+      "manage*"
+     ]
+    },
+    {
+     "text": "Different manufacturers can build products for one layer / interoperability",
+     "keywords": [
+      "manufacturer*",
+      "compatib*",
+      "interoperab*",
+      "standard*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Each layer can be developed or replaced independently without affecting the others, and splitting the problem into layers makes it easier to understand and to isolate faults.",
+   "id": "671ae1ff35"
+  },
+  {
+   "type": "info",
+   "text": "The Domain Name System translates domain names (e.g. ocr.org.uk) into IP addresses. The browser asks a DNS resolver; if it doesn't know the address, the request is passed up a hierarchy of DNS servers (root, then top-level domain, then authoritative server) until it's found. The IP address is returned to the browser (and cached for next time), which then connects to the web server.",
+   "title": "DNS",
+   "id": "cd7656b675"
+  },
+  {
+   "type": "question",
+   "question": "What does DNS do?",
+   "choices": [
+    "Converts domain names into IP addresses",
+    "Converts IP addresses into MAC addresses",
+    "Encrypts web pages",
+    "Splits data into packets"
+   ],
+   "answer": "Converts domain names into IP addresses",
+   "id": "93a5161cfb"
+  },
+  {
+   "type": "written",
+   "question": "Describe what happens when a user types a web address into a browser, up to the browser getting the IP address.",
+   "points": [
+    {
+     "text": "The browser sends the domain name to a DNS server/resolver",
+     "keywords": [
+      "dns",
+      "domain name server",
+      "resolver"
+     ]
+    },
+    {
+     "text": "The DNS server looks up the domain name to find the matching IP address",
+     "keywords": [
+      "look* up",
+      "lookup",
+      "search*",
+      "find*",
+      "match*"
+     ]
+    },
+    {
+     "text": "If it doesn't have it, the request is passed to another/higher DNS server",
+     "keywords": [
+      "another",
+      "other",
+      "higher",
+      "next",
+      "pass*",
+      "forward*",
+      "root"
+     ]
+    },
+    {
+     "text": "The IP address is returned to the browser (which then requests the page)",
+     "keywords": [
+      "return*",
+      "sent back",
+      "send* back",
+      "reply",
+      "browser"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "The browser sends the domain name to a DNS resolver, which looks it up to find the matching IP address. If it doesn't have it, it passes the request up to other DNS servers until it's found. The IP address is sent back to the browser, which can then contact the web server.",
+   "id": "5eb2e93ae0"
+  },
+  {
+   "type": "info",
+   "text": "LAN (Local Area Network): covers a small area such as one building or site; the hardware is usually owned by the organisation. WAN (Wide Area Network): covers a large geographical area, connecting LANs, often using telecoms infrastructure leased from other companies (e.g. phone lines, satellites). The internet is the largest WAN.",
+   "title": "LANs and WANs",
+   "id": "a543ff0277"
+  },
+  {
+   "type": "question",
+   "question": "What usually distinguishes a WAN from a LAN?",
+   "choices": [
+    "A WAN covers a large area and often uses infrastructure owned by others",
+    "A WAN uses no cables",
+    "A LAN can't connect to the internet",
+    "A WAN only connects two computers"
+   ],
+   "answer": "A WAN covers a large area and often uses infrastructure owned by others",
+   "id": "0cc38be49b"
+  },
+  {
+   "type": "info",
+   "text": "Packet switching: data is split into packets, each with a header (source and destination address, packet number); packets travel independently by any available route and are reassembled in order at the destination. Efficient use of lines and robust if a route fails, but packets can arrive out of order or be delayed. Circuit switching: a dedicated path is set up between the two devices for the whole communication (like a traditional phone call); data arrives in order with no delays, but the line is unusable by others even when idle.",
+   "title": "Packet and circuit switching",
+   "id": "ff8af9fff9"
+  },
+  {
+   "type": "question",
+   "question": "In packet switching, packets from the same message…",
+   "choices": [
+    "May take different routes and are reassembled at the destination",
+    "Always take the same route in order",
+    "Need a dedicated line set up first",
+    "Are never numbered"
+   ],
+   "answer": "May take different routes and are reassembled at the destination",
+   "id": "bb9c58bc7d"
+  },
+  {
+   "type": "written",
+   "question": "Give one advantage of packet switching over circuit switching.",
+   "points": [
+    {
+     "text": "More efficient use of network / lines shared, no dedicated line needed",
+     "keywords": [
+      "efficien*",
+      "share*",
+      "dedicated",
+      "not tied",
+      "others can use"
+     ]
+    },
+    {
+     "text": "If a route fails, packets can be re-routed / more robust",
+     "keywords": [
+      "reroute*",
+      "re-route*",
+      "another route",
+      "different route*",
+      "robust",
+      "reliab*",
+      "fail*"
+     ]
+    }
+   ],
+   "marks": 1,
+   "model_answer": "The network is used more efficiently because lines are shared rather than tied up by one connection, and packets can be re-routed if part of the network fails.",
+   "id": "73b480a09d"
+  },
+  {
+   "type": "info",
+   "text": "Threats include hacking (unauthorised access), malware (viruses, worms, trojans, ransomware), phishing, denial of service attacks and interception of data. Firewalls inspect incoming and outgoing packets and block those that break set rules (e.g. by IP address or port), separating a trusted network from the internet. Proxy servers sit between users and the internet, making requests on their behalf — hiding users' IP addresses, filtering content and caching pages. Encryption means intercepted data can't be understood.",
+   "title": "Network security and threats",
+   "id": "59c61d0ed6"
+  },
+  {
+   "type": "question",
+   "question": "Which device or software filters packets based on rules about IP addresses and ports?",
+   "choices": [
+    "Firewall",
+    "Proxy server",
+    "Router only",
+    "DNS server"
+   ],
+   "answer": "Firewall",
+   "id": "b189af2471"
+  },
+  {
+   "type": "written",
+   "question": "Describe two functions of a proxy server.",
+   "points": [
+    {
+     "text": "Makes requests on the user's behalf / hides the user's IP address (anonymity)",
+     "keywords": [
+      "behalf",
+      "hide*",
+      "hidden",
+      "anonym*",
+      "ip address",
+      "intermediary",
+      "between"
+     ]
+    },
+    {
+     "text": "Filters/blocks content or websites",
+     "keywords": [
+      "filter*",
+      "block*",
+      "restrict*"
+     ]
+    },
+    {
+     "text": "Caches frequently requested pages to speed up access",
+     "keywords": [
+      "cach*",
+      "stor* pages",
+      "faster",
+      "speed"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "A proxy server makes web requests on behalf of users, hiding their IP addresses from outside; it can filter or block unsuitable sites, and cache frequently visited pages so they load faster.",
+   "id": "7c088469fa"
+  },
+  {
+   "type": "info",
+   "text": "NIC (network interface card): lets a device connect to a network; has a unique MAC address. Switch: connects devices on a LAN and sends data only to the device it's addressed to (using MAC addresses). Router: forwards packets between different networks (e.g. a LAN and the internet) using IP addresses. WAP (wireless access point): lets wireless devices join a wired network. Modem: converts digital signals to analogue and back for transmission over phone lines. Cables (copper, fibre optic) or wireless carry the data.",
+   "title": "Network hardware",
+   "id": "2ed8b63f63"
+  },
+  {
+   "type": "question",
+   "question": "Which device forwards packets between different networks using IP addresses?",
+   "choices": [
+    "Router",
+    "Switch",
+    "NIC",
+    "Wireless access point"
+   ],
+   "answer": "Router",
+   "id": "0f6c1087d5"
+  },
+  {
+   "type": "question",
+   "question": "Which device sends data only to the intended device on a LAN, using its MAC address?",
+   "choices": [
+    "Switch",
+    "Router",
+    "Modem",
+    "Hub with broadcasting"
+   ],
+   "answer": "Switch",
+   "id": "4ae28f12bd"
+  },
+  {
+   "type": "info",
+   "text": "Client-server: clients request services or resources (files, web pages, logins) from a central server. Easy to manage, back up and secure centrally, but the server is costly and a single point of failure. Peer-to-peer: all computers are equal and share resources directly with each other. Cheap and no single point of failure, but harder to manage and secure, and performance depends on the peers. Used for file sharing and some communication apps.",
+   "title": "Client-server and peer-to-peer",
+   "id": "021f6c1d45"
+  },
+  {
+   "type": "question",
+   "question": "Which is an advantage of a client-server network?",
+   "choices": [
+    "Security and backups can be managed centrally",
+    "No single point of failure",
+    "No server is needed so it's cheaper",
+    "Every computer is equal"
+   ],
+   "answer": "Security and backups can be managed centrally",
+   "id": "58240aacf7"
+  },
+  {
+   "type": "written",
+   "question": "Give one advantage and one disadvantage of peer-to-peer networks.",
+   "points": [
+    {
+     "text": "Advantage: cheap (no server) / no single point of failure / easy to set up",
+     "keywords": [
+      "cheap*",
+      "no server",
+      "cost",
+      "single point",
+      "easy to set up",
+      "simple",
+      "resilien*"
+     ]
+    },
+    {
+     "text": "Disadvantage: harder to manage / secure / back up, or slower",
+     "keywords": [
+      "manage*",
+      "secur*",
+      "backup",
+      "back up",
+      "virus*",
+      "slow*",
+      "performance",
+      "organis*"
+     ]
+    }
+   ],
+   "model_answer": "It's cheap and easy to set up because no server is needed (and there's no single point of failure), but it's harder to manage security and backups because resources are spread across all the peers.",
+   "id": "aa23f6f41b"
+  }
+ ]
+}

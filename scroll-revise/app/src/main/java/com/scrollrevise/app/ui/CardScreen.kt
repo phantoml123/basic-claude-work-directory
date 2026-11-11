@@ -6,10 +6,13 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,6 +57,7 @@ import com.scrollrevise.app.data.Card
 import com.scrollrevise.app.data.InfoCard
 import com.scrollrevise.app.data.QuestionCard
 import kotlinx.coroutines.delay
+import kotlin.math.min
 
 /** What happened when a question was answered. */
 data class Outcome(
@@ -74,6 +78,8 @@ fun CardScreen(
     onAnswered: (QuestionCard, Boolean) -> Unit,
     onDone: () -> Unit,
     doneLabel: String = "Back to Shorts",
+    /** Written questions: the result changed because you gave yourself a mark the auto-marker missed. */
+    onRegrade: (QuestionCard, Boolean) -> Unit = { _, _ -> },
 ) {
     // Ignore taps for a moment so the tail end of a swipe can't dismiss the card by accident.
     var armed by remember(card.id) { mutableStateOf(false) }
@@ -94,7 +100,9 @@ fun CardScreen(
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) {
                 when (card) {
                     is InfoCard -> InfoBody(card)
-                    is QuestionCard -> QuestionBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onDone)
+                    is QuestionCard ->
+                        if (card.isWritten) WrittenBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onRegrade, onDone)
+                        else QuestionBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onDone)
                 }
             }
         }
@@ -137,6 +145,7 @@ private fun QuestionBody(
     onDone: () -> Unit,
 ) {
     var outcome by remember(card.id) { mutableStateOf<Outcome?>(null) }
+    var typed by rememberSaveable(card.id) { mutableStateOf("") }
     fun answer(o: Outcome) {
         if (outcome != null) return
         outcome = o
@@ -146,13 +155,13 @@ private fun QuestionBody(
     if (card.image != null) {
         AnimatedImage(card.image, Modifier.fillMaxWidth().padding(bottom = 20.dp))
     }
-    Text(card.prompt, color = Palette.Text, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold)
+    Prompt(card.prompt)
     Spacer(Modifier.height(24.dp))
 
     if (card.isMultipleChoice) {
         MultipleChoice(card, outcome, armed) { i -> answer(Outcome(correct = i == card.correctChoice, chosen = i)) }
     } else {
-        TypedAnswer(card, outcome, armed) { text ->
+        TypedAnswer(card, outcome, armed, typed, { typed = it }) { text ->
             val result = AnswerMarker.mark(text, card)
             answer(
                 Outcome(
@@ -166,6 +175,9 @@ private fun QuestionBody(
 
     val o = outcome
     if (o == null) {
+        if (card.calculator) {
+            CalculatorSection(card.id, onUse = if (card.isMultipleChoice) null else { result -> typed = result })
+        }
         if (!card.isMultipleChoice) {
             TextButton(
                 onClick = { answer(Outcome(correct = false, gaveUp = true)) },
@@ -222,10 +234,18 @@ private fun MultipleChoice(card: QuestionCard, outcome: Outcome?, armed: Boolean
 }
 
 @Composable
-private fun TypedAnswer(card: QuestionCard, outcome: Outcome?, armed: Boolean, onSubmit: (String) -> Unit) {
-    var text by rememberSaveable(card.id) { mutableStateOf("") }
+private fun TypedAnswer(
+    card: QuestionCard,
+    outcome: Outcome?,
+    armed: Boolean,
+    text: String,
+    onText: (String) -> Unit,
+    onSubmit: (String) -> Unit,
+) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(card.id) {
+        // Pop the keyboard up straight away, except on calculation questions (calculator first).
+        if (card.calculator) return@LaunchedEffect
         delay(750)
         runCatching { focus.requestFocus() }
     }
@@ -233,7 +253,7 @@ private fun TypedAnswer(card: QuestionCard, outcome: Outcome?, armed: Boolean, o
 
     OutlinedTextField(
         value = text,
-        onValueChange = { text = it },
+        onValueChange = onText,
         enabled = outcome == null,
         singleLine = true,
         placeholder = { Text("Type your answer") },
@@ -307,36 +327,221 @@ private fun Feedback(card: QuestionCard, o: Outcome, relatedInfo: InfoCard?, don
             Spacer(Modifier.height(10.dp))
             Text(card.explanation, color = Palette.Text.copy(alpha = 0.85f), fontSize = 17.sp, lineHeight = 25.sp)
         }
-        if (!o.correct && relatedInfo != null) {
-            Spacer(Modifier.height(16.dp))
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .background(Palette.Surface, RoundedCornerShape(14.dp))
-                    .padding(14.dp)
-            ) {
-                Text("Remember", color = Palette.Info, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                if (relatedInfo.title != null) {
-                    Text(relatedInfo.title, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        WrongFooter(!o.correct, relatedInfo)
+        DoneButton(doneLabel, onDone)
+    }
+}
+
+@Composable
+private fun Prompt(text: String) {
+    val long = text.length > 90
+    Text(
+        text,
+        color = Palette.Text,
+        fontSize = if (long) 21.sp else 26.sp,
+        lineHeight = if (long) 29.sp else 34.sp,
+        fontWeight = FontWeight.SemiBold,
+    )
+}
+
+/** After a wrong answer: the fact it was about, and what happens next. */
+@Composable
+private fun WrongFooter(wrong: Boolean, relatedInfo: InfoCard?) {
+    if (!wrong) return
+    if (relatedInfo != null) {
+        Spacer(Modifier.height(16.dp))
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(Palette.Surface, RoundedCornerShape(14.dp))
+                .padding(14.dp)
+        ) {
+            Text("Remember", color = Palette.Info, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            if (relatedInfo.title != null) {
+                Text(relatedInfo.title, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Text(relatedInfo.text, color = Palette.Text.copy(alpha = 0.85f), fontSize = 15.sp, lineHeight = 22.sp)
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Text(
+        if (relatedInfo != null) "You'll see this fact again next, then this question comes back."
+        else "This one will come back again soon.",
+        color = Palette.TextMuted, fontSize = 14.sp,
+    )
+}
+
+@Composable
+private fun DoneButton(label: String, onDone: () -> Unit) {
+    Spacer(Modifier.height(24.dp))
+    Button(
+        onClick = onDone,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        shape = RoundedCornerShape(16.dp),
+    ) { Text(label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+}
+
+/**
+ * A written answer (a sentence or two), marked against the mark scheme's points. Missed a point
+ * you think you made in different words? Tap "I said this" to give yourself the mark.
+ */
+@Composable
+private fun WrittenBody(
+    card: QuestionCard,
+    relatedInfo: InfoCard?,
+    armed: Boolean,
+    backPresses: Int,
+    doneLabel: String,
+    onAnswered: (QuestionCard, Boolean) -> Unit,
+    onRegrade: (QuestionCard, Boolean) -> Unit,
+    onDone: () -> Unit,
+) {
+    var text by rememberSaveable(card.id) { mutableStateOf("") }
+    var awarded by remember(card.id) { mutableStateOf<List<Boolean>?>(null) }
+    var gaveUp by remember(card.id) { mutableStateOf(false) }
+    fun score(hits: List<Boolean>) = min(card.marks, hits.count { it })
+
+    if (card.image != null) {
+        AnimatedImage(card.image, Modifier.fillMaxWidth().padding(bottom = 20.dp))
+    }
+    Prompt(card.prompt)
+    Text(
+        "${card.marks} mark" + if (card.marks == 1) "" else "s",
+        color = Palette.Accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(top = 6.dp),
+    )
+    Spacer(Modifier.height(18.dp))
+
+    val hits = awarded
+    if (hits == null) {
+        val focus = remember { FocusRequester() }
+        LaunchedEffect(card.id) {
+            if (card.calculator) return@LaunchedEffect
+            delay(750)
+            runCatching { focus.requestFocus() }
+        }
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            minLines = 4,
+            maxLines = 10,
+            placeholder = { Text("Write your answer (a sentence or two)") },
+            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, lineHeight = 26.sp, color = Palette.Text),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            shape = RoundedCornerShape(14.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Palette.Accent,
+                unfocusedBorderColor = Palette.Outline,
+                cursorColor = Palette.Accent,
+            ),
+            modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        )
+        if (card.calculator) {
+            CalculatorSection(card.id, onUse = { result -> text = (text.trimEnd() + " " + result).trim() })
+        }
+        Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = {
+                val marked = AnswerMarker.markWritten(text, card)
+                awarded = marked
+                onAnswered(card, score(marked) >= card.marks)
+            },
+            enabled = armed && text.isNotBlank(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            shape = RoundedCornerShape(14.dp),
+        ) { Text("Mark my answer", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+        TextButton(
+            onClick = {
+                gaveUp = true
+                awarded = List(card.points.size) { false }
+                onAnswered(card, false)
+            },
+            enabled = armed,
+            modifier = Modifier.padding(top = 4.dp),
+        ) { Text("I don't know — show me", color = Palette.TextMuted) }
+        NudgeHint(backPresses)
+        return
+    }
+
+    val got = score(hits)
+    val full = got >= card.marks
+    if (text.isNotBlank()) {
+        Text(
+            text,
+            color = Palette.Text.copy(alpha = 0.75f), fontSize = 16.sp, lineHeight = 23.sp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Palette.Surface, RoundedCornerShape(12.dp))
+                .padding(12.dp),
+        )
+        Spacer(Modifier.height(16.dp))
+    }
+    Text(
+        when {
+            gaveUp -> "Here's the mark scheme"
+            full -> "Full marks! $got/${card.marks}"
+            else -> "$got out of ${card.marks} marks"
+        },
+        color = when {
+            full -> Palette.Accent
+            got > 0 -> Palette.Partial
+            else -> Palette.Wrong
+        },
+        fontSize = 24.sp, fontWeight = FontWeight.Bold,
+    )
+    Spacer(Modifier.height(10.dp))
+    if (card.marks < card.points.size) {
+        Text("Any ${card.marks} of these:", color = Palette.TextMuted, fontSize = 14.sp)
+        Spacer(Modifier.height(4.dp))
+    }
+    for ((i, point) in card.points.withIndex()) {
+        val hit = hits[i]
+        Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 4.dp)) {
+            Text(
+                if (hit) "✓" else "✗",
+                color = if (hit) Palette.Accent else Palette.Wrong,
+                fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.width(26.dp),
+            )
+            Column(Modifier.weight(1f)) {
+                Text(point.text, color = if (hit) Palette.Text else Palette.Text.copy(alpha = 0.8f), fontSize = 16.sp, lineHeight = 22.sp)
+                if (!hit && !gaveUp) {
+                    Text(
+                        "I said this",
+                        color = Palette.Info, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .clickable {
+                                val before = score(hits) >= card.marks
+                                val updated = hits.toMutableList().also { it[i] = true }
+                                awarded = updated
+                                val after = score(updated) >= card.marks
+                                if (after != before) onRegrade(card, after)
+                            }
+                            .padding(vertical = 4.dp),
+                    )
                 }
-                Text(relatedInfo.text, color = Palette.Text.copy(alpha = 0.85f), fontSize = 15.sp, lineHeight = 22.sp)
             }
         }
-        if (!o.correct) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                if (relatedInfo != null) "You'll see this fact again next, then this question comes back."
-                else "This one will come back again soon.",
-                color = Palette.TextMuted, fontSize = 14.sp,
-            )
-        }
-        Spacer(Modifier.height(24.dp))
-        Button(
-            onClick = onDone,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            shape = RoundedCornerShape(16.dp),
-        ) { Text(doneLabel, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
     }
+    if (card.modelAnswer != null) {
+        Spacer(Modifier.height(14.dp))
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(Palette.Surface, RoundedCornerShape(14.dp))
+                .padding(14.dp)
+        ) {
+            Text("Model answer", color = Palette.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(card.modelAnswer, color = Palette.Text.copy(alpha = 0.9f), fontSize = 15.sp, lineHeight = 22.sp)
+        }
+    }
+    if (card.explanation != null) {
+        Spacer(Modifier.height(10.dp))
+        Text(card.explanation, color = Palette.Text.copy(alpha = 0.85f), fontSize = 16.sp, lineHeight = 23.sp)
+    }
+    WrongFooter(!full, relatedInfo)
+    DoneButton(doneLabel, onDone)
 }
 
 /** Shown if revision mode fires but no subjects are switched on. */

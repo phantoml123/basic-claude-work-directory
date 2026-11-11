@@ -9,6 +9,7 @@ object Palette {
     val Accent = Color(0xFF7CF3B5)
     val OnAccent = Color(0xFF00210F)
     val Wrong = Color(0xFFFF7A7A)
+    val Partial = Color(0xFFFFD166)
     val Info = Color(0xFF8AB4FF)
     val Background = Color(0xFF0E0F13)
     val Surface = Color(0xFF181A20)

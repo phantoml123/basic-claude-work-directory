@@ -1,0 +1,967 @@
+@subject Computer Science (H446)
+@id h446a
+
+== 1.1.1 Structure and function of the processor
+>> ALU, CU, registers, buses, fetch-decode-execute, performance, pipelining, architectures
+
+i: The ALU and Control Unit :: The Arithmetic Logic Unit (ALU) carries out arithmetic (add, subtract), logical operations (AND, OR, NOT, XOR), shifts and comparisons. The Control Unit (CU) decodes instructions and sends control signals to coordinate the other components, and manages the fetch-decode-execute cycle.
+mc: Which part of the CPU decodes instructions and sends control signals?
+* Control Unit
+- Arithmetic Logic Unit
+- Memory Data Register
+- Program Counter
+mc: Comparing two values to see which is bigger is done by the…
+* ALU
+- Control Unit
+- MAR
+- Address bus
+
+i: The registers :: PC (Program Counter): address of the next instruction. ACC (Accumulator): holds results of calculations from the ALU. MAR (Memory Address Register): address of the location to be read from or written to. MDR (Memory Data Register): the data/instruction just fetched, or about to be written. CIR (Current Instruction Register): the instruction currently being decoded/executed.
+mc: Which register holds the address of the next instruction to be fetched?
+* PC
+- MAR
+- CIR
+- ACC
+q: Which register holds the instruction currently being decoded and executed? (give the abbreviation)
+= CIR
+= current instruction register
+mc: Which register temporarily holds data or instructions that have just been fetched from memory?
+* MDR
+- MAR
+- PC
+- CIR
+w: Describe the role of the MAR and the MDR.
++ MAR holds the address of the memory location being accessed {mar address | memory address register address | address}
++ MDR holds the data/instruction read from or to be written to memory {mdr data | memory data register data | data being | data read | data to be written | data fetched}
+model: The MAR holds the address of the memory location that is about to be read from or written to. The MDR holds the data or instruction that has been fetched from that location, or that is about to be written to it.
+
+i: Buses :: Data bus: carries data and instructions between the CPU and memory (two-way). Address bus: carries memory addresses from the CPU to memory (one-way); its width sets how many locations can be addressed (n lines → 2^n addresses). Control bus: carries control signals such as read/write, clock and interrupt signals (two-way). In an assembly program, an instruction like LDA 20 puts address 20 on the address bus and the value comes back on the data bus.
+mc: Which bus is one-way (unidirectional), from the CPU to memory?
+* Address bus
+- Data bus
+- Control bus
+q: An address bus has 16 lines. How many different memory locations can it address?
+= 65536
+= 2^16
+calc
+x: 2^16 = 65 536 addresses.
+w: Explain the effect of increasing the width of the address bus.
++ More bits per address / wider addresses {more bits | more lines | more wires | larger address}
++ So more memory locations can be addressed {more memory | more locations | more addresses | larger memory | more ram | address more}
+model: A wider address bus means each address has more bits, so more unique addresses (2^n) are possible and more memory locations can be addressed.
+
+i: The fetch-decode-execute cycle :: Fetch: the address in the PC is copied to the MAR; the PC is incremented; the address is sent along the address bus and a read signal on the control bus; the instruction at that address is sent along the data bus into the MDR; it's copied from the MDR to the CIR. Decode: the CU decodes the instruction in the CIR. Execute: the instruction is carried out (e.g. ALU does a calculation, data is loaded/stored, or the PC is changed by a branch).
+img: fde_cycle.gif
+mc: In the fetch stage, where is the address in the PC copied to first?
+* MAR
+- MDR
+- CIR
+- ACC
+q: In the fetch stage, the instruction is copied from the MDR into which register?
+= CIR
+= current instruction register
+w: Describe the fetch stage of the fetch-decode-execute cycle.
+marks: 4
++ The contents of the PC are copied to the MAR {pc mar | program counter mar | program counter memory address}
++ The PC is incremented {increment* | pc add* | pc goes up | pc increases | pc + 1}
++ The instruction at the address in the MAR is copied/fetched into the MDR {mdr | memory data register}
++ The contents of the MDR are copied to the CIR {cir | current instruction register}
++ The address goes along the address bus / the instruction along the data bus {address bus | data bus}
+model: The address in the PC is copied to the MAR and the PC is incremented. The address is sent along the address bus with a read signal on the control bus. The instruction at that location is sent along the data bus to the MDR, then copied into the CIR.
+mc: A branch instruction is executed. Which register's contents are changed to make the jump happen?
+* PC
+- MAR
+- CIR
+- MDR
+
+i: CPU performance :: Clock speed: number of fetch-decode-execute cycles per second (e.g. 3 GHz = 3 billion); higher = more instructions per second. Number of cores: each core can process instructions independently, so more can run at once — but only if the software can be split into parallel tasks. Cache: small, very fast memory on/near the CPU holding frequently used data and instructions, so fewer slow fetches from RAM are needed (levels L1, L2, L3).
+mc: Why might doubling the number of cores NOT double the performance?
+* Not all programs can be split into tasks that run in parallel
+- Cores share the same clock, so they slow each other down
+- Extra cores reduce the clock speed by half
+- Cache memory is lost when cores are added
+w: Explain how cache memory improves CPU performance.
++ Cache is faster (to access) than RAM {faster | quicker | fast}
++ Stores frequently used data/instructions {frequent* | often | recent* | common* | repeat*}
++ So fewer/slower fetches from RAM are needed {less ram | fewer | not fetch | reduce* | without accessing | instead of ram | from ram}
+model: Cache is much faster to access than RAM. It stores frequently used data and instructions close to the CPU, so they don't need to be fetched from the slower main memory as often.
+mc: A 3.2 GHz processor can carry out roughly how many fetch-decode-execute cycles per second?
+* 3.2 billion
+- 3.2 million
+- 3.2 thousand
+- 320 million
+
+i: Pipelining :: Pipelining overlaps the stages of different instructions: while one instruction is being executed, the next is being decoded and the one after is being fetched. This means the CPU is never idle, so more instructions are completed per second. If a branch (jump) is taken, the instructions already fetched are the wrong ones, so the pipeline is flushed and refilled.
+img: pipelining.gif
+w: Explain how pipelining improves the performance of a processor.
++ Different stages of different instructions happen at the same time {same time | simultaneous* | overlap* | parallel | while}
++ e.g. the next instruction is fetched while the current one is decoded/executed {fetch* next | next instruction | while}
++ So the processor is not idle / more instructions per second {idle | throughput | more instructions | faster | less time | quicker}
+marks: 2
+model: Pipelining lets the fetch, decode and execute stages of different instructions happen at the same time — the next instruction is fetched while the current one is being executed — so the processor isn't left idle and more instructions are completed per second.
+mc: What has to happen to a pipeline when a branch instruction changes the flow of a program?
+* It is flushed, because the instructions already fetched are no longer needed
+- It is paused until the cache is cleared
+- It runs twice as fast to catch up
+- Nothing, pipelines always predict branches correctly
+
+i: Von Neumann, Harvard and contemporary architecture :: Von Neumann: a single memory and a single set of buses shared by data and instructions — simpler and cheaper but data and instructions can't be fetched at the same time (the "Von Neumann bottleneck"). Harvard: separate memories and buses for instructions and data, so both can be fetched at once; memories can be different sizes/types; used in embedded systems and DSPs. Contemporary processors mix them, e.g. separate instruction and data caches (Harvard) with a single main memory (Von Neumann).
+mc: Which architecture uses separate memories and buses for data and instructions?
+* Harvard
+- Von Neumann
+- CISC
+- RISC
+w: Give two advantages of the Harvard architecture over the Von Neumann architecture.
++ Instructions and data can be fetched at the same time / in parallel {same time | simultaneous* | parallel | both at once | concurrent*}
++ The two memories can be different sizes/types/word lengths (e.g. instructions in ROM) {different size* | different type* | different word | rom | optimis* | own size}
++ Avoids the bottleneck of a shared bus / faster {bottleneck | faster | quicker | performance}
+marks: 2
+model: Instructions and data can be fetched at the same time, so it's faster with no shared-bus bottleneck; and the instruction and data memories can be different sizes or types, e.g. program in ROM and data in RAM.
+mc: Most modern CPUs have separate instruction and data caches but one main memory. This is…
+* A mix of Harvard and Von Neumann ideas
+- Pure Von Neumann
+- Pure Harvard
+- A RISC-only design
+
+== 1.1.2 Types of processor
+>> CISC and RISC, GPUs, multicore and parallel systems
+
+i: CISC vs RISC :: CISC (Complex Instruction Set Computer): many complex instructions, some taking several clock cycles; shorter programs, so less RAM needed and simpler compilers; more complex circuitry. RISC (Reduced Instruction Set Computer): a small set of simple instructions, each taking one clock cycle; longer programs and more work for the compiler, but simpler hardware that's easy to pipeline, uses less power and makes less heat — common in phones and tablets.
+mc: Which is a feature of RISC processors?
+* Each instruction takes one clock cycle
+- Instructions can take many clock cycles
+- Programs need fewer instructions
+- They need more complex circuitry
+mc: Why are RISC processors popular in mobile phones?
+* Simpler circuitry uses less power and gives off less heat
+- They need less RAM for programs
+- They have more instructions available
+- Compilers for them are simpler
+w: Explain why RISC processors are easier to pipeline than CISC processors.
++ RISC instructions are all the same length/simple {same length | simple | uniform | fixed}
++ Each takes one clock cycle so stages line up / are predictable {one cycle | one clock | single cycle | single clock | same time | predictable}
+model: RISC instructions are simple and of similar length, each completing in one clock cycle, so the fetch, decode and execute stages line up neatly. CISC instructions take varying numbers of cycles, which makes overlapping them harder.
+
+i: GPUs :: A Graphics Processing Unit has thousands of simple cores designed to do the same operation on lots of data at once (SIMD — single instruction, multiple data). Made for rendering graphics, but also used for other highly parallel jobs: machine learning/AI training, scientific modelling and simulation, video encoding, data analysis and cryptocurrency mining.
+mc: GPUs are good at tasks that…
+* Apply the same operation to lots of data in parallel
+- Need lots of decisions and branching
+- Must be done strictly one step at a time
+- Use very little data
+w: Give two uses of GPUs other than displaying graphics, and explain why a GPU suits them.
++ A suitable non-graphics use {machine learning | ai | neural | artificial intelligence | deep learning | scientific | simulation | model* | crypto* | mining | bitcoin | video encod* | data analys* | password crack* | weather | medical}
++ A second suitable use (ML/AI, simulation, crypto mining, encoding...) {machine learning | ai | neural | scientific | simulation | crypto* | mining | encod* | data analys* | crack* | weather}
++ They involve the same operation on lots of data, which the many cores do in parallel {parallel | same time | simultaneous* | many cores | lots of cores | thousands | simd | same operation | same instruction}
+model: Machine learning and scientific simulations both apply the same calculations to huge amounts of data. A GPU's thousands of cores can carry these out in parallel (SIMD), much faster than a CPU.
+
+i: Multicore and parallel systems :: Multicore: several processing cores on one chip, each able to run instructions independently. Parallel processing: using multiple processors/cores to work on parts of a task at the same time. Speed-up depends on how much of the program can be split up; the cores must coordinate and share data, which adds overhead, and some tasks are inherently sequential.
+mc: Parallel processing gives the biggest speed-up when…
+* The task can be split into independent parts
+- Each step depends on the result of the step before
+- The program is very short
+- Only one core is available
+w: Explain one limitation of parallel processing.
++ Not all problems/programs can be split into parallel tasks (some steps depend on others) {not all | depend* | sequential | can't be split | cannot be split | cannot be divided | can't be divided | order}
++ Overhead of coordinating/communicating between processors {overhead | coordinat* | communicat* | synchron* | sharing | share* | wait*}
+marks: 1
+model: Not every program can be split into independent parts — where each step depends on the previous result, extra cores can't help — and coordinating the cores adds overhead.
+
+== 1.1.3 Input, output and storage
+>> Choosing devices, magnetic/flash/optical storage, RAM and ROM, virtual storage
+
+i: Choosing input, output and storage devices :: Pick devices to fit the problem: think about the data to capture or present, the environment (dirty, wet, moving), the users (e.g. accessibility needs) and cost. Examples: barcode scanners and RFID for fast, accurate stock entry; touchscreens for kiosks; sensors for automatic monitoring; speakers/braille displays for visually impaired users; actuators to make physical movement.
+mc: A warehouse wants to track pallets without scanning each one by hand. Which input is best?
+* RFID tags and readers
+- A keyboard
+- A microphone
+- An OMR form
+w: Suggest a suitable input device for a self-service checkout and justify it.
++ Names a suitable device (barcode scanner / touchscreen / card reader / camera / weighing scale) {barcode | scanner | touch* | card reader | contactless | nfc | camera | scale | weigh*}
++ Justification linked to the context (fast, accurate, easy for untrained customers...) {fast | quick | accura* | easy | error* | untrained | simple | intuitive | quick* | speed | reliab*}
+model: A barcode scanner: it reads product codes quickly and accurately, and is easy for untrained customers to use, which reduces errors at the checkout.
+
+i: Magnetic, flash and optical storage :: Magnetic (hard disk drives, tape): large capacity and cheap per GB, but moving parts make them slower and easily damaged by knocks; tape is used for backups/archives. Flash/solid state (SSD, USB sticks, SD cards): no moving parts so fast, robust, light, low power; more expensive per GB and limited write cycles. Optical (CD, DVD, Blu-ray): cheap, portable, good for distributing media; low capacity, slow and easily scratched.
+mc: Which storage is cheapest per gigabyte for backing up large amounts of data?
+* Magnetic tape
+- SSD
+- Blu-ray
+- RAM
+mc: Why is an SSD better than a hard disk drive for a laptop?
+* No moving parts, so it is faster, more robust and uses less power
+- It is cheaper per gigabyte
+- It can be written to an unlimited number of times
+- It stores data magnetically
+w: A photographer needs to give clients copies of photos. Discuss whether to use optical discs or USB flash drives.
+marks: 3
++ Optical discs are cheap {optical cheap | disc* cheap | dvd* cheap | cd* cheap | cheaper}
++ Optical discs have low capacity / are slow / scratch easily {scratch* | low capacity | small capacity | slow | less capacity}
++ Flash drives are robust/small/fast {flash robust | robust | durable | small | fast | portable}
++ Flash drives have higher capacity / can be rewritten {higher capacity | more capacity | large capacity | rewrit* | reus*}
++ Flash drives cost more per unit {expensive | cost more | more cost*}
+model: Optical discs are cheap to give away but have low capacity and scratch easily. Flash drives cost more each but hold far more photos, are small, robust and fast, and can be reused.
+
+i: RAM and ROM :: RAM (Random Access Memory): volatile (loses contents when power is off), read and write; holds the operating system, programs and data currently in use. ROM (Read Only Memory): non-volatile, normally read only; holds the startup instructions (BIOS/bootstrap program) needed when the computer is switched on.
+mc: Which statement about ROM is true?
+* It is non-volatile and holds the startup instructions
+- It is volatile and holds programs currently running
+- It is used as virtual memory
+- It is faster than cache
+q: What word describes memory that loses its contents when the power is switched off?
+= volatile
+w: State two differences between RAM and ROM.
++ RAM is volatile, ROM is non-volatile {volatile}
++ RAM can be read and written, ROM is (normally) read only {read only | written | write | change* | modif*}
++ RAM holds current programs/data, ROM holds the boot program/BIOS {boot* | bios | startup | start up | current* | in use | running}
+marks: 2
+model: RAM is volatile but ROM keeps its contents without power; RAM can be written to while ROM is read only; RAM holds programs and data in use, while ROM holds the startup (bootstrap/BIOS) instructions.
+
+i: Virtual storage :: Virtual storage is storage that appears to the user as one local drive but is actually spread across other devices or locations — e.g. cloud storage or network storage (NAS/SAN). Advantages: accessible from anywhere, easy to scale, backed up by the provider. Disadvantages: needs a network/internet connection, relies on the provider's security, ongoing cost.
+mc: Which is an example of virtual storage?
+* Cloud storage that appears as a normal drive
+- A DVD
+- Cache memory
+- A USB stick plugged into the computer
+w: Give one advantage and one disadvantage of storing files using cloud (virtual) storage.
++ Advantage: access from anywhere / any device / easy sharing / scalable / provider backs up {anywhere | any device | shar* | scal* | backup | backed up | collaborat* | access from}
++ Disadvantage: needs internet/network / security or privacy risk / ongoing cost / provider dependence {internet | connection | network | secur* | privacy | hack* | cost | subscription | provider | outage}
+model: You can reach your files from any device anywhere and the provider backs them up, but you need an internet connection, and you rely on the provider's security.
+
+== 1.2.1 Systems software
+>> Operating systems, memory management, interrupts, scheduling, OS types, BIOS, drivers, virtual machines
+
+i: Operating systems :: An operating system manages the computer's hardware and provides a platform for software. Functions: memory management, processor scheduling (multitasking), managing peripherals via drivers, file management, handling interrupts, security (user accounts, permissions) and providing a user interface. It hides the complexity of the hardware from users and programs.
+mc: Which is NOT a function of an operating system?
+* Compiling source code into machine code
+- Memory management
+- Scheduling processes
+- Managing peripherals
+w: Explain why a computer needs an operating system.
++ Manages hardware / resources (memory, processor, devices) {manag* | resource* | hardware | memory | processor | device*}
++ Provides an interface/platform so users and programs don't need to deal with the hardware directly {interface | platform | hide* | abstract* | without knowing | user* | run program* | applications}
+model: The operating system manages the hardware and resources — memory, processor time and devices — and provides an interface and platform so users and applications can use the computer without dealing with the hardware directly.
+
+i: Memory management: paging, segmentation, virtual memory :: Paging: memory is split into fixed-size physical blocks (pages); a program's pages can be stored anywhere in memory, tracked by a page table. Segmentation: memory is split into variable-size logical blocks (segments) that match parts of a program, e.g. a function or data. Virtual memory: when RAM is full, part of secondary storage is used as extra RAM; pages not currently needed are swapped out. Too much swapping slows the computer ("disk thrashing").
+mc: What is the key difference between paging and segmentation?
+* Pages are fixed size physical divisions; segments are variable size logical divisions
+- Pages are variable size; segments are fixed size
+- Paging uses secondary storage; segmentation uses cache
+- Segments are always smaller than pages
+q: What is it called when a computer spends more time swapping pages between RAM and disk than doing useful work?
+= disk thrashing
+= thrashing
+w: Explain how virtual memory works and why it can slow a computer down.
+marks: 3
++ Part of secondary storage (hard disk/SSD) is used as if it were RAM {secondary | hard disk | hard drive | disk | ssd | backing}
++ Used when RAM is full {ram is full | ram full | not enough ram | runs out | insufficient}
++ Pages not needed are swapped/moved out to it and back in when needed {swap* | moved | transfer* | page*}
++ Secondary storage is much slower than RAM, so lots of swapping slows it down (thrashing) {slow* | thrash*}
+model: When RAM is full, part of secondary storage is used as virtual memory. Pages that aren't currently needed are swapped out to it and swapped back into RAM when needed. Secondary storage is much slower than RAM, so if a lot of swapping happens (disk thrashing) the computer slows down.
+
+i: Interrupts and ISRs :: An interrupt is a signal to the processor that a device or program needs attention (e.g. a key press, printer out of paper, timer, error). At the end of each fetch-decode-execute cycle the CPU checks for interrupts. If one has higher priority than the current task, the current register contents (including the PC) are saved on a stack, and the Interrupt Service Routine (ISR) for that interrupt is loaded and run. Afterwards the saved values are restored and the original task continues.
+mc: When does the processor check for interrupts?
+* At the end of each fetch-decode-execute cycle
+- Only when a program finishes
+- Before each instruction is fetched from the cache
+- Once every second
+w: Describe what happens when a processor receives a higher-priority interrupt.
+marks: 3
++ The current task is suspended / current contents of registers are saved (on a stack) {save* | stack | push* | store*}
++ The PC is loaded with the address of the Interrupt Service Routine (ISR) and it is run {isr | service routine | routine | handler}
++ Afterwards the saved values are restored/popped back and the original task carries on {restor* | pop* | reload* | resume* | continue* | carr* on | return*}
++ It's checked at the end of the fetch-decode-execute cycle / priority compared {end of | priority | higher}
+model: At the end of the current fetch-decode-execute cycle the CPU checks the interrupt's priority. Because it's higher, the register contents (including the PC) are saved on a stack, and the address of the matching Interrupt Service Routine is loaded into the PC and run. When it finishes, the saved values are restored and the original program resumes.
+
+i: Scheduling algorithms :: Round robin: each job gets a fixed time slice in turn, then goes to the back of the queue. First come first served: jobs run in arrival order to completion. Shortest job first: the job with the shortest total run time goes next (not pre-emptive). Shortest remaining time: the job with the least time left goes next, and a new shorter job can pre-empt the current one. Multi-level feedback queues: several queues of different priorities; jobs move between queues depending on their behaviour (e.g. using lots of CPU time drops a job to a lower priority).
+mc: Which scheduling algorithm gives each process a fixed time slice in turn?
+* Round robin
+- First come first served
+- Shortest job first
+- Multi-level feedback queues
+mc: Which algorithm can let a newly arrived short job interrupt (pre-empt) the job currently running?
+* Shortest remaining time
+- Shortest job first
+- First come first served
+- Round robin with no time slice
+w: Give one disadvantage of the shortest job first algorithm.
++ Longer jobs may be delayed indefinitely / starved if short jobs keep arriving {starv* | never | long job* | longer job* | wait | delay* | indefinite*}
++ The run time of each job has to be known/estimated in advance {know* | estimat* | predict* | in advance}
+marks: 1
+model: Long jobs can be starved — kept waiting indefinitely — if shorter jobs keep arriving, and the system has to know (or estimate) how long each job will take.
+mc: Why is first come first served poor for interactive systems?
+* A long job blocks everything behind it until it finishes
+- It needs the length of every job in advance
+- Short jobs always go first
+- It uses multiple queues
+
+i: Types of operating system :: Distributed: one OS runs across several computers, sharing the load so they act as one. Embedded: built into a device to do one specific job (washing machine, car), with limited resources. Multi-tasking: appears to run several programs at once by quickly switching between them (time slicing). Multi-user: several users share one computer's resources at the same time (e.g. a mainframe), needing scheduling and security. Real-time: guarantees a response within a set time — used where delays are dangerous, e.g. aircraft controls, life support, self-driving cars.
+mc: An OS that must respond to sensor input within a guaranteed time, e.g. in an aircraft, is a…
+* Real-time OS
+- Distributed OS
+- Multi-user OS
+- Batch OS
+mc: An OS that runs across a network of computers so they work together as one is…
+* Distributed
+- Embedded
+- Real-time
+- Multi-user
+w: Explain why a washing machine uses an embedded operating system.
++ It only performs one specific/dedicated task {one | specific | dedicated | single | limited task*}
++ Limited resources / small, low power, cheap, reliable {limited | small | low power | cheap | reliab* | little memory | less memory | efficient}
+model: A washing machine only needs to do one specific job, so a small, efficient embedded OS that runs on limited hardware (little memory, low power, low cost) and is very reliable is ideal.
+
+i: BIOS :: The BIOS (Basic Input/Output System) is stored in ROM (now flash/EEPROM). When the computer is switched on, it runs a POST (Power-On Self Test) to check hardware like RAM and the keyboard, sets up basic hardware settings, then runs the bootstrap loader, which finds the operating system and loads it into RAM.
+mc: What does the bootstrap program in the BIOS do?
+* Loads the operating system into RAM
+- Compiles programs before they run
+- Manages virtual memory
+- Schedules processes
+q: What is the name of the hardware check the BIOS carries out at startup? (abbreviation)
+= POST
+= power on self test
+
+i: Device drivers :: A device driver is software that lets the operating system communicate with a particular piece of hardware. It translates general OS commands into the specific instructions that device understands. Drivers are specific to both the device and the operating system, so a new device or OS may need a new driver.
+mc: Why are device drivers needed?
+* They translate OS commands into instructions a specific device understands
+- They speed up the CPU clock
+- They compile programs for different processors
+- They store the BIOS
+w: Explain why a printer may need a different device driver for Windows and for macOS.
++ Drivers are specific to the operating system {specific | each os | different os | operating system}
++ They translate the OS's commands/interface into the device's instructions, and each OS issues commands differently {translat* | convert* | command* | interface | communicat* | instruction*}
+model: A driver translates the operating system's commands into instructions the printer understands. Windows and macOS talk to hardware in different ways, so each needs its own driver.
+
+i: Virtual machines :: A virtual machine is any case where software takes on the function of a machine. Examples: running intermediate code (e.g. Java bytecode) on a virtual machine/interpreter so the same code runs on any platform; running one operating system inside another (e.g. Linux inside Windows) to test software or use old programs safely. Downsides: slower than running directly on hardware.
+mc: Why might a developer run a different operating system in a virtual machine?
+* To test software on that OS without needing another physical computer
+- To make the program run faster than on real hardware
+- To avoid needing any operating system at all
+- To compile the program into machine code
+w: Explain how intermediate code and a virtual machine allow a program to run on many types of computer.
++ Source code is compiled to intermediate code / bytecode {intermediate | bytecode | byte code}
++ A virtual machine on each platform runs/interprets the intermediate code {virtual machine | vm | interpret* | each platform | each computer | each machine}
++ So the same compiled code can run on any computer with the virtual machine (platform independent) {any | portab* | independent | different computer* | different platform* | different processor* | same code}
+model: The program is compiled once into intermediate code (bytecode). Each type of computer has a virtual machine that interprets this bytecode, so the same compiled code runs on any platform that has the VM.
+
+== 1.2.2 Applications generation
+>> Applications, utilities, open/closed source, translators, compilation, linkers and loaders
+
+i: Applications :: Application software lets users do useful tasks: word processors, spreadsheets, databases, presentation software, graphics, web browsers, email, etc. When asked to justify an application for a purpose, link its specific features to the task (e.g. a spreadsheet for budgets because of formulas, automatic recalculation and graphs).
+w: A club wants to keep track of members' subscription payments. Justify a suitable type of application.
++ Names a suitable application (spreadsheet or database) {spreadsheet | database | excel | access}
++ Gives a relevant feature (formulas/auto calculation, sorting, searching/queries, charts, records) {formula* | calculat* | sort* | search* | quer* | chart* | graph* | record* | filter* | report*}
++ Links the feature to the club's need {member* | payment* | paid | track | who | total* | owe*}
+marks: 2
+model: A spreadsheet, because formulas can total payments automatically and the list can be sorted and filtered to quickly see which members haven't paid.
+
+i: Utilities :: Utilities are small programs that help maintain and manage the computer: compression (make files smaller), disk defragmentation (puts the parts of files back together on a hard disk to speed up access), antivirus/anti-malware, backup, file managers, encryption and disk cleanup.
+mc: Which utility rearranges file fragments on a hard disk to speed up access?
+* Disk defragmenter
+- Compression utility
+- Antivirus
+- Device driver
+mc: Why is defragmenting an SSD not useful?
+* SSDs have no moving read head, so access time doesn't depend on where data is stored
+- SSDs cannot store fragmented files
+- SSDs are always full
+- Defragmenting deletes files on SSDs
+
+i: Open source vs closed source :: Open source: the source code is made available; users can view, modify and redistribute it (usually free). Benefits: free, can be customised, many people can find and fix bugs. Drawbacks: support may be limited, quality varies. Closed source (proprietary): only the compiled program is supplied, under a licence; the source code is protected. Benefits: usually well tested with official support and updates; protects the developer's work. Drawbacks: costs money, can't be changed.
+mc: What is the defining feature of open source software?
+* Users can see and modify the source code
+- It is always free of bugs
+- It has official paid support
+- It cannot be redistributed
+w: A company is choosing between open source and closed source software. Give one benefit of each.
++ Open source benefit: free / can be modified or customised / community fixes bugs {free | modif* | custom* | adapt* | change | community | no cost | cheap*}
++ Closed source benefit: support / regular updates / well tested / reliable / warranty {support | updat* | tested | reliab* | warrant* | help* | maintain* | patch*}
+model: Open source is usually free and the company could customise the code to their needs. Closed source usually comes with professional support, regular updates and thorough testing.
+
+i: Translators: compilers, interpreters, assemblers :: Compiler: translates the whole source code into machine code (object code) in one go, producing an executable; runs fast, code can be distributed without the source, but errors are only reported after compiling and it must be recompiled for each platform. Interpreter: translates and runs the program one line at a time; stops at the first error, which makes debugging easy, but it's slower and the source code is needed every run. Assembler: translates assembly language into machine code (mostly one-to-one).
+mc: Which translator produces a standalone executable file?
+* Compiler
+- Interpreter
+- Assembler only for high-level code
+- Linker
+mc: Why is an interpreter useful while developing a program?
+* It stops at the line where an error happens, making debugging easier
+- The program runs faster than when compiled
+- It hides the source code from users
+- It produces machine code for every platform at once
+w: Give two reasons a company might compile its software before selling it.
++ The source code is hidden / protected from copying {hidden | hide* | protect* | can't see | cannot see | copy* | intellectual}
++ The compiled program runs faster {faster | quicker | speed}
++ Users don't need the translator/compiler installed {don't need | do not need | no need | translator | install*}
+marks: 2
+model: Compiling means customers only get the machine code, so the source code is protected, and the executable runs faster without users needing a translator installed.
+
+i: Stages of compilation :: 1) Lexical analysis: whitespace and comments are removed; keywords, identifiers and symbols are turned into tokens; identifiers are added to the symbol table. 2) Syntax analysis: tokens are checked against the language's grammar rules; an abstract syntax tree is built; syntax errors are reported. 3) Code generation: the abstract syntax tree is turned into object (machine) code. 4) Optimisation: the code is made faster/smaller, e.g. removing redundant or unreachable code and repeated calculations.
+img: compilation.gif
+mc: In which stage of compilation are comments and whitespace removed?
+* Lexical analysis
+- Syntax analysis
+- Code generation
+- Optimisation
+mc: In which stage is an abstract syntax tree built and grammar errors found?
+* Syntax analysis
+- Lexical analysis
+- Code generation
+- Linking
+mc: Which is the correct order of the stages of compilation?
+* Lexical analysis, syntax analysis, code generation, optimisation
+- Syntax analysis, lexical analysis, optimisation, code generation
+- Lexical analysis, code generation, syntax analysis, optimisation
+- Code generation, lexical analysis, syntax analysis, optimisation
+w: Describe what happens during lexical analysis.
+marks: 3
++ Whitespace and comments are removed {whitespace | white space | comment* | spaces}
++ The code is split into tokens / keywords and identifiers replaced by tokens {token*}
++ Identifiers (variable names) are added to a symbol table {symbol table | symbol}
++ Some errors detected e.g. invalid identifiers {error* | invalid}
+model: Unnecessary whitespace and comments are removed, the source code is broken into tokens representing keywords, identifiers and symbols, and identifiers are added to the symbol table.
+mc: Removing code that can never be reached happens in which stage?
+* Optimisation
+- Lexical analysis
+- Syntax analysis
+- Linking
+
+i: Linkers, loaders and libraries :: Libraries are collections of pre-written, pre-tested code (e.g. maths or graphics functions) that programs can use, saving time and reducing errors. A linker combines the compiled object code with library code into a single executable. Static linking copies library code into the executable (bigger file, but self-contained); dynamic linking adds references so the library is loaded at run time (smaller file; libraries shared and updated separately, but must be present). A loader copies the program (and dynamically linked libraries) from storage into memory so it can run.
+mc: What does a linker do?
+* Combines compiled code and library code into one executable
+- Copies the program into RAM when it runs
+- Removes comments from source code
+- Translates assembly language into machine code
+mc: Which is an advantage of dynamic linking over static linking?
+* The executable file is smaller and libraries can be updated separately
+- The program doesn't need the library to be present
+- The program can't be affected by library updates
+- It removes the need for a loader
+w: Give two advantages of using libraries when writing programs.
++ Saves time / no need to write the code yourself {time | quick* | don't have to | not have to | no need | already written | pre-written | prewritten}
++ Code is already tested so fewer errors / reliable {test* | error* | bug* | reliab* | work*}
++ Can use code beyond your own expertise (e.g. complex maths) {expert* | complex | difficult | specialist | knowledge}
+marks: 2
+model: Library code is already written, saving development time, and it has already been tested, so it is reliable and reduces errors. It also lets you use complex routines you might not be able to write yourself.
+
+== 1.2.3 Software development
+>> Waterfall, agile, extreme programming, spiral, RAD; merits; writing and following algorithms
+
+i: The waterfall lifecycle :: Waterfall: stages done in order — requirements/analysis, design, implementation, testing, installation/deployment, maintenance — each finished and signed off before the next. Clear structure and documentation, easy to manage; good for projects with fixed, well-understood requirements. But the user is only involved at the start and end, and it's hard and costly to go back if requirements change or problems appear late.
+mc: When is the waterfall model most suitable?
+* When the requirements are clear and unlikely to change
+- When the client wants to change requirements often
+- When the project is high-risk and needs prototypes
+- When the client wants working software within days
+w: Give two drawbacks of the waterfall model.
++ Hard/costly to go back to an earlier stage / to change requirements {go back | earlier stage | previous stage | chang* | inflexib* | rigid}
++ Users only involved at the start and end / little user feedback {user* | client* | feedback | involve*}
++ Problems may only be found late (in testing) {late | end | testing}
+marks: 2
+model: It is inflexible — going back to an earlier stage when requirements change is difficult and expensive — and users are only involved at the start and end, so problems may not be found until late.
+
+i: Agile methodologies :: Agile methods develop software in short iterations ("sprints"), each producing a working part of the program. Requirements can change, and the client gives regular feedback. Focus on working software and collaboration over heavy documentation. Good when requirements are unclear or likely to change; less suitable for very large projects needing lots of documentation.
+mc: What is a key feature of agile methodologies?
+* Short iterations with regular client feedback, allowing requirements to change
+- Each stage is completed and signed off before the next begins
+- No testing until the whole program is complete
+- A detailed risk analysis before every cycle
+
+i: Extreme programming (XP) :: XP is an agile method focused on code quality. Features: pair programming (two programmers at one computer — one codes, one reviews); test-driven development (tests written before the code); very short iterations; user stories; continuous integration; a customer representative works with the team; sustainable working hours; collective code ownership.
+mc: In extreme programming, what is pair programming?
+* Two programmers work together at one computer, one writing and one reviewing
+- Two teams write the same program to compare results
+- Each programmer writes code in pairs of modules
+- The client and programmer swap roles
+w: Explain two features of extreme programming that help produce high-quality code.
++ Pair programming: code reviewed as it's written {pair* | two programmers | review*}
++ Tests written before/with the code (test-driven development) {test*}
++ Frequent small releases / continuous integration / customer feedback {frequent | small release* | continuous | customer | feedback | iterat*}
+marks: 2
+model: Pair programming means every line is reviewed by a second programmer as it's written, and test-driven development means tests are written first so code is constantly checked against them.
+
+i: The spiral model :: The spiral model is designed for large, high-risk projects. Each loop of the spiral has four stages: determine objectives, identify and resolve risks (often with prototypes), develop and test, plan the next iteration. Risks are tackled early, but it needs risk-assessment expertise and is expensive, so it's not good for small projects.
+mc: The spiral model is best suited to…
+* Large projects with high risk
+- Small projects with fixed requirements
+- Programs written by one person in a day
+- Projects with no client involvement
+w: Why is the spiral model not suitable for small, low-risk projects?
++ Risk analysis is costly / needs expertise / overhead not worth it {cost* | expens* | expert* | overhead | time consuming | not worth | unnecessary}
+model: The cost and time spent on repeated risk analysis (and the expertise needed) isn't worthwhile when the project is small and low-risk.
+
+i: Rapid application development (RAD) :: RAD builds prototypes quickly, gets user feedback, and refines them repeatedly until the client is happy, often using timeboxing (fixed time limits). Benefits: users heavily involved so the end product meets their needs; quick to produce something usable. Drawbacks: needs constant user involvement; code quality may suffer; poor for large projects or systems where performance/safety is critical.
+mc: Rapid application development relies mainly on…
+* Building prototypes and refining them with user feedback
+- Detailed documentation of each stage before coding
+- Risk analysis in each cycle
+- Writing tests before any code
+w: Explain why RAD might not be suitable for a safety-critical system such as air traffic control.
++ Focus on speed/prototypes means code quality/efficiency/robustness may suffer {quality | efficien* | robust* | rush* | quick* | speed | prototype*}
++ Safety-critical systems need thorough design/testing/documentation {test* | document* | design | thorough | rigor* | formal | reliab* | safe*}
+model: RAD prioritises building prototypes quickly, so the code may be less efficient and robust, whereas a safety-critical system needs thorough design, documentation and rigorous testing.
+
+i: Choosing a methodology :: Waterfall: fixed, clear requirements; large teams; needs documentation. Agile/XP: changing or unclear requirements; client available for feedback; small-to-medium teams. Spiral: large, expensive, high-risk projects. RAD: smaller projects where the user interface matters and users are available to test prototypes; not for large or performance-critical systems.
+mc: A start-up isn't sure exactly what features its app needs and can meet developers weekly. Best choice?
+* An agile methodology
+- Waterfall
+- Spiral
+- No methodology
+mc: A government wants a huge, expensive system with significant risks of failure. Best choice?
+* Spiral model
+- Rapid application development
+- Extreme programming with no documentation
+- Waterfall with no testing
+
+i: Writing and following algorithms :: An algorithm is a sequence of steps to solve a problem. You should be able to write algorithms in pseudocode or flowcharts and follow (trace) given algorithms, using a trace table to record how variable values change line by line.
+q: Trace this: x = 1\nfor i = 1 to 3\n   x = x * 2\nnext i\nprint(x)\nWhat is printed?
+= 8
+x: x doubles three times: 2, 4, 8.
+q: What does this print?\na = 10\nb = 3\nprint(a MOD b + a DIV b)
+= 4
+x: 10 MOD 3 = 1 and 10 DIV 3 = 3, so 1 + 3 = 4.
+
+== 1.2.4 Types of programming language
+>> Paradigms, procedural, assembly and LMC, addressing modes, object-oriented
+
+i: Programming paradigms :: A paradigm is a style or approach to programming. Different paradigms suit different problems: procedural (sequence of instructions grouped into procedures — e.g. Python, C), object-oriented (objects with attributes and methods — e.g. Java), declarative (describe what result is wanted, not how — e.g. SQL, Prolog), functional (programs built from functions without changing state — e.g. Haskell). Low-level languages (assembly, machine code) give direct control of hardware.
+mc: Which paradigm describes WHAT result is wanted rather than HOW to get it, as in SQL?
+* Declarative
+- Procedural
+- Object-oriented
+- Assembly
+w: Explain why different programming paradigms are needed.
++ Different problems are suited to different approaches {different problem* | suit* | type* of problem | some problem*}
++ An appropriate paradigm makes the solution easier/quicker to write/maintain/more efficient {easier | simpler | quicker | efficien* | maintain* | natural}
+model: Different problems are best expressed in different ways — e.g. data queries suit declarative languages and modelling real-world things suits OOP — so using a suitable paradigm makes solutions simpler, quicker to write and easier to maintain.
+
+i: Procedural languages :: Procedural programs are a sequence of instructions, using sequence, selection and iteration, organised into procedures and functions that can be called and reused. Data is stored in variables and data structures, and procedures change it. Good for many general problems and structured design. Examples: Python, C, Pascal.
+mc: Which is a characteristic of procedural languages?
+* Programs are a series of instructions organised into procedures/functions
+- Programs are built entirely from objects and classes
+- Programs only state facts and rules
+- Programs are written directly in binary
+- Programs can't use variables
+
+i: Assembly language and the LMC :: Assembly language uses mnemonics (e.g. LDA, ADD) that map (mostly one-to-one) to machine code instructions for a specific processor. Little Man Computer instructions: ADD (add), SUB (subtract), STA (store accumulator to memory), LDA (load accumulator from memory), BRA (branch always), BRZ (branch if ACC is zero), BRP (branch if ACC is zero or positive), INP (input to ACC), OUT (output ACC), HLT (stop), DAT (label a data location). Labels name memory addresses.
+mc: Which LMC instruction copies the value in the accumulator into memory?
+* STA
+- LDA
+- OUT
+- DAT
+mc: BRZ loop will jump to the label "loop" only if…
+* The accumulator is zero
+- The accumulator is positive
+- The input was zero
+- Always
+q: This LMC program inputs two numbers. What does it output if the inputs are 7 then 4?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT
+= -3
+x: It outputs second − first = 4 − 7 = −3.
+w: Explain the difference between LDA and STA in the Little Man Computer.
++ LDA loads a value from memory into the accumulator {lda load* | load* into the accumulator | from memory into | into acc*}
++ STA stores the value in the accumulator into memory {sta stor* | stor* | save* | into memory | to memory}
+model: LDA copies the value from a memory location into the accumulator; STA copies the value in the accumulator into a memory location.
+mc: Which LMC instruction labels a memory location used to hold data?
+* DAT
+- STA
+- HLT
+- BRA
+
+i: Addressing modes :: Immediate: the operand is the actual value (ADD #5 adds 5). Direct: the operand is the memory address of the value (ADD 5 adds the value stored at address 5). Indirect: the operand is an address that holds the address of the value — useful for addresses too big for the operand. Indexed: the address is the operand plus the value in an index register — useful for stepping through arrays.
+mc: In immediate addressing, the operand is…
+* The actual value to be used
+- The address of the value
+- The address of the address of the value
+- Added to the index register
+mc: Which addressing mode is most useful for accessing consecutive items in an array?
+* Indexed
+- Immediate
+- Direct
+- Indirect
+q: Address 20 holds 30, address 30 holds 40. Using indirect addressing, LDA 20 loads which value into the accumulator?
+= 40
+x: Indirect: address 20 holds the address (30) of the data, and address 30 holds 40.
+q: Same memory (address 20 holds 30, address 30 holds 40). Using direct addressing, what does LDA 20 load?
+= 30
+
+i: Object-oriented programming :: A class is a template defining attributes (data) and methods (procedures/functions). An object is an instance of a class, created with a constructor (in OCR pseudocode, a procedure called new, e.g. myDog = new Dog("Fido")). Encapsulation: attributes are private and only accessed through public methods (getters/setters), protecting data. Inheritance: a subclass (class Dog inherits Pet) gets the superclass's attributes and methods and can add its own; super.new() calls the parent constructor. Polymorphism: the same method name can behave differently in different classes (e.g. overriding).
+mc: An object is…
+* An instance of a class
+- A template for a class
+- A private attribute
+- A type of loop
+mc: Making attributes private and only accessible through public methods is called…
+* Encapsulation
+- Inheritance
+- Polymorphism
+- Instantiation
+mc: A Car class and a Bike class both have a method called move(), which works differently in each. This is…
+* Polymorphism
+- Encapsulation
+- Instantiation
+- A constructor
+w: Explain the benefit of inheritance in object-oriented programming.
++ A subclass gets the attributes and methods of the parent/superclass {attribute* | method* | parent | superclass | base class | inherit*}
++ So code doesn't have to be rewritten / reuse / less duplication {reus* | rewrit* | duplicat* | again | less code | repeat*}
++ Subclasses can add or override features to specialise {add* | override* | extend* | own | special*}
+marks: 2
+model: A subclass automatically has the attributes and methods of its superclass, so shared code is written once and reused, while the subclass can add or override features of its own.
+w: Explain how encapsulation helps to protect data.
++ Attributes are private / can't be accessed directly from outside {private | directly | outside | hidden | hide}
++ Changes only via public methods (setters) which can validate the data {method* | setter* | getter* | valid* | control*}
+model: Attributes are made private so other code can't change them directly; they can only be accessed through public methods such as setters, which can check (validate) any new value.
+
+== 1.3.1 Compression, encryption and hashing
+>> Lossy/lossless, run length and dictionary coding, symmetric/asymmetric encryption, hashing
+
+i: Lossy and lossless compression :: Compression reduces file size, so files take less storage and transfer faster. Lossless: no data is lost; the original can be perfectly rebuilt — needed for text, program files and some images. Lossy: some data is permanently removed (detail people are unlikely to notice), giving much smaller files — used for photos (JPEG), music (MP3) and video. Lossy can't be used where every bit matters.
+mc: Why can't lossy compression be used for a program file?
+* Data would be permanently lost, so the program wouldn't work
+- Program files are already as small as possible
+- Lossy compression only works on images
+- Program files can't be compressed at all
+w: Explain why lossy compression is often used for images on websites.
++ It produces much smaller files {small* | reduc* | less space | file size}
++ So pages load/download faster / less bandwidth {faster | quick* | load* | download* | bandwidth | transfer*}
++ The loss of detail is not noticeable to people {notice* | visible | see | perceiv* | detail | quality}
+marks: 2
+model: Lossy compression makes image files much smaller, so web pages load faster and use less bandwidth, and the lost detail usually isn't noticeable to viewers.
+
+i: Run length encoding and dictionary coding :: Run length encoding (RLE) replaces runs of repeated data with the value and how many times it repeats, e.g. WWWWWBBB → 5W3B. It works well for data with long runs (simple images) but can make files bigger if there are few repeats. Dictionary coding replaces repeated words or patterns with short references to a dictionary of those patterns; the dictionary is stored with the file so it can be decoded. Both are lossless.
+mc: Run length encoding works best on…
+* Data with long runs of the same value, like simple images with large blocks of colour
+- Random data with no repeats
+- Photographs with lots of fine detail
+- Encrypted files
+q: Encode the string AAAABBBCCD using run length encoding in the form 4A...
+= 4A3B2C1D
+= 4a3b2c1d
+w: Describe how dictionary coding compresses a text file.
+marks: 3
++ Repeated words/patterns are identified and stored in a dictionary {dictionary | repeat* | pattern* | common}
++ Each occurrence is replaced by a shorter reference/index/token {replac* | reference | index | number | token | code}
++ The dictionary is stored/sent with the file so it can be rebuilt (lossless) {stor* | sent | send* | included | with the file | rebuil* | lossless | decod* | decompress*}
+model: Frequently repeated words are stored once in a dictionary and each occurrence in the text is replaced with a short reference to its dictionary entry. The dictionary is stored with the compressed file so the original text can be rebuilt exactly.
+
+i: Symmetric and asymmetric encryption :: Encryption scrambles data so it can't be understood if intercepted. Symmetric: the same key encrypts and decrypts; it's fast, but the key must be shared securely — if it's intercepted, all messages can be read. Asymmetric: each user has a public key (shared with everyone) and a private key (kept secret). Data encrypted with someone's public key can only be decrypted with their private key, so no secret key needs to be exchanged. Encrypting with your private key creates a digital signature that anyone can check with your public key.
+img: asymmetric.gif
+mc: Alice wants to send Bob a message only Bob can read. Which key should she encrypt it with?
+* Bob's public key
+- Bob's private key
+- Alice's private key
+- Alice's public key
+mc: What is the main weakness of symmetric encryption?
+* The key has to be shared securely with the recipient
+- It is too slow for large files
+- It needs two different keys
+- Data can never be decrypted
+w: Explain how asymmetric encryption avoids the key exchange problem of symmetric encryption.
+marks: 3
++ Each person has a public key and a private key {public | private}
++ The sender encrypts with the recipient's public key, which can be shared openly {public key | recipient* public | receiver* public | their public}
++ Only the recipient's private key can decrypt it, and the private key is never sent {only | private key | never sent | not shared | kept secret | secret}
+model: Each user has a public and a private key. Anyone can use the recipient's public key to encrypt a message, but only the matching private key — which is never shared — can decrypt it, so no secret key has to be exchanged.
+
+i: Uses of hashing :: A hash function turns data into a fixed-size value (hash). It's one-way: you can't get the original data back from the hash. Uses: storing passwords (the hash is stored; at login the entered password is hashed and compared, so a stolen database doesn't reveal passwords); hash tables (the hash gives the location where data is stored, for fast lookup); checking data integrity (compare hashes/checksums of files before and after transfer); digital signatures.
+mc: Why are passwords stored as hashes rather than encrypted?
+* Hashing is one-way, so the passwords can't be recovered even if the database is stolen
+- Hashes take up more space, which is more secure
+- Hashing can be reversed with the right key
+- Hashes never produce the same output twice
+w: Describe how hashing is used to check a password when a user logs in.
++ The stored value is a hash of the password, not the password itself {stored hash | hash is stored | hash stored | store* the hash | hashed password | hash of}
++ The entered password is hashed (with the same function) {entered | input* | typed | user* password}
++ The two hashes are compared; if they match, access is given {compar* | match*}
+model: Only the hash of each password is stored. When the user logs in, the password they type is hashed with the same function and compared with the stored hash; if they match, the password was correct.
+mc: Which is NOT a use of hashing?
+* Compressing a file so it can be decompressed later
+- Storing passwords
+- Finding where to store data in a hash table
+- Checking a downloaded file hasn't been changed
+
+== 1.3.2 Databases
+>> Relational databases, keys, ERDs, normalisation, indexing, SQL, referential integrity, transactions
+
+i: Flat file and relational databases :: A flat file database stores all data in one table, which leads to redundancy (repeated data) and inconsistency. A relational database stores data in several linked tables, each about one entity. Tables are linked by keys, which reduces redundancy, keeps data consistent and makes updates easier.
+mc: What is the main problem with a flat file database?
+* Data is repeated (redundancy), which can cause inconsistencies
+- It can't store text
+- It needs SQL to be used
+- It must have foreign keys
+
+i: Keys :: Primary key: a field that uniquely identifies each record in a table. Composite key: a primary key made of two or more fields. Foreign key: a field in one table that is the primary key of another table, linking them. Secondary key: an indexed field (not the primary key) used to search/sort records quickly, e.g. surname.
+mc: A field in one table that is the primary key of another table is a…
+* Foreign key
+- Secondary key
+- Composite key
+- Candidate key
+mc: A field used to index and quickly search a table, other than the primary key, is a…
+* Secondary key
+- Foreign key
+- Composite key
+- Primary key
+
+i: Entity relationship modelling :: An entity is a thing about which data is stored (e.g. Student, Course); each becomes a table. ER diagrams show entities as boxes joined by lines showing relationships: one-to-one, one-to-many (crow's foot at the "many" end) and many-to-many. A many-to-many relationship can't be implemented directly and is resolved with a link table (e.g. Enrolment between Student and Course).
+mc: Students take many courses and each course has many students. How is this implemented in a relational database?
+* With a link table containing foreign keys to both tables
+- By storing a list of courses in one field of the student table
+- With a one-to-one relationship
+- By merging both tables into one
+
+i: Normalisation to 3NF :: Normalisation organises data to reduce redundancy. 1NF: no repeating attributes/groups; every field holds a single (atomic) value; each record unique (has a primary key). 2NF: in 1NF and no partial dependencies — every non-key field depends on the whole of the primary key (only an issue with composite keys). 3NF: in 2NF and no transitive (non-key) dependencies — every non-key field depends only on the key ("the key, the whole key and nothing but the key").
+mc: A table where a field holds several values, e.g. "Maths, Physics", is not in…
+* First normal form
+- Second normal form
+- Third normal form only
+- Any form — this is allowed
+mc: A table has a composite key (StudentID, CourseID) and a field StudentName that depends only on StudentID. Which normal form does it break?
+* 2NF (partial dependency)
+- 1NF
+- 3NF only
+- None
+w: State what is required for a table to be in third normal form.
++ It must be in second normal form {2nf | second normal}
++ No transitive / non-key dependencies — every non-key attribute depends only on the primary key {transitive | non-key | non key | only on the key | only on the primary key | nothing but the key | depend*}
+model: The table must already be in 2NF, and there must be no transitive dependencies: every non-key field depends only on the primary key and not on another non-key field.
+
+i: Indexing :: An index is a separate data structure holding the values of a key field and where each record is stored, so records can be found quickly without searching the whole table — like an index in a book. Primary keys are indexed automatically; secondary keys can be indexed too. Indexes speed up searches but take extra space and slow down inserts/updates, because the index must be updated as well.
+mc: What is a drawback of adding more indexes to a table?
+* Inserting and updating records becomes slower and more storage is used
+- Searching becomes slower
+- Primary keys can no longer be used
+- Records can no longer be sorted
+
+i: Capturing, selecting, managing and exchanging data :: Capturing: getting data into the system — forms (paper or online), OCR (optical character recognition), OMR (optical mark recognition, e.g. multiple-choice sheets), sensors, barcodes. Selecting/managing: querying with SQL or query-by-example to find, sort and update data. Exchanging: moving data between systems using agreed formats such as CSV, XML and JSON, or EDI (electronic data interchange) between organisations.
+mc: Multiple-choice exam answer sheets marked by shading boxes are read using…
+* OMR
+- OCR
+- RFID
+- EDI
+mc: Which format is commonly used to exchange data between systems as plain text with values separated by commas?
+* CSV
+- SQL
+- HTML
+- EDI
+
+i: SQL :: SELECT fields FROM table WHERE condition — e.g. SELECT Name, Age FROM Student WHERE Age > 16 AND Form = '12B'. LIKE with % (any number of characters) for pattern matching: WHERE Name LIKE 'J%'. SELECT * selects all fields. JOIN (inner join) combines tables: SELECT … FROM Student JOIN Class ON Student.ClassID = Class.ClassID. INSERT INTO table (fields) VALUES (…). DELETE FROM table WHERE … removes records. DROP TABLE removes a whole table. Nested SELECTs use one query's result inside another.
+mc: Which SQL statement removes an entire table, including its structure?
+* DROP TABLE
+- DELETE FROM
+- REMOVE TABLE
+- SELECT *
+mc: Which condition finds every name beginning with "Sa"?
+* WHERE Name LIKE 'Sa%'
+- WHERE Name = 'Sa%'
+- WHERE Name LIKE '%Sa'
+- WHERE Name LIKE 'Sa'
+q: Complete the SQL to add a record: ____ INTO Student (ID, Name) VALUES (7, 'Ali')
+= INSERT
+mc: What does DELETE FROM Orders WHERE Paid = 'No' do?
+* Removes every record in Orders where Paid is No
+- Removes the Paid field from Orders
+- Deletes the whole Orders table
+- Removes only the first unpaid order
+
+i: Referential integrity :: Referential integrity means every foreign key must match an existing primary key in the linked table, so there are no references to records that don't exist. The database enforces it, e.g. by stopping you deleting a customer who still has orders, or by cascading the delete to the related orders.
+mc: Deleting a customer while their orders still reference them would break…
+* Referential integrity
+- Normalisation
+- Atomicity
+- Indexing
+
+i: Transactions and ACID :: A transaction is a single logical operation (e.g. transferring money). ACID: Atomicity — all of the transaction happens or none of it does. Consistency — it takes the database from one valid state to another, keeping rules. Isolation — concurrent transactions don't interfere; the result is as if they ran one after another. Durability — once committed, changes survive even a power failure (saved to secondary storage). Record locking stops two users changing the same record at once (avoiding lost updates), but can cause deadlock. Redundancy (copies of data on separate systems) keeps data available if one fails.
+mc: A bank transfer debits one account but the system crashes before crediting the other. Which ACID property should prevent this?
+* Atomicity
+- Consistency
+- Isolation
+- Durability
+mc: Which property ensures committed changes aren't lost in a power cut?
+* Durability
+- Atomicity
+- Isolation
+- Consistency
+w: Explain how record locking prevents problems when two users update the same record.
++ When one user accesses a record it is locked so others can't edit/access it {lock*}
++ The lock is released when they finish, then the other user can use the updated record {releas* | unlock* | finished | finish* | then}
++ Prevents one update overwriting/losing the other {overwrit* | lost | lose | inconsisten* | both}
+marks: 2
+model: When the first user opens the record it is locked, so the second user can't change it until the first finishes and the lock is released. This stops one update overwriting the other.
+q: What is the name for a situation where two transactions each wait forever for a record the other has locked?
+= deadlock
+
+== 1.3.3 Networks
+>> Protocols and standards, TCP/IP stack, DNS, layering, LANs/WANs, switching, security, hardware, client-server/P2P
+
+i: Protocols and standards :: A protocol is a set of rules for how data is transmitted and communicated between devices (e.g. format, error checking, how to start and end). Standards are agreed specifications (e.g. Wi-Fi, Ethernet, HTML) so that hardware and software made by different manufacturers can work together. Without them, devices couldn't communicate reliably.
+mc: Why are standards important in networking?
+* They allow equipment from different manufacturers to work together
+- They make networks faster
+- They encrypt all data
+- They remove the need for protocols
+
+i: The TCP/IP stack :: Four layers. Application: provides network services to applications using protocols like HTTP/HTTPS, FTP, SMTP. Transport: TCP splits data into packets, numbers them, adds port numbers and handles error checking and re-sending lost packets. Internet (network): IP adds source and destination IP addresses and routes packets across networks. Link: transmits data across the physical network, adding MAC addresses. Each layer adds its own header; the receiver works back up the layers.
+img: tcpip.gif
+mc: Which TCP/IP layer splits data into packets, numbers them and adds port numbers?
+* Transport
+- Application
+- Internet
+- Link
+mc: Which layer adds IP addresses and routes packets?
+* Internet (network)
+- Transport
+- Application
+- Link
+mc: Which lists the TCP/IP layers from top to bottom?
+* Application, transport, internet, link
+- Transport, application, link, internet
+- Application, internet, transport, link
+- Link, internet, transport, application
+
+i: Protocol layering :: Networking is divided into layers, each with its own job and protocols, communicating only with the layers directly above and below. Advantages: each layer can be developed and changed independently; problems are easier to isolate; it's easier to understand; manufacturers can make products for one layer that work with others.
+w: Give two advantages of designing network protocols in layers.
++ Each layer can be changed/developed independently without affecting others {independent* | without affecting | changed | modif* | separate*}
++ Easier to understand/debug/isolate problems {easier | debug* | isolat* | understand* | simpler | manage*}
++ Different manufacturers can build products for one layer / interoperability {manufacturer* | compatib* | interoperab* | standard*}
+marks: 2
+model: Each layer can be developed or replaced independently without affecting the others, and splitting the problem into layers makes it easier to understand and to isolate faults.
+
+i: DNS :: The Domain Name System translates domain names (e.g. ocr.org.uk) into IP addresses. The browser asks a DNS resolver; if it doesn't know the address, the request is passed up a hierarchy of DNS servers (root, then top-level domain, then authoritative server) until it's found. The IP address is returned to the browser (and cached for next time), which then connects to the web server.
+mc: What does DNS do?
+* Converts domain names into IP addresses
+- Converts IP addresses into MAC addresses
+- Encrypts web pages
+- Splits data into packets
+w: Describe what happens when a user types a web address into a browser, up to the browser getting the IP address.
+marks: 3
++ The browser sends the domain name to a DNS server/resolver {dns | domain name server | resolver}
++ The DNS server looks up the domain name to find the matching IP address {look* up | lookup | search* | find* | match*}
++ If it doesn't have it, the request is passed to another/higher DNS server {another | other | higher | next | pass* | forward* | root}
++ The IP address is returned to the browser (which then requests the page) {return* | sent back | send* back | reply | browser}
+model: The browser sends the domain name to a DNS resolver, which looks it up to find the matching IP address. If it doesn't have it, it passes the request up to other DNS servers until it's found. The IP address is sent back to the browser, which can then contact the web server.
+
+i: LANs and WANs :: LAN (Local Area Network): covers a small area such as one building or site; the hardware is usually owned by the organisation. WAN (Wide Area Network): covers a large geographical area, connecting LANs, often using telecoms infrastructure leased from other companies (e.g. phone lines, satellites). The internet is the largest WAN.
+mc: What usually distinguishes a WAN from a LAN?
+* A WAN covers a large area and often uses infrastructure owned by others
+- A WAN uses no cables
+- A LAN can't connect to the internet
+- A WAN only connects two computers
+
+i: Packet and circuit switching :: Packet switching: data is split into packets, each with a header (source and destination address, packet number); packets travel independently by any available route and are reassembled in order at the destination. Efficient use of lines and robust if a route fails, but packets can arrive out of order or be delayed. Circuit switching: a dedicated path is set up between the two devices for the whole communication (like a traditional phone call); data arrives in order with no delays, but the line is unusable by others even when idle.
+mc: In packet switching, packets from the same message…
+* May take different routes and are reassembled at the destination
+- Always take the same route in order
+- Need a dedicated line set up first
+- Are never numbered
+w: Give one advantage of packet switching over circuit switching.
++ More efficient use of network / lines shared, no dedicated line needed {efficien* | share* | dedicated | not tied | others can use}
++ If a route fails, packets can be re-routed / more robust {reroute* | re-route* | another route | different route* | robust | reliab* | fail*}
+marks: 1
+model: The network is used more efficiently because lines are shared rather than tied up by one connection, and packets can be re-routed if part of the network fails.
+
+i: Network security and threats :: Threats include hacking (unauthorised access), malware (viruses, worms, trojans, ransomware), phishing, denial of service attacks and interception of data. Firewalls inspect incoming and outgoing packets and block those that break set rules (e.g. by IP address or port), separating a trusted network from the internet. Proxy servers sit between users and the internet, making requests on their behalf — hiding users' IP addresses, filtering content and caching pages. Encryption means intercepted data can't be understood.
+mc: Which device or software filters packets based on rules about IP addresses and ports?
+* Firewall
+- Proxy server
+- Router only
+- DNS server
+w: Describe two functions of a proxy server.
++ Makes requests on the user's behalf / hides the user's IP address (anonymity) {behalf | hide* | hidden | anonym* | ip address | intermediary | between}
++ Filters/blocks content or websites {filter* | block* | restrict*}
++ Caches frequently requested pages to speed up access {cach* | stor* pages | faster | speed}
+marks: 2
+model: A proxy server makes web requests on behalf of users, hiding their IP addresses from outside; it can filter or block unsuitable sites, and cache frequently visited pages so they load faster.
+
+i: Network hardware :: NIC (network interface card): lets a device connect to a network; has a unique MAC address. Switch: connects devices on a LAN and sends data only to the device it's addressed to (using MAC addresses). Router: forwards packets between different networks (e.g. a LAN and the internet) using IP addresses. WAP (wireless access point): lets wireless devices join a wired network. Modem: converts digital signals to analogue and back for transmission over phone lines. Cables (copper, fibre optic) or wireless carry the data.
+mc: Which device forwards packets between different networks using IP addresses?
+* Router
+- Switch
+- NIC
+- Wireless access point
+mc: Which device sends data only to the intended device on a LAN, using its MAC address?
+* Switch
+- Router
+- Modem
+- Hub with broadcasting
+
+i: Client-server and peer-to-peer :: Client-server: clients request services or resources (files, web pages, logins) from a central server. Easy to manage, back up and secure centrally, but the server is costly and a single point of failure. Peer-to-peer: all computers are equal and share resources directly with each other. Cheap and no single point of failure, but harder to manage and secure, and performance depends on the peers. Used for file sharing and some communication apps.
+mc: Which is an advantage of a client-server network?
+* Security and backups can be managed centrally
+- No single point of failure
+- No server is needed so it's cheaper
+- Every computer is equal
+w: Give one advantage and one disadvantage of peer-to-peer networks.
++ Advantage: cheap (no server) / no single point of failure / easy to set up {cheap* | no server | cost | single point | easy to set up | simple | resilien*}
++ Disadvantage: harder to manage / secure / back up, or slower {manage* | secur* | backup | back up | virus* | slow* | performance | organis*}
+model: It's cheap and easy to set up because no server is needed (and there's no single point of failure), but it's harder to manage security and backups because resources are spread across all the peers.
+
+== 1.3.4 Web technologies
+>> HTML, CSS, JavaScript, search engine indexing, PageRank, server/client-side processing
+
+i: HTML :: HTML structures web pages with tags: <html>, <head>, <title>, <body>, headings <h1>–<h3>, paragraphs <p>, lists <ul> (bulleted) and <ol> (numbered) containing <li> items, <div> (a section), <img src="…" alt="…" width height>, <a href="…"> (link), <form> with <input type="text" name="…"> and <input type="submit">, <link> to attach a CSS file, and <script> for JavaScript.
+mc: Which tag makes a hyperlink?
+* <a href="page.html">
+- <link href="page.html">
+- <href a="page.html">
+- <url>
+mc: Which attribute gives alternative text for an image?
+* alt
+- src
+- title
+- href
+mc: Which tag creates a numbered list?
+* <ol>
+- <ul>
+- <li>
+- <nl>
+
+i: CSS :: CSS styles HTML. Inline: <h1 style="color:blue;">. In a style sheet: element selectors (h1{color:blue;}), classes (.infoBox{background-color:green;} used with class="infoBox", can apply to many elements) and IDs (#menu{…} used with id="menu", for one unique element). Properties you should know: background-color, border-color, border-style, border-width, color (named or hex e.g. #A2441B), font-family, font-size, height, width. External style sheets let one file style a whole site consistently.
+mc: In CSS, which selector styles the element with id="menu"?
+* #menu
+- .menu
+- menu
+- *menu
+w: Give two advantages of using an external CSS file rather than inline styles.
++ One file styles every page so the site is consistent {consisten* | every page | all pages | whole site | same style | many pages}
++ Changes only need to be made once / easier to maintain {once | one place | one file | easier | maintain* | quick* | update*}
++ Smaller HTML files / can be cached {smaller | cach* | less code}
+marks: 2
+model: A single style sheet can style every page, so the site looks consistent, and a change only has to be made in one place rather than on every element of every page.
+
+i: JavaScript :: JavaScript runs in the browser (client side) to make pages interactive, e.g. validating form input before it's sent. Output methods: changing an element's content — chosenElement = document.getElementById("example"); chosenElement.innerHTML = "Hello World"; — writing to the page with document.write("…"); or an alert box: alert("…"). It uses the same programming constructs as pseudocode (variables, if, loops, functions).
+mc: Which JavaScript line changes the text inside the element with id "result"?
+* document.getElementById("result").innerHTML = "Done";
+- document.write("result") = "Done";
+- alert("result", "Done");
+- result.style = "Done";
+
+i: Search engine indexing :: Search engines use programs called crawlers (spiders) that follow links from page to page across the web, reading pages and recording their content. The information (keywords, where they appear, metadata, links) is stored in a huge index, which is searched when a user enters a query — far faster than searching the web itself.
+mc: What do web crawlers do?
+* Follow links between pages, collecting information to build the search index
+- Rank pages by how many adverts they show
+- Block unsafe websites
+- Translate domain names into IP addresses
+
+i: The PageRank algorithm :: PageRank ranks pages by how many other pages link to them and how important those pages are. PR(A) = (1 − d) + d × (PR(T1)/C(T1) + … + PR(Tn)/C(Tn)), where T1…Tn are pages linking to A, C(T) is the number of outgoing links on page T, and d is a damping factor (usually 0.85: the chance a random surfer keeps clicking links). It's calculated repeatedly until the values settle.
+mc: Which page is likely to have the highest PageRank?
+* One linked to by many important pages
+- One that links to many other pages
+- The newest page
+- One with the most keywords
+q: In PageRank, what value is usually used for the damping factor d?
+= 0.85
+w: Explain how a page's PageRank is affected by the pages that link to it.
++ More incoming links increase PageRank {more link* | number of link* | incoming | inbound | linking}
++ Links from pages with a high PageRank count for more {high pagerank | important | high rank* | higher rank* | quality}
++ A linking page's PageRank is shared between all its outgoing links, so links from pages with many links count for less {shared | divided | split | outgoing | out-going | number of outbound | many links}
+marks: 2
+model: The more pages that link to a page, the higher its PageRank. Links from important (high-PageRank) pages count for more, but each linking page's PageRank is divided among all its outgoing links.
+
+i: Server-side and client-side processing :: Client-side processing (e.g. JavaScript in the browser) happens on the user's device: quick feedback, reduces load on the server and network traffic, but the code is visible and can be changed or disabled, so it can't be trusted. Server-side processing (e.g. PHP) happens on the web server: needed for accessing databases and secure tasks; the code is hidden and can't be bypassed, but it adds load on the server. Example: check a form on the client for quick feedback, and again on the server for security.
+mc: Why should data validated by JavaScript also be checked on the server?
+* Client-side code can be disabled or changed by the user
+- JavaScript can't check text
+- The server can't receive form data otherwise
+- It makes the page load faster
+w: Give two reasons for carrying out validation with client-side processing.
++ Instant feedback to the user / no need to wait for the server {instant | immediate | quick* | faster | feedback | wait*}
++ Reduces load on the server / reduces network traffic {load | traffic | bandwidth | less data | fewer request* | server*}
+marks: 2
+model: The user gets instant feedback without waiting for the page to be sent to the server, and invalid data isn't sent, reducing the load on the server and the amount of network traffic.

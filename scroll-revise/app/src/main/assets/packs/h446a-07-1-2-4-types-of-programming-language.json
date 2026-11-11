@@ -1,0 +1,309 @@
+{
+ "id": "h446a-07-1-2-4-types-of-programming-language",
+ "subject": "Computer Science (H446)",
+ "name": "1.2.4 Types of programming language",
+ "description": "Paradigms, procedural, assembly and LMC, addressing modes, object-oriented",
+ "cards": [
+  {
+   "type": "info",
+   "text": "A paradigm is a style or approach to programming. Different paradigms suit different problems: procedural (sequence of instructions grouped into procedures — e.g. Python, C), object-oriented (objects with attributes and methods — e.g. Java), declarative (describe what result is wanted, not how — e.g. SQL, Prolog), functional (programs built from functions without changing state — e.g. Haskell). Low-level languages (assembly, machine code) give direct control of hardware.",
+   "title": "Programming paradigms",
+   "id": "bd99af1a6d"
+  },
+  {
+   "type": "question",
+   "question": "Which paradigm describes WHAT result is wanted rather than HOW to get it, as in SQL?",
+   "choices": [
+    "Declarative",
+    "Procedural",
+    "Object-oriented",
+    "Assembly"
+   ],
+   "answer": "Declarative",
+   "id": "64ee025e93"
+  },
+  {
+   "type": "written",
+   "question": "Explain why different programming paradigms are needed.",
+   "points": [
+    {
+     "text": "Different problems are suited to different approaches",
+     "keywords": [
+      "different problem*",
+      "suit*",
+      "type* of problem",
+      "some problem*"
+     ]
+    },
+    {
+     "text": "An appropriate paradigm makes the solution easier/quicker to write/maintain/more efficient",
+     "keywords": [
+      "easier",
+      "simpler",
+      "quicker",
+      "efficien*",
+      "maintain*",
+      "natural"
+     ]
+    }
+   ],
+   "model_answer": "Different problems are best expressed in different ways — e.g. data queries suit declarative languages and modelling real-world things suits OOP — so using a suitable paradigm makes solutions simpler, quicker to write and easier to maintain.",
+   "id": "278c10cf51"
+  },
+  {
+   "type": "info",
+   "text": "Procedural programs are a sequence of instructions, using sequence, selection and iteration, organised into procedures and functions that can be called and reused. Data is stored in variables and data structures, and procedures change it. Good for many general problems and structured design. Examples: Python, C, Pascal.",
+   "title": "Procedural languages",
+   "id": "7e58c88b42"
+  },
+  {
+   "type": "question",
+   "question": "Which is a characteristic of procedural languages?",
+   "choices": [
+    "Programs are a series of instructions organised into procedures/functions",
+    "Programs are built entirely from objects and classes",
+    "Programs only state facts and rules",
+    "Programs are written directly in binary",
+    "Programs can't use variables"
+   ],
+   "answer": "Programs are a series of instructions organised into procedures/functions",
+   "id": "8b6ce11b5e"
+  },
+  {
+   "type": "info",
+   "text": "Assembly language uses mnemonics (e.g. LDA, ADD) that map (mostly one-to-one) to machine code instructions for a specific processor. Little Man Computer instructions: ADD (add), SUB (subtract), STA (store accumulator to memory), LDA (load accumulator from memory), BRA (branch always), BRZ (branch if ACC is zero), BRP (branch if ACC is zero or positive), INP (input to ACC), OUT (output ACC), HLT (stop), DAT (label a data location). Labels name memory addresses.",
+   "title": "Assembly language and the LMC",
+   "id": "f7cc1e9950"
+  },
+  {
+   "type": "question",
+   "question": "Which LMC instruction copies the value in the accumulator into memory?",
+   "choices": [
+    "STA",
+    "LDA",
+    "OUT",
+    "DAT"
+   ],
+   "answer": "STA",
+   "id": "fba3e6704b"
+  },
+  {
+   "type": "question",
+   "question": "BRZ loop will jump to the label \"loop\" only if…",
+   "choices": [
+    "The accumulator is zero",
+    "The accumulator is positive",
+    "The input was zero",
+    "Always"
+   ],
+   "answer": "The accumulator is zero",
+   "id": "105ef03066"
+  },
+  {
+   "type": "question",
+   "question": "This LMC program inputs two numbers. What does it output if the inputs are 7 then 4?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT",
+   "answer": [
+    "-3"
+   ],
+   "explanation": "It outputs second − first = 4 − 7 = −3.",
+   "id": "9d7576a1b3"
+  },
+  {
+   "type": "written",
+   "question": "Explain the difference between LDA and STA in the Little Man Computer.",
+   "points": [
+    {
+     "text": "LDA loads a value from memory into the accumulator",
+     "keywords": [
+      "lda load*",
+      "load* into the accumulator",
+      "from memory into",
+      "into acc*"
+     ]
+    },
+    {
+     "text": "STA stores the value in the accumulator into memory",
+     "keywords": [
+      "sta stor*",
+      "stor*",
+      "save*",
+      "into memory",
+      "to memory"
+     ]
+    }
+   ],
+   "model_answer": "LDA copies the value from a memory location into the accumulator; STA copies the value in the accumulator into a memory location.",
+   "id": "4d928a53ca"
+  },
+  {
+   "type": "question",
+   "question": "Which LMC instruction labels a memory location used to hold data?",
+   "choices": [
+    "DAT",
+    "STA",
+    "HLT",
+    "BRA"
+   ],
+   "answer": "DAT",
+   "id": "8482e06328"
+  },
+  {
+   "type": "info",
+   "text": "Immediate: the operand is the actual value (ADD #5 adds 5). Direct: the operand is the memory address of the value (ADD 5 adds the value stored at address 5). Indirect: the operand is an address that holds the address of the value — useful for addresses too big for the operand. Indexed: the address is the operand plus the value in an index register — useful for stepping through arrays.",
+   "title": "Addressing modes",
+   "id": "ffdce75ecb"
+  },
+  {
+   "type": "question",
+   "question": "In immediate addressing, the operand is…",
+   "choices": [
+    "The actual value to be used",
+    "The address of the value",
+    "The address of the address of the value",
+    "Added to the index register"
+   ],
+   "answer": "The actual value to be used",
+   "id": "1301156c06"
+  },
+  {
+   "type": "question",
+   "question": "Which addressing mode is most useful for accessing consecutive items in an array?",
+   "choices": [
+    "Indexed",
+    "Immediate",
+    "Direct",
+    "Indirect"
+   ],
+   "answer": "Indexed",
+   "id": "704b2ed4d5"
+  },
+  {
+   "type": "question",
+   "question": "Address 20 holds 30, address 30 holds 40. Using indirect addressing, LDA 20 loads which value into the accumulator?",
+   "answer": [
+    "40"
+   ],
+   "explanation": "Indirect: address 20 holds the address (30) of the data, and address 30 holds 40.",
+   "id": "a77757fa48"
+  },
+  {
+   "type": "question",
+   "question": "Same memory (address 20 holds 30, address 30 holds 40). Using direct addressing, what does LDA 20 load?",
+   "answer": [
+    "30"
+   ],
+   "id": "dbfe0382dd"
+  },
+  {
+   "type": "info",
+   "text": "A class is a template defining attributes (data) and methods (procedures/functions). An object is an instance of a class, created with a constructor (in OCR pseudocode, a procedure called new, e.g. myDog = new Dog(\"Fido\")). Encapsulation: attributes are private and only accessed through public methods (getters/setters), protecting data. Inheritance: a subclass (class Dog inherits Pet) gets the superclass's attributes and methods and can add its own; super.new() calls the parent constructor. Polymorphism: the same method name can behave differently in different classes (e.g. overriding).",
+   "title": "Object-oriented programming",
+   "id": "e15fcf1b8e"
+  },
+  {
+   "type": "question",
+   "question": "An object is…",
+   "choices": [
+    "An instance of a class",
+    "A template for a class",
+    "A private attribute",
+    "A type of loop"
+   ],
+   "answer": "An instance of a class",
+   "id": "4c91da6dfd"
+  },
+  {
+   "type": "question",
+   "question": "Making attributes private and only accessible through public methods is called…",
+   "choices": [
+    "Encapsulation",
+    "Inheritance",
+    "Polymorphism",
+    "Instantiation"
+   ],
+   "answer": "Encapsulation",
+   "id": "1e07bf7533"
+  },
+  {
+   "type": "question",
+   "question": "A Car class and a Bike class both have a method called move(), which works differently in each. This is…",
+   "choices": [
+    "Polymorphism",
+    "Encapsulation",
+    "Instantiation",
+    "A constructor"
+   ],
+   "answer": "Polymorphism",
+   "id": "47b294150a"
+  },
+  {
+   "type": "written",
+   "question": "Explain the benefit of inheritance in object-oriented programming.",
+   "points": [
+    {
+     "text": "A subclass gets the attributes and methods of the parent/superclass",
+     "keywords": [
+      "attribute*",
+      "method*",
+      "parent",
+      "superclass",
+      "base class",
+      "inherit*"
+     ]
+    },
+    {
+     "text": "So code doesn't have to be rewritten / reuse / less duplication",
+     "keywords": [
+      "reus*",
+      "rewrit*",
+      "duplicat*",
+      "again",
+      "less code",
+      "repeat*"
+     ]
+    },
+    {
+     "text": "Subclasses can add or override features to specialise",
+     "keywords": [
+      "add*",
+      "override*",
+      "extend*",
+      "own",
+      "special*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "A subclass automatically has the attributes and methods of its superclass, so shared code is written once and reused, while the subclass can add or override features of its own.",
+   "id": "6de65dbed3"
+  },
+  {
+   "type": "written",
+   "question": "Explain how encapsulation helps to protect data.",
+   "points": [
+    {
+     "text": "Attributes are private / can't be accessed directly from outside",
+     "keywords": [
+      "private",
+      "directly",
+      "outside",
+      "hidden",
+      "hide"
+     ]
+    },
+    {
+     "text": "Changes only via public methods (setters) which can validate the data",
+     "keywords": [
+      "method*",
+      "setter*",
+      "getter*",
+      "valid*",
+      "control*"
+     ]
+    }
+   ],
+   "model_answer": "Attributes are made private so other code can't change them directly; they can only be accessed through public methods such as setters, which can check (validate) any new value.",
+   "id": "1f4c396691"
+  }
+ ]
+}

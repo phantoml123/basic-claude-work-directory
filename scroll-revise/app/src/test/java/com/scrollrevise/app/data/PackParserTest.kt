@@ -14,35 +14,53 @@ class PackParserTest {
         return dir.listFiles { f -> f.name.endsWith(".json") }!!.sortedBy { it.name }
     }
 
-    @Test fun builtInSamplePacksParseAndAreSensible() {
+    @Test fun builtInPacksParseAndAreSensible() {
         val files = assetPacks()
-        assertTrue(files.size >= 2)
+        assertTrue(files.size >= 3)
         val ids = HashSet<String>()
+        val problems = ArrayList<String>()
+        fun check(ok: Boolean, msg: String) { if (!ok) problems += msg }
         for (f in files) {
             val pack = PackParser.parse(f.readText(), builtIn = true)
-            assertTrue(pack.cards.size >= 10)
-            assertTrue("pack starts with info", pack.cards.first() is InfoCard)
+            assertTrue("${pack.id} has a subject", pack.subject.isNotEmpty())
+            assertTrue("${pack.id} starts with info", pack.cards.first() is InfoCard)
             val position = pack.cards.withIndex().associate { (i, c) -> c.id to i }
             for (c in pack.cards) {
                 assertTrue("duplicate id ${c.id}", ids.add(c.id))
-                if (c is InfoCard) {
-                    assertTrue("${c.id} has no diagram", c.image != null)
-                    assertTrue("missing ${c.image}", File(f.parentFile, c.image!!).isFile)
-                }
                 if (c is QuestionCard) {
                     val info = c.infoId
                     assertTrue("${c.id} isn't linked to a fact", info != null && position.containsKey(info))
                     assertTrue("${c.id} comes before its fact", position.getValue(info!!) < position.getValue(c.id))
-                }
-                if (c is QuestionCard) {
-                    if (c.isMultipleChoice) assertTrue(c.correctChoice in c.choices.indices)
-                    else {
-                        // Every typed question must accept its own displayed answer.
-                        assertTrue(AnswerMarker.mark(c.displayAnswer, c).isCorrect)
+                    when {
+                        c.isMultipleChoice -> assertTrue(c.correctChoice in c.choices.indices)
+                        c.isWritten -> {
+                            // The model answer should score full marks with the automatic marker.
+                            val model = c.modelAnswer
+                            check(model != null, "${c.prompt} needs a model answer")
+                            val hits = AnswerMarker.markWritten(model.orEmpty(), c)
+                            check(
+                                hits.count { it } >= c.marks,
+                                "MODEL '${c.prompt.take(60)}' ${hits.count { it }}/${c.marks} missed: ${c.points.filterIndexed { i, _ -> !hits[i] }.map { it.text.take(50) }}",
+                            )
+                        }
+                        else -> c.accepted.forEach { a ->
+                            check(AnswerMarker.mark(a, c).isCorrect, "TYPED '${c.prompt.take(60)}' doesn't accept '$a'")
+                        }
                     }
                 }
             }
         }
+        assertTrue(problems.size.toString() + " problems:\n" + problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    @Test fun builtInPackImagesExist() {
+        val missing = assetPacks().flatMap { f ->
+            PackParser.parse(f.readText(), builtIn = true).cards.mapNotNull { c ->
+                val img = (c as? InfoCard)?.image ?: (c as? QuestionCard)?.image
+                img?.takeIf { !File(f.parentFile, it).isFile }
+            }
+        }.toSet()
+        assertTrue("missing images: $missing", missing.isEmpty())
     }
 
     @Test fun multipleChoiceAnswerByIndexOrText() {

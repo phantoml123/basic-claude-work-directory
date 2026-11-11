@@ -1,0 +1,70 @@
+{
+ "id": "h446c-05-2-1-5-thinking-concurrently",
+ "subject": "Computer Science (H446)",
+ "name": "2.1.5 Thinking concurrently",
+ "description": "Parts of a problem that can be tackled at the same time, benefits and trade-offs",
+ "cards": [
+  {
+   "type": "info",
+   "text": "Concurrency means more than one task being processed at the same time (or appearing to, by switching). Identify parts of a problem that don't depend on each other's results, so they can be done at the same time — e.g. loading images while the user reads text, rendering separate parts of a frame. Parts that depend on each other's results must be done in order.",
+   "title": "Concurrent thinking",
+   "id": "f2cb63e571"
+  },
+  {
+   "type": "question",
+   "question": "Which tasks could be done concurrently in a weather-forecast program?",
+   "choices": [
+    "Processing the data from different weather stations",
+    "Reading a value and then using that value",
+    "Printing a result before calculating it",
+    "Steps that each need the previous step's output"
+   ],
+   "answer": "Processing the data from different weather stations",
+   "id": "0a53de4ba7"
+  },
+  {
+   "type": "info",
+   "text": "Benefits: tasks finish faster overall; better use of the processor while waiting (e.g. for input or the network); the program stays responsive. Trade-offs: harder to design, program and debug; tasks may need to share data, causing problems if two change it at once (needs locking/coordination); some tasks have to wait for others, so the speed-up is limited; extra overhead managing the tasks.",
+   "title": "Benefits and trade-offs of concurrency",
+   "id": "cce56b79ab"
+  },
+  {
+   "type": "written",
+   "question": "Outline one benefit and one drawback of concurrent processing.",
+   "points": [
+    {
+     "text": "Benefit: faster completion / more efficient use of the processor / more responsive",
+     "keywords": [
+      "faster",
+      "quick*",
+      "sooner",
+      "efficien*",
+      "responsive",
+      "less time",
+      "throughput",
+      "idle",
+      "same time"
+     ]
+    },
+    {
+     "text": "Drawback: harder to program/debug, shared data conflicts, waiting/limited speed-up, overhead",
+     "keywords": [
+      "harder",
+      "difficult",
+      "complex",
+      "debug*",
+      "shared",
+      "conflict*",
+      "wait*",
+      "depend*",
+      "overhead",
+      "deadlock",
+      "race"
+     ]
+    }
+   ],
+   "model_answer": "Tasks can finish sooner because independent parts run at the same time, but it's more complex to program and debug, and tasks sharing data must be coordinated so they don't interfere.",
+   "id": "e6ef5b6634"
+  }
+ ]
+}

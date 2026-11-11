@@ -1,0 +1,195 @@
+{
+ "id": "h446a-02-1-1-2-types-of-processor",
+ "subject": "Computer Science (H446)",
+ "name": "1.1.2 Types of processor",
+ "description": "CISC and RISC, GPUs, multicore and parallel systems",
+ "cards": [
+  {
+   "type": "info",
+   "text": "CISC (Complex Instruction Set Computer): many complex instructions, some taking several clock cycles; shorter programs, so less RAM needed and simpler compilers; more complex circuitry. RISC (Reduced Instruction Set Computer): a small set of simple instructions, each taking one clock cycle; longer programs and more work for the compiler, but simpler hardware that's easy to pipeline, uses less power and makes less heat — common in phones and tablets.",
+   "title": "CISC vs RISC",
+   "id": "82600dda9e"
+  },
+  {
+   "type": "question",
+   "question": "Which is a feature of RISC processors?",
+   "choices": [
+    "Each instruction takes one clock cycle",
+    "Instructions can take many clock cycles",
+    "Programs need fewer instructions",
+    "They need more complex circuitry"
+   ],
+   "answer": "Each instruction takes one clock cycle",
+   "id": "8e530fcdbc"
+  },
+  {
+   "type": "question",
+   "question": "Why are RISC processors popular in mobile phones?",
+   "choices": [
+    "Simpler circuitry uses less power and gives off less heat",
+    "They need less RAM for programs",
+    "They have more instructions available",
+    "Compilers for them are simpler"
+   ],
+   "answer": "Simpler circuitry uses less power and gives off less heat",
+   "id": "6e871897f7"
+  },
+  {
+   "type": "written",
+   "question": "Explain why RISC processors are easier to pipeline than CISC processors.",
+   "points": [
+    {
+     "text": "RISC instructions are all the same length/simple",
+     "keywords": [
+      "same length",
+      "simple",
+      "uniform",
+      "fixed"
+     ]
+    },
+    {
+     "text": "Each takes one clock cycle so stages line up / are predictable",
+     "keywords": [
+      "one cycle",
+      "one clock",
+      "single cycle",
+      "single clock",
+      "same time",
+      "predictable"
+     ]
+    }
+   ],
+   "model_answer": "RISC instructions are simple and of similar length, each completing in one clock cycle, so the fetch, decode and execute stages line up neatly. CISC instructions take varying numbers of cycles, which makes overlapping them harder.",
+   "id": "d047cfb406"
+  },
+  {
+   "type": "info",
+   "text": "A Graphics Processing Unit has thousands of simple cores designed to do the same operation on lots of data at once (SIMD — single instruction, multiple data). Made for rendering graphics, but also used for other highly parallel jobs: machine learning/AI training, scientific modelling and simulation, video encoding, data analysis and cryptocurrency mining.",
+   "title": "GPUs",
+   "id": "662307acc9"
+  },
+  {
+   "type": "question",
+   "question": "GPUs are good at tasks that…",
+   "choices": [
+    "Apply the same operation to lots of data in parallel",
+    "Need lots of decisions and branching",
+    "Must be done strictly one step at a time",
+    "Use very little data"
+   ],
+   "answer": "Apply the same operation to lots of data in parallel",
+   "id": "4818a9fabc"
+  },
+  {
+   "type": "written",
+   "question": "Give two uses of GPUs other than displaying graphics, and explain why a GPU suits them.",
+   "points": [
+    {
+     "text": "A suitable non-graphics use",
+     "keywords": [
+      "machine learning",
+      "ai",
+      "neural",
+      "artificial intelligence",
+      "deep learning",
+      "scientific",
+      "simulation",
+      "model*",
+      "crypto*",
+      "mining",
+      "bitcoin",
+      "video encod*",
+      "data analys*",
+      "password crack*",
+      "weather",
+      "medical"
+     ]
+    },
+    {
+     "text": "A second suitable use (ML/AI, simulation, crypto mining, encoding...)",
+     "keywords": [
+      "machine learning",
+      "ai",
+      "neural",
+      "scientific",
+      "simulation",
+      "crypto*",
+      "mining",
+      "encod*",
+      "data analys*",
+      "crack*",
+      "weather"
+     ]
+    },
+    {
+     "text": "They involve the same operation on lots of data, which the many cores do in parallel",
+     "keywords": [
+      "parallel",
+      "same time",
+      "simultaneous*",
+      "many cores",
+      "lots of cores",
+      "thousands",
+      "simd",
+      "same operation",
+      "same instruction"
+     ]
+    }
+   ],
+   "model_answer": "Machine learning and scientific simulations both apply the same calculations to huge amounts of data. A GPU's thousands of cores can carry these out in parallel (SIMD), much faster than a CPU.",
+   "id": "204256c199"
+  },
+  {
+   "type": "info",
+   "text": "Multicore: several processing cores on one chip, each able to run instructions independently. Parallel processing: using multiple processors/cores to work on parts of a task at the same time. Speed-up depends on how much of the program can be split up; the cores must coordinate and share data, which adds overhead, and some tasks are inherently sequential.",
+   "title": "Multicore and parallel systems",
+   "id": "34bbb47788"
+  },
+  {
+   "type": "question",
+   "question": "Parallel processing gives the biggest speed-up when…",
+   "choices": [
+    "The task can be split into independent parts",
+    "Each step depends on the result of the step before",
+    "The program is very short",
+    "Only one core is available"
+   ],
+   "answer": "The task can be split into independent parts",
+   "id": "fa26a97dea"
+  },
+  {
+   "type": "written",
+   "question": "Explain one limitation of parallel processing.",
+   "points": [
+    {
+     "text": "Not all problems/programs can be split into parallel tasks (some steps depend on others)",
+     "keywords": [
+      "not all",
+      "depend*",
+      "sequential",
+      "can't be split",
+      "cannot be split",
+      "cannot be divided",
+      "can't be divided",
+      "order"
+     ]
+    },
+    {
+     "text": "Overhead of coordinating/communicating between processors",
+     "keywords": [
+      "overhead",
+      "coordinat*",
+      "communicat*",
+      "synchron*",
+      "sharing",
+      "share*",
+      "wait*"
+     ]
+    }
+   ],
+   "marks": 1,
+   "model_answer": "Not every program can be split into independent parts — where each step depends on the previous result, extra cores can't help — and coordinating the cores adds overhead.",
+   "id": "d95658662a"
+  }
+ ]
+}
