@@ -1,0 +1,484 @@
+@subject Physics A (H556)
+@id h556b
+
+== 4.1 Charge and current
+>> Current, charge, elementary charge, charge carriers, Kirchhoff's first law, drift velocity, I = Anev
+
+i: Current and charge :: Electric current is the rate of flow of charge: I = ΔQ/Δt. The coulomb (C) is the charge that passes a point when a current of 1 A flows for 1 s. The elementary charge e = 1.60 × 10⁻¹⁹ C; an electron has charge −e and a proton +e. Charge is quantised: the net charge on any particle or object is a whole-number multiple of e.
+img: charges.gif
+q: A current of 0.40 A flows for 2 minutes. How much charge passes (in C)?
+= 48
+calc
+q: How many electrons pass a point each second in a current of 1.0 A? (standard form, 2 s.f.)
+= 6.3e18
+tol: 2%
+calc
+x: n = 1.0 / 1.60 × 10⁻¹⁹ ≈ 6.25 × 10¹⁸.
+mc: Which charge could an oil drop NOT have?
+* 2.4 × 10⁻¹⁹ C
+- 3.2 × 10⁻¹⁹ C
+- 4.8 × 10⁻¹⁹ C
+- 1.6 × 10⁻¹⁸ C
+x: Charge is quantised in multiples of 1.6 × 10⁻¹⁹ C; 2.4 × 10⁻¹⁹ is 1.5e.
+
+i: Charge carriers and conventional current :: In metals, current is the flow of free (delocalised) electrons. In electrolytes, current is the flow of positive and negative ions. Conventional current flows from + to − (the direction positive charges would move); electron flow is in the opposite direction, from − to +.
+mc: What carries the current in a salt solution (an electrolyte)?
+* Positive and negative ions
+- Free electrons only
+- Protons
+- Neutrons
+mc: In a wire, electrons flow from the negative terminal to the positive terminal. Conventional current flows…
+* From positive to negative
+- From negative to positive
+- In both directions
+- Only in electrolytes
+
+i: Kirchhoff's first law :: The sum of the currents entering any junction equals the sum of the currents leaving it. This is a consequence of conservation of charge — charge can't be created or destroyed at a junction.
+q: Currents of 2.0 A and 1.5 A flow into a junction. One wire carries 0.5 A out. What current flows out through the other wire (in A)?
+= 3
+calc
+w: State Kirchhoff's first law and the conservation law it comes from.
++ Total current into a junction equals total current out {into | entering | in}
++ It comes from conservation of charge {charge}
+marks: 2
+model: The sum of the currents entering a junction equals the sum of the currents leaving it. It follows from conservation of charge.
+
+i: Mean drift velocity and I = Anev :: Charge carriers move randomly but drift slowly along a conductor: the mean drift velocity v. Current I = Anev, where A is the cross-sectional area, n the number density of charge carriers (number per m³), e the charge on each carrier. Conductors (metals) have a huge n (about 10²⁸–10²⁹ m⁻³); semiconductors have a much lower n (increasing with temperature); insulators have n ≈ 0.
+q: A copper wire of area 1.0 × 10⁻⁶ m² carries 2.0 A. n = 8.5 × 10²⁸ m⁻³. What is the mean drift velocity (in m s⁻¹, 2 s.f.)?
+= 1.5e-4
+tol: 3%
+calc
+x: v = I/(Ane) = 2.0 / (1.0e-6 × 8.5e28 × 1.6e-19) ≈ 1.5 × 10⁻⁴ m s⁻¹.
+mc: Two wires of the same metal carry the same current; wire B has half the cross-sectional area of wire A. The drift velocity in B is…
+* Twice that in A
+- Half that in A
+- The same as in A
+- Four times that in A
+mc: Conductors, semiconductors and insulators differ mainly in their…
+* Number density of charge carriers
+- Charge on each electron
+- Mass of each atom
+- Colour
+
+== 4.2 Energy, power and resistance
+>> Circuit symbols, e.m.f. and p.d., resistance, Ohm's law, I-V characteristics, LDRs, resistivity, thermistors, power, kWh
+
+i: Circuit symbols :: You need to recognise and draw circuit symbols: cell, battery, power supply, switch, resistor, variable resistor, filament lamp, fuse, ammeter, voltmeter, diode, LED, thermistor, LDR, potentiometer, capacitor. Ammeters go in series (very low resistance); voltmeters go in parallel (very high resistance).
+mc: How should a voltmeter be connected, and what should its resistance be?
+* In parallel, very high resistance
+- In series, very low resistance
+- In parallel, very low resistance
+- In series, very high resistance
+
+i: E.m.f. and potential difference :: Potential difference (p.d.) across a component is the energy transferred from electrical energy to other forms per unit charge: V = W/Q. Electromotive force (e.m.f.) of a source is the energy transferred to electrical energy from other forms (e.g. chemical) per unit charge: E = W/Q. Both are measured in volts (1 V = 1 J C⁻¹). For a charged particle accelerated through p.d. V: eV = ½mv².
+w: Explain the difference between e.m.f. and potential difference.
++ E.m.f.: energy transferred TO electrical energy (from other forms) per unit charge, by a source {to electrical | from chemical | into electrical | source | supplied | gained}
++ P.d.: energy transferred FROM electrical energy to other forms per unit charge, in a component {from electrical | to other | component | heat | light | lost | used}
+marks: 2
+model: E.m.f. is the energy transferred into electrical energy per unit charge by a source (e.g. from chemical energy in a cell). P.d. is the energy transferred from electrical energy into other forms per unit charge in a component.
+q: An electron is accelerated through 500 V. What kinetic energy does it gain (in J)? e = 1.60 × 10⁻¹⁹ C
+= 8.0e-17
+calc
+q: Using eV = ½mv², what speed does that electron reach (in m s⁻¹, 2 s.f.)? mₑ = 9.11 × 10⁻³¹ kg
+= 1.3e7
+tol: 3%
+calc
+
+i: Resistance and Ohm's law :: Resistance R = V/I, unit ohm (Ω). Ohm's law: for a metallic conductor at constant temperature (and other physical conditions), the current is directly proportional to the p.d. across it. Components that obey it are ohmic.
+q: A resistor has a p.d. of 6.0 V across it and a current of 0.25 A. What is its resistance (in Ω)?
+= 24
+calc
+
+i: I–V characteristics :: Ohmic resistor: straight line through the origin (constant R). Filament lamp: curve that gets less steep — as current increases the filament heats up, its ions vibrate more, so resistance increases. Diode/LED: almost no current in reverse; in forward bias current flows only above a threshold p.d. (≈ 0.6 V for silicon diodes, higher for LEDs), then rises steeply. NTC thermistor: resistance falls as temperature rises. Investigate with a variable supply or potential divider, ammeter and voltmeter.
+img: iv_graphs.gif
+mc: Why does the resistance of a filament lamp increase as the current increases?
+* The filament gets hotter so its ions vibrate more, obstructing electrons
+- The number of electrons decreases
+- The filament gets longer
+- The voltage drops
+mc: Which component lets current flow in only one direction, above a threshold p.d.?
+* Diode
+- Filament lamp
+- Thermistor
+- Resistor
+
+i: LDRs :: A light-dependent resistor's resistance decreases as light intensity increases (more light releases more charge carriers). Used in light-sensing circuits such as automatic street lights.
+mc: What happens to the resistance of an LDR when it is covered up?
+* It increases
+- It decreases
+- It stays the same
+- It becomes zero
+
+i: Resistivity :: R = ρL/A: resistance is proportional to length and inversely proportional to cross-sectional area; ρ is the resistivity of the material (Ω m), at a given temperature. To measure ρ for a metal wire: measure the diameter at several points with a micrometer (A = πd²/4), measure R for several lengths, plot R against L — the gradient is ρ/A.
+q: A wire is 2.0 m long with cross-sectional area 5.0 × 10⁻⁷ m² and resistivity 1.7 × 10⁻⁸ Ω m. What is its resistance (in Ω, 2 s.f.)?
+= 0.068
+tol: 2%
+calc
+mc: A wire's length is doubled and its diameter is doubled. Its resistance…
+* Halves
+- Doubles
+- Stays the same
+- Quarters
+x: R ∝ L/d²: 2/4 = ½.
+w: Describe how to find the resistivity of a metal wire using a graph.
+marks: 3
++ Measure the diameter with a micrometer (several places) to find the area {micrometer | diameter | area}
++ Measure the resistance (V and I) for different lengths {different length* | several length* | range of length* | vary* the length | length*}
++ Plot R against L; gradient = ρ/A, so ρ = gradient × A {gradient | plot | graph}
+model: Measure the wire's diameter at several points with a micrometer and calculate A. Measure the resistance for a range of lengths using an ammeter and voltmeter. Plot R against L; the gradient is ρ/A, so ρ = gradient × A.
+
+i: Resistivity and temperature :: For metals, resistivity increases with temperature — the positive ions vibrate more, so electrons collide more often. For semiconductors, resistivity decreases with temperature because the number density of charge carriers increases rapidly (this outweighs the extra vibrations). An NTC (negative temperature coefficient) thermistor is a semiconductor whose resistance falls as its temperature rises.
+mc: Why does the resistance of an NTC thermistor fall as it warms up?
+* More charge carriers are released as temperature increases
+- The ions vibrate less
+- Its length decreases
+- Electrons slow down
+w: Explain why the resistivity of a metal increases with temperature.
++ The (positive) ions/atoms vibrate more {vibrat*}
++ So the electrons collide with them more often {collid* | collision* | obstruct* | hinder*}
+marks: 2
+model: As temperature rises, the positive metal ions vibrate with greater amplitude, so the free electrons collide with them more often, making it harder for current to flow.
+
+i: Electrical power and the kilowatt-hour :: P = VI = I²R = V²/R. Energy transferred W = VIt. The kilowatt-hour (kW h) is the energy transferred by a 1 kW device in 1 hour = 3.6 × 10⁶ J. Cost = energy (kW h) × price per kW h.
+q: A kettle draws 10 A from a 230 V supply. What is its power (in W)?
+= 2300
+calc
+q: A 2.0 kW heater runs for 3 hours at 28p per kW h. How much does it cost (in p)?
+= 168
+calc
+q: How many joules are in 1 kW h? (standard form)
+= 3.6e6
+q: What power is dissipated by a 50 Ω resistor carrying 0.20 A (in W)?
+= 2
+calc
+
+== 4.3 Electrical circuits
+>> Kirchhoff's second law, series and parallel, circuit analysis, internal resistance, potential dividers
+
+i: Kirchhoff's second law :: In any closed loop of a circuit, the sum of the e.m.f.s equals the sum of the p.d.s. It's a consequence of conservation of energy. Combined with the first law (currents at junctions), it lets you analyse any circuit, including those with more than one source of e.m.f.
+w: State Kirchhoff's second law and the conservation law it comes from.
++ In any closed loop the sum of e.m.f.s equals the sum of p.d.s {loop | e.m.f | emf}
++ It comes from conservation of energy {energy}
+marks: 2
+model: In any closed loop, the sum of the e.m.f.s equals the sum of the p.d.s around the loop. It follows from conservation of energy.
+
+i: Series and parallel resistors :: Series: R = R₁ + R₂ + …; the same current flows through each; the p.d. is shared. Parallel: 1/R = 1/R₁ + 1/R₂ + …; the same p.d. across each branch; the current splits. The total resistance of a parallel combination is always less than the smallest single resistor.
+q: What is the total resistance of 6.0 Ω and 3.0 Ω in parallel (in Ω)?
+= 2
+calc
+q: A 4.0 Ω resistor is in series with a parallel pair of 6.0 Ω and 12 Ω. What is the total resistance (in Ω)?
+= 8
+calc
+mc: Adding another resistor in parallel to a circuit makes the total resistance…
+* Decrease
+- Increase
+- Stay the same
+- Depend on the e.m.f.
+
+i: Analysing circuits :: Steps: find total resistance; total current from I = E/R (ignoring internal resistance); use the current and resistances to find p.d.s, remembering parallel branches have the same p.d. and series components share the p.d. For more than one source, apply Kirchhoff's laws around each loop and at junctions and solve the equations.
+q: A 12 V battery (no internal resistance) is connected to 2.0 Ω and 4.0 Ω resistors in series. What is the p.d. across the 4.0 Ω resistor (in V)?
+= 8
+calc
+q: Two cells of e.m.f. 6.0 V and 2.0 V are connected in series but opposing each other, with a 4.0 Ω resistor. What current flows (in A)?
+= 1
+calc
+
+i: Internal resistance :: Real sources have internal resistance r, so some energy is wasted inside them. E = I(R + r) = V + Ir, where V is the terminal p.d. and Ir is the "lost volts". As current increases, terminal p.d. falls. To find E and r: measure V and I for different external loads; plot V against I — the y-intercept is E and the gradient is −r.
+img: internal_resistance.gif
+q: A cell of e.m.f. 1.5 V and internal resistance 0.50 Ω is connected to a 2.5 Ω resistor. What is the current (in A)?
+= 0.5
+calc
+q: For that circuit, what is the terminal p.d. (in V)?
+= 1.25
+calc
+w: Explain why the terminal p.d. of a battery falls when more current is drawn from it.
++ The battery has internal resistance {internal resistance}
++ Lost volts (Ir) increase with current, so V = E − Ir decreases {lost volts | ir | e - ir | e − ir | more energy}
+marks: 2
+model: The battery has internal resistance, so some p.d. ("lost volts", Ir) is dropped inside it. As the current increases, Ir increases, so the terminal p.d. V = E − Ir falls.
+mc: A graph of terminal p.d. against current for a cell has a y-intercept and a negative gradient. These give…
+* E (intercept) and r (−gradient)
+- r (intercept) and E (gradient)
+- R and r
+- I and V
+
+i: Potential dividers :: Two resistors in series across a supply split the p.d. in the ratio of their resistances: Vout = R₂/(R₁ + R₂) × Vin, and V₁/V₂ = R₁/R₂. A potentiometer (variable resistor with a sliding contact) gives a continuously variable output. Replace one resistor with a thermistor or LDR to make a sensor: e.g. with an LDR as R₁, Vout across R₂ rises as it gets brighter.
+img: potential_divider.gif
+q: A 9.0 V supply is across 1.0 kΩ and 2.0 kΩ in series. What is the p.d. across the 2.0 kΩ resistor (in V)?
+= 6
+calc
+w: A potential divider has a fixed resistor and an LDR, with the output across the fixed resistor. Explain what happens to the output when it gets darker.
+marks: 3
++ The LDR's resistance increases in the dark {ldr resistance increase* | resistance of the ldr increase* | resistance increase* | ldr increase*}
++ The LDR takes a larger share of the supply p.d. / current decreases {larger share | greater share | more of the | bigger share | current decreas* | more voltage across the ldr | more p.d. across the ldr}
++ So the p.d. across the fixed resistor (the output) decreases {output decreas* | output falls | output goes down | decreas* | falls | less}
+model: In the dark the LDR's resistance increases, so it takes a larger share of the supply p.d. (and the current falls). The p.d. across the fixed resistor — the output — therefore decreases.
+
+== 4.4 Waves
+>> Wave motion and properties, oscilloscope, wave equation, reflection, refraction, diffraction, polarisation, intensity, EM spectrum, refractive index, TIR, superposition, interference, Young's slits, stationary waves
+
+i: Progressive waves :: A progressive wave transfers energy (not matter) from one place to another. Transverse waves: oscillations are perpendicular to the direction of energy transfer (e.g. light and all EM waves, waves on a string). Longitudinal waves: oscillations are parallel to the direction of energy transfer, with compressions and rarefactions (e.g. sound, ultrasound).
+img: wave_types.gif
+mc: Which type of wave can be polarised?
+* Transverse
+- Longitudinal
+- Both
+- Neither
+mc: Sound is a…
+* Longitudinal wave
+- Transverse wave
+- Electromagnetic wave
+- Stationary wave only
+
+i: Describing waves :: Displacement: distance of a point from its equilibrium position. Amplitude: maximum displacement. Wavelength λ: minimum distance between two points oscillating in phase (e.g. crest to crest). Period T: time for one complete oscillation. Frequency f: oscillations per second (Hz), f = 1/T. Phase difference: how much one point lags another in its cycle, in degrees or radians (one wavelength = 360° = 2π rad). Wave speed v = fλ. An oscilloscope can measure frequency: read the period from the timebase setting, then f = 1/T.
+q: A wave has a frequency of 250 Hz and a wavelength of 1.36 m. What is its speed (in m s⁻¹)?
+= 340
+calc
+q: An oscilloscope trace shows one complete wave across 4.0 divisions with the timebase at 0.5 ms/div. What is the frequency (in Hz)?
+= 500
+calc
+x: T = 4.0 × 0.5 ms = 2.0 ms, so f = 1/T = 500 Hz.
+q: Two points on a wave are a quarter of a wavelength apart. What is their phase difference (in degrees)?
+= 90
+q: Same two points (λ/4 apart): what is their phase difference in radians? (as a number, 2 d.p.)
+= 1.57
+tol: 1%
+calc
+
+i: Reflection, refraction, diffraction and polarisation :: All waves can be reflected (bounce off a boundary, angle of incidence = angle of reflection), refracted (change speed and usually direction when entering a different medium) and diffracted (spread out when passing through a gap or around an obstacle — most significant when the gap width is similar to the wavelength). Only transverse waves can be polarised. These can be shown with a ripple tank.
+mc: When is diffraction through a gap most significant?
+* When the gap width is similar to the wavelength
+- When the gap is much larger than the wavelength
+- When the wave has a high amplitude
+- Only for light
+w: Explain why you can hear someone talking round a corner but can't see them.
++ Sound waves have long wavelengths, similar to the size of doorways, so they diffract a lot {sound* long* | sound diffract* | wavelength* of sound | similar}
++ Light has a very short wavelength, much smaller than the gap, so it diffracts very little {light short* | light diffract* | small wavelength | much smaller | very little}
+marks: 2
+model: Sound has wavelengths of around a metre, similar to the width of a doorway, so it diffracts significantly around the corner. Light's wavelength is far smaller than the gap, so it hardly diffracts.
+
+i: Intensity :: The intensity of a progressive wave is the power per unit area at right angles to the direction of energy transfer: I = P/A (W m⁻²). Intensity ∝ (amplitude)². For a point source spreading out equally, I = P/(4πr²), so intensity follows an inverse square law.
+q: A wave's amplitude is doubled. By what factor does its intensity change?
+= 4
+q: A 60 W bulb radiates light equally in all directions. What is the intensity 2.0 m away (in W m⁻², 2 s.f.)?
+= 1.2
+tol: 2%
+calc
+x: I = 60 / (4π × 2.0²) ≈ 1.19 W m⁻².
+
+i: The electromagnetic spectrum :: EM waves are transverse, travel at c = 3.00 × 10⁸ m s⁻¹ in a vacuum, can be polarised, and consist of oscillating electric and magnetic fields. In order of increasing frequency (decreasing wavelength), with typical wavelengths: radio (> 10⁻¹ m), microwaves (10⁻¹–10⁻³ m), infrared (10⁻³–7 × 10⁻⁷ m), visible (700–400 nm), ultraviolet (4 × 10⁻⁷–10⁻⁸ m), X-rays (10⁻⁸–10⁻¹³ m), gamma rays (10⁻¹⁰–10⁻¹⁶ m).
+mc: Which EM radiation has a wavelength of about 10⁻⁹ m?
+* X-rays
+- Microwaves
+- Infrared
+- Radio waves
+mc: Which list is in order of increasing wavelength?
+* Gamma, X-ray, ultraviolet, visible, infrared
+- Radio, microwave, infrared, visible, ultraviolet
+- Visible, infrared, ultraviolet, gamma
+- X-ray, gamma, visible, radio
+q: What is the frequency of microwaves with wavelength 3.0 cm (in Hz)?
+= 1.0e10
+calc
+
+i: Polarisation :: Plane polarised waves oscillate in only one plane. Unpolarised light passing through a polarising filter becomes plane polarised; a second filter (analyser) rotated through 90° blocks it completely. Microwaves from a transmitter are already polarised, and a metal grille blocks them when its wires are parallel to the oscillations (absorbing them) and lets them through when perpendicular. Polarisation proves a wave is transverse. Light reflected from water/glass is partially polarised (used in polarising sunglasses).
+mc: Microwaves pass through a metal grille. When the grille is rotated through 90°, the signal drops to zero. This shows microwaves are…
+* Plane polarised (transverse)
+- Longitudinal
+- Diffracting
+- Being refracted
+w: Explain why polarisation shows that light is a transverse wave.
++ Only transverse waves can be polarised {only transverse | transverse}
++ Because polarising restricts oscillations to one plane, and longitudinal waves oscillate along the direction of travel so there is nothing to restrict {one plane | single plane | perpendicular | direction of travel | parallel | plane}
+marks: 2
+model: Polarising restricts the oscillations to a single plane perpendicular to the direction of travel. Longitudinal waves oscillate along the direction of travel, so they can't be polarised — only transverse waves can, so light must be transverse.
+
+i: Refraction and refractive index :: Refractive index n = c/v (speed in a vacuum ÷ speed in the material). At a boundary: n₁ sin θ₁ = n₂ sin θ₂ (angles measured from the normal). Light bends towards the normal when it slows down (entering a higher n). Investigate with a ray box and rectangular or semicircular glass blocks.
+q: Light travels at 2.0 × 10⁸ m s⁻¹ in a glass. What is the glass's refractive index?
+= 1.5
+calc
+q: Light hits glass (n = 1.50) from air at 40° to the normal. What is the angle of refraction (in degrees, 3 s.f.)?
+= 25.4
+tol: 1%
+calc
+x: sin θ₂ = sin 40° / 1.50 = 0.4285, θ₂ ≈ 25.4°.
+
+i: Critical angle and total internal reflection :: When light goes from a more optically dense medium to a less dense one (higher n to lower n), above the critical angle all of it is reflected — total internal reflection. For a material–air boundary: sin C = 1/n. Conditions: light travelling towards a lower refractive index, and angle of incidence greater than the critical angle. Used in optical fibres and endoscopes.
+q: What is the critical angle for glass of refractive index 1.50 in air (in degrees, 3 s.f.)?
+= 41.8
+tol: 1%
+calc
+w: State the two conditions for total internal reflection.
++ Light must travel from a higher to a lower refractive index (more dense to less dense medium) {higher | denser | more dense | lower refractive}
++ The angle of incidence must be greater than the critical angle {greater than the critical | bigger than the critical | above the critical | exceed* | critical}
+marks: 2
+model: The light must be travelling from a medium with a higher refractive index towards one with a lower refractive index, and the angle of incidence must be greater than the critical angle.
+
+i: Superposition :: Principle of superposition: when two or more waves meet at a point, the resultant displacement is the sum of the individual displacements. Graphically, add the displacements of the waves at each point. Superposition can be shown with sound (two speakers), light (double slits) and microwaves (two slits/transmitter and reflector).
+mc: Two waves meet: at one point their displacements are +3 mm and −1 mm. What is the resultant displacement?
+* +2 mm
+- +4 mm
+- −4 mm
+- 0 mm
+
+i: Interference, coherence, path and phase difference :: Interference is the superposition of waves from coherent sources — sources with a constant phase difference (and the same frequency). Path difference: the difference in distance travelled by the two waves. Constructive interference (maximum): path difference = nλ, phase difference = 0 or 360n°. Destructive interference (minimum): path difference = (n + ½)λ, phase difference = 180° (π rad).
+img: interference.gif
+mc: For destructive interference between two waves in phase at their sources, the path difference must be…
+* An odd number of half wavelengths
+- A whole number of wavelengths
+- Zero
+- Exactly one wavelength
+w: Explain why two separate light bulbs do not produce an observable interference pattern.
++ The bulbs are not coherent {coherent | coherence}
++ They don't have a constant phase difference (light emitted randomly / different frequencies) {phase difference | constant phase | random* | frequenc*}
+marks: 2
+model: Light from separate bulbs isn't coherent — it's emitted randomly in short bursts, so there is no constant phase difference between the two sources, and any pattern changes too quickly to see.
+q: Two speakers emit in phase at wavelength 0.50 m. At a point the path difference is 1.25 m. Is it a maximum or a minimum?
+= minimum
+= min
+x: 1.25 m = 2.5λ — an odd number of half wavelengths.
+
+i: Two-source interference and Young's double slit :: Two coherent sources (two speakers driven by one signal generator, or two microwave slits) give alternating maxima and minima. Young's double-slit experiment with light: monochromatic light through a single slit then two close slits gives bright and dark fringes on a screen — a classical confirmation that light is a wave. Fringe spacing x = λD/a (λ = ax/D) for slit separation a ≪ D (slit-to-screen distance). A laser is coherent and monochromatic; measure across many fringes to reduce uncertainty.
+q: Slits 0.50 mm apart are 2.0 m from a screen. Fringes are 2.4 mm apart. What is the wavelength (in m)?
+= 6.0e-7
+calc
+mc: In Young's double-slit experiment, moving the screen further away makes the fringes…
+* Further apart
+- Closer together
+- Brighter
+- Disappear
+mc: What did Young's double-slit experiment show about light?
+* That light is a wave, as only waves interfere
+- That light is made of particles
+- That light is longitudinal
+- That light travels at 3 × 10⁸ m s⁻¹
+
+i: Diffraction gratings :: A diffraction grating has many closely spaced slits. Maxima occur where d sin θ = nλ (d = slit spacing = 1/lines per metre, n = order). The maxima are much sharper and brighter than double slits, giving more accurate wavelength measurements. The maximum order visible is when sin θ ≤ 1.
+q: A grating has 500 lines per mm. What is the slit spacing d (in m)?
+= 2.0e-6
+calc
+q: Light of wavelength 600 nm passes through that grating (d = 2.0 × 10⁻⁶ m). At what angle is the first-order maximum (in degrees, 3 s.f.)?
+= 17.5
+tol: 1%
+calc
+q: What is the highest order maximum visible for that grating and wavelength?
+= 3
+calc
+x: n ≤ d/λ = 2.0e-6 / 6.0e-7 = 3.3, so n = 3.
+
+i: Stationary waves :: A stationary (standing) wave forms when two progressive waves of the same frequency (and similar amplitude) travel in opposite directions and superpose — often a wave and its reflection. Nodes: points of zero amplitude. Antinodes: points of maximum amplitude. Adjacent nodes (or antinodes) are λ/2 apart. Unlike progressive waves, stationary waves don't transfer energy; all points between adjacent nodes oscillate in phase, and the amplitude varies with position. Shown with microwaves (reflector), stretched strings and air columns.
+img: stationary_wave.gif
+mc: How far apart are two adjacent nodes on a stationary wave of wavelength λ?
+* λ/2
+- λ
+- λ/4
+- 2λ
+w: Give two differences between a stationary wave and a progressive wave.
++ Stationary waves don't transfer energy; progressive waves do {energy}
++ Amplitude varies along a stationary wave (nodes and antinodes) but is constant for a progressive wave {amplitude | node* | antinode*}
++ Phase: in a stationary wave all points between adjacent nodes are in phase; in a progressive wave phase varies continuously {phase}
+marks: 2
+model: A stationary wave doesn't transfer energy, but a progressive wave does. In a stationary wave the amplitude varies from zero at nodes to a maximum at antinodes, whereas in a progressive wave all points have the same amplitude.
+q: Microwaves form a stationary wave; nodes are 1.5 cm apart. What is the wavelength (in cm)?
+= 3
+
+i: Harmonics on strings and in air columns :: A string fixed at both ends has nodes at the ends; the fundamental (1st harmonic) has one antinode: λ = 2L; harmonics have f, 2f, 3f… A tube open at both ends has antinodes at both ends: fundamental λ = 2L, all harmonics. A tube closed at one end has a node at the closed end and an antinode at the open end: fundamental λ = 4L, only odd harmonics (f, 3f, 5f…). The speed of sound can be measured with a resonance tube: find the length L where the first resonance occurs for a tuning fork of known f, then v = f × 4L.
+q: A string 0.80 m long vibrates at its fundamental frequency. What is the wavelength (in m)?
+= 1.6
+q: A tube closed at one end resonates (first resonance) at a length of 0.25 m with a 340 Hz tuning fork. What is the speed of sound (in m s⁻¹)?
+= 340
+calc
+mc: Which harmonics can a tube closed at one end produce?
+* Only odd harmonics (f, 3f, 5f…)
+- Only even harmonics
+- All harmonics
+- Only the fundamental
+
+== 4.5 Quantum physics
+>> Photons, E = hf, electronvolt, Planck constant with LEDs, photoelectric effect, work function, electron diffraction, de Broglie
+
+i: Photons :: Electromagnetic radiation is made of photons: discrete packets (quanta) of energy. Photon energy E = hf = hc/λ, where h = 6.63 × 10⁻³⁴ J s (Planck constant). Higher frequency (shorter wavelength) means higher photon energy.
+q: What is the energy of a photon of frequency 5.0 × 10¹⁴ Hz (in J)? h = 6.63 × 10⁻³⁴ J s
+= 3.3e-19
+tol: 1%
+calc
+q: What is the energy of a photon of wavelength 450 nm (in J, 2 s.f.)? h = 6.63 × 10⁻³⁴ J s, c = 3.00 × 10⁸ m s⁻¹
+= 4.4e-19
+tol: 1%
+calc
+mc: Which photon has the most energy?
+* Ultraviolet
+- Red light
+- Infrared
+- Microwave
+
+i: The electronvolt :: The electronvolt (eV) is the energy gained (or lost) by an electron moving through a p.d. of 1 V: 1 eV = 1.60 × 10⁻¹⁹ J. To convert eV to J multiply by 1.60 × 10⁻¹⁹; J to eV, divide.
+q: Convert 2.5 eV to joules.
+= 4.0e-19
+calc
+q: A photon has energy 3.2 × 10⁻¹⁹ J. What is this in eV?
+= 2
+calc
+
+i: Finding the Planck constant with LEDs :: An LED starts to emit light at a threshold p.d. V, when each electron gives up energy eV to make one photon: eV = hc/λ. Measure V for LEDs of different colours (known λ) — e.g. increase V until the LED just lights, viewed through a tube to reduce stray light. Plot V against 1/λ: the gradient is hc/e, so h = gradient × e/c.
+w: Describe how LEDs are used to find a value for the Planck constant.
+marks: 3
++ Use LEDs of different colours/known wavelengths {different colour* | known wavelength* | several led* | different wavelength*}
++ Find the threshold p.d. at which each just starts to emit light {threshold | just | starts to | begin* to}
++ Use eV = hc/λ — plot V against 1/λ; gradient = hc/e {gradient | ev = hc | hc/λ | plot | graph}
+model: Use LEDs of several known wavelengths. For each, increase the p.d. until it just starts to emit light to find the threshold p.d. V. Since eV = hc/λ, plot V against 1/λ: the gradient is hc/e, so h = gradient × e/c.
+
+i: The photoelectric effect :: When EM radiation above a threshold frequency shines on a metal surface, electrons are emitted instantly (photoelectrons). Shown with a negatively charged zinc plate on a gold-leaf electroscope: UV light makes the leaf fall (electrons emitted), but visible light doesn't, however bright. This is evidence for the particle (photon) nature of light. One photon interacts with one surface electron (one-to-one).
+mc: A charged zinc plate on an electroscope loses charge with UV light but not with very bright visible light. This is because…
+* Visible light photons each have too little energy to release an electron
+- Visible light is too dim
+- Visible light is longitudinal
+- The plate only absorbs ultraviolet waves
+w: Explain why the photoelectric effect can't be explained by the wave model of light.
+marks: 2
++ Wave model predicts any frequency would eventually release electrons if bright enough / energy builds up over time {any frequency | build* up | eventually | bright enough | intensity | over time}
++ But there is a threshold frequency, below which no electrons are emitted however intense {threshold}
++ And emission is instant (no delay) {instant* | immediate* | no delay}
+model: In the wave model, energy would build up gradually, so any frequency should eventually release electrons if the light were intense enough. Instead there is a threshold frequency below which no electrons are emitted however bright the light, and above it emission is instant.
+
+i: Einstein's photoelectric equation :: hf = φ + KEmax. The work function φ is the minimum energy needed to free an electron from the surface. The threshold frequency f₀ = φ/h is the minimum frequency that releases electrons. KEmax depends only on frequency (not intensity), because each electron absorbs one photon. Increasing intensity (above f₀) increases the number of photons per second, so the rate of emission of photoelectrons is proportional to intensity.
+q: A metal has a work function of 3.6 × 10⁻¹⁹ J. What is its threshold frequency (in Hz, 2 s.f.)? h = 6.63 × 10⁻³⁴ J s
+= 5.4e14
+tol: 2%
+calc
+q: Light of photon energy 5.0 × 10⁻¹⁹ J hits that metal (φ = 3.6 × 10⁻¹⁹ J). What is the maximum kinetic energy of the photoelectrons (in J)?
+= 1.4e-19
+calc
+mc: The intensity of light (above the threshold frequency) on a metal is doubled. What happens?
+* Twice as many photoelectrons are emitted per second; their maximum KE is unchanged
+- The maximum KE of the photoelectrons doubles
+- The threshold frequency halves
+- No electrons are emitted
+w: Explain why the maximum kinetic energy of photoelectrons doesn't depend on intensity.
++ Each electron absorbs the energy of one photon only (one-to-one) {one photon | one-to-one | one to one | single photon}
++ Photon energy depends only on frequency (E = hf); intensity only changes the number of photons {frequency | hf | number of photons | more photons}
+marks: 2
+model: Each electron absorbs exactly one photon, whose energy E = hf depends only on frequency. Increasing intensity just increases the number of photons per second, not the energy of each, so KEmax is unchanged.
+
+i: Wave–particle duality and electron diffraction :: Particles can behave like waves. Electrons fired through a thin slice of polycrystalline graphite produce a diffraction pattern of concentric rings on a fluorescent screen, because their wavelength is similar to the spacing between the carbon atoms. Diffraction is a wave property, so this is evidence that particles have wave-like behaviour. Increasing the accelerating p.d. increases the electrons' momentum, so their wavelength decreases and the rings get smaller.
+mc: Electron diffraction through graphite shows that electrons…
+* Can behave as waves
+- Have no mass
+- Are photons
+- Travel faster than light
+mc: The accelerating voltage in an electron diffraction tube is increased. The rings…
+* Get smaller, because the electrons' wavelength decreases
+- Get larger
+- Stay the same
+- Disappear
+
+i: The de Broglie equation :: Every moving particle has a de Broglie wavelength λ = h/p = h/(mv). Larger momentum means shorter wavelength. Significant diffraction only happens if the wavelength is similar to the gap or spacing — e.g. electrons accelerated through a few kV have λ ≈ 10⁻¹¹ m, similar to atomic spacing.
+q: What is the de Broglie wavelength of an electron moving at 2.0 × 10⁶ m s⁻¹ (in m, 2 s.f.)? mₑ = 9.11 × 10⁻³¹ kg, h = 6.63 × 10⁻³⁴ J s
+= 3.6e-10
+tol: 2%
+calc
+w: Explain why we don't see diffraction effects with a moving tennis ball.
++ A tennis ball has a very large momentum (mass × velocity) compared with an electron {momentum | mass | heavy | large}
++ So its de Broglie wavelength is extremely small, far smaller than any gap/obstacle {small wavelength | tiny | extremely small | very small | much smaller}
+marks: 2
+model: A tennis ball has a huge momentum compared with an electron, so its de Broglie wavelength (h/p) is extremely small — far smaller than any gap it could pass through — so no diffraction is observable.
