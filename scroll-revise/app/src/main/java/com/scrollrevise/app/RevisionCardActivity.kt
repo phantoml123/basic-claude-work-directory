@@ -13,7 +13,9 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.scrollrevise.app.ai.ModelStore
 import com.scrollrevise.app.data.Card
+import kotlinx.coroutines.launch
 import com.scrollrevise.app.data.InfoCard
 import com.scrollrevise.app.data.QuestionCard
 import com.scrollrevise.app.ui.CardScreen
@@ -67,6 +69,7 @@ class RevisionCardActivity : ComponentActivity() {
                 } else {
                     key(current.id) {
                         val pack = graph.packFor(current)
+                        val ai = graph.ai.takeIf { graph.settings.aiMarking && ModelStore.isReady(this) }
                         CardScreen(
                             card = current,
                             subject = pack?.subject.orEmpty(),
@@ -79,6 +82,8 @@ class RevisionCardActivity : ComponentActivity() {
                                 answered = true
                             },
                             onRegrade = { q, correct -> graph.regrade(q, correct) },
+                            aiMark = ai?.let { it::mark },
+                            aiWarmUp = ai?.let { it::warmUp },
                             onDone = ::finish,
                         )
                     }
@@ -112,5 +117,11 @@ class RevisionCardActivity : ComponentActivity() {
         const val EXTRA_PREVIEW = "preview"
         private const val KEY_CARD = "cardId"
         private const val KEY_ANSWERED = "answered"
+    }
+
+    override fun onDestroy() {
+        // Free the AI model's memory (after any marking still in progress).
+        graph.background.launch { graph.ai.release() }
+        super.onDestroy()
     }
 }

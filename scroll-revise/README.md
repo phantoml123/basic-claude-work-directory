@@ -8,7 +8,7 @@ Switch **Revision mode** on and keep scrolling as normal. Every 5 or so Shorts (
 - **Question.** You have to answer it before you can go back. There are three kinds:
   - **Multiple choice**, marked straight away.
   - **Typed answer**: a word, a term or a number. Small spelling slips don't count against you. Numbers are compared by value, so units, `3.0×10^8`, `3e8` and fractions all work, and calculation questions allow a little rounding.
-  - **Written answer**: "explain" or "describe" questions worth 1–4 marks. You write a sentence or two and it's marked against the mark scheme points (see [How written answers are marked](#how-written-answers-are-marked)).
+  - **Written answer**: "explain" or "describe" questions worth 1–4 marks. You write a sentence or two and it's marked against the mark scheme points (see [How written answers are marked](#how-written-answers-are-marked)). If you download the optional on-device AI, it also checks your wording, so a point made in your own words still gets the mark.
 - **Where it's from.** Every card shows its subject and section at the top, e.g. *PHYSICS A (H556)* over *5.3 Oscillations*.
 - **Calculator.** Questions that need one (Physics and Maths calculations) have a **Calculator** button that opens a scientific calculator under the question. Other questions don't have one. That includes Computer Science, because calculators aren't allowed in the H446 exams.
 
@@ -18,7 +18,7 @@ Switch **Revision mode** on and keep scrolling as normal. Every 5 or so Shorts (
 |---|---|---|---|---|
 | <img src="docs/1-home.png" width="160"> | <img src="docs/2-info.png" width="160"> | <img src="docs/3-question-wrong.png" width="160"> | <img src="docs/4-written.png" width="160"> | <img src="docs/5-calculator.png" width="160"> |
 
-Every fact has its own diagram: about 820 in all, in `app/src/main/assets/packs/images/`. One of them:
+Every fact has its own diagram: about 830 in all, in `app/src/main/assets/packs/images/`. One of them:
 
 <img src="app/src/main/assets/packs/images/fde_cycle.gif" width="420">
 
@@ -30,9 +30,9 @@ Three OCR A Level subjects are built in, written from the current specifications
 
 | Subject | Topics | Cards | Facts (each with a diagram) | Multiple choice | Typed | Written | With calculator |
 |---|---|---|---|---|---|---|---|
-| Computer Science (H446) | 24 | 605 | 293 | 179 | 51 | 82 | 0 |
-| Physics A (H556) | 24 | 693 | 326 | 135 | 159 | 73 | 139 |
-| Maths B MEI (H640) | 32 | 465 | 199 | 116 | 120 | 30 | 48 |
+| Computer Science (H446) | 24 | 607 | 295 | 179 | 51 | 82 | 0 |
+| Physics A (H556) | 24 | 699 | 332 | 135 | 159 | 73 | 139 |
+| Maths B MEI (H640) | 32 | 468 | 202 | 116 | 120 | 30 | 48 |
 
 <details><summary><b>Computer Science (H446)</b>: the topics</summary>
 
@@ -175,6 +175,21 @@ Each written question has a mark scheme: a list of points, each with the key wor
 After marking you see each point with ✓ or ✗, then a model answer. Keyword marking can miss a correct answer that's worded differently. If you're sure you made a point, tap **I said this** under it to give yourself the mark. If that takes you to full marks, the question counts as right.
 
 A written question only counts as right with full marks. Otherwise it comes back later, after its fact, like any wrong answer.
+
+### AI marking (optional)
+
+Keyword marking can be harsh when you get the idea right but word it your own way. So the app can also check your answer with a small AI model, **Gemma 4 E2B** (made by Google, free to use), that runs **on your phone**. Nothing is sent anywhere.
+
+1. On the home screen, under **AI marking**, tap **Download the model (2.6 GB)**. Android downloads it in the background with a notification, so you can carry on using your phone. Wi-Fi is best, and you need 2.6 GB free.
+2. When it's done, **Use AI marking** is on. Answer a written question and tap **Mark my answer**. The keyword marks show straight away. Then *Checking your wording with the on-device AI…* appears while it looks at each point you didn't get, one at a time.
+3. Any point it thinks you made turns ✓ with *Given by the on-device AI* under it. If that takes you to full marks, the question counts as right.
+
+What to know:
+
+- It can only **add** marks. It never takes away a mark the keywords gave you, and **I said this** still works.
+- It's strict about ideas, not words. "So you can average them and spot any weird results" gets the anomalies mark, but "because the teacher tells you to" gets nothing. In tests on the built-in questions, the model answers got 96% of their points, and answers to a *different* question got none.
+- It needs a few seconds per point. The model loads while you're typing and is cleared from memory when the card closes. It uses the phone's GPU if it can and the CPU if not, which is slower. If it fails or takes more than a minute, you keep the keyword marks and the card tells you.
+- Turn **Use AI marking** off to stop using it, or tap **Delete the model** to free the 2.6 GB.
 
 ### The calculator
 
@@ -365,13 +380,19 @@ Save the reply as a `.json` file and import it. If the format is wrong, the app 
 - Make sure at least one topic is ticked.
 - Xiaomi / Redmi / POCO (MIUI/HyperOS): go to App info → Other permissions and allow **Display pop-up windows while running in the background**. Some other brands have a similar setting.
 
+**AI marking doesn't seem to do anything**
+
+- Check the **AI marking** section on the home screen. It should say **Use AI marking** with the switch on. If the download stopped, it shows why (no space, lost connection) and a **Try again** button.
+- It only runs on written questions, and only when the keywords didn't already give you full marks.
+- If the model couldn't load or marking failed, the reason is shown in red under the switch. The card itself says *The AI couldn't check this one* and you keep the keyword marks. Phones with less than about 6 GB of RAM may not be able to run it.
+
 **Play Protect blocks the install or the accessibility permission**
 
 - In some countries Google Play Protect blocks APKs that ask for accessibility access. If it does, you can tap through the warning ("More details → Install anyway") or turn Play Protect scanning off while you install.
 
 ## Privacy
 
-ScrollRevise only listens to the YouTube app (`com.google.android.youtube`, plus ReVanced builds). It only looks at scroll events and layout IDs, never at text, video titles or anything you type. It has no internet permission. Everything, including your progress, stays on your phone.
+ScrollRevise only listens to the YouTube app (`com.google.android.youtube`, plus ReVanced builds). It only looks at scroll events and layout IDs, never at text, video titles or anything you type. It uses the internet for one thing only: downloading the AI marking model from Hugging Face (`huggingface.co`), and only if you tap **Download**. Your answers are marked on your phone and are never sent anywhere. Everything, including your progress, stays on your phone.
 
 ## How it works (for the curious)
 
@@ -379,6 +400,7 @@ ScrollRevise only listens to the YouTube app (`com.google.android.youtube`, plus
 - After the randomised number of videos, it opens `RevisionCardActivity`. That's a black full-screen activity in its own task, which pauses YouTube. Finishing it returns you to the Short.
 - `Scheduler` picks the card. In order: a question you dodged; the fact for a question you just got wrong; the rest of a topic you've started; then due reviews mixed with the next new topic. Spacing uses Leitner boxes (`Leitner`).
 - `AnswerMarker` marks typed and written answers. `Calculator` is the calculator's expression evaluator. Packs are parsed by `PackParser`.
+- AI marking: `ModelStore` downloads the model with Android's `DownloadManager` into the app's own storage (left out of backups). `AiMarker` runs it with [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM), asking one yes/no question per mark scheme point you missed (`MarkingPrompt`), with sampling turned off so the same answer always gets the same marks.
 
 ```
 app/src/main/
@@ -393,6 +415,7 @@ app/src/main/
     AppGraph.kt                      wiring + "time for a card?" logic
     detect/                          swipe → new video logic, pager vs panel rules, detection log
     data/                            packs, parser, marking, calculator, spaced repetition, storage
+    ai/                              on-device AI marking: model download, prompt, LiteRT-LM engine
     ui/                              Compose screens (cards, calculator, home) and theme
 app/src/test/                        unit tests (including checks on every built-in card)
 tools/content/                       the built-in subjects, in the easy-to-edit text format
@@ -413,4 +436,4 @@ cd scroll-revise
 
 Or open the `scroll-revise` folder in Android Studio and press Run with your phone plugged in (USB debugging on).
 
-Min Android version: 8.0 (API 26). Animated diagrams need Android 9+; older phones show each diagram's first frame. The APK is about 39 MB, mostly diagrams.
+Min Android version: 8.0 (API 26). Animated diagrams need Android 9+; older phones show each diagram's first frame. The APK is about 63 MB: about 38 MB of diagrams and 23 MB for the on-device AI engine (the AI model itself is a separate 2.6 GB download, only if you want it). It only runs on 64-bit ARM phones, which is nearly every phone from the last several years.

@@ -59,6 +59,10 @@ import com.scrollrevise.app.data.InfoCard
 import com.scrollrevise.app.data.QuestionCard
 import kotlinx.coroutines.delay
 import kotlin.math.min
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** What happened when a question was answered. */
 data class Outcome(
@@ -84,6 +88,10 @@ fun CardScreen(
     /** Shown at the top of the card: the subject and the section (topic) it's from. */
     subject: String = "",
     section: String = "",
+    /** On-device AI marking for written answers: one verdict per point, or null if it couldn't mark. */
+    aiMark: (suspend (QuestionCard, String, List<Boolean>) -> List<Boolean>?)? = null,
+    /** Load the AI model in the background while you type. */
+    aiWarmUp: (suspend () -> Unit)? = null,
 ) {
     // Ignore taps for a moment so the tail end of a swipe can't dismiss the card by accident.
     var armed by remember(card.id) { mutableStateOf(false) }
@@ -106,7 +114,7 @@ fun CardScreen(
                 when (card) {
                     is InfoCard -> InfoBody(card)
                     is QuestionCard ->
-                        if (card.isWritten) WrittenBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onRegrade, onDone)
+                        if (card.isWritten) WrittenBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onRegrade, onDone, aiMark, aiWarmUp)
                         else QuestionBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onDone)
                 }
             }
@@ -420,11 +428,19 @@ private fun WrittenBody(
     onAnswered: (QuestionCard, Boolean) -> Unit,
     onRegrade: (QuestionCard, Boolean) -> Unit,
     onDone: () -> Unit,
+    aiMark: (suspend (QuestionCard, String, List<Boolean>) -> List<Boolean>?)?,
+    aiWarmUp: (suspend () -> Unit)?,
 ) {
     var text by rememberSaveable(card.id) { mutableStateOf("") }
     var awarded by remember(card.id) { mutableStateOf<List<Boolean>?>(null) }
     var gaveUp by remember(card.id) { mutableStateOf(false) }
+    var aiState by remember(card.id) { mutableStateOf(AiCheck.Off) }
+    var aiAdded by remember(card.id) { mutableStateOf(emptySet<Int>()) }
+    val scope = rememberCoroutineScope()
     fun score(hits: List<Boolean>) = min(card.marks, hits.count { it })
+
+    // Load the model while you're reading and typing, so marking is quick.
+    LaunchedEffect(card.id) { aiWarmUp?.invoke() }
 
     if (card.image != null) {
         AnimatedImage(card.image, Modifier.fillMaxWidth().padding(bottom = 20.dp))
@@ -469,7 +485,32 @@ private fun WrittenBody(
             onClick = {
                 val marked = AnswerMarker.markWritten(text, card)
                 awarded = marked
-                onAnswered(card, score(marked) >= card.marks)
+                val fullByKeywords = score(marked) >= card.marks
+                onAnswered(card, fullByKeywords)
+                // Keywords miss answers in your own words: let the on-device AI look for more marks.
+                // It can only add marks, never take them away.
+                if (aiMark != null && !fullByKeywords) {
+                    aiState = AiCheck.Checking
+                    val answer = text
+                    scope.launch {
+                        val verdicts = withTimeoutOrNull(60_000) { aiMark(card, answer, marked) }
+                        val current = awarded
+                        if (verdicts == null || current == null) {
+                            aiState = AiCheck.Failed
+                            return@launch
+                        }
+                        val added = card.points.indices.filter { verdicts[it] && !current[it] }.toSet()
+                        if (added.isNotEmpty()) {
+                            val before = score(current) >= card.marks
+                            val updated = current.mapIndexed { i, hit -> hit || i in added }
+                            awarded = updated
+                            aiAdded = added
+                            val after = score(updated) >= card.marks
+                            if (after != before) onRegrade(card, after)
+                        }
+                        aiState = AiCheck.Done
+                    }
+                }
             },
             enabled = armed && text.isNotBlank(),
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
@@ -514,6 +555,7 @@ private fun WrittenBody(
         },
         fontSize = 24.sp, fontWeight = FontWeight.Bold,
     )
+    AiCheckLine(aiState, aiAdded.size)
     Spacer(Modifier.height(10.dp))
     if (card.marks < card.points.size) {
         Text("Any ${card.marks} of these:", color = Palette.TextMuted, fontSize = 14.sp)
@@ -530,6 +572,9 @@ private fun WrittenBody(
             )
             Column(Modifier.weight(1f)) {
                 Text(point.text, color = if (hit) Palette.Text else Palette.Text.copy(alpha = 0.8f), fontSize = 16.sp, lineHeight = 22.sp)
+                if (i in aiAdded) {
+                    Text("Given by the on-device AI", color = Palette.Info, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                }
                 if (!hit && !gaveUp) {
                     Text(
                         "I said this",
@@ -567,6 +612,28 @@ private fun WrittenBody(
     }
     WrongFooter(!full, relatedInfo)
     DoneButton(doneLabel, onDone)
+}
+
+private enum class AiCheck { Off, Checking, Done, Failed }
+
+/** What the on-device AI is doing with a written answer. */
+@Composable
+private fun AiCheckLine(state: AiCheck, added: Int) {
+    val (message, color) = when (state) {
+        AiCheck.Off -> return
+        AiCheck.Checking -> "Checking your wording with the on-device AI…" to Palette.TextMuted
+        AiCheck.Done ->
+            if (added > 0) "The on-device AI found $added more mark" + (if (added == 1) "" else "s") + " in your wording." to Palette.Info
+            else "The on-device AI checked your wording too." to Palette.TextMuted
+        AiCheck.Failed -> "The AI couldn't check this one, so it's marked by keywords." to Palette.TextMuted
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+        if (state == AiCheck.Checking) {
+            CircularProgressIndicator(Modifier.size(16.dp), color = Palette.Info, strokeWidth = 2.dp)
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(message, color = color, fontSize = 14.sp, lineHeight = 19.sp)
+    }
 }
 
 /** Shown if revision mode fires but no subjects are switched on. */

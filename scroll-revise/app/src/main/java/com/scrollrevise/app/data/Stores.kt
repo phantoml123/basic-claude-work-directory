@@ -48,6 +48,16 @@ class Settings(private val prefs: SharedPreferences) {
         set(v) = edit { putStringSet("disabledPacks", v) }
 
     /** Pop up a little message each time a Short is counted (for checking detection works). */
+    /** Mark written answers with the on-device AI model too (once it has been downloaded). */
+    var aiMarking: Boolean
+        get() = prefs.getBoolean("aiMarking", true)
+        set(v) = edit { putBoolean("aiMarking", v) }
+
+    /** The system download that is fetching the AI model, or -1. */
+    var modelDownloadId: Long
+        get() = prefs.getLong("modelDownloadId", -1L)
+        set(v) = edit { putLong("modelDownloadId", v) }
+
     var toastOnCount: Boolean
         get() = prefs.getBoolean("toastOnCount", false)
         set(v) = edit { putBoolean("toastOnCount", v) }

@@ -13,6 +13,10 @@ import com.scrollrevise.app.data.ProgressStore
 import com.scrollrevise.app.data.QuestionCard
 import com.scrollrevise.app.data.Scheduler
 import com.scrollrevise.app.data.Settings
+import com.scrollrevise.app.ai.AiMarker
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Holds the app's shared objects. Everything runs on the main thread, so no locking needed. */
@@ -21,6 +25,12 @@ class AppGraph private constructor(context: Context) {
     val progress = ProgressStore(context)
     val content = ContentRepository(context)
     private val scheduler = Scheduler()
+
+    /** On-device AI marking of written answers (once its model has been downloaded). */
+    val ai = AiMarker(context.applicationContext)
+
+    /** For background work that outlives a screen, like freeing the AI model. */
+    val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     fun activePacks(): List<Pack> {
         val disabled = settings.disabledPacks

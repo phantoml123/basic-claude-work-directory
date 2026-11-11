@@ -61,6 +61,9 @@ import com.scrollrevise.app.data.stats
 import com.scrollrevise.app.detect.DetectionLog
 import kotlin.math.max
 import kotlin.math.roundToInt
+import androidx.compose.ui.platform.LocalContext
+import com.scrollrevise.app.ai.ModelStore
+import kotlinx.coroutines.delay
 
 @Composable
 fun HomeScreen(
@@ -93,6 +96,7 @@ fun HomeScreen(
         ToggleCard(graph, watcherEnabled)
         FrequencyCard(graph)
         SubjectsCard(graph, onImport, onShowCard, onDeletePack)
+        AiMarkingCard(graph)
         StatsCard(graph)
         DetectionCard(graph, watcherEnabled, onCopyLog)
 
@@ -448,6 +452,90 @@ private fun DetectionCard(graph: AppGraph, watcherEnabled: Boolean, onCopyLog: (
     }
 
     if (showLog) DetectionLogDialog(onCopy = onCopyLog, onDismiss = { showLog = false })
+}
+
+/** Download, switch on/off and delete the on-device AI model that marks written answers. */
+@Composable
+private fun AiMarkingCard(graph: AppGraph) {
+    graph.observe()
+    val context = LocalContext.current
+    val s = graph.settings
+    var state by remember { mutableStateOf(ModelStore.state(context, s)) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf(graph.ai.problem) }
+    // Keep the progress (and any AI problem) fresh while this screen is open.
+    LaunchedEffect(s.modelDownloadId) {
+        while (true) {
+            state = ModelStore.state(context, s)
+            problem = graph.ai.problem
+            delay(if (state is ModelStore.State.Downloading) 1000 else 3000)
+        }
+    }
+    fun gb(bytes: Long) = String.format(java.util.Locale.UK, "%.1f", bytes / 1e9)
+
+    Section("AI marking") {
+        Text(
+            "Marks written answers on your phone with ${ModelStore.NAME}, so a point made in your own words still " +
+                "gets the mark. It can only add marks to the keyword marking, never take them away. Your answers " +
+                "never leave your phone.",
+            color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
+        )
+        Spacer(Modifier.height(10.dp))
+        when (val st = state) {
+            ModelStore.State.NotDownloaded -> {
+                Button(onClick = { ModelStore.start(context, s); state = ModelStore.state(context, s) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Download the model (2.6 GB)")
+                }
+                Text(
+                    "Best on Wi-Fi. This download is the only thing ScrollRevise uses the internet for.",
+                    color = Palette.TextMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+            is ModelStore.State.Downloading -> {
+                LinearProgressIndicator(
+                    progress = { if (st.total > 0) (st.done.toFloat() / st.total).coerceIn(0f, 1f) else 0f },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    "Downloading: ${gb(st.done)} of ${gb(st.total)} GB" + (st.waiting?.let { " · $it" } ?: ""),
+                    color = Palette.Text, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp),
+                )
+                TextButton(onClick = { ModelStore.cancel(context, s); state = ModelStore.state(context, s) }) {
+                    Text("Cancel", color = Palette.TextMuted)
+                }
+            }
+            ModelStore.State.Ready -> {
+                SettingSwitch(
+                    "Use AI marking",
+                    "Checks written answers that the keywords don't give full marks.",
+                    s.aiMarking,
+                ) { s.aiMarking = it }
+                problem?.let {
+                    Text(it, color = Palette.Wrong, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp))
+                }
+                TextButton(onClick = { confirmDelete = true }) { Text("Delete the model (frees 2.6 GB)", color = Palette.TextMuted) }
+            }
+            is ModelStore.State.Failed -> {
+                Text(st.reason, color = Palette.Wrong, fontSize = 14.sp)
+                Button(onClick = { ModelStore.start(context, s); state = ModelStore.state(context, s) }, modifier = Modifier.padding(top = 8.dp)) {
+                    Text("Try again")
+                }
+            }
+        }
+    }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Delete the AI model?") },
+            text = { Text("Written answers go back to keyword marking. You can download it again later.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    ModelStore.delete(context, s); state = ModelStore.state(context, s); confirmDelete = false
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+        )
+    }
 }
 
 @Composable
