@@ -1,0 +1,428 @@
+@subject Maths B MEI (H640)
+@id h640a
+
+== Pure: Proof
+>> Structure of proof, deduction, exhaustion, counter-examples, contradiction (Mp1–p3)
+
+i: Proof by deduction and exhaustion :: A proof is a logical argument from accepted facts (assumptions, definitions) to a conclusion, using ⇒ (implies), ⇐ (is implied by) and ⇔ (if and only if) correctly. Proof by deduction: start from known facts and use algebra/logic to reach the result in general, e.g. let an even number be 2n. Proof by exhaustion: split the problem into a finite number of cases and prove each one (e.g. check all n = 3k, 3k+1, 3k+2).
+mc: To prove a statement about all integers by exhaustion, you could…
+* Split the integers into cases like 3k, 3k + 1, 3k + 2 and prove each case
+- Check the first ten integers
+- Find one integer where it works
+- Assume it is false
+w: Prove that the sum of two odd numbers is always even.
+marks: 3
++ Let the odd numbers be 2m + 1 and 2n + 1 (m, n integers) {2m + 1 | 2n + 1 | 2m+1 | 2n+1 | 2a + 1 | 2k + 1}
++ Sum = 2m + 2n + 2 = 2(m + n + 1) {2(m + n + 1) | 2(m+n+1) | 2m + 2n + 2 | 2m+2n+2}
++ Which is a multiple of 2, so even {multiple of 2 | divisible by 2 | even}
+model: Let the odd numbers be 2m + 1 and 2n + 1, where m and n are integers. Their sum is 2m + 2n + 2 = 2(m + n + 1), which is a multiple of 2, so it is even.
+mc: Which correctly uses the implication symbol?
+* x = 3 ⇒ x² = 9
+- x² = 9 ⇒ x = 3
+- x² = 9 ⇔ x = 3
+- x = 3 ⇐ x² = 9 only
+
+i: Disproof by counter-example :: To disprove a statement ("for all…"), one counter-example is enough: a single case where the statement is false. E.g. "n² + n + 41 is always prime" is false: n = 41 gives 41² + 41 + 41 = 41 × 43.
+q: Find the smallest positive integer n for which 2ⁿ + 1 is NOT prime.
+= 3
+x: 2¹ + 1 = 3, 2² + 1 = 5 (prime), 2³ + 1 = 9 = 3 × 3.
+mc: The statement "x² > x for all real x" is disproved by…
+* x = 0.5
+- x = 2
+- x = 10
+- x = −3
+
+i: Proof by contradiction :: Assume the opposite of what you want to prove, then show this leads to a contradiction (something impossible), so the assumption must be false. Classic examples: √2 is irrational (assume √2 = a/b in lowest terms ⇒ a and b both even, contradiction) and there are infinitely many primes (assume a finite list, multiply them and add 1 ⇒ a number not divisible by any of them).
+w: Outline how to prove by contradiction that √2 is irrational.
+marks: 4
++ Assume √2 is rational: √2 = a/b with a, b integers with no common factors {assume | a/b | rational | lowest terms | no common factor*}
++ Then 2b² = a², so a² is even, so a is even {2b2 | 2b² | a2 is even | a² is even | a is even}
++ Let a = 2k: then 4k² = 2b², b² = 2k², so b is even too {b is even | b2 = 2k2 | b² = 2k² | 2k}
++ So a and b have a common factor of 2 — a contradiction, so √2 is irrational {contradiction | common factor | irrational}
+model: Assume √2 = a/b, where a and b are integers with no common factors. Then a² = 2b², so a² is even and hence a is even. Write a = 2k: 4k² = 2b², so b² = 2k², meaning b is even too. Then a and b share a factor of 2, contradicting the assumption, so √2 is irrational.
+mc: In a proof by contradiction that there are infinitely many primes, what number do you consider?
+* The product of all the (assumed finite) primes, plus 1
+- The largest prime squared
+- The sum of all the primes
+- Zero
+
+== Pure: Algebra and equations
+>> Vocabulary, linear and quadratic equations, discriminant, simultaneous equations, intersections, inequalities (Ma1–a9)
+
+i: Solving quadratic equations :: Methods: factorising (x² − 5x + 6 = 0 ⇒ (x − 2)(x − 3) = 0 ⇒ x = 2 or 3); completing the square (x² + bx + c = (x + b/2)² − b²/4 + c); the quadratic formula x = (−b ± √(b² − 4ac))/2a. Quadratics in disguise, e.g. x⁴ − 5x² + 4 = 0, can be solved by substituting u = x².
+mc: What are the solutions of x² − x − 12 = 0?
+* x = 4 or x = −3
+- x = −4 or x = 3
+- x = 6 or x = −2
+- x = 12 or x = −1
+q: Use the quadratic formula to solve 2x² + 3x − 4 = 0. Give the positive root to 3 s.f.
+= 0.851
+tol: 0.5%
+calc
+mc: Write x² + 6x + 2 in completed square form.
+* (x + 3)² − 7
+- (x + 3)² + 2
+- (x + 6)² − 34
+- (x − 3)² − 7
+
+i: The discriminant :: For ax² + bx + c = 0, the discriminant is b² − 4ac. If b² − 4ac > 0: two distinct real roots (the graph crosses the x-axis twice). = 0: one repeated root (touches the axis). < 0: no real roots (doesn't meet the axis).
+q: Find the discriminant of 3x² − 4x + 2.
+= -8
+mc: x² + kx + 9 = 0 has a repeated root. What are the possible values of k?
+* 6 or −6
+- 9 or −9
+- 3 or −3
+- 36
+w: Find the range of values of k for which x² + 4x + k = 0 has two distinct real roots.
+marks: 2
++ Use b² − 4ac > 0: 16 − 4k > 0 {16 - 4k | 16 − 4k | b2 - 4ac | b² − 4ac | discriminant}
++ k < 4 {k < 4 | k<4 | less than 4}
+model: For two distinct real roots, b² − 4ac > 0: 4² − 4(1)(k) > 0, so 16 − 4k > 0, giving k < 4.
+
+i: Simultaneous equations :: Two linear equations: eliminate one variable (multiply and add/subtract) or substitute. One linear and one quadratic: rearrange the linear equation to make one variable the subject and substitute into the quadratic, then solve the resulting quadratic — there can be two, one or no solutions. Solutions correspond to the points of intersection of the graphs.
+q: Solve 3x + 2y = 12 and x − y = −1. What is x?
+= 2
+q: The line y = x + 1 meets the curve y = x² − 1. Give the larger x-coordinate of the intersection points.
+= 2
+x: x² − 1 = x + 1 ⇒ x² − x − 2 = 0 ⇒ (x − 2)(x + 1) = 0, so x = 2 or −1.
+mc: When solving y = 2x + k and y = x² simultaneously gives a repeated root, the line is…
+* A tangent to the curve
+- Parallel to the curve
+- Not touching the curve
+- Cutting the curve twice
+
+i: Linear and quadratic inequalities :: Solve linear inequalities like equations, but reverse the inequality sign when multiplying or dividing by a negative number. For a quadratic inequality, find the critical values (roots), sketch the graph and read off where it is above (> 0) or below (< 0) the axis. E.g. x² − x − 6 < 0 ⇒ (x − 3)(x + 2) < 0 ⇒ −2 < x < 3. Write solutions with "and"/"or" or set notation: {x : −2 < x < 3}, {x : x < −2} ∪ {x : x > 3}. Graphically, y > x + 1 is the region above the line (dashed line for strict inequality).
+mc: Solve x² − x − 6 > 0.
+* x < −2 or x > 3
+- −2 < x < 3
+- x > 3 only
+- x < −3 or x > 2
+mc: Solve −3x + 1 ≥ 7.
+* x ≤ −2
+- x ≥ −2
+- x ≤ 2
+- x ≥ 2
+mc: Which set notation means "x < 1 or x > 4"?
+* {x : x < 1} ∪ {x : x > 4}
+- {x : x < 1} ∩ {x : x > 4}
+- {x : 1 < x < 4}
+- {x : x > 1} ∪ {x : x < 4}
+
+== Pure: Surds, indices and proportion
+>> Surds, rationalising, laws of indices, negative/fractional/zero indices, proportion (Ma10–a14)
+
+i: Surds :: A surd is an irrational root like √2. Rules: √(ab) = √a × √b; √(a/b) = √a/√b. Simplify by taking out square factors: √50 = √25 × √2 = 5√2. Collect like surds: 3√2 + 5√2 = 8√2.
+mc: Simplify √72.
+* 6√2
+- 8√3
+- 36√2
+- 2√18
+mc: Expand and simplify (3 + √2)(3 − √2).
+* 7
+- 9 − √2
+- 11
+- 9 + 2√2
+
+i: Rationalising the denominator :: Remove surds from the denominator: for a/√b multiply top and bottom by √b; for a/(b + √c) multiply top and bottom by the conjugate (b − √c), using (b + √c)(b − √c) = b² − c.
+mc: Rationalise 6/√3.
+* 2√3
+- 6√3
+- √3/6
+- 3√2
+mc: Rationalise 1/(√5 − 2).
+* √5 + 2
+- √5 − 2
+- (√5 + 2)/9
+- 1/(√5 + 2)
+
+i: Laws of indices :: aᵐ × aⁿ = aᵐ⁺ⁿ; aᵐ ÷ aⁿ = aᵐ⁻ⁿ; (aᵐ)ⁿ = aᵐⁿ; a⁰ = 1; a⁻ⁿ = 1/aⁿ; a^(1/n) = ⁿ√a; a^(m/n) = (ⁿ√a)ᵐ. These hold for all rational exponents.
+q: Evaluate 27^(2/3).
+= 9
+q: Evaluate 16^(−1/2) (as a fraction or decimal).
+= 1/4
+= 0.25
+mc: Simplify (2x³)⁴.
+* 16x¹²
+- 8x¹²
+- 2x⁷
+- 16x⁷
+q: Solve 2^(x+1) = 32 for x.
+= 4
+
+i: Proportional relationships :: y is directly proportional to x: y ∝ x, so y = kx (straight line through the origin). y ∝ x² means y = kx². y is inversely proportional to x: y ∝ 1/x, so y = k/x (a hyperbola). Find k from one pair of values.
+q: y is inversely proportional to x², and y = 5 when x = 2. Find y when x = 5.
+= 0.8
+calc
+mc: Which graph shows y directly proportional to x?
+* A straight line through the origin
+- A straight line with positive y-intercept
+- A curve through the origin
+- A hyperbola
+
+== Pure: Partial fractions and rational expressions
+>> Simplifying rational expressions, partial fractions (Ma15–a16)
+
+i: Rational expressions :: Simplify algebraic fractions by factorising the numerator and denominator fully and cancelling common factors, e.g. (x² − 9)/(x² + 3x) = (x − 3)(x + 3)/(x(x + 3)) = (x − 3)/x. Add/subtract with a common denominator; multiply/divide like numerical fractions.
+mc: Simplify (x² − 4)/(x² + 2x).
+* (x − 2)/x
+- (x + 2)/x
+- (x − 2)/2x
+- −2/(2x)
+
+i: Partial fractions :: Split a fraction into simpler fractions. Distinct linear factors: (ax + b)/((x + p)(x + q)) = A/(x + p) + B/(x + q). Repeated factor: …/((x + p)(x + q)²) = A/(x + p) + B/(x + q) + C/(x + q)². Find constants by multiplying through and substituting convenient x values (or comparing coefficients). Used for integration and binomial expansions.
+q: Express (5x + 1)/((x + 1)(x − 1)) as A/(x + 1) + B/(x − 1). What is A?
+= 2
+x: 5x + 1 = A(x − 1) + B(x + 1). x = −1: −4 = −2A ⇒ A = 2. x = 1: 6 = 2B ⇒ B = 3.
+q: For the same expression, what is B?
+= 3
+mc: What is the correct form of partial fractions for 1/(x(x + 2)²)?
+* A/x + B/(x + 2) + C/(x + 2)²
+- A/x + B/(x + 2)²
+- A/x + (Bx + C)/(x + 2)²
+- A/x + B/(x + 2)
+
+== Pure: Polynomials and functions
+>> Polynomial algebra, factor theorem, functions, domain, range, composite and inverse functions, modulus (Mf1–f8)
+
+i: Polynomials and the factor theorem :: Polynomials can be added, subtracted, multiplied and divided (e.g. by long division or comparing coefficients). Factor theorem: if f(a) = 0, then (x − a) is a factor of f(x) (and vice versa). Use it to find roots: try factors of the constant term, then divide to find the remaining quadratic factor.
+q: f(x) = x³ − 2x² − 5x + 6. Show (x − 1) is a factor: what is f(1)?
+= 0
+mc: Fully factorise x³ − 2x² − 5x + 6.
+* (x − 1)(x − 3)(x + 2)
+- (x + 1)(x + 3)(x − 2)
+- (x − 1)(x + 3)(x − 2)
+- (x − 1)²(x + 6)
+q: Find the remainder when x³ + 2x − 5 is divided by (x − 2). (Hint: evaluate f(2).)
+= 7
+
+i: Functions :: A function maps each input (from the domain) to exactly one output; the set of outputs is the range. One-to-one functions map each output from only one input; many-to-one functions (like x²) don't. Notation: f(x) = x² + 1, f: x ↦ x² + 1, x ∈ ℝ. Functions are used to model real situations, with domains restricted to sensible values.
+mc: What is the range of f(x) = x² + 3, x ∈ ℝ?
+* f(x) ≥ 3
+- f(x) > 3
+- f(x) ∈ ℝ
+- f(x) ≥ 0
+mc: Which function is many-to-one?
+* f(x) = x²
+- f(x) = 2x + 1
+- f(x) = x³
+- f(x) = eˣ
+
+i: Composite functions :: fg(x) means f(g(x)): apply g first, then f. In general fg ≠ gf. The domain of fg is the set of x in the domain of g for which g(x) is in the domain of f.
+q: f(x) = 2x + 1 and g(x) = x². Find fg(3).
+= 19
+q: Using the same functions, find gf(3).
+= 49
+mc: With f(x) = 2x + 1 and g(x) = x², what is fg(x)?
+* 2x² + 1
+- (2x + 1)²
+- 4x² + 1
+- 2x² + 2x
+
+i: Inverse functions :: The inverse f⁻¹ reverses f: f⁻¹(f(x)) = x. Only one-to-one functions have inverses (restrict the domain if needed). To find it: write y = f(x), swap x and y, rearrange for y. The domain of f⁻¹ is the range of f and vice versa. The graph of y = f⁻¹(x) is the reflection of y = f(x) in the line y = x.
+mc: Find the inverse of f(x) = 3x − 5.
+* f⁻¹(x) = (x + 5)/3
+- f⁻¹(x) = 3x + 5
+- f⁻¹(x) = (x − 5)/3
+- f⁻¹(x) = 1/(3x − 5)
+mc: The graph of y = f⁻¹(x) is the reflection of y = f(x) in…
+* The line y = x
+- The x-axis
+- The y-axis
+- The line y = −x
+w: Explain why f(x) = x², x ∈ ℝ, has no inverse, and how to fix it.
++ It's many-to-one / not one-to-one (e.g. f(2) = f(−2) = 4) {many-to-one | many to one | not one-to-one | not one to one | two inputs | both}
++ Restrict the domain, e.g. x ≥ 0 {restrict* | x ≥ 0 | x >= 0 | domain}
+marks: 2
+model: f is many-to-one — for example f(2) = f(−2) = 4 — so an inverse wouldn't know which input to give back. Restricting the domain to x ≥ 0 makes it one-to-one, so it then has an inverse, f⁻¹(x) = √x.
+
+i: The modulus function :: |x| is the size of x, ignoring its sign: |x| = x if x ≥ 0, −x if x < 0. The graph of y = |f(x)| reflects the parts of y = f(x) below the x-axis upwards. Solve |x − a| < b as −b < x − a < b, i.e. a − b < x < a + b; |x − a| > b gives x < a − b or x > a + b.
+mc: Solve |x − 3| < 2.
+* 1 < x < 5
+- x < 1 or x > 5
+- −1 < x < 5
+- x < 5
+mc: Solve |2x + 1| > 5.
+* x < −3 or x > 2
+- −3 < x < 2
+- x > 2 only
+- x < −2 or x > 3
+
+== Pure: Graphs, curve sketching and transformations
+>> Graphs of functions, intercepts, completing the square, polynomials, y = a/x and a/x², stationary points, transformations (MC1–C9)
+
+i: Sketching curves :: Find where the curve meets the axes (set x = 0 for the y-intercept; solve y = 0 for roots), the turning points (by completing the square or differentiation), and the behaviour as x → ±∞. For a polynomial, the sign of the leading term gives the end behaviour; a repeated root means the curve touches the axis; a triple root gives a point of inflection on the axis. The curve y = a/x has asymptotes x = 0 and y = 0; y = a/x² is always positive (for a > 0), symmetric in the y-axis.
+mc: Where is the turning point of y = (x − 2)² + 5?
+* (2, 5)
+- (−2, 5)
+- (2, −5)
+- (5, 2)
+mc: The graph of y = (x − 1)²(x + 3) at x = 1…
+* Touches the x-axis
+- Crosses the x-axis
+- Has an asymptote
+- Has a point of inflection on the axis
+mc: Which are the asymptotes of y = 3/x?
+* x = 0 and y = 0
+- x = 3 and y = 0
+- x = 0 and y = 3
+- There are none
+
+i: Transformations of graphs :: y = f(x) + a: translation by (0, a) — up a. y = f(x + a): translation by (−a, 0) — left a. y = af(x): stretch parallel to the y-axis, scale factor a. y = f(ax): stretch parallel to the x-axis, scale factor 1/a. y = −f(x): reflection in the x-axis; y = f(−x): reflection in the y-axis. For combined transformations, apply them in a sensible order (e.g. inside the bracket first for x changes) and check with points.
+img: transformations.gif
+mc: The graph of y = f(x − 3) is the graph of y = f(x)…
+* Translated 3 units to the right
+- Translated 3 units to the left
+- Translated 3 units up
+- Stretched by factor 3
+mc: y = f(2x) is a stretch of y = f(x)…
+* Parallel to the x-axis, scale factor ½
+- Parallel to the x-axis, scale factor 2
+- Parallel to the y-axis, scale factor 2
+- Parallel to the y-axis, scale factor ½
+mc: The curve y = x² is translated by the vector (2, −1). What is its new equation?
+* y = (x − 2)² − 1
+- y = (x + 2)² − 1
+- y = (x − 2)² + 1
+- y = x² + 2x − 1
+w: Describe a sequence of transformations that maps y = sin x onto y = 3 sin(x + 30°).
++ A translation of 30° in the negative x direction / 30 to the left / by (−30, 0) {translat* | left | -30 | −30}
++ A stretch parallel to the y-axis, scale factor 3 {stretch | scale factor 3 | factor 3 | y-axis | vertical}
+marks: 2
+model: Translate by 30° in the negative x-direction (vector (−30, 0)), then stretch parallel to the y-axis with scale factor 3.
+
+== Pure: Coordinate geometry
+>> Straight lines, gradients, distance, midpoints, intersections, circles and their properties (Mg1–g11)
+
+i: Straight lines :: Gradient m = (y₂ − y₁)/(x₂ − x₁). Equation: y = mx + c or y − y₁ = m(x − x₁). Parallel lines have equal gradients; perpendicular lines have gradients that multiply to −1 (m₁m₂ = −1). Distance between two points = √((x₂ − x₁)² + (y₂ − y₁)²); midpoint = ((x₁ + x₂)/2, (y₁ + y₂)/2). Find the intersection of two lines by solving simultaneously. Straight-line models assume a constant rate of change.
+q: What is the gradient of the line through (1, 2) and (5, 10)?
+= 2
+q: What is the gradient of a line perpendicular to y = 4x − 1? (fraction or decimal)
+= -1/4
+= -0.25
+q: What is the distance between (1, 2) and (4, 6)?
+= 5
+mc: Find the equation of the line through (2, 3) with gradient −2.
+* y = −2x + 7
+- y = −2x − 1
+- y = 2x − 1
+- y = −2x + 3
+q: Find the x-coordinate of the midpoint of (−3, 4) and (7, −2).
+= 2
+
+i: Equation of a circle :: A circle with centre (a, b) and radius r: (x − a)² + (y − b)² = r². Given x² + y² + 2gx + 2fy + c = 0, complete the square in x and y to find the centre and radius. Circle properties: the angle in a semicircle is a right angle; the perpendicular from the centre to a chord bisects the chord; a tangent is perpendicular to the radius at the point of contact. A line meets a circle in 2, 1 (tangent) or 0 points — substitute and use the discriminant.
+mc: What are the centre and radius of (x − 3)² + (y + 1)² = 16?
+* Centre (3, −1), radius 4
+- Centre (−3, 1), radius 4
+- Centre (3, −1), radius 16
+- Centre (3, 1), radius 4
+q: Find the radius of the circle x² + y² − 6x + 4y − 12 = 0.
+= 5
+x: (x − 3)² + (y + 2)² = 12 + 9 + 4 = 25.
+w: The point (5, 4) lies on a circle with centre (2, 0). Find the gradient of the tangent at (5, 4).
+marks: 2
++ Gradient of the radius = (4 − 0)/(5 − 2) = 4/3 {4/3}
++ The tangent is perpendicular, so its gradient is −3/4 {-3/4 | −3/4 | -0.75 | −0.75}
+model: The radius from (2, 0) to (5, 4) has gradient 4/3. The tangent is perpendicular to the radius, so its gradient is −3/4.
+mc: AB is a diameter of a circle and C is another point on the circle. Angle ACB is…
+* 90°
+- 180°
+- 45°
+- 60°
+
+== Pure: Parametric equations
+>> Parameters, converting to cartesian form, circles, differentiating parametric equations, modelling (Mg12–g16)
+
+i: Parametric equations :: Parametric equations give x and y in terms of a third variable, the parameter (e.g. t or θ): x = f(t), y = g(t). To convert to a cartesian equation, eliminate the parameter (rearrange one equation for t and substitute, or use an identity like sin²θ + cos²θ = 1). A circle centre (a, b), radius r: x = a + r cos θ, y = b + r sin θ. Useful in modelling, e.g. projectile paths with t as time.
+mc: Convert x = t + 1, y = t² to cartesian form.
+* y = (x − 1)²
+- y = x² + 1
+- y = (x + 1)²
+- y = x − 1
+mc: What curve is x = 3 cos θ, y = 3 sin θ?
+* A circle, centre (0, 0), radius 3
+- A circle, radius 9
+- An ellipse
+- A straight line
+
+i: Differentiating parametric equations :: dy/dx = (dy/dt) ÷ (dx/dt). Use it to find gradients, tangents and normals, and stationary points (where dy/dt = 0, provided dx/dt ≠ 0).
+q: x = t², y = t³. Find dy/dx when t = 2.
+= 3
+x: dy/dx = 3t²/(2t) = 3t/2 = 3.
+q: x = 2t + 1, y = t² − 4t. For what value of t is there a stationary point?
+= 2
+
+== Pure: The binomial expansion
+>> (a + bx)ⁿ for positive integers, n! and nCr, rational n, validity, approximations (Ms1–s5)
+
+i: Binomial expansion for positive integer n :: (a + b)ⁿ = aⁿ + ⁿC₁aⁿ⁻¹b + ⁿC₂aⁿ⁻²b² + … + bⁿ. ⁿCᵣ = n!/(r!(n − r)!) is the number of ways of choosing r objects from n distinct objects (also from Pascal's triangle). n! = n × (n − 1) × … × 1, with 0! = 1.
+q: Evaluate ⁶C₂.
+= 15
+calc
+q: Find the coefficient of x³ in the expansion of (1 + 2x)⁵.
+= 80
+calc
+x: ⁵C₃ × 2³ = 10 × 8 = 80.
+q: How many ways are there to choose 3 students from a group of 10?
+= 120
+calc
+
+i: Binomial expansion for rational n :: For any rational n, (1 + x)ⁿ = 1 + nx + n(n − 1)x²/2! + n(n − 1)(n − 2)x³/3! + … — an infinite series, valid only for |x| < 1. For (a + bx)ⁿ, take out the factor: aⁿ(1 + bx/a)ⁿ, valid for |bx/a| < 1, i.e. |x| < |a/b|. Truncated expansions give polynomial approximations for small x.
+mc: The first three terms of (1 + x)^(−1) are…
+* 1 − x + x²
+- 1 + x + x²
+- 1 − x − x²
+- 1 + x − x²
+mc: For what values of x is the expansion of (2 + 3x)^(1/2) valid?
+* |x| < 2/3
+- |x| < 3/2
+- |x| < 1
+- All x
+q: Use (1 + x)^(1/2) ≈ 1 + x/2 − x²/8 with x = 0.02 to estimate √1.02 (to 5 d.p.).
+= 1.00995
+tol: 0.001%
+calc
+
+== Pure: Sequences and series
+>> Sequences, recurrence relations, sigma notation, increasing/decreasing/periodic, convergence, arithmetic and geometric series, sum to infinity, modelling (Ms6–s17)
+
+i: Sequences and recurrence relations :: A sequence is an ordered list of numbers (terms); it can be finite or infinite. It can be defined by a formula for the kth term (e.g. uₖ = 3k + 2) or by a recurrence relation uₖ₊₁ = f(uₖ) with a first term. A sequence is increasing if each term is bigger than the last, decreasing if smaller, periodic if the terms repeat in a cycle. A convergent sequence tends to a limit; a divergent one doesn't.
+q: u₁ = 2, uₙ₊₁ = 3uₙ − 1. Find u₃.
+= 14
+mc: The sequence uₙ₊₁ = −uₙ, u₁ = 4 is…
+* Periodic (4, −4, 4, −4, …)
+- Increasing
+- Decreasing
+- Convergent to 0
+mc: Which sequence converges?
+* uₙ = 1/n
+- uₙ = 2ⁿ
+- uₙ = (−1)ⁿ
+- uₙ = n²
+
+i: Series and sigma notation :: A series is the sum of consecutive terms of a sequence. Σ (sigma) notation: Σ from r = 1 to n of uᵣ means u₁ + u₂ + … + uₙ. E.g. Σ (r = 1 to 4) of r² = 1 + 4 + 9 + 16 = 30.
+q: Evaluate Σ from r = 1 to 5 of (2r + 1).
+= 35
+
+i: Arithmetic sequences and series :: An arithmetic sequence has a common difference d: uₙ = a + (n − 1)d. Sum of the first n terms: Sₙ = n/2 (2a + (n − 1)d) = n/2 (a + l), where l is the last term.
+q: An arithmetic sequence has first term 7 and common difference 3. Find the 20th term.
+= 64
+q: Find the sum of the first 20 terms of that sequence (a = 7, d = 3).
+= 710
+calc
+q: Find the sum of the integers from 1 to 100.
+= 5050
+
+i: Geometric sequences and series :: A geometric sequence has a common ratio r: uₙ = arⁿ⁻¹. Sum of the first n terms: Sₙ = a(1 − rⁿ)/(1 − r) (or a(rⁿ − 1)/(r − 1)). A geometric series converges if |r| < 1, with sum to infinity S∞ = a/(1 − r). Sequences and series are used for modelling, e.g. compound interest and population growth.
+q: Find the 6th term of the geometric sequence 3, 6, 12, …
+= 96
+q: Find the sum to infinity of 8 + 4 + 2 + 1 + …
+= 16
+q: £1000 is invested at 3% compound interest per year. What is it worth after 10 years (in £, nearest penny)?
+= 1343.92
+tol: 0.01%
+calc
+w: Explain why the geometric series 2 + 6 + 18 + … has no sum to infinity.
++ The common ratio is 3 {ratio | r = 3 | 3}
++ A sum to infinity only exists if |r| < 1; here |r| > 1 so it diverges / terms keep growing {|r| < 1 | less than 1 | diverge* | grow* | increase* | not converge}
+marks: 2
+model: The common ratio is r = 3. A geometric series only has a sum to infinity when |r| < 1; here the terms keep getting bigger, so the series diverges.

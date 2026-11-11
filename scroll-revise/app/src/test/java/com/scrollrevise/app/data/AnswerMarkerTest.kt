@@ -42,6 +42,9 @@ class AnswerMarkerTest {
         assertEquals(CORRECT, verdict("37 °C", "37"))
         assertEquals("hex isn't a number with units", WRONG, verdict("2", "2F"))
         assertEquals(CORRECT, verdict("2f", "2F"))
+        assertEquals("π isn't dropped", WRONG, verdict("3/4", "3π/4"))
+        assertEquals(CORRECT, verdict("3pi/4", "3π/4"))
+        assertEquals(CORRECT, verdict("2√3", "2 sqrt 3"))
         assertEquals(WRONG, verdict("13", "12"))
         assertEquals(WRONG, verdict("11 or 12", "12"))
         assertEquals(WRONG, verdict("120", "12")) // no typo tolerance for numbers

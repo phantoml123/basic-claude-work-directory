@@ -108,7 +108,9 @@ object AnswerMarker {
     private val DIGIT = Regex("\\d")
 
     fun normalize(s: String): String {
-        var t = Normalizer.normalize(s.replace('−', '-'), Normalizer.Form.NFKD).replace(COMBINING_MARKS, "")
+        // Keep maths symbols meaningful instead of stripping them: "3π/4" ≠ "3/4".
+        val symbols = s.replace('−', '-').replace("π", "pi").replace("√", " sqrt ")
+        var t = Normalizer.normalize(symbols, Normalizer.Form.NFKD).replace(COMBINING_MARKS, "")
         t = t.lowercase().replace("&", " and ")
         t = t.replace(THOUSANDS_COMMA, "")
         t = t.replace(NON_DECIMAL_DOT, " ")

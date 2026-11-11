@@ -1,0 +1,164 @@
+{
+ "id": "h640b-07-pure-numerical-methods",
+ "subject": "Maths B MEI (H640)",
+ "name": "Pure: Numerical methods",
+ "description": "Change of sign, failure cases, fixed-point iteration, cobweb and staircase diagrams, Newton-Raphson, convergence, trapezium rule, rectangles (Me1–e6, Mc34–c35)",
+ "cards": [
+  {
+   "type": "info",
+   "text": "If f(x) is continuous on [a, b] and f(a) and f(b) have opposite signs, there is a root between a and b. This can fail if f has a discontinuity (e.g. an asymptote, like 1/x changes sign at 0 without a root), or if there are two roots close together (no sign change), or a repeated root (touches the axis).",
+   "title": "Locating roots by change of sign",
+   "id": "ec410b6b75"
+  },
+  {
+   "type": "question",
+   "question": "f(x) = x³ − 2x − 5. Evaluate f(2).",
+   "answer": [
+    "-1"
+   ],
+   "id": "bd7b0c148c"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate f(3) for the same function.",
+   "answer": [
+    "16"
+   ],
+   "id": "aa80184e08"
+  },
+  {
+   "type": "question",
+   "question": "Why might a change of sign NOT show a root of f(x) = 1/(x − 2) between 1 and 3?",
+   "choices": [
+    "There is a vertical asymptote at x = 2, not a root",
+    "1 and 3 are too far apart",
+    "The function is a polynomial",
+    "There are two roots"
+   ],
+   "answer": "There is a vertical asymptote at x = 2, not a root",
+   "id": "c6c26434d8"
+  },
+  {
+   "type": "info",
+   "text": "Rearrange f(x) = 0 into x = g(x) and iterate xₙ₊₁ = g(xₙ). Shown with a staircase diagram (converging monotonically) or a cobweb diagram (oscillating). It converges if |g′(x)| < 1 near the root; otherwise it may diverge — a different rearrangement may be needed.",
+   "title": "Fixed-point iteration",
+   "image": "images/cobweb.gif",
+   "id": "498a16db89"
+  },
+  {
+   "type": "question",
+   "question": "Use xₙ₊₁ = √(2xₙ + 3) with x₀ = 2 to find x₁ (3 s.f.).",
+   "answer": [
+    "2.65"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "id": "393ccd63d3"
+  },
+  {
+   "type": "question",
+   "question": "A fixed-point iteration xₙ₊₁ = g(xₙ) converges to a root if near the root…",
+   "choices": [
+    "|g′(x)| < 1",
+    "g′(x) > 1",
+    "g(x) = 0",
+    "g′(x) = 0 exactly"
+   ],
+   "answer": "|g′(x)| < 1",
+   "id": "57282fff57"
+  },
+  {
+   "type": "info",
+   "text": "xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ). Geometrically, each step follows the tangent at xₙ down to where it crosses the x-axis. It usually converges very quickly, but can fail if f′(xₙ) is zero or close to zero (tangent nearly horizontal) or the starting value is far from the root.",
+   "title": "The Newton–Raphson method",
+   "image": "images/newton_raphson.gif",
+   "id": "75eff94e1f"
+  },
+  {
+   "type": "question",
+   "question": "Use Newton–Raphson on f(x) = x² − 5 with x₀ = 2 to find x₁.",
+   "answer": [
+    "2.25"
+   ],
+   "calculator": true,
+   "id": "90bfd3adde"
+  },
+  {
+   "type": "written",
+   "question": "Explain why the Newton–Raphson method fails if x₀ is at a stationary point.",
+   "points": [
+    {
+     "text": "At a stationary point f′(x₀) = 0",
+     "keywords": [
+      "f′",
+      "f'",
+      "derivative",
+      "gradient",
+      "zero"
+     ]
+    },
+    {
+     "text": "So the formula divides by zero / the tangent is horizontal and never meets the x-axis",
+     "keywords": [
+      "divide by zero",
+      "division by zero",
+      "horizontal",
+      "parallel",
+      "never meet*",
+      "undefined"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "At a stationary point f′(x₀) = 0, so the formula would divide by zero — the tangent is horizontal and never crosses the x-axis.",
+   "id": "526f971512"
+  },
+  {
+   "type": "info",
+   "text": "Trapezium rule: ∫ₐᵇ y dx ≈ (h/2)[y₀ + 2(y₁ + y₂ + … + yₙ₋₁) + yₙ], with strip width h = (b − a)/n. More strips give a better approximation. It overestimates if the curve is concave upwards (convex) and underestimates if it's concave downwards. The sum of rectangles (heights from the left or right ends) gives lower and upper bounds for an increasing or decreasing function.",
+   "title": "Numerical integration",
+   "image": "images/trapezium.gif",
+   "id": "d64afcc89d"
+  },
+  {
+   "type": "question",
+   "question": "Use the trapezium rule with 2 strips to estimate ∫ from 0 to 2 of x² dx.",
+   "answer": [
+    "3"
+   ],
+   "explanation": "h = 1: ½ × 1 × [0 + 2(1) + 4] = 3 (true value 8/3).",
+   "id": "29b3993142"
+  },
+  {
+   "type": "question",
+   "question": "The trapezium rule gives an over-estimate when the curve is…",
+   "choices": [
+    "Concave upwards (convex)",
+    "Concave downwards",
+    "A straight line",
+    "Decreasing"
+   ],
+   "answer": "Concave upwards (convex)",
+   "id": "48ccc00b49"
+  },
+  {
+   "type": "written",
+   "question": "Explain how to improve the accuracy of a trapezium rule estimate.",
+   "points": [
+    {
+     "text": "Use more strips / a smaller strip width",
+     "keywords": [
+      "more strips",
+      "more trapezi*",
+      "smaller",
+      "narrower",
+      "increase the number"
+     ]
+    }
+   ],
+   "marks": 1,
+   "model_answer": "Use more strips (a smaller strip width h), so the trapeziums follow the curve more closely.",
+   "id": "9cb3262bc8"
+  }
+ ]
+}
