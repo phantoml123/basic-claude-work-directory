@@ -188,7 +188,7 @@ Keyword marking can be harsh when you get the idea right but word it your own wa
 What to know:
 
 - It can only **add** marks. It never takes away a mark the keywords gave you, and **I said this** still works.
-- It's strict about ideas, not words. "So you can average them and spot any weird results" gets the anomalies mark, but "because the teacher tells you to" gets nothing. In tests on the built-in questions, the model answers got 96% of their points, and answers to a *different* question got none.
+- It's strict about ideas, not words. "So you can average them and spot any weird results" gets the anomalies mark, but "because the teacher tells you to" gets nothing. In tests on the built-in questions with thinking on, model answers got every one of their points (39 of 39), answers to a *different* question got none (0 of 39), and on 20 tricky hand-written answers (vague, half-right, everyday wording) it agreed with a fair examiner on 45 of 46 points without giving a single mark it shouldn't have.
 - **It thinks before it decides.** For each point it reasons about what the point needs and what your answer says, then answers yes or no. That's fairer than an instant answer but slower: each point can take several seconds, and longer if your phone has to use the CPU instead of the GPU. The model loads while you're typing and is cleared from memory when the card closes. If it fails or takes too long, you keep the keyword marks and the card tells you. If you close the card before it finishes, the keyword marks stand.
 - Turn **Use AI marking** off to stop using it, or tap **Delete the model** to free the 2.6 GB.
 
