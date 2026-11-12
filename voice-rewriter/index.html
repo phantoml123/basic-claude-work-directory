@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Rewriter</title>
+<style>
+  :root { --bg:#fafaf8; --card:#fff; --ink:#1b1b1a; --mute:#6b6b66; --line:#e3e2dc; --accent:#3b5bdb; --ok:#2b8a3e; --err:#c92a2a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161615; --card:#201f1e; --ink:#eeede8; --mute:#9b9a93; --line:#34332f; --accent:#7c93f5; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:1.5rem; margin:0 0 4px; } .sub { color:var(--mute); margin:0 0 20px; }
+  nav { display:flex; gap:8px; margin-bottom:16px; }
+  nav button { flex:1; padding:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; cursor:pointer; font:inherit; }
+  nav button.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  textarea { width:100%; min-height:110px; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; resize:vertical; }
+  .orig { padding:10px 12px; background:var(--bg); border-left:3px solid var(--accent); border-radius:4px; margin:8px 0 12px; }
+  button.p { background:var(--accent); color:#fff; border:0; padding:10px 16px; border-radius:8px; font:inherit; cursor:pointer; }
+  button.s { background:none; border:1px solid var(--line); color:var(--ink); padding:8px 12px; border-radius:8px; font:inherit; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  .mute { color:var(--mute); font-size:.9rem; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:8px 0; } .bar>i { display:block; height:100%; background:var(--ok); }
+  #msg { position:sticky; top:8px; padding:10px 14px; border-radius:8px; margin-bottom:12px; display:none; background:var(--card); border:1px solid var(--line); }
+  #msg.err { color:var(--err); border-color:var(--err); } #msg.ok { color:var(--ok); border-color:var(--ok); }
+  pre { white-space:pre-wrap; font:inherit; margin:0; }
+  .pair { border-top:1px solid var(--line); padding:10px 0; } .pair:first-child { border-top:0; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voice Rewriter</h1>
+  <p class="sub">Rewrite a few passages in your own words. It learns your voice, then rewrites anything for you.</p>
+  <div id="msg"></div>
+  <nav>
+    <button data-t="teach" class="on">1. Teach</button>
+    <button data-t="train">2. Train</button>
+    <button data-t="use">3. Rewrite</button>
+  </nav>
+
+  <section id="teach">
+    <div class="card">
+      <div class="bar"><i id="prog" style="width:0"></i></div>
+      <div class="mute" id="count"></div>
+      <div id="task"></div>
+    </div>
+    <div class="card"><b>Your rewrites</b><div id="pairs"></div></div>
+  </section>
+
+  <section id="train" class="hidden">
+    <div class="card">
+      <p><b>What "training" does:</b> Claude studies your before/after pairs and writes a style guide of your habits (sentence length, favourite words, punctuation, what you cut). At rewrite time it also shows the model your most similar past rewrites as examples. That's why ~10 examples is enough.</p>
+      <div class="row"><button class="p" id="trainBtn">Train on my rewrites</button><span class="mute" id="trainInfo"></span></div>
+    </div>
+    <div class="card hidden" id="profCard"><b>Your style profile</b><pre id="prof"></pre></div>
+  </section>
+
+  <section id="use" class="hidden">
+    <div class="card">
+      <textarea id="inp" placeholder="Paste any text here..."></textarea>
+      <div class="row"><button class="p" id="goBtn">Rewrite in my voice</button></div>
+    </div>
+    <div class="card hidden" id="outCard">
+      <b>Result</b> <span class="mute">(edit it to sound exactly right, then save)</span>
+      <textarea id="out"></textarea>
+      <div class="row">
+        <button class="s" id="copyBtn">Copy</button>
+        <button class="s" id="saveBtn">Save my edit as training data</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+let S = null, lastInput = "";
+
+function msg(t, kind) {
+  const m = $("#msg"); m.textContent = t; m.className = kind || ""; m.style.display = t ? "block" : "none";
+  if (kind === "ok") setTimeout(() => m.style.display = "none", 2500);
+}
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:"POST", body:JSON.stringify(body)} : {});
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+async function busy(btn, label, fn) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = label; msg("");
+  try { await fn(); } catch (e) { msg(e.message, "err"); }
+  btn.disabled = false; btn.textContent = old;
+}
+const esc = s => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+async function refresh() {
+  S = await api("/api/state");
+  if (!S.has_key) msg("ANTHROPIC_API_KEY isn't set. You can still write rewrites, but training/rewriting needs it.", "err");
+  const n = S.pairs.length, goal = 10;
+  $("#prog").style.width = Math.min(100, n / goal * 100) + "%";
+  $("#count").textContent = n >= goal ? `${n} rewrites. Good to go! More only helps.` : `${n} of ~${goal} rewrites. Aim for ${goal}, then train.`;
+  const t = S.todo[0];
+  $("#task").innerHTML = t
+    ? `<p class="mute">Rewrite this the way YOU would say it. Same meaning, your words.</p>
+       <div class="orig">${esc(t)}</div>
+       <textarea id="mine" placeholder="Your version..."></textarea>
+       <div class="row"><button class="p" id="addBtn">Save &amp; next</button>
+       <button class="s" id="skipBtn">Skip</button></div>`
+    : `<p>You've done all the passages. <button class="s" id="genBtn">Generate more</button></p>`;
+  if (t) {
+    $("#addBtn").onclick = () => busy($("#addBtn"), "Saving...", async () => {
+      await api("/api/pair", {original:t, rewritten:$("#mine").value}); await refresh();
+    });
+    $("#skipBtn").onclick = skip;
+  } else $("#genBtn").onclick = () => busy($("#genBtn"), "Generating...", async () => { await api("/api/generate", {}); await refresh(); });
+  $("#pairs").innerHTML = n ? S.pairs.map((p, i) =>
+    `<div class="pair"><div class="mute">${esc(p.original)}</div><div>${esc(p.rewritten)}</div>
+     <button class="s" data-i="${i}" style="margin-top:6px">Delete</button></div>`).join("") : '<p class="mute">Nothing yet.</p>';
+  document.querySelectorAll("#pairs button").forEach(b => b.onclick = async () => {
+    await api("/api/delete", {original:S.pairs[b.dataset.i].original}); refresh(); });
+  $("#trainInfo").textContent = S.trained_on ? `Last trained on ${S.trained_on} rewrites.` : "";
+  $("#profCard").classList.toggle("hidden", !S.profile); $("#prof").textContent = S.profile;
+}
+// "Skip" rotates the first todo item to the back (client-side only).
+function skip() {
+  S.todo.push(S.todo.shift());
+  const t = S.todo[0];
+  $("#task .orig").textContent = t;
+  $("#addBtn").onclick = () => busy($("#addBtn"), "Saving...", async () => {
+    await api("/api/pair", {original:t, rewritten:$("#mine").value}); await refresh(); });
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  ["teach","train","use"].forEach(id => $("#" + id).classList.toggle("hidden", id !== b.dataset.t));
+});
+$("#trainBtn").onclick = () => busy($("#trainBtn"), "Training...", async () => { await api("/api/train", {}); await refresh(); msg("Trained!", "ok"); });
+$("#goBtn").onclick = () => busy($("#goBtn"), "Rewriting...", async () => {
+  lastInput = $("#inp").value;
+  const r = await api("/api/rewrite", {text:lastInput});
+  $("#out").value = r.text; $("#outCard").classList.remove("hidden");
+});
+$("#copyBtn").onclick = () => { navigator.clipboard.writeText($("#out").value); msg("Copied", "ok"); };
+$("#saveBtn").onclick = () => busy($("#saveBtn"), "Saving...", async () => {
+  await api("/api/pair", {original:lastInput, rewritten:$("#out").value}); await refresh();
+  msg("Saved. It'll use this next time. Re-train now and then to refresh the style profile.", "ok");
+});
+refresh();
+</script>
+</body>
+</html>
