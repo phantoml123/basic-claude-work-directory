@@ -27,10 +27,8 @@ object MarkingPrompt {
     /** true = the point is earned, false = not, null = the reply couldn't be read. */
     fun parse(reply: String): Boolean? {
         val r = reply.trim().trimStart('*', '"', '\'').uppercase()
-        return when {
-            r.startsWith("YES") -> true
-            r.startsWith("NO") -> false
-            else -> null
-        }
+        val words = Regex("\\b(YES|NO)\\b").findAll(r).toList()
+        // Normally it's just "YES" or "NO". If not (e.g. "Final answer: **YES**"), go by the last one it says.
+        return (words.firstOrNull()?.takeIf { it.range.first == 0 } ?: words.lastOrNull())?.let { it.value == "YES" }
     }
 }

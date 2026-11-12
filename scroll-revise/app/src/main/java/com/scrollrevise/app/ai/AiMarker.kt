@@ -19,6 +19,9 @@ import kotlinx.coroutines.withContext
  * Marks written answers with the on-device model. Everything runs on the phone: the answer is never
  * sent anywhere. The model is loaded when a written question appears (it takes a few seconds, while
  * you type) and released when the card closes, so it only uses memory while it's needed.
+ *
+ * The model thinks before each verdict: it reasons about the point and the answer, then says YES or NO.
+ * That's slower but fairer than answering straight away.
  */
 class AiMarker(private val context: Context) {
     private val lock = Mutex()
@@ -32,6 +35,10 @@ class AiMarker(private val context: Context) {
     @Volatile var backendName: String? = null
         private set
 
+    fun forgetProblem() {
+        problem = null
+    }
+
     /** Load the model now, so it's ready when the answer is submitted. */
     suspend fun warmUp() {
         lock.withLock { loaded() }
@@ -39,33 +46,46 @@ class AiMarker(private val context: Context) {
 
     /**
      * Asks the model about each mark-scheme point you haven't already been given ([earned]), one at a
-     * time. Returns one verdict per point (earned points stay earned), or null if it couldn't mark.
+     * time, stopping once you'd have full marks. [onPoint] is called on the main thread before each point
+     * (with null) and after it (with the verdict). Returns false if it couldn't mark.
      */
-    suspend fun mark(card: QuestionCard, answer: String, earned: List<Boolean>): List<Boolean>? = lock.withLock {
-        val engine = loaded() ?: return@withLock null
-        withContext(Dispatchers.Default) {
-            try {
-                var unreadable = 0
-                val verdicts = card.points.mapIndexed { i, point ->
-                    if (earned.getOrElse(i) { false }) return@mapIndexed true
+    suspend fun mark(
+        card: QuestionCard,
+        answer: String,
+        earned: List<Boolean>,
+        onPoint: (index: Int, given: Boolean?) -> Unit,
+    ): Boolean = lock.withLock {
+        val engine = loaded() ?: return@withLock false
+        var have = earned.count { it }
+        var unreadable = 0
+        try {
+            for ((i, point) in card.points.withIndex()) {
+                if (earned.getOrElse(i) { false }) continue
+                if (have >= card.marks) break
+                withContext(Dispatchers.Main) { onPoint(i, null) }
+                val given = withContext(Dispatchers.Default) {
                     engine.createConversation(
                         ConversationConfig(
                             systemInstruction = Contents.of(MarkingPrompt.SYSTEM),
                             samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0, seed = 0),
-                            thinkingConfig = ThinkingConfig(enableThinking = false),
+                            thinkingConfig = ThinkingConfig(enableThinking = true, thinkingTokenBudget = THINKING_BUDGET),
                         )
                     ).use { conversation ->
                         val reply = conversation.sendMessage(MarkingPrompt.build(card, point, answer))
+                        // The thinking comes back separately (in the "thought" channel); this is just the verdict.
                         val text = reply.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
                         MarkingPrompt.parse(text) ?: false.also { unreadable++ }
                     }
                 }
-                problem = if (unreadable > 0) "Some of the AI's replies couldn't be read." else null
-                verdicts
-            } catch (t: Throwable) {
-                problem = "Marking failed: ${t.message ?: t.javaClass.simpleName}"
-                null
+                if (given) have++
+                withContext(Dispatchers.Main) { onPoint(i, given) }
             }
+            problem = if (unreadable > 0) "Some of the AI's replies couldn't be read." else null
+            true
+        } catch (t: Throwable) {
+            if (t is kotlinx.coroutines.CancellationException) throw t
+            problem = "Marking failed: ${shortError(t)}"
+            false
         }
     }
 
@@ -87,7 +107,8 @@ class AiMarker(private val context: Context) {
                     EngineConfig(
                         modelPath = path,
                         backend = backend,
-                        maxNumTokens = 1024,
+                        // Room for the question, the thinking and the verdict.
+                        maxNumTokens = 4096,
                         cacheDir = context.cacheDir.absolutePath,
                     )
                 )
@@ -97,10 +118,26 @@ class AiMarker(private val context: Context) {
                 problem = null
                 return@withContext e
             } catch (t: Throwable) {
-                errors += "${backend.name}: ${t.message ?: t.javaClass.simpleName}"
+                errors += "${backend.name}: ${shortError(t)}"
             }
         }
-        problem = "The model couldn't be loaded (${errors.joinToString("; ")})"
+        problem = "The model couldn't be loaded (${errors.joinToString("; ")}). " +
+            "If this keeps happening, delete the model and download it again."
         null
+    }
+
+    private companion object {
+        /** Enough for its usual reasoning (a few hundred tokens) with room to spare. */
+        const val THINKING_BUDGET = 1024
+
+        /** The engine's errors are long stack-like traces: keep the first and last lines. */
+        fun shortError(t: Throwable): String {
+            val lines = (t.message ?: t.javaClass.simpleName).lines()
+                .map { it.trim().trimStart('└', ' ').trim() }
+                .filter { it.isNotEmpty() }
+            val first = lines.firstOrNull()?.substringBefore(": ERROR")?.take(80) ?: t.javaClass.simpleName
+            val last = lines.lastOrNull()?.take(80)
+            return if (last == null || lines.size == 1) first else "$first … $last"
+        }
     }
 }

@@ -5,46 +5,87 @@ import android.content.Context
 import android.net.Uri
 import com.scrollrevise.app.data.Settings
 import java.io.File
+import java.security.MessageDigest
 
 /**
  * The AI marking model (Gemma 4 E2B, 2.6 GB) lives in the app's own storage, outside the APK. It's
  * fetched once by Android's download manager, which keeps going if the app is closed and shows a
  * notification. This download is the only thing the app ever uses the internet for.
+ *
+ * The download manager reserves the file's full size as soon as it starts, so a file of the right size
+ * proves nothing. The model only counts as ready once the download manager says it has finished and
+ * the file's SHA-256 matches the published one; then a small "checked" marker file is written.
  */
 object ModelStore {
     const val NAME = "Gemma 4 E2B"
-    const val URL =
-        "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm"
+
+    /** Pinned to one version of the file, so it always matches [SHA256]. */
+    const val URL = "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/" +
+        "2d74ac41a33d7da82f39f7d5720a04c68514a103/gemma-4-E2B-it.litertlm"
+    const val SIZE = 2_588_147_712L
+    const val SHA256 = "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c"
+
     private const val FOLDER = "models"
     private const val FILE = "gemma-4-E2B-it.litertlm"
-    const val SIZE = 2_588_147_712L
+    private const val PART = "$FILE.part"
+    private const val CHECKED = "$FILE.checked"
 
     sealed class State {
         data object NotDownloaded : State()
         data class Downloading(val done: Long, val total: Long, val waiting: String? = null) : State()
+        /** The download has finished and the file is being checked. */
+        data object Checking : State()
         data object Ready : State()
         data class Failed(val reason: String) : State()
     }
 
-    fun file(context: Context): File = File(context.getExternalFilesDir(FOLDER), FILE)
+    private fun dir(context: Context): File =
+        context.getExternalFilesDir(FOLDER) ?: File(context.filesDir, FOLDER).apply { mkdirs() }
 
-    fun isReady(context: Context): Boolean = file(context).length() == SIZE
+    fun file(context: Context): File = File(dir(context), FILE)
 
+    /** Ready to use: downloaded completely and checked. Quick, so fine on the main thread. */
+    fun isReady(context: Context): Boolean =
+        File(dir(context), CHECKED).exists() && file(context).length() == SIZE
+
+    /** A guess at [state] without asking the download manager or checking the file, for a first frame. */
+    fun quickState(context: Context, settings: Settings): State = when {
+        isReady(context) -> State.Ready
+        settings.modelDownloadId == -1L -> State.NotDownloaded
+        else -> State.Downloading(0, SIZE)
+    }
+
+    @Volatile private var checking = false
+    /** True while a finished download is being checked. */
+    val isChecking: Boolean get() = checking
+    /** Why the last finished download couldn't be used (kept until the next try). */
+    @Volatile private var lastFailure: String? = null
+    private val finishLock = Any()
+
+    /**
+     * Where the download stands. When the download manager reports it finished, this checks the file
+     * and makes it ready, which reads all 2.6 GB: call it off the main thread.
+     */
     fun state(context: Context, settings: Settings): State {
         if (isReady(context)) return State.Ready
+        if (checking) return State.Checking
         val id = settings.modelDownloadId
-        if (id == -1L) return State.NotDownloaded
+        if (id == -1L) return lastFailure?.let { State.Failed(it) } ?: State.NotDownloaded
         val dm = context.getSystemService(DownloadManager::class.java)
         dm.query(DownloadManager.Query().setFilterById(id))?.use { c ->
-            if (!c.moveToFirst()) return State.NotDownloaded
+            if (!c.moveToFirst()) {
+                // The download was removed (e.g. cleared from the system's Downloads list).
+                settings.modelDownloadId = -1L
+                File(dir(context), PART).delete()
+                return State.NotDownloaded
+            }
             val status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
             val done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
             val total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)).takeIf { it > 0 } ?: SIZE
             val reason = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
+            val local = c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI))
             return when (status) {
-                DownloadManager.STATUS_SUCCESSFUL ->
-                    if (isReady(context)) State.Ready
-                    else State.Failed("The download finished but the file is the wrong size. Try again.")
+                DownloadManager.STATUS_SUCCESSFUL -> finish(context, settings, id, local)
                 DownloadManager.STATUS_FAILED -> State.Failed(failure(reason))
                 DownloadManager.STATUS_PAUSED -> State.Downloading(done, total, paused(reason))
                 else -> State.Downloading(done, total)
@@ -53,12 +94,58 @@ object ModelStore {
         return State.NotDownloaded
     }
 
+    /** Checks a finished download and moves it into place. */
+    private fun finish(context: Context, settings: Settings, id: Long, localUri: String?): State = synchronized(finishLock) {
+        if (isReady(context)) return State.Ready
+        if (settings.modelDownloadId != id) return state(context, settings)
+        checking = true
+        try {
+            val target = file(context)
+            // New downloads go to the .part file; ones started by version 0.6.0 went straight to the final name.
+            val downloaded = localUri?.let { Uri.parse(it).path }?.let(::File)?.takeIf { it.exists() }
+                ?: File(dir(context), PART).takeIf { it.exists() }
+                ?: target
+            val ok = downloaded.length() == SIZE && sha256(downloaded) == SHA256
+            // Forget the download either way. (Don't ask the download manager to remove it: that would
+            // delete the file too.)
+            settings.modelDownloadId = -1L
+            if (!ok) {
+                downloaded.delete()
+                lastFailure = "The download was incomplete or damaged. Try again."
+                return State.Failed(lastFailure!!)
+            }
+            if (downloaded != target && !downloaded.renameTo(target)) {
+                downloaded.delete()
+                lastFailure = "The model couldn't be moved into place. Try again."
+                return State.Failed(lastFailure!!)
+            }
+            File(dir(context), CHECKED).writeText(SHA256)
+            State.Ready
+        } finally {
+            checking = false
+        }
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        val buffer = ByteArray(1 shl 20)
+        file.inputStream().use { input ->
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                digest.update(buffer, 0, n)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
     fun start(context: Context, settings: Settings) {
         cancel(context, settings)
+        lastFailure = null
         val request = DownloadManager.Request(Uri.parse(URL))
             .setTitle("ScrollRevise AI marking model")
             .setDescription("$NAME, 2.6 GB")
-            .setDestinationInExternalFilesDir(context, FOLDER, FILE)
+            .setDestinationInExternalFilesDir(context, FOLDER, PART)
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setAllowedOverMetered(true)
             .setAllowedOverRoaming(false)
@@ -70,12 +157,15 @@ object ModelStore {
         val id = settings.modelDownloadId
         if (id != -1L) runCatching { context.getSystemService(DownloadManager::class.java).remove(id) }
         settings.modelDownloadId = -1L
+        File(dir(context), PART).delete()
         if (!isReady(context)) file(context).delete()
     }
 
     /** Deletes the model to free its 2.6 GB. */
     fun delete(context: Context, settings: Settings) {
         cancel(context, settings)
+        lastFailure = null
+        File(dir(context), CHECKED).delete()
         file(context).delete()
     }
 

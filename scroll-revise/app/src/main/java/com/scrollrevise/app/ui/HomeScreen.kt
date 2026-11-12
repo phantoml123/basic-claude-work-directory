@@ -64,6 +64,8 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalContext
 import com.scrollrevise.app.ai.ModelStore
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
+import kotlinx.coroutines.Dispatchers
 
 @Composable
 fun HomeScreen(
@@ -460,13 +462,20 @@ private fun AiMarkingCard(graph: AppGraph) {
     graph.observe()
     val context = LocalContext.current
     val s = graph.settings
-    var state by remember { mutableStateOf(ModelStore.state(context, s)) }
+    var state by remember { mutableStateOf(ModelStore.quickState(context, s)) }
     var confirmDelete by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf(graph.ai.problem) }
     // Keep the progress (and any AI problem) fresh while this screen is open.
     LaunchedEffect(s.modelDownloadId) {
         while (true) {
-            state = ModelStore.state(context, s)
+            // Off the main thread: when a download has just finished, this checks all 2.6 GB of it,
+            // which takes a few seconds, so show that it's checking meanwhile.
+            val next = async(Dispatchers.IO) { ModelStore.state(context, s) }
+            while (!next.isCompleted) {
+                if (ModelStore.isChecking) state = ModelStore.State.Checking
+                delay(250)
+            }
+            state = next.await()
             problem = graph.ai.problem
             delay(if (state is ModelStore.State.Downloading) 1000 else 3000)
         }
@@ -483,7 +492,7 @@ private fun AiMarkingCard(graph: AppGraph) {
         Spacer(Modifier.height(10.dp))
         when (val st = state) {
             ModelStore.State.NotDownloaded -> {
-                Button(onClick = { ModelStore.start(context, s); state = ModelStore.state(context, s) }, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { ModelStore.start(context, s); state = ModelStore.quickState(context, s) }, modifier = Modifier.fillMaxWidth()) {
                     Text("Download the model (2.6 GB)")
                 }
                 Text(
@@ -500,9 +509,16 @@ private fun AiMarkingCard(graph: AppGraph) {
                     "Downloading: ${gb(st.done)} of ${gb(st.total)} GB" + (st.waiting?.let { " · $it" } ?: ""),
                     color = Palette.Text, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp),
                 )
-                TextButton(onClick = { ModelStore.cancel(context, s); state = ModelStore.state(context, s) }) {
+                TextButton(onClick = { ModelStore.cancel(context, s); state = ModelStore.quickState(context, s) }) {
                     Text("Cancel", color = Palette.TextMuted)
                 }
+            }
+            ModelStore.State.Checking -> {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                Text(
+                    "Downloaded. Checking the file is complete…",
+                    color = Palette.Text, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp),
+                )
             }
             ModelStore.State.Ready -> {
                 SettingSwitch(
@@ -517,7 +533,7 @@ private fun AiMarkingCard(graph: AppGraph) {
             }
             is ModelStore.State.Failed -> {
                 Text(st.reason, color = Palette.Wrong, fontSize = 14.sp)
-                Button(onClick = { ModelStore.start(context, s); state = ModelStore.state(context, s) }, modifier = Modifier.padding(top = 8.dp)) {
+                Button(onClick = { ModelStore.start(context, s); state = ModelStore.quickState(context, s) }, modifier = Modifier.padding(top = 8.dp)) {
                     Text("Try again")
                 }
             }
@@ -530,7 +546,7 @@ private fun AiMarkingCard(graph: AppGraph) {
             text = { Text("Written answers go back to keyword marking. You can download it again later.") },
             confirmButton = {
                 TextButton(onClick = {
-                    ModelStore.delete(context, s); state = ModelStore.state(context, s); confirmDelete = false
+                    ModelStore.delete(context, s); graph.ai.forgetProblem(); state = ModelStore.quickState(context, s); confirmDelete = false
                 }) { Text("Delete") }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },

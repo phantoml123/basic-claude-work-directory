@@ -24,6 +24,16 @@
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
         <uses-native-library android:name="libvndksupport.so" android:required="false" />
 
+        <!-- Told when the AI model download finishes, so it can be checked straight away.
+             Exported because the system's download manager sends it; it only re-checks our own download. -->
+        <receiver
+            android:name=".ai.ModelDownloadReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+            </intent-filter>
+        </receiver>
+
         <!-- Settings / home screen -->
         <activity
             android:name=".MainActivity"

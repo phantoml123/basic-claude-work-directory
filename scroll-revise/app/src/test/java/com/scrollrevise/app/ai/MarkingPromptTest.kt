@@ -31,5 +31,12 @@ class MarkingPromptTest {
         assertEquals(false, MarkingPrompt.parse("NO"))
         assertEquals(false, MarkingPrompt.parse(" No — it never mentions a mean."))
         assertNull(MarkingPrompt.parse("Maybe"))
+        assertNull(MarkingPrompt.parse("I'm not sure, it's nothing like it."))
+    }
+
+    @Test fun readsAVerdictAfterOtherWords() {
+        assertEquals(true, MarkingPrompt.parse("Final answer: **YES**"))
+        assertEquals(false, MarkingPrompt.parse("The answer is NO."))
+        assertEquals(true, MarkingPrompt.parse("Not quite NO... on reflection YES"))
     }
 }

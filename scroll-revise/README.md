@@ -181,14 +181,15 @@ A written question only counts as right with full marks. Otherwise it comes back
 Keyword marking can be harsh when you get the idea right but word it your own way. So the app can also check your answer with a small AI model, **Gemma 4 E2B** (made by Google, free to use), that runs **on your phone**. Nothing is sent anywhere.
 
 1. On the home screen, under **AI marking**, tap **Download the model (2.6 GB)**. Android downloads it in the background with a notification, so you can carry on using your phone. Wi-Fi is best, and you need 2.6 GB free.
-2. When it's done, **Use AI marking** is on. Answer a written question and tap **Mark my answer**. The keyword marks show straight away. Then *Checking your wording with the on-device AI…* appears while it looks at each point you didn't get, one at a time.
-3. Any point it thinks you made turns ✓ with *Given by the on-device AI* under it. If that takes you to full marks, the question counts as right.
+2. When the download finishes, the app checks the file is complete and undamaged (its SHA-256 checksum must match the published one). This takes a few seconds and shows *Checking the file is complete…* if the app is open. Only then is the model used.
+3. **Use AI marking** is then on. Answer a written question and tap **Mark my answer**. The keyword marks show straight away. Then the AI looks at each point you didn't get, one at a time (*The on-device AI is thinking about point 1 of 2…*). It stops once you have full marks.
+4. Any point it thinks you made turns ✓ straight away, with *Given by the on-device AI* under it. If that takes you to full marks, the question counts as right.
 
 What to know:
 
 - It can only **add** marks. It never takes away a mark the keywords gave you, and **I said this** still works.
 - It's strict about ideas, not words. "So you can average them and spot any weird results" gets the anomalies mark, but "because the teacher tells you to" gets nothing. In tests on the built-in questions, the model answers got 96% of their points, and answers to a *different* question got none.
-- It needs a few seconds per point. The model loads while you're typing and is cleared from memory when the card closes. It uses the phone's GPU if it can and the CPU if not, which is slower. If it fails or takes more than a minute, you keep the keyword marks and the card tells you.
+- **It thinks before it decides.** For each point it reasons about what the point needs and what your answer says, then answers yes or no. That's fairer than an instant answer but slower: each point can take several seconds, and longer if your phone has to use the CPU instead of the GPU. The model loads while you're typing and is cleared from memory when the card closes. If it fails or takes too long, you keep the keyword marks and the card tells you. If you close the card before it finishes, the keyword marks stand.
 - Turn **Use AI marking** off to stop using it, or tap **Delete the model** to free the 2.6 GB.
 
 ### The calculator
@@ -384,6 +385,7 @@ Save the reply as a `.json` file and import it. If the format is wrong, the app 
 
 - Check the **AI marking** section on the home screen. It should say **Use AI marking** with the switch on. If the download stopped, it shows why (no space, lost connection) and a **Try again** button.
 - It only runs on written questions, and only when the keywords didn't already give you full marks.
+- **"Invalid flatbuffer" / the download finished instantly (version 0.6.0 only):** 0.6.0 wrongly treated the model as ready as soon as the download started. Install 0.6.1 or newer over it. If the download is still running, it carries on and is checked when it finishes. If you already deleted it, just download it again.
 - If the model couldn't load or marking failed, the reason is shown in red under the switch. The card itself says *The AI couldn't check this one* and you keep the keyword marks. Phones with less than about 6 GB of RAM may not be able to run it.
 
 **Play Protect blocks the install or the accessibility permission**
@@ -400,7 +402,7 @@ ScrollRevise only listens to the YouTube app (`com.google.android.youtube`, plus
 - After the randomised number of videos, it opens `RevisionCardActivity`. That's a black full-screen activity in its own task, which pauses YouTube. Finishing it returns you to the Short.
 - `Scheduler` picks the card. In order: a question you dodged; the fact for a question you just got wrong; the rest of a topic you've started; then due reviews mixed with the next new topic. Spacing uses Leitner boxes (`Leitner`).
 - `AnswerMarker` marks typed and written answers. `Calculator` is the calculator's expression evaluator. Packs are parsed by `PackParser`.
-- AI marking: `ModelStore` downloads the model with Android's `DownloadManager` into the app's own storage (left out of backups). `AiMarker` runs it with [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM), asking one yes/no question per mark scheme point you missed (`MarkingPrompt`), with sampling turned off so the same answer always gets the same marks.
+- AI marking: `ModelStore` downloads the model with Android's `DownloadManager` into the app's own storage (left out of backups). The file only counts as ready once the download manager reports success and its SHA-256 matches; `ModelDownloadReceiver` runs that check as soon as the download finishes. `AiMarker` runs it with [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM), asking one yes/no question per mark scheme point you missed (`MarkingPrompt`). Thinking is on (up to about 1,000 tokens of reasoning per point) and sampling is off, so the same answer always gets the same marks.
 
 ```
 app/src/main/

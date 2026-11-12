@@ -88,8 +88,8 @@ fun CardScreen(
     /** Shown at the top of the card: the subject and the section (topic) it's from. */
     subject: String = "",
     section: String = "",
-    /** On-device AI marking for written answers: one verdict per point, or null if it couldn't mark. */
-    aiMark: (suspend (QuestionCard, String, List<Boolean>) -> List<Boolean>?)? = null,
+    /** On-device AI marking for written answers: reports each point as it's checked; false if it couldn't mark. */
+    aiMark: (suspend (QuestionCard, String, List<Boolean>, (Int, Boolean?) -> Unit) -> Boolean)? = null,
     /** Load the AI model in the background while you type. */
     aiWarmUp: (suspend () -> Unit)? = null,
 ) {
@@ -428,7 +428,7 @@ private fun WrittenBody(
     onAnswered: (QuestionCard, Boolean) -> Unit,
     onRegrade: (QuestionCard, Boolean) -> Unit,
     onDone: () -> Unit,
-    aiMark: (suspend (QuestionCard, String, List<Boolean>) -> List<Boolean>?)?,
+    aiMark: (suspend (QuestionCard, String, List<Boolean>, (Int, Boolean?) -> Unit) -> Boolean)?,
     aiWarmUp: (suspend () -> Unit)?,
 ) {
     var text by rememberSaveable(card.id) { mutableStateOf("") }
@@ -436,6 +436,8 @@ private fun WrittenBody(
     var gaveUp by remember(card.id) { mutableStateOf(false) }
     var aiState by remember(card.id) { mutableStateOf(AiCheck.Off) }
     var aiAdded by remember(card.id) { mutableStateOf(emptySet<Int>()) }
+    var aiChecked by remember(card.id) { mutableStateOf(0) }
+    var aiToCheck by remember(card.id) { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
     fun score(hits: List<Boolean>) = min(card.marks, hits.count { it })
 
@@ -491,24 +493,31 @@ private fun WrittenBody(
                 // It can only add marks, never take them away.
                 if (aiMark != null && !fullByKeywords) {
                     aiState = AiCheck.Checking
+                    aiToCheck = marked.count { !it }
                     val answer = text
                     scope.launch {
-                        val verdicts = withTimeoutOrNull(60_000) { aiMark(card, answer, marked) }
-                        val current = awarded
-                        if (verdicts == null || current == null) {
-                            aiState = AiCheck.Failed
-                            return@launch
+                        // It thinks about each point, so allow plenty of time (plus loading the model).
+                        val finished = withTimeoutOrNull(30_000L + 120_000L * aiToCheck) {
+                            aiMark(card, answer, marked) onPoint@{ i, given ->
+                                if (given == null) return@onPoint
+                                aiChecked++
+                                val current = awarded ?: return@onPoint
+                                if (given && !current[i]) {
+                                    // Tick it straight away.
+                                    val before = score(current) >= card.marks
+                                    val updated = current.toMutableList().also { it[i] = true }
+                                    awarded = updated
+                                    aiAdded = aiAdded + i
+                                    val after = score(updated) >= card.marks
+                                    if (after != before) onRegrade(card, after)
+                                }
+                            }
                         }
-                        val added = card.points.indices.filter { verdicts[it] && !current[it] }.toSet()
-                        if (added.isNotEmpty()) {
-                            val before = score(current) >= card.marks
-                            val updated = current.mapIndexed { i, hit -> hit || i in added }
-                            awarded = updated
-                            aiAdded = added
-                            val after = score(updated) >= card.marks
-                            if (after != before) onRegrade(card, after)
+                        aiState = when (finished) {
+                            true -> AiCheck.Done
+                            false -> AiCheck.Failed
+                            null -> AiCheck.TimedOut
                         }
-                        aiState = AiCheck.Done
                     }
                 }
             },
@@ -555,7 +564,7 @@ private fun WrittenBody(
         },
         fontSize = 24.sp, fontWeight = FontWeight.Bold,
     )
-    AiCheckLine(aiState, aiAdded.size)
+    AiCheckLine(aiState, aiAdded.size, aiChecked, aiToCheck)
     Spacer(Modifier.height(10.dp))
     if (card.marks < card.points.size) {
         Text("Any ${card.marks} of these:", color = Palette.TextMuted, fontSize = 14.sp)
@@ -614,18 +623,21 @@ private fun WrittenBody(
     DoneButton(doneLabel, onDone)
 }
 
-private enum class AiCheck { Off, Checking, Done, Failed }
+private enum class AiCheck { Off, Checking, Done, Failed, TimedOut }
 
 /** What the on-device AI is doing with a written answer. */
 @Composable
-private fun AiCheckLine(state: AiCheck, added: Int) {
+private fun AiCheckLine(state: AiCheck, added: Int, checked: Int, toCheck: Int) {
     val (message, color) = when (state) {
         AiCheck.Off -> return
-        AiCheck.Checking -> "Checking your wording with the on-device AI…" to Palette.TextMuted
+        AiCheck.Checking ->
+            (if (toCheck > 1) "The on-device AI is thinking about point ${min(checked + 1, toCheck)} of $toCheck…"
+            else "The on-device AI is thinking about your answer…") to Palette.TextMuted
         AiCheck.Done ->
             if (added > 0) "The on-device AI found $added more mark" + (if (added == 1) "" else "s") + " in your wording." to Palette.Info
             else "The on-device AI checked your wording too." to Palette.TextMuted
         AiCheck.Failed -> "The AI couldn't check this one, so it's marked by keywords." to Palette.TextMuted
+        AiCheck.TimedOut -> "The AI took too long, so this one's marked by keywords." to Palette.TextMuted
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
         if (state == AiCheck.Checking) {
