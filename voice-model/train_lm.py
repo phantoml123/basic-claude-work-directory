@@ -20,6 +20,9 @@ def build(essays):
     return ex
 
 essays = json.loads((here / "data/pairs.json").read_text())
+alt = here / "data/pairs_alt.json"   # second, shorter neutral phrasing of every sentence (data augmentation)
+if alt.exists():
+    essays = essays + json.loads(alt.read_text())
 train_ex = build(essays[:len(essays) - HOLD] if HOLD else essays)
 held = [tuple(p) for e in essays[len(essays) - HOLD:] for p in e] if HOLD else []
 print(len(train_ex), "train pairs,", len(held), "held-out", flush=True)
