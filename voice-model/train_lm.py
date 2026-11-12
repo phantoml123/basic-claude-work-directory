@@ -1,6 +1,6 @@
 """LoRA fine-tune a small decoder LM: 'Neutral: ...\nMine:' -> user's wording.
 Usage: python train_lm.py [base_model] [epochs] [holdout_essays] [out_dir]   -> ./model_lm (LoRA adapter)"""
-import json, random, sys
+import json, os, random, sys
 from pathlib import Path
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -21,7 +21,7 @@ def build(essays):
 
 essays = json.loads((here / "data/pairs.json").read_text())
 alt = here / "data/pairs_alt.json"   # second, shorter neutral phrasing of every sentence (data augmentation)
-if alt.exists():
+if alt.exists() and os.environ.get("USE_ALT", "0") == "1":   # opt-in: USE_ALT=1
     essays = essays + json.loads(alt.read_text())
 train_ex = build(essays[:len(essays) - HOLD] if HOLD else essays)
 held = [tuple(p) for e in essays[len(essays) - HOLD:] for p in e] if HOLD else []
