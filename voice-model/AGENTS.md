@@ -11,15 +11,17 @@ pip install -r requirements.txt            # CPU torch is fine; base model downl
 printf 'Your plain text here. One passage per line.\n' > /tmp/in.txt
 python rewrite_lm.py /tmp/in.txt           # prints the rewrite (add a 2nd arg to write a file)
 ```
-Or from Python: `from rewrite_lm import rewrite; rewrite("Plain text.")` (run from this folder). Takes ~1-3 s per sentence on CPU.
+Or from Python: `from rewrite_lm.py import rewrite` (run from this folder). ~1-3 s per sentence on CPU.
+Decoding is deterministic. Do not raise `--strength` above ~1.1: at 1.5 the model invents names and at 2.0 it outputs garbage (measured).
+Do not use sampling/temperature to "change it more": that is what produced invented facts and typos.
 
-## Then YOU clean it up (the model does not do this well)
-Treat the model output as the draft of the owner's wording and fix only mechanics:
-- Fix punctuation: comma splices that read as errors (keep the owner's mild habit of long, comma-linked sentences where it sounds natural), missing apostrophes (`earths` -> `earth's`, `peoples homes` -> `people's homes`), stray spaces, doubled words.
-- Fix grammar slips and clumsy phrasing ("live nearby of" -> "live near"), and anything that changed the meaning of the input. Check every fact/number against the original.
-- Do NOT replace the owner's word choices or rewrite it into your own voice. Keep the model's phrasing, connectors ("this means that", "however"), and casual feel wherever it is correct and clear.
-- Lowercase proper nouns like "mariana trench" and "cpu" are the owner's style; leave them when consistent.
-- Feed text in sentence by sentence (the script already splits sentences); very long single inputs degrade.
+## Then fix it up AFTER the fact (the owner wants this step done every time)
+The model output is the draft in the owner's wording. Make the punctuation and mechanics proper, and keep the wording:
+- Punctuation: comma splices, missing commas after openers ("Overall," "However,"), hyphenation ("steam-powered"), apostrophes (`earths` -> `earth's`), stray spaces/quotes, capitalisation, sentence endings.
+- Slips: obvious typos and wrong word forms, and anything that changed the meaning or facts of the input. Check every name, number and direction (e.g. "cheaper" must not become "costlier") against the plain input text.
+- Do NOT swap the owner's word choices for yours or rewrite in your own voice. Keep connectors ("this means that", "however") and the casual feel wherever it is correct and clear.
+- Lowercase proper nouns like "mariana trench" / "cpu" are the owner's style; leave them when consistent.
+- Say briefly what you changed beyond punctuation.
 
 ## Retrain / add data
 Append essays as `[[neutral_sentence, owner_sentence], ...]` lists to `data/pairs.json`, then
