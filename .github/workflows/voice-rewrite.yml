@@ -1,0 +1,24 @@
+name: voice-rewrite
+# Edit voice-model/input.txt (or data/pairs.json) on GitHub -> trains the small model and writes voice-model/output.txt
+on:
+  workflow_dispatch:
+  push:
+    paths: ["voice-model/input.txt", "voice-model/data/pairs.json", "voice-model/train.py"]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: voice-model } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install transformers sentencepiece accelerate
+      - run: python train.py google/flan-t5-small 40
+      - run: python rewrite.py input.txt output.txt
+      - uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Update output.txt"
+          file_pattern: voice-model/output.txt
