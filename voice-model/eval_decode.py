@@ -2,8 +2,8 @@
 import re, sys, torch
 from transformers import AutoTokenizer
 from peft import AutoPeftModelForCausalLM
-tok = AutoTokenizer.from_pretrained("model_lm")
-model = AutoPeftModelForCausalLM.from_pretrained("model_lm").eval()
+import os; MD = os.environ.get("VOICE_MODEL", "model_lm"); tok = AutoTokenizer.from_pretrained(MD)
+model = AutoPeftModelForCausalLM.from_pretrained(MD).eval()
 base = {}
 for n, m in model.named_modules():
     if hasattr(m, "scaling") and isinstance(m.scaling, dict): base[n] = m.scaling["default"]

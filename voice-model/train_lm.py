@@ -1,5 +1,5 @@
 """LoRA fine-tune a small decoder LM: 'Neutral: ...\nMine:' -> user's wording.
-Usage: python train_lm.py [base_model] [epochs] [holdout_essays]   -> ./model_lm (LoRA adapter)"""
+Usage: python train_lm.py [base_model] [epochs] [holdout_essays] [out_dir]   -> ./model_lm (LoRA adapter)"""
 import json, random, sys
 from pathlib import Path
 import torch
@@ -43,7 +43,7 @@ for ep in range(EPOCHS):
         loss.backward(); tot += loss.item() * 4; step += 1
         if step % 4 == 0: opt.step(); opt.zero_grad()
     print(f"epoch {ep+1}/{EPOCHS} loss {tot/len(train_ex):.3f}", flush=True)
-model.save_pretrained(here / "model_lm"); tok.save_pretrained(here / "model_lm")
+OUT = here / (sys.argv[4] if len(sys.argv) > 4 else "model_lm"); model.save_pretrained(OUT); tok.save_pretrained(OUT)
 
 model.eval()
 def gen(n):
