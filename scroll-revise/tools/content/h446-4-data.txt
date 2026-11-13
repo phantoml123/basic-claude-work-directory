@@ -762,6 +762,36 @@ mc: Which is best for storing a 9×9 sudoku grid?
 q: In OCR pseudocode, array names[5] is declared. What is the index of the last element?
 = 4
 
+i: Array properties :: An array holds items of one data type in contiguous memory, with a fixed size set when it is declared. Any item is reached directly by its index, so access is quick whatever the position.
+d: vs Array | fixed size | same data type | direct access by index || Cost | inserting means shifting | size can't grow | wasted space
+q: In OCR pseudocode, names = ["Ali", "Bo", "Cy"] is an array with indexes from 0. What is names[1]?
+= Bo
+= "Bo"
+q: An array is declared as array scores[6]. What is the index of its last element?
+= 5
+mc: Why is reading the 500th item of an array as fast as reading the 1st?
+* Its position is calculated directly from the index
+- The array is sorted
+- The items are linked by pointers
+- Items are read in parallel
+tier: exam
+i: Two- and three-dimensional arrays :: A 2D array has two indexes (board[row, column]); a 3D array has three (temp[day, hour, sensor]). The element count is the product of the dimension sizes.
+d: code array grid[3,4]\ngrid[0,0] = "X"\ngrid[2,3] = "O"\n// 3 × 4 = 12 elements @ 1 2 3 4
+q: How many elements are in the array declared as array board[8,8]?
+= 64
+q: How many elements are in a 3D array declared with dimensions 3, 4 and 5?
+= 60
+tier: exam
+q: A 2D array grid[3,4] is processed with a pair of nested loops, one for each dimension, visiting every element once. How many times does the inner loop body run in total?
+= 12
+tier: exam
+x: 3 × 4 = 12.
+mc: A game stores the height of terrain at each (x, y, z) position. Which structure suits it best?
+* A 3D array
+- A stack
+- A tuple
+- A 1D array
+tier: stretch
 i: Records, lists and tuples :: A record groups related fields of different types (a student's name, age, form). A list is ordered and can grow, shrink and mix types. A tuple is ordered but immutable: it can't be changed.
 d: grid Structure ; Can change? ; Mixed types? | Array ; items, not size ; no | List ; yes ; yes | Tuple ; no ; yes | Record ; yes ; yes
 mc: Which data structure is immutable?
@@ -770,9 +800,65 @@ mc: Which data structure is immutable?
 - Array
 - Record
 
+i: Static and dynamic structures :: A static structure has a fixed size set when created (array, tuple). A dynamic structure changes size as the program runs (list, linked list, stack, queue, tree). Static structures can waste memory or run out.
+d: vs Static | array, tuple | fixed size | can waste memory || Dynamic | list, linked list, tree | grows and shrinks | uses memory as needed
+mc: Which of these is a static data structure?
+* An array
+- A linked list
+- A binary search tree
+- A dynamic list
+q: Is a linked list a static or dynamic structure?
+= dynamic
+mc: What is a disadvantage of a static data structure such as an array?
+* Its size is fixed, so space can be wasted or run out
+- It cannot store numbers
+- It cannot be accessed by index
+- It has to be sorted
+tier: exam
+i: Lists and tuples :: A list is ordered and can grow and shrink; its items can be added, inserted, removed or changed. A tuple is ordered but fixed once created, so a coordinate (3, 4) can't be altered.
+d: grid Operation ; List ; Tuple | Change an item ; yes ; no | Append ; yes ; no | Index access ; yes ; yes | Keeps order ; yes ; yes
+q: A list [3, 5, 8] has 9 appended and then 5 removed. How many items does it now hold?
+= 3
+tier: exam
+x: [3, 5, 8, 9] then [3, 8, 9].
+mc: Why might a programmer store a latitude and longitude as a tuple rather than a list?
+* The pair shouldn't change after it is created
+- Tuples are faster to search
+- Tuples can store more items
+- Lists can't hold numbers
+tier: exam
+i: Records :: A record stores related fields, possibly of different types, under one name, accessed by field name, e.g. student.name and student.age. An array stores one type, accessed by position. An array of records can hold a table.
+d: eq student.age = 17 | student :: the record | age :: a field | 17 :: value of the field
+mc: How is a record different from an array?
+* A record's fields can be different data types and are accessed by name
+- A record's size is always bigger
+- A record must be sorted
+- A record is accessed only by position
 i: Linked lists :: A linked list is a dynamic structure of nodes, each holding data and a pointer to the next node. A start pointer shows the first node; the last points to null. A free list tracks unused nodes.
 d: flow Start pointer | Ann | Ben | Cat | null
 
+i: Linked lists in arrays :: A linked list can be held in two parallel arrays: data and pointer (the index of the next node, −1 for null). A start pointer gives the first node. The pointers give the order, not the positions.
+d: grid Index ; Data ; Pointer | 0 ; Eve ; −1 | 1 ; Bob ; 4 | 2 ; Dan ; 0 | 3 ; Ann ; 1 | 4 ; Cat ; 2
+q: Using the table (0 Eve −1, 1 Bob 4, 2 Dan 0, 3 Ann 1, 4 Cat 2) and a start pointer of 3, which name is third in the list?
+= Cat
+tier: exam
+x: Start 3 Ann, pointer 1 Bob, pointer 4 Cat.
+q: Using the same table (0 Eve −1, 1 Bob 4, 2 Dan 0, 3 Ann 1, 4 Cat 2) and start pointer 3, what is the last item?
+= Eve
+tier: exam
+x: Ann, Bob, Cat, Dan, Eve: Eve's pointer −1 is null.
+mc: What does a pointer of −1 (or null) mean in an array-based linked list?
+* There is no next node: this is the last item
+- The node is deleted
+- The node is the first item
+- The list is empty
+i: Traversing a linked list :: To traverse, start at the start pointer, process the node's data, then move to the node its pointer gives, repeating until the pointer is null. There is no jumping to the middle.
+d: code p = start\nwhile p != -1\n  print(data[p])\n  p = pointer[p]\nendwhile @ 1 2 3 4 2 3 4
+mc: In the traversal code above, what ends the loop?
+* The pointer reaches null (−1)
+- The index reaches the array length
+- The data is an empty string
+- The start pointer changes
 i: Using linked lists :: Adding or removing items just changes pointers, with no data shifted. But you can't jump to an item by index: you follow the pointers from the start.
 d: flow Ann :: pointer changed to skip Ben | Ben :: removed | Cat
 w: Describe how an item is removed from a linked list.
@@ -787,6 +873,39 @@ mc: What is a disadvantage of a linked list compared with an array?
 - Adding an item means shifting all the others
 - It can only store numbers
 
+i: Adding to a linked list :: Take a node from the free list and store the data in it. Set its pointer to the node that follows, then set the previous node's pointer to it, in that order, or the rest is lost.
+d: flow Take free node | New node's pointer → next node | Previous pointer → new node | Update free pointer
+q: A list is Ann(0) → Bob(1) → Dan(2) in slots 0 to 2, and the free list is slot 3 → 4 → 5. "Cat" goes between Bob and Dan. Cat is stored in slot 3. What is Cat's pointer?
+= 2
+tier: exam
+x: Cat points to Dan, which is in slot 2.
+q: Continuing: Cat is in slot 3 between Bob(1) and Dan(2). What is Bob's pointer after the insertion?
+= 3
+tier: exam
+q: Continuing: slot 3 has been taken from the free list (3 → 4 → 5). What is the free pointer now?
+= 4
+tier: exam
+mc: When inserting a node into the middle of a linked list, why is the new node's pointer set before the previous node's pointer changes?
+* Otherwise the rest of the list is lost
+- The new node is smaller
+- Pointers must be set in numerical order
+- It is faster
+tier: stretch
+i: The free list :: The free list is a linked list of unused nodes, with a free pointer to its first. Adding takes a node from its front; deleting returns a node to it. A null free pointer means the list is full.
+d: flow Free pointer | Slot 3 | Slot 4 | Slot 5 | null
+q: In an array-based linked list, what is the free pointer's value if there is no space left?
+= null
+= -1
+tier: exam
+mc: What does the free list store?
+* The nodes that are not currently being used
+- The nodes in order
+- The deleted data's old values
+- The pointers of the nodes in use
+q: In the table (0 Eve −1, 1 Bob 4, 2 Dan 0, 3 Ann 1, 4 Cat 2), start 3, Cat is deleted. What is Bob's new pointer?
+= 2
+tier: exam
+x: Bob should point to what Cat pointed to: Dan in slot 2.
 i: Graphs :: A graph is nodes (vertices) joined by edges (arcs). Directed graphs' edges have a direction; weighted graphs have values such as distances on their edges. Graphs model networks like roads.
 d: term Graphs | Nodes | Edges | Directed :: one-way edges | Weighted :: values on edges
 mc: A graph in which edges only go one way is…
@@ -795,6 +914,21 @@ mc: A graph in which edges only go one way is…
 - Weighted
 - Complete
 
+i: Graph terms :: A path is a sequence of connected edges. Adjacent nodes are neighbours. A cycle returns to its start. A connected graph has a path between every pair of nodes. In a complete graph every pair of nodes has an edge.
+d: term Graph terms | Path :: nodes in sequence | Neighbour :: joined by an edge | Cycle :: returns to start | Complete :: every pair joined
+q: How many edges does a complete undirected graph with 5 nodes have?
+= 10
+tier: exam
+x: 5 × 4 ÷ 2 = 10.
+q: How many edges does a complete undirected graph with 6 nodes have?
+= 15
+tier: stretch
+x: n(n − 1) ÷ 2 = 6 × 5 ÷ 2.
+mc: A weighted graph of towns has the distance on each edge. What can it be used to find?
+* The shortest route between two towns
+- The alphabetical order of towns
+- How many towns there are
+- The largest town
 i: Storing graphs :: An adjacency matrix is a 2D grid: quick to check for an edge but wastes space if there are few edges. An adjacency list gives each node its neighbours: efficient for sparse graphs.
 d: vs Adjacency matrix | 2D grid | quick edge check | wastes space || Adjacency list | each node's neighbours | space-efficient | best for few edges
 mc: Which storage method is better for a graph with many nodes but few edges?
@@ -803,11 +937,50 @@ mc: Which storage method is better for a graph with many nodes but few edges?
 - A stack
 - A tuple
 
+i: Matrix details :: In an adjacency matrix, cell [row, column] shows an edge from the row node to the column node (1 or the weight; 0 or blank for none). An undirected graph gives a symmetric matrix; a directed graph need not.
+d: grid From/To ; A ; B ; C | A ; 0 ; 1 ; 1 | B ; 1 ; 0 ; 0 | C ; 1 ; 0 ; 0
+q: A graph's adjacency matrix has 100 nodes. How many cells does the matrix have?
+= 10000
+tier: exam
+mc: An adjacency matrix is symmetric about its main diagonal. What does this show?
+* The graph is undirected
+- The graph is weighted
+- The graph is complete
+- The graph has a cycle
+tier: exam
+q: The matrix rows are A: 0 1 1, B: 1 0 0, C: 1 0 0 and the graph is undirected. How many edges does the graph have?
+= 2
+tier: stretch
+x: A–B and A–C. The 1s are counted twice (once for each direction).
+i: Adjacency lists :: An adjacency list stores, for each node, a list of its neighbours (with weights if weighted). It uses space only for edges that exist. In an undirected graph each edge appears twice, once per end.
+d: grid Node ; Neighbours | A ; B, C | B ; A | C ; A
+q: An undirected graph has 6 edges. How many entries are in its adjacency list altogether?
+= 12
+tier: exam
+q: A directed graph has 6 edges. How many entries are in its adjacency list altogether?
+= 6
+tier: exam
 i: Stacks :: A stack is LIFO: last in, first out. push adds to the top, pop removes the top, and peek looks at the top without removing it. A pointer tracks the top.
 img: stack_queue.gif
 q: Push 3, push 7, push 2, pop, push 9, pop, pop. What value is now on top of the stack?
 = 3
 
+i: Stack with an array :: A stack in an array uses a top pointer: −1 when empty. push adds 1 to top then stores the item; pop returns the item at top then subtracts 1. It is full when top = size − 1.
+d: code push(x)\n  if top == size - 1\n    error: overflow\n  top = top + 1\n  stack[top] = x @ 1 2 3 4 5
+q: A stack is stored in an array with 6 spaces and the top pointer starts at −1. What is the top pointer value when it is full?
+= 5
+tier: exam
+q: A stack's top pointer starts at −1. After 4 pushes and 1 pop, what is the top pointer?
+= 2
+tier: exam
+x: −1 + 4 − 1 = 2: three items.
+q: Push A, push B, push C, pop, push D, pop. What is on top of the stack?
+= B
+tier: exam
+q: Push the letters H, E, L, L, O in order, then pop all of them. Give the letters in the order they are popped.
+= OLLEH
+tier: exam
+x: A stack reverses the order.
 i: Stack errors and uses :: Popping an empty stack is underflow; pushing onto a full stack is overflow. Stacks are used for undo, return addresses for subroutines and interrupts, backtracking and reversing.
 d: term Stacks | Undo | Return addresses | Backtracking | Reversing
 mc: Which data structure is used to store return addresses when subroutines are called?
@@ -822,11 +995,30 @@ marks: 3
 + Insert the item at the position given by the top pointer {insert* | put | store* | place* | add the item}
 model: Check if the stack is full and report an error if it is. Otherwise increment the top pointer and store the new item at the position it points to.
 
+i: The call stack :: When a subroutine is called, its return address, parameters and local variables are pushed on the call stack as a stack frame. On return, the frame is popped. Too many nested or runaway recursive calls cause stack overflow.
+d: flow Call → push frame | Run subroutine | Return → pop frame | Back to the return address
+mc: What is the most likely cause of a stack overflow error in a recursive function?
+* No base case, so calls never stop
+- Too few variables
+- The stack was empty
+- Popping an empty stack
+tier: exam
+q: When a subroutine finishes, is its stack frame pushed or popped?
+= popped
+= pop
 i: Queues :: A queue is FIFO: first in, first out. enqueue adds to the rear; dequeue removes from the front. Front and rear pointers track the ends. Uses: print queues, keyboard buffers, breadth-first search.
 d: flow Rear :: enqueue here | C | B | A | Front :: dequeue here
 q: Enqueue A, enqueue B, enqueue C, dequeue, enqueue D, dequeue. Which item is now at the front?
 = C
 
+i: Queue with an array :: A linear queue uses front and rear pointers. enqueue adds 1 to rear and stores the item; dequeue returns the item at front and adds 1 to front. Space before front is never reused.
+d: grid Index ; 0 ; 1 ; 2 ; 3 ; 4 | Data ; (gone) ; (gone) ; C ; D ; empty | Pointers ; ; ; front ; rear ;
+mc: A linear queue in an array has rear at the last space but front at 2. What is the problem?
+* The queue looks full although spaces at the start are free
+- The queue is empty
+- The queue must be sorted
+- The queue is a stack
+tier: exam
 i: Circular queues :: In a linear queue array, space at the front is wasted as items leave. A circular queue wraps the rear pointer back to the start (using MOD), so the space is reused.
 d: cycle Slot 0 | Slot 1 | Slot 2 | Slot 3 | Slot 4
 mc: Why is a circular queue used instead of a linear queue in an array?
@@ -835,9 +1027,61 @@ mc: Why is a circular queue used instead of a linear queue in an array?
 - It makes the queue LIFO
 - It doesn't need pointers
 
+i: Circular queue pointers :: Pointers wrap round: rear = (rear + 1) MOD size when enqueueing, front = (front + 1) MOD size when dequeueing. A count of items makes full (count = size) and empty (count = 0) easy to test.
+d: code enqueue(x)\n  if count == size\n    error: full\n  rear = (rear + 1) MOD size\n  queue[rear] = x\n  count = count + 1 @ 1 2 3 4 5 6
+q: A circular queue has 5 spaces and rear is at index 4. An item is enqueued. What is the new rear?
+= 0
+q: A circular queue has 8 spaces. The front pointer is 7 and an item is dequeued. What is the new front pointer?
+= 0
+tier: exam
+q: A circular queue has 8 spaces. Front is 6 and it holds 5 items (rear points to the last item). What is the rear pointer?
+= 2
+tier: exam
+x: Items are in 6, 7, 0, 1, 2: rear = (6 + 5 − 1) MOD 8 = 2.
+q: A circular queue of size 6 holds 6 items. What is the result of one more enqueue?
+= overflow
+= full
+= error
+tier: exam
+mc: What is the test for an empty circular queue that keeps a count?
+* count = 0
+- front = 0
+- rear = size − 1
+- count = size
+tier: exam
+q: A circular queue of 10 spaces has front 3 and rear 8. How many items does it hold?
+= 6
+tier: exam
+x: Slots 3 to 8 inclusive.
+q: A circular queue of 10 spaces has front 8 and rear 1 (pointing to the last item). How many items does it hold?
+= 4
+tier: stretch
+x: Slots 8, 9, 0, 1 hold the items.
+i: Queue errors :: Dequeuing from an empty queue is underflow; enqueuing to a full queue is overflow. Check for these before changing any pointer.
+d: vs Underflow | dequeue when empty || Overflow | enqueue when full
+mc: What is it called when an item is dequeued from an empty queue?
+* Underflow
+- Overflow
+- Collision
+- Wrap-around
 i: Trees :: A tree is a connected graph with no cycles: a root node, branches, and leaf nodes with no children. A binary tree has at most two children per node.
 d: tree Root | Child | Child :: leaf | Child :: leaf
 
+i: Tree terms :: The root has no parent. A node's children are the nodes directly below it; a leaf has none. A subtree is a node with all its descendants. The edges join parents to children. Height is the number of levels.
+d: tree 40 :: root | 20 :: parent of 10, 30 | 60 :: right child | 10 :: leaf
+q: How many leaf nodes does a binary tree with root 40, children 20 and 60, and 20's children 10 and 30 have?
+= 3
+tier: exam
+x: The leaves are 10, 30 and 60.
+q: A binary tree has 4 levels and every level is full. How many nodes does it have?
+= 15
+tier: exam
+x: 1 + 2 + 4 + 8 = 15 (2ⁿ − 1).
+mc: Which structure always has exactly one root and no cycles?
+* A tree
+- A directed graph
+- A queue
+- A hash table
 i: Binary search trees :: In a binary search tree, each node's left subtree holds smaller values and the right subtree larger ones. To add an item, start at the root and go left if smaller, right if larger, until there's a space.
 d: tree 50 | 30 :: smaller: left | 70 :: larger: right
 mc: In a binary search tree, where are values smaller than a node stored?
@@ -852,11 +1096,99 @@ marks: 3
 + Repeat until an empty position is reached, and add it as a new leaf node there {empty | null | leaf | no child* | free space | repeat*}
 model: Start at the root and compare 15 with it: go left if 15 is smaller and right if larger. Repeat at each node until you reach an empty position, and insert 15 there as a new leaf.
 
+i: Searching a binary search tree :: Start at the root. If the target equals the node, it is found. If it is smaller go left, if larger go right. If you reach a null pointer, it is not in the tree. Each step discards a subtree.
+d: code node = root\nwhile node != null\n  if target == node.v: found\n  if target < node.v: node = left\n  else: node = right @ 1 2 3 4 5
+q: A BST is built by adding 40, 20, 60, 10, 30, 50, 70, 25. Which node is the left child of 60?
+= 50
+tier: exam
+x: 50 < 60 so it goes left of 60.
+q: Using the same BST (40, 20, 60, 10, 30, 50, 70, 25 in that order), how many nodes are compared to find 25, including 25 itself?
+= 4
+tier: exam
+x: 40, 20, 30, 25.
+q: Using the same BST, what is the right child of 20?
+= 30
+mc: A BST is built by adding 10, 20, 30, 40, 50 in order. What shape is it?
+* A line: each node only has a right child
+- Perfectly balanced
+- A full binary tree
+- Only left children
+tier: stretch
+mc: Searching a very unbalanced BST (like a line) is as slow as…
+* A linear search
+- A binary search
+- A hash table lookup
+- A stack pop
+tier: stretch
+i: Tree traversals :: In-order: left, root, right (gives a BST in ascending order). Pre-order: root, left, right (copies a tree; prefix form). Post-order: left, right, root (deletes a tree; postfix form).
+d: grid Order ; Sequence ; Use | In-order ; left root right ; sorted output | Pre-order ; root left right ; copy tree | Post-order ; left right root ; postfix, delete
+q: The BST built from 40, 20, 60, 10, 30, 50, 70, 25 is traversed in-order. What is the sixth value?
+= 50
+tier: exam
+x: In-order: 10, 20, 25, 30, 40, 50, 60, 70.
+q: The same BST is traversed pre-order. What is the third value?
+= 10
+tier: exam
+x: Pre-order: 40, 20, 10, 30, 25, 60, 50, 70.
+q: The same BST is traversed post-order. What is the last value?
+= 40
+tier: exam
+x: The root is always last in post-order. The order is 10, 25, 30, 20, 50, 70, 60, 40.
+mc: Which traversal of a binary search tree outputs the values in ascending order?
+* In-order
+- Pre-order
+- Post-order
+- Level-order
+q: Give the in-order traversal of the BST made by adding 50, 30, 70, 20, 40, 60, 80. What is the fourth value?
+= 50
+tier: exam
+x: 20, 30, 40, 50, 60, 70, 80.
+i: Deleting from a BST :: Deleting a leaf: remove it. A node with one child: replace it with that child. A node with two children: replace its value with its in-order successor (smallest in the right subtree) or predecessor, then delete that node.
+d: flow Leaf :: remove it | One child :: child takes its place | Two children :: copy successor, delete it
+q: In the BST built from 40, 20, 60, 10, 30, 50, 70, 25, the node 20 is deleted using its in-order successor. Which value replaces it?
+= 25
+tier: exam
+x: The right subtree of 20 is 30 with left child 25; its smallest value is 25.
+q: In the same BST, 30 (which has the single child 25) is deleted. What is now the right child of 20?
+= 25
+tier: exam
+q: In the same BST, 60 is deleted and replaced by its in-order successor. Which value is used?
+= 70
+tier: stretch
+x: The right subtree of 60 is just 70, so its smallest value is 70.
+w: Describe how to delete a node with two children from a binary search tree.
+marks: 3
++ Find the in-order successor: the smallest value in the right subtree {successor | smallest | right subtree | leftmost}
++ (Or predecessor: the largest in the left subtree) {predecessor | largest | left subtree}
++ Replace the node's value with it {replace* | copy* | overwrite*}
++ Delete the successor node from its old place {delete* | remov*}
+model: Find the in-order successor (the smallest value in the right subtree), copy its value into the node being deleted, then delete the successor from its old position, which is a leaf or has one child.
+tier: exam
+i: Trees in arrays :: A tree can be stored in arrays: each node has data, a left pointer and a right pointer (index of its children, null if none), with a root pointer. New nodes take any free slot.
+d: grid Index ; Left ; Data ; Right | 0 ; 1 ; 40 ; 2 | 1 ; −1 ; 20 ; −1 | 2 ; −1 ; 60 ; −1
+q: A tree stored in arrays has node 0 with left pointer 1, data 40 and right pointer 2. Node 1 has data 20 and node 2 has data 60. Which index holds the right child of the root?
+= 2
 i: Hash tables :: A hash table stores data at a position worked out by a hash function from its key (e.g. key MOD table size), so items are found almost instantly. A good hash function is quick and spreads items evenly.
 d: flow Key 1234 | 1234 MOD 10 | Position 4
 q: A hash function is key MOD 10. Which position does key 4357 go to?
 = 7
 
+i: String keys :: To hash a string, convert it to a number, e.g. add the ASCII codes of its characters, then apply MOD the table size. Anagrams like CAT and ACT give the same sum, so they always collide.
+d: eq hash("CAT") = (67 + 65 + 84) MOD 7 | 67 + 65 + 84 :: 216 | MOD 7 :: table size 7 | result :: 6
+q: A hash function adds the ASCII codes of the letters and takes MOD 7. 'C' is 67, 'A' is 65 and 'T' is 84. Which position does "CAT" go to?
+= 6
+tier: exam
+x: 216 MOD 7 = 6 (7 × 30 = 210).
+q: The same function is used (add the ASCII codes, MOD 7). 'D' is 68, 'O' is 79 and 'G' is 71. Which position does "DOG" go to?
+= 1
+tier: exam
+x: 68 + 79 + 71 = 218, and 218 MOD 7 = 1.
+mc: Why do "CAT" and "ACT" always collide with a sum-of-ASCII-codes hash?
+* They contain the same letters, so the sum is the same
+- They have different lengths
+- Their first letters are the same
+- Table sizes are always prime
+tier: stretch
 i: Collisions :: A collision is when two keys hash to the same position. Fix it by putting the item in the next free slot (linear probing), or by chaining items in a linked list at that position.
 d: vs Linear probing | use the next free slot || Chaining | linked list at that slot
 mc: What is a collision in a hash table?
@@ -869,6 +1201,60 @@ w: Describe one way of dealing with a collision in a hash table.
 + Chaining: store a linked list/overflow list at that position {chain* | linked list | list at | overflow}
 marks: 1
 model: Linear probing: move on to the next free position in the table and store the item there. (Or chaining: keep a linked list of all items that hash to the same position.)
+
+i: Linear probing :: With linear probing, a collision sends the item to the next free slot, wrapping from the end to the start. To search, start at the hash position and move on until the key or an empty slot is found.
+d: grid Key ; Hash ; Placed at | 27 ; 7 ; 7 | 18 ; 8 ; 8 | 37 ; 7 ; 9 | 47 ; 7 ; 0 (wrapped) | 8 ; 8 ; 1
+q: A hash table has 10 slots and the hash is key MOD 10. Keys 15, 25 and 35 are inserted in order using linear probing. Which slot does 35 go in?
+= 7
+tier: exam
+x: 15 → 5, 25 → 5 taken → 6, 35 → 5, 6 taken → 7.
+q: Table size 10, hash is key MOD 10, linear probing with wrap-around. Keys 27, 18, 37 and 47 are inserted in order. Which slot does 47 go in?
+= 0
+tier: exam
+x: 27 → 7, 18 → 8, 37 → 7, 8 taken → 9, 47 → 7, 8, 9 taken → wraps to 0.
+q: A table of size 7 uses key MOD 7 with linear probing. Keys 14, 21, 28 and 7 are inserted in order. Which slot does 7 go in?
+= 3
+tier: exam
+x: All hash to 0, so they take slots 0, 1, 2, 3.
+mc: A hash table with linear probing is full. What happens when searching for a key that isn't there?
+* The search could loop forever unless it stops after checking every slot
+- The search returns instantly
+- The table resizes automatically
+- The key is added
+tier: stretch
+i: Clustering and deletion :: Linear probing makes runs of filled slots (clustering), so searches slow down. Deleting by simply emptying a slot breaks the search for keys that were placed after it, so the slot is marked "deleted" instead.
+d: flow Delete 27 :: slot 7 emptied | Search 37 | Starts at 7: empty → stops | 37 not found!
+mc: In a table using linear probing, why is it a mistake to just empty a slot when its item is deleted?
+* A later search might stop at the empty slot and miss items placed beyond it
+- Empty slots can't be stored
+- The hash function would change
+- The table would shrink
+tier: stretch
+i: Chaining :: With chaining (separate chaining), each position holds a linked list of every item with that hash. Colliding items are added to the list. A table never fills up, but long chains slow searches.
+d: grid Slot ; Chain | 5 ; 15 → 25 → 35 | 6 ; 6 | 7 ; 27 → 37
+q: Hash is key MOD 10 and chaining is used. Keys 15, 25, 35 and 6 are inserted. How many items are in the chain at slot 5?
+= 3
+tier: exam
+mc: What is a disadvantage of chaining compared with linear probing?
+* Extra memory for pointers and slower searches in long chains
+- Collisions cannot be handled
+- It needs a larger table
+- It loses items on collision
+tier: exam
+i: Choosing hash tables :: A hash table gives an average lookup time of about O(1), however many items it holds. A good hash function spreads keys evenly, and a table that is too full gets more collisions, so it may be resized.
+d: vs Hash table | average O(1) | no order || Sorted array | O(log n) | items in order
+mc: What is a downside of a hash table compared with a binary search tree?
+* The items are not stored in order
+- Lookups are slower
+- It can't handle collisions
+- It uses a stack
+tier: stretch
+w: Explain why a good hash function should spread keys evenly.
+marks: 2
++ Fewer collisions {fewer collision* | less collision* | avoid collision*}
++ So lookups/inserts stay quick (close to one step) {quick* | fast* | efficient | one step | O(1) | few steps}
+model: An even spread means fewer collisions, so fewer slots are probed or chain items searched, keeping lookups and inserts quick.
+tier: exam
 
 == 1.4.3 Boolean algebra
 >> Boolean logic, Karnaugh maps, laws, logic gates and truth tables, flip-flops and adders

@@ -928,6 +928,21 @@ mc: A programmer draws a flowchart of an algorithm before coding it. Which compu
 i: Designing algorithms :: When designing an algorithm, think about its inputs, outputs, processing and the data structures to use. Test it by tracing with normal, boundary and erroneous data.
 d: grid Test data ; Example (valid 1–10) | Normal ; 5 | Boundary ; 1 and 10 | Erroneous ; 42 or "cat"
 
+i: Trace tables :: A trace table records each variable's value, line by line, as an algorithm is dry-run by hand. It tests whether the algorithm is correct and helps find logic errors. A column is added for each variable and each output.
+d: grid i ; total ; output | 1 ; 1 ; – | 2 ; 3 ; – | 3 ; 6 ; 6
+mc: What is a trace table used for?
+* Recording variable values step by step to test an algorithm by hand
+- Storing the final test results permanently
+- Translating code into machine code
+- Measuring how fast an algorithm runs
+w: Describe two ways of representing the design of an algorithm before coding it.
+tier: exam
+marks: 2
++ Pseudocode {pseudocode | pseudo-code}
++ Flowchart {flowchart* | flow chart*}
++ Structure diagram / decomposition diagram / trace table {structure* | decomposition | hierarchy | trace}
+model: The algorithm can be written as pseudocode, which gives the steps in structured English or code-like form, or drawn as a flowchart showing the steps and decisions.
+
 i: Choosing an algorithm :: Analyse efficiency: time (how steps grow with input size) and space (memory needed). Suitability depends on the data: binary search needs sorted data; insertion sort suits nearly sorted data.
 d: grid Data ; Good choice | Unsorted, small ; linear search | Sorted ; binary search | Nearly sorted ; insertion sort
 mc: Which search should be used on a small, unsorted list?
@@ -936,8 +951,49 @@ mc: Which search should be used on a small, unsorted list?
 - A*
 - Dijkstra's algorithm
 
+i: Time and space complexity :: Time complexity measures how the number of steps grows with input size n. Space complexity measures how the extra memory needed grows with n. An algorithm that is quicker may use more memory, and the reverse.
+d: vs Time complexity | steps against n | e.g. merge sort O(n log n) || Space complexity | extra memory against n | e.g. merge sort O(n)
+mc: Merge sort is faster than bubble sort for large lists but needs extra memory. This is a trade-off between…
+* time and space
+- accuracy and speed
+- recursion and iteration
+- stability and security
+q: Which kind of complexity measures the memory an algorithm uses as the input grows? (time or space)
+= space
+
 i: Big O notation :: Big O describes how an algorithm's time (or space) grows with input size n in the worst case, ignoring constants.
 img: big_o.gif
+
+i: Simplifying Big O :: Big O keeps only the fastest-growing term and drops constants, because only growth matters for large n. For 3n² + 5n + 2 the answer is O(n²); for 5n it is O(n); for 7 it is O(1).
+d: grid Steps ; Big O | 7 ; O(1) | 5n ; O(n) | 3n² + 5n + 2 ; O(n²) | n + log n ; O(n)
+mc: What is the Big O of an algorithm that takes 4n² + 100n + 20 steps?
+* O(n²)
+- O(4n²)
+- O(n)
+- O(100n)
+mc: What is the Big O of an algorithm that always takes exactly 50 steps, however large n is?
+* O(1)
+- O(50)
+- O(n)
+- O(log n)
+mc: Which is the correct Big O for n + n²?
+tier: exam
+* O(n²)
+- O(n)
+- O(n³)
+- O(2n)
+
+i: Best, average and worst case :: The best case is the input that makes an algorithm quickest, and the worst case the slowest. Big O usually states the worst case, which is a guarantee. Linear search: best O(1), worst O(n).
+d: grid Linear search ; Case ; Big O | Best ; target is first ; O(1) | Average ; about half ; O(n) | Worst ; last or absent ; O(n)
+q: Which case of linear search is O(1): when the target is the first item, the last item, or absent? (first/last/absent)
+= first
+x: Only one comparison is needed.
+mc: Why do we usually quote the worst-case complexity?
+tier: exam
+* It is a guarantee: the algorithm will never be slower than this
+- It is the most likely case
+- It is the only case that can be calculated
+- It is always the same as the best case
 
 i: O(1), O(log n) and O(n) :: Constant O(1): the same time for any n, like accessing an array element. Logarithmic O(log n): halves the problem each step (binary search). Linear O(n): grows with n (linear search).
 d: grid Complexity ; Example | O(1) ; array access | O(log n) ; binary search | O(n) ; linear search
@@ -952,6 +1008,32 @@ mc: Accessing the 500th element of an array has complexity…
 - O(log n)
 - O(n²)
 
+i: Estimating Big O from code :: A single loop over n items is O(n). A loop inside a loop is O(n²). A loop that halves or doubles its variable each time is O(log n). Statements run one after another add: keep the biggest.
+d: code count = 0\nn = 64\nwhile n > 1\n    n = n DIV 2\n    count = count + 1\nendwhile @ 1 2 3 4 5 3 4 5
+q: How many times does the loop body run? (n starts at 64)\nn = 64\ncount = 0\nwhile n > 1\n   n = n DIV 2\n   count = count + 1\nendwhile\nprint(count)
+= 6
+x: 64 → 32 → 16 → 8 → 4 → 2 → 1: six halvings. log₂64 = 6, so O(log n).
+mc: What is the time complexity of this code?\nfor i = 1 to n\n   for j = 1 to n\n      print(i * j)\n   next j\nnext i
+tier: exam
+* O(n²)
+- O(n)
+- O(log n)
+- O(2n)
+mc: What is the time complexity of this code?\nfor i = 1 to n\n   print(i)\nnext i\nfor j = 1 to n\n   print(j)\nnext j
+tier: exam
+* O(n)
+- O(n²)
+- O(n log n)
+- O(2ⁿ)
+x: Two loops one after another cost n + n = 2n steps, which simplifies to O(n).
+mc: What is the time complexity of this code?\nfor i = 1 to n\n   for j = i to n\n      print(j)\n   next j\nnext i
+tier: stretch
+* O(n²)
+- O(n)
+- O(n log n)
+- O(n³)
+x: The inner loop runs n + (n−1) + … + 1 = n(n+1)/2 times, which is O(n²).
+
 i: Polynomial and exponential :: Polynomial O(n²), O(n³): e.g. nested loops and bubble sort. Exponential O(2ⁿ): doubles with every extra item, so it quickly becomes impractical.
 d: graph x^2 :: O(n²) ; 2^x :: O(2ⁿ) @ 0 6 0 40 @ n @ time
 mc: Two nested loops each running n times have complexity…
@@ -964,6 +1046,30 @@ mc: Which complexity grows fastest as n increases?
 - O(n²)
 - O(n log n)
 - O(log n)
+
+i: Comparing growth rates :: From slowest to fastest growth: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ). For n = 20 these are about 1, 4, 20, 86, 400 and 1,048,576 steps.
+d: grid n = 20 ; Steps | O(log n) ; about 4 | O(n) ; 20 | O(n²) ; 400 | O(2ⁿ) ; 1,048,576
+q: How many steps does an O(2ⁿ) algorithm need for n = 10?
+= 1024
+q: An O(n²) algorithm takes 3 seconds for n = 100. How long would it take for n = 200 (in seconds)?
+tier: exam
+= 12
+x: Doubling n multiplies the time by 2² = 4: 3 × 4 = 12 s.
+q: An O(n) algorithm takes 5 ms for 1000 items. How long (in ms) would it take for 4000 items?
+tier: exam
+= 20
+mc: The input to an O(2ⁿ) algorithm grows from n = 30 to n = 31. What happens to the running time?
+tier: exam
+* It doubles
+- It increases by 1 step
+- It increases by about 3%
+- It squares
+mc: Why is an O(2ⁿ) algorithm impractical for large inputs?
+tier: stretch
+* Each extra item doubles the time, so it quickly becomes far too long even on fast computers
+- It needs an infinite amount of memory
+- It cannot be written as a loop
+- It only works on sorted data
 
 i: Search and simple sort complexities :: Linear search O(n), binary search O(log n). Bubble sort O(n²), or O(n) best case with an early exit. Insertion sort O(n²), or O(n) on nearly sorted data.
 d: grid Algorithm ; Time | Linear search ; O(n) | Binary search ; O(log n) | Bubble sort ; O(n²) | Insertion sort ; O(n²), best O(n)
@@ -984,6 +1090,20 @@ mc: Which sort has O(n log n) time in the worst case?
 i: Linear search :: Linear search checks each item in turn until it finds the target or reaches the end. It works on unsorted data and is O(n).
 d: grid 7 ; 2 ; 9 ; 4 ; 6 | ✗ ; ✗ ; ✗ ; ✓ ; –
 
+i: Linear search in pseudocode :: Linear search compares each item in turn and returns its position, or -1 if it reaches the end. Best case O(1), average about n/2 comparisons, worst case n comparisons; O(n) overall.
+d: code function linSearch(a, n, target)\n    for i = 0 to n - 1\n        if a[i] == target then\n            return i\n        endif\n    next i\n    return -1\nendfunction
+q: A linear search for 12 is made on 4, 9, 12, 7, 3. How many comparisons are made?
+= 3
+q: A linear search is made for a value that is not in a list of 500 items. How many comparisons are made?
+tier: exam
+= 500
+mc: Why might linear search be chosen instead of binary search?
+tier: exam
+* The data is not sorted
+- It is always faster
+- It has O(log n) complexity
+- It uses less memory than every other search
+
 i: Binary search :: Binary search needs sorted data. Check the middle item: if it's the target, stop; if the target is smaller, discard the upper half, otherwise the lower half. Repeat. O(log n).
 img: binary_search.gif
 w: Describe how a binary search finds an item in a sorted list.
@@ -997,11 +1117,108 @@ q: What is the maximum number of comparisons a binary search needs for a sorted 
 = 10
 x: 2^10 = 1024 ≥ 1000.
 
+i: Binary search in pseudocode :: Keep low and high pointers. mid = (low + high) DIV 2. If a[mid] equals the target, return; if it is smaller, set low = mid + 1; otherwise high = mid − 1. Stop when low > high.
+d: code low = 0\nhigh = n - 1\nwhile low <= high\n    mid = (low + high) DIV 2\n    if a[mid] == target then\n        return mid\n    elseif a[mid] < target then\n        low = mid + 1\n    else\n        high = mid - 1\n    endif\nendwhile\nreturn -1
+q: The list is 3, 8, 12, 17, 21, 25, 30, 34, 41 (indexes 0 to 8). What is the first mid index used, with low = 0 and high = 8?
+= 4
+q: Same list. A binary search for 25 uses mid indexes 4, then 6, then a third. Give the third mid index.
+tier: exam
+= 5
+x: After 21 (index 4) low = 5; after 30 (index 6) high = 5; mid = (5 + 5) DIV 2 = 5, and a[5] = 25.
+q: Same list. A binary search for 10 is made. How many items are compared before low > high?
+tier: exam
+= 3
+x: Mids: 4 (21), then 1 (8), then 2 (12). Then high = 1 and low = 2, so it stops: 10 is not present.
+q: Same list. A binary search for 41 compares 21, then 30, then which value?
+tier: exam
+= 34
+q: Same list. How many comparisons does a binary search for 41 need? (the largest item)
+tier: stretch
+= 4
+x: Mids hold 21, 30, 34 and 41: four comparisons.
+mc: A binary search is run on a list that is not sorted. What is the problem?
+* The discarded half might contain the target, so the result may be wrong
+- It runs in O(n²)
+- It sorts the list first
+- Nothing: it still works
+mc: Binary search is O(log n). Roughly how many comparisons are needed in the worst case for 1,000,000 sorted items?
+tier: stretch
+* 20
+- 1,000
+- 500,000
+- 6
+
+i: Binary search: best, average and worst :: Best case O(1): the target is the first mid. Worst case O(log n): the target is absent or found at the end of the halving. Needs sorted data in an array with direct access.
+d: grid Case ; Big O | Best ; O(1) | Average ; O(log n) | Worst ; O(log n)
+mc: What is the best-case complexity of binary search?
+* O(1)
+- O(log n)
+- O(n)
+- O(n log n)
+w: Give two conditions that must be true before a binary search can be used on an array.
+tier: exam
+marks: 2
++ The data must be sorted {sorted | order* | ascending | descending}
++ Items can be accessed directly by index (random access) {index* | direct* | random access | array | access}
+model: The data must already be sorted, and the items must be directly accessible by index (such as in an array), so the middle item can be found immediately.
+w: A program must search an unsorted list once only. Explain why linear search is better than sorting it and then using a binary search.
+tier: stretch
+marks: 2
++ Sorting takes longer than a single linear search {sort* | longer | slower | more time | O(n log n)}
++ Linear search is O(n), sorting is at least O(n log n) {n log n | O(n) | single | once}
+model: Sorting costs at least O(n log n), which is more than the O(n) of a single linear search, so sorting first would take longer overall.
+
 i: Bubble sort :: Bubble sort compares each pair of adjacent items and swaps them if they're in the wrong order. After each pass, the largest remaining item has bubbled to the end.
 img: bubble_sort.gif
 q: Show the list after the first pass of a bubble sort (ascending) on 5, 1, 4, 2, 8. Use commas.
 = 1, 4, 2, 5, 8
 = 1,4,2,5,8
+
+i: Bubble sort passes :: Each pass compares adjacent pairs and swaps those out of order. After pass k, the k largest items are in their final places at the end. At most n − 1 passes are needed.
+d: grid Pass ; List | Start ; 5 1 4 2 8 | 1 ; 1 4 2 5 8 | 2 ; 1 2 4 5 8 | 3 ; no swaps
+q: Bubble sort (ascending) is used on 6, 2, 9, 3, 5. What is the list after the first pass? Use commas.
+= 2, 6, 3, 5, 9
+= 2,6,3,5,9
+x: 6>2 swap; 6<9; 9>3 swap; 9>5 swap. The 9 has bubbled to the end.
+q: Same list, 6, 2, 9, 3, 5. What is the list after the second pass? Use commas.
+tier: exam
+= 2, 3, 5, 6, 9
+= 2,3,5,6,9
+q: Same list, 6, 2, 9, 3, 5. How many swaps are made in the first pass?
+tier: exam
+= 3
+q: How many passes does a bubble sort with a swapped flag need for 6, 2, 9, 3, 5, counting the final pass that makes no swaps?
+tier: exam
+= 3
+x: Pass 1 swaps, pass 2 swaps, pass 3 finds the list sorted and makes no swaps.
+q: Bubble sort (ascending) on 9, 7, 5, 3, 1. What is the list after the second pass? Use commas.
+tier: stretch
+= 5, 3, 1, 7, 9
+= 5,3,1,7,9
+x: Pass 1 gives 7, 5, 3, 1, 9; pass 2 gives 5, 3, 1, 7, 9.
+
+i: Bubble sort with a swapped flag :: A Boolean swapped is set false at the start of each pass, and true whenever a swap happens. If swapped is still false after a pass, the list is sorted and the loop ends, giving O(n) best case.
+d: code do\n    swapped = false\n    for i = 0 to n - 2\n        if a[i] > a[i + 1] then\n            temp = a[i]\n            a[i] = a[i + 1]\n            a[i + 1] = temp\n            swapped = true\n        endif\n    next i\nuntil swapped == false
+mc: Why is the swapped flag reset to false at the start of every pass?
+tier: exam
+* So it only records whether a swap happened in this pass
+- To count the number of passes
+- To swap the first two items
+- To make the list descending
+q: A bubble sort with a swapped flag is run on an already sorted list of 8 items. How many comparisons are made in total?
+tier: exam
+= 7
+x: One pass of 7 comparisons finds no swaps, so the sort stops.
+q: A bubble sort has no swapped flag and always does n − 1 passes of n − 1 comparisons. How many comparisons for n = 10?
+tier: stretch
+= 81
+x: 9 passes × 9 comparisons = 81. (With the shrinking-pass improvement it is 45.)
+mc: Which input gives the worst case for bubble sort?
+tier: exam
+* A list in reverse order
+- A list already sorted
+- A list with all items equal
+- A list of one item
 
 i: When bubble sort stops :: Passes repeat until a pass makes no swaps. Bubble sort is simple but O(n²), so it's slow for large lists.
 d: flow Pass with swaps | Another pass | Pass with no swaps | Sorted
@@ -1022,8 +1239,44 @@ mc: Insertion sort works by…
 - Splitting the list in half and merging
 - Choosing a pivot and partitioning
 
+i: Insertion sort passes :: Take the next item, hold it, shift each larger item in the sorted part one place right, then drop it into the gap. Best case O(n) (already sorted: one comparison each); worst case O(n²) (reverse order).
+d: grid Pass ; List ; Held | Start ; 7 4 9 1 5 ; – | 1 ; 4 7 9 1 5 ; 4 | 2 ; 4 7 9 1 5 ; 9 | 3 ; 1 4 7 9 5 ; 1 | 4 ; 1 4 5 7 9 ; 5
+q: Insertion sort (ascending) on 7, 4, 9, 1, 5. What is the list after the third item (9) has been inserted? Use commas.
+= 4, 7, 9, 1, 5
+= 4,7,9,1,5
+q: Same list, 7, 4, 9, 1, 5. What is the list after the fourth item (1) is inserted? Use commas.
+tier: exam
+= 1, 4, 7, 9, 5
+= 1,4,7,9,5
+x: The 1 is held, 9, 7 and 4 each shift right, and the 1 drops in at the start.
+q: Same list, 7, 4, 9, 1, 5. How many items are shifted right when the final item (5) is inserted?
+tier: exam
+= 2
+x: 9 and 7 are larger than 5 and move right; 4 is smaller, so it stops.
+q: Insertion sort on the reverse-ordered list 5, 4, 3, 2, 1. How many shifts are made altogether?
+tier: stretch
+= 10
+x: 1 + 2 + 3 + 4 = 10 shifts: the worst case, O(n²).
+mc: Insertion sort is used on a list that is already sorted. What is the time complexity?
+* O(n)
+- O(n²)
+- O(log n)
+- O(n log n)
+
 i: Merge sort: splitting :: Merge sort is divide and conquer. First split the list in half again and again until every sublist has one item, which counts as sorted.
 img: merge_sort.gif
+
+i: Merge sort: tracing the splits :: Split the list at the middle until single items remain. For 5, 2, 8, 1: split to [5, 2] and [8, 1], then to [5], [2], [8], [1]. With n items there are about log₂ n levels of splitting.
+d: tree 5 2 8 1 | 5 2 :: split | 8 1 :: split
+q: How many levels of splitting does merge sort need to reduce 8 items to single items?
+= 3
+x: 8 → 4 → 2 → 1, so log₂ 8 = 3 levels.
+mc: Merge sort splits a list of 16 items. What is the length of each sublist after two splits?
+tier: exam
+* 4
+- 8
+- 2
+- 1
 
 i: Merge sort: merging :: Then merge pairs of sublists, comparing their front items to build sorted lists, until one sorted list is left. Always O(n log n), but it uses extra memory.
 d: flow [3] [8] | [3, 8] | [1, 3, 5, 8]
@@ -1035,6 +1288,34 @@ marks: 3
 + By comparing the first items of each sublist / until one sorted list {compar* | first item* | front | one sorted list | until}
 model: The list is repeatedly split in half until each sublist has just one item. Pairs of sublists are then merged by repeatedly comparing their first items and taking the smaller, until a single sorted list remains.
 
+i: Merge sort: tracing the merges :: To merge two sorted lists compare their front items, move the smaller to the output, and repeat; when one list empties, copy the rest of the other. [2, 5] and [1, 8] merge into [1, 2, 5, 8].
+d: grid Left ; Right ; Output | 2 5 ; 1 8 ; – | 2 5 ; 8 ; 1 | 5 ; 8 ; 1 2 | – ; 8 ; 1 2 5 | – ; – ; 1 2 5 8
+q: Merge the sorted lists [3, 9] and [10, 82]. What is the result? Use commas.
+= 3, 9, 10, 82
+= 3,9,10,82
+q: Merge the sorted lists [4, 15] and [1, 20]. Which item is moved to the output first?
+= 1
+q: Merge sort on 38, 27, 43, 3, 9, 82, 10 (7 items). How many merge operations are made altogether to produce one sorted list?
+tier: exam
+= 6
+x: Seven single items need six merges to join into one (n − 1).
+q: The final merge in a merge sort joins [3, 9, 10, 82] and [27, 38, 43]. What is the final list? Use commas.
+tier: exam
+= 3, 9, 10, 27, 38, 43, 82
+= 3,9,10,27,38,43,82
+mc: Why does merge sort need extra memory?
+tier: exam
+* The merged output is built in a new list, so extra space of O(n) is needed
+- It uses a stack for every swap
+- It copies the list n times
+- It stores every possible ordering
+mc: Which sorting algorithm has the same O(n log n) time in best, average and worst cases?
+tier: stretch
+* Merge sort
+- Quick sort
+- Bubble sort
+- Insertion sort
+
 i: Quick sort :: Quick sort picks a pivot and partitions the list: smaller items before it, larger after. The pivot is now in its final place. Repeat on each side recursively.
 d: flow 5, 9, 2, 7, 1 :: pivot 5 | 2, 1 | 5 :: in place | 9, 7
 w: Describe the first step of a quick sort on a list.
@@ -1042,6 +1323,63 @@ w: Describe the first step of a quick sort on a list.
 + Move items smaller than the pivot before it and larger items after it (partition) {smaller | less | larger | greater | partition* | either side | before | after}
 marks: 2
 model: Choose a pivot (e.g. the first item), then partition the list so all items smaller than the pivot are placed before it and all larger items after it.
+
+i: Quick sort: tracing a partition :: With pivot 7, the list 7, 2, 9, 4, 6, 1 partitions into smaller items 2, 4, 6, 1 on the left and larger item 9 on the right. Each side is then sorted the same way.
+d: tree 7 2 9 4 6 1 :: pivot 7 | 2 4 6 1 :: pivot 2 | 9 :: done
+q: First item as pivot, smaller items to its left. For 7, 2, 9, 4, 6, 1, how many items go to the left of the pivot 7?
+= 4
+x: 2, 4, 6 and 1 are smaller than 7.
+q: Same list. After the whole sort, at which index (counting from 0) does the pivot 7 end up?
+tier: exam
+= 4
+x: The pivot's final index equals the number of smaller items. Four items are smaller.
+q: Quick sort with the first item as pivot is run on 2, 4, 6, 1 (the left part). What are the items smaller than the pivot 2? Use commas.
+tier: exam
+= 1
+w: Describe how quick sort sorts a list.
+marks: 4
+tier: exam
++ A pivot is chosen {pivot}
++ Items smaller than the pivot go before it, larger after (partitioning) {smaller | less | larger | greater | partition*}
++ The pivot is now in its final position {final | correct position | in place}
++ The process is repeated recursively on each sub-list until each has one item or none {recurs* | repeat* | each sub* | each side | each half | until}
+model: Choose a pivot and partition the list so smaller items are before it and larger after it; the pivot is then in its final place. Repeat the process recursively on the left and right sub-lists until each has one item or none.
+q: Quick sort with the first item as pivot is run on the sorted list 1, 2, 3, 4, 5. How many levels of recursion with at least two items are needed?
+tier: stretch
+= 4
+x: The pivot is always the smallest, so each level removes just one item: 5 items need 4 levels, giving O(n²).
+mc: Which choice of pivot best avoids the O(n²) worst case on already-sorted data?
+tier: stretch
+* The middle item or a random item
+- The first item
+- The last item
+- The smallest item
+
+i: Choosing between the sorts :: Choose by data and resources. Merge sort: guaranteed O(n log n) but needs extra memory. Quick sort: fast on average and in place. Insertion sort: best for small or nearly sorted lists. Bubble sort: simple, but slow.
+d: grid Sort ; Best for | Merge ; guaranteed time | Quick ; fast average | Insertion ; nearly sorted | Bubble ; teaching only
+mc: A very large list must be sorted, a guaranteed worst-case time is vital, and memory is plentiful. Which sort?
+tier: exam
+* Merge sort
+- Bubble sort
+- Quick sort with the first item as pivot
+- Insertion sort
+mc: A small list is almost in order, and memory is tight. Which sort is most suitable?
+tier: exam
+* Insertion sort
+- Merge sort
+- Quick sort with a poor pivot
+- Bubble sort with no flag
+q: A sort that keeps equal items in their original order is called what? (stable or unstable)
+tier: stretch
+= stable
+x: Merge sort and insertion sort are stable; a simple quick sort is not.
+w: A programmer must sort 5 million records in memory with little spare memory. Compare merge sort and quick sort for this task.
+tier: stretch
+marks: 3
++ Merge sort is O(n log n) in every case but needs O(n) extra memory {extra memory | O(n) | space | memory}
++ Quick sort sorts in place, so uses little extra memory {in place | little memory | little space | no extra}
++ Quick sort can be O(n²) in the worst case, so a good pivot is needed {worst | O(n²) | pivot}
+model: Merge sort guarantees O(n log n) but needs O(n) extra memory, which is a problem here. Quick sort works in place, so suits limited memory, but it can reach O(n²) in the worst case unless the pivot is chosen well.
 
 i: Quick sort efficiency :: Quick sort is O(n log n) on average and sorts in place. But it's O(n²) at worst, when the pivot is always the smallest or largest item.
 d: vs Average | O(n log n) | in place || Worst case | O(n²) | pivot always smallest or largest
@@ -1061,8 +1399,142 @@ mc: What must be checked before dequeuing from a queue?
 q: A circular queue has 5 slots (indexes 0–4). The rear pointer is 4. Using rear = (rear + 1) MOD 5, what is the new rear pointer after an enqueue?
 = 0
 
+i: Stack push, pop and peek :: A stack is LIFO with a top pointer. Push: if not full, add 1 to top, store the item. Pop: if not empty, return the item at top and subtract 1. Peek returns the top item without removing it. All are O(1).
+d: code procedure push(item)\n    if top == max - 1 then\n        print("Stack full")\n    else\n        top = top + 1\n        s[top] = item\n    endif\nendprocedure
+q: What is the top item after this sequence on an empty stack? push(4), push(7), pop(), push(2)
+= 2
+q: Same sequence on an empty stack: push(4), push(7), pop(), push(2), pop(), pop(). What does the last pop() return?
+tier: exam
+= 4
+x: pop returns 7, then 2, then 4 (last in, first out).
+q: Which stack error occurs if pop() is called on an empty stack? (overflow or underflow)
+= underflow
+mc: What is an item pushed onto a full stack called?
+tier: exam
+* A stack overflow
+- A stack underflow
+- A queue overflow
+- A null pointer
+q: A stack holds a maximum of 6 items with top = 5 (indexes 0 to 5). Is it full? (yes or no)
+tier: exam
+= yes
+
+i: Queue enqueue and dequeue :: A queue is FIFO. Enqueue adds at the rear, dequeue removes from the front. Both check for full or empty first. A circular queue reuses freed slots by wrapping pointers with MOD, so no items shift. All are O(1).
+d: code function dequeue()\n    if size == 0 then\n        print("Queue empty")\n    else\n        item = q[front]\n        front = (front + 1) MOD max\n        size = size - 1\n        return item\n    endif\nendfunction
+q: A circular queue has 5 slots. front = 3. After one dequeue, what is front? (front = (front + 1) MOD 5)
+= 4
+q: A circular queue has 5 slots (0 to 4), front = 4. After a dequeue, what is front?
+tier: exam
+= 0
+x: (4 + 1) MOD 5 = 0: the pointer wraps round to the start.
+q: Empty circular queue of size 5 (rear starts at -1, front at 0). enqueue A, B, C, D, then dequeue twice, then enqueue E, F, G. What is the rear pointer at the end?
+tier: stretch
+= 1
+x: Rear goes 0, 1, 2, 3, then 4 (E), 0 (F), 1 (G). The queue is then full (size 5).
+mc: Why is a circular queue better than a linear queue held in an array?
+tier: exam
+* Freed space at the front is reused, so items are never shifted
+- It can hold unlimited items
+- It uses a stack
+- It sorts items automatically
+q: Items are added to a queue in the order P, Q, R and removed twice. Which item is removed second?
+= Q
+
 i: Linked list and tree algorithms :: For a linked list, follow pointers from the start, update pointers to add or delete, and use the free list. For a binary tree, add, search and traverse by going left or right.
 d: flow Start at head or root | Follow pointers | Update pointers
+
+i: Linked list structure :: A linked list is a set of nodes, each holding data and a pointer to the next node. A head pointer gives the first node; the last node's pointer is null. Items are not stored contiguously.
+d: flow head | Ali :: ptr | Ben :: ptr | Dev :: null
+mc: What does each node of a singly linked list contain?
+* Data and a pointer to the next node
+- Data only
+- Two pointers and no data
+- An index and a key
+q: What value does the last node's pointer hold?
+= null
+= -1
+= null pointer
+
+i: Linked list: traverse, add, delete :: Traverse: start at the head, follow pointers until null. Add: take a free node, set its pointer to the next node, then the previous node's pointer to it. Delete: set the previous node's pointer to the deleted node's next.
+d: code ptr = head\nwhile ptr != null\n    print(data[ptr])\n    ptr = next[ptr]\nendwhile
+q: A list holds Ali → Ben → Dev. Cat is inserted between Ben and Dev. What does Cat's pointer point to?
+= Dev
+x: The new node takes the pointer that Ben had, then Ben points to Cat.
+q: A list holds Ali → Ben → Cat → Dev. Ben is deleted. Which node's pointer is changed, and to point to what? Name the node, then the target (e.g. Ali, Dev).
+tier: exam
+= Ali, Cat
+= Ali,Cat
+= Ali Cat
+q: Starting at the head, how many pointers must be followed to reach the 5th node of a linked list?
+tier: exam
+= 4
+mc: Why is inserting into the middle of a linked list quicker than into the middle of an array?
+tier: exam
+* No items have to be shifted; only pointers are changed
+- Linked lists are sorted
+- Arrays are slower to read
+- Linked lists use less memory per item
+w: Compare a linked list with an array for storing a list that often changes.
+tier: stretch
+marks: 3
++ Linked list: adding/deleting only changes pointers {pointer* | no shift* | changes pointers}
++ Array: items must be shifted to insert or delete {shift* | move* | contiguous}
++ Linked list: no fixed size, but each node needs extra memory for a pointer and access is O(n) {pointer* | extra memory | O(n) | sequential | slower access | fixed size}
+model: In a linked list, items are inserted or deleted by changing pointers with no shifting, and it can grow as needed, but it needs extra memory for pointers and items can only be reached by following pointers (O(n)). In an array, inserting or deleting means shifting items.
+
+i: Linked list in arrays and the free list :: A linked list can be stored in two arrays: data and next. Unused slots form a free list. To add a node, take a slot from the free list; to delete, return its slot to the free list.
+d: grid Index ; Data ; Next | 0 ; Ali ; 1 | 1 ; Ben ; 2 | 2 ; Dev ; -1 | 3 ; (free) ; -1
+q: In the table, head = 0. Which names are visited, in order? Use commas.\nIndex 0: Ali, next 1\nIndex 1: Ben, next 2\nIndex 2: Dev, next -1
+= Ali, Ben, Dev
+= Ali,Ben,Dev
+q: Ali (0), Ben (1) and Dev (2) are stored as above, and Cat is added in free slot 3 between Ben and Dev. What is the next value of Ben (index 1) afterwards?
+tier: exam
+= 3
+x: Cat's next is 2 (Dev); Ben's next becomes 3 (Cat).
+
+i: Binary search tree: adding and searching :: In a binary search tree, each node's left subtree holds smaller values, right subtree larger. To add or find, start at the root: go left if smaller, right if larger, until the item is found or an empty place is reached.
+d: tree 50 :: root | 30 :: smaller, left | 70 :: larger, right
+q: Items 50, 30, 70, 20, 40, 60, 80 are added in that order to an empty binary search tree. What is the right child of 70, with the larger value? (the child with the larger value)
+= 80
+q: Items 8, 3, 10, 1, 6, 14, 4 are added in that order. Which node is the right child of 3?
+tier: exam
+= 6
+x: 6 > 3 so goes right; 4 goes left of 6.
+q: Items 8, 3, 10, 1, 6, 14, 4 are added in that order. What is the height of the tree (number of levels)?
+tier: exam
+= 4
+x: 8, then 3, then 6, then 4: four levels.
+mc: Items 1, 2, 3, 4 are added in that order to a binary search tree. What shape results?
+tier: stretch
+* A chain going down to the right, so a search is O(n)
+- A balanced tree
+- A tree with one left branch
+- Four separate trees
+
+i: Tree traversal orders :: Pre-order: root, left, right (copies a tree). In-order: left, root, right (a search tree gives sorted order). Post-order: left, right, root (used to delete a tree or to give a postfix expression).
+d: grid Order ; Visits ; Use | Pre-order ; root L R ; copy | In-order ; L root R ; sorted | Post-order ; L R root ; postfix
+q: Items 8, 3, 10, 1, 6, 14, 4 are added to a binary search tree. Give the in-order traversal. Use commas.
+tier: exam
+= 1, 3, 4, 6, 8, 10, 14
+= 1,3,4,6,8,10,14
+x: In-order on a binary search tree always gives ascending order.
+q: Same tree (8, 3, 10, 1, 6, 14, 4 added in that order). Give the post-order traversal. Use commas.
+tier: exam
+= 1, 4, 6, 3, 14, 10, 8
+= 1,4,6,3,14,10,8
+q: Same tree. Give the pre-order traversal. Use commas.
+tier: exam
+= 8, 3, 1, 6, 4, 10, 14
+= 8,3,1,6,4,10,14
+q: An expression tree has root *, left child + (with leaves 3 and 4) and right child 2. What is the post-order traversal (a postfix expression)? Give the symbols with no spaces.
+tier: stretch
+= 34+2*
+x: Left subtree (3 4 +), right subtree (2), then the root *.
+mc: Which traversal of a binary search tree outputs the values in ascending order?
+* In-order
+- Pre-order
+- Post-order
+- Breadth-first
 
 i: Depth-first (post-order) traversal :: Post-order traversal visits the left subtree, then the right subtree, then the node itself. It goes as deep as possible before backtracking, using a stack or recursion.
 img: traversal.gif
@@ -1070,6 +1542,25 @@ q: A tree has root A with children B (left) and C (right); B has children D (lef
 = DEBCA
 = d,e,b,c,a
 x: Left subtree (D, E, then B), right subtree (C), then the root A.
+
+i: Post-order traversal in pseudocode :: A recursive post-order traversal: if the node exists, traverse the left subtree, then the right subtree, then output the node. The recursive calls use the stack, and the node is output last.
+d: code procedure postOrder(node)\n    if node != null then\n        postOrder(node.left)\n        postOrder(node.right)\n        print(node.data)\n    endif\nendprocedure
+q: In a post-order traversal of a tree, which node is always visited last? (root, leaf)
+= root
+q: A tree has root 50, with left child 30 and right child 70. 30 has children 20 and 40. 70 has children 60 and 80. Give the post-order traversal. Use commas.
+tier: exam
+= 20, 40, 30, 60, 80, 70, 50
+= 20,40,30,60,80,70,50
+mc: In which line of the postOrder procedure is the node's data printed?
+tier: exam
+* After both recursive calls
+- Before the left call
+- Between the two calls
+- Never
+q: Same tree as above (root 50). What is the breadth-first traversal? Use commas.
+tier: exam
+= 50, 30, 70, 20, 40, 60, 80
+= 50,30,70,20,40,60,80
 
 i: Breadth-first traversal :: Breadth-first traversal visits the nodes level by level, left to right, starting at the root. It uses a queue.
 d: tree Level 1: root | Level 2 :: left to right | Level 3 :: left to right
@@ -1080,6 +1571,28 @@ mc: Which data structure does a breadth-first traversal use?
 - Linked list only
 q: Same tree (A root; B, C children; D, E children of B). Give the breadth-first traversal (no spaces).
 = ABCDE
+
+i: Graph traversal: DFS and BFS :: On a graph, mark nodes visited so none is repeated. Depth-first goes as deep as possible then backtracks, using a stack. Breadth-first visits all neighbours before going deeper, using a queue.
+d: vs Depth-first | stack | deep first | backtracks || Breadth-first | queue | level by level | nearest first
+q: Graph edges: A-B, A-C, B-D, B-E, C-F, E-F. Neighbours are taken in alphabetical order. Give the breadth-first order from A (no spaces).
+= ABCDEF
+x: A; then its neighbours B, C; then B's new neighbours D, E; then C's new neighbour F.
+q: Same graph. Give the depth-first order from A (no spaces), always following the alphabetically first unvisited neighbour.
+tier: exam
+= ABDEFC
+x: A → B → D (dead end, backtrack) → E → F → C.
+mc: Why must a graph traversal record which nodes are visited?
+tier: exam
+* The graph may contain cycles, so nodes would be revisited forever
+- To sort the nodes
+- To find the shortest weighted path
+- Because graphs have no root
+mc: Breadth-first search finds the path with the fewest edges between two nodes in an unweighted graph because…
+tier: stretch
+* It visits nodes in order of their number of edges from the start
+- It uses a stack
+- It always goes deep first
+- It visits nodes in alphabetical order
 
 i: Dijkstra's algorithm :: Dijkstra's algorithm finds the shortest path from a start node to every other node in a weighted graph with no negative weights. Start at distance 0; every other node is infinity.
 img: dijkstra.gif
@@ -1096,6 +1609,47 @@ marks: 2
 + Add the edge weight to the current node's distance {add* | sum | plus | weight}
 + If this is less than the neighbour's recorded distance, replace it (and record the previous node) {less | smaller | shorter | lower | replac* | updat*}
 model: For each neighbour, add the weight of the connecting edge to the current node's shortest distance. If the total is smaller than the neighbour's recorded distance, update its distance and record the current node as its previous node.
+
+i: Dijkstra's: tracing a graph :: Graph edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. From A, visit order is A (0), C (2), B (3, via C), D (8, via B), E (10, via D).
+d: grid Node ; Dist ; Prev | A ; 0 ; – | B ; 3 ; C | C ; 2 ; A | D ; 8 ; B | E ; 10 ; D
+q: Edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. Dijkstra from A. After A is visited, what are the distances of B and C? Give B then C with a comma.
+= 4, 2
+= 4,2
+q: Same graph. After C is visited, what is B's distance?
+tier: exam
+= 3
+x: Via C: 2 + 1 = 3, which is less than 4.
+q: Same graph. After B is visited, what is D's distance?
+tier: exam
+= 8
+x: Via B: 3 + 5 = 8, better than 2 + 8 = 10 via C.
+q: Same graph. What is the length of the shortest path from A to E?
+tier: exam
+= 10
+x: A-C-B-D-E: 2 + 1 + 5 + 2 = 10 (the direct route via C to E costs 12).
+q: Same graph. Give the shortest path from A to E as letters, with no spaces.
+tier: exam
+= ACBDE
+mc: Dijkstra's algorithm gives the wrong answer on a graph with a negative edge weight because…
+tier: stretch
+* A visited node is assumed final, but a later negative edge could shorten it
+- It cannot store negative numbers
+- It only works on trees
+- It always stops after one node
+mc: Which data structure lets Dijkstra's algorithm find the unvisited node with the smallest distance efficiently?
+tier: stretch
+* A priority queue
+- A stack
+- A linked list
+- A binary search
+
+i: Dijkstra's: uses and complexity :: Dijkstra's is used in satnavs and network routing. With an array it takes O(V²) for V nodes; a priority queue gives O((V + E) log V). Weights must not be negative.
+d: list Satnavs :: road distances or times | Routing :: network link costs | Array :: O(V²) | Priority queue :: O((V+E) log V)
+mc: Which application uses a shortest-path algorithm such as Dijkstra's?
+* Finding the fastest route for a car with a satnav
+- Sorting a list of names
+- Checking a password
+- Compressing a file
 
 i: Dijkstra's: the path :: When every node is visited, follow the recorded previous nodes back from the destination to read off the shortest path.
 d: flow Destination | Previous node | Previous node | Start
@@ -1115,3 +1669,72 @@ w: Explain why A* is often faster than Dijkstra's algorithm for finding a route 
 + So it explores the most promising nodes first / heads towards the goal / visits fewer nodes {fewer | less nodes | towards | direct* | promising | not explore* | doesn't explore | does not explore | goal}
 marks: 2
 model: A* adds a heuristic estimate of the remaining distance to the goal, so it explores the most promising nodes first, heading towards the goal and visiting fewer nodes than Dijkstra's, which spreads out in all directions.
+
+i: A*: tracing f = g + h :: Pick the node with the lowest f = g + h from the open list. Neighbours are updated like Dijkstra's. A visited node goes to the closed list. Stop when the goal is chosen. With h = 0 it becomes Dijkstra's.
+d: grid Node ; g ; h ; f | A ; 0 ; 7 ; 7 | C ; 2 ; 5 ; 7 | B ; 3 ; 6 ; 9 | D ; 8 ; 2 ; 10 | E ; 10 ; 0 ; 10
+q: Using the same graph (A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2) with h: A 7, B 6, C 5, D 2, E 0. What is f for A at the start (g = 0)?
+= 7
+q: Same graph and h values. C is reached from A: g = 2. What is f(C)?
+tier: exam
+= 7
+x: f = g + h = 2 + 5 = 7.
+q: Same graph and h values. B is reached from C: g = 3. What is f(B)?
+tier: exam
+= 9
+x: g = 2 + 1 = 3 and h = 6, so f = 9.
+q: Same graph and h values. What is the shortest distance from A to E found by A*?
+tier: exam
+= 10
+mc: A* is given the heuristic h = 0 for every node. Which algorithm does it behave like?
+tier: stretch
+* Dijkstra's algorithm
+- Breadth-first search
+- Binary search
+- Bubble sort
+mc: A heuristic that overestimates the true distance to the goal can cause A* to…
+tier: stretch
+* miss the shortest path
+- run slower than Dijkstra's but still find the shortest path
+- find the shortest path in every case
+- never stop
+q: Straight-line distance is often used as the heuristic for a road map. Why is it admissible, never overestimating? (type the one word: shortest)
+tier: stretch
+= shortest
+= the shortest
+x: No road route can be shorter than the straight line, so the estimate never exceeds the true distance.
+
+i: Open and closed lists in A* :: A* keeps an open list of nodes found but not yet explored, and a closed list of nodes already explored. It always takes the lowest-f node from the open list. A cheaper route to a node updates its g and f.
+d: flow Open list :: found, not explored | Take lowest f | Neighbours :: update g, f | Closed list :: explored
+mc: In A*, where is a node stored when it has been discovered but not yet explored?
+* The open list
+- The closed list
+- The stack frame
+- The free list
+mc: Which node does A* explore next?
+* The node on the open list with the lowest f value
+- The node with the lowest h only
+- The node with the lowest g only
+- The most recently added node
+
+i: Comparing algorithms for a task :: For each task choose using the data and the resources. Unsorted data: linear search. Sorted array: binary search. Shortest path with no goal in mind: Dijkstra. One goal and a good estimate: A*. Order by a stack of tasks: use a queue or stack.
+d: grid Task ; Algorithm | Unsorted lookup ; linear search | Sorted lookup ; binary search | Route to a goal ; A* | Distances to all ; Dijkstra
+mc: A satnav needs a route from one town to a single destination, with straight-line distances known. Which algorithm is most efficient?
+tier: exam
+* A*
+- Dijkstra's algorithm
+- Breadth-first search
+- Linear search
+mc: A delivery firm needs the shortest distance from the depot to every other town. Which algorithm?
+tier: exam
+* Dijkstra's algorithm
+- A*
+- Binary search
+- Bubble sort
+w: Compare binary search and linear search for finding a name in a list.
+tier: exam
+marks: 4
++ Binary search needs the data to be sorted; linear search does not {sorted | unsorted | order*}
++ Binary search is O(log n) so much quicker for large lists {log n | quicker | faster | fewer comparisons | halv*}
++ Linear search is O(n): it may check every item {O(n) | every item | each item | all items | slower}
++ Linear search is simpler / suits small or unsorted lists {simpl* | small | easy | easier}
+model: Binary search needs the list to be sorted but is O(log n), halving the search area each time. Linear search works on unsorted data and is simpler, but is O(n) and may check every item, so it is slower for large lists.

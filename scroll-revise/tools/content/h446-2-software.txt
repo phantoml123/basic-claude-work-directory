@@ -71,7 +71,7 @@ d: grid Page ; In memory at | Page 0 ; Frame 5 | Page 1 ; Frame 2 | Page 2 ; Fra
 
 i: Page tables and fragmentation :: A page table records which memory frame holds each page, so pages need not be contiguous. Fixed-size pages leave no unusable gaps between them, but the last page of a program is rarely full (internal fragmentation).
 d: flow Page number | Page table lookup | Frame in RAM :: any free frame
-q: A program is divided into 4 KB pages. How many pages does a 18 KB program need?
+q: A program is divided into 4 KB pages. How many pages does an 18 KB program need?
 = 5
 x: 18 ÷ 4 = 4.5, so 5 whole pages are needed.
 q: A program of 18 KB is stored in 4 KB pages. How much of the last page is wasted? (in KB)
@@ -678,6 +678,35 @@ mc: A museum runs 1980s software on a modern PC using a program that imitates th
 i: Application software :: Application software lets users do useful tasks: word processors, spreadsheets, databases, presentations, graphics, web browsers and email.
 d: term Applications | Word processor | Spreadsheet | Database | Presentation | Graphics | Browser
 
+i: General-purpose, special-purpose and bespoke :: General-purpose software suits many tasks (word processor). Special-purpose software does one job (payroll, CAD). Bespoke software is written specially for one client; off-the-shelf software is ready-made and cheaper.
+d: grid Type ; Example | General-purpose ; word processor | Special-purpose ; payroll, CAD | Bespoke ; written for one client
+mc: A hospital pays a company to write a booking system to its exact needs. This is…
+* Bespoke software
+- Off-the-shelf software
+- General-purpose software
+- Open source software
+w: Give two advantages of bespoke software over off-the-shelf software.
+tier: exam
+marks: 2
++ It does exactly what the client needs {exact* | specific | tailor* | needs | requirement* | custom*}
++ No unnecessary features / can integrate with existing systems / support from the developer {unnecess* | extra | support | integrat* | compatib* | change* | develop*}
+model: It is written to do exactly what the client needs, with no unnecessary features, and it can be built to work with their existing systems and be supported by the developer.
+
+i: Features of common applications :: Word processor: formatting, spell check, mail merge. Spreadsheet: formulas, automatic recalculation, charts, what-if modelling. Database: tables, queries, reports. Presentation: slides and transitions. Graphics: layers and filters.
+d: grid Application ; Typical features | Word processor ; formatting, mail merge | Spreadsheet ; formulas, charts, what-if | Database ; queries, reports | Presentation ; slides, transitions
+mc: A teacher wants to see instantly how class totals change when a mark is edited. Which application is most suitable?
+* Spreadsheet
+- Word processor
+- Presentation software
+- Web browser
+w: A shop owner stores 10 000 products and wants to find all items under £5 with fewer than 10 in stock. Justify a suitable type of application.
+tier: exam
+marks: 3
++ A database {database | access | sql}
++ Queries/searches can combine several criteria at once {quer* | search* | criteria | filter* | condition*}
++ It can store large numbers of records efficiently and produce reports {record* | large | store* | report* | table*}
+model: A database, because a query can search for products meeting both conditions at once, and a database stores large numbers of records efficiently and can produce reports.
+
 i: Justifying an application :: To justify an application, link its features to the task: e.g. a spreadsheet for budgets because of formulas, automatic recalculation and graphs.
 d: flow Task :: a budget | Features :: formulas, recalculation, graphs | Spreadsheet
 w: A club wants to keep track of members' subscription payments. Justify a suitable type of application.
@@ -689,6 +718,54 @@ model: A spreadsheet, because formulas can total payments automatically and the 
 
 i: Utilities :: Utilities are small programs that maintain and manage the computer: compression, defragmentation, antivirus, backup, file managers, encryption and disk cleanup.
 d: term Utilities | Compression | Defragmenter | Antivirus | Backup | File manager | Encryption
+
+i: System software and utilities :: System software (the OS, utilities, libraries and translators) manages and maintains the computer. Application software lets users do tasks. Utilities are system software, not applications.
+d: vs System software | OS | utilities | translators || Application software | word processor | browser | games
+mc: Which of these is system software?
+* An antivirus utility
+- A spreadsheet
+- A web browser
+- A presentation package
+
+i: Compression and encryption utilities :: A compression utility makes files smaller, saving storage space and transmission time. An encryption utility scrambles data using a key, so it is unreadable to anyone without the key.
+d: flow Plain file | Compress or encrypt | Smaller file or ciphertext
+q: What type of utility makes a file use less storage space?
+= compression
+= file compression
+= compressor
+= compression utility
+w: Explain why a user might compress files before emailing them.
+tier: exam
+marks: 2
++ The files are smaller so take less time to upload/download {smaller | less time | faster | quicker | size}
++ Stays under the attachment size limit / uses less bandwidth {limit | bandwidth | attachment* | storage}
+model: Compressed files are smaller, so they send and download faster, use less bandwidth and are more likely to fit within the email attachment size limit.
+
+i: Antivirus software :: Antivirus software scans files for the signatures of known viruses, and watches for suspicious behaviour. It quarantines or deletes malware. It needs regular updates because new malware appears constantly.
+d: flow File scanned | Matches signature or acts suspiciously? | Quarantine or delete
+w: Explain why antivirus software must be updated regularly.
+tier: exam
+marks: 2
++ New viruses/malware are created all the time {new | emerg* | constantly | regularly | all the time}
++ The database of signatures must include them or they won't be detected {signature* | database | definition* | detect*}
+model: New malware is created constantly, and the antivirus's database of virus signatures has to be updated so that the new threats can be recognised and detected.
+
+i: Backup utilities :: A backup utility copies data to another location so it can be restored after loss or damage. A full backup copies everything. An incremental backup copies only files changed since the last backup, so it's quicker and smaller.
+d: vs Full | copies everything | slow, large || Incremental | only changed files | quick, small
+mc: Why does an incremental backup usually finish faster than a full backup?
+* It copies only the files that have changed since the last backup
+- It compresses every file to zero size
+- It doesn't store the files anywhere
+- It skips the files that the user needs
+tier: exam
+
+i: Other utilities :: A file manager creates, moves, copies, renames and deletes files and folders. Disk clean-up removes temporary files to free space. A disk formatter prepares a disk with a file system.
+d: term Other utilities | File manager | Disk clean-up | Disk formatter
+mc: Which utility removes temporary files to free up storage space?
+* Disk clean-up
+- Defragmenter
+- Compression
+- Encryption
 
 i: Defragmentation :: A defragmenter puts the scattered parts of files back together on a hard disk, so the read head moves less and access is faster. It's pointless on an SSD, which has no moving read head.
 d: flow Fragments scattered | Defragment | Parts together :: faster access
@@ -703,6 +780,14 @@ mc: Why is defragmenting an SSD not useful?
 - SSDs are always full
 - Defragmenting deletes files on SSDs
 
+w: Explain how defragmenting a hard disk can make file access faster.
+tier: exam
+marks: 3
++ Parts of a file are scattered in different places on the disk {scattered | fragment* | non-contiguous | different places | spread}
++ So the read head must move many times to collect them {head | move* | seek* | movement}
++ After defragmentation the file is stored together so there are fewer head movements {together | contiguous | fewer | faster | quicker | less}
+model: Fragments of a file are scattered over the disk so the read head has to move many times. Defragmentation stores each file's parts together, so fewer head movements are needed and access is faster.
+
 i: Open source :: Open source software comes with its source code, which users can view, modify and redistribute, usually free. It can be customised and many people find bugs, but support may be limited.
 d: vs Benefits | free | can be customised | many find bugs || Drawbacks | limited support | quality varies
 mc: What is the defining feature of open source software?
@@ -711,12 +796,44 @@ mc: What is the defining feature of open source software?
 - It has official paid support
 - It cannot be redistributed
 
+i: Open source licences and examples :: Open source licences let anyone inspect, change and share the code, sometimes on condition that changes stay open. Examples: Linux, Firefox, LibreOffice. Open source can be sold; it is often, but not always, free of charge.
+d: list Code can be inspected | Code can be modified | Code can be shared | e.g. Linux, Firefox
+mc: Which statement about open source software is correct?
+* The source code is available, but the software could still be sold
+- It can never be sold
+- It is always free of bugs
+- Nobody holds the copyright
+tier: stretch
+
+i: Open and closed source: security and support :: Open source: many reviewers may find flaws, but attackers can read the code too, and support comes from the community. Closed source: only the vendor can fix problems, but offers support, warranties and a tested product.
+d: vs Open source | many reviewers | community support | code visible to attackers || Closed source | vendor fixes | paid support | code hidden
+w: Explain why some organisations are reluctant to use open source software.
+tier: exam
+marks: 2
++ Support is limited / from the community, with no guarantee or warranty {support | help | warranty | guarantee | community}
++ Quality or security may vary / vulnerabilities are visible {quality | security | vulnerab* | untested | reliab* | bugs | secure}
+model: There may be no official support or warranty, only community help, and the quality and security of the code can vary or be harder to guarantee.
+
 i: Closed source :: Closed source (proprietary) software is supplied only compiled, under a licence; the source is protected. It's usually well tested with official support, but costs money and can't be changed.
 d: vs Open source | source code visible | can modify | usually free || Closed source | compiled only | can't modify | paid licence
 w: A company is choosing between open source and closed source software. Give one benefit of each.
 + Open source benefit: free / can be modified or customised / community fixes bugs {free | modif* | custom* | adapt* | change | community | no cost | cheap*}
 + Closed source benefit: support / regular updates / well tested / reliable / warranty {support | updat* | tested | reliab* | warrant* | help* | maintain* | patch*}
 model: Open source is usually free and the company could customise the code to their needs. Closed source usually comes with professional support, regular updates and thorough testing.
+
+mc: Why can a company not modify closed source software it has bought?
+* It is supplied only as compiled code under a licence, so the source code isn't available
+- It is always written in assembly language
+- It is always stored in ROM
+- It has no licence
+tier: exam
+
+i: Why translators are needed :: A processor can only execute machine code. Source code written in a high-level or assembly language must be translated by a compiler, interpreter or assembler into machine code before it can run.
+d: flow Source code | Translator | Machine code | Processor runs it
+q: What general name is given to a program that translates source code into machine code?
+= translator
+= a translator
+= language translator
 
 i: Compilers :: A compiler translates the whole source code into machine code at once, making an executable. It runs fast and can be shared without the source, but must be recompiled for each platform.
 d: flow Source code | Compiler :: whole program at once | Executable
@@ -732,6 +849,15 @@ w: Give two reasons a company might compile its software before selling it.
 marks: 2
 model: Compiling means customers only get the machine code, so the source code is protected, and the executable runs faster without users needing a translator installed.
 
+i: Compilers and object code :: A compiler reports its errors only after analysing the whole program, and creates an executable only if there are none. The translation is done once; the object code is then run many times without the source.
+d: flow Source code | Compile once :: errors reported together | Executable | Run many times
+mc: A compiled program is run 1000 times. How many times is it translated?
+* Once
+- 1000 times
+- Once per line
+- Twice
+tier: exam
+
 i: Interpreters :: An interpreter translates and runs a program one line at a time. It stops at the first error, which helps debugging, but it's slower and needs the source every run.
 d: code line 1 ✓\nline 2 ✓\nline 3 ✗ error: stops here\nline 4
 mc: Why is an interpreter useful while developing a program?
@@ -740,8 +866,40 @@ mc: Why is an interpreter useful while developing a program?
 - It hides the source code from users
 - It produces machine code for every platform at once
 
+i: Compiler versus interpreter :: A compiler translates everything first, making a fast-running executable that hides the source. An interpreter translates line by line each run, so it's slower, but it starts at once and suits development and testing.
+d: vs Compiler | whole program | object code made | fast to run | errors listed together || Interpreter | line by line | no object code | slower | stops at first error
+mc: A student wants to type a line of code and see it run immediately while learning. Which translator suits best?
+* Interpreter
+- Compiler
+- Linker
+- Loader
+mc: A company sells software and doesn't want customers to see the source code. Which translator should it use?
+* Compiler
+- Interpreter
+- Neither: source must be shipped
+- Assembler only
+tier: exam
+w: Compare compiled and interpreted programs that are run many times.
+tier: exam
+marks: 3
++ Compiled code is translated once; interpreted code is translated every time it runs {once | every time | each time | repeated*}
++ So compiled programs run faster {faster | quicker | speed | efficient}
++ A compiled program can be distributed without the source code; an interpreted program needs the source and an interpreter {source | interpreter | hidden | protect*}
+model: A compiled program is translated once, so each run is faster and it can be shared without its source code. An interpreted program is translated on every run, which is slower, and needs the source and an interpreter.
+
 i: Assemblers :: An assembler translates assembly language into machine code, mostly one instruction to one.
-d: grid Assembly ; Machine code | LDA 20 ; 0101 0100 | ADD 21 ; 0001 0101 | STA 22 ; 0011 0110
+d: grid Assembly ; Machine code becomes | LDA total ; load opcode + address of total | ADD one ; add opcode + address of one | STA total ; store opcode + address of total
+
+i: What an assembler does :: An assembler turns mnemonics into opcodes and labels into addresses. It's mostly one machine instruction per assembly instruction (1:1), whereas one high-level statement may become many machine instructions.
+d: vs Assembler | mnemonic to opcode | label to address | 1 to 1 || Compiler | one statement | many instructions
+q: Typically, how many machine-code instructions does one assembly language instruction translate to?
+= 1
+= one
+mc: Which is translated by an assembler?
+* Assembly language source code
+- Python source code
+- Bytecode
+- Library code
 
 i: Lexical analysis :: Lexical analysis removes whitespace and comments, turns keywords, identifiers and symbols into tokens, and adds identifiers to the symbol table.
 img: compilation.gif
@@ -758,6 +916,31 @@ marks: 3
 + Some errors detected e.g. invalid identifiers {error* | invalid}
 model: Unnecessary whitespace and comments are removed, the source code is broken into tokens representing keywords, identifiers and symbols, and identifiers are added to the symbol table.
 
+i: Tokens and the symbol table :: total = price * 3 becomes tokens: identifier total, =, identifier price, *, number 3. The symbol table records each identifier's name and type, and later its memory address.
+d: grid Lexeme ; Token | total ; identifier | = ; assignment | price ; identifier | * ; multiply | 3 ; number
+q: How many tokens are there in the statement x = y + 2?
+= 5
+x: x, =, y, + and 2.
+q: How many tokens are there in the statement total = price * 3 + tax?
+= 7
+tier: exam
+x: total, =, price, *, 3, +, tax.
+
+i: Lexical and syntax errors :: A lexical error is an invalid token, such as an illegal character like £ in a name. A syntax error breaks the grammar, such as a missing closing bracket. Logic errors aren't found by the translator.
+d: vs Lexical error | illegal character | invalid name || Syntax error | missing bracket | breaks grammar rules
+mc: Which error would be found during syntax analysis?
+* A missing closing bracket
+- An illegal character in a variable name
+- A loop that never ends
+- Dividing by zero while running
+tier: exam
+mc: Which kind of error will NOT be reported by a compiler?
+* A logic error, such as using + instead of −
+- A missing bracket
+- An illegal symbol in a name
+- A misspelt keyword
+tier: exam
+
 i: Syntax analysis :: Syntax analysis checks the tokens against the language's grammar rules, builds an abstract syntax tree and reports syntax errors.
 d: tree = | total | + :: total + 1
 mc: In which stage is an abstract syntax tree built and grammar errors found?
@@ -765,6 +948,20 @@ mc: In which stage is an abstract syntax tree built and grammar errors found?
 - Lexical analysis
 - Code generation
 - Linking
+
+i: Parsing an expression :: The syntax tree for a = b + c * 2 has = at the root. Multiplication sits deeper than addition, so c * 2 is worked out first, then added to b, then assigned to a.
+d: flow c * 2 :: deepest, first | b + result | a = result
+mc: In the syntax tree for a = b + c * 2, which operation is evaluated first?
+* c * 2
+- b + c
+- a = b
+- It can't be decided
+q: What is the output of syntax analysis that is passed to code generation?
+= abstract syntax tree
+= syntax tree
+= ast
+= parse tree
+tier: exam
 
 i: Code generation and optimisation :: Code generation turns the abstract syntax tree into object (machine) code. Optimisation makes it faster or smaller, e.g. removing unreachable code and repeated calculations.
 d: flow Lexical analysis | Syntax analysis | Code generation | Optimisation
@@ -779,6 +976,45 @@ mc: Removing code that can never be reached happens in which stage?
 - Syntax analysis
 - Linking
 
+i: Code generation in detail :: Code generation turns the syntax tree into object code. It chooses instructions, uses the symbol table to give each variable a memory address, and allocates registers. The result is not executable until linked.
+d: flow Syntax tree | Choose instructions | Assign addresses and registers | Object code
+mc: Which stage uses the symbol table to give each variable a memory address?
+* Code generation
+- Lexical analysis
+- Syntax analysis
+- Loading
+tier: exam
+
+i: Optimisation techniques :: Optimisation makes object code faster or smaller without changing what it does: removing unreachable code, working out constant expressions once (2 * 3 becomes 6), and reusing repeated calculations.
+d: grid Before ; After | x = 2 * 3 ; x = 6 | y = a + b used twice ; computed once | code after return ; removed
+mc: Which is an example of code optimisation?
+* Replacing 60 * 60 * 24 with 86400 before the program runs
+- Replacing variable names with tokens
+- Reporting a missing bracket
+- Joining library code to a program
+w: Describe two ways a compiler can optimise object code.
+tier: exam
+marks: 2
++ Remove unreachable or unused code {unreachable | dead | never run | unused | remov*}
++ Calculate constant expressions at compile time / reuse repeated calculations {constant* | once | compile time | pre-calculat* | precalculat* | repeated | reuse*}
+model: It can remove code that can never be reached, and it can work out constant expressions once at compile time instead of every time the program runs.
+w: Give one reason why optimisation might be switched off when a programmer is debugging.
+tier: stretch
+marks: 1
++ Optimised code no longer matches the source line by line, so it's harder to step through/trace {match | step* | trace | line* | harder | different | reordered}
+model: Optimised code may be reordered or removed so it no longer matches the source line by line, making it harder to step through and find faults.
+
+i: The stages and their outputs :: Lexical analysis turns source code into tokens and a symbol table. Syntax analysis turns tokens into a syntax tree. Code generation turns the tree into object code. Optimisation improves the object code.
+d: grid Stage ; Output | Lexical analysis ; tokens + symbol table | Syntax analysis ; syntax tree | Code generation ; object code | Optimisation ; better object code
+q: What does lexical analysis pass on to syntax analysis?
+= tokens
+= token
+mc: What is the output of code generation?
+* Object code
+- Tokens
+- A symbol table only
+- A syntax error report
+
 i: Libraries :: Libraries are collections of pre-written, pre-tested code (e.g. maths or graphics functions). Using them saves time and reduces errors.
 d: list Saves time | Already tested | Written by experts | Reused in many programs
 w: Give two advantages of using libraries when writing programs.
@@ -788,6 +1024,15 @@ w: Give two advantages of using libraries when writing programs.
 marks: 2
 model: Library code is already written, saving development time, and it has already been tested, so it is reliable and reduces errors. It also lets you use complex routines you might not be able to write yourself.
 
+i: Library routines in use :: Libraries may be standard (supplied with the language, such as maths functions) or third party. A program calls a routine by name, and the linker or loader connects the call to the library code.
+d: flow Program calls sqrt() | Linker or loader connects | Library code runs
+mc: A programmer calls a maths function from the language's standard library. What must happen before the program can run?
+* The call must be connected to the library code by linking
+- The library must be rewritten by the programmer
+- The program must be interpreted
+- The library must be compiled into the BIOS
+tier: exam
+
 i: Linkers :: A linker combines compiled object code with library code into one executable.
 d: flow Your object code | Library code | Linker | One executable
 mc: What does a linker do?
@@ -795,6 +1040,15 @@ mc: What does a linker do?
 - Copies the program into RAM when it runs
 - Removes comments from source code
 - Translates assembly language into machine code
+
+i: Resolving references :: A program may be compiled as several modules. Each object file has unresolved references to functions in other modules or libraries. The linker matches each reference to the right address and produces one executable.
+d: flow Module A calls f() | Linker finds f() in Module B | One executable
+w: Explain why a program made from several separately compiled modules needs a linker.
+tier: exam
+marks: 2
++ Each module contains calls to routines in other modules or libraries that are not yet resolved {call* | reference* | unresolved | other module* | external}
++ The linker joins the modules and connects each call to the right code to make one executable {join* | combin* | connect* | match* | address* | executable}
+model: Each module's object code contains calls to routines in other modules and libraries that are unresolved. The linker matches each call to the right code and combines everything into one executable.
 
 i: Static and dynamic linking :: Static linking copies library code into the executable: bigger, but self-contained. Dynamic linking adds references, so libraries load at run time: smaller, shared and updated separately, but must be present.
 d: vs Static | library copied in | bigger file | self-contained || Dynamic | reference only | smaller file | library must be present
@@ -804,14 +1058,98 @@ mc: Which is an advantage of dynamic linking over static linking?
 - The program can't be affected by library updates
 - It removes the need for a loader
 
+i: Static and dynamic linking compared :: Static: no missing libraries, but every program holds its own copy, and updating a library means re-linking. Dynamic (e.g. a DLL): one shared copy, so updates apply to all programs, but a missing or incompatible version breaks them.
+d: grid ; Static ; Dynamic | Library code ; copied in ; shared copy | File size ; larger ; smaller | Updating library ; re-link ; automatic | Risk ; none ; missing library
+mc: Which is an advantage of static linking?
+* The program has no dependency on libraries being installed
+- The executable is smaller
+- Library updates apply automatically
+- Libraries are shared between programs
+w: Give two advantages of dynamic linking.
+tier: exam
+marks: 2
++ Executable file is smaller {smaller | less space | size}
++ Library can be updated/fixed without re-linking the program {updat* | fix* | patch* | without}
++ One copy of the library in memory is shared by several programs {shar* | one copy | single copy | save* memory}
+model: The executable is smaller because the library code isn't copied into it, and a library can be updated once so that every program using it benefits. One copy can also be shared in memory.
+w: Give one risk of dynamic linking.
+tier: stretch
+marks: 1
++ A required library may be missing or an incompatible version, so the program fails to run {missing | incompatible | version | not installed | fail* | break*}
+model: If the required library is missing or is an incompatible version, the program can't run.
+
 i: Loaders :: A loader copies the program, and any dynamically linked libraries, from storage into memory so it can run.
 d: flow Storage | Loader | Memory :: program ready to run
+
+i: What the loader does :: The loader is part of the OS. It allocates memory, copies the program from storage into RAM, loads any dynamic libraries it needs, and sets the PC to the program's first instruction.
+d: flow Allocate memory | Copy program into RAM | Load libraries | Set the PC | Run
+mc: Which job is done by the loader?
+* Copying the executable into RAM so it can run
+- Checking the grammar of the code
+- Joining object files together
+- Removing unreachable code
+tier: exam
+
+i: From source code to running program :: The compiler produces object code; the linker joins it with library code into an executable; the loader copies the executable into RAM; the CPU then runs it.
+d: flow Source code | Compiler | Object code | Linker + libraries | Executable | Loader | Running in RAM
+mc: Which is the correct order?
+* Compile, link, load
+- Load, compile, link
+- Link, compile, load
+- Compile, load, link
 
 == 1.2.3 Software development
 >> Waterfall, agile, extreme programming, spiral, RAD; merits; writing and following algorithms
 
 i: The waterfall model :: Waterfall does the stages in order: requirements, design, implementation, testing, deployment, maintenance. Each is finished and signed off before the next starts.
 d: flow Requirements | Design | Implementation | Testing | Deployment | Maintenance
+
+i: Waterfall stages in detail :: Analysis finds the requirements; design plans structure, interface and algorithms; implementation writes the code; testing checks it against requirements; deployment installs it; maintenance fixes and improves it afterwards.
+d: grid Stage ; What happens | Analysis ; find requirements | Design ; plan structure, interface | Implementation ; write the code | Testing ; check against requirements | Deployment ; install, train users | Maintenance ; fix, adapt, improve
+mc: In which waterfall stage is the program code written?
+* Implementation
+- Analysis
+- Design
+- Maintenance
+q: Which waterfall stage comes immediately after testing?
+= deployment
+= installation
+= release
+= implementation and deployment
+mc: A bug is found in the live system two years after launch and is fixed. Which stage is this?
+* Maintenance
+- Testing
+- Design
+- Analysis
+tier: exam
+
+i: Feasibility study :: Before a project starts, a feasibility study judges whether it is worth doing: technical (can it be built?), economic (do benefits outweigh costs?), legal, operational (will users accept it?) and schedule (can it be done in time?).
+d: list Technical | Economic | Legal | Operational | Schedule
+mc: Which feasibility question asks whether the benefits outweigh the costs?
+* Economic
+- Technical
+- Legal
+- Schedule
+mc: A feasibility study finds that the staff would refuse to use the new system. Which factor is this?
+* Operational
+- Technical
+- Economic
+- Legal
+tier: exam
+
+i: Prototypes :: A prototype is an early working model of part of a system, used to get feedback. A throwaway prototype is discarded once the requirements are clear; an evolutionary prototype is refined into the final product.
+d: vs Throwaway | discarded after use | clarifies requirements || Evolutionary | refined repeatedly | becomes the product
+mc: A prototype that is improved over several rounds until it becomes the final system is…
+* An evolutionary prototype
+- A throwaway prototype
+- A waterfall stage
+- A test plan
+w: Explain why prototypes help when a client is unsure what they want.
+tier: exam
+marks: 2
++ The client can see and use a working model early {see | use | try | early | working model | demonstrat*}
++ Their feedback shows what to change before the full system is built {feedback | change* | refine* | improv* | requirement*}
+model: The client can try a working model early, and their feedback shows what needs to change, so the requirements become clearer before the full system is built.
 
 i: Waterfall: pros and cons :: Waterfall is clearly structured and documented, good for fixed, well-understood requirements. But users are only involved at the start and end, and going back is hard and costly.
 d: vs Good | clear structure | well documented | fixed requirements || Bad | users rarely involved | hard to go back
@@ -827,6 +1165,14 @@ w: Give two drawbacks of the waterfall model.
 marks: 2
 model: It is inflexible — going back to an earlier stage when requirements change is difficult and expensive — and users are only involved at the start and end, so problems may not be found until late.
 
+w: A regulator fixes the requirements for an aircraft's flight software. Justify using the waterfall model.
+tier: exam
+marks: 3
++ The requirements are fixed and well understood so won't need to change {fixed | clear | well understood | unchanging | not change | stable}
++ Thorough documentation and testing at every stage suit a safety-critical system {document* | test* | safety | regulat* | thorough}
++ Each stage is signed off, giving clear milestones and control {sign* | milestone* | structure* | stage* | control | manag*}
+model: The requirements are fixed so there's little need to go back, the thorough documentation and testing at each stage suit a safety-critical system, and each signed-off stage gives clear milestones that are easy to manage.
+
 i: Agile methodologies :: Agile methods build software in short iterations (sprints), each producing a working part. Requirements can change and the client gives regular feedback. Working software matters more than heavy documentation.
 d: cycle Plan | Build | Show the client | Feedback
 mc: What is a key feature of agile methodologies?
@@ -834,6 +1180,36 @@ mc: What is a key feature of agile methodologies?
 - Each stage is completed and signed off before the next begins
 - No testing until the whole program is complete
 - A detailed risk analysis before every cycle
+
+i: Agile values :: Agile values working software over comprehensive documentation, customer collaboration over contract negotiation, responding to change over following a plan, and individuals and interactions over processes and tools.
+d: vs Valued more | working software | customer collaboration | responding to change || Valued less | documentation | contract negotiation | following a plan
+mc: Which is a value of agile development?
+* Responding to change over following a plan
+- Following a plan over responding to change
+- Comprehensive documentation over working software
+- Contract negotiation over customer collaboration
+
+i: Sprints and Scrum :: In Scrum, work is split into time-boxed sprints of one to four weeks, taken from a product backlog. The team holds a short daily stand-up meeting, and shows the working result to the customer at each sprint review.
+d: cycle Product backlog | Sprint | Daily stand-up | Sprint review
+mc: What is a sprint in Scrum?
+* A short, fixed-length period in which a working part of the product is built
+- A final test of the whole system
+- A meeting between the client and the manager
+- A risk analysis of a prototype
+q: In Scrum, what is the name of the list of work items from which each sprint is taken?
+= product backlog
+= backlog
+tier: exam
+
+i: Agile: merits and drawbacks :: Merits: copes with changing requirements, working software arrives early, regular feedback. Drawbacks: little documentation, cost and finish date are hard to predict, and it needs the client's time throughout.
+d: vs Merits | adapts to change | early working software | regular feedback || Drawbacks | little documentation | cost hard to predict | client must be available
+w: Give two drawbacks of using an agile methodology.
+tier: exam
+marks: 2
++ Little documentation produced {documentation | document*}
++ Hard to predict final cost or delivery date as scope can change {cost | date | predict* | scope | deadline* | time}
++ Needs regular client involvement/availability {client* | customer* | involve* | available | availab*}
+model: Little documentation is produced, the final cost and delivery date are hard to predict because the scope keeps changing, and the client has to be available throughout.
 
 i: Extreme programming (XP) :: XP is an agile method focused on code quality. Pair programming: two programmers at one computer, one coding and one reviewing. Test-driven development: tests are written before the code.
 d: term XP | Pair programming | Tests written first | Short iterations | User stories
@@ -852,6 +1228,28 @@ w: Explain two features of extreme programming that help produce high-quality co
 marks: 2
 model: Pair programming means every line is reviewed by a second programmer as it's written, and test-driven development means tests are written first so code is constantly checked against them.
 
+i: User stories and refactoring :: XP writes requirements as short user stories. Programmers refactor code regularly: restructuring it to be cleaner, without changing what it does. Designs are kept simple and releases are small and frequent.
+d: list User stories | Refactoring | Simple design | Small frequent releases
+mc: What is refactoring in extreme programming?
+* Restructuring code to improve it without changing its behaviour
+- Adding new features to the code
+- Writing tests after the code
+- Documenting the code for the client
+q: In XP, what is the name given to a short description of a feature from the user's viewpoint?
+= user story
+= story
+tier: exam
+
+i: Extreme programming: merits and drawbacks :: Merits: high-quality code from testing and pair review, quick response to change, frequent working releases. Drawbacks: pair programming uses two people per task, a customer must be on hand, and it scales badly to big teams.
+d: vs Merits | high quality code | handles change | frequent releases || Drawbacks | pair programming costs | customer always needed | poor for big teams
+w: Give two drawbacks of extreme programming.
+tier: exam
+marks: 2
++ Pair programming means two people on one task, which is expensive {pair* | two | expensive | cost* | staff*}
++ A customer must be available throughout {customer* | client* | available | involve*}
++ Doesn't suit large or distributed teams / little documentation {large | big | team* | distributed | documentation}
+model: Pair programming uses two programmers for one task, which is costly, and it needs a customer representative available all the time. It also suits large or distributed teams poorly.
+
 i: The spiral model :: The spiral model suits large, high-risk projects. Each loop: set objectives, identify and resolve risks (often with prototypes), develop and test, plan the next loop.
 d: cycle Objectives | Risks :: prototypes | Develop and test | Plan next loop
 mc: The spiral model is best suited to…
@@ -865,6 +1263,15 @@ d: vs Good | risks dealt with early | large projects || Bad | needs risk experts
 w: Why is the spiral model not suitable for small, low-risk projects?
 + Risk analysis is costly / needs expertise / overhead not worth it {cost* | expens* | expert* | overhead | time consuming | not worth | unnecessary}
 model: The cost and time spent on repeated risk analysis (and the expertise needed) isn't worthwhile when the project is small and low-risk.
+
+w: Describe what happens in one loop of the spiral model.
+tier: exam
+marks: 4
++ Objectives for the loop are set {objective* | goals | aims}
++ Risks are identified and resolved, often with prototypes {risk* | prototype*}
++ The next part is developed and tested {develop* | test* | build | implement*}
++ The next loop is planned / reviewed with the client {plan* | next | review* | evaluat*}
+model: The objectives for the loop are set, the risks are identified and resolved (often using a prototype), that part of the system is developed and tested, and the next loop is planned.
 
 i: Rapid application development :: RAD builds prototypes quickly, gets user feedback and refines them until the client is happy, often within fixed time limits (timeboxing).
 d: cycle Build prototype | User feedback | Refine
@@ -881,6 +1288,19 @@ w: Explain why RAD might not be suitable for a safety-critical system such as ai
 + Safety-critical systems need thorough design/testing/documentation {test* | document* | design | thorough | rigor* | formal | reliab* | safe*}
 model: RAD prioritises building prototypes quickly, so the code may be less efficient and robust, whereas a safety-critical system needs thorough design, documentation and rigorous testing.
 
+i: RAD features :: RAD uses prototypes, timeboxed iterations, reusable components and close user involvement. Little time is spent on up-front planning, so users see and approve a working product quickly.
+d: list Prototypes | Timeboxing | Reusable components | Users heavily involved
+mc: Which feature is typical of rapid application development?
+* Timeboxed iterations with prototypes shown to users
+- Extensive up-front documentation
+- No user involvement until release
+- A risk analysis before every loop
+q: What term describes giving each RAD iteration a fixed, short time limit?
+= timeboxing
+= time boxing
+= timebox
+tier: exam
+
 i: Choosing a methodology :: Waterfall: fixed, clear requirements. Agile/XP: changing requirements and a client available for feedback. Spiral: large, high-risk projects. RAD: smaller projects where users can test prototypes.
 d: grid Situation ; Best choice | Fixed requirements ; Waterfall | Changing requirements ; Agile / XP | Big, high-risk ; Spiral | Small, UI-focused ; RAD
 mc: A start-up isn't sure exactly what features its app needs and can meet developers weekly. Best choice?
@@ -894,6 +1314,27 @@ mc: A government wants a huge, expensive system with significant risks of failur
 - Extreme programming with no documentation
 - Waterfall with no testing
 
+i: Methodologies compared :: Waterfall: fixed stages, inflexible. Agile: short sprints, little documentation. XP: pair programming and tests first, costly. Spiral: risk analysis loops, costly. RAD: quick prototypes, code quality may suffer.
+d: grid Method ; Key feature ; Weakness | Waterfall ; fixed stages ; inflexible | Agile ; short sprints ; little documentation | XP ; pair programming, TDD ; costly | Spiral ; risk loops ; costly, experts | RAD ; prototypes ; code quality
+mc: A game studio expects the market to change and has a client who can review builds every week. Best choice?
+* Agile / extreme programming
+- Waterfall
+- Spiral
+- No methodology
+tier: exam
+mc: A bank builds a vast, expensive system using unproven technology. Which model suits best?
+* Spiral
+- Waterfall
+- Rapid application development
+- Pair programming alone
+tier: stretch
+w: A small charity wants a simple website quickly and its staff can test versions every few days. Justify RAD.
+tier: exam
+marks: 2
++ Prototypes can be built and shown to staff quickly {prototype* | quick* | rapid* | fast | early}
++ Staff feedback is used to refine it until they are happy {feedback* | refine* | improv* | involve*}
+model: RAD builds prototypes quickly, and because the staff can test versions every few days their feedback can be used to refine the site until they are happy with it.
+
 i: Algorithms and trace tables :: An algorithm is a sequence of steps that solves a problem. Write them in pseudocode or flowcharts; trace them with a trace table, recording each variable as it changes.
 d: grid Line ; i ; x | start ; – ; 1 | loop 1 ; 1 ; 2 | loop 2 ; 2 ; 4 | loop 3 ; 3 ; 8
 q: Trace this: x = 1\nfor i = 1 to 3\n   x = x * 2\nnext i\nprint(x)\nWhat is printed?
@@ -902,6 +1343,119 @@ x: x doubles three times: 2, 4, 8.
 q: What does this print?\na = 10\nb = 3\nprint(a MOD b + a DIV b)
 = 4
 x: 10 MOD 3 = 1 and 10 DIV 3 = 3, so 1 + 3 = 4.
+
+i: OCR pseudocode: basics :: Assign with =; compare with ==. for i = 0 to 7 ... next i runs 8 times. while ... endwhile tests first; do ... until tests last. if/elseif/else/endif and switch/case select. // starts a comment.
+d: code for i = 0 to 2\n   print(i)\nnext i @ 1 2 3 1 2 3
+q: How many times does for i = 0 to 7 ... next i run its loop body?
+= 8
+x: i takes the values 0, 1, ... 7 inclusive, which is 8 values.
+mc: Which OCR pseudocode loop always runs its body at least once?
+* do ... until
+- while ... endwhile
+- for ... next
+- if ... endif
+mc: In OCR pseudocode, what does the expression x == 5 do?
+* Compares x with 5 and gives true or false
+- Assigns 5 to x
+- Adds 5 to x
+- Checks that x is not 5
+tier: core
+
+i: Pseudocode: strings, arrays and subroutines :: Strings and arrays are 0-based. s.length gives the length; s.subString(start, count) gives count characters from start. A function returns a value; a procedure doesn't. A global variable is declared with global.
+d: code someText = "Computer Science"\nprint(someText.length)\nprint(someText.subString(3,3)) @ 1 2 3
+q: someText = "Computer Science". What is printed by print(someText.subString(0,3))?
+= Com
+q: someText = "Computer Science". What is printed by print(someText.length)? (spaces count)
+= 16
+tier: exam
+mc: In OCR pseudocode, which keyword makes a variable in the main program global?
+* global
+- public
+- static
+- shared
+
+i: Passing parameters :: By value passes a copy, so the subroutine cannot change the original variable. By reference passes the variable itself, so changes made in the subroutine change the original. Unless stated, parameters are by value.
+d: vs byVal | copy passed | original unchanged || byRef | variable itself passed | original changed
+q: procedure double(n:byRef)\n   n = n * 2\nendprocedure\nx = 5\ndouble(x)\nprint(x)\nWhat is printed?
+= 10
+tier: exam
+q: procedure double(n:byVal)\n   n = n * 2\nendprocedure\nx = 5\ndouble(x)\nprint(x)\nWhat is printed?
+= 5
+tier: exam
+x: A copy of x is doubled; the original x is unchanged.
+
+i: Flowchart symbols :: Flowcharts use an oval for start/stop, a rectangle for a process, a diamond for a decision with yes/no exits, and a parallelogram for input/output. Arrows show the flow.
+d: grid Symbol ; Meaning | Oval ; start / stop | Rectangle ; process | Diamond ; decision | Parallelogram ; input / output
+mc: Which flowchart symbol represents a decision?
+* Diamond
+- Rectangle
+- Oval
+- Parallelogram
+
+i: Worked trace: digit sum :: Tracing the digit-sum loop for n = 253: total goes 3, 8, 10 as n goes 25, 2, 0. It prints 10.
+d: code n = 253\ntotal = 0\nwhile n > 0\n   total = total + n MOD 10\n   n = n DIV 10\nendwhile\nprint(total) @ 1 2 3 4 5 3 4 5 3 4 5 3 7
+q: n = 4718\ntotal = 0\nwhile n > 0\n   total = total + n MOD 10\n   n = n DIV 10\nendwhile\nprint(total)\nWhat is printed?
+= 20
+tier: exam
+x: 8, then 1, 7, 4: 8+1+7+4 = 20.
+q: How many times does the loop body run for n = 4718?
+= 4
+tier: exam
+
+i: Worked trace: highest common factor :: With a = 48 and b = 18, the loop gives (a, b) = (18, 12), (12, 6), (6, 0) and prints 6, the highest common factor. Each pass sets a to old b, and b to a MOD b.
+d: code a = 48\nb = 18\nwhile b != 0\n   t = b\n   b = a MOD b\n   a = t\nendwhile\nprint(a) @ 1 2 3 4 5 6 3 4 5 6 3 4 5 6 3 8
+q: a = 36\nb = 24\nwhile b != 0\n   t = b\n   b = a MOD b\n   a = t\nendwhile\nprint(a)\nWhat is printed?
+= 12
+tier: exam
+x: (36,24) -> (24,12) -> (12,0), so 12 is printed.
+q: In the trace with a = 48 and b = 18, how many times does the loop body run?
+= 3
+tier: exam
+
+i: Worked trace: arrays and selection :: This loop finds the largest value in an array. max starts as nums[0], and is updated whenever a larger element is found. For 4, 7, 2, 9, 5 it prints 9.
+d: code max = nums[0]\nfor i = 1 to 4\n   if nums[i] > max then\n      max = nums[i]\n   endif\nnext i\nprint(max) @ 1 2 3 4 5 6 7
+q: nums holds 3, 8, 5, 12, 9 (indexes 0 to 4). How many times is max assigned in the loop above, counting the initial assignment max = nums[0]?
+= 3
+tier: exam
+x: max becomes 3 initially, then 8, then 12. The values 5 and 9 aren't larger than the current max.
+q: What is printed for nums holding 3, 8, 5, 12, 9?
+= 12
+
+i: Worked trace: do ... until :: A do ... until loop tests at the end, so it runs at least once. With x = 1 and x = x * 3, x becomes 3, 9, 27, 81; it stops when x > 50 and prints 81.
+d: code x = 1\ndo\n   x = x * 3\nuntil x > 50\nprint(x) @ 1 2 3 4 2 3 4 2 3 4 2 3 4 5
+q: x = 2\ndo\n   x = x * 2\nuntil x > 30\nprint(x)\nWhat is printed?
+= 32
+tier: exam
+x: x goes 4, 8, 16, 32. The loop stops once x > 30.
+q: x = 100\ndo\n   x = x + 1\nuntil x > 5\nprint(x)\nWhat is printed?
+= 101
+tier: stretch
+x: The body runs once before the test, giving 101, and 101 > 5 so it stops. A while loop would not have run at all.
+
+i: Worked trace: nested loops :: In nested loops the inner loop runs completely for every pass of the outer loop. If the inner loop runs i times for each i from 1 to 3, the body runs 1 + 2 + 3 = 6 times.
+d: code count = 0\nfor i = 1 to 3\n   for j = 1 to i\n      count = count + 1\n   next j\nnext i\nprint(count) @ 1 2 3 4 5 6 2 3 4 5 6 7
+q: count = 0\nfor i = 1 to 4\n   for j = 1 to i\n      count = count + 1\n   next j\nnext i\nprint(count)\nWhat is printed?
+= 10
+tier: stretch
+x: 1 + 2 + 3 + 4 = 10.
+
+i: Worked trace: string handling :: Loops can build strings. Adding each next character to the front of a result reverses a word: "LEVEL" built this way stays "LEVEL" because it is a palindrome.
+d: code word = "STACK"\nresult = ""\nfor i = 0 to word.length - 1\n   result = word.subString(i,1) + result\nnext i\nprint(result) @ 1 2 3 4 3 4 3 4 5 6
+q: word = "STACK"\nresult = ""\nfor i = 0 to word.length - 1\n   result = word.subString(i,1) + result\nnext i\nprint(result)\nWhat is printed?
+= KCATS
+tier: exam
+x: Each character is added to the front, so the order is reversed.
+
+i: Writing algorithms :: To write an algorithm: identify the inputs, processes and outputs; choose sequence, selection and iteration; write it in pseudocode; then trace it with test data, including boundary and erroneous values.
+d: flow Inputs, processes, outputs | Choose structures | Write pseudocode | Trace with test data
+w: Write an algorithm in pseudocode that repeatedly inputs numbers until 0 is entered, then outputs their total.
+tier: exam
+marks: 4
++ total initialised to 0 {total = 0 | total=0 | = 0 | initialis* | zero}
++ A loop that repeats until/while the input is 0 {while* | until | loop | repeat*}
++ Each number input is added to the total (and 0 is not needed) {total = total | +  | add* | input*}
++ The total is output after the loop {print* | output* | display*}
+model: total = 0\nnum = int(input("Enter a number"))\nwhile num != 0\n   total = total + num\n   num = int(input("Enter a number"))\nendwhile\nprint(total)
 
 == 1.2.4 Types of programming language
 >> Paradigms, procedural, assembly and LMC, addressing modes, object-oriented
