@@ -626,7 +626,7 @@ tier: stretch
 
 i: Overriding and polymorphism :: A subclass can override an inherited method by defining one with the same name. When the method is called, the version belonging to the object's own class runs. This is polymorphism.
 d: vs Pet.speak() | prints "..." | inherited by Cat || Dog.speak() | prints "Woof" | overrides Pet's
-q: Pet.speak prints "..." and Dog overrides it to print "Woof". Cat inherits Pet and does not override it. What is printed by the code? (no spaces)\nanimals = [new Dog(), new Cat()]\nfor each a in animals: a.speak()
+q: Pet.speak prints "..." and Dog overrides it to print "Woof". Cat inherits Pet and does not override it. What is printed by the code? (no spaces)\nd = new Dog()\nc = new Cat()\nd.speak()\nc.speak()
 tier: exam
 = Woof...
 x: The Dog's own speak runs first, then Cat uses the inherited Pet version.
@@ -951,6 +951,15 @@ mc: Which search should be used on a small, unsorted list?
 - A*
 - Dijkstra's algorithm
 
+i: Measuring efficiency :: Efficiency is measured by counting basic operations (comparisons, assignments) as a function of n, not by timing a run, because run time depends on the hardware and the data. Big O describes this growth.
+d: vs Counting steps | hardware independent | gives Big O || Timing a run | depends on the computer | varies with load
+mc: Why is counting steps a better measure of efficiency than timing a program?
+tier: exam
+* It does not depend on the speed of the computer or its other workload
+- It is more accurate for small inputs
+- Computers cannot measure time
+- It gives the exact run time in seconds
+
 i: Time and space complexity :: Time complexity measures how the number of steps grows with input size n. Space complexity measures how the extra memory needed grows with n. An algorithm that is quicker may use more memory, and the reverse.
 d: vs Time complexity | steps against n | e.g. merge sort O(n log n) || Space complexity | extra memory against n | e.g. merge sort O(n)
 mc: Merge sort is faster than bubble sort for large lists but needs extra memory. This is a trade-off between…
@@ -1086,6 +1095,43 @@ mc: Which sort has O(n log n) time in the worst case?
 - Quick sort
 - Bubble sort
 - Insertion sort
+
+i: Space complexity of the standard algorithms :: Bubble and insertion sort need O(1) extra space. Merge sort needs O(n) extra space. Quick sort needs little extra space except the recursion stack (O(log n) on average). Linear and binary search need O(1) if iterative.
+d: grid Algorithm ; Extra space | Bubble, insertion ; O(1) | Merge sort ; O(n) | Quick sort ; O(log n) stack | Binary search ; O(1)
+mc: Which sort needs O(n) extra memory?
+* Merge sort
+- Bubble sort
+- Insertion sort
+- Linear search
+q: What is the space complexity of an iterative binary search? (Big O)
+tier: exam
+= O(1)
+= 1
+= constant
+mc: A recursive routine goes n calls deep before it reaches its base case. What is its space complexity for the stack?
+tier: stretch
+* O(n)
+- O(1)
+- O(log n)
+- O(n²)
+
+i: Complexity of data structure operations :: Stack push/pop and queue enqueue/dequeue are O(1). Array access is O(1). Linked list search is O(n) but insertion at a known position is O(1). Binary search tree search is O(log n) if balanced, O(n) if it is a chain.
+d: grid Operation ; Big O | Push or pop ; O(1) | Linked list search ; O(n) | Array access by index ; O(1) | BST search, balanced ; O(log n)
+mc: What is the time complexity of searching a linked list of n items?
+* O(n)
+- O(1)
+- O(log n)
+- O(n²)
+mc: What is the worst-case complexity of searching a binary search tree that has degenerated into a chain?
+tier: exam
+* O(n)
+- O(log n)
+- O(1)
+- O(n log n)
+q: Is access to the 1000th element of an array O(1) or O(n)?
+= O(1)
+= 1
+= constant
 
 i: Linear search :: Linear search checks each item in turn until it finds the target or reaches the end. It works on unsorted data and is O(n).
 d: grid 7 ; 2 ; 9 ; 4 ; 6 | ✗ ; ✗ ; ✗ ; ✓ ; –
@@ -1389,6 +1435,23 @@ mc: When does quick sort perform worst?
 - When the list has an even number of items
 - When the pivot is the median
 
+i: Merge sort in pseudocode :: Merge sort is recursive: if the list has one item return it; otherwise split in half, merge sort each half, then merge the two sorted halves. The depth of recursion is log₂ n and each level does n work.
+d: code function mergeSort(list)\n    if list.length <= 1 then\n        return list\n    endif\n    mid = list.length DIV 2\n    left = mergeSort(first half)\n    right = mergeSort(second half)\n    return merge(left, right)\nendfunction
+mc: In a recursive merge sort, what is the base case?
+* A list with one item (or none)
+- A list with two items
+- A list that is already sorted
+- A list of even length
+q: A merge sort of 16 items splits to single items. How many levels of splitting? 
+tier: exam
+= 4
+mc: Why is merge sort O(n log n)?
+tier: stretch
+* There are log n levels of splitting and merging, and each level processes n items
+- Each item is compared with every other item
+- It swaps adjacent items n times
+- It halves the list only once
+
 i: Stack and queue algorithms :: Push and pop check whether the stack is full or empty, then update the top pointer. Enqueue and dequeue check full/empty, update front or rear, and wrap round with MOD in a circular queue.
 d: code procedure enqueue(item)\n    if size == max then\n        print("Queue full")\n    else\n        rear = (rear + 1) MOD max\n        q[rear] = item\n        size = size + 1\n    endif\nendprocedure
 mc: What must be checked before dequeuing from a queue?
@@ -1399,7 +1462,20 @@ mc: What must be checked before dequeuing from a queue?
 q: A circular queue has 5 slots (indexes 0–4). The rear pointer is 4. Using rear = (rear + 1) MOD 5, what is the new rear pointer after an enqueue?
 = 0
 
-i: Stack push, pop and peek :: A stack is LIFO with a top pointer. Push: if not full, add 1 to top, store the item. Pop: if not empty, return the item at top and subtract 1. Peek returns the top item without removing it. All are O(1).
+i: Uses of stacks and queues :: Stacks (LIFO) hold the call stack, undo history, and the backtracking and depth-first search state. Queues (FIFO) hold print jobs, keyboard buffers and breadth-first search state.
+d: vs Stack | call stack | undo | depth-first || Queue | print queue | keyboard buffer | breadth-first
+mc: Which structure is used for a printer's waiting jobs?
+* A queue
+- A stack
+- A binary tree
+- A hash table
+mc: Which structure holds the history for an editor's undo feature, so the most recent action is undone first?
+* A stack
+- A queue
+- A linked list with a free list
+- A graph
+
+i: Stack push, pop and peek :: A stack is LIFO with a top pointer. Push: if not full, add 1 to top and store the item. Pop: if not empty, return the top item and subtract 1. Peek reads the top item. All are O(1).
 d: code procedure push(item)\n    if top == max - 1 then\n        print("Stack full")\n    else\n        top = top + 1\n        s[top] = item\n    endif\nendprocedure
 q: What is the top item after this sequence on an empty stack? push(4), push(7), pop(), push(2)
 = 2
@@ -1492,9 +1568,9 @@ tier: exam
 = 3
 x: Cat's next is 2 (Dev); Ben's next becomes 3 (Cat).
 
-i: Binary search tree: adding and searching :: In a binary search tree, each node's left subtree holds smaller values, right subtree larger. To add or find, start at the root: go left if smaller, right if larger, until the item is found or an empty place is reached.
+i: Binary search tree: adding and searching :: In a binary search tree, left subtrees hold smaller values and right subtrees larger. To add or find, start at the root: go left if smaller, right if larger, until found or an empty place is reached.
 d: tree 50 :: root | 30 :: smaller, left | 70 :: larger, right
-q: Items 50, 30, 70, 20, 40, 60, 80 are added in that order to an empty binary search tree. What is the right child of 70, with the larger value? (the child with the larger value)
+q: Items 50, 30, 70, 20, 40, 60, 80 are added in that order to an empty binary search tree. What is the right child of 70?
 = 80
 q: Items 8, 3, 10, 1, 6, 14, 4 are added in that order. Which node is the right child of 3?
 tier: exam
@@ -1670,7 +1746,7 @@ w: Explain why A* is often faster than Dijkstra's algorithm for finding a route 
 marks: 2
 model: A* adds a heuristic estimate of the remaining distance to the goal, so it explores the most promising nodes first, heading towards the goal and visiting fewer nodes than Dijkstra's, which spreads out in all directions.
 
-i: A*: tracing f = g + h :: Pick the node with the lowest f = g + h from the open list. Neighbours are updated like Dijkstra's. A visited node goes to the closed list. Stop when the goal is chosen. With h = 0 it becomes Dijkstra's.
+i: A*: tracing f = g + h :: Pick the open node with the lowest f = g + h. Neighbours are updated like Dijkstra's. Stop when the goal is chosen. With h = 0 for every node, A* behaves like Dijkstra's.
 d: grid Node ; g ; h ; f | A ; 0 ; 7 ; 7 | C ; 2 ; 5 ; 7 | B ; 3 ; 6 ; 9 | D ; 8 ; 2 ; 10 | E ; 10 ; 0 ; 10
 q: Using the same graph (A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2) with h: A 7, B 6, C 5, D 2, E 0. What is f for A at the start (g = 0)?
 = 7
@@ -1697,13 +1773,14 @@ tier: stretch
 - run slower than Dijkstra's but still find the shortest path
 - find the shortest path in every case
 - never stop
-q: Straight-line distance is often used as the heuristic for a road map. Why is it admissible, never overestimating? (type the one word: shortest)
+mc: Straight-line distance is a good heuristic for a road map because it never overestimates. Why?
 tier: stretch
-= shortest
-= the shortest
-x: No road route can be shorter than the straight line, so the estimate never exceeds the true distance.
+* No road route can be shorter than the straight line
+- Roads are always straight
+- It is the same as g
+- It is calculated by Dijkstra's algorithm
 
-i: Open and closed lists in A* :: A* keeps an open list of nodes found but not yet explored, and a closed list of nodes already explored. It always takes the lowest-f node from the open list. A cheaper route to a node updates its g and f.
+i: Open and closed lists in A* :: A* keeps an open list of nodes found but not yet explored, and a closed list of those already explored. It always takes the lowest-f open node. A cheaper route to a node updates its g and f.
 d: flow Open list :: found, not explored | Take lowest f | Neighbours :: update g, f | Closed list :: explored
 mc: In A*, where is a node stored when it has been discovered but not yet explored?
 * The open list
@@ -1716,7 +1793,7 @@ mc: Which node does A* explore next?
 - The node with the lowest g only
 - The most recently added node
 
-i: Comparing algorithms for a task :: For each task choose using the data and the resources. Unsorted data: linear search. Sorted array: binary search. Shortest path with no goal in mind: Dijkstra. One goal and a good estimate: A*. Order by a stack of tasks: use a queue or stack.
+i: Comparing algorithms for a task :: Choose by the data and resources. Unsorted data: linear search. Sorted array: binary search. Shortest paths to all nodes: Dijkstra's. One goal and a good heuristic: A*.
 d: grid Task ; Algorithm | Unsorted lookup ; linear search | Sorted lookup ; binary search | Route to a goal ; A* | Distances to all ; Dijkstra
 mc: A satnav needs a route from one town to a single destination, with straight-line distances known. Which algorithm is most efficient?
 tier: exam

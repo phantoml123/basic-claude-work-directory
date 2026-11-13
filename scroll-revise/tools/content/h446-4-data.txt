@@ -1270,9 +1270,34 @@ mc: A ⊻ B is true when…
 - Neither A nor B is true
 - At least one of A and B is false
 
+q: What is the value of A ∨ ¬B when A = 0 and B = 0?
+= 1
+x: ¬B = 1, and 0 ∨ 1 = 1.
+q: What is the value of (A ⊻ B) ∧ C when A = 1, B = 1 and C = 1?
+= 0
+tier: exam
+x: A ⊻ B = 0 (the inputs are the same), so the whole is 0.
+mc: Which of these is another accepted way to write A ∧ B in OCR's notation?
+* A.B or A AND B
+- A + B
+- A ⊻ B
+- ¬A
 i: Writing Boolean expressions :: Problems can be written as expressions. "The alarm sounds if the door is open and the system is armed, or the panic button is pressed" is (D ∧ S) ∨ P.
 d: eq (D ∧ S) ∨ P | D :: door open | S :: system armed | P :: panic button
 
+mc: A guard door sensor G, a start button S and an emergency stop E control a press. The press runs if the guard is closed and the start button is pressed, and the emergency stop is not pressed. Which expression is it?
+* G ∧ S ∧ ¬E
+- G ∨ S ∨ ¬E
+- (G ∨ S) ∧ E
+- ¬G ∧ S ∧ E
+tier: exam
+mc: A light comes on if the switch is on and either it's dark or the override is pressed. With switch S, dark D and override O, which expression is it?
+* S ∧ (D ∨ O)
+- (S ∧ D) ∨ O
+- S ∨ (D ∧ O)
+- S ∧ D ∧ O
+tier: exam
+x: Without brackets, (S ∧ D) ∨ O would turn the light on whenever the override is pressed, even with the switch off.
 i: Logic gates :: AND outputs 1 only if both inputs are 1. OR outputs 1 if at least one input is 1. NOT inverts its input. XOR outputs 1 if the inputs are different.
 img: logic_gates.gif
 mc: Which gate outputs 1 only when its two inputs are different?
@@ -1281,11 +1306,51 @@ mc: Which gate outputs 1 only when its two inputs are different?
 - OR
 - NOT
 
+i: NAND and NOR :: NAND is NOT AND: output 0 only when both inputs are 1. NOR is NOT OR: output 1 only when both inputs are 0. Either one can build every other gate, so each is called a universal gate.
+d: grid A ; B ; NAND ; NOR | 0 ; 0 ; 1 ; 1 | 0 ; 1 ; 1 ; 0 | 1 ; 0 ; 1 ; 0 | 1 ; 1 ; 0 ; 0
+q: What is the output of a NOR gate when both inputs are 0?
+= 1
+mc: A NAND gate has both its inputs joined together. It now behaves as a…
+* NOT gate
+- AND gate
+- OR gate
+- XOR gate
+tier: stretch
+x: Both inputs equal A: ¬(A ∧ A) = ¬A.
+i: Reading circuit diagrams :: To write an expression from a logic circuit, work from the inputs to the output, naming the output of each gate. To draw a circuit from an expression, make each operator a gate, working from the innermost brackets outwards.
+d: flow A, ¬B :: NOT gate on B | A ∧ ¬B :: AND gate | (A ∧ ¬B) ∨ C :: OR gate with C | Output Q
+mc: An AND gate takes A and the output of a NOT gate on B. Its output goes into an OR gate with C. What is the output?
+* (A ∧ ¬B) ∨ C
+- A ∧ (¬B ∨ C)
+- ¬(A ∧ B) ∨ C
+- (A ∨ ¬B) ∧ C
+tier: exam
+q: How many gates (AND, OR, NOT) are needed to draw (A ∧ ¬B) ∨ C?
+= 3
+tier: exam
+x: One NOT, one AND, one OR.
 i: Truth tables :: A truth table lists every combination of inputs with the output; n inputs give 2ⁿ rows. You can draw a circuit from an expression, and write the expression from a circuit.
 d: grid A ; B ; A ∧ B ; A ∨ B ; A ⊻ B | 0 ; 0 ; 0 ; 0 ; 0 | 0 ; 1 ; 0 ; 1 ; 1 | 1 ; 0 ; 0 ; 1 ; 1 | 1 ; 1 ; 1 ; 1 ; 0
 q: How many rows does a truth table with 3 inputs have?
 = 8
 
+q: How many rows are in a truth table with 4 inputs?
+= 16
+q: A truth table for (A ∧ ¬B) ∨ C has 8 rows. In how many rows is the output 1?
+= 5
+tier: exam
+x: It is 1 when C = 1 (4 rows) or when A = 1, B = 0, C = 0 (1 more row).
+q: A truth table for ¬(A ∧ B ∧ C) has 8 rows. In how many rows is the output 1?
+= 7
+tier: exam
+x: It is 0 only when A, B and C are all 1.
+i: Working out truth tables :: For an expression, add a column for each part (e.g. ¬B, then A ∧ ¬B) and fill them one at a time. List the input rows in binary counting order so none is missed. Equivalent expressions have identical final columns.
+d: grid A ; B ; ¬B ; A ∧ ¬B | 0 ; 0 ; 1 ; 0 | 0 ; 1 ; 0 ; 0 | 1 ; 0 ; 1 ; 1 | 1 ; 1 ; 0 ; 0
+mc: How can you show two Boolean expressions are equivalent using truth tables?
+* Their output columns match for every row of inputs
+- They have the same number of gates
+- They use the same variables
+- They are both 1 in the first row
 i: De Morgan's laws :: ¬(A ∧ B) ≡ ¬A ∨ ¬B and ¬(A ∨ B) ≡ ¬A ∧ ¬B. "Break the line, change the sign."
 d: grid Before ; After | ¬(A ∧ B) ; ¬A ∨ ¬B | ¬(A ∨ B) ; ¬A ∧ ¬B
 mc: Using De Morgan's law, ¬(A ∨ B) is equivalent to…
@@ -1294,6 +1359,24 @@ mc: Using De Morgan's law, ¬(A ∨ B) is equivalent to…
 - A ∧ B
 - ¬A ∨ B
 
+i: Applying De Morgan's laws :: To negate a bracket, negate each term and swap ∧ with ∨. Then remove double negatives. For example ¬(A ∧ ¬B) ≡ ¬A ∨ ¬¬B ≡ ¬A ∨ B.
+d: flow ¬(A ∧ ¬B) | Negate each term, swap ∧ for ∨ :: ¬A ∨ ¬¬B | Double negation :: ¬A ∨ B
+mc: Which is ¬(A ∧ ¬B) simplified?
+* ¬A ∨ B
+- ¬A ∧ B
+- A ∨ ¬B
+- A ∧ ¬B
+tier: exam
+mc: Which expression is equivalent to ¬(¬A ∨ B)?
+* A ∧ ¬B
+- ¬A ∧ B
+- A ∨ ¬B
+- ¬A ∧ ¬B
+tier: exam
+x: Negate each term: ¬¬A ∧ ¬B, so A ∧ ¬B.
+q: ¬(A ∨ B) is equivalent to ¬A ∧ ¬B. When A = 0 and B = 1, what is the value of both?
+= 0
+tier: exam
 i: Distribution, association, commutation :: Distribution: A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C). Association: (A ∧ B) ∧ C ≡ A ∧ (B ∧ C). Commutation: A ∧ B ≡ B ∧ A. The same work with ∨.
 d: grid Law ; Example | Distribution ; A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C) | Association ; (A ∧ B) ∧ C ≡ A ∧ (B ∧ C) | Commutation ; A ∧ B ≡ B ∧ A
 mc: Which law says A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)?
@@ -1302,6 +1385,14 @@ mc: Which law says A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)?
 - Commutation
 - De Morgan's
 
+i: Distribution of OR :: Distribution also works for OR over AND: A ∨ (B ∧ C) ≡ (A ∨ B) ∧ (A ∨ C). Unlike in arithmetic, both distributions are valid. Use it to expand brackets and spot terms that cancel.
+d: grid Form ; Result | A ∧ (B ∨ C) ; (A ∧ B) ∨ (A ∧ C) | A ∨ (B ∧ C) ; (A ∨ B) ∧ (A ∨ C)
+mc: Which is A ∨ (B ∧ C) when expanded by distribution?
+* (A ∨ B) ∧ (A ∨ C)
+- (A ∨ B) ∨ (A ∨ C)
+- (A ∧ B) ∨ (A ∧ C)
+- A ∧ B ∧ C
+tier: exam
 i: Useful simplifications :: Double negation: ¬¬A ≡ A. Also A ∧ ¬A = 0, A ∨ ¬A = 1, and absorption: A ∨ (A ∧ B) ≡ A.
 d: grid Expression ; Simplifies to | ¬¬A ; A | A ∧ ¬A ; 0 | A ∨ ¬A ; 1 | A ∨ (A ∧ B) ; A
 mc: Simplify A ∨ (A ∧ B).
@@ -1315,6 +1406,59 @@ mc: Simplify ¬¬A ∧ (B ∨ ¬B).
 - 0
 - 1
 
+i: Identity, null and idempotent laws :: A ∧ 1 ≡ A, A ∨ 0 ≡ A, A ∧ 0 ≡ 0, A ∨ 1 ≡ 1. Idempotent: A ∧ A ≡ A and A ∨ A ≡ A.
+d: grid Law ; AND form ; OR form | Identity ; A ∧ 1 = A ; A ∨ 0 = A | Null ; A ∧ 0 = 0 ; A ∨ 1 = 1 | Idempotent ; A ∧ A = A ; A ∨ A = A | Complement ; A ∧ ¬A = 0 ; A ∨ ¬A = 1
+mc: Simplify (A ∧ B) ∨ (A ∧ ¬B).
+* A
+- B
+- A ∧ B
+- 1
+tier: exam
+x: Distribute: A ∧ (B ∨ ¬B) = A ∧ 1 = A.
+mc: Simplify (A ∨ B) ∧ (A ∨ ¬B).
+* A
+- B
+- 0
+- A ∨ B
+tier: exam
+x: Distribute: A ∨ (B ∧ ¬B) = A ∨ 0 = A.
+mc: Simplify A ∨ (¬A ∧ B).
+* A ∨ B
+- A
+- A ∧ B
+- B
+tier: stretch
+x: Distribute: (A ∨ ¬A) ∧ (A ∨ B) = 1 ∧ (A ∨ B) = A ∨ B. A common trap is to say it simplifies to A.
+mc: Simplify A ∧ (A ∨ B).
+* A
+- A ∨ B
+- B
+- A ∧ B
+tier: exam
+x: Absorption: A ∧ (A ∨ B) ≡ A.
+i: Simplifying step by step :: Show each step with the law used. Example: ¬(¬A ∨ B) ∧ (A ∨ C): De Morgan gives (A ∧ ¬B) ∧ (A ∨ C); absorption/association then gives A ∧ ¬B ∧ (A ∨ C) = A ∧ ¬B.
+d: flow ¬(¬A ∨ B) ∧ (A ∨ C) | De Morgan :: A ∧ ¬B ∧ (A ∨ C) | Absorb A ∧ (A ∨ C) :: A | A ∧ ¬B
+mc: Simplify ¬(¬A ∨ B) ∧ (A ∨ C).
+* A ∧ ¬B
+- ¬A ∧ B
+- A ∨ ¬B
+- A ∧ ¬B ∧ C
+tier: stretch
+w: Simplify (A ∧ B) ∨ (A ∧ ¬B) ∨ (¬A ∧ B), naming the laws used. Give the final expression.
+marks: 3
++ Distribution on the first two terms {distribut*}
++ B ∨ ¬B = 1 and A ∧ 1 = A (leaving A ∨ (¬A ∧ B)) {complement | B ∨ ¬B | identity | A ∧ 1 | = 1}
++ A ∨ (¬A ∧ B) = A ∨ B {A ∨ B | A or B | A + B}
+model: Distribution: A ∧ (B ∨ ¬B) = A ∧ 1 = A. Then A ∨ (¬A ∧ B) = (A ∨ ¬A) ∧ (A ∨ B) = A ∨ B. The answer is A ∨ B.
+tier: stretch
+i: XOR as an expression :: A ⊻ B ≡ (A ∧ ¬B) ∨ (¬A ∧ B): true when exactly one input is true. It is also ¬(A ≡ B), and equals (A ∨ B) ∧ ¬(A ∧ B).
+d: grid A ; B ; A ⊻ B | 0 ; 0 ; 0 | 0 ; 1 ; 1 | 1 ; 0 ; 1 | 1 ; 1 ; 0
+mc: Which expression is equivalent to A ⊻ B?
+* (A ∨ B) ∧ ¬(A ∧ B)
+- (A ∧ B) ∨ (¬A ∧ ¬B)
+- (A ∨ B) ∧ (A ∧ B)
+- ¬(A ∨ B)
+tier: exam
 i: Karnaugh maps :: A Karnaugh map is a grid of outputs whose rows and columns are labelled in Gray code (00, 01, 11, 10), so only one variable changes between neighbouring cells.
 img: kmap.gif
 mc: Why are Karnaugh map rows and columns ordered 00, 01, 11, 10?
@@ -1323,6 +1467,16 @@ mc: Why are Karnaugh map rows and columns ordered 00, 01, 11, 10?
 - To make the map symmetrical
 - So that groups can't wrap around
 
+i: Filling a Karnaugh map :: For 3 variables the map has 2 rows (A) and 4 columns (BC: 00, 01, 11, 10); for 4 variables it is 4 × 4 (AB down, CD across), all in Gray code. Put each truth-table output in its cell.
+d: grid A \ BC ; 00 ; 01 ; 11 ; 10 | 0 ; 0 ; 1 ; 1 ; 0 | 1 ; 0 ; 0 ; 1 ; 1
+q: How many cells does a Karnaugh map for 4 variables have?
+= 16
+mc: In a 3-variable map the columns are labelled BC = 00, 01, 11, 10. Which column is next to 00 on the left edge?
+* 10, because the edges wrap round
+- 11
+- 01 only
+- None, edges don't connect
+tier: exam
 i: Grouping in a Karnaugh map :: Group the 1s in rectangles of 1, 2, 4 or 8 cells, as large as possible; groups can wrap round edges and overlap. Each group's term keeps only the variables that don't change. OR the terms together.
 d: flow Group the 1s :: sizes 1, 2, 4, 8 | Keep variables that don't change | OR the terms
 mc: Which group sizes are allowed in a Karnaugh map?
@@ -1336,6 +1490,57 @@ w: Explain how a group in a Karnaugh map is turned into a term of the simplified
 marks: 2
 model: Look at which variables stay the same across every cell in the group. Those variables (negated if their value is 0) are ANDed together to make the term; variables that change within the group are dropped.
 
+i: Wrap-around and group size :: The left and right edges join, and so do the top and bottom, so the four corners of a 4-variable map form one group. A group of 2ᵏ cells removes k variables, leaving n − k.
+d: grid Group size ; Variables removed ; Term has (4 variables) | 1 ; 0 ; 4 | 2 ; 1 ; 3 | 4 ; 2 ; 2 | 8 ; 3 ; 1
+q: In a 4-variable Karnaugh map, a group of 8 cells gives a term with how many variables?
+= 1
+x: 8 = 2³, so 3 variables are removed from 4.
+q: In a 4-variable Karnaugh map, a group of 2 cells gives a term with how many variables?
+= 3
+tier: exam
+mc: In a 4-variable map (AB down, CD across, Gray code), the four corner cells are all 1. What is the simplified expression?
+* ¬B ∧ ¬D
+- ¬A ∧ ¬C
+- B ∧ D
+- ¬A ∧ ¬B ∧ ¬C ∧ ¬D
+tier: exam
+x: The corners are m0, m2, m8 and m10: B and D are 0 in all of them; A and C change.
+i: Worked 3-variable example :: 1s at ABC = 001, 011, 110, 111. Group 001 and 011 gives ¬A ∧ C (B changes). Group 110 and 111 gives A ∧ B (C changes). Q = (¬A ∧ C) ∨ (A ∧ B).
+d: grid A \ BC ; 00 ; 01 ; 11 ; 10 | 0 ; 0 ; 1 ; 1 ; 0 | 1 ; 0 ; 0 ; 1 ; 1
+mc: A map has 1s at ABC = 000 and 010 only. Which expression is it?
+* ¬A ∧ ¬C
+- ¬A ∧ ¬B
+- ¬B ∧ ¬C
+- ¬A ∧ B
+tier: exam
+x: The 1s are at the left and right ends of the top row, so they join by wrap-around. A and C are 0 in both, but B changes.
+mc: A function has 1s for ABC = 001, 011, 110 and 111. Which is its simplified expression?
+* (¬A ∧ C) ∨ (A ∧ B)
+- (A ∧ C) ∨ (¬A ∧ B)
+- C ∨ B
+- (¬A ∧ B) ∨ (A ∧ C)
+tier: exam
+q: In a 3-variable Karnaugh map every cell where C = 1 is a 1 and all other cells are 0. How many cells are in the one group?
+= 4
+tier: exam
+x: C = 1 in 4 of the 8 cells: 001, 011, 101, 111.
+i: Don't-care conditions :: Some input combinations never occur, so their output can be marked X ("don't care"). In a Karnaugh map an X may be counted as 1 if it makes a bigger group, and ignored otherwise.
+d: flow Impossible input :: output X | Treat X as 1 if it enlarges a group | Treat X as 0 otherwise | Simpler expression
+mc: A 3-variable map has 1s at 001, 011 and 101, and an X (don't care) at 111. What is the simplest expression?
+* C
+- ¬A ∧ C
+- ¬B ∧ C
+- (¬A ∧ C) ∨ (¬B ∧ C)
+tier: stretch
+x: With X = 1, the four cells with C = 1 form one group, so just C.
+w: Explain how a Karnaugh map is used to simplify a Boolean expression.
+marks: 4
++ Fill the map from the truth table/expression {fill* | draw* | truth table | plot*}
++ Group 1s in rectangles of 1, 2, 4, 8 / powers of two as large as possible {rectangle* | power* | 2, 4, 8 | large*}
++ Groups may overlap or wrap round the edges {wrap* | overlap* | edge*}
++ For each group keep variables that don't change; OR the terms together {don't change | unchanged | same | OR the terms | or together}
+model: Fill the map with the outputs from the truth table. Group the 1s in the largest possible rectangles of 1, 2, 4 or 8 cells; groups can overlap and wrap round the edges. For each group, keep the variables that do not change, and OR the terms of all the groups together.
+tier: exam
 i: D-type flip-flops :: A D-type flip-flop stores one bit. On the rising edge of the clock (0 to 1), output Q takes the value of D, and holds it until the next rising edge whatever D does.
 d: grid Clock ; D ; Q | rising edge ; 1 ; becomes 1 | steady ; 0 ; stays 1 | rising edge ; 0 ; becomes 0
 mc: When does the output Q of a D-type flip-flop change?
@@ -1344,6 +1549,18 @@ mc: When does the output Q of a D-type flip-flop change?
 - On every falling edge, Q becomes NOT D
 - Only when the power is turned on
 
+i: Flip-flop timing :: Q changes only when the clock rises from 0 to 1. At each rising edge Q becomes the current D; between edges, changes to D are ignored. A D-type flip-flop is therefore edge-triggered.
+d: grid Rising edge ; D just before ; Q after | 1 ; 1 ; 1 | 2 ; 0 ; 0 | 3 ; 1 ; 1 | 4 ; 1 ; 1
+q: A D-type flip-flop starts with Q = 0. At three rising edges D is 1, 0, 1. D then changes to 0 without a clock edge. What is Q?
+= 1
+tier: exam
+x: Q follows D only at a rising edge; the last edge was with D = 1, and the later change of D has no effect.
+mc: A D-type flip-flop is described as edge-triggered. What does this mean?
+* Its output only changes on a clock edge
+- It changes whenever D changes
+- It needs two inputs to hold data
+- It outputs the inverse of D
+tier: exam
 i: Uses of flip-flops :: Because a flip-flop holds its value between clock edges, it works as one bit of memory. Flip-flops build registers and memory, and are used as counters.
 d: tree Flip-flops | Registers | Memory | Counters
 w: Explain how a D-type flip-flop can be used as memory.
@@ -1352,6 +1569,15 @@ w: Explain how a D-type flip-flop can be used as memory.
 marks: 2
 model: It holds a single bit: on the rising edge of the clock Q takes the value of D, then keeps that value until the next rising edge however D changes, so it remembers it.
 
+q: How many D-type flip-flops are needed to store one byte?
+= 8
+tier: exam
+i: Divide-by-2 counter :: If a flip-flop's inverted output ¬Q is fed back to D, Q flips at every rising edge, so it toggles at half the clock frequency. Chaining such flip-flops makes a binary counter.
+d: flow Clock | D = ¬Q | Q toggles each rising edge | Output = clock ÷ 2
+q: A flip-flop has ¬Q fed back to D and a 1 kHz clock. What is the frequency of Q in Hz?
+= 500
+tier: stretch
+x: Q takes two clock cycles to complete one cycle.
 i: Half adders :: A half adder adds two bits: Sum = A ⊻ B (XOR) and Carry = A ∧ B (AND). It can't take a carry in.
 img: adders.gif
 mc: In a half adder, which gate produces the carry?
@@ -1360,6 +1586,20 @@ mc: In a half adder, which gate produces the carry?
 - OR
 - NOT
 
+q: What are the sum and carry outputs of a half adder with inputs 1 and 1? (sum then carry, e.g. 0,1)
+= 0,1
+= 0 1
+= 01
+x: 1 + 1 = 10 in binary: sum 0, carry 1.
+q: What are the sum and carry outputs of a half adder with inputs 1 and 0? (sum then carry)
+= 1,0
+= 1 0
+= 10
+mc: Which pair of gates builds a half adder?
+* XOR for the sum and AND for the carry
+- OR for the sum and AND for the carry
+- AND for the sum and XOR for the carry
+- XOR for the sum and OR for the carry
 i: Full adders :: A full adder adds A, B and a carry in, giving a sum and a carry out. It's built from two half adders and an OR gate. Full adders are chained to add multi-bit numbers.
 d: flow Bit 0 adder | carry → | Bit 1 adder | carry → | Bit 2 adder
 mc: Why is a full adder needed to add multi-bit numbers?
@@ -1371,3 +1611,37 @@ q: A full adder has inputs A = 1, B = 1, carry in = 1. What are the sum and carr
 = 1,1
 = 1 1
 = 11
+
+q: A full adder has inputs A = 1, B = 0 and carry in = 1. What are the sum and carry out? (sum then carry, e.g. 0,1)
+= 0,1
+= 0 1
+= 01
+tier: exam
+x: 1 + 0 + 1 = 10 in binary: sum 0, carry 1.
+q: A full adder has inputs A = 0, B = 0 and carry in = 1. What are the sum and carry out? (sum then carry)
+= 1,0
+= 1 0
+= 10
+i: Full adder logic :: Sum = A ⊻ B ⊻ Cin. Carry out = (A ∧ B) ∨ (Cin ∧ (A ⊻ B)). The first half adder adds A and B, the second adds its sum to Cin, and an OR gate combines the two carries.
+d: eq Cout = (A ∧ B) ∨ (Cin ∧ (A ⊻ B)) | Cout :: carry out | A ⊻ B ⊻ Cin :: is the sum | Cin :: carry in
+mc: In a full adder built from two half adders and an OR gate, what does the OR gate combine?
+* The carry outputs of the two half adders
+- The sum outputs of the two half adders
+- A and B
+- The carry in and the sum
+tier: exam
+i: Ripple-carry adder :: To add n-bit numbers, chain n adders: the carry out of each is the carry in of the next more significant one. The least significant column can use a half adder. Each carry must ripple through, which takes time.
+d: flow Bit 0 :: half adder | carry → | Bit 1 :: full adder | carry → | Bit 2 :: full adder | Carry out :: overflow?
+q: How many full adders are needed to add two 8-bit numbers (the lowest column uses a full adder too, with carry in 0)?
+= 8
+tier: exam
+mc: What is a disadvantage of a ripple-carry adder?
+* Each stage waits for the carry from the one before, so it is slow for many bits
+- It can't add negative numbers
+- It needs a different gate for every bit
+- It only adds 1-bit numbers
+tier: stretch
+q: A final carry out of the most significant full adder is 1 when adding two unsigned 8-bit numbers. What does it show?
+= overflow
+tier: stretch
+x: The sum needs 9 bits.
