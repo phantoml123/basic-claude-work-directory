@@ -1,0 +1,413 @@
+package com.scrollrevise.app.game
+
+import kotlin.math.PI
+import kotlin.math.sin
+
+/**
+ * A world's day: the sun's height above the horizon rises and falls over [cycleSeconds] (sped up).
+ * Below the horizon it's night and solar power stops.
+ */
+data class Light(val cycleSeconds: Double, val base: Double, val swing: Double) {
+    fun elevation(t: Double): Double = base + swing * sin(2 * PI * t / cycleSeconds)
+    fun azimuth(t: Double): Double = 360.0 * t / cycleSeconds
+    fun solarFactor(t: Double): Double = (elevation(t) / 6.0).coerceIn(0.0, 1.0)
+    fun isNight(t: Double) = elevation(t) < 0
+}
+
+/** How a world looks in 3D: its ground model, sky, and what hangs in its sky. */
+data class WorldLook(
+    val terrain: String,
+    val sky: String,
+    /** A big body in the sky (Earth from the Moon, Jupiter from Callisto), its size and how high it sits. */
+    val skyBody: String?,
+    val skyBodyScale: Double,
+    val sunScale: Double,
+    /** The ambient light's tint (sky above, ground below), for the shading. */
+    val ambientUp: FloatArray,
+    val ambientDown: FloatArray,
+    val sunColour: FloatArray,
+)
+
+/**
+ * Mercury's limit: everything the base uses turns into heat, and the Sun bakes every building by day.
+ * Radiators shed heat; once the base's heat store is full, everything slows down to what it can shed.
+ */
+data class HeatRules(
+    /** Heat per second the Sun pours into each tile of buildings at full sun. */
+    val sunPerTile: Double,
+    /** Heat the base sheds on its own, per second. */
+    val baseShed: Double,
+    /** Radiators shed this many times as much in the dark. */
+    val darkBoost: Double,
+    /** Heat the base soaks up before it overheats (Molten Salt Stores add more). */
+    val buffer: Double,
+    /** The slowest an overheated base runs. */
+    val minSpeed: Double,
+)
+
+/**
+ * Ceres's limit: [resources] left out in the open boil off into space, halving every [halfLifeSeconds],
+ * unless they're kept in Cryo Vaults.
+ */
+data class Sublimation(val resources: Set<Res>, val halfLifeSeconds: Double)
+
+/**
+ * Ceres's second limit: it sits in the asteroid belt, so every [everySeconds] a meteor shower lasting
+ * [showerSeconds] throws about [rocksPerShower] rocks at the base. A rock that gets through knocks a
+ * building out for [repairSeconds] (it's never destroyed); one that's shot down scatters [debrisMetal] metal.
+ */
+data class Impacts(
+    val everySeconds: Double,
+    val showerSeconds: Double,
+    val rocksPerShower: Double,
+    val repairSeconds: Double,
+    val debrisMetal: Double,
+) {
+    fun inShower(age: Double) = (age % everySeconds) >= everySeconds - showerSeconds
+
+    /** Seconds until the next shower starts (0 during one). */
+    fun untilShower(age: Double) = if (inShower(age)) 0.0 else everySeconds - showerSeconds - (age % everySeconds)
+
+    /** Seconds left of the shower going on now. */
+    fun showerLeft(age: Double) = if (inShower(age)) everySeconds - (age % everySeconds) else 0.0
+}
+
+/** Something that makes a world hard, and how to deal with it. */
+data class Limit(val name: String, val help: String)
+
+/**
+ * One world you can build on. Mercury, Mars and Ceres each take only their own subject's research
+ * ([subjects] has one entry), and everything there is paid for in it.
+ */
+data class WorldDef(
+    val id: String,
+    val name: String,
+    val tagline: String,
+    val description: String,
+    val subjects: Set<Research>,
+    /** How strong sunlight is compared with the Moon's (solar panels and concentrators). */
+    val sunlight: Double,
+    val light: Light,
+    /** Dust storms come round every [stormEvery] seconds and last [stormLength]; solar drops to [stormSolar]. */
+    val stormEvery: Double = 0.0,
+    val stormLength: Double = 0.0,
+    val stormSolar: Double = 1.0,
+    val buildings: List<String>,
+    val techs: List<Tech>,
+    val deposits: List<Deposit>,
+    /** The great project that completes the world. */
+    val capstone: String,
+    val startResources: Map<Res, Double>,
+    /**
+     * What a rocket must bring to found a base here, and the great project that must be finished
+     * first: the worlds open one at a time (Moon, Mercury, Mars, Ceres, Jupiter).
+     */
+    val foundCost: Map<Res, Double> = emptyMap(),
+    val foundNeeds: List<String> = emptyList(),
+    val look: WorldLook,
+    /** What makes this world hard (each subject world has its own), and how to deal with it. */
+    val limits: List<Limit> = emptyList(),
+    val heat: HeatRules? = null,
+    val sublimation: Sublimation? = null,
+    val impacts: Impacts? = null,
+) {
+    /** The research a building costs here: a one-subject world always uses its own. */
+    fun researchFor(type: BuildingType): Research? =
+        if (subjects.size == 1) subjects.first() else type.cost.research
+
+    fun costHere(c: Cost): Cost = if (subjects.size == 1 && c.research != null) c.copy(research = subjects.first()) else c
+
+    /** Storms run on the world's own clock ([age], seconds it has been running), not the time of day. */
+    fun inStorm(age: Double): Boolean = stormEvery > 0 && (age % stormEvery) >= stormEvery - stormLength
+
+    fun solarNow(dayTime: Double, age: Double): Double =
+        sunlight * light.solarFactor(dayTime) * (if (inStorm(age)) stormSolar else 1.0)
+}
+
+object Worlds {
+    private fun c(r: Research?, n: Int, vararg res: Pair<Res, Int>) =
+        Cost(r, Pace.scale(n.toDouble()), res.associate { it.first to it.second.toDouble() })
+
+    val MOON = WorldDef(
+        id = "moon", name = "The Moon", tagline = "Where it all starts: every subject",
+        description = "The rim of Shackleton crater by the south pole: near-constant sunlight on the rim, and ice in the " +
+            "dark crater below.",
+        subjects = Research.entries.toSet(),
+        sunlight = 1.0, light = Light(480.0, 9.0, 13.0),
+        buildings = listOf("lander", "drill", "solar", "smelter", "battery", "fission", "fusion", "ice_miner", "water_plant",
+            "storage", "drone_bay", "fuel_cell", "lab", "observatory", "concentrator", "fuel_refinery",
+            "launch_pad", "transmitter", "receiver", "mass_driver"),
+        techs = MoonData.techs, deposits = MoonData.deposits, capstone = "mass_driver",
+        startResources = mapOf(Res.REGOLITH to 40.0),
+        look = WorldLook("terrain", "sky", "earth", 4.0, 2.4,
+            floatArrayOf(0.42f, 0.47f, 0.62f), floatArrayOf(0.27f, 0.26f, 0.25f), floatArrayOf(1.0f, 0.96f, 0.9f)),
+    )
+
+    // ---- Mercury: Physics. Endless power, but heat is the limit. ----
+    private val S = Research.SPARKS
+    val MERCURY = WorldDef(
+        id = "mercury", name = "Mercury", tagline = "Physics: all the power you want, but nowhere to put the heat. Opens when the Moon's Mass Driver is done",
+        description = "The Sun looks three times bigger and solar panels make four and a half times as much. The trouble is " +
+            "heat: the Sun bakes the base by day, and every bit of power it uses ends up as heat too. Rich in metal; ice " +
+            "only in the polar craters.",
+        limits = listOf(Limit("Heat", "Everything the base uses turns into heat, and the Sun bakes every building by day. " +
+            "Radiator Fins shed it (twice as fast at night). When the base can't shed it fast enough, every building slows " +
+            "down. Power you beam to another world makes no heat here.")),
+        heat = HeatRules(sunPerTile = 0.5, baseShed = 5.0, darkBoost = 2.0, buffer = 500.0, minSpeed = 0.25),
+        subjects = setOf(S),
+        sunlight = 4.5, light = Light(960.0, 0.0, 30.0),
+        buildings = listOf("lander", "drill", "solar", "smelter", "battery", "thermal_storage", "radiator", "fission",
+            "water_plant", "storage", "drone_bay", "fuel_refinery", "launch_pad", "transmitter", "lab", "helios"),
+        techs = listOf(
+            Tech("me_solar", "Furnace Light", "Build Solar Arrays: they're four and a half times as strong here.", c(S, 10), unlocksBuilding = "solar"),
+            Tech("me_drill", "Drilling", "Build Regolith Drills.", c(S, 10), unlocksBuilding = "drill"),
+            Tech("me_radiator", "Radiators", "Build Radiator Fins, to shed the base's heat into space.", c(S, 15),
+                unlocksBuilding = "radiator"),
+            Tech("me_survey5", "Survey: 5 × 5", "Grow the base to a 5 × 5 grid.", c(S, 20), gridSize = 5),
+            Tech("me_smelt", "Iron Smelting", "Build Smelters.", c(S, 30), listOf("me_drill"), unlocksBuilding = "smelter"),
+            Tech("me_salt", "Molten Salt", "Build Molten Salt Stores: they soak up heat by day and keep the power on " +
+                "through the long night.", c(S, 40), listOf("me_solar", "me_radiator"), unlocksBuilding = "thermal_storage"),
+            Tech("me_pipes", "Heat Pipes", "Radiator Fins shed 50% more heat.", c(S, 70), listOf("me_radiator", "me_survey5"),
+                buildingBonus = "radiator" to 0.5),
+            Tech("me_shade", "Sunshades", "Reflective shades: the Sun heats the base 40% less.", c(S, 100), listOf("me_pipes"),
+                sunShade = 0.4),
+            Tech("me_battery", "Batteries", "Build Battery Banks.", c(S, 30), listOf("me_solar"), unlocksBuilding = "battery"),
+            Tech("me_drones", "Polar Drones", "Build Drone Bays: drones fetch ice from the polar craters.", c(S, 50),
+                listOf("me_survey5"), unlocksBuilding = "drone_bay"),
+            Tech("me_water", "Ice Melting", "Build Water Plants.", c(S, 45), listOf("me_drones"), unlocksBuilding = "water_plant"),
+            Tech("me_depot", "Depots", "Build Storage Depots.", c(S, 30), listOf("me_survey5"), unlocksBuilding = "storage"),
+            Tech("me_fission", "Fission", "Build Fission Reactors.", c(S, 75), listOf("me_salt"), unlocksBuilding = "fission"),
+            Tech("me_beams", "Power Export", "Build Power Transmitters, to beam Mercury's spare power to other worlds.",
+                c(S, 80), listOf("me_salt"), unlocksBuilding = "transmitter"),
+            Tech("me_survey7", "Survey: 7 × 7", "Grow the base to a 7 × 7 grid.", c(S, 90), listOf("me_survey5"), gridSize = 7),
+            Tech("me_refine", "Fuel Refining", "Build Fuel Refineries.", c(S, 70), listOf("me_water"), unlocksBuilding = "fuel_refinery"),
+            Tech("me_pad", "Launch Pads", "Build Launch Pads.", c(S, 90), listOf("me_refine"), unlocksBuilding = "launch_pad"),
+            Tech("me_lab", "Hot Lab", "Build Research Labs.", c(S, 90), listOf("me_survey7"), unlocksBuilding = "lab"),
+            Tech("me_cells", "Heat-Proof Cells", "Solar Arrays make 50% more.", c(S, 120), listOf("me_survey7"),
+                buildingBonus = "solar" to 0.5),
+            Tech("me_fins", "Black-Body Fins", "Radiator Fins shed another 50% more heat.", c(S, 150), listOf("me_pipes", "me_survey7"),
+                buildingBonus = "radiator" to 0.5),
+            Tech("me_furnace", "Solar Furnaces", "Smelters make 50% more metal.", c(S, 120), listOf("me_smelt"),
+                buildingBonus = "smelter" to 0.5),
+            Tech("me_survey9", "Survey: 9 × 9", "Grow the base to a 9 × 9 grid.", c(S, 180, Res.REGOLITH to 300), listOf("me_survey7"),
+                gridSize = 9),
+            Tech("me_helios", "Helios Array", "Build the Helios Array, Mercury's great project.", c(S, 210),
+                listOf("me_survey9", "me_beams"), unlocksBuilding = "helios"),
+        ),
+        deposits = listOf(
+            Deposit("me_iron", "Iron Plains", "Mercury's surface is unusually rich in iron.", Res.METAL, 9.0, 6.0, 0.9),
+            Deposit("me_flats", "Scorched Flats", "Baked, loose regolith.", Res.REGOLITH, -8.5, 7.5, 1.0),
+            Deposit("me_ice", "Polar Crater Ice", "Ice hiding in craters the Sun never reaches.", Res.ICE, -12.0, -9.0, 0.7),
+        ),
+        capstone = "helios",
+        startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0),
+        foundCost = mapOf(Res.FUEL to 250.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
+        foundNeeds = listOf("mass_driver"),
+        look = WorldLook("terrain_mercury", "sky", null, 0.0, 6.5,
+            floatArrayOf(0.4f, 0.38f, 0.36f), floatArrayOf(0.3f, 0.27f, 0.24f), floatArrayOf(1.0f, 0.97f, 0.88f)),
+    )
+
+    // ---- Mars: Computer Science. Robots and data, but very little power. ----
+    private val B = Research.BITS
+    val MARS = WorldDef(
+        id = "mars", name = "Mars", tagline = "Computer Science: robots, data, and almost no power. Opens after Mercury",
+        description = "Weak sunlight, and dust storms that black out solar for minutes at a time. Power here means burning " +
+            "fuel in fuel cells, or beaming it in from another world. Plenty of ice under the ground.",
+        limits = listOf(Limit("Power", "Solar Arrays make less than half what they do on the Moon, and dust storms black " +
+            "them out every so often. Burn water in Fuel Cell Plants, write Efficient Code, or beam power in from Mercury " +
+            "to a Power Receiver.")),
+        subjects = setOf(B),
+        sunlight = 0.43, light = Light(600.0, 15.0, 35.0),
+        stormEvery = 1500.0, stormLength = 360.0, stormSolar = 0.1,
+        buildings = listOf("lander", "drill", "solar", "smelter", "battery", "ice_miner", "water_plant", "fuel_cell", "sabatier",
+            "storage", "drone_bay", "receiver", "launch_pad", "lab", "data_core"),
+        techs = listOf(
+            Tech("ma_drill", "Rovers' Drills", "Build Regolith Drills.", c(B, 15), unlocksBuilding = "drill"),
+            Tech("ma_ice", "Ground Ice", "Build Ice Miners.", c(B, 15), unlocksBuilding = "ice_miner"),
+            Tech("ma_film", "Thin-Film Solar", "Build Solar Arrays (weak here, and useless in a dust storm).", c(B, 20),
+                unlocksBuilding = "solar"),
+            Tech("ma_water", "Water Plants", "Build Water Plants.", c(B, 30), listOf("ma_ice"), unlocksBuilding = "water_plant"),
+            Tech("ma_cells", "Fuel Cells", "Build Fuel Cell Plants: power from water, storm or not.", c(B, 40), listOf("ma_water"),
+                unlocksBuilding = "fuel_cell"),
+            Tech("ma_survey5", "Survey: 5 × 5", "Grow the base to a 5 × 5 grid.", c(B, 30), gridSize = 5),
+            Tech("ma_receiver", "Rectennas", "Build Power Receivers, to catch power beamed from Mercury or the Moon.", c(B, 60),
+                listOf("ma_survey5"), unlocksBuilding = "receiver"),
+            Tech("ma_battery", "Batteries", "Build Battery Banks.", c(B, 50), listOf("ma_film"), unlocksBuilding = "battery"),
+            Tech("ma_sabatier", "Sabatier Process", "Build Sabatier Reactors: rocket fuel from ice and air.", c(B, 70),
+                listOf("ma_water"), unlocksBuilding = "sabatier"),
+            Tech("ma_smelt", "Hematite Smelting", "Build Smelters.", c(B, 60), listOf("ma_drill"), unlocksBuilding = "smelter"),
+            Tech("ma_depot", "Depots", "Build Storage Depots.", c(B, 40), listOf("ma_survey5"), unlocksBuilding = "storage"),
+            Tech("ma_drones", "Rover Drones", "Build Drone Bays.", c(B, 90), listOf("ma_depot"), unlocksBuilding = "drone_bay"),
+            Tech("ma_pad", "Launch Pads", "Build Launch Pads.", c(B, 110), listOf("ma_sabatier"), unlocksBuilding = "launch_pad"),
+            Tech("ma_survey7", "Survey: 7 × 7", "Grow the base to a 7 × 7 grid.", c(B, 120), listOf("ma_survey5"), gridSize = 7),
+            Tech("ma_lab", "Mars Lab", "Build Research Labs.", c(B, 120), listOf("ma_survey7"), unlocksBuilding = "lab"),
+            Tech("ma_dust", "Dust Shields", "Solar Arrays keep 40% of their power in dust storms instead of 10%.", c(B, 140),
+                listOf("ma_film", "ma_survey7")),
+            Tech("ma_efficient", "Efficient Code", "Every building here uses 25% less power.", c(B, 200), listOf("ma_lab"),
+                powerSaving = 0.25),
+            Tech("ma_survey9", "Survey: 9 × 9", "Grow the base to a 9 × 9 grid.", c(B, 240, Res.REGOLITH to 300), listOf("ma_survey7"),
+                gridSize = 9),
+            Tech("ma_core", "Olympus Data Core", "Build the Data Core, Mars's great project (it needs a lot of power).", c(B, 280),
+                listOf("ma_survey9", "ma_receiver"), unlocksBuilding = "data_core"),
+        ),
+        deposits = listOf(
+            Deposit("ma_glacier", "Buried Glacier", "A glacier under a thin layer of dust.", Res.ICE, -9.5, 6.5, 1.2),
+            Deposit("ma_basalt", "Basalt Plains", "Dark volcanic regolith.", Res.REGOLITH, 9.0, 7.5, 1.0),
+            Deposit("ma_hematite", "Hematite Field", "Little iron-oxide spheres, easy to smelt in the drones.", Res.METAL, 10.0, -7.5, 0.5),
+            Deposit("ma_rover", "Old Rover", "A long-dead robot rover to salvage.", Res.METAL, -7.0, -10.0, 2.5, total = 300.0),
+        ),
+        capstone = "data_core",
+        startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0, Res.WATER to 60.0),
+        foundCost = mapOf(Res.FUEL to 300.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
+        foundNeeds = listOf("helios"),
+        look = WorldLook("terrain_mars", "sky_mars", null, 0.0, 1.6,
+            floatArrayOf(0.62f, 0.45f, 0.34f), floatArrayOf(0.38f, 0.24f, 0.17f), floatArrayOf(1.0f, 0.88f, 0.74f)),
+    )
+
+    // ---- Ceres: Maths. Dim, icy, and the gateway to the asteroid belt. ----
+    private val P = Research.PROOFS
+    val CERES = WorldDef(
+        id = "ceres", name = "Ceres", tagline = "Maths: ice everywhere, but it won't stay put. Opens after Mars",
+        description = "Ice everywhere, bright salty brine spots, and metal-rich asteroids nearby, but no air: ice, water and " +
+            "fuel left in the open boil off into space. Low gravity makes it the place to build big ships.",
+        limits = listOf(
+            Limit("Boil-off", "Ice, water and fuel left in the open boil off into space: whatever isn't in a Cryo Vault " +
+                "halves every 5 minutes. You can't stockpile here, so build vaults to save up, use it as you make it, or " +
+                "ship it to another world."),
+            Limit("Meteors", "Ceres is in the asteroid belt. Every so often a meteor shower hits, and any rock that gets " +
+                "through knocks a building out until it's repaired. Point Defence turrets guard the whole base: each one " +
+                "has its own chance of stopping a rock, and the chances combine (two 50% turrets stop 75%). Rocks they " +
+                "shoot down scatter metal."),
+        ),
+        sublimation = Sublimation(setOf(Res.ICE, Res.WATER, Res.FUEL), halfLifeSeconds = 300.0),
+        impacts = Impacts(everySeconds = 1200.0, showerSeconds = 120.0, rocksPerShower = 5.0, repairSeconds = 240.0,
+            debrisMetal = 12.0),
+        subjects = setOf(P),
+        sunlight = 0.15, light = Light(360.0, 10.0, 30.0),
+        buildings = listOf("lander", "drill", "concentrator", "smelter", "battery", "ice_miner", "water_plant", "fuel_cell",
+            "fuel_refinery", "storage", "cryo_vault", "defence", "drone_bay", "observatory", "receiver", "launch_pad", "lab", "shipyard"),
+        techs = listOf(
+            Tech("ce_ice", "Ice Mining", "Build Ice Miners.", c(P, 15), unlocksBuilding = "ice_miner"),
+            Tech("ce_drill", "Drilling", "Build Regolith Drills.", c(P, 15), unlocksBuilding = "drill"),
+            Tech("ce_vault", "Cryo Vaults", "Build Cryo Vaults: ice, water and fuel inside them don't boil away.", c(P, 20),
+                listOf("ce_ice"), unlocksBuilding = "cryo_vault"),
+            Tech("ce_mirror", "Mirror Geometry", "Build Solar Concentrators: big mirrors make the most of dim sunlight.", c(P, 40),
+                unlocksBuilding = "concentrator"),
+            Tech("ce_water", "Brine Processing", "Build Water Plants.", c(P, 30), listOf("ce_ice"), unlocksBuilding = "water_plant"),
+            Tech("ce_cells", "Fuel Cells", "Build Fuel Cell Plants.", c(P, 40), listOf("ce_water"), unlocksBuilding = "fuel_cell"),
+            Tech("ce_survey5", "Survey: 5 × 5", "Grow the base to a 5 × 5 grid.", c(P, 30), gridSize = 5),
+            Tech("ce_refine", "Fuel Refining", "Build Fuel Refineries.", c(P, 60), listOf("ce_water"), unlocksBuilding = "fuel_refinery"),
+            Tech("ce_smelt", "Smelting", "Build Smelters.", c(P, 50), listOf("ce_drill"), unlocksBuilding = "smelter"),
+            Tech("ce_battery", "Batteries", "Build Battery Banks.", c(P, 50), listOf("ce_mirror"), unlocksBuilding = "battery"),
+            Tech("ce_depot", "Depots", "Build Storage Depots.", c(P, 40), listOf("ce_survey5"), unlocksBuilding = "storage"),
+            Tech("ce_drones", "Belt Drones", "Build Drone Bays.", c(P, 90), listOf("ce_depot"), unlocksBuilding = "drone_bay"),
+            Tech("ce_obs", "Asteroid Survey", "Build an Observatory: it finds a metal-rich asteroid for the drones.", c(P, 100),
+                listOf("ce_survey5"), unlocksBuilding = "observatory"),
+            Tech("ce_receiver", "Rectennas", "Build Power Receivers.", c(P, 70), listOf("ce_survey5"), unlocksBuilding = "receiver"),
+            Tech("ce_pad", "Low-Gravity Pads", "Build Launch Pads.", c(P, 100), listOf("ce_refine"), unlocksBuilding = "launch_pad"),
+            Tech("ce_survey7", "Survey: 7 × 7", "Grow the base to a 7 × 7 grid.", c(P, 120), listOf("ce_survey5"), gridSize = 7),
+            Tech("ce_lab", "Belt Lab", "Build Research Labs.", c(P, 120), listOf("ce_survey7"), unlocksBuilding = "lab"),
+            Tech("ce_defence", "Point Defence", "Build Point Defence turrets, to shoot down meteors before they hit.", c(P, 35),
+                listOf("ce_drill"), unlocksBuilding = "defence"),
+            Tech("ce_tracking", "Orbit Prediction", "Plot each rock's path: every turret's chance of a hit goes up by 15 points.",
+                c(P, 130), listOf("ce_defence", "ce_survey5"), defenceBonus = 0.15),
+            Tech("ce_repair", "Repair Bots", "Knocked-out buildings fix themselves twice as fast.", c(P, 90), listOf("ce_defence"),
+                repairBonus = 1.0),
+            Tech("ce_shade", "Shaded Tanks", "Everything boils off half as fast (its half-life doubles).", c(P, 110),
+                listOf("ce_vault", "ce_survey5"), sublimationCut = 0.5),
+            Tech("ce_halflife", "Insulated Tanks", "Everything boils off a quarter as fast as at first.", c(P, 200),
+                listOf("ce_shade", "ce_survey7"), sublimationCut = 0.25),
+            Tech("ce_focus", "Optimal Focus", "Solar Concentrators make 50% more.", c(P, 160), listOf("ce_mirror", "ce_survey7"),
+                buildingBonus = "concentrator" to 0.5),
+            Tech("ce_survey9", "Survey: 9 × 9", "Grow the base to a 9 × 9 grid.", c(P, 240, Res.REGOLITH to 300), listOf("ce_survey7"),
+                gridSize = 9),
+            Tech("ce_yard", "Orbital Shipyard", "Build the Shipyard, Ceres's great project.", c(P, 280), listOf("ce_survey9", "ce_pad"),
+                unlocksBuilding = "shipyard"),
+        ),
+        deposits = listOf(
+            Deposit("ce_crust", "Ice Crust", "Ceres's crust is a quarter ice.", Res.ICE, -9.0, 7.0, 1.1),
+            Deposit("ce_brine", "Bright Brine Spots", "Salty water welled up from below: the bright spots seen from space.",
+                Res.WATER, 8.5, 8.5, 0.6),
+            Deposit("ce_carbon", "Carbon Plains", "Dark, crumbly regolith.", Res.REGOLITH, 10.0, -7.0, 1.0),
+            Deposit("ce_asteroid", "Metal Asteroid", "A small iron-nickel asteroid parked nearby.", Res.METAL, -12.0, -10.0, 1.0,
+                observatory = 1),
+        ),
+        capstone = "shipyard",
+        startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0, Res.ICE to 60.0),
+        foundCost = mapOf(Res.FUEL to 350.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
+        foundNeeds = listOf("data_core"),
+        look = WorldLook("terrain_ceres", "sky", null, 0.0, 0.8,
+            floatArrayOf(0.34f, 0.36f, 0.44f), floatArrayOf(0.2f, 0.19f, 0.19f), floatArrayOf(0.95f, 0.95f, 1.0f)),
+    )
+
+    // ---- The Jupiter system: every subject. The finale. ----
+    val JUPITER = WorldDef(
+        id = "jupiter", name = "Callisto, by Jupiter", tagline = "Every subject: the Jupiter system. Opens after Ceres",
+        description = "A base on Callisto, outside Jupiter's deadly radiation. Drones skim helium-3 from Jupiter's clouds and " +
+            "fetch water from Europa; a tap on the Io flux tube makes enormous power. Sunlight is useless out here.",
+        subjects = Research.entries.toSet(),
+        sunlight = 0.04, light = Light(1200.0, 5.0, 30.0),
+        buildings = listOf("lander", "drill", "smelter", "battery", "ice_miner", "water_plant", "fuel_refinery", "fusion", "flux_tap",
+            "storage", "drone_bay", "observatory", "receiver", "launch_pad", "lab", "ring_station"),
+        techs = listOf(
+            Tech("ju_ice", "Callisto Ice", "Build Ice Miners.", c(B, 50), unlocksBuilding = "ice_miner"),
+            Tech("ju_drill", "Drilling", "Build Regolith Drills.", c(S, 50), unlocksBuilding = "drill"),
+            Tech("ju_survey5", "Survey: 5 × 5", "Grow the base to a 5 × 5 grid.", c(P, 65), gridSize = 5),
+            Tech("ju_water", "Water Plants", "Build Water Plants.", c(B, 80), listOf("ju_ice"), unlocksBuilding = "water_plant"),
+            Tech("ju_smelt", "Smelting", "Build Smelters.", c(S, 95), listOf("ju_drill"), unlocksBuilding = "smelter"),
+            Tech("ju_battery", "Batteries", "Build Battery Banks.", c(S, 95), listOf("ju_drill"), unlocksBuilding = "battery"),
+            Tech("ju_depot", "Depots", "Build Storage Depots.", c(B, 95), listOf("ju_survey5"), unlocksBuilding = "storage"),
+            Tech("ju_drones", "Jovian Drones", "Build Drone Bays.", c(B, 190), listOf("ju_depot"), unlocksBuilding = "drone_bay"),
+            Tech("ju_obs", "Jovian Survey", "Build an Observatory: it finds the helium-3 clouds and Europa's water.", c(P, 225),
+                listOf("ju_survey5"), unlocksBuilding = "observatory"),
+            Tech("ju_fusion", "Fusion", "Build Fusion Reactors (fed with helium-3 from Jupiter).", c(S, 255),
+                listOf("ju_battery"), unlocksBuilding = "fusion"),
+            Tech("ju_refine", "Fuel Refining", "Build Fuel Refineries.", c(P, 160), listOf("ju_survey5"), unlocksBuilding = "fuel_refinery"),
+            Tech("ju_pad", "Launch Pads", "Build Launch Pads.", c(P, 225), listOf("ju_refine"), unlocksBuilding = "launch_pad"),
+            Tech("ju_receiver", "Rectennas", "Build Power Receivers.", c(B, 160), listOf("ju_water"), unlocksBuilding = "receiver"),
+            Tech("ju_survey7", "Survey: 7 × 7", "Grow the base to a 7 × 7 grid.", c(P, 255), listOf("ju_survey5"), gridSize = 7),
+            Tech("ju_lab", "Jovian Lab", "Build Research Labs.", c(P, 255), listOf("ju_survey7"), unlocksBuilding = "lab"),
+            Tech("ju_flux", "Flux Tube", "Build the Flux Tube Tap.", c(S, 415), listOf("ju_fusion"), unlocksBuilding = "flux_tap"),
+            Tech("ju_auto", "Swarm Automation", "Every building here works 30% faster.", c(B, 415), listOf("ju_drones"),
+                productionBonus = 0.3),
+            Tech("ju_survey9", "Survey: 9 × 9", "Grow the base to a 9 × 9 grid.", c(P, 480, Res.REGOLITH to 400), listOf("ju_survey7"),
+                gridSize = 9),
+            Tech("ju_ring", "Ring Station", "Build the Jovian Ring Station. Finishing it opens the Dyson swarm.", c(P, 510),
+                listOf("ju_survey9", "ju_flux"), unlocksBuilding = "ring_station"),
+        ),
+        deposits = listOf(
+            Deposit("ju_ice", "Ice Plains", "Callisto is half ice.", Res.ICE, -9.0, 7.0, 1.2),
+            Deposit("ju_ganymede", "Ganymede Ore", "Metal-rich rock from Ganymede, next door.", Res.METAL, 10.0, -8.0, 0.8),
+            Deposit("ju_dust", "Dark Regolith", "Callisto's dark, dusty surface.", Res.REGOLITH, 9.0, 8.0, 1.0),
+            Deposit("ju_clouds", "Jupiter's Clouds", "Skimmed from Jupiter's upper atmosphere: helium-3.", Res.HELIUM3, 14.0, 2.0, 0.6,
+                observatory = 1),
+            Deposit("ju_europa", "Europa's Ocean", "Water drawn from under Europa's ice.", Res.WATER, -12.0, -10.0, 0.8, observatory = 1),
+        ),
+        capstone = "ring_station",
+        startResources = mapOf(Res.REGOLITH to 150.0, Res.METAL to 200.0, Res.ICE to 100.0),
+        foundCost = mapOf(Res.FUEL to 1000.0, Res.METAL to 800.0, Res.REGOLITH to 400.0),
+        foundNeeds = listOf("shipyard"),
+        look = WorldLook("terrain_callisto", "sky", "jupiter", 18.0, 0.5,
+            floatArrayOf(0.32f, 0.33f, 0.4f), floatArrayOf(0.18f, 0.17f, 0.16f), floatArrayOf(1.0f, 0.95f, 0.85f)),
+    )
+
+    val all = listOf(MOON, MERCURY, MARS, CERES, JUPITER)
+    fun get(id: String) = all.first { it.id == id }
+
+    /** One-way rocket flight time between worlds (seconds of game time). */
+    fun travelSeconds(a: String, b: String): Double {
+        if (a == b) return 0.0
+        val order = listOf("mercury", "moon", "mars", "ceres", "jupiter")
+        val gap = kotlin.math.abs(order.indexOf(a) - order.indexOf(b))
+        return 90.0 + 70.0 * gap
+    }
+
+    /** Rocket fuel for a round trip between two worlds. */
+    fun tripFuel(a: String, b: String): Double = 15.0 + 0.2 * travelSeconds(a, b)
+
+    /** How much a rocket carries at once. */
+    const val CARGO_PER_TRIP = 120.0
+
+    /** How much of a power beam arrives (the rest is lost on the way); the Helios Array improves it. */
+    const val BEAM_EFFICIENCY = 0.6
+}

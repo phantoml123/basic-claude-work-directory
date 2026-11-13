@@ -1,0 +1,509 @@
+@subject Computer Science (H446)
+@id h446
+
+== 1.2.1 Systems software
+>> Operating systems, memory management, interrupts, scheduling, OS types, BIOS, drivers, virtual machines
+
+i: What an OS does :: An operating system manages the hardware and provides a platform for software. It hides the hardware's complexity from users and programs.
+d: stack User | Applications | Operating system :: manages everything below | Hardware
+w: Explain why a computer needs an operating system.
++ Manages hardware / resources (memory, processor, devices) {manag* | resource* | hardware | memory | processor | device*}
++ Provides an interface/platform so users and programs don't need to deal with the hardware directly {interface | platform | hide* | abstract* | without knowing | user* | run program* | applications}
+model: The operating system manages the hardware and resources — memory, processor time and devices — and provides an interface and platform so users and applications can use the computer without dealing with the hardware directly.
+
+i: Functions of an OS :: An OS handles memory management, processor scheduling, peripherals (via drivers), files, interrupts, security (accounts, permissions) and the user interface.
+d: term Operating system | Memory | Scheduling | Peripherals | Files | Interrupts | Security | User interface
+mc: Which is NOT a function of an operating system?
+* Compiling source code into machine code
+- Memory management
+- Scheduling processes
+- Managing peripherals
+
+i: Paging :: Paging splits memory into fixed-size physical blocks called pages. A program's pages can be stored anywhere in memory, tracked by a page table.
+d: grid Page ; In memory at | Page 0 ; Frame 5 | Page 1 ; Frame 2 | Page 2 ; Frame 8
+
+i: Segmentation :: Segmentation splits memory into variable-size logical blocks (segments) that match parts of a program, such as a function or its data.
+d: vs Paging | fixed size | physical division || Segmentation | variable size | logical division
+mc: What is the key difference between paging and segmentation?
+* Pages are fixed size physical divisions; segments are variable size logical divisions
+- Pages are variable size; segments are fixed size
+- Paging uses secondary storage; segmentation uses cache
+- Segments are always smaller than pages
+
+i: Virtual memory :: When RAM is full, part of secondary storage is used as extra RAM. Pages not needed right now are swapped out. Too much swapping slows the computer: disk thrashing.
+d: cycle RAM full | Swap a page out to disk | Page needed again | Swap it back in
+q: What is it called when a computer spends more time swapping pages between RAM and disk than doing useful work?
+= disk thrashing
+= thrashing
+w: Explain how virtual memory works and why it can slow a computer down.
+marks: 3
++ Part of secondary storage (hard disk/SSD) is used as if it were RAM {secondary | hard disk | hard drive | disk | ssd | backing}
++ Used when RAM is full {ram is full | ram full | not enough ram | runs out | insufficient}
++ Pages not needed are swapped/moved out to it and back in when needed {swap* | moved | transfer* | page*}
++ Secondary storage is much slower than RAM, so lots of swapping slows it down (thrashing) {slow* | thrash*}
+model: When RAM is full, part of secondary storage is used as virtual memory. Pages that aren't currently needed are swapped out to it and swapped back into RAM when needed. Secondary storage is much slower than RAM, so if a lot of swapping happens (disk thrashing) the computer slows down.
+
+i: Interrupts :: An interrupt is a signal that a device or program needs attention, e.g. a key press, printer out of paper, a timer or an error. The CPU checks for interrupts at the end of each FDE cycle.
+d: cycle Fetch | Decode | Execute | Check for interrupts
+mc: When does the processor check for interrupts?
+* At the end of each fetch-decode-execute cycle
+- Only when a program finishes
+- Before each instruction is fetched from the cache
+- Once every second
+
+i: Interrupt Service Routines :: If an interrupt has higher priority than the current task, the registers (including the PC) are saved on a stack and its Interrupt Service Routine runs. Then the values are restored and the task continues.
+d: flow Interrupt arrives | Save registers on a stack | Run the ISR | Restore registers | Carry on
+w: Describe what happens when a processor receives a higher-priority interrupt.
+marks: 3
++ The current task is suspended / current contents of registers are saved (on a stack) {save* | stack | push* | store*}
++ The PC is loaded with the address of the Interrupt Service Routine (ISR) and it is run {isr | service routine | routine | handler}
++ Afterwards the saved values are restored/popped back and the original task carries on {restor* | pop* | reload* | resume* | continue* | carr* on | return*}
++ It's checked at the end of the fetch-decode-execute cycle / priority compared {end of | priority | higher}
+model: At the end of the current fetch-decode-execute cycle the CPU checks the interrupt's priority. Because it's higher, the register contents (including the PC) are saved on a stack, and the address of the matching Interrupt Service Routine is loaded into the PC and run. When it finishes, the saved values are restored and the original program resumes.
+
+i: Round robin and FCFS :: Round robin gives each job a fixed time slice in turn, then sends it to the back of the queue. First come first served runs jobs in arrival order, so one long job holds up all the rest.
+d: cycle Job A :: time slice | Job B :: time slice | Job C :: time slice
+mc: Which scheduling algorithm gives each process a fixed time slice in turn?
+* Round robin
+- First come first served
+- Shortest job first
+- Multi-level feedback queues
+mc: Why is first come first served poor for interactive systems?
+* A long job blocks everything behind it until it finishes
+- It needs the length of every job in advance
+- Short jobs always go first
+- It uses multiple queues
+
+i: Shortest job first and shortest remaining time :: Shortest job first runs the job with the shortest total time next, without pre-empting. Shortest remaining time runs the job with least time left, and a new shorter job can pre-empt.
+d: vs Shortest job first | shortest total time next | no pre-emption || Shortest remaining time | least time left next | can pre-empt
+mc: Which algorithm can let a newly arrived short job interrupt (pre-empt) the job currently running?
+* Shortest remaining time
+- Shortest job first
+- First come first served
+- Round robin with no time slice
+
+i: Drawbacks of shortest job first :: Shortest job first needs each job's run time to be known or estimated in advance. And long jobs can wait for ever if short ones keep arriving: starvation.
+d: list Run times must be known in advance | Long jobs can starve :: if short jobs keep coming
+w: Give one disadvantage of the shortest job first algorithm.
++ Longer jobs may be delayed indefinitely / starved if short jobs keep arriving {starv* | never | long job* | longer job* | wait | delay* | indefinite*}
++ The run time of each job has to be known/estimated in advance {know* | estimat* | predict* | in advance}
+marks: 1
+model: Long jobs can be starved — kept waiting indefinitely — if shorter jobs keep arriving, and the system has to know (or estimate) how long each job will take.
+
+i: Multi-level feedback queues :: Multi-level feedback queues use several queues of different priority. Jobs move between queues depending on how they behave, e.g. a job using lots of CPU time drops to a lower priority.
+d: stack High priority queue | Medium priority queue | Low priority queue :: CPU-heavy jobs end up here
+
+i: Distributed and embedded OSs :: A distributed OS runs across several computers so they act as one. An embedded OS is built into a device to do one specific job, like a washing machine, with limited resources.
+d: vs Distributed | many computers | act as one || Embedded | one device | one job, limited resources
+mc: An OS that runs across a network of computers so they work together as one is…
+* Distributed
+- Embedded
+- Real-time
+- Multi-user
+w: Explain why a washing machine uses an embedded operating system.
++ It only performs one specific/dedicated task {one | specific | dedicated | single | limited task*}
++ Limited resources / small, low power, cheap, reliable {limited | small | low power | cheap | reliab* | little memory | less memory | efficient}
+model: A washing machine only needs to do one specific job, so a small, efficient embedded OS that runs on limited hardware (little memory, low power, low cost) and is very reliable is ideal.
+
+i: Multi-tasking and multi-user OSs :: Multi-tasking appears to run several programs at once by switching quickly between them (time slicing). Multi-user lets several users share one computer's resources at once, needing scheduling and security.
+d: vs Multi-tasking | many programs | time slicing || Multi-user | many users | share one computer
+
+i: Real-time OSs :: A real-time OS guarantees a response within a set time. It's used where delays are dangerous: aircraft controls, life support, self-driving cars.
+d: flow Sensor input | Response within a guaranteed time | Safe control
+mc: An OS that must respond to sensor input within a guaranteed time, e.g. in an aircraft, is a…
+* Real-time OS
+- Distributed OS
+- Multi-user OS
+- Batch OS
+
+i: BIOS and POST :: The BIOS is stored in ROM (now flash). At switch-on it runs the POST (Power-On Self Test) to check hardware such as RAM and the keyboard, and sets up basic settings.
+d: flow Power on | BIOS runs | POST :: checks hardware
+q: What is the name of the hardware check the BIOS carries out at startup? (abbreviation)
+= POST
+= power on self test
+
+i: The bootstrap loader :: After the POST, the BIOS runs the bootstrap loader, which finds the operating system and loads it into RAM.
+d: flow POST passed | Bootstrap loader | OS loaded into RAM
+mc: What does the bootstrap program in the BIOS do?
+* Loads the operating system into RAM
+- Compiles programs before they run
+- Manages virtual memory
+- Schedules processes
+
+i: Device drivers :: A device driver lets the OS communicate with a piece of hardware. It translates general OS commands into the specific instructions that device understands.
+d: flow Operating system :: general command | Driver :: translates | Device :: specific instructions
+mc: Why are device drivers needed?
+* They translate OS commands into instructions a specific device understands
+- They speed up the CPU clock
+- They compile programs for different processors
+- They store the BIOS
+
+i: Drivers are specific :: Drivers are specific to both the device and the operating system, so a new device or a different OS may need a new driver.
+d: grid Device ; Windows ; macOS | Printer ; Windows driver ; macOS driver | Scanner ; Windows driver ; macOS driver
+w: Explain why a printer may need a different device driver for Windows and for macOS.
++ Drivers are specific to the operating system {specific | each os | different os | operating system}
++ They translate the OS's commands/interface into the device's instructions, and each OS issues commands differently {translat* | convert* | command* | interface | communicat* | instruction*}
+model: A driver translates the operating system's commands into instructions the printer understands. Windows and macOS talk to hardware in different ways, so each needs its own driver.
+
+i: Virtual machines :: A virtual machine is software taking on the function of a machine. Intermediate code (e.g. Java bytecode) runs on a virtual machine, so the same code runs on any platform.
+d: tree Bytecode | VM on Windows | VM on macOS | VM on a phone
+w: Explain how intermediate code and a virtual machine allow a program to run on many types of computer.
++ Source code is compiled to intermediate code / bytecode {intermediate | bytecode | byte code}
++ A virtual machine on each platform runs/interprets the intermediate code {virtual machine | vm | interpret* | each platform | each computer | each machine}
++ So the same compiled code can run on any computer with the virtual machine (platform independent) {any | portab* | independent | different computer* | different platform* | different processor* | same code}
+model: The program is compiled once into intermediate code (bytecode). Each type of computer has a virtual machine that interprets this bytecode, so the same compiled code runs on any platform that has the VM.
+
+i: Uses of virtual machines :: Virtual machines can run one OS inside another (e.g. Linux inside Windows) to test software or run old programs safely. The downside: slower than running directly on hardware.
+d: stack Guest OS :: e.g. Linux | Virtual machine | Host OS :: e.g. Windows | Hardware
+mc: Why might a developer run a different operating system in a virtual machine?
+* To test software on that OS without needing another physical computer
+- To make the program run faster than on real hardware
+- To avoid needing any operating system at all
+- To compile the program into machine code
+
+== 1.2.2 Applications generation
+>> Applications, utilities, open/closed source, translators, compilation, linkers and loaders
+
+i: Application software :: Application software lets users do useful tasks: word processors, spreadsheets, databases, presentations, graphics, web browsers and email.
+d: term Applications | Word processor | Spreadsheet | Database | Presentation | Graphics | Browser
+
+i: Justifying an application :: To justify an application, link its features to the task: e.g. a spreadsheet for budgets because of formulas, automatic recalculation and graphs.
+d: flow Task :: a budget | Features :: formulas, recalculation, graphs | Spreadsheet
+w: A club wants to keep track of members' subscription payments. Justify a suitable type of application.
++ Names a suitable application (spreadsheet or database) {spreadsheet | database | excel | access}
++ Gives a relevant feature (formulas/auto calculation, sorting, searching/queries, charts, records) {formula* | calculat* | sort* | search* | quer* | chart* | graph* | record* | filter* | report*}
++ Links the feature to the club's need {member* | payment* | paid | track | who | total* | owe*}
+marks: 2
+model: A spreadsheet, because formulas can total payments automatically and the list can be sorted and filtered to quickly see which members haven't paid.
+
+i: Utilities :: Utilities are small programs that maintain and manage the computer: compression, defragmentation, antivirus, backup, file managers, encryption and disk cleanup.
+d: term Utilities | Compression | Defragmenter | Antivirus | Backup | File manager | Encryption
+
+i: Defragmentation :: A defragmenter puts the scattered parts of files back together on a hard disk, so the read head moves less and access is faster. It's pointless on an SSD, which has no moving read head.
+d: flow Fragments scattered | Defragment | Parts together :: faster access
+mc: Which utility rearranges file fragments on a hard disk to speed up access?
+* Disk defragmenter
+- Compression utility
+- Antivirus
+- Device driver
+mc: Why is defragmenting an SSD not useful?
+* SSDs have no moving read head, so access time doesn't depend on where data is stored
+- SSDs cannot store fragmented files
+- SSDs are always full
+- Defragmenting deletes files on SSDs
+
+i: Open source :: Open source software comes with its source code, which users can view, modify and redistribute, usually free. It can be customised and many people find bugs, but support may be limited.
+d: vs Benefits | free | can be customised | many find bugs || Drawbacks | limited support | quality varies
+mc: What is the defining feature of open source software?
+* Users can see and modify the source code
+- It is always free of bugs
+- It has official paid support
+- It cannot be redistributed
+
+i: Closed source :: Closed source (proprietary) software is supplied only compiled, under a licence; the source is protected. It's usually well tested with official support, but costs money and can't be changed.
+d: vs Open source | source code visible | can modify | usually free || Closed source | compiled only | can't modify | paid licence
+w: A company is choosing between open source and closed source software. Give one benefit of each.
++ Open source benefit: free / can be modified or customised / community fixes bugs {free | modif* | custom* | adapt* | change | community | no cost | cheap*}
++ Closed source benefit: support / regular updates / well tested / reliable / warranty {support | updat* | tested | reliab* | warrant* | help* | maintain* | patch*}
+model: Open source is usually free and the company could customise the code to their needs. Closed source usually comes with professional support, regular updates and thorough testing.
+
+i: Compilers :: A compiler translates the whole source code into machine code at once, making an executable. It runs fast and can be shared without the source, but must be recompiled for each platform.
+d: flow Source code | Compiler :: whole program at once | Executable
+mc: Which translator produces a standalone executable file?
+* Compiler
+- Interpreter
+- Assembler only for high-level code
+- Linker
+w: Give two reasons a company might compile its software before selling it.
++ The source code is hidden / protected from copying {hidden | hide* | protect* | can't see | cannot see | copy* | intellectual}
++ The compiled program runs faster {faster | quicker | speed}
++ Users don't need the translator/compiler installed {don't need | do not need | no need | translator | install*}
+marks: 2
+model: Compiling means customers only get the machine code, so the source code is protected, and the executable runs faster without users needing a translator installed.
+
+i: Interpreters :: An interpreter translates and runs a program one line at a time. It stops at the first error, which helps debugging, but it's slower and needs the source every run.
+d: code line 1 ✓\nline 2 ✓\nline 3 ✗ error: stops here\nline 4
+mc: Why is an interpreter useful while developing a program?
+* It stops at the line where an error happens, making debugging easier
+- The program runs faster than when compiled
+- It hides the source code from users
+- It produces machine code for every platform at once
+
+i: Assemblers :: An assembler translates assembly language into machine code, mostly one instruction to one.
+d: grid Assembly ; Machine code | LDA 20 ; 0101 0100 | ADD 21 ; 0001 0101 | STA 22 ; 0011 0110
+
+i: Lexical analysis :: Lexical analysis removes whitespace and comments, turns keywords, identifiers and symbols into tokens, and adds identifiers to the symbol table.
+img: compilation.gif
+mc: In which stage of compilation are comments and whitespace removed?
+* Lexical analysis
+- Syntax analysis
+- Code generation
+- Optimisation
+w: Describe what happens during lexical analysis.
+marks: 3
++ Whitespace and comments are removed {whitespace | white space | comment* | spaces}
++ The code is split into tokens / keywords and identifiers replaced by tokens {token*}
++ Identifiers (variable names) are added to a symbol table {symbol table | symbol}
++ Some errors detected e.g. invalid identifiers {error* | invalid}
+model: Unnecessary whitespace and comments are removed, the source code is broken into tokens representing keywords, identifiers and symbols, and identifiers are added to the symbol table.
+
+i: Syntax analysis :: Syntax analysis checks the tokens against the language's grammar rules, builds an abstract syntax tree and reports syntax errors.
+d: tree = | total | + :: total + 1
+mc: In which stage is an abstract syntax tree built and grammar errors found?
+* Syntax analysis
+- Lexical analysis
+- Code generation
+- Linking
+
+i: Code generation and optimisation :: Code generation turns the abstract syntax tree into object (machine) code. Optimisation makes it faster or smaller, e.g. removing unreachable code and repeated calculations.
+d: flow Lexical analysis | Syntax analysis | Code generation | Optimisation
+mc: Which is the correct order of the stages of compilation?
+* Lexical analysis, syntax analysis, code generation, optimisation
+- Syntax analysis, lexical analysis, optimisation, code generation
+- Lexical analysis, code generation, syntax analysis, optimisation
+- Code generation, lexical analysis, syntax analysis, optimisation
+mc: Removing code that can never be reached happens in which stage?
+* Optimisation
+- Lexical analysis
+- Syntax analysis
+- Linking
+
+i: Libraries :: Libraries are collections of pre-written, pre-tested code (e.g. maths or graphics functions). Using them saves time and reduces errors.
+d: list Saves time | Already tested | Written by experts | Reused in many programs
+w: Give two advantages of using libraries when writing programs.
++ Saves time / no need to write the code yourself {time | quick* | don't have to | not have to | no need | already written | pre-written | prewritten}
++ Code is already tested so fewer errors / reliable {test* | error* | bug* | reliab* | work*}
++ Can use code beyond your own expertise (e.g. complex maths) {expert* | complex | difficult | specialist | knowledge}
+marks: 2
+model: Library code is already written, saving development time, and it has already been tested, so it is reliable and reduces errors. It also lets you use complex routines you might not be able to write yourself.
+
+i: Linkers :: A linker combines compiled object code with library code into one executable.
+d: flow Your object code | Library code | Linker | One executable
+mc: What does a linker do?
+* Combines compiled code and library code into one executable
+- Copies the program into RAM when it runs
+- Removes comments from source code
+- Translates assembly language into machine code
+
+i: Static and dynamic linking :: Static linking copies library code into the executable: bigger, but self-contained. Dynamic linking adds references, so libraries load at run time: smaller, shared and updated separately, but must be present.
+d: vs Static | library copied in | bigger file | self-contained || Dynamic | reference only | smaller file | library must be present
+mc: Which is an advantage of dynamic linking over static linking?
+* The executable file is smaller and libraries can be updated separately
+- The program doesn't need the library to be present
+- The program can't be affected by library updates
+- It removes the need for a loader
+
+i: Loaders :: A loader copies the program, and any dynamically linked libraries, from storage into memory so it can run.
+d: flow Storage | Loader | Memory :: program ready to run
+
+== 1.2.3 Software development
+>> Waterfall, agile, extreme programming, spiral, RAD; merits; writing and following algorithms
+
+i: The waterfall model :: Waterfall does the stages in order: requirements, design, implementation, testing, deployment, maintenance. Each is finished and signed off before the next starts.
+d: flow Requirements | Design | Implementation | Testing | Deployment | Maintenance
+
+i: Waterfall: pros and cons :: Waterfall is clearly structured and documented, good for fixed, well-understood requirements. But users are only involved at the start and end, and going back is hard and costly.
+d: vs Good | clear structure | well documented | fixed requirements || Bad | users rarely involved | hard to go back
+mc: When is the waterfall model most suitable?
+* When the requirements are clear and unlikely to change
+- When the client wants to change requirements often
+- When the project is high-risk and needs prototypes
+- When the client wants working software within days
+w: Give two drawbacks of the waterfall model.
++ Hard/costly to go back to an earlier stage / to change requirements {go back | earlier stage | previous stage | chang* | inflexib* | rigid}
++ Users only involved at the start and end / little user feedback {user* | client* | feedback | involve*}
++ Problems may only be found late (in testing) {late | end | testing}
+marks: 2
+model: It is inflexible — going back to an earlier stage when requirements change is difficult and expensive — and users are only involved at the start and end, so problems may not be found until late.
+
+i: Agile methodologies :: Agile methods build software in short iterations (sprints), each producing a working part. Requirements can change and the client gives regular feedback. Working software matters more than heavy documentation.
+d: cycle Plan | Build | Show the client | Feedback
+mc: What is a key feature of agile methodologies?
+* Short iterations with regular client feedback, allowing requirements to change
+- Each stage is completed and signed off before the next begins
+- No testing until the whole program is complete
+- A detailed risk analysis before every cycle
+
+i: Extreme programming (XP) :: XP is an agile method focused on code quality. Pair programming: two programmers at one computer, one coding and one reviewing. Test-driven development: tests are written before the code.
+d: term XP | Pair programming | Tests written first | Short iterations | User stories
+mc: In extreme programming, what is pair programming?
+* Two programmers work together at one computer, one writing and one reviewing
+- Two teams write the same program to compare results
+- Each programmer writes code in pairs of modules
+- The client and programmer swap roles
+
+i: More XP practices :: XP also uses continuous integration, a customer representative working with the team, sustainable working hours and collective code ownership.
+d: list Continuous integration | Customer in the team | Sustainable hours | Everyone owns the code
+w: Explain two features of extreme programming that help produce high-quality code.
++ Pair programming: code reviewed as it's written {pair* | two programmers | review*}
++ Tests written before/with the code (test-driven development) {test*}
++ Frequent small releases / continuous integration / customer feedback {frequent | small release* | continuous | customer | feedback | iterat*}
+marks: 2
+model: Pair programming means every line is reviewed by a second programmer as it's written, and test-driven development means tests are written first so code is constantly checked against them.
+
+i: The spiral model :: The spiral model suits large, high-risk projects. Each loop: set objectives, identify and resolve risks (often with prototypes), develop and test, plan the next loop.
+d: cycle Objectives | Risks :: prototypes | Develop and test | Plan next loop
+mc: The spiral model is best suited to…
+* Large projects with high risk
+- Small projects with fixed requirements
+- Programs written by one person in a day
+- Projects with no client involvement
+
+i: Spiral: pros and cons :: Risks are tackled early. But the model needs risk-assessment expertise and is expensive, so it's not suited to small projects.
+d: vs Good | risks dealt with early | large projects || Bad | needs risk experts | expensive
+w: Why is the spiral model not suitable for small, low-risk projects?
++ Risk analysis is costly / needs expertise / overhead not worth it {cost* | expens* | expert* | overhead | time consuming | not worth | unnecessary}
+model: The cost and time spent on repeated risk analysis (and the expertise needed) isn't worthwhile when the project is small and low-risk.
+
+i: Rapid application development :: RAD builds prototypes quickly, gets user feedback and refines them until the client is happy, often within fixed time limits (timeboxing).
+d: cycle Build prototype | User feedback | Refine
+mc: Rapid application development relies mainly on…
+* Building prototypes and refining them with user feedback
+- Detailed documentation of each stage before coding
+- Risk analysis in each cycle
+- Writing tests before any code
+
+i: RAD: pros and cons :: Users are heavily involved, so the product meets their needs, and something usable arrives quickly. But it needs constant user involvement, code quality may suffer, and it's poor for large or safety-critical systems.
+d: vs Good | meets users' needs | quick results || Bad | users needed constantly | code quality | not for safety-critical
+w: Explain why RAD might not be suitable for a safety-critical system such as air traffic control.
++ Focus on speed/prototypes means code quality/efficiency/robustness may suffer {quality | efficien* | robust* | rush* | quick* | speed | prototype*}
++ Safety-critical systems need thorough design/testing/documentation {test* | document* | design | thorough | rigor* | formal | reliab* | safe*}
+model: RAD prioritises building prototypes quickly, so the code may be less efficient and robust, whereas a safety-critical system needs thorough design, documentation and rigorous testing.
+
+i: Choosing a methodology :: Waterfall: fixed, clear requirements. Agile/XP: changing requirements and a client available for feedback. Spiral: large, high-risk projects. RAD: smaller projects where users can test prototypes.
+d: grid Situation ; Best choice | Fixed requirements ; Waterfall | Changing requirements ; Agile / XP | Big, high-risk ; Spiral | Small, UI-focused ; RAD
+mc: A start-up isn't sure exactly what features its app needs and can meet developers weekly. Best choice?
+* An agile methodology
+- Waterfall
+- Spiral
+- No methodology
+mc: A government wants a huge, expensive system with significant risks of failure. Best choice?
+* Spiral model
+- Rapid application development
+- Extreme programming with no documentation
+- Waterfall with no testing
+
+i: Algorithms and trace tables :: An algorithm is a sequence of steps that solves a problem. Write them in pseudocode or flowcharts; trace them with a trace table, recording each variable as it changes.
+d: grid Line ; i ; x | start ; – ; 1 | loop 1 ; 1 ; 2 | loop 2 ; 2 ; 4 | loop 3 ; 3 ; 8
+q: Trace this: x = 1\nfor i = 1 to 3\n   x = x * 2\nnext i\nprint(x)\nWhat is printed?
+= 8
+x: x doubles three times: 2, 4, 8.
+q: What does this print?\na = 10\nb = 3\nprint(a MOD b + a DIV b)
+= 4
+x: 10 MOD 3 = 1 and 10 DIV 3 = 3, so 1 + 3 = 4.
+
+== 1.2.4 Types of programming language
+>> Paradigms, procedural, assembly and LMC, addressing modes, object-oriented
+
+i: Programming paradigms :: A paradigm is a style of programming, and different ones suit different problems: procedural, object-oriented, declarative and functional. Low-level languages give direct control of the hardware.
+d: term Paradigms | Procedural :: Python, C | Object-oriented :: Java | Declarative :: SQL, Prolog | Functional :: Haskell
+w: Explain why different programming paradigms are needed.
++ Different problems are suited to different approaches {different problem* | suit* | type* of problem | some problem*}
++ An appropriate paradigm makes the solution easier/quicker to write/maintain/more efficient {easier | simpler | quicker | efficien* | maintain* | natural}
+model: Different problems are best expressed in different ways — e.g. data queries suit declarative languages and modelling real-world things suits OOP — so using a suitable paradigm makes solutions simpler, quicker to write and easier to maintain.
+
+i: Declarative languages :: Declarative languages describe what result is wanted, not how to get it, e.g. SQL and Prolog.
+d: vs Procedural | how to do it | step by step || Declarative | what you want | e.g. SQL
+mc: Which paradigm describes WHAT result is wanted rather than HOW to get it, as in SQL?
+* Declarative
+- Procedural
+- Object-oriented
+- Assembly
+
+i: Procedural languages :: Procedural programs are a sequence of instructions using sequence, selection and iteration, organised into reusable procedures and functions that change data in variables. Examples: Python, C, Pascal.
+d: list Sequence | Selection | Iteration | Procedures and functions
+mc: Which is a characteristic of procedural languages?
+* Programs are a series of instructions organised into procedures/functions
+- Programs are built entirely from objects and classes
+- Programs only state facts and rules
+- Programs are written directly in binary
+- Programs can't use variables
+
+i: Assembly language :: Assembly language uses mnemonics that map mostly one-to-one onto one processor's machine code. LDA loads the ACC from memory; STA stores the ACC in memory; ADD and SUB add and subtract. Labels name addresses.
+d: grid Mnemonic ; Meaning | LDA ; load ACC from memory | STA ; store ACC to memory | ADD / SUB ; add / subtract
+mc: Which LMC instruction copies the value in the accumulator into memory?
+* STA
+- LDA
+- OUT
+- DAT
+w: Explain the difference between LDA and STA in the Little Man Computer.
++ LDA loads a value from memory into the accumulator {lda load* | load* into the accumulator | from memory into | into acc*}
++ STA stores the value in the accumulator into memory {sta stor* | stor* | save* | into memory | to memory}
+model: LDA copies the value from a memory location into the accumulator; STA copies the value in the accumulator into a memory location.
+
+i: LMC input, output and data :: Little Man Computer: INP inputs a value into the ACC, OUT outputs the ACC, HLT stops, and DAT labels a memory location for data.
+d: grid Mnemonic ; Meaning | INP ; input to ACC | OUT ; output ACC | HLT ; stop | DAT ; a data location
+q: This LMC program inputs two numbers. What does it output if the inputs are 7 then 4?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT
+= -3
+x: It outputs second − first = 4 − 7 = −3.
+mc: Which LMC instruction labels a memory location used to hold data?
+* DAT
+- STA
+- HLT
+- BRA
+
+i: LMC branches :: BRA always branches. BRZ branches only if the ACC is zero. BRP branches only if the ACC is zero or positive.
+d: grid Mnemonic ; Branches when | BRA ; always | BRZ ; ACC = 0 | BRP ; ACC ≥ 0
+mc: BRZ loop will jump to the label "loop" only if…
+* The accumulator is zero
+- The accumulator is positive
+- The input was zero
+- Always
+
+i: Immediate and direct addressing :: Immediate: the operand is the actual value (ADD #5 adds 5). Direct: the operand is the address of the value (ADD 5 adds the value stored at address 5).
+d: vs Immediate | ADD #5 | adds 5 || Direct | ADD 5 | adds what's at address 5
+mc: In immediate addressing, the operand is…
+* The actual value to be used
+- The address of the value
+- The address of the address of the value
+- Added to the index register
+q: Same memory (address 20 holds 30, address 30 holds 40). Using direct addressing, what does LDA 20 load?
+= 30
+
+i: Indirect and indexed addressing :: Indirect: the operand is an address holding the address of the value. Indexed: the address is the operand plus the index register, useful for stepping through arrays.
+d: flow LDA 20 :: indirect | Address 20 :: holds 30 | Address 30 :: holds 40 | ACC = 40
+mc: Which addressing mode is most useful for accessing consecutive items in an array?
+* Indexed
+- Immediate
+- Direct
+- Indirect
+q: Address 20 holds 30, address 30 holds 40. Using indirect addressing, LDA 20 loads which value into the accumulator?
+= 40
+x: Indirect: address 20 holds the address (30) of the data, and address 30 holds 40.
+
+i: Classes and objects :: A class is a template defining attributes (data) and methods. An object is an instance of a class, made by a constructor: in OCR pseudocode, myDog = new Dog("Fido").
+d: tree class Dog :: name, bark() | myDog :: "Fido" | yourDog :: "Rex"
+mc: An object is…
+* An instance of a class
+- A template for a class
+- A private attribute
+- A type of loop
+
+i: Encapsulation :: Encapsulation makes attributes private, so they can only be reached through public methods (getters and setters). This protects the data from being changed incorrectly.
+d: flow Other code | Public methods :: getName(), setName() | Private attributes
+mc: Making attributes private and only accessible through public methods is called…
+* Encapsulation
+- Inheritance
+- Polymorphism
+- Instantiation
+w: Explain how encapsulation helps to protect data.
++ Attributes are private / can't be accessed directly from outside {private | directly | outside | hidden | hide}
++ Changes only via public methods (setters) which can validate the data {method* | setter* | getter* | valid* | control*}
+model: Attributes are made private so other code can't change them directly; they can only be accessed through public methods such as setters, which can check (validate) any new value.
+
+i: Inheritance :: A subclass (class Dog inherits Pet) gets the superclass's attributes and methods and can add its own. super.new() calls the parent's constructor.
+d: tree Pet :: name, eat() | Dog :: + bark() | Cat :: + purr()
+w: Explain the benefit of inheritance in object-oriented programming.
++ A subclass gets the attributes and methods of the parent/superclass {attribute* | method* | parent | superclass | base class | inherit*}
++ So code doesn't have to be rewritten / reuse / less duplication {reus* | rewrit* | duplicat* | again | less code | repeat*}
++ Subclasses can add or override features to specialise {add* | override* | extend* | own | special*}
+marks: 2
+model: A subclass automatically has the attributes and methods of its superclass, so shared code is written once and reused, while the subclass can add or override features of its own.
+
+i: Polymorphism :: Polymorphism means the same method name can behave differently in different classes, e.g. by overriding an inherited method.
+d: tree move() | Car :: drives | Bike :: pedals | Boat :: sails
+mc: A Car class and a Bike class both have a method called move(), which works differently in each. This is…
+* Polymorphism
+- Encapsulation
+- Instantiation
+- A constructor

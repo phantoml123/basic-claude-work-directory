@@ -1,0 +1,430 @@
+package com.scrollrevise.app.game.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.scrollrevise.app.game.BuildingType
+import com.scrollrevise.app.game.Cost
+import com.scrollrevise.app.game.GameSession
+import com.scrollrevise.app.game.MoonData
+import com.scrollrevise.app.game.Res
+import com.scrollrevise.app.game.Research
+import com.scrollrevise.app.game.Route
+import com.scrollrevise.app.game.SystemUpgrade
+import com.scrollrevise.app.game.Tech
+import com.scrollrevise.app.game.WorldDef
+import com.scrollrevise.app.game.Worlds
+import com.scrollrevise.app.ui.Palette
+import kotlin.math.roundToInt
+
+// ---- building ----
+
+@Composable
+internal fun BuildSheet(session: GameSession, at: Pair<Int, Int>?, onClose: () -> Unit, onPick: (BuildingType) -> Unit) {
+    val w = session.world
+    val types = w.def.buildings.filter { it != "lander" }.map(MoonData::building)
+        .sortedBy { if (w.isUnlocked(it)) 0 else 1 }
+    SheetFrame(if (at == null) "Build on ${w.def.name}" else "Build on this tile", onClose) {
+        if (w.def.subjects.size == 1) {
+            val r = w.def.subjects.first()
+            Text("Everything here is paid for in ${r.label} (${r.subjectName}).", color = researchColor(r), fontSize = 13.sp,
+                modifier = Modifier.padding(bottom = 8.dp))
+        }
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(types, key = { it.id }) { t ->
+                val unlocked = w.isUnlocked(t)
+                val tech = w.def.techs.firstOrNull { it.unlocksBuilding == t.id }
+                val cost = w.buildCost(t)
+                val count = w.state.buildings.count { it.type == t.id }
+                val done = t.unique && count > 0
+                Column(
+                    Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(16.dp))
+                        .clickable(enabled = unlocked && !done && w.canAfford(cost)) { onPick(t) }
+                        .padding(14.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        cost.research?.let { ResearchIcon(it, 18.dp) }
+                        Spacer(Modifier.width(8.dp))
+                        Text(t.name, color = if (unlocked) Palette.Text else Palette.TextMuted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f))
+                        if (t.w * t.h > 1) Text("${t.w}×${t.h}  ", color = Palette.TextMuted, fontSize = 12.sp)
+                        if (count > 0) Text("You have $count", color = Palette.TextMuted, fontSize = 12.sp)
+                    }
+                    Text(t.description, color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
+                    Spacer(Modifier.height(6.dp))
+                    when {
+                        !unlocked -> Text("Unlock it in Research: ${tech?.name ?: "?"}", color = Palette.Partial, fontSize = 13.sp)
+                        done -> Text("Built", color = Palette.Accent, fontSize = 13.sp)
+                        else -> CostRow(session, cost)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ResearchSheet(session: GameSession, onClose: () -> Unit) {
+    val w = session.world
+    val techs = w.def.techs.sortedWith(
+        compareBy<Tech>({ if (it.id in w.state.techs) 2 else if (w.techAvailable(it)) 0 else 1 }, { it.cost.amount }),
+    )
+    SheetFrame("Research on ${w.def.name}", onClose) {
+        Text(
+            if (w.def.subjects.size == 1) "${w.def.name} only takes ${w.def.subjects.first().label}: revise " +
+                "${w.def.subjects.first().subjectName} to build here. Research is shared by all your worlds."
+            else "Each research costs one kind: Bits from Computer Science, Sparks from Physics, Proofs from Maths.",
+            color = Palette.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(bottom = 10.dp),
+        )
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (session.engine.systemOpen()) {
+                item {
+                    Text("Whole Solar System", color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("These help every world at once, and you can keep buying levels, so there's always something to " +
+                        "spend any subject on.", color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
+                }
+                items(SystemUpgrade.all, key = { it.id }) { u -> SystemUpgradeRow(session, u) }
+                item { Text("${w.def.name}", color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 8.dp)) }
+            }
+            items(techs, key = { it.id }) { t ->
+                val done = t.id in w.state.techs
+                val available = w.techAvailable(t)
+                Column(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(16.dp)).padding(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        t.cost.research?.let { ResearchIcon(it, 18.dp) }
+                        Spacer(Modifier.width(8.dp))
+                        Text(t.name, color = if (done) Palette.TextMuted else Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f))
+                        if (done) Text("Done ✓", color = Palette.Accent, fontSize = 13.sp)
+                    }
+                    Text(t.description, color = Palette.TextMuted, fontSize = 13.sp)
+                    if (!done) {
+                        Spacer(Modifier.height(6.dp))
+                        if (available) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.weight(1f)) { CostRow(session, t.cost) }
+                                Button(onClick = { session.act(w.research(t)) }, enabled = w.canAfford(t.cost),
+                                    shape = RoundedCornerShape(12.dp)) { Text("Research") }
+                            }
+                        } else {
+                            Text("Needs: " + t.requires.filter { it !in w.state.techs }
+                                .joinToString { id -> w.def.techs.firstOrNull { it.id == id }?.name ?: id },
+                                color = Palette.Partial, fontSize = 13.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SystemUpgradeRow(session: GameSession, u: SystemUpgrade) {
+    val engine = session.engine
+    val level = engine.upgradeLevel(u)
+    val cost = engine.systemCost(u)
+    Column(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(16.dp)).border(1.dp, researchColor(u.research).copy(alpha = 0.3f),
+        RoundedCornerShape(16.dp)).padding(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ResearchIcon(u.research, 18.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(u.name, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text("Level $level of ${u.maxLevel}", color = Palette.TextMuted, fontSize = 12.sp)
+        }
+        Text("Each level: " + u.description.replaceFirstChar { it.lowercase() }, color = Palette.TextMuted, fontSize = 13.sp)
+        if (cost != null) {
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { CostRow(session, cost) }
+                Button(onClick = { session.act(engine.buySystem(u)) }, enabled = session.game.research.getValue(u.research) >= cost.amount,
+                    shape = RoundedCornerShape(12.dp)) { Text(if (level == 0) "Buy" else "Level ${level + 1}") }
+            }
+        }
+    }
+}
+
+// ---- worlds, rockets and the swarm ----
+
+@Composable
+private fun Heading(text: String) {
+    Text(text, color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
+}
+
+@Composable
+private fun Pill(text: String, on: Boolean, colour: Color = Palette.Accent, onClick: () -> Unit) {
+    Text(
+        text, color = if (on) Palette.Text else Palette.TextMuted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+        modifier = Modifier
+            .background(if (on) colour.copy(alpha = 0.22f) else Color(0xFF16181E), RoundedCornerShape(20.dp))
+            .border(1.dp, if (on) colour else GlassLine, RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 11.dp, vertical = 6.dp),
+    )
+}
+
+/**
+ * Every world: the ones you've settled (go there), the next one to open (send a colony rocket), and
+ * the ones still to come. Then cargo routes, power beams and the Dyson swarm: everything that makes
+ * your worlds work together.
+ */
+@Composable
+internal fun WorldsSheet(session: GameSession, onClose: () -> Unit) {
+    val engine = session.engine
+    val game = session.game
+    SheetFrame("Your worlds", onClose) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item {
+                Text(
+                    "Every base you found keeps running, and you can switch between them any time. Research is shared; " +
+                        "materials stay on their world unless a rocket carries them.",
+                    color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
+                )
+            }
+            items(Worlds.all, key = { it.id }) { def -> WorldCard(session, def, onClose) }
+            item { Heading("Cargo routes") }
+            item { RoutesSection(session) }
+            if (game.beams.isNotEmpty()) {
+                item { Heading("Power beams") }
+                items(game.beams.toList(), key = { it.id }) { b ->
+                    val tx = game.worlds[b.fromWorld]?.buildings?.firstOrNull { it.id == b.transmitterId }
+                    val sent = tx?.let { engine.world(b.fromWorld).demand(it) } ?: 0.0
+                    Row(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(12.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "${Worlds.get(b.fromWorld).name} → ${Worlds.get(b.toWorld).name}: ${fmt(sent)} sent, " +
+                                "${fmt(sent * engine.beamEfficiency(b.fromWorld))} arrives",
+                            color = Palette.Text, fontSize = 13.sp, modifier = Modifier.weight(1f),
+                        )
+                        Text("Stop", color = Palette.Wrong, fontSize = 13.sp, modifier = Modifier.clickable { engine.removeBeam(b); session.changed() }.padding(6.dp))
+                    }
+                }
+            }
+            item { Heading("Dyson swarm") }
+            item { DysonSection(session) }
+            item { Spacer(Modifier.height(20.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun WorldCard(session: GameSession, def: WorldDef, onClose: () -> Unit) {
+    val engine = session.engine
+    val game = session.game
+    val founded = def.id in game.worlds
+    val here = game.active == def.id
+    val flight = game.flights.firstOrNull { it.to == def.id }
+    val open = engine.isOpen(def)
+    Column(
+        Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(16.dp))
+            .border(1.dp, if (here) worldColor(def.id) else Color.Transparent, RoundedCornerShape(16.dp)).padding(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            WorldGlobe(def.id, 30.dp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(def.name, color = if (founded || open) Palette.Text else Palette.TextMuted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    for (r in Research.entries.filter { it in def.subjects }) { ResearchIcon(r, 12.dp); Spacer(Modifier.width(3.dp)) }
+                    if (def.limits.isNotEmpty()) {
+                        Spacer(Modifier.width(4.dp))
+                        Text("Limits: " + def.limits.joinToString { it.name }, color = Palette.Partial, fontSize = 12.sp)
+                    }
+                }
+            }
+            when {
+                here -> Text("You're here", color = worldColor(def.id), fontSize = 13.sp)
+                founded -> Button(onClick = { session.switchTo(def.id); onClose() }, shape = RoundedCornerShape(12.dp)) { Text("Go") }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(if (founded || open) def.description else def.tagline, color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
+        if (founded || open) for (l in def.limits) {
+            Text("${l.name}: ${l.help}", color = Palette.Text.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 17.sp,
+                modifier = Modifier.padding(top = 4.dp))
+        }
+        when {
+            founded -> {
+                val w = engine.world(def.id)
+                val warnings = buildList {
+                    if (w.rates.switchedOff > 0) add("${w.rates.switchedOff} switched off for lack of power")
+                    if (w.rates.speed < 0.999) add("overheating")
+                    val knocked = w.state.buildings.count { it.damaged > 0 }
+                    if (knocked > 0) add("$knocked knocked out by meteors")
+                    if (w.state.capstoneDone) add("${MoonData.building(def.capstone).name} finished ✓")
+                }
+                Text("${w.state.buildings.size} buildings" + warnings.joinToString("") { " · $it" },
+                    color = if (warnings.any { "off" in it || "heat" in it || "meteor" in it }) Palette.Partial else Palette.TextMuted,
+                    fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            }
+            flight != null -> Text("Colony rocket on its way from ${Worlds.get(flight.from).name}: lands in ${clock(flight.secondsLeft)}.",
+                color = Palette.Info, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+            open -> FoundSection(session, def)
+            else -> Text("Opens when the ${def.foundNeeds.joinToString { MoonData.building(it).name }} is finished.",
+                color = Palette.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        }
+    }
+}
+
+@Composable
+private fun FoundSection(session: GameSession, def: WorldDef) {
+    val engine = session.engine
+    val sources = engine.worlds.filter { it.shipCapacity() > 0 }
+    var fromId by remember(def.id) { mutableStateOf(sources.firstOrNull { engine.foundProblem(def, it) == null }?.def?.id ?: sources.firstOrNull()?.def?.id) }
+    Spacer(Modifier.height(8.dp))
+    Text("Found a base: a colony rocket carries a lander and supplies. It needs:", color = Palette.Text, fontSize = 13.sp)
+    val from = fromId?.let { id -> engine.worlds.firstOrNull { it.def.id == id } }
+    if (from == null) {
+        Text("A Launch Pad first (research Rocketry on the Moon).", color = Palette.Partial, fontSize = 13.sp)
+        return
+    }
+    CostRow(session, Cost(null, 0.0, def.foundCost), from)
+    if (sources.size > 1) {
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("From ", color = Palette.TextMuted, fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterVertically))
+            for (s in sources) Pill(s.def.name, s.def.id == fromId, worldColor(s.def.id)) { fromId = s.def.id }
+        }
+    }
+    Text("Flight: ${clock(Worlds.travelSeconds(from.def.id, def.id))}. Half of the metal and regolith arrives with the lander.",
+        color = Palette.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+    val problem = engine.foundProblem(def, from)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+        Text(problem ?: "Ready to launch!", color = if (problem == null) Palette.Accent else Palette.Partial, fontSize = 13.sp,
+            modifier = Modifier.weight(1f))
+        Button(onClick = { session.act(engine.found(def, from)) }, enabled = problem == null, shape = RoundedCornerShape(12.dp)) {
+            Text("Launch")
+        }
+    }
+}
+
+@Composable
+private fun RoutesSection(session: GameSession) {
+    val engine = session.engine
+    val game = session.game
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (game.worlds.size < 2) {
+            Text("Once you have a second world, rockets can carry materials between them: each one takes ${engine.cargoPerTrip().toInt()} " +
+                "a trip and burns rocket fuel from the world it starts on.", color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
+            return@Column
+        }
+        for (r in game.routes.toList()) RouteRow(session, r)
+        // A new route.
+        var from by remember { mutableStateOf(game.active) }
+        var to by remember { mutableStateOf(game.worlds.keys.firstOrNull { it != game.active } ?: game.active) }
+        var res by remember { mutableStateOf(Res.METAL) }
+        Column(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("New cargo route", color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("From", color = Palette.TextMuted, fontSize = 13.sp, modifier = Modifier.width(40.dp))
+                for (id in game.worlds.keys) Pill(Worlds.get(id).name.substringBefore(","), from == id, worldColor(id)) { from = id }
+            }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("To", color = Palette.TextMuted, fontSize = 13.sp, modifier = Modifier.width(40.dp))
+                for (id in game.worlds.keys.filter { it != from }) Pill(Worlds.get(id).name.substringBefore(","), to == id, worldColor(id)) { to = id }
+            }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Carry", color = Palette.TextMuted, fontSize = 13.sp, modifier = Modifier.width(40.dp))
+                for (r in Res.entries) Pill(r.label, res == r, resColor(r)) { res = r }
+            }
+            if (from != to) {
+                Text(
+                    "${engine.cargoPerTrip().toInt()} ${res.label} a trip · round trip ${clock(2 * Worlds.travelSeconds(from, to))} · " +
+                        "${engine.tripFuel(from, to).roundToInt()} rocket fuel from ${Worlds.get(from).name} each time · " +
+                        "rockets free there: ${engine.world(from).freeShips().coerceAtLeast(0)}",
+                    color = Palette.TextMuted, fontSize = 12.sp, lineHeight = 17.sp,
+                )
+            }
+            OutlinedButton(onClick = { session.act(engine.addRoute(from, to, res)) }, enabled = from != to, shape = RoundedCornerShape(12.dp)) {
+                Text("Start route")
+            }
+        }
+    }
+}
+
+@Composable
+private fun RouteRow(session: GameSession, r: Route) {
+    val engine = session.engine
+    val travel = Worlds.travelSeconds(r.from, r.to)
+    val status = when {
+        r.t <= 0 -> engine.routeProblem(r) ?: "Loading"
+        r.t < travel -> "Carrying ${fmt(r.carrying)}: arrives in ${clock(travel - r.t)}"
+        else -> "Coming back: ${clock(2 * travel - r.t)}"
+    }
+    Row(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(12.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Dot(resColor(r.resource), 10.dp)
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text("${Worlds.get(r.from).name} → ${Worlds.get(r.to).name}: ${r.resource.label}", color = Palette.Text, fontSize = 14.sp)
+            Text(status, color = if (r.t <= 0 && engine.routeProblem(r) != null) Palette.Partial else Palette.TextMuted, fontSize = 12.sp)
+        }
+        Text("Stop", color = Palette.Wrong, fontSize = 13.sp, modifier = Modifier.clickable { engine.removeRoute(r); session.changed() }.padding(6.dp))
+    }
+}
+
+@Composable
+private fun DysonSection(session: GameSession) {
+    val engine = session.engine
+    val game = session.game
+    Column(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            "The last and biggest project: a swarm of collectors in orbit round the Sun, launched one payload at a time " +
+                "by the Moon's Mass Driver. Each finished stage beams power down to the Moon and speeds up every world.",
+            color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
+        )
+        Text("${game.dysonDone} of ${MoonData.dysonStages.size} stages finished" +
+            (if (game.dysonDone > 0) " · +${fmt(engine.swarmPower())} power on the Moon · +${(engine.swarmBonus() * 100).roundToInt()}% everywhere" else ""),
+            color = Palette.Text, fontSize = 13.sp)
+        val stage = engine.nextDysonStage()
+        when {
+            game.swarmComplete -> Text("The swarm is complete. You've finished the game: well done!", color = Palette.Accent, fontSize = 14.sp,
+                fontWeight = FontWeight.Bold)
+            !engine.dysonOpen() -> Text("Opens once the Jovian Ring Station is finished.", color = Palette.Partial, fontSize = 13.sp)
+            stage == null -> {}
+            game.dysonActive -> {
+                Text("${stage.name}: launch ${game.dysonLaunches} of ${stage.launches}", color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Meter(game.dysonLaunches.toDouble() / stage.launches, Palette.Accent, 200.dp)
+                Text("Each launch takes from the Moon:", color = Palette.TextMuted, fontSize = 12.sp)
+                CostRow(session, Cost(null, 0.0, stage.payload), engine.world("moon"))
+                engine.launchProblem()?.let { Text(it, color = Palette.Partial, fontSize = 13.sp) }
+            }
+            else -> {
+                Text("Next: ${stage.name}", color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(stage.description, color = Palette.TextMuted, fontSize = 12.sp)
+                Text("${stage.launches} launches, each taking from the Moon:", color = Palette.TextMuted, fontSize = 12.sp)
+                CostRow(session, Cost(null, 0.0, stage.payload), engine.world("moon"))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { CostRow(session, stage.cost, engine.world("moon")) }
+                    Button(onClick = { session.act(engine.startDysonStage()) }, enabled = engine.world("moon").canAfford(stage.cost),
+                        shape = RoundedCornerShape(12.dp)) { Text("Start") }
+                }
+            }
+        }
+    }
+}

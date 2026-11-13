@@ -5,9 +5,10 @@ import kotlin.math.max
 import kotlin.random.Random
 
 /**
- * Plays the moon base with a model player who revises in sessions, so the game's numbers can be
- * checked: how long things take, what you end up waiting for, and whether each subject is needed
- * equally. It uses the real [GameEngine]; only the player is simulated.
+ * Plays the whole game (the Moon, then Mercury, Mars, Ceres, the Jupiter system and the Dyson swarm)
+ * with a model player who revises in sessions, so the game's numbers can be checked: how long each
+ * world takes, what you end up waiting for, and whether each subject is needed equally. It uses the
+ * real [GameEngine]; only the player is simulated. The player is sensible, not perfect.
  */
 class BalanceSim(val profile: Profile, seed: Int = 1) {
 
@@ -19,8 +20,6 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         val subjects: Map<Research, Double> = Research.entries.associateWith { 1.0 },
         val sessionMinutes: Int = 25,
         val sessionsPerDay: Int = 2,
-        /** Questions answered in Shorts each day (their research waits for a Comms Dish). */
-        val shortsPerDay: Int = 0,
         /** Share of cards that are new facts. */
         val factShare: Double = 0.2,
         /** Share of questions that aren't due yet (extra practice). */
@@ -30,30 +29,52 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     data class Event(val studyMinutes: Double, val what: String)
 
     private val rng = Random(seed)
-    val state = GameState.newGame()
-    val engine = GameEngine(state)
+    val game = GameState.newGame()
+    val engine = GameEngine(game)
     var now = 1_700_000_000_000L
     var studySeconds = 0.0
         private set
     val events = mutableListOf<Event>()
-    val blocked = HashMap<String, Double>() // what the next goal was waiting for -> study seconds
-    val spent = Research.entries.associateWith { 0.0 }.toMutableMap()
-    /** Research spent per kind of thing ("research", "build lab", "upgrade drill", ...). */
-    val spentOn = HashMap<String, MutableMap<Research, Double>>()
-    private var spendingOn = "other"
-    var inbox = Research.entries.associateWith { 0.0 }.toMutableMap()
-    var offlineGain = 0.0
-    var onlineGain = 0.0
-    var underpoweredSeconds = 0.0
     var cardsAnswered = 0
-    val techMinute = LinkedHashMap<String, Double>()
-    var completeMinute: Double? = null
+
+    /** Study minutes when each world was founded and when its great project was finished. */
+    val founded = LinkedHashMap<String, Double>().apply { put("moon", 0.0) }
+    val finished = LinkedHashMap<String, Double>()
+    var swarmMinute: Double? = null
+
+    /** Research spent, overall, per phase (the newest world at the time) and per kind of thing. */
+    val spent = Research.entries.associateWith { 0.0 }.toMutableMap()
+    val spentInPhase = LinkedHashMap<String, MutableMap<Research, Double>>()
+    val spentOn = HashMap<String, MutableMap<Research, Double>>()
+    /** Research saved up (unspent) when each world was founded. */
+    val bankedAt = LinkedHashMap<String, Map<Research, Double>>()
+    /** What the newest world's next goal was waiting for, per phase: reason -> seconds. */
+    val blocked = LinkedHashMap<String, MutableMap<String, Double>>()
+
+    /** Per world: seconds of play, seconds with something switched off, seconds slowed by heat. */
+    val worldSeconds = HashMap<String, Double>()
+    val offSeconds = HashMap<String, Double>()
+    val hotSeconds = HashMap<String, Double>()
+    var launchSeconds = 0.0
+    var launchWaitSeconds = 0.0
+    private var lastLaunchLogged = 0
 
     private val studyMinutes get() = studySeconds / 60
+    private val m get() = engine.world("moon")
 
     private fun log(what: String) {
         events += Event(studyMinutes, what)
     }
+
+    /** The phase of the game: the newest world being built up, then the swarm. */
+    fun phase(): String = when {
+        game.swarmComplete -> "done"
+        game.worlds["jupiter"]?.capstoneDone == true -> "swarm"
+        else -> game.worlds.keys.last()
+    }
+
+    /** The newest world (where most research goes). */
+    private fun frontier(): WorldEngine = engine.world(if (phase() == "swarm" || phase() == "done") "moon" else game.worlds.keys.last())
 
     // ---- revising ----
 
@@ -70,199 +91,306 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     private fun answerCard() {
         cardsAnswered++
         val r = pickSubject()
-        val m = engine.researchMultiplier()
+        val mult = engine.researchMultiplier(r)
         if (rng.nextDouble() < profile.factShare) {
-            engine.addResearch(r, Rewards.FIRST_FACT * m)
+            engine.addResearch(r, Rewards.FIRST_FACT * mult)
             return
         }
         val correct = rng.nextDouble() < profile.accuracy
         val practice = rng.nextDouble() < profile.practiceShare
         val base = if (!correct) Rewards.WRONG.toDouble() else Rewards.base(com.scrollrevise.app.data.Tier.CORE) *
             (if (practice) Rewards.PRACTICE_FACTOR else 1.0)
-        engine.addResearch(r, Math.round(base * m).toDouble())
+        engine.addResearch(r, Math.round(base * mult).toDouble())
         if (correct) {
             engine.addOverclock(now)
             engine.countCorrect()
         }
     }
 
-    private fun shortsDay() {
-        repeat(profile.shortsPerDay) {
-            val r = pickSubject()
-            val correct = rng.nextDouble() < profile.accuracy
-            inbox[r] = inbox.getValue(r) + if (correct) Rewards.base(com.scrollrevise.app.data.Tier.CORE) else Rewards.WRONG
-        }
-        if (state.buildings.any { it.type == "comms_dish" }) {
-            val m = engine.researchMultiplier()
-            inbox.forEach { (r, n) -> engine.addResearch(r, n * m) }
-            inbox = Research.entries.associateWith { 0.0 }.toMutableMap()
-        }
-    }
-
-    private fun resourceTotal() = state.resources.values.sum()
-
-    /** Play until the region is complete or [maxStudyHours] of revision. */
+    /** Play until the swarm is finished or [maxStudyHours] of revision. */
     fun run(maxStudyHours: Double): BalanceSim {
         val sessionSeconds = profile.sessionMinutes * 60
         val gap = (24.0 * 3600 / profile.sessionsPerDay - sessionSeconds)
         var cardClock = 0.0
-        var sessionsToday = 0
-        while (studyMinutes < maxStudyHours * 60 && !state.regionComplete) {
-            for (s in 0 until sessionSeconds) {
-                val before = resourceTotal()
-                engine.tick(1.0, now)
-                now += 1000
-                studySeconds += 1
-                onlineGain += max(0.0, resourceTotal() - before)
-                if (engine.rates.powered < 0.999) underpoweredSeconds++
-                cardClock += profile.cardsPerMinute / 60
+        while (studyMinutes < maxStudyHours * 60 && !game.swarmComplete) {
+            for (s in 0 until sessionSeconds step 2) {
+                engine.tick(2.0, now)
+                now += 2000
+                studySeconds += 2
+                observe(2.0)
+                cardClock += profile.cardsPerMinute / 30
                 while (cardClock >= 1) {
                     cardClock -= 1
                     answerCard()
                 }
                 if (s % 10 == 0) decide()
-                if (state.regionComplete) {
-                    completeMinute = studyMinutes
-                    log("REGION COMPLETE")
-                    break
-                }
+                if (game.swarmComplete) break
             }
-            if (state.regionComplete) break
-            // Away until the next session: the base runs at half speed for up to 2 hours.
-            val before = resourceTotal()
+            if (game.swarmComplete) break
+            // Away until the next session: the bases run at half speed for up to 2 hours.
             engine.catchUp(gap, now)
-            offlineGain += max(0.0, resourceTotal() - before)
             now += (gap * 1000).toLong()
-            sessionsToday++
-            if (sessionsToday >= profile.sessionsPerDay) {
-                sessionsToday = 0
-                shortsDay()
-            }
+            checkMilestones()
             decide()
         }
-        if (state.regionComplete && completeMinute == null) completeMinute = studyMinutes
+        checkMilestones()
         return this
     }
 
-    // ---- choosing what to do (a sensible player, not a perfect one) ----
+    private fun observe(dt: Double) {
+        for (w in engine.worlds) {
+            val id = w.def.id
+            worldSeconds[id] = (worldSeconds[id] ?: 0.0) + dt
+            if (w.rates.switchedOff > 0) offSeconds[id] = (offSeconds[id] ?: 0.0) + dt
+            if (w.rates.speed < 0.999) hotSeconds[id] = (hotSeconds[id] ?: 0.0) + dt
+        }
+        if (game.dysonActive) {
+            launchSeconds += dt
+            if (engine.launchProblem() != null) launchWaitSeconds += dt
+        }
+        if (game.launchesTotal / 10 > lastLaunchLogged / 10) {
+            lastLaunchLogged = game.launchesTotal
+            log("${game.launchesTotal} launches")
+        }
+        checkMilestones()
+    }
 
-    private fun payTracked(cost: Cost) {
-        cost.research?.let {
-            spent[it] = spent.getValue(it) + cost.amount
-            val m = spentOn.getOrPut(spendingOn) { Research.entries.associateWith { 0.0 }.toMutableMap() }
-            m[it] = m.getValue(it) + cost.amount
+    private fun checkMilestones() {
+        for ((id, w) in game.worlds) {
+            if (id !in founded) {
+                founded[id] = studyMinutes
+                bankedAt[id] = game.research.toMap()
+                log("FOUNDED ${Worlds.get(id).name}")
+            }
+            if (w.capstoneDone && id !in finished) {
+                finished[id] = studyMinutes
+                log("FINISHED ${Worlds.get(id).name}")
+            }
+        }
+        if (game.swarmComplete && swarmMinute == null) {
+            swarmMinute = studyMinutes
+            log("SWARM COMPLETE")
         }
     }
 
-    private fun tryResearch(t: Tech): Boolean {
-        if (!engine.techAvailable(t) || !engine.canAfford(t.cost)) return false
-        spendingOn = "research"
-        payTracked(t.cost)
-        engine.research(t)
-        techMinute[t.id] = studyMinutes
-        log("research ${t.name}")
+    // ---- spending, tracked ----
+
+    /** Do [action] (null = done), counting the research it spent under [what]. */
+    private fun act(what: String, action: () -> String?): Boolean {
+        val before = game.research.toMap()
+        if (action() != null) return false
+        val ph = spentInPhase.getOrPut(phase()) { Research.entries.associateWith { 0.0 }.toMutableMap() }
+        val on = spentOn.getOrPut(what) { Research.entries.associateWith { 0.0 }.toMutableMap() }
+        for (r in Research.entries) {
+            val d = before.getValue(r) - game.research.getValue(r)
+            if (d > 0) {
+                spent[r] = spent.getValue(r) + d
+                ph[r] = ph.getValue(r) + d
+                on[r] = on.getValue(r) + d
+            }
+        }
+        log(what)
         return true
     }
 
-    private fun freeSpot(type: BuildingType): Triple<Int, Int, Boolean>? {
-        val k = state.gridSize / 2
+    /**
+     * Research the newest world is saving for: its cheapest techs and its great project's next stage.
+     * Other things only spend what's left over beyond this.
+     */
+    private fun reserve(r: Research): Double {
+        val f = frontier()
+        if (phase() == "swarm") return engine.nextDysonStage()?.cost?.takeIf { it.research == r && !game.dysonActive }?.amount ?: 0.0
+        var need = 0.0
+        f.def.techs.filter { f.techAvailable(it) }.map { it.cost }.filter { it.research == r }.minByOrNull { it.amount }?.let { need += it.amount }
+        capstoneCost(f)?.takeIf { it.research == r }?.let { need = max(need, it.amount) }
+        return need
+    }
+
+    private fun spare(r: Research, amount: Double, frontierSpend: Boolean) =
+        game.research.getValue(r) - amount >= (if (frontierSpend) 0.0 else reserve(r)) - 1e-9
+
+    private fun affordable(w: WorldEngine, cost: Cost, frontierSpend: Boolean) =
+        w.canAfford(cost) && (cost.research == null || spare(cost.research, cost.amount, frontierSpend))
+
+    // ---- building ----
+
+    private fun freeSpot(w: WorldEngine, type: BuildingType): Triple<Int, Int, Boolean>? {
+        val k = w.state.gridSize / 2
         val spots = (-k..k).flatMap { x -> (-k..k).map { y -> x to y } }.sortedBy { (x, y) -> abs(x) + abs(y) }
         for ((x, y) in spots) for (rot in listOf(false, true)) {
             if (rot && type.w == type.h) continue
-            if (engine.placementProblem(type, x, y, rot) == null) return Triple(x, y, rot)
+            if (w.placementProblem(type, x, y, rot) == null) return Triple(x, y, rot)
         }
         return null
     }
 
-    private fun tryBuild(id: String): Boolean {
+    private fun count(w: WorldEngine, id: String) = w.state.buildings.count { it.type == id }
+
+    private fun tryBuild(w: WorldEngine, id: String, frontierSpend: Boolean = w === frontier()): Boolean {
         val type = MoonData.building(id)
-        val cost = engine.buildCost(type)
-        if (!engine.isUnlocked(type) || !engine.canAfford(cost)) return false
-        if (type.unique && state.buildings.any { it.type == id }) return false
-        val spot = freeSpot(type) ?: return false
-        spendingOn = "build ${type.id}"
-        payTracked(cost)
-        engine.build(id, spot.first, spot.second, spot.third)
-        log("build ${type.name}")
-        return true
+        if (!w.allowed(type) || !w.isUnlocked(type)) return false
+        if (type.unique && count(w, id) > 0) return false
+        if (!affordable(w, w.buildCost(type), frontierSpend)) return false
+        val spot = freeSpot(w, type) ?: return false
+        return act("build $id") { w.build(id, spot.first, spot.second, spot.third) }
     }
 
-    private fun tryUpgrade(p: Placed): Boolean {
-        val cost = engine.upgradeCost(p) ?: return false
-        if (!engine.canAfford(cost)) return false
-        spendingOn = if (MoonData.building(p.type).isProject) "mass driver stages" else "upgrade ${p.type}"
-        payTracked(cost)
-        engine.upgrade(p)
-        log("upgrade ${MoonData.building(p.type).name} to ${p.level}")
-        return true
+    private fun tryUpgrade(w: WorldEngine, p: Placed, frontierSpend: Boolean = w === frontier()): Boolean {
+        val cost = w.upgradeCost(p) ?: return false
+        if (!affordable(w, cost, frontierSpend) || w.computeLeft(p) > 0) return false
+        val what = if (MoonData.building(p.type).isProject) "great projects" else "upgrade ${p.type}"
+        return act(what) { w.upgrade(p) }
     }
-
-    private fun count(id: String) = state.buildings.count { it.type == id }
-    private fun cheapestUpgrade(id: String) = state.buildings.filter { it.type == id && engine.upgradeCost(it) != null }
-        .minByOrNull { it.level }
 
     /**
      * More of a building's output: build another or upgrade the lowest-level one, whichever gives more
-     * per research spent (waiting for it if it isn't affordable yet, as a careful player would).
+     * per research spent (waiting if it isn't affordable yet, as a careful player would).
      */
-    private fun growth(id: String): Boolean {
+    private fun growth(w: WorldEngine, id: String): Boolean {
         val type = MoonData.building(id)
-        if (!engine.isUnlocked(type)) return false
-        val canBuild = freeSpot(type) != null && !(type.unique && count(id) > 0)
-        val up = cheapestUpgrade(id)
-        val newValue = if (canBuild) 1.0 / max(1.0, engine.buildCost(type).amount) else 0.0
+        if (!w.allowed(type) || !w.isUnlocked(type)) return false
+        val canBuild = freeSpot(w, type) != null && !(type.unique && count(w, id) > 0)
+        val up = w.state.buildings.filter { it.type == id && w.upgradeCost(it) != null }.minByOrNull { it.level }
+        val newValue = if (canBuild) 1.0 / max(1.0, w.buildCost(type).amount) else 0.0
         val upValue = up?.let { p ->
             val gain = BuildingType.levelFactor(p.level + 1) - BuildingType.levelFactor(p.level)
-            gain / max(1.0, engine.upgradeCost(p)!!.amount)
+            gain / max(1.0, w.upgradeCost(p)!!.amount)
         } ?: 0.0
         return when {
             newValue == 0.0 && upValue == 0.0 -> false
-            newValue >= upValue -> tryBuild(id)
-            else -> tryUpgrade(up!!)
+            newValue >= upValue -> tryBuild(w, id)
+            else -> tryUpgrade(w, up!!)
         }
     }
 
-    private fun dayPowerSpare(): Double {
-        var made = 0.0
-        var used = 0.0
-        for (p in state.buildings) {
-            val t = MoonData.building(p.type)
-            val f = BuildingType.levelFactor(p.level) * (1 + engine.typeBonus(p.type))
-            if (t.power > 0) made += t.power * f
-            if (t.power < 0) used += -t.power * BuildingType.levelFactor(p.level)
-        }
-        return made - used
+    private fun capstoneCost(w: WorldEngine): Cost? {
+        val type = MoonData.building(w.def.capstone)
+        if (!w.isUnlocked(type) || w.state.capstoneDone) return null
+        val p = w.state.buildings.firstOrNull { it.type == type.id } ?: return w.buildCost(type)
+        return w.upgradeCost(p)
     }
 
-    private fun nightNeed(): Double {
-        var steady = 0.0
-        var used = 0.0
-        for (p in state.buildings) {
-            val t = MoonData.building(p.type)
-            val f = BuildingType.levelFactor(p.level)
-            if (t.power > 0 && !t.solar) steady += t.power * f
-            if (t.power < 0) used += -t.power * f
-        }
-        return max(0.0, used - steady) * NIGHT_SECONDS
+    // ---- power, heat, vaults, defences ----
+
+    private fun nightSeconds(w: WorldEngine): Double {
+        val l = w.def.light
+        val night = (0 until l.cycleSeconds.toInt() step 2).count { l.isNight(it.toDouble()) } * 2.0
+        return max(night, if (w.def.stormEvery > 0) w.def.stormLength else 0.0)
     }
 
-    /** What the player is saving up for next: remaining research, lab levels, then the Mass Driver. */
-    private fun goals(): List<Cost> {
+    /** Can a fuelled generator run (it has fuel, or fuel coming in)? */
+    private fun fuelled(w: WorldEngine, p: Placed): Boolean = MoonData.building(p.type).fuelPerPower.keys.all { r ->
+        w.state.resources.getValue(r) > 30 || (w.rates.perSecond[r] ?: 0.0) + (w.droneRates()[r] ?: 0.0) > 0.02
+    }
+
+    /** Power to spare in full sun, counting fuelled generators only if they have fuel. */
+    private fun dayPowerSpare(w: WorldEngine): Double {
+        val made = w.state.buildings.filter { fuelled(w, it) }.sumOf { w.output(it, w.def.sunlight) } +
+            (if (w.def.id == "moon") engine.swarmPower() else 0.0)
+        return made - w.state.buildings.sumOf { w.demand(it) }
+    }
+
+    /** Power needed through the night (or a dust storm) beyond steady sources. */
+    private fun nightNeed(w: WorldEngine): Double {
+        val steady = w.state.buildings.filter { !MoonData.building(it.type).solar && fuelled(w, it) }.sumOf { w.output(it, 0.0) } +
+            (if (w.def.id == "moon") engine.swarmPower() else 0.0)
+        return max(0.0, w.state.buildings.sumOf { w.demand(it) } - steady) * nightSeconds(w)
+    }
+
+    /** Add power in whichever way is cheapest here (research per unit of power). */
+    private fun morePower(w: WorldEngine, night: Boolean): Boolean {
+        val options = mutableListOf<Pair<String, Double>>()
+        fun consider(id: String, perUnit: Double) {
+            val t = MoonData.building(id)
+            if (!w.allowed(t) || !w.isUnlocked(t) || perUnit <= 0) return
+            options += id to w.buildCost(t).amount / perUnit
+        }
+        val stormy = if (w.def.stormEvery > 0) 0.7 else 1.0
+        if (!night) {
+            consider("solar", 5.0 * w.def.sunlight * stormy)
+            consider("concentrator", 24.0 * w.def.sunlight * stormy)
+        }
+        consider("fission", 12.0)
+        consider("flux_tap", 60.0)
+        val waterOk = w.state.resources.getValue(Res.WATER) > 60 || (w.rates.perSecond[Res.WATER] ?: 0.0) > 0.2
+        if (waterOk) consider("fuel_cell", 10.0)
+        val heliumOk = w.state.resources.getValue(Res.HELIUM3) > 20 || w.droneRates().containsKey(Res.HELIUM3)
+        if (heliumOk) consider("fusion", 40.0)
+        // Fusion with no helium-3 coming in: fetch some.
+        if (!heliumOk && count(w, "fusion") > 0 && produce(w, Res.HELIUM3)) return true
+        for ((id, _) in options.sortedBy { it.second }) if (growth(w, id)) return true
+        // Fuel cells need water: make some.
+        if (!waterOk && w.isUnlocked(MoonData.building("fuel_cell")) && w.allowed(MoonData.building("fuel_cell"))) return produce(w, Res.WATER, 0)
+        return false
+    }
+
+    private fun keepRunning(w: WorldEngine): Boolean {
+        // Power ahead of demand (so nothing switches off), and enough for the night.
+        if (dayPowerSpare(w) < 3 || w.rates.switchedOff > 0) {
+            if (morePower(w, night = false)) return true
+        }
+        if (w.batteryCap() < nightNeed(w)) {
+            if (growth(w, "thermal_storage")) return true
+            if (growth(w, "battery")) return true
+            if (morePower(w, night = true)) return true
+        }
+        // Mercury: shed the heat.
+        w.def.heat?.let {
+            if (w.rates.speed < 0.999 || w.state.heat > 0.6 * w.heatBuffer()) {
+                if (growth(w, "radiator")) return true
+            }
+        }
+        // Ceres: turrets against meteors, vaults to save up ice, water and fuel.
+        if (w.def.impacts != null && w.state.buildings.size > 4 && w.defenceChance() < 0.8) {
+            if (growth(w, "defence")) return true
+        }
+        if (w.def.sublimation != null) {
+            val need = goals(w).flatMap { g -> g.resources.filter { w.boilsOff(it.key) }.values }.maxOrNull() ?: 0.0
+            if (w.vaultCap() < need * 0.9 && growth(w, "cryo_vault")) return true
+        }
+        return false
+    }
+
+    // ---- what each world is working towards ----
+
+    private fun goals(w: WorldEngine): List<Cost> {
         val out = mutableListOf<Cost>()
-        MoonData.techs.filter { engine.techAvailable(it) }.sortedBy { it.cost.amount }.take(3).forEach { out += it.cost }
-        state.buildings.firstOrNull { it.type == "mass_driver" }?.let { md -> engine.upgradeCost(md)?.let { out += it } }
-        if (engine.techOwned("massdriver") && count("mass_driver") == 0) out += MoonData.building("mass_driver").cost
+        val front = w === frontier()
+        if (front) {
+            w.def.techs.filter { w.techAvailable(it) }.sortedBy { it.cost.amount }.take(3).forEach { out += it.cost }
+            capstoneCost(w)?.let { out += it }
+        }
+        // A world that will launch the next colony rocket.
+        nextWorld()?.let { next -> if (sourceFor(next) === w) out += Cost(null, 0.0, next.foundCost) }
+        // Rockets on routes from here need fuel.
+        if (game.routes.any { it.from == w.def.id }) out += Cost(null, 0.0, mapOf(Res.FUEL to 2 * engine.tripFuel(w.def.id, "jupiter")))
+        // The Moon feeds the swarm.
+        if (w.def.id == "moon" && engine.dysonOpen()) engine.nextDysonStage()?.let { st ->
+            out += Cost(null, 0.0, st.payload.mapValues { it.value * 8 })
+        }
         return out
     }
 
-    /** The resource most holding up the goals (by time to save up), or null if research is. */
-    private fun bottleneck(goals: List<Cost>): Res? {
+    private fun recordWaiting() {
+        val f = frontier()
+        val g = goals(f).firstOrNull() ?: return
+        val reason = when {
+            f.canAfford(g) -> return
+            g.research != null && game.research.getValue(g.research) < g.amount -> "research (${g.research.label})"
+            else -> "materials (" + g.resources.filter { (r, n) -> f.state.resources.getValue(r) < n }.keys.joinToString { it.label } + ")"
+        }
+        val b = blocked.getOrPut(phase()) { HashMap() }
+        b[reason] = (b[reason] ?: 0.0) + 10
+    }
+
+    /** The resource most holding up a world's goals (by time to save up), or null. */
+    private fun bottleneck(w: WorldEngine): Res? {
         var worst: Res? = null
         var worstTime = 0.0
-        val rates = engine.rates.perSecond.toMutableMap()
-        engine.droneRates().forEach { (r, n) -> rates[r] = (rates[r] ?: 0.0) + n }
-        for (g in goals) for ((r, n) in g.resources) {
-            val short = n - state.resources.getValue(r)
+        val rates = w.rates.perSecond.toMutableMap()
+        w.droneRates().forEach { (r, n) -> rates[r] = (rates[r] ?: 0.0) + n }
+        for (g in goals(w)) for ((r, n) in g.resources) {
+            val short = n - w.state.resources.getValue(r)
             if (short <= 0) continue
             val time = short / max(1e-3, rates[r] ?: 0.0)
             if (time > worstTime) {
@@ -273,179 +401,283 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         return worst
     }
 
-    private fun recordWaiting(goals: List<Cost>) {
-        val g = goals.firstOrNull() ?: return
-        val reason = when {
-            engine.canAfford(g) -> return
-            g.research != null && state.research.getValue(g.research) < g.amount -> "research (${g.research.label})"
-            else -> "resources (" + g.resources.filter { (r, n) -> state.resources.getValue(r) < n }.keys.joinToString { it.label } + ")"
+    /** Make more of [r] on [w]: send a drone, or build or upgrade something that makes it. */
+    private fun produce(w: WorldEngine, r: Res, depth: Int = 0): Boolean {
+        if (depth > 2) return false
+        val sites = w.visibleDeposits().filter { it.resource == r && !w.exhausted(it) }.sortedByDescending { it.richness }
+        // An idle drone goes straight out.
+        w.state.drones.firstOrNull { it.target == null }?.let { d ->
+            sites.firstOrNull()?.let { w.setTarget(d, it.id); return true }
         }
-        blocked[reason] = (blocked[reason] ?: 0.0) + 10
+        // Salvage is worth fetching first.
+        sites.firstOrNull { it.total != null }?.let { if (droneTo(w, it.id)) return true }
+        val makers = w.def.buildings.map(MoonData::building).filter { (it.produces[r] ?: 0.0) > 0 && w.isUnlocked(it) }
+        for (t in makers) {
+            // Its inputs first, if they're short.
+            for ((input, _) in t.consumes) {
+                if (w.state.resources.getValue(input) < 20 && (w.rates.perSecond[input] ?: 0.0) <= 0.05 && produce(w, input, depth + 1)) return true
+            }
+            if (growth(w, t.id)) return true
+        }
+        sites.firstOrNull()?.let { if (droneTo(w, it.id)) return true }
+        return false
     }
 
-    private fun produce(r: Res): Boolean = when (r) {
-        Res.REGOLITH -> (count("drill") < 6 && growth("drill")) || droneTo("flats") || growth("drill")
-        Res.ICE -> growth("ice_miner") || droneTo("ice_field")
-        Res.WATER -> (state.resources.getValue(Res.ICE) > 30 || count("ice_miner") > count("water_plant")) && growth("water_plant") ||
-            produce(Res.ICE)
-        Res.METAL -> droneTo("probe") || (count("smelter") < 4 && growth("smelter")) || droneTo("ilmenite") || growth("smelter")
-        Res.HELIUM3 -> droneTo("he3") || growth("observatory")
-    }
-
-    private fun droneTo(site: String): Boolean {
-        if (engine.visibleDeposits().none { it.id == site } || engine.exhausted(MoonData.deposit(site))) return false
-        // Move an idle drone, or one on a site that's run out, before buying another.
-        state.drones.firstOrNull { it.target == null }?.let { engine.setTarget(it, site); return true }
-        val bay = state.buildings.filter { it.type == "drone_bay" }.firstOrNull { engine.dronesOf(it).size < engine.droneSlots(it) }
+    private fun droneTo(w: WorldEngine, site: String): Boolean {
+        w.state.drones.firstOrNull { it.target == null }?.let { w.setTarget(it, site); return true }
+        val bay = w.state.buildings.filter { it.type == "drone_bay" }.firstOrNull { w.dronesOf(it).size < w.droneSlots(it) }
         if (bay != null) {
-            val cost = engine.nextDroneCost()
-            if (engine.canAfford(cost)) {
-                spendingOn = "drones"
-                payTracked(cost)
-                engine.buyDrone(bay)
-                engine.setTarget(state.drones.last(), site)
-                log("drone to $site")
+            if (!affordable(w, w.nextDroneCost(), w === frontier())) return false
+            return act("drones") { w.buyDrone(bay) }.also { if (it) w.setTarget(w.state.drones.last(), site) }
+        }
+        return growth(w, "drone_bay")
+    }
+
+    /** One step for one world: research, its great project, keeping it running, growing it. */
+    private fun worldStep(w: WorldEngine): Boolean {
+        val front = w === frontier()
+        // Just unlocked something? Put one up (logistics buildings are placed when they're needed).
+        for (t in w.def.techs) {
+            val b = t.unlocksBuilding ?: continue
+            if (b == w.def.capstone || b in setOf("transmitter", "receiver", "launch_pad", "defence", "cryo_vault", "radiator")) continue
+            if (t.id in w.state.techs && count(w, b) == 0 && tryBuild(w, b)) return true
+        }
+        // Research whatever's affordable, cheapest first (other worlds only with what's left over).
+        for (t in w.def.techs.filter { w.techAvailable(it) }.sortedBy { it.cost.amount }) {
+            if (affordable(w, t.cost, front) && act("research") { w.research(t) }) return true
+        }
+        // The great project, stage by stage.
+        if (front) {
+            val type = MoonData.building(w.def.capstone)
+            if (w.isUnlocked(type) && count(w, type.id) == 0 && tryBuild(w, type.id)) return true
+            w.state.buildings.firstOrNull { it.type == type.id }?.let { if (tryUpgrade(w, it)) return true }
+        }
+        if (keepRunning(w)) return true
+        // Research Labs (everything goes faster with more research).
+        if (front && w.state.buildings.filter { it.type == "lab" }.sumOf { it.level } < 1 + w.state.techs.size / 6 && growth(w, "lab")) return true
+        // Storage when a goal needs more room than there is.
+        val needRoom = goals(w).flatMap { it.resources.values }.maxOrNull() ?: 0.0
+        if (needRoom > w.storageCap() * 0.95) {
+            if (growth(w, "storage")) return true
+            w.state.buildings.firstOrNull { it.type == "lander" }?.let { if (tryUpgrade(w, it)) return true }
+        }
+        // More of whatever's holding things up.
+        bottleneck(w)?.let { r -> if (produce(w, r)) return true }
+        // Otherwise, keep growing steadily.
+        for (id in listOf("drill", "ice_miner", "smelter", "water_plant")) if (count(w, id) < (if (id == "drill") 2 else 1) && growth(w, id)) return true
+        w.state.drones.firstOrNull { it.target == null }?.let { d ->
+            w.visibleDeposits().filter { !w.exhausted(it) }.minByOrNull { w.state.resources.getValue(it.resource) }
+                ?.let { w.setTarget(d, it.id); return true }
+        }
+        return false
+    }
+
+    // ---- between worlds ----
+
+    private val order = listOf("mercury", "mars", "ceres", "jupiter")
+
+    private fun nextWorld(): WorldDef? = order.map(Worlds::get).firstOrNull { !engine.founded(it.id) && !engine.inFlightTo(it.id) }
+        ?.takeIf { engine.isOpen(it) || it.foundNeeds.all { n -> game.worlds.values.any { w -> w.def.capstone == n } } }
+
+    /** Where the next colony rocket will launch from: the Moon until somewhere closer can do it. */
+    private fun sourceFor(next: WorldDef): WorldEngine? {
+        val pads = engine.worlds.filter { w -> w.allowed(MoonData.building("launch_pad")) && w.isUnlocked(MoonData.building("launch_pad")) }
+        return pads.firstOrNull { w -> w.canAfford(Cost(null, 0.0, next.foundCost)) } ?: pads.firstOrNull { it.def.id == "moon" } ?: pads.firstOrNull()
+    }
+
+    private fun tryFound(): Boolean {
+        val next = nextWorld() ?: return false
+        if (!engine.isOpen(next)) return false
+        val src = sourceFor(next) ?: return false
+        if (src.shipCapacity() == 0 && tryBuild(src, "launch_pad", frontierSpend = true)) return true
+        if (src.freeShips() <= 0) {
+            game.routes.firstOrNull { it.from == src.def.id }?.let { engine.removeRoute(it); return true }
+        }
+        if (engine.foundProblem(next, src) == null) return act("colony rocket") { engine.found(next, src) }
+        return false
+    }
+
+    /**
+     * Rockets and beams: power beamed from Mercury to worlds short of it, and cargo routes to the
+     * newest world for materials it's short of.
+     */
+    private fun logistics(): Boolean {
+        val mercury = game.worlds["mercury"]?.let { engine.world("mercury") }
+        // Power beams from Mercury.
+        if (mercury != null && mercury.isUnlocked(MoonData.building("transmitter"))) {
+            for (w in engine.worlds.filter { it.def.id != "mercury" && it.allowed(MoonData.building("receiver")) }) {
+                if (!w.isUnlocked(MoonData.building("receiver"))) continue
+                val short = w.rates.switchedOff > 0 || dayPowerSpare(w) < 3 || w.batteryCap() < nightNeed(w)
+                if (!short) continue
+                val free = w.state.buildings.firstOrNull { rx -> MoonData.building(rx.type).receiver && game.beams.none { it.toWorld == w.def.id && it.receiverId == rx.id } }
+                val tx = mercury.state.buildings.firstOrNull { t -> t.type == "transmitter" && game.beams.none { it.fromWorld == "mercury" && it.transmitterId == t.id } }
+                if (free != null && tx != null) return act("beam") { engine.addBeam("mercury", tx, w.def.id, free) }
+                if (free == null) {
+                    // Upgrade a linked pair before building another.
+                    val linked = game.beams.firstOrNull { it.toWorld == w.def.id }
+                    if (linked != null) {
+                        val rx = w.state.buildings.first { it.id == linked.receiverId }
+                        val t = mercury.state.buildings.first { it.id == linked.transmitterId }
+                        if (rx.level <= t.level && rx.level < 5 && tryUpgrade(w, rx, frontierSpend = w === frontier())) return true
+                        if (t.level < rx.level && tryUpgrade(mercury, t, frontierSpend = mercury === frontier())) return true
+                    }
+                    if (tryBuild(w, "receiver", frontierSpend = w === frontier())) return true
+                } else if (tryBuild(mercury, "transmitter", frontierSpend = mercury === frontier())) return true
+            }
+        }
+        // Cargo routes to the newest world.
+        val f = frontier()
+        for (g in goals(f)) for ((r, n) in g.resources) {
+            if (f.state.resources.getValue(r) >= n) continue
+            val ownRate = (f.rates.perSecond[r] ?: 0.0) + (f.droneRates()[r] ?: 0.0)
+            if (ownRate * 1800 >= n - f.state.resources.getValue(r)) continue // it'll make enough itself soon
+            if (game.routes.any { it.to == f.def.id && it.resource == r }) continue
+            val supplier = engine.worlds.filter { it !== f && it.state.resources.getValue(r) >= 200 }
+                .maxByOrNull { it.state.resources.getValue(r) } ?: continue
+            if (supplier.shipCapacity() == 0) {
+                if (tryBuild(supplier, "launch_pad", frontierSpend = true)) return true
+                continue
+            }
+            if (supplier.freeShips() <= 0) {
+                if (supplier.state.buildings.firstOrNull { it.type == "launch_pad" }?.let { tryUpgrade(supplier, it, frontierSpend = true) } == true) return true
+                continue
+            }
+            if (supplier.state.resources.getValue(Res.FUEL) < engine.tripFuel(supplier.def.id, f.def.id)) {
+                if (produce(supplier, Res.FUEL)) return true
+                continue
+            }
+            return act("cargo route") { engine.addRoute(supplier.def.id, f.def.id, r) }
+        }
+        // Stop routes nobody needs any more (frees the rocket).
+        for (route in game.routes.toList()) {
+            val to = engine.world(route.to)
+            val needed = goals(to).any { g -> (g.resources[route.resource] ?: 0.0) > to.state.resources.getValue(route.resource) }
+            if (!needed && route.t <= 0) {
+                engine.removeRoute(route)
                 return true
             }
-            return false
         }
-        return growth("drone_bay")
+        return false
+    }
+
+    private fun dysonStep(): Boolean {
+        if (!engine.canStartDyson()) return false
+        val stage = engine.nextDysonStage() ?: return false
+        if (!m.canAfford(stage.cost)) return false
+        return act("dyson swarm stages") { engine.startDysonStage() }
+    }
+
+    /** Off-subject research: Solar System upgrades, cheapest first, from whatever's left over. */
+    private fun systemStep(): Boolean {
+        if (!engine.systemOpen()) return false
+        for (u in SystemUpgrade.all.sortedBy { engine.systemCost(it)?.amount ?: Double.MAX_VALUE }) {
+            val cost = engine.systemCost(u) ?: continue
+            if (spare(u.research, cost.amount, frontierSpend = false) && act("solar system upgrades") { engine.buySystem(u) }) return true
+        }
+        return false
     }
 
     private fun decide() {
-        repeat(12) {
-            val goals = goals()
-            if (it == 0) recordWaiting(goals)
-            // 0. Just unlocked something? Put one up.
-            for (t in MoonData.techs) {
-                val b = t.unlocksBuilding ?: continue
-                if (t.id in state.techs && count(b) == 0 && b != "mass_driver" && tryBuild(b)) return@repeat
-            }
-            // 1. Research whatever's affordable, cheapest first.
-            MoonData.techs.filter { engine.techAvailable(it) }.sortedBy { it.cost.amount }.forEach { t ->
-                if (tryResearch(t)) return@repeat
-            }
-            // 2. The Mass Driver, stage by stage.
-            if (engine.techOwned("massdriver") && count("mass_driver") == 0 && tryBuild("mass_driver")) return@repeat
-            state.buildings.firstOrNull { it.type == "mass_driver" }?.let { if (tryUpgrade(it)) return@repeat }
-            // 3. Power ahead of demand, and batteries for the night.
-            if (dayPowerSpare() < 4) {
-                if (engine.techOwned("fusion") && state.resources.getValue(Res.HELIUM3) > 20 && growth("fusion")) return@repeat
-                if (growth("solar")) return@repeat
-            }
-            if (engine.techOwned("battery") && engine.batteryCap() < nightNeed() && growth("battery")) return@repeat
-            // 4. A Research Lab (everything goes faster with more research).
-            if (engine.techOwned("lab") && state.buildings.filter { it.type == "lab" }.sumOf { it.level } < 1 + engine.state.techs.size / 6 &&
-                growth("lab")) return@repeat
-            if (engine.techOwned("observatory") && count("observatory") == 0 && tryBuild("observatory")) return@repeat
-            if (engine.techOwned("comms") && count("comms_dish") == 0 && tryBuild("comms_dish")) return@repeat
-            // 5. Storage when a goal needs more room than there is.
-            val needRoom = goals.flatMap { it.resources.values }.maxOrNull() ?: 0.0
-            if (needRoom > engine.storageCap() * 0.95) {
-                if (growth("storage")) return@repeat
-                state.buildings.firstOrNull { it.type == "lander" }?.let { if (tryUpgrade(it)) return@repeat }
-            }
-            // 6. More of whatever's holding things up.
-            bottleneck(goals)?.let { r -> if (produce(r)) return@repeat }
-            // 7. Stuck waiting for research you aren't earning? Swap some (3 for 1).
-            if (it == 0) goals.firstOrNull()?.let { g ->
-                val r = g.research ?: return@let
-                val short = g.amount - state.research.getValue(r)
-                if (short <= 0) return@let
-                val earning = profile.subjects.keys
-                if (r in earning) return@let
-                val from = earning.maxBy { e -> state.research.getValue(e) }
-                val need = short * GameEngine.EXCHANGE_RATE
-                if (state.research.getValue(from) >= need) {
-                    engine.exchange(from, r, need)
-                    log("swap research")
-                    return@repeat
-                }
-            }
-            // 8. Otherwise, keep growing steadily.
-            if (count("drill") < 2 && growth("drill")) return@repeat
-            if (count("ice_miner") < 1 && growth("ice_miner")) return@repeat
-            if (count("smelter") < 1 && growth("smelter")) return@repeat
-            if (count("water_plant") < 1 && growth("water_plant")) return@repeat
-            if (state.drones.any { it.target == null }) {
-                state.drones.first { it.target == null }.let { d ->
-                    engine.visibleDeposits().filter { !engine.exhausted(it) }.minByOrNull { state.resources.getValue(it.resource) }
-                        ?.let { engine.setTarget(d, it.id); return@repeat }
-                }
-            }
-            return
+        recordWaiting()
+        repeat(16) {
+            val f = frontier()
+            val did = tryFound() || worldStep(f) || dysonStep() ||
+                engine.worlds.filter { it !== f }.any { worldStep(it) } || logistics() || systemStep()
+            if (!did) return
         }
     }
 
     // ---- results ----
+
+    private fun hours(minutes: Double?) = minutes?.let { "%.1f h".format(it / 60) } ?: "–"
+
+    fun worldHours(id: String): Double? {
+        val end = finished[id] ?: return null
+        val start = founded[id] ?: return null
+        return (end - start) / 60
+    }
+
+    fun totalHours() = studyMinutes / 60
 
     fun report(): String = buildString {
         val p = profile
         appendLine("### ${p.name}")
         appendLine()
         appendLine("${p.cardsPerMinute} cards a minute, ${(p.accuracy * 100).toInt()}% right, ${p.sessionsPerDay} sessions of " +
-            "${p.sessionMinutes} min a day" + (if (p.shortsPerDay > 0) ", ${p.shortsPerDay} Shorts questions a day" else "") + ".")
+            "${p.sessionMinutes} min a day.")
         appendLine()
         val hours = studyMinutes / 60
         appendLine("- Revision: ${"%.1f".format(hours)} h (${cardsAnswered} cards), " +
-            "${"%.1f".format(hours * 60 / (p.sessionMinutes * p.sessionsPerDay))} days")
-        appendLine("- Region complete: " + (completeMinute?.let { "after %.1f h of revision".format(it / 60) } ?: "no"))
-        appendLine("- Research spent: " + spent.entries.joinToString { "${it.key.label} ${it.value.toInt()}" } +
+            "${"%.0f".format(hours * 60 / (p.sessionMinutes * p.sessionsPerDay))} days")
+        appendLine()
+        appendLine("| World | Founded at | Finished at | Took | Research saved up when founded | Spent while it was newest (B / S / P) | Short of power | Waiting for |")
+        appendLine("|---|---|---|---|---|---|---|---|")
+        for (id in listOf("moon", "mercury", "mars", "ceres", "jupiter")) {
+            val ph = spentInPhase[id]
+            val tot = ph?.values?.sum() ?: 0.0
+            val waits = blocked[id]
+            val waitTot = waits?.values?.sum() ?: 0.0
+            appendLine("| ${Worlds.get(id).name} | ${hours(founded[id])} | ${hours(finished[id])} | " +
+                "${worldHours(id)?.let { "%.1f h".format(it) } ?: "–"} | " +
+                "${bankedAt[id]?.let { b -> Research.entries.joinToString(" / ") { b.getValue(it).toInt().toString() } } ?: "–"} | " +
+                (ph?.let { Research.entries.joinToString(" / ") { r -> "%.0f%%".format(100 * it.getValue(r) / max(1.0, tot)) } } ?: "–") + " | " +
+                "${"%.0f".format(100 * (offSeconds[id] ?: 0.0) / max(1.0, worldSeconds[id] ?: 0.0))}%" +
+                (if (id == "mercury") ", overheated ${"%.0f".format(100 * (hotSeconds[id] ?: 0.0) / max(1.0, worldSeconds[id] ?: 0.0))}%" else "") + " | " +
+                (waits?.entries?.sortedByDescending { it.value }?.take(2)?.joinToString { "${it.key} ${"%.0f".format(100 * it.value / max(1.0, waitTot))}%" } ?: "–") + " |")
+        }
+        appendLine("| Dyson swarm | ${hours(finished["jupiter"])} | ${hours(swarmMinute)} | " +
+            "${if (swarmMinute != null && finished["jupiter"] != null) "%.1f h".format((swarmMinute!! - finished["jupiter"]!!) / 60) else "–"} | – | " +
+            (spentInPhase["swarm"]?.let { ph -> val tot = ph.values.sum(); Research.entries.joinToString(" / ") { r -> "%.0f%%".format(100 * ph.getValue(r) / max(1.0, tot)) } } ?: "–") +
+            " | Mass Driver waiting ${"%.0f".format(100 * launchWaitSeconds / max(1.0, launchSeconds))}% | – |")
+        appendLine()
+        appendLine("- Research spent overall: " + spent.entries.joinToString { "${it.key.label} ${it.value.toInt()}" } +
             " (" + spent.values.sum().let { tot -> spent.entries.joinToString(" / ") { "%.0f%%".format(100 * it.value / max(1.0, tot)) } } + ")")
-        val waits = blocked.values.sum()
-        appendLine("- Waiting for (share of time the next goal was out of reach): " +
-            blocked.entries.sortedByDescending { it.value }.joinToString { "${it.key} ${"%.0f".format(100 * it.value / max(1.0, waits))}%" })
-        appendLine("- Underpowered: ${"%.0f".format(100 * underpoweredSeconds / max(1.0, studySeconds))}% of revision time")
-        appendLine("- Resources made while away: ${"%.0f".format(100 * offlineGain / max(1.0, offlineGain + onlineGain))}%")
-        appendLine("- Base: " + state.buildings.groupBy { it.type }.entries.joinToString { (t, l) ->
-            "${l.size} ${MoonData.building(t).name} (lv ${l.joinToString("/") { it.level.toString() }})" } +
-            ", ${state.drones.size} drones, grid ${state.gridSize}")
+        appendLine("- Solar System upgrades: " + SystemUpgrade.all.joinToString { "${it.name} ${engine.upgradeLevel(it)}" })
+        val ce = game.worlds["ceres"]
+        if (ce != null) appendLine("- Ceres meteors: ${ce.hits} hit, ${ce.stopped} shot down")
+        appendLine("- Research multiplier at the end: " + Research.entries.joinToString { "${it.label} ×${"%.2f".format(engine.researchMultiplier(it))}" })
+        for (w in engine.worlds) {
+            appendLine("- ${w.def.name}: " + w.state.buildings.groupBy { it.type }.entries.joinToString { (t, l) ->
+                "${l.size} ${MoonData.building(t).name} (lv ${l.joinToString("/") { it.level.toString() }})" } +
+                ", ${w.state.drones.size} drones, grid ${w.state.gridSize}")
+        }
         appendLine()
         appendLine("Research spent on (Bits / Sparks / Proofs):")
         appendLine()
-        for ((k, m) in spentOn.entries.sortedByDescending { e -> e.value.values.sum() }) {
-            appendLine("- $k: " + Research.entries.joinToString(" / ") { m.getValue(it).toInt().toString() })
+        for ((k, v) in spentOn.entries.groupBy({ it.key.substringBefore(' ').let { w -> if (w == "build" || w == "upgrade") it.key else w } }, { it.value })
+            .mapValues { (_, l) -> Research.entries.associateWith { r -> l.sumOf { it.getValue(r) } } }
+            .entries.sortedByDescending { e -> e.value.values.sum() }.take(25)) {
+            appendLine("- $k: " + Research.entries.joinToString(" / ") { v.getValue(it).toInt().toString() })
         }
         appendLine()
-        appendLine("| Revision time | Research done |")
-        appendLine("|---|---|")
-        val byHour = techMinute.entries.groupBy { (it.value / 60).toInt() }
-        for (h in 0..(hours.toInt())) {
-            val list = byHour[h]?.joinToString { MoonData.tech(it.key).name } ?: "–"
-            appendLine("| ${h}–${h + 1} h | $list |")
-        }
-        appendLine()
-        val firstBuild = events.firstOrNull { it.what.startsWith("build") }
-        appendLine("First building after ${"%.1f".format(firstBuild?.studyMinutes ?: -1.0)} min. New things per hour of revision: " +
-            (0..hours.toInt()).joinToString { h -> events.count { (it.studyMinutes / 60).toInt() == h }.toString() })
+        appendLine("New things per hour of revision: " + perHour().joinToString())
         appendLine()
     }
 
     /** Things gained (research, builds, upgrades, drones) in each hour of revision. */
     fun perHour(): List<Int> = (0..(studyMinutes / 60).toInt()).map { h -> events.count { (it.studyMinutes / 60).toInt() == h } }
 
+    fun firstBuildMinutes() = events.firstOrNull { it.what.startsWith("build") }?.studyMinutes
+
     fun spentShares(): Map<Research, Double> {
         val tot = spent.values.sum()
         return spent.mapValues { it.value / max(1.0, tot) }
     }
 
-    fun waitingShare(prefix: String): Double {
-        val tot = blocked.values.sum()
-        return blocked.filterKeys { it.startsWith(prefix) }.values.sum() / max(1.0, tot)
+    fun offShare(id: String) = (offSeconds[id] ?: 0.0) / max(1.0, worldSeconds[id] ?: 0.0)
+    fun hotShare(id: String) = (hotSeconds[id] ?: 0.0) / max(1.0, worldSeconds[id] ?: 0.0)
+
+    init {
+        bankedAt["moon"] = game.research.toMap()
     }
 
     companion object {
-        /** Roughly how long the lunar night lasts each cycle (seconds), for sizing batteries. */
-        val NIGHT_SECONDS = (0 until 480).count { Daylight.isNight(it.toDouble()) }.toDouble()
-
         val PROFILES = listOf(
             Profile("Typical: all three subjects"),
             Profile("Keen: all three subjects, quick and accurate", cardsPerMinute = 1.6, accuracy = 0.9),
             Profile("Finding it hard: all three subjects", cardsPerMinute = 1.0, accuracy = 0.6),
-            Profile("Mostly Shorts: one session a day plus Shorts", sessionsPerDay = 1, shortsPerDay = 40),
+            Profile("Leaning on Physics (half the time)", subjects = mapOf(Research.SPARKS to 2.0, Research.BITS to 1.0, Research.PROOFS to 1.0)),
             Profile("Physics only", subjects = mapOf(Research.SPARKS to 1.0)),
-            Profile("Computer Science only", subjects = mapOf(Research.BITS to 1.0)),
-            Profile("Maths only", subjects = mapOf(Research.PROOFS to 1.0)),
         )
     }
 }

@@ -41,6 +41,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -63,6 +64,23 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * How a card looks. Shorts show it full screen on black; the game shows it on a glass panel over
+ * your base, in the subject's colour, with its own header.
+ */
+data class CardLook(
+    val background: Color = Color.Black,
+    /** Boxes inside the card (the fact to remember, the model answer). */
+    val surface: Color = Palette.Surface,
+    /** Highlights: the subject line, focused answer boxes, "3 marks". */
+    val accent: Color = Palette.Accent,
+    val sidePadding: Int = 24,
+    /** Replaces the subject and section header. */
+    val header: (@Composable (subject: String, section: String) -> Unit)? = null,
+)
+
+val LocalCardLook = staticCompositionLocalOf { CardLook() }
 
 /** What happened when a question was answered. */
 data class Outcome(
@@ -104,15 +122,16 @@ fun CardScreen(
         armed = true
     }
 
+    val look = LocalCardLook.current
     Column(
         Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(look.background)
             .then(if (systemInsets) Modifier.safeDrawingPadding() else Modifier)
             .imePadding()
-            .padding(horizontal = 24.dp, vertical = 16.dp)
+            .padding(horizontal = look.sidePadding.dp, vertical = 16.dp)
     ) {
-        CardHeader(subject, section)
+        look.header?.invoke(subject, section) ?: CardHeader(subject, section)
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) {
                 when (card) {
@@ -146,7 +165,7 @@ private fun CardHeader(subject: String, section: String) {
     Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
         if (subject.isNotBlank()) {
             Text(
-                subject.uppercase(), color = Palette.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                subject.uppercase(), color = LocalCardLook.current.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -303,7 +322,7 @@ private fun TypedAnswer(
         keyboardActions = KeyboardActions(onDone = { submit() }),
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Palette.Accent,
+            focusedBorderColor = LocalCardLook.current.accent,
             unfocusedBorderColor = Palette.Outline,
             disabledBorderColor = when {
                 outcome == null -> Palette.Outline
@@ -311,7 +330,7 @@ private fun TypedAnswer(
                 else -> Palette.Wrong
             },
             disabledTextColor = Palette.Text,
-            cursorColor = Palette.Accent,
+            cursorColor = LocalCardLook.current.accent,
         ),
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
     )
@@ -390,7 +409,7 @@ private fun WrongFooter(wrong: Boolean, relatedInfo: InfoCard?) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(Palette.Surface, RoundedCornerShape(14.dp))
+                .background(LocalCardLook.current.surface, RoundedCornerShape(14.dp))
                 .padding(14.dp)
         ) {
             Text("Remember", color = Palette.Info, fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -456,7 +475,7 @@ private fun WrittenBody(
     Prompt(card.prompt)
     Text(
         "${card.marks} mark" + if (card.marks == 1) "" else "s",
-        color = Palette.Accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+        color = LocalCardLook.current.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(top = 6.dp),
     )
     Spacer(Modifier.height(18.dp))
@@ -479,9 +498,9 @@ private fun WrittenBody(
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             shape = RoundedCornerShape(14.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Palette.Accent,
+                focusedBorderColor = LocalCardLook.current.accent,
                 unfocusedBorderColor = Palette.Outline,
-                cursorColor = Palette.Accent,
+                cursorColor = LocalCardLook.current.accent,
             ),
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
         )
@@ -552,7 +571,7 @@ private fun WrittenBody(
             color = Palette.Text.copy(alpha = 0.75f), fontSize = 16.sp, lineHeight = 23.sp,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Palette.Surface, RoundedCornerShape(12.dp))
+                .background(LocalCardLook.current.surface, RoundedCornerShape(12.dp))
                 .padding(12.dp),
         )
         Spacer(Modifier.height(16.dp))
@@ -614,10 +633,10 @@ private fun WrittenBody(
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(Palette.Surface, RoundedCornerShape(14.dp))
+                .background(LocalCardLook.current.surface, RoundedCornerShape(14.dp))
                 .padding(14.dp)
         ) {
-            Text("Model answer", color = Palette.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text("Model answer", color = LocalCardLook.current.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Text(card.modelAnswer, color = Palette.Text.copy(alpha = 0.9f), fontSize = 15.sp, lineHeight = 22.sp)
         }
     }

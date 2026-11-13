@@ -17,9 +17,6 @@ import com.scrollrevise.app.data.RevisionLog
 import com.scrollrevise.app.data.Scheduler
 import com.scrollrevise.app.data.Settings
 import com.scrollrevise.app.ai.AiMarker
-import com.scrollrevise.app.game.GameInbox
-import com.scrollrevise.app.game.Research
-import com.scrollrevise.app.game.Rewards
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,23 +32,6 @@ class AppGraph private constructor(context: Context) {
     /** How much revision you've done each day, and the clock that times it. */
     val revision = RevisionLog(PrefsStore(context.getSharedPreferences("revision_log", Context.MODE_PRIVATE)))
     val clock = RevisionClock(revision)
-
-    /** Research earned in Shorts, waiting for the game's Comms Dish. */
-    val gameInbox = GameInbox(context.getSharedPreferences("game_inbox", Context.MODE_PRIVATE))
-
-    /** Bank the game research a Shorts answer earned (see Rewards). */
-    fun bankAnswer(card: QuestionCard, before: CardProgress, correct: Boolean) {
-        val r = Research.forSubject(subjectOf(card)) ?: return
-        gameInbox.add(r, Rewards.forAnswer(card, before, System.currentTimeMillis(), correct))
-    }
-
-    /** As [bankAnswer], for a written answer's marks; returns the total banked for it so far. */
-    fun bankMarks(card: QuestionCard, before: CardProgress, marks: Int, paid: Int): Int {
-        val r = Research.forSubject(subjectOf(card)) ?: return paid
-        val total = Rewards.forMarks(card, before, System.currentTimeMillis(), marks)
-        if (total > paid) gameInbox.add(r, total - paid)
-        return maxOf(total, paid)
-    }
 
     /** On-device AI marking of written answers (once its model has been downloaded). */
     val ai = AiMarker(context.applicationContext)

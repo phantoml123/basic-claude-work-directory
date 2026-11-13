@@ -1,6 +1,5 @@
 package com.scrollrevise.app.game
 
-import android.content.SharedPreferences
 import com.scrollrevise.app.data.CardProgress
 import com.scrollrevise.app.data.QuestionCard
 import com.scrollrevise.app.data.Tier
@@ -40,27 +39,5 @@ object Rewards {
         if (marks <= 0) return WRONG
         val f = if (isPractice(before, now)) PRACTICE_FACTOR else 1.0
         return max(1, (base(card.tier) * 0.7 * marks * f).roundToInt())
-    }
-}
-
-/**
- * Research earned answering questions in YouTube Shorts waits here until your base has a Comms Dish
- * to receive it.
- */
-class GameInbox(private val prefs: SharedPreferences) {
-    fun add(r: Research, amount: Int) {
-        if (amount <= 0) return
-        prefs.edit().putInt(r.name, get(r) + amount).apply()
-    }
-
-    fun get(r: Research): Int = prefs.getInt(r.name, 0)
-
-    fun total(): Int = Research.entries.sumOf { get(it) }
-
-    /** Takes everything out (to deliver it to the base). */
-    fun take(): Map<Research, Int> {
-        val out = Research.entries.associateWith { get(it) }.filterValues { it > 0 }
-        prefs.edit().apply { Research.entries.forEach { remove(it.name) } }.apply()
-        return out
     }
 }

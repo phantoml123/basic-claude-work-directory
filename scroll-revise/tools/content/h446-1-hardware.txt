@@ -1,0 +1,298 @@
+@subject Computer Science (H446)
+@id h446
+
+== 1.1.1 Structure and function of the processor
+>> ALU, CU, registers, buses, fetch-decode-execute, performance, pipelining, architectures
+
+i: The ALU :: The Arithmetic Logic Unit (ALU) does arithmetic (add, subtract), logical operations (AND, OR, NOT, XOR), shifts and comparisons.
+d: term ALU | Arithmetic :: add, subtract | Logic :: AND, OR, NOT, XOR | Shifts | Comparisons
+mc: Comparing two values to see which is bigger is done by the…
+* ALU
+- Control Unit
+- MAR
+- Address bus
+
+i: The Control Unit :: The Control Unit (CU) decodes instructions and sends control signals to coordinate the other components. It manages the fetch-decode-execute cycle.
+d: flow Instruction | CU decodes it | Control signals :: to the ALU, memory and buses
+mc: Which part of the CPU decodes instructions and sends control signals?
+* Control Unit
+- Arithmetic Logic Unit
+- Memory Data Register
+- Program Counter
+
+i: PC and ACC :: The Program Counter (PC) holds the address of the next instruction to fetch. The Accumulator (ACC) holds the results of calculations done by the ALU.
+d: vs PC | Program Counter | address of the next instruction || ACC | Accumulator | results from the ALU
+mc: Which register holds the address of the next instruction to be fetched?
+* PC
+- MAR
+- CIR
+- ACC
+
+i: MAR and MDR :: The Memory Address Register (MAR) holds the address to read from or write to. The Memory Data Register (MDR) holds the data or instruction just fetched, or about to be written.
+d: flow MAR :: the address | Memory | MDR :: the data in or out
+mc: Which register temporarily holds data or instructions that have just been fetched from memory?
+* MDR
+- MAR
+- PC
+- CIR
+w: Describe the role of the MAR and the MDR.
++ MAR holds the address of the memory location being accessed {mar address | memory address register address | address}
++ MDR holds the data/instruction read from or to be written to memory {mdr data | memory data register data | data being | data read | data to be written | data fetched}
+model: The MAR holds the address of the memory location that is about to be read from or written to. The MDR holds the data or instruction that has been fetched from that location, or that is about to be written to it.
+
+i: The CIR :: The Current Instruction Register (CIR) holds the instruction that is currently being decoded and executed.
+d: flow MDR :: just fetched | CIR :: being decoded | CU :: decodes it
+q: Which register holds the instruction currently being decoded and executed? (give the abbreviation)
+= CIR
+= current instruction register
+
+i: Data and control buses :: The data bus carries data and instructions between the CPU and memory, both ways. The control bus carries signals such as read/write, clock and interrupts, both ways.
+d: stack Data bus :: data and instructions, two-way | Address bus :: addresses, CPU → memory only | Control bus :: read/write, clock, interrupts
+
+i: The address bus :: The address bus carries memory addresses one way, from the CPU to memory. Its width sets how many locations can be addressed: n lines give 2ⁿ addresses.
+d: grid Address bus lines ; Locations | 8 ; 2⁸ = 256 | 16 ; 2¹⁶ = 65 536 | 32 ; 2³² ≈ 4.3 billion
+mc: Which bus is one-way (unidirectional), from the CPU to memory?
+* Address bus
+- Data bus
+- Control bus
+q: An address bus has 16 lines. How many different memory locations can it address?
+= 65536
+= 2^16
+x: 2^16 = 65 536 addresses. There's no calculator in the H446 exams, so it's worth knowing the powers of 2 up to 2^16.
+w: Explain the effect of increasing the width of the address bus.
++ More bits per address / wider addresses {more bits | more lines | more wires | larger address}
++ So more memory locations can be addressed {more memory | more locations | more addresses | larger memory | more ram | address more}
+model: A wider address bus means each address has more bits, so more unique addresses (2^n) are possible and more memory locations can be addressed.
+
+i: Fetch: getting the address out :: Fetch starts by copying the address in the PC to the MAR. The PC is then incremented, ready for the next instruction.
+d: flow PC :: address of next instruction | MAR :: address copied here | PC + 1 :: ready for next time
+mc: In the fetch stage, where is the address in the PC copied to first?
+* MAR
+- MDR
+- CIR
+- ACC
+
+i: Fetch: bringing the instruction in :: The address goes along the address bus with a read signal on the control bus. The instruction comes back along the data bus into the MDR, then is copied to the CIR.
+img: fde_cycle.gif
+q: In the fetch stage, the instruction is copied from the MDR into which register?
+= CIR
+= current instruction register
+w: Describe the fetch stage of the fetch-decode-execute cycle.
+marks: 4
++ The contents of the PC are copied to the MAR {pc mar | program counter mar | program counter memory address}
++ The PC is incremented {increment* | pc add* | pc goes up | pc increases | pc + 1}
++ The instruction at the address in the MAR is copied/fetched into the MDR {mdr | memory data register}
++ The contents of the MDR are copied to the CIR {cir | current instruction register}
++ The address goes along the address bus / the instruction along the data bus {address bus | data bus}
+model: The address in the PC is copied to the MAR and the PC is incremented. The address is sent along the address bus with a read signal on the control bus. The instruction at that location is sent along the data bus to the MDR, then copied into the CIR.
+
+i: Decode and execute :: The CU decodes the instruction in the CIR. Then it is executed: the ALU does a calculation, data is loaded or stored, or a branch changes the PC.
+d: flow CIR :: holds the instruction | Decode :: by the CU | Execute :: ALU, load/store or branch
+mc: A branch instruction is executed. Which register's contents are changed to make the jump happen?
+* PC
+- MAR
+- CIR
+- MDR
+
+i: Clock speed :: Clock speed is the number of fetch-decode-execute cycles per second, e.g. 3 GHz is 3 billion. A higher clock speed means more instructions per second.
+d: bars 1 GHz :: 1 | 2 GHz :: 2 | 3 GHz :: 3 | 4 GHz :: 4 @ billion/s
+mc: A 3.2 GHz processor can carry out roughly how many fetch-decode-execute cycles per second?
+* 3.2 billion
+- 3.2 million
+- 3.2 thousand
+- 320 million
+
+i: Cores :: Each core can process instructions independently, so more can run at once. But this only helps if the software can be split into tasks that run in parallel.
+d: vs Can be split | each core takes a part | big speed-up || Can't be split | one core does the work | little speed-up
+mc: Why might doubling the number of cores NOT double the performance?
+* Not all programs can be split into tasks that run in parallel
+- Cores share the same clock, so they slow each other down
+- Extra cores reduce the clock speed by half
+- Cache memory is lost when cores are added
+
+i: Cache :: Cache is a small, very fast memory on or near the CPU. It holds frequently used data and instructions, so fewer slow fetches from RAM are needed. Levels: L1, L2, L3.
+d: stack Registers :: fastest, tiny | L1 cache | L2 cache | L3 cache | RAM :: much slower, large
+w: Explain how cache memory improves CPU performance.
++ Cache is faster (to access) than RAM {faster | quicker | fast}
++ Stores frequently used data/instructions {frequent* | often | recent* | common* | repeat*}
++ So fewer/slower fetches from RAM are needed {less ram | fewer | not fetch | reduce* | without accessing | instead of ram | from ram}
+model: Cache is much faster to access than RAM. It stores frequently used data and instructions close to the CPU, so they don't need to be fetched from the slower main memory as often.
+
+i: Pipelining :: Pipelining overlaps instructions: while one is executed, the next is decoded and the one after is fetched. The CPU is never idle, so more instructions are completed per second.
+img: pipelining.gif
+w: Explain how pipelining improves the performance of a processor.
++ Different stages of different instructions happen at the same time {same time | simultaneous* | overlap* | parallel | while}
++ e.g. the next instruction is fetched while the current one is decoded/executed {fetch* next | next instruction | while}
++ So the processor is not idle / more instructions per second {idle | throughput | more instructions | faster | less time | quicker}
+marks: 2
+model: Pipelining lets the fetch, decode and execute stages of different instructions happen at the same time — the next instruction is fetched while the current one is being executed — so the processor isn't left idle and more instructions are completed per second.
+
+i: Branches and pipelines :: If a branch is taken, the instructions already fetched into the pipeline are the wrong ones. The pipeline is flushed and refilled, which wastes time.
+d: flow Branch taken | Wrong instructions in pipeline | Flush | Refill from new address
+mc: What has to happen to a pipeline when a branch instruction changes the flow of a program?
+* It is flushed, because the instructions already fetched are no longer needed
+- It is paused until the cache is cleared
+- It runs twice as fast to catch up
+- Nothing, pipelines always predict branches correctly
+
+i: Von Neumann architecture :: Von Neumann uses one memory and one set of buses for data and instructions. It's simpler and cheaper, but data and instructions can't be fetched at the same time (the Von Neumann bottleneck).
+d: flow CPU | One shared bus :: data and instructions take turns | One memory :: data and instructions
+
+i: Harvard architecture :: Harvard uses separate memories and buses for instructions and data, so both can be fetched at once. The memories can be different sizes and types. Used in embedded systems and DSPs.
+d: vs Von Neumann | one memory | one set of buses | one fetch at a time || Harvard | separate memories | separate buses | fetch both at once
+mc: Which architecture uses separate memories and buses for data and instructions?
+* Harvard
+- Von Neumann
+- CISC
+- RISC
+w: Give two advantages of the Harvard architecture over the Von Neumann architecture.
++ Instructions and data can be fetched at the same time / in parallel {same time | simultaneous* | parallel | both at once | concurrent*}
++ The two memories can be different sizes/types/word lengths (e.g. instructions in ROM) {different size* | different type* | different word | rom | optimis* | own size}
++ Avoids the bottleneck of a shared bus / faster {bottleneck | faster | quicker | performance}
+marks: 2
+model: Instructions and data can be fetched at the same time, so it's faster with no shared-bus bottleneck; and the instruction and data memories can be different sizes or types, e.g. program in ROM and data in RAM.
+
+i: Contemporary architecture :: Modern processors mix the two: separate instruction and data caches (Harvard) with a single main memory (Von Neumann).
+d: stack CPU core | Instruction cache :: Harvard idea | Data cache :: Harvard idea | One main memory :: Von Neumann idea
+mc: Most modern CPUs have separate instruction and data caches but one main memory. This is…
+* A mix of Harvard and Von Neumann ideas
+- Pure Von Neumann
+- Pure Harvard
+- A RISC-only design
+
+== 1.1.2 Types of processor
+>> CISC and RISC, GPUs, multicore and parallel systems
+
+i: CISC :: CISC (Complex Instruction Set Computer) has many complex instructions, some taking several clock cycles. Programs are shorter, so they need less RAM and simpler compilers, but the circuitry is complex.
+d: list Many complex instructions | Some take several clock cycles | Shorter programs :: less RAM, simpler compiler | Complex circuitry
+
+i: RISC :: RISC (Reduced Instruction Set Computer) has a small set of simple instructions, each taking one clock cycle. Programs are longer, but the hardware is simpler, easy to pipeline, and uses less power.
+d: vs CISC | many complex instructions | several cycles each | complex hardware || RISC | few simple instructions | one cycle each | simple, easy to pipeline
+mc: Which is a feature of RISC processors?
+* Each instruction takes one clock cycle
+- Instructions can take many clock cycles
+- Programs need fewer instructions
+- They need more complex circuitry
+w: Explain why RISC processors are easier to pipeline than CISC processors.
++ RISC instructions are all the same length/simple {same length | simple | uniform | fixed}
++ Each takes one clock cycle so stages line up / are predictable {one cycle | one clock | single cycle | single clock | same time | predictable}
+model: RISC instructions are simple and of similar length, each completing in one clock cycle, so the fetch, decode and execute stages line up neatly. CISC instructions take varying numbers of cycles, which makes overlapping them harder.
+
+i: RISC in phones :: RISC processors use less power and make less heat because their circuitry is simpler. That's why they are common in phones and tablets.
+d: flow Simpler circuitry | Less power and heat | Longer battery life :: phones and tablets
+mc: Why are RISC processors popular in mobile phones?
+* Simpler circuitry uses less power and gives off less heat
+- They need less RAM for programs
+- They have more instructions available
+- Compilers for them are simpler
+
+i: GPUs :: A Graphics Processing Unit has thousands of simple cores that do the same operation on lots of data at once: SIMD (single instruction, multiple data).
+d: tree One instruction | Data 1 | Data 2 | Data 3 | Data 4
+mc: GPUs are good at tasks that…
+* Apply the same operation to lots of data in parallel
+- Need lots of decisions and branching
+- Must be done strictly one step at a time
+- Use very little data
+
+i: Uses of GPUs :: Besides graphics, GPUs do other highly parallel jobs: training AI, scientific modelling, video encoding, data analysis and cryptocurrency mining.
+d: term GPU uses | Graphics | AI training | Modelling | Video encoding | Data analysis | Crypto mining
+w: Give two uses of GPUs other than displaying graphics, and explain why a GPU suits them.
++ A suitable non-graphics use {machine learning | ai | neural | artificial intelligence | deep learning | scientific | simulation | model* | crypto* | mining | bitcoin | video encod* | data analys* | password crack* | weather | medical}
++ A second suitable use (ML/AI, simulation, crypto mining, encoding...) {machine learning | ai | neural | scientific | simulation | crypto* | mining | encod* | data analys* | crack* | weather}
++ They involve the same operation on lots of data, which the many cores do in parallel {parallel | same time | simultaneous* | many cores | lots of cores | thousands | simd | same operation | same instruction}
+model: Machine learning and scientific simulations both apply the same calculations to huge amounts of data. A GPU's thousands of cores can carry these out in parallel (SIMD), much faster than a CPU.
+
+i: Multicore and parallel processing :: A multicore chip has several cores, each able to run instructions independently. Parallel processing uses several processors or cores on parts of a task at the same time.
+d: flow One task | Split into parts | Cores work at once | Results combined
+mc: Parallel processing gives the biggest speed-up when…
+* The task can be split into independent parts
+- Each step depends on the result of the step before
+- The program is very short
+- Only one core is available
+
+i: Limits of parallel processing :: The speed-up depends on how much of the program can be split up. Cores must coordinate and share data, which adds overhead, and some tasks are inherently sequential.
+d: list Only parts can be split | Coordination overhead | Some tasks are sequential
+w: Explain one limitation of parallel processing.
++ Not all problems/programs can be split into parallel tasks (some steps depend on others) {not all | depend* | sequential | can't be split | cannot be split | cannot be divided | can't be divided | order}
++ Overhead of coordinating/communicating between processors {overhead | coordinat* | communicat* | synchron* | sharing | share* | wait*}
+marks: 1
+model: Not every program can be split into independent parts — where each step depends on the previous result, extra cores can't help — and coordinating the cores adds overhead.
+
+== 1.1.3 Input, output and storage
+>> Choosing devices, magnetic/flash/optical storage, RAM and ROM, virtual storage
+
+i: Choosing devices :: Choose input, output and storage devices to fit the problem: the data, the environment (dirty, wet, moving), the users (e.g. accessibility needs) and the cost.
+d: term Choosing a device | Data | Environment | Users | Cost
+
+i: Example devices :: Barcode scanners give fast, accurate stock entry; RFID tags are read by radio, so items needn't be scanned one by one. Touchscreens suit kiosks, sensors monitor automatically, braille displays help visually impaired users, actuators move things.
+d: grid Need ; Device | Fast stock entry ; Barcode or RFID | Kiosk ; Touchscreen | Automatic monitoring ; Sensors | Visually impaired user ; Braille display | Movement ; Actuator
+mc: A warehouse wants to track pallets without scanning each one by hand. Which input is best?
+* RFID tags and readers
+- A keyboard
+- A microphone
+- An OMR form
+w: Suggest a suitable input device for a self-service checkout and justify it.
++ Names a suitable device (barcode scanner / touchscreen / card reader / camera / weighing scale) {barcode | scanner | touch* | card reader | contactless | nfc | camera | scale | weigh*}
++ Justification linked to the context (fast, accurate, easy for untrained customers...) {fast | quick | accura* | easy | error* | untrained | simple | intuitive | quick* | speed | reliab*}
+model: A barcode scanner: it reads product codes quickly and accurately, and is easy for untrained customers to use, which reduces errors at the checkout.
+
+i: Magnetic storage :: Magnetic storage (hard disks, tape) has a large capacity and is cheap per GB. Moving parts make it slower and easily damaged by knocks. Tape is used for backups and archives.
+d: vs Good | large capacity | cheap per GB || Bad | slower | moving parts damaged by knocks
+mc: Which storage is cheapest per gigabyte for backing up large amounts of data?
+* Magnetic tape
+- SSD
+- Blu-ray
+- RAM
+
+i: Flash storage :: Flash (solid state) storage — SSDs, USB sticks, SD cards — has no moving parts, so it's fast, robust, light and low power. It costs more per GB and has limited write cycles.
+d: vs Good | fast | robust and light | low power || Bad | more per GB | limited write cycles
+mc: Why is an SSD better than a hard disk drive for a laptop?
+* No moving parts, so it is faster, more robust and uses less power
+- It is cheaper per gigabyte
+- It can be written to an unlimited number of times
+- It stores data magnetically
+
+i: Optical storage :: Optical discs (CD, DVD, Blu-ray) are cheap and portable, good for distributing media. They have low capacity, are slow, and scratch easily.
+d: grid Type ; Capacity ; Speed ; Durability | Magnetic ; High ; Medium ; Knocks | Flash ; Medium ; Fast ; Robust | Optical ; Low ; Slow ; Scratches
+w: A photographer needs to give clients copies of photos. Discuss whether to use optical discs or USB flash drives.
+marks: 3
++ Optical discs are cheap {optical cheap | disc* cheap | dvd* cheap | cd* cheap | cheaper}
++ Optical discs have low capacity / are slow / scratch easily {scratch* | low capacity | small capacity | slow | less capacity}
++ Flash drives are robust/small/fast {flash robust | robust | durable | small | fast | portable}
++ Flash drives have higher capacity / can be rewritten {higher capacity | more capacity | large capacity | rewrit* | reus*}
++ Flash drives cost more per unit {expensive | cost more | more cost*}
+model: Optical discs are cheap to give away but have low capacity and scratch easily. Flash drives cost more each but hold far more photos, are small, robust and fast, and can be reused.
+
+i: RAM :: RAM (Random Access Memory) is volatile: it loses its contents when the power is off. It can be read and written, and holds the OS, programs and data currently in use.
+d: vs RAM | volatile | read and write | programs in use || ROM | non-volatile | read only | startup instructions
+q: What word describes memory that loses its contents when the power is switched off?
+= volatile
+
+i: ROM :: ROM (Read Only Memory) is non-volatile and normally read only. It holds the startup instructions (the BIOS or bootstrap program) needed when the computer is switched on.
+d: flow Power on | ROM :: bootstrap program | Load the OS
+mc: Which statement about ROM is true?
+* It is non-volatile and holds the startup instructions
+- It is volatile and holds programs currently running
+- It is used as virtual memory
+- It is faster than cache
+w: State two differences between RAM and ROM.
++ RAM is volatile, ROM is non-volatile {volatile}
++ RAM can be read and written, ROM is (normally) read only {read only | written | write | change* | modif*}
++ RAM holds current programs/data, ROM holds the boot program/BIOS {boot* | bios | startup | start up | current* | in use | running}
+marks: 2
+model: RAM is volatile but ROM keeps its contents without power; RAM can be written to while ROM is read only; RAM holds programs and data in use, while ROM holds the startup (bootstrap/BIOS) instructions.
+
+i: Virtual storage :: Virtual storage appears as one local drive but is really spread across other devices or locations, e.g. cloud storage or network storage (NAS/SAN).
+d: tree Your drive :: looks like one disk | Cloud servers | Network storage | Other devices
+mc: Which is an example of virtual storage?
+* Cloud storage that appears as a normal drive
+- A DVD
+- Cache memory
+- A USB stick plugged into the computer
+
+i: Pros and cons of virtual storage :: It's accessible anywhere, easy to scale and backed up by the provider. But it needs a network connection, relies on the provider's security and has an ongoing cost.
+d: vs Advantages | access anywhere | easy to scale | provider backs up || Disadvantages | needs a connection | provider's security | ongoing cost
+w: Give one advantage and one disadvantage of storing files using cloud (virtual) storage.
++ Advantage: access from anywhere / any device / easy sharing / scalable / provider backs up {anywhere | any device | shar* | scal* | backup | backed up | collaborat* | access from}
++ Disadvantage: needs internet/network / security or privacy risk / ongoing cost / provider dependence {internet | connection | network | secur* | privacy | hack* | cost | subscription | provider | outage}
+model: You can reach your files from any device anywhere and the provider backs them up, but you need an internet connection, and you rely on the provider's security.

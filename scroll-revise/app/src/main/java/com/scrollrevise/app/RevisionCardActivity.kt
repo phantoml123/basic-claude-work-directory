@@ -37,8 +37,6 @@ class RevisionCardActivity : ComponentActivity() {
     private var answered by mutableStateOf(false)
     private var backPresses by mutableIntStateOf(0)
     // Game research for a written answer is banked per mark, as the marks come in.
-    private var beforeWritten: com.scrollrevise.app.data.CardProgress? = null
-    private var paidWritten = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
@@ -81,13 +79,9 @@ class RevisionCardActivity : ComponentActivity() {
                             backPresses = backPresses,
                             doneLabel = if (intent.getBooleanExtra(EXTRA_PREVIEW, false)) "Done" else "Back to Shorts",
                             onAnswered = { q, correct ->
-                                val before = graph.progress[q.id]
-                                if (!q.isWritten) graph.bankAnswer(q, before, correct)
-                                else beforeWritten = before
                                 graph.recordAnswer(q, correct)
                                 answered = true
                             },
-                            onMarks = { q, marks -> paidWritten = graph.bankMarks(q, beforeWritten ?: graph.progress[q.id], marks, paidWritten) },
                             onRegrade = { q, correct -> graph.regrade(q, correct) },
                             aiMark = ai?.let { it::mark },
                             aiWarmUp = ai?.let { it::warmUp },
@@ -108,8 +102,6 @@ class RevisionCardActivity : ComponentActivity() {
     }
 
     private fun showCard(c: Card?) {
-        beforeWritten = null
-        paidWritten = 0
         card = c
         answered = c !is QuestionCard
         backPresses = 0

@@ -17,13 +17,16 @@ import kotlin.math.roundToInt
 data class Toast(val id: Long, val text: String, val research: Research? = null)
 
 /**
- * Your moon base while the game is open: loads and saves it, runs it, and turns answers into
+ * Your bases while the game is open: loads and saves them, runs them, and turns answers into
  * research. Compose reads [version] so the screen redraws as things change.
  */
 class GameSession(context: Context, private val graph: AppGraph) {
     private val file = File(context.filesDir, "game/moon.json")
-    val state: GameState = load()
-    val engine = GameEngine(state)
+    val game: GameState = load()
+    val engine = GameEngine(game)
+
+    /** The world on screen. */
+    val world: WorldEngine get() = engine.active
 
     var version by mutableIntStateOf(0)
         private set
@@ -36,42 +39,78 @@ class GameSession(context: Context, private val graph: AppGraph) {
         catchUp()
     }
 
-    /** Run the base for the time since it was last saved (at half speed), and say what happened. */
+    /** Run every base for the time since it was last saved (at half speed), and say what happened. */
     fun catchUp() {
         val now = System.currentTimeMillis()
-        val away = if (state.savedAt > 0) (now - state.savedAt) / 1000.0 else 0.0
+        val away = if (game.savedAt > 0) (now - game.savedAt) / 1000.0 else 0.0
+        val before = Snapshot()
         val gained = if (away > 30) engine.catchUp(away, now) else emptyMap()
         val lines = mutableListOf<String>()
         if (gained.isNotEmpty()) {
             val capped = away > GameEngine.OFFLINE_MAX_SECONDS
-            lines += "While you were away, your base kept working at half speed" +
-                (if (capped) " (for up to 2 hours)" else "") + ": " +
-                gained.entries.joinToString(", ") { "+${it.value.roundToInt()} ${it.key.label}" } + "."
+            lines += "While you were away, your bases kept working at half speed" + (if (capped) " (for up to 2 hours)" else "") + "."
+            for ((id, g) in gained) {
+                lines += Worlds.get(id).name + ": " + g.entries.joinToString(", ") { "+${it.value.roundToInt()} ${it.key.label}" } + "."
+            }
         }
-        deliverInbox()?.let { lines += it }
+        lines += before.news()
         if (lines.isNotEmpty()) welcome = lines.joinToString("\n\n")
         engine.tick(0.01, now)
-        state.savedAt = now
+        game.savedAt = now
     }
 
     private fun load(): GameState = runCatching { GameState.fromJson(file.readText()) }.getOrNull() ?: GameState.newGame()
 
     fun save() {
-        state.savedAt = System.currentTimeMillis()
+        game.savedAt = System.currentTimeMillis()
         file.parentFile?.mkdirs()
         val tmp = File(file.parentFile, "moon.json.tmp")
-        tmp.writeText(state.toJson())
+        tmp.writeText(game.toJson())
         tmp.renameTo(file)
     }
 
+    /** What to compare after time passes, to tell you what happened. */
+    private inner class Snapshot {
+        val worlds = game.worlds.keys.toSet()
+        val hits = game.worlds.mapValues { it.value.hits }
+        val stopped = game.worlds.mapValues { it.value.stopped }
+        val dyson = game.dysonDone
+        val capstones = game.worlds.filterValues { it.capstoneDone }.keys
+
+        fun news(): List<String> {
+            val out = mutableListOf<String>()
+            for (id in game.worlds.keys - worlds) out += "Your rocket landed on ${Worlds.get(id).name}: a new base!"
+            for ((id, w) in game.worlds) {
+                val newHits = w.hits - (hits[id] ?: w.hits)
+                val newStops = w.stopped - (stopped[id] ?: w.stopped)
+                if (newHits > 0) out += "Meteor! " + (if (newHits > 1) "$newHits buildings" else "A building") +
+                    " on ${Worlds.get(id).name} knocked out."
+                if (newStops > 0) out += "Point Defence shot down ${if (newStops > 1) "$newStops rocks" else "a rock"}."
+                if (w.capstoneDone && id !in capstones) out += "${MoonData.building(w.def.capstone).name} finished!"
+            }
+            if (game.dysonDone > dyson) out += "A Dyson swarm stage is finished: ${MoonData.dysonStages[game.dysonDone - 1].name}."
+            return out
+        }
+    }
+
     fun tick(dt: Double) {
+        val before = Snapshot()
         engine.tick(dt, System.currentTimeMillis())
+        before.news().forEach { toast(it) }
+        if (game.worlds.size != before.worlds.size || game.dysonDone != before.dyson) save()
         version++
     }
 
     fun changed() {
         version++
         save()
+    }
+
+    /** Look at another of your worlds. */
+    fun switchTo(id: String) {
+        if (id !in game.worlds || id == game.active) return
+        game.active = id
+        changed()
     }
 
     fun toast(text: String, research: Research? = null) {
@@ -86,23 +125,10 @@ class GameSession(context: Context, private val graph: AppGraph) {
 
     // ---- research from revision ----
 
-    val hasDish get() = state.buildings.any { it.type == "comms_dish" }
-
-    /** Research earned in Shorts arrives once you have a Comms Dish. */
-    fun deliverInbox(): String? {
-        if (!hasDish || graph.gameInbox.total() == 0) return null
-        val got = graph.gameInbox.take()
-        val m = engine.researchMultiplier()
-        got.forEach { (r, n) -> engine.addResearch(r, n * m) }
-        changed()
-        return "Your Comms Dish picked up the research you earned in Shorts: " +
-            got.entries.joinToString(", ") { "+${(it.value * m).roundToInt()} ${it.key.label}" } + "."
-    }
-
     private fun research(subject: String) = Research.forSubject(subject)
 
     private fun give(r: Research, base: Int, why: String? = null) {
-        val n = (base * engine.researchMultiplier()).roundToInt()
+        val n = (base * engine.researchMultiplier(r)).roundToInt()
         if (n <= 0) return
         engine.addResearch(r, n.toDouble())
         toast("+$n ${r.label}" + (why?.let { " · $it" } ?: ""), r)
@@ -111,7 +137,7 @@ class GameSession(context: Context, private val graph: AppGraph) {
 
     fun rewardFact(card: InfoCard) {
         val r = research(graph.subjectOf(card)) ?: return
-        if (!state.rewardedFacts.add(card.id)) return
+        if (!game.rewardedFacts.add(card.id)) return
         give(r, Rewards.FIRST_FACT, "new fact")
     }
 
@@ -119,7 +145,7 @@ class GameSession(context: Context, private val graph: AppGraph) {
         val now = System.currentTimeMillis()
         engine.addOverclock(now)
         engine.countCorrect()?.let { crate ->
-            toast("Supply crate! " + crate.entries.joinToString(", ") { "+${it.value.roundToInt()} ${it.key.label}" })
+            toast("Supply crate on ${world.def.name}! " + crate.entries.joinToString(", ") { "+${it.value.roundToInt()} ${it.key.label}" })
         }
     }
 

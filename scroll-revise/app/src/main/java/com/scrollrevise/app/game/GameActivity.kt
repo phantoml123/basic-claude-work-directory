@@ -13,21 +13,21 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.scrollrevise.app.AppGraph
-import com.scrollrevise.app.game.render.MoonRenderer
+import com.scrollrevise.app.game.render.WorldRenderer
 import com.scrollrevise.app.game.ui.GameScreen
 import com.scrollrevise.app.ui.ScrollReviseTheme
 import kotlin.math.atan2
 import kotlin.math.hypot
 
 /**
- * The moon base game. The base is drawn in 3D by [MoonRenderer]; everything you tap on (menus, the
+ * The base-building game. The world you're looking at is drawn in 3D by [WorldRenderer]; everything you tap on (menus, the
  * Study panel with its questions) is Compose on top. Revision time only counts while a card is on
  * screen in the Study panel, never while you're just playing.
  */
 class GameActivity : ComponentActivity() {
     private val graph by lazy { AppGraph.get(this) }
     private lateinit var session: GameSession
-    private var renderer: MoonRenderer? = null
+    private var renderer: WorldRenderer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
@@ -51,10 +51,10 @@ class GameActivity : ComponentActivity() {
 
     /** Called once the 3D view exists. Taps on the ground go to [onTap]. */
     @SuppressLint("ClickableViewAccessibility")
-    private fun createRenderer(view: SurfaceView, onTap: (Pair<Int, Int>?) -> Unit): MoonRenderer {
-        val r = MoonRenderer(this, view)
+    private fun createRenderer(view: SurfaceView, onTap: (Pair<Int, Int>?) -> Unit): WorldRenderer {
+        val r = WorldRenderer(this, view)
         renderer = r
-        r.sync(session.state)
+        r.show(session.world)
         r.resume()
         val touch = Touch(r, onTap)
         view.setOnTouchListener { _, ev -> touch.onTouch(ev); true }
@@ -62,7 +62,7 @@ class GameActivity : ComponentActivity() {
     }
 
     /** Drag to move around, pinch to zoom, twist with two fingers to turn, tap to pick a tile. */
-    private inner class Touch(private val r: MoonRenderer, private val onTap: (Pair<Int, Int>?) -> Unit) {
+    private inner class Touch(private val r: WorldRenderer, private val onTap: (Pair<Int, Int>?) -> Unit) {
         private val slop = ViewConfiguration.get(this@GameActivity).scaledTouchSlop
         private var lastX = 0f
         private var lastY = 0f
@@ -109,7 +109,7 @@ class GameActivity : ComponentActivity() {
         }
 
         private fun angle(ev: MotionEvent) = atan2((ev.getY(1) - ev.getY(0)).toDouble(), (ev.getX(1) - ev.getX(0)).toDouble())
-        private fun limit() = session.state.gridSize / 2 + 2.5
+        private fun limit() = session.world.state.gridSize / 2 + 2.5
     }
 
     private var paused = false

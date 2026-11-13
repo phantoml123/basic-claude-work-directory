@@ -615,23 +615,16 @@ private fun DetectionLogDialog(onCopy: () -> Unit, onDismiss: () -> Unit) {
     )
 }
 
-/** The way into the moon base game. */
+/** The way into the base-building game. */
 @Composable
-private fun MoonBaseCard(graph: AppGraph) {
+private fun MoonBaseCard(@Suppress("UNUSED_PARAMETER") graph: AppGraph) {
     val context = LocalContext.current
-    val waiting = graph.gameInbox.total()
-    Section("Moon base", highlight = Color(0xFF5CE1F0)) {
+    Section("Bases across the Solar System", highlight = Color(0xFF5CE1F0)) {
         Text(
-            "Build a base on the Moon with research you earn by answering questions. Computer Science earns Bits, " +
-                "Physics earns Sparks, Maths earns Proofs.",
+            "Revise inside the game to build bases on the Moon, then Mercury, Mars, Ceres and Jupiter. Computer " +
+                "Science earns Bits, Physics earns Sparks, Maths earns Proofs. (Shorts are separate: they don't count here.)",
             color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
         )
-        if (waiting > 0) {
-            Text(
-                "$waiting research from Shorts is waiting for your Comms Dish.",
-                color = Palette.Info, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp),
-            )
-        }
         Spacer(Modifier.height(10.dp))
         Button(
             onClick = { context.startActivity(android.content.Intent(context, com.scrollrevise.app.game.GameActivity::class.java)) },

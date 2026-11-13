@@ -5,23 +5,23 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -31,11 +31,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -46,44 +44,32 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.scrollrevise.app.AppGraph
-import com.scrollrevise.app.ai.ModelStore
-import com.scrollrevise.app.data.Card
-import com.scrollrevise.app.data.CardProgress
-import com.scrollrevise.app.data.InfoCard
-import com.scrollrevise.app.data.QuestionCard
-import com.scrollrevise.app.game.BuildingType
 import com.scrollrevise.app.game.Cost
-import com.scrollrevise.app.game.Daylight
-import com.scrollrevise.app.game.GameEngine
 import com.scrollrevise.app.game.GameSession
 import com.scrollrevise.app.game.MoonData
-import com.scrollrevise.app.game.Placed
 import com.scrollrevise.app.game.Res
 import com.scrollrevise.app.game.Research
-import com.scrollrevise.app.game.Tech
-import com.scrollrevise.app.game.render.MoonRenderer
-import com.scrollrevise.app.ui.CardScreen
+import com.scrollrevise.app.game.WorldEngine
+import com.scrollrevise.app.game.render.WorldRenderer
 import com.scrollrevise.app.ui.Palette
-import com.scrollrevise.app.ui.subjectShortName
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-// ---- look ----
+// ---- look (shared by the game's screens) ----
 
-private val Glass = Color(0xD9101219)
-private val GlassLine = Color(0x33FFFFFF)
+internal val Glass = Color(0xD9101219)
+internal val GlassLine = Color(0x33FFFFFF)
+internal val CardBg = Color(0xFF1B1E26)
 
 fun researchColor(r: Research) = when (r) {
     Research.BITS -> Color(0xFF5CE1F0)
@@ -91,19 +77,38 @@ fun researchColor(r: Research) = when (r) {
     Research.PROOFS -> Color(0xFFB79CFF)
 }
 
-private fun resColor(r: Res) = when (r) {
+internal fun resColor(r: Res) = when (r) {
     Res.REGOLITH -> Color(0xFFA9A6A0)
     Res.ICE -> Color(0xFFBFE9FF)
     Res.WATER -> Color(0xFF4FB0FF)
     Res.METAL -> Color(0xFFC9D1DC)
     Res.HELIUM3 -> Color(0xFFFF9EDB)
+    Res.FUEL -> Color(0xFFFF8A4C)
 }
 
-private fun fmt(x: Double): String = when {
+/** Each world's colour, for its chips and globe. */
+internal fun worldColor(id: String) = when (id) {
+    "moon" -> Color(0xFFC9CCD3)
+    "mercury" -> Color(0xFFD9A066)
+    "mars" -> Color(0xFFE0703F)
+    "ceres" -> Color(0xFF9FB4D9)
+    else -> Color(0xFFE8B98A)
+}
+
+internal fun fmt(x: Double): String = when {
     x < 10 -> String.format(java.util.Locale.UK, "%.1f", x).removeSuffix(".0")
     x < 10_000 -> x.toInt().toString()
     x < 1_000_000 -> String.format(java.util.Locale.UK, "%.1fk", x / 1000)
     else -> String.format(java.util.Locale.UK, "%.1fM", x / 1_000_000)
+}
+
+/** Seconds as m:ss (or h:mm:ss). */
+internal fun clock(seconds: Double): String {
+    val s = seconds.coerceAtLeast(0.0).roundToInt()
+    val h = s / 3600
+    val m = (s % 3600) / 60
+    val sec = (s % 60).toString().padStart(2, '0')
+    return if (h > 0) "$h:${m.toString().padStart(2, '0')}:$sec" else "$m:$sec"
 }
 
 /** Bits are cyan data cubes, Sparks golden energy orbs, Proofs violet crystals. */
@@ -118,7 +123,7 @@ fun ResearchIcon(r: Research, size: Dp = 18.dp) {
                 val top = Path().apply { moveTo(w / 2, 0f); lineTo(w, h * 0.25f); lineTo(w / 2, h * 0.5f); lineTo(0f, h * 0.25f); close() }
                 val left = Path().apply { moveTo(0f, h * 0.25f); lineTo(w / 2, h * 0.5f); lineTo(w / 2, h); lineTo(0f, h * 0.75f); close() }
                 val right = Path().apply { moveTo(w, h * 0.25f); lineTo(w / 2, h * 0.5f); lineTo(w / 2, h); lineTo(w, h * 0.75f); close() }
-                drawPath(top, c.copy(alpha = 1f).lighten(0.35f))
+                drawPath(top, c.lighten(0.35f))
                 drawPath(left, c)
                 drawPath(right, c.darken(0.25f))
             }
@@ -137,52 +142,75 @@ fun ResearchIcon(r: Research, size: Dp = 18.dp) {
     }
 }
 
-private fun Color.lighten(f: Float) = Color(red + (1 - red) * f, green + (1 - green) * f, blue + (1 - blue) * f, alpha)
-private fun Color.darken(f: Float) = Color(red * (1 - f), green * (1 - f), blue * (1 - f), alpha)
+/** A little shaded globe for a world. */
+@Composable
+internal fun WorldGlobe(id: String, size: Dp = 18.dp) {
+    val c = worldColor(id)
+    Canvas(Modifier.size(size)) {
+        val w = this.size.width
+        drawCircle(Brush.radialGradient(listOf(c.lighten(0.45f), c, c.darken(0.6f)), center = Offset(w * 0.35f, w * 0.32f), radius = w * 0.75f),
+            radius = w / 2)
+        if (id == "jupiter") {
+            for (i in 1..3) drawRect(c.darken(0.3f).copy(alpha = 0.5f), topLeft = Offset(0f, w * (0.18f + 0.2f * i)),
+                size = androidx.compose.ui.geometry.Size(w, w * 0.06f))
+        }
+    }
+}
+
+internal fun Color.lighten(f: Float) = Color(red + (1 - red) * f, green + (1 - green) * f, blue + (1 - blue) * f, alpha)
+internal fun Color.darken(f: Float) = Color(red * (1 - f), green * (1 - f), blue * (1 - f), alpha)
 
 @Composable
-private fun Dot(color: Color, size: Dp = 10.dp) = Box(Modifier.size(size).background(color, CircleShape))
+internal fun Dot(color: Color, size: Dp = 10.dp) = Box(Modifier.size(size).background(color, CircleShape))
 
 @Composable
-private fun Chip(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun Chip(modifier: Modifier = Modifier, border: Color = GlassLine, content: @Composable () -> Unit) {
     Row(
         modifier
             .background(Glass, RoundedCornerShape(12.dp))
-            .border(1.dp, GlassLine, RoundedCornerShape(12.dp))
+            .border(1.dp, border, RoundedCornerShape(12.dp))
             .padding(horizontal = 9.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) { content() }
 }
 
-// ---- state ----
-
-private sealed class Mode {
-    data object Idle : Mode()
-    data class Placing(val type: String) : Mode()
-    data class Moving(val id: Int) : Mode()
+/** A small bar, [frac] full. */
+@Composable
+internal fun Meter(frac: Double, color: Color, width: Dp = 26.dp) {
+    Box(Modifier.size(width = width, height = 9.dp).background(Color(0x33FFFFFF), RoundedCornerShape(3.dp))) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(frac.toFloat().coerceIn(0f, 1f)).background(color, RoundedCornerShape(3.dp)))
+    }
 }
 
-private enum class Sheet { BUILD, RESEARCH }
+// ---- state ----
 
-/** The moon base screen: the 3D view with the game's controls on top. */
+internal sealed class Mode {
+    data object Idle : Mode()
+    /** Choosing where to put a new building; [at] is the corner tile being tried. */
+    data class Placing(val type: String, val at: Pair<Int, Int>? = null, val rotated: Boolean = false) : Mode()
+    data class Moving(val id: Int, val at: Pair<Int, Int>? = null, val rotated: Boolean = false) : Mode()
+}
+
+internal enum class Sheet { BUILD, RESEARCH, WORLDS }
+
+/** The game screen: the 3D view of the world you're on, with the game's controls on top. */
 @Composable
 fun GameScreen(
     session: GameSession,
     graph: AppGraph,
-    createRenderer: (SurfaceView, (Pair<Int, Int>?) -> Unit) -> MoonRenderer,
-    renderer: () -> MoonRenderer?,
+    createRenderer: (SurfaceView, (Pair<Int, Int>?) -> Unit) -> WorldRenderer,
+    renderer: () -> WorldRenderer?,
     onClose: () -> Unit,
 ) {
-    @Suppress("UNUSED_VARIABLE") val version = session.version // redraw as the base changes
-    val state = session.state
-    val engine = session.engine
+    @Suppress("UNUSED_VARIABLE") val version = session.version // redraw as the bases change
+    val world = session.world
     var mode by remember { mutableStateOf<Mode>(Mode.Idle) }
     var sheet by remember { mutableStateOf<Sheet?>(null) }
     var buildAt by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var studying by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Pair<Int, Int>?>(null) }
 
-    // Run the base ten times a second while the screen is showing, and keep the 3D view in step.
+    // Run every base ten times a second while the screen is showing, and keep the 3D view in step.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(Unit) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -192,10 +220,7 @@ fun GameScreen(
                 val now = System.nanoTime()
                 session.tick(((now - last) / 1e9).coerceAtMost(1.0))
                 last = now
-                renderer()?.let {
-                    it.setDayTime(state.dayTime)
-                    it.sync(state)
-                }
+                renderer()?.show(session.world)
             }
         }
     }
@@ -206,39 +231,63 @@ fun GameScreen(
             session.save()
         }
     }
-    LaunchedEffect(selected) { renderer()?.select(selected) }
+    // A different world: start fresh.
+    LaunchedEffect(world.def.id) {
+        mode = Mode.Idle
+        selected = null
+        renderer()?.show(world)
+    }
+
+    // What the selection marker outlines: a building's footprint, a tile, or where a building would go.
+    val highlight: List<Int>? = when (val m = mode) {
+        is Mode.Placing -> m.at?.let { at ->
+            val t = MoonData.building(m.type)
+            listOf(at.first, at.second, if (m.rotated) t.h else t.w, if (m.rotated) t.w else t.h)
+        }
+        is Mode.Moving -> m.at?.let { at ->
+            val t = world.state.buildings.firstOrNull { it.id == m.id }?.let { MoonData.building(it.type) }
+            if (t == null) null else listOf(at.first, at.second, if (m.rotated) t.h else t.w, if (m.rotated) t.w else t.h)
+        }
+        Mode.Idle -> selected?.let { tile ->
+            world.buildingAt(tile.first, tile.second)?.let { listOf(it.x, it.y, it.w, it.h) } ?: listOf(tile.first, tile.second, 1, 1)
+        }
+    }
+    LaunchedEffect(highlight) {
+        val h = highlight
+        if (h == null) renderer()?.select(null, null) else renderer()?.select(h[0], h[1], h[2], h[3])
+    }
     LaunchedEffect(mode) { renderer()?.placing = mode !is Mode.Idle }
+    LaunchedEffect(studying) { renderer()?.orbiting = studying }
 
     val onTap = rememberUpdatedState { tile: Pair<Int, Int>? ->
-        val inside = tile != null && engine.inGrid(tile.first, tile.second)
+        val w = session.world
+        val inside = tile != null && w.inGrid(tile.first, tile.second)
         when (val m = mode) {
-            is Mode.Placing -> {
-                if (tile == null || !inside || engine.buildingAt(tile.first, tile.second) != null) {
-                    session.toast("Tap an empty tile inside your base.")
-                } else {
-                    val result = engine.build(m.type, tile.first, tile.second)
-                    session.act(result)
-                    if (result == null) {
-                        mode = Mode.Idle
-                        selected = tile
-                        renderer()?.sync(state)
-                    }
-                }
-            }
-            is Mode.Moving -> {
-                val p = state.buildings.firstOrNull { it.id == m.id }
-                if (p == null || tile == null || !inside) {
-                    session.toast("Tap an empty tile inside your base.")
-                } else {
-                    val result = engine.move(p, tile.first, tile.second)
-                    session.act(result)
-                    if (result == null) {
-                        mode = Mode.Idle
-                        selected = tile
-                    }
-                }
-            }
+            is Mode.Placing -> if (inside) mode = m.copy(at = tile) else session.toast("Tap a tile inside your base.")
+            is Mode.Moving -> if (inside) mode = m.copy(at = tile) else session.toast("Tap a tile inside your base.")
             Mode.Idle -> selected = if (inside) tile else null
+        }
+    }
+
+    fun place(m: Mode.Placing) {
+        val at = m.at ?: return
+        val result = session.world.build(m.type, at.first, at.second, m.rotated)
+        session.act(result)
+        if (result == null) {
+            mode = Mode.Idle
+            selected = at
+            renderer()?.show(session.world)
+        }
+    }
+
+    fun moveTo(m: Mode.Moving) {
+        val at = m.at ?: return
+        val p = session.world.state.buildings.firstOrNull { it.id == m.id } ?: return
+        val result = session.world.move(p, at.first, at.second, m.rotated)
+        session.act(result)
+        if (result == null) {
+            mode = Mode.Idle
+            selected = at
         }
     }
 
@@ -248,8 +297,8 @@ fun GameScreen(
             modifier = Modifier.fillMaxSize(),
         )
 
-        TopHud(session, onClose)
-        Toasts(session, Modifier.align(Alignment.TopCenter).padding(top = 130.dp))
+        TopHud(session, onClose, onWorlds = { sheet = Sheet.WORLDS })
+        Toasts(session, Modifier.align(Alignment.TopCenter).padding(top = 150.dp))
 
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(12.dp),
@@ -257,12 +306,47 @@ fun GameScreen(
         ) {
             hint(session, graph)?.let { Hint(it) }
             when (val m = mode) {
-                is Mode.Placing -> Banner("Tap an empty tile to build the ${MoonData.building(m.type).name}.") { mode = Mode.Idle }
-                is Mode.Moving -> Banner("Tap an empty tile to move it there.") { mode = Mode.Idle }
+                is Mode.Placing -> {
+                    val t = MoonData.building(m.type)
+                    val problem = m.at?.let { session.world.placementProblem(t, it.first, it.second, m.rotated) }
+                    PlaceBanner(
+                        text = when {
+                            m.at == null -> "Tap where the ${t.name} should go."
+                            problem != null -> problem
+                            else -> "Build the ${t.name} here?"
+                        },
+                        ok = m.at != null && problem == null,
+                        okLabel = "Build",
+                        canTurn = t.w != t.h,
+                        onTurn = { mode = m.copy(rotated = !m.rotated) },
+                        onOk = { place(m) },
+                        onCancel = { mode = Mode.Idle },
+                    )
+                }
+                is Mode.Moving -> {
+                    val p = session.world.state.buildings.firstOrNull { it.id == m.id }
+                    val t = p?.let { MoonData.building(it.type) }
+                    val problem = if (p == null || t == null || m.at == null) null
+                    else session.world.placementProblem(t, m.at.first, m.at.second, m.rotated, ignore = p)
+                    PlaceBanner(
+                        text = when {
+                            m.at == null -> "Tap where it should go."
+                            problem != null -> problem
+                            else -> "Move it here?"
+                        },
+                        ok = m.at != null && problem == null,
+                        okLabel = "Move",
+                        canTurn = t != null && t.w != t.h,
+                        onTurn = { mode = m.copy(rotated = !m.rotated) },
+                        onOk = { moveTo(m) },
+                        onCancel = { mode = Mode.Idle },
+                    )
+                }
                 Mode.Idle -> selected?.let { tile ->
-                    val p = engine.buildingAt(tile.first, tile.second)
+                    val p = world.buildingAt(tile.first, tile.second)
                     if (p != null) {
-                        BuildingPanel(session, p, onMove = { mode = Mode.Moving(p.id) }, onClose = { selected = null })
+                        BuildingPanel(session, p, onMove = { mode = Mode.Moving(p.id, null, p.rotated) }, onClose = { selected = null },
+                            onWorlds = { sheet = Sheet.WORLDS })
                     } else {
                         EmptyTilePanel(onBuild = { buildAt = tile; sheet = Sheet.BUILD }, onClose = { selected = null })
                     }
@@ -271,15 +355,15 @@ fun GameScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = { studying = true; selected = null; mode = Mode.Idle },
-                    modifier = Modifier.weight(1.6f).heightIn(min = 56.dp),
+                    modifier = Modifier.weight(1.5f).heightIn(min = 56.dp),
                     shape = RoundedCornerShape(18.dp),
                 ) {
                     Text("Study", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(8.dp))
-                    Research.entries.forEach { ResearchIcon(it, 14.dp); Spacer(Modifier.width(2.dp)) }
+                    Spacer(Modifier.width(6.dp))
+                    Research.entries.forEach { ResearchIcon(it, 13.dp); Spacer(Modifier.width(2.dp)) }
                 }
                 GlassButton("Build", Modifier.weight(1f)) { buildAt = null; sheet = Sheet.BUILD }
-                GlassButton("Research", Modifier.weight(1.15f)) { sheet = Sheet.RESEARCH }
+                GlassButton("Research", Modifier.weight(1.2f)) { sheet = Sheet.RESEARCH }
             }
         }
 
@@ -287,16 +371,15 @@ fun GameScreen(
             Sheet.BUILD -> BuildSheet(session, buildAt, onClose = { sheet = null }) { type ->
                 sheet = null
                 val at = buildAt
-                if (at != null) {
-                    val result = engine.build(type.id, at.first, at.second)
-                    session.act(result)
-                    if (result == null) renderer()?.sync(state)
+                if (at != null && type.w == 1 && type.h == 1) {
+                    place(Mode.Placing(type.id, at))
                 } else {
-                    mode = Mode.Placing(type.id)
+                    mode = Mode.Placing(type.id, at)
                     selected = null
                 }
             }
             Sheet.RESEARCH -> ResearchSheet(session, onClose = { sheet = null })
+            Sheet.WORLDS -> WorldsSheet(session, onClose = { sheet = null })
             null -> {}
         }
 
@@ -314,7 +397,7 @@ fun GameScreen(
 }
 
 @Composable
-private fun GlassButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun GlassButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 56.dp),
@@ -326,67 +409,145 @@ private fun GlassButton(text: String, modifier: Modifier = Modifier, onClick: ()
 // ---- top of the screen ----
 
 @Composable
-private fun TopHud(session: GameSession, onClose: () -> Unit) {
-    val state = session.state
+private fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> Unit) {
+    val game = session.game
     val engine = session.engine
-    val rates = engine.rates
+    val w = session.world
+    val st = w.state
+    val rates = w.rates
     val now = System.currentTimeMillis()
     Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Chip(Modifier.clickable(onClick = onClose)) { Text("‹ Home", color = Palette.Text, fontSize = 13.sp) }
+            Chip(Modifier.clickable(onClick = onClose)) { Text("‹", color = Palette.Text, fontSize = 15.sp) }
             for (r in Research.entries) {
                 Chip {
-                    ResearchIcon(r, 16.dp)
-                    Spacer(Modifier.width(5.dp))
-                    Text(fmt(state.research.getValue(r)), color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    ResearchIcon(r, 15.dp)
+                    Spacer(Modifier.width(4.dp))
+                    Text(fmt(game.research.getValue(r)), color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(Modifier.weight(1f))
-            val night = Daylight.isNight(state.dayTime)
-            Chip { Text(if (night) "☾ Night" else "☀ Day", color = if (night) Color(0xFFAFC4FF) else Color(0xFFFFE08A), fontSize = 12.sp) }
+            // The world you're on: tap for all your worlds, rockets and the swarm.
+            val alerts = engine.worlds.count { it !== w && (it.rates.switchedOff > 0 || it.state.buildings.any { b -> b.damaged > 0 }) }
+            Chip(Modifier.clickable(onClick = onWorlds), border = worldColor(w.def.id).copy(alpha = 0.6f)) {
+                WorldGlobe(w.def.id, 16.dp)
+                Spacer(Modifier.width(5.dp))
+                Text(w.def.name.substringBefore(","), color = Palette.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                if (game.worlds.size > 1 || alerts > 0) {
+                    Text(" ▾", color = if (alerts > 0) Palette.Partial else Palette.TextMuted, fontSize = 12.sp)
+                }
+            }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            val cap = engine.storageCap()
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            val cap = w.storageCap()
             for (r in Res.entries) {
-                val amount = state.resources.getValue(r)
-                if (r != Res.REGOLITH && amount < 0.5 && (rates.perSecond[r] ?: 0.0) == 0.0) continue
+                val amount = st.resources.getValue(r)
+                val rate = rates.perSecond[r] ?: 0.0
+                if (r != Res.REGOLITH && amount < 0.5 && rate == 0.0) continue
                 Chip {
                     Dot(resColor(r))
                     Spacer(Modifier.width(5.dp))
-                    Text("${fmt(amount)}", color = if (amount >= cap - 0.5) Palette.Partial else Palette.Text, fontSize = 13.sp)
-                    val rate = rates.perSecond[r] ?: 0.0
+                    Text(fmt(amount), color = if (amount >= cap - 0.5) Palette.Partial else Palette.Text, fontSize = 13.sp)
                     if (rate > 0.01) Text(" +${fmt(rate)}/s", color = Palette.TextMuted, fontSize = 11.sp)
+                    if (rate < -0.01) Text(" −${fmt(-rate)}/s", color = Palette.Wrong.copy(alpha = 0.8f), fontSize = 11.sp)
                 }
             }
-            Chip {
-                val ok = rates.powered >= 0.999
+        }
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            // Power: made / wanted, the batteries, and anything switched off for lack of it.
+            Chip(border = if (rates.switchedOff > 0) Palette.Wrong.copy(alpha = 0.7f) else GlassLine) {
+                val ok = rates.switchedOff == 0
                 Text("⚡", color = if (ok) Color(0xFFFFD166) else Palette.Wrong, fontSize = 13.sp)
                 Spacer(Modifier.width(3.dp))
                 Text("${fmt(rates.powerMade)}/${fmt(rates.powerUsed)}", color = if (ok) Palette.Text else Palette.Wrong, fontSize = 13.sp)
                 Spacer(Modifier.width(5.dp))
-                val frac = (state.battery / engine.batteryCap()).toFloat().coerceIn(0f, 1f)
-                Box(Modifier.size(width = 26.dp, height = 9.dp).background(Color(0x33FFFFFF), RoundedCornerShape(3.dp))) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(Color(0xFFFFC15C), RoundedCornerShape(3.dp)))
-                }
+                Meter(st.battery / w.batteryCap(), Color(0xFFFFC15C))
+                if (!ok) Text("  ${rates.switchedOff} off", color = Palette.Wrong, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
-        }
-        if (engine.overclocked(now)) {
-            val left = ((state.overclockUntil - now) / 1000).toInt()
-            Chip {
-                Text("Overclock ×1.5", color = Palette.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text("  ${left / 60}:${(left % 60).toString().padStart(2, '0')}", color = Palette.TextMuted, fontSize = 12.sp)
+            val night = w.def.light.isNight(st.dayTime)
+            Chip { Text(if (night) "☾ Night" else "☀ Day", color = if (night) Color(0xFFAFC4FF) else Color(0xFFFFE08A), fontSize = 12.sp) }
+            LimitChips(w)
+            if (engine.overclocked(now)) {
+                val left = (game.overclockUntil - now) / 1000.0
+                Chip {
+                    Text("Overclock ×1.5", color = Palette.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("  ${clock(left)}", color = Palette.TextMuted, fontSize = 12.sp)
+                }
             }
         }
     }
 }
 
+/** This world's own troubles: Mercury's heat, Mars's storms, Ceres's boil-off and meteors. */
 @Composable
-private fun Toasts(session: GameSession, modifier: Modifier) {
+private fun LimitChips(w: WorldEngine) {
+    val st = w.state
+    val rates = w.rates
+    w.def.heat?.let {
+        val frac = st.heat / w.heatBuffer()
+        val hot = rates.speed < 0.999
+        Chip(border = if (hot) Palette.Wrong.copy(alpha = 0.7f) else GlassLine) {
+            Text("🌡", fontSize = 12.sp)
+            Spacer(Modifier.width(4.dp))
+            Meter(frac, if (frac > 0.85) Palette.Wrong else Color(0xFFFF9A5C), 30.dp)
+            Spacer(Modifier.width(5.dp))
+            Text(
+                if (hot) "Overheating: ${(rates.speed * 100).roundToInt()}% speed" else "${fmt(rates.heatIn)} in · ${fmt(rates.heatOut)} out",
+                color = if (hot) Palette.Wrong else Palette.TextMuted, fontSize = 12.sp,
+            )
+        }
+    }
+    if (w.def.stormEvery > 0) {
+        val storm = w.def.inStorm(st.age)
+        val cycle = st.age % w.def.stormEvery
+        val until = w.def.stormEvery - w.def.stormLength - cycle
+        Chip(border = if (storm) Palette.Partial.copy(alpha = 0.7f) else GlassLine) {
+            Text(
+                if (storm) "🌪 Dust storm: ${clock(w.def.stormEvery - cycle)} left" else "Next dust storm ${clock(until)}",
+                color = if (storm) Palette.Partial else Palette.TextMuted, fontSize = 12.sp,
+            )
+        }
+    }
+    if (w.def.sublimation != null) {
+        val boiling = rates.boilOff.values.sum()
+        Chip {
+            Text("♨", color = Color(0xFFBFE9FF), fontSize = 12.sp)
+            Spacer(Modifier.width(4.dp))
+            Text(
+                (if (boiling > 0.005) "Boiling off ${fmt(boiling * 60)}/min" else "Nothing boiling off") +
+                    " · vaults ${fmt(w.vaultCap())}",
+                color = Palette.TextMuted, fontSize = 12.sp,
+            )
+        }
+    }
+    w.def.impacts?.let { im ->
+        val shower = im.inShower(st.age)
+        val knocked = st.buildings.count { it.damaged > 0 }
+        Chip(border = if (shower) Palette.Wrong.copy(alpha = 0.7f) else GlassLine) {
+            Text("☄", color = if (shower) Palette.Wrong else Color(0xFFFFB38A), fontSize = 12.sp)
+            Spacer(Modifier.width(4.dp))
+            Text(
+                (if (shower) "Meteor shower! ${clock(im.showerLeft(st.age))}" else "Meteors in ${clock(im.untilShower(st.age))}") +
+                    " · defence ${(w.defenceChance() * 100).roundToInt()}%" + (if (knocked > 0) " · $knocked hit" else ""),
+                color = if (shower || knocked > 0) Palette.Wrong else Palette.TextMuted, fontSize = 12.sp,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun Toasts(session: GameSession, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (t in session.toasts.toList()) {
             key(t.id) {
                 LaunchedEffect(t.id) {
-                    delay(2600)
+                    delay(2800)
                     session.toasts.remove(t)
                 }
                 Chip {
@@ -399,14 +560,13 @@ private fun Toasts(session: GameSession, modifier: Modifier) {
 }
 
 private fun hint(session: GameSession, graph: AppGraph): String? {
-    val s = session.state
-    val waiting = graph.gameInbox.total()
+    val g = session.game
+    val w = session.world
     return when {
-        s.earned.values.sum() == 0.0 ->
+        g.earned.values.sum() == 0.0 ->
             "Tap Study and answer questions to earn research: Computer Science earns Bits, Physics earns Sparks and Maths earns Proofs."
-        s.techs.isEmpty() -> "Open Research to unlock your first building."
-        s.buildings.size == 1 -> "Tap Build (or tap an empty tile) to put up your first building."
-        !session.hasDish && waiting > 0 -> "$waiting research from Shorts is waiting. Research Comms Link and build a Comms Dish to collect it."
+        w.def.id == "moon" && w.state.techs.isEmpty() -> "Open Research to unlock your first building."
+        w.state.buildings.size == 1 && w.state.techs.isNotEmpty() -> "Tap Build (or tap an empty tile) to put up your first building."
         else -> null
     }
 }
@@ -420,25 +580,32 @@ private fun Hint(text: String) {
 }
 
 @Composable
-private fun Banner(text: String, onCancel: () -> Unit) {
-    Row(
+private fun PlaceBanner(text: String, ok: Boolean, okLabel: String, canTurn: Boolean, onTurn: () -> Unit, onOk: () -> Unit, onCancel: () -> Unit) {
+    Column(
         Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(14.dp)).border(1.dp, Palette.Accent, RoundedCornerShape(14.dp))
-            .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
     ) {
-        Text(text, color = Palette.Text, fontSize = 14.sp, modifier = Modifier.weight(1f))
-        TextButton(onClick = onCancel) { Text("Cancel") }
+        Text(text, color = Palette.Text, fontSize = 14.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.weight(1f))
+            TextButton(onClick = onCancel) { Text("Cancel", color = Palette.TextMuted) }
+            if (canTurn) TextButton(onClick = onTurn) { Text("Turn ⟳") }
+            Button(onClick = onOk, enabled = ok, shape = RoundedCornerShape(12.dp)) { Text(okLabel) }
+        }
     }
 }
 
 // ---- costs ----
 
+/** A price, in red where you're short. Resources are counted on [world] (where you'd pay). */
 @Composable
-private fun CostRow(session: GameSession, cost: Cost) {
-    val st = session.state
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+internal fun CostRow(session: GameSession, cost: Cost, world: WorldEngine = session.world) {
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         cost.research?.let { r ->
-            val enough = st.research.getValue(r) >= cost.amount - 1e-9
+            val enough = session.game.research.getValue(r) >= cost.amount - 1e-9
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ResearchIcon(r, 15.dp)
                 Spacer(Modifier.width(3.dp))
@@ -446,7 +613,7 @@ private fun CostRow(session: GameSession, cost: Cost) {
             }
         }
         for ((r, n) in cost.resources) {
-            val enough = st.resources.getValue(r) >= n - 1e-9
+            val enough = world.state.resources.getValue(r) >= n - 1e-9
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Dot(resColor(r), 9.dp)
                 Spacer(Modifier.width(3.dp))
@@ -456,96 +623,21 @@ private fun CostRow(session: GameSession, cost: Cost) {
     }
 }
 
-// ---- panels ----
+// ---- frames ----
 
 @Composable
-private fun PanelBox(content: @Composable () -> Unit) {
+internal fun PanelBox(content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(18.dp)).border(1.dp, GlassLine, RoundedCornerShape(18.dp)).padding(14.dp),
+        Modifier.fillMaxWidth().heightIn(max = 420.dp).background(Glass, RoundedCornerShape(18.dp))
+            .border(1.dp, GlassLine, RoundedCornerShape(18.dp)).padding(14.dp),
     ) { content() }
 }
 
 @Composable
-private fun EmptyTilePanel(onBuild: () -> Unit, onClose: () -> Unit) {
-    PanelBox {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Empty tile", color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            TextButton(onClick = onClose) { Text("Close", color = Palette.TextMuted) }
-            Button(onClick = onBuild, shape = RoundedCornerShape(12.dp)) { Text("Build here") }
-        }
-    }
-}
-
-private fun describeRates(engine: GameEngine, p: Placed): String {
-    val t = MoonData.building(p.type)
-    val f = BuildingType.levelFactor(p.level)
-    val parts = mutableListOf<String>()
-    t.produces.forEach { (r, n) -> parts += "+${fmt(n * f)} ${r.label}/s" }
-    t.consumes.forEach { (r, n) -> parts += "−${fmt(n * f)} ${r.label}/s" }
-    if (t.power > 0) parts += "+${fmt(t.power * f)} power" + if (t.solar) " in daylight" else ""
-    if (t.power < 0) parts += "uses ${fmt(-t.power * f)} power"
-    if (t.batteryCapacity > 0) parts += "stores ${fmt(t.batteryCapacity * f)} power"
-    if (t.storage > 0) parts += "+${fmt(t.storage * f)} storage"
-    if (t.researchBonus > 0) parts += "+${(t.researchBonus * p.level * 100).roundToInt()}% research"
-    return parts.joinToString(" · ")
-}
-
-@Composable
-private fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, onClose: () -> Unit) {
-    val engine = session.engine
-    val t = MoonData.building(p.type)
-    var confirmRemove by remember { mutableStateOf(false) }
-    PanelBox {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(t.name, color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.width(8.dp))
-            Text("Level ${p.level}" + if (p.level >= t.maxLevel) " (max)" else "", color = Palette.TextMuted, fontSize = 13.sp,
-                modifier = Modifier.weight(1f))
-            TextButton(onClick = onClose) { Text("Close", color = Palette.TextMuted) }
-        }
-        Text(t.description, color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
-        Spacer(Modifier.height(4.dp))
-        Text(describeRates(engine, p), color = Palette.Text, fontSize = 13.sp)
-        Spacer(Modifier.height(10.dp))
-        val cost = engine.upgradeCost(p)
-        if (cost != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Upgrade to level ${p.level + 1}", color = Palette.TextMuted, fontSize = 12.sp)
-                    CostRow(session, cost)
-                }
-                Button(onClick = { session.act(engine.upgrade(p)) }, enabled = engine.canAfford(cost), shape = RoundedCornerShape(12.dp)) {
-                    Text("Upgrade")
-                }
-            }
-        }
-        if (p.type != "lander") {
-            Row {
-                TextButton(onClick = onMove) { Text("Move") }
-                TextButton(onClick = { confirmRemove = true }) { Text("Remove", color = Palette.Wrong) }
-            }
-        }
-    }
-    if (confirmRemove) {
-        AlertDialog(
-            onDismissRequest = { confirmRemove = false },
-            title = { Text("Remove the ${t.name}?") },
-            text = { Text("You get half its resources back, but not the research.") },
-            confirmButton = {
-                TextButton(onClick = { session.act(engine.demolish(p)); confirmRemove = false; onClose() }) { Text("Remove", color = Palette.Wrong) }
-            },
-            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text("Cancel") } },
-        )
-    }
-}
-
-// ---- sheets ----
-
-@Composable
-private fun SheetFrame(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun SheetFrame(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClick = onClose)) {
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.78f)
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.82f)
                 .background(Color(0xF2111319), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                 .clickable(enabled = false) {}
                 .navigationBarsPadding()
@@ -557,193 +649,5 @@ private fun SheetFrame(title: String, onClose: () -> Unit, content: @Composable 
             }
             content()
         }
-    }
-}
-
-@Composable
-private fun BuildSheet(session: GameSession, at: Pair<Int, Int>?, onClose: () -> Unit, onPick: (BuildingType) -> Unit) {
-    val engine = session.engine
-    val types = MoonData.buildings.filter { it.id != "lander" }
-    SheetFrame(if (at == null) "Build" else "Build on this tile", onClose) {
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(types, key = { it.id }) { t ->
-                val unlocked = engine.isUnlocked(t)
-                val tech = MoonData.techs.firstOrNull { it.unlocksBuilding == t.id }
-                val cost = engine.buildCost(t)
-                val affordable = engine.canAfford(cost)
-                val count = session.state.buildings.count { it.type == t.id }
-                Column(
-                    Modifier.fillMaxWidth().background(Color(0xFF1B1E26), RoundedCornerShape(16.dp))
-                        .clickable(enabled = unlocked && affordable) { onPick(t) }
-                        .padding(14.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        t.cost.research?.let { ResearchIcon(it, 18.dp) }
-                        Spacer(Modifier.width(8.dp))
-                        Text(t.name, color = if (unlocked) Palette.Text else Palette.TextMuted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f))
-                        if (count > 0) Text("You have $count", color = Palette.TextMuted, fontSize = 12.sp)
-                    }
-                    Text(t.description, color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
-                    Spacer(Modifier.height(6.dp))
-                    if (!unlocked) {
-                        Text("Unlock it in Research: ${tech?.name ?: "?"}", color = Palette.Partial, fontSize = 13.sp)
-                    } else {
-                        CostRow(session, cost)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ResearchSheet(session: GameSession, onClose: () -> Unit) {
-    val engine = session.engine
-    val techs = MoonData.techs.sortedWith(
-        compareBy<Tech>({ if (it.id in session.state.techs) 2 else if (engine.techAvailable(it)) 0 else 1 }, { it.cost.amount }),
-    )
-    SheetFrame("Research", onClose) {
-        Text(
-            "Each research costs one kind: Bits from Computer Science, Sparks from Physics, Proofs from Maths.",
-            color = Palette.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(bottom = 10.dp),
-        )
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(techs, key = { it.id }) { t ->
-                val done = t.id in session.state.techs
-                val available = engine.techAvailable(t)
-                Column(Modifier.fillMaxWidth().background(Color(0xFF1B1E26), RoundedCornerShape(16.dp)).padding(14.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        t.cost.research?.let { ResearchIcon(it, 18.dp) }
-                        Spacer(Modifier.width(8.dp))
-                        Text(t.name, color = if (done) Palette.TextMuted else Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f))
-                        if (done) Text("Done ✓", color = Palette.Accent, fontSize = 13.sp)
-                    }
-                    Text(t.description, color = Palette.TextMuted, fontSize = 13.sp)
-                    if (!done) {
-                        Spacer(Modifier.height(6.dp))
-                        if (available) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.weight(1f)) { CostRow(session, t.cost) }
-                                Button(onClick = { session.act(engine.research(t)) }, enabled = engine.canAfford(t.cost),
-                                    shape = RoundedCornerShape(12.dp)) { Text("Research") }
-                            }
-                        } else {
-                            Text("Needs: " + t.requires.filter { it !in session.state.techs }.joinToString { MoonData.tech(it).name },
-                                color = Palette.Partial, fontSize = 13.sp)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-// ---- studying ----
-
-/**
- * Questions without end: answer them to earn research. Uses the same cards, spaced repetition and
- * marking as the Shorts cards, so revision here counts there too (and the time counts towards
- * your daily revision time).
- */
-@Composable
-private fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Unit) {
-    val context = LocalContext.current
-    var subject by remember { mutableStateOf<String?>(null) }
-    var card by remember { mutableStateOf<Card?>(null) }
-    var before by remember { mutableStateOf(CardProgress()) }
-    var paid by remember { mutableIntStateOf(0) }
-    var serial by remember { mutableIntStateOf(0) }
-    val subjects = remember { graph.activePacks().map { it.subject }.distinct() }
-
-    fun next() {
-        val c = graph.pickCard(subject = subject)
-        before = c?.let { graph.progress[it.id] } ?: CardProgress()
-        paid = 0
-        card = c
-        serial++
-        if (c is InfoCard) session.rewardFact(c)
-    }
-    LaunchedEffect(subject) { next() }
-    LaunchedEffect(serial) { card?.let { graph.clock.start(graph.subjectOf(it)) } }
-    DisposableEffect(Unit) {
-        onDispose {
-            graph.clock.stop()
-            graph.background.launch { graph.ai.release() }
-        }
-    }
-
-    Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().background(Color.Black).statusBarsPadding().navigationBarsPadding()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            for (r in Research.entries) {
-                Chip {
-                    ResearchIcon(r, 15.dp)
-                    Spacer(Modifier.width(4.dp))
-                    Text(fmt(session.state.research.getValue(r)), color = Palette.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-            Spacer(Modifier.weight(1f))
-            Chip(Modifier.clickable(onClick = onClose)) { Text("Back to base", color = Palette.Text, fontSize = 13.sp) }
-        }
-        Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SubjectChip("Mixed", null, subject == null) { subject = null }
-            for (s in subjects) {
-                val r = Research.forSubject(s)
-                SubjectChip(subjectShortName(s), r, subject == s) { subject = s }
-            }
-        }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            val c = card
-            if (c == null) {
-                Text("No cards to study: tick some topics on the home screen.", color = Palette.TextMuted,
-                    modifier = Modifier.align(Alignment.Center).padding(24.dp))
-            } else {
-                key(serial) {
-                    val pack = graph.packFor(c)
-                    val ai = graph.ai.takeIf { graph.settings.aiMarking && ModelStore.isReady(context) }
-                    CardScreen(
-                        card = c,
-                        subject = pack?.subject.orEmpty(),
-                        section = pack?.name.orEmpty(),
-                        relatedInfo = (c as? QuestionCard)?.infoId?.let(graph::findCard) as? InfoCard,
-                        backPresses = 0,
-                        doneLabel = "Next",
-                        onAnswered = { q, correct ->
-                            if (!q.isWritten) session.rewardAnswer(q, before, correct)
-                            graph.recordAnswer(q, correct)
-                        },
-                        onRegrade = { q, correct -> graph.regrade(q, correct) },
-                        onMarks = { q, marks -> paid = session.rewardMarks(q, before, marks, paid) },
-                        aiMark = ai?.let { it::mark },
-                        aiWarmUp = ai?.let { it::warmUp },
-                        onDone = ::next,
-                        systemInsets = false,
-                    )
-                }
-            }
-        }
-    }
-    Toasts(session, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 100.dp))
-    }
-}
-
-@Composable
-private fun SubjectChip(label: String, r: Research?, on: Boolean, onClick: () -> Unit) {
-    val accent = r?.let(::researchColor) ?: Palette.Accent
-    Row(
-        Modifier
-            .background(if (on) accent.copy(alpha = 0.22f) else Color(0xFF16181E), RoundedCornerShape(20.dp))
-            .border(1.dp, if (on) accent else GlassLine, RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        r?.let { ResearchIcon(it, 13.dp); Spacer(Modifier.width(5.dp)) }
-        Text(label, color = if (on) Palette.Text else Palette.TextMuted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }

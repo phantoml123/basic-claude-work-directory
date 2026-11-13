@@ -23,25 +23,31 @@ import com.google.android.filament.gltfio.FilamentAsset
 import com.google.android.filament.gltfio.ResourceLoader
 import com.google.android.filament.gltfio.UbershaderProvider
 import com.google.android.filament.utils.Utils
-import com.scrollrevise.app.game.Daylight
-import com.scrollrevise.app.game.GameState
+import com.scrollrevise.app.game.MoonData
+import com.scrollrevise.app.game.WorldDef
+import com.scrollrevise.app.game.WorldEngine
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
 
 /**
- * Draws the moon base in 3D with Filament: the cratered ground, stars, Earth over the horizon, the
- * sun moving through the lunar day, and every building (with spinning drills and dishes and solar
- * panels that follow the sun). The gameplay is a flat grid; tile (x, y) sits at world (x, 0, y).
+ * Draws the world you're looking at in 3D with Filament: its ground and sky, the Sun moving through
+ * its day, whatever hangs in its sky (Earth from the Moon, Jupiter from Callisto), every building
+ * (with spinning drills and dishes, and solar panels that follow the Sun), the cargo drones, meteors
+ * and Mass Driver launches. The gameplay is a flat grid; tile (x, y) sits at world (x, 0, y).
+ *
+ * Everything runs on the main thread, as the game does, so it reads the game directly each frame.
  */
-class MoonRenderer(private val context: Context, private val surfaceView: SurfaceView) : Choreographer.FrameCallback {
+class WorldRenderer(private val context: Context, private val surfaceView: SurfaceView) : Choreographer.FrameCallback {
 
     companion object {
         init {
@@ -53,9 +59,9 @@ class MoonRenderer(private val context: Context, private val surfaceView: Surfac
 
         private const val FOV = 34.0
         const val MIN_DISTANCE = 4.0
-        const val MAX_DISTANCE = 26.0
-        /** Looking down steeply when zoomed out (to see the whole base), and lower when zoomed in,
-         *  so you can see the horizon, Earth and the stars. */
+        const val MAX_DISTANCE = 30.0
+        /** Looking down steeply when zoomed out (to see the whole base), and lower when zoomed in, so you
+         *  can see the horizon and the sky. */
         private const val PITCH_NEAR = 13.0
         private const val PITCH_FAR = 56.0
     }
@@ -78,8 +84,9 @@ class MoonRenderer(private val context: Context, private val surfaceView: Surfac
     private val lm = engine.lightManager
 
     private val sun = EntityManager.get().create()
-    private val dayLight: IndirectLight = buildAmbient(day = true)
-    private val nightLight: IndirectLight = buildAmbient(day = false)
+    private var dayLight: IndirectLight? = null
+    private var nightLight: IndirectLight? = null
+    private var stormLight: IndirectLight? = null
     private var running = false
     private var width = 1
     private var height = 1
@@ -93,26 +100,41 @@ class MoonRenderer(private val context: Context, private val surfaceView: Surfac
     private val pitch: Double
         get() {
             val f = ((distance - MIN_DISTANCE) / (MAX_DISTANCE - MIN_DISTANCE)).coerceIn(0.0, 1.0)
-            return (PITCH_NEAR + (PITCH_FAR - PITCH_NEAR) * Math.sqrt(f)) * PI / 180
+            return (PITCH_NEAR + (PITCH_FAR - PITCH_NEAR) * sqrt(f)) * PI / 180
         }
 
     // ---- what's drawn ----
     private class Pivot(val entity: Int, val base: FloatArray)
     private class Shown(
-        val asset: FilamentAsset, val model: String, var x: Int, var y: Int, val born: Long,
-        val spins: List<Pivot>, val suns: List<Pivot>,
+        val asset: FilamentAsset, val model: String, var x: Double, var y: Double, var rotated: Boolean, val scale: Double,
+        val born: Long, val spins: List<Pivot>, val suns: List<Pivot>,
     )
 
+    /** A short-lived effect: a meteor falling (and maybe being shot down), or a payload launched. */
+    private class Effect(val asset: FilamentAsset, val kind: Int, val born: Double, val x: Double, val y: Double, val dir: Double)
+
+    private val available: Set<String> by lazy {
+        (context.assets.list("game/models") ?: emptyArray()).filter { it.endsWith(".glb") }.map { it.removeSuffix(".glb") }.toSet()
+    }
     private val buffers = HashMap<String, ByteBuffer>()
     private val shown = HashMap<Int, Shown>()
+    private val drones = HashMap<Int, FilamentAsset>()
     private val tiles = HashMap<Pair<Int, Int>, FilamentAsset>()
+    private val effects = ArrayList<Effect>()
     private var terrain: FilamentAsset? = null
     private var sky: FilamentAsset? = null
-    private var earth: FilamentAsset? = null
+    private var skyBody: FilamentAsset? = null
     private var sunDisc: FilamentAsset? = null
     private var selection: FilamentAsset? = null
-    private var selected: Pair<Int, Int>? = null
-    private var dayTime = 0.0
+    private var selected: DoubleArray? = null
+    private var world: WorldEngine? = null
+    private var worldId: String? = null
+    private var seenHits = 0
+    private var seenStops = 0
+    private var seenLaunches = 0
+    /** Slowly circle the base (behind the research terminal). */
+    var orbiting = false
+    private var lastFrame = 0.0
     var placing = false
         set(v) {
             field = v
@@ -124,10 +146,6 @@ class MoonRenderer(private val context: Context, private val surfaceView: Surfac
         uiHelper.attachTo(surfaceView)
         setupView()
         setupLights()
-        terrain = loadStatic("terrain", castShadows = false, receiveShadows = true)
-        sky = loadStatic("sky", castShadows = false, receiveShadows = false)
-        earth = loadStatic("earth", castShadows = false, receiveShadows = false)
-        sunDisc = loadStatic("sun", castShadows = false, receiveShadows = false)
         selection = loadStatic("select", castShadows = false, receiveShadows = false)
         selection?.let { scene.removeEntities(it.entities) }
     }
@@ -184,28 +202,27 @@ class MoonRenderer(private val context: Context, private val surfaceView: Surfac
             })
             .build(engine, sun)
         scene.addEntity(sun)
-        scene.indirectLight = dayLight
     }
 
     /**
-     * Soft light from all around, as spherical harmonics: a cool glow from above (earthshine and
-     * starlight, stylised) and grey light bouncing up off the regolith.
+     * Soft light from all around, as spherical harmonics: the world's sky colour from above and its
+     * ground colour bouncing up. [f] dims it (night), and [tint] shifts it (a Martian dust storm).
      */
-    private fun buildAmbient(day: Boolean): IndirectLight {
-        val up = if (day) floatArrayOf(0.42f, 0.47f, 0.62f) else floatArrayOf(0.2f, 0.26f, 0.42f)
-        val horizon = if (day) floatArrayOf(0.34f, 0.34f, 0.37f) else floatArrayOf(0.14f, 0.16f, 0.22f)
-        val down = if (day) floatArrayOf(0.27f, 0.26f, 0.25f) else floatArrayOf(0.08f, 0.08f, 0.1f)
+    private fun buildAmbient(up: FloatArray, down: FloatArray, f: Float, intensity: Float, tint: FloatArray? = null): IndirectLight {
+        val u = FloatArray(3) { up[it] * f * (tint?.get(it) ?: 1f) }
+        val d = FloatArray(3) { down[it] * f * (tint?.get(it) ?: 1f) }
+        val horizon = FloatArray(3) { (u[it] + d[it]) / 2 * 1.05f }
         val sh = Ambient.irradianceSh { _, y, _ ->
             val t = y.toFloat()
-            FloatArray(3) { c ->
-                if (t >= 0) horizon[c] + (up[c] - horizon[c]) * t else horizon[c] + (down[c] - horizon[c]) * (-t)
-            }
+            FloatArray(3) { c -> if (t >= 0) horizon[c] + (u[c] - horizon[c]) * t else horizon[c] + (d[c] - horizon[c]) * (-t) }
         }
-        return IndirectLight.Builder().irradiance(3, sh).intensity(if (day) 34_000f else 26_000f).build(engine)
+        return IndirectLight.Builder().irradiance(3, sh).intensity(intensity).build(engine)
     }
 
     // ------------------------------------------------------------------------------------------
     // Assets
+
+    private fun has(name: String) = name in available
 
     private fun buffer(name: String): ByteBuffer = buffers.getOrPut(name) {
         context.assets.open("game/models/$name.glb").use { input ->
@@ -215,6 +232,7 @@ class MoonRenderer(private val context: Context, private val surfaceView: Surfac
     }
 
     private fun load(name: String): FilamentAsset? {
+        if (!has(name)) return null
         val asset = assetLoader.createAsset(buffer(name).duplicate()) ?: return null
         resourceLoader.loadResources(asset)
         asset.releaseSourceData()
@@ -233,61 +251,119 @@ class MoonRenderer(private val context: Context, private val surfaceView: Surfac
     private fun loadStatic(name: String, castShadows: Boolean, receiveShadows: Boolean): FilamentAsset? =
         load(name)?.also { shadows(it, castShadows, receiveShadows) }
 
-    private fun setRoot(asset: FilamentAsset, x: Double, y: Double, z: Double, scale: Double = 1.0, rotY: Double = 0.0) {
-        val c = cos(rotY).toFloat() * scale.toFloat()
-        val s = sin(rotY).toFloat() * scale.toFloat()
-        val k = scale.toFloat()
+    private fun destroy(asset: FilamentAsset?) {
+        asset ?: return
+        scene.removeEntities(asset.entities)
+        assetLoader.destroyAsset(asset)
+    }
+
+    private fun setRoot(asset: FilamentAsset, x: Double, y: Double, z: Double, scale: Double = 1.0, rotY: Double = 0.0,
+                        sx: Double = scale, sz: Double = scale) {
+        val c = cos(rotY).toFloat()
+        val s = sin(rotY).toFloat()
+        val kx = sx.toFloat()
+        val ky = scale.toFloat()
+        val kz = sz.toFloat()
         tm.setTransform(
             tm.getInstance(asset.root),
-            floatArrayOf(c, 0f, -s, 0f, 0f, k, 0f, 0f, s, 0f, c, 0f, x.toFloat(), y.toFloat(), z.toFloat(), 1f),
+            floatArrayOf(c * kx, 0f, -s * kx, 0f, 0f, ky, 0f, 0f, s * kz, 0f, c * kz, 0f, x.toFloat(), y.toFloat(), z.toFloat(), 1f),
         )
     }
 
     private fun pivots(asset: FilamentAsset, prefix: String): List<Pivot> =
         asset.getEntitiesByPrefix(prefix).map { e -> Pivot(e, tm.getTransform(tm.getInstance(e), FloatArray(16))) }
 
-    /** Bring the drawn buildings and tiles in line with the game. */
-    fun sync(state: GameState) {
+    /**
+     * The model for a building, falling back to a lower tier, or (while a model is still missing)
+     * a stand-in crate scaled to its footprint.
+     */
+    private fun modelName(type: String, level: Int): Pair<String, Double> {
+        val want = modelFor(type, level)
+        if (has(want)) return want to 1.0
+        for (tier in 3 downTo 1) if (has("${type}_$tier")) return "${type}_$tier" to 1.0
+        return "storage_1" to 0.8
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Following the game
+
+    /** Show [w] (switching the ground, sky and light if it's a different world) and match its buildings. */
+    fun show(w: WorldEngine) {
+        world = w
+        if (w.def.id != worldId) loadWorld(w.def)
+        syncBuildings(w)
+    }
+
+    private fun loadWorld(def: WorldDef) {
+        worldId = def.id
+        shown.values.forEach { destroy(it.asset) }
+        shown.clear()
+        drones.values.forEach(::destroy)
+        drones.clear()
+        tiles.values.forEach(::destroy)
+        tiles.clear()
+        effects.forEach { destroy(it.asset) }
+        effects.clear()
+        listOf(terrain, sky, skyBody, sunDisc).forEach(::destroy)
+        val look = def.look
+        terrain = loadStatic(if (has(look.terrain)) look.terrain else "terrain", castShadows = false, receiveShadows = true)
+        sky = loadStatic(if (has(look.sky)) look.sky else "sky", castShadows = false, receiveShadows = false)
+        skyBody = look.skyBody?.let { if (has(it)) loadStatic(it, castShadows = false, receiveShadows = false) else null }
+        sunDisc = loadStatic("sun", castShadows = false, receiveShadows = false)
+        listOfNotNull(dayLight, nightLight, stormLight).forEach(engine::destroyIndirectLight)
+        dayLight = buildAmbient(look.ambientUp, look.ambientDown, 1f, 34_000f)
+        nightLight = buildAmbient(look.ambientUp, look.ambientDown, 0.5f, 26_000f)
+        stormLight = if (def.stormEvery > 0) buildAmbient(look.ambientUp, look.ambientDown, 1.25f, 30_000f, floatArrayOf(1.15f, 0.8f, 0.55f)) else null
+        val c = look.sunColour
+        lm.setColor(lm.getInstance(sun), c[0], c[1], c[2])
+        val w = world
+        seenHits = w?.state?.hits ?: 0
+        seenStops = w?.state?.stopped ?: 0
+        targetX = 0.0
+        targetZ = 0.0
+    }
+
+    private fun syncBuildings(w: WorldEngine) {
         val alive = HashSet<Int>()
-        for (p in state.buildings) {
+        for (p in w.state.buildings) {
             alive += p.id
-            val model = modelFor(p.type, p.level)
+            val (model, scale) = modelName(p.type, p.level)
             val current = shown[p.id]
             if (current != null && current.model == model) {
-                current.x = p.x
-                current.y = p.y
+                current.x = p.centreX
+                current.y = p.centreY
+                current.rotated = p.rotated
                 continue
             }
-            current?.let { remove(it) }
+            current?.let { destroy(it.asset) }
             val asset = load(model) ?: continue
             shadows(asset, cast = true, receive = true)
-            shown[p.id] = Shown(asset, model, p.x, p.y, System.nanoTime(), pivots(asset, "spin_"), pivots(asset, "sun_"))
+            val footprint = if (scale < 1.0) min(MoonData.building(p.type).w, MoonData.building(p.type).h) * scale else 1.0
+            shown[p.id] = Shown(asset, model, p.centreX, p.centreY, p.rotated, footprint, System.nanoTime(),
+                pivots(asset, "spin_"), pivots(asset, "sun_"))
         }
-        shown.keys.filter { it !in alive }.forEach { id -> shown.remove(id)?.let(::remove) }
+        shown.keys.filter { it !in alive }.forEach { id -> shown.remove(id)?.let { destroy(it.asset) } }
+
+        // Drones.
+        val flying = w.state.drones.map { it.id }.toSet()
+        drones.keys.filter { it !in flying }.forEach { id -> drones.remove(id)?.let(::destroy) }
+        for (d in w.state.drones) if (d.id !in drones) loadStatic("drone", castShadows = true, receiveShadows = false)?.let { drones[d.id] = it }
 
         // Outlines on the empty tiles of the grid.
-        val k = state.gridSize / 2
-        val occupied = state.buildings.map { it.x to it.y }.toSet()
+        val k = w.state.gridSize / 2
+        val occupied = w.state.buildings.flatMap { it.tiles() }.toSet()
         val wanted = HashSet<Pair<Int, Int>>()
         for (x in -k..k) for (y in -k..k) if ((x to y) !in occupied) wanted += x to y
-        tiles.keys.filter { it !in wanted }.forEach { key ->
-            tiles.remove(key)?.let { scene.removeEntities(it.entities); assetLoader.destroyAsset(it) }
-        }
+        tiles.keys.filter { it !in wanted }.forEach { key -> tiles.remove(key)?.let(::destroy) }
         var added = false
         for (key in wanted) {
             if (key in tiles) continue
-            val asset = load("tile") ?: continue
-            shadows(asset, cast = false, receive = false)
+            val asset = loadStatic("tile", castShadows = false, receiveShadows = false) ?: continue
             setRoot(asset, key.first.toDouble(), 0.004, key.second.toDouble())
             tiles[key] = asset
             added = true
         }
         if (added) tintTiles()
-    }
-
-    private fun remove(s: Shown) {
-        scene.removeEntities(s.asset.entities)
-        assetLoader.destroyAsset(s.asset)
     }
 
     private fun tintTiles() {
@@ -305,15 +381,13 @@ class MoonRenderer(private val context: Context, private val surfaceView: Surfac
         }
     }
 
-    fun select(tile: Pair<Int, Int>?) {
+    /** Highlight a footprint: corner tile (x, y), [w] × [h] tiles; null to clear. */
+    fun select(x: Int?, y: Int?, w: Int = 1, h: Int = 1) {
         val sel = selection ?: return
-        if (tile == null && selected != null) scene.removeEntities(sel.entities)
-        if (tile != null && selected == null) scene.addEntities(sel.entities)
-        selected = tile
-    }
-
-    fun setDayTime(t: Double) {
-        dayTime = t
+        val next = if (x == null || y == null) null else doubleArrayOf(x + (w - 1) / 2.0, y + (h - 1) / 2.0, w.toDouble(), h.toDouble())
+        if (next == null && selected != null) scene.removeEntities(sel.entities)
+        if (next != null && selected == null) scene.addEntities(sel.entities)
+        selected = next
     }
 
     // ------------------------------------------------------------------------------------------
@@ -321,17 +395,14 @@ class MoonRenderer(private val context: Context, private val surfaceView: Surfac
 
     private fun eye(): DoubleArray {
         val d = distance
-        return doubleArrayOf(
-            targetX + d * cos(pitch) * sin(yaw),
-            d * sin(pitch),
-            targetZ + d * cos(pitch) * cos(yaw),
-        )
+        return doubleArrayOf(targetX + d * cos(pitch) * sin(yaw), d * sin(pitch), targetZ + d * cos(pitch) * cos(yaw))
     }
 
     /** The grid tile under a point on the screen, or null if it's off the ground. */
     fun tileAt(sx: Float, sy: Float): Pair<Int, Int>? {
         val e = eye()
-        val f = normalize(doubleArrayOf(targetX - e[0], -e[1], targetZ - e[2]))
+        val lift = lift()
+        val f = normalize(doubleArrayOf(targetX - e[0], lift - e[1], targetZ - e[2]))
         val right = normalize(cross(f, doubleArrayOf(0.0, 1.0, 0.0)))
         val up = cross(right, f)
         val ndcX = 2.0 * sx / width - 1
@@ -363,6 +434,9 @@ class MoonRenderer(private val context: Context, private val surfaceView: Surfac
         yaw += radians
     }
 
+    /** Aim a little above the ground when zoomed in, so the horizon comes into view. */
+    private fun lift() = (1 - (distance - MIN_DISTANCE) / (MAX_DISTANCE - MIN_DISTANCE)).coerceIn(0.0, 1.0) * 0.8
+
     // ------------------------------------------------------------------------------------------
     // Frames
 
@@ -390,40 +464,126 @@ class MoonRenderer(private val context: Context, private val surfaceView: Surfac
     }
 
     private fun update(t: Double, now: Long) {
+        if (orbiting) yaw += (t - lastFrame).coerceIn(0.0, 0.1) * 0.05
+        lastFrame = t
         val e = eye()
-        // Aim a little above the ground when zoomed in, so the horizon comes into view.
-        val lift = (1 - (distance - MIN_DISTANCE) / (MAX_DISTANCE - MIN_DISTANCE)).coerceIn(0.0, 1.0) * 0.8
-        camera.lookAt(e[0], e[1], e[2], targetX, lift, targetZ, 0.0, 1.0, 0.0)
+        camera.lookAt(e[0], e[1], e[2], targetX, lift(), targetZ, 0.0, 1.0, 0.0)
+        val w = world ?: return
+        val def = w.def
+        val dayTime = w.state.dayTime
 
-        // The sun: game time sets where it is; it's drawn a bit higher than the real pole sun so the
+        // The Sun: game time sets where it is; it's drawn a bit higher than it really would be so the
         // base is easy to see, and below the horizon at night.
-        val gameElevation = Daylight.elevation(dayTime)
-        val elevation = (gameElevation * 2.2 + 2.0) * PI / 180
-        val azimuth = Daylight.azimuth(dayTime) * PI / 180
+        val gameElevation = def.light.elevation(dayTime)
+        val elevation = (gameElevation * 2.2 + 2.0).coerceIn(-60.0, 70.0) * PI / 180
+        val azimuth = def.light.azimuth(dayTime) * PI / 180
         val sx = cos(elevation) * cos(azimuth)
         val sy = sin(elevation)
         val sz = cos(elevation) * sin(azimuth)
         val li = lm.getInstance(sun)
         lm.setDirection(li, (-sx).toFloat(), (-sy).toFloat(), (-sz).toFloat())
         val daylight = ((gameElevation + 3.0) / 6.0).coerceIn(0.0, 1.0)
-        lm.setIntensity(li, (110_000 * daylight).toFloat())
-        scene.indirectLight = if (daylight > 0.3) dayLight else nightLight
-        sunDisc?.let { setRoot(it, sx * 80, sy * 80, sz * 80, scale = 2.4) }
-        // Earth sits low in the sky, slowly turning.
-        earth?.let { setRoot(it, -52.0, 10.0, -64.0, scale = 4.0, rotY = t * 0.02) }
+        val storm = def.inStorm(w.state.age)
+        val strength = 0.5 + 0.5 * def.sunlight.pow(0.35)
+        lm.setIntensity(li, (110_000 * strength * daylight * (if (storm) 0.35 else 1.0)).toFloat())
+        scene.indirectLight = when {
+            storm -> stormLight ?: dayLight
+            daylight > 0.3 -> dayLight
+            else -> nightLight
+        }
+        sunDisc?.let { setRoot(it, sx * 80, sy * 80, sz * 80, scale = def.look.sunScale) }
+        // Earth or Jupiter hangs low in the sky, slowly turning.
+        skyBody?.let {
+            val s = def.look.skyBodyScale
+            val far = 70.0 + s * 2.5
+            setRoot(it, -0.62 * far, 0.12 * far + s * 0.4, -0.78 * far, scale = s, rotY = t * 0.02)
+        }
 
-        // Buildings: pop in when new, then animate their moving parts.
+        // Buildings: pop in when new, then animate their moving parts (only while they're working).
         val sunAngle = atan2(-sz, sx)
-        for (s in shown.values) {
+        val byId = w.state.buildings.associateBy { it.id }
+        for ((id, s) in shown) {
+            val p = byId[id]
             val age = (now - s.born) / 1e9
             val pop = if (age >= 0.45) 1.0 else popCurve(age / 0.45)
-            setRoot(s.asset, s.x.toDouble(), 0.0, s.y.toDouble(), scale = pop)
-            for ((i, p) in s.spins.withIndex()) applyRotation(p, t * (1.6 + 0.3 * i))
-            for (p in s.suns) applyRotation(p, sunAngle)
+            val knocked = p != null && p.damaged > 0
+            val tilt = if (knocked) 0.06 * sin(t * 9) else 0.0
+            setRoot(s.asset, s.x, tilt.coerceAtLeast(0.0), s.y, scale = pop * s.scale, rotY = if (s.rotated) PI / 2 else 0.0)
+            val working = p != null && w.isWorking(p)
+            if (working) for ((i, pv) in s.spins.withIndex()) applyRotation(pv, t * (1.6 + 0.3 * i))
+            for (pv in s.suns) applyRotation(pv, sunAngle - (if (s.rotated) PI / 2 else 0.0))
         }
-        selected?.let { (x, y) ->
-            selection?.let { setRoot(it, x.toDouble(), 0.02 + 0.03 * sin(t * 4), y.toDouble(), scale = 1.0 + 0.03 * sin(t * 4)) }
+
+        // Drones fly their rounds.
+        for (d in w.state.drones) {
+            val asset = drones[d.id] ?: continue
+            val pose = w.pose(d) ?: continue
+            setRoot(asset, pose.x, pose.altitude + 0.03 * sin(t * 3 + d.id), pose.y, rotY = -pose.heading)
         }
+
+        selected?.let { (x, y, sw, sh) ->
+            val wobble = 1.0 + 0.03 * sin(t * 4)
+            selection?.let { setRoot(it, x, 0.02 + 0.03 * sin(t * 4), y, scale = wobble, sx = sw * wobble, sz = sh * wobble) }
+        }
+
+        updateEffects(w, t)
+    }
+
+    /** Meteors (Ceres) and Mass Driver payloads (the Moon, once the swarm is under way). */
+    private fun updateEffects(w: WorldEngine, t: Double) {
+        val st = w.state
+        val k = st.gridSize / 2.0
+        var n = 0
+        while (st.hits > seenHits || st.stopped > seenStops) {
+            val stoppedOne = st.stopped > seenStops
+            if (stoppedOne) seenStops++ else seenHits++
+            val target = if (stoppedOne) null else st.buildings.filter { it.damaged > 0 }.randomOrNull()
+            val x = target?.centreX ?: ((n * 2.3 + t) % (2 * k) - k)
+            val y = target?.centreY ?: ((n * 3.7 + t * 1.3) % (2 * k) - k)
+            loadStatic("meteor", castShadows = false, receiveShadows = false)?.let {
+                effects += Effect(it, if (stoppedOne) 1 else 0, t, x, y, n * 1.3 + t)
+            }
+            n++
+        }
+        val launches = w.sysLaunches()
+        if (launches > seenLaunches) {
+            if (seenLaunches > 0 || launches - seenLaunches < 3) {
+                val driver = st.buildings.firstOrNull { it.type == "mass_driver" }
+                if (driver != null) loadStatic("payload", castShadows = false, receiveShadows = false)?.let {
+                    effects += Effect(it, 2, t, driver.centreX, driver.centreY, if (driver.rotated) PI / 2 else 0.0)
+                }
+            }
+            seenLaunches = launches
+        }
+        val done = ArrayList<Effect>()
+        for (fx in effects) {
+            val age = t - fx.born
+            when (fx.kind) {
+                // A rock streaks down onto a building.
+                0 -> {
+                    val u = age / 1.2
+                    if (u >= 1) done += fx
+                    else setRoot(fx.asset, fx.x + 9 * (1 - u) * cos(fx.dir), 14 * (1 - u), fx.y + 9 * (1 - u) * sin(fx.dir), scale = 0.6)
+                }
+                // A rock is shot down high above the base: it bursts.
+                1 -> {
+                    val u = age / 1.0
+                    if (u >= 1) done += fx
+                    else if (u < 0.6) setRoot(fx.asset, fx.x + 9 * (1 - u) * cos(fx.dir), 6 + 8 * (1 - u), fx.y + 9 * (1 - u) * sin(fx.dir), scale = 0.6)
+                    else setRoot(fx.asset, fx.x + 3.6 * cos(fx.dir), 9.2, fx.y + 3.6 * sin(fx.dir), scale = 0.6 + (u - 0.6) * 6)
+                }
+                // A payload flies off the end of the Mass Driver and up into the sky.
+                else -> {
+                    val u = age / 1.6
+                    if (u >= 1) done += fx
+                    else {
+                        val along = 1.5 + 30 * u * u
+                        setRoot(fx.asset, fx.x + along * cos(fx.dir), 0.4 + 18 * u * u, fx.y - along * sin(fx.dir), scale = 0.5, rotY = fx.dir)
+                    }
+                }
+            }
+        }
+        done.forEach { destroy(it.asset); effects.remove(it) }
     }
 
     private fun popCurve(u: Double): Double {
@@ -463,25 +623,28 @@ class MoonRenderer(private val context: Context, private val surfaceView: Surfac
             width = max(1, w)
             height = max(1, h)
             view.viewport = Viewport(0, 0, width, height)
-            camera.setProjection(FOV, width.toDouble() / height, 0.2, 400.0, Camera.Fov.VERTICAL)
+            camera.setProjection(FOV, width.toDouble() / height, 0.2, 600.0, Camera.Fov.VERTICAL)
         }
     }
 
     fun destroy() {
         pause()
         uiHelper.detach()
-        shown.values.forEach(::remove)
+        shown.values.forEach { destroy(it.asset) }
         shown.clear()
-        tiles.values.forEach { scene.removeEntities(it.entities); assetLoader.destroyAsset(it) }
+        drones.values.forEach(::destroy)
+        drones.clear()
+        tiles.values.forEach(::destroy)
         tiles.clear()
-        listOfNotNull(terrain, sky, earth, sunDisc, selection).forEach { assetLoader.destroyAsset(it) }
+        effects.forEach { destroy(it.asset) }
+        effects.clear()
+        listOf(terrain, sky, skyBody, sunDisc, selection).forEach(::destroy)
         materials.destroyMaterials()
         materials.destroy()
         assetLoader.destroy()
         resourceLoader.destroy()
         engine.destroyEntity(sun)
-        engine.destroyIndirectLight(dayLight)
-        engine.destroyIndirectLight(nightLight)
+        listOfNotNull(dayLight, nightLight, stormLight).forEach(engine::destroyIndirectLight)
         engine.destroyRenderer(renderer)
         engine.destroyView(view)
         engine.destroyScene(scene)
@@ -490,6 +653,9 @@ class MoonRenderer(private val context: Context, private val surfaceView: Surfac
         engine.destroy()
     }
 }
+
+/** Mass Driver launches so far (the swarm's payloads), only counted on the Moon. */
+private fun WorldEngine.sysLaunches(): Int = if (def.id == "moon") launchesSoFar() else 0
 
 // ---- small vector helpers ----
 

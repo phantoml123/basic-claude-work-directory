@@ -3,8 +3,15 @@
 
 Run from the scroll-revise folder:   python3 tools/build_packs.py
 
-Each tools/content/<subject>.txt becomes one JSON pack per topic in app/src/main/assets/packs/.
+Every topic in tools/content/*.txt becomes one JSON pack in app/src/main/assets/packs/. Files are
+read in name order, and topics in the order they're written, which is the order the app shows them.
 Old built-in packs there are replaced. The script stops with a clear message if anything is wrong.
+
+A pack's id is the subject's @id plus its topic name, so moving a topic to another file (or adding
+topics before it) doesn't change it. Card ids come from each card's own text.
+
+Check one or more files quickly, without building anything (it draws one frame of each new
+diagram to make sure its text fits):   python3 tools/build_packs.py --check tools/content/x.txt
 
 Format (one card per tag; indented lines continue the previous line; "\\n" makes a new line):
 
@@ -119,7 +126,7 @@ def parse_file(path):
             if not subject or not prefix:
                 fail(lineno, "@subject and @id must come before the first topic")
             name = line[3:].strip()
-            pack = {"id": f"{prefix}-{len(packs) + 1:02d}-{slug(name)}", "subject": subject, "name": name,
+            pack = {"id": f"{prefix}-{slug(name)}", "subject": subject, "name": name,
                     "description": "", "cards": []}
             packs.append(pack)
             card = None
@@ -299,7 +306,49 @@ def draw_diagrams():
             os.remove(os.path.join(TEMPLATE_DIR, f))
 
 
+def check(paths):
+    """Validate content files and test-draw their diagrams (first frame only); writes nothing."""
+    built = []
+    try:
+        for path in paths:
+            _, packs = parse_file(path)
+            for p in packs:
+                built.append(finish(p, os.path.basename(path)))
+    except BuildError as e:
+        sys.exit(f"ERROR {e}")
+    errors = []
+    for name, (spec, where) in DIAGRAMS.items():
+        if os.path.isfile(os.path.join(TEMPLATE_DIR, name)):
+            continue
+        try:
+            heading, draw, sched = templates.parse(spec)
+            for p, _ in (sched[0], sched[-1]):
+                f = templates.Frame()
+                if heading:
+                    templates.text_block(f, templates.W / 2, 30, heading, templates.W - 60, 36, 26, templates.MUTED)
+                draw(f, p)
+        except templates.SpecError as e:
+            errors.append(f"{where}: diagram: {e}")
+        except Exception as e:  # a bug in a template, or a spec it can't handle
+            errors.append(f"{where}: diagram: {type(e).__name__}: {e}")
+    if errors:
+        sys.exit("ERROR " + "\nERROR ".join(errors))
+    for p in built:
+        tiers = {"core": 0, "exam": 0, "stretch": 0}
+        info = 0
+        for c in p["cards"]:
+            if c["type"] == "info":
+                info += 1
+            else:
+                tiers[c.get("tier", "core")] += 1
+        print(f"OK {p['name']}: {info} facts, {sum(tiers.values())} questions "
+              f"(core {tiers['core']}, exam {tiers['exam']}, stretch {tiers['stretch']})")
+
+
 def main():
+    if "--check" in sys.argv:
+        check([a for a in sys.argv[1:] if not a.startswith("--")])
+        return
     sources = sorted(f for f in os.listdir(CONTENT) if f.endswith(".txt"))
     built = []
     try:
@@ -312,14 +361,16 @@ def main():
 
     ids = [p["id"] for p in built]
     if len(ids) != len(set(ids)):
-        sys.exit("ERROR duplicate pack ids")
+        dupes = sorted({i for i in ids if ids.count(i) > 1})
+        sys.exit("ERROR two topics with the same name in one subject: " + ", ".join(dupes))
     draw_diagrams()
     for f in os.listdir(OUT):
         if f.endswith(".json"):
             os.remove(os.path.join(OUT, f))
     totals = {}
-    for p in built:
-        with open(os.path.join(OUT, p["id"] + ".json"), "w", encoding="utf-8") as fh:
+    for n, p in enumerate(built, 1):
+        # Named so they sort in order (the app lists packs in file-name order).
+        with open(os.path.join(OUT, f"{n:03d}-{p['id']}.json"), "w", encoding="utf-8") as fh:
             json.dump(p, fh, ensure_ascii=False, indent=1)
         t = totals.setdefault(p["subject"], {"topics": 0, "info": 0, "mc": 0, "typed": 0, "written": 0})
         t["topics"] += 1

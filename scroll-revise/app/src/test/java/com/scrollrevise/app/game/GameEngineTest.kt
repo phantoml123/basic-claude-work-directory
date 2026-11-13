@@ -4,6 +4,7 @@ import com.scrollrevise.app.data.CardProgress
 import com.scrollrevise.app.data.QuestionCard
 import com.scrollrevise.app.data.Tier
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -13,173 +14,264 @@ class GameEngineTest {
     private val now = 1_000_000_000L
 
     private fun rich(): GameEngine {
-        val e = GameEngine(GameState.newGame())
-        Research.entries.forEach { e.addResearch(it, 10_000.0) }
-        Res.entries.forEach { e.state.resources[it] = 100.0 }
-        return e
+        val g = GameEngine(GameState.newGame())
+        Research.entries.forEach { g.addResearch(it, 100_000.0) }
+        Res.entries.forEach { g.active.state.resources[it] = 100.0 }
+        return g
     }
 
-    @Test fun newBaseHasJustTheLander() {
-        val s = GameState.newGame()
-        assertEquals(listOf("lander"), s.buildings.map { it.type })
-        assertEquals(3, s.gridSize)
+    private val GameEngine.moon get() = world("moon")
+
+    /** Settle [id] straight away (as if a rocket had landed). */
+    private fun GameEngine.settle(id: String): WorldEngine {
+        game.worlds[id] = WorldState.founded(id, game::newId)
+        return world(id)
     }
 
-    @Test fun newBasesGetStarterResearch() {
+    /** Research everything on [w] (with plenty of materials). */
+    private fun allTechs(w: WorldEngine) {
+        Res.entries.forEach { w.state.resources[it] = 5000.0 }
+        var more = true
+        while (more) {
+            more = false
+            for (t in w.def.techs) if (w.techAvailable(t)) { assertNull(w.research(t)); more = true }
+        }
+        Res.entries.forEach { w.state.resources[it] = 5000.0 }
+    }
+
+    private fun WorldEngine.first(type: String) = state.buildings.first { it.type == type }
+
+    // ---- the basics, on the Moon ----
+
+    @Test fun newGameIsJustTheMoonLander() {
         val s = GameState.newGame()
+        assertEquals(listOf("moon"), s.worlds.keys.toList())
+        assertEquals(listOf("lander"), s.moon.buildings.map { it.type })
+        assertEquals(3, s.moon.gridSize)
         assertTrue(Research.entries.all { s.research.getValue(it) == GameState.START_RESEARCH })
     }
 
     @Test fun buildingNeedsResearchSpaceAndMoney() {
-        val e = GameEngine(GameState.newGame())
-        Research.entries.forEach { e.state.research[it] = 0.0 }
-        assertNotNull(e.build("drill", 1, 0)) // not researched
-        e.addResearch(Research.SPARKS, 8.0)
-        assertNull(e.research(MoonData.tech("drill")))
-        assertEquals(0.0, e.state.research.getValue(Research.SPARKS), 1e-9)
-        assertNotNull(e.build("drill", 1, 0)) // no Sparks left
-        e.addResearch(Research.SPARKS, 10.0)
-        assertNotNull(e.build("drill", 0, 0)) // the lander is there
-        assertNotNull(e.build("drill", 2, 0)) // outside the 3 x 3 grid
-        assertNull(e.build("drill", 1, 0))
-        assertEquals(25.0, e.state.resources.getValue(Res.REGOLITH), 1e-9) // 40 - 15
+        val g = GameEngine(GameState.newGame())
+        val m = g.moon
+        Research.entries.forEach { g.game.research[it] = 0.0 }
+        assertNotNull(m.build("drill", 1, 0)) // not researched
+        g.addResearch(Research.SPARKS, MoonData.tech("drill").cost.amount)
+        assertNull(m.research(MoonData.tech("drill")))
+        assertEquals(0.0, g.game.research.getValue(Research.SPARKS), 1e-9)
+        assertNotNull(m.build("drill", 1, 0)) // no Sparks left
+        g.addResearch(Research.SPARKS, MoonData.building("drill").cost.amount)
+        assertNotNull(m.build("drill", 0, 0)) // the lander is there
+        assertNotNull(m.build("drill", 2, 0)) // outside the 3 x 3 grid
+        assertNull(m.build("drill", 1, 0))
+        assertEquals(25.0, m.state.resources.getValue(Res.REGOLITH), 1e-9) // 40 - 15
     }
 
-    @Test fun eachBuildingAndResearchCostsOneKindOfResearch() {
-        (MoonData.buildings.map { it.cost } + MoonData.techs.map { it.cost }).forEach { c ->
-            assertTrue(c.research != null || c.amount == 0.0)
+    @Test fun everyPriceIsOneKindOfResearch() {
+        val costs = MoonData.buildings.map { it.cost } + MoonData.buildings.flatMap { it.stages } +
+            Worlds.all.flatMap { w -> w.techs.map { it.cost } }
+        costs.forEach { c -> assertTrue(c.research != null || c.amount == 0.0) }
+    }
+
+    @Test fun cheapEarlyPricesScaleLessThanBigOnes() {
+        assertTrue(Pace.scale(10.0) < 10.0 * Pace.LENGTH * 0.6)
+        assertEquals(300.0 * Pace.LENGTH, Pace.scale(300.0), 1.0)
+    }
+
+    @Test fun solarSystemUpgradesHelpEveryWorldAndCostMoreEachLevel() {
+        val g = rich()
+        val u = SystemUpgrade.get("sys_auto")
+        assertNotNull(g.buySystem(u)) // the Moon isn't finished yet
+        g.moon.state.capstoneDone = true
+        val first = g.systemCost(u)!!.amount
+        assertNull(g.buySystem(u))
+        assertTrue(g.systemCost(u)!!.amount > first)
+        val mars = g.settle("mars")
+        assertEquals(1.06, mars.globalBonus(), 1e-9)
+        assertEquals(1.06, g.moon.globalBonus(), 1e-9)
+        val cargo = SystemUpgrade.get("sys_cargo")
+        assertNull(g.buySystem(cargo))
+        assertEquals(Worlds.CARGO_PER_TRIP * 1.25, g.cargoPerTrip(), 1e-9)
+    }
+
+    @Test fun oneSubjectWorldsOnlyTakeTheirSubject() {
+        for ((id, r) in listOf("mercury" to Research.SPARKS, "mars" to Research.BITS, "ceres" to Research.PROOFS)) {
+            val def = Worlds.get(id)
+            assertEquals(setOf(r), def.subjects)
+            assertTrue(def.techs.all { it.cost.research == r })
+            assertTrue(def.buildings.map(MoonData::building).all { def.costHere(it.cost).research in listOf(r, null) })
+            assertTrue(def.buildings.map(MoonData::building).all { b -> b.stages.all { def.costHere(it).research == r } })
+            assertTrue("$id has its own limits", def.limits.isNotEmpty())
         }
-        // How much of each is needed over the whole game is checked by BalanceTest.
+        // Each subject world's limits are different.
+        val limits = listOf("mercury", "mars", "ceres").map { Worlds.get(it).limits.map(Limit::name).toSet() }
+        assertEquals(3, limits.toSet().size)
+        assertTrue(limits[0].intersect(limits[1]).isEmpty() && limits[1].intersect(limits[2]).isEmpty() && limits[0].intersect(limits[2]).isEmpty())
+    }
+
+    @Test fun everyWorldsTechsUnlockBuildingsItAllows() {
+        for (def in Worlds.all) {
+            for (t in def.techs) {
+                t.unlocksBuilding?.let { assertTrue("${def.id}: ${t.id} unlocks $it", it in def.buildings) }
+                t.requires.forEach { r -> assertTrue("${def.id}: ${t.id} needs $r", def.techs.any { it.id == r }) }
+            }
+            for (b in def.buildings) if (b != "lander") assertTrue("${def.id}: nothing unlocks $b", def.techs.any { it.unlocksBuilding == b })
+            assertTrue(def.capstone in def.buildings)
+        }
     }
 
     @Test fun upgradesCostMoreAndProduceMore() {
-        val e = rich()
-        e.research(MoonData.tech("drill"))
-        e.build("drill", 1, 0)
-        val drill = e.state.buildings.first { it.type == "drill" }
-        val c2 = e.upgradeCost(drill)!!
-        assertNull(e.upgrade(drill))
-        val c3 = e.upgradeCost(drill)!!
-        assertTrue(c3.amount > c2.amount)
+        val g = rich()
+        val m = g.moon
+        m.research(MoonData.tech("drill"))
+        m.build("drill", 1, 0)
+        val drill = m.first("drill")
+        val c2 = m.upgradeCost(drill)!!
+        assertNull(m.upgrade(drill))
+        assertTrue(m.upgradeCost(drill)!!.amount > c2.amount)
         assertEquals(2, drill.level)
     }
 
     @Test fun gridGrowsWithSurveys() {
-        val e = rich()
-        assertNotNull(e.research(MoonData.tech("survey7"))) // needs the 5 x 5 survey first
-        assertNull(e.research(MoonData.tech("survey5")))
-        assertEquals(5, e.state.gridSize)
-        assertTrue(e.inGrid(2, -2))
-        assertNull(e.research(MoonData.tech("survey7")))
-        assertEquals(7, e.state.gridSize)
+        val m = rich().moon
+        assertNotNull(m.research(MoonData.tech("survey7"))) // needs the 5 x 5 survey first
+        assertNull(m.research(MoonData.tech("survey5")))
+        assertEquals(5, m.state.gridSize)
+        assertTrue(m.inGrid(2, -2))
+        assertNull(m.research(MoonData.tech("survey7")))
+        assertEquals(7, m.state.gridSize)
     }
 
     @Test fun productionAndPower() {
-        val e = rich()
-        e.state.resources[Res.REGOLITH] = 400.0
-        listOf("drill", "solar", "smelt", "ice").forEach { e.research(MoonData.tech(it)) }
-        e.build("drill", 1, 0)
-        e.build("smelter", -1, 0)
-        e.build("ice_miner", -1, -1)
-        e.state.dayTime = Daylight.CYCLE_SECONDS / 4 // midday
-        val before = e.state.resources.getValue(Res.METAL)
-        e.tick(1.0, now)
-        // The lander makes 4 power; drill + smelter + ice miner want 5.5: short without solar.
-        assertTrue(e.rates.powered < 0.99)
-        e.build("solar", 0, 1)
-        e.tick(1.0, now)
-        assertEquals(1.0, e.rates.powered, 1e-6)
-        assertTrue(e.state.resources.getValue(Res.METAL) > before)
+        val g = rich()
+        val m = g.moon
+        m.state.resources[Res.REGOLITH] = 400.0
+        listOf("drill", "solar", "smelt", "ice").forEach { m.research(MoonData.tech(it)) }
+        m.build("drill", 1, 0)
+        m.build("smelter", -1, 0)
+        m.build("ice_miner", -1, -1)
+        m.state.dayTime = Daylight.CYCLE_SECONDS / 4 // midday
+        val before = m.state.resources.getValue(Res.METAL)
+        g.tick(1.0, now)
+        // The lander makes 4 power; drill + smelter + ice miner want 7.5: something has to be off.
+        assertTrue(m.rates.switchedOff > 0)
+        m.build("solar", 0, 1)
+        g.tick(1.0, now)
+        assertEquals(0, m.rates.switchedOff)
+        assertTrue(m.state.resources.getValue(Res.METAL) > before)
+    }
+
+    @Test fun buildingsGetAllTheirPowerOrNoneAndPriorityGoesFirst() {
+        val g = rich()
+        val m = g.moon
+        m.state.resources[Res.REGOLITH] = 400.0
+        listOf("drill", "solar", "smelt").forEach { assertNull(m.research(MoonData.tech(it))) }
+        m.build("smelter", 1, 0) // 4 power
+        m.build("drill", -1, 0) // 1.5 power
+        m.state.dayTime = Daylight.CYCLE_SECONDS * 0.75 // night: only the lander's 4
+        m.state.battery = 0.0
+        g.tick(1.0, now)
+        val smelter = m.first("smelter")
+        val drill = m.first("drill")
+        // The smelter (order 7) beats the drill (order 8) to the lander's 4 power; the drill gets none.
+        assertTrue(m.isPowered(smelter))
+        assertFalse(m.isPowered(drill))
+        drill.priority = true
+        m.state.battery = 0.0
+        g.tick(1.0, now)
+        assertTrue(m.isPowered(drill))
+        assertFalse(m.isPowered(smelter)) // 4 - 1.5 isn't enough for the smelter
+        assertEquals(1, m.rates.switchedOff)
     }
 
     @Test fun nightNeedsBatteries() {
-        val e = rich()
-        e.state.resources[Res.REGOLITH] = 400.0
-        listOf("drill", "solar", "smelt", "battery", "ice").forEach { e.research(MoonData.tech(it)) }
-        e.build("drill", 1, 0)
-        e.build("solar", 0, 1)
-        e.state.dayTime = Daylight.CYCLE_SECONDS * 0.75 // middle of the night
-        assertTrue(Daylight.isNight(e.state.dayTime))
-        e.state.battery = 0.0
-        e.tick(1.0, now)
-        assertEquals(1.0, e.rates.powered, 1e-6) // the lander's power covers one drill
-        e.build("smelter", -1, 0)
-        e.build("ice_miner", -1, -1)
-        e.state.battery = 0.0
-        e.tick(1.0, now)
-        assertTrue(e.rates.powered < 1.0)
-        e.build("battery", -1, 1)
-        e.state.battery = 100.0
-        e.tick(1.0, now)
-        assertEquals(1.0, e.rates.powered, 1e-6)
-        assertTrue(e.state.battery < 100.0)
+        val g = rich()
+        val m = g.moon
+        m.state.resources[Res.REGOLITH] = 400.0
+        listOf("drill", "solar", "smelt", "battery", "ice").forEach { m.research(MoonData.tech(it)) }
+        m.build("drill", 1, 0)
+        m.build("solar", 0, 1)
+        m.state.dayTime = Daylight.CYCLE_SECONDS * 0.75 // middle of the night
+        assertTrue(Daylight.isNight(m.state.dayTime))
+        m.state.battery = 0.0
+        g.tick(1.0, now)
+        assertEquals(0, m.rates.switchedOff) // the lander's power covers one drill
+        m.build("smelter", -1, 0)
+        m.build("ice_miner", -1, -1)
+        m.state.battery = 0.0
+        g.tick(1.0, now)
+        assertTrue(m.rates.switchedOff > 0)
+        m.build("battery", -1, 1)
+        m.state.battery = 100.0
+        g.tick(1.0, now)
+        assertEquals(0, m.rates.switchedOff)
+        assertTrue(m.state.battery < 100.0)
     }
 
     @Test fun storageCapsResources() {
-        val e = GameEngine(GameState.newGame())
-        e.state.resources[Res.REGOLITH] = e.storageCap() - 0.01
-        e.tick(10.0, now)
-        assertEquals(e.storageCap(), e.state.resources.getValue(Res.REGOLITH), 1e-9)
+        val g = GameEngine(GameState.newGame())
+        val m = g.moon
+        m.state.resources[Res.REGOLITH] = m.storageCap() - 0.01
+        g.tick(10.0, now)
+        assertEquals(m.storageCap(), m.state.resources.getValue(Res.REGOLITH), 1e-9)
     }
 
     @Test fun catchingUpIsHalfSpeedAndCappedAtTwoHours() {
         val a = GameEngine(GameState.newGame())
         val b = GameEngine(GameState.newGame())
-        a.state.resources[Res.REGOLITH] = 0.0
-        b.state.resources[Res.REGOLITH] = 0.0
+        a.moon.state.resources[Res.REGOLITH] = 0.0
+        b.moon.state.resources[Res.REGOLITH] = 0.0
         a.catchUp(200.0, now)
         repeat(100) { b.tick(1.0, now) } // 100 s at full speed = 200 s at half speed
-        assertEquals(b.state.resources.getValue(Res.REGOLITH), a.state.resources.getValue(Res.REGOLITH), 0.5)
+        assertEquals(b.moon.state.resources.getValue(Res.REGOLITH), a.moon.state.resources.getValue(Res.REGOLITH), 0.5)
         val c = GameEngine(GameState.newGame())
-        c.state.resources[Res.REGOLITH] = 0.0
+        c.moon.state.resources[Res.REGOLITH] = 0.0
         val gained = c.catchUp(10 * 3600.0, now)
-        assertTrue((gained[Res.REGOLITH] ?: 0.0) <= 2 * 3600 * 0.25 * 0.5 + 1)
+        assertTrue((gained["moon"]?.get(Res.REGOLITH) ?: 0.0) <= 2 * 3600 * 0.3 * 0.5 + 1)
     }
 
     @Test fun overclockStacksToALimit() {
-        val e = GameEngine(GameState.newGame())
-        repeat(100) { e.addOverclock(now) }
-        assertEquals(now + GameEngine.OVERCLOCK_MAX_MS, e.state.overclockUntil)
-        assertTrue(e.overclocked(now + 1))
+        val g = GameEngine(GameState.newGame())
+        repeat(100) { g.addOverclock(now) }
+        assertEquals(now + GameEngine.OVERCLOCK_MAX_MS, g.game.overclockUntil)
+        assertTrue(g.overclocked(now + 1))
     }
 
-    @Test fun aCrateEveryTenRightAnswers() {
-        val e = GameEngine(GameState.newGame())
-        repeat(9) { assertNull(e.countCorrect()) }
-        assertNotNull(e.countCorrect())
+    @Test fun aCrateEveryTenRightAnswersWithSomeOfEverything() {
+        val g = GameEngine(GameState.newGame())
+        repeat(9) { assertNull(g.countCorrect()) }
+        val crate = g.countCorrect()!!
+        assertTrue(listOf(Res.REGOLITH, Res.ICE, Res.WATER, Res.METAL).all { (crate[it] ?: 0.0) > 0 })
     }
 
-    @Test fun labsBoostResearch() {
-        val e = rich()
-        listOf("survey5", "depot", "survey7", "lab").forEach { assertNull(e.research(MoonData.tech(it))) }
-        e.state.resources[Res.METAL] = 1000.0
-        e.state.resources[Res.WATER] = 1000.0
-        assertNull(e.build("lab", 1, 1))
-        assertEquals(1.1, e.researchMultiplier(), 1e-9)
-    }
-
-    @Test fun saveAndLoad() {
-        val e = rich()
-        e.research(MoonData.tech("drill"))
-        e.build("drill", 1, -1)
-        e.state.rewardedFacts += "fact1"
-        val copy = GameState.fromJson(e.state.toJson())
-        assertEquals(e.state.buildings, copy.buildings)
-        assertEquals(e.state.techs, copy.techs)
-        assertEquals(e.state.research, copy.research)
-        assertEquals(setOf("fact1"), copy.rewardedFacts)
+    @Test fun labsOnAnyWorldBoostResearch() {
+        val g = rich()
+        val m = g.moon
+        listOf("survey5", "depot", "survey7", "lab").forEach { assertNull(m.research(MoonData.tech(it))) }
+        m.state.resources[Res.METAL] = 1000.0
+        assertNull(m.build("lab", 1, 1))
+        m.state.dayTime = Daylight.CYCLE_SECONDS / 4
+        g.tick(0.1, now)
+        assertEquals(1.1, g.researchMultiplier(), 1e-9)
+        val mars = g.settle("mars")
+        allTechs(mars)
+        assertNull(mars.build("lab", 1, 1))
+        mars.state.battery = 1e6
+        g.tick(0.1, now)
+        // A lab on Mars only boosts Computer Science.
+        assertEquals(1.2, g.researchMultiplier(Research.BITS), 1e-9)
+        assertEquals(1.1, g.researchMultiplier(Research.SPARKS), 1e-9)
     }
 
     @Test fun moveAndDemolish() {
-        val e = rich()
-        e.research(MoonData.tech("drill"))
-        e.build("drill", 1, 0)
-        val d = e.state.buildings.first { it.type == "drill" }
-        assertNull(e.move(d, -1, -1))
-        assertEquals(-1, e.state.buildings.first { it.type == "drill" }.x)
-        assertNotNull(e.demolish(e.state.buildings.first { it.type == "lander" }))
-        assertNull(e.demolish(e.state.buildings.first { it.type == "drill" }))
-        assertEquals(1, e.state.buildings.size)
+        val m = rich().moon
+        m.research(MoonData.tech("drill"))
+        m.build("drill", 1, 0)
+        assertNull(m.move(m.first("drill"), -1, -1))
+        assertEquals(-1, m.first("drill").x)
+        assertNotNull(m.demolish(m.first("lander")))
+        assertNull(m.demolish(m.first("drill")))
+        assertEquals(1, m.state.buildings.size)
     }
 
     private fun q(tier: Tier = Tier.CORE, marks: Int = 0) = QuestionCard(
@@ -200,115 +292,498 @@ class GameEngineTest {
         assertTrue(Rewards.forMarks(q(marks = 3), fresh, now, 3) > Rewards.forMarks(q(marks = 3), fresh, now, 1))
     }
 
-    private fun allTechs(e: GameEngine) {
-        Res.entries.forEach { e.state.resources[it] = 5000.0 }
-        var more = true
-        while (more) {
-            more = false
-            for (t in MoonData.techs) if (e.techAvailable(t)) { assertNull(e.research(t)); more = true }
-        }
-    }
-
     @Test fun bigBuildingsTakeSeveralTilesAndCanTurn() {
-        val e = rich()
-        allTechs(e)
-        Res.entries.forEach { e.state.resources[it] = 2000.0 }
+        val m = rich().moon
+        allTechs(m)
         // 3 x 1 Mass Driver: not across the lander, fine beside it, and turned it's 1 x 3.
-        assertNotNull(e.build("mass_driver", -1, 0))
-        assertNull(e.build("mass_driver", 1, 2))
-        val md = e.state.buildings.first { it.type == "mass_driver" }
+        assertNotNull(m.build("mass_driver", -1, 0))
+        assertNull(m.build("mass_driver", 1, 2))
+        val md = m.first("mass_driver")
         assertEquals(listOf(1 to 2, 2 to 2, 3 to 2), md.tiles())
-        assertEquals(md, e.buildingAt(3, 2))
-        assertNotNull(e.build("observatory", 2, 1)) // overlaps the Mass Driver
-        assertNull(e.build("observatory", -3, -3))
-        assertNotNull(e.build("drone_bay", 5, 0, rotated = false)) // off the grid edge (grid is 11 x 11: -5..5)
-        assertNull(e.build("drone_bay", 5, -2, rotated = true))
-        val bay = e.state.buildings.first { it.type == "drone_bay" }
+        assertEquals(md, m.buildingAt(3, 2))
+        assertNotNull(m.build("observatory", 2, 1)) // overlaps the Mass Driver
+        assertNull(m.build("observatory", -3, -3))
+        assertNotNull(m.build("drone_bay", 5, 0, rotated = false)) // off the grid edge (11 x 11: -5..5)
+        assertNull(m.build("drone_bay", 5, -2, rotated = true))
+        val bay = m.first("drone_bay")
         assertEquals(1, bay.w)
         assertEquals(2, bay.h)
-        assertNotNull(e.move(md, -4, 4, rotated = true)) // would stick out of the grid
-        assertNull(e.move(md, -4, 2, rotated = true))
-        assertEquals(listOf(-4 to 2, -4 to 3, -4 to 4), e.state.buildings.first { it.type == "mass_driver" }.tiles())
+        assertNotNull(m.move(md, -4, 4, rotated = true)) // would stick out of the grid
+        assertNull(m.move(md, -4, 2, rotated = true))
+        assertEquals(listOf(-4 to 2, -4 to 3, -4 to 4), m.first("mass_driver").tiles())
+    }
+
+    @Test fun onlyTheWorldsOwnBuildingsCanGoUp() {
+        val g = rich()
+        val mars = g.settle("mars")
+        allTechs(mars)
+        assertNotNull(mars.build("fission", 1, 1)) // no fission on Mars
+        assertNotNull(mars.build("radiator", 1, 1)) // radiators are a Mercury thing
+        assertNull(mars.build("fuel_cell", 1, 1))
     }
 
     @Test fun dronesFetchFromSitesAndRunOutOfSalvage() {
-        val e = rich()
-        allTechs(e)
-        Res.entries.forEach { e.state.resources[it] = 500.0 }
-        assertNull(e.build("drone_bay", 2, 0))
-        assertEquals(1, e.state.drones.size) // a bay comes with one drone
-        val d = e.state.drones.single()
-        val bay = e.state.buildings.first { it.type == "drone_bay" }
-        assertEquals(3, e.droneSlots(bay)) // 2 at level 1, plus 1 from Drone Swarms
-        assertNull(e.buyDrone(bay))
-        assertNull(e.buyDrone(bay))
-        assertNotNull(e.buyDrone(bay)) // full
-        e.setTarget(d, "probe")
+        val g = rich()
+        val m = g.moon
+        allTechs(m)
+        Res.entries.forEach { m.state.resources[it] = 500.0 }
+        assertNull(m.build("drone_bay", 2, 0))
+        assertEquals(1, m.state.drones.size) // a bay comes with one drone
+        val d = m.state.drones.single()
+        val bay = m.first("drone_bay")
+        assertEquals(3, m.droneSlots(bay)) // 2 at level 1, plus 1 from Drone Swarms
+        assertNull(m.buyDrone(bay))
+        assertNull(m.buyDrone(bay))
+        assertNotNull(m.buyDrone(bay)) // full
+        m.setTarget(d, "probe")
         assertNull(d.target) // the probe needs an Observatory to find it
-        e.setTarget(d, "flats")
-        e.state.resources[Res.REGOLITH] = 0.0 // (500 is over the storage limit)
-        val before = e.state.resources.getValue(Res.REGOLITH)
-        val (_, total) = e.trip(d)!!
-        e.tick(total + 0.1, now)
-        assertTrue(e.state.resources.getValue(Res.REGOLITH) > before + e.load(MoonData.deposit("flats")) * 0.9)
-        assertNotNull(e.pose(d))
+        m.setTarget(d, "flats")
+        m.state.resources[Res.REGOLITH] = 0.0
+        m.state.battery = 1e5
+        val (_, total) = m.trip(d)!!
+        g.tick(total + 0.1, now)
+        assertTrue(m.state.resources.getValue(Res.REGOLITH) > m.load(MoonData.deposit("flats")) * 0.9)
+        assertNotNull(m.pose(d))
         // With an Observatory, the crashed probe appears, and drones strip it.
-        e.state.resources[Res.REGOLITH] = 150.0
-        assertNull(e.build("observatory", -3, -3))
-        e.setTarget(d, "probe")
+        m.state.resources[Res.REGOLITH] = 150.0
+        assertNull(m.build("observatory", -3, -3))
+        m.setTarget(d, "probe")
         assertEquals("probe", d.target)
-        repeat(4000) { e.tick(1.0, now) }
-        assertTrue(e.exhausted(MoonData.deposit("probe")))
+        repeat(4000) { m.state.battery = m.batteryCap(); g.tick(1.0, now) }
+        assertTrue(m.exhausted(MoonData.deposit("probe")))
         assertNull(d.target)
     }
 
+    @Test fun dronesStayHomeWhenTheirBayIsntWorking() {
+        val g = rich()
+        val m = g.moon
+        allTechs(m)
+        assertNull(m.build("drone_bay", 2, 0))
+        val d = m.state.drones.single()
+        m.setTarget(d, "flats")
+        m.first("drone_bay").damaged = 100.0
+        m.state.battery = m.batteryCap()
+        g.tick(1.0, now)
+        assertEquals(0.0, d.t, 1e-9)
+        m.first("drone_bay").damaged = 0.0
+        m.state.battery = m.batteryCap()
+        g.tick(1.0, now)
+        assertTrue(d.t > 0)
+    }
+
     @Test fun fusionNeedsHelium() {
-        val e = rich()
-        allTechs(e)
-        Res.entries.forEach { e.state.resources[it] = 1000.0 }
-        e.state.resources[Res.HELIUM3] = 0.0
-        assertNull(e.build("fusion", -2, -2))
-        e.state.dayTime = Daylight.CYCLE_SECONDS * 0.75
-        e.tick(1.0, now)
-        assertTrue(e.rates.powerMade < 10)
-        e.state.resources[Res.HELIUM3] = 50.0
-        e.tick(1.0, now)
-        assertTrue(e.rates.powerMade > 40)
-        assertTrue(e.state.resources.getValue(Res.HELIUM3) < 50.0)
+        val g = rich()
+        val m = g.moon
+        allTechs(m)
+        m.state.resources[Res.HELIUM3] = 0.0
+        assertNull(m.build("fusion", -2, -2))
+        for ((x, y) in listOf(1 to 1, 2 to 1, 1 to 2, 2 to 2)) assertNull(m.build("smelter", x, y)) // more than the lander makes
+        m.state.dayTime = Daylight.CYCLE_SECONDS * 0.75
+        m.state.battery = 0.0
+        g.tick(1.0, now)
+        assertTrue(m.rates.powerMade < 10)
+        m.state.resources[Res.HELIUM3] = 50.0
+        m.state.battery = 0.0
+        g.tick(1.0, now)
+        assertTrue(m.state.resources.getValue(Res.HELIUM3) < 50.0) // burned only what was needed
+        assertTrue(m.state.resources.getValue(Res.HELIUM3) > 49.0)
     }
 
-    @Test fun theMassDriverFinishesTheRegion() {
-        val e = rich()
-        allTechs(e)
-        Res.entries.forEach { e.state.resources[it] = 5000.0 }
-        assertNull(e.build("mass_driver", 1, 1))
-        val md = e.state.buildings.first { it.type == "mass_driver" }
-        assertEquals(Research.SPARKS, e.upgradeCost(md)!!.research) // stage 2 is Physics
-        assertNull(e.upgrade(md))
-        assertEquals(Research.BITS, e.upgradeCost(md)!!.research) // stage 3 is Computer Science
-        assertTrue(!e.state.regionComplete)
-        assertNull(e.upgrade(md))
-        assertTrue(e.state.regionComplete)
-        assertNotNull(e.demolish(md))
+    @Test fun theMassDriverFinishesTheMoon() {
+        val m = rich().moon
+        allTechs(m)
+        assertNull(m.build("mass_driver", 1, 1))
+        val md = m.first("mass_driver")
+        assertEquals(Research.SPARKS, m.upgradeCost(md)!!.research) // stage 2 is Physics
+        assertNull(m.upgrade(md))
+        assertEquals(Research.BITS, m.upgradeCost(md)!!.research) // stage 3 is Computer Science
+        assertFalse(m.state.capstoneDone)
+        assertNull(m.upgrade(md))
+        assertTrue(m.state.capstoneDone)
+        assertNotNull(m.demolish(md))
     }
 
-    @Test fun cratesAlwaysHaveSomeOfEverything() {
-        val e = GameEngine(GameState.newGame())
-        repeat(9) { e.countCorrect() }
-        val crate = e.countCorrect()!!
-        assertTrue(listOf(Res.REGOLITH, Res.ICE, Res.WATER, Res.METAL).all { (crate[it] ?: 0.0) > 0 })
+    // ---- other worlds, one at a time ----
+
+    @Test fun worldsOpenOneAtATime() {
+        val g = rich()
+        val order = listOf("mercury", "mars", "ceres", "jupiter")
+        assertTrue(order.none { g.isOpen(Worlds.get(it)) })
+        g.moon.state.capstoneDone = true
+        assertEquals(listOf("mercury"), order.filter { g.isOpen(Worlds.get(it)) })
+        g.settle("mercury").state.capstoneDone = true
+        assertEquals(listOf("mercury", "mars"), order.filter { g.isOpen(Worlds.get(it)) })
+        g.settle("mars").state.capstoneDone = true
+        g.settle("ceres").state.capstoneDone = true
+        assertTrue(g.isOpen(Worlds.JUPITER))
     }
 
-    @Test fun dronesAndRotationSurviveSaving() {
-        val e = rich()
-        allTechs(e)
-        Res.entries.forEach { e.state.resources[it] = 500.0 }
-        e.build("drone_bay", 2, 0, rotated = true)
-        e.state.drones.first().target = "ice_field"
-        e.state.mined["probe"] = 12.0
-        val copy = GameState.fromJson(e.state.toJson())
-        assertEquals(e.state.buildings, copy.buildings)
-        assertEquals(e.state.drones, copy.drones)
-        assertEquals(12.0, copy.mined["probe"]!!, 1e-9)
+    @Test fun aColonyRocketFoundsANewBaseAndBothKeepRunning() {
+        val g = rich()
+        val m = g.moon
+        allTechs(m)
+        m.state.capstoneDone = true
+        val mercury = Worlds.MERCURY
+        assertNotNull(g.foundProblem(mercury, m)) // no Launch Pad
+        assertNull(m.build("launch_pad", 2, 2))
+        m.state.resources[Res.FUEL] = 10.0
+        assertNotNull(g.found(mercury, m)) // not enough fuel
+        m.state.resources[Res.FUEL] = 5000.0
+        assertNull(g.found(mercury, m))
+        assertNotNull(g.found(mercury, m)) // already on its way
+        assertEquals(1, m.shipsInUse())
+        val travel = Worlds.travelSeconds("moon", "mercury")
+        repeat(travel.toInt() + 2) { g.tick(1.0, now) }
+        assertTrue(g.founded("mercury"))
+        assertEquals(0, m.shipsInUse())
+        val me = g.world("mercury")
+        assertEquals(listOf("lander"), me.state.buildings.map { it.type })
+        assertTrue(me.state.resources.getValue(Res.METAL) >= 150.0) // half the metal came with it
+        // Both run at once: the Moon keeps producing while you look at Mercury.
+        g.game.active = "mercury"
+        val moonBefore = m.state.resources.getValue(Res.REGOLITH)
+        m.state.resources[Res.REGOLITH] = 0.0
+        g.tick(10.0, now)
+        assertTrue(m.state.resources.getValue(Res.REGOLITH) > 0.0)
+        assertTrue(moonBefore >= 0.0)
+    }
+
+    @Test fun cargoRoutesBurnFuelAndDeliver() {
+        val g = rich()
+        val m = g.moon
+        allTechs(m)
+        val mars = g.settle("mars")
+        assertNotNull(g.addRoute("moon", "mars", Res.METAL)) // no rockets on the Moon
+        assertNull(m.build("launch_pad", 2, 2))
+        assertNull(g.addRoute("moon", "mars", Res.METAL))
+        assertNotNull(g.addRoute("moon", "mars", Res.WATER)) // the one rocket is busy
+        m.state.resources[Res.FUEL] = 100.0
+        m.state.resources[Res.METAL] = 500.0
+        mars.state.resources[Res.METAL] = 0.0
+        g.tick(1.0, now)
+        val fuel = Worlds.tripFuel("moon", "mars")
+        assertEquals(100.0 - fuel, m.state.resources.getValue(Res.FUEL), 1.0)
+        assertEquals(500.0 - Worlds.CARGO_PER_TRIP, m.state.resources.getValue(Res.METAL), 1.0)
+        repeat(Worlds.travelSeconds("moon", "mars").toInt() + 1) { g.tick(1.0, now) }
+        assertEquals(Worlds.CARGO_PER_TRIP, mars.state.resources.getValue(Res.METAL), 1.0)
+        // Without fuel for the next round trip, the rocket waits on the pad.
+        m.state.resources[Res.FUEL] = 0.0
+        repeat(Worlds.travelSeconds("moon", "mars").toInt() + 5) { g.tick(1.0, now) }
+        assertNotNull(g.routeProblem(g.game.routes.single()))
+    }
+
+    @Test fun powerBeamsFromMercuryToMars() {
+        val g = rich()
+        val me = g.settle("mercury")
+        val mars = g.settle("mars")
+        allTechs(me)
+        allTechs(mars)
+        assertNull(me.build("transmitter", 1, 1))
+        repeat(3) { i -> assertNull(me.build("solar", -1 + i, -1)) }
+        assertNull(mars.build("receiver", 1, 1))
+        val tx = me.first("transmitter")
+        val rx = mars.first("receiver")
+        assertNull(g.addBeam("mercury", tx, "mars", rx))
+        assertNotNull(g.addBeam("mercury", tx, "mars", rx))
+        me.state.dayTime = Worlds.MERCURY.light.cycleSeconds / 4
+        g.tick(1.0, now)
+        g.tick(1.0, now)
+        assertTrue(me.isPowered(tx))
+        val sent = me.demand(tx)
+        assertEquals(20.0, sent, 1e-6)
+        assertEquals(sent * g.beamEfficiency("mercury"), mars.output(rx), 1e-6)
+        assertTrue(mars.rates.powerMade >= sent * 0.6 - 1e-6)
+        // Power that leaves Mercury doesn't heat it.
+        assertEquals(0.0, me.workHeat(), 1e-9)
+    }
+
+    @Test fun marsDustStormsCutSolar() {
+        val g = rich()
+        val mars = g.settle("mars")
+        allTechs(mars)
+        mars.state.techs -= "ma_dust"
+        assertNull(mars.build("solar", 1, 1))
+        val p = mars.first("solar")
+        mars.state.dayTime = Worlds.MARS.light.cycleSeconds / 4
+        mars.state.age = 10.0
+        val clear = mars.output(p)
+        mars.state.age = Worlds.MARS.stormEvery - 10
+        assertTrue(Worlds.MARS.inStorm(mars.state.age))
+        assertEquals(clear * Worlds.MARS.stormSolar, mars.output(p), 1e-9)
+        // Storms come round on the world's own clock, so they really happen.
+        mars.state.age = 0.0
+        var stormy = 0
+        repeat(Worlds.MARS.stormEvery.toInt()) { g.tick(1.0, now); if (Worlds.MARS.inStorm(mars.state.age)) stormy++ }
+        assertEquals(Worlds.MARS.stormLength, stormy.toDouble(), 2.0)
+        mars.state.techs += "ma_dust"
+        mars.state.dayTime = Worlds.MARS.light.cycleSeconds / 4
+        mars.state.age = Worlds.MARS.stormEvery - 10
+        assertEquals(clear * 0.4, mars.output(p), 1e-9)
+    }
+
+    @Test fun theDataCoreCompilesOnlyWithPower() {
+        val g = rich()
+        val mars = g.settle("mars")
+        allTechs(mars)
+        assertNull(mars.build("data_core", 1, 1))
+        val core = mars.first("data_core")
+        assertNotNull(mars.upgrade(core)) // still compiling stage 1
+        // Not enough power: it only runs in bursts, when the lander has charged the batteries.
+        mars.state.battery = 0.0
+        mars.state.dayTime = Worlds.MARS.light.cycleSeconds * 0.75
+        repeat(50) { g.tick(1.0, now) }
+        assertTrue(mars.state.projectCompute < 25)
+        // Fuel cells burning water keep it running.
+        assertNull(mars.build("fuel_cell", -1, -1))
+        assertNull(mars.build("fuel_cell", -1, 1))
+        repeat(Worlds.MARS.light.cycleSeconds.toInt()) { mars.state.resources[Res.WATER] = 5000.0; g.tick(1.0, now) }
+        assertTrue(mars.state.projectCompute > 0)
+        repeat(1000) { mars.state.resources[Res.WATER] = 5000.0; g.tick(1.0, now) }
+        assertEquals(0.0, mars.computeLeft(core), 1e-9)
+        Res.entries.forEach { mars.state.resources[it] = 5000.0 }
+        assertNull(mars.upgrade(core))
+        assertEquals(0.0, mars.state.projectCompute, 1e-9)
+    }
+
+    // ---- Mercury's heat ----
+
+    @Test fun mercuryOverheatsWithoutRadiators() {
+        val g = rich()
+        val me = g.settle("mercury")
+        allTechs(me)
+        repeat(3) { i -> assertNull(me.build("solar", -3 + i, -3)) }
+        repeat(6) { i -> assertNull(me.build("smelter", -3 + i, 3)) }
+        me.state.dayTime = 100.0
+        repeat(60) { Res.entries.forEach { me.state.resources[it] = 3000.0 }; g.tick(1.0, now) }
+        assertEquals(me.heatBuffer(), me.state.heat, 1e-6)
+        assertTrue(me.rates.speed < 1.0)
+        assertTrue(me.overheated())
+        // Enough radiators shed it all, and the base gets back to full speed.
+        for ((x, y) in listOf(1 to -3, 3 to -3, 1 to -1, 3 to -1)) assertNull(me.build("radiator", x, y))
+        repeat(120) { Res.entries.forEach { me.state.resources[it] = 3000.0 }; g.tick(1.0, now) }
+        assertEquals(1.0, me.rates.speed, 1e-9)
+        assertTrue(me.state.heat < me.heatBuffer())
+    }
+
+    @Test fun mercurySlowsDownRatherThanStopping() {
+        val g = rich()
+        val me = g.settle("mercury")
+        allTechs(me)
+        repeat(3) { i -> assertNull(me.build("solar", -3 + i, -3)) }
+        repeat(6) { i -> assertNull(me.build("smelter", -3 + i, 3)) }
+        me.state.dayTime = 100.0
+        me.state.heat = me.heatBuffer()
+        me.state.resources[Res.METAL] = 0.0
+        me.state.resources[Res.REGOLITH] = 3000.0
+        g.tick(1.0, now)
+        val speed = me.rates.speed
+        assertTrue(speed >= Worlds.MERCURY.heat!!.minSpeed - 1e-9 && speed < 1.0)
+        assertTrue(me.state.resources.getValue(Res.METAL) > 0) // still making something
+    }
+
+    // ---- Ceres: boil-off and meteors ----
+
+    @Test fun ceresBoilsOffWhatIsntInAVault() {
+        val g = rich()
+        val ce = g.settle("ceres")
+        ce.state.resources[Res.WATER] = 1000.0
+        ce.state.resources[Res.METAL] = 1000.0
+        repeat(300) { g.tick(1.0, now) }
+        assertEquals(500.0, ce.state.resources.getValue(Res.WATER), 2.0) // one half-life
+        assertEquals(1000.0, ce.state.resources.getValue(Res.METAL), 1e-6) // metal doesn't boil
+        // A vault keeps 150 safe; the rest still halves.
+        allTechs(ce)
+        ce.state.techs -= listOf("ce_shade", "ce_halflife")
+        assertNull(ce.build("cryo_vault", 1, 1))
+        ce.state.resources[Res.WATER] = 1000.0
+        repeat(300) { g.tick(1.0, now) }
+        assertEquals(150.0 + 850.0 / 2, ce.state.resources.getValue(Res.WATER), 3.0)
+        // Shaded Tanks double the half-life.
+        ce.state.techs += "ce_shade"
+        assertEquals(600.0, ce.halfLife()!!, 1e-9)
+    }
+
+    @Test fun turretChancesCombine() {
+        val g = rich()
+        val ce = g.settle("ceres")
+        allTechs(ce)
+        ce.state.techs -= "ce_tracking"
+        assertNull(ce.build("defence", 1, 1))
+        g.tick(0.1, now)
+        assertEquals(0.5, ce.defenceChance(), 1e-9)
+        assertNull(ce.build("defence", -1, 1))
+        g.tick(0.1, now)
+        assertEquals(0.75, ce.defenceChance(), 1e-9) // 1 - 0.5 x 0.5
+        ce.state.techs += "ce_tracking"
+        assertEquals(1 - 0.35 * 0.35, ce.defenceChance(), 1e-9)
+    }
+
+    private fun throughAShower(g: GameEngine, ce: WorldEngine) {
+        val im = Worlds.CERES.impacts!!
+        ce.state.age = im.everySeconds - im.showerSeconds - 1
+        repeat(im.showerSeconds.toInt() + 2) { ce.state.battery = ce.batteryCap(); g.tick(1.0, now) }
+    }
+
+    @Test fun meteorsKnockBuildingsOutUntilRepaired() {
+        val g = rich()
+        val ce = g.settle("ceres")
+        allTechs(ce)
+        ce.state.techs -= "ce_repair"
+        for (x in -2..2) assertNull(ce.build("storage", x, 2))
+        for (x in -2..2) assertNull(ce.build("drill", x, -2))
+        var hits = 0
+        repeat(5) { throughAShower(g, ce); hits = ce.state.hits }
+        assertTrue("rocks hit with no defences", hits > 0)
+        assertEquals(0, ce.state.stopped)
+        val knocked = ce.state.buildings.firstOrNull { it.damaged > 0 } ?: run {
+            // Everything's been repaired already: knock one out by hand to check the rest.
+            ce.first("drill").also { it.damaged = 100.0 }
+        }
+        assertFalse(ce.isWorking(knocked))
+        assertEquals(0.0, ce.demand(knocked), 1e-9)
+        assertNull(ce.repairNow(knocked))
+        assertTrue(ce.isWorking(knocked) || !ce.isPowered(knocked))
+        assertEquals(0.0, knocked.damaged, 1e-9)
+        // Repairs happen on their own, too.
+        knocked.damaged = 10.0
+        repeat(11) { g.tick(1.0, now) }
+        assertEquals(0.0, knocked.damaged, 1e-9)
+    }
+
+    @Test fun defencesShootRocksDownForMetal() {
+        val g = rich()
+        val ce = g.settle("ceres")
+        allTechs(ce)
+        for (x in -2..2) assertNull(ce.build("storage", x, 2))
+        assertNull(ce.build("defence", -2, -2))
+        assertNull(ce.build("defence", 2, -2))
+        ce.state.resources[Res.METAL] = 0.0
+        repeat(6) { throughAShower(g, ce) }
+        assertTrue(ce.state.stopped > ce.state.hits) // 88% are stopped
+        assertTrue(ce.state.resources.getValue(Res.METAL) > 0)
+    }
+
+    // ---- the Dyson swarm ----
+
+    private fun swarmReady(): GameEngine {
+        val g = rich()
+        val m = g.moon
+        allTechs(m)
+        m.build("mass_driver", 1, 1)
+        val md = m.first("mass_driver")
+        m.upgrade(md)
+        m.upgrade(md)
+        assertTrue(m.state.capstoneDone)
+        return g
+    }
+
+    @Test fun theDysonSwarmOpensAfterJupiterAndLaunchesFromTheMoon() {
+        val g = swarmReady()
+        val m = g.moon
+        assertNotNull(g.startDysonStage()) // needs the Jovian Ring Station
+        g.settle("jupiter").state.capstoneDone = true
+        val stage = g.nextDysonStage()!!
+        assertNull(g.startDysonStage())
+        assertNotNull(g.startDysonStage()) // already under way
+        var seconds = 0
+        while (g.game.dysonDone == 0 && seconds < 10_000) {
+            Res.entries.forEach { m.state.resources[it] = 5000.0 }
+            m.state.battery = m.batteryCap()
+            g.tick(1.0, now)
+            seconds++
+        }
+        assertEquals(1, g.game.dysonDone)
+        assertEquals(stage.launches, g.game.launchesTotal)
+        assertTrue(seconds <= stage.launches * MoonData.LAUNCH_SECONDS + 5)
+        // The finished stage beams power down and speeds every world up.
+        assertEquals(stage.power, g.swarmPower(), 1e-9)
+        assertTrue(m.globalBonus() > 1.0)
+        assertTrue(g.world("jupiter").globalBonus() > 1.0)
+    }
+
+    @Test fun launchesWaitForMaterials() {
+        val g = swarmReady()
+        val m = g.moon
+        g.settle("jupiter").state.capstoneDone = true
+        assertNull(g.startDysonStage())
+        Res.entries.forEach { m.state.resources[it] = 0.0 }
+        repeat(60) { g.tick(1.0, now) }
+        assertEquals(0, g.game.dysonLaunches)
+        assertNotNull(g.launchProblem())
+    }
+
+    // ---- saving ----
+
+    @Test fun everythingSurvivesSaving() {
+        val g = rich()
+        val m = g.moon
+        allTechs(m)
+        m.build("drone_bay", 2, 0, rotated = true)
+        m.state.drones.first().target = "ice_field"
+        m.state.mined["probe"] = 12.0
+        m.build("launch_pad", -3, -3)
+        m.first("drone_bay").priority = true
+        val ce = g.settle("ceres")
+        allTechs(ce)
+        ce.build("drill", 1, 1)
+        ce.first("drill").damaged = 33.0
+        ce.state.age = 1234.0
+        ce.state.hits = 3
+        val me = g.settle("mercury")
+        me.state.heat = 77.0
+        g.addRoute("moon", "ceres", Res.WATER)
+        g.game.flights += Flight(g.game.newId(), "moon", "mars", 40.0, mapOf(Res.METAL to 10.0))
+        g.game.rewardedFacts += "fact1"
+        g.game.dysonDone = 3
+        g.game.launchesTotal = 62
+        g.game.active = "ceres"
+        val copy = GameState.fromJson(g.game.toJson())
+        assertEquals(listOf("moon", "ceres", "mercury"), copy.worlds.keys.toList())
+        assertEquals(m.state.buildings, copy.moon.buildings)
+        assertEquals(m.state.drones, copy.moon.drones)
+        assertEquals(12.0, copy.moon.mined["probe"]!!, 1e-9)
+        assertEquals(ce.state.buildings, copy.worlds["ceres"]!!.buildings)
+        assertEquals(1234.0, copy.worlds["ceres"]!!.age, 1e-9)
+        assertEquals(3, copy.worlds["ceres"]!!.hits)
+        assertEquals(ce.state.rng, copy.worlds["ceres"]!!.rng)
+        assertEquals(77.0, copy.worlds["mercury"]!!.heat, 1e-9)
+        assertEquals(g.game.routes, copy.routes)
+        assertEquals(g.game.flights, copy.flights)
+        assertEquals(g.game.research, copy.research)
+        assertEquals(setOf("fact1"), copy.rewardedFacts)
+        assertEquals(3, copy.dysonDone)
+        assertEquals(62, copy.launchesTotal)
+        assertEquals("ceres", copy.active)
+    }
+
+    @Test fun beamsSurviveSaving() {
+        val g = rich()
+        val me = g.settle("mercury")
+        val mars = g.settle("mars")
+        allTechs(me)
+        allTechs(mars)
+        me.build("transmitter", 1, 1)
+        mars.build("receiver", 1, 1)
+        g.addBeam("mercury", me.first("transmitter"), "mars", mars.first("receiver"))
+        val copy = GameState.fromJson(g.game.toJson())
+        assertEquals(g.game.beams, copy.beams)
+    }
+
+    @Test fun anOldMoonOnlySaveLoadsAsTheMoon() {
+        val old = """{"v":2,"research":{"BITS":12,"SPARKS":3,"PROOFS":7},"resources":{"REGOLITH":55,"METAL":9},
+            "earned":{"BITS":100},"buildings":[{"id":1,"type":"lander","x":0,"y":0,"level":2,"rot":false},
+            {"id":2,"type":"drill","x":1,"y":0,"level":1,"rot":false}],"drones":[],"techs":["drill"],"mined":{},"grid":5,
+            "battery":10,"dayTime":30,"overclockUntil":0,"correctSinceCrate":4,"nextId":3,"savedAt":5,"complete":true,
+            "facts":["f1"]}"""
+        val s = GameState.fromJson(old)
+        assertEquals(listOf("moon"), s.worlds.keys.toList())
+        assertEquals(12.0, s.research.getValue(Research.BITS), 1e-9)
+        assertEquals(55.0, s.moon.resources.getValue(Res.REGOLITH), 1e-9)
+        assertEquals(listOf("lander", "drill"), s.moon.buildings.map { it.type })
+        assertEquals(5, s.moon.gridSize)
+        assertTrue(s.moon.capstoneDone)
+        assertEquals(4, s.correctSinceCrate)
+        assertEquals(setOf("f1"), s.rewardedFacts)
+        assertEquals(3, s.nextId)
     }
 }

@@ -2,44 +2,50 @@ package com.scrollrevise.app.game
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.ln
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
-/**
- * The lunar day near the south pole, sped up. The sun circles low around the horizon and dips below
- * it for part of each cycle: solar panels stop and batteries have to carry the base.
- */
+/** The Moon's day (kept for code that only cares about the Moon). See [Light] for every world's. */
 object Daylight {
-    const val CYCLE_SECONDS = 480.0
-
-    /** Sun height above the horizon in degrees (negative = night). */
-    fun elevation(dayTime: Double): Double = 9.0 + 13.0 * sin(2 * PI * dayTime / CYCLE_SECONDS)
-
-    /** Sun direction around the horizon in degrees. */
-    fun azimuth(dayTime: Double): Double = 360.0 * dayTime / CYCLE_SECONDS
-
-    /** How much sunlight solar panels get, 0 to 1. */
-    fun solarFactor(dayTime: Double): Double = (elevation(dayTime) / 6.0).coerceIn(0.0, 1.0)
-
-    fun isNight(dayTime: Double) = elevation(dayTime) < 0
+    val MOON = Worlds.MOON.light
+    val CYCLE_SECONDS get() = MOON.cycleSeconds
+    fun elevation(dayTime: Double) = MOON.elevation(dayTime)
+    fun azimuth(dayTime: Double) = MOON.azimuth(dayTime)
+    fun solarFactor(dayTime: Double) = MOON.solarFactor(dayTime)
+    fun isNight(dayTime: Double) = MOON.isNight(dayTime)
 }
 
-/** The base's current flows, for the screen. */
+/** A world's current flows, for the screen. */
 data class Rates(
     val perSecond: Map<Res, Double> = emptyMap(),
     val powerMade: Double = 0.0,
     val powerUsed: Double = 0.0,
-    /** 0..1: how much of the base is running (less than 1 when power runs out). */
+    /** 0..1: how much of the power wanted was supplied. */
     val powered: Double = 1.0,
+    /** Buildings switched off for lack of power. */
+    val switchedOff: Int = 0,
+    /** Mercury: heat coming in and being shed per second, and how fast the base is working (1 = full speed). */
+    val heatIn: Double = 0.0,
+    val heatOut: Double = 0.0,
+    val speed: Double = 1.0,
+    /** Ceres: how much of each resource is boiling off per second. */
+    val boilOff: Map<Res, Double> = emptyMap(),
 )
 
 /** Where a drone is: tile coordinates, height above the ground, and whether it's carrying a load. */
 data class DronePose(val x: Double, val y: Double, val altitude: Double, val heading: Double, val loaded: Boolean)
 
-/** The rules of the base. Pure logic (no Android), so it can be tested and simulated quickly. */
-class GameEngine(val state: GameState) {
+/**
+ * The rules of one world's base: building, power, production and drones. Research comes from the
+ * shared pool in [game]; everything physical belongs to this world ([state]).
+ * Pure logic (no Android), so it can be tested and simulated quickly.
+ */
+class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: GameEngine) {
+    private val game get() = sys.game
     var rates = Rates()
         private set
 
@@ -47,17 +53,19 @@ class GameEngine(val state: GameState) {
 
     fun techOwned(id: String) = id in state.techs
 
+    fun allowed(type: BuildingType) = type.id in def.buildings
+
     fun isUnlocked(type: BuildingType): Boolean =
-        type.id == "lander" || MoonData.techs.any { it.unlocksBuilding == type.id && it.id in state.techs }
+        allowed(type) && (type.id == "lander" || def.techs.any { it.unlocksBuilding == type.id && it.id in state.techs })
 
     fun techAvailable(t: Tech) = t.id !in state.techs && t.requires.all { it in state.techs }
 
     fun canAfford(cost: Cost): Boolean =
-        (cost.research == null || state.research.getValue(cost.research) >= cost.amount - 1e-9) &&
+        (cost.research == null || game.research.getValue(cost.research) >= cost.amount - 1e-9) &&
             cost.resources.all { (r, n) -> state.resources.getValue(r) >= n - 1e-9 }
 
-    private fun pay(cost: Cost) {
-        cost.research?.let { state.research[it] = state.research.getValue(it) - cost.amount }
+    internal fun pay(cost: Cost) {
+        cost.research?.let { game.research[it] = game.research.getValue(it) - cost.amount }
         cost.resources.forEach { (r, n) -> state.resources[r] = state.resources.getValue(r) - n }
     }
 
@@ -82,11 +90,12 @@ class GameEngine(val state: GameState) {
 
     // ---- actions (each returns null on success, or why it can't be done) ----
 
-    /** What the next one of [type] costs (each extra copy costs more). */
-    fun buildCost(type: BuildingType): Cost = type.buildCost(state.buildings.count { it.type == type.id })
+    /** What the next one of [type] costs here (each extra copy costs more). */
+    fun buildCost(type: BuildingType): Cost = def.costHere(type.buildCost(state.buildings.count { it.type == type.id }))
 
     fun build(typeId: String, x: Int, y: Int, rotated: Boolean = false): String? {
         val type = MoonData.building(typeId)
+        if (!allowed(type)) return "You can't build that on ${def.name}."
         placementProblem(type, x, y, rotated)?.let { return it }
         val cost = buildCost(type)
         return when {
@@ -95,10 +104,10 @@ class GameEngine(val state: GameState) {
             !canAfford(cost) -> "Not enough yet."
             else -> {
                 pay(cost)
-                val p = Placed(state.nextId++, typeId, x, y, rotated = rotated)
+                val p = Placed(game.newId(), typeId, x, y, rotated = rotated)
                 state.buildings += p
                 // A new Drone Bay comes with its first drone.
-                if (type.droneSlots > 0) state.drones += Drone(state.nextId++, p.id, defaultTarget())
+                if (type.droneSlots > 0) state.drones += Drone(game.newId(), p.id, defaultTarget())
                 null
             }
         }
@@ -106,16 +115,27 @@ class GameEngine(val state: GameState) {
 
     fun upgradeCost(p: Placed): Cost? {
         val type = MoonData.building(p.type)
-        return if (p.level >= type.maxLevel) null else type.upgradeCost(p.level + 1)
+        return if (p.level >= type.maxLevel) null else def.costHere(type.upgradeCost(p.level + 1))
+    }
+
+    /** The great project still compiling after its last stage (Mars): seconds left, or 0. */
+    fun computeLeft(p: Placed): Double {
+        val type = MoonData.building(p.type)
+        val need = type.computeSeconds.getOrNull(p.level - 1) ?: return 0.0
+        return max(0.0, need - state.projectCompute)
     }
 
     fun upgrade(p: Placed): String? {
         val cost = upgradeCost(p) ?: return "It's fully upgraded."
+        if (computeLeft(p) > 0) return "It's still compiling the last stage."
         if (!canAfford(cost)) return "Not enough yet."
         pay(cost)
         p.level++
         val type = MoonData.building(p.type)
-        if (type.isProject && p.level >= type.maxLevel) state.regionComplete = true
+        if (type.isProject) {
+            state.projectCompute = 0.0
+            if (p.level >= type.maxLevel && type.computeSeconds.isEmpty()) state.capstoneDone = true
+        }
         return null
     }
 
@@ -123,10 +143,11 @@ class GameEngine(val state: GameState) {
     fun demolish(p: Placed): String? {
         val type = MoonData.building(p.type)
         if (p.type == "lander") return "You can't remove the lander."
-        if (type.isProject) return "The Mass Driver is too important to take down."
+        if (type.isProject) return "The ${type.name} is too important to take down."
         type.cost.resources.forEach { (r, n) -> add(r, n * 0.5) }
         state.buildings.remove(p)
         state.drones.removeAll { it.bayId == p.id }
+        game.beams.removeAll { (it.fromWorld == def.id && it.transmitterId == p.id) || (it.toWorld == def.id && it.receiverId == p.id) }
         return null
     }
 
@@ -147,23 +168,9 @@ class GameEngine(val state: GameState) {
         return null
     }
 
-    // ---- swapping research ----
-
-    /**
-     * Swap [amount] of one research for a third as much of another: never a dead end if you've only
-     * been revising one subject, but revising all three is three times better.
-     */
-    fun exchange(from: Research, to: Research, amount: Double): String? {
-        if (from == to || amount <= 0) return "Pick two different kinds."
-        if (state.research.getValue(from) < amount - 1e-9) return "Not enough ${from.label}."
-        state.research[from] = state.research.getValue(from) - amount
-        state.research[to] = state.research.getValue(to) + amount / EXCHANGE_RATE
-        return null
-    }
-
     // ---- drones ----
 
-    private fun techs() = MoonData.techs.filter { it.id in state.techs }
+    internal fun techs() = def.techs.filter { it.id in state.techs }
 
     fun droneSlots(bay: Placed): Int {
         val t = MoonData.building(bay.type)
@@ -172,26 +179,28 @@ class GameEngine(val state: GameState) {
 
     fun dronesOf(bay: Placed) = state.drones.filter { it.bayId == bay.id }
 
-    fun nextDroneCost(): Cost = MoonData.droneCost(state.drones.size)
+    fun nextDroneCost(): Cost = def.costHere(MoonData.droneCost(state.drones.size))
 
     fun buyDrone(bay: Placed): String? {
         if (dronesOf(bay).size >= droneSlots(bay)) return "This bay is full: upgrade it for more room."
         val cost = nextDroneCost()
         if (!canAfford(cost)) return "Not enough yet."
         pay(cost)
-        state.drones += Drone(state.nextId++, bay.id, defaultTarget())
+        state.drones += Drone(game.newId(), bay.id, defaultTarget())
         return null
     }
 
+    fun deposit(id: String) = def.deposits.first { it.id == id }
+
     /** Send a drone to a site (or null to park it). */
     fun setTarget(d: Drone, depositId: String?) {
-        d.target = depositId?.takeIf { id -> visibleDeposits().any { it.id == id } && !exhausted(MoonData.deposit(id)) }
+        d.target = depositId?.takeIf { id -> visibleDeposits().any { it.id == id } && !exhausted(deposit(id)) }
         d.t = 0.0
     }
 
     fun observatoryLevel() = state.buildings.filter { it.type == "observatory" }.maxOfOrNull { it.level } ?: 0
 
-    fun visibleDeposits() = MoonData.deposits.filter { it.observatory <= observatoryLevel() }
+    fun visibleDeposits() = def.deposits.filter { it.observatory <= observatoryLevel() }
 
     fun exhausted(d: Deposit) = d.total != null && (state.mined[d.id] ?: 0.0) >= d.total - 1e-6
 
@@ -204,17 +213,17 @@ class GameEngine(val state: GameState) {
     }
 
     fun droneCargo(): Double =
-        MoonData.DRONE_CARGO * (1 + techs().sumOf { it.droneCargoBonus }) *
-            (1 + state.buildings.sumOf { MoonData.building(it.type).cargoBonus * it.level })
+        MoonData.DRONE_CARGO * (1 + techs().sumOf { it.droneCargoBonus } + sys.systemSum { it.droneCargo }) *
+            (1 + state.buildings.filter { isWorking(it) }.sumOf { MoonData.building(it.type).cargoBonus * it.level })
 
     fun droneSpeed(): Double = MoonData.DRONE_SPEED * (1 + techs().sumOf { it.droneSpeedBonus })
 
-    private fun bayOf(d: Drone) = state.buildings.firstOrNull { it.id == d.bayId }
+    internal fun bayOf(d: Drone) = state.buildings.firstOrNull { it.id == d.bayId }
 
     /** Seconds for one leg of the flight, and for the whole round trip. */
     fun trip(d: Drone): Pair<Double, Double>? {
         val bay = bayOf(d) ?: return null
-        val site = d.target?.let(MoonData::deposit) ?: return null
+        val site = d.target?.let(::deposit) ?: return null
         val leg = hypot(site.x - bay.centreX, site.y - bay.centreY) / droneSpeed()
         return leg to (2 * leg + MoonData.DRONE_LOAD_SECONDS)
     }
@@ -227,7 +236,7 @@ class GameEngine(val state: GameState) {
         val bay = bayOf(d) ?: return null
         val homeX = bay.centreX
         val homeY = bay.centreY
-        val site = d.target?.let(MoonData::deposit)
+        val site = d.target?.let(::deposit)
         val trip = trip(d)
         if (site == null || trip == null) return DronePose(homeX, homeY, 0.32, 0.0, false)
         val (leg, total) = trip
@@ -244,40 +253,199 @@ class GameEngine(val state: GameState) {
         }
     }
 
-    // ---- rewards ----
+    // ---- rockets ----
 
-    fun addResearch(r: Research, amount: Double) {
-        state.research[r] = state.research.getValue(r) + amount
-        state.earned[r] = state.earned.getValue(r) + amount
+    /** Rockets this world's Launch Pads hold. */
+    fun shipCapacity(): Int = state.buildings.filter { MoonData.building(it.type).padShips > 0 }
+        .sumOf { MoonData.building(it.type).padShips + it.level - 1 }
+
+    /** Rockets busy on cargo routes or colony flights from here. */
+    fun shipsInUse(): Int = game.routes.count { it.from == def.id } + game.flights.count { it.from == def.id }
+
+    fun freeShips() = shipCapacity() - shipsInUse()
+
+    /** Every Dyson swarm payload launched so far (the 3D view shows each one leaving the Mass Driver). */
+    fun launchesSoFar() = game.launchesTotal
+
+    // ---- power ----
+
+    /** Which buildings got power on the last tick. */
+    var poweredIds: Set<Int> = emptySet()
+        private set
+
+    /** Does this building have the power it needs? (Buildings that don't need power always do.) */
+    fun isPowered(p: Placed) = demand(p) == 0.0 || p.id in poweredIds
+
+    /** Is it working: powered, and not knocked out by a meteor? */
+    fun isWorking(p: Placed) = p.damaged <= 0 && isPowered(p)
+
+    private fun launching() = def.id == "moon" && game.dysonActive && state.capstoneDone
+
+    /** How much of its power a building actually draws (Smart Grid, Efficient Code save some). */
+    fun powerUseFactor(): Double = (1 - techs().sumOf { it.powerSaving } - sys.systemSum { it.powerSaving }).coerceAtLeast(0.2)
+
+    /** A transmitter's sending power, or a receiver's catching power (both grow with level; Helios boosts Mercury's). */
+    fun beamCapacity(p: Placed): Double {
+        val t = MoonData.building(p.type)
+        if (t.beam == 0.0) return 0.0
+        val helios = if (def.id == "mercury" && !t.receiver) 1 + 0.5 * sys.heliosStages() else 1.0
+        return t.beam * BuildingType.levelFactor(p.level) * helios
     }
 
-    /** +10% per Research Lab level. */
-    fun researchMultiplier(): Double =
-        1.0 + state.buildings.sumOf { MoonData.building(it.type).researchBonus * it.level } + techs().sumOf { it.researchBonus }
-
-    fun overclocked(now: Long) = state.overclockUntil > now
-
-    /** A right answer: boost production for a while (stacking up to a limit). */
-    fun addOverclock(now: Long) {
-        state.overclockUntil = min(max(state.overclockUntil, now) + OVERCLOCK_PER_ANSWER_MS, now + OVERCLOCK_MAX_MS)
+    /** Power a building needs to run right now (0 for ones that don't use any). */
+    fun demand(p: Placed): Double {
+        if (p.damaged > 0) return 0.0
+        val t = MoonData.building(p.type)
+        if (t.beam > 0 && !t.receiver) return sys.beamLoad(def.id, p) // a transmitter uses what it sends
+        if (!t.isConsumer) return 0.0
+        val base = if (p.type == "mass_driver" && launching()) MoonData.LAUNCH_POWER else -t.power
+        val stage = if (t.computeSeconds.isNotEmpty()) p.level.toDouble() else BuildingType.powerFactor(p.level)
+        return base * stage * powerUseFactor()
     }
+
+    /** What a generator can make at full output now. */
+    fun output(p: Placed, sunNow: Double = def.solarNow(state.dayTime, state.age)): Double {
+        if (p.damaged > 0) return 0.0
+        val t = MoonData.building(p.type)
+        if (t.receiver) return sys.beamIn[p.id] ?: 0.0
+        if (!t.isGenerator) return 0.0
+        val sun = when {
+            !t.solar -> 1.0
+            p.type == "solar" && def.inStorm(state.age) && techOwned("ma_dust") -> sunNow / def.stormSolar * 0.4
+            else -> sunNow
+        }
+        return t.power * BuildingType.levelFactor(p.level) * (1 + typeBonus(p.type)) * sun
+    }
+
+    /** Priority buildings first, then each type's usual order, then oldest first. */
+    val powerQueue: Comparator<Placed> = compareBy<Placed>({ !it.priority }, { MoonData.building(it.type).powerOrder }, { it.id })
+
+    private class Supply(val free: Double, val dispatchable: Double, val generators: List<Pair<Placed, Double>>)
 
     /**
-     * Every [CRATE_EVERY] right answers, a supply crate. It always has some of each basic resource, so
-     * you can keep building whichever subject you're revising. Returns what was in it, or null.
+     * Free power (lander, solar, fission, beams, the swarm) and what fuelled generators could add
+     * (limited by their fuel); fusion is burned before fuel cells, since helium-3 goes further than water.
      */
-    fun countCorrect(): Map<Res, Double>? {
-        state.correctSinceCrate++
-        if (state.correctSinceCrate < CRATE_EVERY) return null
-        state.correctSinceCrate = 0
-        val scale = 1.0 + state.techs.size / 4.0
-        val minimum = mapOf(Res.REGOLITH to 40.0, Res.ICE to 10.0, Res.WATER to 10.0, Res.METAL to 12.0)
-        val contents = minimum.mapValues { (r, n) -> max(n * scale, (rates.perSecond[r] ?: 0.0).coerceAtLeast(0.0) * 60) }
-        contents.forEach { (r, n) -> add(r, n) }
-        return contents
+    private fun powerSupply(dtFuel: Double, sun: Double): Supply {
+        var free = if (def.id == "moon") sys.swarmPower() else 0.0
+        val gens = ArrayList<Pair<Placed, Double>>()
+        for (p in state.buildings) {
+            val t = MoonData.building(p.type)
+            if (!t.isGenerator && !t.receiver) continue
+            if (!t.dispatchable) {
+                free += output(p, sun)
+                continue
+            }
+            var cap = output(p, sun)
+            for ((r, perPower) in t.fuelPerPower) {
+                if (perPower > 0 && dtFuel > 0) cap = min(cap, state.resources.getValue(r) / (perPower * dtFuel))
+            }
+            if (cap > 0) gens += p to cap
+        }
+        gens.sortBy { (p, _) -> if (p.type == "fusion") 0 else 1 }
+        return Supply(free, gens.sumOf { it.second }, gens)
     }
 
-    // ---- simulation ----
+    // ---- Mercury: heat ----
+
+    /** Heat the base can soak up before it overheats. */
+    fun heatBuffer(): Double = (def.heat?.buffer ?: 0.0) +
+        state.buildings.sumOf { MoonData.building(it.type).heatBuffer * BuildingType.levelFactor(it.level) }
+
+    /** Heat shed into space per second (radiators work better in the dark). */
+    fun heatShed(dayTime: Double = state.dayTime): Double {
+        val h = def.heat ?: return 0.0
+        val dark = if (def.light.isNight(dayTime)) h.darkBoost else 1.0
+        return h.baseShed + dark * state.buildings.sumOf {
+            MoonData.building(it.type).cooling * BuildingType.levelFactor(it.level) * (1 + typeBonus(it.type))
+        }
+    }
+
+    /** Heat the Sun pours into the buildings per second. */
+    fun sunHeat(dayTime: Double = state.dayTime): Double {
+        val h = def.heat ?: return 0.0
+        val tiles = state.buildings.sumOf { it.w * it.h }
+        return h.sunPerTile * def.light.solarFactor(dayTime) * tiles * (1 - techs().sumOf { it.sunShade }).coerceAtLeast(0.0)
+    }
+
+    /** Heat from the power the base uses at full speed (power beamed to another world doesn't count). */
+    fun workHeat(): Double = state.buildings.filter { MoonData.building(it.type).beam == 0.0 && isWorking(it) }.sumOf { demand(it) }
+
+    fun overheated() = def.heat != null && state.heat >= heatBuffer() - 1e-6 && rates.speed < 1.0
+
+    // ---- Ceres: boil-off ----
+
+    /** How much of each boiling resource the Cryo Vaults keep safe. */
+    fun vaultCap(): Double = state.buildings.sumOf {
+        MoonData.building(it.type).vault * BuildingType.levelFactor(it.level) * (1 + typeBonus(it.type))
+    }
+
+    /** How long it takes for half of what's in the open to boil away, in seconds (null if nothing does here). */
+    fun halfLife(): Double? = def.sublimation?.let {
+        it.halfLifeSeconds / (1 - techs().sumOf { t -> t.sublimationCut }).coerceAtLeast(0.1)
+    }
+
+    fun boilsOff(r: Res) = def.sublimation?.resources?.contains(r) == true
+
+    // ---- Ceres: meteors ----
+
+    /** One turret's chance of shooting down a rock. */
+    fun turretChance(p: Placed): Double {
+        val t = MoonData.building(p.type)
+        if (t.defence == 0.0) return 0.0
+        return (t.defence + 0.1 * (p.level - 1) + techs().sumOf { it.defenceBonus }).coerceAtMost(0.95)
+    }
+
+    /** The chance a rock is stopped: 1 − (chance every working turret misses). */
+    fun defenceChance(): Double = 1 - state.buildings.filter { isWorking(it) }.fold(1.0) { miss, p -> miss * (1 - turretChance(p)) }
+
+    /** What it costs to repair a knocked-out building straight away. */
+    fun repairCost(p: Placed) = Cost(null, 0.0, mapOf(Res.METAL to 15.0 * p.level))
+
+    fun repairNow(p: Placed): String? {
+        if (p.damaged <= 0) return "It's working fine."
+        val cost = repairCost(p)
+        if (!canAfford(cost)) return "Not enough metal yet."
+        pay(cost)
+        p.damaged = 0.0
+        return null
+    }
+
+    /** A number from 0 to 1 from the world's own dice (saved, so it carries on the same after a reload). */
+    private fun random(): Double {
+        var x = state.rng
+        x = x xor (x ushr 12)
+        x = x xor (x shl 25)
+        x = x xor (x ushr 27)
+        state.rng = x
+        return ((x * 2685821657736338717L) ushr 11).toDouble() / (1L shl 53).toDouble()
+    }
+
+    /** Throw this tick's rocks at the base. */
+    private fun meteors(im: Impacts, dt: Double, flow: MutableMap<Res, Double>, realDt: Double) {
+        var expected = im.rocksPerShower / im.showerSeconds * dt
+        while (expected > 1e-12) {
+            val chance = min(1.0, expected)
+            expected -= 1.0
+            if (random() >= chance) continue
+            val targets = state.buildings.filter { it.type != "lander" }
+            if (targets.isEmpty()) continue
+            if (random() < defenceChance()) {
+                state.stopped++
+                val before = state.resources.getValue(Res.METAL)
+                add(Res.METAL, im.debrisMetal)
+                flow[Res.METAL] = flow.getValue(Res.METAL) + (state.resources.getValue(Res.METAL) - before) / realDt
+            } else {
+                // Bigger buildings are bigger targets.
+                var pick = random() * targets.sumOf { it.w * it.h }
+                val hit = targets.firstOrNull { pick -= it.w * it.h; pick < 0 } ?: targets.last()
+                hit.damaged = im.repairSeconds
+                state.hits++
+            }
+        }
+    }
+
+    // ---- storage and bonuses ----
 
     fun storageCap(): Double = MoonData.BASE_STORAGE + state.buildings.sumOf {
         val t = MoonData.building(it.type)
@@ -288,78 +456,98 @@ class GameEngine(val state: GameState) {
         MoonData.building(it.type).batteryCapacity * BuildingType.levelFactor(it.level) * (1 + typeBonus(it.type))
     }
 
-    /** How much of its power a building actually draws (Smart Grid saves some). */
-    fun powerUseFactor(): Double = (1 - techs().sumOf { it.powerSaving }).coerceAtLeast(0.2)
-
-    private fun add(r: Res, n: Double) {
+    internal fun add(r: Res, n: Double) {
         state.resources[r] = min(storageCap(), state.resources.getValue(r) + n)
     }
 
-    fun globalBonus() = 1.0 + techs().sumOf { it.productionBonus }
+    fun globalBonus() = 1.0 + techs().sumOf { it.productionBonus } + sys.swarmBonus() + sys.systemSum { it.production }
 
     fun typeBonus(type: String) = techs().filter { it.buildingBonus?.first == type }.sumOf { it.buildingBonus!!.second }
 
+    // ---- running the world ----
+
     /**
-     * Run the base for [dt] seconds. [speed] scales everything (0.5 while you're away), and
+     * Run this world for [dt] seconds. [speed] scales everything (0.5 while you're away), and
      * [now] is the wall clock, for the overclock boost.
      */
     fun tick(dt: Double, now: Long, speed: Double = 1.0) {
-        state.dayTime = (state.dayTime + dt) % Daylight.CYCLE_SECONDS
-        val sun = Daylight.solarFactor(state.dayTime)
-        val boost = (if (overclocked(now)) OVERCLOCK_FACTOR else 1.0) * globalBonus() * speed
+        state.dayTime = (state.dayTime + dt) % def.light.cycleSeconds
+        state.age += dt
+        val sun = def.solarNow(state.dayTime, state.age)
+        // Knocked-out buildings fix themselves over time.
+        val repairRate = 1 + techs().sumOf { it.repairBonus }
+        for (p in state.buildings) if (p.damaged > 0) p.damaged = max(0.0, p.damaged - dt * speed * repairRate)
+        val overclock = if (sys.overclocked(now)) GameEngine.OVERCLOCK_FACTOR else 1.0
+        val boost = overclock * globalBonus() * speed
         val flow = Res.entries.associateWith { 0.0 }.toMutableMap()
 
-        // Power: what's made against what's wanted; batteries cover the gap. Fuelled generators
-        // (fusion) burn their fuel as they go.
-        var made = 0.0
-        var wanted = 0.0
-        for (p in state.buildings) {
-            val t = MoonData.building(p.type)
-            val f = BuildingType.levelFactor(p.level) * (1 + typeBonus(p.type))
-            if (t.power > 0) {
-                var fuel = 1.0
-                for ((r, n) in t.consumes) {
-                    val need = n * f * dt * speed
-                    if (need > 0) fuel = min(fuel, state.resources.getValue(r) / need)
-                }
-                for ((r, n) in t.consumes) {
-                    val used = n * f * dt * speed * fuel
-                    state.resources[r] = state.resources.getValue(r) - used
-                    flow[r] = flow.getValue(r) - used / dt
-                }
-                made += t.power * f * fuel * (if (t.solar) sun else 1.0)
+        // Power. Every working building needs its full power to run; when there isn't enough to go
+        // round, buildings are switched on in priority order and the rest stay off.
+        val supply = powerSupply(dt * speed, sun)
+        val consumers = state.buildings.filter { demand(it) > 0 }.sortedWith(powerQueue)
+        var available = supply.free + supply.dispatchable + state.battery / dt
+        var used = 0.0
+        val on = HashSet<Int>()
+        for (p in consumers) {
+            val d = demand(p)
+            if (d <= available + 1e-9) {
+                on += p.id
+                available -= d
+                used += d
             }
-            if (t.power < 0) wanted += -t.power * BuildingType.levelFactor(p.level) * powerUseFactor()
         }
-        val cap = batteryCap()
-        var powered = 1.0
-        val net = (made - wanted) * dt
-        if (net >= 0) {
-            state.battery = min(cap, state.battery + net)
-        } else if (state.battery >= -net) {
-            state.battery += net
-        } else {
-            powered = if (wanted > 0) ((made * dt + state.battery) / (wanted * dt)).coerceIn(0.0, 1.0) else 1.0
-            state.battery = 0.0
+        // Pay for what was used: free power first, then fuelled generators, then the batteries.
+        var need = used
+        val fromFree = min(supply.free, need)
+        need -= fromFree
+        var burned = 0.0
+        for ((gen, cap) in supply.generators) {
+            if (need <= 0) break
+            val out = min(cap, need)
+            need -= out
+            burned += out
+            val t = MoonData.building(gen.type)
+            for ((r, perPower) in t.fuelPerPower) {
+                val fuel = out * perPower * dt * speed
+                state.resources[r] = max(0.0, state.resources.getValue(r) - fuel)
+                flow[r] = flow.getValue(r) - fuel / dt
+            }
         }
-        state.battery = state.battery.coerceIn(0.0, cap)
+        state.battery = (state.battery - need * dt + (supply.free - fromFree) * dt).coerceIn(0.0, batteryCap())
+        poweredIds = on
+        val wanted = consumers.sumOf { demand(it) }
+        fun running(p: Placed) = p.damaged <= 0 && (demand(p) == 0.0 || p.id in on)
+
+        // Mercury: once the base's heat store is full, everything slows to what the radiators can shed.
+        var working = 1.0
+        var heatIn = 0.0
+        var heatOut = 0.0
+        def.heat?.let { h ->
+            val cap = heatBuffer()
+            heatOut = heatShed()
+            val sunIn = sunHeat()
+            val work = workHeat()
+            if (state.heat >= cap - 1e-6 && sunIn + work > heatOut && work > 0) {
+                working = ((heatOut - sunIn) / work).coerceIn(h.minSpeed, 1.0)
+            }
+            heatIn = sunIn + work * working
+            state.heat = (state.heat + (heatIn - heatOut) * dt * speed).coerceIn(0.0, cap)
+        }
 
         // Production: simple producers first, then converters, which need their inputs.
         val storage = storageCap()
-        val ordered = state.buildings.sortedBy { MoonData.building(it.type).consumes.size }
-        for (p in ordered) {
+        for (p in state.buildings.sortedBy { MoonData.building(it.type).consumes.size }) {
             val t = MoonData.building(p.type)
-            if (t.produces.isEmpty()) continue
-            val needsPower = t.power < 0
-            var rate = BuildingType.levelFactor(p.level) * boost * (1 + typeBonus(p.type)) * (if (needsPower) powered else 1.0)
+            if (t.produces.isEmpty() || !running(p)) continue
+            var rate = BuildingType.levelFactor(p.level) * boost * working * (1 + typeBonus(p.type))
             for ((r, n) in t.consumes) {
-                val need = n * rate * dt
-                if (need > 0) rate *= min(1.0, state.resources.getValue(r) / need)
+                val need2 = n * rate * dt
+                if (need2 > 0) rate *= min(1.0, state.resources.getValue(r) / need2)
             }
             for ((r, n) in t.consumes) {
-                val used = n * rate * dt
-                state.resources[r] = state.resources.getValue(r) - used
-                flow[r] = flow.getValue(r) - used / dt
+                val usedR = n * rate * dt
+                state.resources[r] = state.resources.getValue(r) - usedR
+                flow[r] = flow.getValue(r) - usedR / dt
             }
             for ((r, n) in t.produces) {
                 val before = state.resources.getValue(r)
@@ -368,15 +556,17 @@ class GameEngine(val state: GameState) {
             }
         }
 
-        // Drones fly their rounds (slower if their bay is short of power) and unload at the bay.
+        // Drones fly their rounds while their bay has power to charge them, and unload at the bay.
         for (d in state.drones) {
-            val site = d.target?.let(MoonData::deposit) ?: continue
+            val site = d.target?.let(::deposit) ?: continue
             if (exhausted(site)) {
                 d.target = null
                 continue
             }
             val total = trip(d)?.second ?: continue
-            d.t += dt * powered * speed * (if (overclocked(now)) OVERCLOCK_FACTOR else 1.0)
+            val bay = bayOf(d) ?: continue
+            if (!running(bay)) continue
+            d.t += dt * speed * overclock
             while (d.t >= total) {
                 d.t -= total
                 var amount = load(site)
@@ -391,35 +581,370 @@ class GameEngine(val state: GameState) {
                 }
             }
         }
-        rates = Rates(flow, made, wanted, powered)
+
+        // A great project that has to compile (Mars) counts the time it runs with power.
+        state.buildings.firstOrNull { it.type == def.capstone }?.let { cap ->
+            val t = MoonData.building(cap.type)
+            if (t.computeSeconds.isNotEmpty() && !state.capstoneDone && running(cap)) {
+                state.projectCompute += dt * speed
+                if (cap.level >= t.maxLevel && computeLeft(cap) <= 0) state.capstoneDone = true
+            }
+        }
+
+        // The Moon's Mass Driver launches the Dyson swarm's payloads, one every LAUNCH_SECONDS while
+        // it has the materials and the power.
+        val driver = state.buildings.firstOrNull { it.type == "mass_driver" }
+        if (launching() && driver != null && running(driver)) sys.launchFrom(this, dt * speed, flow, dt)
+
+        // Ceres: meteor showers.
+        def.impacts?.let { im -> if (im.inShower(state.age)) meteors(im, dt * speed, flow, dt) }
+
+        // Ceres: ice, water and fuel outside the vaults boil away, halving every half-life.
+        val boiled = HashMap<Res, Double>()
+        halfLife()?.let { half ->
+            val k = ln(2.0) / half
+            val safe = vaultCap()
+            for (r in def.sublimation!!.resources) {
+                val open = state.resources.getValue(r) - safe
+                if (open <= 0) continue
+                val lost = open * (1 - exp(-k * dt * speed))
+                state.resources[r] = state.resources.getValue(r) - lost
+                flow[r] = flow.getValue(r) - lost / dt
+                boiled[r] = lost / dt
+            }
+        }
+
+        rates = Rates(flow, supply.free + burned, wanted, if (wanted > 0) used / wanted else 1.0, consumers.size - on.size,
+            heatIn, heatOut, working, boiled)
     }
 
     /** Average resources per second the drones bring in (for the screen). */
     fun droneRates(): Map<Res, Double> {
         val out = HashMap<Res, Double>()
         for (d in state.drones) {
-            val site = d.target?.let(MoonData::deposit) ?: continue
+            val site = d.target?.let(::deposit) ?: continue
             val total = trip(d)?.second ?: continue
             out[site.resource] = (out[site.resource] ?: 0.0) + load(site) / total
         }
         return out
     }
+}
 
-    /** Catch up on time away: half speed, at most [OFFLINE_MAX_SECONDS]. Returns what was gained. */
-    fun catchUp(secondsAway: Double, now: Long): Map<Res, Double> {
-        val before = state.resources.toMap()
+/**
+ * The whole game: every world with a base, the shared research pool, and what links the worlds:
+ * colony rockets, cargo routes, power beams and, at the end, the Dyson swarm.
+ */
+class GameEngine(val game: GameState) {
+    private val engines = HashMap<String, WorldEngine>()
+
+    fun world(id: String): WorldEngine = engines.getOrPut(id) { WorldEngine(Worlds.get(id), game.worlds.getValue(id), this) }
+
+    /** The world on screen. */
+    val active: WorldEngine get() = world(game.active)
+
+    val worlds: List<WorldEngine> get() = game.worlds.keys.map(::world)
+
+    /** Power arriving at each receiver this tick (from last tick's transmitters). */
+    internal var beamIn: Map<Int, Double> = emptyMap()
+        private set
+
+    // ---- research ----
+
+    fun addResearch(r: Research, amount: Double) {
+        game.research[r] = game.research.getValue(r) + amount
+        game.earned[r] = game.earned.getValue(r) + amount
+    }
+
+    /**
+     * How much research an answer in [r] earns, as a multiple: +10% per working Research Lab level. Labs
+     * on Mercury, Mars and Ceres only boost their own subject; labs on the Moon and at Jupiter boost all
+     * three. Plus research bonuses from any world's tree, the swarm and the Solar System upgrades.
+     */
+    fun researchMultiplier(r: Research? = null): Double =
+        1.0 + worlds.filter { w -> r == null || w.def.subjects.size > 1 || r in w.def.subjects }
+            .sumOf { w -> w.state.buildings.filter { w.isWorking(it) }.sumOf { MoonData.building(it.type).researchBonus * it.level } } +
+            worlds.sumOf { w -> w.techs().sumOf { it.researchBonus } } +
+            MoonData.dysonStages.take(game.dysonDone).sumOf { it.researchBonus } + systemSum { it.researchBonus }
+
+    fun overclocked(now: Long) = game.overclockUntil > now
+
+    /** A right answer: boost production everywhere for a while (stacking up to a limit). */
+    fun addOverclock(now: Long) {
+        game.overclockUntil = min(max(game.overclockUntil, now) + OVERCLOCK_PER_ANSWER_MS, now + OVERCLOCK_MAX_MS)
+    }
+
+    /**
+     * Every [CRATE_EVERY] right answers, a supply crate lands on the world you're looking at. It always
+     * has some of each basic resource. Returns what was in it, or null.
+     */
+    fun countCorrect(): Map<Res, Double>? {
+        game.correctSinceCrate++
+        if (game.correctSinceCrate < CRATE_EVERY) return null
+        game.correctSinceCrate = 0
+        val w = active
+        val scale = 1.0 + w.state.techs.size / 4.0
+        val minimum = mapOf(Res.REGOLITH to 40.0, Res.ICE to 10.0, Res.WATER to 10.0, Res.METAL to 12.0)
+        val contents = minimum.mapValues { (r, n) -> max(n * scale, (w.rates.perSecond[r] ?: 0.0).coerceAtLeast(0.0) * 60) }
+        contents.forEach { (r, n) -> w.add(r, n) }
+        return contents
+    }
+
+    // ---- Solar System upgrades ----
+
+    fun upgradeLevel(u: SystemUpgrade) = game.upgrades[u.id] ?: 0
+
+    /** The total of one effect over every Solar System upgrade bought. */
+    fun systemSum(effect: (SystemUpgrade) -> Double): Double = SystemUpgrade.all.sumOf { effect(it) * upgradeLevel(it) }
+
+    /** They open once the Moon is finished. */
+    fun systemOpen() = game.moon.capstoneDone
+
+    fun systemCost(u: SystemUpgrade): Cost? = if (upgradeLevel(u) >= u.maxLevel) null else u.cost(upgradeLevel(u))
+
+    fun buySystem(u: SystemUpgrade): String? {
+        if (!systemOpen()) return "Finish the Moon's Mass Driver first."
+        val cost = systemCost(u) ?: return "That's as far as it goes."
+        if (game.research.getValue(u.research) < cost.amount - 1e-9) return "Not enough yet."
+        game.research[u.research] = game.research.getValue(u.research) - cost.amount
+        game.upgrades[u.id] = upgradeLevel(u) + 1
+        return null
+    }
+
+    /** What a rocket carries on each trip. */
+    fun cargoPerTrip() = Worlds.CARGO_PER_TRIP * (1 + systemSum { it.cargo })
+
+    /** Rocket fuel for a round trip between two worlds. */
+    fun tripFuel(a: String, b: String) = Worlds.tripFuel(a, b) * (1 - systemSum { it.fuelSaving }).coerceAtLeast(0.3)
+
+    // ---- founding new worlds ----
+
+    fun founded(id: String) = id in game.worlds
+
+    fun inFlightTo(id: String) = game.flights.any { it.to == id }
+
+    /** The world whose great project is [capstone]. */
+    private fun capstoneDone(capstone: String) = game.worlds.values.any { it.def.capstone == capstone && it.capstoneDone }
+
+    /** Is [dest] open to settle yet (its previous world's project finished)? */
+    fun isOpen(dest: WorldDef) = dest.foundNeeds.all(::capstoneDone)
+
+    /** Why a colony rocket can't go from [from] to [dest] now, or null if it can. */
+    fun foundProblem(dest: WorldDef, from: WorldEngine): String? = when {
+        founded(dest.id) -> "You already have a base there."
+        inFlightTo(dest.id) -> "A rocket's already on its way."
+        !isOpen(dest) -> "Finish the " + dest.foundNeeds.joinToString { MoonData.building(it).name } + " first."
+        from.shipCapacity() == 0 -> "${from.def.name} needs a Launch Pad."
+        from.freeShips() <= 0 -> "Every rocket on ${from.def.name} is busy."
+        !from.canAfford(Cost(null, 0.0, dest.foundCost)) -> "${from.def.name} needs " +
+            dest.foundCost.entries.joinToString { "${it.value.toInt()} ${it.key.label}" } + " for the rocket."
+        else -> null
+    }
+
+    /** Launch a colony rocket: it arrives after the flight and sets up a new base. */
+    fun found(dest: WorldDef, from: WorldEngine): String? {
+        foundProblem(dest, from)?.let { return it }
+        from.pay(Cost(null, 0.0, dest.foundCost))
+        val cargo = dest.foundCost.filterKeys { it != Res.FUEL }.mapValues { it.value * 0.5 }
+        game.flights += Flight(game.newId(), from.def.id, dest.id, Worlds.travelSeconds(from.def.id, dest.id), cargo)
+        return null
+    }
+
+    // ---- cargo routes ----
+
+    fun addRoute(from: String, to: String, res: Res): String? {
+        if (from == to) return "Pick two different worlds."
+        if (!founded(from) || !founded(to)) return "You need a base at both ends."
+        if (world(from).freeShips() <= 0) return "${world(from).def.name} has no free rocket: build or upgrade a Launch Pad."
+        game.routes += Route(game.newId(), from, to, res)
+        return null
+    }
+
+    fun removeRoute(r: Route) {
+        // Anything on board is lost if it's cancelled mid-flight... unless it's on the way back.
+        game.routes.remove(r)
+    }
+
+    /** Why a route's rocket is sitting on the pad, or null if it's flying. */
+    fun routeProblem(r: Route): String? {
+        if (r.t > 0) return null
+        val from = world(r.from)
+        val fuel = tripFuel(r.from, r.to)
+        return when {
+            from.state.resources.getValue(Res.FUEL) < fuel + (if (r.resource == Res.FUEL) 1.0 else 0.0) ->
+                "Waiting for ${fuel.toInt()} rocket fuel on ${from.def.name}."
+            from.state.resources.getValue(r.resource) < 1 -> "Nothing to send yet."
+            else -> null
+        }
+    }
+
+    private fun tickRoutes(dt: Double) {
+        for (r in game.routes) {
+            val from = game.worlds[r.from] ?: continue
+            val to = game.worlds[r.to] ?: continue
+            val travel = Worlds.travelSeconds(r.from, r.to)
+            val fuel = tripFuel(r.from, r.to)
+            if (r.t <= 0) {
+                // Load and launch when there's fuel for the round trip and something to carry.
+                if (from.resources.getValue(Res.FUEL) < fuel) continue
+                from.resources[Res.FUEL] = from.resources.getValue(Res.FUEL) - fuel
+                val amount = min(cargoPerTrip(), from.resources.getValue(r.resource))
+                if (amount < 1) {
+                    from.resources[Res.FUEL] = from.resources.getValue(Res.FUEL) + fuel
+                    continue
+                }
+                from.resources[r.resource] = from.resources.getValue(r.resource) - amount
+                r.carrying = amount
+                r.t = 1e-6
+            }
+            val before = r.t
+            r.t += dt
+            if (before < travel && r.t >= travel) {
+                world(to.id).add(r.resource, r.carrying)
+                r.carrying = 0.0
+            }
+            if (r.t >= 2 * travel) r.t = 0.0
+        }
+    }
+
+    // ---- power beams ----
+
+    fun addBeam(fromWorld: String, transmitter: Placed, toWorld: String, receiver: Placed): String? {
+        if (fromWorld == toWorld) return "Beams go between worlds."
+        if (game.beams.any { it.fromWorld == fromWorld && it.transmitterId == transmitter.id }) return "That transmitter is already beaming."
+        if (game.beams.any { it.toWorld == toWorld && it.receiverId == receiver.id }) return "That receiver is already linked."
+        game.beams += Beam(game.newId(), fromWorld, transmitter.id, toWorld, receiver.id)
+        return null
+    }
+
+    fun removeBeam(b: Beam) {
+        game.beams.remove(b)
+    }
+
+    /** How much of a beam arrives; the Helios Array cuts Mercury's losses. */
+    fun beamEfficiency(fromWorld: String) =
+        min(0.95, Worlds.BEAM_EFFICIENCY + if (fromWorld == "mercury") 0.1 * heliosStages() else 0.0)
+
+    fun heliosStages(): Int = game.worlds["mercury"]?.buildings?.firstOrNull { it.type == "helios" }?.level ?: 0
+
+    /** How much a transmitter sends (its demand): limited by itself and by what its receiver can catch. */
+    internal fun beamLoad(world: String, tx: Placed): Double {
+        val b = game.beams.firstOrNull { it.fromWorld == world && it.transmitterId == tx.id } ?: return 0.0
+        val rx = game.worlds[b.toWorld]?.buildings?.firstOrNull { it.id == b.receiverId } ?: return 0.0
+        val send = world(world).beamCapacity(tx)
+        val catch = world(b.toWorld).beamCapacity(rx)
+        return min(send, catch / beamEfficiency(world))
+    }
+
+    private fun updateBeams() {
+        val incoming = HashMap<Int, Double>()
+        for (b in game.beams) {
+            val from = game.worlds[b.fromWorld] ?: continue
+            val tx = from.buildings.firstOrNull { it.id == b.transmitterId } ?: continue
+            if (!world(b.fromWorld).isWorking(tx)) continue
+            incoming[b.receiverId] = (incoming[b.receiverId] ?: 0.0) + beamLoad(b.fromWorld, tx) * beamEfficiency(b.fromWorld)
+        }
+        beamIn = incoming
+    }
+
+    // ---- the Dyson swarm ----
+
+    /** The next stage to build, or null when the swarm is finished. */
+    fun nextDysonStage(): DysonStage? = MoonData.dysonStages.getOrNull(game.dysonDone)
+
+    /** The swarm opens once the Jupiter system's Ring Station is finished (and is launched from the Moon). */
+    fun dysonOpen() = game.worlds["jupiter"]?.capstoneDone == true && game.moon.capstoneDone
+
+    fun canStartDyson() = dysonOpen() && !game.dysonActive && nextDysonStage() != null
+
+    /** Pay to start the next stage; the Moon's Mass Driver then launches its payloads one by one. */
+    fun startDysonStage(): String? {
+        val stage = nextDysonStage() ?: return "The swarm is finished."
+        if (!dysonOpen()) return "Finish the Jovian Ring Station first."
+        if (game.dysonActive) return "This stage is already under way."
+        val moon = world("moon")
+        if (!moon.canAfford(stage.cost)) return "Not enough yet."
+        moon.pay(stage.cost)
+        game.dysonActive = true
+        game.dysonLaunches = 0
+        game.launchTimer = 0.0
+        return null
+    }
+
+    /** Why the Mass Driver isn't launching right now (null if it is, or nothing's planned). */
+    fun launchProblem(): String? {
+        val stage = nextDysonStage() ?: return null
+        if (!game.dysonActive) return null
+        val moon = world("moon")
+        val short = stage.payload.filter { (r, n) -> moon.state.resources.getValue(r) < n - 1e-9 }.keys
+        return when {
+            short.isNotEmpty() -> "Waiting on the Moon for " + short.joinToString(" and ") { it.label } + " for the next payload."
+            moon.state.buildings.firstOrNull { it.type == "mass_driver" }?.let { !moon.isWorking(it) } == true ->
+                "Not enough power on the Moon to launch."
+            else -> null
+        }
+    }
+
+    internal fun launchFrom(moon: WorldEngine, dt: Double, flow: MutableMap<Res, Double>, realDt: Double) {
+        val stage = nextDysonStage() ?: return
+        game.launchTimer = min(game.launchTimer + dt, MoonData.LAUNCH_SECONDS)
+        if (game.launchTimer < MoonData.LAUNCH_SECONDS) return
+        if (!stage.payload.all { (r, n) -> moon.state.resources.getValue(r) >= n - 1e-9 }) return
+        game.launchTimer = 0.0
+        stage.payload.forEach { (r, n) ->
+            moon.state.resources[r] = moon.state.resources.getValue(r) - n
+            flow[r] = flow.getValue(r) - n / max(realDt, MoonData.LAUNCH_SECONDS)
+        }
+        game.dysonLaunches++
+        game.launchesTotal++
+        if (game.dysonLaunches >= stage.launches) {
+            game.dysonDone++
+            game.dysonActive = false
+            game.dysonLaunches = 0
+        }
+    }
+
+    /** Power the finished parts of the swarm beam down to the Moon. */
+    fun swarmPower() = MoonData.dysonStages.take(game.dysonDone).sumOf { it.power }
+
+    fun swarmBonus() = MoonData.dysonStages.take(game.dysonDone).sumOf { it.productionBonus }
+
+    // ---- running everything ----
+
+    fun tick(dt: Double, now: Long, speed: Double = 1.0) {
+        for (w in worlds) w.tick(dt, now, speed)
+        updateBeams()
+        tickRoutes(dt * speed)
+        // Colony rockets land and set up their bases.
+        val landed = game.flights.filter { f -> f.secondsLeft - dt * speed <= 0 }
+        game.flights.forEach { it.secondsLeft -= dt * speed }
+        for (f in landed) {
+            game.flights.remove(f)
+            if (f.to in game.worlds) continue
+            val ws = WorldState.founded(f.to, game::newId)
+            f.cargo.forEach { (r, n) -> ws.resources[r] = ws.resources.getValue(r) + n }
+            game.worlds[f.to] = ws
+        }
+    }
+
+    /** Catch up on time away: half speed, at most [OFFLINE_MAX_SECONDS]. Returns what each world gained. */
+    fun catchUp(secondsAway: Double, now: Long): Map<String, Map<Res, Double>> {
+        val before = game.worlds.mapValues { it.value.resources.toMap() }
         var left = min(secondsAway, OFFLINE_MAX_SECONDS)
         while (left > 0) {
             val step = min(5.0, left)
             tick(step, now, speed = OFFLINE_SPEED)
             left -= step
         }
-        return Res.entries.associateWith { state.resources.getValue(it) - before.getValue(it) }.filterValues { it > 0.5 }
+        return game.worlds.mapValues { (id, w) ->
+            val b = before[id] ?: emptyMap()
+            Res.entries.associateWith { w.resources.getValue(it) - (b[it] ?: 0.0) }.filterValues { it > 0.5 }
+        }.filterValues { it.isNotEmpty() }
     }
 
+    /** Everything that's finished, for the game's progress. */
+    fun gameComplete() = game.swarmComplete
+
     companion object {
-        /** How many of one research make one of another in an exchange. */
-        const val EXCHANGE_RATE = 3.0
         const val OVERCLOCK_FACTOR = 1.5
         const val OVERCLOCK_PER_ANSWER_MS = 30_000L
         const val OVERCLOCK_MAX_MS = 10 * 60_000L

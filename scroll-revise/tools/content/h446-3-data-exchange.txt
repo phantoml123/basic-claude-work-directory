@@ -1,0 +1,854 @@
+@subject Computer Science (H446)
+@id h446
+
+== 1.3.1 Compression, encryption and hashing
+>> Lossy/lossless, run length and dictionary coding, symmetric/asymmetric encryption, hashing
+
+i: Why compress? :: Compression reduces file size, so files take less storage and transfer faster.
+d: bars Original :: 100 | Lossless :: 60 | Lossy :: 10 @ %
+
+i: Lossless compression :: Lossless compression loses no data: the original can be rebuilt perfectly. It's needed for text, program files and some images.
+d: flow Original | Compressed | Rebuilt :: exactly the same
+mc: Why can't lossy compression be used for a program file?
+* Data would be permanently lost, so the program wouldn't work
+- Program files are already as small as possible
+- Lossy compression only works on images
+- Program files can't be compressed at all
+
+i: Lossless examples :: Lossless formats include PNG, GIF, ZIP and FLAC. Use lossless when exact data matters: text, source code, executables, medical images and master recordings.
+d: grid Format ; Type ; Data | PNG ; image ; text-like exact | ZIP ; any file ; exact | FLAC ; audio ; exact
+q: Name one lossless audio format.
+= FLAC
+= flac
+= WAV
+= ALAC
+q: Which type of compression, lossy or lossless, is used when a ZIP file is created?
+= lossless
+x: A ZIP file must unzip to exactly the original, so no data may be lost.
+mc: A hospital stores X-ray images that doctors will zoom into. Which compression is most suitable?
+* Lossless, because detail must not be lost
+- Lossy, because the files are much smaller
+- Lossy, because doctors won't notice the difference
+- None, because images can't be compressed
+tier: exam
+
+i: Lossy compression :: Lossy compression permanently removes detail people are unlikely to notice, making much smaller files: photos (JPEG), music (MP3), video. It can't be used where every bit matters.
+d: vs Lossless | nothing lost | text, programs || Lossy | detail removed | much smaller | photos, music, video
+w: Explain why lossy compression is often used for images on websites.
++ It produces much smaller files {small* | reduc* | less space | file size}
++ So pages load/download faster / less bandwidth {faster | quick* | load* | download* | bandwidth | transfer*}
++ The loss of detail is not noticeable to people {notice* | visible | see | perceiv* | detail | quality}
+marks: 2
+model: Lossy compression makes image files much smaller, so web pages load faster and use less bandwidth, and the lost detail usually isn't noticeable to viewers.
+
+i: How lossy compression works :: Lossy audio removes sounds humans can barely hear; lossy images reduce colour depth or resolution, or merge similar pixels. The removed data can never be restored, so repeated saving degrades quality.
+d: vs Lossy audio | removes inaudible sounds | e.g. MP3 || Lossy image | merges similar pixels | e.g. JPEG
+mc: A JPEG is opened, edited and re-saved as a JPEG many times. What is the likely result?
+* Quality gradually degrades because more data is lost each time
+- Quality improves because the file gets smaller
+- Nothing changes because JPEG is lossless
+- The file gets bigger each time
+tier: exam
+w: Explain one drawback of using lossy compression for a photograph the owner wants to edit later.
++ Data is permanently removed / cannot be restored {permanent* | cannot be restored | can't be restored | lost | removed | irreversible}
++ Quality/detail is reduced, so editing or re-saving degrades it further {quality | detail | degrad* | worse | artefact* | pixelat*}
+marks: 2
+model: Lossy compression permanently removes data, so the original can't be recovered and quality is reduced; each further edit and re-save degrades the image more.
+tier: exam
+
+i: Compression ratio :: Compression ratio = original size ÷ compressed size. A 10 MB file compressed to 2 MB has a ratio of 5 : 1. A bigger ratio means more compression.
+d: eq ratio = original ÷ compressed | ratio :: bigger means smaller file | original :: size before | compressed :: size after
+q: A 24 MB file is compressed to 6 MB. What is the compression ratio, written as a single number (n : 1)?
+= 4
+x: 24 ÷ 6 = 4, so 4 : 1.
+q: A file is compressed to one fifth of its size. If the original was 35 MB, what is the compressed size in MB?
+= 7
+tier: exam
+mc: Which compression result is the BEST (most compression)?
+* 20 MB reduced to 2 MB
+- 20 MB reduced to 5 MB
+- 20 MB reduced to 10 MB
+- 20 MB reduced to 18 MB
+tier: exam
+
+i: Run length encoding :: Run length encoding replaces each run of repeated data with the value and how many times it repeats: WWWWWBBB becomes 5W3B. Great for long runs; with few repeats files can get bigger.
+d: grid Run ; Encoded | WWWWW ; 5W | BBB ; 3B | WWWWWBBB ; 5W3B
+mc: Run length encoding works best on…
+* Data with long runs of the same value, like simple images with large blocks of colour
+- Random data with no repeats
+- Photographs with lots of fine detail
+- Encrypted files
+q: Encode the string AAAABBBCCD using run length encoding in the form 4A...
+= 4A3B2C1D
+= 4a3b2c1d
+
+i: Decoding run length encoding :: To decode RLE, write each value out as many times as its count: 3X2Y1Z becomes XXXYYZ. Decoding gives back exactly the original, so RLE is lossless.
+d: grid Encoded ; Decoded | 3X ; XXX | 2Y ; YY | 1Z ; Z | 3X2Y1Z ; XXXYYZ
+q: Decode the run length encoding 2A4B1C.
+= AABBBBC
+tier: core
+q: Decode 3W2K3W.
+= WWWKKWWW
+tier: exam
+
+i: RLE can make files bigger :: If data has no repeated neighbours, every value needs a count too, so the encoding doubles in size: ABC becomes 1A1B1C. RLE only helps when runs are long.
+d: flow ABC :: 3 characters | RLE | 1A1B1C :: 6 characters
+mc: ABCD is run length encoded. What is the effect?
+* The encoded data (1A1B1C1D) is larger than the original
+- The encoded data is smaller
+- The encoded data is the same size
+- RLE can't encode it
+q: How many characters long is the run length encoding of ABCDE (in the form 1A1B...)?
+= 10
+tier: exam
+w: Explain why run length encoding is unsuitable for a photograph.
++ Photographs have few long runs of identical values {few runs | no runs | little repetition | not repeat* | varied | different colour* | noise}
++ So the encoded file could be the same size or bigger {bigger | larger | no smaller | no saving | not reduce | more space}
+marks: 2
+model: A photograph has many slightly different pixel values and few long runs of identical ones, so RLE gives little or no saving and the file may even get bigger.
+tier: exam
+
+i: RLE on bitmap images :: A black and white row can be stored as run counts: 0000011100 is 5 zeros, 3 ones, 2 zeros. Large flat areas of one colour compress very well.
+d: grid Row ; RLE | 0000011100 ; 5 × 0, 3 × 1, 2 × 0 | 1111111111 ; 10 × 1
+q: A 1-bit row is 0000011100. Using counts only, starting with zeros, the runs are 5, 3 and 2. What is the run count for the 3 ones?
+= 3
+mc: A 16-pixel row is 1111111111110000. Which is its run length encoding as (count, bit) pairs?
+* (12,1)(4,0)
+- (4,1)(12,0)
+- (1,12)(0,4)
+- (16,1)
+tier: exam
+mc: Which image compresses best using run length encoding?
+* A cartoon logo with big blocks of flat colour
+- A photograph of a crowd
+- A noisy scan with speckles
+- A gradient from blue to red with smooth shading
+tier: exam
+q: A row of 64 identical white pixels is stored as one run of count and value. If the count and the value are stored in 8 bits and 1 bit respectively, how many bits does the run take?
+= 9
+tier: stretch
+x: 8 + 1 = 9 bits instead of 64 bits. Counts above 255 would need more than 8 bits, so longer runs are split.
+
+i: Dictionary coding :: Dictionary coding replaces repeated words or patterns with short references to a dictionary. The dictionary is stored with the file so it can be decoded. Both methods are lossless.
+d: grid Code ; Stands for | 1 ; the | 2 ; cat | 3 ; sat | "1 2 3" ; the cat sat
+w: Describe how dictionary coding compresses a text file.
+marks: 3
++ Repeated words/patterns are identified and stored in a dictionary {dictionary | repeat* | pattern* | common}
++ Each occurrence is replaced by a shorter reference/index/token {replac* | reference | index | number | token | code}
++ The dictionary is stored/sent with the file so it can be rebuilt (lossless) {stor* | sent | send* | included | with the file | rebuil* | lossless | decod* | decompress*}
+model: Frequently repeated words are stored once in a dictionary and each occurrence in the text is replaced with a short reference to its dictionary entry. The dictionary is stored with the compressed file so the original text can be rebuilt exactly.
+
+i: Dictionary coding worked example :: Text: to be or not to be. Dictionary: 1 = to, 2 = be, 3 = or, 4 = not. The text is stored as 1 2 3 4 1 2. Each distinct word is stored once.
+d: grid Code ; Word | 1 ; to | 2 ; be | 3 ; or | 4 ; not | 1 2 3 4 1 2 ; to be or not to be
+q: Dictionary: 1 = to, 2 = be, 3 = or, 4 = not. How many words does the coded text 1 2 3 4 1 2 contain?
+= 6
+q: Using 1 = to, 2 = be, 3 = or, 4 = not, decode 2 1 4 3.
+= be to not or
+x: Look each number up in the dictionary in order.
+q: "the cat sat on the mat" is dictionary coded, giving each different word a number. How many entries does the dictionary need?
+= 5
+tier: exam
+x: the, cat, sat, on, mat. The word "the" appears twice but is stored once.
+
+i: When dictionary coding works :: It works well on text with many repeated words or phrases. With little repetition, the dictionary takes space and the file may not shrink. Longer repeated phrases give bigger savings.
+d: vs Good | repeated words | long phrases | e.g. legal text || Poor | few repeats | dictionary overhead
+mc: Which text will gain least from dictionary coding?
+* A list of 500 completely different words
+- A poem with a repeated chorus
+- A contract repeating the same clauses
+- A script with a character name before every line
+tier: exam
+w: Explain why dictionary coding must store the dictionary with the compressed file.
++ The codes are meaningless without it {meaningless | no meaning | don't know | cannot know | can't know | unknown}
++ Needed to look up/replace codes with the original words to decompress {decompress* | decod* | replace* | look* up | rebuil* | restor*}
+marks: 2
+model: The codes only have meaning through the dictionary, so it is needed to replace each code with the original word when decompressing; without it the original can't be rebuilt.
+tier: exam
+q: Is dictionary coding lossy or lossless?
+= lossless
+x: Every code maps back to the exact original word, so no data is lost.
+
+i: Symmetric encryption :: Encryption scrambles data so it can't be understood if intercepted. Symmetric encryption uses the same key to encrypt and decrypt: fast, but the key must be shared securely.
+d: flow Message | Encrypt :: key K | Ciphertext | Decrypt :: same key K
+mc: What is the main weakness of symmetric encryption?
+* The key has to be shared securely with the recipient
+- It is too slow for large files
+- It needs two different keys
+- Data can never be decrypted
+
+i: Plaintext, ciphertext and keys :: Plaintext is the original readable data. Ciphertext is the encrypted result. A key is the value used by the algorithm to encrypt and decrypt. Security should rest on the key being secret.
+d: flow Plaintext | Encrypt :: algorithm + key | Ciphertext
+q: What name is given to data after it has been encrypted?
+= ciphertext
+= cipher text
+mc: Which is the readable data before encryption?
+* Plaintext
+- Ciphertext
+- Hash
+- Key
+q: An encryption key is 8 bits long. How many different keys are possible?
+= 256
+tier: exam
+x: 2⁸ = 256. Each extra bit doubles the number of keys, making brute force harder.
+mc: Why is a longer key more secure against a brute-force attack?
+* There are many more possible keys to try
+- The algorithm becomes secret
+- The ciphertext becomes shorter
+- The key can then be sent in plaintext
+tier: exam
+
+i: Caesar cipher :: A Caesar cipher shifts each letter a fixed number of places along the alphabet. The shift is the key. With a shift of 3, HELLO becomes KHOOR. It is symmetric and easy to break.
+d: grid Plain ; H ; E ; L ; L ; O | Cipher (shift 3) ; K ; H ; O ; O ; R
+q: Encrypt HELLO with a Caesar cipher using a shift of 3.
+= KHOOR
+q: Encrypt CAT with a Caesar cipher using a shift of 1.
+= DBU
+q: With a shift of 3, decrypt KHOOR.
+= HELLO
+x: Shift each letter back three places: K→H, H→E, O→L, O→L, R→O.
+tier: exam
+q: Encrypt XYZ with a Caesar cipher using a shift of 3 (the alphabet wraps round).
+= ABC
+tier: exam
+w: Explain why a Caesar cipher is easy to break.
++ Only 25 possible keys/shifts, so all can be tried {25 | few key* | brute force | try all | small number}
++ Letter frequencies are preserved / the most common letter reveals the shift {frequenc* | common letter* | pattern*}
+marks: 2
+model: There are only 25 possible shifts so every one can be tried (brute force), and letter frequencies are unchanged, so the most common letter reveals the shift.
+tier: stretch
+
+i: Vernam cipher (one-time pad) :: The Vernam cipher XORs each bit of the plaintext with a random key bit. The key must be truly random, as long as the message and never reused. Then it is unbreakable.
+d: grid Plaintext ; 1 ; 0 ; 1 ; 0 | Key ; 0 ; 1 ; 1 ; 0 | XOR = cipher ; 1 ; 1 ; 0 ; 0
+q: XOR the plaintext 1010 with the key 0110. Give the ciphertext.
+= 1100
+q: Ciphertext is 1100 and the key is 0110. What is the plaintext?
+= 1010
+x: XORing with the same key again undoes the encryption, so Vernam is symmetric.
+tier: exam
+mc: Which condition is NOT required for a one-time pad to be unbreakable?
+* The key is short enough to memorise
+- The key is truly random
+- The key is as long as the message
+- The key is never reused
+tier: stretch
+w: Explain why a one-time pad is difficult to use in practice.
++ The key must be as long as the message {as long | same length | long key*}
++ The key must be shared securely with the recipient / key distribution problem {share* | secure* | distribut* | exchange | send}
++ Key can only be used once so lots of keys needed {once | reuse* | many key* | new key}
+marks: 2
+model: The key has to be truly random and as long as the message, so large amounts of key material must be shared securely in advance, and each key can only be used once.
+tier: stretch
+
+i: Symmetric encryption in use :: AES is the modern standard symmetric algorithm, with 128, 192 or 256-bit keys. Symmetric encryption is fast, so it encrypts bulk data such as files, disks and the data sent over HTTPS.
+d: vs Symmetric | one shared key | fast | bulk data || Asymmetric | key pair | slower | key exchange
+q: What is the name of the modern standard symmetric encryption algorithm with 128, 192 or 256 bit keys (abbreviation)?
+= AES
+= advanced encryption standard
+mc: Why is symmetric encryption preferred for encrypting a large video file?
+* It is much faster than asymmetric encryption
+- It needs no key
+- It is the only type that can be decrypted
+- The key can be shared publicly
+tier: exam
+
+i: Asymmetric encryption :: Each user has a public key (shared) and a private key (secret). Data encrypted with someone's public key can only be decrypted with their private key, so no secret key is exchanged.
+img: asymmetric.gif
+mc: Alice wants to send Bob a message only Bob can read. Which key should she encrypt it with?
+* Bob's public key
+- Bob's private key
+- Alice's private key
+- Alice's public key
+w: Explain how asymmetric encryption avoids the key exchange problem of symmetric encryption.
+marks: 3
++ Each person has a public key and a private key {public | private}
++ The sender encrypts with the recipient's public key, which can be shared openly {public key | recipient* public | receiver* public | their public}
++ Only the recipient's private key can decrypt it, and the private key is never sent {only | private key | never sent | not shared | kept secret | secret}
+model: Each user has a public and a private key. Anyone can use the recipient's public key to encrypt a message, but only the matching private key — which is never shared — can decrypt it, so no secret key has to be exchanged.
+
+i: Public and private key rules :: A public key and private key are mathematically linked. Public key encrypts, private key decrypts. For signatures it is reversed: the private key signs and the public key verifies.
+d: grid Goal ; Use | Secret message ; Encrypt: recipient's public | Read it ; Decrypt: own private | Sign ; Sign: own private | Verify ; Verify: sender's public
+mc: Bob wants to read a message that Alice encrypted for him. Which key does Bob use to decrypt it?
+* Bob's private key
+- Bob's public key
+- Alice's public key
+- Alice's private key
+tier: exam
+mc: Alice encrypts a message with her own public key and sends it to Bob. Why can Bob not read it?
+* Only Alice's private key can decrypt it
+- Bob needs Alice's public key
+- Public key encryption can't be decrypted
+- Bob needs a shared symmetric key
+tier: stretch
+q: How many keys does each user need in asymmetric encryption?
+= 2
+= two
+= a pair
+x: One public key and one private key.
+
+i: Asymmetric strengths and weaknesses :: Asymmetric encryption needs no secret key exchange and supports digital signatures. But it is much slower than symmetric, so it is not used for bulk data.
+d: vs Strength | no shared secret | signatures || Weakness | slow | heavy computation
+mc: Which is a disadvantage of asymmetric encryption compared with symmetric?
+* It is slower and needs more computation
+- It needs a secret key to be shared
+- It can't be used over the internet
+- It can't be decrypted
+tier: exam
+
+i: Digital signatures :: Encrypting with your own private key creates a digital signature. Anyone can check it with your public key, which proves the message came from you.
+d: flow Sign with your private key | Send | Check with your public key
+
+i: Digital signatures in practice :: The sender hashes the message and encrypts the hash with their private key. The receiver decrypts it with the sender's public key and compares it with their own hash of the message.
+d: flow Hash message | Encrypt hash :: private key | Send with message | Decrypt :: public key | Compare hashes
+mc: A digital signature is checked by decrypting it with the…
+* sender's public key
+- sender's private key
+- receiver's private key
+- receiver's public key
+tier: exam
+w: State two things a digital signature proves about a message.
++ It came from the claimed sender (authenticity) {sender | author* | origin* | came from | identity}
++ It has not been altered (integrity) {integrity | altered | changed | modif* | tamper*}
++ The sender can't deny sending it (non-repudiation) {non-repudiation | deny | repudiat*}
+marks: 2
+model: It proves the message really came from the sender (authenticity) and that it has not been altered since it was signed (integrity). It also stops the sender denying it (non-repudiation).
+tier: exam
+q: If one character of a signed message is changed in transit, will the receiver's hash match the decrypted signature (yes or no)?
+= no
+x: A different message gives a different hash, so verification fails and the change is detected.
+tier: stretch
+
+i: Digital certificates :: A digital certificate links a public key to an identity (such as a website). It is issued and signed by a trusted certificate authority (CA), so users can trust the public key is genuine.
+d: flow Website public key | Certificate authority signs | Certificate :: key + identity | Browser trusts it
+q: What does CA stand for in the context of digital certificates?
+= certificate authority
+= certification authority
+mc: Why is a digital certificate needed with public key encryption?
+* To prove a public key really belongs to the claimed owner
+- To make the private key public
+- To compress the message
+- To make encryption faster
+tier: exam
+w: Describe what a digital certificate contains and who issues it.
++ The owner's identity/name {identity | name | owner | domain | website}
++ The owner's public key {public key}
++ Digitally signed by a certificate authority {certificate authority | ca | trusted third party | signed}
+marks: 3
+model: It contains the identity of the owner (such as a website) and their public key, and is digitally signed by a trusted certificate authority to prove the key is genuine.
+tier: exam
+
+i: HTTPS and key exchange :: HTTPS uses asymmetric encryption to agree a shared session key securely, then uses fast symmetric encryption with that key for the rest of the connection. The server's certificate proves its identity.
+d: flow Certificate checked | Asymmetric: share session key | Symmetric: encrypt data
+w: Explain why HTTPS uses both asymmetric and symmetric encryption.
++ Asymmetric is used to share/exchange the session key securely {asymmetric | public key | exchange | share* | session key}
++ Symmetric is much faster so is used for the bulk data {symmetric | faster | quick* | bulk | large | data}
+marks: 2
+model: Asymmetric encryption is used at the start to exchange a secret session key securely, and then faster symmetric encryption with that key encrypts the bulk of the data.
+tier: exam
+mc: In an HTTPS connection, what is encrypted with the server's public key at the start?
+* The session key that both sides will use
+- The whole web page
+- The user's password only
+- The server's certificate
+tier: stretch
+
+i: Hashing :: A hash function turns data into a fixed-size value. It's one-way: you can't get the original data back from the hash.
+d: flow Data :: any length | Hash function | Hash :: fixed size
+
+i: Properties of a good hash function :: A hash function is deterministic (same input, same hash), produces a fixed-size output, is quick to compute, spreads values evenly, and is one-way. A tiny input change gives a completely different hash.
+d: list Same input, same hash | Fixed-size output | One-way | Fast to compute | Few collisions
+mc: Which is a property of a hash function?
+* The same input always gives the same hash
+- The hash can be reversed using the key
+- The hash is as long as the input
+- Different inputs must always give different hashes
+tier: exam
+q: A hash function gives a 256-bit output. Is the output length different for a one-word and a one-gigabyte input (yes or no)?
+= no
+x: The output is always the fixed size, 256 bits.
+q: Name two common hash algorithms (give one, e.g. begins with M or S).
+= MD5
+= SHA-256
+= SHA256
+= SHA-1
+= SHA1
+= SHA
+tier: stretch
+
+i: Hash collisions :: A collision is when two different inputs give the same hash. Because many inputs map to fewer possible outputs, collisions are possible, so good hash functions make them rare and hard to find.
+d: flow Input A | Hash function | Same hash | Input B
+mc: What is a hash collision?
+* Two different inputs producing the same hash value
+- The same input producing different hashes
+- A hash being reversed
+- A hash being too long
+w: Explain why hash collisions must be possible.
++ There are more possible inputs than possible hash values {more input* | infinite | any length | unlimited | many}
++ So some different inputs must map to the same hash {same hash | share* | map* | collision | pigeonhole}
+marks: 2
+model: Inputs can be any length so there are far more possible inputs than possible fixed-size hash values, so some different inputs must give the same hash.
+tier: stretch
+
+i: Hashing is not encryption :: Encryption is reversible with the key. Hashing is one-way and has no key to reverse it. Use encryption to keep data secret then read it later; use hashing to check or index data.
+d: vs Encryption | reversible | needs a key | keeps data secret || Hashing | one-way | fixed size | checks or indexes
+mc: Which statement is correct?
+* A hash cannot be turned back into the original data
+- A hash can be decrypted with the private key
+- Encryption always gives a fixed-size output
+- Hashing needs a shared key
+tier: exam
+w: Give two differences between hashing and encryption.
++ Encryption can be reversed (decrypted) but hashing is one-way {reversib* | one-way | one way | decrypt* | cannot be reversed}
++ Hash output is fixed size, encrypted data is about the same size as the input {fixed | same size | length | size}
++ Encryption uses a key, hashing does not {key}
+marks: 2
+model: Encryption can be reversed with a key to recover the original data, whereas hashing is one-way. A hash is a fixed size whatever the input, while ciphertext is about as long as the plaintext.
+tier: exam
+
+i: Hashing passwords :: Passwords are stored as hashes. At login the entered password is hashed and compared with the stored hash, so a stolen database doesn't reveal passwords.
+d: flow Typed password | Hash it | Compare with stored hash | Match? Log in
+mc: Why are passwords stored as hashes rather than encrypted?
+* Hashing is one-way, so the passwords can't be recovered even if the database is stolen
+- Hashes take up more space, which is more secure
+- Hashing can be reversed with the right key
+- Hashes never produce the same output twice
+w: Describe how hashing is used to check a password when a user logs in.
++ The stored value is a hash of the password, not the password itself {stored hash | hash is stored | hash stored | store* the hash | hashed password | hash of}
++ The entered password is hashed (with the same function) {entered | input* | typed | user* password}
++ The two hashes are compared; if they match, access is given {compar* | match*}
+model: Only the hash of each password is stored. When the user logs in, the password they type is hashed with the same function and compared with the stored hash; if they match, the password was correct.
+
+i: Salting passwords :: A salt is a random value added to a password before hashing and stored with the hash. Two users with the same password get different hashes, and precomputed hash tables (rainbow tables) no longer work.
+d: flow Password + random salt | Hash | Store salt and hash
+mc: What is the purpose of adding a salt to a password before hashing?
+* So identical passwords produce different hashes and precomputed tables fail
+- To make the hash reversible
+- To encrypt the password
+- To shorten the hash
+tier: stretch
+q: Two users have the same password. Without salting, will their stored hashes be the same (yes or no)?
+= yes
+x: Hashing is deterministic, so the same password gives the same hash. A unique salt avoids this.
+tier: stretch
+
+i: Other uses of hashing :: Hash tables use the hash as the location of data, for fast lookup. Comparing hashes of a file before and after transfer checks its integrity. Hashes are also used in digital signatures.
+d: term Hashing | Passwords | Hash tables | Integrity checks | Digital signatures
+mc: Which is NOT a use of hashing?
+* Compressing a file so it can be decompressed later
+- Storing passwords
+- Finding where to store data in a hash table
+- Checking a downloaded file hasn't been changed
+
+i: Hash tables :: A hash table stores each item at a position given by hashing its key, such as key mod table size. Lookup is then fast, usually without searching. Two keys with the same position collide.
+d: grid Key ; key mod 7 ; Position | 23 ; 23 mod 7 ; 2 | 30 ; 30 mod 7 ; 2 (collision) | 10 ; 10 mod 7 ; 3
+q: A hash table has 7 positions (0 to 6) and uses key mod 7. At which position is the key 23 stored?
+= 2
+x: 23 ÷ 7 = 3 remainder 2.
+q: Using key mod 7, which position is used for the key 40?
+= 5
+tier: exam
+mc: In a hash table using key mod 10, which pair of keys collide?
+* 14 and 34
+- 14 and 41
+- 25 and 26
+- 13 and 31
+tier: exam
+
+i: Hashing to check integrity :: A published hash (checksum) of a file lets a user hash their downloaded copy and compare. If the hashes differ, the file was changed or corrupted. Matching hashes show it is almost certainly identical.
+d: flow Download file | Hash it | Compare with published hash | Match = unchanged
+w: Describe how hashing can be used to check that a downloaded file has not been altered.
++ The publisher provides a hash of the original file {publish* | provide* | original hash | supplied}
++ The user hashes the downloaded file {hash* the | download*}
++ If the two hashes match, the file is unchanged {match* | same | identical | compar*}
+marks: 3
+model: The publisher provides a hash of the original file. After downloading, the user hashes their copy and compares it with the published hash. If they match, the file has not been altered.
+tier: exam
+
+== 1.3.2 Databases
+>> Relational databases, keys, ERDs, normalisation, indexing, SQL, referential integrity, transactions
+
+i: Flat file databases :: A flat file database stores everything in one table. Data gets repeated (redundancy), which leads to inconsistency.
+d: grid Order ; Customer ; Address | 1 ; Ali ; 4 High St | 2 ; Ali ; 4 High St | 3 ; Ali ; 4 Hihg St
+mc: What is the main problem with a flat file database?
+* Data is repeated (redundancy), which can cause inconsistencies
+- It can't store text
+- It needs SQL to be used
+- It must have foreign keys
+
+i: Relational databases :: A relational database stores data in several linked tables, each about one entity, joined by keys. This reduces redundancy, keeps data consistent and makes updates easier.
+d: flow Customer table | linked by CustomerID | Order table
+
+i: Primary and composite keys :: A primary key uniquely identifies each record in a table. A composite key is a primary key made of two or more fields.
+d: grid StudentID ; CourseID ; Grade | 101 ; C5 ; A | 101 ; C7 ; B | 102 ; C5 ; C
+
+i: Foreign and secondary keys :: A foreign key is a field that is the primary key of another table, linking the two. A secondary key is an indexed field, not the primary key, used to search quickly (e.g. surname).
+d: vs Foreign key | another table's primary key | links tables || Secondary key | indexed field | fast searching
+mc: A field in one table that is the primary key of another table is a…
+* Foreign key
+- Secondary key
+- Composite key
+- Candidate key
+mc: A field used to index and quickly search a table, other than the primary key, is a…
+* Secondary key
+- Foreign key
+- Composite key
+- Primary key
+
+i: Entities and relationships :: An entity is a thing data is stored about (Student, Course); each becomes a table. ER diagrams show relationships: one-to-one, one-to-many (crow's foot at the "many" end) and many-to-many.
+d: flow Customer | one-to-many | Order
+
+i: Many-to-many relationships :: A many-to-many relationship can't be built directly. It's resolved with a link table, e.g. Enrolment between Student and Course.
+d: flow Student | Enrolment :: link table | Course
+mc: Students take many courses and each course has many students. How is this implemented in a relational database?
+* With a link table containing foreign keys to both tables
+- By storing a list of courses in one field of the student table
+- With a one-to-one relationship
+- By merging both tables into one
+
+i: First normal form :: Normalisation organises data to reduce redundancy. 1NF: no repeating attributes or groups, every field holds one atomic value, and each record is unique (has a primary key).
+d: grid Not 1NF ; 1NF | Ali: Maths, Physics ; Ali: Maths | ; Ali: Physics
+mc: A table where a field holds several values, e.g. "Maths, Physics", is not in…
+* First normal form
+- Second normal form
+- Third normal form only
+- Any form — this is allowed
+
+i: Second normal form :: 2NF: in 1NF with no partial dependencies. Every non-key field depends on the whole primary key, which only matters with composite keys.
+d: flow StudentID + CourseID :: composite key | StudentName :: needs only StudentID | Not 2NF
+mc: A table has a composite key (StudentID, CourseID) and a field StudentName that depends only on StudentID. Which normal form does it break?
+* 2NF (partial dependency)
+- 1NF
+- 3NF only
+- None
+
+i: Third normal form :: 3NF: in 2NF with no transitive dependencies. Every non-key field depends only on the key: "the key, the whole key and nothing but the key".
+d: list The key :: 1NF | The whole key :: 2NF | Nothing but the key :: 3NF
+w: State what is required for a table to be in third normal form.
++ It must be in second normal form {2nf | second normal}
++ No transitive / non-key dependencies — every non-key attribute depends only on the primary key {transitive | non-key | non key | only on the key | only on the primary key | nothing but the key | depend*}
+model: The table must already be in 2NF, and there must be no transitive dependencies: every non-key field depends only on the primary key and not on another non-key field.
+
+i: Indexing :: An index stores the values of a key field with where each record is, so records are found fast without searching the whole table. It speeds up searches but slows inserts and updates.
+d: vs Index helps | fast searching | like a book's index || Index costs | extra space | slower inserts and updates
+mc: What is a drawback of adding more indexes to a table?
+* Inserting and updating records becomes slower and more storage is used
+- Searching becomes slower
+- Primary keys can no longer be used
+- Records can no longer be sorted
+
+i: Capturing data :: Data is captured with forms (paper or online), OCR (reading printed text), OMR (reading marks, e.g. multiple-choice sheets), sensors and barcodes.
+d: term Capturing data | Forms | OCR | OMR | Sensors | Barcodes
+mc: Multiple-choice exam answer sheets marked by shading boxes are read using…
+* OMR
+- OCR
+- RFID
+- EDI
+
+i: Managing and exchanging data :: Data is selected and managed with SQL or query-by-example. It's exchanged between systems in agreed formats such as CSV, XML and JSON, or by EDI between organisations.
+d: tree Exchange formats | CSV :: values, commas | XML :: tags | JSON :: key: value | EDI :: between companies
+mc: Which format is commonly used to exchange data between systems as plain text with values separated by commas?
+* CSV
+- SQL
+- HTML
+- EDI
+
+i: SELECT :: SELECT fields FROM table WHERE condition. For example: SELECT Name, Age FROM Student WHERE Age > 16. SELECT * selects every field.
+d: code SELECT Name, Age\nFROM Student\nWHERE Age > 16\n  AND Form = '12B'
+
+i: LIKE and JOIN :: LIKE matches patterns: % means any characters, so WHERE Name LIKE 'J%' finds names starting with J. JOIN combines tables: FROM Student JOIN Class ON Student.ClassID = Class.ClassID.
+d: code SELECT Name, Room\nFROM Student\nJOIN Class\n  ON Student.ClassID = Class.ClassID\nWHERE Name LIKE 'J%'
+mc: Which condition finds every name beginning with "Sa"?
+* WHERE Name LIKE 'Sa%'
+- WHERE Name = 'Sa%'
+- WHERE Name LIKE '%Sa'
+- WHERE Name LIKE 'Sa'
+
+i: INSERT, DELETE and DROP :: INSERT INTO table (fields) VALUES (…) adds a record. DELETE FROM table WHERE … removes records. DROP TABLE removes a whole table.
+d: grid Command ; Does | INSERT INTO ; adds a record | DELETE FROM ; removes records | DROP TABLE ; removes the table
+mc: Which SQL statement removes an entire table, including its structure?
+* DROP TABLE
+- DELETE FROM
+- REMOVE TABLE
+- SELECT *
+q: Complete the SQL to add a record: ____ INTO Student (ID, Name) VALUES (7, 'Ali')
+= INSERT
+mc: What does DELETE FROM Orders WHERE Paid = 'No' do?
+* Removes every record in Orders where Paid is No
+- Removes the Paid field from Orders
+- Deletes the whole Orders table
+- Removes only the first unpaid order
+
+i: Referential integrity :: Referential integrity means every foreign key must match an existing primary key. The database stops you deleting a customer who still has orders, or cascades the delete.
+d: flow Order :: CustomerID 7 | must match | Customer 7 :: must exist
+mc: Deleting a customer while their orders still reference them would break…
+* Referential integrity
+- Normalisation
+- Atomicity
+- Indexing
+
+i: Atomicity and consistency :: A transaction is one logical operation, like a money transfer. Atomicity: all of it happens or none does. Consistency: it moves the database from one valid state to another.
+d: list Atomicity :: all or nothing | Consistency :: valid state to valid state | Isolation | Durability
+mc: A bank transfer debits one account but the system crashes before crediting the other. Which ACID property should prevent this?
+* Atomicity
+- Consistency
+- Isolation
+- Durability
+
+i: Isolation and durability :: Isolation: concurrent transactions don't interfere; the result is as if they ran one after another. Durability: once committed, changes survive even a power cut.
+d: list Atomicity | Consistency | Isolation :: no interference | Durability :: survives a power cut
+mc: Which property ensures committed changes aren't lost in a power cut?
+* Durability
+- Atomicity
+- Isolation
+- Consistency
+
+i: Record locking :: Record locking stops two users changing the same record at once, avoiding lost updates. But two transactions can each wait forever for the other's record: deadlock.
+d: flow User A locks record | User B must wait | A saves and unlocks | B goes next
+w: Explain how record locking prevents problems when two users update the same record.
++ When one user accesses a record it is locked so others can't edit/access it {lock*}
++ The lock is released when they finish, then the other user can use the updated record {releas* | unlock* | finished | finish* | then}
++ Prevents one update overwriting/losing the other {overwrit* | lost | lose | inconsisten* | both}
+marks: 2
+model: When the first user opens the record it is locked, so the second user can't change it until the first finishes and the lock is released. This stops one update overwriting the other.
+q: What is the name for a situation where two transactions each wait forever for a record the other has locked?
+= deadlock
+
+i: Redundancy :: Redundancy keeps copies of data on separate systems, so the data is still available if one system fails.
+d: tree Data | Copy on server 1 | Copy on server 2 | Copy on server 3
+
+== 1.3.3 Networks
+>> Protocols and standards, TCP/IP stack, DNS, layering, LANs/WANs, switching, security, hardware, client-server/P2P
+
+i: Protocols and standards :: A protocol is a set of rules for communicating: data format, error checking, how to start and end. Standards (Wi-Fi, Ethernet, HTML) let products from different manufacturers work together.
+d: vs Protocol | rules for communicating | e.g. TCP, HTTP || Standard | agreed specification | e.g. Wi-Fi, HTML
+mc: Why are standards important in networking?
+* They allow equipment from different manufacturers to work together
+- They make networks faster
+- They encrypt all data
+- They remove the need for protocols
+
+i: The TCP/IP stack :: TCP/IP has four layers: application, transport, internet, link. Each layer adds its own header; the receiver works back up the layers.
+img: tcpip.gif
+mc: Which lists the TCP/IP layers from top to bottom?
+* Application, transport, internet, link
+- Transport, application, link, internet
+- Application, internet, transport, link
+- Link, internet, transport, application
+
+i: Application and transport layers :: Application: network services for apps, with protocols like HTTP, FTP and SMTP. Transport: TCP splits data into numbered packets, adds port numbers and re-sends lost packets.
+d: stack Application :: HTTP, FTP, SMTP | Transport :: TCP: packets, ports | Internet | Link
+mc: Which TCP/IP layer splits data into packets, numbers them and adds port numbers?
+* Transport
+- Application
+- Internet
+- Link
+
+i: Internet and link layers :: Internet (network) layer: IP adds source and destination IP addresses and routes packets. Link layer: sends data over the physical network, adding MAC addresses.
+d: stack Application | Transport | Internet :: IP addresses, routing | Link :: MAC addresses
+mc: Which layer adds IP addresses and routes packets?
+* Internet (network)
+- Transport
+- Application
+- Link
+
+i: Protocol layering :: Networking is split into layers, each with its own job, talking only to the layers above and below. Layers can be changed independently, problems are easier to isolate, and products for one layer work with others.
+d: list Change one layer alone | Easier to find faults | Easier to understand | Products work together
+w: Give two advantages of designing network protocols in layers.
++ Each layer can be changed/developed independently without affecting others {independent* | without affecting | changed | modif* | separate*}
++ Easier to understand/debug/isolate problems {easier | debug* | isolat* | understand* | simpler | manage*}
++ Different manufacturers can build products for one layer / interoperability {manufacturer* | compatib* | interoperab* | standard*}
+marks: 2
+model: Each layer can be developed or replaced independently without affecting the others, and splitting the problem into layers makes it easier to understand and to isolate faults.
+
+i: DNS :: The Domain Name System translates domain names (e.g. ocr.org.uk) into IP addresses.
+d: flow ocr.org.uk | DNS | IP address
+mc: What does DNS do?
+* Converts domain names into IP addresses
+- Converts IP addresses into MAC addresses
+- Encrypts web pages
+- Splits data into packets
+
+i: How DNS finds an address :: The browser asks a DNS resolver. If it doesn't know, the request goes up a hierarchy: root, then top-level domain, then authoritative server. The IP comes back and is cached.
+d: flow Resolver | Root server | .uk server | Authoritative server | IP back to browser
+w: Describe what happens when a user types a web address into a browser, up to the browser getting the IP address.
+marks: 3
++ The browser sends the domain name to a DNS server/resolver {dns | domain name server | resolver}
++ The DNS server looks up the domain name to find the matching IP address {look* up | lookup | search* | find* | match*}
++ If it doesn't have it, the request is passed to another/higher DNS server {another | other | higher | next | pass* | forward* | root}
++ The IP address is returned to the browser (which then requests the page) {return* | sent back | send* back | reply | browser}
+model: The browser sends the domain name to a DNS resolver, which looks it up to find the matching IP address. If it doesn't have it, it passes the request up to other DNS servers until it's found. The IP address is sent back to the browser, which can then contact the web server.
+
+i: LANs and WANs :: A LAN covers a small area such as one site, using hardware the organisation owns. A WAN covers a large area, connecting LANs, often over leased telecoms lines. The internet is the largest WAN.
+d: vs LAN | small area | own hardware || WAN | large area | leased lines
+mc: What usually distinguishes a WAN from a LAN?
+* A WAN covers a large area and often uses infrastructure owned by others
+- A WAN uses no cables
+- A LAN can't connect to the internet
+- A WAN only connects two computers
+
+i: Packet switching :: Data is split into packets, each with a header (source, destination, packet number). Packets travel independently by any route and are reassembled in order. Efficient and robust, but they may arrive out of order.
+d: flow Split into packets | Different routes | Reassemble in order
+mc: In packet switching, packets from the same message…
+* May take different routes and are reassembled at the destination
+- Always take the same route in order
+- Need a dedicated line set up first
+- Are never numbered
+
+i: Circuit switching :: Circuit switching sets up a dedicated path for the whole communication, like a phone call. Data arrives in order with no delays, but nobody else can use the line, even when it's idle.
+d: vs Packet switching | any route | line shared | can arrive out of order || Circuit switching | one dedicated path | line reserved | arrives in order
+w: Give one advantage of packet switching over circuit switching.
++ More efficient use of network / lines shared, no dedicated line needed {efficien* | share* | dedicated | not tied | others can use}
++ If a route fails, packets can be re-routed / more robust {reroute* | re-route* | another route | different route* | robust | reliab* | fail*}
+marks: 1
+model: The network is used more efficiently because lines are shared rather than tied up by one connection, and packets can be re-routed if part of the network fails.
+
+i: Network threats :: Threats include hacking (unauthorised access), malware (viruses, worms, trojans, ransomware), phishing, denial of service attacks and interception of data.
+d: term Threats | Hacking | Malware | Phishing | Denial of service | Interception
+
+i: Firewalls :: A firewall inspects incoming and outgoing packets and blocks those that break set rules, e.g. by IP address or port. It separates a trusted network from the internet.
+d: flow Internet | Firewall :: checks IP and port rules | Trusted network
+mc: Which device or software filters packets based on rules about IP addresses and ports?
+* Firewall
+- Proxy server
+- Router only
+- DNS server
+
+i: Proxy servers and encryption :: A proxy server makes requests for users: it hides their IP addresses, filters content and caches pages. Encryption means intercepted data can't be understood.
+d: flow User | Proxy :: hides IP, filters, caches | Internet
+w: Describe two functions of a proxy server.
++ Makes requests on the user's behalf / hides the user's IP address (anonymity) {behalf | hide* | hidden | anonym* | ip address | intermediary | between}
++ Filters/blocks content or websites {filter* | block* | restrict*}
++ Caches frequently requested pages to speed up access {cach* | stor* pages | faster | speed}
+marks: 2
+model: A proxy server makes web requests on behalf of users, hiding their IP addresses from outside; it can filter or block unsuitable sites, and cache frequently visited pages so they load faster.
+
+i: NICs, switches and routers :: A NIC connects a device to a network and has a unique MAC address. A switch sends data only to the addressed device on a LAN. A router forwards packets between networks using IP addresses.
+d: grid Device ; Job ; Uses | NIC ; connects a device ; MAC address | Switch ; within a LAN ; MAC addresses | Router ; between networks ; IP addresses
+mc: Which device forwards packets between different networks using IP addresses?
+* Router
+- Switch
+- NIC
+- Wireless access point
+mc: Which device sends data only to the intended device on a LAN, using its MAC address?
+* Switch
+- Router
+- Modem
+- Hub with broadcasting
+
+i: WAPs, modems and cables :: A wireless access point lets wireless devices join a wired network. A modem converts between digital and analogue signals for phone lines. Copper, fibre optic or wireless links carry the data.
+d: term Network hardware | WAP :: wireless in | Modem :: digital ↔ analogue | Copper cable | Fibre optic
+
+i: Client-server networks :: Clients request services (files, web pages, logins) from a central server. Easy to manage, back up and secure, but the server is costly and a single point of failure.
+d: tree Server | Client | Client | Client
+mc: Which is an advantage of a client-server network?
+* Security and backups can be managed centrally
+- No single point of failure
+- No server is needed so it's cheaper
+- Every computer is equal
+
+i: Peer-to-peer networks :: In peer-to-peer, all computers are equal and share resources directly. It's cheap with no single point of failure, but harder to manage and secure. Used for file sharing.
+d: cycle Peer | Peer | Peer | Peer
+w: Give one advantage and one disadvantage of peer-to-peer networks.
++ Advantage: cheap (no server) / no single point of failure / easy to set up {cheap* | no server | cost | single point | easy to set up | simple | resilien*}
++ Disadvantage: harder to manage / secure / back up, or slower {manage* | secur* | backup | back up | virus* | slow* | performance | organis*}
+model: It's cheap and easy to set up because no server is needed (and there's no single point of failure), but it's harder to manage security and backups because resources are spread across all the peers.
+
+== 1.3.4 Web technologies
+>> HTML, CSS, JavaScript, search engine indexing, PageRank, server/client-side processing
+
+i: HTML page structure :: HTML structures pages with tags: <html>, <head>, <title>, <body>, headings <h1>–<h3>, paragraphs <p>, and <div> for sections.
+d: code <html>\n  <head><title>Hi</title></head>\n  <body>\n    <h1>Heading</h1>\n    <p>Paragraph</p>\n  </body>\n</html>
+
+i: HTML lists, images and links :: <ul> makes a bulleted list and <ol> a numbered one, each with <li> items. <img src="…" alt="…"> shows an image; alt gives alternative text. <a href="…"> makes a link.
+d: grid Tag ; Makes | <ul> ; bulleted list | <ol> ; numbered list | <img alt="…"> ; image + text | <a href="…"> ; link
+mc: Which tag makes a hyperlink?
+* <a href="page.html">
+- <link href="page.html">
+- <href a="page.html">
+- <url>
+mc: Which attribute gives alternative text for an image?
+* alt
+- src
+- title
+- href
+mc: Which tag creates a numbered list?
+* <ol>
+- <ul>
+- <li>
+- <nl>
+
+i: HTML forms and scripts :: <form> holds inputs such as <input type="text" name="…"> and <input type="submit">. <link> attaches a CSS file and <script> adds JavaScript.
+d: code <form>\n  <input type="text" name="user">\n  <input type="submit">\n</form>\n<link href="style.css" rel="stylesheet">\n<script src="app.js"></script>
+
+i: CSS selectors :: CSS styles HTML, inline (style="color:blue;") or in a style sheet. h1{…} styles all h1s, .infoBox{…} styles class="infoBox" (many elements), and #menu{…} styles id="menu" (one element).
+d: grid Selector ; Styles | h1 ; every h1 | .infoBox ; class="infoBox" | #menu ; id="menu"
+mc: In CSS, which selector styles the element with id="menu"?
+* #menu
+- .menu
+- menu
+- *menu
+
+i: CSS properties :: Properties to know: background-color, border-color, border-style, border-width, color (named or hex like #A2441B), font-family, font-size, height and width.
+d: code #menu {\n  background-color: #A2441B;\n  border-style: solid;\n  font-family: Arial;\n  font-size: 20px;\n  width: 200px;\n}
+
+i: External style sheets :: An external style sheet styles a whole site from one file, so pages look consistent and a change only needs making once.
+d: tree style.css | Home page | About page | Contact page
+w: Give two advantages of using an external CSS file rather than inline styles.
++ One file styles every page so the site is consistent {consisten* | every page | all pages | whole site | same style | many pages}
++ Changes only need to be made once / easier to maintain {once | one place | one file | easier | maintain* | quick* | update*}
++ Smaller HTML files / can be cached {smaller | cach* | less code}
+marks: 2
+model: A single style sheet can style every page, so the site looks consistent, and a change only has to be made in one place rather than on every element of every page.
+
+i: JavaScript :: JavaScript runs in the browser to make pages interactive, e.g. validating form input before it's sent. It uses variables, if statements, loops and functions.
+d: flow User types | JavaScript checks it | Feedback straight away
+
+i: JavaScript output :: Change an element: document.getElementById("example").innerHTML = "Hello". Write to the page: document.write("…"). Show a pop-up: alert("…").
+d: code x = document.getElementById("example")\nx.innerHTML = "Hello World"\ndocument.write("Hi")\nalert("Done")
+mc: Which JavaScript line changes the text inside the element with id "result"?
+* document.getElementById("result").innerHTML = "Done";
+- document.write("result") = "Done";
+- alert("result", "Done");
+- result.style = "Done";
+
+i: Search engine indexing :: Crawlers (spiders) follow links from page to page, recording what each page contains. This goes into a huge index, which is searched when you enter a query.
+d: flow Crawler follows links | Records page content | Index | Your search
+mc: What do web crawlers do?
+* Follow links between pages, collecting information to build the search index
+- Rank pages by how many adverts they show
+- Block unsafe websites
+- Translate domain names into IP addresses
+
+i: PageRank :: PageRank ranks a page by how many pages link to it and how important those pages are. A link from an important page counts for more.
+d: tree Page A | Linked from :: important page | Linked from :: another page | Linked from :: another page
+mc: Which page is likely to have the highest PageRank?
+* One linked to by many important pages
+- One that links to many other pages
+- The newest page
+- One with the most keywords
+w: Explain how a page's PageRank is affected by the pages that link to it.
++ More incoming links increase PageRank {more link* | number of link* | incoming | inbound | linking}
++ Links from pages with a high PageRank count for more {high pagerank | important | high rank* | higher rank* | quality}
++ A linking page's PageRank is shared between all its outgoing links, so links from pages with many links count for less {shared | divided | split | outgoing | out-going | number of outbound | many links}
+marks: 2
+model: The more pages that link to a page, the higher its PageRank. Links from important (high-PageRank) pages count for more, but each linking page's PageRank is divided among all its outgoing links.
+
+i: The PageRank formula :: PR(A) = (1 − d) + d × (PR(T1)/C(T1) + … + PR(Tn)/C(Tn)). T1…Tn link to A, C(T) is T's number of outgoing links, and d is the damping factor, usually 0.85.
+d: eq PR(A) = (1−d) + d × Σ PR(T)/C(T) | T :: a page linking to A | C(T) :: number of links out of T | d :: damping factor, 0.85
+q: In PageRank, what value is usually used for the damping factor d?
+= 0.85
+
+i: Client-side processing :: Client-side processing (e.g. JavaScript) runs on the user's device: quick feedback and less load on the server. But the code is visible and can be changed or disabled.
+d: vs Client-side | user's device | quick feedback | can be bypassed || Server-side | web server | databases, security | can't be bypassed
+w: Give two reasons for carrying out validation with client-side processing.
++ Instant feedback to the user / no need to wait for the server {instant | immediate | quick* | faster | feedback | wait*}
++ Reduces load on the server / reduces network traffic {load | traffic | bandwidth | less data | fewer request* | server*}
+marks: 2
+model: The user gets instant feedback without waiting for the page to be sent to the server, and invalid data isn't sent, reducing the load on the server and the amount of network traffic.
+
+i: Server-side processing :: Server-side processing (e.g. PHP) runs on the web server: needed for databases and secure tasks, as the code is hidden. So validate on the client for speed and again on the server for security.
+d: flow Browser checks form :: quick | Server checks again :: secure | Saved to database
+mc: Why should data validated by JavaScript also be checked on the server?
+* Client-side code can be disabled or changed by the user
+- JavaScript can't check text
+- The server can't receive form data otherwise
+- It makes the page load faster

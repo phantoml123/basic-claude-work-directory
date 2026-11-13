@@ -1,0 +1,303 @@
+@subject Physics A (H556)
+@id h556
+
+== 6.1 Capacitors
+>> Capacitance, charging and discharging, series and parallel, energy stored, uses, time constant, exponential decay
+
+i: Capacitance :: A capacitor stores charge on two conducting plates separated by an insulator (dielectric). Capacitance C = Q/V, the charge stored per volt, in farads (1 F = 1 C V⁻¹).
+d: eq C = Q / V | C :: capacitance (F) | Q :: charge stored (C) | V :: p.d. across it (V)
+q: A 470 μF capacitor is charged to 12 V. How much charge does it store (in C)?
+= 5.64e-3
+= 0.00564
+tol: 1%
+calc
+
+i: Charging and discharging :: Charging, the supply pushes electrons onto one plate and pulls them off the other: equal and opposite charges, with no charge crossing the gap. Discharging, electrons flow back round the circuit.
+d: flow Supply pushes electrons | One plate −, other plate + | No charge crosses the gap
+w: Describe what happens to the electrons when a capacitor is charged by a battery.
+marks: 3
++ Electrons flow from the negative terminal onto one plate, which becomes negative {onto one plate | negative plate | to one plate | negative terminal}
++ Electrons are removed from the other plate (to the positive terminal), leaving it positive {removed | positive plate | other plate | leave* | positive terminal}
++ The plates gain equal and opposite charges; no electrons cross the insulating gap/dielectric {equal | opposite | gap | dielectric | insulator | don't cross | do not cross}
+model: Electrons flow from the battery's negative terminal onto one plate, making it negative, while electrons are pulled off the other plate towards the positive terminal, leaving it positively charged. The plates end up with equal and opposite charges; no electrons cross the insulating gap.
+
+i: Capacitors in parallel :: In parallel, C = C₁ + C₂ + …. Each has the same p.d., and the charges add.
+d: vs Parallel | C = C₁ + C₂ | same p.d. | charges add || Series | 1/C = 1/C₁ + 1/C₂ | same charge | p.d.s add
+q: What is the total capacitance of 100 μF and 50 μF in parallel (in μF)?
+= 150
+
+i: Capacitors in series :: In series, 1/C = 1/C₁ + 1/C₂ + …. Each has the same charge, the p.d.s add, and the total is less than the smallest. No steady current flows through a charged capacitor.
+d: eq 1/C = 1/C₁ + 1/C₂ | C :: total capacitance | C₁, C₂ :: each capacitor
+q: What is the total capacitance of 100 μF and 50 μF in series (in μF, 3 s.f.)?
+= 33.3
+tol: 1%
+calc
+mc: Capacitors connected in series all have the same…
+* Charge
+- P.d.
+- Capacitance
+- Energy
+
+i: Energy stored :: The energy stored is the area under a graph of p.d. against charge: W = ½QV = ½Q²/C = ½CV². It's ½QV, not QV, because the p.d. rises from zero as charge builds up.
+d: graph 2*x :: V against Q, area = energy @ 0 3 0 7 @ Q @ V
+q: How much energy is stored in a 2200 μF capacitor charged to 9.0 V (in J, 2 s.f.)?
+= 0.089
+tol: 2%
+calc
+mc: The p.d. across a capacitor is doubled. The energy stored becomes…
+* Four times as much
+- Twice as much
+- The same
+- Half as much
+w: Explain why the energy stored by a capacitor is ½QV and not QV.
++ The p.d. increases from zero as the capacitor charges (it isn't constant) {zero | increase* | not constant | rises}
++ So the energy is the area under the V–Q graph, a triangle: ½QV {area | triangle | average | ½}
+marks: 2
+model: As charge is added the p.d. rises from zero to V, so the average p.d. is ½V. The energy is the area under the p.d.–charge graph, which is a triangle: ½QV.
+
+i: Uses of capacitors :: Capacitors store energy for a quick release: camera flashes and defibrillators. They also give back-up power for memory and smooth power supplies.
+d: term Capacitor uses | Camera flash | Defibrillator | Back-up power | Smoothing
+
+i: Discharging through a resistor :: Discharging, the current, charge and p.d. all decay exponentially: x = x₀e^(−t/CR). The time constant τ = CR is the time to fall to 1/e, about 37%.
+img: capacitor_discharge.gif
+q: What is the time constant of a 220 μF capacitor discharging through a 10 kΩ resistor (in s)?
+= 2.2
+calc
+mc: After one time constant, a discharging capacitor's charge has fallen to about…
+* 37% of its starting value
+- 50% of its starting value
+- 63% of its starting value
+- 0
+
+i: Charging through a resistor :: Charging, the p.d. and charge rise as V = V₀(1 − e^(−t/CR)), while the current decays as I = I₀e^(−t/CR). Investigate with meters and a stopwatch, or a data-logger.
+d: graph 1 - exp(-x) :: V charging ; exp(-x) :: I charging @ 0 5 0 1.1 @ t / CR @ fraction
+q: That capacitor (τ = 2.2 s) starts at 12 V. What is the p.d. after 4.4 s (in V, 2 s.f.)?
+= 1.6
+tol: 3%
+calc
+x: V = 12e^(−4.4/2.2) = 12e⁻² ≈ 1.62 V.
+
+i: Exponential decay :: Discharge follows ΔQ/Δt = −Q/CR: the rate of decrease is proportional to what's left. In equal times it falls by the same fraction, and it can be modelled step by step on a spreadsheet.
+d: grid Time ; Charge left | 0 ; 100% | τ ; 37% | 2τ ; 14% | 3τ ; 5%
+
+i: ln graphs :: Taking logs: ln V = ln V₀ − t/CR. A graph of ln V against t is a straight line with gradient −1/CR, which gives the time constant.
+d: graph 2.5 - 0.5*x :: ln V against t @ 0 5 0 2.8 @ t @ ln V
+mc: A graph of ln V against t for a discharging capacitor is a straight line. Its gradient is…
+* −1/CR
+- −CR
+- CR
+- ln V₀
+w: Explain how a graph can be used to find the time constant of a discharging capacitor.
+marks: 2
++ Plot ln V (or ln I/ln Q) against t, giving a straight line {ln v | ln i | ln q | ln | natural log* | log}
++ The gradient is −1/CR, so CR = −1/gradient {gradient | -1/cr | −1/cr | 1/gradient}
+model: Measure V at regular times and plot ln V against t. This gives a straight line of gradient −1/CR, so the time constant CR = −1/gradient.
+
+== 6.2 Electric fields
+>> Field lines, field strength, Coulomb's law, comparison with gravity, uniform fields, parallel plates, permittivity, motion of charges, electric potential and energy
+
+i: Electric fields :: An electric field is a region where a charged object feels a force. Field lines show the force on a positive charge: away from +, towards −. A charged sphere acts like a point charge at its centre.
+d: vs Positive charge | lines point outwards || Negative charge | lines point inwards
+mc: Electric field lines show the direction of the force on…
+* A positive charge
+- A negative charge
+- An electron always
+- A neutral particle
+
+i: Electric field strength :: Electric field strength E = F/Q, the force per unit positive charge, in N C⁻¹.
+d: eq E = F / Q | E :: field strength (N C⁻¹) | F :: force (N) | Q :: charge (C)
+q: A charge of 2.0 μC feels a force of 0.050 N in an electric field. What is the field strength (in N C⁻¹)?
+= 25000
+calc
+
+i: Coulomb's law :: The force between two point charges: F = Qq/(4πε₀r²), where ε₀ = 8.85 × 10⁻¹² F m⁻¹. Like charges repel, unlike attract. It's an inverse square law.
+d: eq F = Qq / 4πε₀r² | Q, q :: the two charges (C) | ε₀ :: 8.85 × 10⁻¹² F m⁻¹ | r :: separation (m)
+q: What is the force between two charges of 1.0 μC, 0.10 m apart in air (in N, 2 s.f.)? ε₀ = 8.85 × 10⁻¹² F m⁻¹
+= 0.90
+tol: 2%
+calc
+mc: The distance between two point charges is halved. The force between them…
+* Increases by a factor of 4
+- Doubles
+- Halves
+- Decreases by a factor of 4
+
+i: Field of a point charge :: The field strength of a point charge is E = Q/(4πε₀r²), also an inverse square law.
+d: graph 4 / x^2 :: E ∝ 1/r² @ 0.5 4 0 12 @ r @ E
+
+i: Gravity vs electric fields: similarities :: Both follow inverse square laws for point sources, have radial field lines around points, have potentials ∝ 1/r that are zero at infinity, and have parallel lines in uniform fields.
+d: list Inverse square laws | Radial lines round a point | Potential ∝ 1/r, zero at infinity | Uniform fields: parallel lines
+
+i: Gravity vs electric fields: differences :: Gravity always attracts, but electric forces can attract or repel. Gravity acts on mass, electric fields on charge. Between two particles, gravity is far weaker.
+d: vs Gravitational | always attracts | acts on mass | very weak || Electric | attracts or repels | acts on charge | much stronger
+w: Give one similarity and one difference between the gravitational field of a point mass and the electric field of a point charge.
++ Similarity: both inverse square laws / radial field lines / potential zero at infinity {inverse square | 1/r2 | 1/r² | radial | infinity | proportional}
++ Difference: gravity is always attractive, electric forces can repel / acts on mass vs charge {attract* | repel* | mass | charge}
+marks: 2
+model: Both fields follow an inverse square law with radial field lines. But gravitational forces are always attractive, whereas electric forces can be attractive or repulsive.
+
+i: Uniform fields between plates :: Between parallel plates with p.d. V and separation d, the field is uniform (except near the edges): E = V/d, in V m⁻¹ (= N C⁻¹).
+d: eq E = V / d | E :: field strength (V m⁻¹) | V :: p.d. between plates (V) | d :: plate separation (m)
+q: Two plates 2.0 cm apart have a p.d. of 500 V between them. What is the field strength (in V m⁻¹)?
+= 25000
+calc
+
+i: Parallel plate capacitors :: A parallel plate capacitor has C = ε₀A/d, or C = εA/d with a dielectric between the plates, where ε = εr ε₀ and εr is the relative permittivity.
+d: eq C = εr ε₀ A / d | εr :: relative permittivity | A :: plate area (m²) | d :: separation (m)
+q: Parallel plates of area 0.010 m² are 1.0 mm apart in air. What is the capacitance (in F, 2 s.f.)? ε₀ = 8.85 × 10⁻¹² F m⁻¹
+= 8.9e-11
+tol: 1%
+calc
+mc: A dielectric with relative permittivity 3 is placed between the plates. The capacitance…
+* Triples
+- Stays the same
+- Becomes a third
+- Doubles
+
+i: Charges in uniform fields :: A charge in a uniform field feels a constant force F = EQ = VQ/d, giving constant acceleration a = EQ/m. Moving through p.d. V, it gains energy QV.
+d: eq a = EQ / m | E :: field strength | Q :: charge | m :: mass
+q: What is the acceleration of an electron in a field of 2.0 × 10⁴ V m⁻¹ (in m s⁻², 2 s.f.)? e = 1.60 × 10⁻¹⁹ C, mₑ = 9.11 × 10⁻³¹ kg
+= 3.5e15
+tol: 2%
+calc
+
+i: Paths in uniform fields :: A charged particle entering at right angles to the field follows a parabola, like a projectile: constant velocity along the plates, constant acceleration across them.
+d: graph 0.35 * x^2 :: parabola, like a projectile @ 0 3 0 3.4 @ along the plates @ deflection
+mc: An electron enters the space between parallel plates at right angles to the field. Its path between the plates is…
+* A parabola
+- A circle
+- A straight line
+- A spiral
+
+i: Electric potential :: Electric potential is the work done bringing unit positive charge from infinity to a point; it's zero at infinity. For a point charge V = Q/(4πε₀r): positive near +, negative near −.
+d: eq V = Q / 4πε₀r | V :: potential (V) | Q :: point charge (C) | r :: distance (m)
+q: What is the electric potential 0.20 m from a +3.0 nC point charge (in V, 3 s.f.)? ε₀ = 8.85 × 10⁻¹² F m⁻¹
+= 135
+tol: 4%
+calc
+
+i: Electric potential energy :: A charge q at distance r from Q has potential energy E = Vq = Qq/(4πε₀r). The work done moving a charge is qΔV: the area under a force–distance graph.
+d: eq W = qΔV | q :: charge moved (C) | ΔV :: change in potential (V)
+
+i: Capacitance of a sphere :: An isolated charged sphere of radius R has V = Q/(4πε₀R), so its capacitance C = Q/V = 4πε₀R.
+d: flow V = Q / 4πε₀R | C = Q / V | C = 4πε₀R
+q: What is the capacitance of an isolated sphere of radius 0.10 m (in F, 2 s.f.)? ε₀ = 8.85 × 10⁻¹² F m⁻¹
+= 1.1e-11
+tol: 2%
+calc
+w: Show that the capacitance of an isolated sphere is C = 4πε₀R.
++ The potential at the surface is V = Q/(4πε₀R) {q/4πε0r | q/(4πε0r) | 4πε0r | 4πε₀r | potential}
++ C = Q/V, so C = Q ÷ Q/(4πε₀R) = 4πε₀R {c = q/v | q/v}
+marks: 2
+model: The potential at the sphere's surface is V = Q/(4πε₀R). Capacitance C = Q/V = Q ÷ [Q/(4πε₀R)] = 4πε₀R.
+
+== 6.3 Electromagnetism
+>> Magnetic fields, Fleming's left-hand rule, F = BIL sin θ, flux density, F = BQv, circular orbits, velocity selector, flux, flux linkage, Faraday and Lenz, generators, transformers
+
+i: Magnetic fields :: Magnetic fields come from moving charges (currents) and permanent magnets. Field lines run from north to south; closer lines mean a stronger field.
+d: vs Bar magnet | lines N → S | strongest at the poles || Long solenoid | uniform inside | bar-magnet shape outside
+
+i: Fields from currents :: A long straight wire has circular field lines round it (direction by the right-hand grip rule). A flat coil acts like a short magnet. A long solenoid has a uniform field inside.
+d: tree Current-carrying | Straight wire :: circles round it | Flat coil :: like a short magnet | Solenoid :: uniform inside
+mc: What is the shape of the magnetic field around a long straight current-carrying wire?
+* Concentric circles around the wire
+- Straight lines parallel to the wire
+- Radial lines pointing away from the wire
+- Uniform throughout
+mc: Where is the magnetic field uniform for a long solenoid?
+* Inside the solenoid
+- Outside the solenoid
+- At the ends only
+- Nowhere
+
+i: Force on a wire :: A current-carrying wire in a magnetic field feels F = BIL sin θ, where θ is the angle between wire and field. The force is greatest when they're perpendicular.
+d: eq F = BIL sin θ | B :: flux density (T) | I :: current (A) | L :: length in field (m) | θ :: angle to the field
+q: A wire 0.050 m long carries 3.0 A at right angles to a 0.20 T field. What is the force on it (in N)?
+= 0.03
+calc
+
+i: Fleming's left-hand rule :: First finger: Field. Second finger: Current. Thumb: Motion (force). One tesla gives 1 N on 1 m of wire carrying 1 A at right angles to the field.
+d: grid Finger ; Shows | First finger ; Field | Second finger ; Current | Thumb ; Motion (force)
+
+i: Measuring B :: Put a magnet on a digital balance and pass a current through a wire between its poles. The change in reading gives the force, and B = F/(IL).
+d: flow Magnet on a balance | Current through wire | Reading changes | B = F / IL
+w: Describe how a digital balance can be used to measure the magnetic flux density between the poles of a magnet.
+marks: 3
++ Place the magnet on the balance with a wire held between its poles at right angles to the field {balance | wire | between the poles}
++ Pass a current through the wire and record the change in the balance reading (× g gives the force) {change in reading | reading | mass | force}
++ Use F = BIL — plot F against I; B = gradient ÷ L {bil | gradient | f = bil}
+model: Put a U-shaped magnet on a digital balance and clamp a wire between its poles at right angles to the field. When a current flows, the force on the wire causes an equal and opposite force on the magnet, changing the balance reading. Force = change in mass × g. Repeat for several currents and plot F against I: the gradient is BL, so B = gradient ÷ L.
+
+i: Charges in magnetic fields :: A charge Q moving at v at right angles to a field B feels F = BQv, perpendicular to its velocity. The force does no work, so the speed is constant and the path is a circle.
+d: eq F = BQv | B :: flux density (T) | Q :: charge (C) | v :: speed (m s⁻¹)
+
+i: Radius of the circle :: BQv = mv²/r, so r = mv/(BQ). Faster or heavier particles make bigger circles.
+d: eq r = mv / BQ | m :: mass (kg) | v :: speed (m s⁻¹) | B :: flux density (T) | Q :: charge (C)
+q: A proton (m = 1.67 × 10⁻²⁷ kg, Q = 1.60 × 10⁻¹⁹ C) moves at 2.0 × 10⁶ m s⁻¹ at right angles to a 0.50 T field. What is the radius of its path (in m, 2 s.f.)?
+= 0.042
+tol: 2%
+calc
+w: Explain why a charged particle moves in a circle in a uniform magnetic field.
++ The magnetic force is always perpendicular to the velocity {perpendicular | right angle*}
++ So it does no work and the speed stays constant, while the direction changes {no work | speed constant | constant speed | direction}
++ It acts as a centripetal force: BQv = mv²/r {centripetal | towards the centre | mv2/r | mv²/r}
+marks: 2
+model: The force BQv is always at right angles to the particle's velocity, so it does no work — the speed stays the same but the direction keeps changing. It acts as a centripetal force, so the particle moves in a circle with BQv = mv²/r.
+
+i: Velocity selectors :: A velocity selector uses crossed electric and magnetic fields. Only particles with v = E/B go straight through undeflected, because then EQ = BQv.
+img: velocity_selector.gif
+q: In a velocity selector, E = 4.0 × 10⁴ V m⁻¹ and B = 0.20 T. What speed do undeflected particles have (in m s⁻¹)?
+= 2.0e5
+calc
+
+i: Magnetic flux and flux linkage :: Magnetic flux Φ = BA cos θ, in webers (Wb), where θ is between the field and the normal to the area. Flux linkage = NΦ for a coil of N turns.
+d: eq NΦ = NBA cos θ | N :: turns | B :: flux density (T) | A :: coil area (m²) | θ :: field to normal angle
+q: A coil of 200 turns and area 4.0 × 10⁻³ m² is perpendicular to a 0.15 T field. What is the flux linkage (in Wb turns)?
+= 0.12
+calc
+
+i: Faraday's law :: The induced e.m.f. equals the rate of change of flux linkage: ε = −Δ(NΦ)/Δt. Search coils connected to an oscilloscope can investigate changing flux.
+d: eq ε = −Δ(NΦ) / Δt | ε :: induced e.m.f. (V) | Δ(NΦ) :: change in flux linkage | Δt :: time taken (s)
+q: The flux linkage through a coil falls from 0.60 Wb turns to zero in 0.20 s. What is the average induced e.m.f. (in V)?
+= 3
+calc
+
+i: Lenz's law :: The induced e.m.f. and current always oppose the change that caused them — that's the minus sign. It follows from conservation of energy.
+d: flow Magnet pushed in | Induced current | Opposes the magnet | Work needed
+w: A magnet is pushed into a coil connected to a meter. Use Lenz's law to explain why work must be done to push it in.
+marks: 3
++ A current is induced in the coil (changing flux linkage) {induc* | current}
++ Its direction is such that the coil's magnetic field opposes the change / repels the approaching magnet {oppos* | repel* | same pole | north pole facing}
++ So a force opposes the motion and work must be done; energy is conserved (work done → electrical energy) {conserv* | energy | work}
+model: Moving the magnet changes the flux linkage, inducing a current in the coil. By Lenz's law the induced current flows so that the coil's field opposes the change — it repels the approaching magnet. So work must be done against this force, and that work becomes the electrical energy in the circuit, conserving energy.
+
+i: The a.c. generator :: In an a.c. generator a coil spins in a magnetic field, so its flux linkage changes sinusoidally and an alternating e.m.f. is induced.
+d: graph sin(x) :: e.m.f. ; cos(x) :: flux linkage @ 0 12.6 -1.3 1.3 @ t @ value
+
+i: Peak e.m.f. :: The peak e.m.f. rises with rotation speed, number of turns, coil area and flux density. It's greatest when the coil's plane is parallel to the field and zero when perpendicular.
+d: list Spin faster | More turns | Bigger coil | Stronger field
+mc: Which change would NOT increase the peak e.m.f. of a generator?
+* Using a thicker wire with the same number of turns
+- Rotating the coil faster
+- Using more turns
+- Using a stronger magnet
+
+i: Transformers :: A transformer has primary and secondary coils on a laminated iron core. A.c. in the primary makes a changing flux in the core, which induces an alternating e.m.f. in the secondary.
+d: flow A.c. in primary | Changing flux in core | E.m.f. induced in secondary
+w: Explain why a transformer only works with alternating current.
++ An alternating current produces a changing magnetic field/flux in the core {changing | alternating | varying}
++ A changing flux linkage is needed to induce an e.m.f. in the secondary (Faraday's law); d.c. gives constant flux, so no e.m.f. {induce* | faraday | constant | steady | no e.m.f | no emf}
+marks: 2
+model: An e.m.f. is only induced in the secondary when the flux linking it changes. Alternating current produces a continually changing flux in the core, whereas direct current produces a constant flux, which induces nothing.
+
+i: The transformer equation :: For an ideal transformer, Ns/Np = Vs/Vp = Ip/Is. A step-up transformer has Ns > Np.
+d: eq Ns / Np = Vs / Vp = Ip / Is | N :: turns | V :: voltage | I :: current | p, s :: primary, secondary
+q: A transformer steps 230 V down to 12 V. The primary has 1150 turns. How many turns does the secondary have?
+= 60
+calc
+q: An ideal transformer steps up 20 V to 400 V. The primary current is 5.0 A. What is the secondary current (in A)?
+= 0.25
+calc
+
+i: Transformers in the grid :: The core is laminated to reduce eddy currents and energy loss. The National Grid transmits at high voltage and low current, cutting I²R heating in the cables.
+d: flow Power station | Step up :: high V, low I | Cables :: little I²R loss | Step down | Homes

@@ -448,6 +448,5 @@ BUILDINGS = {
     "water_plant": water_plant,
     "smelter": smelter,
     "lab": lab,
-    "comms_dish": comms_dish,
     "storage": storage,
 }
