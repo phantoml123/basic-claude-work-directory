@@ -854,3 +854,155 @@ def concentrator(root, t):
     box("transformer", (0.2, 0.16, 0.12), (-0.62, -0.45, zb + 0.06), mat="hull_warm", bevel=0.03, parent=root)
     vent("tr_vent", (-0.62, -0.531, zb + 0.06), w=0.12, h=0.05, facing="-y", parent=root)
     rocks("conc_rocks", [(0.8, 0.7, 0.03), (-0.8, 0.0, 0.025)], parent=root)
+
+
+def rocket(root, name, x, y, z0, r, h, detail=True):
+    """A chunky toy rocket standing upright: white body, orange nose and fins, cyan porthole, engine bells."""
+    cyl(f"{name}_body", r, h * 0.7, (x, y, z0 + h * 0.15 + h * 0.35), mat="hull", bevel=r * 0.3, verts=28, parent=root)
+    cyl(f"{name}_nose", r, h * 0.2, (x, y, z0 + h * 0.15 + h * 0.7 + h * 0.1), mat="orange", r2=r * 0.12, bevel=r * 0.1, verts=28, parent=root)
+    sphere(f"{name}_tip", r * 0.16, (x, y, z0 + h * 0.15 + h * 0.9), mat="orange", segments=12, parent=root)
+    cyl(f"{name}_skirt", r * 1.02, h * 0.12, (x, y, z0 + h * 0.15 + h * 0.06), mat="dark", bevel=r * 0.08, verts=28, parent=root)
+    torus(f"{name}_band", r * 1.01, r * 0.07, (x, y, z0 + h * 0.15 + h * 0.5), mat="orange", parent=root)
+    torus(f"{name}_band2", r * 1.01, r * 0.05, (x, y, z0 + h * 0.15 + h * 0.2), mat="bits", parent=root)
+    a = R(-55)
+    px, py = x + math.cos(a) * r, y + math.sin(a) * r
+    cyl(f"{name}_port_ring", r * 0.3, 0.014, (px, py, z0 + h * 0.15 + h * 0.62), mat="metal", bevel=0.004, verts=16, rot=(R(90), 0, a + R(90)), parent=root)
+    sphere(f"{name}_port", r * 0.24, (px + math.cos(a) * 0.004, py + math.sin(a) * 0.004, z0 + h * 0.15 + h * 0.62), mat="glow_bits", scale=(0.5, 1, 1), segments=12, parent=root).rotation_euler = (0, 0, a)
+    for k in range(4):
+        ang = R(90 * k + 45)
+        fx, fy = x + math.cos(ang) * (r + 0.03), y + math.sin(ang) * (r + 0.03)
+        box(f"{name}_fin{k}", (r * 0.9, 0.022, h * 0.2), (fx, fy, z0 + h * 0.15 + h * 0.12), mat="orange", bevel=0.008, rot=(0, 0, ang), parent=root)
+        cyl(f"{name}_bell{k}", r * 0.17, h * 0.1, (x + math.cos(ang) * r * 0.45, y + math.sin(ang) * r * 0.45, z0 + h * 0.08), mat="metal", r2=r * 0.28, bevel=0.005, verts=12, parent=root)
+    if detail:
+        for k in range(4):
+            ang = R(90 * k + 10)
+            seam(f"{name}_seam{k}", (0.005, 0.005, h * 0.25), (x + math.cos(ang) * r, y + math.sin(ang) * r, z0 + h * 0.15 + h * 0.4), parent=root)
+        rivets(f"{name}_riv", (x, y), r * 1.0, z0 + h * 0.15 + h * 0.56, n=16, r=0.006, parent=root)
+
+
+def gantry(root, name, x, y, z0, w, h, arms=(), mat="orange", rocket_xy=None, arm_z=()):
+    """A lattice tower: four posts, ring braces and X braces, a lamp on top, swing arms to the rocket."""
+    h2 = w / 2
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box(f"{name}_post{sx}{sy}", (0.03, 0.03, h), (x + sx * h2, y + sy * h2, z0 + h / 2), mat=mat, bevel=0.008, parent=root)
+    n = max(3, int(h / 0.16))
+    for k in range(n + 1):
+        z = z0 + k * h / n
+        for (ax, ay, bx, by) in ((-h2, -h2, h2, -h2), (h2, -h2, h2, h2), (h2, h2, -h2, h2), (-h2, h2, -h2, -h2)):
+            pipe(f"{name}_ring{k}_{ax}{ay}{bx}", (x + ax, y + ay, z), (x + bx, y + by, z), r=0.005, mat="metal", parent=root)
+        if k < n:
+            z2 = z0 + (k + 1) * h / n
+            for sgn, (ax, ay, bx, by) in enumerate(((-h2, -h2, h2, -h2), (h2, -h2, h2, h2))):
+                pipe(f"{name}_x{k}_{sgn}", (x + ax, y + ay, z), (x + bx, y + by, z2), r=0.005, mat="dark", parent=root)
+    box(f"{name}_top", (w + 0.05, w + 0.05, 0.03), (x, y, z0 + h), mat="hull", bevel=0.01, parent=root)
+    lamp(f"{name}_lamp", (x, y, z0 + h + 0.03), mat="glow_sparks", r=0.018, parent=root)
+    if rocket_xy:
+        for k, az in enumerate(arm_z):
+            pipe(f"{name}_arm{k}", (x + h2, y, az), (rocket_xy[0] - 0.12, rocket_xy[1], az), r=0.012, mat="hull", parent=root)
+            cyl(f"{name}_clamp{k}", 0.03, 0.04, (rocket_xy[0] - 0.12, rocket_xy[1], az), mat="dark", bevel=0.005, verts=10, rot=(0, R(90), 0), parent=root)
+            lamp(f"{name}_armlamp{k}", (rocket_xy[0] - 0.12, rocket_xy[1], az + 0.04), mat="glow_bits", r=0.01, parent=root)
+
+
+@building
+def launch_pad(root, t):
+    """Rocket launch pad: a pad with a flame trench and a gantry tower beside a chunky toy-like rocket. Tier 2 has a
+    bigger rocket and taller gantry; tier 3 adds a second, smaller rocket on a side pad."""
+    detailed_rect_pad(2, 2, parent=root)
+    zb = 0.07
+    rx, ry = 0.15, 0.1
+    rr = (0.12, 0.14, 0.15)[t - 1]
+    rh = (0.7, 0.95, 1.1)[t - 1]
+    # launch table with flame trench
+    box("table", (0.62, 0.62, 0.1), (rx, ry, zb + 0.05), mat="hull_warm", bevel=0.03, parent=root)
+    box("trench", (0.22, 0.95, 0.04), (rx, ry - 0.2, zb + 0.095), mat="rubber", bevel=0.01, parent=root)
+    box("trench_glow", (0.1, 0.5, 0.012), (rx, ry - 0.4, zb + 0.098), mat="glow_sparks" if False else "dark", bevel=0.004, parent=root)
+    for sx in (-1, 1):
+        box(f"trench_wall{sx}", (0.03, 0.95, 0.06), (rx + sx * 0.125, ry - 0.2, zb + 0.1), mat="metal", bevel=0.008, parent=root)
+    hazard("trench_haz", rx - 0.3, rx + 0.3, ry - 0.315, zb + 0.06, n=8, h=0.03, d=0.004, parent=root)
+    for k in range(4):
+        a = R(90 * k + 45)
+        box(f"clamp{k}", (0.07, 0.03, 0.06), (rx + math.cos(a) * (rr + 0.04), ry + math.sin(a) * (rr + 0.04), zb + 0.13), mat="dark", bevel=0.008, rot=(0, 0, a), parent=root)
+        lamp(f"table_lamp{k}", (rx + math.cos(a) * 0.28, ry + math.sin(a) * 0.28, zb + 0.105), mat="glow_bits" if k % 2 else "glow_sparks", r=0.012, parent=root)
+    rocket(root, "rocket", rx, ry, zb + 0.1, rr, rh)
+    # gantry beside it
+    gh = (0.8, 1.05, 1.2)[t - 1]
+    gx, gy = rx - 0.55, ry + 0.02
+    box("gantry_base", (0.34, 0.34, 0.05), (gx, gy, zb + 0.025), mat="dark", bevel=0.01, parent=root)
+    gantry(root, "gantry", gx, gy, zb + 0.05, 0.2, gh, rocket_xy=(rx, ry), arm_z=(zb + 0.1 + rh * 0.45, zb + 0.1 + rh * 0.75) if t > 1 else (zb + 0.1 + rh * 0.55,))
+    # fuel tanks and control bunker
+    tank_h("lp_tank", -0.6, -0.65, zb + 0.09, 0.3, 0.075, along="x", mat="hull", band="orange", parent=root)
+    tank_h("lp_tank2", -0.2, -0.75, zb + 0.09, 0.26, 0.065, along="x", mat="hull", band="bits", parent=root)
+    pipe("lp_pipe", (-0.45, -0.65, zb + 0.1), (gx, gy - 0.1, zb + 0.1), r=0.018, mat="metal", parent=root)
+    pipe("lp_pipe2", (gx, gy - 0.1, zb + 0.1), (gx, gy - 0.1, zb + 0.4), r=0.014, mat="metal", parent=root)
+    box("bunker", (0.34, 0.24, 0.12), (0.72, -0.55, zb + 0.06), mat="hull_warm", bevel=0.04, parent=root)
+    window_strip("bunker_win", 0.22, (0.72, -0.672, zb + 0.08), height=0.04, mat="glow_bits", parent=root)
+    label("lp_label", "LAUNCH", (0.72, -0.674, zb + 0.03), size=0.04, parent=root)
+    # lightning mast
+    pipe("mast", (0.75, 0.55, zb), (0.75, 0.55, zb + 0.5), r=0.01, mat="metal", parent=root)
+    lamp("mast_lamp", (0.75, 0.55, zb + 0.52), mat="glow_sparks", r=0.014, parent=root)
+    if t >= 3:
+        box("pad2", (0.46, 0.46, 0.06), (0.62, 0.3, zb + 0.03), mat="hull_warm", bevel=0.02, parent=root)
+        cyl("pad2_ring", 0.17, 0.01, (0.62, 0.3, zb + 0.065), mat="dark", bevel=0.003, parent=root)
+        torus("pad2_glow", 0.16, 0.007, (0.62, 0.3, zb + 0.07), mat="glow_bits", parent=root)
+        rocket(root, "rocket2", 0.62, 0.3, zb + 0.06, 0.07, 0.45, detail=False)
+        gantry(root, "gantry2", 0.62 + 0.22, 0.3 + 0.1, zb + 0.06, 0.1, 0.5, rocket_xy=None)
+    for k in range(3):
+        crate(f"lp_crate{k}", (-0.8 + k * 0.1, 0.7, zb), s=0.07, parent=root, rot=k)
+
+
+@building
+def flux_tap(root, t):
+    """Taps the Io-Jupiter flux tube (Jupiter): a tall spire with stacked coil rings and a glowing arc at the top,
+    braced by struts."""
+    detailed_rect_pad(2, 2, parent=root)
+    zb = 0.07
+    H = (0.95, 1.2, 1.45)[t - 1]
+    cx, cy = 0.0, 0.0
+    cyl("base", 0.3, 0.1, (cx, cy, zb + 0.05), mat="hull_warm", bevel=0.04, verts=8, parent=root)
+    cyl("base_up", 0.22, 0.08, (cx, cy, zb + 0.14), mat="hull", bevel=0.03, verts=8, parent=root)
+    torus("base_glow", 0.3, 0.012, (cx, cy, zb + 0.095), mat="glow_proofs", parent=root)
+    cyl("spire", 0.1, H, (cx, cy, zb + 0.15 + H / 2), mat="hull", r2=0.035, bevel=0.015, verts=16, parent=root)
+    nr = {1: 5, 2: 7, 3: 9}[t]
+    for k in range(nr):
+        f = (k + 0.7) / (nr + 0.5)
+        rr = 0.19 * (1 - f * 0.75)
+        z = zb + 0.22 + f * (H - 0.1)
+        torus(f"coil{k}", rr, 0.022 * (1 - f * 0.4), (cx, cy, z), mat="glow_proofs" if k % 2 == 0 else "orange", parent=root)
+        torus(f"coil_core{k}", rr, 0.01, (cx, cy, z + 0.03), mat="metal", parent=root)
+        for j in range(3):
+            a = R(120 * j + 20 * k)
+            pipe(f"coil_stay{k}{j}", (cx + math.cos(a) * rr, cy + math.sin(a) * rr, z), (cx + math.cos(a) * rr * 0.4, cy + math.sin(a) * rr * 0.4, z + 0.04), r=0.006, mat="dark", parent=root)
+    top = zb + 0.15 + H
+    # twin electrodes and the arc
+    for sx in (-1, 1):
+        pipe(f"prong{sx}", (cx, cy, top - 0.05), (cx + sx * 0.08, cy, top + 0.1), r=0.011, mat="metal", parent=root)
+        sphere(f"prong_tip{sx}", 0.022, (cx + sx * 0.08, cy, top + 0.11), mat="glow_sparks", segments=10, parent=root)
+    pts = [(-0.08, 0.0), (-0.04, 0.03), (0.0, -0.025), (0.04, 0.03), (0.08, 0.0)]
+    for i in range(len(pts) - 1):
+        a, b = pts[i], pts[i + 1]
+        pipe(f"arc{i}", (cx + a[0], cy, top + 0.11 + a[1]), (cx + b[0], cy, top + 0.11 + b[1]), r=0.007, mat="glow_bits", parent=root)
+    sphere("arc_glow", 0.035, (cx, cy, top + 0.12), mat="glow_proofs", segments=12, parent=root)
+    sphere("top_cap", 0.04, (cx, cy, top), mat="hull", segments=12, parent=root)
+    # struts bracing the spire down to anchor blocks
+    ns = {1: 4, 2: 6, 3: 8}[t]
+    for k in range(ns):
+        a = R(360 * k / ns + 22)
+        ax_, ay_ = cx + math.cos(a) * 0.75, cy + math.sin(a) * 0.75
+        pipe(f"strut{k}", (cx, cy, zb + 0.15 + H * 0.58), (ax_, ay_, zb + 0.06), r=0.012, mat="metal", parent=root)
+        pipe(f"strut_lo{k}", (cx + math.cos(a) * 0.1, cy + math.sin(a) * 0.1, zb + 0.15 + H * 0.3), (ax_, ay_, zb + 0.06), r=0.008, mat="dark", parent=root) if t > 1 else None
+        box(f"anchor{k}", (0.11, 0.11, 0.08), (ax_, ay_, zb + 0.04), mat="hull_warm", bevel=0.02, rot=(0, 0, a), parent=root)
+        lamp(f"anchor_lamp{k}", (ax_, ay_, zb + 0.09), mat="glow_sparks" if k % 2 else "glow_proofs", r=0.012, parent=root)
+    # capacitor banks
+    for i in range(t + 1):
+        x = -0.35 + i * 0.28 if t > 0 else 0
+        cyl(f"cap{i}", 0.06, 0.16, (x - 0.1, -0.6, zb + 0.08), mat="hull", bevel=0.02, verts=16, parent=root)
+        torus(f"cap_ring{i}", 0.062, 0.01, (x - 0.1, -0.6, zb + 0.12), mat="glow_proofs", parent=root)
+        cable(f"cap_cable{i}_", (x - 0.1, -0.55, zb + 0.15), (cx - 0.1 + 0.0, -0.3, zb + 0.15), sag=0.02, r=0.01, segments=4, parent=root)
+    if t >= 3:
+        for sx in (-1, 1):
+            cyl(f"mini{sx}", 0.05, 0.4, (sx * 0.6, 0.45, zb + 0.2), mat="hull", r2=0.025, bevel=0.01, verts=12, parent=root)
+            for k in range(3):
+                torus(f"mini_coil{sx}{k}", 0.075 - k * 0.012, 0.012, (sx * 0.6, 0.45, zb + 0.13 + k * 0.1), mat="glow_sparks", parent=root)
+            sphere(f"mini_tip{sx}", 0.025, (sx * 0.6, 0.45, zb + 0.42), mat="glow_proofs", segments=10, parent=root)
+    label("flux_label", "IO FLUX", (0.55, -0.9, zb + 0.015), size=0.05, rot=(0, 0, 0), parent=root)
