@@ -98,6 +98,14 @@ calc
 tier: exam
 x: λ = v/f = 1480 / 440 = 3.36 m.
 
+i: Sound: pitch and loudness :: For a sound wave, pitch depends on frequency: higher frequency, higher pitch. Loudness depends on amplitude (intensity): larger amplitude, louder. Sound travels at about 340 m s⁻¹ in air, much slower than light.
+d: vs Pitch | frequency || Loudness | amplitude
+mc: A sound's amplitude is doubled and its frequency is unchanged. What happens?
+* It is louder but the pitch is the same
+- It is higher in pitch but equally loud
+- It is louder and higher in pitch
+- Nothing changes
+
 i: Using an oscilloscope :: A trace shows p.d. upwards (Y-gain, V per division) against time across (timebase, s per division). Period = divisions per cycle × timebase, then f = 1/T. Peak-to-peak height is twice the amplitude.
 d: flow Divisions per cycle | × timebase = T | f = 1/T
 q: A trace shows 10 complete cycles across 8.0 divisions. The timebase is 0.10 ms per division. What is the frequency (in Hz, 3 s.f.)?
@@ -174,6 +182,15 @@ calc
 tier: exam
 x: v = fλ = 8.0 × 0.010 = 0.080 m s⁻¹. The frequency is the same in both regions.
 
+i: Snell's law with speeds and wavelengths :: At a boundary, sin θ₁ / sin θ₂ = v₁/v₂ = λ₁/λ₂ = n₂/n₁. The ray bends towards the normal in the medium where the wave is slower and its wavelength shorter.
+d: eq sin θ₁ / sin θ₂ = v₁ / v₂ = λ₁ / λ₂ | θ :: angle to the normal | v :: wave speed | λ :: wavelength
+q: Light of wavelength 600 nm in air hits glass at 50° to the normal. Its wavelength in the glass is 400 nm. What is the angle of refraction (in degrees, 3 s.f.)?
+= 30.7
+tol: 1%
+calc
+tier: stretch
+x: sin θ₂ = sin 50° × (λ₂/λ₁) = 0.766 × 400/600 = 0.511, so θ₂ = 30.7°. Check: n = 1.5, and sin 50° / 1.5 gives the same.
+
 i: The ripple tank :: A ripple tank shows reflection, refraction and diffraction. A vibrating bar makes plane waves; a lamp above projects the crests onto paper below. Viewing with a strobe light, or photographing the pattern, freezes it so wavelength can be measured.
 d: flow Dipper makes waves | Lamp projects shadow | Strobe freezes pattern
 mc: How can refraction be shown in a ripple tank?
@@ -217,6 +234,14 @@ mc: Waves pass through a gap and diffract. After diffraction their wavelength is
 - Zero
 tier: stretch
 x: Diffraction changes the direction in which energy travels, not v, f or λ, because the medium and source are unchanged.
+
+i: Diffraction and radio reception :: Long-wave radio, with wavelengths of hundreds of metres, diffracts round hills and into valleys. TV signals have wavelengths of about 0.5 m and diffract much less, so they need a clearer line of sight.
+d: vs Long-wave radio | λ hundreds of m | diffracts round hills || TV (UHF) | λ about 0.5 m | needs line of sight
+mc: Why can long-wave radio be received in a valley behind a hill, when TV often cannot?
+* Its much longer wavelength diffracts round the hill
+- Its frequency is higher
+- It travels faster
+- It is not a transverse wave
 
 i: Strobe and ripple frequency :: When a strobe's flash frequency equals the ripple frequency, the waves appear to stand still.
 d: flow Strobe f = wave f | Pattern appears frozen | Measure λ with a ruler
@@ -465,6 +490,13 @@ mc: A ray passes from glass into air. It bends…
 - Towards the normal
 - Not at all
 - Along the boundary
+mc: A ray crosses a rectangular glass block with parallel faces, in air. The emergent ray is…
+* Parallel to the incident ray but shifted sideways
+- Along the same line as the incident ray
+- Bent towards the normal
+- Totally internally reflected
+tier: exam
+x: The refraction angle at the first face is the incident angle at the second, so the angle in air is the same at both faces, leaving a sideways shift.
 
 i: Investigating refraction :: Shine a ray from a ray box through a rectangular glass block. Mark the path in and out, join the points, and measure i and r from the normal. A graph of sin i against sin r has gradient n.
 d: graph 1.5*x :: sin i against sin r @ 0 0.66 0 1 @ sin r @ sin i
@@ -810,6 +842,11 @@ mc: In Young's double-slit experiment, moving the screen further away makes the 
 - Closer together
 - Brighter
 - Disappear
+q: Young's slits are lit first with red light (700 nm), then with blue light (400 nm). What is the ratio of the red fringe spacing to the blue (2 d.p.)?
+= 1.75
+calc
+tier: stretch
+x: x ∝ λ, so ratio = 700 / 400 = 1.75.
 
 i: Diffraction gratings :: A grating has many closely spaced slits. Maxima occur at d sin θ = nλ, where d is the slit spacing (1 ÷ lines per metre) and n is the order.
 d: eq d sin θ = nλ | d :: slit spacing (m) | θ :: angle of the maximum | n :: order | λ :: wavelength (m)
@@ -836,6 +873,12 @@ tol: 2%
 calc
 tier: exam
 x: Each maximum is at 22.0° to the centre line. d = 1/600 000 = 1.67 × 10⁻⁶ m, so λ = d sin 22.0° = 6.2 × 10⁻⁷ m. Using 44.0° is the trap.
+q: A grating gives a first-order maximum at 20.0° for some light. At what angle is the second-order maximum (in degrees, 3 s.f.)?
+= 43.2
+tol: 1%
+calc
+tier: stretch
+x: sin θ₁ = λ/d = 0.342, so sin θ₂ = 2 × 0.342 = 0.684, giving θ₂ = 43.2°. Doubling the order doubles the sine, not the angle.
 
 i: Grating spacing from lines per mm :: A grating with N lines per millimetre has slit spacing d = 1/N mm = 10⁻³/N m. The spacing is the reciprocal of the lines per metre. More lines per mm means smaller d and larger angles.
 d: flow N lines per mm | Lines per m = N × 1000 | d = 1 / lines per m
@@ -1118,7 +1161,7 @@ mc: Which gives the unit of the Planck constant h in SI base units?
 tier: stretch
 x: h = E/f, so units J s = (kg m² s⁻²) s = kg m² s⁻¹.
 
-i: The photon model :: Electromagnetic radiation travels as photons: discrete packets (quanta) of energy. A photon has no charge and no mass, and moves at c in a vacuum. Brighter light has more photons per second, each with the same energy.
+i: The photon model :: Electromagnetic radiation travels as photons: discrete packets (quanta) of energy. A photon has no charge and zero rest mass, and moves at c in a vacuum. Brighter light has more photons per second, each with the same energy.
 d: flow Source | Photons, each of energy hf | Absorbed whole
 mc: A beam of light is made twice as intense without changing its colour. What changes?
 * The number of photons per second doubles
@@ -1141,6 +1184,12 @@ mc: Red and blue beams have equal power. Which has more photons per second?
 - Equal numbers
 - Red, as red light travels faster
 tier: exam
+q: A 60 W lamp emits 5.0% of its power as visible light of wavelength 550 nm. How many photons does it emit per second (2 s.f.)? h = 6.63 × 10⁻³⁴ J s, c = 3.00 × 10⁸ m s⁻¹
+= 8.3e18
+tol: 3%
+calc
+tier: stretch
+x: Light power = 0.050 × 60 = 3.0 W. Photon energy = hc/λ = 3.62 × 10⁻¹⁹ J. N = 3.0 / 3.62 × 10⁻¹⁹ = 8.3 × 10¹⁸ s⁻¹.
 
 i: The electronvolt :: One electronvolt is the energy an electron gains moving through 1 V: 1 eV = 1.60 × 10⁻¹⁹ J. eV to J: multiply by 1.60 × 10⁻¹⁹. J to eV: divide.
 d: flow eV | × 1.60 × 10⁻¹⁹ | J
@@ -1193,6 +1242,13 @@ tol: 2%
 calc
 tier: exam
 x: E = hc/λ = 1.99 × 10⁻¹⁵ J = 1.2 × 10⁴ eV.
+mc: A 100 eV electron and a 100 eV photon are compared. Which has the longer wavelength?
+* The photon (about 12 nm, against 0.12 nm for the electron)
+- The electron
+- They have the same wavelength
+- Neither has a wavelength
+tier: stretch
+x: Photon: λ = hc/E = 12.4 nm. Electron: p = √(2mE), λ = h/p = 0.123 nm. For particles, E ∝ p²; for photons E = pc.
 
 i: Planck constant from LEDs :: An LED starts to light at a threshold p.d. V, when each electron's energy eV makes one photon: eV = hc/λ.
 d: eq eV = hc / λ | V :: threshold p.d. | λ :: LED's wavelength | h :: Planck constant
@@ -1360,6 +1416,10 @@ mc: Why is the kinetic energy of photoelectrons given as a maximum value?
 - Photon energies vary between electrons
 - Only some electrons absorb a photon
 tier: exam
+q: Light of frequency twice the threshold frequency hits a metal. What is KEmax divided by the work function φ?
+= 1
+tier: stretch
+x: KEmax = hf − φ = 2hf₀ − hf₀ = hf₀ = φ, so the ratio is 1.
 
 i: Stopping potential :: The stopping potential Vs is the reverse p.d. that just stops the fastest photoelectrons reaching the collector: eVs = KEmax. So hf = φ + eVs, and a graph of Vs against f is a straight line of gradient h/e.
 d: eq e Vs = KEmax | e :: 1.60 × 10⁻¹⁹ C | Vs :: stopping potential (V) | KEmax :: of fastest electrons (J)
