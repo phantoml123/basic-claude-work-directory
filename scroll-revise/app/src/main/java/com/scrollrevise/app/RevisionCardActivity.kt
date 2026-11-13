@@ -104,6 +104,37 @@ class RevisionCardActivity : ComponentActivity() {
         card = c
         answered = c !is QuestionCard
         backPresses = 0
+        if (resumed) timeCard()
+    }
+
+    // Revision time: counted while a card is on screen and you're using it (see RevisionClock).
+    private var resumed = false
+
+    private fun timeCard() {
+        val c = card
+        if (c == null) graph.clock.stop() else graph.clock.start(graph.subjectOf(c))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumed = true
+        timeCard()
+    }
+
+    override fun onPause() {
+        resumed = false
+        graph.clock.stop()
+        super.onPause()
+    }
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        graph.clock.activity()
+        return super.dispatchTouchEvent(ev)
+    }
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        graph.clock.activity() // typing an answer counts as being active
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

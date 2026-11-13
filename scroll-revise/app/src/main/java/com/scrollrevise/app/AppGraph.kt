@@ -10,7 +10,10 @@ import com.scrollrevise.app.data.InfoCard
 import com.scrollrevise.app.data.Leitner
 import com.scrollrevise.app.data.Pack
 import com.scrollrevise.app.data.ProgressStore
+import com.scrollrevise.app.data.PrefsStore
 import com.scrollrevise.app.data.QuestionCard
+import com.scrollrevise.app.data.RevisionClock
+import com.scrollrevise.app.data.RevisionLog
 import com.scrollrevise.app.data.Scheduler
 import com.scrollrevise.app.data.Settings
 import com.scrollrevise.app.ai.AiMarker
@@ -25,6 +28,10 @@ class AppGraph private constructor(context: Context) {
     val progress = ProgressStore(context)
     val content = ContentRepository(context)
     private val scheduler = Scheduler()
+
+    /** How much revision you've done each day, and the clock that times it. */
+    val revision = RevisionLog(PrefsStore(context.getSharedPreferences("revision_log", Context.MODE_PRIVATE)))
+    val clock = RevisionClock(revision)
 
     /** On-device AI marking of written answers (once its model has been downloaded). */
     val ai = AiMarker(context.applicationContext)
@@ -54,11 +61,19 @@ class AppGraph private constructor(context: Context) {
     fun findCard(id: String): Card? = content.allPacks().asSequence().flatMap { it.cards }.firstOrNull { it.id == id }
 
     /** What things looked like just before the last answer, so it can be re-marked. */
-    private class Undo(val cardId: String, val progress: CardProgress, val stats: IntArray, val pendingId: String?, val at: Long)
+    private class Undo(
+        val cardId: String, val progress: CardProgress, val stats: IntArray, val pendingId: String?, val at: Long,
+        val correct: Boolean,
+    )
     private var lastUndo: Undo? = null
 
     fun recordAnswer(card: QuestionCard, correct: Boolean, now: Long = System.currentTimeMillis()) {
-        lastUndo = Undo(card.id, progress[card.id], settings.statsSnapshot(), settings.pendingId, now)
+        apply(card, correct, now)
+        revision.addAnswer(now, correct)
+    }
+
+    private fun apply(card: QuestionCard, correct: Boolean, now: Long) {
+        lastUndo = Undo(card.id, progress[card.id], settings.statsSnapshot(), settings.pendingId, now, correct)
         progress.update(card.id) { Leitner.answered(it, correct, now) }
         settings.recordAnswer(correct)
         if (settings.pendingId == card.id) settings.pendingId = null
@@ -70,8 +85,12 @@ class AppGraph private constructor(context: Context) {
         progress.update(card.id) { undo.progress }
         settings.restoreStats(undo.stats)
         settings.pendingId = undo.pendingId
-        recordAnswer(card, correct, undo.at)
+        apply(card, correct, undo.at)
+        revision.changeAnswer(undo.at, undo.correct, correct)
     }
+
+    /** The subject a card belongs to, for timing revision. */
+    fun subjectOf(card: Card): String = packFor(card)?.subject ?: "Other"
 
     /** Called by the watcher for each new Short. Returns true when it's time for a card. */
     fun onShortWatched(): Boolean {

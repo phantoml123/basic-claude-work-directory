@@ -97,6 +97,7 @@ fun HomeScreen(
 
         ToggleCard(graph, watcherEnabled)
         FrequencyCard(graph)
+        RevisionTimeCard(graph)
         SubjectsCard(graph, onImport, onShowCard, onDeletePack)
         AiMarkingCard(graph)
         StatsCard(graph)
@@ -125,7 +126,7 @@ private fun AppGraph.observe(): AppGraph {
 }
 
 @Composable
-private fun Section(
+internal fun Section(
     title: String? = null,
     highlight: Color? = null,
     content: @Composable () -> Unit,
@@ -387,7 +388,7 @@ private fun StatsCard(graph: AppGraph) {
 }
 
 @Composable
-private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
+internal fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
     Column(
         modifier
             .background(Palette.SurfaceHigh, RoundedCornerShape(14.dp))

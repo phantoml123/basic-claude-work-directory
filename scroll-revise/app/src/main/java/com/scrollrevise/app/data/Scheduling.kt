@@ -77,6 +77,10 @@ class Scheduler(
         // before its fact was rewritten): show the fact instead, and the question comes next.
         fun taught(c: Card): Card = (c as? QuestionCard)?.let { q -> infoFor(q)?.takeIf { !p(it).seen } } ?: c
 
+        // Harder questions wait until the easier ones in their topic are known (see Tier).
+        val unlocked = packs.associate { pack -> pack.id to unlockedTiers(pack, ::p) }
+        fun available(c: Card) = c !is QuestionCard || c.tier in unlocked[c.packId].orEmpty()
+
         if (pendingId != null) byId[pendingId]?.let { return it }
 
         // Got a question wrong? Its fact comes back first, as a full card, before the question does.
@@ -90,7 +94,7 @@ class Scheduler(
 
         // Finish the current topic: a new question whose fact has already been shown.
         val inProgress = packs.mapNotNull { pack ->
-            val next = pack.cards.firstOrNull { !p(it).seen } as? QuestionCard ?: return@mapNotNull null
+            val next = pack.cards.firstOrNull { !p(it).seen && available(it) } as? QuestionCard ?: return@mapNotNull null
             val info = infoFor(next) ?: return@mapNotNull null
             if (p(info).seen) next to info else null
         }.maxByOrNull { (_, info) -> p(info).lastShownAt }
@@ -109,7 +113,7 @@ class Scheduler(
         // The next topic to start in each pack. If a pack's next card is a question whose fact
         // hasn't been shown (it points at a later card), show that fact first.
         val nextNewPerPack = packs.mapNotNull { pack ->
-            when (val next = pack.cards.firstOrNull { !p(it).seen }) {
+            when (val next = pack.cards.firstOrNull { !p(it).seen && available(it) }) {
                 is QuestionCard -> infoFor(next)?.takeIf { !p(it).seen } ?: next
                 else -> next
             }
@@ -123,7 +127,7 @@ class Scheduler(
         if (nextNew != null) return nextNew
 
         // Everything has been met and nothing is due yet: keep practising.
-        val candidates = all.filter { it.id != lastShownId }.ifEmpty { all }
+        val candidates = all.filter { available(it) }.let { open -> open.filter { it.id != lastShownId }.ifEmpty { open } }
         val infos = candidates.filterIsInstance<InfoCard>()
         val questions = candidates.filterIsInstance<QuestionCard>()
         if (infos.isNotEmpty() && (questions.isEmpty() || random.nextDouble() < refresherChance)) {
@@ -132,9 +136,26 @@ class Scheduler(
         return taught(questions.minBy { p(it).dueAt })
     }
 
-    private companion object {
+    companion object {
         /** Come back to a half-finished topic after this long and you get the fact again first. */
-        const val INFO_REFRESH_MS = 60 * 60_000L
+        private const val INFO_REFRESH_MS = 60 * 60_000L
+
+        /** A stretch question unlocks once every core and exam question in its topic is in this box. */
+        const val STRETCH_UNLOCK_BOX = 3
+
+        /**
+         * Which tiers of [pack]'s questions can come up: core always; exam once every core question
+         * has been answered right at least once; stretch once every core and exam question is solid.
+         */
+        fun unlockedTiers(pack: Pack, p: (Card) -> CardProgress): Set<Tier> {
+            val questions = pack.cards.filterIsInstance<QuestionCard>()
+            val core = questions.filter { it.tier == Tier.CORE }
+            val exam = questions.filter { it.tier == Tier.EXAM }
+            val tiers = mutableSetOf(Tier.CORE)
+            if (core.all { p(it).correct > 0 }) tiers += Tier.EXAM else return tiers
+            if ((core + exam).all { p(it).box >= STRETCH_UNLOCK_BOX }) tiers += Tier.STRETCH
+            return tiers
+        }
     }
 }
 

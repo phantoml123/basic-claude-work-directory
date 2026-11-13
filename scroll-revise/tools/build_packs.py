@@ -26,6 +26,7 @@ Format (one card per tag; indented lines continue the previous line; "\\n" makes
     tol: 2%                               numeric answers: allowed error
     strict                                no spelling tolerance
     calc                                  show the calculator (any question type; calculations only)
+    tier: exam                            optional, any question type: core (default), exam or stretch (A*)
 
     mc: A multiple choice question?
     * the right answer
@@ -62,6 +63,7 @@ CONTENT = os.path.join(HERE, "content")
 OUT = os.path.join(HERE, "..", "app", "src", "main", "assets", "packs")
 IMAGES = os.path.join(OUT, "images")
 TEMPLATE_DIR = os.path.join(IMAGES, "t")
+MAX_MARKS = 4  # no question is worth more than this
 MAX_WORDS = 40
 DRAFT = "--draft" in sys.argv
 
@@ -126,7 +128,7 @@ def parse_file(path):
                 fail(lineno, "description before any topic")
             pack["description"] = text(line[3:])
         else:
-            m = re.match(r"^(i|q|mc|w|x|img|d|tol|marks|model|=|\*|-|\+|strict|calc)(:\s?|\s|$)(.*)$", line)
+            m = re.match(r"^(i|q|mc|w|x|img|d|tol|marks|model|=|\*|-|\+|strict|calc|tier)(:\s?|\s|$)(.*)$", line)
             if not m:
                 fail(lineno, f"don't understand this line: {line[:60]}")
             tag, rest = m.group(1), m.group(3)
@@ -186,6 +188,13 @@ def parse_file(path):
             elif tag == "calc":
                 need_card(lineno, ["question", "mc", "written"])
                 card["calculator"] = True
+            elif tag == "tier":
+                need_card(lineno, ["question", "mc", "written"])
+                t = rest.strip().lower()
+                if t not in ("core", "exam", "stretch"):
+                    fail(lineno, "tier must be core, exam or stretch")
+                if t != "core":
+                    card["tier"] = t
             elif tag == "x":
                 need_card(lineno, ["question", "mc", "written"])
                 card["explanation"] = text(rest)
@@ -251,6 +260,8 @@ def finish(pack, src):
                 raise BuildError(f"{where}: '{q}' has no mark points (+)")
             if not 1 <= c.get("marks", len(c["points"])) <= len(c["points"]):
                 raise BuildError(f"{where}: '{q}' marks must be 1..number of points")
+            if c.get("marks", len(c["points"])) > MAX_MARKS:
+                raise BuildError(f"{where}: '{q}' is worth more than {MAX_MARKS} marks (add 'marks: N' or split it)")
         # Stable id from the card's own text, so editing other cards doesn't reset its progress.
         key = c["type"] + ":" + (c.get("question") or "") + (c.get("title") or "") + (c.get("text") or "")
         cid = hashlib.sha1(key.encode()).hexdigest()[:10]

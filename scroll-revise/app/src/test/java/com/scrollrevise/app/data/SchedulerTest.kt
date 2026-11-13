@@ -169,4 +169,35 @@ class SchedulerTest {
         val firstCards = (0 until 40).map { seed -> Scheduler(Random(seed)).pick(packs, emptyMap(), now)!!.id }.toSet()
         assertEquals(setOf("cs1/i1", "ph1/i1"), firstCards)
     }
+
+    private fun tq(n: Int, tier: Tier) =
+        QuestionCard("p/q$n", "p", "q $n?", emptyList(), -1, listOf("a"), null, false, infoId = "p/i1", tier = tier)
+
+    @Test fun harderTiersWaitForTheEasierOnesInTheTopic() {
+        val tiered = Pack("p", "P", "", listOf(info(1), tq(1, Tier.CORE), tq(2, Tier.EXAM), tq(3, Tier.STRETCH)), builtIn = true)
+        val s = Scheduler(Random(1), reviewChance = 0.0, refresherChance = 0.0)
+        val progress = HashMap<String, CardProgress>()
+        progress["p/i1"] = Leitner.infoSeen(CardProgress(), now)
+        // Only the core question is open at first, and nothing locked comes up even as extra practice.
+        assertEquals("p/q1", s.pick(listOf(tiered), progress, now)!!.id)
+        progress["p/q1"] = Leitner.answered(CardProgress(), false, now)
+        assertNotEquals("p/q2", s.pick(listOf(tiered), progress, now, lastShownId = "p/i1")!!.id)
+        // Get the core question right once: the exam one opens.
+        progress["p/q1"] = Leitner.answered(CardProgress(), true, now)
+        assertEquals("p/q2", s.pick(listOf(tiered), progress, now, lastShownId = "p/q1")!!.id)
+        assertEquals(setOf(Tier.CORE, Tier.EXAM), Scheduler.unlockedTiers(tiered) { progress[it.id] ?: CardProgress() })
+        // Stretch waits until both are solid.
+        progress["p/q2"] = CardProgress(box = 2, correct = 2, dueAt = now + 1_000_000)
+        progress["p/q1"] = CardProgress(box = 3, correct = 3, dueAt = now + 1_000_000)
+        assertTrue(Tier.STRETCH !in Scheduler.unlockedTiers(tiered) { progress[it.id] ?: CardProgress() })
+        progress["p/q2"] = CardProgress(box = 3, correct = 3, dueAt = now + 1_000_000)
+        assertEquals("p/q3", s.pick(listOf(tiered), progress, now, lastShownId = "p/q2")!!.id)
+    }
+
+    @Test fun tierNamesParse() {
+        assertEquals(Tier.CORE, Tier.parse(null))
+        assertEquals(Tier.EXAM, Tier.parse("Exam"))
+        assertEquals(Tier.STRETCH, Tier.parse("stretch"))
+        assertEquals(null, Tier.parse("hard"))
+    }
 }

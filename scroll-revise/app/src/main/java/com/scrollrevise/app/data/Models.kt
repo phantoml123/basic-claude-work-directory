@@ -52,6 +52,8 @@ data class QuestionCard(
     val tolerance: Double = 0.0,
     /** Calculation question: show the calculator. */
     val calculator: Boolean = false,
+    /** How hard it is; harder tiers only come up once the easier ones in the topic are known. */
+    val tier: Tier = Tier.CORE,
 ) : Card() {
     val isMultipleChoice: Boolean get() = choices.isNotEmpty()
     val isWritten: Boolean get() = points.isNotEmpty()
@@ -77,3 +79,22 @@ data class Pack(
     val builtIn: Boolean,
     val subject: String = "",
 )
+
+/**
+ * Question difficulty. CORE: the facts and definitions. EXAM: exam-standard questions, which come up
+ * once you've got every core question in the topic right at least once. STRETCH: A* questions
+ * (multi-step, unfamiliar contexts, linking topics), once the core and exam questions are solid.
+ * Every question is worth at most 4 marks.
+ */
+enum class Tier {
+    CORE, EXAM, STRETCH;
+
+    companion object {
+        fun parse(s: String?): Tier? = when (s?.trim()?.lowercase()) {
+            null, "", "core" -> CORE
+            "exam" -> EXAM
+            "stretch", "a*" -> STRETCH
+            else -> null
+        }
+    }
+}

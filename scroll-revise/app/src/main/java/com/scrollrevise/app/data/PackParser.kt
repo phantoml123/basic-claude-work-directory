@@ -133,6 +133,7 @@ object PackParser {
                     QuestionCard(
                         id, packId, prompt, choices, correct, emptyList(), explanation, strict, infoId, image,
                         calculator = obj.optBoolean("calculator", false),
+                        tier = tier(obj, where),
                     )
                 } else {
                     val accepted = buildList {
@@ -147,6 +148,7 @@ object PackParser {
                         id, packId, prompt, emptyList(), -1, accepted, explanation, strict, infoId, image,
                         tolerance = tolerance(obj, where),
                         calculator = obj.optBoolean("calculator", false),
+                        tier = tier(obj, where),
                     )
                 }
             }
@@ -188,12 +190,17 @@ object PackParser {
                     marks = marks,
                     modelAnswer = obj.optString("model_answer").trim().ifEmpty { null },
                     calculator = obj.optBoolean("calculator", false),
+                        tier = tier(obj, where),
                 )
             }
 
             else -> throw PackFormatException("$where has unknown type \"$type\" (use \"info\", \"question\" or \"written\").")
         }
     }
+
+    /** "tier": "core" (default), "exam" or "stretch". */
+    private fun tier(obj: JSONObject, where: String): Tier =
+        Tier.parse(obj.optString("tier")) ?: throw PackFormatException("$where: \"tier\" must be core, exam or stretch.")
 
     /** "tolerance": 0.02, "2%" or "2 %" → 0.02 (relative error allowed for numeric answers). */
     private fun tolerance(obj: JSONObject, where: String): Double {

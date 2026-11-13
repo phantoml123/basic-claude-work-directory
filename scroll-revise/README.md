@@ -166,6 +166,7 @@ Tap **Try a card** to see what a card looks like.
 - **Subjects:** tick a subject to get cards from all of it, or tap its name to open its topic list and tick just the topics you want (for example, only what you've been taught so far). Each line shows how many cards you've seen and mastered.
 - **Which card comes next:** it picks a ticked subject at random and carries on with that subject's first unfinished topic, in specification order, mixed with reviews of cards that are due.
 - **Back button on a question:** it won't let you leave until you answer. **I don't know — show me** counts as a wrong answer and shows you the answer. If you press Home instead, the same question is waiting for you next time.
+- **Revision time:** how long you've revised today, with this week's bars (coloured by subject), your day streak, and **History** for every day. It counts time on fact and question cards, including reading the answers, and stops counting if you don't touch the screen for 90 seconds. Questions never show a timer.
 - **Your progress:** answered, accuracy, streak, and how many Shorts it has counted.
 
 ### How written answers are marked
@@ -222,6 +223,7 @@ q: An oscillator has A = 0.050 m and ω = 10 rad s⁻¹. What is its maximum spe
 = 0.5                              accepted answer (add more "=" lines for alternatives)
 tol: 2%                            numbers: allowed error (optional)
 calc                               show the calculator
+tier: exam                         optional: core (default), exam, or stretch (A*), see below
 x: v_max = ωA = 10 × 0.050 = 0.5 m s⁻¹.     explanation shown after answering
 
 mc: In SHM, where is the speed greatest?
@@ -243,6 +245,8 @@ model: a = −ω²x: the acceleration is proportional to the displacement and al
 - In a written question, `{a | b | c}` lists the key words or phrases for that point. Every word of a phrase has to appear in the answer. A `*` at the end of a word matches anything starting with it, e.g. `collid*` matches *collide*, *collides* and *collision*. The unit tests (`./gradlew testDebugUnitTest`) check that every model answer gets full marks from its own mark scheme, so run them after editing.
 - `strict` on a typed question turns off spelling tolerance (for when a near miss is a different word).
 - Questions belong to the nearest fact above them.
+- No question is worth more than **4 marks** (the build refuses more).
+- `tier:` sets how hard a question is. **core** (the default) covers facts and definitions. **exam** questions only come up once you've got every core question in that topic right at least once. **stretch** (A\*) questions only come up once the topic's core and exam questions are all solid (box 3 or higher).
 
 ### Diagrams
 

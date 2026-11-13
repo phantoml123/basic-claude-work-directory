@@ -39,6 +39,7 @@ class PackParserTest {
                     assertTrue("${c.id} comes before its fact", position.getValue(info!!) < position.getValue(c.id))
                     when {
                         c.isMultipleChoice -> assertTrue(c.correctChoice in c.choices.indices)
+                        c.isWritten && c.marks > 4 -> check(false, "MARKS '${c.prompt.take(60)}' is worth ${c.marks} (max 4)")
                         c.isWritten -> {
                             // The model answer should score full marks with the automatic marker.
                             val model = c.modelAnswer
