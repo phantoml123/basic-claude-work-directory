@@ -92,6 +92,10 @@ fun CardScreen(
     aiMark: (suspend (QuestionCard, String, List<Boolean>, (Int, Boolean?) -> Unit) -> Boolean)? = null,
     /** Load the AI model in the background while you type. */
     aiWarmUp: (suspend () -> Unit)? = null,
+    /** Written questions: called whenever the marks awarded change (keywords, the AI, "I said this"). */
+    onMarks: ((QuestionCard, Int) -> Unit)? = null,
+    /** Pad for the system bars (off when the card sits inside another screen that already does). */
+    systemInsets: Boolean = true,
 ) {
     // Ignore taps for a moment so the tail end of a swipe can't dismiss the card by accident.
     var armed by remember(card.id) { mutableStateOf(false) }
@@ -104,7 +108,7 @@ fun CardScreen(
         Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .safeDrawingPadding()
+            .then(if (systemInsets) Modifier.safeDrawingPadding() else Modifier)
             .imePadding()
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
@@ -114,7 +118,7 @@ fun CardScreen(
                 when (card) {
                     is InfoCard -> InfoBody(card)
                     is QuestionCard ->
-                        if (card.isWritten) WrittenBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onRegrade, onDone, aiMark, aiWarmUp)
+                        if (card.isWritten) WrittenBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onRegrade, onDone, aiMark, aiWarmUp, onMarks)
                         else QuestionBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onDone)
                 }
             }
@@ -127,7 +131,7 @@ fun CardScreen(
                 shape = RoundedCornerShape(16.dp),
             ) {
                 Text(
-                    if (doneLabel == "Done") "Got it" else "Got it — back to Shorts",
+                    if (doneLabel == "Back to Shorts") "Got it — back to Shorts" else "Got it",
                     fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -430,6 +434,7 @@ private fun WrittenBody(
     onDone: () -> Unit,
     aiMark: (suspend (QuestionCard, String, List<Boolean>, (Int, Boolean?) -> Unit) -> Boolean)?,
     aiWarmUp: (suspend () -> Unit)?,
+    onMarks: ((QuestionCard, Int) -> Unit)?,
 ) {
     var text by rememberSaveable(card.id) { mutableStateOf("") }
     var awarded by remember(card.id) { mutableStateOf<List<Boolean>?>(null) }
@@ -440,6 +445,7 @@ private fun WrittenBody(
     var aiToCheck by remember(card.id) { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
     fun score(hits: List<Boolean>) = min(card.marks, hits.count { it })
+    LaunchedEffect(card.id, awarded) { awarded?.let { onMarks?.invoke(card, if (gaveUp) 0 else score(it)) } }
 
     // Load the model while you're reading and typing, so marking is quick.
     LaunchedEffect(card.id) { aiWarmUp?.invoke() }

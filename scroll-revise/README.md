@@ -9,6 +9,7 @@ Switch **Revision mode** on and keep scrolling as normal. Every 5 or so Shorts (
   - **Multiple choice**, marked straight away.
   - **Typed answer**: a word, a term or a number. Small spelling slips don't count against you. Numbers are compared by value, so units, `3.0×10^8`, `3e8` and fractions all work, and calculation questions allow a little rounding.
   - **Written answer**: "explain" or "describe" questions worth 1–4 marks. You write a sentence or two and it's marked against the mark scheme points (see [How written answers are marked](#how-written-answers-are-marked)). If you download the optional on-device AI, it also checks your wording, so a point made in your own words still gets the mark.
+- **Moon base game.** Answer questions to earn research and build a 3D base on the Moon, starting from a single lander. See [The Moon base game](#the-moon-base-game).
 - **Where it's from.** Every card shows its subject and section at the top, e.g. *PHYSICS A (H556)* over *5.3 Oscillations*.
 - **Calculator.** Questions that need one (Physics and Maths calculations) have a **Calculator** button that opens a scientific calculator under the question. Other questions don't have one. That includes Computer Science, because calculators aren't allowed in the H446 exams.
 
@@ -196,6 +197,38 @@ What to know:
 ### The calculator
 
 On calculation questions, tap **Calculator**. It has the usual scientific keys: sin/cos/tan and their inverses (switch between degrees and radians with **Angles: DEG/RAD**), ln, log, eˣ, 10ˣ, √, x², xʸ, π, e, nCr, **×10ˣ** for standard form, and **Ans**. Press an operator straight after **=** to carry on from the answer. **Use answer** copies the result into the answer box. It's written out to 10 significant figures, so round it if the question asks for fewer.
+
+## The Moon base game
+
+Tap **Play** on the home screen. You've landed by Shackleton crater near the Moon's south pole with one lander and a 3 × 3 patch of ground. Revision is what builds the base:
+
+- **Study** opens an endless run of questions (fact cards first, as usual), using the same spaced repetition, AI marking and calculator as the Shorts cards. Pick **Mixed** or one subject. Every answer earns research:
+  - **Bits** (cyan data cubes) from Computer Science
+  - **Sparks** (golden energy orbs) from Physics
+  - **Proofs** (violet crystals) from Maths
+- **How much research:** a right answer earns 10 (exam-tier questions 15, stretch 22). Written answers pay per mark. A wrong answer still earns 2, and a new fact earns 3 the first time. Questions that aren't due yet earn 40%, so proper revision beats repeating easy ones. Speed never matters.
+- **Overclock:** each right answer gives 30 seconds of +50% production (up to 10 minutes stacked). Every 10 right answers brings a supply crate.
+- **Shorts count too.** Research from questions answered in Shorts waits for you. Build a **Comms Dish** to collect it.
+- **Research** unlocks buildings, bigger grids (5 × 5, 7 × 7, 9 × 9) and upgrades. Every building, upgrade and research costs exactly **one** kind of research. Across a typical finished base, each subject is needed about equally, so you're never forced into one subject.
+- **Buildings:** Regolith Drill, Solar Array, Battery Bank, Ice Miner, Water Plant, Smelter, Storage Depot, Comms Dish and Research Lab (+10% research per level). Each upgrades to level 5 and changes its look at levels 2 and 4. Tap a building to upgrade, move or remove it; tap an empty tile to build there.
+- **Power and the lunar night.** Solar panels follow the sun around the sky and stop at night; batteries carry the base through. Without enough power, machines slow down.
+- **While you're away** the base keeps working at half speed, for up to 2 hours.
+- **Controls:** drag to move, pinch to zoom, and twist with two fingers to turn. Zoom in close to see the horizon, the stars and Earth.
+- Time spent playing doesn't count as revision time. Only time on cards in **Study** does.
+
+This first version is the start of the Moon. Next: expanding region by region across the whole Moon (with a globe view), then Mercury (Physics), Mars (Computer Science) and Ceres (Maths), and finally the Jupiter system.
+
+### How the 3D models are made
+
+Every building and the scenery are built by Python scripts in `tools/models/`, using Blender's Python module (`bpy`). There are no hand-made model files. The style is cosy and toy-like: chunky rounded shapes, off-white hulls with accent colours, rivets, vents, ladders, hazard stripes and glowing lights. Earth uses NASA's Blue Marble (public domain). The game draws them with [Filament](https://github.com/google/filament).
+
+```bash
+python3 -m venv venv && venv/bin/pip install bpy numpy pillow
+venv/bin/python tools/models/build_models.py --env                 # every model -> app/src/main/assets/game/models
+venv/bin/python tools/models/build_models.py --only drill --preview drill.png --no-export   # a preview render
+```
+
+Parts named `spin_*` (drills, dishes, fans) spin in the game, and `sun_*` parts (solar panels) turn to face the sun.
 
 ## Changing the built-in content
 
@@ -422,9 +455,13 @@ app/src/main/
     detect/                          swipe → new video logic, pager vs panel rules, detection log
     data/                            packs, parser, marking, calculator, spaced repetition, storage
     ai/                              on-device AI marking: model download, prompt, LiteRT-LM engine
+    game/                            the Moon base: rules (GameEngine), buildings and research (GameData), rewards, save
+    game/render/                     the 3D view (Filament)
+    game/ui/                         the game's screens: HUD, build and research menus, Study panel
     ui/                              Compose screens (cards, calculator, home) and theme
 app/src/test/                        unit tests (including checks on every built-in card)
 tools/content/                       the built-in subjects, in the easy-to-edit text format
+tools/models/                        Blender scripts that build the game's 3D models
 tools/build_packs.py                 text format → pack JSON
 tools/templates.py                   the d: diagram templates
 tools/make_diagrams.py               draws the hand-drawn diagrams (diagrams_*.py, diagramkit.py)
@@ -442,4 +479,4 @@ cd scroll-revise
 
 Or open the `scroll-revise` folder in Android Studio and press Run with your phone plugged in (USB debugging on).
 
-Min Android version: 8.0 (API 26). Animated diagrams need Android 9+; older phones show each diagram's first frame. The APK is about 63 MB: about 38 MB of diagrams and 23 MB for the on-device AI engine (the AI model itself is a separate 2.6 GB download, only if you want it). It only runs on 64-bit ARM phones, which is nearly every phone from the last several years.
+Min Android version: 8.0 (API 26). Animated diagrams need Android 9+; older phones show each diagram's first frame. The APK is about 100 MB: about 38 MB of diagrams, 30 MB of 3D models for the game, 23 MB for the on-device AI engine and 7 MB for the 3D engine (the AI model itself is a separate 2.6 GB download, only if you want it). It only runs on 64-bit ARM phones, which is nearly every phone from the last several years.

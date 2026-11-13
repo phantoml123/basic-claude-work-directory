@@ -98,6 +98,7 @@ fun HomeScreen(
         ToggleCard(graph, watcherEnabled)
         FrequencyCard(graph)
         RevisionTimeCard(graph)
+        MoonBaseCard(graph)
         SubjectsCard(graph, onImport, onShowCard, onDeletePack)
         AiMarkingCard(graph)
         StatsCard(graph)
@@ -612,4 +613,30 @@ private fun DetectionLogDialog(onCopy: () -> Unit, onDismiss: () -> Unit) {
             }
         },
     )
+}
+
+/** The way into the moon base game. */
+@Composable
+private fun MoonBaseCard(graph: AppGraph) {
+    val context = LocalContext.current
+    val waiting = graph.gameInbox.total()
+    Section("Moon base", highlight = Color(0xFF5CE1F0)) {
+        Text(
+            "Build a base on the Moon with research you earn by answering questions. Computer Science earns Bits, " +
+                "Physics earns Sparks, Maths earns Proofs.",
+            color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
+        )
+        if (waiting > 0) {
+            Text(
+                "$waiting research from Shorts is waiting for your Comms Dish.",
+                color = Palette.Info, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        Button(
+            onClick = { context.startActivity(android.content.Intent(context, com.scrollrevise.app.game.GameActivity::class.java)) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            shape = RoundedCornerShape(14.dp),
+        ) { Text("Play", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+    }
 }

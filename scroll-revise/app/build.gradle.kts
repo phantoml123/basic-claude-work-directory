@@ -12,8 +12,8 @@ android {
         applicationId = "com.scrollrevise.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.6.1"
+        versionCode = 14
+        versionName = "0.7.0"
         // The AI marking runtime is native code; phones are arm64 (this drops the emulator-only x86_64 copy).
         ndk { abiFilters += listOf("arm64-v8a") }
     }
@@ -47,6 +47,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // 3D models load faster when they aren't compressed inside the APK.
+    androidResources { noCompress += listOf("glb") }
+
     buildFeatures {
         compose = true
     }
@@ -74,6 +77,11 @@ dependencies {
     implementation("androidx.compose.material:material-icons-core")
     // On-device AI marking of written answers (Gemma 4 E2B, downloaded separately).
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
+
+    // The moon-base game's 3D graphics: Filament renders the glTF models made by tools/models.
+    implementation("com.google.android.filament:filament-android:1.75.0")
+    implementation("com.google.android.filament:gltfio-android:1.75.0")
+    implementation("com.google.android.filament:filament-utils-android:1.75.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
