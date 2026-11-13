@@ -354,3 +354,172 @@ def sabatier(root, t):
     for k in range(3):
         cyl(f"valve{k}", 0.02, 0.03, (-0.2 + k * 0.2, -0.1, zb + 0.18), mat="red", bevel=0.005, verts=10, parent=root)
     rocks("sab_rocks", [(0.4, -0.05, 0.02), (-0.4, 0.35, 0.016)], parent=root)
+
+
+@building
+def thermal_storage(root, t):
+    """Molten salt heat store (Mercury): fat insulated tanks with glowing orange sight windows, pipes, heat-shimmer fins."""
+    detailed_pad(parent=root)
+    zb = 0.07
+    tanks = {1: [(-0.05, 0.05, 0.27, 0.34)], 2: [(-0.12, 0.1, 0.25, 0.36), (0.22, -0.22, 0.14, 0.24)],
+             3: [(-0.1, 0.12, 0.26, 0.42), (0.26, 0.22, 0.14, 0.28), (0.2, -0.22, 0.14, 0.24)]}[t]
+    for i, (x, y, r, h) in enumerate(tanks):
+        cyl(f"tank_base{i}", r + 0.025, 0.04, (x, y, zb + 0.02), mat="dark", bevel=0.01, parent=root)
+        cyl(f"tank{i}", r, h, (x, y, zb + 0.04 + h / 2), mat="hull", bevel=0.06, parent=root)
+        dome(f"lid{i}", r * 0.96, (x, y, zb + 0.04 + h), mat="hull_warm", height=0.35, parent=root)
+        for k in range(2):
+            torus(f"tank_band{i}{k}", r + 0.004, 0.012, (x, y, zb + 0.04 + h * (0.3 + 0.4 * k)), mat="panel", parent=root)
+        torus(f"tank_hot{i}", r + 0.006, 0.01, (x, y, zb + 0.04 + h * 0.08), mat="orange", parent=root)
+        # sight window, facing the camera
+        a = R(-55)
+        zw = zb + 0.04 + h * 0.52
+        on_wall(f"sight_frame{i}", x, y, r, a, zw, (0.02, r * 0.55, r * 0.42), "dark", root, push=0.004, bevel=0.012)
+        on_wall(f"sight{i}", x, y, r, a, zw, (0.02, r * 0.42, r * 0.3), "hot", root, push=0.014, bevel=0.012)
+        on_wall(f"sight_core{i}", x, y, r, a, zw, (0.02, r * 0.28, r * 0.14), "glow_sparks", root, push=0.02, bevel=0.01)
+        # heat fins on the far side
+        fins(f"hfin{i}_", (x, y), r, zb + 0.06, zb + 0.04 + h * 0.85, n=16, depth=0.04, mat="panel", parent=root)
+        for k in range(6):
+            ang = R(60 * k + 10)
+            rivets(f"lidriv{i}{k}", (x, y), r * 0.9, zb + 0.04 + h + 0.0, n=0, parent=root)
+        cyl(f"vent_stack{i}", 0.02, 0.07, (x, y, zb + 0.04 + h + r * 0.35 + 0.02), mat="metal", bevel=0.004, verts=10, parent=root)
+        lamp(f"tank_lamp{i}", (x + r * 0.5, y, zb + 0.04 + h + r * 0.2), mat="glow_sparks", r=0.012, parent=root)
+        ladder(f"tank_ladder{i}", x - r - 0.006, y + 0.0, zb + 0.05, zb + 0.04 + h, facing=R(90), width=0.05, parent=root)
+    for i in range(len(tanks) - 1):
+        a, b = tanks[i], tanks[i + 1]
+        pipe(f"xfer{i}", (a[0] + a[2] * 0.7, a[1] - a[2] * 0.7, zb + 0.12), (b[0] - b[2] * 0.4, b[1] + b[2] * 0.4, zb + 0.12), r=0.022, mat="orange", parent=root)
+        pipe(f"xfer_h{i}", (a[0] + a[2] * 0.6, a[1] - a[2] * 0.8, zb + 0.17), (b[0] - b[2] * 0.4, b[1] + b[2] * 0.6, zb + 0.17), r=0.012, mat="metal", parent=root)
+    if t == 1:
+        pipe("xfer", (0.2, -0.15, zb + 0.12), (0.4, -0.35, zb + 0.12), r=0.022, mat="orange", parent=root)
+    box("pump", (0.12, 0.09, 0.09), (0.36, -0.36, zb + 0.05), mat="hull_warm", bevel=0.02, parent=root)
+    lamp("pump_lamp", (0.4, -0.4, zb + 0.11), mat="glow_sparks", r=0.011, parent=root)
+    label("ts_label", "SALT", (0.0, -0.455, zb + 0.015), size=0.035, rot=(0, 0, 0), parent=root)
+
+
+@building
+def cryo_vault(root, t):
+    """Cold store dug into the ice (Ceres): a low half-buried bunker with a frosted dome, ice-blue lights, frost, an airlock door."""
+    detailed_pad(parent=root)
+    zb = 0.07
+    sphere("mound", 0.46, (0, 0.02, zb - 0.1), mat="frost", scale=(1, 1, 0.42), segments=24, parent=root)
+    sphere("mound_rock", 0.44, (0, 0.02, zb - 0.1), mat="regolith", scale=(0.99, 0.99, 0.3), segments=24, parent=root)
+    domes = {1: [(0.0, 0.1, 0.24)], 2: [(-0.05, 0.14, 0.24), (0.27, 0.12, 0.13)], 3: [(-0.1, 0.16, 0.25), (0.26, 0.2, 0.14), (0.24, -0.04, 0.12)]}[t]
+    for i, (x, y, r) in enumerate(domes):
+        cyl(f"drum{i}", r * 1.05, 0.08, (x, y, zb + 0.04), mat="hull", bevel=0.025, parent=root)
+        dome(f"dome{i}", r, (x, y, zb + 0.08), mat="ice", height=0.8, parent=root)
+        for k in range(8):
+            a = R(45 * k)
+            pipe(f"dome_rib{i}{k}", (x + math.cos(a) * r, y + math.sin(a) * r, zb + 0.08), (x, y, zb + 0.08 + r * 0.8), r=0.005, mat="hull", parent=root)
+        torus(f"dome_ring{i}", r * 0.62, 0.007, (x, y, zb + 0.08 + r * 0.62), mat="hull", parent=root)
+        sphere(f"dome_glow{i}", r * 0.35, (x, y, zb + 0.1 + r * 0.2), mat="glow_bits", segments=12, parent=root)
+        cyl(f"dome_lamp_post{i}", 0.01, 0.04, (x, y, zb + 0.08 + r * 0.8 + 0.02), mat="metal", bevel=0.002, verts=8, parent=root)
+        lamp(f"dome_lamp{i}", (x, y, zb + 0.08 + r * 0.8 + 0.05), mat="glow_bits", r=0.012, parent=root)
+    # airlock door at the front
+    box("airlock", (0.26, 0.16, 0.14), (0.0 if t < 3 else -0.05, -0.2, zb + 0.07), mat="hull_warm", bevel=0.035, parent=root)
+    ax = 0.0 if t < 3 else -0.05
+    box("airlock_door", (0.11, 0.02, 0.09), (ax, -0.285, zb + 0.065), mat="panel", bevel=0.01, parent=root)
+    seam("airlock_seam", (0.004, 0.005, 0.09), (ax, -0.297, zb + 0.065), parent=root)
+    window_strip("airlock_win", 0.08, (ax, -0.3, zb + 0.1), height=0.02, mat="glow_bits", parent=root)
+    for sx in (-1, 1):
+        lamp(f"airlock_lamp{sx}", (ax + sx * 0.1, -0.285, zb + 0.13), mat="glow_bits", r=0.012, parent=root)
+    hazard("airlock_haz", ax - 0.1, ax + 0.1, -0.285, zb + 0.015, n=8, h=0.014, d=0.004, parent=root)
+    pipe("vault_tunnel", (ax, -0.13, zb + 0.07), (0.0, 0.0, zb + 0.07), r=0.06, mat="panel", parent=root)
+    label("cv_label", "-180C", (ax + 0.0, -0.287, zb + 0.145), size=0.03, mat="proofs" if False else "dark", parent=root).scale = (1, 1, 1)
+    # frost patches and ice crystals
+    for i, (x, y, s) in enumerate([(0.35, -0.3, 0.07), (-0.38, -0.1, 0.06), (-0.3, 0.35, 0.08), (0.4, 0.3, 0.05), (-0.32, -0.34, 0.05)][: 3 + t]):
+        ico(f"frost{i}", s, (x, y, zb + 0.005), mat="frost", scale=(1.3, 1.0, 0.18), subdiv=1, rot=(0, 0, i), parent=root)
+    for i, (x, y) in enumerate([(0.38, -0.12), (-0.4, 0.15), (0.12, 0.38), (-0.14, -0.36)][: t + 1]):
+        ico(f"crystal{i}", 0.04, (x, y, zb + 0.04), mat="ice", scale=(0.5, 0.5, 1.5), subdiv=1, rot=(0.2, 0.2, i), parent=root)
+    if t >= 2:
+        sp = empty("spin_vent", (0.34, -0.2, zb + 0.15), parent=root)
+        cyl("vent_stack", 0.03, 0.15, (0.34, -0.2, zb + 0.075), mat="hull", bevel=0.008, verts=12, parent=root)
+        for k in range(2):
+            box(f"vent_blade{k}", (0.06, 0.012, 0.004), (0.34, -0.2, zb + 0.155), mat="metal", bevel=0.001, rot=(0, 0, R(90 * k)), parent=sp)
+
+
+@building
+def defence(root, t):
+    """Point-defence turret against meteors (Ceres): turret on a ring base with twin barrels and a spinning radar, violet lights."""
+    detailed_pad(parent=root)
+    zb = 0.07
+    cyl("ring_base", 0.3, 0.06, (0, 0, zb + 0.03), mat="hull", bevel=0.02, parent=root)
+    torus("ring_glow", 0.285, 0.01, (0, 0, zb + 0.062), mat="glow_proofs", parent=root)
+    for i in range(12):
+        a = R(30 * i)
+        cyl(f"ring_bolt{i}", 0.012, 0.01, (math.cos(a) * 0.255, math.sin(a) * 0.255, zb + 0.062), mat="dark", bevel=0.002, verts=8, parent=root)
+    cyl("pedestal", 0.15, 0.1 + 0.03 * t, (0, 0, zb + 0.06 + (0.1 + 0.03 * t) / 2), mat="hull_warm", bevel=0.03, parent=root)
+    zt = zb + 0.06 + 0.1 + 0.03 * t
+    # turret: aimed up and toward +x/-y (towards the viewer's sky)
+    yaw = R(-35)
+    cyl("turret_ring", 0.14, 0.03, (0, 0, zt + 0.015), mat="dark", bevel=0.008, parent=root)
+    box("turret", (0.24, 0.22, 0.12), (0, 0, zt + 0.09), mat="hull", bevel=0.05, rot=(0, 0, yaw), parent=root)
+    box("turret_stripe", (0.245, 0.06, 0.125), (0, 0, zt + 0.09), mat="proofs", bevel=0.01, rot=(0, 0, yaw), parent=root)
+    barrels = 2 if t < 3 else 4
+    for k in range(barrels):
+        off = ((k % 2) - 0.5) * 0.09
+        zoff = 0.0 if k < 2 else 0.05
+        c, s_ = math.cos(yaw), math.sin(yaw)
+        bx0, by0 = c * 0.1 - s_ * off, s_ * 0.1 + c * off
+        L = 0.28 + 0.03 * t
+        tilt = R(30)
+        bx1, by1 = bx0 + c * L * math.cos(tilt), by0 + s_ * L * math.cos(tilt)
+        z0 = zt + 0.1 + zoff
+        pipe(f"barrel{k}", (bx0, by0, z0), (bx1, by1, z0 + L * math.sin(tilt)), r=0.02, mat="metal", parent=root)
+        pipe(f"barrel_sleeve{k}", (bx0, by0, z0), (bx0 + (bx1 - bx0) * 0.4, by0 + (by1 - by0) * 0.4, z0 + L * math.sin(tilt) * 0.4), r=0.03, mat="hull", parent=root)
+        sphere(f"muzzle{k}", 0.016, (bx1, by1, z0 + L * math.sin(tilt)), mat="glow_proofs", segments=10, parent=root)
+        torus(f"muzzle_ring{k}", 0.026, 0.005, (bx1 - c * 0.02, by1 - s_ * 0.02, z0 + L * math.sin(tilt) - 0.012), mat="dark", rot=(0, R(60), yaw), parent=root)
+    # radar on a spinning pivot at the back of the turret
+    rx, ry = -0.1 * math.cos(yaw) - 0.0, -0.1 * math.sin(yaw)
+    cyl("radar_mast", 0.015, 0.1, (rx - 0.05, ry + 0.08, zt + 0.17), mat="metal", bevel=0.003, verts=10, parent=root)
+    px, py, pz = rx - 0.05, ry + 0.08, zt + 0.23
+    sp = empty("spin_radar", (px, py, pz), parent=root)
+    dish("radar_dish", 0.09, 0.04, (px + 0.03, py, pz + 0.04), mat="hull", rot=(0, R(70), 0), parent=sp)
+    pipe("radar_feed", (px, py, pz + 0.01), (px + 0.075, py, pz + 0.05), r=0.005, mat="metal", parent=sp)
+    sphere("radar_tip", 0.011, (px + 0.075, py, pz + 0.05), mat="glow_proofs", segments=8, parent=sp)
+    lamp("pivot_lamp", (px, py, pz - 0.05), mat="glow_proofs", r=0.01, parent=root)
+    # ammo boxes and extra gear
+    crate("ammo0", (0.32, -0.3, zb), s=0.08, mat="hull_warm", parent=root, rot=R(15))
+    box("ammo0_stripe", (0.082, 0.03, 0.02), (0.32, -0.3, zb + 0.07), mat="proofs", bevel=0.004, rot=(0, 0, R(15)), parent=root)
+    cable("ammo_cable", (0.3, -0.27, zb + 0.05), (0.18, -0.14, zt - 0.02), sag=0.03, parent=root)
+    if t >= 2:
+        for sx in (-1, 1):
+            box(f"pod{sx}", (0.1, 0.08, 0.1), (sx * 0.3, 0.3, zb + 0.06), mat="hull", bevel=0.02, parent=root)
+            for k in range(2):
+                cyl(f"pod_tube{sx}{k}", 0.018, 0.02, (sx * 0.3 + (k - 0.5) * 0.045, 0.3 - 0.045, zb + 0.07), mat="dark", bevel=0.003,
+                    verts=10, rot=(R(90), 0, 0), parent=root)
+            lamp(f"pod_lamp{sx}", (sx * 0.3, 0.3, zb + 0.125), mat="glow_proofs", r=0.01, parent=root)
+    if t >= 3:
+        for sx in (-1, 1):
+            cyl(f"mini{sx}", 0.05, 0.1, (sx * 0.38, -0.1, zb + 0.1), mat="hull", bevel=0.015, parent=root)
+            dome(f"mini_dome{sx}", 0.05, (sx * 0.38, -0.1, zb + 0.15), mat="proofs", height=0.7, parent=root)
+            pipe(f"mini_gun{sx}", (sx * 0.38, -0.1, zb + 0.16), (sx * 0.38 + 0.1, -0.15, zb + 0.22), r=0.009, mat="metal", parent=root)
+
+
+@single
+def meteor(root):
+    """A lumpy rock about 0.35 across with a glowing orange-hot leading face; +X is the direction of travel."""
+    ico("rock", 0.15, (0, 0, 0.17), mat="regolith_dark", scale=(1.15, 1.0, 0.95), subdiv=2, rot=(0.3, 0.5, 0.2), parent=root)
+    for i, (x, y, z, s) in enumerate([(-0.08, 0.08, 0.2, 0.08), (-0.02, -0.1, 0.12, 0.07), (-0.1, -0.04, 0.26, 0.06), (0.0, 0.1, 0.09, 0.06)]):
+        ico(f"lump{i}", s, (x, y, z), mat="regolith" if i % 2 else "regolith_dark", subdiv=1, rot=(i, i * 2, 0), parent=root)
+    ico("hot_face", 0.13, (0.085, 0, 0.17), mat="hot", scale=(0.55, 1.05, 0.95), subdiv=2, rot=(0, 0, 0), parent=root)
+    ico("hot_core", 0.07, (0.14, 0, 0.17), mat="glow_sparks", scale=(0.4, 1.0, 0.9), subdiv=1, parent=root)
+    for i, (y, z) in enumerate([(0.09, 0.22), (-0.1, 0.13), (0.04, 0.09)]):
+        ico(f"ember{i}", 0.02, (0.1, y, z), mat="hot", subdiv=1, parent=root)
+
+
+@single
+def payload(root):
+    """A small capsule about 0.35 long along +X with a glowing tail."""
+    z = 0.1
+    cyl("body", 0.07, 0.24, (0, 0, z), mat="hull", bevel=0.03, verts=24, rot=(0, R(90), 0), parent=root)
+    cyl("nose", 0.07, 0.11, (0.17, 0, z), mat="orange", r2=0.018, bevel=0.02, verts=24, rot=(0, R(-90), 0), parent=root)
+    sphere("nose_tip", 0.02, (0.225, 0, z), mat="orange", segments=12, parent=root)
+    cyl("band", 0.073, 0.03, (0.04, 0, z), mat="bits", bevel=0.005, verts=24, rot=(0, R(90), 0), parent=root)
+    cyl("tail_nozzle", 0.055, 0.05, (-0.145, 0, z), mat="dark", r2=0.07, bevel=0.01, verts=24, rot=(0, R(90), 0), parent=root)
+    cyl("tail_glow", 0.05, 0.02, (-0.175, 0, z), mat="glow_sparks", bevel=0.004, verts=24, rot=(0, R(90), 0), parent=root)
+    sphere("tail_flame", 0.04, (-0.2, 0, z), mat="hot", scale=(1.6, 1, 1), segments=16, parent=root)
+    for k in range(3):
+        a = R(120 * k + 90)
+        box(f"fin{k}", (0.08, 0.006, 0.05), (-0.1, math.cos(a) * 0.085, z + math.sin(a) * 0.085), mat="hull_warm", bevel=0.002, rot=(a - R(90), 0, 0), parent=root)
+    sphere("window", 0.022, (0.07, 0, z + 0.068), mat="glow_bits", scale=(1.3, 1, 0.6), segments=10, parent=root)
+    for k in range(3):
+        sphere(f"rivet{k}", 0.006, (-0.04 + k * 0.03, 0.07, z), mat="metal", segments=6, parent=root)

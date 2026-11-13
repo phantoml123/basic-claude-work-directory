@@ -13,6 +13,29 @@ mc: A runner completes one lap of a 400 m track in 80 s. What is their average v
 - 80 m s⁻¹
 x: Displacement is zero after a full lap.
 
+i: Scalars and vectors :: A scalar has magnitude only (distance, speed, mass, energy). A vector has magnitude and direction (displacement, velocity, acceleration, force, momentum). In one dimension, choose a positive direction and give vectors a sign.
+d: vs Scalar | magnitude only | distance, speed, energy || Vector | magnitude and direction | displacement, force
+mc: Which of these quantities is a vector?
+* Acceleration
+- Speed
+- Distance
+- Kinetic energy
+q: Is velocity a scalar or a vector quantity?
+= vector
+x: Velocity has a direction as well as a size.
+
+i: Instantaneous and average speed :: Average speed is total distance ÷ total time. Instantaneous speed is the speed at one moment: the gradient of the tangent to a distance–time graph at that point.
+d: eq v = Δs / Δt | v :: speed (m s⁻¹) | Δs :: distance moved (m) | Δt :: time taken (s) | Δt tiny :: instantaneous
+mc: How is the instantaneous velocity at a point found from a displacement–time graph?
+* Draw a tangent at that point and find its gradient
+- Find the area under the graph up to that point
+- Divide the total displacement by the total time
+- Read off the y-value at that point
+q: A car travels the first half of a journey's distance at 30 km h⁻¹ and the second half at 60 km h⁻¹. What is its average speed for the whole journey (in km h⁻¹)?
+= 40
+tier: stretch
+x: Let each half be d. Time = d/30 + d/60 = d/20, so average speed = 2d ÷ (d/20) = 40 km h⁻¹, not the mean of 30 and 60.
+
 i: Acceleration :: Acceleration is the rate of change of velocity: a = Δv/Δt, in m s⁻².
 d: eq a = Δv / Δt | a :: acceleration (m s⁻²) | Δv :: change in velocity (m s⁻¹) | Δt :: time taken (s)
 q: A car goes from 10 m s⁻¹ to 25 m s⁻¹ in 5.0 s. What is its acceleration (in m s⁻²)?
@@ -26,6 +49,11 @@ mc: A displacement–time graph is a curve getting steeper. The object is…
 - Moving at constant velocity
 - Stationary
 - Decelerating
+q: A tangent to a displacement–time curve passes through (1.0 s, 2.0 m) and (3.0 s, 8.0 m). What is the instantaneous velocity at the point of tangency (in m s⁻¹)?
+= 3
+calc
+tier: exam
+x: Gradient = (8.0 − 2.0) ÷ (3.0 − 1.0) = 3.0 m s⁻¹.
 
 i: Velocity–time graphs :: On a velocity–time graph, the gradient is the acceleration and the area under the graph is the displacement. For curves, count squares or split the area into shapes.
 d: graph 3*x :: constant acceleration @ 0 4 0 14 @ t / s @ v / m s⁻¹
@@ -37,9 +65,73 @@ mc: On a velocity–time graph, the area under the line represents…
 q: A velocity–time graph rises in a straight line from 0 to 12 m s⁻¹ over 4.0 s. What displacement does it show (in m)?
 = 24
 calc
+q: A velocity–time graph is a curve with a tangent of gradient 0.50 at t = 2.0 s. What is the instantaneous acceleration there (in m s⁻²)?
+= 0.5
+tier: exam
+
+i: Reading velocity–time graphs :: A horizontal line is constant velocity; a sloping straight line is constant acceleration. A negative gradient is acceleration in the negative direction. Below the time axis the object moves in the negative direction; crossing the axis means it reverses.
+d: graph 4 - 2*x :: v–t line crossing the axis @ 0 4 -4 5 @ t / s @ v / m s⁻¹
+mc: A velocity–time graph crosses the time axis. At that instant the object…
+* Is momentarily at rest and reverses direction
+- Has zero acceleration
+- Is back at its starting point
+- Has stopped for good
+tier: exam
+x: v = 0 and the sign of v changes, so it turns round. The acceleration need not be zero.
+
+i: Area below the time axis :: Area under a v–t graph is displacement, and areas below the axis count as negative. Distance travelled is the sum of all the areas ignoring sign.
+d: vs Displacement | areas above minus areas below || Distance | add all areas, ignore sign
+q: A cyclist moves at +6.0 m s⁻¹ for 4.0 s then at −6.0 m s⁻¹ for 2.0 s. What is the total displacement (in m)?
+= 12
+calc
+q: What total distance does that cyclist travel (in m)?
+= 36
+calc
+tier: exam
+x: Distance = 24 + 12 = 36 m; displacement = 24 − 12 = 12 m.
+
+i: Acceleration–time graphs :: For an acceleration–time graph, the area under the graph is the change in velocity. A horizontal line at a means constant acceleration a.
+d: eq Δv = area under a–t graph | Δv :: change in velocity (m s⁻¹) | a–t graph :: acceleration against time
+q: A car accelerates from rest at a constant 2.0 m s⁻² for 5.0 s. What is the area under its acceleration–time graph (in m s⁻¹)?
+= 10
+calc
+x: Area = 2.0 × 5.0 = 10 m s⁻¹, the change in velocity.
+
+i: Estimating areas under curves :: For a curved graph, count squares: whole squares, plus part squares as whole if more than half and ignored if less. Multiply by the area of one square (x-scale × y-scale). Or split into trapeziums.
+d: flow Count whole and part squares | One square = x scale × y scale | Multiply | Area = quantity
+q: A v–t graph has 36 squares under it. Each square is 0.50 m s⁻¹ wide in v and 0.20 s in t. What displacement does the area give (in m, 2 s.f.)?
+= 3.6
+calc
+tier: exam
+x: Each square is 0.50 × 0.20 = 0.10 m, so 36 squares is 3.6 m.
 
 i: SUVAT symbols :: The equations of motion work for constant acceleration in a straight line. s = displacement, u = initial velocity, v = final velocity, a = acceleration, t = time.
 d: grid Symbol ; Means | s ; displacement | u ; initial velocity | v ; final velocity | a ; acceleration | t ; time
+
+i: Deriving v = u + at and s = ½(u + v)t :: By definition a = (v − u)/t, so v = u + at. With constant acceleration the mean velocity is (u + v)/2, so s = ½(u + v)t: the trapezium area under the v–t graph.
+d: graph 2 + 3*x :: v–t graph: v = u + at @ 0 4 0 16 @ t / s @ v / m s⁻¹
+mc: Why is s = ½(u + v)t only valid for constant acceleration?
+* The average velocity is only (u + v)/2 when acceleration is uniform
+- The time must be exactly one second
+- It needs the velocity to be zero at the start
+- It only works for falling objects
+tier: exam
+
+i: Deriving s = ut + ½at² and v² = u² + 2as :: Substitute v = u + at into s = ½(u + v)t to give s = ut + ½at². Eliminate t by t = (v − u)/a in s = ½(u + v)t, giving v² = u² + 2as.
+d: flow v = u + at | s = ½(u + v)t | Put v in :: s = ut + ½at² | Put t in :: v² = u² + 2as
+w: Derive s = ut + ½at² using v = u + at and s = ½(u + v)t.
+marks: 2
++ Substitute v = u + at into s = ½(u + v)t {substitut* | replace* | v = u + at}
++ s = ½(2u + at)t, which simplifies to ut + ½at² {2u | simplif* | expand* | ut + ½at² | ut}
+model: Put v = u + at into s = ½(u + v)t to get s = ½(2u + at)t = ut + ½at².
+tier: exam
+w: Derive v² = u² + 2as from v = u + at and s = ½(u + v)t.
+marks: 3
++ Rearrange the first equation for time, t = (v − u)/a {t = (v − u)/a | (v − u)/a | rearrang* | make t the subject}
++ Substitute into s = ½(u + v)t to give s = (v² − u²)/2a, since (u + v)(v − u) = v² − u² {substitut* | (v + u)(v − u) | v² − u² | difference of}
++ Rearrange to v² = u² + 2as {v² = u² + 2as | rearrang* | multiply by 2a}
+model: From v = u + at, t = (v − u)/a. Then s = ½(u + v)(v − u)/a = (v² − u²)/2a, so v² = u² + 2as.
+tier: stretch
 
 i: The SUVAT equations :: v = u + at; s = ½(u + v)t; s = ut + ½at²; v² = u² + 2as. For free fall with no air resistance, a = g = 9.81 m s⁻².
 d: grid Equation ; Doesn't use | v = u + at ; s | s = ½(u + v)t ; a | s = ut + ½at² ; v | v² = u² + 2as ; t
@@ -53,9 +145,86 @@ calc
 q: A train slows from 30 m s⁻¹ to rest in 60 s with uniform deceleration. How far does it travel (in m)?
 = 900
 calc
+q: Which SUVAT equation does not contain the time t?
+= v² = u² + 2as
+= v^2 = u^2 + 2as
+= v²=u²+2as
+x: Use v² = u² + 2as when t is neither given nor wanted.
+mc: You know u, v and t and want s. Which equation do you use?
+* s = ½(u + v)t
+- v² = u² + 2as
+- v = u + at
+- s = ut + ½at²
+tier: exam
+x: It is the only equation containing s, u, v and t but not a.
+
+i: Choosing the SUVAT equation :: List s, u, v, a and t. Mark the three you know and the one you want. Pick the equation that omits the unused quantity. Choose a positive direction first, and give each vector a sign.
+d: flow List s u v a t | Mark 3 known, 1 wanted | Equation without the 5th | Solve with signs
+q: A car brakes uniformly from 30 m s⁻¹ to rest over 45 m. What is the magnitude of its deceleration (in m s⁻², 2 s.f.)?
+= 10
+calc
+x: 0 = 30² + 2a × 45, so a = −900/90 = −10 m s⁻².
+q: A ball is thrown downwards at 5.0 m s⁻¹ from a bridge 30 m above the water. How long does it take to land (in s, 2 s.f.)? Use g = 9.81 m s⁻².
+= 2.0
+tol: 3%
+calc
+tier: exam
+x: 30 = 5.0t + 4.905t², so 4.905t² + 5t − 30 = 0, giving t = 2.0 s (positive root).
+q: A car starts from rest with a constant acceleration of 2.0 m s⁻². At the same instant a cyclist passes it at a constant 8.0 m s⁻¹. After how long does the car catch the cyclist (in s)?
+= 8
+calc
+tier: stretch
+x: Equal displacements: ½ × 2.0 × t² = 8.0t, so t = 8.0 s (they travel 64 m). t = 0 is the other solution.
+
+i: Free fall :: In free fall the only force is weight, so every object has the same acceleration g, whatever its mass. Near the Earth's surface g = 9.81 m s⁻². In air, drag slows light, large objects more.
+d: vs Vacuum | only weight acts | all fall together || Air | drag acts | feather falls slower
+mc: A hammer and a feather are released together in a vacuum. Which hits the ground first?
+* They land together
+- The hammer
+- The feather
+- It depends on their heights
+w: Explain why all objects have the same acceleration in free fall without air resistance.
+marks: 2
++ The only force is the weight, W = mg {weight | mg | gravity | only force}
++ a = F/m = mg/m = g, so mass cancels {mass cancel* | a = g | same acceleration | independent of mass | m cancels}
+model: Only weight acts, so F = mg. Then a = F/m = mg/m = g, and the mass cancels, so every object accelerates at g.
+tier: exam
+
+i: A ball thrown upwards :: Taking up as positive, a = −g throughout, even at the top where v = 0. Time to the top = u/g, maximum height = u²/2g, and it returns at speed u after 2u/g.
+d: graph 15 - 9.81*x :: v–t for a ball thrown up at 15 m s⁻¹ @ 0 3.2 -16 16 @ t / s @ v / m s⁻¹
+q: A ball is thrown vertically upwards at 15 m s⁻¹. What is its maximum height (in m, 3 s.f.)? Use g = 9.81 m s⁻², ignoring air resistance.
+= 11.5
+tol: 1%
+calc
+q: How long after launch does that ball return to its starting point (in s, 3 s.f.)?
+= 3.06
+tol: 1%
+calc
+tier: exam
+x: Up and down take equal times: 2 × 15/9.81 = 3.06 s.
+mc: At the highest point of its flight, a ball thrown upwards has…
+* Zero velocity and an acceleration of 9.81 m s⁻² downwards
+- Zero velocity and zero acceleration
+- Zero velocity and an acceleration upwards
+- Constant velocity and zero acceleration
+tier: exam
+x: Only the velocity is momentarily zero. The weight still acts, so a = g downwards.
 
 i: Investigating motion :: Motion can be studied with trolleys, air-track gliders (little friction), ticker timers, light gates, data-loggers and video.
 d: term Tools | Light gates | Data-loggers | Air track | Ticker timer | Video
+
+i: Ticker timers and light gates :: A 50 Hz ticker timer prints a dot every 0.02 s, so wider spacing means higher speed. A light gate times a card of known width to give speed. Two gates and the time between them give acceleration.
+d: vs Ticker timer | dot every 0.02 s | spacing shows speed || Light gates | v = card width ÷ time | a = Δv ÷ time between
+q: A 50 Hz ticker tape has 10 spaces totalling 0.12 m. What is the average speed of the trolley (in m s⁻¹, 2 s.f.)?
+= 0.60
+= 0.6
+calc
+x: 10 spaces take 10 × 0.02 = 0.20 s, so v = 0.12 ÷ 0.20 = 0.60 m s⁻¹.
+q: A trolley passes two light gates at 0.40 m s⁻¹ and then 0.90 m s⁻¹. The time between the gates is 2.5 s. What is its acceleration (in m s⁻², 2 s.f.)?
+= 0.20
+= 0.2
+calc
+tier: exam
 
 i: Measuring g :: Drop a ball from an electromagnet through a trapdoor, timing electronically. Measure height h and time t for several heights; plot h against t². The gradient is g/2, from h = ½gt².
 d: graph 4.905*x :: h against t² @ 0 0.5 0 2.6 @ t² / s² @ h / m
@@ -65,6 +234,26 @@ mc: In the trapdoor experiment, h is plotted against t². What is the gradient e
 - 2g
 - √g
 
+i: Light gates for g :: A card of width d blocks a light gate for time Δt, giving speed v = d/Δt. With the gate a height h below release, v² = 2gh, so v² against h has gradient 2g.
+d: eq v² = 2gh | v :: d ÷ Δt at the gate (m s⁻¹) | h :: drop height (m) | gradient of v² against h :: 2g
+q: A 5.0 cm wide card blocks a light gate for 12.5 ms. What is its speed at the gate (in m s⁻¹, 2 s.f.)?
+= 4.0
+= 4
+calc
+x: 0.050 ÷ 0.0125 = 4.0 m s⁻¹.
+q: From what height was that card released above the gate (in m, 2 s.f.)? Use g = 9.81 m s⁻².
+= 0.82
+tol: 2%
+calc
+tier: exam
+x: h = v²/2g = 16 ÷ 19.62 = 0.82 m.
+mc: A graph of v² against h gives a straight line. The gradient is…
+* 2g
+- g
+- g/2
+- √(2g)
+tier: exam
+
 i: Why time electronically? :: A short fall takes well under a second, so a stopwatch's reaction time makes a huge error. Electronic timing, with an electromagnet and trapdoor or light gates, is far more accurate.
 d: vs Stopwatch | reaction time ~0.2 s | big % uncertainty || Electronic timing | no reaction time | much smaller uncertainty
 w: Explain why an electromagnet and trapdoor (or light gates) are used instead of a stopwatch to measure g.
@@ -72,6 +261,23 @@ w: Explain why an electromagnet and trapdoor (or light gates) are used instead o
 + So timing is more accurate / smaller uncertainty (times are very short) {accura* | uncertaint* | precise | short time* | small time*}
 marks: 2
 model: The timer starts and stops automatically, removing human reaction time, which would be large compared with such short fall times, so the measurements are much more accurate.
+
+i: Errors in the trapdoor method :: Residual magnetism can delay the ball's release, so the measured time is too long and the calculated g too small. Reduce the error by repeating, using a larger drop height, and plotting a graph rather than using one value.
+d: flow Magnet stays on briefly | Time too long | g = 2h/t² too small
+w: Suggest why a value of g from the trapdoor method may be consistently too low.
+marks: 2
++ The electromagnet retains some magnetism, delaying the release {magnet* | delay* | residual | release}
++ So the measured time is too large, and g = 2h/t² is too small {time too large | too long | longer | larger time | too small}
+model: Residual magnetism delays release, so the measured time is too long. Since g = 2h/t², this makes the calculated g too small.
+tier: stretch
+
+i: Measuring reaction time :: Drop a ruler and catch it. The distance d fallen gives the reaction time from d = ½gt²: t = √(2d/g). Typical reaction times are a few tenths of a second.
+d: eq t = √(2d / g) | t :: reaction time (s) | d :: distance fallen (m) | g :: 9.81 m s⁻²
+q: A student catches a dropped ruler after it falls 18 cm. What is their reaction time (in s, 2 s.f.)? Use g = 9.81 m s⁻².
+= 0.19
+tol: 2%
+calc
+x: t = √(2 × 0.18 ÷ 9.81) = 0.19 s.
 
 i: Thinking distance :: Stopping distance = thinking distance + braking distance. Thinking distance = speed × reaction time. Tiredness, alcohol, drugs and distractions increase it.
 d: flow Hazard seen | Thinking distance :: speed × reaction time | Braking distance | Stopped
@@ -83,6 +289,9 @@ mc: Which affects thinking distance but not braking distance?
 - Icy roads
 - Worn tyres
 - The car's mass
+q: A car travels at 30 m s⁻¹. A driver with reaction time 0.70 s starts to brake after seeing a hazard. How far does the car travel in that time (in m)?
+= 21
+calc
 
 i: Braking distance :: Braking distance increases with speed — it's ∝ v² for a constant braking force — and with mass, wet or icy roads, and worn brakes or tyres.
 d: graph x^2/20 :: braking distance ∝ v² @ 0 32 0 52 @ speed / m s⁻¹ @ distance / m
@@ -91,6 +300,39 @@ mc: If a car's speed doubles, its braking distance (same braking force) becomes�
 - Twice as long
 - The same
 - Half as long
+
+i: Braking distance from force and mass :: A braking force F gives deceleration a = F/m, so v² = 2as gives s = mv²/2F. Equivalently, the work done by the brakes equals the kinetic energy lost: Fs = ½mv².
+d: eq s = mv² / 2F | s :: braking distance (m) | m :: mass (kg) | v :: speed (m s⁻¹) | F :: braking force (N)
+q: A 1200 kg car travelling at 25 m s⁻¹ is stopped by a constant braking force of 6000 N. What is its braking distance (in m, 3 s.f.)?
+= 62.5
+calc
+x: s = mv²/2F = 1200 × 625 ÷ 12000 = 62.5 m.
+mc: A car's mass doubles but its speed and braking force stay the same. Its braking distance…
+* Doubles
+- Is unchanged
+- Quadruples
+- Halves
+tier: exam
+q: A car stops from 20 m s⁻¹ in 25 m under a constant braking force. What is its braking distance from 30 m s⁻¹ with the same force (in m, 2 s.f.)?
+= 56
+tol: 2%
+calc
+tier: exam
+x: Braking distance ∝ v², so 25 × (30/20)² = 56 m.
+
+i: Stopping distance graphs :: Thinking distance is proportional to speed (a straight line through the origin); braking distance is proportional to v² (a curve that steepens). Stopping distance is their sum.
+d: graph 0.7*x :: thinking ; x^2/12 :: braking @ 0 30 0 80 @ speed / m s⁻¹ @ distance / m
+q: At 15 m s⁻¹ a car's thinking distance is 10.5 m and its braking distance is 17 m. What is its total stopping distance at 30 m s⁻¹ (in m)? Assume the same reaction time and braking force.
+= 89
+calc
+tier: stretch
+x: Thinking doubles to 21 m; braking quadruples to 68 m. Total 21 + 68 = 89 m.
+q: A car at 30 m s⁻¹ has a reaction time of 0.70 s and then decelerates uniformly at 6.0 m s⁻². What is its total stopping distance (in m, 3 s.f.)?
+= 96.0
+= 96
+calc
+tier: exam
+x: Thinking 30 × 0.70 = 21.0 m. Braking 30² ÷ (2 × 6.0) = 75.0 m. Total 96.0 m.
 
 i: Projectiles :: A projectile's horizontal and vertical motions are independent. With no air resistance, horizontal velocity stays constant, while vertically it accelerates downwards at g.
 img: projectile.gif
@@ -105,6 +347,15 @@ w: Explain why a projectile's horizontal velocity stays constant (ignoring air r
 marks: 2
 model: Gravity acts only vertically, so with no air resistance there is no horizontal force and therefore no horizontal acceleration — the horizontal velocity stays the same.
 
+i: The path of a projectile :: With constant horizontal velocity and constant vertical acceleration, x ∝ t but y involves t². Eliminating t gives a parabola.
+d: eq x = uₓt, y = uᵧt − ½gt² | x :: horizontal distance | y :: vertical displacement | t :: time (s)
+mc: Why is a projectile's path a parabola?
+* x is proportional to t, while y depends on t²
+- Gravity acts horizontally and vertically
+- The speed is constant
+- Its acceleration changes
+tier: exam
+
 i: Solving projectile problems :: Resolve the launch velocity: uₓ = u cos θ, uᵧ = u sin θ. Time links the two directions: find the time of flight from the vertical motion, then range = uₓ × time.
 d: flow Vertical motion :: find the time | Same time | Horizontal :: range = uₓ × t
 q: A ball is kicked horizontally at 8.0 m s⁻¹ from a 5.0 m high wall. How long does it take to hit the ground (in s, 2 s.f.)? Use g = 9.81 m s⁻².
@@ -117,337 +368,76 @@ tol: 3%
 calc
 x: t = √(2 × 5.0 / 9.81) = 1.01 s; range = 8.0 × 1.01 ≈ 8.1 m.
 
-== 3.2 Forces in action
->> F = ma, weight, types of force, free-body diagrams, drag and terminal velocity, moments, couples, equilibrium, density, pressure, upthrust
-
-i: F = ma :: The resultant force equals mass × acceleration: F = ma. One newton gives a 1 kg mass an acceleration of 1 m s⁻².
-d: eq F = ma | F :: resultant force (N) | m :: mass (kg) | a :: acceleration (m s⁻²)
-q: A net force of 1200 N acts on a car of mass 800 kg. What is its acceleration (in m s⁻²)?
-= 1.5
-calc
-mc: What is the definition of the newton?
-* The force that gives a mass of 1 kg an acceleration of 1 m s⁻²
-- The weight of a 1 kg mass
-- The force that moves 1 kg by 1 m
-- The force needed to lift 1 kg
-
-i: Weight :: Weight is the gravitational force on an object: W = mg, with g = 9.81 N kg⁻¹ on Earth. Mass is the amount of matter and doesn't change from place to place; weight does.
-d: vs Mass | kg | same everywhere || Weight | N, W = mg | depends on g
-q: What is the weight of a 65 kg person on Earth (in N, 3 s.f.)? Use g = 9.81 N kg⁻¹.
-= 638
+i: Velocity of a projectile at any time :: Horizontal velocity stays uₓ. Vertical velocity is vᵧ = uᵧ − gt (up positive). Speed = √(vₓ² + vᵧ²) at angle tan⁻¹(vᵧ/vₓ) to the horizontal. The acceleration is g downwards at every point.
+d: eq v = √(vₓ² + vᵧ²) | vₓ :: constant horizontal part | vᵧ :: vertical part, changes | angle :: tan⁻¹(vᵧ / vₓ)
+q: A ball is thrown horizontally at 15 m s⁻¹ from a 20 m high cliff. What is its speed when it lands (in m s⁻¹, 3 s.f.)? Use g = 9.81 m s⁻².
+= 24.8
 tol: 1%
 calc
-
-i: Types of force :: Tension pulls in a stretched string. Normal contact force pushes perpendicular to a surface. Upthrust is a fluid's upward push. Friction opposes motion between surfaces.
-d: term Forces | Tension | Normal contact | Upthrust | Friction
-mc: Which force acts perpendicular to a surface on an object resting on it?
-* Normal contact force
-- Friction
-- Tension
-- Upthrust
-
-i: Free-body diagrams :: A free-body diagram shows one object with every force acting on it, as labelled arrows starting from the object.
-d: tree Book on a table | Weight :: down | Normal contact force :: up
-
-i: Motion under constant force :: A constant resultant force gives a constant acceleration in its direction, so SUVAT applies. In 2D, resolve the forces and apply F = ma in each direction separately.
-d: flow Find resultant force | a = F / m | Use SUVAT
-q: A 2.0 kg trolley is pulled by a 10 N force against 4.0 N of friction. What is its acceleration (in m s⁻²)?
-= 3
-calc
-q: A 1500 kg lift accelerates upwards at 0.50 m s⁻². What is the tension in the cable (in N, 3 s.f.)? Use g = 9.81 m s⁻².
-= 15500
-tol: 1%
-calc
-x: T − mg = ma, so T = 1500 × (9.81 + 0.50) ≈ 15 500 N.
-
-i: Drag :: Drag is friction on an object moving through a fluid. It increases with speed, cross-sectional area, roughness and the fluid's density.
-d: term Drag increases with | Speed | Area | Roughness | Fluid density
-mc: Which factor does NOT affect the drag on a car?
-* The car's colour
-- Its speed
-- Its shape
-- Its cross-sectional area
-
-i: Terminal velocity :: Falling, weight > drag so it speeds up; drag rises and the acceleration falls until drag = weight. Then the resultant force is zero: constant terminal velocity.
-img: terminal_velocity.gif
-w: Explain why a skydiver reaches terminal velocity.
-marks: 3
-+ At first weight is greater than drag, so they accelerate {weight greater | weight is greater | weight > drag | accelerat*}
-+ As speed increases, drag/air resistance increases {drag increase* | air resistance increase* | increases with speed | more drag}
-+ Eventually drag equals weight, so the resultant force (and acceleration) is zero {equal* | balanc* | zero | no resultant}
-+ So velocity is constant (terminal velocity) {constant}
-model: At first the weight is greater than the drag, so the skydiver accelerates. As speed increases, the drag increases, until drag equals weight. The resultant force and acceleration are then zero, so the skydiver falls at a constant terminal velocity.
-
-i: Opening a parachute :: Opening a parachute suddenly increases the drag, so drag > weight and the skydiver decelerates. As they slow, drag falls until it equals weight again: a new, lower terminal velocity.
-d: flow Parachute opens | Drag > weight :: slows down | Drag falls as speed falls | New, lower terminal velocity
-mc: When a parachute opens at terminal velocity, the skydiver…
-* Decelerates until a new, lower terminal velocity is reached
-- Accelerates upwards forever
-- Stops in mid-air
-- Keeps the same speed
-
-i: Investigating terminal velocity :: Terminal velocity can be investigated with a ball-bearing falling through a viscous liquid, or paper cones falling in air.
-d: flow Drop ball in oil | Time between marks | Speed stops rising
-
-i: Moments :: The moment of a force = force × perpendicular distance from the pivot (N m).
-d: eq moment = Fx | F :: force (N) | x :: perpendicular distance to pivot (m)
-q: A 30 N force acts 0.40 m from a pivot, perpendicular to the lever. What is its moment (in N m)?
-= 12
-calc
-
-i: Couples :: A couple is two equal, opposite, parallel forces not in line. It turns an object without any resultant force. Torque = one force × the perpendicular distance between them.
-d: eq τ = Fd | τ :: torque (N m) | F :: one of the forces (N) | d :: distance between them (m)
-q: Two 15 N forces form a couple, 0.20 m apart. What is the torque (in N m)?
-= 3
-calc
-
-i: The principle of moments :: For an object in equilibrium, the sum of the clockwise moments about any point equals the sum of the anticlockwise moments about that point.
-d: vs Anticlockwise | F₁ × d₁ || Clockwise | F₂ × d₂ | equal in equilibrium
-q: A 60 N child sits 1.5 m from the pivot of a seesaw. How far from the pivot must a 90 N child sit on the other side to balance (in m)?
-= 1
-calc
-
-i: Centre of gravity :: The centre of mass is where all the mass can be thought of as concentrated; the weight acts at the centre of gravity. Find it by hanging a shape from different points with a plumb line.
-d: flow Hang from one point | Draw plumb line | Repeat from another point | Lines cross :: centre of gravity
-w: Describe how to find the centre of gravity of an irregular flat sheet.
-marks: 3
-+ Hang it freely from a point (e.g. a pin through a hole) {hang | suspend* | pin}
-+ Hang a plumb line from the same point and draw along it {plumb | vertical line | draw}
-+ Repeat from another point; the centre of gravity is where the lines cross {repeat | another point | different point | cross | intersect*}
-model: Hang the sheet freely from a pin through one hole and hang a plumb line from the pin; mark the vertical line. Repeat from a different hole. The centre of gravity is where the lines cross.
-
-i: Equilibrium :: An object is in equilibrium when the resultant force is zero and the resultant moment is zero: at rest or at constant velocity, not rotating.
-d: list Resultant force = 0 | Resultant moment = 0
-w: State the two conditions for an object to be in equilibrium.
-+ The resultant force is zero {resultant force | net force | forces balance | no resultant}
-+ The resultant moment is zero (clockwise moments = anticlockwise moments) {moment*}
-model: The resultant force on it is zero, and the resultant moment about any point is zero.
-
-i: The triangle of forces :: Three coplanar forces in equilibrium, drawn tip-to-tail, form a closed triangle. Or resolve in two perpendicular directions so the components balance.
-d: cycle Force 1 | Force 2 | Force 3
-mc: Three forces act on an object in equilibrium. When drawn tip-to-tail they…
-* Form a closed triangle
-- Form a straight line
-- Point in the same direction
-- Always form a right angle
-
-i: Density and pressure :: Density ρ = m/V (kg m⁻³). Pressure p = F/A: force per unit area, in pascals (Pa = N m⁻²).
-d: grid Quantity ; Equation ; Unit | Density ; ρ = m / V ; kg m⁻³ | Pressure ; p = F / A ; Pa
-q: A block of mass 2.7 kg has a volume of 0.0010 m³. What is its density (in kg m⁻³)?
-= 2700
-calc
-
-i: Pressure in fluids :: Pressure in a fluid increases with depth: p = hρg.
-d: eq p = hρg | p :: pressure (Pa) | h :: depth (m) | ρ :: fluid density (kg m⁻³) | g :: 9.81 N kg⁻¹
-q: What is the pressure due to water at a depth of 10 m (in Pa, 2 s.f.)? Density of water = 1000 kg m⁻³, g = 9.81 m s⁻².
-= 98000
-tol: 1%
-calc
-
-i: Upthrust :: Pressure is greater at the bottom of an object than at the top, which causes upthrust. Archimedes: upthrust = weight of fluid displaced. An object floats when upthrust = weight.
-d: flow Deeper = more pressure | Push up > push down | Upthrust = weight of fluid displaced
-w: Explain why an object submerged in water experiences upthrust.
-+ Pressure increases with depth {depth | deeper}
-+ So the pressure (and force) on the bottom is greater than on the top {bottom | greater | larger | lower surface | underneath}
-+ The difference gives a net upward force (equal to the weight of water displaced) {upward | net | resultant | displaced | difference}
-marks: 2
-model: Water pressure increases with depth, so the pressure on the bottom of the object is greater than on its top. This difference creates a net upward force, equal to the weight of water displaced.
-
-== 3.3 Work, energy and power
->> Work done, conservation of energy, kinetic and potential energy, power, efficiency
-
-i: Work done :: Work done = force × distance moved in the force's direction: W = Fx cos θ. One joule is the work done when 1 N moves 1 m in its own direction. Energy transferred = work done.
-d: eq W = Fx cos θ | F :: force (N) | x :: distance moved (m) | θ :: angle between force and motion
-q: A 40 N force pulls a sledge 25 m along the ground at 30° to the horizontal. How much work is done (in J, 3 s.f.)?
-= 866
-tol: 1%
-calc
-mc: A satellite moves in a circle at constant speed. How much work does gravity do on it?
-* None — the force is perpendicular to the motion
-- It does work equal to its kinetic energy
-- It does negative work
-- It depends on the orbit radius
-
-i: Conservation of energy :: Energy can't be created or destroyed, only transferred between stores, so a closed system's total energy is constant. Stores: kinetic, gravitational, elastic, thermal, chemical, nuclear, electrical.
-d: term Energy stores | Kinetic | Gravitational | Elastic | Thermal | Chemical | Nuclear
-mc: Which statement is the principle of conservation of energy?
-* The total energy of a closed system is constant; energy is transferred, not created or destroyed
-- Energy is always lost as heat
-- Kinetic energy is always conserved
-- Energy is created when work is done
-
-i: Kinetic energy :: Kinetic energy Ek = ½mv². It comes from the work done accelerating from rest: W = Fs = mas, and v² = 2as, so W = ½mv².
-d: eq Ek = ½mv² | m :: mass (kg) | v :: speed (m s⁻¹)
-q: What is the kinetic energy of a 0.15 kg ball moving at 20 m s⁻¹ (in J)?
-= 30
-calc
-w: Derive the equation for kinetic energy, Ek = ½mv², from first principles.
-marks: 3
-+ Work done = force × distance, W = Fs {fs | force × distance | force x distance | force times distance}
-+ F = ma {ma}
-+ For acceleration from rest, v² = 2as, so s = v²/2a {v2 = 2as | v² = 2as | 2as}
-+ Substitute: W = ma × v²/2a = ½mv² {½mv | 1/2mv | 1/2 mv | half}
-model: Work done to accelerate the object from rest: W = Fs. Using F = ma and v² = 2as (so s = v²/2a), W = ma × v²/2a = ½mv², which is its kinetic energy.
-
-i: Gravitational potential energy :: In a uniform field, Ep = mgh: the work done lifting weight mg through height h. Falling with no air resistance, Ep lost = Ek gained, so v = √(2gh).
-d: flow Ep = mgh :: at the top | Falling | Ek = ½mv² :: at the bottom
-q: A ball is dropped from 5.0 m. Ignoring air resistance, what is its speed just before landing (in m s⁻¹, 2 s.f.)? g = 9.81 m s⁻²
-= 9.9
+tier: exam
+x: t = √(2 × 20/9.81) = 2.02 s, so vᵧ = 19.8 m s⁻¹. Speed = √(15² + 19.8²) = 24.8 m s⁻¹.
+q: At what angle below the horizontal is that ball moving as it lands (in degrees, 2 s.f.)?
+= 53
 tol: 2%
 calc
+tier: exam
+x: tan θ = 19.8/15, so θ = 53°.
+mc: A ball is kicked at an angle. At the top of its flight, its acceleration is…
+* 9.81 m s⁻² downwards, and its velocity is horizontal
+- Zero, and its velocity is zero
+- 9.81 m s⁻² downwards, and its velocity is zero
+- Zero, and its velocity is horizontal
+tier: exam
 
-i: Power :: Power is the rate of doing work: P = W/t, in watts (1 W = 1 J s⁻¹). For a force moving at constant velocity, P = Fv.
-d: eq P = W / t = Fv | P :: power (W) | W :: work done (J) | t :: time (s) | v :: velocity (m s⁻¹)
-q: A motor lifts a 50 kg mass 12 m in 20 s. What is its useful power output (in W, 3 s.f.)? g = 9.81 m s⁻²
-= 294
+i: Projectile launched at an angle :: On level ground with no drag, launch speed u at angle θ gives time of flight T = 2u sin θ/g, maximum height H = u² sin²θ/2g and range R = u² sin 2θ/g.
+d: eq R = u² sin 2θ / g | R :: range (m) | u :: launch speed (m s⁻¹) | θ :: launch angle | g :: 9.81 m s⁻²
+q: A ball is kicked at 20 m s⁻¹ at 30° above the horizontal from level ground. What is its time of flight (in s, 3 s.f.)? Use g = 9.81 m s⁻².
+= 2.04
 tol: 1%
 calc
-q: A car's engine provides a driving force of 2000 N at a constant 25 m s⁻¹. What power is it developing (in kW)?
-= 50
+x: uᵧ = 20 sin 30° = 10 m s⁻¹, so T = 2 × 10/9.81 = 2.04 s.
+q: What is that ball's range (in m, 3 s.f.)?
+= 35.3
+tol: 1%
 calc
-w: Show that P = Fv for a force moving an object at constant velocity.
-+ P = W/t and W = Fx {w/t | work done / time | fx}
-+ So P = Fx/t, and x/t = v, giving P = Fv {x/t | distance / time | velocity}
+x: uₓ = 20 cos 30° = 17.3 m s⁻¹, so R = 17.3 × 2.04 = 35.3 m.
+q: What is that ball's maximum height (in m, 3 s.f.)?
+= 5.10
+= 5.1
+tol: 1%
+calc
+tier: exam
+x: H = uᵧ²/2g = 100 ÷ 19.62 = 5.10 m.
+
+i: Maximum range :: With no air resistance on level ground, range is greatest for a launch angle of 45°. Angles θ and (90° − θ) give the same range, because sin 2θ is the same.
+d: graph 63.7*sin(2*x*pi/180) :: range against launch angle @ 0 90 0 70 @ angle / degrees @ range / m
+mc: Which pair of launch angles gives the same range for a given speed on level ground?
+* 30° and 60°
+- 30° and 45°
+- 20° and 50°
+- 15° and 45°
+q: A ball is launched at 25 m s⁻¹ at the angle giving maximum range on level ground. What is that range (in m, 3 s.f.)? Use g = 9.81 m s⁻².
+= 63.7
+tol: 1%
+calc
+tier: exam
+x: R = u²/g at 45° = 625 ÷ 9.81 = 63.7 m.
+
+i: Landing speed of a projectile :: Without drag, a projectile's speed depends only on its height, since Ek + Ep is conserved. It lands at the launch speed if launched and landing heights are equal, whatever the launch angle.
+d: eq v² = u² + 2gh | v :: landing speed (m s⁻¹) | u :: launch speed | h :: height fallen from launch (m)
+q: A ball is thrown at 15 m s⁻¹ from the top of a 10 m cliff, at an unknown angle. What is its speed on reaching the ground (in m s⁻¹, 3 s.f.)? Use g = 9.81 m s⁻².
+= 20.5
+tol: 1%
+calc
+tier: stretch
+x: Energy conservation: v² = 15² + 2 × 9.81 × 10 = 421.2, so v = 20.5 m s⁻¹, whatever the angle.
+
+i: Air resistance and projectiles :: Drag reduces both velocity components. The range and maximum height are smaller, the path is no longer symmetrical (steeper on the way down), and the landing speed is lower than the launch speed.
+d: vs No drag | symmetrical parabola | lands at launch speed || With drag | smaller range | steeper descent
+w: Describe two ways the flight of a projectile differs when air resistance acts.
 marks: 2
-model: Power P = W/t and work done W = Fx, so P = Fx/t. Since x/t is the velocity v, P = Fv.
-
-i: Efficiency :: Efficiency = useful output energy ÷ total input energy × 100% (or the same with power).
-d: bars Input :: 100 | Useful :: 25 | Wasted :: 75 @ J
-q: A lamp uses 60 J of electrical energy and gives out 9 J of light. What is its efficiency (in %)?
-= 15
-calc
-
-== 3.4 Materials
->> Hooke's law, springs, force-extension graphs, elastic energy, stress, strain, Young modulus, material types
-
-i: Hooke's law :: Tensile forces stretch an object; compressive forces squash it. Hooke's law: extension is proportional to force, up to the limit of proportionality: F = kx.
-d: eq F = kx | F :: force (N) | k :: force constant (N m⁻¹) | x :: extension (m)
-q: A spring stretches 4.0 cm when a 6.0 N force is applied. What is its force constant (in N m⁻¹)?
-= 150
-calc
-mc: On a force–extension graph for a spring obeying Hooke's law, the gradient is…
-* The force constant k
-- The elastic potential energy
-- 1/k
-- The Young modulus
-
-i: Investigating springs :: Hang masses on a spring, measure each extension with a ruler, and plot force against extension. The gradient of the straight part is k.
-d: graph 25*x :: force against extension @ 0 0.2 0 6 @ extension / m @ force / N
-
-i: Elastic potential energy :: The work done stretching something is the area under its force–extension graph. Within the limit of proportionality: E = ½Fx = ½kx².
-d: eq E = ½Fx = ½kx² | F :: force (N) | x :: extension (m) | k :: force constant (N m⁻¹)
-q: A spring with k = 200 N m⁻¹ is stretched by 0.15 m. What energy is stored (in J, 2 s.f.)?
-= 2.3
-tol: 3%
-calc
-
-i: Stress and strain :: Tensile stress σ = F/A (Pa). Tensile strain ε = x/L, extension ÷ original length, with no units.
-d: grid Quantity ; Equation ; Unit | Stress ; σ = F / A ; Pa | Strain ; ε = x / L ; none
-q: A wire of cross-sectional area 1.0 × 10⁻⁶ m² carries a load of 50 N. What is the stress (in Pa)?
-= 5.0e7
-calc
-q: A 2.0 m wire extends by 1.0 mm. What is the strain?
-= 5.0e-4
-= 0.0005
-calc
-
-i: The Young modulus :: The Young modulus E = stress ÷ strain = FL/(Ax), a property of the material (Pa). Ultimate tensile strength is the maximum stress before breaking.
-d: eq E = σ / ε = FL / Ax | σ :: stress (Pa) | ε :: strain | E :: Young modulus (Pa)
-q: Using the stress (5.0 × 10⁷ Pa) and strain (5.0 × 10⁻⁴) above, what is the Young modulus (in Pa)?
-= 1.0e11
-calc
-
-i: Measuring the Young modulus :: Measure a wire's diameter in several places with a micrometer, its original length, and its extension for increasing loads. E is the gradient of the linear part of the stress–strain graph.
-d: flow Diameter :: micrometer | Length and extension | Stress–strain graph | Gradient = E
-
-i: Why a long, thin wire? :: A long, thin wire stretches more for each load, so its extension is bigger and can be measured with a smaller percentage uncertainty.
-d: flow Long, thin wire | Bigger extension | Smaller % uncertainty
-w: Explain why a long, thin wire is used to measure the Young modulus.
-+ Long wire gives a larger extension {long* | larger extension | bigger extension | more extension}
-+ Thin wire gives a larger stress for a given load / larger extension {thin | small area | larger stress | more stress}
-+ So the percentage uncertainty in the extension is smaller {percentage uncertainty | uncertainty | accura* | measur*}
-marks: 2
-model: A long, thin wire gives a larger, more measurable extension for a given load, which reduces the percentage uncertainty in the extension.
-
-i: Ductile and brittle materials :: Ductile materials like copper can be drawn into wires: elastic region, yield point, then large plastic deformation. Brittle materials like glass obey Hooke's law right up to fracture.
-img: stress_strain.gif
-mc: A material obeys Hooke's law until it suddenly snaps with no plastic deformation. It is…
-* Brittle
-- Ductile
-- Polymeric
-- Plastic
-
-i: Elastic and plastic deformation :: Elastic deformation: the shape returns when the force is removed. Plastic deformation: a permanent change of shape. Rubber stretches elastically but non-linearly; polythene deforms plastically.
-d: vs Elastic | returns to shape | e.g. rubber || Plastic | permanent change | e.g. polythene
-mc: What is plastic deformation?
-* A permanent change of shape that remains when the force is removed
-- Deformation that disappears when the force is removed
-- Stretching of polymers only
-- Deformation below the limit of proportionality
-
-== 3.5 Newton's laws of motion and momentum
->> Newton's three laws, momentum, F = Δp/Δt, impulse, conservation of momentum, collisions
-
-i: Newton's first and second laws :: First: an object stays at rest or at constant velocity unless a resultant force acts. Second: the resultant force is proportional to the rate of change of momentum, F = Δp/Δt.
-d: list 1st :: no resultant force, no change in motion | 2nd :: F = Δp / Δt | 3rd :: equal and opposite pairs
-
-i: Newton's third law :: If body A exerts a force on body B, B exerts an equal and opposite force on A. The two forces are the same type and act on different bodies.
-d: vs Earth pulls ball | down || Ball pulls Earth | up | equal size, same type
-mc: Which pair is a Newton's third law pair?
-* The Earth pulling a ball down and the ball pulling the Earth up
-- A book's weight and the table's normal force on it
-- The thrust and drag on a car
-- Tension in a rope and the weight of the hanging mass
-w: State Newton's third law and two features of the force pair.
-marks: 3
-+ If A exerts a force on B, B exerts an equal and opposite force on A {equal and opposite | equal | opposite}
-+ The forces act on different objects {different object* | different bod* | act on different | each object}
-+ The forces are the same type (e.g. both gravitational) {same type | same kind | both}
-model: If body A exerts a force on body B, then B exerts a force on A that is equal in size and opposite in direction. The two forces act on different bodies and are of the same type.
-
-i: Momentum :: Momentum p = mv, in kg m s⁻¹ or N s. It's a vector, so choose a positive direction. Resultant force = rate of change of momentum: F = Δp/Δt.
-d: eq p = mv | p :: momentum (kg m s⁻¹) | m :: mass (kg) | v :: velocity (m s⁻¹)
-q: What is the momentum of a 1200 kg car moving at 15 m s⁻¹ (in kg m s⁻¹)?
-= 18000
-calc
-q: A 0.50 kg ball hits a wall at 8.0 m s⁻¹ and bounces back at 6.0 m s⁻¹. What is the magnitude of its change in momentum (in kg m s⁻¹)?
-= 7
-calc
-x: Δp = 0.50 × (6.0 − (−8.0)) = 7.0 kg m s⁻¹ — the direction reverses.
-
-i: Impulse :: Impulse = FΔt = change in momentum (N s). It's the area under a force–time graph.
-d: eq FΔt = Δp | F :: force (N) | Δt :: time it acts (s) | Δp :: change in momentum (N s)
-q: A force of 400 N acts on a football for 0.020 s. What impulse does it give (in N s)?
-= 8
-calc
-
-i: Safety features :: Airbags, crumple zones and crash mats make a collision last longer. For the same change in momentum, a longer time means a smaller force.
-d: flow Same change in momentum | Longer time | Smaller force
-w: Explain how a car airbag reduces the force on a passenger in a crash.
-marks: 3
-+ The passenger's change in momentum is the same {same change in momentum | change in momentum | momentum}
-+ The airbag increases the time taken to stop {time | longer | increase*}
-+ Since F = Δp/Δt, a longer time means a smaller force {smaller force | less force | reduc* | lower force}
-model: The passenger's change in momentum is fixed, but the airbag makes them stop over a longer time. Since force = change in momentum ÷ time, the force on them is smaller.
-
-i: Conservation of momentum :: In a closed system with no external forces, total momentum before an interaction = total momentum after. In two dimensions, it's conserved in each perpendicular direction separately.
-d: vs Before | m₁u₁ + m₂u₂ || After | m₁v₁ + m₂v₂ | equal
-q: A 2.0 kg trolley at 3.0 m s⁻¹ hits a stationary 1.0 kg trolley and they stick together. What is their speed afterwards (in m s⁻¹)?
-= 2
-calc
-q: A 60 kg skater at rest throws a 3.0 kg ball forwards at 10 m s⁻¹. What is the skater's recoil speed (in m s⁻¹)?
-= 0.5
-calc
-
-i: Elastic and inelastic collisions :: In a perfectly elastic collision kinetic energy is also conserved. In an inelastic collision some kinetic energy becomes heat, sound or deformation, but momentum is still conserved.
-d: grid Collision ; Momentum ; Kinetic energy | Perfectly elastic ; conserved ; conserved | Inelastic ; conserved ; not conserved
-mc: In an inelastic collision…
-* Momentum is conserved but kinetic energy is not
-- Kinetic energy is conserved but momentum is not
-- Both are conserved
-- Neither is conserved
-w: How could you tell from measurements whether a collision was perfectly elastic?
-+ Calculate the total kinetic energy before and after {kinetic energy | ke | ½mv | 1/2mv}
-+ If they are equal (kinetic energy is conserved), it's perfectly elastic {equal | same | conserved}
-marks: 2
-model: Calculate the total kinetic energy before and after the collision. If it is the same — kinetic energy conserved — the collision was perfectly elastic.
++ The range and/or maximum height is smaller {smaller range | less range | shorter range | lower | reduced}
++ The path is asymmetrical, steeper on the way down {asymmetric* | steeper | not symmetric*}
++ The horizontal velocity decreases and the landing speed is lower {horizontal velocity decreas* | slows | lower speed | landing speed}
+model: The range and maximum height are smaller, and the path is asymmetric, falling more steeply than it rose. The horizontal velocity also decreases.
+tier: exam

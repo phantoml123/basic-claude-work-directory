@@ -87,11 +87,11 @@ class GameEngineTest {
         assertNull(g.buySystem(u))
         assertTrue(g.systemCost(u)!!.amount > first)
         val mars = g.settle("mars")
-        assertEquals(1.06, mars.globalBonus(), 1e-9)
-        assertEquals(1.06, g.moon.globalBonus(), 1e-9)
+        assertEquals(1.04, mars.globalBonus(), 1e-9)
+        assertEquals(1.04, g.moon.globalBonus(), 1e-9)
         val cargo = SystemUpgrade.get("sys_cargo")
         assertNull(g.buySystem(cargo))
-        assertEquals(Worlds.CARGO_PER_TRIP * 1.25, g.cargoPerTrip(), 1e-9)
+        assertEquals(Worlds.CARGO_PER_TRIP * 1.20, g.cargoPerTrip(), 1e-9)
     }
 
     @Test fun oneSubjectWorldsOnlyTakeTheirSubject() {

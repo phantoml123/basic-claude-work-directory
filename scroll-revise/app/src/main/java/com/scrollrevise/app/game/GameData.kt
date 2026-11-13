@@ -35,7 +35,7 @@ enum class Res(val label: String) {
  * still build something within minutes of starting. (Materials aren't scaled.)
  */
 object Pace {
-    const val LENGTH = 2.3
+    const val LENGTH = 2.6
 
     fun scale(n: Double): Double {
         if (n <= 0) return n
@@ -70,7 +70,7 @@ data class BuildingType(
     val researchBonus: Double = 0.0,
     /** Extra drone cargo per level, e.g. 0.15 = +15%. */
     val cargoBonus: Double = 0.0,
-    val maxLevel: Int = 5,
+    val maxLevel: Int = 8,
     /** Only one allowed. */
     val unique: Boolean = false,
     val w: Int = 1,
@@ -119,12 +119,12 @@ data class BuildingType(
 
     companion object {
         /** Each level multiplies output by this... */
-        const val LEVEL_GROWTH = 1.8
+        const val LEVEL_GROWTH = 1.6
         /** ...and each upgrade costs this much more than the last. */
-        const val UPGRADE_GROWTH = 2.2
+        const val UPGRADE_GROWTH = 1.85
         const val BUILD_ESCALATION = 1.3
         /** Power a building needs grows more slowly than what it makes, so upgrading saves power. */
-        const val POWER_GROWTH = 1.5
+        const val POWER_GROWTH = 1.35
         fun levelFactor(level: Int) = LEVEL_GROWTH.pow(level - 1)
         fun powerFactor(level: Int) = POWER_GROWTH.pow(level - 1)
     }
@@ -219,18 +219,18 @@ data class SystemUpgrade(
     fun cost(level: Int) = Cost(research, Pace.scale(Math.round(baseCost * GROWTH.pow(level)).toDouble()))
 
     companion object {
-        const val GROWTH = 1.45
+        const val GROWTH = 1.3
         val all = listOf(
-            SystemUpgrade("sys_auto", "Interplanetary Automation", "Every building on every world works 6% faster.",
-                Research.BITS, 120.0, 20, production = 0.06),
-            SystemUpgrade("sys_cargo", "Logistics Network", "Rockets carry 25% more on every trip.", Research.BITS, 90.0, 20, cargo = 0.25),
-            SystemUpgrade("sys_power", "Superconductors", "Every building on every world uses 4% less power.", Research.SPARKS, 120.0, 20,
-                powerSaving = 0.04),
-            SystemUpgrade("sys_drive", "Ion Drives", "Rockets burn 8% less fuel on every trip.", Research.SPARKS, 90.0, 20, fuelSaving = 0.08),
-            SystemUpgrade("sys_learn", "Memory Science", "Every answer earns 3% more research.", Research.PROOFS, 150.0, 20,
-                researchBonus = 0.03),
-            SystemUpgrade("sys_drones", "Optimal Paths", "Drones on every world bring back 10% more.", Research.PROOFS, 90.0, 20,
-                droneCargo = 0.10),
+            SystemUpgrade("sys_auto", "Interplanetary Automation", "Every building on every world works 4% faster.",
+                Research.BITS, 120.0, 20, production = 0.04),
+            SystemUpgrade("sys_cargo", "Logistics Network", "Rockets carry 20% more on every trip.", Research.BITS, 90.0, 20, cargo = 0.20),
+            SystemUpgrade("sys_power", "Superconductors", "Every building on every world uses 3% less power.", Research.SPARKS, 120.0, 20,
+                powerSaving = 0.03),
+            SystemUpgrade("sys_drive", "Ion Drives", "Rockets burn 6% less fuel on every trip.", Research.SPARKS, 90.0, 20, fuelSaving = 0.06),
+            SystemUpgrade("sys_learn", "Memory Science", "Every answer earns 2% more research.", Research.PROOFS, 150.0, 20,
+                researchBonus = 0.02),
+            SystemUpgrade("sys_drones", "Optimal Paths", "Drones on every world bring back 7% more.", Research.PROOFS, 90.0, 20,
+                droneCargo = 0.07),
         )
 
         fun get(id: String) = all.first { it.id == id }
@@ -514,23 +514,23 @@ object MoonData {
      */
     val dysonStages: List<DysonStage> = listOf(
         DysonStage("Pathfinder Collectors", "The first handful of mirrored collectors, to test the orbit.",
-            c(Research.BITS, 500), 20, mapOf(Res.METAL to 60.0, Res.REGOLITH to 80.0), power = 20.0, productionBonus = 0.03),
+            c(Research.BITS, 250), 30, mapOf(Res.METAL to 120.0, Res.REGOLITH to 160.0), power = 20.0, productionBonus = 0.03),
         DysonStage("First Ring", "A thin ring of collectors circling the Sun.",
-            c(Research.SPARKS, 650), 25, mapOf(Res.METAL to 70.0, Res.WATER to 20.0), power = 25.0, productionBonus = 0.03),
+            c(Research.SPARKS, 325), 37, mapOf(Res.METAL to 140.0, Res.WATER to 40.0), power = 25.0, productionBonus = 0.03),
         DysonStage("Relay Satellites", "Satellites that relay the collected power back towards the Moon.",
-            c(Research.PROOFS, 800), 25, mapOf(Res.METAL to 80.0, Res.HELIUM3 to 4.0), power = 30.0, productionBonus = 0.03),
+            c(Research.PROOFS, 400), 37, mapOf(Res.METAL to 160.0, Res.HELIUM3 to 8.0), power = 30.0, productionBonus = 0.03),
         DysonStage("Mirror Array", "Huge folding mirrors that steer extra sunlight onto the collectors.",
-            c(Research.BITS, 950), 30, mapOf(Res.METAL to 90.0, Res.REGOLITH to 110.0), power = 35.0, productionBonus = 0.04),
+            c(Research.BITS, 475), 45, mapOf(Res.METAL to 180.0, Res.REGOLITH to 220.0), power = 35.0, productionBonus = 0.04),
         DysonStage("Second Ring", "A second, tilted ring, catching sunlight the first one misses.",
-            c(Research.SPARKS, 1100), 30, mapOf(Res.METAL to 100.0, Res.WATER to 30.0), power = 40.0, productionBonus = 0.04),
+            c(Research.SPARKS, 550), 45, mapOf(Res.METAL to 200.0, Res.WATER to 60.0), power = 40.0, productionBonus = 0.04),
         DysonStage("Orbital Factory", "A factory in orbit that builds collectors from the material you send up.",
-            c(Research.PROOFS, 1250), 35, mapOf(Res.METAL to 110.0, Res.HELIUM3 to 5.0), power = 50.0, productionBonus = 0.05),
+            c(Research.PROOFS, 625), 52, mapOf(Res.METAL to 220.0, Res.HELIUM3 to 10.0), power = 50.0, productionBonus = 0.05),
         DysonStage("Power Beaming", "Microwave beams carry the swarm's power straight down to your base.",
-            c(Research.BITS, 1400), 35, mapOf(Res.METAL to 120.0, Res.REGOLITH to 140.0), power = 60.0, productionBonus = 0.05),
+            c(Research.BITS, 700), 52, mapOf(Res.METAL to 240.0, Res.REGOLITH to 280.0), power = 60.0, productionBonus = 0.05),
         DysonStage("Third Ring", "A third ring: the Sun starts to glitter with collectors.",
-            c(Research.SPARKS, 1550), 40, mapOf(Res.METAL to 130.0, Res.WATER to 40.0), power = 80.0, productionBonus = 0.06),
+            c(Research.SPARKS, 775), 60, mapOf(Res.METAL to 260.0, Res.WATER to 80.0), power = 80.0, productionBonus = 0.06),
         DysonStage("Full Swarm", "Thousands of collectors in many rings: a true Dyson swarm.",
-            c(Research.PROOFS, 1700), 45, mapOf(Res.METAL to 140.0, Res.HELIUM3 to 7.0), power = 120.0, productionBonus = 0.08,
+            c(Research.PROOFS, 850), 67, mapOf(Res.METAL to 280.0, Res.HELIUM3 to 14.0), power = 120.0, productionBonus = 0.08,
             researchBonus = 0.15),
     )
 
