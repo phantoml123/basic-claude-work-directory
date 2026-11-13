@@ -185,6 +185,31 @@ tier: exam
 - The array grows to 6 elements
 - Fay replaces names[0]
 
+i: Totals, counters and averages :: A running total starts at 0 and adds each value in a loop; a counter starts at 0 and adds 1 each time a condition is true. The average is the total divided by the count, calculated after the loop.
+d: code total = 0\ncount = 0\nfor i = 0 to 2\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count
+q: Marks are 12, 15 and 9. What is average after the code runs?
+= 12
+x: total is 36 and count is 3, so 36 / 3 = 12.
+q: How many numbers from 1 to 20 are divisible by 3 or by 5 (a loop counts them using MOD)?
+tier: stretch
+= 9
+x: 3, 5, 6, 9, 10, 12, 15, 18, 20.
+mc: Where must a running total be set to 0?
+tier: exam
+* Before the loop starts
+- Inside the loop, at the start of each pass
+- After the loop ends
+- It does not need to be set
+
+i: Flag variables and validation loops :: A Boolean flag records whether something has happened. Set it false before a loop and true when the event occurs; never reset it inside the loop. A do…until loop can repeat an input until it is valid.
+d: code do\n    age = int(input("Age 0-120"))\nuntil age >= 0 AND age <= 120
+q: A user enters -5, then 200, then 30 into the validation loop above. How many times is the input statement run?
+= 3
+q: What is found at the end? (true or false)\nfound = false\nfor i = 0 to 2\n   found = (a[i] == 9)\nnext i\nwhere a holds 4, 9, 2.
+tier: stretch
+= false
+x: found is overwritten on every pass, so the final comparison 2 == 9 gives false. It should be set true only when a match occurs.
+
 i: Reading and writing files :: openRead(name) opens a file to read; readLine() returns the next line; endOfFile() is true at the end; close() releases the file. openWrite(name) opens a file for writing and writeLine() adds a line, overwriting old contents.
 d: code myFile = openRead("sample.txt")\nwhile NOT myFile.endOfFile()\n    print(myFile.readLine())\nendwhile\nmyFile.close() @ 1 2 3 2 3 4 5
 mc: What happens to existing contents of a file opened with openWrite?
@@ -492,6 +517,14 @@ w: Describe two IDE features that help a programmer find logic errors.
 + Watch window / variable inspector: shows variables' values as it runs {watch* | variable* | inspect* | trace* | values}
 marks: 2
 model: Breakpoints stop the program at a chosen line so you can inspect its state, and a watch window shows the values of variables as you step through the code line by line, so you can see where values go wrong.
+
+i: Translators and the run-time environment :: An IDE includes a translator (compiler or interpreter) to run the code, and a run-time environment that executes it and reports errors. This lets a programmer edit, run and debug in one place.
+d: flow Editor | Translator :: compile / interpret | Run-time environment | Debugger
+mc: Which part of an IDE converts the programmer's source code into something the computer can run?
+* The translator (compiler or interpreter)
+- The syntax highlighter
+- The watch window
+- The auto-completion list
 
 i: Stepping, the call stack and error types :: Step into enters a subroutine; step over runs a whole call as one step. The call stack window shows the chain of calls. Diagnostics find syntax errors; breakpoints, stepping and watches help find logic errors.
 d: vs Step into | enter the subroutine | follow the call || Step over | run the call whole | stay in this routine
@@ -908,6 +941,33 @@ mc: Representing a large data set as an interactive chart so trends are easy to 
 - Pipelining
 - Backtracking
 - Heuristics
+
+i: Choosing a computational method :: Match the method to the need: split a task into parts (decomposition); remove detail (abstraction); halve a problem (divide and conquer); undo failed choices (backtracking); find patterns (data mining); estimate quickly (heuristics).
+d: grid Need ; Method | Split into parts ; decomposition | Ignore detail ; abstraction | Try and undo ; backtracking | Predict under load ; performance modelling
+mc: A company wants to predict how its servers cope with ten times more users, without buying new hardware. Which method?
+tier: exam
+* Performance modelling
+- Backtracking
+- Data mining
+- Decomposition
+mc: A route planner ignores the colour of the roads and the buildings alongside. Which method?
+tier: exam
+* Abstraction
+- Backtracking
+- Pipelining
+- Data mining
+mc: A solver for a maze puzzle tries a path, undoes it at a dead end, and tries another. Which method?
+tier: exam
+* Backtracking
+- Visualisation
+- Heuristics
+- Performance modelling
+mc: A programmer chooses a quick rule-of-thumb to schedule 5,000 lessons, accepting that it may not be the best timetable. Which method?
+tier: stretch
+* Heuristics
+- Divide and conquer
+- Abstraction
+- Decomposition
 
 i: Uses of visualisation :: Visualisation turns data or processes into a picture so patterns, trends and outliers are quicker to see and to explain to others. Examples: graphs, heat maps, network diagrams, flowcharts, tree diagrams.
 d: list Graph :: trends | Heat map :: hot spots | Network diagram :: links | Flowchart :: process
@@ -1685,6 +1745,18 @@ marks: 2
 + Add the edge weight to the current node's distance {add* | sum | plus | weight}
 + If this is less than the neighbour's recorded distance, replace it (and record the previous node) {less | smaller | shorter | lower | replac* | updat*}
 model: For each neighbour, add the weight of the connecting edge to the current node's shortest distance. If the total is smaller than the neighbour's recorded distance, update its distance and record the current node as its previous node.
+
+i: Dijkstra's: the working table :: Dijkstra's keeps for each node a shortest distance (infinity at first), the previous node, and whether it is visited. Unreachable nodes keep infinity. The finished table gives the shortest route to every node.
+d: grid Node ; Distance ; Previous ; Visited | A ; 0 ; – ; yes | B ; ∞ ; – ; no | C ; ∞ ; – ; no
+mc: What initial distance does Dijkstra's algorithm give to every node except the start?
+* Infinity
+- 0
+- 1
+- The edge weight to the start
+q: What does Dijkstra's algorithm record for each node so that the route can be rebuilt?
+= previous node
+= the previous node
+= previous
 
 i: Dijkstra's: tracing a graph :: Graph edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. From A, visit order is A (0), C (2), B (3, via C), D (8, via B), E (10, via D).
 d: grid Node ; Dist ; Prev | A ; 0 ; – | B ; 3 ; C | C ; 2 ; A | D ; 8 ; B | E ; 10 ; D

@@ -1467,6 +1467,52 @@ w: Explain why different programming paradigms are needed.
 + An appropriate paradigm makes the solution easier/quicker to write/maintain/more efficient {easier | simpler | quicker | efficien* | maintain* | natural}
 model: Different problems are best expressed in different ways — e.g. data queries suit declarative languages and modelling real-world things suits OOP — so using a suitable paradigm makes solutions simpler, quicker to write and easier to maintain.
 
+i: High-level and low-level languages :: High-level languages are portable, easier to read and write, and one statement becomes many instructions. Low-level languages (machine code, assembly) are tied to one processor, hard to write, but give direct hardware control and efficient code.
+d: vs High-level | portable | easy to read | one statement, many instructions || Low-level | one processor | hard to write | direct control, fast, small
+mc: Which is an advantage of a low-level language over a high-level one?
+* Direct control of the hardware and efficient use of memory and speed
+- Programs are portable between processors
+- Easier to read and maintain
+- One statement does many tasks
+w: Give two situations where a programmer might choose a low-level language.
+tier: exam
+marks: 2
++ Device drivers / embedded systems with very limited memory {driver* | embedded | limited | small memory | memory}
++ Time-critical code needing maximum speed, e.g. parts of a game or real-time control {speed | fast | time-critical | real-time | game* | efficien*}
++ Direct access to hardware is needed {hardware | direct | control}
+model: Writing a device driver or embedded system with very limited memory, and time-critical code that needs maximum speed or direct control of the hardware.
+
+i: Machine code instructions :: Machine code is the binary the CPU executes directly. Each instruction has an opcode (which operation to perform) and an operand (the data or address to use). Machine code is specific to a processor family.
+d: grid Opcode ; Operand | ADD ; value or address | LDA ; address | STA ; address
+q: In a machine code instruction, which part specifies the operation to be carried out?
+= opcode
+= operation code
+= the opcode
+mc: In a machine code instruction, what does the operand hold?
+* The data to use, or the address of the data
+- The operation to perform
+- The name of the programming language
+- The number of the next instruction
+tier: exam
+
+i: Functional programming :: Functional programs are built from functions that return values without side effects. Functions can be passed to other functions as arguments, and recursion is used instead of loops. Example: Haskell.
+d: list Functions as building blocks | No side effects | Functions passed as arguments | Recursion not loops
+mc: Which paradigm builds programs from functions that return values without changing other data?
+* Functional
+- Procedural
+- Assembly
+- Event-driven
+tier: exam
+
+i: Logic programming :: A Prolog program is facts and rules. For example parent(tom, bob). is a fact. A query such as parent(tom, X). asks the system to find X; the language works out how, so it's declarative.
+d: vs Facts | parent(tom, bob). || Query | parent(tom, X). | system finds X
+mc: In Prolog, what is parent(tom, bob). ?
+* A fact
+- A loop
+- A query that returns bob
+- A class definition
+tier: exam
+
 i: Declarative languages :: Declarative languages describe what result is wanted, not how to get it, e.g. SQL and Prolog.
 d: vs Procedural | how to do it | step by step || Declarative | what you want | e.g. SQL
 mc: Which paradigm describes WHAT result is wanted rather than HOW to get it, as in SQL?
@@ -1484,6 +1530,19 @@ mc: Which is a characteristic of procedural languages?
 - Programs are written directly in binary
 - Programs can't use variables
 
+i: Local and global variables :: A variable declared inside a subroutine is local: it exists only while the subroutine runs. A global variable can be used anywhere. Using local variables keeps subroutines independent and easier to test.
+d: vs Local | inside a subroutine | exists only during the call || Global | whole program | declared with global
+q: x = 5\nprocedure change()\n   x = 10\n   print(x)\nendprocedure\nchange()\nprint(x)\nThe variable x in the main program is not declared global. What is printed by the last line? (assume x inside change is a new local variable)
+= 5
+tier: exam
+x: The x inside the procedure is local, so the main program's x is unchanged.
+mc: Why are local variables preferred to global variables?
+* They stop subroutines accidentally changing each other's data
+- They use no memory
+- They can be seen by every subroutine
+- They make programs run faster
+tier: exam
+
 i: Assembly language :: Assembly language uses mnemonics that map mostly one-to-one onto one processor's machine code. LDA loads the ACC from memory; STA stores the ACC in memory; ADD and SUB add and subtract. Labels name addresses.
 d: grid Mnemonic ; Meaning | LDA ; load ACC from memory | STA ; store ACC to memory | ADD / SUB ; add / subtract
 mc: Which LMC instruction copies the value in the accumulator into memory?
@@ -1495,6 +1554,143 @@ w: Explain the difference between LDA and STA in the Little Man Computer.
 + LDA loads a value from memory into the accumulator {lda load* | load* into the accumulator | from memory into | into acc*}
 + STA stores the value in the accumulator into memory {sta stor* | stor* | save* | into memory | to memory}
 model: LDA copies the value from a memory location into the accumulator; STA copies the value in the accumulator into a memory location.
+
+i: Assembly: uses and drawbacks :: Assembly gives direct control and small, fast programs, so it's used in drivers, embedded systems and speed-critical code. But it's hard to write and debug, takes longer, and isn't portable between processors.
+d: vs Uses | drivers | embedded systems | speed-critical code || Drawbacks | hard to write | not portable | slow to develop
+w: Give two drawbacks of writing a program in assembly language rather than a high-level language.
+tier: exam
+marks: 2
++ Harder/slower to write, read and debug {hard* | difficult | slow* | debug* | complex | time}
++ Not portable: only runs on one type of processor {portab* | one processor | specific | different processor* | architecture}
+model: It is harder and slower to write, read and debug, and the program only works on one type of processor, so it has to be rewritten for another.
+
+i: The Little Man Computer :: The LMC has 100 mailboxes (addresses 0 to 99), each holding a number, one accumulator (ACC), a program counter, and input and output. Instructions and data share the same memory. It models a simple von Neumann processor.
+d: stack Input / Output | Accumulator (ACC) | Program counter | 100 mailboxes: 00 to 99
+q: How many memory locations (mailboxes) does the Little Man Computer have?
+= 100
+mc: In the Little Man Computer, where are instructions and data stored?
+* In the same set of 100 mailboxes
+- Instructions in ROM and data in the accumulator
+- Instructions in the accumulator only
+- In two separate memories
+tier: exam
+
+i: LMC arithmetic and memory :: ADD x: ACC = ACC + contents of x. SUB x: ACC = ACC − contents of x. LDA x: ACC = contents of x. STA x: contents of x = ACC. ADD and SUB change only the ACC.
+d: grid Mnemonic ; Effect | ADD x ; ACC = ACC + x | SUB x ; ACC = ACC − x | LDA x ; ACC = x | STA x ; x = ACC
+mc: In the LMC, what does ADD first do?
+* Adds the number in mailbox first to the accumulator
+- Adds the number in the accumulator to mailbox first
+- Adds 1 to the address first
+- Adds the input to mailbox first
+q: The accumulator holds 12 and mailbox total holds 5. What does the accumulator hold after SUB total?
+= 7
+x: SUB total subtracts the contents of mailbox total from the ACC: 12 − 5 = 7.
+q: The accumulator holds 12 and mailbox total holds 5. After SUB total and then STA total, what does mailbox total hold?
+= 7
+tier: exam
+x: STA copies the ACC (7) into mailbox total, overwriting the 5.
+mc: Which pair of alternative mnemonics are also accepted in OCR exams for Load and Store?
+* LOAD and STO
+- LD and ST
+- MOV and PUT
+- GET and SAVE
+tier: stretch
+
+i: Labels and DAT :: A label names an address, so branches and data can be referred to by name. DAT reserves a mailbox for data; it can give a starting value (count DAT 5), and with no value starts at 0.
+d: grid Line ; Meaning | loop LDA n ; label loop marks this line | n DAT 3 ; mailbox n starts as 3 | total DAT ; mailbox total starts as 0
+q: What does the label n refer to in: n DAT 3?
+= the address of the mailbox holding 3
+= a mailbox
+= address
+= the mailbox
+= memory location
+mc: Where is the DAT instruction placed in a typical LMC program?
+* After HLT, so it is never executed as an instruction
+- At the very start, before INP
+- Between every pair of instructions
+- Inside every loop
+tier: exam
+
+i: LMC program: double a number :: INP, STA x, ADD x, OUT, HLT, with x DAT. The input is stored in x then added to itself, so the output is double the input.
+d: code INP\nSTA x\nADD x\nOUT\nHLT\nx DAT @ 1 2 3 4 5
+q: The program INP, STA x, ADD x, OUT, HLT, x DAT is run with input 6. What is output?
+= 12
+w: Write an LMC program that inputs a number and outputs three times that number.
+tier: exam
+marks: 3
++ INP then STA to store the input {inp | sta}
++ ADD the stored value twice {add | twice | two}
++ OUT, HLT and a DAT location for the stored value {out | hlt | dat}
+model: INP\nSTA x\nADD x\nADD x\nOUT\nHLT\nx DAT
+
+i: LMC program: larger of two numbers :: After storing a and b, SUB a leaves b − a. BRP jumps to big if b ≥ a, and b is output; otherwise a is output. Inputs 9 then 4 give −5, so 9 is output.
+d: code INP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT / b DAT @ 1 2 3 4 5 6 7 8 9
+q: The larger-of-two program is run with inputs 4 then 9. What is output?
+= 9
+x: b − a = 9 − 4 = 5, which is positive so it branches to big and outputs b = 9.
+q: The same program is run with inputs 7 then 7. What is output?
+= 7
+tier: exam
+x: b − a = 0, and BRP branches when the ACC is zero or positive, so it outputs b = 7. Either value is 7 anyway.
+mc: In the larger-of-two program, what is the purpose of BRP big?
+* To jump to the code that outputs b when b − a is zero or positive
+- To stop the program when a is larger
+- To store b in memory
+- To subtract a again
+tier: exam
+
+i: LMC program: countdown loop :: A loop: LDA n, BRZ end, OUT, SUB one, STA n, BRA loop. It outputs n, n−1, ... down to 1, then BRZ jumps to end when the ACC reaches 0.
+d: code INP\nSTA n\nloop LDA n\nBRZ end\nOUT\nSUB one\nSTA n\nBRA loop\nend HLT\nn DAT\none DAT 1 @ 1 2 3 4 5 6 7 8 3 4 9
+q: The countdown program is run with input 3. What is the third value output?
+= 1
+x: The outputs are 3, 2, 1. Then n = 0, so BRZ jumps to end.
+q: The countdown program is run with input 5. How many values are output?
+= 5
+tier: exam
+mc: In the countdown program, what would happen if BRA loop were missing?
+* It would output the first number once, then stop at end
+- It would loop forever
+- It would output the numbers in reverse
+- It would not output anything
+tier: stretch
+x: Without BRA the program falls through to end HLT after one pass.
+
+i: LMC program: running total :: INP; BRZ end (stop on 0); ADD total; STA total; BRA loop back to INP. After end, LDA total and OUT. Inputs 4, 5 then 0 give 9.
+d: code loop INP\nBRZ end\nADD total\nSTA total\nBRA loop\nend LDA total\nOUT\nHLT\ntotal DAT 0 @ 1 2 3 4 5 1 2 3 4 5 1 2 6 7 8
+q: The running-total program is run with inputs 4, 5, 3 then 0. What is output?
+= 12
+tier: exam
+x: 4 + 5 + 3 = 12; the 0 stops the loop and isn't added.
+
+i: LMC program: multiplication :: To multiply a by b, the loop (after storing a and b) adds a to total, b times, reducing the counter b by 1 each pass. When b reaches 0, BRZ jumps out and total is output.
+d: code loop LDA b\nBRZ done\nSUB one\nSTA b\nLDA total\nADD a\nSTA total\nBRA loop\ndone LDA total\nOUT\nHLT @ 1 2 3 4 5 6 7 8 1 2 9 10 11
+q: The multiplication program is run with inputs 4 then 3. How many times is ADD a executed?
+= 3
+tier: exam
+x: The loop runs once for each unit of b, which is 3 times.
+q: The multiplication program is run with inputs 4 then 3. What is output?
+= 12
+tier: exam
+mc: If the second input to the multiplication program is 0, what is output?
+* 0
+- The first input
+- Nothing: the program never stops
+- An error
+tier: stretch
+x: b = 0, so BRZ jumps to done immediately and total is still 0.
+
+i: LMC branch traps :: BRZ and BRP test the value currently in the accumulator, not the last input. BRP is true when the ACC is 0 or positive, so BRP does branch on zero. BRA ignores the ACC.
+d: grid Branch ; ACC = 0 ; ACC > 0 ; ACC < 0 | BRA ; jumps ; jumps ; jumps | BRZ ; jumps ; no ; no | BRP ; jumps ; jumps ; no
+mc: The ACC holds 0 when BRP loop is executed. What happens?
+* The program branches to loop
+- The program continues with the next instruction
+- The program stops
+- The ACC is set to 1
+tier: exam
+q: INP\nBRP pos\nLDA zero\nOUT\nHLT\npos LDA one\nOUT\nHLT\nzero DAT 0\none DAT 1\nWhat is output when the input is 0?
+= 1
+tier: stretch
+x: The ACC holds 0, and BRP branches when the ACC is zero or positive, so the program goes to pos and outputs 1.
 
 i: LMC input, output and data :: Little Man Computer: INP inputs a value into the ACC, OUT outputs the ACC, HLT stops, and DAT labels a memory location for data.
 d: grid Mnemonic ; Meaning | INP ; input to ACC | OUT ; output ACC | HLT ; stop | DAT ; a data location
@@ -1525,6 +1721,15 @@ mc: In immediate addressing, the operand is…
 q: Same memory (address 20 holds 30, address 30 holds 40). Using direct addressing, what does LDA 20 load?
 = 30
 
+q: Memory address 20 holds 30. With the ACC holding 5, what does ADD 20 (direct addressing) leave in the ACC?
+= 35
+tier: exam
+x: Direct: add the contents of address 20: 5 + 30 = 35.
+q: With the ACC holding 5, what does ADD #20 (immediate addressing) leave in the ACC?
+= 25
+tier: exam
+x: Immediate: the operand 20 is the value itself.
+
 i: Indirect and indexed addressing :: Indirect: the operand is an address holding the address of the value. Indexed: the address is the operand plus the index register, useful for stepping through arrays.
 d: flow LDA 20 :: indirect | Address 20 :: holds 30 | Address 30 :: holds 40 | ACC = 40
 mc: Which addressing mode is most useful for accessing consecutive items in an array?
@@ -1536,6 +1741,43 @@ q: Address 20 holds 30, address 30 holds 40. Using indirect addressing, LDA 20 l
 = 40
 x: Indirect: address 20 holds the address (30) of the data, and address 30 holds 40.
 
+i: Worked example: four modes :: Memory: address 20 holds 30, 30 holds 40, 40 holds 50. Immediate 20 gives 20. Direct 20 gives 30. Indirect 20 gives 40. Indexed 20 with index register 10 gives the contents of address 30, which is 40.
+d: grid Mode ; Operand 20 gives | Immediate ; 20 | Direct ; 30 | Indirect ; 40 | Indexed (IX = 10) ; 40
+q: Memory: address 20 holds 30, 30 holds 40, 40 holds 50. With index register = 20, what does indexed addressing with operand 20 load?
+= 50
+tier: exam
+x: The effective address is 20 + 20 = 40, and address 40 holds 50.
+q: Same memory. What does indirect addressing with operand 30 load?
+= 50
+tier: exam
+x: Address 30 holds 40, so the data is at address 40, which holds 50.
+mc: With indexed addressing, how is the address of the data found?
+* Operand plus the contents of the index register
+- Operand minus the program counter
+- Operand only
+- The contents of the accumulator
+tier: exam
+
+i: Choosing an addressing mode :: Immediate suits constants and needs no memory read. Direct suits simple variables. Indirect suits pointers and tables of addresses, but needs an extra memory access. Indexed suits arrays: change the index register to step through them.
+d: grid Mode ; Best for | Immediate ; constants | Direct ; simple variables | Indirect ; pointers | Indexed ; arrays
+mc: Which addressing mode is fastest because no memory access is needed to fetch the operand?
+* Immediate
+- Direct
+- Indirect
+- Indexed
+tier: exam
+w: Explain why indexed addressing is useful for processing an array.
+tier: exam
+marks: 2
++ The array elements are in consecutive memory locations {consecutive | adjacent | contiguous | together | locations}
++ Changing/incrementing the index register steps through the elements with the same instruction {index | increment* | change* | same instruction | loop}
+model: The array elements are stored in consecutive locations, so the same instruction can be reused in a loop while the index register is incremented to reach each element in turn.
+w: Give one disadvantage of indirect addressing compared with direct addressing.
+tier: stretch
+marks: 1
++ Needs an extra memory access to find the data, so it is slower {extra | additional | two | slower | more memory}
+model: It needs an extra memory access to read the address before the data can be read, so it is slower.
+
 i: Classes and objects :: A class is a template defining attributes (data) and methods. An object is an instance of a class, made by a constructor: in OCR pseudocode, myDog = new Dog("Fido").
 d: tree class Dog :: name, bark() | myDog :: "Fido" | yourDog :: "Rex"
 mc: An object is…
@@ -1543,6 +1785,37 @@ mc: An object is…
 - A template for a class
 - A private attribute
 - A type of loop
+
+i: Attributes and methods :: Attributes are the data held by an object. Methods are the subroutines belonging to a class: a procedure does a job, and a function returns a value. Methods are called with object.method().
+d: tree class Player | attributes :: name, score | methods :: addScore(), getScore()
+mc: In a class Player with name, score and addScore(), which is a method?
+* addScore()
+- name
+- score
+- Player
+q: What name is given to the variables that hold the data of an object?
+= attributes
+= attribute
+= properties
+= fields
+
+i: Objects are independent :: Each object made from a class has its own copy of the attributes. Changing an attribute of one object leaves the others unchanged.
+d: vs a = new Dog("Fido") | name = Fido || b = new Dog("Rex") | name = Rex
+q: a = new Dog("Fido")\nb = new Dog("Rex")\na.setName("Max")\nprint(b.getName())\nWhat is printed? (Dog has a constructor that sets name, and setName/getName methods)
+= Rex
+tier: exam
+x: a and b are separate objects, so changing a's name doesn't affect b.
+
+i: A class in OCR pseudocode :: A class is written between class and endclass. Attributes are declared with public or private. The constructor is a procedure called new. Objects are made with objectName = new ClassName(parameters).
+d: code class Pet\n   private name\n   public procedure new(givenName)\n      name = givenName\n   endprocedure\nendclass\nmyPet = new Pet("Tilly") @ 1 2 3 4 5 6 7
+q: class Pet has a private attribute name, a constructor new(givenName) that sets it, and function getName() returning name.\nmyPet = new Pet("Tilly")\nprint(myPet.getName())\nWhat is printed?
+= Tilly
+mc: In OCR pseudocode, what is the name of a class's constructor?
+* new
+- init
+- constructor
+- create
+tier: exam
 
 i: Encapsulation :: Encapsulation makes attributes private, so they can only be reached through public methods (getters and setters). This protects the data from being changed incorrectly.
 d: flow Other code | Public methods :: getName(), setName() | Private attributes
@@ -1556,6 +1829,20 @@ w: Explain how encapsulation helps to protect data.
 + Changes only via public methods (setters) which can validate the data {method* | setter* | getter* | valid* | control*}
 model: Attributes are made private so other code can't change them directly; they can only be accessed through public methods such as setters, which can check (validate) any new value.
 
+i: Getters and setters :: A getter is a public method that returns a private attribute. A setter is a public method that changes it, and can validate the new value first. Code outside the class can only use these methods.
+d: code private attempts = 3\npublic procedure setAttempts(number)\n   attempts = number\nendprocedure\npublic function getAttempts()\n   return attempts\nendfunction @ 1 2 3 4 5 6 7
+mc: player.attempts = 10 is written in code outside the class, and attempts is private. What happens?
+* It is not allowed: private attributes can only be accessed within the class
+- It sets attempts to 10
+- It creates a new attribute
+- It calls setAttempts(10)
+tier: exam
+w: Give one benefit of using a setter rather than letting code change an attribute directly.
+tier: exam
+marks: 1
++ The setter can validate the value before it is stored {valid* | check* | verify* | reject* | control*}
+model: The setter can check (validate) the new value before it's stored, so the object can't be put into an invalid state.
+
 i: Inheritance :: A subclass (class Dog inherits Pet) gets the superclass's attributes and methods and can add its own. super.new() calls the parent's constructor.
 d: tree Pet :: name, eat() | Dog :: + bark() | Cat :: + purr()
 w: Explain the benefit of inheritance in object-oriented programming.
@@ -1565,6 +1852,27 @@ w: Explain the benefit of inheritance in object-oriented programming.
 marks: 2
 model: A subclass automatically has the attributes and methods of its superclass, so shared code is written once and reused, while the subclass can add or override features of its own.
 
+i: Inheritance in OCR pseudocode :: class Dog inherits Pet gives Dog everything public in Pet. A subclass constructor calls super.new(givenName) to set inherited attributes. A private attribute of Pet can't be used directly in Dog: use Pet's methods.
+d: code class Dog inherits Pet\n   private breed\n   public procedure new(givenName, givenBreed)\n      super.new(givenName)\n      breed = givenBreed\n   endprocedure\nendclass @ 1 2 3 4 5 6 7
+mc: Which statement in a subclass constructor calls the superclass constructor?
+* super.new(givenName)
+- Pet.new(givenName)
+- inherits.new(givenName)
+- parent(givenName)
+q: In class Dog inherits Pet, what is the name of the class Pet?
+= superclass
+= super class
+= parent class
+= parent
+= base class
+tier: core
+mc: Pet has a private attribute name. A Dog method tries to print name directly. What is the correct approach?
+* Call a public method of Pet such as getName(), because private attributes are only accessible inside Pet
+- Use name directly, because Dog inherits it
+- Make name global
+- Declare name again as static
+tier: stretch
+
 i: Polymorphism :: Polymorphism means the same method name can behave differently in different classes, e.g. by overriding an inherited method.
 d: tree move() | Car :: drives | Bike :: pedals | Boat :: sails
 mc: A Car class and a Bike class both have a method called move(), which works differently in each. This is…
@@ -1572,3 +1880,31 @@ mc: A Car class and a Bike class both have a method called move(), which works d
 - Encapsulation
 - Instantiation
 - A constructor
+
+i: Overriding in pseudocode :: A subclass can override an inherited method by defining a method with the same name. The version in the object's own class runs. Animal's speak() returns "...", Dog's returns "Woof" and Cat's returns "Meow".
+d: code class Dog inherits Animal\n   public function speak()\n      return "Woof"\n   endfunction\nendclass @ 1 2 3 4 5
+q: Dog and Cat both inherit Animal and override speak() to return "Woof" and "Meow". (Constructors omitted.)\na = new Dog()\nb = new Cat()\nprint(a.speak() + b.speak())\nWhat is printed?
+= WoofMeow
+tier: exam
+mc: What is method overriding?
+* A subclass provides its own version of a method inherited from its superclass
+- Two objects sharing one attribute
+- A private method being made public
+- A method being deleted
+tier: exam
+w: Explain how polymorphism could be used in a program that draws many different shapes.
+tier: stretch
+marks: 2
++ Each shape class has a method with the same name, such as draw() {same name | draw | method}
++ Each class implements it differently so calling draw() on each object draws the right shape {different* | own | override* | each | correct | appropriate}
+model: Each shape class has its own draw() method with the same name, so the program can call draw() on every object and each draws the correct shape in its own way.
+
+i: Why use object-oriented programming :: OOP models real-world things. Inheritance reuses code, encapsulation protects data, and classes can be tested separately and shared between team members. Drawbacks: more planning, and classes may use more memory.
+d: vs Benefits | reuse via inheritance | data protected | easier teamwork || Drawbacks | more design effort | steeper to learn | more memory
+w: Give two benefits of using object-oriented programming for a large project.
+tier: exam
+marks: 2
++ Inheritance allows code to be reused, reducing duplication {reus* | inherit* | duplicat* | less code}
++ Encapsulation protects data/ classes can be tested and maintained separately {encapsulat* | protect* | separate* | maintain* | modular | test*}
++ Several programmers can work on different classes at once {team* | several | different class* | programmers}
+model: Inheritance lets common code be reused rather than rewritten, and classes are self-contained and encapsulated, so they can be developed, tested and maintained separately by different team members.
