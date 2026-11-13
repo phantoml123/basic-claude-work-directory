@@ -162,6 +162,13 @@ mc: Which is an advantage of virtual memory?
 - Secondary storage is no longer needed
 - It removes the need for a page table
 
+w: Explain why a computer with a large amount of RAM may rarely use its virtual memory.
+tier: stretch
+marks: 2
++ Everything needed by the running programs fits in RAM {fits | enough ram | all in ram | plenty | sufficient | large}
++ So no pages need to be swapped out to the disk {swap* | no need | not needed | pages | disk}
+model: All the pages that the running programs need fit in the RAM, so no pages have to be swapped out to the disk.
+
 i: Interrupts :: An interrupt is a signal that a device or program needs attention, e.g. a key press, printer out of paper, a timer or an error. The CPU checks for interrupts at the end of each FDE cycle.
 d: cycle Fetch | Decode | Execute | Check for interrupts
 mc: When does the processor check for interrupts?
@@ -253,6 +260,13 @@ marks: 2
 + So nested interrupts return in the reverse order, finally back to the original program {reverse | nested | correct order | right order | return | original}
 model: A stack is last-in-first-out, so the most recently saved state is restored first. Nested interrupts therefore unwind in reverse order and the original program is resumed last.
 
+mc: Why must the ACC contents be saved as well as the PC when an interrupt is accepted?
+* The ISR may overwrite the ACC, and the interrupted program needs its original value back
+- The ACC holds the address of the ISR
+- The ACC is the only register that can be pushed
+- The PC can't be saved without the ACC
+tier: stretch
+
 i: Nested interrupts :: Program P runs. Interrupt A arrives: P's registers are saved and ISR A runs. Higher-priority B arrives during A: A's registers are saved on top. B runs, then A resumes, then P.
 d: flow Program P | ISR A :: P saved | ISR B :: A saved | Resume ISR A | Resume P
 q: ISR A is running when a higher-priority interrupt B arrives. Which one finishes first, A or B?
@@ -261,6 +275,13 @@ q: ISR B (interrupting ISR A, which interrupted program P) is running. How many 
 = 2
 tier: exam
 x: One set for program P and one set for ISR A.
+
+mc: An ISR for a low-priority interrupt is running when a second interrupt of equal priority arrives. What normally happens?
+* The second interrupt waits until the first ISR has finished
+- The first ISR is stopped and its registers saved
+- The second interrupt is ignored for ever
+- Both ISRs run in parallel on one core
+tier: stretch
 
 i: The scheduler :: The scheduler decides which ready process gets the CPU next and for how long. It aims to share the CPU fairly, keep the CPU busy, give good response times and complete as many jobs as possible.
 d: flow Ready queue | Scheduler picks a job | CPU runs it | Blocked or finished
@@ -317,6 +338,16 @@ q: Same jobs. How many separate times does job A get the CPU?
 tier: exam
 x: A runs 0–2, 6–8 and 9–10.
 
+q: Round robin, but with a time slice of 3. Jobs A (5), B (3) and C (2) all arrive at time 0 in that order. At what time does job C finish?
+= 8
+tier: stretch
+x: A runs 0–3, B runs 3–6 and finishes, C runs 6–8 and finishes, A finishes 8–10.
+q: Same jobs and time slice of 3. What is the average waiting time (finish time − run time, to 2 d.p.)?
+= 4.67
+tol: 1%
+tier: stretch
+x: Finish times: A 10, B 6, C 8. Waits: 5, 3, 6. Total 14; mean 14 ÷ 3 = 4.67.
+
 i: Choosing the time slice :: A very long time slice makes round robin behave like first come first served. A very short one wastes time on context switches (saving and loading registers). A balance gives good responses with little overhead.
 d: scale Too short | Balanced | Too long @ more switching @ slower response
 mc: A round robin time slice is made very large. What is the effect?
@@ -345,6 +376,11 @@ marks: 2
 + A long job at the front delays everything behind it {long job | convoy | blocked | held up | delay* | front}
 + Short jobs have to wait a long time even though they'd finish quickly {short | wait* | queue*}
 model: If a long job arrives first, every job behind it must wait until it has finished, so short jobs have long waits even though they could have been completed quickly.
+
+q: Non-pre-emptive shortest job first. P1 (3 units) arrives at time 0, P2 (5 units) at time 1 and P3 (1 unit) at time 2. At what time does P3 finish?
+= 4
+tier: stretch
+x: P1 runs 0–3 without being pre-empted. At time 3, P3 (1) is shorter than P2 (5), so P3 runs 3–4.
 
 i: Shortest job first and shortest remaining time :: Shortest job first runs the job with the shortest total time next, without pre-empting. Shortest remaining time runs the job with least time left, and a new shorter job can pre-empt.
 d: vs Shortest job first | shortest total time next | no pre-emption || Shortest remaining time | least time left next | can pre-empt
@@ -410,6 +446,13 @@ q: In the same system, a 5-unit job enters Q1. How many units does it run in Q2?
 = 3
 tier: exam
 x: 2 units in Q1 leaves 3, which is less than the Q2 slice of 4, so it finishes in Q2 after 3 units.
+
+mc: A job in the lowest queue is running when a new job arrives in the top queue. In a typical multi-level feedback queue system, what happens?
+* The running job is pre-empted so the higher-priority queue's job can run
+- The new job waits until the lowest queue is empty
+- The new job joins the lowest queue
+- Both jobs run at the same time
+tier: stretch
 
 i: Ageing :: Ageing gradually raises the priority of a job that has waited a long time, e.g. by moving it up a queue. It stops long jobs starving in low-priority queues.
 d: flow Job waits a long time | Priority raised | Gets the CPU
@@ -563,6 +606,13 @@ mc: Which is the correct order at start-up?
 - OS loaded, POST, BIOS runs, bootstrap loader
 tier: exam
 
+w: Explain why the POST runs before the bootstrap loader loads the operating system.
+tier: stretch
+marks: 2
++ To check the hardware (e.g. RAM, processor) is working {check* | test* | hardware | ram | processor}
++ Loading an OS onto faulty hardware could fail or corrupt data, so errors are reported first {fault* | error* | fail* | corrupt* | report* | beep*}
+model: The POST checks that essential hardware such as RAM is working, because loading the OS onto faulty hardware could fail or corrupt data, so any errors are reported first.
+
 i: BIOS settings and UEFI :: The BIOS setup utility lets the user change hardware settings such as the boot order, date and time. Modern computers use UEFI, a newer replacement with a graphical setup and faster start-up.
 d: vs BIOS | older firmware | text setup screen || UEFI | newer replacement | faster start-up
 mc: Which setting can be changed in the BIOS setup utility?
@@ -635,6 +685,13 @@ mc: Why can the same bytecode run on Windows, macOS and Linux?
 - The OS translates the source code each time
 - Bytecode is stored in the BIOS
 tier: exam
+
+mc: Why might bytecode run more slowly than natively compiled machine code?
+* The virtual machine has to interpret or translate it as the program runs
+- Bytecode is longer than source code
+- Bytecode must be re-compiled for every processor before it runs
+- The BIOS has to check each instruction
+tier: stretch
 
 i: Uses of virtual machines :: Virtual machines can run one OS inside another (e.g. Linux inside Windows) to test software or run old programs safely. The downside: slower than running directly on hardware.
 d: stack Guest OS :: e.g. Linux | Virtual machine | Host OS :: e.g. Windows | Hardware
@@ -759,6 +816,13 @@ mc: Why does an incremental backup usually finish faster than a full backup?
 - It skips the files that the user needs
 tier: exam
 
+mc: Restoring a system after an incremental backup strategy requires which backups?
+* The last full backup plus every incremental backup made since
+- Only the most recent incremental backup
+- Only the last full backup
+- The first incremental backup only
+tier: stretch
+
 i: Other utilities :: A file manager creates, moves, copies, renames and deletes files and folders. Disk clean-up removes temporary files to free space. A disk formatter prepares a disk with a file system.
 d: term Other utilities | File manager | Disk clean-up | Disk formatter
 mc: Which utility removes temporary files to free up storage space?
@@ -813,6 +877,13 @@ marks: 2
 + Support is limited / from the community, with no guarantee or warranty {support | help | warranty | guarantee | community}
 + Quality or security may vary / vulnerabilities are visible {quality | security | vulnerab* | untested | reliab* | bugs | secure}
 model: There may be no official support or warranty, only community help, and the quality and security of the code can vary or be harder to guarantee.
+
+w: Explain why open source software is not necessarily more secure than closed source software.
+tier: stretch
+marks: 2
++ Attackers can also read the code to find vulnerabilities {attacker* | hacker* | read | see | vulnerab* | visible}
++ Having visible code doesn't guarantee anyone has reviewed it / quality varies {review* | check* | guarantee | quality | volunteer* | no one}
+model: Attackers can read the source code too and look for vulnerabilities, and the code being visible doesn't guarantee that anyone has actually reviewed it thoroughly.
 
 i: Closed source :: Closed source (proprietary) software is supplied only compiled, under a licence; the source is protected. It's usually well tested with official support, but costs money and can't be changed.
 d: vs Open source | source code visible | can modify | usually free || Closed source | compiled only | can't modify | paid licence
@@ -887,6 +958,13 @@ marks: 3
 + A compiled program can be distributed without the source code; an interpreted program needs the source and an interpreter {source | interpreter | hidden | protect*}
 model: A compiled program is translated once, so each run is faster and it can be shared without its source code. An interpreted program is translated on every run, which is slower, and needs the source and an interpreter.
 
+w: Explain why the same source code can be run on many platforms using an interpreter, but a compiled executable cannot.
+tier: stretch
+marks: 2
++ A compiled executable contains machine code for one particular processor and OS {machine code | one processor | specific | particular | platform}
++ An interpreter for each platform can read the same source code, whereas the program would need to be recompiled {interpreter* | recompil* | each platform | source}
+model: A compiled executable holds machine code for one processor and OS, so it has to be recompiled for each platform, whereas an interpreter available on each platform can run the same source code.
+
 i: Assemblers :: An assembler translates assembly language into machine code, mostly one instruction to one.
 d: grid Assembly ; Machine code becomes | LDA total ; load opcode + address of total | ADD one ; add opcode + address of one | STA total ; store opcode + address of total
 
@@ -925,6 +1003,13 @@ q: How many tokens are there in the statement total = price * 3 + tax?
 = 7
 tier: exam
 x: total, =, price, *, 3, +, tax.
+
+w: Explain why the symbol table is needed in later stages of compilation.
+tier: stretch
+marks: 2
++ It records each identifier's name and type, so later stages can check how identifiers are used {type | name | identifier* | check* | declared}
++ Code generation uses it to give each variable a memory address {address* | memory | code generation | location}
+model: It stores each identifier's name and type so later stages can check they're used correctly, and code generation uses it to allocate each variable a memory address.
 
 i: Lexical and syntax errors :: A lexical error is an invalid token, such as an illegal character like £ in a name. A syntax error breaks the grammar, such as a missing closing bracket. Logic errors aren't found by the translator.
 d: vs Lexical error | illegal character | invalid name || Syntax error | missing bracket | breaks grammar rules
@@ -1077,6 +1162,13 @@ tier: stretch
 marks: 1
 + A required library may be missing or an incompatible version, so the program fails to run {missing | incompatible | version | not installed | fail* | break*}
 model: If the required library is missing or is an incompatible version, the program can't run.
+
+mc: A security flaw is fixed in a shared library. Which programs are protected immediately once the library file is replaced?
+* Programs that link to the library dynamically
+- Programs that link to it statically
+- All programs, whichever linking they use
+- Only programs that are re-compiled
+tier: stretch
 
 i: Loaders :: A loader copies the program, and any dynamically linked libraries, from storage into memory so it can run.
 d: flow Storage | Loader | Memory :: program ready to run
@@ -1335,6 +1427,19 @@ marks: 2
 + Staff feedback is used to refine it until they are happy {feedback* | refine* | improv* | involve*}
 model: RAD builds prototypes quickly, and because the staff can test versions every few days their feedback can be used to refine the site until they are happy with it.
 
+w: Explain why a fixed-price, fixed-deadline contract is a poor fit for agile development.
+tier: stretch
+marks: 2
++ Agile allows requirements to change during development {change* | requirement* | scope | flexib*}
++ So the final cost and finish date can't be predicted in advance {cost | predict* | date | deadline* | time | price}
+model: Agile lets requirements change as the project progresses, so the final cost and completion date can't be predicted in advance, which conflicts with a fixed price and deadline.
+w: Explain how test-driven development in extreme programming can reduce the cost of maintenance.
+tier: stretch
+marks: 2
++ Tests are written first so there's a full set of tests for the code {test*}
++ Changes can be re-tested quickly so new faults are found early/ cheaper to fix {early | quick* | regress* | re-test* | retest* | cheaper | fault* | bug*}
+model: Tests are written before the code, so a full set of tests exists, and after any change they can be re-run quickly so faults are found early when they are cheaper to fix.
+
 i: Algorithms and trace tables :: An algorithm is a sequence of steps that solves a problem. Write them in pseudocode or flowcharts; trace them with a trace table, recording each variable as it changes.
 d: grid Line ; i ; x | start ; – ; 1 | loop 1 ; 1 ; 2 | loop 2 ; 2 ; 4 | loop 3 ; 3 ; 8
 q: Trace this: x = 1\nfor i = 1 to 3\n   x = x * 2\nnext i\nprint(x)\nWhat is printed?
@@ -1374,6 +1479,11 @@ mc: In OCR pseudocode, which keyword makes a variable in the main program global
 - static
 - shared
 
+q: someText = "Computer Science". What is printed by print(someText.subString(9,7))?
+= Science
+tier: exam
+x: The first character is at index 0, so index 9 is the S of Science, and 7 characters give "Science".
+
 i: Passing parameters :: By value passes a copy, so the subroutine cannot change the original variable. By reference passes the variable itself, so changes made in the subroutine change the original. Unless stated, parameters are by value.
 d: vs byVal | copy passed | original unchanged || byRef | variable itself passed | original changed
 q: procedure double(n:byRef)\n   n = n * 2\nendprocedure\nx = 5\ndouble(x)\nprint(x)\nWhat is printed?
@@ -1383,6 +1493,11 @@ q: procedure double(n:byVal)\n   n = n * 2\nendprocedure\nx = 5\ndouble(x)\nprin
 = 5
 tier: exam
 x: A copy of x is doubled; the original x is unchanged.
+
+q: procedure swap(a:byVal, b:byVal)\n   t = a\n   a = b\n   b = t\nendprocedure\nx = 1\ny = 2\nswap(x, y)\nprint(x)\nWhat is printed?
+= 1
+tier: stretch
+x: Both parameters are passed by value, so only copies are swapped and x is unchanged.
 
 i: Flowchart symbols :: Flowcharts use an oval for start/stop, a rectangle for a process, a diamond for a decision with yes/no exits, and a parallelogram for input/output. Arrows show the flow.
 d: grid Symbol ; Meaning | Oval ; start / stop | Rectangle ; process | Diamond ; decision | Parallelogram ; input / output
@@ -1411,6 +1526,15 @@ x: (36,24) -> (24,12) -> (12,0), so 12 is printed.
 q: In the trace with a = 48 and b = 18, how many times does the loop body run?
 = 3
 tier: exam
+
+q: a = 17\nb = 5\nwhile b != 0\n   t = b\n   b = a MOD b\n   a = t\nendwhile\nprint(a)\nWhat is printed?
+= 1
+tier: stretch
+x: (17,5) -> (5,2) -> (2,1) -> (1,0). 17 and 5 share no factor other than 1.
+q: a = 9\nb = 0\nwhile b != 0\n   t = b\n   b = a MOD b\n   a = t\nendwhile\nprint(a)\nWhat is printed?
+= 9
+tier: stretch
+x: b is 0 so the loop body never runs and a is printed unchanged.
 
 i: Worked trace: arrays and selection :: This loop finds the largest value in an array. max starts as nums[0], and is updated whenever a larger element is found. For 4, 7, 2, 9, 5 it prints 9.
 d: code max = nums[0]\nfor i = 1 to 4\n   if nums[i] > max then\n      max = nums[i]\n   endif\nnext i\nprint(max) @ 1 2 3 4 5 6 7
@@ -1623,6 +1747,14 @@ marks: 3
 + OUT, HLT and a DAT location for the stored value {out | hlt | dat}
 model: INP\nSTA x\nADD x\nADD x\nOUT\nHLT\nx DAT
 
+w: Write an LMC program that inputs two numbers and outputs the first minus the second.
+tier: stretch
+marks: 3
++ INP and STA to store the first number {inp | sta}
++ INP then SUB so the second is subtracted from the first, or LDA first then SUB second {sub | lda}
++ OUT, HLT and DAT locations for the stored values {out | hlt | dat}
+model: INP\nSTA a\nINP\nSTA b\nLDA a\nSUB b\nOUT\nHLT\na DAT\nb DAT
+
 i: LMC program: larger of two numbers :: After storing a and b, SUB a leaves b − a. BRP jumps to big if b ≥ a, and b is output; otherwise a is output. Inputs 9 then 4 give −5, so 9 is output.
 d: code INP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT / b DAT @ 1 2 3 4 5 6 7 8 9
 q: The larger-of-two program is run with inputs 4 then 9. What is output?
@@ -1692,6 +1824,13 @@ q: INP\nBRP pos\nLDA zero\nOUT\nHLT\npos LDA one\nOUT\nHLT\nzero DAT 0\none DAT 
 tier: stretch
 x: The ACC holds 0, and BRP branches when the ACC is zero or positive, so the program goes to pos and outputs 1.
 
+mc: In the LMC, a program subtracts and wants to detect a negative result. Which instruction lets it do this?
+* BRP: if it does not branch, the ACC was negative
+- BRZ: it branches when the ACC is negative
+- BRA: it branches only if negative
+- HLT: it stops if negative
+tier: stretch
+
 i: LMC input, output and data :: Little Man Computer: INP inputs a value into the ACC, OUT outputs the ACC, HLT stops, and DAT labels a memory location for data.
 d: grid Mnemonic ; Meaning | INP ; input to ACC | OUT ; output ACC | HLT ; stop | DAT ; a data location
 q: This LMC program inputs two numbers. What does it output if the inputs are 7 then 4?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT
@@ -1757,6 +1896,11 @@ mc: With indexed addressing, how is the address of the data found?
 - Operand only
 - The contents of the accumulator
 tier: exam
+
+q: Indexed addressing is used with operand 100. The index register starts at 0 and is increased by 1 after each access. Which address is accessed on the 4th pass?
+= 103
+tier: stretch
+x: On the 4th pass the index register is 3, so the address is 100 + 3 = 103.
 
 i: Choosing an addressing mode :: Immediate suits constants and needs no memory read. Direct suits simple variables. Indirect suits pointers and tables of addresses, but needs an extra memory access. Indexed suits arrays: change the index register to step through them.
 d: grid Mode ; Best for | Immediate ; constants | Direct ; simple variables | Indirect ; pointers | Indexed ; arrays
@@ -1843,6 +1987,13 @@ marks: 1
 + The setter can validate the value before it is stored {valid* | check* | verify* | reject* | control*}
 model: The setter can check (validate) the new value before it's stored, so the object can't be put into an invalid state.
 
+w: Explain why encapsulation makes a large program easier to maintain.
+tier: stretch
+marks: 2
++ How a class stores its data can be changed without affecting other code {change* | without | internal | implementation | independent}
++ Other code only uses the public methods, so faults and changes are localised to the class {public method* | local* | only | class | contained}
+model: Other code only uses the public methods, so the way the class stores its data can be changed without affecting the rest of the program, and faults are localised to the class.
+
 i: Inheritance :: A subclass (class Dog inherits Pet) gets the superclass's attributes and methods and can add its own. super.new() calls the parent's constructor.
 d: tree Pet :: name, eat() | Dog :: + bark() | Cat :: + purr()
 w: Explain the benefit of inheritance in object-oriented programming.
@@ -1871,6 +2022,10 @@ mc: Pet has a private attribute name. A Dog method tries to print name directly.
 - Use name directly, because Dog inherits it
 - Make name global
 - Declare name again as static
+tier: stretch
+
+q: Pet has private name, constructor new(givenName) and public function getName(). Dog inherits Pet, has private breed, a constructor new(givenName, givenBreed) that calls super.new(givenName), and a public function getBreed().\nd = new Dog("Rex", "Collie")\nprint(d.getName() + d.getBreed())\nWhat is printed?
+= RexCollie
 tier: stretch
 
 i: Polymorphism :: Polymorphism means the same method name can behave differently in different classes, e.g. by overriding an inherited method.
@@ -1908,3 +2063,10 @@ marks: 2
 + Encapsulation protects data/ classes can be tested and maintained separately {encapsulat* | protect* | separate* | maintain* | modular | test*}
 + Several programmers can work on different classes at once {team* | several | different class* | programmers}
 model: Inheritance lets common code be reused rather than rewritten, and classes are self-contained and encapsulated, so they can be developed, tested and maintained separately by different team members.
+
+w: Give one drawback of object-oriented programming.
+tier: stretch
+marks: 1
++ More planning/design effort needed, and it can be harder to learn {planning | design | learn* | complex* | effort}
++ Objects may use more memory and processing time than simple procedural code {memory | slower | process* | overhead}
+model: It needs more up-front planning and design and can be harder to learn, and objects may use more memory than simple procedural code.
