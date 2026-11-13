@@ -48,6 +48,10 @@ PALETTE = {
     "regolith": ("#8c8a86", 0.0, 0.92, 0),
     "regolith_dark": ("#6e6c69", 0.0, 0.95, 0),
     "glass": ("#a9d8ff", 0.0, 0.08, 0.4),
+    "core_blue": ("#4aa8ff", 0.0, 0.3, 5.0),
+    "plasma": ("#ff5fa8", 0.0, 0.3, 5.5),
+    "frost": ("#e6f5ff", 0.0, 0.3, 0.12),
+    "blue": ("#3d7be0", 0.0, 0.38, 0),
 }
 
 _materials = {}
@@ -428,3 +432,25 @@ def detailed_pad(name="pad", size=0.94, parent=None, stripe_side=-1):
     for k in range(4):  # a floor grate
         box(f"{name}_grate{k}", (0.012, 0.12, 0.004), (s - 0.12 + k * 0.022, s - 0.14, 0.072), mat="dark", bevel=0.001,
             parent=parent)
+
+
+def detailed_rect_pad(w, h, name="pad", parent=None, stripe_side=-1):
+    """A w x h foundation plate (a little smaller than the footprint) with bolts, edge lights and a
+    hazard stripe: the bigger-footprint version of detailed_pad."""
+    sx_, sy_ = w - 0.06, h - 0.06
+    box(name, (sx_, sy_, 0.07), (0, 0, 0.035), mat="panel", bevel=0.03, parent=parent)
+    hx, hy = sx_ / 2, sy_ / 2
+    n = 0
+    for sx in (1, -1):
+        for sy in (1, -1):
+            cyl(f"{name}_bolt{n}", 0.03, 0.02, (sx * (hx - 0.06), sy * (hy - 0.06), 0.075), mat="dark", bevel=0.005,
+                parent=parent)
+            lamp(f"{name}_edge{n}", (sx * (hx - 0.03), sy * (hy - 0.03), 0.085), mat="glow_bits" if n % 2 else "glow_sparks",
+                 r=0.012, parent=parent)
+            n += 1
+    # Extra edge lights along the long sides.
+    for k in range(1, int(w)):
+        for sy in (1, -1):
+            lamp(f"{name}_mid{k}{sy}", (-hx + sx_ * k / int(w), sy * (hy - 0.03), 0.082), mat="glow_bits" if sy > 0 else "glow_sparks",
+                 r=0.01, parent=parent)
+    hazard(f"{name}_haz", -hx * 0.7, hx * 0.7, stripe_side * (hy - 0.035), 0.072, n=max(10, int(w * 8)), parent=parent)

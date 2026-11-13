@@ -7,6 +7,27 @@
 i: Sequence and selection :: Every algorithm uses three constructs. Sequence: instructions run one after another. Selection (branching): choosing a path with if/elseif/else or switch/case.
 d: list Sequence :: one after another | Selection :: if / switch | Iteration :: loops
 
+i: if and switch in OCR pseudocode :: if…then…elseif…else…endif tests conditions in order and runs only the first branch whose condition is true. switch/case compares one value with each case; default runs when no case matches.
+d: code switch grade:\n    case "A":\n        print("Top")\n    case "B":\n        print("Good")\n    default:\n        print("Other")\nendswitch @ 1 2 3 4 5 6 7
+q: What is printed?\ngrade = "B"\nswitch grade:\n    case "A":\n        print("Top")\n    case "B":\n        print("Good")\n    default:\n        print("Other")\nendswitch
+= Good
+mc: In a switch/case statement, which part runs when the value matches none of the cases?
+* default
+- else
+- endswitch
+- elseif
+q: What is printed?\nx = 15\nif x < 10 then\n    print("A")\nelseif x < 20 then\n    print("B")\nelseif x < 30 then\n    print("C")\nelse\n    print("D")\nendif
+tier: exam
+= B
+x: Only the first true branch runs; x < 30 is also true but is never tested.
+q: What is printed?\nx = 5\nif x > 1 then\n    print("a")\nendif\nif x > 3 then\n    print("b")\nendif
+tier: exam
+= ab
+= a b
+= a, b
+= a,b
+x: Two separate if statements are both tested. With elseif, only "a" would print.
+
 i: Iteration :: Iteration repeats code: count-controlled for loops; condition-controlled while loops (checked at the start); and do…until loops (checked at the end, so they always run at least once).
 d: grid Loop ; Type ; Checked | for ; count-controlled ; – | while ; condition ; at the start | do…until ; condition ; at the end
 mc: Which loop always runs its body at least once?
@@ -17,10 +38,211 @@ mc: Which loop always runs its body at least once?
 q: How many times is "Hello" printed?\nfor i = 2 to 6\n   print("Hello")\nnext i
 = 5
 
+i: Count-controlled loops :: for i = a to b runs with i = a, a+1, … b, including both ends, so b − a + 1 times. The loop ends with next i. for i = 0 to 7 runs 8 times.
+d: code total = 0\nfor i = 1 to 5\n    total = total + i\nnext i\nprint(total) @ 1 2 3 4 2 3 4 5
+q: What is printed?\ntotal = 0\nfor i = 1 to 5\n   total = total + i\nnext i\nprint(total)
+= 15
+q: How many times does the loop body run?\nfor i = 0 to 9\n   print(i)\nnext i
+= 10
+q: How many times does count = count + 1 run?\ncount = 0\nfor i = 1 to 3\n   for j = 1 to 4\n      count = count + 1\n   next j\nnext i\nprint(count)
+tier: exam
+= 12
+x: The inner loop runs 4 times for each of the 3 outer passes: 3 × 4.
+q: What is printed?\ncount = 0\nfor i = 1 to 4\n   for j = i to 4\n      count = count + 1\n   next j\nnext i\nprint(count)
+tier: stretch
+= 10
+x: The inner loop runs 4, 3, 2 and 1 times: 4 + 3 + 2 + 1 = 10, a triangular number.
+
+i: while versus do…until :: A while loop repeats while its condition is true and tests first, so it may never run. A do…until loop repeats until its condition becomes true and tests last, so it runs at least once.
+d: vs while | repeats while TRUE | tests first | may run 0 times || do…until | repeats until TRUE | tests last | runs 1+ times
+q: What is printed?\nx = 10\nwhile x < 5\n   x = x + 1\nendwhile\nprint(x)
+= 10
+x: The condition is false at the start, so the body never runs.
+q: What is printed?\nx = 10\ndo\n   x = x + 1\nuntil x > 5\nprint(x)
+tier: exam
+= 11
+x: The body runs once before the test. x > 5 is then true, so the loop stops.
+q: What is printed?\nx = 1\ndo\n   x = x * 2\nuntil x >= 50\nprint(x)
+tier: exam
+= 64
+x: x takes 2, 4, 8, 16, 32, 64 and stops at the first value that is 50 or more.
+mc: A do…until loop stops when its condition is…
+* true
+- false
+- true at the start only
+- never tested
+mc: A programmer writes a while loop that needs to run at least once before the condition can be tested. The best replacement is…
+tier: exam
+* a do…until loop
+- a for loop
+- a switch statement
+- a recursive function
+- a nested if
+
+i: Arithmetic operators :: OCR pseudocode has + - * / and also MOD (remainder), DIV (integer quotient) and ^ (exponent). 17 DIV 5 gives 3, 12 MOD 5 gives 2, and 3^4 gives 81.
+d: grid Expression ; Result | 17 DIV 5 ; 3 | 12 MOD 5 ; 2 | 3^4 ; 81 | 12 / 2 ; 6
+q: What is 29 MOD 6?
+= 5
+q: What is 29 DIV 6?
+= 4
+q: What is 2^10?
+= 1024
+mc: Which test shows that the whole number x is even?
+* x MOD 2 == 0
+- x DIV 2 == 0
+- x MOD 2 == 1
+- x / 2 == 0
+q: A loop adds the digits of 2749 using n MOD 10 and n DIV 10. What total does it give?\nn = 2749\ntotal = 0\nwhile n > 0\n   total = total + n MOD 10\n   n = n DIV 10\nendwhile\nprint(total)
+tier: exam
+= 22
+x: Digits taken: 9, 4, 7, 2. Total 9 + 4 + 7 + 2 = 22.
+q: A time of 4000 seconds is converted using DIV and MOD. What is (4000 MOD 3600) DIV 60 (the minutes part)?
+tier: exam
+= 6
+x: 4000 MOD 3600 = 400 s left after 1 hour; 400 DIV 60 = 6 whole minutes.
+q: What is 3 + 4 * 2 ^ 2? (exponent first, then multiplication)
+tier: stretch
+= 19
+x: 2^2 = 4, then 4 * 4 = 16, then 3 + 16 = 19.
+
+i: Comparison and logical operators :: == tests equality (a single = assigns). Also != < <= > >=. AND, OR and NOT combine conditions; NOT is evaluated first, then AND, then OR.
+d: grid x = 4, y = 9 ; Result | x > 3 AND y < 5 ; false | x > 3 OR y < 5 ; true | NOT (x == 4) ; false
+mc: Which operator tests whether two values are equal?
+* ==
+- =
+- !=
+- :=
+q: x = 4 and y = 9. Is x > 3 AND y < 5 true or false?
+= false
+q: x = 4 and y = 9. Is x > 3 OR y < 5 true or false?
+= true
+q: What does NOT true OR true evaluate to? (true or false)
+tier: stretch
+= true
+x: NOT is applied first: false OR true gives true. (NOT (true OR true) would be false.)
+mc: A programmer writes if answer = "yes" then. What is the likely error?
+tier: exam
+* = assigns a value; the comparison should use ==
+- yes should not be in quotes
+- then is not allowed
+- answer must be an integer
+
+i: Variables, assignment and casting :: A variable is declared on first assignment with = and takes the data type of that value. int(), str() and float() convert types: str(3) returns "3", int("3") returns 3. + joins strings.
+d: grid Call ; Returns | str(3) ; "3" | int("3") ; 3 | float("3.14") ; 3.14 | "12" + "5" ; "125"
+q: What is printed?\nprint(int("12") + 5)
+= 17
+q: What is printed?\nprint("12" + "5")
+= 125
+x: + joins two strings, so no arithmetic happens.
+mc: A user types 17 into age = input("Age"). Why does print(age + 1) fail?
+tier: exam
+* input returns a string, so it needs casting with int()
+- input only accepts text
+- 1 is the wrong data type for +
+- age was never declared
+q: What is printed?\nprint(str(12) + str(5))
+tier: exam
+= 125
+mc: Which function turns the string "3.14" into a number that can be used in calculations?
+* float("3.14")
+- str("3.14")
+- print("3.14")
+- int("3.14")
+
+i: String handling :: s.length gives the number of characters. s.subString(start, count) returns count characters from position start. The first character is at position 0. "Computer Science".subString(3,3) is "put".
+d: grid Position ; 0 ; 1 ; 2 ; 3 ; 4 ; 5 | Char ; C ; o ; m ; p ; u ; t
+q: What is "Computer Science".length?
+= 16
+x: Eight letters, a space, then seven letters: 16 characters.
+q: What does "Computer Science".subString(0,4) return?
+= Comp
+q: What does "Computer Science".subString(9,3) return?
+tier: exam
+= Sci
+x: Positions 0 to 7 are Computer and 8 is the space, so position 9 is S.
+q: What is printed?\nword = "stack"\nresult = ""\nfor i = 0 to word.length - 1\n   result = word.subString(i,1) + result\nnext i\nprint(result)
+tier: stretch
+= kcats
+x: Each letter is joined to the front of result, so the word is reversed.
+q: What is "Computer Science".subString(15,1)?
+tier: stretch
+= e
+x: The last character is at position length − 1 = 15.
+
+i: Arrays :: Arrays are 0-based and declared with the keyword array. array names[5] has indexes 0 to 4. A 2D array such as board[8,8] holds 64 values, indexed board[row,column].
+d: grid Index ; 0 ; 1 ; 2 ; 3 ; 4 | Value ; Ahmad ; Ben ; Cath ; Dana ; Elijah
+q: array names[5] is declared. What is the index of its last element?
+= 4
+q: How many elements are in the 2D array declared as array board[8,8]?
+= 64
+q: What is printed?\narray a[4]\na[0] = 3\na[1] = 8\na[2] = 1\na[3] = 6\nbiggest = a[0]\nfor i = 1 to 3\n   if a[i] > biggest then\n      biggest = a[i]\n   endif\nnext i\nprint(biggest)
+tier: exam
+= 8
+mc: array names[5] is declared. What happens when names[5] = "Fay" runs?
+tier: exam
+* An error, because index 5 is outside the array
+- Fay is stored at the end
+- The array grows to 6 elements
+- Fay replaces names[0]
+
+i: Reading and writing files :: openRead(name) opens a file to read; readLine() returns the next line; endOfFile() is true at the end; close() releases the file. openWrite(name) opens a file for writing and writeLine() adds a line, overwriting old contents.
+d: code myFile = openRead("sample.txt")\nwhile NOT myFile.endOfFile()\n    print(myFile.readLine())\nendwhile\nmyFile.close() @ 1 2 3 2 3 4 5
+mc: What happens to existing contents of a file opened with openWrite?
+* They are overwritten
+- They are appended to
+- They are read first
+- They are deleted when close() is called
+q: Which method returns true when there are no more lines to read from a file?
+= endOfFile
+= endOfFile()
+mc: Which loop correctly reads and prints every line of myFile?
+tier: exam
+* while NOT myFile.endOfFile() … print(myFile.readLine()) … endwhile
+- while myFile.endOfFile() … print(myFile.readLine()) … endwhile
+- for i = 0 to myFile.length … endif
+- do … until myFile.readLine()
+
+i: Comments, output and input :: // starts a comment, ignored when the program runs. print(string) outputs to the screen. variable = input(prompt) displays the prompt and returns what the user typed, as a string.
+d: code name = input("Name?") //ask\nprint("Hi " + name) @ 1 2
+mc: Which symbol starts a comment in OCR pseudocode?
+* //
+- #
+- /*
+- --
+mc: What type of value does input() return?
+* A string
+- An integer
+- A real number
+- A Boolean
+
 i: Recursion :: A recursive subroutine calls itself. It needs a base case where it stops, and each call must move towards that base case.
 d: code function countdown(n)\n    if n == 0 then\n        print("Go!")\n    else\n        print(n)\n        countdown(n - 1)\n    endif\nendfunction @ 1 2 5 6 1 2 5 6 1 2 3
 q: What does this return for fact(4)?\nfunction fact(n)\n   if n == 1 then\n      return 1\n   else\n      return n * fact(n - 1)\n   endif\nendfunction
 = 24
+
+i: Tracing recursion: winding and unwinding :: Calls wind down: each call waits on the stack until the base case is reached. Then each call returns and unwinds back up. Code after the recursive call runs during unwinding.
+d: code procedure show(n)\n    if n > 0 then\n        print(n)\n        show(n - 1)\n        print(n)\n    endif\nendprocedure @ 2 3 4 2 3 4 2 3 4 2 5 5 5
+q: What is printed by show(3)? (no spaces)\nprocedure show(n)\n   if n > 0 then\n      print(n)\n      show(n - 1)\n      print(n)\n   endif\nendprocedure
+= 321123
+x: Winding prints 3, 2, 1; show(0) does nothing; unwinding prints 1, 2, 3.
+q: How many calls (including the first) are made by sum(4)?\nfunction sum(n)\n   if n == 0 then\n      return 0\n   else\n      return n + sum(n - 1)\n   endif\nendfunction
+tier: exam
+= 5
+x: sum(4), sum(3), sum(2), sum(1), sum(0).
+q: What does sum(4) return?\nfunction sum(n)\n   if n == 0 then\n      return 0\n   else\n      return n + sum(n - 1)\n   endif\nendfunction
+= 10
+x: 4 + 3 + 2 + 1 + 0.
+q: How many calls (including the first) does power(2,10) make?\nfunction power(b, e)\n   if e == 0 then\n      return 1\n   else\n      return b * power(b, e - 1)\n   endif\nendfunction
+tier: exam
+= 11
+x: e takes the values 10, 9, … 0: eleven calls.
+q: What does gcd(48, 18) return?\nfunction gcd(a, b)\n   if b == 0 then\n      return a\n   else\n      return gcd(b, a MOD b)\n   endif\nendfunction
+tier: stretch
+= 6
+x: gcd(48,18) → gcd(18,12) → gcd(12,6) → gcd(6,0) returns 6.
+q: How many calls (including the first) does gcd(48, 18) make?
+tier: stretch
+= 4
 
 i: Recursion and the stack :: Each recursive call adds a stack frame (parameters, local variables, return address) to the call stack. Without a base case, the stack fills up: stack overflow.
 d: stack countdown(1) | countdown(2) | countdown(3) | main program
@@ -29,6 +251,43 @@ mc: What happens if a recursive function has no base case?
 - It returns 0
 - It runs once and stops
 - It becomes an iterative function
+
+i: Stack frames in detail :: A stack frame holds a call's parameters, local variables and return address. Calling pushes a frame; returning pops it. The call stack is last-in, first-out, so the most recent call returns first.
+d: stack fact(1) :: top, running | fact(2) :: waiting | fact(3) :: waiting | main :: bottom
+mc: Which three things does a stack frame hold?
+* Parameters, local variables and the return address
+- Global variables, the heap and the return value only
+- Only the return address
+- The source code of the subroutine
+q: fact(6) is called, with the base case n == 1. How many stack frames for fact exist when fact(1) is running?
+= 6
+x: fact(6), fact(5), … fact(1) are all still waiting.
+mc: In the call stack, which call returns first?
+* The most recent call (last in, first out)
+- The first call made
+- The call with the smallest argument
+- Whichever was fastest
+
+i: Causes of stack overflow :: Stack overflow happens when too many frames fill the stack. Causes: a missing base case, or a base case that is never reached (e.g. fact(-1) with base n == 0), or a very deep recursion.
+d: flow fact(-1) | fact(-2) | fact(-3) | … never n == 0 | Stack overflow
+mc: function fact(n) has the base case n == 0 and returns n * fact(n - 1). What happens for fact(-1)?
+tier: exam
+* The base case is never reached, so the stack overflows
+- It returns -1
+- It returns 0
+- It returns 1
+w: Explain why a recursive subroutine with no base case crashes the program.
+tier: exam
+marks: 2
++ It keeps calling itself, so frames keep being added to the call stack {keeps calling | never stops | infinite | endless | repeatedly}
++ The stack runs out of memory (stack overflow) {overflow | full | out of memory | runs out}
+model: The subroutine keeps calling itself and never stops, so a new stack frame is added to the call stack every time. Eventually the stack runs out of memory and a stack overflow occurs.
+mc: Which change would stop the overflow caused by a recursion that is too deep for the stack?
+tier: stretch
+* Rewrite it as a loop, which does not add a frame for every step
+- Use more global variables
+- Add more comments
+- Make every parameter byRef
 
 i: Recursion vs iteration :: Recursion is often shorter and more natural, e.g. for tree traversal. But it uses more memory and can overflow the stack, so iteration is usually more efficient.
 d: vs Recursion | shorter, natural | more memory | stack overflow risk || Iteration | often longer | less memory | usually faster
@@ -40,8 +299,69 @@ marks: 3
 + Iteration is usually faster/more efficient {faster | efficien* | quicker}
 model: Recursive solutions are often shorter and more natural for problems like tree traversal. But every call adds a stack frame, so recursion uses more memory and can overflow the stack if it goes too deep; iteration is usually faster and more memory-efficient.
 
+i: Recursion and iteration compared in code :: Any recursive routine can be written as a loop. Recursion suits problems that split into smaller copies of themselves: trees, divide and conquer, backtracking. Loops suit simple counting and very deep repetition.
+d: vs Recursive | return n * fact(n-1) | frames pile up || Iterative | for i = 2 to n | one variable updated
+mc: Which task is the most natural fit for recursion?
+* Traversing a binary tree
+- Adding up 1,000,000 numbers in an array
+- Counting from 1 to 10
+- Reading lines of a file
+q: Name the data structure used by a computer to keep track of recursive calls.
+= stack
+= call stack
+= the stack
+mc: Why is a loop usually safer than recursion for adding up the numbers 1 to 1,000,000?
+tier: exam
+* A loop uses a fixed amount of memory, but a million recursive calls could overflow the stack
+- A loop is not allowed to call functions
+- Recursion cannot add numbers
+- A loop always runs fewer instructions in every language
+
+i: Naive recursive Fibonacci :: fib(n) = fib(n-1) + fib(n-2), with fib(0) = 0 and fib(1) = 1. It recalculates the same values many times, so the number of calls roughly doubles with each step up: O(2ⁿ).
+d: tree fib(5) | fib(4) :: fib(3) + fib(2) | fib(3) :: fib(2) + fib(1)
+q: How many calls (including the first) does fib(5) make?\nfunction fib(n)\n   if n < 2 then\n      return n\n   else\n      return fib(n - 1) + fib(n - 2)\n   endif\nendfunction
+tier: stretch
+= 15
+x: fib(5) makes 15 calls (fib(3) alone is calculated twice, fib(2) three times).
+mc: Why is naive recursive Fibonacci inefficient for large n?
+tier: stretch
+* The same sub-problems are calculated again and again
+- Each call needs a global variable
+- It has no base case
+- It cannot be written as a loop
+
 i: Local and global variables :: A local variable is declared in a subroutine and only exists while it runs. A global variable is declared in the main program (global in OCR pseudocode) and can be used anywhere.
 d: vs Local | inside a subroutine | exists while it runs || Global | main program | usable anywhere
+
+i: Scope and lifetime :: A local variable can only be used inside its subroutine, its scope. It is created when the subroutine is called, stored in its stack frame, and destroyed on return. Parameters are local too.
+d: code procedure calc()\n    total = 5\n    print(total)\nendprocedure\ntotal = 1\ncalc()\nprint(total) @ 1 2 3 4 5 6 7
+q: What is printed? (no spaces)\nprocedure calc()\n   total = 5\n   print(total)\nendprocedure\ntotal = 1\ncalc()\nprint(total)
+= 51
+= 5 1
+= 5,1
+= 5, 1
+x: calc has its own local total (5). The main program's total is a different variable, still 1.
+mc: A variable is first assigned inside a procedure. The main program then tries to print it. What happens?
+* An error, because the variable is local to the procedure
+- It prints the value
+- It prints 0
+- The variable becomes global automatically
+q: What is printed?\nglobal counter = 0\nprocedure inc()\n   counter = counter + 1\nendprocedure\ninc()\ninc()\nprint(counter)
+tier: exam
+= 2
+x: counter is global, so both calls change the same variable.
+q: What is printed? (no spaces)\nglobal x = 10\nprocedure show(x)\n   print(x)\nendprocedure\nshow(4)\nprint(x)
+tier: stretch
+= 410
+= 4 10
+= 4,10
+= 4, 10
+x: The parameter x is a separate local variable that hides the global x inside show.
+mc: Where is the memory for a local variable normally held?
+* In the stack frame of the call
+- In the main program for the whole run
+- In a global table
+- On the hard disk
 
 i: Why prefer local variables? :: Local variables can't be changed by accident elsewhere, names can be reused, memory is freed when the subroutine ends, and subroutines stay self-contained. Globals use memory all run and make bugs hard to trace.
 d: list No accidental changes | Names can be reused | Memory freed afterwards | Self-contained subroutines
@@ -64,6 +384,53 @@ w: Explain the difference between a function and a procedure.
 + A procedure does not return a value {procedure | doesn't | does not | no value}
 model: A function returns a value to the code that called it (so it can be used in an expression); a procedure carries out a task but doesn't return a value.
 
+i: Benefits of modularity :: Splitting a program into subroutines lets each be written, tested and debugged separately, reused without rewriting, shared between a team, and changed without affecting the rest. The main program becomes shorter and easier to read.
+d: list Write and test separately | Reuse | Team working | Easier maintenance | Readable main program
+w: Give three benefits of writing a program as a set of subroutines.
+marks: 3
++ Each subroutine can be tested/debugged separately {test* | debug* | separately | individually}
++ Code can be reused / avoids repeating code {reus* | repeat* | duplicat* | once}
++ Different programmers can work on different subroutines at the same time {team | different programmers | at the same time | share the work | parallel}
++ Easier to maintain / update / readable {maintain* | update* | readab* | understand* | easier to read | change}
+model: Each subroutine can be tested and debugged on its own; a subroutine can be written once and reused many times; and several programmers can write different subroutines at the same time. It is also easier to read and maintain.
+mc: A task is needed in five different places in a program. Which technique avoids repeating the code?
+* Write it once as a subroutine and call it five times
+- Copy it into each place
+- Make all variables global
+- Use a longer variable name
+
+i: Writing and calling functions :: A function ends with return, which sends a value back and exits at once. It is called inside an expression, such as y = triple(7), while a procedure is called as a statement.
+d: code function triple(number)\n    return number * 3\nendfunction\ny = triple(7) @ 1 2 3 4
+q: What value is stored in y?\nfunction triple(number)\n   return number * 3\nendfunction\ny = triple(7)
+= 21
+mc: Which line correctly calls the procedure greeting("Hamish")?
+* greeting("Hamish")
+- y = greeting("Hamish")
+- return greeting("Hamish")
+- print greeting
+q: What is printed?\nprocedure greeting(name)\n   print("hello" + name)\nendprocedure\ngreeting("Hamish")
+tier: exam
+= helloHamish
+x: + joins the strings with no space, so the output is helloHamish.
+q: What does f(5) return?\nfunction f(x)\n   if x > 0 then\n      return 1\n   endif\n   return 0\nendfunction
+tier: exam
+= 1
+x: return exits the function straight away, so the second return never runs.
+mc: What is the difference between print and return inside a function?
+tier: exam
+* print shows a value on screen; return sends it back to the calling code
+- They are the same
+- print ends the function; return does not
+- return shows a value on screen; print sends it back
+
+i: Parameters and arguments :: A parameter is the name listed in the subroutine definition. An argument is the actual value passed in the call. In triple(7), number is the parameter and 7 is the argument.
+d: vs Parameter | in the definition | function triple(number) || Argument | in the call | triple(7)
+mc: In the call area(4, 5), what are 4 and 5?
+* Arguments
+- Parameters
+- Return values
+- Local variables
+
 i: By value and by reference :: By value (byVal) passes a copy, so the original doesn't change. By reference (byRef) passes the original's address, so changes affect it. OCR pseudocode assumes by value.
 d: vs byVal | a copy is passed | original unchanged || byRef | the address is passed | original changes
 mc: A variable passed by reference is changed inside a procedure. What happens to the original variable?
@@ -75,8 +442,42 @@ q: What is printed?\nprocedure addOne(x:byVal)\n   x = x + 1\nendprocedure\nn = 
 = 5
 x: By value: only a copy was changed.
 
+i: byRef and byVal traced :: With byVal the subroutine changes only its own copy. With byRef it works on the original variable, so a change is seen by the caller. A swap procedure only works if both parameters are byRef.
+d: code procedure swap(a:byRef, b:byRef)\n    temp = a\n    a = b\n    b = temp\nendprocedure\nx = 3\ny = 8\nswap(x, y) @ 1 2 3 4 5 6 7 8
+q: After the code runs, what are x and y? Give x then y with a comma.\nprocedure swap(a:byRef, b:byRef)\n   temp = a\n   a = b\n   b = temp\nendprocedure\nx = 3\ny = 8\nswap(x, y)
+= 8, 3
+= 8,3
+= 8 3
+q: After the code runs, what are x and y? Give x then y with a comma.\nprocedure change(a:byVal, b:byRef)\n   a = a + 10\n   b = b + 10\nendprocedure\nx = 1\ny = 1\nchange(x, y)
+tier: exam
+= 1, 11
+= 1,11
+= 1 11
+x: a is a copy, so x is unchanged. b is the original y, so y becomes 11.
+mc: The swap procedure uses byVal parameters instead. What happens to x and y?
+tier: exam
+* Nothing: x and y keep their original values
+- They are swapped
+- Both become 0
+- An error occurs
+w: Give two reasons for passing a parameter by reference.
+tier: stretch
+marks: 2
++ The subroutine can change the caller's variable / return more than one value {change* | modif* | alter* | more than one | multiple | several | update*}
++ Large data does not need to be copied, saving memory and time {copy | copies | memory | large | efficien* | time}
+model: The subroutine can change the original variable, so it can pass back more than one result. A large structure is not copied, which saves memory and time.
+
 i: IDE editing tools :: An IDE helps you write code: an editor with syntax highlighting, auto-completion and auto-indentation, error diagnostics that highlight mistakes, and a translator to run the code.
 d: term IDE | Syntax highlighting | Auto-complete | Error diagnostics | Translator
+mc: Which IDE feature offers to finish a keyword or variable name as the programmer types?
+* Auto-completion
+- Breakpoints
+- Stepping
+- Error diagnostics
+q: What name is given to the colouring of keywords, strings and comments in a code editor?
+= syntax highlighting
+= syntax colouring
+= syntax coloring
 
 i: IDE debugging tools :: Debugging tools: breakpoints pause the program at a chosen line, stepping runs it line by line, and watch windows show variables' values as it runs.
 d: flow Breakpoint :: pause here | Step :: line by line | Watch :: see the values
@@ -92,6 +493,35 @@ w: Describe two IDE features that help a programmer find logic errors.
 marks: 2
 model: Breakpoints stop the program at a chosen line so you can inspect its state, and a watch window shows the values of variables as you step through the code line by line, so you can see where values go wrong.
 
+i: Stepping, the call stack and error types :: Step into enters a subroutine; step over runs a whole call as one step. The call stack window shows the chain of calls. Diagnostics find syntax errors; breakpoints, stepping and watches help find logic errors.
+d: vs Step into | enter the subroutine | follow the call || Step over | run the call whole | stay in this routine
+mc: A programmer wants to run a call to a trusted subroutine as one step, without going through its lines. Which debugger command is used?
+* Step over
+- Step into
+- Add a breakpoint
+- Syntax highlighting
+mc: A program runs without error messages but displays the wrong total. Which kind of error is this?
+* A logic error
+- A syntax error
+- A compile error
+- A hardware error
+q: What kind of error do an IDE's error diagnostics usually highlight, such as a missing endif?
+= syntax
+= syntax error
+w: A loop that adds up marks gives the wrong total. Describe how an IDE could be used to find the fault.
+tier: exam
+marks: 3
++ Set a breakpoint before/inside the loop {breakpoint*}
++ Step through the code line by line {step*}
++ Watch the total (and loop variable) change and spot where it goes wrong {watch*|variable*|value*|total}
+model: Put a breakpoint at the start of the loop, then step through it line by line. Add a watch on the total and the loop counter, and see on which pass the value becomes wrong.
+mc: In which IDE window would a programmer see the chain of nested calls, which is useful when debugging recursion?
+tier: stretch
+* The call stack
+- The syntax highlighter
+- The auto-completion list
+- The pretty printer
+
 i: Object-oriented techniques :: Model the things in a problem as classes with private attributes and public methods. Create objects with objectName = new ClassName(params) and call methods with object.method().
 d: code myDog = new Dog("Fido", "Terrier")\nmyDog.bark()\nprint(myDog.getName())
 mc: Which line correctly creates a new Dog object in OCR pseudocode?
@@ -100,10 +530,119 @@ mc: Which line correctly creates a new Dog object in OCR pseudocode?
 - new myDog = Dog("Fido")
 - Dog myDog("Fido")
 
+i: Classes and objects :: A class is a template defining attributes (data) and methods (behaviour). An object is an instance of the class, created by instantiation with new, and has its own values for the attributes.
+d: vs Class | a template | defines attributes and methods || Object | an instance | holds its own values
+mc: What is an object in object-oriented programming?
+* An instance of a class
+- A template for a class
+- A type of subroutine
+- A global variable
+q: What term is used for creating an object from a class?
+= instantiation
+= instantiate
+= instantiating
+mc: Which is a class and which is an object? Dog / fido = new Dog("Fido", "Terrier")
+* Dog is the class and fido is an object
+- Dog is an object and fido is the class
+- Both are classes
+- Both are objects
+w: Explain the difference between a class and an object.
+tier: exam
+marks: 2
++ A class is a template/blueprint that defines the attributes and methods {template | blueprint | definition | defines | design}
++ An object is an instance of the class with its own attribute values {instance* | created | own values | specific | example}
+model: A class is a template that defines the attributes and methods. An object is an instance of that class, created from it, and holds its own values for the attributes.
+
+i: Attributes, methods and access :: Attributes are a class's data; methods are its subroutines. A private attribute can only be used inside the class, but a public method can be called from outside with object.method().
+d: code private attempts = 3\npublic procedure setAttempts(number)\n    attempts = number\nendprocedure\npublic function getAttempts()\n    return attempts\nendfunction @ 1 2 3 4 5 6 7
+mc: Which keyword makes an attribute usable only inside its own class?
+* private
+- public
+- global
+- static
+q: Which kind of method returns a value, a procedure or a function?
+= function
+
+i: Encapsulation :: Encapsulation bundles data and the methods that use it into one class, and hides the data by making attributes private. Outside code must use public methods, so values can be validated and protected.
+d: tree Class :: encapsulated | private attributes :: hidden | public methods :: the only way in
+w: Explain why attributes are usually made private.
+tier: exam
+marks: 2
++ So they cannot be changed directly from outside the class {outside | directly | accident* | access*}
++ Public methods can check/validate values before they change {validat* | check* | control* | protect*}
+model: Making an attribute private stops other code from changing it directly or by accident. Changes have to go through public methods, which can validate the new value first.
+mc: A program contains player.attempts = 99 but attempts is private. What happens?
+tier: exam
+* An error, because attempts cannot be accessed outside the class
+- attempts becomes public
+- 99 is stored after validation
+- The program ignores the line
+
+i: Constructors :: A constructor is a procedure named new. It runs automatically when an object is created and sets the attributes' starting values. Parameters passed to new() are passed in the creation call.
+d: code class Player\n    private attempts\n    public procedure new(n)\n        attempts = n\n    endprocedure\nendclass\np = new Player(3) @ 1 2 3 4 5 6 7
+q: In OCR pseudocode, what is the name of every constructor?
+= new
+q: What is printed?\nclass Player\n   private attempts\n   public procedure new(n)\n      attempts = n\n   endprocedure\n   public procedure setAttempts(number)\n      attempts = number\n   endprocedure\n   public function getAttempts()\n      return attempts\n   endfunction\nendclass\nplayer = new Player(3)\nplayer.setAttempts(5)\nprint(player.getAttempts())
+tier: exam
+= 5
+x: new sets attempts to 3, then setAttempts changes it to 5.
+q: Using the Player class above, what is printed?\na = new Player(3)\nb = new Player(7)\na.setAttempts(1)\nprint(a.getAttempts() + b.getAttempts())
+tier: stretch
+= 8
+x: Each object has its own attempts: a holds 1 and b still holds 7.
+
+i: Getters and setters :: A getter is a public method that returns the value of a private attribute. A setter is a public method that changes it, and can reject invalid values. This is how encapsulation is kept while allowing access.
+d: code public procedure setAge(a)\n    if a >= 0 then\n        age = a\n    endif\nendprocedure @ 1 2 3 4 5
+mc: What is the purpose of a setter method?
+* To change a private attribute, after validating the new value
+- To create a new object
+- To delete an object
+- To return the class name
+q: age is 12. What is age after setAge(-5) runs?\npublic procedure setAge(a)\n   if a >= 0 then\n      age = a\n   endif\nendprocedure
+tier: exam
+= 12
+x: -5 fails the test a >= 0, so age is not changed.
+
 i: Inheritance in pseudocode :: A subclass is written class Dog inherits Pet. Its constructor calls the parent's with super.new(), and it can override methods (polymorphism).
 d: code class Dog inherits Pet\n    public procedure new(name)\n        super.new(name)\n    endprocedure\nendclass
 q: In OCR pseudocode, which keyword is used to call the superclass's constructor from a subclass? (as in ____.new())
 = super
+
+i: Inheritance and the superclass :: A subclass inherits the attributes and methods of its superclass and can add its own. In class Dog inherits Pet, Pet is the superclass. A private attribute of Pet is set using super.new(), not directly.
+d: tree Pet :: name, speak() | Dog inherits Pet :: breed | Cat inherits Pet
+q: In class Dog inherits Pet, which class is the superclass?
+= Pet
+mc: What is the main benefit of inheritance?
+* Code in the superclass is reused by its subclasses
+- Attributes can be made global
+- Objects need less memory
+- Methods can no longer be overridden
+mc: A Dog constructor sets name using super.new(givenName) rather than name = givenName. Why?
+tier: stretch
+* name is a private attribute of Pet, so only Pet's own constructor can set it
+- name is a global variable
+- Dog cannot have a name
+- super.new is faster
+
+i: Overriding and polymorphism :: A subclass can override an inherited method by defining one with the same name. When the method is called, the version belonging to the object's own class runs. This is polymorphism.
+d: vs Pet.speak() | prints "..." | inherited by Cat || Dog.speak() | prints "Woof" | overrides Pet's
+q: Pet.speak prints "..." and Dog overrides it to print "Woof". Cat inherits Pet and does not override it. What is printed by the code? (no spaces)\nanimals = [new Dog(), new Cat()]\nfor each a in animals: a.speak()
+tier: exam
+= Woof...
+x: The Dog's own speak runs first, then Cat uses the inherited Pet version.
+mc: What is method overriding?
+* A subclass defines a method with the same name as one in its superclass
+- A method with the same name but in a different file
+- Making a method private
+- Calling a method twice
+w: Give three benefits of using object-oriented programming.
+tier: exam
+marks: 3
++ Inheritance allows code to be reused {reus* | inherit* | repeat* | duplicat*}
++ Encapsulation protects data / reduces accidental changes {encapsulat* | private | protect* | hide* | hidden | accident*}
++ Classes make the program modular / easier to maintain, test and extend {modular* | maintain* | test* | extend* | update* | manage*}
++ Objects model real-world things naturally {real world | model* | natural*}
+model: Inheritance lets subclasses reuse the code in a superclass. Encapsulation protects data by keeping attributes private. Classes make a program modular, so it is easier to maintain and extend.
 
 == 2.2.2 Computational methods
 >> Problems solvable by computation, recognition, decomposition, divide and conquer, abstraction, backtracking, data mining, heuristics, performance modelling, pipelining, visualisation
@@ -116,6 +655,31 @@ mc: Which problem is least suited to being solved by computational methods?
 - Finding the shortest route between two cities
 - Sorting a million records
 
+i: Computable, intractable and uncomputable :: A computable problem has an algorithm that solves it in finite steps. An intractable problem is computable in theory but takes impractically long (exponential time). An uncomputable problem, such as the halting problem, has no algorithm at all.
+d: grid Type ; Meaning | Tractable ; solved in reasonable time | Intractable ; takes too long | Uncomputable ; no algorithm exists
+mc: A problem has an algorithm, but the running time doubles with every extra input item. The problem is…
+* intractable
+- uncomputable
+- tractable
+- decomposed
+q: Is the halting problem computable or uncomputable?
+tier: stretch
+= uncomputable
+= not computable
+= incomputable
+w: State two features that make a problem suitable for a computational solution.
+marks: 2
++ Inputs and outputs can be clearly defined {input* | output* | defined | clear}
++ It can be broken into smaller steps / sub-problems / an algorithm exists {steps | sub-problem* | algorithm* | decompos* | break* | finite}
++ It involves repetition or calculation {repeat* | calculat* | iterat*}
+model: The inputs and outputs can be clearly defined, and the problem can be broken into a finite series of steps (an algorithm) that a computer can carry out.
+mc: Which feature makes a problem unsuitable for a computational solution?
+tier: exam
+* The correct answer depends on personal opinion and cannot be defined precisely
+- It involves a very large amount of data
+- It needs the same step repeated many times
+- It has a clear set of inputs
+
 i: Problem recognition :: Problem recognition means working out exactly what the problem is, and spotting whether it's like one already solved, so existing methods can be used.
 d: flow Delivery routes | Like shortest path in a graph | Use Dijkstra
 mc: Recognising that a delivery-route problem is like the shortest-path problem in a graph is an example of…
@@ -124,8 +688,35 @@ mc: Recognising that a delivery-route problem is like the shortest-path problem 
 - Data mining
 - Concurrency
 
+i: Recognising standard problems :: Many new problems are variations of known ones. Spotting this allows a standard algorithm to be reused: shortest route → Dijkstra or A*, ordering data → a sort, finding an item → a search.
+d: grid Problem ; Known solution | Shortest route ; Dijkstra / A* | Order a list ; sort | Find a record ; search
+mc: A company wants the cheapest way to connect delivery depots by road, treated as a weighted graph. Which known algorithm helps with the route between two depots?
+tier: exam
+* Dijkstra's algorithm
+- Bubble sort
+- Binary search
+- Post-order traversal
+mc: A programmer notices that finding a name in a sorted contact list is like looking up a word in a dictionary. This helps them to choose…
+* binary search
+- linear search
+- bubble sort
+- backtracking
+
 i: Problem decomposition :: Problem decomposition breaks a problem into smaller sub-problems, again and again, until each one is simple to solve. This helps teamwork, testing and reuse.
 d: tree Problem | Sub-problem :: split again | Sub-problem :: simple | Sub-problem :: simple
+
+i: Benefits of decomposition :: Decomposition lets sub-problems be solved, tested and debugged separately, worked on by different people at once, and reused. Each can become a subroutine or module.
+d: list Solve separately | Test separately | Team working | Reuse as subroutines
+w: Describe how decomposing a problem helps a team of programmers.
+marks: 2
++ Sub-problems can be given to different people to work on at the same time {different | separate* | at the same time | parallel | share* | divide*}
++ Each part is simpler / can be tested and debugged separately {simpler | test* | debug* | manageable | easier}
+model: The problem is split into sub-problems that different programmers can write at the same time, and each smaller part is simpler to write, test and debug on its own.
+mc: A programmer splits a chess program into: draw the board, validate moves, choose the computer's move. This is…
+* decomposition
+- abstraction
+- backtracking
+- pipelining
 
 i: Divide and conquer :: Divide and conquer splits a problem into smaller ones of the same type, solves them and combines the results: binary search, merge sort, quick sort. Often O(log n) or O(n log n).
 d: tree Whole list | Half | Half
@@ -135,6 +726,25 @@ mc: Which algorithm uses divide and conquer?
 - Linear search
 - Insertion sort
 
+i: Divide and conquer in detail :: Divide: split into smaller sub-problems of the same kind. Conquer: solve each (recursively, until trivial). Combine: join the answers. Binary search discards half each time, so is O(log n); merge sort is O(n log n).
+d: flow Divide :: split in two | Conquer :: solve halves | Combine :: join results
+mc: What is the difference between decomposition and divide and conquer?
+tier: exam
+* Divide and conquer splits into smaller problems of the same type, which are solved the same way and combined
+- Decomposition uses recursion and divide and conquer does not
+- They are exactly the same
+- Divide and conquer is only used for searching
+q: A binary search starts with 1024 items. About how many items are left to search after 3 halvings?
+tier: exam
+= 128
+x: 1024 → 512 → 256 → 128.
+w: Explain why divide and conquer makes binary search quicker than linear search.
+tier: stretch
+marks: 2
++ Each comparison discards half of the remaining items {half | halves | halving | discard*}
++ So the number of comparisons grows as log n, not n {log* | fewer | n steps | quicker}
+model: Each comparison removes half of the remaining items, so the number of comparisons grows as log n, whereas linear search may have to look at all n items.
+
 i: Abstraction in problem solving :: Abstraction removes details that don't matter so the problem can be modelled simply: a satnav models roads as a weighted graph, ignoring buildings and scenery.
 d: vs Satnav keeps | roads | distances or times || Satnav ignores | buildings | scenery
 mc: Which detail would a satnav's route-finding abstraction most likely ignore?
@@ -142,6 +752,24 @@ mc: Which detail would a satnav's route-finding abstraction most likely ignore?
 - Road lengths
 - Junctions
 - Speed limits
+
+i: Levels and types of abstraction :: Abstraction hides unnecessary detail and keeps the essential features. Generalisation finds what problems have in common. In programs, a subroutine or class hides how it works, so the user only needs to know what it does.
+d: vs Removing detail | tube map: stations and lines only || Hiding complexity | call sort(list) without knowing how
+mc: A tube map shows stations and connections but not real distances or street layout. This is…
+* abstraction
+- decomposition
+- data mining
+- performance modelling
+mc: Using a function sqrt(x) without knowing how it calculates the square root is an example of…
+* abstraction
+- backtracking
+- pipelining
+- visualisation
+w: Explain why abstraction is useful when designing a solution.
+marks: 2
++ Unnecessary detail is removed / ignored {unnecessary | irrelevant | detail* | remov* | ignor* | hid*}
++ So the problem is simpler to understand / solve / model {simpl* | easier | focus* | manageable | essential}
+model: Abstraction removes unnecessary detail, leaving only the essential features, so the problem is simpler to understand, model and solve.
 
 i: Backtracking :: Backtracking builds a solution step by step. At a dead end it goes back to the last decision point and tries the next option. Used for mazes, sudoku and depth-first search, often with a stack.
 d: flow Try a path | Dead end | Back to last junction | Try the next path
@@ -151,6 +779,26 @@ mc: In solving a maze, reaching a dead end and returning to the last junction to
 - Data mining
 - Pipelining
 
+i: Backtracking in detail :: Backtracking tries one choice, checks it, and goes deeper. If no valid choice remains, it undoes the last choice and tries the next. A stack records the choices. It is depth-first and avoids exploring routes that are already invalid.
+d: flow Choose :: try a value | Valid? :: yes, go on | No valid choice :: undo | Try next :: back up
+mc: In a sudoku solver, no digit fits the current empty cell. What does a backtracking algorithm do?
+* Go back to the previous cell and try its next digit
+- Stop and report no solution
+- Start again from the first cell
+- Choose a digit at random
+mc: Which data structure is used to remember the choices made so that a backtracking algorithm can undo them?
+tier: exam
+* Stack
+- Queue
+- Binary tree only
+- Hash table
+mc: How does backtracking differ from a brute-force search of every combination?
+tier: stretch
+* It abandons a partial solution as soon as it breaks a rule, so whole sets of invalid combinations are never tried
+- It tries every combination in a random order
+- It never needs to undo a choice
+- It always finds a solution faster than any other method
+
 i: Data mining :: Data mining searches huge data sets for patterns that aren't obvious: products bought together, fraud, likely customer behaviour. It needs lots of processing power and raises privacy issues.
 d: flow Big data | Search for patterns | e.g. bought together | Targeted offers
 w: Explain how a supermarket could use data mining.
@@ -159,6 +807,23 @@ w: Explain how a supermarket could use data mining.
 + Uses them, e.g. targeted offers, stock levels, store layout {offer* | advert* | target* | stock* | layout | promot* | predict* | recommend*}
 marks: 2
 model: The supermarket can mine millions of loyalty-card transactions to find patterns, such as products often bought together, and use them to target offers or plan stock and store layout.
+
+i: Data mining uses and issues :: Data mining finds patterns in large data sets: shop analysis, spotting fraud, recommending films. It needs big data and processing power; issues include privacy, consent and data security.
+d: vs Uses | recommendations | fraud detection | stock planning || Issues | privacy | consent | data security
+q: Name the process of searching very large data sets for patterns, correlations and trends that are not obvious.
+= data mining
+w: Give two issues raised by data mining of personal data.
+marks: 2
++ Privacy: personal data is analysed / people can be identified {privacy | personal | identif* | tracked | track*}
++ Consent: people may not know / agree to how their data is used {consent | agree* | aware* | permission | know}
++ Security: stored data could be stolen / misused {secur* | stolen | hack* | leak* | misus*}
+model: Personal data may be analysed without people knowing or agreeing, so there are privacy and consent problems. A large store of data could also be stolen or misused.
+mc: A bank finds that unusual patterns of spending often come before card fraud, by searching millions of records. This is…
+tier: exam
+* data mining
+- backtracking
+- abstraction
+- pipelining
 
 i: Heuristics :: A heuristic is a rule of thumb that finds a good-enough solution quickly, when the perfect one would take too long (e.g. the travelling salesman problem). It may not be optimal.
 d: vs Perfect solution | best possible | could take years || Heuristic | good enough | quick
@@ -173,6 +838,23 @@ w: Explain why a heuristic approach might be used for the travelling salesman pr
 marks: 2
 model: The number of possible routes grows so fast that checking them all would take too long; a heuristic gives a good enough route in a reasonable time, even if it isn't the best one.
 
+i: Heuristics: trade-offs :: A heuristic gives a good-enough answer much faster than an exact method, but is not guaranteed to be optimal or even correct every time. It is used when the exact method is intractable, or only an estimate is needed.
+d: vs Advantage | much quicker | copes with huge problems || Disadvantage | may not be optimal | can give wrong answers
+mc: A drawback of a heuristic is that it…
+* may not find the best solution
+- always takes exponential time
+- needs sorted data
+- can only be used once
+q: Visiting 10 cities and returning to the start, there are (10 − 1)! ÷ 2 possible routes. How many is that?
+tier: exam
+= 181440
+= 181,440
+x: 9! = 362,880, halved because each route can be run in either direction.
+q: A nearest-neighbour heuristic for the travelling salesman problem starts at A. Distances: A-B 4, A-C 2, A-D 9, B-C 7, B-D 3, C-D 8. It always goes to the nearest unvisited town, then returns to A. What is the total length of the route?
+tier: stretch
+= 21
+x: A→C 2, C→B 7 (7 < 8), B→D 3, D→A 9: total 21. The best route is 17 (A-B-D-C-A), so the heuristic is not optimal.
+
 i: Examples of heuristics :: A* uses a heuristic estimate of the distance to the goal to guide its search. Antivirus software uses heuristics to spot new viruses.
 d: list A* :: estimates distance to goal | Antivirus :: spots new viruses by behaviour
 
@@ -184,8 +866,40 @@ mc: A company simulates 100,000 people using its website at once before launch. 
 - Backtracking
 - Pipelining
 
+i: Uses of performance modelling :: Performance modelling builds a model or simulation using realistic loads to find bottlenecks and capacity limits before the real system is built or changed. It is cheaper, safer and allows what-if tests, but depends on the model being accurate.
+d: vs Benefits | cheap | safe | what-if tests || Limit | model may not match reality
+w: Give two advantages of performance modelling before building a system.
+marks: 2
++ Cheaper than building / testing the real system {cheap* | cost* | expens* | save*}
++ Safe: problems found before real users are affected {safe* | risk* | before | no real users | damage}
++ Can test different loads / designs (what-if) {different | what if | what-if | scenario* | load*}
+model: It is cheaper than building and testing the real system, and problems such as bottlenecks can be found before real users are affected.
+mc: A limitation of a performance model is that…
+tier: exam
+* its results are only as reliable as the assumptions in the model
+- it can only be used after the system is built
+- it needs the real system to be shut down
+- it always matches the real system
+
 i: Pipelining (problem solving) :: Pipelining splits a task into stages, each stage's output being the next one's input, so different items can be at different stages at once — like a production line.
 d: flow Stage 1 | Stage 2 | Stage 3 | Finished items
+
+i: Pipelining and throughput :: In a pipeline, while one item is in stage 2, the next is in stage 1. This raises throughput, but each item still passes through every stage. A stage waits if the one before it is not finished.
+d: grid Time ; 1 ; 2 ; 3 ; 4 | Item 1 ; S1 ; S2 ; S3 ; – | Item 2 ; – ; S1 ; S2 ; S3 | Item 3 ; – ; – ; S1 ; S2
+q: A 3-stage pipeline takes 1 time unit per stage. What is the total time to finish 3 items, with a new item starting each time unit?
+tier: exam
+= 5
+x: The first item finishes at time 3; the others finish at times 4 and 5.
+mc: Pipelining improves…
+* throughput (items finished per unit time)
+- the time one item takes to pass through every stage
+- the size of each item
+- the accuracy of each item
+mc: In pipelining, the output of one stage is…
+* the input of the next stage
+- stored on disk before any stage starts
+- ignored by the next stage
+- sent back to the first stage
 
 i: Visualisation :: Visualisation presents data or problems graphically — graphs, charts, diagrams, flowcharts, trees — so patterns and solutions are easier to see.
 d: bars Mon :: 3 | Tue :: 5 | Wed :: 4 | Thu :: 8 | Fri :: 6
@@ -194,6 +908,19 @@ mc: Representing a large data set as an interactive chart so trends are easy to 
 - Pipelining
 - Backtracking
 - Heuristics
+
+i: Uses of visualisation :: Visualisation turns data or processes into a picture so patterns, trends and outliers are quicker to see and to explain to others. Examples: graphs, heat maps, network diagrams, flowcharts, tree diagrams.
+d: list Graph :: trends | Heat map :: hot spots | Network diagram :: links | Flowchart :: process
+w: Explain how visualisation helps with understanding a large data set.
+marks: 2
++ Data is shown graphically (graph / chart / map) {graph* | chart* | picture* | map* | diagram* | visual*}
++ So patterns / trends / outliers are easier to see than in raw numbers {pattern* | trend* | outlier* | easier | quick* | spot*}
+model: The data is shown as a graph or chart, so patterns, trends and outliers are much easier and quicker to see than when reading rows of raw numbers.
+mc: A programmer draws a flowchart of an algorithm before coding it. Which computational method is this?
+* visualisation
+- backtracking
+- data mining
+- heuristics
 
 == 2.3.1 Algorithms
 >> Analysis and design, suitability, Big O, data structure algorithms, traversals, standard sorts and searches, Dijkstra, A*

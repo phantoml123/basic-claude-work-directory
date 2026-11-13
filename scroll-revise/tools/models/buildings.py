@@ -450,3 +450,8 @@ BUILDINGS = {
     "lab": lab,
     "storage": storage,
 }
+
+
+from buildings2 import MORE  # noqa: E402
+
+BUILDINGS.update(MORE)

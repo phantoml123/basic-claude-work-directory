@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw  # noqa: E402
 
 import kit  # noqa: E402
 from buildings import BUILDINGS  # noqa: E402
+from buildings2 import SINGLES, FOOTPRINTS  # noqa: E402
 import environment as env  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -49,7 +50,10 @@ def make_textures():
 
 def build(name, tier, offset=(0, 0, 0)):
     root = kit.empty(f"{name}_{tier}", offset)
-    BUILDINGS[name](root, tier)
+    if name in SINGLES:
+        SINGLES[name](root)
+    else:
+        BUILDINGS[name](root, tier)
     if offset != (0, 0, 0):
         # Builders work around the origin; move the finished model into its slot on the sheet.
         for o in root.children:
@@ -91,35 +95,55 @@ def export_env():
     return out
 
 
+def tiers_of(name):
+    return (1,) if name in SINGLES else TIERS
+
+
 def export(name, tier):
     kit.reset()
     kit.EMISSION_SCALE = EXPORT_EMISSION
     make_textures()
     root = build(name, tier)
     kit.join_static(root)  # fewer, bigger meshes: far fewer draw calls in the game
-    return _write(os.path.join(OUT, f"{name}_{tier}.glb"))
+    fname = f"{name}.glb" if name in SINGLES else f"{name}_{tier}.glb"
+    return _write(os.path.join(OUT, fname))
+
+
+def footprint(name):
+    return FOOTPRINTS.get(name, (1, 1))
 
 
 def preview(names, path, samples=48):
-    """Every model at every tier, side by side on a moon-grey floor, lit like the game."""
+    """Every model at every tier, side by side on a moon-grey floor, lit like the game. Columns and
+    rows are spaced by each model's footprint so big buildings never overlap."""
     kit.reset()
     kit.EMISSION_SCALE = 1.0
     make_textures()
-    for row, name in enumerate(names):
-        for col, tier in enumerate(TIERS):
-            build(name, tier, (col * 1.25, -row * 1.25, 0))
+    GAP = 0.45
+    y = 0.0
+    xmax = 0.0
+    for name in names:
+        w, h = footprint(name)
+        y -= h / 2
+        x = 0.0
+        for tier in tiers_of(name):
+            build(name, tier, (x + w / 2, y, 0))
+            x += w + GAP
+        xmax = max(xmax, x - GAP)
+        y -= h / 2 + GAP
+    ytot = -(y + GAP)
     rows = len(names)
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(1.25, -(rows - 1) * 0.625, 0))
+    x0, x1, y0, y1 = -0.5, xmax + 0.5, -ytot - 0.5, 0.5
+    cxm, cym = (x0 + x1) / 2, (y0 + y1) / 2
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(cxm, cym, 0))
     floor = bpy.context.active_object
-    floor.scale = (8, rows * 1.25 + 6, 1)
+    floor.scale = (x1 - x0 + 14, y1 - y0 + 14, 1)
     floor.data.materials.append(kit.material("regolith"))
 
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = samples
     scene.cycles.use_denoising = True
-    scene.render.resolution_x = 1500
-    scene.render.resolution_y = int(420 * rows)
     scene.render.resolution_percentage = 100
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Punchy"
@@ -141,14 +165,24 @@ def preview(names, path, samples=48):
 
     cam_data = bpy.data.cameras.new("cam")
     cam_data.type = "ORTHO"
-    cam_data.ortho_scale = max(4.4, rows * 1.42)
     cam = bpy.data.objects.new("cam", cam_data)
     scene.collection.objects.link(cam)
-    cx, cy = 1.25, -(rows - 1) * 0.625
-    cam.location = (cx + 4.2, cy - 6.0, 5.6)
-    direction = (kit.Vector((cx, cy, 0.25)) - cam.location)
+    centre = kit.Vector((cxm, cym, 0.5))
+    cam.location = centre + kit.Vector((4.2, -6.0, 5.6)) * 3
     cam.rotation_mode = "QUATERNION"
-    cam.rotation_quaternion = direction.to_track_quat("-Z", "Y")
+    cam.rotation_quaternion = (centre - cam.location).to_track_quat("-Z", "Y")
+    bpy.context.view_layer.update()
+    inv = cam.matrix_world.inverted()
+    pts = [inv @ kit.Vector((px, py, pz)) for px in (x0, x1) for py in (y0, y1) for pz in (0.0, 1.3)]
+    wspan = max(p.x for p in pts) - min(p.x for p in pts)
+    hspan = max(p.y for p in pts) - min(p.y for p in pts)
+    mx = (max(p.x for p in pts) + min(p.x for p in pts)) / 2
+    my = (max(p.y for p in pts) + min(p.y for p in pts)) / 2
+    cam.location = cam.location + cam.matrix_world.to_3x3() @ kit.Vector((mx, my, 0))
+    cam_data.ortho_scale = max(wspan, hspan) * 1.04
+    scale = 1500 / max(wspan, hspan * 1.0)
+    scene.render.resolution_x = int(min(2200, max(900, wspan * 330)))
+    scene.render.resolution_y = int(scene.render.resolution_x * hspan / wspan)
     scene.camera = cam
 
     scene.render.filepath = path
@@ -172,7 +206,7 @@ def main():
             return
     if not args.no_export:
         for name in names:
-            for tier in TIERS:
+            for tier in tiers_of(name):
                 p = export(name, tier)
                 print(f"{os.path.relpath(p, ROOT)}  {os.path.getsize(p) // 1024} KB")
     if args.preview:

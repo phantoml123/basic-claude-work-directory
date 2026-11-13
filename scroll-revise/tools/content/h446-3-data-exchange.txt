@@ -16,7 +16,7 @@ mc: Why can't lossy compression be used for a program file?
 - Program files can't be compressed at all
 
 i: Lossless examples :: Lossless formats include PNG, GIF, ZIP and FLAC. Use lossless when exact data matters: text, source code, executables, medical images and master recordings.
-d: grid Format ; Type ; Data | PNG ; image ; text-like exact | ZIP ; any file ; exact | FLAC ; audio ; exact
+d: grid Format ; Holds ; Lossless? | PNG ; image ; yes | ZIP ; any file ; yes | FLAC ; audio ; yes | JPEG ; image ; no
 q: Name one lossless audio format.
 = FLAC
 = flac
@@ -365,13 +365,12 @@ tier: exam
 q: A hash function gives a 256-bit output. Is the output length different for a one-word and a one-gigabyte input (yes or no)?
 = no
 x: The output is always the fixed size, 256 bits.
-q: Name two common hash algorithms (give one, e.g. begins with M or S).
-= MD5
-= SHA-256
-= SHA256
-= SHA-1
-= SHA1
-= SHA
+q: SHA-256 and MD5 are both examples of what type of function?
+= hash function
+= hash
+= hashing function
+= hashing algorithm
+= hash algorithm
 tier: stretch
 
 i: Hash collisions :: A collision is when two different inputs give the same hash. Because many inputs map to fewer possible outputs, collisions are possible, so good hash functions make them rare and hard to find.
@@ -474,11 +473,70 @@ mc: What is the main problem with a flat file database?
 - It needs SQL to be used
 - It must have foreign keys
 
+i: Problems of flat files :: Repeating data wastes storage, and a change must be made in every copy, so copies can disagree (inconsistency). Typing mistakes create different versions of the same value. Queries get harder as the file grows.
+d: list Wasted storage | Inconsistent copies | Update every copy | Harder to search
+mc: A customer's address appears in 40 order records in a flat file. The customer moves and only 39 are updated. What is this an example of?
+* Data inconsistency caused by redundancy
+- Referential integrity
+- Atomicity
+- Normalisation
+tier: exam
+w: Give two problems of storing all data in one flat file table.
++ Data is repeated (redundancy), wasting storage {redundan* | repeat* | duplicat* | wast*}
++ Inconsistency: changing data in one place but not another {inconsisten* | update* | different | mismatch* | out of date}
++ Harder to maintain / search as the file grows {hard* | difficult | slow* | maintain* | search*}
+marks: 2
+model: Data is repeated across records, which wastes storage, and when something changes every copy must be updated or the data becomes inconsistent.
+tier: exam
+
 i: Relational databases :: A relational database stores data in several linked tables, each about one entity, joined by keys. This reduces redundancy, keeps data consistent and makes updates easier.
 d: flow Customer table | linked by CustomerID | Order table
 
+i: Database terms :: An entity is something data is held about. A table holds one entity. Each row is a record (one instance); each column is a field (attribute). A field holds one data item.
+d: grid StudentID ; Name ; Age | 1 ; Ali ; 16 | 2 ; Beth ; 17
+q: In a database table, what name is given to a column?
+= field
+= attribute
+q: In a database table, what name is given to a row?
+= record
+= tuple
+mc: In a table Student(StudentID, Name, Age) with 30 rows, how many records are there?
+* 30
+- 3
+- 33
+- 90
+tier: exam
+
 i: Primary and composite keys :: A primary key uniquely identifies each record in a table. A composite key is a primary key made of two or more fields.
 d: grid StudentID ; CourseID ; Grade | 101 ; C5 ; A | 101 ; C7 ; B | 102 ; C5 ; C
+
+i: Primary key rules :: A primary key must be unique for every record and never empty (not null). It should not change. A candidate key is any field that could serve as the primary key.
+d: list Unique | Never empty | Should not change | Candidate key: could be chosen
+mc: Which field is the best primary key for a Student table?
+* StudentID, a unique number given to each student
+- Surname, which is short
+- Date of birth
+- Form group
+tier: exam
+w: Explain why a person's name is unsuitable as a primary key.
++ Names are not unique, different people can share a name {not unique | same name | duplicate* | share* | repeat*}
++ A primary key must uniquely identify each record {unique* | identif*}
+marks: 2
+model: Two people can have the same name, but a primary key must uniquely identify every record, so a unique ID number is used instead.
+tier: exam
+q: What name is given to any field that could be chosen as a table's primary key?
+= candidate key
+= candidate
+tier: stretch
+
+i: When a composite key is needed :: In a table of enrolments, StudentID alone repeats (a student takes many courses) and CourseID alone repeats. Together the pair is unique, so (StudentID, CourseID) is the composite key.
+d: grid StudentID ; CourseID ; Grade | 101 ; C5 ; A | 101 ; C7 ; B | 102 ; C5 ; C
+mc: A table Enrolment has rows (101, C5), (101, C7) and (102, C5) of (StudentID, CourseID). Which is the smallest set of fields forming the primary key?
+* StudentID and CourseID together
+- StudentID alone
+- CourseID alone
+- Neither, no key is possible
+tier: exam
 
 i: Foreign and secondary keys :: A foreign key is a field that is the primary key of another table, linking the two. A secondary key is an indexed field, not the primary key, used to search quickly (e.g. surname).
 d: vs Foreign key | another table's primary key | links tables || Secondary key | indexed field | fast searching
@@ -493,8 +551,43 @@ mc: A field used to index and quickly search a table, other than the primary key
 - Composite key
 - Primary key
 
+i: Foreign key example :: In Order(OrderID, CustomerID, Date), CustomerID is a foreign key because it is the primary key of Customer. It sits on the "many" side of the one-to-many relationship.
+d: flow Customer :: PK CustomerID | one to many | Order :: FK CustomerID
+q: In Order(OrderID, CustomerID, Date), which field is the foreign key?
+= CustomerID
+mc: A Customer can place many Orders. In which table does the foreign key go?
+* Order (the many side)
+- Customer (the one side)
+- Both tables
+- A third table is always needed
+tier: exam
+mc: Can a foreign key value be repeated in the table that holds it?
+* Yes, e.g. one customer with several orders
+- No, it must be unique
+- No, it must be empty
+- Only if it is also the primary key
+tier: stretch
+
 i: Entities and relationships :: An entity is a thing data is stored about (Student, Course); each becomes a table. ER diagrams show relationships: one-to-one, one-to-many (crow's foot at the "many" end) and many-to-many.
 d: flow Customer | one-to-many | Order
+
+i: One-to-one and one-to-many :: One-to-one: each record in A links to at most one in B (Person and Passport). One-to-many: one record in A links to many in B, but each B to one A (Customer and Order).
+d: vs 1 : 1 | Person | Passport || 1 : M | Customer | Orders
+mc: A teacher is the form tutor of many students and each student has one form tutor. This relationship is…
+* one-to-many
+- one-to-one
+- many-to-many
+- many-to-one is not possible
+mc: Which pair is most likely to be a one-to-one relationship?
+* Person and passport (one valid passport each)
+- Customer and orders
+- Student and courses
+- Author and books
+tier: exam
+q: An ER diagram shows a crow's foot next to Order and a single line at Customer. Is Order on the one side or the many side?
+= many
+= many side
+x: The crow's foot always marks the "many" end.
 
 i: Many-to-many relationships :: A many-to-many relationship can't be built directly. It's resolved with a link table, e.g. Enrolment between Student and Course.
 d: flow Student | Enrolment :: link table | Course
@@ -504,6 +597,34 @@ mc: Students take many courses and each course has many students. How is this im
 - With a one-to-one relationship
 - By merging both tables into one
 
+i: Resolving many-to-many :: Replace a many-to-many with a link table holding the primary keys of both entities as foreign keys. Its primary key is usually the pair together. Each original entity then has one-to-many to the link table.
+d: flow Student :: 1 | M | Enrolment :: StudentID, CourseID | M | Course :: 1
+q: Authors write many books and books have many authors. How many one-to-many relationships result after resolving this with a link table?
+= 2
+tier: exam
+mc: Which is a suitable primary key for the link table Enrolment between Student and Course?
+* StudentID and CourseID together (composite)
+- StudentID only
+- CourseID only
+- Name
+tier: exam
+w: Describe how a many-to-many relationship between Student and Course is implemented in a relational database.
++ Create a new link/junction table, e.g. Enrolment {link table | junction | linking | new table | enrolment | intermediate}
++ It holds foreign keys StudentID and CourseID {foreign key* | studentid | courseid | both keys}
++ Giving two one-to-many relationships (a composite primary key of both) {one-to-many | one to many | composite | two relationship*}
+marks: 3
+model: Create a link table (e.g. Enrolment) containing StudentID and CourseID as foreign keys, usually forming a composite primary key, so that Student to Enrolment and Course to Enrolment are each one-to-many.
+tier: exam
+
+i: Reading an ER diagram :: Entities are rectangles; lines show relationships; a crow's foot shows "many" and a single bar shows "one". A one-to-many has a crow's foot at one end only.
+d: vs Entity | rectangle | one table || Relationship | line | crow's foot = many
+mc: In ER diagram notation, how is an entity drawn?
+* A rectangle
+- A diamond
+- A circle
+- A triangle
+tier: stretch
+
 i: First normal form :: Normalisation organises data to reduce redundancy. 1NF: no repeating attributes or groups, every field holds one atomic value, and each record is unique (has a primary key).
 d: grid Not 1NF ; 1NF | Ali: Maths, Physics ; Ali: Maths | ; Ali: Physics
 mc: A table where a field holds several values, e.g. "Maths, Physics", is not in…
@@ -511,6 +632,19 @@ mc: A table where a field holds several values, e.g. "Maths, Physics", is not in
 - Second normal form
 - Third normal form only
 - Any form — this is allowed
+
+i: Normalisation worked example (1NF) :: Orders table: OrderID 1, Customer Ali, Items "Pen, Ink". The Items field holds two values, so it is not 1NF. Put each item in its own record (OrderID, Item) so every field is atomic.
+d: grid OrderID ; Item | 1 ; Pen | 1 ; Ink | 2 ; Pen
+q: A table has a field Phones containing "0123, 0456". Which normal form does this break (1NF, 2NF or 3NF)?
+= 1NF
+= first normal form
+= 1
+mc: Which change puts a table with a multi-valued Phones field into 1NF?
+* Store each phone number in its own record or field value
+- Delete the Phones field
+- Add a foreign key
+- Store the numbers in a larger text field
+tier: exam
 
 i: Second normal form :: 2NF: in 1NF with no partial dependencies. Every non-key field depends on the whole primary key, which only matters with composite keys.
 d: flow StudentID + CourseID :: composite key | StudentName :: needs only StudentID | Not 2NF
@@ -520,12 +654,47 @@ mc: A table has a composite key (StudentID, CourseID) and a field StudentName th
 - 3NF only
 - None
 
+i: Normalisation worked example (2NF) :: OrderLine(OrderID, ProductID, ProductName, Qty) has key (OrderID, ProductID), but ProductName depends only on ProductID. Move it to Product(ProductID, ProductName) so OrderLine is 2NF.
+d: flow OrderLine :: OrderID, ProductID, ProductName, Qty | split | OrderLine :: OrderID, ProductID, Qty | Product :: ProductID, ProductName
+mc: In OrderLine(OrderID, ProductID, ProductName, Qty) with key (OrderID, ProductID), which field causes a partial dependency?
+* ProductName
+- Qty
+- OrderID
+- ProductID
+tier: exam
+q: A table has a single-field primary key and is in 1NF. Can it have a partial dependency (yes or no)?
+= no
+x: A partial dependency means depending on part of a composite key, so a single-field key can't have one: it is automatically 2NF.
+tier: stretch
+
 i: Third normal form :: 3NF: in 2NF with no transitive dependencies. Every non-key field depends only on the key: "the key, the whole key and nothing but the key".
 d: list The key :: 1NF | The whole key :: 2NF | Nothing but the key :: 3NF
 w: State what is required for a table to be in third normal form.
 + It must be in second normal form {2nf | second normal}
 + No transitive / non-key dependencies — every non-key attribute depends only on the primary key {transitive | non-key | non key | only on the key | only on the primary key | nothing but the key | depend*}
 model: The table must already be in 2NF, and there must be no transitive dependencies: every non-key field depends only on the primary key and not on another non-key field.
+
+i: Normalisation worked example (3NF) :: Student(StudentID, Name, TutorID, TutorName): TutorName depends on TutorID, a non-key field, not directly on StudentID. That is a transitive dependency. Move it to Tutor(TutorID, TutorName).
+d: flow StudentID | determines | TutorID | determines | TutorName :: transitive
+mc: In Student(StudentID, Name, TutorID, TutorName), which dependency breaks 3NF?
+* TutorName depends on TutorID, which is not the key
+- Name depends on StudentID
+- TutorID depends on StudentID
+- StudentID is unique
+tier: exam
+w: Describe the steps to normalise a table to 3NF.
++ 1NF: remove repeating groups so each field is atomic and a key exists {1nf | repeating | atomic | one value}
++ 2NF: remove partial dependencies on part of a composite key {2nf | partial}
++ 3NF: remove transitive dependencies on non-key fields {3nf | transitive | non-key}
+marks: 3
+model: 1NF: remove repeating groups so every field is atomic. 2NF: remove partial dependencies on part of a composite key. 3NF: remove transitive dependencies of non-key fields on other non-key fields.
+tier: exam
+w: State two benefits of normalising a database.
++ Reduces data redundancy / duplication {redundan* | duplicat* | repeat*}
++ Avoids inconsistency / easier to update in one place {inconsisten* | update* | consisten* | integrity | accura*}
+marks: 2
+model: Redundancy is reduced, saving storage, and because each fact is stored once there are no inconsistencies and updates need to be made in one place only.
+tier: exam
 
 i: Indexing :: An index stores the values of a key field with where each record is, so records are found fast without searching the whole table. It speeds up searches but slows inserts and updates.
 d: vs Index helps | fast searching | like a book's index || Index costs | extra space | slower inserts and updates
@@ -535,6 +704,28 @@ mc: What is a drawback of adding more indexes to a table?
 - Primary keys can no longer be used
 - Records can no longer be sorted
 
+i: How an index works :: An index is a separate sorted structure of key values with pointers to the records. The database searches the index (fast, as it is ordered) rather than scanning every record. Secondary indexes allow fast search on non-key fields.
+d: flow Search surname | Look in sorted index | Pointer to record | Record found
+mc: A large table is often searched by Surname. What should be done to speed this up?
+* Create an index on Surname
+- Make Surname the foreign key
+- Add more fields
+- Normalise to 1NF
+tier: exam
+mc: Which operation is likely to be slower when many indexes exist on a table?
+* Inserting a record
+- Searching by an indexed field
+- Reading one record by its key
+- Displaying the index
+tier: exam
+w: Explain why a field that is rarely searched should not be indexed.
++ An index uses extra storage {storage | space | memory}
++ It must be updated on every insert/update/delete, slowing them down {slow* | update* | maintain* | overhead}
++ And gives no benefit if rarely searched {benefit | no use | not used | rarely}
+marks: 2
+model: Every index uses extra storage and has to be updated whenever records are added, changed or deleted, slowing those operations, with little benefit if the field is rarely searched.
+tier: stretch
+
 i: Capturing data :: Data is captured with forms (paper or online), OCR (reading printed text), OMR (reading marks, e.g. multiple-choice sheets), sensors and barcodes.
 d: term Capturing data | Forms | OCR | OMR | Sensors | Barcodes
 mc: Multiple-choice exam answer sheets marked by shading boxes are read using…
@@ -542,6 +733,18 @@ mc: Multiple-choice exam answer sheets marked by shading boxes are read using…
 - OCR
 - RFID
 - EDI
+
+i: Selecting and managing data :: Selecting data means retrieving only what is needed, with queries (e.g. SQL or query by example). Managing data means storing, securing, backing up and controlling access with a database management system (DBMS).
+d: term DBMS | Query data | Control access | Back up | Keep integrity
+mc: What does DBMS stand for?
+* Database management system
+- Data backup and maintenance service
+- Digital base management software
+- Database memory storage
+q: Which software layer controls access to the data, security and backups in a database?
+= DBMS
+= database management system
+tier: exam
 
 i: Managing and exchanging data :: Data is selected and managed with SQL or query-by-example. It's exchanged between systems in agreed formats such as CSV, XML and JSON, or by EDI between organisations.
 d: tree Exchange formats | CSV :: values, commas | XML :: tags | JSON :: key: value | EDI :: between companies
@@ -551,8 +754,99 @@ mc: Which format is commonly used to exchange data between systems as plain text
 - HTML
 - EDI
 
+i: CSV :: Comma separated values: plain text, one record per line, fields separated by commas, e.g. 1,Ali,16. Simple and small, but has no data types or structure for nested data.
+d: code 1,Ali,16\n2,Beth,17\n3,Sam,17
+q: How many fields does the CSV record 7,Ali,16,12B contain?
+= 4
+mc: Which is a limitation of CSV?
+* It has no built-in way to show nested or hierarchical data
+- It can only be read by one program
+- It is a binary format
+- It can't hold numbers
+tier: exam
+
+i: JSON :: JavaScript Object Notation: text made of "key": value pairs in braces, with arrays in square brackets. Easy for people to read and quick to parse; widely used by web services.
+d: code {\n  "name": "Ali",\n  "age": 16,\n  "subjects": ["Maths", "CS"]\n}
+mc: In {"name": "Ali", "age": 16}, what is "age"?
+* A key, whose value is 16
+- A value, whose key is 16
+- A tag
+- A record
+q: In the JSON {"name":"Ali","age":16,"form":"12B"}, what is the value of form?
+= 12B
+tier: exam
+
+i: XML :: Extensible Markup Language: data in opening and closing tags that describe it, e.g. <name>Ali</name>. Self-describing and can be nested, so it is flexible, but is more verbose than CSV or JSON.
+d: code <student>\n  <name>Ali</name>\n  <age>16</age>\n</student>
+mc: Which is a disadvantage of XML compared with CSV?
+* More verbose, so larger files for the same data
+- It can't be nested
+- Tags can't be read by people
+- It has no way of naming data items
+tier: exam
+w: Give two differences between CSV and XML for exchanging data.
++ XML describes each item with tags, CSV has no field names (except an optional header) {tag* | self-describ* | label* | name*}
++ XML can represent nested/hierarchical data, CSV is flat {nest* | hierarch* | flat | tree}
++ CSV files are smaller / simpler {smaller | simpler | compact | verbose}
+marks: 2
+model: XML marks up each data item with named tags and can be nested, so it handles hierarchical data, while CSV is flat rows of comma separated values with no tags, but is smaller and simpler.
+tier: exam
+
+i: EDI :: Electronic data interchange: organisations exchange standard-format business documents (orders, invoices) directly between computer systems with no human re-keying. It cuts errors, cost and time.
+d: flow Company A system | Standard EDI message | Company B system
+q: What does EDI stand for?
+= electronic data interchange
+mc: A supermarket's computer automatically sends orders to a supplier's computer in an agreed standard format. This is…
+* EDI
+- OCR
+- OMR
+- A proxy
+tier: exam
+w: State two benefits of using EDI between a shop and its suppliers.
++ No manual re-entry, so fewer errors {error* | re-key* | rekey* | manual | human}
++ Faster / cheaper processing of orders {fast* | quick* | cheap* | cost* | time | automatic}
+marks: 2
+model: Documents pass directly between computers with no re-keying, so there are fewer errors, and orders are processed faster and more cheaply.
+tier: exam
+
 i: SELECT :: SELECT fields FROM table WHERE condition. For example: SELECT Name, Age FROM Student WHERE Age > 16. SELECT * selects every field.
 d: code SELECT Name, Age\nFROM Student\nWHERE Age > 16\n  AND Form = '12B'
+
+i: SELECT worked example :: Table Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). SELECT Name FROM Student WHERE Age = 17 returns Beth and Sam.
+d: grid ID ; Name ; Age ; Form | 1 ; Ali ; 16 ; 12A | 2 ; Beth ; 17 ; 12B | 3 ; Sam ; 17 ; 12A | 4 ; Sara ; 18 ; 13A | 5 ; Jo ; 16 ; 12B
+q: Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). How many records does SELECT * FROM Student WHERE Age >= 17 return?
+= 3
+x: Beth (17), Sam (17) and Sara (18).
+mc: Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). What does SELECT Name FROM Student WHERE Age > 16 AND Form = '12A' return?
+* Sam
+- Beth and Sam
+- Sam and Sara
+- Ali and Sam
+tier: exam
+q: Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). How many records does SELECT Name FROM Student WHERE Form = '12A' OR Age = 18 return?
+= 3
+tier: exam
+x: 12A gives Ali and Sam; Age 18 gives Sara. 3 records.
+mc: Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). WHERE Form = '12A' OR Form = '12B' AND Age = 16 returns which names? (AND is evaluated before OR.)
+* Ali, Sam, Jo
+- Jo only
+- Ali only
+- Ali, Beth, Sam, Jo
+tier: stretch
+x: AND binds first: (Form = '12B' AND Age = 16) is only Jo. OR with Form = '12A' adds Ali and Sam.
+
+i: ORDER BY :: ORDER BY sorts the results: ASC (ascending, the default) or DESC (descending). Several fields can be used, e.g. ORDER BY Age DESC, Name. It goes after any WHERE.
+d: code SELECT Name, Age\nFROM Student\nWHERE Age >= 16\nORDER BY Age DESC, Name
+mc: Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). SELECT Name FROM Student ORDER BY Age DESC, Name returns, in order:
+* Sara, Beth, Sam, Ali, Jo
+- Ali, Jo, Beth, Sam, Sara
+- Sara, Sam, Beth, Jo, Ali
+- Sara, Beth, Sam, Jo, Ali
+tier: exam
+x: Age 18 first, then 17 (Beth before Sam alphabetically), then 16 (Ali before Jo).
+q: Which keyword sorts results from highest to lowest?
+= DESC
+= descending
 
 i: LIKE and JOIN :: LIKE matches patterns: % means any characters, so WHERE Name LIKE 'J%' finds names starting with J. JOIN combines tables: FROM Student JOIN Class ON Student.ClassID = Class.ClassID.
 d: code SELECT Name, Room\nFROM Student\nJOIN Class\n  ON Student.ClassID = Class.ClassID\nWHERE Name LIKE 'J%'
@@ -561,6 +855,57 @@ mc: Which condition finds every name beginning with "Sa"?
 - WHERE Name = 'Sa%'
 - WHERE Name LIKE '%Sa'
 - WHERE Name LIKE 'Sa'
+
+i: LIKE wildcards :: In LIKE, % matches any number of characters (including none) and _ matches exactly one. Some systems use * instead of %. 'S%' = starts with S; '%a' = ends with a; '%an%' = contains an.
+d: grid Pattern ; Matches | 'S%' ; starts with S | '%a' ; ends with a | '%an%' ; contains an | 'S_m' ; S, any one char, m
+mc: Student names: Ali, Beth, Sam, Sara, Jo. Which names does WHERE Name LIKE 'S%' return?
+* Sam and Sara
+- Sam only
+- Sara only
+- Ali and Beth
+q: Student names: Tom, Beth, Sam, Sara, Jo. How many names match LIKE '%a%'?
+= 2
+tier: exam
+x: Sam and Sara contain an a. Tom, Beth and Jo don't.
+mc: Which pattern matches Sam but not Sara?
+* LIKE 'S_m'
+- LIKE 'S%'
+- LIKE '%a'
+- LIKE 'Sa%'
+tier: exam
+w: Explain the difference between = and LIKE in a WHERE clause.
++ = matches an exact value {exact* | equal | identical | whole}
++ LIKE matches a pattern using wildcards (% or _) {pattern* | wildcard* | partial | %}
+marks: 2
+model: = only matches values that are exactly equal, whereas LIKE matches a pattern using wildcards such as % for any characters, so it can find partial matches.
+tier: exam
+
+i: JOIN worked example :: Student: (Ali C1), (Beth C2), (Sam C1). Class: (C1 Room 5), (C2 Room 7). JOIN on matching ClassID pairs each student with their room: Ali 5, Beth 7, Sam 5. Without ON, every pair is combined.
+d: flow Student :: Ali, C1 | JOIN ON ClassID | Class :: C1, Room 5 | Ali, Room 5
+mc: Student: (Ali C1), (Beth C2), (Sam C1). Class: (C1 Room 5), (C2 Room 7). How many rows does SELECT Name, Room FROM Student JOIN Class ON Student.ClassID = Class.ClassID WHERE Room = 5 return?
+* 2
+- 1
+- 3
+- 6
+tier: exam
+x: Ali and Sam are in C1 (Room 5). Beth is in Room 7.
+q: In the JOIN condition Student.ClassID = Class.ClassID, which of the two ClassID fields is the foreign key if Class has ClassID as its primary key? Answer: Student or Class.
+= Student
+tier: stretch
+x: Student.ClassID is the foreign key that refers to the primary key in Class.
+
+i: Nested SELECT :: A SELECT can be placed inside another, in a WHERE condition. The inner SELECT runs first and its result is used by the outer query: WHERE ClassID IN (SELECT ClassID FROM Class WHERE Room = 5).
+d: code SELECT Name\nFROM Student\nWHERE ClassID IN\n  (SELECT ClassID\n   FROM Class\n   WHERE Room = 5)
+mc: Student: (Ali C1), (Beth C2), (Sam C1). Class: (C1 Room 5), (C2 Room 7). What does SELECT Name FROM Student WHERE ClassID IN (SELECT ClassID FROM Class WHERE Room = 5) return?
+* Ali and Sam
+- Beth
+- C1
+- Ali, Beth and Sam
+tier: exam
+q: In a nested SELECT, which query is run first: inner or outer?
+= inner
+= the inner one
+tier: stretch
 
 i: INSERT, DELETE and DROP :: INSERT INTO table (fields) VALUES (…) adds a record. DELETE FROM table WHERE … removes records. DROP TABLE removes a whole table.
 d: grid Command ; Does | INSERT INTO ; adds a record | DELETE FROM ; removes records | DROP TABLE ; removes the table
@@ -577,6 +922,49 @@ mc: What does DELETE FROM Orders WHERE Paid = 'No' do?
 - Deletes the whole Orders table
 - Removes only the first unpaid order
 
+i: UPDATE :: UPDATE table SET field = value WHERE condition changes existing records. Without WHERE, every record is changed. Example: UPDATE Student SET Form = '13A' WHERE ID = 2.
+d: code UPDATE Student\nSET Form = '13A'\nWHERE ID = 2
+mc: What happens if UPDATE Student SET Age = 17 is run with no WHERE clause?
+* Every record's Age becomes 17
+- Nothing, it gives an error
+- Only the first record changes
+- The Age field is deleted
+tier: exam
+q: Which SQL command changes the values in existing records?
+= UPDATE
+tier: core
+q: Student: (1 Ali 16 12A), (2 Beth 17 12B). After UPDATE Student SET Age = Age + 1 WHERE Name = 'Ali', what is Ali's age?
+= 17
+tier: exam
+
+i: INSERT and DELETE traps :: INSERT INTO Student VALUES (6, 'Tom', 16, '12A') gives a value for every field in order. DELETE FROM Student with no WHERE removes every record but keeps the empty table. DROP removes the table itself.
+d: vs DELETE FROM | removes records | table structure stays || DROP TABLE | removes table | structure and data gone
+mc: What does DELETE FROM Student (no WHERE) do?
+* Removes all records but leaves the empty table
+- Removes the table completely
+- Removes only the first record
+- Does nothing
+tier: exam
+mc: Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A). After DELETE FROM Student WHERE Age = 17, which remains?
+* Ali only
+- Ali and Sam
+- Beth and Sam
+- Nothing
+tier: exam
+mc: Which statement correctly adds a record?
+* INSERT INTO Student (ID, Name) VALUES (8, 'Zoe')
+- INSERT Student (ID, Name) = (8, 'Zoe')
+- ADD INTO Student VALUES (8, 'Zoe')
+- INSERT INTO Student SET ID = 8
+tier: exam
+w: Explain the difference between DELETE FROM Student and DROP TABLE Student.
++ DELETE FROM removes the records (rows) {records | rows | data}
++ The table structure remains and can be used again {structure | remains | empty table | still exists}
++ DROP TABLE removes the whole table including structure {whole table | entire table | structure | definition}
+marks: 2
+model: DELETE FROM removes the records but leaves the empty table and its structure in place, whereas DROP TABLE removes the whole table, including its structure and data.
+tier: stretch
+
 i: Referential integrity :: Referential integrity means every foreign key must match an existing primary key. The database stops you deleting a customer who still has orders, or cascades the delete.
 d: flow Order :: CustomerID 7 | must match | Customer 7 :: must exist
 mc: Deleting a customer while their orders still reference them would break…
@@ -584,6 +972,25 @@ mc: Deleting a customer while their orders still reference them would break…
 - Normalisation
 - Atomicity
 - Indexing
+
+i: Referential integrity examples :: Referential integrity prevents orphan records, such as an Order whose CustomerID matches no Customer. Inserting an order for a non-existent customer is rejected. With cascade delete, deleting a customer also deletes their orders.
+d: flow Delete customer 7 | Orders for 7 exist | Rejected or cascade delete
+mc: An order is inserted with CustomerID 99 but no customer 99 exists. Which rule prevents this?
+* Referential integrity
+- Atomicity
+- Normalisation
+- Isolation
+tier: exam
+q: What name is given to a record in a many-side table whose foreign key matches no record in the one-side table?
+= orphan
+= orphan record
+tier: stretch
+w: Describe two ways a database can maintain referential integrity when a customer with orders is deleted.
++ Refuse/block the deletion while orders exist {refus* | block* | prevent* | not allow* | reject* | restrict*}
++ Cascade the delete so their orders are deleted too {cascade* | delet* the orders | also delet*}
+marks: 2
+model: The deletion can be refused while the customer still has orders, or the delete can be cascaded so that all of that customer's orders are deleted as well.
+tier: exam
 
 i: Atomicity and consistency :: A transaction is one logical operation, like a money transfer. Atomicity: all of it happens or none does. Consistency: it moves the database from one valid state to another.
 d: list Atomicity :: all or nothing | Consistency :: valid state to valid state | Isolation | Durability
@@ -593,6 +1000,25 @@ mc: A bank transfer debits one account but the system crashes before crediting t
 - Isolation
 - Durability
 
+i: Commit and rollback :: A transaction's changes become permanent when it is committed. If any step fails, the database is rolled back to its state before the transaction, so partial changes disappear. This provides atomicity.
+d: flow Start transaction | Debit A, credit B | All succeed: COMMIT | Failure: ROLLBACK
+q: What is the name for undoing a failed transaction's partial changes?
+= rollback
+= roll back
+mc: A transfer debits account A then fails before crediting B. The database undoes the debit. This is…
+* Rollback
+- Commit
+- Indexing
+- Normalisation
+tier: exam
+mc: In a transfer of £50 from A to B, A starts at £200 and B at £100. Which end state keeps the database consistent?
+* A £150 and B £150
+- A £150 and B £100
+- A £200 and B £150
+- A £250 and B £50
+tier: exam
+x: Money is moved, not created or lost, so the total stays £300.
+
 i: Isolation and durability :: Isolation: concurrent transactions don't interfere; the result is as if they ran one after another. Durability: once committed, changes survive even a power cut.
 d: list Atomicity | Consistency | Isolation :: no interference | Durability :: survives a power cut
 mc: Which property ensures committed changes aren't lost in a power cut?
@@ -600,6 +1026,34 @@ mc: Which property ensures committed changes aren't lost in a power cut?
 - Atomicity
 - Isolation
 - Consistency
+
+i: Isolation example (lost update) :: Two users both read stock = 10, each sells 1 and writes back 9. One sale is lost: stock should be 8. Isolation (or locking) makes the transactions behave as if one ran after the other.
+d: flow A reads 10 | B reads 10 | A writes 9 | B writes 9 :: lost update
+mc: Two users read a stock of 10 at the same time. Each sells one and writes back 9. Which ACID property has been broken?
+* Isolation
+- Durability
+- Atomicity
+- Consistency
+tier: exam
+mc: After a transaction is committed the power fails and the data is lost. Which property has failed?
+* Durability
+- Isolation
+- Atomicity
+- Consistency
+tier: exam
+q: What does the A in ACID stand for?
+= atomicity
+q: In ACID, what does the D stand for?
+= durability
+tier: core
+w: Explain what is meant by the ACID properties of a transaction.
++ Atomicity: all steps happen or none do {atomic* | all or nothing | all of it}
++ Consistency: database goes from one valid state to another {consisten* | valid}
++ Isolation: concurrent transactions don't interfere {isolat* | interfere | concurrent}
++ Durability: committed changes are permanent, even after a failure {durab* | permanent | survive*}
+marks: 4
+model: Atomicity: a transaction is all or nothing. Consistency: it moves the database from one valid state to another. Isolation: concurrent transactions don't interfere. Durability: once committed, changes survive failures.
+tier: exam
 
 i: Record locking :: Record locking stops two users changing the same record at once, avoiding lost updates. But two transactions can each wait forever for the other's record: deadlock.
 d: flow User A locks record | User B must wait | A saves and unlocks | B goes next
@@ -612,8 +1066,44 @@ model: When the first user opens the record it is locked, so the second user can
 q: What is the name for a situation where two transactions each wait forever for a record the other has locked?
 = deadlock
 
+i: Locking and deadlock example :: Transaction 1 locks record X and waits for Y. Transaction 2 locks Y and waits for X. Neither can proceed: deadlock. The DBMS can detect it and roll one transaction back, releasing its locks.
+d: flow T1 holds X | wants Y | T2 holds Y | wants X :: deadlock
+mc: T1 holds a lock on record X and wants Y. T2 holds Y and wants X. What has occurred?
+* Deadlock
+- Rollback
+- Referential integrity
+- Redundancy
+tier: exam
+w: Describe how a deadlock between two transactions might be resolved.
++ One of the transactions is detected and rolled back / aborted {rollback | roll* back | abort* | cancel* | terminat*}
++ Its locks are released so the other can continue {releas* | unlock* | continue* | proceed*}
+marks: 2
+model: The DBMS detects the deadlock and rolls back one of the transactions, which releases its locks so the other transaction can continue; the aborted one can be run again.
+tier: stretch
+mc: Two bank clerks try to update the same account balance at the same moment. Which mechanism stops one update overwriting the other?
+* Record locking
+- Indexing
+- Normalisation
+- Compression
+tier: exam
+
 i: Redundancy :: Redundancy keeps copies of data on separate systems, so the data is still available if one system fails.
 d: tree Data | Copy on server 1 | Copy on server 2 | Copy on server 3
+
+i: Two meanings of redundancy :: Data redundancy is unwanted duplication of data within a database, which normalisation reduces. System redundancy is deliberate duplication of hardware or data so a failure does not stop service.
+d: vs Data redundancy | unwanted copies | causes inconsistency || System redundancy | deliberate copies | survives failure
+mc: A company mirrors its database on a second server so it keeps running if the first fails. This is…
+* Deliberate (system) redundancy for availability
+- Unwanted data redundancy
+- Normalisation
+- Referential integrity
+tier: exam
+mc: Normalisation aims to reduce which type of redundancy?
+* Data redundancy: repeated data in tables
+- Hardware redundancy
+- Network redundancy
+- Power redundancy
+tier: exam
 
 == 1.3.3 Networks
 >> Protocols and standards, TCP/IP stack, DNS, layering, LANs/WANs, switching, security, hardware, client-server/P2P
@@ -626,6 +1116,48 @@ mc: Why are standards important in networking?
 - They encrypt all data
 - They remove the need for protocols
 
+i: Network characteristics :: A network links devices to share data and resources. Bandwidth is the maximum data transferred per second. Latency is the delay before data arrives. Reliability and security also matter.
+d: vs Bandwidth | data per second | e.g. 100 Mbit/s || Latency | delay before arrival | e.g. 20 ms
+mc: What does the bandwidth of a network connection measure?
+* The maximum amount of data that can be transferred per second
+- The time taken for one packet to arrive
+- The number of devices connected
+- The length of the cable
+q: What is the name for the delay between sending data and it arriving?
+= latency
+= delay
+tier: exam
+mc: A video call has a high bandwidth link but the picture is delayed by a second. Which characteristic is the problem?
+* High latency
+- Low bandwidth
+- Low reliability
+- Poor security
+tier: stretch
+
+i: Application protocols :: HTTP/HTTPS: web pages. FTP: file transfer. SMTP: sending email. POP3 and IMAP: receiving email. HTTPS is HTTP encrypted with TLS.
+d: grid Protocol ; Used for | HTTP/HTTPS ; web pages | FTP ; file transfer | SMTP ; sending email | POP3 / IMAP ; receiving email
+mc: Which protocol is used to send an email from a client to a mail server?
+* SMTP
+- POP3
+- FTP
+- HTTP
+q: Which protocol is used to transfer files between computers, for example uploading a website?
+= FTP
+= file transfer protocol
+mc: Which protocol keeps mail on the server so it can be read from several devices?
+* IMAP
+- SMTP
+- FTP
+- HTTPS
+tier: exam
+w: Give two differences between HTTP and HTTPS.
++ HTTPS encrypts the data / HTTP sends it as plain text {encrypt* | plain text | plaintext | secure | cipher*}
++ HTTPS uses a certificate to confirm the server's identity {certificate | identity | authentic* | verif*}
++ HTTPS uses port 443, HTTP uses port 80 {443 | 80 | port}
+marks: 2
+model: HTTPS encrypts the data sent between browser and server (using TLS) whereas HTTP sends plain text, and HTTPS uses a digital certificate to verify the server's identity.
+tier: exam
+
 i: The TCP/IP stack :: TCP/IP has four layers: application, transport, internet, link. Each layer adds its own header; the receiver works back up the layers.
 img: tcpip.gif
 mc: Which lists the TCP/IP layers from top to bottom?
@@ -633,6 +1165,19 @@ mc: Which lists the TCP/IP layers from top to bottom?
 - Transport, application, link, internet
 - Application, internet, transport, link
 - Link, internet, transport, application
+
+i: Ports and sockets :: A port number identifies the application or service on a device. Well-known ports: HTTP 80, HTTPS 443, FTP 21, SMTP 25. An IP address plus port number is a socket.
+d: grid Service ; Port | HTTP ; 80 | HTTPS ; 443 | FTP ; 21 | SMTP ; 25
+q: What port number is normally used by HTTPS?
+= 443
+q: What port number is normally used by HTTP?
+= 80
+mc: A packet's port number is used to identify…
+* Which application or service on the device should receive the data
+- Which network the device is on
+- The physical address of the NIC
+- The route the packet should take
+tier: exam
 
 i: Application and transport layers :: Application: network services for apps, with protocols like HTTP, FTP and SMTP. Transport: TCP splits data into numbered packets, adds port numbers and re-sends lost packets.
 d: stack Application :: HTTP, FTP, SMTP | Transport :: TCP: packets, ports | Internet | Link
@@ -642,6 +1187,18 @@ mc: Which TCP/IP layer splits data into packets, numbers them and adds port numb
 - Internet
 - Link
 
+i: TCP and UDP :: TCP is reliable: it numbers packets, checks they all arrive and re-sends lost ones. UDP is quicker but has no delivery guarantee, so suits live video or games where speed matters more.
+d: vs TCP | reliable | numbered, acknowledged | web, email || UDP | faster | no guarantee | live video, games
+mc: Which transport protocol would be best for a live video stream where a lost frame is unimportant?
+* UDP, because it is faster and doesn't re-send
+- TCP, because it guarantees delivery
+- FTP, because it transfers files
+- SMTP, because it sends data
+tier: stretch
+q: Which transport protocol re-sends packets that are lost?
+= TCP
+= transmission control protocol
+
 i: Internet and link layers :: Internet (network) layer: IP adds source and destination IP addresses and routes packets. Link layer: sends data over the physical network, adding MAC addresses.
 d: stack Application | Transport | Internet :: IP addresses, routing | Link :: MAC addresses
 mc: Which layer adds IP addresses and routes packets?
@@ -649,6 +1206,34 @@ mc: Which layer adds IP addresses and routes packets?
 - Transport
 - Application
 - Link
+
+i: IP addresses :: An IP address identifies a device on a network and is used to route packets. IPv4 uses 32 bits, written as four decimal numbers like 192.168.1.1. IPv6 uses 128 bits, written in hexadecimal.
+d: vs IPv4 | 32 bits | 192.168.1.1 | ~4.3 billion || IPv6 | 128 bits | hexadecimal | vastly more
+q: How many bits are in an IPv4 address?
+= 32
+q: How many bits are in an IPv6 address?
+= 128
+mc: Why was IPv6 introduced?
+* IPv4 addresses were running out
+- IPv6 is shorter to type
+- IPv4 can't be used on the internet
+- IPv6 removes the need for routers
+tier: exam
+
+i: MAC and IP addresses :: A MAC address identifies a NIC on a LAN and is fixed by the manufacturer. An IP address identifies the network location and can change. IP addresses route between networks; MAC addresses deliver within one.
+d: vs MAC address | physical, NIC | used on a LAN | 48 bits || IP address | logical, network | routes between networks
+mc: Which address is built into a network interface card by its manufacturer?
+* MAC address
+- IP address
+- Port number
+- Domain name
+tier: exam
+w: Explain why both IP addresses and MAC addresses are needed to deliver a packet across the internet.
++ IP address identifies the destination network/device so routers can route the packet {ip | route* | destination | network}
++ MAC address is used to deliver the packet to the correct NIC on the local network {mac | nic | local | lan | hardware | physical}
+marks: 2
+model: The IP address is used by routers to route the packet between networks to the destination, while the MAC address is used on each local network to deliver the frame to the correct device's NIC.
+tier: stretch
 
 i: Protocol layering :: Networking is split into layers, each with its own job, talking only to the layers above and below. Layers can be changed independently, problems are easier to isolate, and products for one layer work with others.
 d: list Change one layer alone | Easier to find faults | Easier to understand | Products work together
@@ -659,6 +1244,18 @@ w: Give two advantages of designing network protocols in layers.
 marks: 2
 model: Each layer can be developed or replaced independently without affecting the others, and splitting the problem into layers makes it easier to understand and to isolate faults.
 
+i: Encapsulation :: Sending data passes down the stack and each layer wraps the data with its own header: application data, then TCP segment (port numbers), then IP packet (IP addresses), then link frame (MAC addresses). The receiver strips headers going up.
+d: stack Application :: data | Transport :: + port numbers | Internet :: + IP addresses | Link :: + MAC addresses
+mc: A web page request travels down the TCP/IP stack. Which header is added last, just before it is put on the wire?
+* The link layer header (MAC addresses)
+- The transport header (port numbers)
+- The internet header (IP addresses)
+- The application header
+tier: exam
+q: What name is given to each layer wrapping the data with its own header as it passes down the stack?
+= encapsulation
+tier: stretch
+
 i: DNS :: The Domain Name System translates domain names (e.g. ocr.org.uk) into IP addresses.
 d: flow ocr.org.uk | DNS | IP address
 mc: What does DNS do?
@@ -666,6 +1263,42 @@ mc: What does DNS do?
 - Converts IP addresses into MAC addresses
 - Encrypts web pages
 - Splits data into packets
+
+i: DNS lookup in detail :: A browser checks its cache, then asks the DNS resolver, which checks its own cache. If unknown, it asks a root server, which points to the top-level domain (.uk) server, which points to the authoritative server holding the IP.
+d: flow Browser cache | Resolver cache | Root server | .uk TLD server | Authoritative server
+q: In which type of DNS server is the actual IP address of a domain name held?
+= authoritative
+= authoritative server
+mc: In a DNS lookup for www.ocr.org.uk, which server directs the resolver to the .uk servers?
+* The root server
+- The browser
+- The authoritative server
+- The web server
+tier: exam
+mc: Why do DNS resolvers cache the results of lookups?
+* So repeated requests are answered quickly without querying other servers
+- So the IP address can never change
+- So the domain name is hidden
+- So the website is encrypted
+tier: exam
+w: Explain why DNS is organised as a hierarchy of servers rather than one server holding every address.
++ No single server could hold/handle all the names, so the load is spread {load | spread | distribut* | too many | too large | millions}
++ Updates managed locally by the domain's owner / no single point of failure {single point | failure | local* | authoritative | update* | resilien*}
+marks: 2
+model: A single server couldn't store or handle every lookup in the world, so the work is distributed across the hierarchy, and each domain's own authoritative server can be updated locally without a single point of failure.
+tier: stretch
+
+i: Domain name structure :: A domain name is read right to left: .uk is the top-level domain, .org the second-level, ocr the domain, and www the subdomain (host). A URL adds the protocol and path: https://www.ocr.org.uk/page.
+d: grid Part ; Example | Protocol ; https | Host ; www | Domain ; ocr.org.uk | Path ; /page
+q: In the URL https://www.ocr.org.uk/page, what is the protocol?
+= https
+= HTTPS
+mc: In www.ocr.org.uk, which part is the top-level domain?
+* .uk
+- www
+- ocr
+- .org
+tier: exam
 
 i: How DNS finds an address :: The browser asks a DNS resolver. If it doesn't know, the request goes up a hierarchy: root, then top-level domain, then authoritative server. The IP comes back and is cached.
 d: flow Resolver | Root server | .uk server | Authoritative server | IP back to browser
@@ -685,6 +1318,36 @@ mc: What usually distinguishes a WAN from a LAN?
 - A LAN can't connect to the internet
 - A WAN only connects two computers
 
+i: Wired and wireless LANs :: Wired (Ethernet) is faster, more reliable and more secure but needs cables. Wireless (Wi-Fi) is flexible and cheap to extend, but slower, can suffer interference and is easier to intercept.
+d: vs Wired | fast | reliable | secure || Wireless | flexible | interference | easier to intercept
+mc: Which is an advantage of a wired LAN over a wireless LAN?
+* Generally faster, more reliable and harder to intercept
+- Devices can move freely
+- No cables needed
+- Cheaper to add more devices
+tier: exam
+w: Give two advantages of a school using Wi-Fi instead of cabling every room.
++ Devices can be used anywhere in range / mobility {anywhere | mobil* | move* | portab* | flexib*}
++ Cheaper / easier to add new devices without new cabling {cheap* | cost* | easier | cabl* | install* | add*}
+marks: 2
+model: Students and staff can use devices anywhere within range without being tied to a socket, and new devices can be added without the cost and disruption of installing more cabling.
+tier: exam
+
+i: Network topologies :: In a star network every device connects to a central switch: one broken cable affects one device, but the switch is a single point of failure. In a mesh, devices link to several others, giving many routes.
+d: vs Star | central switch | cable fault affects one || Mesh | many links | very reliable | costly
+mc: In a star network the central switch fails. What happens?
+* All devices lose their connection to the network
+- Only one device is affected
+- Nothing, data takes another route
+- The devices become peer-to-peer
+tier: exam
+mc: What is an advantage of a mesh topology?
+* Data can take another route if a link fails
+- It uses the least cable
+- It needs only one switch
+- It is the cheapest to set up
+tier: exam
+
 i: Packet switching :: Data is split into packets, each with a header (source, destination, packet number). Packets travel independently by any route and are reassembled in order. Efficient and robust, but they may arrive out of order.
 d: flow Split into packets | Different routes | Reassemble in order
 mc: In packet switching, packets from the same message…
@@ -692,6 +1355,41 @@ mc: In packet switching, packets from the same message…
 - Always take the same route in order
 - Need a dedicated line set up first
 - Are never numbered
+
+i: Packet structure :: A packet has a header (source and destination IP address, packet number, time to live), the payload (the data) and error checking such as a checksum. Packets have a fixed maximum size.
+d: flow Header :: addresses, number, TTL | Payload :: data | Checksum :: error check
+mc: Which item in a packet allows the destination to put the packets back in the correct order?
+* The packet number (sequence number)
+- The payload
+- The checksum
+- The source MAC address
+tier: exam
+mc: What is the purpose of the time to live (hop limit) in a packet header?
+* It stops packets circulating forever by discarding them after a set number of hops
+- It sets how long the user waits
+- It encrypts the packet
+- It counts the data bytes
+tier: stretch
+q: Which part of a packet carries the data being sent?
+= payload
+= data
+= body
+
+i: Routing packets :: A router reads each packet's destination IP address and forwards it to the next router (a hop) along the best available route. Each packet is routed separately, so traffic avoids busy or broken links.
+d: flow Source | Router | Router | Router | Destination
+w: Describe how a message is sent across the internet using packet switching.
++ The message is split into packets, each given a header with destination address and packet number {split* | divid* | packet* | header | number*}
++ Routers forward each packet independently, possibly by different routes {router* | independent* | different route* | best route | hop*}
++ At the destination the packets are checked and reassembled into order {reassembl* | reorder* | re-order* | put back | correct order | rebuilt}
+marks: 3
+model: The message is split into numbered packets with headers containing addresses. Routers forward each packet independently, possibly by different routes, and at the destination the packets are reassembled in order (lost packets are re-requested).
+tier: exam
+mc: Packet 3 of a message arrives before packet 2. What should the receiving device do?
+* Use the packet numbers to reorder them
+- Discard the whole message
+- Ask for all packets again
+- Ignore packet 3
+tier: exam
 
 i: Circuit switching :: Circuit switching sets up a dedicated path for the whole communication, like a phone call. Data arrives in order with no delays, but nobody else can use the line, even when it's idle.
 d: vs Packet switching | any route | line shared | can arrive out of order || Circuit switching | one dedicated path | line reserved | arrives in order
@@ -701,8 +1399,115 @@ w: Give one advantage of packet switching over circuit switching.
 marks: 1
 model: The network is used more efficiently because lines are shared rather than tied up by one connection, and packets can be re-routed if part of the network fails.
 
+i: When circuit switching is used :: Circuit switching suits constant, real-time flows such as traditional phone calls: guaranteed bandwidth and no reordering. But the circuit is reserved even when silent, so it is inefficient, and a failure breaks the call.
+d: vs Circuit | guaranteed | no reorder | wasteful | fails if line breaks || Packet | shared | efficient | reroutes | variable delay
+mc: Which is a disadvantage of circuit switching?
+* The line is reserved even when no data is sent
+- Packets arrive out of order
+- Packets can take different routes
+- Data must be split up
+tier: exam
+w: Compare packet switching and circuit switching in terms of reliability and efficiency.
++ Packet switching shares lines so makes efficient use of the network {shar* | efficien* | better use}
++ Packets can be re-routed around faults, circuits can't {reroute* | re-rout* | fault* | fail* | robust}
++ Circuit switching gives a guaranteed constant connection / bandwidth, with no delay variation {guarantee* | constant | dedicated | consistent | no delay | in order}
+marks: 3
+model: Packet switching uses the network more efficiently because lines are shared, and packets can be re-routed if a link fails. Circuit switching reserves a dedicated line, giving guaranteed bandwidth and in-order delivery, but wastes capacity when idle.
+tier: exam
+
 i: Network threats :: Threats include hacking (unauthorised access), malware (viruses, worms, trojans, ransomware), phishing, denial of service attacks and interception of data.
 d: term Threats | Hacking | Malware | Phishing | Denial of service | Interception
+
+i: Types of malware :: Virus: attaches to a file and spreads when it's run. Worm: self-replicates across networks without a host file. Trojan: pretends to be useful software. Ransomware: encrypts files and demands payment. Spyware: secretly records activity.
+d: grid Malware ; Key feature | Virus ; attaches to a file | Worm ; self-spreads | Trojan ; disguised | Ransomware ; encrypts, demands payment | Spyware ; records activity
+mc: Which malware spreads across a network by itself without needing to be attached to a file?
+* Worm
+- Virus
+- Trojan
+- Spyware
+mc: A free game also installs software that secretly steals passwords. This is a…
+* Trojan
+- Worm
+- Firewall
+- Proxy
+tier: exam
+mc: Files are encrypted and a message demands payment for the key. This is…
+* Ransomware
+- Spyware
+- A worm
+- A DDoS attack
+q: Which type of malware secretly records what a user types, such as passwords?
+= spyware
+= keylogger
+= key logger
+tier: exam
+
+i: Denial of service :: A DoS attack floods a server with requests so genuine users can't be served. A DDoS (distributed denial of service) uses many compromised computers (a botnet), so it is hard to block.
+d: flow Botnet of many computers | Flood of requests | Server overwhelmed | Genuine users refused
+q: What does DDoS stand for?
+= distributed denial of service
+mc: Why is a DDoS attack harder to block than a DoS attack from a single machine?
+* The requests come from many different devices and addresses
+- It uses a stronger virus
+- It encrypts the requests
+- It targets the firewall
+tier: exam
+w: Describe how a denial of service attack affects a website.
++ Many requests are sent to the web server at once {many request* | flood* | overwhelm* | huge number | lots of}
++ The server can't respond to genuine users, so the site is slow or unavailable {genuine | legitimate | slow | unavailable | crash* | can't respond | cannot respond}
+marks: 2
+model: The attacker floods the server with a huge number of requests, so it is overwhelmed and cannot respond to genuine users, making the site slow or unavailable.
+tier: exam
+
+i: Phishing and social engineering :: Phishing uses fake emails or sites, pretending to be a trusted organisation, to trick people into giving passwords or payment details. Social engineering manipulates people rather than computers.
+d: flow Fake email | Link to fake site | User enters details | Attacker has them
+mc: An email appears to be from a bank and links to a fake login page. This is…
+* Phishing
+- A DoS attack
+- A worm
+- Interception
+tier: exam
+w: State two ways users can protect themselves from phishing.
++ Check the sender/URL before clicking links {sender* | url | check* | address | link*}
++ Don't give personal details by email or enter them on unverified sites {not give | don't | never | personal | details | verif*}
++ Use spam filters / training / two-factor authentication {spam | filter* | training | educat* | two-factor | 2fa}
+marks: 2
+model: Check the sender's address and the web address of links before clicking, and never enter passwords or personal details on an unverified site or in response to an email.
+tier: exam
+q: Is phishing a technical attack on a system or an attack on people (technical or people)?
+= people
+tier: stretch
+x: It exploits human trust, which is why it is called social engineering.
+
+i: Interception and man-in-the-middle :: Packets can be intercepted (eavesdropping), especially on public Wi-Fi. In a man-in-the-middle attack the attacker sits between two parties, reading or altering messages. Encryption makes intercepted data unreadable.
+d: flow User | Attacker reads or alters | Server
+mc: Which measure best protects data intercepted on a public Wi-Fi network?
+* Encrypting the data (e.g. HTTPS or a VPN)
+- Using a longer URL
+- Compressing the data
+- Using a hub instead of a switch
+tier: exam
+mc: Data is intercepted and then changed before reaching the recipient. Which type of attack is this?
+* Man-in-the-middle
+- Phishing
+- Ransomware
+- Denial of service
+tier: stretch
+
+i: Other network threats :: Brute-force attacks try every password. SQL injection inserts SQL into an input box to read or damage a database. Weak passwords, unpatched software and unwanted USB devices are also vulnerabilities.
+d: term Other threats | Brute force | SQL injection | Weak passwords | Unpatched software
+mc: A user types ' OR 1=1 -- into a login box to get past the password check. This is…
+* SQL injection
+- Phishing
+- A brute-force attack
+- A DDoS attack
+tier: stretch
+w: Describe how a brute-force attack works and one way to defend against it.
++ The attacker tries every possible password/combination until one works {every | all possible | combination* | guess* | try* | automat*}
++ Defence: longer/complex passwords, lock account after failed attempts {lock* | longer | complex* | limit* | two-factor | 2fa | strong}
+marks: 2
+model: The attacker uses software to try every possible password until one works. Defences include long complex passwords and locking the account after several failed attempts.
+tier: exam
 
 i: Firewalls :: A firewall inspects incoming and outgoing packets and blocks those that break set rules, e.g. by IP address or port. It separates a trusted network from the internet.
 d: flow Internet | Firewall :: checks IP and port rules | Trusted network
@@ -712,6 +1517,22 @@ mc: Which device or software filters packets based on rules about IP addresses a
 - Router only
 - DNS server
 
+i: Firewall rules :: A firewall compares each packet with rules about source and destination IP addresses, port numbers and protocols, and allows or blocks it. It can be hardware or software and filters both incoming and outgoing traffic.
+d: grid Rule ; Action | Block IP 10.0.0.5 ; deny | Allow port 443 ; allow | Block port 21 ; deny
+mc: A firewall rule blocks all packets addressed to port 21. Which service is blocked?
+* FTP
+- Web browsing (HTTPS)
+- Sending email
+- DNS lookups
+tier: stretch
+w: Explain how a firewall helps protect a school network.
++ It examines packets entering/leaving the network {examin* | inspect* | check* | filter* | monitor*}
++ Packets that break the rules (IP addresses, ports) are blocked {block* | rule* | deny | denied | reject* | prevent*}
++ Prevents unauthorised access / stops malware or attacks from entering {unauthori* | hack* | malware | attack* | intrud*}
+marks: 3
+model: The firewall checks every packet going into or out of the network against a set of rules, based on things like IP address and port, and blocks any that break the rules, preventing unauthorised access and attacks.
+tier: exam
+
 i: Proxy servers and encryption :: A proxy server makes requests for users: it hides their IP addresses, filters content and caches pages. Encryption means intercepted data can't be understood.
 d: flow User | Proxy :: hides IP, filters, caches | Internet
 w: Describe two functions of a proxy server.
@@ -720,6 +1541,19 @@ w: Describe two functions of a proxy server.
 + Caches frequently requested pages to speed up access {cach* | stor* pages | faster | speed}
 marks: 2
 model: A proxy server makes web requests on behalf of users, hiding their IP addresses from outside; it can filter or block unsuitable sites, and cache frequently visited pages so they load faster.
+
+i: Securing a network :: Layers of protection: firewall, anti-malware, encryption (WPA2 for Wi-Fi, HTTPS, VPN), strong passwords, user access levels, and keeping software patched. No single measure is enough.
+d: list Firewall | Anti-malware | Encryption | Strong passwords | Access levels | Updates
+mc: A company wants staff working from home to send data securely over the internet. Which is most suitable?
+* A VPN, which encrypts the connection
+- A hub
+- A larger bandwidth
+- A different domain name
+tier: exam
+q: Which standard is used to encrypt a Wi-Fi network: WPA2 or HTTP?
+= WPA2
+tier: stretch
+x: WPA2 encrypts wireless traffic between devices and the access point; HTTP has no encryption.
 
 i: NICs, switches and routers :: A NIC connects a device to a network and has a unique MAC address. A switch sends data only to the addressed device on a LAN. A router forwards packets between networks using IP addresses.
 d: grid Device ; Job ; Uses | NIC ; connects a device ; MAC address | Switch ; within a LAN ; MAC addresses | Router ; between networks ; IP addresses
@@ -734,8 +1568,73 @@ mc: Which device sends data only to the intended device on a LAN, using its MAC 
 - Modem
 - Hub with broadcasting
 
+i: Switch compared with hub :: A hub copies every packet to all connected devices, wasting bandwidth and letting anyone read the data. A switch learns each device's MAC address and sends data only to the intended one.
+d: vs Hub | sends to all | less secure | collisions || Switch | sends to one | uses MAC table | faster
+mc: Why is a switch better than a hub?
+* It sends data only to the device it is addressed to
+- It connects different networks
+- It uses IP addresses to route
+- It converts analogue to digital
+tier: exam
+w: Explain how a switch improves network performance compared with a hub.
++ A switch sends packets only to the destination device {only | destination | intended | specific | single}
++ Using the MAC address so less traffic/fewer collisions on other cables {mac | traffic | collision* | bandwidth | congest*}
+marks: 2
+model: A switch uses MAC addresses to send each packet only to the intended device, so other devices aren't flooded with traffic and there are fewer collisions, whereas a hub copies every packet to every device.
+tier: stretch
+
+i: Home router :: A home router typically combines a router, switch, WAP, firewall and DHCP server. It forwards packets between the LAN and the internet using IP addresses, and gives each device a private IP address.
+d: term Home router | Routes to internet | Built-in switch | Wireless access point | Firewall | DHCP
+mc: Which device connects a home network to the internet service provider's network?
+* Router
+- Hub
+- NIC
+- Repeater
+tier: exam
+
 i: WAPs, modems and cables :: A wireless access point lets wireless devices join a wired network. A modem converts between digital and analogue signals for phone lines. Copper, fibre optic or wireless links carry the data.
 d: term Network hardware | WAP :: wireless in | Modem :: digital ↔ analogue | Copper cable | Fibre optic
+
+i: Cable types :: Twisted pair copper is cheap and common in LANs but loses signal over long runs. Fibre optic sends light pulses: fast, long range and immune to electrical interference, but costlier.
+d: vs Copper | cheaper | shorter range | interference || Fibre | light | very fast | long range | costly
+mc: Which cable gives the fastest, longest-distance connection and is not affected by electrical interference?
+* Fibre optic
+- Twisted pair copper
+- Coaxial copper
+- Telephone wire
+tier: exam
+w: Give two advantages of fibre optic cable over copper cable.
++ Higher bandwidth / faster data transfer {bandwidth | fast* | speed | higher}
++ Not affected by electrical interference {interference | emi | crosstalk | noise}
++ Signal travels longer distances without loss {distance* | longer | far* | range | attenuat*}
+marks: 2
+model: Fibre optic cable carries data faster (higher bandwidth), is not affected by electrical interference and the signal can travel much further before it needs boosting.
+tier: exam
+mc: What does fibre optic cable use to carry data?
+* Pulses of light
+- Electrical voltages
+- Radio waves
+- Sound waves
+tier: core
+
+i: Modems and the internet connection :: A modem modulates digital data into an analogue signal to send down telephone or cable lines, and demodulates the incoming analogue signal back to digital. Fibre lines use an equivalent device.
+d: flow Digital data | Modem :: modulate | Analogue line | Modem :: demodulate | Digital data
+q: What does a modem do to a digital signal before sending it over an analogue telephone line?
+= converts it to analogue
+= modulates it
+= modulate
+= convert to analogue
+mc: Which device converts between digital signals from a computer and analogue signals on a telephone line?
+* Modem
+- Switch
+- NIC
+- Router
+tier: exam
+q: What is the main purpose of a wireless access point (WAP)?
+= to allow wireless devices to connect to a wired network
+= connect wireless devices to a wired network
+= wireless connection
+tier: exam
 
 i: Client-server networks :: Clients request services (files, web pages, logins) from a central server. Easy to manage, back up and secure, but the server is costly and a single point of failure.
 d: tree Server | Client | Client | Client
@@ -745,6 +1644,22 @@ mc: Which is an advantage of a client-server network?
 - No server is needed so it's cheaper
 - Every computer is equal
 
+i: Client-server compared :: Server: stores files, shares resources, manages logins. Clients: request services. Centralised back-ups and security, easy to add users. Weaknesses: server cost, server failure stops everything, and heavy traffic slows the server.
+d: vs Strengths | central security | central backup | easy management || Weaknesses | server cost | single point of failure | congestion
+mc: A school network has all files stored on one central server. What is the main risk?
+* If the server fails, no one can access files
+- Files cannot be backed up
+- Every computer must be configured separately
+- Users cannot log in anywhere
+tier: exam
+w: Give two reasons a school would choose a client-server network rather than peer-to-peer.
++ Centralised security / user logins and access rights {secur* | login* | access | permission* | rights | central*}
++ Centralised backup / files stored in one place {backup | back up | central* | one place}
++ Easier to manage and install updates {manage* | admin* | update* | software}
+marks: 2
+model: Security, user logins and access rights can be managed centrally from the server, and all files can be backed up in one place, which is much easier to administer for hundreds of users.
+tier: exam
+
 i: Peer-to-peer networks :: In peer-to-peer, all computers are equal and share resources directly. It's cheap with no single point of failure, but harder to manage and secure. Used for file sharing.
 d: cycle Peer | Peer | Peer | Peer
 w: Give one advantage and one disadvantage of peer-to-peer networks.
@@ -752,11 +1667,55 @@ w: Give one advantage and one disadvantage of peer-to-peer networks.
 + Disadvantage: harder to manage / secure / back up, or slower {manage* | secur* | backup | back up | virus* | slow* | performance | organis*}
 model: It's cheap and easy to set up because no server is needed (and there's no single point of failure), but it's harder to manage security and backups because resources are spread across all the peers.
 
+i: Peer-to-peer compared :: Every peer can act as client and server, so no dedicated server is needed. Each peer manages its own security and files, so back-ups and updates are not centralised and files may be unavailable if a peer is off.
+d: vs P2P | no server | peers equal | cheap || Weakness | no central backup | harder security | peer may be offline
+mc: Which scenario suits a peer-to-peer network?
+* Two or three home computers sharing files and a printer
+- A school with 1000 students needing central logins
+- A bank with strict central security
+- A website serving millions of pages
+tier: exam
+mc: In a peer-to-peer file-sharing network, what happens if the only peer holding a file goes offline?
+* The file cannot be downloaded until it is online again
+- The file is fetched from the central server
+- The file is automatically copied elsewhere
+- The network stops working
+tier: stretch
+
 == 1.3.4 Web technologies
 >> HTML, CSS, JavaScript, search engine indexing, PageRank, server/client-side processing
 
 i: HTML page structure :: HTML structures pages with tags: <html>, <head>, <title>, <body>, headings <h1>–<h3>, paragraphs <p>, and <div> for sections.
 d: code <html>\n  <head><title>Hi</title></head>\n  <body>\n    <h1>Heading</h1>\n    <p>Paragraph</p>\n  </body>\n</html>
+
+i: Tags and attributes :: Most HTML elements have an opening tag and a closing tag with a slash: <p>text</p>. Attributes go inside the opening tag as name="value". Elements nest, and must close in the reverse order they open.
+d: code <p class="note">Hello</p>\n<!-- tag: p, attribute: class -->
+mc: Which is a correctly nested piece of HTML?
+* <p><b>Hi</b></p>
+- <p><b>Hi</p></b>
+- <p><b>Hi</b>
+- <p>Hi<p></b>
+tier: exam
+q: In <img src="cat.png" alt="A cat">, how many attributes does the tag have?
+= 2
+tier: exam
+
+i: head and body :: <head> holds information about the page that isn't displayed in the page body: the <title> (shown in the browser tab) and links to style sheets. <body> holds everything shown to the user.
+d: vs head | <title> | <link> to CSS | not shown on page || body | headings | paragraphs | images | shown
+mc: Where is the text of a <title> element displayed?
+* On the browser tab or title bar
+- At the top of the page body
+- At the bottom of the page
+- It isn't displayed anywhere
+mc: In which element should a <p> paragraph be placed?
+* <body>
+- <head>
+- <title>
+- <link>
+tier: exam
+q: Which heading tag is the largest/most important: h1 or h3?
+= h1
+= <h1>
 
 i: HTML lists, images and links :: <ul> makes a bulleted list and <ol> a numbered one, each with <li> items. <img src="…" alt="…"> shows an image; alt gives alternative text. <a href="…"> makes a link.
 d: grid Tag ; Makes | <ul> ; bulleted list | <ol> ; numbered list | <img alt="…"> ; image + text | <a href="…"> ; link
@@ -776,8 +1735,54 @@ mc: Which tag creates a numbered list?
 - <li>
 - <nl>
 
+i: img attributes :: <img> has no closing tag. src gives the image file, alt the alternative text (for screen readers or if it fails to load), and height and width set its size in pixels.
+d: code <img src="logo.png"\n     alt="School logo"\n     width="200" height="100">
+mc: Why should every img have an alt attribute?
+* It describes the image for screen readers and if the image can't load
+- It makes the image load faster
+- It sets the size of the image
+- It links the image to another page
+tier: exam
+q: Which attribute of <img> gives the file name of the image?
+= src
+tier: core
+q: <img src="a.png" width="300" height="150">. What is the height in pixels?
+= 150
+tier: core
+
+i: Links and lists in code :: <a href="page.html">Text</a> links to another page: href is the destination, the text between the tags is clickable. Lists: <ul> or <ol> contain <li> items, one per list item.
+d: code <a href="about.html">About</a>\n<ul>\n  <li>Red</li>\n  <li>Blue</li>\n</ul>
+mc: How many bullet points does <ul><li>A</li><li>B</li><li>C</li></ul> display?
+* 3
+- 1
+- 2
+- 0
+mc: Which markup is a numbered list with two items?
+* <ol><li>One</li><li>Two</li></ol>
+- <ul><li>One</li><li>Two</li></ul>
+- <ol>One Two</ol>
+- <li><ol>One</ol><ol>Two</ol></li>
+tier: exam
+q: In <a href="shop.html">Buy</a>, what is the text the user sees and clicks?
+= Buy
+tier: exam
+
 i: HTML forms and scripts :: <form> holds inputs such as <input type="text" name="…"> and <input type="submit">. <link> attaches a CSS file and <script> adds JavaScript.
 d: code <form>\n  <input type="text" name="user">\n  <input type="submit">\n</form>\n<link href="style.css" rel="stylesheet">\n<script src="app.js"></script>
+
+i: Form inputs :: <input type="text" name="user"> is a textbox; the name identifies it when the data is read or sent. <input type="submit"> is a button that sends the form. <form> contains the inputs.
+d: code <form>\n  <input type="text" name="age">\n  <input type="submit">\n</form>
+mc: Which input type creates a button that submits the form?
+* submit
+- text
+- button
+- send
+mc: Why does a textbox need a name attribute?
+* So the page and server can identify the value it holds
+- So it is displayed in bold
+- So it is linked to a style sheet
+- So it appears in the page title
+tier: exam
 
 i: CSS selectors :: CSS styles HTML, inline (style="color:blue;") or in a style sheet. h1{…} styles all h1s, .infoBox{…} styles class="infoBox" (many elements), and #menu{…} styles id="menu" (one element).
 d: grid Selector ; Styles | h1 ; every h1 | .infoBox ; class="infoBox" | #menu ; id="menu"
@@ -787,8 +1792,80 @@ mc: In CSS, which selector styles the element with id="menu"?
 - menu
 - *menu
 
+i: Three ways to add CSS :: Inline: style="color:blue;" on one element. Internal: a <style> block in the head for one page. External: a .css file linked with <link>, shared by many pages. External is best for consistency.
+d: grid Method ; Scope | Inline style attribute ; one element | Internal <style> ; one page | External .css file ; whole site
+mc: A style is written as style="color:red;" inside one <h1> tag. This is…
+* Inline CSS
+- Internal CSS
+- External CSS
+- A class
+q: Which HTML tag links an external CSS file to a page?
+= link
+= <link>
+tier: exam
+mc: Which CSS method affects every page of a website from a single file?
+* An external style sheet
+- Inline styles
+- A style attribute
+- Internal styles in each page
+tier: core
+
+i: Class and id selectors :: A class (.infoBox) can be used on many elements; an id (#menu) must be unique to one element. HTML uses class="infoBox" or id="menu". Element selectors (h1) style every element of that tag.
+d: vs Class | .infoBox | many elements | class="infoBox" || Id | #menu | one element | id="menu"
+mc: Which CSS rule applies to every element with class="infoBox"?
+* .infoBox { background-color: green; }
+- #infoBox { background-color: green; }
+- infoBox { background-color: green; }
+- <infoBox> { background-color: green; }
+mc: Two different paragraphs on a page both need the same style. Which is most appropriate?
+* A class applied to both paragraphs
+- The same id on both paragraphs
+- An inline style on one only
+- A new <head> element
+tier: exam
+w: Explain the difference between a class and an id in CSS.
++ A class can be applied to many elements {many | multiple | several | more than one | reuse*}
++ An id identifies one unique element on the page {unique | one | single | only one}
+marks: 2
+model: A class selector (.name) can be used by many elements on a page, whereas an id selector (#name) refers to one unique element, so each id should appear only once.
+tier: exam
+q: Which symbol begins an id selector in CSS?
+= #
+= hash
+tier: core
+
+i: CSS rule syntax :: A rule is selector { property: value; }. Each declaration ends with a semicolon and the declarations are inside curly braces. Colours can be named (blue) or hex #RRGGBB.
+d: code h1 {\n  color: blue;\n  font-size: 24px;\n}
+mc: Which CSS rule is written correctly?
+* p { color: red; }
+- p ( color = red )
+- p { color = red }
+- p [ color: red; ]
+tier: exam
+q: In the hex colour #FF0000, which colour is shown (red, green or blue)?
+= red
+tier: exam
+x: Hex colours are #RRGGBB: red is FF (255), green and blue are 00.
+
 i: CSS properties :: Properties to know: background-color, border-color, border-style, border-width, color (named or hex like #A2441B), font-family, font-size, height and width.
 d: code #menu {\n  background-color: #A2441B;\n  border-style: solid;\n  font-family: Arial;\n  font-size: 20px;\n  width: 200px;\n}
+
+i: CSS property meanings :: color sets text colour; background-color the fill. border-style (solid, dashed), border-width and border-color style the border. font-family chooses the font; font-size its size. height and width set the element's size.
+d: grid Property ; Sets | color ; text colour | background-color ; fill | border-width ; border thickness | font-family ; typeface
+mc: Which property sets the thickness of an element's border?
+* border-width
+- border-style
+- border-color
+- width
+mc: Which CSS makes the text of all <p> elements Arial?
+* p { font-family: Arial; }
+- p { font-size: Arial; }
+- p { color: Arial; }
+- p { text: Arial; }
+tier: exam
+q: Which property changes the colour of text?
+= color
+= colour
 
 i: External style sheets :: An external style sheet styles a whole site from one file, so pages look consistent and a change only needs making once.
 d: tree style.css | Home page | About page | Contact page
@@ -799,8 +1876,75 @@ w: Give two advantages of using an external CSS file rather than inline styles.
 marks: 2
 model: A single style sheet can style every page, so the site looks consistent, and a change only has to be made in one place rather than on every element of every page.
 
+i: CSS cascade :: When rules conflict, an inline style beats a style sheet, and an id rule beats a class rule, which beats an element rule. If rules are equally specific, the later one wins.
+d: list Inline style (highest) | #id | .class | element (lowest)
+mc: An external sheet says p { color: blue; } and one paragraph has style="color:red;". What colour is that paragraph?
+* Red
+- Blue
+- Black
+- Purple
+tier: exam
+mc: A class rule makes text green and an id rule on the same element makes it orange. Which colour is shown?
+* Orange, because an id is more specific than a class
+- Green, because a class is more specific
+- Whichever rule is shorter
+- Both colours alternate
+tier: stretch
+w: Describe how an external style sheet is applied to a web page.
++ The CSS is written in a separate .css file {separate | .css | css file | external}
++ The page links to it using a <link> tag in the head {link | head | href}
+marks: 2
+model: The styles are saved in a separate .css file, and each HTML page links to it using a <link> element in its <head>, so all linked pages use the same styles.
+tier: exam
+
 i: JavaScript :: JavaScript runs in the browser to make pages interactive, e.g. validating form input before it's sent. It uses variables, if statements, loops and functions.
 d: flow User types | JavaScript checks it | Feedback straight away
+
+i: JavaScript syntax :: Variables are declared with var or let: let total = 0;. Statements end with semicolons. = assigns and == compares. Selection: if (x > 5) { } else { }. Comments start //.
+d: code let total = 0;\nif (total == 0) {\n  total = 5;\n}
+mc: In JavaScript, which operator tests whether two values are equal?
+* ==
+- =
+- :=
+- <>
+tier: exam
+mc: What does if (age >= 18) { ... } do?
+* Runs the code in braces only if age is 18 or more
+- Always runs the code
+- Sets age to 18
+- Runs the code only if age is less than 18
+q: In let x = 4; x = x + 2; what is x?
+= 6
+
+i: JavaScript loops and functions :: for (let i = 0; i < 3; i++) { } repeats 3 times (i = 0, 1, 2). while (condition) { } repeats while true. A function is declared with function name(param) { return value; }.
+d: code let total = 0;\nfor (let i = 1; i <= 3; i++) {\n  total = total + i;\n}\nfunction double(n) {\n  return n * 2;\n}
+q: let t = 0; for (let i = 1; i <= 3; i++) { t = t + i; } What is t at the end?
+= 6
+tier: exam
+x: 1 + 2 + 3 = 6.
+q: How many times does for (let i = 0; i < 5; i++) { } run its loop body?
+= 5
+tier: exam
+mc: function double(n) { return n * 2; } What does double(7) return?
+* 14
+- 9
+- 7
+- 77
+tier: exam
+q: let n = 1; while (n < 20) { n = n * 3; } What is the final value of n?
+= 27
+tier: stretch
+x: n goes 1, 3, 9, 27; 27 is not < 20 so the loop stops.
+
+i: JavaScript arrays and strings :: An array is a list in square brackets: let a = [4, 8, 2];. Indexes start at 0, so a[0] is 4 and a.length is 3. Strings can be joined with +: "Hi " + name.
+d: grid Index ; 0 ; 1 ; 2 | a ; 4 ; 8 ; 2
+q: let a = [4, 8, 2]; What is a[1]?
+= 8
+q: let a = [4, 8, 2]; What is a.length?
+= 3
+q: What does "Hi " + "Sam" give?
+= Hi Sam
+tier: exam
 
 i: JavaScript output :: Change an element: document.getElementById("example").innerHTML = "Hello". Write to the page: document.write("…"). Show a pop-up: alert("…").
 d: code x = document.getElementById("example")\nx.innerHTML = "Hello World"\ndocument.write("Hi")\nalert("Done")
@@ -810,6 +1954,28 @@ mc: Which JavaScript line changes the text inside the element with id "result"?
 - alert("result", "Done");
 - result.style = "Done";
 
+i: JavaScript validation example :: JavaScript reads a form value, checks it and shows a message in an element: if the age is not between 0 and 120 the page displays an error and the form is not sent.
+d: code let age = form.age.value;\nif (age < 0 || age > 120) {\n  alert("Invalid age");\n}
+mc: Which condition is true when age is outside the range 0 to 120?
+* age < 0 || age > 120
+- age < 0 && age > 120
+- age > 0 || age < 120
+- age >= 0 && age <= 120
+tier: stretch
+w: Describe how JavaScript could be used to validate a form before it is submitted.
++ Read the value entered in the form field {read* | value | input | get*}
++ Check it against rules (e.g. range, empty, type) {check* | rule* | range | empty | valid*}
++ Display an error (e.g. alert) and stop the form being sent if invalid {error | alert | message | not sent | stop* | prevent*}
+marks: 3
+model: JavaScript reads the value from the form field, checks it against the rules (such as a range or that it isn't empty), and if invalid shows an error message and stops the form from being sent.
+tier: exam
+mc: Which JavaScript displays a pop-up box with the message Done?
+* alert("Done");
+- document.write("Done");
+- popup.innerHTML = "Done";
+- prompt = "Done";
+tier: core
+
 i: Search engine indexing :: Crawlers (spiders) follow links from page to page, recording what each page contains. This goes into a huge index, which is searched when you enter a query.
 d: flow Crawler follows links | Records page content | Index | Your search
 mc: What do web crawlers do?
@@ -817,6 +1983,49 @@ mc: What do web crawlers do?
 - Rank pages by how many adverts they show
 - Block unsafe websites
 - Translate domain names into IP addresses
+
+i: Search index :: An index lists each word with the pages containing it (an inverted index), like a book's index. A query is matched against the index, not the live web, so results are fast.
+d: grid Word ; Pages | robot ; A, C | cat ; B | tree ; A, B
+mc: Why can a search engine return results in a fraction of a second?
+* It searches its pre-built index rather than the whole web
+- It crawls the web when you search
+- It only contains a few pages
+- It uses circuit switching
+tier: exam
+q: In the index (robot: A, C; cat: B; tree: A, B), how many pages contain the word tree?
+= 2
+tier: core
+mc: Using the index (robot: A, C; cat: B; tree: A, B), which pages contain both robot and tree?
+* A
+- B
+- C
+- A and C
+tier: exam
+
+i: Crawler details :: A crawler follows hyperlinks from page to page, downloading each page and storing its text and links for the index. robots.txt can tell crawlers which pages not to visit. It revisits pages to keep the index up to date.
+d: flow Start with known URLs | Download page | Store words and links | Follow new links
+mc: What is the purpose of a robots.txt file?
+* To tell crawlers which parts of a site not to crawl
+- To make a page load faster
+- To store the page's password
+- To rank the page higher
+tier: stretch
+w: Describe how a web crawler builds a search engine's index.
++ Starts from known pages and follows hyperlinks to find other pages {follow* | link* | hyperlink* | start*}
++ Downloads/reads each page and records its words/content {download* | read* | record* | content | words | keywords | store*}
++ Stores the information in the index so it can be searched {index | stor*}
+marks: 3
+model: The crawler starts from known pages and follows hyperlinks to discover more pages. It reads each page, recording its words and content, and stores this information in the index so it can be searched.
+tier: exam
+
+i: Ranking search results :: Results are ordered by relevance (how well the page matches the query words) combined with importance, such as PageRank, which comes from the links to the page. Both decide which page comes first.
+d: vs Relevance | matches query words || Importance | PageRank from links
+mc: Which two factors does a search engine combine to order its results?
+* How relevant the page is to the query and its PageRank
+- The page's file size and its colour
+- The number of adverts and its age
+- The author's name and the date
+tier: exam
 
 i: PageRank :: PageRank ranks a page by how many pages link to it and how important those pages are. A link from an important page counts for more.
 d: tree Page A | Linked from :: important page | Linked from :: another page | Linked from :: another page
@@ -832,10 +2041,82 @@ w: Explain how a page's PageRank is affected by the pages that link to it.
 marks: 2
 model: The more pages that link to a page, the higher its PageRank. Links from important (high-PageRank) pages count for more, but each linking page's PageRank is divided among all its outgoing links.
 
+i: PageRank damping factor :: The damping factor d (0.85) is the probability a random surfer follows a link. With probability 1 − d (0.15) they jump to a random page instead. This stops pages with no inbound links having rank zero.
+d: vs d = 0.85 | follows a link on the page || 1 − d = 0.15 | jumps to a random page
+q: What is the probability, as a decimal, that a random surfer jumps to a random page if d = 0.85?
+= 0.15
+mc: What does the (1 − d) term in the PageRank formula represent?
+* The chance the surfer jumps to a random page instead of following a link
+- The number of links to the page
+- The size of the web
+- The importance of the linking page
+tier: exam
+w: Explain the purpose of the damping factor in the PageRank algorithm.
++ Represents the probability a user follows a link rather than going to a random page {probab* | chance | follows | follow* | random}
++ Stops the ranks from being zero / ensures every page has a minimum rank, and helps the calculation converge {minimum | zero | converge* | stable | sink* | loop*}
+marks: 2
+model: The damping factor is the probability that a user follows a link rather than jumping to a random page. It ensures every page keeps a minimum rank and stops rank being trapped in loops, helping the calculation to converge.
+tier: stretch
+
 i: The PageRank formula :: PR(A) = (1 − d) + d × (PR(T1)/C(T1) + … + PR(Tn)/C(Tn)). T1…Tn link to A, C(T) is T's number of outgoing links, and d is the damping factor, usually 0.85.
 d: eq PR(A) = (1−d) + d × Σ PR(T)/C(T) | T :: a page linking to A | C(T) :: number of links out of T | d :: damping factor, 0.85
 q: In PageRank, what value is usually used for the damping factor d?
 = 0.85
+
+i: PageRank worked example :: d = 0.85. Page A is linked from B (PR 1, 2 outgoing links) and C (PR 0.5, 1 outgoing link). PR(A) = 0.15 + 0.85 × (1/2 + 0.5/1) = 0.15 + 0.85 × 1 = 1.0.
+d: eq PR(A) = 0.15 + 0.85 × (1/2 + 0.5/1) = 1.0 | B :: PR 1, 2 links out | C :: PR 0.5, 1 link out | 0.85 :: d
+q: d = 0.85. Page A is linked only from page B, which has PR 2 and 4 outgoing links. Calculate PR(A) to 3 decimal places.
+= 0.575
+tol: 1%
+calc
+tier: exam
+x: PR(A) = 0.15 + 0.85 × (2/4) = 0.15 + 0.425 = 0.575.
+q: d = 0.85. Page A is linked from B (PR 0.4, 2 links out) only. Calculate PR(A) to 2 decimal places.
+= 0.32
+tol: 1%
+calc
+tier: exam
+x: 0.15 + 0.85 × (0.4/2) = 0.15 + 0.17 = 0.32.
+q: A page has no pages linking to it and d = 0.85. What is its PageRank?
+= 0.15
+tier: stretch
+x: The sum is empty (0), so PR = (1 − d) = 0.15.
+q: In PageRank, if page T links out to 5 pages, what fraction of its PageRank is passed to each?
+= 1/5
+= 0.2
+tier: exam
+
+i: Iterating PageRank :: PageRank is calculated repeatedly. Start every page at 1 (or 1/N), apply the formula to all pages using the previous values, and repeat until the values stop changing (converge).
+d: flow All pages start at 1 | Apply formula to every page | New values | Repeat until stable
+mc: Pages: A links to B and C; B links to C; C links to A. All start at PR 1 and d = 0.85. Using starting values, what is PR(B) after the first iteration?
+* 0.575
+- 1.0
+- 0.15
+- 1.425
+tier: stretch
+x: Only A links to B and A has 2 outgoing links: 0.15 + 0.85 × (1/2) = 0.575.
+mc: Pages: A links to B and C; B links to C; C links to A. All start at PR 1 and d = 0.85. Using starting values, what is PR(C) after the first iteration?
+* 1.425
+- 0.575
+- 1.0
+- 0.15
+tier: stretch
+x: C is linked from A (1/2) and B (1/1): 0.15 + 0.85 × (0.5 + 1) = 0.15 + 1.275 = 1.425.
+w: Explain why the PageRank calculation is repeated several times.
++ A page's rank depends on the ranks of the pages linking to it {depend* | linking | inbound | other pages}
++ So values are recalculated until they stop changing / converge {converge* | stable | stop changing | settle* | repeat*}
+marks: 2
+model: Each page's PageRank depends on the PageRanks of the pages that link to it, which are themselves changing, so the calculation is repeated until the values stop changing (converge).
+tier: stretch
+
+i: Manipulating PageRank :: Link farms are many pages created just to link to a target and raise its PageRank. Search engines try to detect them, and a link from a high-PageRank page is worth more than many links from low-PageRank pages.
+d: tree Target page | Farm page | Farm page | Farm page
+mc: A website owner creates hundreds of worthless pages that all link to their shop. What is this trying to do?
+* Artificially increase the shop's PageRank
+- Reduce the shop's PageRank
+- Speed up the crawler
+- Encrypt the shop's data
+tier: stretch
 
 i: Client-side processing :: Client-side processing (e.g. JavaScript) runs on the user's device: quick feedback and less load on the server. But the code is visible and can be changed or disabled.
 d: vs Client-side | user's device | quick feedback | can be bypassed || Server-side | web server | databases, security | can't be bypassed
@@ -845,6 +2126,21 @@ w: Give two reasons for carrying out validation with client-side processing.
 marks: 2
 model: The user gets instant feedback without waiting for the page to be sent to the server, and invalid data isn't sent, reducing the load on the server and the amount of network traffic.
 
+i: Uses of client-side code :: Client-side code (JavaScript) validates input, updates parts of the page without reloading, animates, and responds instantly. It uses the user's device, so less load on the server. But users can view, change or turn it off.
+d: term Client-side | Validation | Animation | Update page | Instant response
+mc: Which task is best done client-side?
+* Checking a form field is not empty before sending
+- Looking up a customer's order in a database
+- Checking a password against stored hashes
+- Storing the final order
+tier: exam
+mc: Why can client-side validation not be relied on for security?
+* The user can edit or disable the code in their browser
+- JavaScript is too slow
+- It can only validate numbers
+- The server can't see the form
+tier: exam
+
 i: Server-side processing :: Server-side processing (e.g. PHP) runs on the web server: needed for databases and secure tasks, as the code is hidden. So validate on the client for speed and again on the server for security.
 d: flow Browser checks form :: quick | Server checks again :: secure | Saved to database
 mc: Why should data validated by JavaScript also be checked on the server?
@@ -852,3 +2148,19 @@ mc: Why should data validated by JavaScript also be checked on the server?
 - JavaScript can't check text
 - The server can't receive form data otherwise
 - It makes the page load faster
+
+i: Uses of server-side code :: Server-side code (PHP, Python) runs on the web server before the page is sent: it queries databases, checks logins, processes payments and builds pages. Users only see the output, so the code is hidden.
+d: flow Browser request | Server runs code | Queries database | HTML sent back
+mc: Which task must be done server-side?
+* Checking a login against the stored password hashes in a database
+- Showing an alert box
+- Changing the colour of a button when hovered
+- Checking an email field contains an @
+tier: exam
+w: Give two reasons for carrying out processing on the server rather than the client.
++ The code is hidden and can't be altered or bypassed by the user {hidden | secur* | alter* | bypass* | change* | see}
++ Needs access to databases/data held on the server {database* | data | stored | access}
++ Doesn't depend on the power/software of the user's device {power | device | browser | consisten* | depend*}
+marks: 2
+model: The code stays hidden on the server and can't be altered or bypassed by the user, so security-critical checks are reliable, and it can access databases and other data held on the server.
+tier: exam

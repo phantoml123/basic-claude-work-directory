@@ -206,8 +206,11 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         return need
     }
 
+    /** While true, even the newest world only spends what's left over beyond its next research. */
+    private var thrifty = false
+
     private fun spare(r: Research, amount: Double, frontierSpend: Boolean) =
-        game.research.getValue(r) - amount >= (if (frontierSpend) 0.0 else reserve(r)) - 1e-9
+        game.research.getValue(r) - amount >= (if (frontierSpend && !thrifty) 0.0 else reserve(r)) - 1e-9
 
     private fun affordable(w: WorldEngine, cost: Cost, frontierSpend: Boolean) =
         w.canAfford(cost) && (cost.research == null || spare(cost.research, cost.amount, frontierSpend))
@@ -312,7 +315,9 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         }
         consider("fission", 12.0)
         consider("flux_tap", 60.0)
-        val waterOk = w.state.resources.getValue(Res.WATER) > 60 || (w.rates.perSecond[Res.WATER] ?: 0.0) > 0.2
+        // (Water made, before any boils off.)
+        val waterMade = (w.rates.perSecond[Res.WATER] ?: 0.0) + (w.rates.boilOff[Res.WATER] ?: 0.0)
+        val waterOk = w.state.resources.getValue(Res.WATER) > 60 || waterMade > 0.2
         if (waterOk) consider("fuel_cell", 10.0)
         val heliumOk = w.state.resources.getValue(Res.HELIUM3) > 20 || w.droneRates().containsKey(Res.HELIUM3)
         if (heliumOk) consider("fusion", 40.0)
@@ -345,6 +350,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
             if (growth(w, "defence")) return true
         }
         if (w.def.sublimation != null) {
+            // Fuel cells burn water: keep a store of it safe from boiling off.
+            if (count(w, "fuel_cell") > 0 && w.vaultCap() < 150 && growth(w, "cryo_vault")) return true
             val need = goals(w).flatMap { g -> g.resources.filter { w.boilsOff(it.key) }.values }.maxOrNull() ?: 0.0
             if (w.vaultCap() < need * 0.9 && growth(w, "cryo_vault")) return true
         }
@@ -461,10 +468,14 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
             if (growth(w, "storage")) return true
             w.state.buildings.firstOrNull { it.type == "lander" }?.let { if (tryUpgrade(w, it)) return true }
         }
-        // More of whatever's holding things up.
-        bottleneck(w)?.let { r -> if (produce(w, r)) return true }
-        // Otherwise, keep growing steadily.
-        for (id in listOf("drill", "ice_miner", "smelter", "water_plant")) if (count(w, id) < (if (id == "drill") 2 else 1) && growth(w, id)) return true
+        // More of whatever's holding things up, and otherwise steady growth: with spare research only.
+        thrifty = true
+        try {
+            bottleneck(w)?.let { r -> if (produce(w, r)) return true }
+            for (id in listOf("drill", "ice_miner", "smelter", "water_plant")) if (count(w, id) < (if (id == "drill") 2 else 1) && growth(w, id)) return true
+        } finally {
+            thrifty = false
+        }
         w.state.drones.firstOrNull { it.target == null }?.let { d ->
             w.visibleDeposits().filter { !w.exhausted(it) }.minByOrNull { w.state.resources.getValue(it.resource) }
                 ?.let { w.setTarget(d, it.id); return true }

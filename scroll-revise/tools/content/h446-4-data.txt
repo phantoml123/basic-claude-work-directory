@@ -21,11 +21,50 @@ mc: Which data type should store a phone number like 07700900123?
 - Boolean
 x: It's not used in calculations and the leading 0 would be lost as an integer.
 
+mc: Which data type is best for the number of students in a class?
+* Integer
+- Real
+- String
+- Boolean
+mc: Which data type is best for a price such as 3.99?
+* Real
+- Integer
+- Character
+- Boolean
+mc: Which data type stores a single initial such as 'M'?
+* Character
+- String
+- Boolean
+- Integer
+i: Casting :: Casting converts a value from one data type to another. In OCR pseudocode: str(3) returns "3", int("3") returns 3 and float("3.14") returns 3.14. Joining two strings with + concatenates them.
+d: code a = int("3") + 4\nb = str(3) + str(4)\n// a is 7\n// b is "34" @ 1 2 3 4
+q: In OCR pseudocode, what does str(12) return?
+= "12"
+= 12
+mc: What does float("3.14") do in OCR pseudocode?
+* Converts the string "3.14" to a real number
+- Rounds 3.14 to an integer
+- Converts 3.14 to a string
+- Stores 3.14 as a Boolean
+q: What does int("21") + int("4") return?
+= 25
+tier: exam
+x: Each string is converted to an integer first, so + is arithmetic: 21 + 4 = 25.
+q: In OCR pseudocode, what does "5" + "7" give?
+= "57"
+= 57
+tier: exam
+x: Both are strings, so + joins them (concatenation).
+
 i: Binary place values :: Binary place values double each time: 128, 64, 32, 16, 8, 4, 2, 1 for 8 bits. To convert binary to denary, add the place values that have a 1.
 d: bits 128,64,32,16,8,4,2,1 = 0,1,1,0,1,0,0,1
 q: Convert 01101011 from binary to denary.
 = 107
 
+q: What is the denary value of 10000001 in 8-bit unsigned binary?
+= 129
+q: In an 8-bit unsigned number, what is the place value of the most significant bit?
+= 128
 i: Denary to binary :: To convert denary to binary, subtract the largest place values that fit, writing 1 for each one used. 8 bits (a byte) hold 0–255; n bits hold 0 to 2ⁿ − 1.
 d: grid Bits ; Range | 4 ; 0 – 15 | 8 ; 0 – 255 | 16 ; 0 – 65 535 | n ; 0 – (2ⁿ − 1)
 q: Convert 200 from denary to 8-bit binary.
@@ -34,10 +73,45 @@ q: What is the largest number that can be stored in 10 bits (unsigned)?
 = 1023
 x: 2^10 − 1 = 1023.
 
+i: Number of values with n bits :: n bits give 2ⁿ different patterns, so the largest unsigned value is 2ⁿ − 1. Each extra bit doubles how many values can be stored. To store x unsigned you need the smallest n where 2ⁿ > x.
+d: grid Bits ; Patterns | 8 ; 256 | 9 ; 512 | 10 ; 1 024 | 16 ; 65 536 | 20 ; 1 048 576
+q: How many different values can a 12-bit unsigned binary number represent?
+= 4096
+q: What is the smallest number of bits needed to store the unsigned number 300?
+= 9
+tier: exam
+x: 8 bits stop at 255, 9 bits reach 511.
+q: What is the smallest number of bits that can store every unsigned value from 0 to 1 000 000?
+= 20
+tier: stretch
+x: 2^19 = 524 288 is too small; 2^20 = 1 048 576 is enough.
+i: Denary to binary by division :: Repeatedly divide by 2, recording each remainder. The binary number is the remainders read from the last one to the first (bottom to top). This works for any size of number.
+d: grid Divide ; Quotient ; Remainder | 13 ÷ 2 ; 6 ; 1 | 6 ÷ 2 ; 3 ; 0 | 3 ÷ 2 ; 1 ; 1 | 1 ÷ 2 ; 0 ; 1
+q: Convert 183 to 8-bit binary.
+= 10110111
+x: 128 + 32 + 16 + 4 + 2 + 1 = 183.
+q: Convert 1000 to binary (10 bits).
+= 1111101000
+tier: exam
+x: 512 + 256 + 128 + 64 + 32 + 8 = 1000.
+
 i: Sign and magnitude :: The most significant bit is the sign (0 positive, 1 negative); the rest give the size. In 8 bits: +5 = 00000101 and −5 = 10000101. Range −127 to +127.
 d: vs +5 | 0 :: sign | 0000101 :: size 5 || −5 | 1 :: sign | 0000101 :: size 5
 q: Write −12 in 8-bit sign and magnitude.
 = 10001100
+
+q: What denary value is 10010110 in 8-bit sign and magnitude?
+= -22
+x: The sign bit 1 means negative; 0010110 = 22.
+q: Write +45 in 8-bit sign and magnitude.
+= 00101101
+q: What is the most negative number in 8-bit sign and magnitude?
+= -127
+tier: exam
+q: How many distinct numbers can 8-bit sign and magnitude represent?
+= 255
+tier: stretch
+x: There are 256 bit patterns, but 00000000 and 10000000 both mean 0, so only 255 different numbers.
 
 i: Problems with sign and magnitude :: Sign and magnitude has two zeros (00000000 and 10000000), and normal binary addition doesn't work with it.
 d: list Two zeros :: 00000000 and 10000000 | Normal addition gives wrong answers
@@ -58,15 +132,95 @@ mc: What is the range of an 8-bit two's complement number?
 - 0 to 255
 - −255 to +255
 
+q: What denary value is 11100110 in 8-bit two's complement?
+= -26
+x: −128 + 64 + 32 + 4 + 2 = −26.
+q: What denary value is 10011100 in 8-bit two's complement?
+= -100
+tier: exam
+x: −128 + 16 + 8 + 4 = −100.
+q: What denary value is 11111111 in 8-bit two's complement?
+= -1
+i: Two's complement range :: With n bits, two's complement stores −2ⁿ⁻¹ to 2ⁿ⁻¹ − 1. The range is not symmetrical: there is one more negative number than positive, because zero takes one of the patterns that start with 0.
+d: grid Bits ; Smallest ; Largest | 4 ; −8 ; 7 | 8 ; −128 ; 127 | 12 ; −2 048 ; 2 047 | 16 ; −32 768 ; 32 767
+q: What is the smallest number a 16-bit two's complement integer can store?
+= -32768
+q: What is the largest number a 12-bit two's complement integer can store?
+= 2047
+tier: exam
+x: 2^11 − 1 = 2047.
+mc: Why can 8-bit two's complement store −128 but not +128?
+* Half the patterns start with 0 and one of those is zero, so positives stop at +127
+- The sign bit is not counted
+- Two's complement has two zeros
+- The largest number is always 2ⁿ
+tier: stretch
+q: Write −128 in 8-bit two's complement.
+= 10000000
+tier: stretch
+
 i: Making a negative number :: To make a negative in two's complement: write the positive in binary, flip all the bits, then add 1. Or copy from the right up to the first 1, then flip the rest.
 d: flow +5 :: 00000101 | Flip bits :: 11111010 | Add 1 :: 11111011 = −5
 q: Write −20 in 8-bit two's complement.
 = 11101100
 
+q: Write −45 in 8-bit two's complement.
+= 11010011
+x: 45 = 00101101; flip to 11010010; add 1 to get 11010011.
+q: Write −1 in 8-bit two's complement.
+= 11111111
+q: The 8-bit two's complement number 11010110 is negated (flip the bits, add 1). What is the result?
+= 00101010
+tier: exam
+x: The result is +42, so the original was −42.
+mc: What is the result of negating 10000000 in 8-bit two's complement?
+* 10000000 (it cannot be negated: +128 does not fit)
+- 01111111
+- 00000000
+- 11111111
+tier: stretch
+i: Sign extension :: To store a two's complement number in more bits, copy its sign bit into all the new left-hand bits. The value stays the same. (Sign and magnitude instead needs the sign bit moved to the new front.)
+d: flow 11110110 :: −10 in 8 bits | Copy sign bit left | 1111111111110110 :: −10 in 16 bits
+q: Write the 8-bit two's complement number 11110110 as a 16-bit two's complement number.
+= 1111111111110110
+tier: exam
+q: Write the 8-bit two's complement number 01011001 as a 12-bit two's complement number.
+= 000001011001
+= 00001011001
+tier: exam
+q: Write −5 in 16-bit sign and magnitude (it is 10000101 in 8 bits).
+= 1000000000000101
+tier: stretch
+x: The sign bit moves to the new most significant bit; the magnitude is padded with 0s.
+
 i: Adding binary :: Add column by column from the right: 0+0=0, 0+1=1, 1+1=0 carry 1, and 1+1+1=1 carry 1. If the result needs more bits than are available, it's an overflow.
 d: grid Add ; Result ; Carry | 0 + 0 ; 0 ; 0 | 0 + 1 ; 1 ; 0 | 1 + 1 ; 0 ; 1 | 1 + 1 + 1 ; 1 ; 1
 q: Add the 8-bit binary numbers 01011010 + 00101111. Give the 8-bit result.
 = 10001001
+
+i: Unsigned overflow :: When adding unsigned binary, a carry out of the most significant bit means the answer is too big for the bits available. The stored result is wrong: it is missing 2ⁿ (256 for 8 bits).
+d: flow 11010110 :: 214 | + 01110101 :: 117 | = 1 01001011 :: carry out lost | 75, not 331
+q: Add the unsigned 8-bit numbers 11010110 + 01110101. Give the 8-bit result that is stored.
+= 01001011
+tier: exam
+x: The true answer is 331 = 100101011; the carry out is lost, leaving 75.
+q: What 8-bit result is stored when 11111111 + 00000001 is added (unsigned)?
+= 00000000
+tier: exam
+mc: What is the largest number of bits needed to hold the sum of two 8-bit unsigned numbers?
+* 9
+- 8
+- 10
+- 16
+i: Adding two's complement numbers :: Two's complement numbers are added exactly like unsigned ones, whatever their signs. Ignore any carry out of the most significant bit. This is why two's complement is used instead of sign and magnitude.
+d: flow 00110010 :: 50 | + 11101100 :: −20 | = 1 00011110 :: ignore carry | 30
+q: Add the 8-bit two's complement numbers 00110010 + 11101100. Give the 8-bit result.
+= 00011110
+tier: exam
+q: Add the 8-bit two's complement numbers 11111011 + 11111101 (that is −5 + −3). Give the 8-bit result.
+= 11111000
+tier: exam
+x: The carry out is ignored; 11111000 is −8.
 
 i: Overflow in two's complement :: Adding two positive two's complement numbers should give a positive answer. If the result starts with 1, it has overflowed: the true answer needs more bits than there are.
 d: flow 01100000 + 01000000 :: 96 + 64 | = 10100000 | Starts with 1 :: overflow!
@@ -76,6 +230,30 @@ mc: Adding two positive 8-bit two's complement numbers gives a result starting w
 - An underflow has occurred
 - The numbers were in sign and magnitude
 
+i: Detecting two's complement overflow :: Overflow happens when two numbers with the same sign give an answer of the opposite sign. Adding a positive and a negative never overflows. A carry out of the top bit does not by itself mean overflow.
+d: grid Adding ; Result sign ; Overflow? | + and + ; negative ; yes | − and − ; positive ; yes | + and − ; any ; never | same sign ; same sign ; no
+q: Add the 8-bit two's complement numbers 01101001 + 01011100. Give the 8-bit result.
+= 11000101
+tier: exam
+x: 105 + 92 = 197, which doesn't fit; the result shows as −59, so overflow has occurred.
+q: Add the 8-bit two's complement numbers 10110000 + 10100000. Give the 8-bit result.
+= 01010000
+tier: exam
+x: −80 + −96 = −176 is below −128, so it overflows and the stored result looks positive.
+mc: Does 11000000 + 00110000 overflow in 8-bit two's complement?
+* No: a negative and a positive number cannot overflow
+- Yes: the sign bit is 1
+- Yes: there is no carry out
+- No: the result must be positive
+tier: exam
+w: A student says that a carry out of the most significant bit always means a two's complement overflow. Explain why this is wrong.
++ Example: 11111111 + 00000001 gives a carry out {example | 11111111 | -1 + 1 | −1 + 1}
++ The result 00000000 is correct, so no overflow {correct | zero | 0 | no overflow | right answer}
++ Overflow is when the sign of the result is wrong / same signs give a different sign {sign* | same sign | opposite sign}
+marks: 2
+model: Adding −1 (11111111) and +1 (00000001) gives a carry out, but the answer 00000000 is correct. Overflow is shown when two numbers of the same sign give an answer with the opposite sign, not simply by a carry out.
+tier: stretch
+
 i: Subtracting binary :: To subtract in two's complement, add the negative (two's complement) of the second number and ignore any carry out of the most significant bit.
 d: flow A − B | Make −B :: flip, add 1 | A + (−B) | Ignore final carry
 q: Work out 00011001 − 00001110 in binary (8-bit result).
@@ -83,6 +261,23 @@ q: Work out 00011001 − 00001110 in binary (8-bit result).
 = 1011
 x: 25 − 14 = 11 = 00001011.
 
+q: Work out 01001110 − 01100100 in 8-bit two's complement (that is 78 − 100).
+= 11101010
+tier: exam
+x: Negate 01100100 to get 10011100; 01001110 + 10011100 = 11101010, which is −22.
+q: Work out 00001010 − 00010100 in 8-bit two's complement (that is 10 − 20).
+= 11110110
+tier: exam
+x: The answer is −10.
+q: Work out 00100000 − 11100000 in 8-bit two's complement (that is 32 − (−32)).
+= 01000000
+tier: stretch
+x: Negating 11100000 gives 00100000, so 00100000 + 00100000 = 01000000 = 64, which fits.
+mc: To work out A − B in two's complement, you…
+* Add the two's complement (negative) of B to A
+- Subtract the bits one column at a time with no changes
+- Flip all the bits of A and add B
+- Add B then divide by 2
 i: Hexadecimal :: Hexadecimal is base 16: digits 0–9, then A–F for 10–15. Each hex digit stands for exactly 4 bits (a nibble).
 d: grid Hex ; Denary ; Binary | 9 ; 9 ; 1001 | A ; 10 ; 1010 | C ; 12 ; 1100 | F ; 15 ; 1111
 q: Convert 3C from hexadecimal to denary.
@@ -93,6 +288,17 @@ x: 1011 = B, 0111 = 7.
 q: Convert 250 from denary to hexadecimal.
 = FA
 
+q: What is the denary value of FF in hexadecimal?
+= 255
+q: Convert 9E from hexadecimal to denary.
+= 158
+x: 9 × 16 + 14 = 158.
+q: What comes next when counting in hexadecimal after 9F?
+= A0
+tier: exam
+q: What comes next when counting in hexadecimal after FF?
+= 100
+tier: exam
 i: Why hex is used :: Hex is a short, easy-to-read way of writing binary, e.g. colour codes (#FF0000) and memory addresses, with less chance of errors than long binary strings.
 d: vs Binary | 1111 1111 0000 0000 | long, easy to misread || Hex | FF00 | short and clear
 w: Explain why hexadecimal is often used instead of binary.
@@ -113,6 +319,29 @@ d: eq 4D = 4 × 16 + 13 = 77 | 4 :: sixteens digit | D :: units digit, 13
 q: Convert 47 from denary to hexadecimal.
 = 2F
 
+q: Convert 1A3 from hexadecimal to denary.
+= 419
+tier: exam
+x: 1 × 256 + 10 × 16 + 3 = 419.
+q: Convert 1000 from denary to hexadecimal.
+= 3E8
+tier: exam
+x: 1000 ÷ 16 = 62 remainder 8; 62 ÷ 16 = 3 remainder 14 (E); so 3E8.
+q: Convert 1111111111111111 from binary to hexadecimal.
+= FFFF
+i: Hex colour codes :: Web colours are written #RRGGBB: three hex pairs for red, green and blue, each 00 to FF (0 to 255). That is 24 bits per colour, so 2²⁴ = 16 777 216 colours.
+d: grid Code ; Colour | #FF0000 ; red | #00FF00 ; green | #0000FF ; blue | #FFFFFF ; white
+q: How many bits are needed to store a colour written as #3A7FC2?
+= 24
+q: What is the denary value of the green part of #3A7FC2?
+= 127
+tier: exam
+x: The pairs are 3A, 7F and C2; 7F = 7 × 16 + 15 = 127.
+q: How many different colours can a 24-bit colour code represent?
+= 16777216
+tier: exam
+x: 2²⁴.
+
 i: Floating point :: A floating point number has a mantissa (the digits, with the binary point after the first bit) and an exponent (how far to move the point), both in two's complement. Value = mantissa × 2^exponent.
 d: flow Mantissa :: 0.1010000 | Exponent :: 0010 = 2 | Move point 2 right :: 010.1 | = 2.5
 q: Mantissa 0.1100000, exponent 0011 (both two's complement). What is the denary value?
@@ -122,6 +351,39 @@ q: Mantissa 0.1010000, exponent 1111. What is the denary value?
 = 0.3125
 x: Exponent −1: 0.01010000 = 0.25 + 0.0625.
 
+q: A floating point number has mantissa 0.1000000 and exponent 0000 (both two's complement). What is its denary value?
+= 0.5
+i: Reading a floating point number :: In the exam format the first mantissa bit is the sign, worth −1 for a negative number, and the binary point follows it. Work out the mantissa's value, then multiply by 2 raised to the exponent's value.
+d: flow Mantissa 0.1101000 :: 0.8125 | Exponent 0011 :: +3 | × 2³ = × 8 | = 6.5
+q: Mantissa 0.1101000, exponent 0011 (both two's complement). What is the denary value?
+= 6.5
+x: 0.8125 × 2³ = 6.5.
+q: Mantissa 0.1010000, exponent 0100 (both two's complement). What is the denary value?
+= 10
+tier: exam
+x: 0.625 × 2⁴ = 10.
+i: Negative mantissas :: In a two's complement mantissa the first bit is worth −1 and the rest are fractions 1/2, 1/4, 1/8... So 1.0110000 = −1 + 1/4 + 1/8 = −0.625. The exponent is then applied as normal.
+d: bits −1,0.5,0.25,0.125,0.0625,0.03125,0.015625,0.0078125 = 1,0,1,1,0,0,0,0
+q: What is the value of the mantissa 1.0110000 (two's complement)?
+= -0.625
+x: −1 + 0.25 + 0.125 = −0.625.
+q: Mantissa 1.0110000, exponent 0010 (both two's complement). What is the denary value?
+= -2.5
+tier: exam
+x: −0.625 × 2² = −2.5.
+q: Mantissa 1.0100000, exponent 0011 (both two's complement). What is the denary value?
+= -6
+tier: exam
+x: −0.75 × 8 = −6.
+i: Negative exponents :: A negative exponent moves the binary point left, so the number is smaller than the mantissa. Exponent 1110 is −2: the mantissa is multiplied by 2⁻² = 0.25.
+d: flow Exponent 1110 :: −2 | Move point 2 places left | 0.1100000 → 0.0011000 | = 0.1875
+q: Mantissa 0.1100000, exponent 1110 (both two's complement). What is the denary value?
+= 0.1875
+tier: exam
+x: 0.75 × 2⁻² = 0.1875.
+q: What denary value does the 4-bit two's complement exponent 1000 represent?
+= -8
+tier: exam
 i: Normalisation :: A normalised mantissa starts 01 (positive) or 10 (negative). This gives the most precision for the bits available and one unique way to write each number.
 d: vs Positive | starts 0.1 || Negative | starts 1.0
 mc: A normalised positive floating point mantissa always begins with…
@@ -135,6 +397,67 @@ w: Explain why floating point numbers are normalised.
 marks: 2
 model: Normalising uses all the mantissa bits for significant digits, giving the maximum precision for the number of bits, and ensures every number has exactly one representation.
 
+i: Normalising a mantissa :: To normalise, shift the mantissa left until its first two bits are different (01 or 10), subtracting 1 from the exponent for each place moved. The number's value does not change.
+d: flow 0.0011010 exp 5 | Shift left 2 | 0.1101000 exp 3 | Value still 6.5
+q: Normalise the mantissa 0.0011010 with exponent 0101. Give the new exponent in 4-bit binary.
+= 0011
+tier: exam
+x: Two left shifts give 0.1101000, so the exponent 5 becomes 3 = 0011.
+q: Normalise the mantissa 1.1101000 with exponent 0100. Give the new mantissa.
+= 1.0100000
+= 10100000
+tier: exam
+x: Two left shifts (the first two bits must differ): 1.0100000, exponent 0010.
+q: Normalise the mantissa 0.0001100 with exponent 0110. Give the new exponent in denary.
+= 3
+tier: exam
+x: Three left shifts give 0.1100000, so 6 − 3 = 3.
+i: Normalised negative numbers :: A negative mantissa is normalised if it starts 1.0. Starting 1.1 means it still has a spare bit and is not normalised. So −0.5 is 1.0000000 × 2⁻¹, not 1.1000000 × 2⁰.
+d: vs Not normalised | 1.1000000 × 2⁰ | starts 1.1 || Normalised | 1.0000000 × 2⁻¹ | starts 1.0
+mc: Which is the normalised form of −0.5 with an 8-bit mantissa?
+* 1.0000000 with exponent −1
+- 1.1000000 with exponent 0
+- 0.1000000 with exponent −1
+- 1.1000000 with exponent −1
+tier: stretch
+q: Normalise the mantissa 1.1110000 with exponent 0011. Give the new exponent in denary.
+= 0
+tier: stretch
+x: Three left shifts give 1.0000000 and the exponent 3 − 3 = 0. Value −1 either way.
+i: Denary to floating point :: Convert the number to binary with a binary point. Rewrite it as 0.1... times a power of 2, which fixes the exponent. Write the mantissa to 8 bits (padding with 0s) and the exponent in 4-bit two's complement.
+d: flow 5.75 = 101.11 | = 0.10111 × 2³ | Mantissa 0.1011100 | Exponent 0011
+q: Write 5.75 as a normalised floating point number with an 8-bit mantissa (give it as 0.xxxxxxx).
+= 0.1011100
+= 01011100
+tier: exam
+x: 5.75 = 101.11; moving the point 3 places left gives 0.10111, so exponent 3.
+q: Write 10 as a normalised 8-bit mantissa and 4-bit exponent, mantissa first then exponent, separated by a space (e.g. 0.1000000 0001).
+= 0.1010000 0100
+= 01010000 0100
+tier: exam
+x: 10 = 1010 = 0.1010 × 2⁴.
+q: Write 0.1875 as a normalised 8-bit mantissa and 4-bit exponent (mantissa then exponent).
+= 0.1100000 1110
+= 01100000 1110
+tier: stretch
+x: 0.1875 = 0.0011 in binary = 0.11 × 2⁻², and −2 in 4-bit two's complement is 1110.
+i: Negative denary to floating point :: Write the positive number as a normalised mantissa first. Then make the mantissa negative using two's complement (flip the bits, add 1). The exponent stays the same.
+d: flow +2.5 :: 0.1010000 exp 2 | Flip bits :: 1.0101111 | Add 1 :: 1.0110000 | −2.5 :: exp 0010
+q: Write −2.5 as a normalised floating point number: give the 8-bit mantissa (two's complement).
+= 1.0110000
+= 10110000
+tier: exam
+x: +2.5 is 0.1010000 with exponent 2; flip 1.0101111; add 1 gives 1.0110000.
+q: Write −5.75 as an 8-bit mantissa (two's complement), exponent 0011.
+= 1.0100100
+= 10100100
+tier: exam
+x: +5.75 = 0.1011100; flip 1.0100011; add 1 = 1.0100100.
+q: Write −12 as a normalised 8-bit mantissa (two's complement). The exponent is 0100.
+= 1.0100000
+= 10100000
+tier: stretch
+x: 12 = 0.1100000 × 2⁴; flipping gives 1.0011111; adding 1 gives 1.0100000, which is −0.75 × 16 = −12.
 i: Mantissa vs exponent bits :: More mantissa bits give more precision. More exponent bits give a larger range.
 d: vs More mantissa bits | more precision || More exponent bits | larger range
 mc: Increasing the number of bits in the exponent (keeping the total the same) gives…
@@ -143,6 +466,54 @@ mc: Increasing the number of bits in the exponent (keeping the total the same) g
 - More precision and a larger range
 - No change
 
+i: Range and precision :: With an 8-bit mantissa and 4-bit exponent, the largest positive number is 0.1111111 × 2⁷ = 127. The smallest positive normalised number is 0.1 × 2⁻⁸ = 2⁻⁹. The most negative is −1 × 2⁷ = −128.
+d: grid Value ; How ; Result | Largest ; 0.1111111 × 2⁷ ; 127 | Smallest positive ; 0.1000000 × 2⁻⁸ ; 2⁻⁹ | Most negative ; 1.0000000 × 2⁷ ; −128
+q: What is the largest positive value of a normalised floating point number with an 8-bit mantissa and 4-bit exponent (both two's complement)?
+= 127
+tier: exam
+x: 0.1111111 is 127/128, and 127/128 × 2⁷ = 127.
+q: What is the largest exponent that a 5-bit two's complement exponent can hold?
+= 15
+tier: exam
+q: What is the most negative value of a normalised floating point number with an 8-bit mantissa and 4-bit exponent (both two's complement)?
+= -128
+tier: stretch
+x: Mantissa 1.0000000 is −1; exponent 0111 is 7; −1 × 2⁷ = −128.
+mc: A 12-bit floating point format uses 8 bits for the mantissa and 4 for the exponent. It changes to 9 and 3. What is the effect?
+* More precision but a smaller range
+- Larger range and more precision
+- Larger range but less precision
+- No change in either
+tier: exam
+i: Rounding errors :: Many denary fractions, such as 0.1, are recurring in binary and cannot be stored exactly, so floating point stores an approximation. Fractions made of powers of 2, such as 0.75 = 0.11₂, are exact.
+d: vs Exact | 0.75 = 0.11 binary | 0.375 = 0.011 binary || Approximate | 0.1 = 0.000110011... | recurring
+mc: Which of these can be stored exactly in binary floating point?
+* 0.375
+- 0.1
+- 0.2
+- 0.3
+tier: exam
+x: 0.375 = 0.011 in binary. The others are recurring in binary.
+mc: Why is it risky to test if two floating point values are exactly equal?
+* Rounding errors may make values that should be equal slightly different
+- Floating point numbers cannot be compared
+- Floating point values are always negative
+- Equal values use different exponents
+tier: stretch
+i: Floating point overflow and underflow :: Overflow: the number is too large, so the exponent needed does not fit in its bits. Underflow: a non-zero number is too close to zero for the smallest exponent, so it can only be stored as zero.
+d: scale Underflow | Smallest numbers | Normal range | Overflow @ near zero @ too large
+mc: A calculation gives a result smaller than the smallest positive number the format can store. This is…
+* Underflow
+- Overflow
+- Truncation
+- Normalisation
+q: Is a result too large for the exponent to hold overflow or underflow?
+= overflow
+tier: exam
+q: With a 4-bit two's complement exponent, which positive exponent value first causes overflow (denary)?
+= 8
+tier: stretch
+x: The exponent range is −8 to +7, so an exponent of 8 does not fit.
 i: Floating point addition :: To add or subtract: make the exponents the same (shift the smaller number's mantissa right, raising its exponent), add or subtract the mantissas, then normalise the result.
 d: flow Match exponents | Add the mantissas | Normalise
 mc: What must be done first when adding two floating point numbers?
@@ -156,6 +527,41 @@ mc: What is the final step after adding the mantissas?
 - Flip the bits
 - Add 1 to the exponent
 
+i: Worked addition :: To add 6 (0.1100000, exp 3) and 1 (0.1000000, exp 1): shift the smaller number's mantissa right 2 places and raise its exponent to 3. 0.0010000 + 0.1100000 = 0.1110000 with exponent 3, which is 7.
+d: flow 0.1100000 × 2³ | 1: 0.1000000 × 2¹ → 0.0010000 × 2³ | Add :: 0.1110000 | = 7
+q: Add 0.1100000 (exp 0011) and 0.1000000 (exp 0001). Give the resulting mantissa.
+= 0.1110000
+= 01110000
+tier: exam
+q: After adding, the result mantissa is 0.0111000 with exponent 0011. What is the exponent after normalising, in 4-bit binary?
+= 0010
+tier: exam
+x: One left shift gives 0.1110000, so the exponent goes down by 1.
+i: Subtraction and mantissa overflow :: Subtract mantissas after matching exponents, then normalise. If adding mantissas overflows past the sign bit (e.g. 0.1010000 + 0.0110000 = 1.0000000), shift the mantissa right 1 and add 1 to the exponent.
+d: flow 2.5 = 0.1010000 × 2² | 1.5 → 0.0110000 × 2² | Sum 1.0000000 :: sign flipped! | Shift right → 0.1000000 × 2³ = 4
+q: Add 2.5 (0.1010000, exp 0010) and 1.5 (0.1100000, exp 0001). What is the denary result?
+= 4
+tier: exam
+x: Align 1.5 to 0.0110000 exp 2. 0.1010000 + 0.0110000 = 1.0000000, which is wrong (negative), so shift right: 0.1000000 exp 3 = 4.
+q: Work out 6 − 2.5 by floating point subtraction: 0.1100000 (exp 0011) minus 0.1010000 (exp 0010). What is the result in denary?
+= 3.5
+tier: exam
+x: Align 2.5 to 0.0101000 exp 3; 0.1100000 − 0.0101000 = 0.0111000; normalise to 0.1110000 exp 2 = 0.875 × 4 = 3.5.
+w: Describe the steps to add two floating point numbers.
+marks: 3
++ Make the exponents the same by shifting the mantissa of the smaller number right {same exponent* | equal exponent* | match* | shift* right | align*}
++ Add the mantissas {add* | sum}
++ Normalise the result / adjust the exponent {normalis* | adjust* | shift* left}
+model: Shift the mantissa of the number with the smaller exponent right, increasing its exponent, until both exponents match. Add the mantissas. Normalise the result, adjusting the exponent.
+tier: exam
+i: Precision lost when adding :: When the exponents are matched, bits of the smaller number fall off the right-hand end of its mantissa and are lost. If the numbers are very different in size, the small one can vanish: 64 + 0.5 can give 64.
+d: flow 0.1000000 × 2⁷ :: 64 | 0.5 = 0.1000000 × 2⁰ | Shift right 7 places | 0.0000000 :: bit lost | Result = 64
+mc: A floating point format has an 8-bit mantissa and 4-bit exponent. Adding 64 (0.1000000, exp 7) and 0.5 (0.1000000, exp 0) gives 64. Why?
+* Shifting 0.5's mantissa right 7 places loses its only 1 bit
+- The exponent overflowed
+- 0.5 can't be stored in binary
+- The mantissa of 64 was not normalised
+tier: stretch
 i: Shifts :: A logical shift left moves bits left, filling with 0s: each place multiplies by 2. A logical shift right divides by 2 each place (integer division).
 d: grid Binary ; Denary | 00001101 ; 13 | shift left 1 → 00011010 ; 26 | shift right 1 → 00000110 ; 6
 q: Shift 00010110 two places to the left. Give the 8-bit result.
@@ -166,6 +572,55 @@ mc: A logical shift right by 1 place has what effect on an unsigned number?
 - Makes it negative
 - Has no effect
 
+q: Shift 00101101 three places to the left (logical). Give the 8-bit result.
+= 01101000
+tier: exam
+x: The top three bits (001) fall off the end; zeros fill the right.
+q: Shift 00110100 two places to the right (logical). Give the 8-bit result.
+= 00001101
+x: 52 ÷ 4 = 13.
+q: Shift 01101101 three places to the right (logical). Give the 8-bit result.
+= 00001101
+tier: stretch
+x: 109 ÷ 8 = 13 remainder 5: right shifts discard the remainder.
+i: Arithmetic shifts :: An arithmetic shift keeps the sign bit. In two's complement, shifting right copies the sign bit into the empty space (dividing by 2 each place); shifting left multiplies by 2. A logical right shift would make a negative positive.
+d: vs Logical right | 11110100 → 01111010 | −12 becomes 122 || Arithmetic right | 11110100 → 11111010 | −12 becomes −6
+q: Arithmetic shift 11110100 (−12) right by 2 places. Give the 8-bit result.
+= 11111101
+tier: exam
+x: The sign bit 1 is copied in on the left twice; 11111101 = −3.
+q: A logical shift right by 1 place is applied to the two's complement number 11110100. What denary value results?
+= 122
+tier: exam
+x: 01111010 = 122, so logical shifts are wrong for negative numbers.
+q: Arithmetic shift 10000100 (−124) right by 1 place. What denary value results?
+= -62
+tier: exam
+q: Arithmetic shift 11111101 (−3) right by 1 place. What denary value results?
+= -2
+tier: stretch
+x: 11111110 = −2: arithmetic right shifts round towards −∞, so −1.5 becomes −2.
+i: Shifts and overflow :: A left shift multiplies by 2 only while no 1 is shifted off the end. In unsigned numbers a lost 1 gives a wrong answer; in two's complement a change of sign bit also shows overflow.
+d: flow 10000001 :: 129 | Shift left 1 | 00000010 :: 2, not 258 | The leading 1 is lost
+q: Shift 10000001 one place left (logical, 8 bits). Give the 8-bit result.
+= 00000010
+tier: exam
+mc: Why is the logical shift left of 11000000 by 1 place not × 2 as an unsigned 8-bit number?
+* A 1 is shifted off the top, so the answer is too big to store
+- Shifts only work on positive numbers
+- The sign bit is copied
+- 0s are added at the left
+tier: exam
+i: Multiplying and dividing with shifts :: A left shift of n places multiplies by 2ⁿ; a right shift of n places divides by 2ⁿ (integer part). Shifts are quicker than multiplying. Other multiples combine shifts: ×12 = (×8) + (×4).
+d: eq x × 12 = (x ≪ 3) + (x ≪ 2) | x ≪ 3 :: x × 8 | x ≪ 2 :: x × 4
+q: By how many places must a number be shifted left to multiply it by 8?
+= 3
+q: By how many places must a number be shifted right to divide it by 16?
+= 4
+q: 00000101 (5) is shifted left 3 places and, separately, left 2 places and the results are added. What is the denary sum?
+= 60
+tier: stretch
+x: 5 × 8 + 5 × 4 = 60, which is 5 × 12.
 i: Masks :: Masks combine a value with a pattern. AND clears bits where the mask has 0 (and checks the 1s). OR sets bits to 1 where the mask has 1. XOR flips bits where the mask has 1.
 d: grid Value ; Mask ; Result | 11001010 AND ; 00001111 ; 00001010 | 11001010 OR ; 00000001 ; 11001011 | 11001010 XOR ; 00001111 ; 11000101
 mc: Which bitwise operation would you use to set the last bit of a byte to 1 without changing the other bits?
@@ -180,11 +635,88 @@ q: What is 10110110 XOR 11111111?
 = 01001001
 = 1001001
 
+i: Mask operations :: Clear bits with AND (0 on the bits to clear). Set bits with OR (1 on the bits to set). Toggle bits with XOR (1 on the bits to flip). Test a bit with AND: non-zero means it is 1.
+d: grid Goal ; Operation ; Mask | Clear bits ; AND ; 0 on bits to clear | Set bits ; OR ; 1 on bits to set | Toggle bits ; XOR ; 1 on bits to flip | Test a bit ; AND ; 1 on bit tested
+q: Clear the two lowest bits of 10110110 using AND. Give the 8-bit result.
+= 10110100
+x: AND with 11111100.
+q: Apply XOR with 00001111 to 10110110. Give the 8-bit result.
+= 10111001
+tier: exam
+x: XOR flips the low four bits only.
+q: What is 10110110 AND 00000100? Give 8 bits.
+= 00000100
+tier: exam
+x: A non-zero result shows bit 2 is 1.
+mc: Which mask and operation tests whether bit 3 of a byte is 1?
+* AND with 00001000
+- OR with 00001000
+- XOR with 00001000
+- AND with 11110111
+tier: exam
+mc: Which operation shows whether a byte holds an odd number?
+* AND with 00000001: a non-zero result means odd
+- OR with 00000001
+- Shift right 1 and check for 0
+- XOR with 11111111
+tier: stretch
+i: XOR and encryption :: XORing with the same key twice restores the original: (A XOR K) XOR K = A. This is used in simple encryption: the same key and the same operation encrypts and decrypts.
+d: flow Plain 01100001 | XOR key 10110010 | Cipher 11010011 | XOR key again | Plain 01100001
+q: Encrypt 01100001 by XORing it with the key 10110010. Give the 8-bit result.
+= 11010011
+tier: exam
+q: Decrypt 11010011 by XORing it with the key 10110010. Give the 8-bit result.
+= 01100001
+tier: exam
+i: Changing letter case :: ASCII upper and lower case differ by 32, which is bit 5. Set bit 5 (OR 00100000) to make lower case; clear it (AND 11011111) to make upper case.
+d: grid Letter ; Code | A ; 01000001 | a ; 01100001 | OR 00100000 ; A → a | AND 11011111 ; a → A
+q: Apply AND 11011111 to the ASCII code 01100001 ('a'). Give the 8-bit result.
+= 01000001
+tier: exam
+x: That is the code for 'A'.
+q: Apply OR 00100000 to the ASCII code 01000010 ('B'). Give the 8-bit result.
+= 01100010
+tier: exam
+x: That is 'b'.
+i: Extracting a nibble :: To get the high nibble of a byte, AND with 11110000 then shift right 4 places. To get the low nibble, just AND with 00001111.
+d: flow 10110110 | AND 11110000 :: 10110000 | Shift right 4 :: 00001011 | = 11
+q: Extract the high nibble of 10110110 using a mask and a shift. What is its denary value?
+= 11
+tier: exam
+mc: Which mask isolates the lower four bits of a byte?
+* AND with 00001111
+- OR with 00001111
+- AND with 11110000
+- XOR with 11110000
 i: ASCII :: A character set maps each character to a binary code. ASCII uses 7 bits, so 128 characters (extended ASCII: 8 bits, 256) — enough for English letters, digits and symbols.
 d: grid Character ; ASCII code | A ; 65 | B ; 66 | a ; 97 | 0 ; 48
 q: How many characters can standard 7-bit ASCII represent?
 = 128
 
+q: How many different characters can extended ASCII represent?
+= 256
+i: ASCII code order :: Codes run in order: 'A' 65 to 'Z' 90; 'a' 97 to 'z' 122; '0' 48 to '9' 57. A lower case code is 32 more than its capital. The character '5' has code 53, not 5.
+d: grid Character ; Code | '0' ; 48 | 'A' ; 65 | 'Z' ; 90 | 'a' ; 97
+q: Given 'A' is 65, what is the ASCII code of 'E'?
+= 69
+q: Given 'a' is 97, what is the ASCII code of 'k'?
+= 107
+tier: exam
+q: Given '0' is 48, what is the ASCII code of '7'?
+= 55
+tier: exam
+q: What is the 8-bit binary ASCII code of the character '5'?
+= 00110101
+tier: stretch
+x: '5' is code 53 = 00110101, not 00000101.
+i: Size of text :: The size of text is the number of characters × the bits per character. ASCII uses 7 (or 8 in extended ASCII); UTF-32 uses 32 bits (4 bytes).
+d: eq size = characters × bits per character | characters :: how many | bits per character :: 7, 8 or 32
+q: How many bits are needed to store a 1000-character message in 7-bit ASCII?
+= 7000
+q: How many bytes does a 2500-character text need in UTF-32?
+= 10000
+tier: exam
+x: 2500 × 4 bytes.
 i: Unicode :: Unicode uses up to 32 bits (UTF-8, UTF-16), covering over a million characters: all languages and emoji. Its first 128 codes match ASCII. Drawback: text can take more storage.
 d: vs ASCII | 7 bits | 128 characters | English only || Unicode | up to 32 bits | over a million | every language
 mc: Why was Unicode introduced?
@@ -192,6 +724,30 @@ mc: Why was Unicode introduced?
 - ASCII used too much memory
 - ASCII couldn't store numbers
 - Unicode is faster to process
+
+i: Unicode encodings :: Unicode has several encodings. UTF-8 uses 1 to 4 bytes per character (1 byte for ASCII characters), UTF-16 uses 2 or 4 bytes, and UTF-32 always 4 bytes.
+d: grid Encoding ; Bytes per character | UTF-8 ; 1 to 4 | UTF-16 ; 2 or 4 | UTF-32 ; 4
+q: How many bytes does UTF-8 use for an English letter?
+= 1
+tier: exam
+mc: Why might UTF-32 text need much more storage than ASCII text?
+* Every character takes 4 bytes instead of 1
+- Unicode has no codes for English letters
+- UTF-32 stores each word as a record
+- ASCII uses 16 bits per character
+tier: exam
+i: Unicode code points :: Each Unicode character has a code point, written U+ followed by hex digits. U+0041 is 'A' and U+0061 is 'a': the same as their ASCII codes. Emoji have higher code points.
+d: grid Code point ; Character | U+0041 ; A | U+0061 ; a | U+00E9 ; é | U+1F600 ; emoji
+q: Which character has the Unicode code point U+0061?
+= a
+tier: exam
+x: 61 in hex is 97, the ASCII code of 'a'.
+w: Give one advantage and one disadvantage of Unicode compared with ASCII.
+marks: 2
++ Advantage: represents many more characters / all languages / emoji {more characters | languages | emoji | all | symbols | international}
++ Disadvantage: needs more storage / bits per character {storage | memory | larger | more bits | bigger file | space}
+model: Advantage: Unicode can represent characters from all languages and symbols such as emoji. Disadvantage: characters can need more bits, so files are larger.
+tier: exam
 
 == 1.4.2 Data structures
 >> Arrays, records, lists, tuples, linked lists, graphs, stacks, queues, trees, BSTs, hash tables
