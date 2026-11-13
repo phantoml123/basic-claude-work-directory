@@ -1,0 +1,25 @@
+=== STACK-UP CHECK ===
+pen tip sticks out below sleeve: 7.94 mm (from nose cone 13.5 deg, tip 2.3 mm, seat hole 6.4 mm)
+spring length installed: 25.00 mm (free 28.0, preload 3.0)  -> OK
+spring rate k = 0.190 N/mm, solid height 8.5 mm, rest force 0.57 N
+spring OD 6.5 < bore 8.7 mm: True;  spring ID 5.5 > boss 4.4 mm: True
+max pen retraction before spring is solid: 16.5 mm; pen tip hangs 7.0 mm below nozzle tip
+sleeve height 179 mm, top reaches 180 mm above nozzle tip (lid clears at ~99 mm -> remove lid)
+
+=== WRITING FORCE WINDOW (ballpoint on paper: ~0.4-1.2 N good, >3 N risks tearing - assumed) ===
+pen touches paper at nozzle gap 7.0 mm; force jumps to 0.57 N (preload), then +0.19 N per mm of travel
+good-force window (<= 1.2 N): gap 7.0 down to 3.7 mm  (= 3.3 mm of Z tolerance)
+RECOMMENDED pen-down nozzle gap: 5.4 mm (force 0.89 N); pen-up gap: 10.0 mm
+paper-tear zone starts at gap -5.7 mm; bed unevenness +-0.3 mm changes force by only +-0.06 N
+
+=== HOMING (nozzle touches bed; pen hangs below nozzle) ===
+by the time the nozzle touches the bed the pen has retracted 7.0 mm of 16.5 mm available (margin 9.5 mm) -> no bottoming out
+pen pushes on the bed with 1.90 N at nozzle contact; spring length 18.0 mm vs solid 8.5 mm
+  Mechanically survivable, but the K1's Z-home sensing may react to this extra force -> still home WITHOUT the pen the first time.
+
+=== BUMP TEST (tape/page edge) ===
+speed  30 mm/s over a 0.3 mm step: peak force 1.36 N, pen off the paper for ~0 ms (~0.00 mm of skipped line)
+speed  60 mm/s over a 0.3 mm step: peak force 1.48 N, pen off the paper for ~0 ms (~0.00 mm of skipped line)
+speed 100 mm/s over a 0.3 mm step: peak force 1.84 N, pen off the paper for ~1 ms (~0.07 mm of skipped line)
+speed 150 mm/s over a 0.3 mm step: peak force 2.28 N, pen off the paper for ~3 ms (~0.39 mm of skipped line)
+  (assumes: pen mass 6 g, 50 N/mm paper contact stiffness; rough numbers, but shows speed vs skipping)

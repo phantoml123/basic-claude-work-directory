@@ -1,6 +1,13 @@
 # K1/K1C spring-loaded pen holder (fitted to Creality's K1 CAD)
 
-Files: `pen_holder_body.stl`, `pen_holder_cap.stl`, `make_pen_mount.py` (parametric), `render_closeup.png`, `render_full.png`.
+Files: `pen_holder_body.stl`, `pen_holder_cap.stl`, `params.py` (all sizes), `make_pen_mount.py` (builds STLs), `simulate_pen.py` (+ `sim_results.png`, `sim_report.txt`), `render_closeup.png`.
+
+## Printing (no supports)
+Print both parts exactly as oriented in the STL (body upright, cap flange-down). Overhangs are limited to 45 deg: plate has 45 deg gussets,
+screw/pin holes are teardrops, seat is a 45 deg cone (leftover overhang: ~2.6 mm2 total). Use a 5-8 mm brim (179 mm tall), PETG/PLA, 0.2 mm, 4 walls.
+
+## Simulation
+`python3 simulate_pen.py` checks the stack-up, force vs Z height, homing and a bump test. Edit pen/spring numbers in `params.py` (measure yours).
 
 ## How it mounts
 Dimensions come from Creality's K1 assembly STEP (nozzle axis, cover wall at x=+-23.96 mm, stock M3 side screw at
