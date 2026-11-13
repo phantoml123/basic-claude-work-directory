@@ -523,3 +523,334 @@ def payload(root):
     sphere("window", 0.022, (0.07, 0, z + 0.068), mat="glow_bits", scale=(1.3, 1, 0.6), segments=10, parent=root)
     for k in range(3):
         sphere(f"rivet{k}", 0.006, (-0.04 + k * 0.03, 0.07, z), mat="metal", segments=6, parent=root)
+
+
+@building
+def transmitter(root, t):
+    """Beams power to other worlds: a big phased-array dish tilted to the sky with a glowing emitter, power conditioners, cables."""
+    detailed_rect_pad(2, 1, parent=root)
+    zb = 0.07
+    r = (0.3, 0.36, 0.42)[t - 1]
+    cx, cy = -0.35, 0.0
+    tilt = R(32)
+    n = (0.0, -math.sin(tilt), math.cos(tilt))
+    zc = zb + 0.3
+    cyl("ped_base", 0.17, 0.06, (cx, cy, zb + 0.03), mat="dark", bevel=0.012, parent=root)
+    cyl("ped", 0.1, 0.2, (cx, cy, zb + 0.13), mat="hull", bevel=0.03, parent=root)
+    torus("ped_ring", 0.102, 0.01, (cx, cy, zb + 0.1), mat="orange", parent=root)
+    for sx in (-1, 1):  # yoke arms
+        box(f"yoke{sx}", (0.03, 0.06, 0.16), (cx + sx * r * 0.55, cy, zb + 0.28), mat="hull_warm", bevel=0.012, parent=root)
+    box("yoke_bar", (r * 1.3, 0.05, 0.04), (cx, cy, zb + 0.22), mat="hull_warm", bevel=0.012, parent=root)
+    c = (cx, cy, zc + 0.04)
+    dish("array", r, 0.07, c, mat="hull", rot=(tilt, 0, 0), parent=root)
+    for k, f in enumerate((0.3, 0.55, 0.8)):
+        torus(f"array_ring{k}", r * f, 0.006, (c[0], c[1] - n[1] * -0.0 + 0.0, c[2] + 0.012 + 0.03 * f), mat="glow_sparks", rot=(tilt, 0, 0), parent=root)
+    # emitter on a boom
+    L = 0.26 + 0.03 * t
+    tip = (c[0], c[1] + n[1] * L, c[2] + n[2] * L)
+    for k in range(3):
+        a = R(120 * k + 90)
+        # rim points in the dish plane (u along x, v tilted)
+        ux, uy, uz = math.cos(a) * r * 0.85, math.sin(a) * r * 0.85 * math.cos(tilt), math.sin(a) * r * 0.85 * math.sin(tilt)
+        pipe(f"boom{k}", (c[0] + ux, c[1] + uy, c[2] + uz + 0.02), tip, r=0.007, mat="metal", parent=root)
+    sphere("emitter", 0.04, tip, mat="glow_sparks", segments=16, parent=root)
+    torus("emitter_ring", 0.05, 0.008, tip, mat="hull", rot=(tilt, 0, 0), parent=root)
+    cyl("emitter_cap", 0.015, 0.03, (tip[0], tip[1] + n[1] * 0.045, tip[2] + n[2] * 0.045), mat="dark", bevel=0.004, verts=10, rot=(tilt, 0, 0), parent=root)
+    # power conditioners
+    for i in range(t + 1):
+        x = 0.1 + i * 0.28
+        box(f"cond{i}", (0.22, 0.2, 0.16 + 0.03 * (i % 2)), (x, 0.12, zb + 0.09), mat="hull_warm", bevel=0.035, parent=root)
+        vent(f"cond_vent{i}", (x, 0.12 - 0.101, zb + 0.07), w=0.14, h=0.05, facing="-y", parent=root)
+        box(f"cond_stripe{i}", (0.222, 0.2, 0.02), (x, 0.12, zb + 0.14), mat="sparks", bevel=0.004, parent=root)
+        lamp(f"cond_lamp{i}", (x + 0.06, 0.02, zb + 0.15), mat="glow_sparks", r=0.011, parent=root)
+        cable(f"cond_cable{i}_", (x - 0.11, 0.12, zb + 0.1), (cx + 0.12, cy + 0.05 * (i - 1), zb + 0.1), sag=0.0, segments=2, r=0.01, parent=root)
+        cyl(f"cond_coil{i}", 0.04, 0.05, (x, 0.12, zb + 0.2), mat="dark", bevel=0.006, verts=12, parent=root)
+        torus(f"cond_coil_ring{i}", 0.042, 0.007, (x, 0.12, zb + 0.2), mat="glow_sparks", parent=root)
+    label("tx_label", "TX", (0.55, -0.4, zb + 0.015), size=0.06, rot=(0, 0, 0), parent=root)
+    hazard("tx_haz", 0.1, 0.9, -0.42, zb + 0.005, n=8, h=0.01, d=0.03, parent=root) if False else None
+
+
+@building
+def receiver(root, t):
+    """Rectenna that catches beamed power: a slanted grid of antenna rods on a frame, a collector box, cyan lights."""
+    detailed_rect_pad(2, 1, parent=root)
+    zb = 0.07
+    cols, rows = {1: (7, 3), 2: (9, 4), 3: (11, 5)}[t]
+    phi = R(22)
+    u = (math.cos(phi), 0, -math.sin(phi))
+    nrm = (math.sin(phi), 0, math.cos(phi))
+    cx, cy, cz = -0.2, 0.02, zb + 0.3
+    W, D = cols * 0.1 + 0.08, rows * 0.1 + 0.1
+    box("frame", (W, D, 0.035), (cx, cy, cz), mat="hull", bevel=0.014, rot=(0, phi, 0), parent=root)
+    box("mesh", (W - 0.05, D - 0.05, 0.02), (cx + nrm[0] * 0.012, cy, cz + nrm[2] * 0.012), mat="dark", bevel=0.004, rot=(0, phi, 0), parent=root)
+    for sy in (-1, 1):
+        box(f"edge_glow{sy}", (W - 0.02, 0.012, 0.01), (cx + nrm[0] * 0.02, cy + sy * (D / 2 - 0.01), cz + nrm[2] * 0.02), mat="glow_bits", bevel=0.003, rot=(0, phi, 0), parent=root)
+    for i in range(cols):
+        for j in range(rows):
+            a = (i - (cols - 1) / 2) * 0.1
+            b = (j - (rows - 1) / 2) * 0.1
+            bx, by, bz = cx + u[0] * a + nrm[0] * 0.02, cy + b, cz + u[2] * a + nrm[2] * 0.02
+            h = 0.09
+            tx_, tz_ = bx + nrm[0] * h, bz + nrm[2] * h
+            pipe(f"rod{i}_{j}", (bx, by, bz), (tx_, by, tz_), r=0.006, mat="metal", parent=root)
+            box(f"dipole{i}_{j}", (0.004, 0.06, 0.008), (tx_, by, tz_), mat="bits" if (i + j) % 2 else "hull", bevel=0.001, rot=(0, phi, 0), parent=root)
+            sphere(f"dtip{i}_{j}", 0.007, (tx_, by, tz_ + 0.004), mat="glow_bits", segments=6, parent=root) if (i + j) % 3 == 0 else None
+    # support legs
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            px, py = cx + u[0] * sx * (W / 2 - 0.05), cy + sy * (D / 2 - 0.05)
+            pz = cz + u[2] * sx * (W / 2 - 0.05)
+            pipe(f"leg{sx}{sy}", (px, py, pz - 0.015), (px + 0.0, py + sy * 0.03, zb + 0.01), r=0.014, mat="metal", parent=root)
+            cyl(f"foot{sx}{sy}", 0.03, 0.015, (px, py + sy * 0.03, zb + 0.01), mat="dark", bevel=0.004, verts=10, parent=root)
+    # collector box
+    bx = 0.62
+    box("collector", (0.34, 0.3, 0.2), (bx, 0.0, zb + 0.1), mat="hull_warm", bevel=0.045, parent=root)
+    box("collector_band", (0.342, 0.302, 0.03), (bx, 0.0, zb + 0.12), mat="bits", bevel=0.006, parent=root)
+    vent("col_vent", (bx, -0.151, zb + 0.07), w=0.14, h=0.06, facing="-y", parent=root)
+    window_strip("col_win", 0.18, (bx, -0.153, zb + 0.16), height=0.03, mat="glow_bits", parent=root)
+    cyl("col_dome", 0.08, 0.05, (bx - 0.05, 0.0, zb + 0.225), mat="hull", bevel=0.015, parent=root)
+    dome("col_dome_top", 0.08, (bx - 0.05, 0.0, zb + 0.25), mat="glass", height=0.7, parent=root)
+    lamp("col_lamp", (bx + 0.1, 0.0, zb + 0.22), mat="glow_bits", r=0.014, parent=root)
+    cable("col_cable", (cx + u[0] * (W / 2) + 0.0, cy, cz + u[2] * W / 2 - 0.02), (bx - 0.17, 0.05, zb + 0.1), sag=0.04, r=0.012, parent=root)
+    for k in range(t):
+        cyl(f"col_cap{k}", 0.04, 0.12, (0.5 + k * 0.1, 0.24, zb + 0.06 + 0.01), mat="hull", bevel=0.015, verts=14, parent=root)
+        torus(f"col_cap_ring{k}", 0.042, 0.008, (0.5 + k * 0.1, 0.24, zb + 0.1), mat="glow_bits", parent=root)
+
+
+@building
+def radiator(root, t):
+    """Radiator fins that shed heat (Mercury): a row of tall thin white panels with coolant pipes along the bottom."""
+    detailed_rect_pad(2, 1, parent=root)
+    zb = 0.07
+    n = {1: 6, 2: 9, 3: 12}[t]
+    h = {1: 0.42, 2: 0.52, 3: 0.64}[t]
+    span = 1.62
+    box("trough", (span + 0.1, 0.22, 0.07), (0, 0, zb + 0.035), mat="hull_warm", bevel=0.025, parent=root)
+    box("trough_glow", (span, 0.012, 0.02), (0, -0.113, zb + 0.04), mat="hot", bevel=0.004, parent=root)
+    box("trough_glow_b", (span, 0.012, 0.02), (0, 0.113, zb + 0.04), mat="hot", bevel=0.004, parent=root)
+    for i in range(n):
+        x = -span / 2 + 0.05 + i * (span - 0.1) / (n - 1)
+        hh = h * (0.9 + 0.1 * (i % 2))
+        box(f"fin{i}", (0.03, 0.6, hh), (x, 0, zb + 0.07 + hh / 2), mat="hull", bevel=0.012, parent=root)
+        box(f"fin_core{i}", (0.034, 0.5, 0.012), (x, 0, zb + 0.07 + hh * 0.35), mat="panel", bevel=0.002, parent=root)
+        box(f"fin_core2{i}", (0.034, 0.5, 0.012), (x, 0, zb + 0.07 + hh * 0.65), mat="panel", bevel=0.002, parent=root)
+        box(f"fin_glow{i}", (0.034, 0.44, 0.022), (x, 0, zb + 0.09), mat="hot", bevel=0.004, parent=root)
+        box(f"fin_cap{i}", (0.04, 0.62, 0.02), (x, 0, zb + 0.07 + hh), mat="orange" if i % 3 == 0 else "panel", bevel=0.008, parent=root)
+    for k, y in enumerate((-0.2, 0.2)):
+        pipe(f"cool{k}", (-span / 2 - 0.02, y, zb + 0.12), (span / 2 + 0.02, y, zb + 0.12), r=0.018, mat="orange" if k else "metal", parent=root)
+        for j in range(5 + t):
+            torus(f"cool_ring{k}{j}", 0.02, 0.005, (-span / 2 + 0.1 + j * span / (5 + t), y, zb + 0.12), mat="dark", rot=(0, R(90), 0), parent=root)
+    # pumps and manifolds at each end
+    for sx in (-1, 1):
+        cyl(f"pump{sx}", 0.07, 0.12, (sx * 0.88, 0.0, zb + 0.13), mat="hull", bevel=0.025, parent=root)
+        torus(f"pump_band{sx}", 0.072, 0.01, (sx * 0.88, 0.0, zb + 0.13), mat="orange", parent=root)
+        lamp(f"pump_lamp{sx}", (sx * 0.88, 0.0, zb + 0.2), mat="glow_sparks", r=0.014, parent=root)
+        for k, y in enumerate((-0.2, 0.2)):
+            pipe(f"pump_pipe{sx}{k}", (sx * 0.88, y * 0.4, zb + 0.12), (sx * 0.81, y, zb + 0.12), r=0.014, mat="metal", parent=root)
+    label("rad_label", "RADIATOR", (0.0, -0.462, zb + 0.015), size=0.045, rot=(0, 0, 0), parent=root)
+
+
+@building
+def observatory(root, t):
+    """Telescope that finds resource sites: white dome with an opening slit (on a spin_ pivot), telescope poking
+    out, side lab block, small antenna array, violet lights."""
+    detailed_rect_pad(2, 2, parent=root)
+    zb = 0.07
+    cx, cy = -0.22, 0.2
+    r = (0.38, 0.43, 0.48)[t - 1]
+    dh = 0.2
+    cyl("drum_base", r + 0.04, 0.05, (cx, cy, zb + 0.025), mat="dark", bevel=0.012, parent=root)
+    cyl("drum", r + 0.01, dh, (cx, cy, zb + dh / 2), mat="hull_warm", bevel=0.04, parent=root)
+    torus("drum_ring", r + 0.012, 0.014, (cx, cy, zb + dh * 0.55), mat="proofs", parent=root)
+    for i in range(10):
+        a = R(36 * i)
+        window_strip(f"drum_win{i}", 0.07, (cx + math.cos(a) * (r + 0.012), cy + math.sin(a) * (r + 0.012), zb + dh * 0.3), rot=(0, 0, a + R(90)), height=0.03, mat="glow_proofs", parent=root) if i % 3 == 0 else None
+    rivets("drum_riv", (cx, cy), r + 0.012, zb + dh * 0.8, n=24, parent=root)
+    zd = zb + dh
+    sp = empty("spin_dome", (cx, cy, zd), parent=root)
+    dome("dome", r, (cx, cy, zd), mat="hull", height=0.9, parent=sp)
+    torus("dome_rim", r * 0.99, 0.012, (cx, cy, zd + 0.005), mat="panel", parent=sp)
+    # opening slit facing +x at rest
+    for k in range(14):
+        th = R(5 + k * 6)
+        px, pz = math.cos(th) * (r + 0.004), math.sin(th) * (r + 0.004) * 0.9
+        box(f"slit{k}", (0.016, 0.1 + 0.0, 0.07), (cx + px, cy, zd + pz), mat="dark", bevel=0.003, rot=(0, -th, 0), parent=sp)
+        box(f"slit_edge{k}", (0.02, 0.014, 0.05), (cx + px, cy - 0.055, zd + pz), mat="proofs", bevel=0.002, rot=(0, -th, 0), parent=sp)
+        box(f"slit_edge_b{k}", (0.02, 0.014, 0.05), (cx + px, cy + 0.055, zd + pz), mat="proofs", bevel=0.002, rot=(0, -th, 0), parent=sp)
+    for k in range(4):
+        a = R(90 * k + 180)
+        if k == 0:
+            continue
+        seam(f"dome_seam{k}", (0.005, 0.005, r * 0.8), (cx + math.cos(a) * r * 0.86, cy + math.sin(a) * r * 0.86, zd + r * 0.4), rot=(0, 0, a), parent=sp)
+    # telescope barrel poking out of the slit
+    th = R(48)
+    base = (cx - 0.1, cy, zd + 0.1)
+    L = r * 1.0 + 0.1
+    tip = (base[0] + math.cos(th) * L, cy, base[2] + math.sin(th) * L)
+    pipe("scope", base, tip, r=0.04, mat="hull_warm", parent=sp)
+    pipe("scope_inner", base, tip, r=0.043, mat="proofs", parent=sp) if False else None
+    for f in (0.35, 0.8):
+        p = (base[0] + (tip[0] - base[0]) * f, cy, base[2] + (tip[2] - base[2]) * f)
+        torus(f"scope_ring{int(f * 10)}", 0.043, 0.008, p, mat="proofs", rot=(0, R(90) - th, 0), parent=sp)
+    pipe("scope_hood", (tip[0], cy, tip[2]), (tip[0] + math.cos(th) * 0.05, cy, tip[2] + math.sin(th) * 0.05), r=0.05, mat="hull", parent=sp)
+    sphere("scope_lens", 0.036, (tip[0] + math.cos(th) * 0.04, cy, tip[2] + math.sin(th) * 0.04), mat="glow_proofs", scale=(1, 1, 1), segments=12, parent=sp)
+    pipe("scope_mount", (base[0] - 0.02, cy, zd), (base[0] + 0.02, cy, base[2]), r=0.03, mat="metal", parent=sp)
+    # side lab block(s)
+    lx, ly = 0.45, -0.4
+    box("lab", (0.5, 0.34, 0.2), (lx, ly, zb + 0.1), mat="hull_warm", bevel=0.055, parent=root)
+    for k in range(3):
+        window_strip(f"lab_win{k}", 0.1, (lx - 0.15 + k * 0.15, ly - 0.172, zb + 0.12), height=0.06, mat="glow_proofs", parent=root)
+    seam("lab_seam", (0.006, 0.34, 0.14), (lx + 0.12, ly, zb + 0.1), parent=root)
+    box("lab_stripe", (0.502, 0.342, 0.025), (lx, ly, zb + 0.05), mat="proofs", bevel=0.005, parent=root)
+    vent("lab_vent", (lx + 0.26, ly, zb + 0.1), w=0.12, h=0.05, facing="x", parent=root)
+    box("lab_door", (0.07, 0.015, 0.12), (lx + 0.18, ly - 0.175, zb + 0.07), mat="panel", bevel=0.01, parent=root)
+    pipe("lab_tunnel", (lx - 0.25, ly + 0.1, zb + 0.12), (cx + r * 0.7, cy - r * 0.7, zb + 0.12), r=0.05, mat="panel", parent=root)
+    label("obs_label", "OBSERVATORY", (lx, ly - 0.176, zb + 0.18), size=0.035, parent=root)
+    rocks("obs_rocks", [(0.8, 0.5, 0.025), (-0.8, -0.6, 0.02)], parent=root)
+    # antenna array
+    na = (2, 3, 4)[t - 1]
+    for i in range(na):
+        ax_, ay_ = 0.35 + (i % 2) * 0.28, 0.3 + (i // 2) * 0.28 if na > 2 else 0.3 + i * 0.3
+        if na > 2:
+            ax_, ay_ = 0.38 + (i % 2) * 0.3, 0.15 + (i // 2) * 0.32
+        cyl(f"ant_base{i}", 0.04, 0.03, (ax_, ay_, zb + 0.015), mat="dark", bevel=0.006, verts=12, parent=root)
+        cyl(f"ant_pole{i}", 0.012, 0.18, (ax_, ay_, zb + 0.1), mat="metal", bevel=0.002, verts=8, parent=root)
+        dish(f"ant_dish{i}", 0.07, 0.03, (ax_, ay_, zb + 0.22), mat="hull", rot=(R(-30), R(20 * i), 0), parent=root)
+        lamp(f"ant_lamp{i}", (ax_, ay_, zb + 0.29), mat="glow_proofs", r=0.01, parent=root)
+    if t >= 2:
+        cyl("dome2_drum", 0.12, 0.1, (0.65, 0.65, zb + 0.05), mat="hull_warm", bevel=0.02, parent=root)
+        dome("dome2", 0.12, (0.65, 0.65, zb + 0.1), mat="hull", height=0.8, parent=root)
+        box("dome2_slit", (0.03, 0.04, 0.1), (0.65 + 0.115, 0.65, zb + 0.17), mat="dark", bevel=0.004, parent=root)
+        torus("dome2_ring", 0.123, 0.008, (0.65, 0.65, zb + 0.08), mat="glow_proofs", parent=root)
+    if t >= 3:
+        box("lab2", (0.34, 0.28, 0.16), (-0.7, -0.5, zb + 0.08), mat="hull_warm", bevel=0.05, parent=root)
+        window_strip("lab2_win", 0.2, (-0.7, -0.644, zb + 0.1), height=0.05, mat="glow_proofs", parent=root)
+        cyl("tank", 0.07, 0.16, (-0.7, -0.15, zb + 0.08), mat="hull", bevel=0.025, parent=root)
+        torus("tank_ring", 0.072, 0.01, (-0.7, -0.15, zb + 0.1), mat="proofs", parent=root)
+        pipe("tank_pipe", (-0.7, -0.22, zb + 0.1), (-0.7, -0.36, zb + 0.1), r=0.012, mat="metal", parent=root)
+        for k in range(3):
+            lamp(f"lab2_lamp{k}", (-0.82 + k * 0.12, -0.64, zb + 0.18), mat="glow_proofs", r=0.01, parent=root)
+
+
+@building
+def fusion(root, t):
+    """Helium-3 fusion reactor (tokamak): a big torus with a glowing pink-orange plasma ring visible between the
+    magnet coils, coolant towers, He-3 tanks, gold lights."""
+    detailed_rect_pad(2, 2, parent=root)
+    zb = 0.07
+    R0 = (0.46, 0.5, 0.52)[t - 1]
+    zc = zb + 0.3
+    cx, cy = 0.0, 0.05
+    # support: leg ring and base
+    cyl("base_drum", 0.38, 0.1, (cx, cy, zb + 0.05), mat="hull_warm", bevel=0.03, parent=root)
+    cyl("base_plate", 0.42, 0.04, (cx, cy, zb + 0.02), mat="dark", bevel=0.01, parent=root)
+    for i in range(8):
+        a = R(45 * i + 22)
+        pipe(f"leg{i}", (cx + math.cos(a) * 0.3, cy + math.sin(a) * 0.3, zb + 0.1), (cx + math.cos(a) * R0, cy + math.sin(a) * R0, zc - 0.05), r=0.02, mat="metal", parent=root)
+    torus("plasma", R0, 0.1, (cx, cy, zc), mat="plasma", parent=root)
+    torus("plasma_core", R0, 0.05, (cx, cy, zc), mat="glow_sparks", parent=root)
+    # inner and outer shell rings (the vessel walls), thin so the plasma shows
+    torus("vessel_in", R0 - 0.115, 0.022, (cx, cy, zc), mat="hull", parent=root)
+    torus("vessel_out", R0 + 0.115, 0.022, (cx, cy, zc), mat="hull", parent=root)
+    torus("vessel_top", R0, 0.022, (cx, cy, zc + 0.125), mat="hull", parent=root)
+    torus("vessel_bot", R0, 0.022, (cx, cy, zc - 0.125), mat="hull", parent=root)
+    nc = {1: 8, 2: 12, 3: 16}[t]
+    for i in range(nc):
+        a = 2 * math.pi * i / nc
+        px, py = cx + math.cos(a) * R0, cy + math.sin(a) * R0
+        torus(f"coil{i}", 0.17, 0.028, (px, py, zc), mat="hull" if i % 2 else "orange", rot=(R(90), 0, a), parent=root)
+        torus(f"coil_in{i}", 0.17, 0.012, (px, py, zc), mat="metal", rot=(R(90), 0, a), parent=root) if False else None
+        # glowing gold tick on the coil's outer rim
+        sphere(f"coil_lamp{i}", 0.014, (cx + math.cos(a) * (R0 + 0.2), cy + math.sin(a) * (R0 + 0.2), zc + 0.0), mat="glow_sparks", segments=8, parent=root) if i % 2 == 0 else None
+    # central solenoid column
+    cyl("column", 0.17, 0.5, (cx, cy, zb + 0.32), mat="hull", bevel=0.05, parent=root)
+    for k in range(4):
+        torus(f"column_ring{k}", 0.172, 0.012, (cx, cy, zb + 0.2 + k * 0.1), mat="glow_sparks", parent=root)
+    dome("column_top", 0.16, (cx, cy, zb + 0.57), mat="hull_warm", height=0.5, parent=root)
+    lamp("column_lamp", (cx, cy, zb + 0.66), mat="glow_sparks", r=0.018, parent=root)
+    # cooling towers
+    towers = {1: [(0.7, 0.7)], 2: [(0.72, 0.72), (-0.72, 0.72)], 3: [(0.72, 0.72), (-0.72, 0.72), (0.0, 0.84)]}[t]
+    for i, (x, y) in enumerate(towers):
+        hh = 0.34 + 0.04 * t
+        cyl(f"tower{i}", 0.12, hh, (x, y, zb + hh / 2), mat="hull", r2=0.085, bevel=0.025, parent=root)
+        torus(f"tower_lip{i}", 0.087, 0.012, (x, y, zb + hh), mat="panel", parent=root)
+        cyl(f"tower_steam{i}", 0.075, 0.01, (x, y, zb + hh - 0.01), mat="frost", bevel=0.002, parent=root)
+        torus(f"tower_band{i}", 0.118, 0.01, (x, y, zb + hh * 0.3), mat="sparks", parent=root)
+        pipe(f"tower_pipe{i}", (x - (0.1 if x > 0 else -0.1) * 0.7, y - 0.08, zb + 0.14), (cx + math.cos(math.atan2(y - cy, x - cx)) * (R0 + 0.12), cy + math.sin(math.atan2(y - cy, x - cx)) * (R0 + 0.12), zc - 0.08), r=0.025, mat="metal", parent=root)
+    # He-3 tanks (white with gold bands) at the front
+    nt = t + 1
+    for i in range(nt):
+        tx = 0.35 + (i % 2) * 0.28 + (0.18 if nt > 2 else 0.0) * (i // 2)
+        ty = -0.68
+        tx = -0.2 + i * 0.32 if nt > 1 else 0.3
+        tx = 0.2 + i * 0.28 if nt <= 2 else -0.0 + i * 0.28 - 0.1
+        sphere(f"he_tank{i}", 0.12, (tx + 0.1, ty, zb + 0.17), mat="hull", parent=root)
+        torus(f"he_band{i}", 0.121, 0.012, (tx + 0.1, ty, zb + 0.17), mat="sparks", parent=root)
+        for k in range(3):
+            a = R(120 * k + 30)
+            pipe(f"he_leg{i}{k}", (tx + 0.1 + math.cos(a) * 0.08, ty + math.sin(a) * 0.08, zb + 0.12), (tx + 0.1 + math.cos(a) * 0.1, ty + math.sin(a) * 0.1, zb + 0.015), r=0.01, mat="metal", parent=root)
+        label(f"he_lbl{i}", "He3", (tx + 0.1, ty - 0.121, zb + 0.17), size=0.04, parent=root)
+        pipe(f"he_pipe{i}", (tx + 0.1, ty + 0.1, zb + 0.22), (tx + 0.1 * 0.0, -0.4, zc - 0.15), r=0.014, mat="metal", parent=root)
+        lamp(f"he_lamp{i}", (tx + 0.1, ty, zb + 0.3), mat="glow_sparks", r=0.012, parent=root)
+    box("control", (0.3, 0.2, 0.15), (-0.7, -0.62, zb + 0.075), mat="hull_warm", bevel=0.04, parent=root)
+    window_strip("control_win", 0.2, (-0.7, -0.722, zb + 0.1), height=0.05, mat="glow_sparks", parent=root)
+    vent("control_vent", (-0.55, -0.62, zb + 0.07), w=0.1, h=0.05, facing="x", parent=root)
+    warning_sign("fus_warn", -0.7, -0.725, zb + 0.04, R(-90), root, 0.05)
+
+
+@building
+def concentrator(root, t):
+    """Solar concentrator: a big parabolic mirror dish on a sun_ pivot with a glowing hot receiver at its focus,
+    a boiler block and pipes."""
+    detailed_rect_pad(2, 2, parent=root)
+    zb = 0.07
+    r = (0.55, 0.68, 0.78)[t - 1]
+    cx, cy, cz = -0.1, 0.1, zb + 0.5
+    beta = R(50)
+    n = (math.sin(beta), 0.0, math.cos(beta))
+    cyl("pivot_base", 0.14, 0.06, (cx, cy, zb + 0.03), mat="dark", bevel=0.012, parent=root)
+    cyl("pivot_post", 0.06, 0.34, (cx, cy, zb + 0.23), mat="hull", bevel=0.02, parent=root)
+    torus("pivot_ring", 0.062, 0.01, (cx, cy, zb + 0.15), mat="orange", parent=root)
+    for k in range(3):
+        a = R(120 * k + 30)
+        pipe(f"post_brace{k}", (cx, cy, zb + 0.3), (cx + math.cos(a) * 0.18, cy + math.sin(a) * 0.18, zb + 0.06), r=0.012, mat="metal", parent=root)
+    sun = empty("sun_dish", (cx, cy, cz), parent=root)
+    cyl("hub", 0.06, 0.12, (cx, cy, cz), mat="dark", bevel=0.015, rot=(R(90), 0, 0), parent=sun)
+    dc = (cx + n[0] * 0.0, cy, cz + 0.1)
+    dish("mirror", r, 0.2 + 0.05 * t, dc, mat="hull", rot=(0, beta, 0), parent=sun)
+    dish("mirror_inner", r * 0.97, 0.2 + 0.05 * t, (dc[0] + n[0] * 0.012, dc[1], dc[2] + n[2] * 0.012), mat="ice", rot=(0, beta, 0), parent=sun)
+    rim = torus("mirror_rim", r, 0.012, (dc[0] + n[0] * (0.1 + 0.025 * t), dc[1], dc[2] + n[2] * (0.1 + 0.025 * t)), mat="orange", rot=(0, beta, 0), parent=sun)
+    # focus receiver
+    F = 0.5 + 0.1 * t
+    foc = (cx + n[0] * F, cy, cz + 0.1 + n[2] * F)
+    for k in range(4):
+        a = R(90 * k + 45)
+        # points on the rim circle: in the plane perpendicular to n
+        v1 = (math.cos(beta), 0, -math.sin(beta))
+        v2 = (0, 1, 0)
+        rp = (dc[0] + n[0] * (0.1 + 0.025 * t) + (v1[0] * math.cos(a) + v2[0] * math.sin(a)) * r,
+              dc[1] + (v1[1] * math.cos(a) + v2[1] * math.sin(a)) * r,
+              dc[2] + n[2] * (0.1 + 0.025 * t) + (v1[2] * math.cos(a) + v2[2] * math.sin(a)) * r)
+        pipe(f"strut{k}", rp, foc, r=0.01, mat="metal", parent=sun)
+    sphere("receiver_glow", 0.05, foc, mat="hot", segments=16, parent=sun)
+    sphere("receiver_core", 0.03, foc, mat="glow_sparks", segments=12, parent=sun)
+    cyl("receiver_cup", 0.06, 0.05, (foc[0] - n[0] * 0.05, foc[1], foc[2] - n[2] * 0.05), mat="dark", bevel=0.01, verts=16, rot=(0, beta, 0), parent=sun)
+    # boiler block with pipes
+    bx, by = 0.55, -0.45
+    box("boiler_base", (0.5, 0.36, 0.06), (bx, by, zb + 0.03), mat="dark", bevel=0.012, parent=root)
+    cyl("boiler", 0.13, 0.4, (bx - 0.1, by, zb + 0.17 + 0.03), mat="hull", bevel=0.05, rot=(0, R(90), 0), parent=root).scale = (0.9, 1, 1)
+    torus("boiler_band", 0.13, 0.012, (bx - 0.1, by, zb + 0.2), mat="orange", rot=(0, R(90), 0), parent=root)
+    cyl("steam_dome", 0.07, 0.12, (bx + 0.1, by, zb + 0.14), mat="hull_warm", bevel=0.025, parent=root)
+    dome("steam_top", 0.07, (bx + 0.1, by, zb + 0.2), mat="hull_warm", height=0.6, parent=root)
+    lamp("boiler_lamp", (bx + 0.1, by, zb + 0.27), mat="glow_sparks", r=0.014, parent=root)
+    label("boiler_lbl", "BOILER", (bx - 0.1, by - 0.135, zb + 0.2), size=0.04, parent=root)
+    pipe("pipe_a", (cx + 0.07, cy - 0.07, zb + 0.28), (bx - 0.3, by + 0.1, zb + 0.28), r=0.022, mat="orange", parent=root)
+    pipe("pipe_b", (bx - 0.3, by + 0.1, zb + 0.28), (bx - 0.28, by, zb + 0.28), r=0.022, mat="orange", parent=root)
+    pipe("pipe_c", (cx + 0.05, cy - 0.1, zb + 0.18), (bx - 0.3, by + 0.14, zb + 0.18), r=0.016, mat="metal", parent=root)
+    nb = t
+    for i in range(nb):
+        cyl(f"cap{i}", 0.05, 0.14, (-0.75 + i * 0.12, -0.7, zb + 0.07 + 0.01), mat="hull", bevel=0.02, verts=14, parent=root)
+        torus(f"cap_ring{i}", 0.052, 0.008, (-0.75 + i * 0.12, -0.7, zb + 0.12), mat="glow_sparks", parent=root)
+    box("transformer", (0.2, 0.16, 0.12), (-0.62, -0.45, zb + 0.06), mat="hull_warm", bevel=0.03, parent=root)
+    vent("tr_vent", (-0.62, -0.531, zb + 0.06), w=0.12, h=0.05, facing="-y", parent=root)
+    rocks("conc_rocks", [(0.8, 0.7, 0.03), (-0.8, 0.0, 0.025)], parent=root)
