@@ -96,6 +96,7 @@ private fun resColor(r: Res) = when (r) {
     Res.ICE -> Color(0xFFBFE9FF)
     Res.WATER -> Color(0xFF4FB0FF)
     Res.METAL -> Color(0xFFC9D1DC)
+    Res.HELIUM3 -> Color(0xFFFF9EDB)
 }
 
 private fun fmt(x: Double): String = when {
@@ -568,7 +569,8 @@ private fun BuildSheet(session: GameSession, at: Pair<Int, Int>?, onClose: () ->
             items(types, key = { it.id }) { t ->
                 val unlocked = engine.isUnlocked(t)
                 val tech = MoonData.techs.firstOrNull { it.unlocksBuilding == t.id }
-                val affordable = engine.canAfford(t.cost)
+                val cost = engine.buildCost(t)
+                val affordable = engine.canAfford(cost)
                 val count = session.state.buildings.count { it.type == t.id }
                 Column(
                     Modifier.fillMaxWidth().background(Color(0xFF1B1E26), RoundedCornerShape(16.dp))
@@ -587,7 +589,7 @@ private fun BuildSheet(session: GameSession, at: Pair<Int, Int>?, onClose: () ->
                     if (!unlocked) {
                         Text("Unlock it in Research: ${tech?.name ?: "?"}", color = Palette.Partial, fontSize = 13.sp)
                     } else {
-                        CostRow(session, t.cost)
+                        CostRow(session, cost)
                     }
                 }
             }
