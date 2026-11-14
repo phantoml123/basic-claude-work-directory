@@ -129,8 +129,8 @@ WORLDS = {
         ground=["#6a6d8e", "#8487a8", "#a2a5c2"], floor="#676a8c", rim="#dfe2f2", ejecta="#acb0cc", accent="#8ea6d4",
         cliff=["#6b6d8c", "#8183a3", "#9b9dbb"], flat="#9a9db9",
         rocks=["#a3a6be", "#7f829e"], crystal=None,
-        sky=dict(kind="nebula", seed=3, top="#070b26", horizon="#1d2b66", glow="#5c86d6",
-                 nebula=["#7244b4", "#e0649f", "#3ab2d4"], band=(0.35, 0.8, 0.45), stars=16000, emit=0.42)),
+        sky=dict(kind="nebula", seed=3, top="#050820", horizon="#13205a", glow="#3f66c0",
+                 nebula=["#6a3cc0", "#e0609c", "#40c0e0"], band=(0.35, 0.8, 0.45), stars=9000, emit=0.3)),
     # Warm sand and terracotta, heavily cratered, bright ray streaks, a long layered cliff.
     "mercury": dict(
         seed=11, hills=2.6, craters=(16, 190), rays=True, scarp=True,
@@ -138,7 +138,7 @@ WORLDS = {
         cliff=["#8f5e47", "#b77655", "#d69c70", "#e8bf94"], flat="#bf9c7c",
         rocks=["#b48c6e", "#7d5c49"], crystal=None,
         sky=dict(kind="nebula", seed=5, top="#140a2c", horizon="#5a2550", glow="#ff9a5c",
-                 nebula=["#ff7a59", "#c4457a", "#ffcf6b"], band=(0.6, 0.3, 0.75), stars=12000, emit=0.42)),
+                 nebula=["#ff7a59", "#c4457a", "#ffcf6b"], band=(0.6, 0.3, 0.75), stars=8000, emit=0.3)),
     # Coral-orange dust, wind-sculpted dunes, worn craters and layered mesas on the skyline.
     "mars": dict(
         seed=23, hills=2.0, craters=(8, 40), crater_depth=0.55, dunes=True, mesas=True,
@@ -153,7 +153,7 @@ WORLDS = {
         cliff=["#34435e", "#4a5f80", "#6a84a8"], flat="#5d7698",
         rocks=["#55688a", "#2f3b54"], crystal="#8ff3ff",
         sky=dict(kind="nebula", seed=13, top="#080420", horizon="#25124a", glow="#4fd2e6",
-                 nebula=["#7a3ad0", "#2fb4cc", "#e060c0"], band=(0.2, 0.9, 0.4), stars=18000, emit=0.42)),
+                 nebula=["#7a3ad0", "#2fb4cc", "#e060c0"], band=(0.2, 0.9, 0.4), stars=10000, emit=0.3)),
     # Dusky mauve ice crowded with bright-rimmed craters, icy knobs, the rings of an ancient giant impact.
     "callisto": dict(
         seed=43, hills=2.4, craters=(14, 200), icy=True, rings=True, knobs=True,
@@ -161,7 +161,7 @@ WORLDS = {
         cliff=["#5f4e5c", "#7d6a7b", "#a28fa3"], flat="#8f7b8e",
         rocks=["#7f6b7c", "#4b3d4a"], crystal="#bfe2ff",
         sky=dict(kind="nebula", seed=17, top="#0b0822", horizon="#33204c", glow="#f0a070",
-                 nebula=["#d07a50", "#8a4ab0", "#4a6ad0"], band=(0.7, 0.4, 0.55), stars=16000, emit=0.42)),
+                 nebula=["#d07a50", "#8a4ab0", "#4a6ad0"], band=(0.7, 0.4, 0.55), stars=9000, emit=0.3)),
 }
 
 SALT = (14.0, -11.0, 3.6)   # Ceres's bright-spot crater
@@ -546,64 +546,109 @@ def _sky_dirs(w, h):
     return p, LAT
 
 
-def _stars(img, n, rng, sparkle=40):
+def _blob(img, x, y, rx, ry, colour, amount):
+    """Add a soft round glow (rx, ry in pixels) centred on pixel (x, y), wrapping round the sides."""
     h, w, _ = img.shape
-    z = rng.uniform(-0.15, 1, n)                    # mostly above the horizon
+    kx, ky = int(math.ceil(rx * 2.5)), int(math.ceil(ry * 2.5))
+    xs = np.arange(-kx, kx + 1)
+    ys = np.arange(-ky, ky + 1)
+    g = np.exp(-(xs[None, :] / rx) ** 2 / 2 - (ys[:, None] / ry) ** 2 / 2) * amount
+    rows = np.clip(y + ys, 0, h - 1)
+    cols = (x + xs) % w
+    img[np.ix_(rows, cols)] += g[..., None] * colour
+
+
+def _stars(img, n, rng, density=None, sparkle=25):
+    """A star field: lots of faint pin-pricks, some soft medium stars, and a few bright ones with a
+    gentle glow and fine four-point sparkles. Round on the sky even near the top (where the
+    equirectangular image is stretched sideways). Denser where [density] is higher (0..1)."""
+    h, w, _ = img.shape
+    m = n * 3
+    z = rng.uniform(-0.08, 1, m)
+    lon = rng.uniform(0, 2 * np.pi, m)
     lat = np.arcsin(z)
-    lon = rng.uniform(0, 2 * np.pi, n)
     px = (lon / (2 * np.pi) * w).astype(int) % w
     py = ((0.5 - lat / np.pi) * h).astype(int).clip(0, h - 1)
-    b = rng.power(5, n) ** 4
-    tints = np.array([[1, 1, 1], [0.8, 0.9, 1], [1, 0.88, 0.75], [1, 0.8, 0.95]])
-    t = tints[rng.integers(0, 4, n)]
-    for x, y, br, c in zip(px, py, b, t):
-        img[y, x] += c * (0.35 + 1.4 * br)
-        if br > 0.4:
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                img[(y + dy) % h, (x + dx) % w] += c * 0.4 * br
-    # A few big, twinkly stars with four soft points.
-    for k in np.argsort(-b)[:sparkle]:
-        x, y, c = px[k], py[k], t[k]
-        for d in range(1, 9):
-            f = 0.55 * (1 - d / 9) ** 2
-            for dx, dy in ((d, 0), (-d, 0), (0, d), (0, -d)):
-                img[(y + dy) % h, (x + dx) % w] += c * f
-        for dx in range(-2, 3):
-            for dy in range(-2, 3):
-                img[(y + dy) % h, (x + dx) % w] += c * 0.25 * math.exp(-(dx * dx + dy * dy) / 2)
+    if density is not None:
+        keep = rng.random(m) < 0.3 + 0.7 * density[py, px]
+        px, py, lat = px[keep], py[keep], lat[keep]
+    px, py, lat = px[:n], py[:n], lat[:n]
+    n = len(px)
+    b = rng.random(n) ** 6                                   # most stars are faint
+    tints = np.array([[1, 1, 1], [0.82, 0.9, 1], [1, 0.9, 0.78], [1, 0.82, 0.95], [0.85, 1, 0.98]])
+    t = tints[rng.choice(5, n, p=[0.5, 0.2, 0.15, 0.08, 0.07])]
+    haze = smoothstep(-0.02, 0.18, np.sin(lat))                # stars fade into the horizon haze
+    stretch = 1 / np.maximum(np.cos(lat), 0.12)
+    for i in range(n):
+        x, y, br, c, f, sx = px[i], py[i], b[i], t[i], haze[i], stretch[i]
+        if f <= 0.01:
+            continue
+        if br < 0.4:
+            img[y, x] += c * (0.1 + 0.9 * br) * f
+        elif br < 0.85:
+            _blob(img, x, y, 0.8 * sx, 0.8, c, (0.35 + 0.6 * br) * f)
+        else:
+            _blob(img, x, y, 1.1 * sx, 1.1, c, 1.1 * f)
+            _blob(img, x, y, 3.2 * sx, 3.2, c, 0.12 * f)
+    # Fine sparkles on the very brightest.
+    for i in np.argsort(-b)[:sparkle]:
+        x, y, c, sx = px[i], py[i], t[i], stretch[i]
+        for d in range(2, 14):
+            a = 0.22 * (1 - d / 14) ** 2 * haze[i]
+            for dx, dy in ((int(round(d * sx)), 0), (-int(round(d * sx)), 0), (0, d), (0, -d)):
+                img[min(h - 1, max(0, y + dy)), (x + dx) % w] += c * a
+
+
+def _warped(p, freq, seed, amount=0.8, octaves=5):
+    """Swirly, wispy noise: fbm whose input is pushed around by more fbm (domain warping)."""
+    q = np.stack([fbm3(p, freq * 0.7, seed + 11, 3), fbm3(p, freq * 0.7, seed + 23, 3), fbm3(p, freq * 0.7, seed + 37, 3)], axis=-1)
+    return fbm3(p + amount * q, freq, seed, octaves)
+
+
+def _full(img, w, h):
+    return np.stack([np.asarray(Image.fromarray(img[..., k].astype(np.float32), mode="F").resize((w, h), Image.BICUBIC))
+                     for k in range(img.shape[-1])], axis=-1)
 
 
 def nebula_sky_texture(path, sk, w=4096, h=2048):
+    """Deep space: a smooth gradient from a soft haze at the horizon to deep colour overhead, a big
+    wispy nebula arching across the sky like a Milky Way (two colours, bright cores, dark dust
+    lanes), and a star field that's densest along it. No hard edges anywhere."""
     rng = np.random.default_rng(sk["seed"])
+    seed = sk["seed"]
     lw, lh = w // 2, h // 2
     p, lat = _sky_dirs(lw, lh)
-    up = np.clip(lat / (np.pi / 2), -1, 1)
+    up = np.sin(lat)
     top, horizon, glow = hexrgb(sk["top"]), hexrgb(sk["horizon"]), hexrgb(sk["glow"])
-    t = smoothstep(0.0, 0.7, np.maximum(up, 0))[..., None]
-    img = horizon * (1 - t) + top * t
-    img = img + glow * (0.55 * np.exp(-(np.abs(up) / 0.1) ** 2))[..., None]
-    img = np.where(up[..., None] < 0, horizon + glow * 0.55, img)   # below the horizon: the same haze
-    # A band of nebula across the sky, in two or three colours, with dark dust lanes.
+    c0, c1, c2 = (hexrgb(c) for c in sk["nebula"])
+    a = smoothstep(-0.1, 0.8, up)[..., None]
+    img = horizon * (1 - a) + top * a
+    img = img + glow * (0.3 * np.exp(-(up / 0.18) ** 2))[..., None]
+    # Gentle washes of colour so no part of the sky is flat.
+    wash = fbm3(p, 0.9, seed + 5, 3)
+    img = img + c0 * (0.1 * smoothstep(-0.1, 0.6, wash))[..., None] + c2 * (0.05 * smoothstep(0.0, 0.7, -wash))[..., None]
+    # The nebula band: a tilted circle round the sky, its width wandering.
     nrm = np.array(sk["band"], dtype=np.float32)
     nrm /= np.linalg.norm(nrm)
-    band = np.exp(-((p @ nrm) / 0.42) ** 2)
-    n1 = fbm3(p, 2.0, sk["seed"] + 1)
-    n2 = fbm3(p, 3.7, sk["seed"] + 2)
-    n3 = fbm3(p, 7.5, sk["seed"] + 3, 4)
-    dens = smoothstep(-0.15, 0.55, n1 + 0.3 * n3) * band
-    c0, c1, c2 = (hexrgb(c) for c in sk["nebula"])
-    m = smoothstep(-0.35, 0.35, n2)[..., None]
-    neb = c0 * (1 - m) + c1 * m
-    neb = neb + c2 * (0.8 * smoothstep(0.25, 0.65, n1 + 0.2 * n2))[..., None]
-    dens = dens * smoothstep(-0.12, 0.05, up)
-    img = img + neb * (0.75 * dens)[..., None]
-    img = img * (1 - 0.45 * (smoothstep(0.15, 0.55, n3) * band))[..., None]
-    # A soft second glow on the far side, so no direction is just black.
-    img = img + c1 * (0.12 * smoothstep(0.2, 0.9, fbm3(p, 1.1, sk["seed"] + 4, 3)))[..., None]
-    big = np.stack([np.asarray(Image.fromarray(img[..., k].astype(np.float32), mode="F").resize((w, h), Image.BICUBIC))
-                    for k in range(3)], axis=-1)
-    _stars(big, sk["stars"], rng)
-    Image.fromarray((np.clip(big, 0, 1) ** 0.95 * 255).astype(np.uint8)).save(path, optimize=True)
+    width = 0.42 + 0.14 * fbm3(p, 1.3, seed + 6, 3)
+    band = np.exp(-((p @ nrm) / width) ** 2)
+    cloud = _warped(p, 2.0, seed + 1)
+    fine = _warped(p, 5.5, seed + 2, 0.5, 4)
+    dens = smoothstep(-0.5, 0.45, cloud + 0.35 * fine) * band
+    core = smoothstep(0.15, 0.65, cloud + 0.25 * fine) * band
+    hue = smoothstep(-0.35, 0.35, fbm3(p, 1.5, seed + 3, 3))[..., None]
+    neb = c0 * (1 - hue) + c1 * hue
+    img = img + neb * (0.85 * dens)[..., None] + c2 * (0.6 * core)[..., None] + np.array([1.0, 0.96, 1.0]) * (0.18 * core ** 2)[..., None]
+    lanes = smoothstep(0.15, 0.55, _warped(p, 4.0, seed + 4, 0.6, 4)) * smoothstep(0.1, 0.5, dens)
+    img = img * (1 - 0.45 * lanes)[..., None]
+    # Below the horizon: fade smoothly into the haze (only seen through gaps in the far hills).
+    below = smoothstep(0.03, -0.15, up)[..., None]
+    img = img * (1 - below) + (horizon + glow * 0.3) * below
+    big = _full(img, w, h)
+    density = _full(dens[..., None], w, h)[..., 0]
+    _stars(big, sk["stars"], rng, density=np.clip(density * 1.5, 0, 1))
+    big = big + rng.uniform(-0.5, 0.5, big.shape[:2])[..., None] / 255   # dither, so gradients don't band
+    Image.fromarray((np.clip(big, 0, 1) * 255).astype(np.uint8)).save(path, optimize=True)
 
 
 def day_sky_texture(path, sk, w=4096, h=2048):
@@ -618,18 +663,19 @@ def day_sky_texture(path, sk, w=4096, h=2048):
     t2 = smoothstep(0.25, 1.0, np.maximum(up, 0))[..., None]
     img = hz * (1 - t1) + mid * t1
     img = img * (1 - t2) + top * t2
-    img = img + np.array([1.0, 0.85, 0.7]) * (0.25 * np.exp(-(np.abs(up) / 0.06) ** 2))[..., None]
-    img = np.where(up[..., None] < 0, hz + np.array([1.0, 0.85, 0.7]) * 0.25, img)
+    img = img + np.array([1.0, 0.85, 0.7]) * (0.25 * np.exp(-(np.abs(up) / 0.08) ** 2))[..., None]
+    below = smoothstep(0.02, -0.12, up)[..., None]
+    img = img * (1 - below) + (hz + np.array([1.0, 0.85, 0.7]) * 0.25) * below
     # Thin, stretched clouds.
     q = p * np.array([1.0, 1.0, 4.0], dtype=np.float32)
     cl = smoothstep(0.1, 0.55, fbm3(q, 2.4, sk["seed"] + 1)) * smoothstep(0.05, 0.25, up) * (1 - smoothstep(0.6, 0.95, up))
     img = img * (1 - 0.5 * cl[..., None]) + hexrgb(sk["cloud"]) * 0.5 * cl[..., None]
-    big = np.stack([np.asarray(Image.fromarray(img[..., k].astype(np.float32), mode="F").resize((w, h), Image.BICUBIC))
-                    for k in range(3)], axis=-1)
+    big = _full(img, w, h)
     stars = np.zeros_like(big)
-    _stars(stars, 2500, rng, sparkle=10)
+    _stars(stars, 2500, rng, sparkle=6)
     rows = np.arange(h)[:, None, None]
-    big += stars * 0.25 * (rows < h * 0.25)
+    big += stars * 0.25 * smoothstep(h * 0.3, h * 0.15, rows)
+    big = big + rng.uniform(-0.5, 0.5, big.shape[:2])[..., None] / 255
     Image.fromarray((np.clip(big, 0, 1) * 255).astype(np.uint8)).save(path, optimize=True)
 
 
