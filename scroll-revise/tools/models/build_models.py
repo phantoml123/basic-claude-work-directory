@@ -76,17 +76,25 @@ def _write(path):
     return path
 
 
-def export_env():
-    """The scenery: ground, sky, Earth, sun and tile markers."""
+def export_env(only=None):
+    """The scenery: each world's ground, the skies, Earth and Jupiter, the sun and tile markers."""
     out = []
     for name, make in (
         ("terrain", lambda: env.terrain(TEX)),
+        ("terrain_mercury", lambda: env.terrain(TEX, "mercury")),
+        ("terrain_mars", lambda: env.terrain(TEX, "mars")),
+        ("terrain_ceres", lambda: env.terrain(TEX, "ceres")),
+        ("terrain_callisto", lambda: env.terrain(TEX, "callisto")),
         ("sky", lambda: env.sky(TEX)),
+        ("sky_mars", lambda: env.sky_mars(TEX)),
         ("earth", lambda: env.earth(TEX, NASA)),
+        ("jupiter", lambda: env.jupiter(TEX)),
         ("sun", env.sun),
         ("tile", lambda: env.tile_marker("tile", "tile_line")),
         ("select", env.selection_marker),
     ):
+        if only and name not in only:
+            continue
         kit.reset()
         kit.EMISSION_SCALE = EXPORT_EMISSION
         for m, a in env.TRANSPARENT.items():
@@ -201,7 +209,7 @@ def main():
     args = ap.parse_args()
     names = args.only or list(BUILDINGS)
     if args.env or args.env_only:
-        for p in export_env():
+        for p in export_env(args.only if args.env_only else None):
             print(f"{os.path.relpath(p, ROOT)}  {os.path.getsize(p) // 1024} KB")
         if args.env_only:
             return

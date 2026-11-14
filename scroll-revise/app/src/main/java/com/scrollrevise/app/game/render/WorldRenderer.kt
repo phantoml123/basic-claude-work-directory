@@ -29,6 +29,7 @@ import com.scrollrevise.app.game.WorldEngine
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
@@ -321,6 +322,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         val look = def.look
         terrain = loadStatic(if (has(look.terrain)) look.terrain else "terrain", castShadows = false, receiveShadows = true)
         sky = loadStatic(if (has(look.sky)) look.sky else "sky", castShadows = false, receiveShadows = false)
+        skyLevel = -1f
         skyBody = look.skyBody?.let { if (has(it)) loadStatic(it, castShadows = false, receiveShadows = false) else null }
         sunDisc = loadStatic("sun", castShadows = false, receiveShadows = false)
         listOfNotNull(dayLight, nightLight, stormLight).forEach(engine::destroyIndirectLight)
@@ -505,10 +507,12 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             else -> nightLight
         }
         sunDisc?.let { setRoot(it, sx * 80, sy * 80, sz * 80, scale = def.look.sunScale) }
-        // Earth or Jupiter hangs low in the sky, slowly turning.
+        // A sky with air in it (Mars) glows by day and goes dark at night; dust storms dim it.
+        if (def.look.sky != "sky") skyGlow(((0.12 + 0.88 * daylight) * (if (storm) 0.55 else 1.0)).toFloat())
+        // Earth or Jupiter hangs low in the sky, slowly turning (all of it inside the sky dome).
         skyBody?.let {
             val s = def.look.skyBodyScale
-            val far = 70.0 + s * 2.5
+            val far = min(70.0 + s * 2.5, 86.0 - s)
             setRoot(it, -0.62 * far, 0.12 * far + s * 0.4, -0.78 * far, scale = s, rotY = t * 0.02)
         }
 
@@ -616,6 +620,18 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             fadeFire(f.asset, ((1 - u) * (1 - u)).toFloat())
         }
         burnt.forEach { destroy(it.asset); flashes.remove(it) }
+    }
+
+    private var skyLevel = -1f
+
+    private fun skyGlow(level: Float) {
+        val asset = sky ?: return
+        if (abs(level - skyLevel) < 0.01f) return
+        skyLevel = level
+        for (e in asset.renderableEntities) {
+            val ri = rm.getInstance(e)
+            for (i in 0 until rm.getPrimitiveCount(ri)) rm.getMaterialInstanceAt(ri, i).setParameter("emissiveFactor", level, level, level)
+        }
     }
 
     private fun clearEffects() {
