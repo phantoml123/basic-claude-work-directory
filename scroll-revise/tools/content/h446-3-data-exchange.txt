@@ -162,7 +162,7 @@ w: Explain why dictionary coding must store the dictionary with the compressed f
 + The codes are meaningless without it {meaningless | no meaning | don't know | cannot know | can't know | unknown}
 + Needed to look up/replace codes with the original words to decompress {decompress* | decod* | replace* | look* up | rebuil* | restor*}
 marks: 2
-model: The codes only have meaning through the dictionary, so it is needed to replace each code with the original word when decompressing; without it the original can't be rebuilt.
+model: Without the dictionary the codes are meaningless: it is needed to replace each code with the original word when decompressing, so the original can be rebuilt.
 tier: exam
 q: Is dictionary coding lossy or lossless?
 = lossless
@@ -1829,10 +1829,12 @@ w: Explain the difference between a class and an id in CSS.
 marks: 2
 model: A class selector (.name) can be used by many elements on a page, whereas an id selector (#name) refers to one unique element, so each id should appear only once.
 tier: exam
-q: Which symbol begins an id selector in CSS?
-= #
-= hash
-tier: core
+mc: Which symbol begins an id selector in CSS?
+* # (hash)
+- . (full stop)
+- @ (at sign)
+- : (colon)
+x: #main selects the element with id="main"; a full stop (.main) selects a class instead.
 
 i: CSS rule syntax :: A rule is selector { property: value; }. Each declaration ends with a semicolon and the declarations are inside curly braces. Colours can be named (blue) or hex #RRGGBB.
 d: code h1 {\n  color: blue;\n  font-size: 24px;\n}
