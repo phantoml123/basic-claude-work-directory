@@ -9,7 +9,7 @@ Switch **Revision mode** on and keep scrolling as normal. Every 5 or so Shorts (
   - **Multiple choice**, marked straight away.
   - **Typed answer**: a word, a term or a number. Small spelling slips don't count against you. Numbers are compared by value, so units, `3.0×10^8`, `3e8` and fractions all work, and calculation questions allow a little rounding.
   - **Written answer**: "explain" or "describe" questions worth 1–4 marks. You write a sentence or two and it's marked against the mark scheme points (see [How written answers are marked](#how-written-answers-are-marked)). If you download the optional on-device AI, it also checks your wording, so a point made in your own words still gets the mark.
-- **Moon base game.** Answer questions to earn research and build a 3D base on the Moon, starting from a single lander. See [The Moon base game](#the-moon-base-game).
+- **Space base game.** Answer questions to earn research and build 3D bases across the Solar System, starting from a single lander on the Moon. See [The space base game](#the-space-base-game).
 - **Where it's from.** Every card shows its subject and section at the top, e.g. *PHYSICS A (H556)* over *5.3 Oscillations*.
 - **Calculator.** Questions that need one (Physics and Maths calculations) have a **Calculator** button that opens a scientific calculator under the question. Other questions don't have one. That includes Computer Science, because calculators aren't allowed in the H446 exams.
 
@@ -198,29 +198,60 @@ What to know:
 
 On calculation questions, tap **Calculator**. It has the usual scientific keys: sin/cos/tan and their inverses (switch between degrees and radians with **Angles: DEG/RAD**), ln, log, eˣ, 10ˣ, √, x², xʸ, π, e, nCr, **×10ˣ** for standard form, and **Ans**. Press an operator straight after **=** to carry on from the answer. **Use answer** copies the result into the answer box. It's written out to 10 significant figures, so round it if the question asks for fewer.
 
-## The Moon base game
+## The space base game
 
-Tap **Play** on the home screen. You've landed by Shackleton crater near the Moon's south pole with one lander and a 3 × 3 patch of ground. Revision is what builds the base:
+Tap **Play** on the home screen. You start with one lander by Shackleton crater near the Moon's south pole, and over the whole course you spread across the Solar System: the Moon, then Mercury, Mars, Ceres and Callisto by Jupiter, and finally a Dyson swarm round the Sun. It's built to last the whole of A-level revision: about 200 hours of revision for a typical player to finish everything.
 
-- **Study** opens an endless run of questions (fact cards first, as usual), using the same spaced repetition, AI marking and calculator as the Shorts cards. Pick **Mixed** or one subject. Every answer earns research:
-  - **Bits** (cyan data cubes) from Computer Science
-  - **Sparks** (golden energy orbs) from Physics
-  - **Proofs** (violet crystals) from Maths
+**Revision is what builds the base.** The **Study** terminal in the game opens an endless run of cards for the subject you pick (fact cards first, as usual), with the same spaced repetition, AI marking and calculator as Shorts. It's styled like the rest of the game so it doesn't feel like leaving it. Every answer earns research:
+- **Bits** (cyan data cubes) from Computer Science
+- **Sparks** (golden energy orbs) from Physics
+- **Proofs** (violet crystals) from Maths
+
+The game doesn't choose how hard the cards are: it just gives you the next card for that subject, and the card system's own scheduling and difficulty tiers do the rest. Shorts are completely separate and don't help the game.
+
 - **How much research:** a right answer earns 10 (exam-tier questions 15, stretch 22). Written answers pay per mark. A wrong answer still earns 2, and a new fact earns 3 the first time. Questions that aren't due yet earn 40%, so proper revision beats repeating easy ones. Speed never matters.
-- **Overclock:** each right answer gives 30 seconds of +50% production (up to 10 minutes stacked). Every 10 right answers brings a supply crate.
-- **Shorts count too.** Research from questions answered in Shorts waits for you. Build a **Comms Dish** to collect it.
-- **Research** unlocks buildings, bigger grids (5 × 5, 7 × 7, 9 × 9) and upgrades. Every building, upgrade and research costs exactly **one** kind of research. Across a typical finished base, each subject is needed about equally, so you're never forced into one subject.
-- **Buildings:** Regolith Drill, Solar Array, Battery Bank, Ice Miner, Water Plant, Smelter, Storage Depot, Comms Dish and Research Lab (+10% research per level). Each upgrades to level 5 and changes its look at levels 2 and 4. Tap a building to upgrade, move or remove it; tap an empty tile to build there.
-- **Power and the lunar night.** Solar panels follow the sun around the sky and stop at night; batteries carry the base through. Without enough power, machines slow down.
-- **While you're away** the base keeps working at half speed, for up to 2 hours.
-- **Controls:** drag to move, pinch to zoom, and twist with two fingers to turn. Zoom in close to see the horizon, the stars and Earth.
-- Time spent playing doesn't count as revision time. Only time on cards in **Study** does.
+- **Overclock:** each right answer gives 30 seconds of +50% production (up to 10 minutes stacked). Every 10 right answers brings a supply crate to the world you're looking at.
+- **Research** unlocks buildings, bigger grids (5 × 5 up to 11 × 11) and upgrades. Research is one shared pool across all your worlds. Each thing costs one kind of research, and every world's subject is the one it mostly needs, so the easiest way to play is to revise whatever subject the thing you want next costs.
+- **Buildings** upgrade to level 8 and change their look at levels 2 and 4. Tap a building to upgrade, move, turn or remove it, or to repair it; tap an empty tile to build there. Bigger buildings take 2 × 1 up to 3 × 2 tiles.
+- **Power:** solar panels follow the Sun and stop at night; batteries, fuel cells, fission and fusion keep things going. Without enough power the lowest-priority buildings switch off until there's enough again (mark the important ones as priority).
+- **While you're away** every base keeps working at half speed, for up to 2 hours.
+- **Controls:** drag to move, pinch to zoom, and twist with two fingers to turn. Zoom in close to see the horizon and the sky.
+- Time spent playing doesn't count as revision time. Only time on cards does.
 
-This first version is the start of the Moon. Next: expanding region by region across the whole Moon (with a globe view), then Mercury (Physics), Mars (Computer Science) and Ceres (Maths), and finally the Jupiter system.
+### The worlds
+
+Each world has its own subject, its own scenery and its own problem to solve. A world opens when the one before it finishes its great project, and every world you've founded keeps running.
+
+| World | Subject | The catch | Great project |
+|---|---|---|---|
+| The Moon | all three | The lunar night. Gentle: buildings barely wear out here. | Mass Driver |
+| Mercury | Physics | **Heat.** Everything the base uses turns into heat and the Sun bakes it by day. Radiator Fins and Thermal Storage shed and soak it up; an overheated base slows down and wears out fast. | Helios Array |
+| Mars | Computer Science | **Power.** Weak sunlight and dust storms that black out the panels. Fuel cells, fission, efficient code, or power beamed from Mercury. | Olympus Data Core |
+| Ceres | Maths | **Boil-off and meteors.** Ice, water and fuel left in the open halve every 5 minutes unless they're in a Cryo Vault, and meteor showers knock out buildings unless Point Defence shoots the rocks down. | Orbital Shipyard |
+| Callisto (Jupiter) | all three | Far from the Sun: no solar power at all, and the harshest wear. | Jovian Ring Station |
+
+After the Moon's Mass Driver is finished it can launch a **Dyson swarm** round the Sun, stage by stage; each stage makes every base produce more. **Solar System upgrades** (faster buildings, bigger rocket loads, less power and fuel, more research) open up too, for whatever research you have spare.
+
+### Moving things between worlds
+
+Launch pads send rockets of supplies along routes, transmitters beam power to receivers on other worlds, and colony rockets found new bases. It works, but it's deliberately not an easy fix for a world that's short of something:
+- **Transfer windows.** The worlds go round the Sun at different speeds, so each pair is only lined up some of the time (about 58%). Beams and rockets only work while the window is open; the Worlds sheet shows when each one opens and closes.
+- **Distance.** A beam loses more the further it goes: 58% of the power arrives at the next world out, down to 25% four worlds away (the Helios Array improves Mercury's beams a little). Rockets burn fuel for every load, more for longer trips.
+- **Transit loss.** Ice, water, fuel and helium-3 partly boil away on the way: 10% for each step between worlds.
+
+So trade helps, but each world still needs to stand on its own.
+
+### Keeping a base running
+
+Buildings slowly wear out, and on the harder worlds a base can fall apart if it's neglected:
+- **Wear** is very slow on the Moon and much faster on the outer worlds (and four times as fast in a Mars dust storm or an overheated Mercury base). A worn building works less well, and one that wears right down collapses and is lost. The lander and great projects never collapse.
+- **Upkeep:** every building needs a little metal each hour (more on harder worlds, and more at higher levels). If the metal runs out, the base wears out faster.
+- **Power:** a shortage doesn't damage anything, but buildings without power stop, so a base that can't power itself can't keep itself going.
+- **Repairs:** tap a worn building and **Repair** it for metal. There's no "repair everything" button: once a base is established, build a **Maintenance Hub**, whose rovers repair the most worn buildings by themselves. It's expensive to run (power plus the metal for repairs), so it suits a base that's already doing well.
 
 ### How the 3D models are made
 
-Every building and the scenery are built by Python scripts in `tools/models/`, using Blender's Python module (`bpy`). There are no hand-made model files. The style is cosy and toy-like: chunky rounded shapes, off-white hulls with accent colours, rivets, vents, ladders, hazard stripes and glowing lights. Earth uses NASA's Blue Marble (public domain). The game draws them with [Filament](https://github.com/google/filament).
+Every building and the scenery are built by Python scripts in `tools/models/`, using Blender's Python module (`bpy`). There are no hand-made model files. The style is cosy and toy-like: chunky rounded shapes, off-white hulls with accent colours, rivets, vents, ladders, hazard stripes and glowing lights. Each world's ground (craters, dunes, cliffs, salt spots, ice) and the Mars sky and Jupiter are generated by `environment.py`; Earth uses NASA's Blue Marble (public domain). The game draws them with [Filament](https://github.com/google/filament).
 
 ```bash
 python3 -m venv venv && venv/bin/pip install bpy numpy pillow
@@ -228,7 +259,7 @@ venv/bin/python tools/models/build_models.py --env                 # every model
 venv/bin/python tools/models/build_models.py --only drill --preview drill.png --no-export   # a preview render
 ```
 
-Parts named `spin_*` (drills, dishes, fans) spin in the game, and `sun_*` parts (solar panels) turn to face the sun.
+Parts named `spin_*` (drills, dishes, fans, beacons) spin in the game, and `sun_*` parts (solar panels) turn to face the sun. `--env-only --only terrain_mars sky_mars` rebuilds just some of the scenery.
 
 ## Changing the built-in content
 
