@@ -20,6 +20,7 @@ import kit  # noqa: E402
 from buildings import BUILDINGS  # noqa: E402
 from buildings2 import SINGLES, FOOTPRINTS, MORE  # noqa: E402
 import environment as env  # noqa: E402
+import scenery  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "app", "src", "main", "assets", "game", "models")
@@ -80,15 +81,18 @@ def export_env(only=None):
     """The scenery: each world's ground, the skies, Earth and Jupiter, the sun and tile markers."""
     out = []
     for name, make in (
-        ("terrain", lambda: env.terrain(TEX)),
-        ("terrain_mercury", lambda: env.terrain(TEX, "mercury")),
-        ("terrain_mars", lambda: env.terrain(TEX, "mars")),
-        ("terrain_ceres", lambda: env.terrain(TEX, "ceres")),
-        ("terrain_callisto", lambda: env.terrain(TEX, "callisto")),
-        ("sky", lambda: env.sky(TEX)),
-        ("sky_mars", lambda: env.sky_mars(TEX)),
+        ("terrain", lambda: scenery.terrain(TEX, "moon")),
+        ("terrain_mercury", lambda: scenery.terrain(TEX, "mercury")),
+        ("terrain_mars", lambda: scenery.terrain(TEX, "mars")),
+        ("terrain_ceres", lambda: scenery.terrain(TEX, "ceres")),
+        ("terrain_callisto", lambda: scenery.terrain(TEX, "callisto")),
+        ("sky", lambda: scenery.sky(TEX, "moon")),
+        ("sky_mercury", lambda: scenery.sky(TEX, "mercury")),
+        ("sky_mars", lambda: scenery.sky(TEX, "mars")),
+        ("sky_ceres", lambda: scenery.sky(TEX, "ceres")),
+        ("sky_callisto", lambda: scenery.sky(TEX, "callisto")),
         ("earth", lambda: env.earth(TEX, NASA)),
-        ("jupiter", lambda: env.jupiter(TEX)),
+        ("jupiter", lambda: scenery.jupiter(TEX, NASA)),
         ("sun", env.sun),
         ("tile", lambda: env.tile_marker("tile", "tile_line")),
         ("select", env.selection_marker),
@@ -233,7 +237,6 @@ def scene_preview(world, path, samples=40, res=(1600, 900)):
     """Render a world roughly as the game shows it: its ground, sky, rocks, sky body and a small base,
     lit by its sun, with the game's camera and colour look (AgX, punchy)."""
     import math
-    import scenery
     kit.reset()
     kit.EMISSION_SCALE = EXPORT_EMISSION
     make_textures()
@@ -269,7 +272,10 @@ def scene_preview(world, path, samples=40, res=(1600, 900)):
         bname, s = body
         far = min(70 + s * 2.5, 86 - s)
         gx, gy, gz = -0.62 * far, 0.03 * far + s * 0.5, -0.78 * far   # the game's placement (y up)
-        imp(bname, (gx, -gz, gy), s)
+        parts = env.earth(TEX, NASA) if bname == "earth" else scenery.jupiter(TEX, NASA)
+        for o in parts:
+            o.location = (gx, -gz, gy)
+            o.scale = (s, s, s)
     el, az = math.radians(sun_el), math.radians(sun_az)
     sd = (math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))
     sun_disc = imp("sun", (sd[0] * 80, sd[1] * 80, sd[2] * 80), sun_scale)

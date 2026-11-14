@@ -26,6 +26,8 @@ data class WorldLook(
     val ambientUp: FloatArray,
     val ambientDown: FloatArray,
     val sunColour: FloatArray,
+    /** How bright the sky still is at night (1 = as by day): starry skies barely change; Mars's dusty sky goes dark. */
+    val nightSky: Float = 0.75f,
 )
 
 /**
@@ -147,7 +149,7 @@ object Worlds {
         techs = MoonData.techs, deposits = MoonData.deposits, capstone = "mass_driver",
         startResources = mapOf(Res.REGOLITH to 40.0),
         look = WorldLook("terrain", "sky", "earth", 4.0, 2.4,
-            floatArrayOf(0.42f, 0.47f, 0.62f), floatArrayOf(0.27f, 0.26f, 0.25f), floatArrayOf(1.0f, 0.96f, 0.9f)),
+            floatArrayOf(0.45f, 0.5f, 0.7f), floatArrayOf(0.27f, 0.26f, 0.3f), floatArrayOf(1.0f, 0.9f, 0.76f)),
     )
 
     // ---- Mercury: Physics. Endless power, but heat is the limit. ----
@@ -213,8 +215,8 @@ object Worlds {
         foundCost = mapOf(Res.FUEL to 250.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("mass_driver"),
         wear = 0.03, upkeep = 2.0,
-        look = WorldLook("terrain_mercury", "sky", null, 0.0, 6.5,
-            floatArrayOf(0.4f, 0.38f, 0.36f), floatArrayOf(0.3f, 0.27f, 0.24f), floatArrayOf(1.0f, 0.97f, 0.88f)),
+        look = WorldLook("terrain_mercury", "sky_mercury", null, 0.0, 6.5,
+            floatArrayOf(0.6f, 0.45f, 0.5f), floatArrayOf(0.32f, 0.26f, 0.22f), floatArrayOf(1.0f, 0.88f, 0.7f)),
     )
 
     // ---- Mars: Computer Science. Robots and data, but very little power. ----
@@ -274,7 +276,7 @@ object Worlds {
         foundNeeds = listOf("helios"),
         wear = 0.04, upkeep = 2.5,
         look = WorldLook("terrain_mars", "sky_mars", null, 0.0, 1.6,
-            floatArrayOf(0.62f, 0.45f, 0.34f), floatArrayOf(0.38f, 0.24f, 0.17f), floatArrayOf(1.0f, 0.88f, 0.74f)),
+            floatArrayOf(0.75f, 0.55f, 0.5f), floatArrayOf(0.4f, 0.24f, 0.17f), floatArrayOf(1.0f, 0.85f, 0.68f), nightSky = 0.15f),
     )
 
     // ---- Ceres: Maths. Dim, icy, and the gateway to the asteroid belt. ----
@@ -354,8 +356,8 @@ object Worlds {
         foundCost = mapOf(Res.FUEL to 350.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("data_core"),
         wear = 0.03, upkeep = 2.0,
-        look = WorldLook("terrain_ceres", "sky", null, 0.0, 0.8,
-            floatArrayOf(0.34f, 0.36f, 0.44f), floatArrayOf(0.2f, 0.19f, 0.19f), floatArrayOf(0.95f, 0.95f, 1.0f)),
+        look = WorldLook("terrain_ceres", "sky_ceres", null, 0.0, 0.8,
+            floatArrayOf(0.4f, 0.42f, 0.65f), floatArrayOf(0.2f, 0.22f, 0.3f), floatArrayOf(1.0f, 0.92f, 0.82f)),
     )
 
     // ---- The Jupiter system: every subject. The finale. ----
@@ -410,8 +412,8 @@ object Worlds {
         foundCost = mapOf(Res.FUEL to 1000.0, Res.METAL to 800.0, Res.REGOLITH to 400.0),
         foundNeeds = listOf("shipyard"),
         wear = 0.05, upkeep = 3.0,
-        look = WorldLook("terrain_callisto", "sky", "jupiter", 18.0, 0.5,
-            floatArrayOf(0.32f, 0.33f, 0.4f), floatArrayOf(0.18f, 0.17f, 0.16f), floatArrayOf(1.0f, 0.95f, 0.85f)),
+        look = WorldLook("terrain_callisto", "sky_callisto", "jupiter", 18.0, 0.5,
+            floatArrayOf(0.5f, 0.42f, 0.6f), floatArrayOf(0.24f, 0.2f, 0.24f), floatArrayOf(1.0f, 0.9f, 0.75f)),
     )
 
     val all = listOf(MOON, MERCURY, MARS, CERES, JUPITER)

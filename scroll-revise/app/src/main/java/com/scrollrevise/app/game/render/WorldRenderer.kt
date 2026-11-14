@@ -63,7 +63,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         const val MAX_DISTANCE = 30.0
         /** Looking down steeply when zoomed out (to see the whole base), and lower when zoomed in, so you
          *  can see the horizon and the sky. */
-        private const val PITCH_NEAR = 13.0
+        private const val PITCH_NEAR = 9.0
         private const val PITCH_FAR = 56.0
 
         private const val METEOR_SCALE = 0.6
@@ -507,13 +507,14 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             else -> nightLight
         }
         sunDisc?.let { setRoot(it, sx * 80, sy * 80, sz * 80, scale = def.look.sunScale) }
-        // A sky with air in it (Mars) glows by day and goes dark at night; dust storms dim it.
-        if (def.look.sky != "sky") skyGlow(((0.12 + 0.88 * daylight) * (if (storm) 0.55 else 1.0)).toFloat())
+        // The sky is brightest by day and dimmer at night (a starry sky only a little; Mars's dusty sky a lot); dust storms dim it.
+        val night = def.look.nightSky.toDouble()
+        skyGlow(((night + (1 - night) * daylight) * (if (storm) 0.55 else 1.0)).toFloat())
         // Earth or Jupiter hangs low in the sky, slowly turning (all of it inside the sky dome).
         skyBody?.let {
             val s = def.look.skyBodyScale
             val far = min(70.0 + s * 2.5, 86.0 - s)
-            setRoot(it, -0.62 * far, 0.12 * far + s * 0.4, -0.78 * far, scale = s, rotY = t * 0.02)
+            setRoot(it, -0.62 * far, 0.03 * far + s * 0.5, -0.78 * far, scale = s, rotY = t * 0.02)
         }
 
         // Buildings: pop in when new, then animate their moving parts (only while they're working).

@@ -705,89 +705,17 @@ def sky(texdir, world):
 
 
 # ---------------------------------------------------------------------------------------------
-# Jupiter (over Callisto) and Earth (over the Moon)
+# Jupiter (over Callisto), from NASA's real map
 
-# Jupiter's belts (dark) between its zones (light): (latitude, half-width in degrees, colour, strength).
-JUPITER_BELTS = [
-    (-62, 9, "#8d8478", 0.6), (-50, 4, "#9a7c62", 0.55), (-43, 3, "#a07457", 0.6), (-36.5, 2.5, "#b08460", 0.45),
-    (-30, 3.5, "#9c6a49", 0.8), (-14, 6.5, "#8f5638", 1.0), (8, 1.8, "#c9a27c", 0.35), (13, 5, "#94573a", 1.0),
-    (27.5, 3.5, "#9b6a4a", 0.85), (35, 2.2, "#a8805f", 0.5), (41, 2.5, "#9d7a5d", 0.55), (49, 3.5, "#93806e", 0.55),
-    (62, 9, "#878079", 0.6),
-]
-GRS = (-22.5, 75.0, 11.0, 5.5)   # the Great Red Spot: latitude, longitude, half-length, half-height (degrees)
-
-
-def jupiter_texture(path, w=4096, h=2048, seed=9):
-    """Jupiter: cream zones and rusty belts, swirled and streaked along their length, dark blue-grey
-    festoons on the equator, white storm ovals, mottled grey-blue poles and the Great Red Spot (a
-    swirling vortex in a pale collar)."""
-    rng = np.random.default_rng(seed)
-    p, lat = _sky_dirs(w, h)
-    lon = (np.arange(w) + 0.5) / w * 2 * np.pi
-    LON = np.broadcast_to(lon[None, :], lat.shape)
-    deg = np.degrees(lat)
-    # Noise on a cylinder, stretched along the bands (flow runs east-west).
-    cyl = np.stack([np.cos(LON), np.sin(LON), lat * 2.2], axis=-1).astype(np.float32)
-    w1 = fbm3(cyl, 2.6, seed + 1, 4)
-    w2 = fbm3(cyl * np.array([1, 1, 2.5], dtype=np.float32), 7.0, seed + 2, 4)
-    edge = 0.0
-    # Curling eddies along every band edge (round, not stretched), on top of the long east-west waves.
-    curl = _warped(p, 16.0, seed + 8, 1.2, 4)
-    fine = _warped(p, 42.0, seed + 9, 0.8, 3)
-    L = deg + 2.0 * w1 + 0.9 * w2 + 1.4 * curl + 0.45 * fine
-    # The Great Red Spot pushes the bands round it.
-    glat, glon, ga, gb = GRS
-    dlon = np.degrees(np.angle(np.exp(1j * (LON - np.radians(glon))))) * np.cos(np.radians(glat))
-    dlat = deg - glat
-    e = np.sqrt((dlon / ga) ** 2 + (dlat / gb) ** 2)
-    ang = np.arctan2(dlat / gb, dlon / ga)
-    L = L + 2.5 * np.exp(-((e - 1.2) / 0.5) ** 2) * np.sin(ang)
-    # Colours, band by band.
-    img = np.broadcast_to(hexrgb("#f2e6cf"), lat.shape + (3,)).copy()
-    img = img * (1 + 0.04 * np.sin(np.radians(L) * 9))[..., None]
-    for c, half, col, k in JUPITER_BELTS:
-        t = np.exp(-np.abs((L - c) / half) ** 6) * k
-        img = img * (1 - t[..., None]) + hexrgb(col) * t[..., None]
-        edge = edge + np.exp(-((np.abs(L - c) - half) / 1.2) ** 2) * k
-    # Fine texture inside the bands: light and dark wisps, strongest along the edges.
-    streak = fbm3(cyl * np.array([1, 1, 4], dtype=np.float32), 22.0, seed + 3, 4)
-    img = img * (1 + (0.035 + 0.06 * np.clip(edge, 0, 1)) * streak)[..., None]
-    img = img * (1 + 0.08 * np.clip(edge, 0, 1) * fine)[..., None]
-    # Wispy blue-grey festoons trailing off the edge of the north equatorial belt.
-    fest = _warped(cyl * np.array([1, 1, 1.6], dtype=np.float32), 9.0, seed + 10, 1.0, 4)
-    plume = smoothstep(0.25, 0.6, fest) * np.exp(-((L - 6.5) / 2.4) ** 2)
-    img = img * (1 - 0.45 * plume[..., None]) + hexrgb("#6a7d93") * 0.45 * plume[..., None]
-    # Mottled, greyer poles.
-    polar = smoothstep(58, 78, np.abs(deg))
-    mott = fbm3(p, 9.0, seed + 5, 5)
-    pole_col = hexrgb("#8e8a88") * (1 + 0.12 * mott)[..., None]
-    img = img * (1 - polar[..., None]) + pole_col * polar[..., None]
-    # White storm ovals.
-    for olat, olon, size in ((-33.5, 200, 2.6), (-33.5, 228, 2.2), (-40.5, 300, 1.8), (41, 140, 2.0), (-55, 30, 2.4),
-                             (22, 260, 1.4), (-27, 330, 1.6)):
-        dx = np.degrees(np.angle(np.exp(1j * (LON - np.radians(olon))))) * np.cos(np.radians(olat))
-        oe = np.sqrt((dx / (size * 1.6)) ** 2 + ((deg - olat) / size) ** 2)
-        o = smoothstep(1.05, 0.35, oe + 0.15 * fine)
-        img = img * (1 - 0.8 * o[..., None]) + hexrgb("#fbf6ec") * 0.8 * o[..., None]
-    # The Great Red Spot: a pale collar, then a swirling orange-red oval with a darker ring.
-    collar = np.exp(-((e - 1.25) / 0.28) ** 2)
-    img = img * (1 - 0.6 * collar[..., None]) + hexrgb("#f7ecdb") * 0.6 * collar[..., None]
-    swirl = ang + 2.2 * (1 - np.clip(e, 0, 1)) ** 1.5
-    sp = np.stack([e * np.cos(swirl) * 3, e * np.sin(swirl) * 3, np.zeros_like(e) + 0.5], axis=-1).astype(np.float32)
-    inner = fbm3(sp, 2.5, seed + 6, 4)
-    spot = smoothstep(1.02, 0.85, e)
-    core = hexrgb("#c9583a") * (1 + 0.12 * inner)[..., None]
-    core = core * (1 - 0.18 * np.exp(-((e - 0.7) / 0.12) ** 2))[..., None]
-    core = core * (1 + 0.12 * smoothstep(0.4, 0.0, e))[..., None]
-    img = img * (1 - spot[..., None]) + core * spot[..., None]
-    img = img + rng.uniform(-0.5, 0.5, img.shape[:2])[..., None] / 255
-    Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).save(path, optimize=True)
-
-
-def jupiter(texdir):
-    """Jupiter hanging huge over Callisto: a smooth, slightly squashed globe with a thin haze at its edge."""
+def jupiter(texdir, nasa_dir):
+    """Jupiter hanging huge over Callisto, from Cassini's global map (NASA/JPL/SSI, public domain), lightly
+    brightened to suit the style: a smooth, slightly squashed globe with a thin haze at its edge."""
+    from PIL import ImageEnhance
     tex = os.path.join(texdir, "jupiter.png")
-    jupiter_texture(tex)
+    img = Image.open(os.path.join(nasa_dir, "jupiter.png")).convert("RGB")
+    img = ImageEnhance.Color(img).enhance(1.15)
+    img = ImageEnhance.Contrast(img).enhance(1.05)
+    img.save(tex, optimize=True)
     kit.register_image("jupiter", tex, rough=0.8)
     obj = kit.sphere("jupiter", 1.0, (0, 0, 0), mat="img:jupiter", segments=160)
     import environment as env
