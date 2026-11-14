@@ -1172,7 +1172,7 @@ def mass_driver(root, t):
         lamp("hut_mast_lamp", (X0 + 0.1, 0.35, zb + 0.41), mat="glow_sparks", r=0.012, parent=root)
 
 
-def mirror_panel(root, name, x, y, ground, face_to, size=(0.15, 0.1), lift=0.07, tilt=R(35), glass=True):
+def mirror_panel(root, name, x, y, ground, face_to, size=(0.21, 0.14), lift=0.08, tilt=R(35), glass=True):
     """A little heliostat: post, mount and a mirror panel tilted to face a point (x, y)."""
     yaw = math.atan2(face_to[1] - y, face_to[0] - x)
     box(f"{name}_post", (0.016, 0.016, lift), (x, y, ground + lift / 2), mat="metal", bevel=0.004, parent=root)
@@ -1181,7 +1181,7 @@ def mirror_panel(root, name, x, y, ground, face_to, size=(0.15, 0.1), lift=0.07,
     box(f"{name}_frame", (0.016, size[0] + 0.012, size[1] + 0.012), (x, y, zc + 0.03), mat="hull", bevel=0.004, rot=(0, -tilt, yaw), parent=root)
     if glass:
         nx, ny, nz = math.cos(yaw) * math.cos(tilt), math.sin(yaw) * math.cos(tilt), math.sin(tilt)
-        box(f"{name}_glass", (0.01, size[0], size[1]), (x + nx * 0.006, y + ny * 0.006, zc + 0.03 + nz * 0.006), mat="ice", bevel=0.002, rot=(0, -tilt, yaw), parent=root)
+        box(f"{name}_glass", (0.01, size[0], size[1]), (x + nx * 0.006, y + ny * 0.006, zc + 0.03 + nz * 0.006), mat="glass", bevel=0.002, rot=(0, -tilt, yaw), parent=root)
 
 
 @building
@@ -1231,7 +1231,7 @@ def helios(root, t):
             pipe(f"fin{k}", (tx + math.cos(a) * 0.07, ty + math.sin(a) * 0.07, ztop + 0.04), (tx + math.cos(a) * 0.16, ty + math.sin(a) * 0.16, ztop + 0.17), r=0.01, mat="metal", parent=root)
             lamp(f"fin_lamp{k}", (tx + math.cos(a) * 0.16, ty + math.sin(a) * 0.16, ztop + 0.19), mat="glow_sparks", r=0.01, parent=root)
     # mirror field: concentric elliptical rows
-    rings = {1: [(0.5, 8)], 2: [(0.5, 8), (0.8, 12)], 3: [(0.5, 8), (0.8, 12), (1.1, 16)]}[t]
+    rings = {1: [(0.5, 8)], 2: [(0.5, 8), (0.82, 14)], 3: [(0.5, 8), (0.8, 14), (1.1, 20)]}[t]
     for ri, (rad, n) in enumerate(rings):
         for i in range(n):
             a = 2 * math.pi * (i + 0.5 * (ri % 2)) / n
@@ -1333,3 +1333,206 @@ def data_core(root, t):
     torus("cool_tank_ring", 0.082, 0.01, (0.0, -0.78, zb + 0.1), mat="bits", parent=root)
     pipe("cool_pipe", (0.0, -0.78, zb + 0.13), (0.0, -0.2, zb + 0.13), r=0.012, mat="ice", parent=root)
     label("dc_label", "DATA CORE", (0.0, -0.905, zb + 0.015), size=0.05, rot=(0, 0, 0), parent=root)
+
+
+@building
+def shipyard(root, t):
+    """Ceres's great project: an orbital shipyard. A big gantry crane frame over a ship under construction.
+    Stage 1: frame and keel. Stage 2: half-plated hull. Stage 3: a finished glossy ship with glowing engines."""
+    detailed_rect_pad(3, 2, parent=root)
+    zb = 0.07
+    zc = zb + 0.42
+    RH = 0.25
+    XA, XB, XN = -0.95, 0.6, 1.15  # tail end of the hull, start of the nose cone, nose tip
+
+    def hull_r(x):
+        if x <= XB:
+            return RH if x > XA else RH * 0.8
+        return max(0.03, RH * (1 - (x - XB) / (XN - XB) * 0.92))
+
+    # cradle under the ship
+    for i, x in enumerate((-0.7, -0.2, 0.3, 0.8)):
+        box(f"cradle{i}", (0.1, 0.34, 0.1), (x, 0.0, zb + 0.05), mat="dark", bevel=0.015, parent=root)
+        for sy in (-1, 1):
+            box(f"cradle_arm{i}{sy}", (0.06, 0.05, 0.2), (x, sy * 0.15, zb + 0.18), mat="metal", bevel=0.01, rot=(R(-sy * 25), 0, 0), parent=root)
+    # keel and ribs
+    box("keel", (2.1 if t < 3 else 0.01, 0.09, 0.07), (0.05, 0.0, zc - RH + 0.02), mat="orange", bevel=0.015, parent=root) if t < 3 else None
+    xr = {1: [-0.8 + 0.2 * i for i in range(5)], 2: [-0.8 + 0.2 * i for i in range(10)], 3: []}[t]
+    for i, x in enumerate(xr):
+        r_ = hull_r(x)
+        if t == 2 and x < 0.15:
+            continue  # plated already
+        torus(f"rib{i}", r_, 0.014, (x, 0.0, zc), mat="orange", rot=(0, R(90), 0), parent=root)
+    if t < 3:
+        for k in range(6):
+            a = R(60 * k + 30)
+            xs, xe = (-0.85, 0.15 + (0.5 if t == 2 else 0.0)) if t == 2 else (-0.85, 0.0)
+            pipe(f"stringer{k}", (xs, math.cos(a) * RH, zc + math.sin(a) * RH), (xe if t == 2 else xe, math.cos(a) * RH, zc + math.sin(a) * RH), r=0.008, mat="metal", parent=root)
+    if t == 2:
+        cyl("plating", RH, 1.0, (-0.45, 0.0, zc), mat="hull", bevel=0.03, verts=32, rot=(0, R(90), 0), parent=root)
+        cyl("plating_tail", RH * 0.8, 0.14, (-1.0, 0.0, zc), mat="hull", r2=RH, bevel=0.01, verts=32, rot=(0, R(90), 0), parent=root) if False else None
+        for k in range(3):
+            torus(f"plating_seam{k}", RH + 0.003, 0.006, (-0.8 + k * 0.3, 0.0, zc), mat="dark", rot=(0, R(90), 0), parent=root)
+        # a plate hanging from the crane
+        box("plate", (0.3, 0.2, 0.015), (0.42, 0.0, zc + 0.5), mat="hull", bevel=0.005, parent=root)
+        torus("plating_band", RH + 0.004, 0.012, (-0.1, 0.0, zc), mat="orange", rot=(0, R(90), 0), parent=root)
+    if t == 3:
+        cyl("hull", RH, XB - XA, ((XA + XB) / 2, 0.0, zc), mat="hull", bevel=0.05, verts=40, rot=(0, R(90), 0), parent=root)
+        cyl("nose", RH, XN - XB, ((XB + XN) / 2, 0.0, zc), mat="hull", r2=0.03, bevel=0.03, verts=40, rot=(0, R(90), 0), parent=root)
+        sphere("nose_tip", 0.04, (XN, 0.0, zc), mat="orange", segments=12, parent=root)
+        cyl("tail", 0.2, 0.2, (XA - 0.1, 0.0, zc), mat="hull_warm", r2=RH, bevel=0.03, verts=32, rot=(0, R(90), 0), parent=root)
+        for xx, w in ((-0.55, 0.05), (0.2, 0.05), (-0.15, 0.025)):
+            cyl(f"stripe{int(xx * 100)}", RH + 0.004, w, (xx, 0.0, zc), mat="orange" if w > 0.03 else "bits", bevel=0.004, verts=40, rot=(0, R(90), 0), parent=root)
+        for i in range(8):  # portholes, a glowing row along the near side
+            ang = R(-65)
+            x = -0.35 + i * 0.12
+            sphere(f"port{i}", 0.028, (x, math.cos(ang) * RH, zc + math.sin(ang) * RH), mat="glow_bits", scale=(1, 0.5, 1), segments=10, parent=root)
+        sphere("bridge", 0.07, (0.42, math.cos(R(-40)) * RH * 0.95, zc + math.sin(R(-40)) * RH * 0.95 + 0.04), mat="glow_sparks", scale=(1.5, 0.5, 0.8), segments=12, parent=root)
+        for k, ang in enumerate((90, 210, 330)):  # tail fins
+            a = R(ang)
+            box(f"fin{k}", (0.3, 0.02, 0.17), (XA + 0.1, math.cos(a) * (RH + 0.06), zc + math.sin(a) * (RH + 0.06)), mat="orange", bevel=0.01, rot=(a - R(90), 0, 0), parent=root)
+        for k in range(3):  # engines
+            a = R(120 * k + 30)
+            ex, ey, ez = XA - 0.22, math.cos(a) * 0.09, zc + math.sin(a) * 0.09
+            cyl(f"engine{k}", 0.05, 0.12, (ex, ey, ez), mat="metal", r2=0.075, bevel=0.01, verts=20, rot=(0, R(90), 0), parent=root)
+            cyl(f"engine_glow{k}", 0.06, 0.015, (ex - 0.06, ey, ez), mat="hot", bevel=0.003, verts=20, rot=(0, R(90), 0), parent=root)
+            sphere(f"engine_flame{k}", 0.04, (ex - 0.1, ey, ez), mat="glow_sparks", scale=(1.6, 1, 1), segments=10, parent=root)
+        cyl("engine_core", 0.04, 0.1, (XA - 0.2, 0.0, zc), mat="dark", bevel=0.01, verts=16, rot=(0, R(90), 0), parent=root)
+        sphere("engine_core_glow", 0.035, (XA - 0.27, 0.0, zc), mat="glow_bits", scale=(1.5, 1, 1), segments=10, parent=root)
+        label("ship_name", "CERES", (-0.2, -RH - 0.003, zc + 0.03), size=0.07, rot=(R(90), 0, 0), mat="dark", parent=root).rotation_euler = (R(90), 0, 0)
+        for k in range(4):
+            a = R(35 + 6 * k)
+    # the gantry frame
+    GH = 0.98
+    GY = 0.66
+    xs = (-1.25, -0.4, 0.45, 1.3) if t < 3 else (-1.25, 0.0, 1.25)
+    for x in xs:
+        for sy in (-1, 1):
+            box(f"gpost{int(x * 100)}{sy}", (0.06, 0.06, GH), (x, sy * GY, zb + GH / 2), mat="orange", bevel=0.012, parent=root)
+            box(f"gfoot{int(x * 100)}{sy}", (0.12, 0.12, 0.04), (x, sy * GY, zb + 0.02), mat="dark", bevel=0.01, parent=root)
+            pipe(f"gbrace{int(x * 100)}{sy}", (x, sy * GY, zb + 0.1), (x, sy * (GY - 0.3), zb + GH), r=0.008, mat="dark", parent=root)
+        box(f"gcross{int(x * 100)}", (0.07, GY * 2 + 0.06, 0.06), (x, 0.0, zb + GH), mat="orange", bevel=0.012, parent=root)
+    for sy in (-1, 1):
+        box(f"gbeam{sy}", (xs[-1] - xs[0] + 0.06, 0.07, 0.07), ((xs[0] + xs[-1]) / 2, sy * GY, zb + GH - 0.03), mat="hull_warm", bevel=0.015, parent=root)
+        box(f"gbeam_stripe{sy}", (xs[-1] - xs[0] + 0.07, 0.072, 0.014), ((xs[0] + xs[-1]) / 2, sy * GY, zb + GH - 0.03), mat="yellow", bevel=0.003, parent=root)
+    for sy in (-1, 1):
+        for i in range(len(xs) - 1):
+            pipe(f"gdiag{sy}{i}", (xs[i], sy * GY, zb + 0.3), (xs[i + 1], sy * GY, zb + GH - 0.1), r=0.007, mat="dark", parent=root)
+            pipe(f"gdiag2{sy}{i}", (xs[i], sy * GY, zb + GH - 0.1), (xs[i + 1], sy * GY, zb + 0.3), r=0.007, mat="dark", parent=root)
+    # overhead trolley + hook
+    tx = {1: -0.1, 2: 0.4, 3: 0.9}[t]
+    box("trolley", (0.16, 0.12, 0.06), (tx, 0.0, zb + GH + 0.06), mat="hull", bevel=0.015, parent=root)
+    box("trolley_rail", (0.06, GY * 2, 0.025), (tx, 0.0, zb + GH + 0.02), mat="metal", bevel=0.005, parent=root)
+    hz = zb + GH - 0.2 if t != 2 else zc + 0.5
+    pipe("trolley_cable", (tx, 0.0, zb + GH + 0.03), (tx, 0.0, hz + 0.03), r=0.004, mat="dark", parent=root)
+    box("hook", (0.04, 0.04, 0.05), (tx, 0.0, hz), mat="red", bevel=0.008, parent=root)
+    lamp("trolley_lamp", (tx, 0.0, zb + GH + 0.12), mat="glow_sparks", r=0.014, parent=root)
+    for i in range(len(xs)):
+        lamp(f"gantry_lamp{i}", (xs[i], -GY - 0.0, zb + GH + 0.04), mat="glow_sparks" if i % 2 else "glow_bits", r=0.014, parent=root)
+    ladder("gantry_ladder", xs[0] - 0.035, -GY - 0.04, zb + 0.04, zb + GH, facing=R(0), width=0.05, parent=root)
+    # work platforms and ground crane (building stages only)
+    if t < 3:
+        scaffold(root, "walk", -0.8, 0.5 if t == 1 else 0.9, -GY + 0.12, zb + 0.5, zb + 0.5 + 0.0, depth=0.12, bays=6)
+        crane(root, "crane0", -1.3, 0.1, zb, 0.7, jib=0.45, yaw=R(0))
+        if t == 1:
+            crane(root, "crane1", 1.3, -0.45, zb, 0.55, jib=0.4, yaw=R(180))
+        for i in range(3 + t):
+            crate(f"stack{i}", (1.1 + (i % 3) * 0.1, 0.55 - (i // 3) * 0.1, zb), s=0.08, parent=root, rot=i)
+        box("plate_stack", (0.3, 0.2, 0.04), (0.75, 0.6, zb + 0.04), mat="hull", bevel=0.005, parent=root) if t == 2 else None
+    # control tower
+    box("tower", (0.2, 0.2, 0.3), (1.2, 0.55, zb + 0.15), mat="hull_warm", bevel=0.04, parent=root)
+    box("tower_cab", (0.26, 0.26, 0.08), (1.2, 0.55, zb + 0.34), mat="hull", bevel=0.02, parent=root)
+    box("tower_glass", (0.265, 0.265, 0.035), (1.2, 0.55, zb + 0.34), mat="glow_bits", bevel=0.01, parent=root)
+    lamp("tower_lamp", (1.2, 0.55, zb + 0.42), mat="glow_sparks", r=0.016, parent=root)
+    tank_h("sy_tank", -0.9, -0.88, zb + 0.08, 0.3, 0.07, along="x", mat="hull", band="orange", parent=root)
+    label("sy_label", "SHIPYARD", (0.4, -0.9, zb + 0.015), size=0.06, rot=(0, 0, 0), parent=root)
+
+
+@building
+def ring_station(root, t):
+    """Jupiter's great project: a ground anchor with pylons holding up a large tilted ring structure with habitat
+    modules. The stages add ring segments until it's complete."""
+    detailed_rect_pad(3, 2, parent=root)
+    zb = 0.07
+    alpha = R(52)
+    Rr = 0.86
+    C = (0.0, 0.12, zb + 0.92)
+    u = (1, 0, 0)
+    v = (0, math.cos(alpha), math.sin(alpha))
+
+    def P(theta, rad=Rr):
+        return (C[0] + rad * (math.cos(theta) * u[0] + math.sin(theta) * v[0]),
+                C[1] + rad * (math.cos(theta) * u[1] + math.sin(theta) * v[1]),
+                C[2] + rad * (math.cos(theta) * u[2] + math.sin(theta) * v[2]))
+
+    nseg = 24
+    step = 2 * math.pi / nseg
+    order = [0]
+    for k in range(1, 13):
+        order += [k, -k]
+    span = {1: 3, 2: 7, 3: 12}[t]
+    built = [k for k in order if abs(k) <= span][: nseg]
+    if t == 3:
+        built = list(range(-11, 12)) + [12]
+    for k in built:
+        th = R(270) + k * step
+        a, b = P(th - step / 2 - 0.012), P(th + step / 2 + 0.012)
+        pipe(f"seg{k}", a, b, r=0.065, mat="hull", parent=root)
+        pipe(f"seg_in{k}", P(th - step / 2, Rr - 0.06), P(th + step / 2, Rr - 0.06), r=0.014, mat="glow_proofs" if t > 1 else "proofs", parent=root)
+        sphere(f"joint{k}", 0.072, P(th + step / 2), mat="orange" if k % 2 else "hull_warm", segments=14, parent=root)
+        if k % 3 == 0:  # habitat module bulging outward
+            d = ((P(th, Rr + 1) [0] - P(th, Rr)[0]), (P(th, Rr + 1)[1] - P(th, Rr)[1]), (P(th, Rr + 1)[2] - P(th, Rr)[2]))
+            p0, p1 = P(th, Rr + 0.03), P(th, Rr + 0.17)
+            pipe(f"hab_neck{k}", p0, p1, r=0.045, mat="panel", parent=root)
+            sphere(f"hab{k}", 0.095, P(th, Rr + 0.24), mat="hull", segments=18, parent=root)
+            torus(f"hab_ring{k}", 0.097, 0.01, P(th, Rr + 0.24), mat="proofs", rot=(0, R(90), 0) if False else (0, 0, 0), parent=root)
+            sphere(f"hab_win{k}", 0.03, (P(th, Rr + 0.24)[0] + 0.0, P(th, Rr + 0.24)[1] - 0.07, P(th, Rr + 0.24)[2] + 0.04), mat="glow_proofs", segments=8, parent=root) if False else None
+            lamp(f"hab_lamp{k}", P(th, Rr + 0.34), mat="glow_proofs", r=0.016, parent=root)
+        if k % 3 == 1 and t >= 2:
+            sphere(f"hab_small{k}", 0.055, P(th, Rr - 0.11), mat="hull_warm", segments=12, parent=root)
+            lamp(f"hab_small_lamp{k}", P(th, Rr - 0.16), mat="glow_sparks", r=0.011, parent=root)
+    # open ends of an unfinished ring: caps and guide lights
+    if t < 3:
+        for k in (min(built) - 1, max(built) + 1):
+            th = R(270) + k * step
+            e = P(th + (step / 2 if k > 0 else -step / 2) * 0)
+            sphere(f"end_cap{k}", 0.075, P(th + step / 2 * (-1 if k < 0 else 1) * 0 + (step / 2 if k > 0 else -step / 2) * -1 * 0), mat="yellow", segments=10, parent=root)
+            lamp(f"end_lamp{k}", P(th + (step / 2 if k > 0 else -step / 2) * -1, Rr + 0.07), mat="glow_sparks", r=0.016, parent=root)
+    # pylons from ground anchors up to the ring's low points
+    for k in (-3, 0, 3):
+        th = R(270) + k * step
+        top = P(th)
+        gx, gy = top[0] * 1.0, top[1] - 0.25 * (1 if k else 0.4) - 0.0
+        box(f"anchor{k}", (0.2, 0.2, 0.08), (gx, gy, zb + 0.04), mat="hull_warm", bevel=0.03, parent=root)
+        beam(f"pylon{k}", (gx, gy, zb + 0.08), top, w=0.05, mat="hull", parent=root)
+        beam(f"pylon_brace{k}", (gx + (0.18 if gx >= 0 else -0.18), gy, zb + 0.08), (top[0], top[1], top[2] - 0.12), w=0.022, mat="orange", parent=root)
+        torus(f"pylon_ring{k}", 0.04, 0.008, ((gx + top[0]) / 2, (gy + top[1]) / 2, (zb + 0.08 + top[2]) / 2), mat="glow_proofs", rot=(0, 0, 0), parent=root) if False else None
+        lamp(f"anchor_lamp{k}", (gx, gy - 0.1, zb + 0.09), mat="glow_proofs", r=0.012, parent=root)
+    # ground hub: generator block, dish, tanks
+    box("hub", (0.5, 0.34, 0.16), (-0.9, -0.5, zb + 0.08), mat="hull_warm", bevel=0.05, parent=root)
+    window_strip("hub_win", 0.3, (-0.9, -0.673, zb + 0.1), height=0.05, mat="glow_proofs", parent=root)
+    box("hub_stripe", (0.502, 0.342, 0.025), (-0.9, -0.5, zb + 0.05), mat="proofs", bevel=0.005, parent=root)
+    label("rs_label", "RING", (-0.9, -0.675, zb + 0.02), size=0.04, parent=root).location.z = zb + 0.145
+    cyl("hub_dish_post", 0.014, 0.2, (-0.72, -0.5, zb + 0.26), mat="metal", bevel=0.003, verts=8, parent=root)
+    dish("hub_dish", 0.1, 0.04, (-0.72, -0.5, zb + 0.38), mat="hull", rot=(R(40), 0, 0), parent=root)
+    lamp("hub_lamp", (-0.72, -0.57, zb + 0.43), mat="glow_proofs", r=0.012, parent=root)
+    tank_h("rs_tank", 0.9, -0.7, zb + 0.08, 0.34, 0.07, along="x", mat="hull", band="proofs", parent=root)
+    pipe("rs_pipe", (0.7, -0.7, zb + 0.1), (0.2, -0.45, zb + 0.1), r=0.014, mat="metal", parent=root)
+    if t == 1:
+        crane(root, "crane0", 0.9, 0.2, zb, 0.8, jib=0.5, yaw=R(150))
+        crane(root, "crane1", -0.95, 0.35, zb, 0.7, jib=0.45, yaw=R(30))
+        for i in range(4):
+            crate(f"seg_crate{i}", (0.55 + (i % 2) * 0.1, 0.65 - (i // 2) * 0.1, zb), s=0.08, parent=root, rot=i)
+        for j in range(3):  # spare ring segments lying on the ground
+            pipe(f"spare{j}", (-0.35 + j * 0.0, 0.7 - j * 0.0, zb + 0.05 + j * 0.0), (-0.1, 0.7, zb + 0.05), r=0.05, mat="hull", parent=root) if j == 0 else None
+    if t == 2:
+        crane(root, "crane0", 0.95, 0.15, zb, 1.0, jib=0.55, yaw=R(150))
+        for i in range(2):
+            crate(f"seg_crate{i}", (0.55 + i * 0.1, 0.7, zb), s=0.08, parent=root, rot=i)
+    if t == 3:
+        # finished: an inner glowing hub disc and beacon
+        cyl("beacon_post", 0.015, 0.3, (0.0, 0.62, zb + 0.15), mat="metal", bevel=0.003, verts=8, parent=root)
+        sphere("beacon", 0.03, (0.0, 0.62, zb + 0.32), mat="glow_proofs", segments=12, parent=root)
+        torus("beacon_ring", 0.06, 0.008, (0.0, 0.62, zb + 0.3), mat="glow_sparks", parent=root)
+        for k in range(4):
+            lamp(f"pad_lamp{k}", (-0.3 + k * 0.2, 0.8, zb + 0.08), mat="glow_proofs", r=0.012, parent=root)

@@ -9,6 +9,27 @@ d: eq g = F / m | g :: field strength (N kg⁻¹) | F :: force (N) | m :: mass (
 q: A 5.0 kg mass feels a gravitational force of 18.5 N on Mars. What is the gravitational field strength there (in N kg⁻¹)?
 = 3.7
 calc
+mc: Which of these is a correct unit of gravitational field strength?
+* N kg⁻¹
+- N kg
+- N m kg⁻¹
+- kg N⁻¹
+q: What is the weight of a 12 kg object on the Moon, where g = 1.6 N kg⁻¹ (in N, 2 s.f.)?
+= 19
+tol: 3%
+calc
+
+i: Field strength is a vector :: Gravitational field strength is the force per unit mass on a small test mass. It is a vector, pointing towards the mass that creates the field. 1 N kg⁻¹ = 1 m s⁻².
+d: term g = F/m | A vector | Points towards the mass | Force per unit mass | N kg⁻¹ = m s⁻²
+mc: A 2 kg mass and a 6 kg mass are placed at the same point in a gravitational field. Compared with the 2 kg mass, the field strength measured with the 6 kg mass is…
+* The same
+- Three times larger
+- Three times smaller
+- Zero
+tier: exam
+q: A rock released on a planet accelerates freely at 3.7 m s⁻². What is the gravitational field strength there (in N kg⁻¹)?
+= 3.7
+x: Field strength in N kg⁻¹ is numerically equal to the free-fall acceleration in m s⁻².
 
 i: Field lines :: Field lines show the direction of the force on a mass, towards the mass. Closer lines mean a stronger field. Near Earth's surface, lines are parallel: a uniform field.
 d: vs Point mass | lines point inwards | weaker further out || Near the surface | parallel lines | uniform field
@@ -17,6 +38,55 @@ mc: What does it mean when gravitational field lines are parallel and equally sp
 - There is no field
 - The field is getting stronger
 - The mass is negative
+w: Why can two gravitational field lines never cross?
+marks: 1
++ A point on a crossing would have two different field directions, but the field has one direction at each point {one direction | two direction* | single direction | unique direction}
+model: Field lines show the direction of the force at a point. If they crossed, the force at that point would have two directions, which is impossible.
+tier: exam
+
+i: Field of a spherical mass :: Outside a spherical mass the field is radial and identical to that of a point mass at its centre. The lines spread out with distance, showing that the field weakens with distance.
+d: vs Point or sphere | radial lines inwards | spread out with r || Spacing of lines | close: strong field | far apart: weak
+mc: Outside a uniform spherical planet, its gravitational field is the same as that of…
+* A point mass at its centre
+- A point mass at its surface
+- A uniform field
+- A ring of mass at its equator
+w: Describe the gravitational field lines around an isolated spherical planet.
+marks: 2
++ Lines are radial, pointing towards the centre of the planet {radial | towards the centre | inwards | towards the planet}
++ Lines get further apart with distance, so the field gets weaker {further apart | spread* | weaker | decreas*}
+model: The field lines are radial and point towards the centre of the planet. They spread out further apart as distance increases, showing the field strength decreases with distance.
+tier: exam
+
+i: How uniform is "uniform"? :: Close to the surface the field lines are effectively parallel and equally spaced, so g ≈ constant. The height change must be much smaller than Earth's radius. Even 10 km up, g falls by only about 0.3%.
+d: eq Δg/g ≈ 2h / R | h :: height above surface | R :: Earth's radius | Δg :: fall in g
+q: By what percentage does g fall at a height of 10 km above Earth's surface? R = 6.4 × 10⁶ m (give to 1 s.f.)
+= 0.3
+tol: 10%
+calc
+tier: exam
+x: g ∝ 1/r², so g'/g = (6.40/6.41)² = 0.9969, a decrease of 0.31%.
+mc: Which statement best explains why g can be treated as uniform in a school laboratory?
+* The height change is tiny compared with the Earth's radius
+- The Earth's field is uniform everywhere
+- Gravity does not depend on distance
+- The Earth's mass is concentrated at the surface
+tier: exam
+
+i: Gravitational and electric fields :: Both are fields of force with an inverse square law. Gravity acts on mass and is always attractive; the electric force acts on charge and can attract or repel. Field strength is force per unit mass or charge.
+d: vs Gravitational | acts on mass | always attractive | F = −GMm/r² || Electric | acts on charge | attract or repel | F = kQq/r²
+mc: Which is a key difference between gravitational and electric forces?
+* Gravity is always attractive but electric forces can attract or repel
+- Only gravity follows an inverse square law
+- Only electric forces act at a distance
+- Gravity acts on charge
+tier: exam
+mc: Both gravitational and electric forces between point objects are inversely proportional to…
+* The square of the separation
+- The separation
+- The cube of the separation
+- The product of the separation and the mass
+tier: stretch
 
 i: Newton's law of gravitation :: F = −GMm/r²: the force is proportional to the product of the masses and inversely proportional to their separation squared. The minus means attractive. G = 6.67 × 10⁻¹¹ N m² kg⁻².
 d: eq F = −GMm / r² | G :: 6.67 × 10⁻¹¹ N m² kg⁻² | M, m :: the two masses (kg) | r :: separation of centres (m)
@@ -24,6 +94,51 @@ q: If the distance between two masses is tripled, by what factor does the gravit
 = 1/9
 = 0.111
 tol: 1%
+mc: In F = −GMm/r², what does r represent for two spherical planets?
+* The distance between their centres
+- The distance between their surfaces
+- The radius of the larger planet
+- The sum of their surface areas
+tier: exam
+x: Spheres act as point masses at their centres, so r is centre to centre. Using surface separation is a classic error.
+q: Calculate the force between a 70 kg and a 60 kg person standing 1.0 m apart (in N, 2 s.f.). G = 6.67 × 10⁻¹¹ N m² kg⁻²
+= 2.8e-7
+tol: 2%
+calc
+q: Calculate the gravitational force between the Earth and the Moon (in N, 2 s.f.). M(Earth) = 6.0 × 10²⁴ kg, m(Moon) = 7.3 × 10²² kg, separation 3.8 × 10⁸ m.
+= 2.0e20
+tol: 2%
+calc
+tier: exam
+
+i: Equal and opposite forces :: Gravitational forces between two masses form a Newton's third law pair: they are equal in magnitude, opposite in direction, and act on different bodies. The smaller mass has the larger acceleration.
+d: vs Earth pulls apple | force F downwards | tiny acceleration of Earth || Apple pulls Earth | force F upwards | tiny acceleration of Earth
+mc: The Earth attracts the Moon with a force F. The Moon attracts the Earth with a force…
+* F, in the opposite direction
+- Much smaller than F
+- Much larger than F
+- Zero
+tier: exam
+mc: Why does a falling apple accelerate noticeably but the Earth does not?
+* They experience equal forces but the Earth has far greater mass
+- The Earth does not attract the apple
+- The apple has more gravity
+- The force on the Earth is much smaller
+tier: stretch
+
+i: The inverse square law :: Force and field strength are inversely proportional to r². Doubling the distance from the centre divides the force by 4; tripling it divides by 9. Distance is always measured from the centre.
+d: graph 1/(x*x) :: F ∝ 1/r² @ 0.5 4 0 4 @ r / R @ F / F₀
+q: A satellite's weight on the ground is 9810 N. What is the gravitational force on it when it is 2R from Earth's centre, i.e. R above the surface (in N, 3 s.f.)?
+= 2450
+tol: 1%
+calc
+tier: exam
+x: Distance from the centre doubles, so force is divided by 4: 9810 / 4 = 2450 N.
+mc: A probe is moved from a distance r to a distance 3r from a planet's centre. The force on it becomes…
+* One ninth
+- One third
+- Three times larger
+- Nine times larger
 
 i: Field of a point mass :: The field strength of a point mass is g = −GM/r². Near Earth's surface g is roughly uniform, 9.81 N kg⁻¹, the acceleration of free fall.
 d: graph 10 / x^2 :: g = GM/r² @ 1 6 0 11 @ r @ g
@@ -31,9 +146,114 @@ q: What is g at the surface of a planet of mass 6.4 × 10²³ kg and radius 3.4 
 = 3.7
 tol: 2%
 calc
+q: What is g at an altitude of 400 km above Earth's surface (in N kg⁻¹, 3 s.f.)? M = 6.0 × 10²⁴ kg, R = 6.4 × 10⁶ m, G = 6.67 × 10⁻¹¹
+= 8.65
+tol: 1%
+calc
+tier: exam
+x: r = 6.4 × 10⁶ + 4.0 × 10⁵ = 6.8 × 10⁶ m. g = 6.67 × 10⁻¹¹ × 6.0 × 10²⁴ / (6.8 × 10⁶)² = 8.65 N kg⁻¹. Using the altitude alone as r is the trap.
+mc: g at the surface of a planet is 12 N kg⁻¹. A planet with the same mass but twice the radius has surface g of…
+* 3 N kg⁻¹
+- 6 N kg⁻¹
+- 24 N kg⁻¹
+- 48 N kg⁻¹
+tier: exam
+
+i: Deriving g = −GM/r² :: Gravitational force on a small mass m is F = −GMm/r². Field strength is force per unit mass, g = F/m, so m cancels: g = −GM/r². Field strength does not depend on the test mass.
+d: flow F = −GMm/r² | Divide by m | g = −GM/r²
+mc: Why does the mass m of the test object not appear in g = −GM/r²?
+* g is force per unit mass, so m cancels
+- Test masses are always zero
+- m is replaced by the Earth's mass
+- Gravity does not act on small masses
+tier: exam
+q: What is the surface gravitational field strength of the Moon (in N kg⁻¹, 2 s.f.)? M = 7.3 × 10²² kg, R = 1.7 × 10⁶ m
+= 1.7
+tol: 2%
+calc
+tier: exam
+
+i: Surface g and density :: For a uniform sphere M = (4/3)πR³ρ, so surface field strength g = GM/R² = (4/3)πGρR. For a given density, g is proportional to the radius.
+d: eq g = 4πGρR / 3 | ρ :: mean density (kg m⁻³) | R :: planet's radius (m) | G :: gravitational constant
+q: Earth has mean density 5500 kg m⁻³ and radius 6.4 × 10⁶ m. Calculate g at the surface (in N kg⁻¹, 2 s.f.). G = 6.67 × 10⁻¹¹ N m² kg⁻²
+= 9.8
+tol: 2%
+calc
+tier: stretch
+w: Show that the surface gravitational field strength of a uniform spherical planet of radius R and density ρ is g = 4πGρR/3.
+marks: 2
++ Mass M = density × volume = ρ × (4/3)πR³ {volume | 4/3 | 4πr3 | 4πr³ | density}
++ Substituting into g = GM/R² gives g = 4πGρR/3 {substitut* | g = gm | cancel* | r2 | r²}
+model: M = ρ × (4/3)πR³. Substituting into g = GM/R² gives g = G(4/3)πR³ρ/R² = 4πGρR/3.
+tier: stretch
+
+i: g inside and outside a planet :: For a uniform planet g increases linearly with r inside (g ∝ r), reaching its maximum at the surface, then falls as 1/r² outside. At the centre g = 0. Only the mass within radius r pulls.
+d: graph (x < 1) * x + (x >= 1) / (x * x) :: g against r @ 0 4 0 1.2 @ r / R @ g / g₀
+mc: Where is the gravitational field strength greatest for a uniform planet?
+* At the surface
+- At the centre
+- At infinity
+- Halfway to the centre
+q: At the surface of a uniform planet g = 9.8 N kg⁻¹. What is g halfway between the centre and the surface (in N kg⁻¹)?
+= 4.9
+tier: exam
+x: Inside a uniform planet g ∝ r, so half the radius gives half of g.
+q: A tunnel is drilled to the centre of a uniform planet. What is g at the centre (in N kg⁻¹)?
+= 0
+tier: exam
+w: Explain why g is proportional to r inside a uniform planet.
+marks: 2
++ Only the mass within radius r contributes to the field at that point {mass within | inside radius | enclosed | smaller sphere}
++ This mass ∝ r³ (uniform density) so g = GM/r² ∝ r³/r² = r {r3 | r³ | cubed | proportional}
+model: Only the mass inside radius r affects the field there. For uniform density that mass is proportional to r³, so g = GM/r² is proportional to r³/r² = r.
+tier: stretch
+
+i: Neutral points :: Between two masses their fields point in opposite directions, so there is a neutral point where the resultant field strength is zero. It lies closer to the smaller mass, where its field matches the larger mass's weaker field.
+d: flow Large mass M | Neutral point: g = 0 | Small mass m :: nearer to it
+mc: A neutral point lies between the Earth and the Moon. It is…
+* Closer to the Moon, where the two fields cancel
+- Exactly halfway between them
+- Closer to the Earth because Earth is more massive
+- At the Earth's centre
+tier: exam
+q: Mass M = 81 m (like the Earth and the Moon), separated by d = 3.8 × 10⁸ m. How far from M is the point where the net field is zero (in 10⁸ m, 3 s.f.)?
+= 3.42
+tol: 1%
+calc
+tier: stretch
+x: GM/x² = Gm/(d − x)² gives (d − x)/x = √(m/M) = 1/9, so x = 0.9d = 3.42 × 10⁸ m.
 
 i: Kepler's first and second laws :: 1st: planets orbit in ellipses with the Sun at one focus. 2nd: the line from Sun to planet sweeps out equal areas in equal times, so planets move faster when closer.
 d: list Ellipses, Sun at one focus | Equal areas in equal times :: faster when closer | T² ∝ r³
+
+i: Perihelion and aphelion :: Orbits are ellipses with the Sun at one focus and the other focus empty. Perihelion is the closest point and aphelion the furthest. A circle is an ellipse with both foci at the centre.
+d: vs Perihelion | closest to Sun | fastest speed || Aphelion | furthest from Sun | slowest speed
+mc: Which is the point of a planet's orbit closest to the Sun?
+* Perihelion
+- Aphelion
+- The focus
+- The semi-major axis
+mc: At the second focus of a planet's elliptical orbit there is…
+* Nothing: it is an empty point in space
+- The planet
+- A second star
+- The centre of the Galaxy
+tier: exam
+
+i: Kepler's second law in detail :: Equal areas are swept in equal times, so the planet speeds up as it nears the Sun and slows down as it recedes. Gravitational potential energy changes into kinetic energy on the way in.
+d: flow Closer to Sun | Gravity does work | Faster
+w: Explain why a comet moves fastest at perihelion.
+marks: 2
++ Gravitational potential energy decreases as it approaches the Sun {potential energy | gpe | closer}
++ Total energy is conserved, so kinetic energy and speed increase {kinetic energy | speed* | conserv*}
+model: As the comet nears the Sun its gravitational potential energy decreases. Total energy is conserved, so its kinetic energy and speed increase, making it fastest at perihelion.
+tier: exam
+mc: A planet takes 3 months to move from A to B and 3 months from C to D, sweeping the same area each time. The arc AB is longer than CD, so the planet is…
+* Closer to the Sun along AB
+- Closer to the Sun along CD
+- Moving at the same speed
+- Further from the Sun along AB
+tier: stretch
 
 i: Kepler's third law :: T² ∝ r³. For a circular orbit gravity gives the centripetal force: GMm/r² = mv²/r with v = 2πr/T, so T² = (4π²/GM)r³. It works for moons, satellites and exoplanets.
 d: eq T² = (4π² / GM) r³ | T :: orbital period | r :: orbit radius | M :: mass being orbited
@@ -52,6 +272,110 @@ q: Moon A orbits a planet at radius r with period 2.0 days. Moon B orbits at 4r.
 = 16
 calc
 x: T² ∝ r³: (4)^(3/2) = 8, so 8 × 2.0 = 16 days.
+mc: For circular orbits, T² ∝ r³ where r is the…
+* Orbital radius from the centre of the body being orbited
+- Radius of the orbiting body
+- Altitude above the surface
+- Diameter of the orbit
+tier: exam
+q: Satellite B orbits the same planet as satellite A, at 9 times A's orbital radius. By what factor is B's period larger than A's?
+= 27
+tier: exam
+x: T ∝ r^(3/2): 9^(3/2) = 27.
+
+i: Kepler's third law with ratios :: For bodies orbiting the same central mass, T²/r³ is constant, so (T₁/T₂)² = (r₁/r₂)³. Any unit of time or distance works as long as it is used consistently.
+d: eq (T₁/T₂)² = (r₁/r₂)³ | T :: orbital period | r :: orbital radius | M :: same central mass
+q: Mars orbits the Sun at 1.52 AU. Using Earth's orbit (1.00 AU, 1.00 year), find Mars's period (in years, 3 s.f.).
+= 1.87
+tol: 1%
+calc
+tier: exam
+x: T = 1.52^(3/2) = 1.87 years.
+q: A moon orbits a planet with a period of 4.0 days at radius r. Another moon orbits at radius 0.25r. What is its period (in days)?
+= 0.5
+tol: 2%
+calc
+tier: exam
+x: T ∝ r^(3/2): 0.25^(3/2) = 0.125, so 4.0 × 0.125 = 0.50 days.
+
+i: Mass of the central body :: Rearranging T² = (4π²/GM)r³ gives M = 4π²r³/(GT²). The orbital radius and period give the mass of the central body; the orbiting satellite's own mass cancels.
+d: eq M = 4π²r³ / (G T²) | M :: mass of central body | r :: orbital radius | T :: orbital period
+q: The Earth orbits the Sun at radius 1.50 × 10¹¹ m with period 3.16 × 10⁷ s. Calculate the Sun's mass (in kg, 2 s.f.). G = 6.67 × 10⁻¹¹ N m² kg⁻²
+= 2.0e30
+tol: 2%
+calc
+tier: exam
+q: Io orbits Jupiter at radius 4.22 × 10⁸ m with a period of 1.53 × 10⁵ s. Calculate Jupiter's mass (in kg, 2 s.f.).
+= 1.9e27
+tol: 2%
+calc
+tier: exam
+mc: Which quantity cancels when finding a planet's mass from a moon's orbit?
+* The mass of the moon
+- The orbital radius
+- The period
+- The gravitational constant
+tier: exam
+mc: Two satellites of different mass orbit Earth at the same radius. Their periods are…
+* The same
+- Greater for the heavier satellite
+- Greater for the lighter satellite
+- Dependent on their speeds only
+tier: stretch
+
+i: Kepler's third law beyond the Solar System :: T² = 4π²r³/(GM) works for any body orbiting a much larger mass, such as exoplanets, moons and binary stars. T²/r³ depends on the central mass, so T ∝ M^(−½) at fixed r.
+d: vs Same star | T² ∝ r³ | ratio fixed || Different star mass | T²/r³ changes | T ∝ M^(−½) at fixed r
+q: A planet orbits a star of twice the Sun's mass at 1.00 AU. What is its period (in years, 2 s.f.)?
+= 0.71
+tol: 2%
+calc
+tier: stretch
+x: T² = 4π²r³/GM, so T ∝ M^(−½): 1/√2 = 0.71 years.
+mc: A planet orbits a star at the same radius as Earth orbits the Sun, but takes 2 years. Compared with the Sun, the star's mass is…
+* One quarter
+- Half
+- Twice
+- Four times
+tier: stretch
+x: T ∝ M^(−½), so M ∝ T^(−2): 2 years gives 1/4 of the solar mass.
+
+i: Orbital speed :: For a circular orbit gravity provides the centripetal force: GMm/r² = mv²/r, so v = √(GM/r). The speed is independent of the satellite's mass, and lower orbits are faster.
+d: eq v = √(GM / r) | v :: orbital speed (m s⁻¹) | M :: central mass | r :: orbital radius (centre to orbit)
+q: Calculate the orbital speed of a satellite at r = 6.8 × 10⁶ m from Earth's centre (in m s⁻¹, 2 s.f.). M = 6.0 × 10²⁴ kg, G = 6.67 × 10⁻¹¹ N m² kg⁻²
+= 7.7e3
+tol: 2%
+calc
+tier: exam
+q: What is the period of that orbit (in s, 2 s.f.)? Use T = 2πr/v with v = 7.67 × 10³ m s⁻¹.
+= 5.6e3
+tol: 2%
+calc
+tier: exam
+mc: A satellite moves to a higher circular orbit. Its orbital speed…
+* Decreases
+- Increases
+- Stays the same
+- Depends on its mass
+mc: Two satellites of masses 100 kg and 400 kg orbit at the same radius. The ratio of their speeds is…
+* 1 : 1
+- 1 : 2
+- 1 : 4
+- 4 : 1
+tier: stretch
+
+i: Satellites are in free fall :: A satellite's only force is gravity, which gives the centripetal acceleration g at that radius. Astronauts feel weightless because they and the craft fall together, not because gravity has vanished.
+d: vs Satellite | only gravity acts | falls around the Earth || Astronaut inside | falls at same rate | feels weightless
+mc: Astronauts on the International Space Station feel weightless because…
+* They and the station are in free fall with the same acceleration
+- There is no gravity at that height
+- The Earth's field is cancelled by the Moon's
+- The station is outside Earth's field
+tier: exam
+q: ISS astronauts orbit at an altitude where g = 8.65 N kg⁻¹. What fraction of surface g (9.81) is this (3 s.f.)?
+= 0.882
+tol: 1%
+calc
+tier: stretch
 
 i: Geostationary orbits :: A geostationary satellite orbits above the equator, the same way Earth spins, with a 24-hour period, so it stays above one point. Radius about 42 000 km. Used for communications and TV.
 d: list Above the equator | Same direction as Earth spins | Period 24 hours | Radius ≈ 42 000 km
@@ -67,6 +391,54 @@ marks: 3
 + Use: communications / satellite TV / weather {communicat* | tv | television | broadcast* | weather | phone | telecommunicat*}
 model: It has a period of 24 hours and orbits above the equator in the same direction as the Earth rotates, so it stays above the same point. It's used for satellite TV and communications.
 
+i: Geostationary orbit radius :: Setting T = 24 h (8.64 × 10⁴ s) in r³ = GMT²/4π² gives r ≈ 4.2 × 10⁷ m from Earth's centre, about 3.6 × 10⁷ m above the surface. Every geostationary satellite has this radius.
+d: eq r³ = GMT² / 4π² | T :: 24 hours = 8.64 × 10⁴ s | M :: Earth's mass | r :: from Earth's centre
+q: Calculate the radius of a geostationary orbit (in 10⁷ m, 3 s.f.). M = 6.0 × 10²⁴ kg, T = 8.64 × 10⁴ s, G = 6.67 × 10⁻¹¹ N m² kg⁻²
+= 4.23
+tol: 1%
+calc
+tier: exam
+q: How high is a geostationary satellite above Earth's surface (in 10⁷ m, 3 s.f.)? R = 6.4 × 10⁶ m, orbit radius 4.23 × 10⁷ m.
+= 3.59
+tol: 1%
+calc
+tier: exam
+mc: Why must every geostationary satellite orbit at the same radius?
+* The radius is fixed by the 24 hour period through T² ∝ r³
+- It depends on the satellite's mass
+- It must match Earth's radius
+- Gravity is stronger there
+tier: exam
+q: A satellite has a period of 12 hours. What is its orbit radius (in 10⁷ m, 3 s.f.)? Geostationary radius is 4.23 × 10⁷ m.
+= 2.66
+tol: 1%
+calc
+tier: stretch
+x: r ∝ T^(2/3): 4.23 × 10⁷ × 0.5^(2/3) = 2.66 × 10⁷ m.
+
+i: Satellite orbits compared :: Geostationary satellites hover over a fixed point, so a fixed dish works, but they have a delay of about 0.25 s and poor coverage of the poles. Low polar orbits (about 90 minutes) scan the whole Earth.
+d: vs Geostationary | fixed dish | TV, communications | poor view of poles || Low polar orbit | scans whole Earth | mapping, weather | period ≈ 90 min
+mc: Which satellite is best for surveying the entire surface of the Earth?
+* A low polar orbit satellite
+- A geostationary satellite
+- A satellite orbiting in the equatorial plane at 24 h
+- A satellite orbiting the Moon
+tier: exam
+w: Give two advantages of a geostationary satellite for TV broadcasting.
+marks: 2
++ It stays above a fixed point, so receiving dishes need no tracking {fixed point | fixed dish | no tracking | stationary | same point}
++ It covers a large area of the Earth's surface continuously {large area | continuous* | wide area | covers}
+model: It remains above the same point on the equator, so a fixed dish can receive it without tracking. It also covers a large fraction of the Earth continuously.
+tier: exam
+
+i: Satellites: benefits and risks :: Satellites give communications, navigation, weather forecasts and monitoring. They are expensive, and collisions or failures create space debris that threatens other satellites.
+d: vs Benefits | communications | navigation and weather || Risks | cost | debris and collisions
+w: Give one benefit and one risk of putting many satellites into orbit.
+marks: 2
++ Benefit: communications / navigation / weather forecasting / Earth monitoring {communicat* | navigat* | weather | monitor* | broadcast*}
++ Risk: space debris / collisions / cost {debris | collision* | cost | expens*}
+model: Benefit: they allow global communications and weather forecasting. Risk: collisions create space debris that can damage other satellites.
+
 i: Gravitational potential :: Gravitational potential is the work done bringing a unit mass from infinity to a point. It's zero at infinity and negative elsewhere: gravity attracts, so work is needed to pull a mass away. Point mass: Vg = −GM/r.
 d: graph -10 / x :: Vg = −GM/r @ 1 8 -11 1 @ r @ Vg
 q: What is the gravitational potential at the Earth's surface (in J kg⁻¹, 2 s.f.)? M = 6.0 × 10²⁴ kg, R = 6.4 × 10⁶ m, G = 6.67 × 10⁻¹¹
@@ -78,12 +450,120 @@ mc: Why is gravitational potential always negative?
 - Mass can be negative
 - Gravity is repulsive
 - It is measured from the Earth's centre
+mc: The gravitational potential at infinity is…
+* Zero
+- Infinite
+- Negative
+- The same as at the surface
+tier: exam
+q: A planet's surface potential is −6.3 × 10⁷ J kg⁻¹. At a larger distance the potential is −3.1 × 10⁷ J kg⁻¹. Is the potential higher or lower at the larger distance? (higher or lower)
+= higher
+x: Potential increases towards zero as r increases (less negative).
+
+i: Equipotentials :: An equipotential is a surface of constant gravitational potential: concentric spheres around a point mass. No work is done moving along one, so the field lines meet equipotentials at right angles.
+d: vs Equipotential | surface of constant Vg | spheres round a mass || Field line | perpendicular to it | no work along it
+mc: How much work is done moving a mass along an equipotential surface?
+* None
+- It depends on the mass moved
+- Positive work against gravity
+- Negative work
+mc: Field lines and equipotentials are…
+* Perpendicular
+- Parallel
+- At 45° to each other
+- The same thing
+tier: exam
+w: Explain why no work is done moving a mass along an equipotential.
+marks: 2
++ The potential does not change, so ΔVg = 0 {no change | constant | same potential | ΔV = 0 | zero}
++ Work done = mΔVg = 0 (equivalently, force is perpendicular to the movement) {mδv | mδ | perpendicular | right angle*}
+model: Along an equipotential Vg is constant, so ΔVg = 0 and the work done W = mΔVg = 0. Equivalently, the gravitational force is perpendicular to the displacement.
+tier: exam
+
+i: Field strength from potential :: Field strength is minus the potential gradient: g = −ΔVg/Δr. On a Vg–r graph the gradient gives g, and the graph is steepest where the field is strongest.
+d: eq g = −ΔVg / Δr | g :: field strength (N kg⁻¹) | ΔVg :: change in potential (J kg⁻¹) | Δr :: change in distance (m)
+q: Over a 10 km climb near Earth's surface Vg rises by 9.8 × 10⁴ J kg⁻¹. Estimate g (in N kg⁻¹, 2 s.f.).
+= 9.8
+tol: 2%
+calc
+tier: exam
+mc: On a graph of Vg against r for a planet, the gradient at a point represents…
+* Minus the field strength
+- The potential energy
+- The mass of the planet
+- The work done
+tier: exam
+mc: Which gives a larger field strength: a steep or a shallow Vg–r gradient?
+* A steep gradient
+- A shallow gradient
+- Neither: they are equal
+- It depends on the sign
+tier: stretch
 
 i: Work done moving masses :: The work done moving a mass m between two points is m × ΔVg. On a force–distance graph, the work done is the area under the graph.
 d: eq W = mΔVg | m :: mass moved (kg) | ΔVg :: change in potential (J kg⁻¹)
+q: Moving a 2.0 kg mass from a point where Vg = −6.3 × 10⁷ J kg⁻¹ to one where Vg = −4.2 × 10⁷ J kg⁻¹ needs how much work (in J, 2 s.f.)?
+= 4.2e7
+tol: 2%
+calc
+x: W = mΔVg = 2.0 × (−4.2 − (−6.3)) × 10⁷ = 4.2 × 10⁷ J.
+mc: The area under a force–distance graph represents…
+* Work done
+- Power
+- Momentum
+- Field strength
+q: Climbing a hill of height 100 m, how much does the gravitational potential increase (in J kg⁻¹, 3 s.f.)? Use g = 9.81 N kg⁻¹.
+= 981
+tol: 1%
+tier: exam
+x: ΔVg ≈ gΔh near the surface, since g is almost uniform.
+
+i: Force–distance graph :: For a point or spherical mass the force against distance curve falls as 1/r². The area under it between r₁ and r₂ is the work done moving the mass: W = GMm(1/r₁ − 1/r₂).
+d: graph 1/(x*x) :: F against r @ 0.5 4 0 4 @ r / R @ F / F₀
+q: What work is done moving a 1.0 kg mass from the Earth's surface (R) to 2R (in J, 2 s.f.)? M = 6.0 × 10²⁴ kg, R = 6.4 × 10⁶ m
+= 3.1e7
+tol: 2%
+calc
+tier: exam
+x: W = GM(1/R − 1/2R) = GM/2R = 6.67 × 10⁻¹¹ × 6.0 × 10²⁴ / (2 × 6.4 × 10⁶) = 3.1 × 10⁷ J.
+w: Describe how the work done moving a mass between two points could be found from a graph of gravitational force against distance.
+marks: 2
++ Work done is the area under the force–distance graph between the two distances {area under | area}
++ Count squares (or use a trapezium) between r₁ and r₂ {squares | trapez* | between}
+model: The work done equals the area under the force–distance graph between the two distances, which can be estimated by counting squares beneath the curve.
+tier: exam
 
 i: Gravitational potential energy :: A mass m at distance r from a point mass M has gravitational potential energy E = mVg = −GMm/r.
 d: eq E = −GMm / r | G :: gravitational constant | M :: the planet's mass | m :: the object's mass | r :: distance from centre
+q: Calculate the gravitational potential energy of a 500 kg satellite on the ground (in J, 2 s.f.). M = 6.0 × 10²⁴ kg, R = 6.4 × 10⁶ m, G = 6.67 × 10⁻¹¹
+= -3.1e10
+tol: 2%
+calc
+tier: exam
+mc: As an object moves away from a planet its gravitational potential energy…
+* Increases, becoming less negative
+- Decreases, becoming more negative
+- Stays the same
+- Becomes positive
+q: By what factor does mgh overestimate the increase in gravitational potential energy when lifting a mass from the surface to a height equal to Earth's radius? (use g = GM/R²)
+= 2
+tier: stretch
+x: Exact: GMm/2R = ½mgR. mgh gives mgR. So it is twice as large; mgh only works for h much smaller than R.
+
+i: Energy change between radii :: Moving from r₁ to r₂ changes the potential energy by ΔE = GMm(1/r₁ − 1/r₂). It is positive when moving outwards, and for small heights reduces to mgΔh.
+d: eq ΔE = GMm (1/r₁ − 1/r₂) | r₁ :: start radius | r₂ :: end radius | m :: moved mass
+q: How much energy is needed to raise a 1000 kg satellite from the surface to r = 2R (in J, 2 s.f.)? M = 6.0 × 10²⁴ kg, R = 6.4 × 10⁶ m
+= 3.1e10
+tol: 2%
+calc
+tier: exam
+mc: Which expression is the gravitational potential energy gained moving a mass m from r to 2r?
+* GMm/2r
+- GMm/r
+- −GMm/2r
+- 2GMm/r
+tier: exam
+x: ΔE = GMm(1/r − 1/2r) = GMm/2r.
 
 i: Escape velocity :: Escape velocity is the minimum speed to escape a planet's field completely: ½mv² = GMm/r, so v = √(2GM/r). Fast gas molecules can escape, so small planets have thin atmospheres.
 d: eq v = √(2GM / r) | v :: escape velocity | M :: planet's mass | r :: planet's radius
@@ -96,6 +576,92 @@ marks: 2
 + The kinetic energy at the surface must equal the gravitational potential energy needed to reach infinity: ½mv² = GMm/R {½mv | 1/2mv | gmm/r | kinetic energy}
 + Rearranging: v = √(2GM/R) {2gm | √ | root}
 model: To just escape, the object's kinetic energy must equal the energy needed to reach infinity: ½mv² = GMm/R. Rearranging gives v = √(2GM/R).
+mc: The escape velocity of an object from a planet depends on…
+* The planet's mass and radius, not the object's mass
+- The object's mass only
+- The object's mass and the planet's radius
+- The object's direction only
+tier: exam
+q: Calculate the escape velocity from the Moon (in m s⁻¹, 2 s.f.). M = 7.3 × 10²² kg, R = 1.7 × 10⁶ m, G = 6.67 × 10⁻¹¹
+= 2.4e3
+tol: 2%
+calc
+tier: exam
+q: Calculate the escape velocity from Mars (in m s⁻¹, 2 s.f.). M = 6.4 × 10²³ kg, R = 3.4 × 10⁶ m
+= 5.0e3
+tol: 2%
+calc
+tier: exam
+
+i: Escape speed and orbital speed :: At the same radius the escape speed is √2 times the circular orbital speed: v_esc = √(2GM/r) and v_orbit = √(GM/r). Air resistance and the planet's spin are ignored.
+d: eq v_esc = √2 × v_orbit | v_esc :: √(2GM/r) | v_orbit :: √(GM/r) | r :: same radius
+q: What is the escape speed from a point at r = 6.8 × 10⁶ m from Earth's centre (in m s⁻¹, 3 s.f.)? M = 6.0 × 10²⁴ kg
+= 1.08e4
+tol: 1%
+calc
+tier: exam
+mc: A satellite in circular orbit has speed v. Its escape speed from that radius is…
+* √2 v
+- 2v
+- v/√2
+- v²
+tier: stretch
+
+i: Atmospheres and escape velocity :: Gas molecules have a range of speeds. A planet keeps a gas if the typical speed is well below its escape speed (below about one-sixth). Light gases like hydrogen escape; the Moon, with low escape speed, has almost no atmosphere.
+d: vs High escape speed | strong gravity | keeps atmosphere || Low escape speed | weak gravity | gas escapes
+w: Explain why the Moon has no significant atmosphere but the Earth does.
+marks: 2
++ The Moon's escape velocity is much lower than the Earth's (weaker gravity) {escape velocity | escape speed | lower | weaker}
++ Gas molecules reach speeds greater than this and escape over time {molecules | speeds | escape | exceed*}
+model: The Moon's escape velocity is much lower than Earth's because of its smaller mass and radius. Gas molecules reach speeds above it and escape into space, so the atmosphere is lost.
+tier: exam
+mc: Why does Earth's atmosphere contain very little hydrogen?
+* Hydrogen molecules are light, so many move faster than the escape speed
+- Hydrogen is heavier than other gases
+- Earth's gravity does not act on hydrogen
+- Hydrogen is too cold
+tier: exam
+q: Hydrogen molecules (m = 3.34 × 10⁻²⁷ kg) at 300 K have ½m⟨c²⟩ = (3/2)kT. Calculate the r.m.s. speed (in m s⁻¹, 2 s.f.). k = 1.38 × 10⁻²³ J K⁻¹
+= 1.9e3
+tol: 3%
+calc
+tier: stretch
+
+i: Energy of an orbiting satellite :: In a circular orbit KE = GMm/2r and potential energy = −GMm/r, so total energy = −GMm/2r. The total is negative, equal to −KE, showing the satellite is bound.
+d: grid Energy ; Expression | Kinetic ; +GMm/2r | Potential ; −GMm/r | Total ; −GMm/2r
+q: Calculate the kinetic energy of a 500 kg satellite at r = 6.8 × 10⁶ m (in J, 2 s.f.). M = 6.0 × 10²⁴ kg
+= 1.5e10
+tol: 2%
+calc
+tier: exam
+q: Calculate its total energy (in J, 2 s.f.).
+= -1.5e10
+tol: 2%
+calc
+tier: exam
+mc: For a satellite in a circular orbit, the total energy is…
+* Equal to minus the kinetic energy
+- Equal to the kinetic energy
+- Zero
+- Equal to the potential energy
+mc: A satellite moves to a higher orbit. Its kinetic energy…
+* Decreases, while its total energy increases
+- Increases, while its total energy decreases
+- Increases along with its total energy
+- Is unchanged
+tier: exam
+q: Neglecting rotation, how much energy is needed to put a 500 kg satellite from rest on the ground into orbit at r = 6.8 × 10⁶ m (in J, 2 s.f.)? M = 6.0 × 10²⁴ kg, R = 6.4 × 10⁶ m
+= 1.7e10
+tol: 2%
+calc
+tier: stretch
+x: ΔE = −GMm/2r − (−GMm/R) = GMm(1/R − 1/2r) = 1.66 × 10¹⁰ J.
+w: A satellite in low orbit loses energy to air drag. Explain why its speed increases.
+marks: 2
++ Total energy decreases (more negative), so the orbit radius decreases {radius decreas* | lower orbit | closer | spiral*}
++ v = √(GM/r), so a smaller radius means a greater speed {speed increas* | greater speed | faster | √}
+model: Drag removes energy, making the total energy −GMm/2r more negative so r decreases. Since v = √(GM/r), a smaller radius gives a larger speed.
+tier: stretch
 
 == 5.5 Astrophysics and cosmology
 >> Stars and their life cycles, HR diagram, energy levels, spectra, gratings, Wien's and Stefan's laws, distances, parallax, Doppler, Hubble, Big Bang
@@ -107,12 +673,47 @@ mc: A small icy body in a highly elliptical orbit around the Sun is a…
 - Planet
 - Planetary satellite
 - Galaxy
+mc: Which object orbits a planet?
+* A planetary satellite
+- A comet's tail
+- A solar system
+- A galaxy
+w: Put these in order of increasing size: galaxy, planet, solar system, universe.
+marks: 2
++ Planet then solar system {planet | solar system}
++ Then galaxy then universe {galaxy | universe}
+model: Planet, solar system, galaxy, universe.
+tier: exam
+
+i: Scale of the universe :: Typical sizes: Earth–Sun distance 1 AU (1.5 × 10¹¹ m); nearest star about 4 ly (4 × 10¹⁶ m); Milky Way about 10⁵ ly (10²¹ m); observable universe about 10²⁶ m in radius.
+d: scale Solar system | Nearest star | Milky Way | Observable universe @ small @ huge
+mc: Roughly how wide is the Milky Way?
+* About 100 000 light-years
+- About 100 light-years
+- About 1 astronomical unit
+- About 10 billion light-years
+tier: exam
 
 i: Solar systems and galaxies :: A solar system is a star and everything orbiting it. A galaxy is a huge collection of stars, dust and gas held together by gravity, like the Milky Way. The universe is everything.
 d: stack Universe | Galaxy :: e.g. the Milky Way | Solar system | Planet | Moon
 
 i: Star formation :: A star forms from a nebula of dust and gas. Gravity pulls it in, turning potential energy into thermal energy, and it heats up into a protostar.
 d: flow Nebula | Gravity collapses it | Heats up | Protostar
+
+i: Conditions for fusion :: Hydrogen nuclei repel each other electrostatically. They fuse only when the core reaches about 10⁷ K, so they move fast enough to approach closely. Gravitational collapse supplies the heating.
+d: flow Collapse heats core | Core ≈ 10⁷ K | Protons overcome repulsion | Hydrogen fuses
+mc: Why must the core of a protostar be extremely hot before fusion begins?
+* Nuclei must overcome their electrostatic repulsion
+- Atoms must be ionised for light
+- Gravity weakens at high temperature
+- Fusion needs a magnetic field
+tier: exam
+mc: At roughly what core temperature does hydrogen fusion begin in a star?
+* 10⁷ K
+- 10³ K
+- 10⁵ K
+- 10¹² K
+tier: exam
 
 i: Main sequence stars :: When the core is hot and dense enough, hydrogen fuses into helium. The star is stable on the main sequence while outward gas and radiation pressure balances gravity inwards.
 d: vs Outwards | gas pressure | radiation pressure || Inwards | gravity | balanced: stable star
@@ -123,8 +724,57 @@ w: Explain why a main sequence star is stable.
 marks: 3
 model: Gravity pulls the material of the star inwards, while gas pressure and radiation pressure from the energy released by hydrogen fusion push outwards. The two are balanced, so the star is in equilibrium.
 
+i: Gas and radiation pressure :: Gas pressure comes from the motion of the star's particles; radiation pressure from photons. Both rise with temperature. If the core shrinks, it heats, fusion speeds up and pressure restores the balance: stable.
+d: flow Core shrinks | Hotter: more fusion | Pressure rises | Star re-expands
+w: Explain why a main sequence star returns to equilibrium if it contracts slightly.
+marks: 3
++ The core becomes hotter and denser {hotter | temperature | denser}
++ The fusion rate and so the gas and radiation pressure increase {fusion rate | pressure | increas*}
++ The outward push exceeds gravity, so the star expands back {expand* | outward | balanc* | restor*}
+model: Contracting makes the core hotter and denser, so the fusion rate and the gas and radiation pressure rise. The outward pressure then exceeds the gravitational pull and the star expands back to equilibrium.
+tier: exam
+
+i: Main sequence lifetimes :: Massive stars are hotter and far more luminous, so they use up hydrogen much faster and have shorter lives: millions of years, against about 10 billion for the Sun.
+d: vs Massive star | very luminous | short life: millions of years || Sun-like star | modest luminosity | about 10 billion years
+mc: Compared with the Sun, a star of 20 solar masses spends…
+* Less time on the main sequence
+- More time on the main sequence
+- The same time on the main sequence
+- No time on the main sequence
+mc: Why do more massive stars have shorter main sequence lives?
+* Their luminosity rises much faster than their mass, so fuel runs out sooner
+- They contain less hydrogen
+- Gravity is weaker in them
+- They do not fuse hydrogen
+tier: exam
+
+i: Fusion in the Sun :: In the Sun's core four hydrogen nuclei fuse, via the proton–proton chain, to form one helium nucleus. The small loss of mass is released as energy, E = mc², powering a luminosity of 3.8 × 10²⁶ W.
+d: flow 4 hydrogen nuclei | Fusion in the core | 1 helium nucleus + energy
+q: How much mass does the Sun convert to energy each second (in kg s⁻¹, 2 s.f.)? L = 3.8 × 10²⁶ W, c = 3.00 × 10⁸ m s⁻¹
+= 4.2e9
+tol: 2%
+calc
+tier: stretch
+x: m = E/c² = 3.8 × 10²⁶ / (9.0 × 10¹⁶) = 4.2 × 10⁹ kg each second.
+
 i: Red giants :: A star of 0.5–10 solar masses leaves the main sequence when its core runs out of hydrogen. The core contracts and heats, the outer layers expand and cool: a red giant. Helium fuses to carbon.
 img: star_life.gif
+
+i: Leaving the main sequence :: When core hydrogen runs out, fusion in the core stops and the core contracts and heats. Hydrogen fuses in a shell around it, the outer layers expand and cool, and the core later fuses helium.
+d: flow Core hydrogen used up | Core contracts and heats | Shell fuses H, envelope expands | Red giant
+w: Explain why a star becomes a red giant when core hydrogen is used up.
+marks: 3
++ Core fusion stops so the core contracts and heats {contract* | stops | heats}
++ Hydrogen fuses in a shell around the core, giving more energy output {shell | outward | energy}
++ The outer layers expand and cool, so the star looks red and large {expand* | cool* | red}
+model: With no hydrogen left, core fusion stops and the core contracts and heats up. Hydrogen then fuses in a shell around it, and the outer layers expand and cool, giving a large red star.
+tier: exam
+mc: A red giant looks red because its surface is…
+* Cool
+- Very hot
+- Moving away
+- Dusty
+tier: exam
 
 i: White dwarfs :: The outer layers drift off as a planetary nebula, leaving a hot dense core: a white dwarf. Fusion has stopped; electron degeneracy pressure holds it up. Its maximum mass is the Chandrasekhar limit, 1.44 solar masses.
 d: flow Red giant | Planetary nebula | White dwarf :: held up by electron degeneracy
@@ -138,8 +788,80 @@ q: What is the Chandrasekhar limit, in solar masses?
 = 1.4
 tol: 3%
 
+i: Planetary nebulae :: A planetary nebula is the shell of gas ejected by a dying low-mass star. It has nothing to do with planets. The hot core left behind lights up the shell and then becomes a white dwarf.
+d: flow Red giant envelope ejected | Planetary nebula | Core remains: white dwarf
+mc: What is a planetary nebula?
+* The ejected outer layers of a low-mass star
+- A cloud in which planets form
+- The disc around a protostar
+- A cluster of planets
+tier: exam
+
+i: White dwarf characteristics :: A white dwarf has about the mass of the Sun in a volume the size of the Earth, with density about 10⁹ kg m⁻³. It is hot but dim, no longer fuses, and slowly cools.
+d: grid Property ; White dwarf | Mass ; below 1.44 solar | Size ; about Earth | Density ; about 10⁹ kg m⁻³ | Fusion ; none
+q: A white dwarf has mass 2.0 × 10³⁰ kg and radius 6.4 × 10⁶ m. Calculate its mean density (in kg m⁻³, 2 s.f.).
+= 1.8e9
+tol: 2%
+calc
+tier: exam
+x: ρ = M/(4πR³/3) = 2.0 × 10³⁰ / 1.1 × 10²¹ = 1.8 × 10⁹ kg m⁻³.
+
+i: Electron degeneracy pressure :: By the Pauli exclusion principle, electrons cannot all occupy the same quantum state, so squeezed electrons must take higher energies. This pressure resists gravity and does not depend on temperature.
+d: vs Gravity | pulls inwards || Electron degeneracy | pushes outwards | independent of temperature
+mc: Electron degeneracy pressure in a white dwarf arises from…
+* The Pauli exclusion principle
+- Fusion in the core
+- Radiation from the surface
+- The star's rotation
+w: Explain how a white dwarf is prevented from collapsing under gravity.
+marks: 2
++ Electrons cannot occupy the same quantum state (Pauli exclusion) {pauli | exclusion | same state | quantum state}
++ This produces degeneracy pressure that balances gravity {degeneracy pressure | pressure | balanc*}
+model: The Pauli exclusion principle stops electrons occupying the same quantum state, so compressing them produces an outward electron degeneracy pressure which balances gravity.
+tier: exam
+mc: A stellar core of 1.6 solar masses has run out of fusion fuel. Electron degeneracy pressure…
+* Cannot support it, so it collapses further
+- Supports it as a white dwarf
+- Increases until it explodes
+- Turns it into a red giant
+tier: stretch
+x: The Chandrasekhar limit is 1.44 solar masses, so degeneracy pressure cannot hold it up.
+
 i: Supernovae :: A star above about 10 solar masses becomes a red supergiant, fusing heavier elements up to iron. When fusion stops, the core collapses and the star explodes as a supernova.
 d: flow Massive star | Red supergiant | Supernova | Neutron star or black hole
+
+i: Layers and iron :: A massive star fuses successively heavier elements in shells, up to iron. Iron nuclei are near the peak of binding energy per nucleon, so fusing or splitting them does not release energy; core fusion ends.
+d: flow H → He | He → C | C → O ... Si | Iron core: no energy release
+mc: Why does fusion in massive stars end with iron?
+* Fusing iron does not release energy
+- Iron is the lightest element
+- Iron nuclei repel more than others
+- Stars run out of neutrons
+tier: exam
+w: Explain why a massive star's core collapses once it becomes iron.
+marks: 2
++ Fusing iron does not release energy (iron has peak binding energy per nucleon) {binding energy | no energy | does not release}
++ With no fusion there is no outward pressure to balance gravity, so the core collapses {balanc* | pressure | collapse*}
+model: Iron nuclei have the highest binding energy per nucleon, so fusing them does not release energy. With no outward pressure from fusion to balance gravity, the core collapses.
+tier: exam
+
+i: Core collapse :: The iron core collapses in under a second. Protons and electrons combine into neutrons and neutrinos; the core stops abruptly, the outer layers rebound and the star explodes as a supernova.
+d: flow Iron core collapses | Protons + electrons → neutrons | Rebound shock | Supernova explosion
+mc: In core collapse, electrons and protons combine to form…
+* Neutrons and neutrinos
+- Alpha particles
+- Photons only
+- Helium nuclei
+tier: exam
+
+i: Supernovae make heavy elements :: Elements heavier than iron form in the extreme conditions of a supernova. The explosion scatters heavy elements into space, where later nebulae, stars and planets form from them.
+d: flow Supernova | Heavy elements scattered | New nebula | Stars and planets
+mc: Where were most elements heavier than iron made?
+* In supernova explosions
+- In the Big Bang
+- In the Sun's core
+- In white dwarfs
+tier: exam
 
 i: Neutron stars and black holes :: A core above the Chandrasekhar limit (up to about 3 solar masses) becomes a neutron star. Heavier still, it becomes a black hole, whose escape velocity is more than the speed of light.
 d: grid Core mass ; Remnant | below 1.44 ; white dwarf | 1.44 – 3 ; neutron star | above 3 ; black hole
@@ -154,8 +876,46 @@ w: Describe what a black hole is.
 marks: 2
 model: A black hole forms when the core of a very massive star collapses to an extremely dense point. Its escape velocity is greater than the speed of light, so nothing — not even light — can escape from it.
 
+i: Neutron star characteristics :: A neutron star is a collapsed core of about 1.4 to 3 solar masses, only about 20 km across, with density about 10¹⁷ kg m⁻³. Neutron degeneracy pressure supports it. Fast-spinning ones are pulsars.
+d: grid Property ; Neutron star | Mass ; 1.4 – 3 solar | Diameter ; about 20 km | Density ; about 10¹⁷ kg m⁻³ | Supported by ; neutron degeneracy
+q: A neutron star has mass 2.8 × 10³⁰ kg and radius 1.0 × 10⁴ m. Calculate its mean density (in kg m⁻³, 2 s.f.).
+= 6.7e17
+tol: 2%
+calc
+tier: exam
+mc: What holds up a neutron star against gravity?
+* Neutron degeneracy pressure
+- Electron degeneracy pressure
+- Fusion in the core
+- Radiation pressure
+tier: exam
+
+i: Black hole characteristics :: When a collapsing core exceeds about 3 solar masses, nothing halts the collapse. A black hole has an event horizon, the boundary within which the escape velocity exceeds c, so not even light escapes.
+d: eq r = 2GM / c² | r :: event horizon radius | M :: black hole mass | c :: speed of light
+q: Find the radius at which the escape velocity equals c for one solar mass (in m, 2 s.f.): set √(2GM/r) = c. M = 2.0 × 10³⁰ kg, G = 6.67 × 10⁻¹¹ N m² kg⁻²
+= 3.0e3
+tol: 3%
+calc
+tier: stretch
+x: r = 2GM/c² = 2 × 6.67 × 10⁻¹¹ × 2.0 × 10³⁰ / 9.0 × 10¹⁶ = 3.0 × 10³ m.
+mc: The event horizon of a black hole is…
+* The surface within which light cannot escape
+- The star's solid surface
+- The centre of the star
+- The disc of hot gas around it
+tier: exam
+
 i: The HR diagram :: The Hertzsprung–Russell diagram plots luminosity (up) against surface temperature, which increases to the left. Main sequence stars run from hot and bright (top left) to cool and dim (bottom right).
 img: hr_diagram.gif
+
+i: Axes of the HR diagram :: Luminosity is plotted up the vertical axis and surface temperature along the horizontal, with temperature decreasing from left to right. Both axes are logarithmic.
+d: vs Vertical axis | luminosity | increases upwards || Horizontal axis | temperature | decreases to the right
+mc: On an HR diagram, temperature…
+* Decreases from left to right
+- Increases from left to right
+- Is plotted vertically
+- Is not shown
+tier: exam
 
 i: Giants and dwarfs on the HR diagram :: Red giants and supergiants are top right: cool but very luminous because they're huge. White dwarfs are bottom left: hot but dim because they're tiny.
 d: grid ; Hot ; Cool | Bright ; main sequence (top) ; red giants | Dim ; white dwarfs ; main sequence (bottom)
@@ -169,6 +929,25 @@ mc: Red giants are very luminous even though they are cool because…
 - They are very close to Earth
 - They are very hot inside only
 - They are white dwarfs
+q: Two stars have the same surface temperature, but star A is 100 times more luminous than star B. How many times larger is A's radius (2 s.f.)?
+= 10
+tier: exam
+x: L ∝ r²T⁴ at fixed T, so r ∝ √L, giving √100 = 10.
+w: Explain why a cool red giant can be far more luminous than a hot main sequence star.
+marks: 2
++ Luminosity L = 4πr²σT⁴ depends on surface area as well as temperature {area | r2 | r² | radius}
++ A red giant has a very large radius, which outweighs its low temperature {large radius | huge | larger | bigger}
+model: L = 4πr²σT⁴. A red giant is cool, but its very large radius gives a huge surface area, so its luminosity is high.
+tier: exam
+
+i: Stellar evolution on the HR diagram :: A Sun-like star moves from the main sequence up and to the right as a red giant, then across and down to the white dwarf region. Massive stars become red supergiants at the top right.
+d: flow Main sequence | Red giant: up and right | White dwarf: down and left
+mc: A star leaves the main sequence and becomes a red giant. On the HR diagram it moves…
+* Up and to the right
+- Down and to the left
+- Down and to the right
+- Up and to the left
+tier: exam
 
 i: Energy levels :: Electrons in isolated gas atoms only exist at discrete energy levels. These are negative: 0 is a free electron and the ground state is the most negative.
 img: energy_levels.gif
@@ -177,6 +956,54 @@ mc: Why do energy levels have negative values?
 - Electrons have negative charge
 - Atoms lose energy when heated
 - Photons have negative energy
+mc: Which energy is the most negative for an electron in a hydrogen atom?
+* The ground state
+- The first excited state
+- The ionisation level
+- A free electron
+tier: exam
+
+i: Hydrogen energy levels :: Energy levels of hydrogen: n = 1 −13.6 eV, n = 2 −3.40 eV, n = 3 −1.51 eV, n = 4 −0.85 eV. The ionisation energy is 13.6 eV (2.18 × 10⁻¹⁸ J).
+d: grid n ; Energy / eV | 1 ; −13.6 | 2 ; −3.40 | 3 ; −1.51 | 4 ; −0.85 | free ; 0
+q: What energy is needed to ionise a hydrogen atom from its ground state (in eV)?
+= 13.6
+q: What is the energy of the photon emitted when an electron falls from n = 3 to n = 2 in hydrogen (in eV, 3 s.f.)?
+= 1.89
+tol: 1%
+calc
+tier: exam
+q: Calculate the wavelength of the n = 3 to n = 2 photon (in m, 2 s.f.). 1 eV = 1.60 × 10⁻¹⁹ J, h = 6.63 × 10⁻³⁴ J s, c = 3.00 × 10⁸ m s⁻¹
+= 6.6e-7
+tol: 2%
+calc
+tier: exam
+x: λ = hc/ΔE = 6.63 × 10⁻³⁴ × 3.00 × 10⁸ / (1.89 × 1.60 × 10⁻¹⁹) = 6.6 × 10⁻⁷ m (red).
+
+i: Excitation and ionisation :: Excitation moves an electron up to a higher level. Ionisation removes it completely, taking its energy to zero. The ionisation energy is the energy needed to remove an electron from the ground state.
+d: vs Excitation | electron moves up | stays bound || Ionisation | electron removed | energy reaches 0
+mc: What is ionisation energy?
+* The energy to remove an electron completely from the atom's ground state
+- The energy of a photon in the visible
+- The energy to move an electron up one level
+- The energy released when an electron falls
+tier: exam
+mc: A hydrogen atom in its ground state absorbs a 15 eV photon. What happens?
+* It ionises, and the electron keeps the extra kinetic energy
+- It is excited to n = 2
+- Nothing: the photon is the wrong energy
+- It emits a 15 eV photon
+tier: stretch
+x: 15 eV exceeds the 13.6 eV ionisation energy, so the electron is freed with 1.4 eV of kinetic energy.
+
+i: Photons and electrons excite atoms :: An atom absorbs a photon only if its energy exactly equals a gap between levels. A colliding electron can excite the atom by transferring any energy of at least the gap, giving up the rest.
+d: vs Photon | must match the gap exactly | absorbed whole || Electron collision | any energy at least the gap | gives up part
+mc: Which can excite an atom with an energy gap of 10.2 eV?
+* An electron of 12 eV colliding with it
+- A photon of 12 eV
+- A photon of 9 eV
+- An electron of 8 eV
+tier: stretch
+x: A photon is absorbed whole only if it matches exactly. A colliding electron can transfer just 10.2 eV and keep 1.8 eV.
 
 i: Photons from energy levels :: When an electron drops to a lower level it emits a photon with energy equal to the difference: hf = ΔE, or hc/λ = ΔE. Each element has its own lines, identifying it in stars.
 d: eq hf = ΔE | h :: Planck constant | f :: photon frequency | ΔE :: gap between the levels
@@ -187,9 +1014,43 @@ q: What is the wavelength of that photon (in m, 2 s.f.)? 1 eV = 1.60 × 10⁻¹�
 = 6.5e-7
 tol: 2%
 calc
+mc: A larger energy gap between two levels gives a photon of…
+* Higher frequency and shorter wavelength
+- Lower frequency and shorter wavelength
+- Higher frequency and longer wavelength
+- Greater speed
+tier: exam
+q: How many different photon energies can a hydrogen atom emit from n = 4 by falling to any lower level (counting all transitions)?
+= 6
+tier: stretch
+x: 4→3, 4→2, 4→1, 3→2, 3→1, 2→1 = 6.
+
+i: Discrete lines show discrete levels :: Spectra of gases contain only certain frequencies, each corresponding to one energy gap. This is evidence that electron energy levels in atoms are discrete, not continuous.
+d: flow Discrete energy levels | Only certain ΔE | Only certain f: lines
+w: Explain why a hot gas emits only certain wavelengths.
+marks: 3
++ Electrons exist only in discrete energy levels {discrete | energy level*}
++ Photon energy equals the difference between two levels (hf = ΔE) {difference | gap | hf}
++ Only certain energy gaps so only certain frequencies / wavelengths {certain | specific | particular | lines}
+model: Electrons can only be at discrete energy levels. When one falls between levels it emits a photon of energy hf = ΔE, so only certain frequencies, matching the possible gaps, are emitted.
+tier: exam
 
 i: Continuous and emission spectra :: A continuous spectrum has every wavelength in a range, e.g. from a hot solid. An emission line spectrum has bright lines on dark, from a hot gas, as electrons fall and emit photons.
 d: vs Continuous | all wavelengths | hot solid || Emission lines | bright lines on dark | hot gas
+
+i: Black-body radiation :: A black body absorbs all radiation falling on it and emits a continuous spectrum depending only on its temperature. As T rises, the peak moves to shorter wavelengths and the total power rises. Stars are approximately black bodies.
+d: vs Hotter body | peak at shorter λ | much more power || Cooler body | peak at longer λ | less power
+mc: As a black body is heated, the wavelength of peak emission…
+* Decreases
+- Increases
+- Stays the same
+- Becomes zero
+mc: A black body is one that…
+* Absorbs all radiation that falls on it
+- Is always black in colour
+- Emits no radiation
+- Reflects all radiation
+tier: exam
 
 i: Absorption spectra :: Dark lines on a continuous spectrum appear when white light passes through cooler gas. Electrons absorb photons of exactly the right energy to move up; these are re-emitted in all directions.
 d: flow White light | Cooler gas absorbs certain λ | Dark lines in the spectrum
@@ -205,6 +1066,109 @@ marks: 3
 + So those specific wavelengths are missing, giving dark lines; photons re-emitted in all directions {dark line* | missing | all directions | re-emit* | reemit*}
 model: White light passes through a cooler gas. Electrons absorb photons whose energy exactly matches the gap between two energy levels and move up a level. Those wavelengths are removed from the light (re-emitted in all directions), so dark lines appear at those wavelengths.
 
+i: Identifying elements in stars :: Each element has its own pattern of lines. Dark absorption lines in starlight, produced by the star's cooler outer atmosphere, match the emission lines of known elements, showing the star's composition.
+d: flow Star's light | Cooler atmosphere absorbs | Line pattern | Matches an element
+mc: How can the composition of a star be found?
+* Match dark lines in its spectrum with the lines of known elements
+- Measure its brightness
+- Measure its parallax
+- Count its planets
+w: Explain how absorption lines in a star's spectrum show which elements it contains.
+marks: 2
++ Each element absorbs (and emits) its own characteristic wavelengths {characteristic | unique | own | specific}
++ The dark line wavelengths match those of the element's known spectrum {match* | compar* | identify*}
+model: Each element has its own energy levels and so its own set of line wavelengths. Comparing the dark lines in the star's spectrum with the known spectra of elements identifies which are present.
+tier: exam
+
+i: The diffraction grating equation :: A transmission diffraction grating gives maxima where d sin θ = nλ. d is the spacing between slits, θ the angle from the straight-through direction to the nth order, and n = 0, 1, 2…
+d: eq d sin θ = nλ | d :: slit spacing (m) | θ :: angle to the order | n :: order number | λ :: wavelength (m)
+q: Light of wavelength 589 nm passes through a grating with 300 lines per mm. Calculate the angle of the first order (in degrees, 3 s.f.).
+= 10.2
+tol: 1%
+calc
+tier: exam
+x: d = 1/300 mm = 3.33 × 10⁻⁶ m. sin θ = 589 × 10⁻⁹ / 3.33 × 10⁻⁶ = 0.177, so θ = 10.2°.
+q: A grating has d = 2.0 × 10⁻⁶ m. The second order for a light is at 37°. Calculate λ (in m, 2 s.f.).
+= 6.0e-7
+tol: 2%
+calc
+tier: exam
+x: λ = d sin θ / n = 2.0 × 10⁻⁶ × sin 37° / 2 = 6.0 × 10⁻⁷ m.
+mc: In d sin θ = nλ, the angle θ is measured…
+* From the straight-through (zero order) direction
+- From the grating surface
+- Between the first and second orders
+- From the screen
+tier: exam
+
+i: Grating spacing and lines per mm :: If the grating has N lines per millimetre, then d = 10⁻³/N metres. More lines per mm means smaller d, so larger diffraction angles for a given wavelength and order.
+d: eq d = 10⁻³ / N | d :: slit spacing (m) | N :: lines per mm
+q: What is the slit spacing of a grating with 500 lines per mm (in m, 2 s.f.)?
+= 2.0e-6
+tol: 2%
+calc
+q: Light of wavelength 500 nm has a first order at 20.0°. How many lines per mm does the grating have (3 s.f.)?
+= 684
+tol: 2%
+calc
+tier: exam
+x: d = λ/sin θ = 1.46 × 10⁻⁶ m, so N = 10⁻³/d = 684.
+mc: A grating with more lines per mm, compared with one with fewer, gives first-order maxima that are…
+* At larger angles
+- At smaller angles
+- At the same angles
+- Absent
+tier: exam
+
+i: Maximum order :: Since sin θ cannot exceed 1, n ≤ d/λ. The highest order is the whole number just below d/λ, and the total number of maxima is 2n + 1 (both sides plus the central one).
+d: eq n_max < d / λ | n_max :: highest whole-number order | d :: slit spacing | λ :: wavelength
+q: How many orders are observed on one side with 300 lines per mm and 600 nm light (not counting the zero order)?
+= 5
+tier: exam
+x: d = 3.33 × 10⁻⁶ m. d/λ = 5.56, so the highest order is 5.
+q: How many bright maxima are seen in total, including the central one?
+= 11
+tier: stretch
+x: Five orders either side plus the central maximum: 2 × 5 + 1 = 11.
+
+i: White light and a grating :: White light gives a white zero order and a spectrum on each side of it. Since sin θ ∝ λ, violet is nearest the centre and red furthest. Higher orders overlap.
+d: scale Centre: white | Violet | Blue | Green | Red @ small θ @ large θ
+mc: In the first-order spectrum from white light, which colour is diffracted through the largest angle?
+* Red
+- Violet
+- Green
+- All the same
+w: Explain why the zero-order maximum from white light is white.
+marks: 2
++ At θ = 0 the path difference is zero for every wavelength {zero path difference | no path difference | path difference zero | n = 0}
++ So all colours interfere constructively there and recombine to white {all colours | all wavelength* | constructive | in phase}
+model: At the centre the path difference is zero for all wavelengths, so every colour interferes constructively and they combine as white light.
+tier: exam
+
+i: Grating versus double slit :: A grating has very many slits, so its maxima are bright and very narrow, with wide dark gaps. This allows the angles, and so wavelengths, to be measured much more precisely than with two slits.
+d: vs Double slit | broad fringes | faint || Grating | narrow bright maxima | precise angles
+mc: Why is a diffraction grating better than a double slit for measuring wavelength?
+* Its maxima are sharper and brighter, so angles are measured more precisely
+- It has fewer slits
+- It produces no zero order
+- It gives lower orders only
+tier: exam
+
+i: Practical: wavelength with a grating (PAG5) :: Shine a laser through the grating at right angles. Measure the distance D to the screen and the spacing x of an order from the centre; tan θ = x/D. A graph of sin θ against n has gradient λ/d.
+d: flow Laser through grating | Measure x and D | θ = tan⁻¹(x/D) | Plot sin θ against n
+mc: In the grating experiment, a graph of sin θ against n has a gradient of…
+* λ/d
+- d/λ
+- λd
+- nλ
+tier: exam
+w: State two precautions when using a laser to find a wavelength with a diffraction grating.
+marks: 2
++ Never look directly into the beam or at reflections; use a low-power laser {look | eye* | direct* | reflect*}
++ Measure the angle accurately: grating perpendicular to the beam and large D {perpendicular | right angle* | large D | long distance | repeat*}
+model: Do not look directly into the beam or its reflections, and use a low-power laser. Keep the grating perpendicular to the beam and use a large screen distance, measuring several orders to reduce error.
+tier: exam
+
 i: Wien's displacement law :: A black body's peak wavelength is inversely proportional to its absolute temperature: λmax T = 2.9 × 10⁻³ m K. Hotter stars peak at shorter wavelengths, so look bluer.
 d: eq λmax T = 2.9 × 10⁻³ m K | λmax :: peak wavelength (m) | T :: surface temperature (K)
 q: A star's spectrum peaks at 500 nm. Estimate its surface temperature (in K, 2 s.f.). Wien constant = 2.9 × 10⁻³ m K
@@ -216,6 +1180,22 @@ mc: A blue star compared with a red star is…
 - Cooler
 - Bigger
 - Closer
+q: The peak wavelength of light from a star is 290 nm. Estimate its surface temperature (in K, 2 s.f.). Wien constant = 2.9 × 10⁻³ m K
+= 1.0e4
+tol: 2%
+calc
+tier: exam
+q: A human body has a surface temperature of about 310 K. Estimate its peak wavelength (in m, 2 s.f.).
+= 9.4e-6
+tol: 2%
+calc
+tier: exam
+x: λ = 2.9 × 10⁻³/310 = 9.4 × 10⁻⁶ m, which is infrared.
+q: The cosmic microwave background has temperature 2.7 K. Calculate its peak wavelength (in m, 2 s.f.).
+= 1.1e-3
+tol: 3%
+calc
+tier: stretch
 
 i: Stefan's law :: A star's luminosity L is its total power output. L = 4πr²σT⁴, with σ = 5.67 × 10⁻⁸ W m⁻² K⁻⁴.
 d: eq L = 4πr²σT⁴ | L :: luminosity (W) | r :: star's radius (m) | σ :: Stefan constant | T :: surface temperature (K)
@@ -224,6 +1204,39 @@ mc: A star's surface temperature doubles while its radius stays the same. Its lu
 - Doubles
 - Increases 4 times
 - Increases 8 times
+q: Calculate the luminosity of a star with radius 7.0 × 10⁸ m and surface temperature 5800 K (in W, 2 s.f.). σ = 5.67 × 10⁻⁸ W m⁻² K⁻⁴
+= 3.9e26
+tol: 2%
+calc
+tier: exam
+q: Star X has twice the radius and half the surface temperature of star Y. What is L(X)/L(Y)? (2 s.f.)
+= 0.25
+tol: 2%
+tier: exam
+x: L ∝ r²T⁴, so ratio = 2² × (1/2)⁴ = 4/16 = 0.25.
+q: Star X has 100 times the radius of star Y and half its temperature. What is L(X)/L(Y)?
+= 625
+tier: stretch
+x: 100² × (1/2)⁴ = 10⁴/16 = 625.
+
+i: Intensity of starlight :: Intensity at Earth falls with the inverse square of distance: I = L/4πd². The star's power spreads over a sphere of area 4πd². Intensity is measured in W m⁻².
+d: eq I = L / 4πd² | I :: intensity at Earth (W m⁻²) | L :: luminosity (W) | d :: distance to star (m)
+q: Calculate the intensity of sunlight at Earth (in W m⁻², 3 s.f.). L = 3.8 × 10²⁶ W, d = 1.50 × 10¹¹ m
+= 1340
+tol: 2%
+calc
+tier: exam
+mc: A star is moved to twice the distance. The intensity received becomes…
+* One quarter
+- Half
+- Double
+- One eighth
+mc: Two stars have the same luminosity but star B is 3 times further away. Star B appears…
+* Nine times fainter
+- Three times fainter
+- Three times brighter
+- The same
+tier: exam
 
 i: Finding a star's radius :: Use Wien's law to get T from the peak wavelength, then Stefan's law with L to work out the star's radius.
 d: flow Peak λ | Wien: T | Stefan: r from L and T
@@ -231,6 +1244,24 @@ q: A star has L = 3.8 × 10²⁶ W and T = 5800 K. Estimate its radius (in m, 2 
 = 6.9e8
 tol: 3%
 calc
+q: A star's peak wavelength is 725 nm and its luminosity is 1.5 × 10²⁸ W. Estimate its radius (in m, 2 s.f.). Wien constant = 2.9 × 10⁻³ m K, σ = 5.67 × 10⁻⁸
+= 9.1e9
+tol: 3%
+calc
+tier: exam
+x: T = 2.9 × 10⁻³/7.25 × 10⁻⁷ = 4000 K. r = √(L/4πσT⁴) = 9.1 × 10⁹ m.
+q: Betelgeuse has L = 3.8 × 10³¹ W and T = 3500 K. Estimate its radius (in m, 2 s.f.).
+= 6.0e11
+tol: 3%
+calc
+tier: stretch
+w: Describe how the radius of a star can be estimated from its spectrum and luminosity.
+marks: 3
++ Find the peak wavelength from the spectrum {peak wavelength | peak | spectrum}
++ Use Wien's law λmax T = constant to get the surface temperature {wien* | temperature}
++ Use L = 4πr²σT⁴ with the known luminosity to find r {stefan* | l = 4 | luminosity | radius}
+model: Measure the peak wavelength of the star's spectrum and use Wien's law to find its surface temperature. Then use Stefan's law L = 4πr²σT⁴ with the luminosity to calculate the radius.
+tier: exam
 
 i: Astronomical distances :: Astronomical unit: mean Earth–Sun distance, 1.50 × 10¹¹ m. Light-year: 9.46 × 10¹⁵ m. Parsec: 3.10 × 10¹⁶ m, about 3.26 ly.
 d: grid Unit ; Distance | AU ; 1.50 × 10¹¹ m | light-year ; 9.46 × 10¹⁵ m | parsec ; 3.10 × 10¹⁶ m ≈ 3.26 ly
@@ -239,12 +1270,75 @@ mc: Which unit is the largest?
 - Light-year
 - Astronomical unit
 - Kilometre
+q: How many astronomical units are there in one light-year (to 2 s.f.)? 1 ly = 9.46 × 10¹⁵ m, 1 AU = 1.50 × 10¹¹ m
+= 6.3e4
+tol: 2%
+calc
+tier: exam
+q: A star is 4.2 light-years away. How long does its light take to reach us (in years)?
+= 4.2
+x: One light-year is the distance light travels in a year, so 4.2 ly means 4.2 years.
+
+i: Looking back in time :: Light takes time to travel, so we see distant objects as they were. A galaxy 2 billion light-years away is seen as it was 2 billion years ago. Larger distances mean looking further back in time.
+d: flow Light leaves galaxy | Travels for years | We see it as it was
+mc: A galaxy is 50 million light-years away. We see it as it was…
+* 50 million years ago
+- Today
+- 50 million years in the future
+- 13.8 billion years ago
+tier: exam
+
+i: The light-year and the parsec :: A light-year is the distance light travels in a vacuum in one year, 3.00 × 10⁸ × 3.16 × 10⁷ ≈ 9.5 × 10¹⁵ m. A parsec is the distance at which 1 AU subtends an angle of 1 arcsecond.
+d: eq 1 ly = c × 1 year | c :: 3.00 × 10⁸ m s⁻¹ | 1 year :: 3.16 × 10⁷ s | 1 ly :: ≈ 9.5 × 10¹⁵ m
+q: Calculate the number of metres in one light-year (2 s.f.). c = 3.00 × 10⁸ m s⁻¹, 1 year = 3.16 × 10⁷ s
+= 9.5e15
+tol: 1%
+calc
+q: How many light-years are there in one parsec? (3 s.f.)
+= 3.26
+tol: 1%
+tier: exam
+
+i: Deriving the parsec :: 1 arcsecond = 1/3600 degree = 4.85 × 10⁻⁶ rad. For small angles, θ = AU/d, so 1 pc = 1.50 × 10¹¹ / 4.85 × 10⁻⁶ = 3.1 × 10¹⁶ m.
+d: flow 1″ = 4.85 × 10⁻⁶ rad | d = 1 AU / θ | 1 pc = 3.1 × 10¹⁶ m
+q: Calculate 1 parsec in metres (2 s.f.) from 1 AU = 1.50 × 10¹¹ m and an angle of 4.85 × 10⁻⁶ rad.
+= 3.1e16
+tol: 2%
+calc
+tier: exam
+mc: Why can we use θ (in radians) in place of tan θ when working out the parsec?
+* The angle is tiny, so tan θ ≈ θ
+- tan θ is always equal to θ
+- The Earth's orbit is circular
+- Arcseconds are radians
+tier: stretch
 
 i: Stellar parallax :: A nearby star seems to shift against distant stars as Earth orbits. Measure the angle six months apart: p = 1/d, with p in arcseconds and d in parsecs.
 d: eq d = 1 / p | d :: distance (parsecs) | p :: parallax angle (arcseconds)
 q: A star's parallax angle is 0.25 arcseconds. What is its distance in parsecs?
 = 4
 calc
+q: Proxima Centauri has a parallax angle of 0.77 arcseconds. What is its distance in light-years (2 s.f.)? 1 pc = 3.26 ly
+= 4.2
+tol: 2%
+calc
+tier: exam
+q: A star has a parallax of 0.10 arcseconds. How far away is it (in light-years, 2 s.f.)?
+= 33
+tol: 2%
+calc
+tier: exam
+mc: A star has a parallax angle p when measured six months apart. The angle measured is…
+* Half the total shift in apparent position
+- The whole shift in apparent position
+- Twice the shift in apparent position
+- The angle subtended by the Earth's diameter
+tier: exam
+w: State one reason why parallax cannot be used to find the distance to very distant stars.
+marks: 1
++ The parallax angle becomes too small to measure accurately {too small | tiny | small angle | cannot measure | smaller}
+model: For very distant stars the parallax angle is too small to measure accurately.
+tier: exam
 
 i: The cosmological principle :: On a large scale the universe is homogeneous (matter spread evenly) and isotropic (the same in every direction), and the laws of physics are the same everywhere.
 d: list Homogeneous :: evenly spread | Isotropic :: same in every direction | Same laws of physics everywhere
@@ -255,12 +1349,57 @@ w: State the cosmological principle.
 marks: 3
 model: On a large scale the universe is homogeneous and isotropic — it looks the same everywhere and in every direction — and the laws of physics are universal.
 
+i: Why the principle matters :: The cosmological principle lets us apply locally tested physics to the whole universe. It holds only on very large scales: stars and galaxies are clumpy, but averaged over huge volumes matter is spread evenly.
+d: vs On small scales | stars, galaxies | clumpy || On large scales | homogeneous | isotropic
+mc: On which scale does the universe appear homogeneous?
+* On very large scales, much bigger than galaxies
+- Within the Solar System
+- Within a single galaxy
+- Only near the Earth
+tier: exam
+
 i: The Doppler effect :: A moving source changes the observed wavelength and frequency. For EM waves with v much less than c: Δλ/λ ≈ Δf/f ≈ v/c.
 d: eq Δλ / λ ≈ v / c | Δλ :: shift in wavelength | λ :: normal wavelength | v :: source's speed | c :: speed of light
 q: A spectral line normally at 656 nm is observed at 663 nm in a galaxy's light. What is the galaxy's recession speed (in m s⁻¹, 2 s.f.)? c = 3.00 × 10⁸ m s⁻¹
 = 3.2e6
 tol: 3%
 calc
+
+i: Cause of the Doppler shift :: A source moving relative to an observer changes the wavelength and frequency detected: waves are squeezed ahead of it and stretched behind it. Only the component of velocity along the line of sight counts.
+d: vs Source approaching | waves bunched | shorter λ, higher f || Source receding | waves stretched | longer λ, lower f
+q: A star's spectral line at 500 nm is shifted by 2.0 nm. Calculate its speed along the line of sight (in m s⁻¹, 2 s.f.). c = 3.00 × 10⁸ m s⁻¹
+= 1.2e6
+tol: 2%
+calc
+tier: exam
+q: The frequency of light from a star changes by a fraction 1.5 × 10⁻⁴. How fast is it moving relative to us (in m s⁻¹, 2 s.f.)?
+= 4.5e4
+tol: 2%
+calc
+tier: exam
+mc: The Doppler equation Δλ/λ ≈ v/c applies when…
+* The speed v is much less than c
+- The source is stationary
+- The source is much faster than light
+- The wavelength is visible only
+tier: exam
+
+i: Doppler shifts in astronomy :: Astronomers compare a star's lines with laboratory wavelengths. Periodic shifts reveal binary stars or exoplanets, and the red and blue shifts on opposite sides of a galaxy reveal its rotation.
+d: list Compare lines with lab values | Periodic shift: binary or exoplanet | Red and blue sides: rotation
+mc: A star's spectral lines shift regularly red then blue. This suggests…
+* The star is orbiting another body
+- The star is exploding
+- The star is cooling
+- The universe is contracting
+tier: exam
+
+i: Redshift z :: Redshift is z = Δλ/λ, where Δλ is the change in wavelength and λ is the emitted wavelength. For small z, v ≈ zc. A galaxy with z = 0.01 is receding at about 0.01c.
+d: eq z = Δλ / λ ≈ v / c | z :: redshift (no unit) | Δλ :: wavelength change | v :: recession speed
+q: A galaxy has redshift z = 0.020. What is its recession speed (in m s⁻¹, 2 s.f.)? c = 3.00 × 10⁸ m s⁻¹
+= 6.0e6
+tol: 2%
+calc
+tier: exam
 
 i: Redshift :: A source moving away is redshifted (longer wavelengths); one moving closer is blueshifted. Distant galaxies' spectral lines are redshifted: they're moving away.
 d: vs Moving away | longer λ | redshift || Moving closer | shorter λ | blueshift
@@ -279,9 +1418,61 @@ calc
 q: Using H₀ = 70 km s⁻¹ Mpc⁻¹, how fast is a galaxy 200 Mpc away receding (in km s⁻¹)?
 = 14000
 calc
+mc: The gradient of a graph of recession speed against distance gives…
+* The Hubble constant
+- The age of the universe
+- The size of the universe
+- The speed of light
+tier: exam
+q: A galaxy 150 Mpc away recedes at 10 500 km s⁻¹. Calculate H₀ (in km s⁻¹ Mpc⁻¹).
+= 70
+calc
+tier: exam
+q: A galaxy recedes at 21 000 km s⁻¹. How far away is it (in Mpc) with H₀ = 70 km s⁻¹ Mpc⁻¹?
+= 300
+calc
+tier: exam
+
+i: The Hubble plot :: A graph of recession speed against distance is a straight line through the origin, with gradient H₀. Real data scatter because galaxies have their own random motions, especially nearby ones.
+d: graph 70*x :: gradient = H₀ @ 0 300 0 22000 @ distance / Mpc @ v / km s⁻¹
+mc: Why does the Hubble plot show scatter for nearby galaxies?
+* Their own motions are significant compared with the expansion speed
+- Their light is not redshifted
+- They are all moving towards us
+- Hubble's law fails for them
+tier: stretch
+
+i: Units of the Hubble constant :: H₀ is quoted in km s⁻¹ Mpc⁻¹, but v = H₀d needs only time⁻¹ in base units. Convert with 1 Mpc = 3.1 × 10¹⁹ km, so 70 km s⁻¹ Mpc⁻¹ ≈ 2.3 × 10⁻¹⁸ s⁻¹.
+d: flow 70 km s⁻¹ Mpc⁻¹ | ÷ 3.1 × 10¹⁹ km per Mpc | 2.3 × 10⁻¹⁸ s⁻¹
+q: Convert H₀ = 2.2 × 10⁻¹⁸ s⁻¹ to km s⁻¹ Mpc⁻¹ (2 s.f.). 1 Mpc = 3.1 × 10¹⁹ km
+= 68
+tol: 2%
+calc
+tier: exam
+mc: Which is the unit of the Hubble constant in SI base units?
+* s⁻¹
+- m s⁻¹
+- m
+- s
+tier: exam
 
 i: The expanding universe :: All distant galaxies are redshifted, and the more distant ones recede faster. This supports an expanding universe: space itself is expanding.
 d: flow All galaxies redshifted | Further = faster | Space is expanding
+
+i: Space itself expands :: Galaxies are not flying through space: space between them stretches, so every observer sees distant galaxies recede, with no centre. Light's wavelength stretches too. Bound systems like galaxies do not expand.
+d: vs Expansion of space | no centre | wavelengths stretch || Local gravity | bound systems | do not expand
+mc: In the expanding universe, an observer in another galaxy would see…
+* Distant galaxies receding, as we do
+- Everything moving towards them
+- Our galaxy at the centre of expansion
+- No redshift
+tier: exam
+mc: The Andromeda galaxy is blueshifted. Why does this not contradict the expansion of the universe?
+* It is gravitationally bound to our local group, so it is not carried away
+- The universe is not expanding
+- Blueshift means it is far away
+- Its light travels faster
+tier: stretch
 
 i: The Big Bang :: The universe began about 13.7 billion years ago from an extremely hot, dense state, and space-time has expanded ever since. Its age can be estimated as t ≈ 1/H₀.
 d: eq t ≈ 1 / H₀ | t :: age of the universe (s) | H₀ :: Hubble constant (s⁻¹)
@@ -289,6 +1480,35 @@ q: Estimate the age of the universe (in s, 2 s.f.) using H₀ = 2.3 × 10⁻¹�
 = 4.3e17
 tol: 3%
 calc
+
+i: Age of the universe in years :: Taking H₀ = 2.3 × 10⁻¹⁸ s⁻¹ gives 1/H₀ = 4.3 × 10¹⁷ s, about 1.4 × 10¹⁰ years. This assumes a constant expansion rate; the accepted age is 13.8 billion years.
+d: flow 1/H₀ = 4.3 × 10¹⁷ s | ÷ 3.16 × 10⁷ s per year | ≈ 1.4 × 10¹⁰ years
+q: Calculate the age of the universe in years from H₀ = 2.3 × 10⁻¹⁸ s⁻¹ (2 s.f.). 1 year = 3.16 × 10⁷ s
+= 1.4e10
+tol: 3%
+calc
+tier: exam
+mc: A larger value of the Hubble constant gives an age of the universe that is…
+* Younger
+- Older
+- The same
+- Infinite
+tier: exam
+w: Explain why t = 1/H₀ is only an estimate of the age of the universe.
+marks: 2
++ It assumes the expansion rate has been constant {constant | same rate | unchanged}
++ In reality the rate changed (slowed by gravity, then accelerated) {changed | decelerat* | accelerat* | gravity | varied}
+model: It assumes the universe has always expanded at today's constant rate. In reality the expansion slowed due to gravity and later accelerated, so the true age differs.
+tier: stretch
+
+i: What the Big Bang was :: The Big Bang was not an explosion in space but the start of the expansion of space-time itself from a hot, dense state. Time began with it. It has no centre: it happened everywhere.
+d: vs Not | an explosion into space | from one place || Instead | expansion of space-time | everywhere at once
+mc: Which best describes the Big Bang?
+* The expansion of space-time from an extremely hot, dense state
+- An explosion at a point in empty space
+- The collision of two galaxies
+- The collapse of a giant star
+tier: exam
 
 i: Evidence for the Big Bang :: Evidence: galaxies' redshift (expansion), and the cosmic microwave background — microwaves from every direction with a 2.7 K black-body spectrum, the stretched afterglow of the hot early universe.
 d: tree Big Bang evidence | Redshift :: universe expanding | CMB :: 2.7 K, every direction
@@ -303,9 +1523,71 @@ marks: 3
 + As the universe expanded, the radiation's wavelength was stretched into the microwave region {stretch* | expan* | redshift*}
 + It is detected from every direction / is uniform, with a black-body temperature of 2.7 K {every direction | all direction* | uniform | 2.7 | everywhere}
 model: The early universe was extremely hot and dense, filled with high-energy radiation. As space expanded, this radiation's wavelength was stretched until it is now microwave radiation, which we detect coming uniformly from every direction with a temperature of 2.7 K — just as the Big Bang theory predicts.
+mc: Who accidentally discovered the cosmic microwave background in 1965?
+* Penzias and Wilson
+- Hubble and Hoyle
+- Newton and Kepler
+- Chandrasekhar and Hawking
+tier: stretch
+
+i: Properties of the CMB :: The CMB is microwave radiation with a black-body spectrum at 2.7 K, peaking at about 1 mm. It is almost the same in every direction, varying by about 1 part in 10⁵. It was predicted by the Big Bang theory.
+d: list Black-body spectrum at 2.7 K | Peak wavelength ≈ 1 mm | Same in all directions | Predicted by Big Bang
+mc: The cosmic microwave background is almost…
+* Uniform in every direction
+- Strongest towards the Sun
+- Only seen from the Galactic centre
+- Zero at 2.7 K
+tier: exam
+
+i: Origin of the CMB :: After about 380 000 years the universe had cooled to about 3000 K. Electrons joined nuclei to form atoms, so photons could travel freely. Expansion since has stretched their wavelengths by about 1100, giving 2.7 K.
+d: flow 380 000 years: 3000 K | Atoms form; photons free | Space expands × 1100 | CMB at 2.7 K
+q: The CMB radiation was released at about 3000 K and is now 2.7 K. By what factor has the universe's wavelength been stretched (2 s.f.)?
+= 1.1e3
+tol: 3%
+calc
+tier: exam
+w: Explain why the early universe became transparent at about 380 000 years.
+marks: 2
++ The universe cooled enough for electrons and nuclei to form atoms {atoms | cool* | combin*}
++ Photons were then no longer scattered by free electrons and could travel freely {scatter* | free* | transparent | travel}
+model: As the universe cooled to about 3000 K, electrons combined with nuclei to form atoms. Photons were no longer scattered by free electrons, so they could travel freely.
+tier: exam
+q: Using Wien's law, calculate the peak wavelength of the radiation when it was released at 3000 K (in m, 2 s.f.). Wien constant = 2.9 × 10⁻³ m K
+= 9.7e-7
+tol: 2%
+calc
+tier: stretch
+x: λ = 2.9 × 10⁻³/3000 = 9.7 × 10⁻⁷ m (infrared). Expansion stretched it by about 1100 to roughly 1 mm.
 
 i: The early universe :: As it expanded and cooled: quarks and leptons formed, then protons and neutrons, then within minutes hydrogen and helium nuclei. After about 380 000 years atoms formed and the CMB was released.
 d: flow Quarks and leptons | Protons and neutrons | H and He nuclei | Atoms, CMB released | Stars and galaxies
+
+i: First nuclei :: Within the first few minutes, nuclear reactions formed hydrogen and helium nuclei, in a mass ratio about 3 : 1 (75% to 25%). This predicted ratio matches observations, supporting the Big Bang theory.
+d: bars Hydrogen :: 75 | Helium :: 25 @ % by mass
+mc: Roughly what fraction of ordinary matter is helium by mass?
+* About 25%
+- About 5%
+- About 50%
+- About 90%
+tier: exam
+
+i: Stars, galaxies and heavy elements :: Gravity amplified tiny density differences, forming the first stars about 100 million years after the Big Bang and then galaxies. Later stars and supernovae produced heavier elements; the Sun formed about 9 billion years after the Big Bang.
+d: flow Atoms | First stars | Galaxies | Heavy elements | Solar system
+mc: Which came first in the history of the universe?
+* Hydrogen and helium nuclei
+- Atoms
+- Stars
+- Galaxies
+tier: exam
+
+i: Timeline of the universe :: Order of events: Big Bang, quarks and leptons, protons and neutrons, hydrogen and helium nuclei, atoms (CMB released), first stars, galaxies, today at 13.8 billion years.
+d: scale Big Bang | Quarks | Nuclei | Atoms | Stars | Galaxies @ early @ now
+w: Put these events in order: atoms form, first stars, quarks form, helium nuclei form.
+marks: 2
++ Quarks form first, then helium nuclei {quark* | nuclei}
++ Then atoms form, and then the first stars {atoms | stars}
+model: Quarks form, then helium nuclei, then atoms, then the first stars.
+tier: exam
 
 i: Dark energy and dark matter :: Today the universe is thought to be about 68% dark energy (accelerating the expansion), 27% dark matter (seen only by its gravity, e.g. galaxy rotation) and just 5% ordinary matter.
 d: bars Dark energy :: 68 | Dark matter :: 27 | Ordinary matter :: 5 @ %
@@ -319,3 +1601,33 @@ mc: What is dark energy thought to cause?
 - Galaxies to rotate faster
 - Stars to shine
 - The CMB radiation
+
+
+i: Evidence for dark matter :: Stars in the outer parts of galaxies orbit faster than the visible mass allows, so extra unseen mass is inferred. Dark matter does not emit or absorb light and is detected only by its gravity.
+d: vs Expected | outer stars slower | from visible mass || Observed | outer stars fast | extra unseen mass
+mc: What evidence suggests dark matter exists?
+* Outer stars in galaxies orbit faster than visible matter explains
+- Galaxies emit microwaves
+- Stars have different colours
+- The CMB is at 2.7 K
+w: Explain how galaxy rotation suggests the existence of dark matter.
+marks: 2
++ Stars far from the centre orbit faster than expected from the visible mass {faster | expected | visible}
++ So there must be extra unseen (dark) matter providing more gravitational force {unseen | extra | more mass | dark matter}
+model: Stars at the edge of galaxies move faster than the visible mass can explain using gravity. This suggests extra unseen mass, dark matter, providing the additional gravitational force.
+tier: exam
+
+i: Evidence for dark energy :: Observations of distant supernovae in the late 1990s showed the expansion is accelerating, not slowing. Dark energy is the name for whatever drives this acceleration. It makes up about 68% of the universe.
+d: flow Distant supernovae | Fainter than expected | Expansion accelerating | Dark energy
+mc: Observations of distant supernovae showed that the expansion of the universe is…
+* Accelerating
+- Slowing down
+- Constant
+- Reversing
+tier: exam
+mc: Which statement about dark matter and dark energy is correct?
+* Dark matter attracts through gravity; dark energy accelerates the expansion
+- Both accelerate the expansion
+- Both slow the expansion
+- Dark energy attracts galaxies
+tier: stretch
