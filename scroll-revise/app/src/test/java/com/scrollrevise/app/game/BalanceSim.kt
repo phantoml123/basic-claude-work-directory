@@ -360,7 +360,29 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         return false
     }
 
+    /** Keep the base in repair: metal for upkeep, a Maintenance Hub once it's established, hand repairs before that. */
+    private fun keepRepaired(w: WorldEngine): Boolean {
+        if (w.rates.upkeepPaid < 0.999 && produce(w, Res.METAL)) return true
+        val hub = MoonData.building("repair_hub")
+        val hubs = count(w, "repair_hub")
+        if (w.allowed(hub) && w.isUnlocked(hub)) {
+            if (hubs == 0 && w.state.buildings.size >= 12 && tryBuild(w, "repair_hub")) return true
+            if (hubs > 0 && w.failing().any { w.canCollapse(it) } && growth(w, "repair_hub")) return true
+        }
+        // By hand: the most valuable badly worn building first.
+        val worst = w.state.buildings.filter { it.condition < 0.4 && w.canCollapse(it) }.maxByOrNull { it.level }
+        if (worst != null && w.canAfford(w.repairCost(worst))) {
+            w.repairNow(worst)
+            repairs++
+            return true
+        }
+        return false
+    }
+
+    var repairs = 0
+
     private fun keepRunning(w: WorldEngine): Boolean {
+        if (keepRepaired(w)) return true
         // Power ahead of demand (so nothing switches off), and enough for the night.
         if (dayPowerSpare(w) < 3 || w.rates.switchedOff > 0) {
             if (morePower(w, night = false)) return true
@@ -477,7 +499,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         // Just unlocked something? Put one up (logistics buildings are placed when they're needed).
         for (t in w.def.techs) {
             val b = t.unlocksBuilding ?: continue
-            if (b == w.def.capstone || b in setOf("transmitter", "receiver", "launch_pad", "defence", "cryo_vault", "radiator")) continue
+            if (b == w.def.capstone || b in setOf("transmitter", "receiver", "launch_pad", "defence", "cryo_vault", "radiator", "repair_hub")) continue
             if (t.id in w.state.techs && count(w, b) == 0 && tryBuild(w, b)) return true
         }
         // Research whatever's affordable, cheapest first (other worlds only with what's left over).
@@ -677,6 +699,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         appendLine("- Solar System upgrades: " + SystemUpgrade.all.joinToString { "${it.name} ${engine.upgradeLevel(it)}" })
         val ce = game.worlds["ceres"]
         if (ce != null) appendLine("- Ceres meteors: ${ce.hits} hit, ${ce.stopped} shot down")
+        appendLine("- Buildings lost (worn down and collapsed): " + game.worlds.entries.joinToString { "${Worlds.get(it.key).name} ${it.value.lost}" } +
+            "; hand repairs: $repairs")
         appendLine("- Research multiplier at the end: " + Research.entries.joinToString { "${it.label} ×${"%.2f".format(engine.researchMultiplier(it))}" })
         for (w in engine.worlds) {
             appendLine("- ${w.def.name}: " + w.state.buildings.groupBy { it.type }.entries.joinToString { (t, l) ->
@@ -705,6 +729,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         val tot = spent.values.sum()
         return spent.mapValues { it.value / max(1.0, tot) }
     }
+
+    fun lostTotal() = game.worlds.values.sumOf { it.lost }
 
     fun offShare(id: String) = (offSeconds[id] ?: 0.0) / max(1.0, worldSeconds[id] ?: 0.0)
     fun hotShare(id: String) = (hotSeconds[id] ?: 0.0) / max(1.0, worldSeconds[id] ?: 0.0)

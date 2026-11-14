@@ -41,6 +41,15 @@ class GameEngineTest {
 
     private fun WorldEngine.first(type: String) = state.buildings.first { it.type == type }
 
+    /** Move the clock on until the transfer window between two worlds is open, and stays open a while. */
+    private fun GameEngine.openWindow(a: String, b: String, forAtLeast: Double = 300.0) {
+        while (!windowOpen(a, b) || windowChange(a, b) < forAtLeast) game.time += 120.0
+    }
+
+    private fun GameEngine.shutWindow(a: String, b: String) {
+        while (windowOpen(a, b) || windowChange(a, b) < 200) game.time += 120.0
+    }
+
     // ---- the basics, on the Moon ----
 
     @Test fun newGameIsJustTheMoonLander() {
@@ -429,6 +438,9 @@ class GameEngineTest {
         m.state.resources[Res.FUEL] = 10.0
         assertNotNull(g.found(mercury, m)) // not enough fuel
         m.state.resources[Res.FUEL] = 5000.0
+        g.shutWindow("moon", "mercury")
+        assertNotNull(g.found(mercury, m)) // the transfer window is shut
+        g.openWindow("moon", "mercury")
         assertNull(g.found(mercury, m))
         assertNotNull(g.found(mercury, m)) // already on its way
         assertEquals(1, m.shipsInUse())
@@ -457,19 +469,60 @@ class GameEngineTest {
         assertNull(m.build("launch_pad", 2, 2))
         assertNull(g.addRoute("moon", "mars", Res.METAL))
         assertNotNull(g.addRoute("moon", "mars", Res.WATER)) // the one rocket is busy
-        m.state.resources[Res.FUEL] = 100.0
+        m.state.resources[Res.FUEL] = 200.0
         m.state.resources[Res.METAL] = 500.0
         mars.state.resources[Res.METAL] = 0.0
+        // Nothing launches while the Sun is between them.
+        g.shutWindow("moon", "mars")
         g.tick(1.0, now)
-        val fuel = Worlds.tripFuel("moon", "mars")
-        assertEquals(100.0 - fuel, m.state.resources.getValue(Res.FUEL), 1.0)
+        assertEquals(200.0, m.state.resources.getValue(Res.FUEL), 1e-6)
+        assertNotNull(g.routeProblem(g.game.routes.single()))
+        g.openWindow("moon", "mars")
+        g.tick(1.0, now)
+        // A full rocket burns more than an empty one.
+        val fuel = Worlds.tripFuel("moon", "mars") + Worlds.cargoFuel("moon", "mars", Worlds.CARGO_PER_TRIP)
+        assertTrue(fuel > Worlds.tripFuel("moon", "mars"))
+        assertEquals(200.0 - fuel, m.state.resources.getValue(Res.FUEL), 1.0)
         assertEquals(500.0 - Worlds.CARGO_PER_TRIP, m.state.resources.getValue(Res.METAL), 1.0)
         repeat(Worlds.travelSeconds("moon", "mars").toInt() + 1) { g.tick(1.0, now) }
-        assertEquals(Worlds.CARGO_PER_TRIP, mars.state.resources.getValue(Res.METAL), 1.0)
+        assertEquals(Worlds.CARGO_PER_TRIP, mars.state.resources.getValue(Res.METAL), 1.0) // metal arrives whole
         // Without fuel for the next round trip, the rocket waits on the pad.
         m.state.resources[Res.FUEL] = 0.0
         repeat(Worlds.travelSeconds("moon", "mars").toInt() + 5) { g.tick(1.0, now) }
         assertNotNull(g.routeProblem(g.game.routes.single()))
+    }
+
+    @Test fun waterBoilsOffOnLongTrips() {
+        val g = rich()
+        val m = g.moon
+        allTechs(m)
+        val ce = g.settle("ceres")
+        assertNull(m.build("launch_pad", 2, 2))
+        assertNull(g.addRoute("moon", "ceres", Res.WATER))
+        m.state.resources[Res.FUEL] = 500.0
+        m.state.resources[Res.WATER] = 120.0
+        ce.state.resources[Res.WATER] = 0.0
+        g.openWindow("moon", "ceres")
+        // Watch the delivery itself (Ceres's own boil-off then takes over).
+        val r = g.game.routes.single()
+        g.tick(1.0, now)
+        val carried = r.carrying
+        assertEquals(carried * (1 - 2 * Worlds.TRANSIT_LOSS), g.delivered(r, carried), 1e-9) // two steps: 20% lost
+    }
+
+    @Test fun windowsOpenALittleOverHalfTheTime() {
+        for ((a, b) in listOf("moon" to "mercury", "moon" to "mars", "mars" to "ceres", "ceres" to "jupiter")) {
+            var open = 0
+            val n = 20000
+            for (i in 0 until n) if (Worlds.windowOpen(a, b, i * 37.0)) open++
+            assertTrue("$a–$b open ${open.toDouble() / n}", open.toDouble() / n in 0.5..0.66)
+        }
+    }
+
+    @Test fun beamsLoseMoreTheFurtherTheyGo() {
+        assertTrue(Worlds.beamEfficiency("mercury", "moon") > Worlds.beamEfficiency("mercury", "mars"))
+        assertTrue(Worlds.beamEfficiency("mercury", "mars") > Worlds.beamEfficiency("mercury", "jupiter"))
+        assertEquals(0.25, Worlds.beamEfficiency("mercury", "jupiter"), 1e-9)
     }
 
     @Test fun powerBeamsFromMercuryToMars() {
@@ -485,16 +538,23 @@ class GameEngineTest {
         val rx = mars.first("receiver")
         assertNull(g.addBeam("mercury", tx, "mars", rx))
         assertNotNull(g.addBeam("mercury", tx, "mars", rx))
+        g.openWindow("mercury", "mars", 100.0)
         me.state.dayTime = Worlds.MERCURY.light.cycleSeconds / 4
         g.tick(1.0, now)
         g.tick(1.0, now)
         assertTrue(me.isPowered(tx))
         val sent = me.demand(tx)
         assertEquals(20.0, sent, 1e-6)
-        assertEquals(sent * g.beamEfficiency("mercury"), mars.output(rx), 1e-6)
+        assertEquals(sent * g.beamEfficiency("mercury", "mars"), mars.output(rx), 1e-6)
         assertTrue(mars.rates.powerMade >= sent * 0.6 - 1e-6)
         // Power that leaves Mercury doesn't heat it.
         assertEquals(0.0, me.workHeat(), 1e-9)
+        // When the Sun gets between them, the beam stops: Mars is on its own.
+        g.shutWindow("mercury", "mars")
+        g.tick(1.0, now)
+        g.tick(1.0, now)
+        assertEquals(0.0, mars.output(rx), 1e-9)
+        assertEquals(0.0, me.demand(tx), 1e-9)
     }
 
     @Test fun marsDustStormsCutSolar() {
@@ -710,6 +770,74 @@ class GameEngineTest {
         repeat(60) { g.tick(1.0, now) }
         assertEquals(0, g.game.dysonLaunches)
         assertNotNull(g.launchProblem())
+    }
+
+    // ---- wear, upkeep and repairs ----
+
+    @Test fun buildingsWearDownAndCollapseButTheLanderDoesnt() {
+        val g = rich()
+        val ju = g.settle("jupiter")
+        allTechs(ju)
+        assertNull(ju.build("drill", 1, 1))
+        val drill = ju.first("drill")
+        drill.condition = 0.02
+        ju.first("lander").condition = 0.02
+        repeat(3600) { g.tick(1.0, now) }
+        assertTrue(ju.state.buildings.none { it.type == "drill" })
+        assertEquals(1, ju.state.lost)
+        assertEquals(0.0, ju.first("lander").condition, 1e-9) // worn out, but it never collapses
+    }
+
+    @Test fun theMoonIsGentleAndHarshWorldsArent() {
+        val g = rich()
+        val m = g.moon
+        val ju = g.settle("jupiter")
+        allTechs(m)
+        allTechs(ju)
+        assertNull(m.build("storage", 1, 1))
+        assertNull(ju.build("storage", 1, 1))
+        repeat(5 * 360) { Res.entries.forEach { r -> m.state.resources[r] = 3000.0; ju.state.resources[r] = 3000.0 }; g.tick(10.0, now) }
+        assertTrue(m.first("storage").condition > 0.85)
+        assertTrue(ju.first("storage").condition < m.first("storage").condition - 0.15)
+    }
+
+    @Test fun unpaidUpkeepWearsBuildingsFaster() {
+        val g = rich()
+        val a = g.settle("mars")
+        allTechs(a)
+        assertNull(a.build("storage", 1, 1))
+        a.state.resources[Res.METAL] = 0.0
+        repeat(360) { g.tick(10.0, now) }
+        val unpaid = a.first("storage").condition
+        a.first("storage").condition = 1.0
+        repeat(360) { a.state.resources[Res.METAL] = 1000.0; g.tick(10.0, now) }
+        assertTrue(a.first("storage").condition > unpaid + 0.1)
+    }
+
+    @Test fun aMaintenanceHubRepairsForMetalAndHandRepairCostsDouble() {
+        val g = rich()
+        val ju = g.settle("jupiter")
+        allTechs(ju)
+        assertNull(ju.build("storage", 1, 1))
+        val store = ju.first("storage")
+        store.condition = 0.5
+        assertEquals(0.5 * GameEngine.REPAIR_METAL * GameEngine.HAND_REPAIR, ju.repairCost(store).resources.getValue(Res.METAL), 1.0)
+        assertNull(ju.build("repair_hub", -2, -2))
+        repeat(360) { ju.state.battery = 1e5; ju.state.resources[Res.METAL] = 3000.0; g.tick(10.0, now) }
+        assertTrue(ju.isWorking(ju.first("repair_hub")) || ju.rates.switchedOff == 0)
+        assertTrue("hub repaired it: ${store.condition}", store.condition > 0.9)
+        store.condition = 0.4
+        assertNull(ju.repairNow(store))
+        assertEquals(1.0, store.condition, 1e-9)
+    }
+
+    @Test fun meteorsWearDownWhatTheyHit() {
+        val g = rich()
+        val ce = g.settle("ceres")
+        allTechs(ce)
+        for (x in -2..2) assertNull(ce.build("storage", x, 2))
+        throughAShower(g, ce)
+        if (ce.state.hits > 0) assertTrue(ce.state.buildings.any { it.condition < 0.7 })
     }
 
     // ---- saving ----

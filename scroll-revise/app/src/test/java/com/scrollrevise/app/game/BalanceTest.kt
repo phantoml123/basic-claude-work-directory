@@ -71,6 +71,8 @@ class BalanceTest {
             assertTrue("$id short of power ${s.offShare(id)}", s.offShare(id) < 0.12)
         }
         assertTrue("Mercury overheated ${s.hotShare("mercury")}", s.hotShare("mercury") < 0.15)
+        // Buildings can be lost on the harsh worlds, but a careful player rarely loses any.
+        assertTrue("lost ${s.lostTotal()} buildings", s.lostTotal() <= 6)
     }
 
     @Test fun keenPlayersAreFasterAndStrugglingOnesStillFinish() {
