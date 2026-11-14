@@ -213,14 +213,18 @@ SCENE_BASES = {
 }
 # Per world: sky body (model, scale), sun (Cycles strength, colour, elevation, azimuth, disc scale), ambient colour, camera yaw.
 SCENE_LIGHT = {
-    "moon": (("earth", 4.0), (4.5, (1.0, 0.96, 0.9), 26, 210, 2.4), (0.42, 0.47, 0.62), 38.5),
-    "mercury": (None, (6.0, (1.0, 0.95, 0.85), 30, 200, 6.5), (0.5, 0.42, 0.42), 150),
-    "mars": (None, (3.9, (1.0, 0.88, 0.74), 34, 205, 1.6), (0.72, 0.52, 0.42), 120),
-    "ceres": (None, (3.35, (0.95, 0.95, 1.0), 28, 210, 0.8), (0.36, 0.38, 0.55), 70),
-    "callisto": (("jupiter", 18.0), (2.95, (1.0, 0.95, 0.85), 22, 160, 0.5), (0.4, 0.36, 0.5), 38.5),
+    "moon": (("earth", 4.0), (6.0, (1.0, 0.9, 0.76), 42, 250, 2.4), (0.45, 0.5, 0.7), 38.5),
+    "mercury": (None, (7.0, (1.0, 0.88, 0.7), 45, 240, 6.5), (0.6, 0.45, 0.5), 150),
+    "mars": (None, (5.2, (1.0, 0.85, 0.68), 42, 250, 1.6), (0.75, 0.55, 0.5), 120),
+    "ceres": (None, (5.0, (1.0, 0.92, 0.82), 40, 250, 0.8), (0.4, 0.42, 0.65), 70),
+    "callisto": (("jupiter", 18.0), (4.6, (1.0, 0.9, 0.75), 38, 200, 0.5), (0.5, 0.42, 0.6), 38.5),
 }
-# The two preview cameras: the usual view over the base, and zoomed right in, looking at the horizon.
-SCENE_VIEWS = {"base": (22, 11.5, 0.4), "horizon": (9, 5.0, 0.9)}
+# The preview shots: (time of day, camera pitch, distance, height of the point looked at). "base" is the
+# usual view over the base; "horizon" is zoomed right in, looking out at the horizon and the sky.
+SCENE_VIEWS = {"day": ("day", 22, 11.5, 0.4), "night": ("night", 22, 11.5, 0.4), "horizon": ("day", 9, 5.0, 0.9)}
+# At night: no sun, a dim cool ambient light, and the sky a little dimmer (Mars's dusty sky much dimmer).
+NIGHT_AMBIENT = 0.3
+NIGHT_SKY = {"mars": 0.15}
 # The biggest grid on each world, outlined in the preview to show the ground under it is clear.
 SCENE_GRID = {"moon": 11, "mercury": 9, "mars": 9, "ceres": 9, "callisto": 9}
 
@@ -240,10 +244,12 @@ def scene_preview(world, path, samples=40, res=(1600, 900)):
     def imp(name, loc, scale=1.0, rot=0.0):
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=os.path.join(OUT, f"{name}.glb"))
-        for o in [o for o in bpy.data.objects if o not in before and o.parent is None]:
+        new = [o for o in bpy.data.objects if o not in before and o.parent is None]
+        for o in new:
             o.location = loc
             o.scale = (scale, scale, scale)
             o.rotation_euler = (0, 0, rot)
+        return new
     for name, x, y, turned in SCENE_BASES[world]:
         if os.path.exists(os.path.join(OUT, f"{name}.glb")):
             imp(name, (x, y, 0), rot=math.pi / 2 if turned else 0.0)
@@ -266,7 +272,7 @@ def scene_preview(world, path, samples=40, res=(1600, 900)):
         imp(bname, (gx, -gz, gy), s)
     el, az = math.radians(sun_el), math.radians(sun_az)
     sd = (math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))
-    imp("sun", (sd[0] * 80, sd[1] * 80, sd[2] * 80), sun_scale)
+    sun_disc = imp("sun", (sd[0] * 80, sd[1] * 80, sd[2] * 80), sun_scale)
 
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -284,6 +290,7 @@ def scene_preview(world, path, samples=40, res=(1600, 900)):
     ld = bpy.data.lights.new("sun", "SUN")
     ld.energy, ld.color, ld.angle = sun_e, sun_c, 0.03
     sun = bpy.data.objects.new("sun_light", ld)
+    sky_mats = [m for m in bpy.data.materials if m.name.startswith("sky")]
     scene.collection.objects.link(sun)
     sun.rotation_mode = "QUATERNION"
     sun.rotation_quaternion = kit.Vector((-sd[0], -sd[1], -sd[2])).to_track_quat("-Z", "Y")
@@ -294,7 +301,18 @@ def scene_preview(world, path, samples=40, res=(1600, 900)):
     cam = bpy.data.objects.new("cam", cd)
     scene.collection.objects.link(cam)
     scene.camera = cam
-    for view, (pitch, dist, lift) in SCENE_VIEWS.items():
+    for view, (time, pitch, dist, lift) in SCENE_VIEWS.items():
+        night = time == "night"
+        ld.energy = 0.0 if night else sun_e
+        for o in sun_disc:
+            o.hide_render = night
+        bg.inputs["Strength"].default_value = NIGHT_AMBIENT if night else 0.9
+        bg.inputs["Color"].default_value = (amb[0] * 0.8, amb[1] * 0.85, amb[2], 1) if night else (*amb, 1)
+        for m in sky_mats:
+            b = m.node_tree.nodes["Principled BSDF"]
+            if "day" not in m:
+                m["day"] = b.inputs["Emission Strength"].default_value
+            b.inputs["Emission Strength"].default_value = m["day"] * (NIGHT_SKY.get(world, 0.75) if night else 1.0)
         yw, pt = math.radians(yaw), math.radians(pitch)
         ex, ey, ez = dist * math.cos(pt) * math.sin(yw), dist * math.sin(pt), dist * math.cos(pt) * math.cos(yw)
         cam.location = (ex, -ez, ey + lift)
