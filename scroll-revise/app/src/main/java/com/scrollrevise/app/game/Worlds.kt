@@ -112,8 +112,8 @@ data class WorldDef(
      * needs per hour for upkeep at level 1. Buildings only repair themselves while they have power and
      * the upkeep is paid; one that wears down to nothing collapses. The Moon is gentle; Jupiter isn't.
      */
-    val wear: Double = 0.02,
-    val upkeep: Double = 1.0,
+    val wear: Double = 0.01,
+    val upkeep: Double = 0.5,
     val heat: HeatRules? = null,
     val sublimation: Sublimation? = null,
     val impacts: Impacts? = null,
@@ -212,7 +212,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0),
         foundCost = mapOf(Res.FUEL to 250.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("mass_driver"),
-        wear = 0.06, upkeep = 4.0,
+        wear = 0.03, upkeep = 2.0,
         look = WorldLook("terrain_mercury", "sky", null, 0.0, 6.5,
             floatArrayOf(0.4f, 0.38f, 0.36f), floatArrayOf(0.3f, 0.27f, 0.24f), floatArrayOf(1.0f, 0.97f, 0.88f)),
     )
@@ -272,7 +272,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0, Res.WATER to 60.0),
         foundCost = mapOf(Res.FUEL to 300.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("helios"),
-        wear = 0.08, upkeep = 5.0,
+        wear = 0.04, upkeep = 2.5,
         look = WorldLook("terrain_mars", "sky_mars", null, 0.0, 1.6,
             floatArrayOf(0.62f, 0.45f, 0.34f), floatArrayOf(0.38f, 0.24f, 0.17f), floatArrayOf(1.0f, 0.88f, 0.74f)),
     )
@@ -293,7 +293,7 @@ object Worlds {
                 "shoot down scatter metal."),
         ),
         sublimation = Sublimation(setOf(Res.ICE, Res.WATER, Res.FUEL), halfLifeSeconds = 300.0),
-        impacts = Impacts(everySeconds = 1200.0, showerSeconds = 120.0, rocksPerShower = 5.0, repairSeconds = 240.0,
+        impacts = Impacts(everySeconds = 1800.0, showerSeconds = 120.0, rocksPerShower = 4.0, repairSeconds = 240.0,
             debrisMetal = 12.0),
         subjects = setOf(P),
         sunlight = 0.15, light = Light(360.0, 10.0, 30.0),
@@ -353,7 +353,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0, Res.ICE to 60.0),
         foundCost = mapOf(Res.FUEL to 350.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("data_core"),
-        wear = 0.05, upkeep = 4.0,
+        wear = 0.03, upkeep = 2.0,
         look = WorldLook("terrain_ceres", "sky", null, 0.0, 0.8,
             floatArrayOf(0.34f, 0.36f, 0.44f), floatArrayOf(0.2f, 0.19f, 0.19f), floatArrayOf(0.95f, 0.95f, 1.0f)),
     )
@@ -409,7 +409,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 150.0, Res.METAL to 200.0, Res.ICE to 100.0),
         foundCost = mapOf(Res.FUEL to 1000.0, Res.METAL to 800.0, Res.REGOLITH to 400.0),
         foundNeeds = listOf("shipyard"),
-        wear = 0.12, upkeep = 6.0,
+        wear = 0.05, upkeep = 3.0,
         look = WorldLook("terrain_callisto", "sky", "jupiter", 18.0, 0.5,
             floatArrayOf(0.32f, 0.33f, 0.4f), floatArrayOf(0.18f, 0.17f, 0.16f), floatArrayOf(1.0f, 0.95f, 0.85f)),
     )

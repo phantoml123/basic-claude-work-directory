@@ -1073,7 +1073,7 @@ class GameEngine(val game: GameState) {
         /** Extra wear per hour when the upkeep isn't paid at all. */
         const val UPKEEP_WEAR = 0.15
         /** Wear from a meteor that gets through. */
-        const val METEOR_WEAR = 0.35
+        const val METEOR_WEAR = 0.1
 
         fun clockText(seconds: Double): String {
             val s = seconds.coerceAtLeast(0.0).toInt()

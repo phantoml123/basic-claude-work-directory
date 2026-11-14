@@ -378,7 +378,7 @@ object MoonData {
             "repair_hub", "Maintenance Hub", "A hangar of repair drones that keeps the base in good condition by itself, " +
                 "fixing the most worn buildings first. Expensive to run: lots of power, and metal for every repair. " +
                 "Takes up 2 × 1 tiles.",
-            c(Research.BITS, 170, Res.METAL to 300, Res.REGOLITH to 200), power = -10.0, repairRate = 0.8, w = 2, h = 1,
+            c(Research.BITS, 170, Res.METAL to 300, Res.REGOLITH to 200), power = -10.0, repairRate = 1.2, w = 2, h = 1,
             powerOrder = 3,
         ),
         BuildingType(

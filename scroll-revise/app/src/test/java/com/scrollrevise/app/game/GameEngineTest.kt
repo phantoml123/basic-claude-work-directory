@@ -837,7 +837,7 @@ class GameEngineTest {
         allTechs(ce)
         for (x in -2..2) assertNull(ce.build("storage", x, 2))
         throughAShower(g, ce)
-        if (ce.state.hits > 0) assertTrue(ce.state.buildings.any { it.condition < 0.7 })
+        if (ce.state.hits > 0) assertTrue(ce.state.buildings.any { it.condition <= 1 - GameEngine.METEOR_WEAR + 1e-6 })
     }
 
     // ---- saving ----

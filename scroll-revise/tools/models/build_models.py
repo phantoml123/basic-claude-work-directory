@@ -198,6 +198,112 @@ def preview(names, path, samples=48):
     bpy.ops.render.render(write_still=True)
 
 
+# A small base for each world's scene preview: (model, x, y, turned). x, y are the footprint's centre.
+SCENE_BASES = {
+    "moon": [("lander_2", 0, 0, False), ("solar_2", 2, 0, False), ("solar_2", 2, 1, False), ("drill_2", -1, 1, False),
+             ("storage_1", 0, -2, False), ("lab_2", -2, -1, False), ("battery_2", 1, -1, False), ("drone_bay_2", -1.5, -3, False)],
+    "mercury": [("lander_2", 0, 0, False), ("solar_2", 2, 1, False), ("radiator_2", -1.5, 1, False), ("thermal_storage_2", 1, -1, False),
+                ("drill_2", -2, -1, False), ("smelter_1", 0, -2, False), ("lab_1", 2, -2, False)],
+    "mars": [("lander_2", 0, 0, False), ("solar_2", 2, 0, False), ("fuel_cell_2", -2, 0, False), ("sabatier_1", 1, -2, False),
+             ("ice_miner_2", -1, 2, False), ("battery_2", 1, 1, False), ("lab_1", -2, -2, False)],
+    "ceres": [("lander_2", 0, 0, False), ("cryo_vault_2", 2, 0, False), ("defence_2", -2, 1, False), ("fission_2", 1, -2, False),
+              ("drill_2", -1, -1, False), ("ice_miner_1", 2, 2, False), ("lab_1", -2, -2, False)],
+    "callisto": [("lander_2", 0, 0, False), ("fission_2", 2, 0, False), ("ice_miner_2", -1, 1, False), ("observatory_2", -2.5, -1.5, False),
+                 ("battery_2", 1, -2, False), ("fuel_refinery_1", 2, 2, False)],
+}
+# Per world: sky body (model, scale), sun (Cycles strength, colour, elevation, azimuth, disc scale), ambient colour, camera yaw.
+SCENE_LIGHT = {
+    "moon": (("earth", 4.0), (4.5, (1.0, 0.96, 0.9), 26, 210, 2.4), (0.42, 0.47, 0.62), 38.5),
+    "mercury": (None, (6.0, (1.0, 0.95, 0.85), 30, 200, 6.5), (0.5, 0.42, 0.42), 150),
+    "mars": (None, (3.9, (1.0, 0.88, 0.74), 34, 205, 1.6), (0.72, 0.52, 0.42), 120),
+    "ceres": (None, (3.35, (0.95, 0.95, 1.0), 28, 210, 0.8), (0.36, 0.38, 0.55), 70),
+    "callisto": (("jupiter", 18.0), (2.95, (1.0, 0.95, 0.85), 22, 160, 0.5), (0.4, 0.36, 0.5), 38.5),
+}
+# The two preview cameras: the usual view over the base, and zoomed right in, looking at the horizon.
+SCENE_VIEWS = {"base": (22, 11.5, 0.4), "horizon": (9, 5.0, 0.9)}
+# The biggest grid on each world, outlined in the preview to show the ground under it is clear.
+SCENE_GRID = {"moon": 11, "mercury": 9, "mars": 9, "ceres": 9, "callisto": 9}
+
+
+def scene_preview(world, path, samples=40, res=(1600, 900)):
+    """Render a world roughly as the game shows it: its ground, sky, rocks, sky body and a small base,
+    lit by its sun, with the game's camera and colour look (AgX, punchy)."""
+    import math
+    import scenery
+    kit.reset()
+    kit.EMISSION_SCALE = EXPORT_EMISSION
+    make_textures()
+    scenery.terrain(TEX, world)
+    scenery.sky(TEX, world)
+    body, (sun_e, sun_c, sun_el, sun_az, sun_scale), amb, yaw = SCENE_LIGHT[world]
+
+    def imp(name, loc, scale=1.0, rot=0.0):
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=os.path.join(OUT, f"{name}.glb"))
+        for o in [o for o in bpy.data.objects if o not in before and o.parent is None]:
+            o.location = loc
+            o.scale = (scale, scale, scale)
+            o.rotation_euler = (0, 0, rot)
+    for name, x, y, turned in SCENE_BASES[world]:
+        if os.path.exists(os.path.join(OUT, f"{name}.glb")):
+            imp(name, (x, y, 0), rot=math.pi / 2 if turned else 0.0)
+    # The biggest build grid, as the game draws its tiles.
+    n = SCENE_GRID[world]
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(OUT, "tile.glb"))
+    tile = [o for o in bpy.data.objects if o not in before and o.parent is None][0]
+    k = n // 2
+    for i in range(-k, k + 1):
+        for j in range(-k, k + 1):
+            t = tile if (i, j) == (-k, -k) else tile.copy()
+            if t is not tile:
+                bpy.context.scene.collection.objects.link(t)
+            t.location = (i, j, 0.004)
+    if body:
+        bname, s = body
+        far = min(70 + s * 2.5, 86 - s)
+        gx, gy, gz = -0.62 * far, 0.03 * far + s * 0.5, -0.78 * far   # the game's placement (y up)
+        imp(bname, (gx, -gz, gy), s)
+    el, az = math.radians(sun_el), math.radians(sun_az)
+    sd = (math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))
+    imp("sun", (sd[0] * 80, sd[1] * 80, sd[2] * 80), sun_scale)
+
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = samples
+    scene.cycles.use_denoising = True
+    scene.render.resolution_x, scene.render.resolution_y = res
+    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.look = "AgX - Punchy"
+    w = bpy.data.worlds.new("ambient")
+    w.use_nodes = True
+    bg = w.node_tree.nodes["Background"]
+    bg.inputs["Color"].default_value = (*amb, 1)
+    bg.inputs["Strength"].default_value = 0.9
+    scene.world = w
+    ld = bpy.data.lights.new("sun", "SUN")
+    ld.energy, ld.color, ld.angle = sun_e, sun_c, 0.03
+    sun = bpy.data.objects.new("sun_light", ld)
+    scene.collection.objects.link(sun)
+    sun.rotation_mode = "QUATERNION"
+    sun.rotation_quaternion = kit.Vector((-sd[0], -sd[1], -sd[2])).to_track_quat("-Z", "Y")
+    cd = bpy.data.cameras.new("cam")
+    cd.sensor_fit = "VERTICAL"
+    cd.angle = math.radians(34)
+    cd.clip_end = 600
+    cam = bpy.data.objects.new("cam", cd)
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    for view, (pitch, dist, lift) in SCENE_VIEWS.items():
+        yw, pt = math.radians(yaw), math.radians(pitch)
+        ex, ey, ez = dist * math.cos(pt) * math.sin(yw), dist * math.sin(pt), dist * math.cos(pt) * math.cos(yw)
+        cam.location = (ex, -ez, ey + lift)
+        cam.rotation_mode = "QUATERNION"
+        cam.rotation_quaternion = (kit.Vector((0, 0, lift)) - cam.location).to_track_quat("-Z", "Y")
+        scene.render.filepath = path.replace(".png", f"_{view}.png")
+        bpy.ops.render.render(write_still=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*", help="just these buildings")
@@ -206,7 +312,14 @@ def main():
     ap.add_argument("--no-export", action="store_true")
     ap.add_argument("--env", action="store_true", help="also export the scenery")
     ap.add_argument("--env-only", action="store_true")
+    ap.add_argument("--scene", nargs="*", help="render these worlds' scenery previews (moon mercury mars ceres callisto)")
+    ap.add_argument("--scene-dir", help="where the scene previews go")
     args = ap.parse_args()
+    if args.scene:
+        for w in args.scene:
+            scene_preview(w, os.path.join(os.path.abspath(args.scene_dir or "."), f"scene_{w}.png"), args.samples)
+            print("scene:", w, flush=True)
+        return
     names = args.only or list(BUILDINGS)
     if args.env or args.env_only:
         for p in export_env(args.only if args.env_only else None):
