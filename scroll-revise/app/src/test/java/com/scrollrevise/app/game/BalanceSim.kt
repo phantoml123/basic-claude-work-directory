@@ -24,6 +24,11 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         val factShare: Double = 0.2,
         /** Share of questions that aren't due yet (extra practice). */
         val practiceShare: Double = 0.15,
+        /**
+         * Revises whichever subject's research the next thing to buy needs (90% of cards; the rest
+         * mixed). This is how the game is meant to be played, and what it's balanced for.
+         */
+        val needsDriven: Boolean = false,
     )
 
     data class Event(val studyMinutes: Double, val what: String)
@@ -79,6 +84,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     // ---- revising ----
 
     private fun pickSubject(): Research {
+        if (profile.needsDriven && rng.nextDouble() < 0.9) neededSubject()?.let { return it }
         val total = profile.subjects.values.sum()
         var x = rng.nextDouble() * total
         for ((r, w) in profile.subjects) {
@@ -86,6 +92,18 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
             if (x <= 0) return r
         }
         return profile.subjects.keys.last()
+    }
+
+    /** The subject of the nearest thing the player can't afford yet (on the newest world, or the swarm). */
+    private fun neededSubject(): Research? {
+        val f = frontier()
+        val goals = mutableListOf<Cost>()
+        if (phase() == "swarm") engine.nextDysonStage()?.let { if (!game.dysonActive) goals += it.cost }
+        f.def.techs.filter { f.techAvailable(it) }.forEach { goals += it.cost }
+        capstoneCost(f)?.let { goals += it }
+        val short = goals.filter { it.research != null && game.research.getValue(it.research) < it.amount }
+            .minByOrNull { it.amount - game.research.getValue(it.research!!) }
+        return short?.research ?: f.def.subjects.singleOrNull()
     }
 
     private fun answerCard() {
@@ -697,11 +715,10 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
 
     companion object {
         val PROFILES = listOf(
-            Profile("Typical: all three subjects"),
-            Profile("Keen: all three subjects, quick and accurate", cardsPerMinute = 1.6, accuracy = 0.9),
-            Profile("Finding it hard: all three subjects", cardsPerMinute = 1.0, accuracy = 0.6),
-            Profile("Leaning on Physics (half the time)", subjects = mapOf(Research.SPARKS to 2.0, Research.BITS to 1.0, Research.PROOFS to 1.0)),
-            Profile("Physics only", subjects = mapOf(Research.SPARKS to 1.0)),
+            Profile("Main: revises the subject the next thing needs", needsDriven = true),
+            Profile("Keen: needs-driven, quick and accurate", cardsPerMinute = 1.6, accuracy = 0.9, needsDriven = true),
+            Profile("Finding it hard: needs-driven", cardsPerMinute = 1.0, accuracy = 0.6, needsDriven = true),
+            Profile("All three subjects evenly, whatever the game needs"),
         )
     }
 }

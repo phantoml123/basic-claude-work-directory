@@ -39,7 +39,8 @@ class BalanceTest {
         println(text)
     }
 
-    @Test fun typicalPlayer() {
+    /** The main way to play: revise the subject whose research the next thing needs. */
+    @Test fun mainPlayer() {
         val s = sim(0)
         val first = s.firstBuildMinutes()
         assertTrue("first building after $first min", first != null && first <= 4.0)
@@ -82,10 +83,10 @@ class BalanceTest {
         assertTrue("struggling ${hard.totalHours()} vs typical $typical", hard.totalHours() > typical)
     }
 
-    @Test fun leaningOnOneSubjectIsFineButBalanceIsBest() {
-        val typical = sim(0).totalHours()
-        val leaning = sim(3)
-        assertNotNull("leaning didn't finish", leaning.swarmMinute)
-        assertTrue("leaning ${leaning.totalHours()} vs typical $typical", leaning.totalHours() in typical..typical * 1.4)
+    @Test fun revisingEvenlyStillWorks() {
+        val main = sim(0).totalHours()
+        val even = sim(3)
+        assertNotNull("even revision didn't finish", even.swarmMinute)
+        assertTrue("even ${even.totalHours()} vs needs-driven $main", even.totalHours() <= main * 1.5)
     }
 }
