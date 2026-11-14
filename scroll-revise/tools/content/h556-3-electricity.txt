@@ -184,6 +184,9 @@ mc: A p.d. is applied across a metal wire. What happens to the free electrons?
 - They stop moving randomly and move in a straight line
 - They all move at the speed of light
 - They are used up by the resistance
+i: Why a lamp lights instantly :: Free electrons are already present throughout the circuit. Closing the switch sets up the electric field along the wire at close to the speed of light, so all the electrons start drifting together.
+d: flow Switch closed | Electric field set up along the wire :: near speed of light | Every free electron starts to drift | Lamp lights at once
+tier: stretch
 w: A lamp lights almost instantly when switched on, even though the electrons drift at about 10⁻⁴ m s⁻¹. Explain why.
 marks: 2
 + Free electrons are already present throughout the wire {already present | throughout | all along | everywhere}
@@ -746,16 +749,20 @@ q: A wire has a resistance of 2.0 Ω. It is uniformly stretched to twice its ori
 calc
 x: L × 2 and A ÷ 2, so R × 4: 2.0 × 4 = 8.0 Ω. Resistivity is unchanged.
 tier: exam
-q: A wire of resistance 4.0 Ω is cut into two equal pieces which are twisted together side by side so that they act in parallel. What is the resistance of the combination (in Ω)?
-= 1
-calc
-x: Each half has resistance 2.0 Ω. In parallel: 2.0 / 2 = 1.0 Ω. (Equivalently, L halves and A doubles: R/4.)
-tier: stretch
 mc: A wire is drawn out so that its length becomes three times as long, with the volume constant. Its resistance is multiplied by…
 * 9
 - 3
 - 6
 - 1/3
+tier: stretch
+
+i: Combining pieces of wire :: Cutting a wire into n equal pieces and placing them side by side gives length L/n and total area nA, so the resistance becomes R/n². Joining pieces end to end adds their lengths.
+d: eq R = ρ(L/n) / (nA) = R / n² | L/n :: length of each piece | nA :: n pieces side by side | R/n² :: new resistance
+tier: stretch
+q: A wire of resistance 4.0 Ω is cut into two equal pieces which are twisted together side by side so that they act in parallel. What is the resistance of the combination (in Ω)?
+= 1
+calc
+x: Each half has resistance 2.0 Ω. In parallel: 2.0 / 2 = 1.0 Ω. (Equivalently, L halves and A doubles: R/4.)
 tier: stretch
 
 i: Measuring resistivity :: Measure the wire's diameter in several places with a micrometer (A = πd²/4). Measure R for several lengths and plot R against L: the gradient is ρ/A.
@@ -785,6 +792,9 @@ q: A wire's diameter is measured as 0.50 mm ± 0.01 mm. What is the percentage u
 = 4
 tol: 5%
 x: %Δd = 0.01/0.50 = 2%. A ∝ d², so %ΔA = 2 × 2% = 4%.
+tier: stretch
+i: Contact resistance :: Crocodile clips and joints add a small constant resistance in series with the wire. So a graph of R against L has a positive R-intercept, but its gradient ρ/A is unchanged.
+d: eq R = ρL / A + R_contact | ρL/A :: the wire | R_contact :: clips and joints | intercept :: R_contact, gradient unchanged
 tier: stretch
 mc: A graph of R against L for a wire does not pass through the origin: there is a small positive R-intercept. This is most likely caused by…
 * Contact resistance at the connections
@@ -1176,7 +1186,16 @@ calc
 q: A 14 V charger of internal resistance 0.50 Ω is connected to a 12 V battery of internal resistance 0.50 Ω, e.m.f.s in opposition, in a series loop. What current flows (in A)?
 = 2
 calc
+mc: Two different cells are connected in parallel across a resistor. Which Kirchhoff law is needed to relate the current in the resistor to the currents from the cells?
+* The first law
+- The second law
+- Ohm's law only
+- Neither
+tier: exam
 x: Net e.m.f. = 14 − 12 = 2.0 V. Total resistance 1.0 Ω. I = 2.0 A. This is how a battery is charged.
+tier: stretch
+i: Cells in parallel with different e.m.f.s :: Cells in parallel across a load share one terminal p.d. V. Each supplies I = (E − V)/r, and by Kirchhoff's first law these currents add to give the load current V/R.
+d: flow Same terminal p.d. V across every cell | Each cell supplies I = (E − V)/r | Add the currents (K1) | Equal to the load current V/R
 tier: stretch
 q: Cell A (6.0 V, internal resistance 2.0 Ω) and cell B (3.0 V, 1.0 Ω) are connected in parallel across a 1.0 Ω resistor. What current flows in the resistor (in A, 2 s.f.)?
 = 2.4
@@ -1184,12 +1203,9 @@ tol: 2%
 calc
 x: Let V be the p.d. across the resistor. I_A = (6 − V)/2, I_B = 3 − V, and I = V/1.0 = I_A + I_B. So V = 3 − V/2 + 3 − V, giving V = 2.4 V and I = 2.4 A.
 tier: stretch
-mc: Two different cells are connected in parallel across a resistor. Which Kirchhoff law is needed to relate the current in the resistor to the currents from the cells?
-* The first law
-- The second law
-- Ohm's law only
-- Neither
-tier: exam
+i: Charging a cell :: When a charger forces current through a cell against its e.m.f., the cell's terminal p.d. is V = E + Ir, greater than E. The charger's e.m.f. must be larger than the cell's.
+d: eq V = E + Ir | V :: terminal p.d. of the cell being charged | E :: its e.m.f. | Ir :: volts dropped across its internal resistance
+tier: stretch
 mc: A battery is being charged by a charger connected in opposition. Compared with its e.m.f. E, its terminal p.d. is…
 * Greater than E, as V = E + Ir
 - Less than E, as V = E − Ir
@@ -1474,6 +1490,9 @@ mc: The output of a divider is taken across an NTC thermistor, with a fixed resi
 - Rises
 - Stays constant
 - Becomes zero at once
+i: Switching with a sensor divider :: The output of a sensor divider can feed a switching circuit, such as a relay or transistor. This turns a device on or off once the output p.d. passes a threshold value.
+d: flow Sensor divider | Output p.d. changes | Output passes threshold | Switching circuit turns the device on
+tier: stretch
 w: Describe how a potential divider with a thermistor can be used to switch a fan on when a room becomes too hot.
 marks: 3
 + Thermistor in series with a fixed resistor across a supply {series | fixed resistor | divider}

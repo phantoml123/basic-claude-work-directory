@@ -38,6 +38,10 @@ mc: A cubic y = f(x) has a maximum at x = −1 and a minimum at x = 2. Its gradi
 - a cubic with roots −1 and 2
 - a straight line through (−1, 0) and (2, 0)
 tier: exam
+
+i: Degree of the gradient function :: Differentiating lowers the degree by one, so a linear gradient function f′(x) = mx + c belongs to a quadratic curve. If m < 0, f′ changes from positive to negative: the curve rises then falls, ∩-shaped.
+d: flow f′(x) linear, slope < 0 | f′ > 0 then f′ < 0 | Curve rises then falls | ∩-shaped quadratic
+tier: stretch
 mc: The gradient function of a curve is a straight line with negative gradient. The curve is…
 * a ∩-shaped quadratic
 - a ∪-shaped quadratic
@@ -87,6 +91,10 @@ q: For y = x³ the chord gradient is 3x² + 3xh + h². Find its value at x = 2 w
 q: Using first principles on y = x³, what does 3x² + 3xh + h² tend to as h → 0, at x = 2?
 = 12
 tier: exam
+
+i: Why simplify first :: Substituting h = 0 into [f(x + h) − f(x)]/h gives 0/0, which is undefined. So expand and cancel the factor h first, then let h → 0 in what remains.
+d: flow [f(x + h) − f(x)]/h | h = 0 gives 0/0 :: undefined | Expand and cancel h | Then let h → 0
+tier: stretch
 mc: Why do we simplify [f(x + h) − f(x)]/h before letting h → 0 in first principles?
 * Putting h = 0 straight in gives 0/0, which is undefined
 - h is never allowed to be small
@@ -108,6 +116,10 @@ tol: 0.001%
 calc
 tier: stretch
 x: sin 0.01 = 0.00999983, so the ratio is 0.999983, very close to 1.
+
+i: First principles for cos x :: cos(x + h) = cos x cos h − sin x sin h, so the chord gradient is cos x (cos h − 1)/h − sin x (sin h)/h. As h → 0 this tends to −sin x.
+d: flow [cos(x + h) − cos x]/h | cos x (cos h − 1)/h − sin x (sin h)/h | cos x × 0 − sin x × 1 | d/dx(cos x) = −sin x
+tier: stretch
 mc: Differentiating cos x from first principles gives chord gradient…
 * −sin x (sin h)/h + cos x (cos h − 1)/h, tending to −sin x
 - sin x (cos h − 1)/h + cos x (sin h)/h, tending to cos x
@@ -245,6 +257,10 @@ mc: What is the derivative of 3 cos(x/2)?
 - (3/2) sin(x/2)
 - −6 sin(x/2)
 tier: exam
+
+i: Derivatives in degrees :: The standard derivatives need x in radians. With x in degrees, sin x° = sin(πx/180), so d/dx(sin x°) = (π/180) cos x°. Each derivative gains a factor π/180.
+d: eq d/dx(sin x°) = (π/180) cos x° | x° :: x in degrees | π/180 :: about 0.01745 | radians :: no extra factor
+tier: stretch
 q: With x in degrees, d/dx(sin x) = (π/180) cos x. Evaluate this derivative at x = 0 (4 s.f.).
 = 0.01745
 tol: 0.5%
@@ -417,6 +433,9 @@ q: x = 2t + 1, y = t² − 3t. Find the value of t where the tangent is horizont
 tier: exam
 x: dy/dt = 2t − 3 = 0 gives t = 1.5; dx/dt = 2 is not zero there.
 
+i: Chain rule in function notation :: d/dx f(g(x)) = f′(g(x)) × g′(x): differentiate the outer function f, keeping g(x) inside it, then multiply by the derivative of the inner function. At x = a use f′(g(a)) × g′(a).
+d: eq d/dx f(g(x)) = f′(g(x)) × g′(x) | f′(g(x)) :: outer derivative at g(x) | g′(x) :: inner derivative | at x = a :: f′(g(a)) × g′(a)
+tier: stretch
 q: f(3) = 7, f′(3) = 4, g(1) = 3 and g′(1) = 5. Find the derivative of f(g(x)) at x = 1.
 = 20
 tier: stretch
@@ -454,6 +473,10 @@ tol: 0.5%
 calc
 tier: exam
 x: dr/dt = (dV/dt)/(4πr²) = 100/(100π) = 1/π ≈ 0.318.
+
+i: Chains of rates :: With three linked quantities, multiply the links: dS/dt = dS/dr × dr/dV × dV/dt. Use dr/dV = 1/(dV/dr) when V is known in terms of r. Use the geometry to write V in one variable first.
+d: flow dV/dt :: given | dr/dV = 1/(dV/dr) | dS/dr :: from S(r) | dS/dt = dS/dr × dr/dV × dV/dt
+tier: stretch
 mc: A spherical drop has V = 4/3 πr³ and surface area S = 4πr². Which gives dS/dt in terms of dV/dt?
 * dS/dt = dS/dr × dr/dV × dV/dt
 - dS/dt = dS/dr × dV/dr × dV/dt
@@ -555,6 +578,9 @@ q: On x² + xy + y² = 3, find the y-coordinate of the stationary point with x =
 tier: stretch
 x: 2x + y + (x + 2y)dy/dx = 0. Zero gradient needs 2x + y = 0, so y = −2x, giving y = −2.
 
+i: Vertical tangents on implicit curves :: Where the denominator of dy/dx is zero and the numerator is not, dy/dx is undefined and the tangent is vertical (dx/dy = 0). For x² + y² = 25 this happens where y = 0.
+d: flow dy/dx = −x/y | y = 0 :: denominator zero | dy/dx undefined | Vertical tangent at (±5, 0)
+tier: stretch
 mc: For x² + y² = 25, dy/dx = −x/y is undefined where…
 * y = 0, where the tangent is vertical
 - x = 0, where the tangent is vertical
@@ -779,6 +805,10 @@ q: For y = x⁴ − 6x², find the number of x-values where y″ = 0.
 = 2
 tier: exam
 x: y″ = 12x² − 12 = 0 gives x = ±1.
+
+i: Chords and concavity :: Where a curve is concave upwards (f″ > 0), a chord between two points lies above the curve and tangents lie below it. Where concave downwards (f″ < 0), chords lie below the curve and tangents above.
+d: vs Concave upwards f″ > 0 | chord above curve | tangent below curve || Concave downwards f″ < 0 | chord below curve | tangent above curve
+tier: stretch
 mc: A curve is concave upwards on an interval. Which is true there?
 * A chord between two points lies above the curve
 - A chord between two points lies below the curve
@@ -981,13 +1011,6 @@ mc: The result of a definite integral is…
 - always positive
 tier: core
 
-q: ∫ from 1 to k of (1/x) dx = 2, where k > 1. Find k (3 s.f.).
-= 7.39
-tol: 0.5%
-calc
-tier: stretch
-x: ln k = 2, so k = e² ≈ 7.39.
-
 i: Areas under curves :: A definite integral gives the area between the curve and the x-axis. Areas below the axis come out negative, so integrate the parts separately and add their sizes.
 d: graph x^2 - 1 :: area above is +, below is − ; pt -1,0 ; pt 1,0 @ -2 2.2 -1.5 3.5 @ x @ y
 q: Find the area between y = x² − 4 and the x-axis, from x = −2 to 2 (as a positive number, 3 s.f.).
@@ -1017,14 +1040,14 @@ q: Find the area bounded by y = x², the y-axis and y = 4 (3 s.f.).
 = 5.33
 tol: 0.5%
 x: For x ≥ 0, x = √y. Area = ∫ from 0 to 4 of √y dy = (2/3) × 8 = 16/3 ≈ 5.33.
-mc: To find the area between y = ln x, the y-axis and y = 2, the most direct integral is…
+mc: To find the area bounded by y = ln x, the y-axis and the lines y = 0 and y = 2, the most direct integral is…
 * ∫ from 0 to 2 of eʸ dy
 - ∫ from 0 to 2 of ln x dx
 - ∫ from 1 to e² of eʸ dy
 - ∫ from 0 to 2 of ln y dy
 tier: exam
 x: x = eʸ, strips are horizontal, y from 0 to 2: area = e² − 1.
-q: Find the area between y = ln x, the y-axis and y = 2, to 3 s.f.
+q: Find the area bounded by y = ln x, the y-axis and the lines y = 0 and y = 2, to 3 s.f.
 = 6.39
 tol: 0.5%
 calc
@@ -1083,6 +1106,9 @@ tol: 0.5%
 calc
 tier: stretch
 
+i: Sums with n strips :: Divide [a, b] into n strips of width δx = (b − a)/n. A sum Σ f(xᵢ)δx with xᵢ = a + iδx (right-hand ends) tends to ∫ from a to b of f(x) dx as n → ∞.
+d: flow Strips of width δx = (b − a)/n | Heights f(xᵢ), xᵢ = a + iδx | Sum Σ f(xᵢ)δx | n → ∞ gives ∫ f(x) dx
+tier: stretch
 mc: As n → ∞, the sum Σ from i = 1 to n of (i/n)² × (1/n) tends to…
 * ∫ from 0 to 1 of x² dx = 1/3
 - ∫ from 0 to n of x² dx
@@ -1122,6 +1148,12 @@ mc: ∫ e^(3x+1) dx = ?
 - e^(3x+1) + c
 - e^(3x+1)/(3x + 2) + c
 tier: exam
+q: ∫ from 1 to k of (1/x) dx = 2, where k > 1. Find k (3 s.f.).
+= 7.39
+tol: 0.5%
+calc
+tier: stretch
+x: ln k = 2, so k = e² ≈ 7.39.
 
 i: Integrals of linear functions :: Divide by a: ∫(ax + b)ⁿ dx = (ax + b)ⁿ⁺¹/[a(n + 1)] + c, ∫1/(ax + b) dx = (1/a) ln|ax + b| + c, ∫e^(ax + b) dx = (1/a)e^(ax + b) + c.
 d: grid f(ax + b) ; ∫ | (ax + b)ⁿ ; (ax + b)ⁿ⁺¹ / a(n + 1) | 1/(ax + b) ; (1/a) ln∣ax + b∣ | e^(ax + b) ; (1/a) e^(ax + b) | sin(ax + b) ; −(1/a) cos(ax + b)
@@ -1381,6 +1413,10 @@ tol: 0.5%
 calc
 tier: exam
 x: [eˣ(x² − 2x + 2)] from 0 to 1 = e − 2 ≈ 0.718.
+
+i: Cyclic integration by parts :: For ∫eˣ sin x dx, apply parts twice: the second integral returns to the original integral I. Then solve for I: 2I = eˣ(sin x − cos x), so I = ½eˣ(sin x − cos x) + c.
+d: flow I = ∫eˣ sin x dx | Parts twice: I = eˣ sin x − eˣ cos x − I | 2I = eˣ(sin x − cos x) | I = ½eˣ(sin x − cos x) + c
+tier: stretch
 q: Evaluate ∫ from 0 to π of eˣ sin x dx (3 s.f.), which needs by parts twice and rearranging.
 = 12.1
 tol: 0.5%
@@ -1509,6 +1545,10 @@ d: flow a = 6t − 2 | v = 3t² − 2t + c | v(0) = 1 gives c = 1 | v = 3t² −
 q: a = 6t − 2 m s⁻² and v = 1 m s⁻¹ at t = 0. Find v when t = 2 (m s⁻¹).
 = 9
 x: v = 3t² − 2t + c with c = 1. v(2) = 12 − 4 + 1 = 9.
+
+i: Distance and displacement :: Displacement is ∫v dt. The total distance travelled is ∫|v| dt: split at times when v = 0 (the particle turns round) and add the sizes of the parts.
+d: flow v = 4 − t, 0 to 6 | v = 0 at t = 4 | 8 for 0 to 4 and 2 for 4 to 6 | Distance 10, displacement 6
+tier: stretch
 mc: A particle has v = 4 − t. The distance travelled from t = 0 to t = 6 is…
 * 10 m, because the particle reverses at t = 4
 - 6 m, the displacement
@@ -1584,6 +1624,9 @@ mc: The rate at which air pressure P falls with height h is proportional to P. T
 - P = −kh
 tier: exam
 
+i: Equilibrium solutions :: If dP/dt = 0 at P = Pₑ, then P = Pₑ is constant. For dP/dt = k(Pₑ − P) with k > 0, P rises below Pₑ and falls above it, so P → Pₑ as t → ∞.
+d: graph 1000 - 800*exp(-0.1*x) :: P rises towards Pₑ ; 1000 :: Pₑ = 1000 @ 0 40 0 1100 @ t @ P
+tier: stretch
 mc: A population satisfies dP/dt = 0.1(1000 − P). As t → ∞ the population tends to…
 * 1000
 - 0
@@ -1695,11 +1738,19 @@ w: A population model gives P = 200e^(0.05t). Give one limitation of this model 
 marks: 1
 + Population grows without limit / reaches impossible values {without limit | unbounded | infinite | unlimited | too large | impossible}
 model: The model predicts unlimited exponential growth, which is unrealistic because food, space and resources limit real populations.
+
+i: Approaching a limit :: In θ = θ₀ + Ae^(−kt), e^(−kt) > 0 for every t, so θ never equals θ₀. The model approaches θ₀ as t → ∞ but never reaches it; in practice it is indistinguishable after a long time.
+d: graph 20 + 60*exp(-0.2*x) :: θ = 20 + 60e^(−0.2t) ; 20 :: never reached @ 0 15 0 85 @ t @ θ
+tier: stretch
 w: A model predicts a cooling drink reaches exactly 20 °C only as t → ∞. Explain what this means in practice.
 marks: 2
 + The temperature approaches room temperature {approach* | tends to | gets close | towards}
 + It never reaches it exactly / the model only gives close values {never reach* | not exactly | never equals | asymptote}
 model: The temperature tends to the room temperature as t increases, getting ever closer but never reaching it exactly in the model, so in practice it is very close after a long time.
+tier: stretch
+
+i: Zero initial value :: In dP/dt = kP the growth is proportional to the current amount. If P = 0 then dP/dt = 0, so P stays 0: the model cannot start growth from nothing.
+d: flow P = 0 | dP/dt = kP = 0 | No growth | P stays 0 for all t
 tier: stretch
 mc: The solution of dP/dt = kP with P = 0 at t = 0 is P = 0 for all t. What does this show?
 * The model can't produce growth from nothing, so it is unsuitable if P starts at 0
@@ -1723,6 +1774,10 @@ mc: General solution of dy/dx = 2x(y − 3), y > 3, is…
 - y = 3 + Ax²
 - y = 3e^(x²)
 tier: exam
+
+i: Lost constant solutions :: Dividing by an expression in y, such as (y − 3), loses any solution where it is zero. Check y = c directly: if dy/dx = 0 and the equation holds, y = c is also a solution.
+d: flow dy/dx = 2x(y − 3) | Divide by (y − 3) :: assumes y ≠ 3 | Check y = 3 :: both sides 0 | y = 3 is an extra solution
+tier: stretch
 w: Show that y = 3 is a solution to dy/dx = 2x(y − 3) that is lost when dividing by (y − 3).
 marks: 2
 + y = 3 gives dy/dx = 0 {dy/dx = 0 | zero | constant}
@@ -2121,18 +2176,22 @@ mc: The trapezium rule underestimates ∫ ln x dx on [1, 5] because ln x is…
 - increasing
 - decreasing
 tier: exam
-mc: A curve has y″ > 0 on part of an interval and y″ < 0 on another part. The trapezium rule…
-* may over- or under-estimate, so no conclusion can be made
-- always overestimates
-- always underestimates
-- is exact
-tier: stretch
 mc: For a decreasing, convex curve, the trapezium rule gives…
 * an overestimate
 - an underestimate
 - the exact area
 - a lower bound
 tier: exam
+
+i: Mixed concavity :: If y″ changes sign within the interval, trapeziums lie above the curve where it is concave upwards and below it where concave downwards. The overall error can have either sign, so no conclusion about over- or under-estimating.
+d: vs y″ > 0 | trapezium above curve | overestimates here || y″ < 0 | trapezium below curve | underestimates here
+tier: stretch
+mc: A curve has y″ > 0 on part of an interval and y″ < 0 on another part. The trapezium rule…
+* may over- or under-estimate, so no conclusion can be made
+- always overestimates
+- always underestimates
+- is exact
+tier: stretch
 
 i: Rectangles for upper and lower bounds :: For an increasing function, rectangles whose tops touch the curve at the left end give a lower bound, and those at the right end an upper bound. For a decreasing function these swap.
 d: vs Increasing f | left-end heights | lower bound || Decreasing f | left-end heights | upper bound
@@ -2147,6 +2206,10 @@ q: y = 1/x on [1, 3], 4 strips. Find an upper bound using left-end rectangles (3
 tol: 0.5%
 tier: exam
 x: 1/x is decreasing, so the left ends give the higher bound: 0.5 × (1 + 0.667 + 0.5 + 0.4) = 1.283.
+
+i: Bounding a sum by an integral :: Σ f(r) is the area of unit-width rectangles of height f(r). For decreasing f, the one on [r − 1, r] lies under the curve, so Σ (r = 2 to n) f(r) < ∫ (1 to n) f(x) dx.
+d: flow Rectangles of width 1, height 1/r | On [r − 1, r], 1/r ≤ 1/x | They lie under y = 1/x | Σ from 2 to n of 1/r < ln n
+tier: stretch
 mc: Which is true for Σ from r = 2 to n of 1/r compared with ln n?
 * It is less than ln n, from right-end rectangles under y = 1/x
 - It is greater than ln n
@@ -2212,6 +2275,11 @@ mc: The unit vector in the direction of −3i + 4j is…
 - −3i/5 + 4j
 tier: exam
 x: |−3i + 4j| = √(9 + 16) = 5. A common error is to add components: −3 + 4 = 1, or square-root the sum.
+q: Find the k-component of the unit vector in the direction of 2i − 2j + k, as a fraction or decimal.
+= 1/3
+= 0.333
+tier: exam
+x: |2i − 2j + k| = 3, so the unit vector is (2i − 2j + k)/3.
 
 i: Adding vectors geometrically :: Vectors add head to tail (triangle law): AB + BC = AC. Also BA = −AB, and AB + BA = 0. The resultant is the single vector with the same effect as the sum.
 d: flow A to B :: AB | B to C :: BC | A to C :: AC = AB + BC | BA = −AB
@@ -2389,6 +2457,10 @@ mc: AB = 2a + 3b and AC = 6a + 9b. This shows that…
 - B is the midpoint of AC
 tier: exam
 x: AC = 3AB, so the vectors are parallel and share A.
+
+i: Comparing coefficients :: If a and b are not parallel and λa + μb = pa + qb, then λ = p and μ = q. So λa + μb is parallel to ma + nb only if λ/m = μ/n.
+d: flow a, b not parallel | λa + μb = pa + qb | Compare coefficients | λ = p and μ = q
+tier: stretch
 mc: AB = a + 2b and BC = 2a + 3b, where a and b are not parallel. A, B, C are…
 * not collinear, since the vectors aren't multiples
 - collinear
@@ -2450,6 +2522,17 @@ q: A boat has velocity 3i + 4j m s⁻¹. Find its speed (m s⁻¹).
 
 i: Triangle inequality :: For any vectors, |a + b| ≤ |a| + |b|, with equality only if a and b are parallel in the same direction. So the resultant of two forces has magnitude at most the sum of their magnitudes.
 d: vs ∣a + b∣ ≤ ∣a∣ + |b| | the sum can be shorter || Equality | a, b parallel | same direction
+mc: Vectors a and b have |a| = 5 and |b| = 2. The greatest possible value of |a + b| is…
+* 7
+- 3
+- 10
+- √29
+tier: exam
+x: |a + b| ≤ |a| + |b| = 7, with equality when a and b point in the same direction.
+
+i: Reverse triangle inequality :: |a + b| ≥ ||a| − |b||, with equality when a and b point in opposite directions. Forces of 3 N and 4 N have a resultant anywhere from 1 N to 7 N, depending on the angle.
+d: vs Same direction | resultant = sum of magnitudes | 4 + 3 = 7 N || Opposite directions | resultant = difference of magnitudes | 4 − 3 = 1 N
+tier: stretch
 mc: Two forces with magnitudes 3 N and 4 N act on a particle. The magnitude of the resultant could be…
 * any value from 1 N to 7 N
 - exactly 7 N only
@@ -2484,6 +2567,9 @@ mc: A swimmer's velocity relative to the water is 3i m s⁻¹ and the current is
 - i + 3j
 tier: exam
 
+i: Points on a line AB :: Any point P on line AB has OP = (1 − t)a + tb, with a = OA and b = OB. The coefficients add to 1, and AP : PB = t : (1 − t).
+d: eq OP = (1 − t)a + tb | t = 0 :: P is A | t = 1 :: P is B | coefficients :: add to 1
+tier: stretch
 mc: OP = ⅓a + ⅔b, where OA = a and OB = b. Then P lies on AB with…
 * AP : PB = 2 : 1
 - AP : PB = 1 : 2
@@ -2491,8 +2577,3 @@ mc: OP = ⅓a + ⅔b, where OA = a and OB = b. Then P lies on AB with…
 - P is not on AB
 tier: stretch
 x: P = a + ⅔(b − a) = a + ⅔AB, so P is two-thirds of the way from A to B. The coefficients sum to 1, so P is on line AB.
-q: Find the k-component of the unit vector in the direction of 2i − 2j + k, as a fraction or decimal.
-= 1/3
-= 0.333
-tier: exam
-x: |2i − 2j + k| = 3, so the unit vector is (2i − 2j + k)/3.

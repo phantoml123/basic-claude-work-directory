@@ -25,6 +25,9 @@ q: What is the maximum value of y = −x² + 4x + 1?
 = 5
 tier: exam
 x: −x² + 4x + 1 = −(x − 2)² + 5.
+i: Unknown constant in a square :: x² + bx + c = (x + b/2)² + c − b²/4, so its minimum value is c − b²/4, at x = −b/2. To find c from a given minimum, set c − b²/4 equal to it.
+d: eq x² + bx + c = (x + b/2)² + c − b²/4 | b/2 :: half the x coefficient | c − b²/4 :: minimum value | x = −b/2 :: where it occurs
+tier: stretch
 q: x² + 6x + c has minimum value 4. Find c.
 = 13
 tier: stretch
@@ -75,6 +78,9 @@ mc: At x = −1, the curve y = (x + 1)³(x − 2)² …
 - Crosses the x-axis steeply
 - Does not meet the x-axis
 tier: exam
+i: Turning points of a polynomial :: A polynomial of degree n has at most n − 1 turning points. Between any two roots there is at least one turning point, and a repeated root of even order is itself a turning point.
+d: grid Degree ; Most turning points | 2 ; 1 | 3 ; 2 | 4 ; 3 | n ; n − 1
+tier: stretch
 mc: A quartic has a positive leading coefficient, touches the x-axis at x = 0 and crosses it at x = 2 and x = −3. How many turning points does it have?
 * 3
 - 2
@@ -108,6 +114,9 @@ d: graph x^3 :: y = x³ ; pt 0,0 :: stationary inflection @ -2 2 -4 4 @ x @ y
 q: y = x³ − 6x² + 12x has one stationary point. Find its y-coordinate.
 = 8
 x: dy/dx = 3(x − 2)² = 0 gives x = 2; y = 8 − 24 + 24 = 8. Gradient is positive either side: inflection.
+i: Gradient test for nature :: When d²y/dx² = 0, check the sign of dy/dx either side of the stationary point. Negative then positive is a minimum; positive then negative a maximum; the same sign both sides is a stationary point of inflection.
+d: grid dy/dx either side ; Nature | − then + ; minimum | + then − ; maximum | same sign ; stationary inflection
+tier: stretch
 mc: At x = 0 on y = x⁴, d²y/dx² = 0. The point is…
 * A minimum, found by checking the sign of the gradient
 - A point of inflection, because d²y/dx² = 0
@@ -204,6 +213,9 @@ mc: y = f(x) has a minimum at (3, −2). Where is the minimum of y = 3f(x) + 1?
 - (1, −2)
 tier: exam
 x: y-coordinate: 3 × (−2) + 1 = −5, x unchanged.
+i: Image under f(bx + c) :: A point (X, Y) on y = f(x) maps to a point with the same y-coordinate, and x found by solving bx + c = X, so x = (X − c)/b. This locates new turning points and intercepts.
+d: eq x = (X − c) / b | X :: x-coordinate on y = f(x) | b, c :: from f(bx + c) | x :: new x-coordinate
+tier: stretch
 q: y = f(x) has a minimum at x = 4. At what x does y = f(2x − 6) have its minimum?
 = 5
 tier: stretch
@@ -268,6 +280,9 @@ tier: exam
 q: y = f(x) has vertical asymptote x = 6. At what x is the vertical asymptote of y = f(3x)?
 = 2
 tier: exam
+i: Asymptotes of reciprocals :: For y = 1/(bx + c) the vertical asymptote is where the denominator is zero: x = −c/b. The horizontal asymptote is y = 0. For any y = 1/g(x), solve g(x) = 0.
+d: graph 1/(2*x-1) :: y = 1/(2x − 1), asymptote x = ½ @ -3 3 -4 4 @ x @ y
+tier: stretch
 mc: What are the asymptotes of y = 1/(2x − 4)?
 * x = 2 and y = 0
 - x = 4 and y = 0
@@ -428,6 +443,9 @@ q: Find the radius of x² + y² + 8x − 6y = 0.
 = 5
 tier: exam
 x: (x + 4)² + (y − 3)² = 16 + 9 = 25.
+i: Is it a circle? :: For x² + y² + 2gx + 2fy + c = 0, a circle needs r² = g² + f² − c > 0. If r² = 0 it is one point; if r² < 0 there are none.
+d: grid r² ; The equation represents | > 0 ; a circle | = 0 ; a single point | < 0 ; no points
+tier: stretch
 mc: For which values of k does x² + y² − 4x + 2y + k = 0 represent a circle?
 * k < 5
 - k > 5
@@ -580,6 +598,9 @@ q: x = t² + 3, y = 2t. What is the smallest possible value of x?
 = 3
 tier: exam
 x: t² ≥ 0.
+i: Double angles in parametrics :: For a parameter in 2θ, use sin 2θ = 2 sin θ cos θ and cos 2θ = 1 − 2sin²θ = 2cos²θ − 1 to write x and y using sin θ or cos θ, then eliminate.
+d: list sin 2θ = 2 sin θ cos θ | cos 2θ = 1 − 2sin²θ | cos 2θ = 2cos²θ − 1 | cos 2θ = cos²θ − sin²θ
+tier: stretch
 mc: x = sin t, y = cos 2t has cartesian equation…
 * y = 1 − 2x², for −1 ≤ x ≤ 1
 - y = 1 − 2x², for all x
@@ -728,6 +749,9 @@ i: Properties of ⁿCᵣ :: ⁿC₀ = ⁿCₙ = 1, ⁿC₁ = n, and ⁿCᵣ = �
 d: list ⁿC₀ = ⁿCₙ = 1 | ⁿC₁ = n | ⁿCᵣ = ⁿCₙ₋ᵣ
 q: Evaluate ¹⁰C₇ using symmetry.
 = 120
+i: Simplifying ⁿCᵣ :: n!/(n − r)! = n(n − 1)…(n − r + 1), so ⁿC₂ = n(n − 1)/2! and ⁿC₃ = n(n − 1)(n − 2)/3!. To find n from a given value, form this equation and solve it.
+d: eq ⁿCᵣ = n(n − 1)…(n − r + 1) / r! | n :: objects to choose from | r :: how many are chosen
+tier: stretch
 q: ⁿC₂ = 45. Find n.
 = 10
 tier: stretch
@@ -741,6 +765,9 @@ q: What is the sum of the entries in row 7?
 = 128
 tier: exam
 x: 2⁷ = 128.
+i: Pascal's identity :: ⁿCᵣ + ⁿCᵣ₊₁ = ⁿ⁺¹Cᵣ₊₁: each entry is the sum of the two above it. Choosing r + 1 from n + 1 objects either includes a chosen object (ⁿCᵣ ways) or leaves it out (ⁿCᵣ₊₁ ways).
+d: eq ⁿCᵣ + ⁿCᵣ₊₁ = ⁿ⁺¹Cᵣ₊₁ | ⁿCᵣ, ⁿCᵣ₊₁ :: the two entries above | ⁿ⁺¹Cᵣ₊₁ :: the entry below
+tier: stretch
 mc: Which identity does Pascal's triangle show?
 * ⁿCᵣ + ⁿCᵣ₊₁ = ⁿ⁺¹Cᵣ₊₁
 - ⁿCᵣ + ⁿCᵣ₊₁ = ⁿCᵣ₊₂
@@ -764,6 +791,9 @@ q: Find the coefficient of x³ in the expansion of (2 − x)⁶.
 = -160
 tier: exam
 x: ⁶C₃ × 2³ × (−1)³ = 20 × 8 × (−1).
+i: Constant term :: Take the general term ⁿCᵣ aⁿ⁻ʳ bʳ, add the powers of x and set the total to 0 to find r. For (x² + 1/x)⁶ the power is 12 − 3r, so r = 4.
+d: flow General term ⁿCᵣ aⁿ⁻ʳ bʳ | Add the powers of x | Set the total power to 0 | Solve for r, find the term
+tier: stretch
 q: Find the constant term in the expansion of (x + 1/x)⁶.
 = 20
 tier: stretch
@@ -979,6 +1009,9 @@ mc: Which sequence is divergent but does not tend to infinity?
 - uₙ = 1/n
 - uₙ = 2 + 1/n
 tier: exam
+i: Limits of ratios in n :: For a ratio of expressions in n, divide top and bottom by the highest power of n, then use 1/n → 0. For example (3n − 1)/(n + 4) = (3 − 1/n)/(1 + 4/n) → 3.
+d: flow (3n − 1) / (n + 4) | Divide by n | (3 − 1/n) / (1 + 4/n) | 1/n → 0, so limit 3
+tier: stretch
 q: What is the limit of (2n + 1)/(n + 3) as n → ∞?
 = 2
 tier: stretch
@@ -988,14 +1021,18 @@ i: Limits of recurrence relations :: If aₖ₊₁ = f(aₖ) converges to L, the
 d: flow aₖ₊₁ = 0.5aₖ + 3 | L = 0.5L + 3 | L = 6
 q: aₖ₊₁ = 0.5aₖ + 3 with a₁ = 1 converges. Find its limit.
 = 6
-q: aₖ₊₁ = √(aₖ + 6) with a₁ = 1 converges. Find the limit.
-= 3
-tier: stretch
-x: L² = L + 6, so (L − 3)(L + 2) = 0. The terms are positive, so L = 3.
 q: A population follows Pₖ₊₁ = 0.8Pₖ + 50. What value does it settle at?
 = 250
 tier: exam
 x: L = 0.8L + 50 so 0.2L = 50.
+
+i: Choosing the limit :: Solving L = f(L) can give several roots. Reject any the sequence cannot reach: for a square-root recurrence the terms are positive, so reject a negative root, and check that squaring has added no false root.
+d: flow L = f(L) | Solve: perhaps several roots | Reject roots the terms cannot approach | Keep the valid limit
+tier: stretch
+q: aₖ₊₁ = √(aₖ + 6) with a₁ = 1 converges. Find the limit.
+= 3
+tier: stretch
+x: L² = L + 6, so (L − 3)(L + 2) = 0. The terms are positive, so L = 3.
 
 i: Sigma notation :: A series is the sum of a sequence's terms. Σ from r = 1 to n of uᵣ means u₁ + u₂ + … + uₙ, e.g. the sum of r² from 1 to 4 is 30.
 d: grid r ; r² ; Running total | 1 ; 1 ; 1 | 2 ; 4 ; 5 | 3 ; 9 ; 14 | 4 ; 16 ; 30 = Σ r²
@@ -1195,12 +1232,6 @@ x: r = 2x = 0.5, so 1/(1 − 0.5).
 
 i: Why S∞ = a/(1 − r) :: Sₙ = a(1 − rⁿ)/(1 − r). If |r| < 1, rⁿ → 0 as n → ∞, so Sₙ → a/(1 − r). If |r| ≥ 1, rⁿ does not tend to 0, so S∞ does not exist.
 d: flow Sₙ = a(1 − rⁿ)/(1 − r) | |r| < 1: rⁿ → 0 | S∞ = a/(1 − r)
-mc: A geometric series has r = 1. Which is true?
-* It diverges, as Sₙ = na grows without limit
-- Its sum to infinity is a/(1 − 1)
-- Its sum to infinity is a
-- It converges to 0
-tier: stretch
 mc: Σ from r = 0 to ∞ of (⅓)ʳ equals…
 * 3/2
 - 1/2
@@ -1212,6 +1243,20 @@ q: Find the sum of the series from r = 1 to ∞ of (⅓)ʳ. (decimal)
 = 0.5
 = 1/2
 tier: exam
+
+i: Geometric series with r = 1 :: When r = 1 the formula a(1 − rⁿ)/(1 − r) cannot be used, as it divides by zero. The series is a + a + … + a, so Sₙ = na, which grows without limit: it diverges.
+d: flow r = 1 | Terms a, a, a, … | Sₙ = na | Grows without limit: diverges
+tier: stretch
+mc: A geometric series has r = 1. Which is true?
+* It diverges, as Sₙ = na grows without limit
+- Its sum to infinity is a/(1 − 1)
+- Its sum to infinity is a
+- It converges to 0
+tier: stretch
+
+i: Bouncing ball distance :: A ball dropped from height h, rebounding to a fraction of its previous height each time, travels h down, then each rebound height up and down. Total distance = h + 2 × (sum to infinity of the rebound heights).
+d: flow Drop h | Rebound heights form a geometric series | Each rebound: up and down, × 2 | Total = h + 2 × S∞
+tier: stretch
 q: A ball is dropped from 10 m and rebounds to 0.6 of its previous height each time. Find the total distance it travels, in m.
 = 40
 tier: stretch

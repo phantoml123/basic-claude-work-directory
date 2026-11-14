@@ -253,19 +253,27 @@ mc: Why must the program counter be saved before the ISR runs?
 - So the ISR can find its own first instruction
 - So the interrupt can be cancelled
 - So the stack can be emptied
-w: A stack is used, rather than a queue, to save register contents. Explain why this works when one interrupt interrupts another.
-tier: stretch
-marks: 2
-+ Last in, first out: the most recently saved values are restored first {last in | lifo | most recent | last saved | last}
-+ So nested interrupts return in the reverse order, finally back to the original program {reverse | nested | correct order | right order | return | original}
-model: A stack is last-in-first-out, so the most recently saved state is restored first. Nested interrupts therefore unwind in reverse order and the original program is resumed last.
 
+i: Why all registers are saved :: An ISR uses the registers itself and so overwrites their contents. The ACC and other registers are saved as well as the PC, so the interrupted program gets its original values back and carries on correctly.
+d: flow ISR runs | Registers overwritten | Saved values restored | Program resumes correctly
+tier: stretch
 mc: Why must the ACC contents be saved as well as the PC when an interrupt is accepted?
 * The ISR may overwrite the ACC, and the interrupted program needs its original value back
 - The ACC holds the address of the ISR
 - The ACC is the only register that can be pushed
 - The PC can't be saved without the ACC
 tier: stretch
+
+
+i: Why a stack suits nested interrupts :: A stack is last in, first out. The most recently saved registers are restored first, so nested interrupts unwind in reverse order and the original program is resumed last. A queue would restore them in the wrong order.
+d: flow Program P saved | ISR A saved on top | ISR B runs | B ends: A restored first | A ends: P restored
+tier: stretch
+w: A stack is used, rather than a queue, to save register contents. Explain why this works when one interrupt interrupts another.
+tier: stretch
+marks: 2
++ Last in, first out: the most recently saved values are restored first {last in | lifo | most recent | last saved | last}
++ So nested interrupts return in the reverse order, finally back to the original program {reverse | nested | correct order | right order | return | original}
+model: A stack is last-in-first-out, so the most recently saved state is restored first. Nested interrupts therefore unwind in reverse order and the original program is resumed last.
 
 i: Nested interrupts :: Program P runs. Interrupt A arrives: P's registers are saved and ISR A runs. Higher-priority B arrives during A: A's registers are saved on top. B runs, then A resumes, then P.
 d: flow Program P | ISR A :: P saved | ISR B :: A saved | Resume ISR A | Resume P
@@ -405,6 +413,10 @@ mc: Why does shortest remaining time pre-empt P1 when P2 arrives at time 2?
 - P1's time slice has run out
 - P2 has a higher user priority
 tier: exam
+
+i: Drawbacks of shortest remaining time :: Like shortest job first, SRT can starve long jobs and needs run times known or estimated. Because jobs are pre-empted, it also adds context-switching overhead, saving and loading registers each time.
+d: list Starves long jobs | Needs run times estimated | Extra context switching
+tier: stretch
 w: Give two disadvantages of shortest remaining time compared with shortest job first.
 tier: stretch
 marks: 2
@@ -447,12 +459,16 @@ q: Q1 has slice 2, Q2 slice 4 and Q3 is FCFS. A 5-unit job enters Q1. How many u
 tier: exam
 x: 2 units in Q1 leaves 3, which is less than the Q2 slice of 4, so it finishes in Q2 after 3 units.
 
+i: Queue priority in MLFQ :: The scheduler always runs a job from the highest-priority queue that is not empty. A new job in a higher queue pre-empts a running job from a lower queue. Lower queues run only when all higher queues are empty.
+d: stack Q1 :: highest priority, runs first | Q2 :: runs when Q1 is empty | Q3 :: runs when Q1 and Q2 are empty
+tier: stretch
 mc: A job in the lowest queue is running when a new job arrives in the top queue. In a typical multi-level feedback queue system, what happens?
 * The running job is pre-empted so the higher-priority queue's job can run
 - The new job waits until the lowest queue is empty
 - The new job joins the lowest queue
 - Both jobs run at the same time
 tier: stretch
+
 
 i: Ageing :: Ageing gradually raises the priority of a job that has waited a long time, e.g. by moving it up a queue. It stops long jobs starving in low-priority queues.
 d: flow Job waits a long time | Priority raised | Gets the CPU
@@ -551,6 +567,10 @@ marks: 2
 + It must respond to inputs within a guaranteed time / deadline {within | guarantee* | deadline* | time limit | respon* | immediate*}
 + A late response could cause a crash / danger to life {safety | crash* | danger* | life | accident* | lives}
 model: It must respond to sensor input within a guaranteed time limit, because a late response could cause a crash and endanger lives.
+
+i: Real-time OS features :: A real-time OS uses priority-based pre-emptive scheduling, so critical tasks run first. Interrupts are handled quickly and predictably and the OS is small and fast, so worst-case response times are known and deadlines are met.
+d: list Priority pre-emptive scheduling | Fast, predictable interrupt handling | Small, fast OS
+tier: stretch
 w: Describe two features of a real-time OS that help it meet deadlines.
 tier: stretch
 marks: 2
@@ -606,12 +626,16 @@ mc: Which is the correct order at start-up?
 - OS loaded, POST, BIOS runs, bootstrap loader
 tier: exam
 
+i: Why POST comes first :: The POST runs before the OS is loaded so faulty hardware, such as RAM, is found early. Loading the OS onto faulty hardware could fail or corrupt data, so errors are reported first, for example by beep codes.
+d: flow POST checks hardware | Fault found :: error reported | No fault :: bootstrap loads OS
+tier: stretch
 w: Explain why the POST runs before the bootstrap loader loads the operating system.
 tier: stretch
 marks: 2
 + To check the hardware (e.g. RAM, processor) is working {check* | test* | hardware | ram | processor}
 + Loading an OS onto faulty hardware could fail or corrupt data, so errors are reported first {fault* | error* | fail* | corrupt* | report* | beep*}
 model: The POST checks that essential hardware such as RAM is working, because loading the OS onto faulty hardware could fail or corrupt data, so any errors are reported first.
+
 
 i: BIOS settings and UEFI :: The BIOS setup utility lets the user change hardware settings such as the boot order, date and time. Modern computers use UEFI, a newer replacement with a graphical setup and faster start-up.
 d: vs BIOS | older firmware | text setup screen || UEFI | newer replacement | faster start-up
@@ -657,6 +681,10 @@ marks: 2
 + The OS doesn't know how to communicate with that specific device {communicat* | know how | instruction* | command* | specific}
 + The driver that translates between OS and webcam is missing {driver* | translat* | missing | install*}
 model: The OS cannot communicate with the webcam without a driver, which translates the OS's general commands into instructions the webcam understands, and this driver has not been installed.
+
+i: Drivers run with privilege :: Many drivers run with privileged access to the hardware and memory. An error in a driver can therefore corrupt memory or the OS itself, which the OS cannot protect against, so a faulty driver can crash the whole computer.
+d: flow Faulty driver | Privileged access :: hardware and memory | OS or memory corrupted | Whole computer crashes
+tier: stretch
 w: Explain why a faulty device driver can crash the whole computer.
 tier: stretch
 marks: 2
@@ -816,12 +844,16 @@ mc: Why does an incremental backup usually finish faster than a full backup?
 - It skips the files that the user needs
 tier: exam
 
+i: Restoring incremental backups :: To restore from incremental backups, start with the last full backup, then apply every incremental backup made since, in order. Missing any one of them leaves the restored files incomplete or out of date.
+d: flow Last full backup | Incremental 1 | Incremental 2 | Restored system
+tier: stretch
 mc: Restoring a system after an incremental backup strategy requires which backups?
 * The last full backup plus every incremental backup made since
 - Only the most recent incremental backup
 - Only the last full backup
 - The first incremental backup only
 tier: stretch
+
 
 i: Other utilities :: A file manager creates, moves, copies, renames and deletes files and folders. Disk clean-up removes temporary files to free space. A disk formatter prepares a disk with a file system.
 d: term Other utilities | File manager | Disk clean-up | Disk formatter
@@ -1083,6 +1115,10 @@ marks: 2
 + Remove unreachable or unused code {unreachable | dead | never run | unused | remov*}
 + Calculate constant expressions at compile time / reuse repeated calculations {constant* | once | compile time | pre-calculat* | precalculat* | repeated | reuse*}
 model: It can remove code that can never be reached, and it can work out constant expressions once at compile time instead of every time the program runs.
+
+i: Optimisation and debugging :: Optimised object code may be reordered or have code removed, so it no longer matches the source line by line. That makes stepping through and tracing faults harder, so optimisation is often switched off when debugging.
+d: vs Optimised code | reordered, parts removed | hard to trace to source || Unoptimised code | matches source lines | easier to debug
+tier: stretch
 w: Give one reason why optimisation might be switched off when a programmer is debugging.
 tier: stretch
 marks: 1
@@ -1311,6 +1347,16 @@ mc: In extreme programming, what is pair programming?
 - Each programmer writes code in pairs of modules
 - The client and programmer swap roles
 
+i: Test-driven development and maintenance :: Test-driven development gives a full set of tests, written before the code. After any later change the tests are re-run quickly, so new faults are found early, when they are cheaper to fix.
+d: flow Tests written first | Code changed later | Tests re-run quickly | Faults found early :: cheaper to fix
+tier: stretch
+w: Explain how test-driven development in extreme programming can reduce the cost of maintenance.
+tier: stretch
+marks: 2
++ Tests are written first so there's a full set of tests for the code {test*}
++ Changes can be re-tested quickly so new faults are found early/ cheaper to fix {early | quick* | regress* | re-test* | retest* | cheaper | fault* | bug*}
+model: Tests are written before the code, so a full set of tests exists, and after any change they can be re-run quickly so faults are found early when they are cheaper to fix.
+
 i: More XP practices :: XP also uses continuous integration, a customer representative working with the team, sustainable working hours and collective code ownership.
 d: list Continuous integration | Customer in the team | Sustainable hours | Everyone owns the code
 w: Explain two features of extreme programming that help produce high-quality code.
@@ -1433,12 +1479,6 @@ marks: 2
 + Agile allows requirements to change during development {change* | requirement* | scope | flexib*}
 + So the final cost and finish date can't be predicted in advance {cost | predict* | date | deadline* | time | price}
 model: Agile lets requirements change as the project progresses, so the final cost and completion date can't be predicted in advance, which conflicts with a fixed price and deadline.
-w: Explain how test-driven development in extreme programming can reduce the cost of maintenance.
-tier: stretch
-marks: 2
-+ Tests are written first so there's a full set of tests for the code {test*}
-+ Changes can be re-tested quickly so new faults are found early/ cheaper to fix {early | quick* | regress* | re-test* | retest* | cheaper | fault* | bug*}
-model: Tests are written before the code, so a full set of tests exists, and after any change they can be re-run quickly so faults are found early when they are cheaper to fix.
 
 i: Algorithms and trace tables :: An algorithm is a sequence of steps that solves a problem. Write them in pseudocode or flowcharts; trace them with a trace table, recording each variable as it changes.
 d: grid Line ; i ; x | start ; – ; 1 | loop 1 ; 1 ; 2 | loop 2 ; 2 ; 4 | loop 3 ; 3 ; 8
@@ -1713,6 +1753,10 @@ q: The accumulator holds 12 and mailbox total holds 5. After SUB total and then 
 = 7
 tier: exam
 x: STA copies the ACC (7) into mailbox total, overwriting the 5.
+
+i: Alternative LMC mnemonics :: Exams give the standard LMC mnemonics but accept alternatives: STO for STA, LOAD for LDA, BR, BZ and BP for BRA, BRZ and BRP, IN or INPUT for INP, and COB or END for HLT.
+d: grid Standard ; Also accepted | STA ; STO | LDA ; LOAD | BRA / BRZ / BRP ; BR / BZ / BP | INP ; IN, INPUT | HLT ; COB, END
+tier: stretch
 mc: Which pair of alternative mnemonics are also accepted in OCR exams for Load and Store?
 * LOAD and STO
 - LD and ST
@@ -1987,12 +2031,16 @@ marks: 1
 + The setter can validate the value before it is stored {valid* | check* | verify* | reject* | control*}
 model: The setter can check (validate) the new value before it's stored, so the object can't be put into an invalid state.
 
+i: Encapsulation and maintenance :: Other code only uses a class's public methods, so how the class stores its data can change without affecting the rest of the program. Faults are localised to the class, so a large program is easier to maintain.
+d: flow Public methods :: the only access | Internals can change | Rest of program unaffected
+tier: stretch
 w: Explain why encapsulation makes a large program easier to maintain.
 tier: stretch
 marks: 2
 + How a class stores its data can be changed without affecting other code {change* | without | internal | implementation | independent}
 + Other code only uses the public methods, so faults and changes are localised to the class {public method* | local* | only | class | contained}
 model: Other code only uses the public methods, so the way the class stores its data can be changed without affecting the rest of the program, and faults are localised to the class.
+
 
 i: Inheritance :: A subclass (class Dog inherits Pet) gets the superclass's attributes and methods and can add its own. super.new() calls the parent's constructor.
 d: tree Pet :: name, eat() | Dog :: + bark() | Cat :: + purr()

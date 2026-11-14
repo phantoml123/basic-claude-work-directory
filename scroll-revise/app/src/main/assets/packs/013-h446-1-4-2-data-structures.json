@@ -467,16 +467,6 @@
   },
   {
    "type": "question",
-   "question": "How many edges does a complete undirected graph with 6 nodes have?",
-   "answer": [
-    "15"
-   ],
-   "tier": "stretch",
-   "explanation": "n(n − 1) ÷ 2 = 6 × 5 ÷ 2.",
-   "id": "499dbc70d1"
-  },
-  {
-   "type": "question",
    "question": "A weighted graph of towns has the distance on each edge. What can it be used to find?",
    "choices": [
     "The shortest route between two towns",
@@ -486,6 +476,24 @@
    ],
    "answer": "The shortest route between two towns",
    "id": "18c8bdd55b"
+  },
+  {
+   "type": "info",
+   "text": "A complete undirected graph with n nodes has n(n − 1) ÷ 2 edges: each node joins n − 1 others and each edge is counted twice. A complete directed graph has n(n − 1) edges.",
+   "title": "Edges in a complete graph",
+   "image": "images/t/4cd85865eac6.gif",
+   "tier": "stretch",
+   "id": "5f2ab28b39"
+  },
+  {
+   "type": "question",
+   "question": "How many edges does a complete undirected graph with 6 nodes have?",
+   "answer": [
+    "15"
+   ],
+   "tier": "stretch",
+   "explanation": "n(n − 1) ÷ 2 = 6 × 5 ÷ 2.",
+   "id": "499dbc70d1"
   },
   {
    "type": "info",
@@ -534,6 +542,14 @@
    "answer": "The graph is undirected",
    "tier": "exam",
    "id": "ddc8b291f9"
+  },
+  {
+   "type": "info",
+   "text": "In an undirected graph's matrix every edge appears as two 1s, one each side of the main diagonal, so edges = number of 1s ÷ 2. In a directed graph each 1 is one edge.",
+   "title": "Counting edges from a matrix",
+   "image": "images/t/e91f6b81c9ad.gif",
+   "tier": "stretch",
+   "id": "599e438d0a"
   },
   {
    "type": "question",
@@ -836,6 +852,14 @@
    "id": "421e944d28"
   },
   {
+   "type": "info",
+   "text": "With rear at the last item, items = rear − front + 1 if rear ≥ front. If rear < front it has wrapped: items = rear − front + 1 + size. Pointers can't tell full from empty.",
+   "title": "Items in a circular queue",
+   "image": "images/t/d81b80f4003e.gif",
+   "tier": "stretch",
+   "id": "342e9db1a3"
+  },
+  {
    "type": "question",
    "question": "A circular queue of 10 spaces has front 8 and rear 1 (pointing to the last item). How many items does it hold?",
    "answer": [
@@ -998,6 +1022,14 @@
     "30"
    ],
    "id": "0e1a19ece5"
+  },
+  {
+   "type": "info",
+   "text": "A binary search tree's shape depends on the order items are added. Already-sorted data makes a line: one child per node, so a search takes O(n), like a linear search. Evenly spread data gives a balanced tree: O(log n).",
+   "title": "BST shape and efficiency",
+   "image": "images/t/22c08c2b4c1b.gif",
+   "tier": "stretch",
+   "id": "516ef4fd0e"
   },
   {
    "type": "question",
@@ -1318,6 +1350,14 @@
    "id": "1f70d4b24b"
   },
   {
+   "type": "info",
+   "text": "With linear probing, a search for a missing key stops at the first empty slot. A full table has none, so the search must stop after checking every slot or it loops forever.",
+   "title": "Searching a full hash table",
+   "image": "images/t/7e91e76ba174.gif",
+   "tier": "stretch",
+   "id": "eee691c9c2"
+  },
+  {
    "type": "question",
    "question": "A hash table with linear probing is full. What happens when searching for a key that isn't there?",
    "choices": [
@@ -1387,19 +1427,6 @@
    "id": "8d31359bd5"
   },
   {
-   "type": "question",
-   "question": "What is a downside of a hash table compared with a binary search tree?",
-   "choices": [
-    "The items are not stored in order",
-    "Lookups are slower",
-    "It can't handle collisions",
-    "It uses a stack"
-   ],
-   "answer": "The items are not stored in order",
-   "tier": "stretch",
-   "id": "bf95011088"
-  },
-  {
    "type": "written",
    "question": "Explain why a good hash function should spread keys evenly.",
    "points": [
@@ -1427,6 +1454,27 @@
    "model_answer": "An even spread means fewer collisions, so fewer slots are probed or chain items searched, keeping lookups and inserts quick.",
    "tier": "exam",
    "id": "9683a34223"
+  },
+  {
+   "type": "info",
+   "text": "A hash table stores items by hash value, not key order, so it cannot list them in sorted order. A binary search tree read in-order gives sorted output. Many collisions slow lookups towards O(n).",
+   "title": "Hash table limits",
+   "image": "images/t/da5b1eeed27e.gif",
+   "tier": "stretch",
+   "id": "ba0ee4771b"
+  },
+  {
+   "type": "question",
+   "question": "What is a downside of a hash table compared with a binary search tree?",
+   "choices": [
+    "The items are not stored in order",
+    "Lookups are slower",
+    "It can't handle collisions",
+    "It uses a stack"
+   ],
+   "answer": "The items are not stored in order",
+   "tier": "stretch",
+   "id": "bf95011088"
   }
  ]
 }

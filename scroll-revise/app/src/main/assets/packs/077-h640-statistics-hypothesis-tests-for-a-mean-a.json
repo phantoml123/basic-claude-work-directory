@@ -164,18 +164,6 @@
    "id": "ee263e165e"
   },
   {
-   "type": "question",
-   "question": "H₀: μ = 50, σ = 5, n = 10 and H₁: μ > 50, at 5%. Find the least sample mean that lies in the critical region (3 s.f.).",
-   "answer": [
-    "52.6"
-   ],
-   "tolerance": "0.2%",
-   "calculator": true,
-   "explanation": "50 + 1.645 × 5/√10 = 50 + 2.60 = 52.6.",
-   "tier": "stretch",
-   "id": "78183ff855"
-  },
-  {
    "type": "info",
    "text": "For H₁: μ ≠ μ₀, compare the p-value of one tail with α/2 (or double it and compare with α); equivalently compare |z| with the two-tailed critical value, e.g. 1.96 at 5%.",
    "title": "Two-tailed test for a mean",
@@ -291,6 +279,27 @@
   },
   {
    "type": "question",
+   "question": "The critical region for a sample mean in a one-tailed test at 5% for H₁: μ < μ₀ is...",
+   "choices": [
+    "x̄ < μ₀ − 1.645σ/√n",
+    "x̄ < μ₀ + 1.645σ/√n",
+    "x̄ < μ₀ − 1.96σ/√n",
+    "x̄ < μ₀ − 1.645σ"
+   ],
+   "answer": "x̄ < μ₀ − 1.645σ/√n",
+   "tier": "exam",
+   "explanation": "The lower tail uses a negative z. The standard deviation of X̄ is σ/√n, not σ.",
+   "id": "b41fe825e1"
+  },
+  {
+   "type": "info",
+   "text": "With σ known, reject H₀: μ = μ₀ if x̄ ≥ μ₀ + zσ/√n (H₁: μ > μ₀) or x̄ ≤ μ₀ − zσ/√n (H₁: μ < μ₀). At 5%, z = 1.645 one-tailed; two-tailed use ±1.96.",
+   "title": "Critical region for a sample mean",
+   "image": "images/t/1c83d7f33c5f.gif",
+   "id": "1be800a89e"
+  },
+  {
+   "type": "question",
    "question": "H₀: μ = 120 with σ = 15 and n = 36. Find the upper end of the acceptance region for a two-tailed test at 5% (3 s.f.).",
    "answer": [
     "125"
@@ -303,17 +312,15 @@
   },
   {
    "type": "question",
-   "question": "The critical region for a sample mean in a one-tailed test at 5% for H₁: μ < μ₀ is...",
-   "choices": [
-    "x̄ < μ₀ − 1.645σ/√n",
-    "x̄ < μ₀ + 1.645σ/√n",
-    "x̄ < μ₀ − 1.96σ/√n",
-    "x̄ < μ₀ − 1.645σ"
+   "question": "H₀: μ = 50, σ = 5, n = 10 and H₁: μ > 50, at 5%. Find the least sample mean that lies in the critical region (3 s.f.).",
+   "answer": [
+    "52.6"
    ],
-   "answer": "x̄ < μ₀ − 1.645σ/√n",
-   "tier": "exam",
-   "explanation": "The lower tail uses a negative z. The standard deviation of X̄ is σ/√n, not σ.",
-   "id": "b41fe825e1"
+   "tolerance": "0.2%",
+   "calculator": true,
+   "explanation": "50 + 1.645 × 5/√10 = 50 + 2.60 = 52.6.",
+   "tier": "stretch",
+   "id": "78183ff855"
   },
   {
    "type": "info",
@@ -420,6 +427,14 @@
    "id": "b77c22bf3e"
   },
   {
+   "type": "info",
+   "text": "When testing with the large data set, treat it as the population, so its known mean is the population value μ₀. Take your own random sample and test whether its mean is consistent with μ₀.",
+   "title": "Testing against the large data set",
+   "image": "images/t/69b37a95ec76.gif",
+   "tier": "stretch",
+   "id": "23904937ad"
+  },
+  {
    "type": "question",
    "question": "A student uses the large data set as the population to test a hypothesis, taking a random sample from it. What does the LDS provide?",
    "choices": [
@@ -465,19 +480,6 @@
   },
   {
    "type": "question",
-   "question": "A scatter diagram shows a perfect U-shape and r = 0.02. What can be concluded?",
-   "choices": [
-    "There is no linear correlation, but there may be another (non-linear) association",
-    "No association at all",
-    "Strong positive correlation",
-    "A causal relationship"
-   ],
-   "answer": "There is no linear correlation, but there may be another (non-linear) association",
-   "tier": "stretch",
-   "id": "0a068f3ba0"
-  },
-  {
-   "type": "question",
    "question": "Values of r lie between...",
    "choices": [
     "−1 and 1",
@@ -502,6 +504,27 @@
    "tier": "exam",
    "explanation": "Ranks measure order only, so it can pick up a monotonic non-linear relationship.",
    "id": "3b2d33a21d"
+  },
+  {
+   "type": "info",
+   "text": "The pmcc r is ±1 only when the points lie exactly on a straight line. Spearman's coefficient is ±1 for any perfectly monotonic relationship, linear or not. A coefficient near 0 shows no such trend, not no association.",
+   "title": "What each coefficient measures",
+   "image": "images/t/e402e06f4a5b.gif",
+   "tier": "stretch",
+   "id": "f46857a810"
+  },
+  {
+   "type": "question",
+   "question": "A scatter diagram shows a perfect U-shape and r = 0.02. What can be concluded?",
+   "choices": [
+    "There is no linear correlation, but there may be another (non-linear) association",
+    "No association at all",
+    "Strong positive correlation",
+    "A causal relationship"
+   ],
+   "answer": "There is no linear correlation, but there may be another (non-linear) association",
+   "tier": "stretch",
+   "id": "0a068f3ba0"
   },
   {
    "type": "question",
@@ -662,6 +685,14 @@
    "tier": "exam",
    "explanation": "Non-rejection means insufficient evidence, not that H₀ is true.",
    "id": "1e936f368f"
+  },
+  {
+   "type": "info",
+   "text": "The critical value of r depends on n and falls as n increases. With a larger sample a smaller sample coefficient is enough for significant evidence, while a small sample needs r closer to ±1.",
+   "title": "Critical values and sample size",
+   "image": "images/t/8befcdfb3895.gif",
+   "tier": "stretch",
+   "id": "6db0db8a1b"
   },
   {
    "type": "question",

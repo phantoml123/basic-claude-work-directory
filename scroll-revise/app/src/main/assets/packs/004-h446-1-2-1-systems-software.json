@@ -877,6 +877,35 @@
    "id": "b3e51f2742"
   },
   {
+   "type": "info",
+   "text": "An ISR uses the registers itself and so overwrites their contents. The ACC and other registers are saved as well as the PC, so the interrupted program gets its original values back and carries on correctly.",
+   "title": "Why all registers are saved",
+   "image": "images/t/3a6dec608cfd.gif",
+   "tier": "stretch",
+   "id": "85e9f76db3"
+  },
+  {
+   "type": "question",
+   "question": "Why must the ACC contents be saved as well as the PC when an interrupt is accepted?",
+   "choices": [
+    "The ISR may overwrite the ACC, and the interrupted program needs its original value back",
+    "The ACC holds the address of the ISR",
+    "The ACC is the only register that can be pushed",
+    "The PC can't be saved without the ACC"
+   ],
+   "answer": "The ISR may overwrite the ACC, and the interrupted program needs its original value back",
+   "tier": "stretch",
+   "id": "79d3cab8ea"
+  },
+  {
+   "type": "info",
+   "text": "A stack is last in, first out. The most recently saved registers are restored first, so nested interrupts unwind in reverse order and the original program is resumed last. A queue would restore them in the wrong order.",
+   "title": "Why a stack suits nested interrupts",
+   "image": "images/t/71c66e1f4332.gif",
+   "tier": "stretch",
+   "id": "16cefe19f8"
+  },
+  {
    "type": "written",
    "question": "A stack is used, rather than a queue, to save register contents. Explain why this works when one interrupt interrupts another.",
    "points": [
@@ -906,19 +935,6 @@
    "marks": 2,
    "model_answer": "A stack is last-in-first-out, so the most recently saved state is restored first. Nested interrupts therefore unwind in reverse order and the original program is resumed last.",
    "id": "cc90ad9d89"
-  },
-  {
-   "type": "question",
-   "question": "Why must the ACC contents be saved as well as the PC when an interrupt is accepted?",
-   "choices": [
-    "The ISR may overwrite the ACC, and the interrupted program needs its original value back",
-    "The ACC holds the address of the ISR",
-    "The ACC is the only register that can be pushed",
-    "The PC can't be saved without the ACC"
-   ],
-   "answer": "The ISR may overwrite the ACC, and the interrupted program needs its original value back",
-   "tier": "stretch",
-   "id": "79d3cab8ea"
   },
   {
    "type": "info",
@@ -1284,6 +1300,14 @@
    "id": "4da8d9e93d"
   },
   {
+   "type": "info",
+   "text": "Like shortest job first, SRT can starve long jobs and needs run times known or estimated. Because jobs are pre-empted, it also adds context-switching overhead, saving and loading registers each time.",
+   "title": "Drawbacks of shortest remaining time",
+   "image": "images/t/b35a941ae2a3.gif",
+   "tier": "stretch",
+   "id": "38320c7d7a"
+  },
+  {
    "type": "written",
    "question": "Give two disadvantages of shortest remaining time compared with shortest job first.",
    "points": [
@@ -1420,6 +1444,14 @@
    "tier": "exam",
    "explanation": "2 units in Q1 leaves 3, which is less than the Q2 slice of 4, so it finishes in Q2 after 3 units.",
    "id": "83d3a9df26"
+  },
+  {
+   "type": "info",
+   "text": "The scheduler always runs a job from the highest-priority queue that is not empty. A new job in a higher queue pre-empts a running job from a lower queue. Lower queues run only when all higher queues are empty.",
+   "title": "Queue priority in MLFQ",
+   "image": "images/t/f9a10121f39a.gif",
+   "tier": "stretch",
+   "id": "c5eb571d44"
   },
   {
    "type": "question",
@@ -1783,6 +1815,14 @@
    "id": "a866156c4d"
   },
   {
+   "type": "info",
+   "text": "A real-time OS uses priority-based pre-emptive scheduling, so critical tasks run first. Interrupts are handled quickly and predictably and the OS is small and fast, so worst-case response times are known and deadlines are met.",
+   "title": "Real-time OS features",
+   "image": "images/t/ac470306e6cc.gif",
+   "tier": "stretch",
+   "id": "a62149dcdf"
+  },
+  {
    "type": "written",
    "question": "Describe two features of a real-time OS that help it meet deadlines.",
    "points": [
@@ -1938,6 +1978,14 @@
    "answer": "BIOS runs, POST, bootstrap loader, OS loaded",
    "tier": "exam",
    "id": "07f40d7f47"
+  },
+  {
+   "type": "info",
+   "text": "The POST runs before the OS is loaded so faulty hardware, such as RAM, is found early. Loading the OS onto faulty hardware could fail or corrupt data, so errors are reported first, for example by beep codes.",
+   "title": "Why POST comes first",
+   "image": "images/t/d019eb1a6801.gif",
+   "tier": "stretch",
+   "id": "11762d8f4d"
   },
   {
    "type": "written",
@@ -2109,6 +2157,14 @@
    "marks": 2,
    "model_answer": "The OS cannot communicate with the webcam without a driver, which translates the OS's general commands into instructions the webcam understands, and this driver has not been installed.",
    "id": "b226c56c1a"
+  },
+  {
+   "type": "info",
+   "text": "Many drivers run with privileged access to the hardware and memory. An error in a driver can therefore corrupt memory or the OS itself, which the OS cannot protect against, so a faulty driver can crash the whole computer.",
+   "title": "Drivers run with privilege",
+   "image": "images/t/2bd227c1e9f1.gif",
+   "tier": "stretch",
+   "id": "d2cc4b5f69"
   },
   {
    "type": "written",

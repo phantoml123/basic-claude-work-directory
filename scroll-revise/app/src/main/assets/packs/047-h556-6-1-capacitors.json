@@ -107,6 +107,14 @@
    "id": "ad5207f434"
   },
   {
+   "type": "info",
+   "text": "Since C = Q/V, with Q = It and V = J C⁻¹ = kg m² s⁻³ A⁻¹, one farad is 1 F = 1 C V⁻¹ = A² s⁴ kg⁻¹ m⁻². Derive unit equivalences from the defining equations.",
+   "title": "The farad in base units",
+   "image": "images/t/5a1885567f89.gif",
+   "tier": "stretch",
+   "id": "cd9154acb2"
+  },
+  {
    "type": "question",
    "question": "Which is the farad in SI base units?",
    "choices": [
@@ -319,6 +327,14 @@
    "model_answer": "Each capacitor has the same p.d. V. The total charge Q = Q₁ + Q₂ = C₁V + C₂V = (C₁ + C₂)V. So C = Q/V = C₁ + C₂.",
    "tier": "exam",
    "id": "2bebdef399"
+  },
+  {
+   "type": "info",
+   "text": "Connecting capacitors in parallel joins their plates, so it acts as one capacitor with the plate areas added. At fixed plate separation C ∝ A, so the total capacitance is larger.",
+   "title": "Parallel capacitors and plate area",
+   "image": "images/t/7040262ad96f.gif",
+   "tier": "stretch",
+   "id": "24619db396"
   },
   {
    "type": "question",
@@ -819,6 +835,14 @@
    "calculator": true,
    "explanation": "C = 2W/V² = 2 × 200 ÷ (5000)² = 1.6 × 10⁻⁵ F = 16 μF.",
    "id": "6719b1fc5c"
+  },
+  {
+   "type": "info",
+   "text": "A capacitor supplying a steady current I loses charge ΔQ = CΔV = It, so its p.d. falls by ΔV in time t = CΔV/I. This holds only while the load draws a constant current.",
+   "title": "Back-up time at constant current",
+   "image": "images/t/46737e1ec306.gif",
+   "tier": "stretch",
+   "id": "8795f820ce"
   },
   {
    "type": "question",
@@ -1329,6 +1353,27 @@
   },
   {
    "type": "question",
+   "question": "In a spreadsheet model with Q, CR and Δt in cells, which formula gives the next charge?",
+   "choices": [
+    "Q − (Q ÷ CR) × Δt",
+    "Q − (CR ÷ Q) × Δt",
+    "Q × CR × Δt",
+    "Q + (Q ÷ CR) × Δt"
+   ],
+   "answer": "Q − (Q ÷ CR) × Δt",
+   "tier": "exam",
+   "id": "d571854f2e"
+  },
+  {
+   "type": "info",
+   "text": "Each step uses the rate at the start of the interval, the largest in it for a decay. The model overestimates the fall, so the calculated Q is below the true value. Smaller Δt reduces the error.",
+   "title": "Error in the step model",
+   "image": "images/t/ed999ca6487a.gif",
+   "tier": "stretch",
+   "id": "208ae81946"
+  },
+  {
+   "type": "question",
    "question": "In the step-by-step model, the calculated charge is lower than the true value. This is because…",
    "choices": [
     "The rate at the start of each step is the greatest, so the fall is overestimated",
@@ -1340,19 +1385,6 @@
    "tier": "stretch",
    "explanation": "Q falls fastest at the start of each interval, but the model applies that rate to the whole interval. A smaller Δt reduces the error.",
    "id": "120dcd51d2"
-  },
-  {
-   "type": "question",
-   "question": "In a spreadsheet model with Q, CR and Δt in cells, which formula gives the next charge?",
-   "choices": [
-    "Q − (Q ÷ CR) × Δt",
-    "Q − (CR ÷ Q) × Δt",
-    "Q × CR × Δt",
-    "Q + (Q ÷ CR) × Δt"
-   ],
-   "answer": "Q − (Q ÷ CR) × Δt",
-   "tier": "exam",
-   "id": "d571854f2e"
   },
   {
    "type": "info",
@@ -1439,18 +1471,6 @@
    "id": "8e7165d004"
   },
   {
-   "type": "question",
-   "question": "A graph of lg V (log to base 10) against t has gradient −0.0217 s⁻¹. What is CR (in s, 3 s.f.)?",
-   "answer": [
-    "20.0"
-   ],
-   "tier": "stretch",
-   "tolerance": "1%",
-   "calculator": true,
-   "explanation": "lg V = lg V₀ − (lg e)t/CR, so the gradient is −0.434/CR. CR = 0.434/0.0217 = 20.0 s.",
-   "id": "da5768da6a"
-  },
-  {
    "type": "written",
    "question": "Give two advantages of plotting ln V against t rather than V against t to find the time constant.",
    "points": [
@@ -1477,6 +1497,26 @@
    "marks": 2,
    "model_answer": "The ln graph is a straight line, which is easier to draw as a best-fit line than a curve and shows whether the decay is exponential. The time constant comes directly from the gradient, −1/CR.",
    "id": "12aa96d208"
+  },
+  {
+   "type": "info",
+   "text": "Taking logs to base 10 (lg) of V = V₀e^(−t/CR) gives lg V = lg V₀ − (lg e)t/CR, with lg e = 0.434. The lg V–t graph is straight with gradient −0.434/CR, so CR = −0.434/gradient.",
+   "title": "Graphs of lg V against t",
+   "image": "images/t/8bf03b0c7dc9.gif",
+   "tier": "stretch",
+   "id": "4b837cd565"
+  },
+  {
+   "type": "question",
+   "question": "A graph of lg V (log to base 10) against t has gradient −0.0217 s⁻¹. What is CR (in s, 3 s.f.)?",
+   "answer": [
+    "20.0"
+   ],
+   "tier": "stretch",
+   "tolerance": "1%",
+   "calculator": true,
+   "explanation": "lg V = lg V₀ − (lg e)t/CR, so the gradient is −0.434/CR. CR = 0.434/0.0217 = 20.0 s.",
+   "id": "da5768da6a"
   },
   {
    "type": "info",

@@ -247,6 +247,10 @@ tol: 0.5%
 calc
 tier: exam
 x: Smallest angle is opposite 7: cos A = (64 + 81 − 49)/(2 × 8 × 9) = 96/144 = 2/3, so A ≈ 48.2°.
+
+i: Largest angle and existence :: The largest angle of a triangle is opposite its longest side. A triangle exists only if the two shorter sides together exceed the longest: 5 + 7 > 10 works, but 3 + 4 < 8 does not.
+d: vs Largest angle | is opposite | the longest side || Triangle exists | shorter two sides | sum to more than the longest
+tier: stretch
 mc: In a triangle with sides 5, 7 and 10, cos of the largest angle is…
 * negative, so the angle is obtuse
 - positive, so the angle is acute
@@ -296,6 +300,10 @@ mc: A = 50°, a = 10, b = 7. How many triangles are possible?
 - Infinitely many
 tier: exam
 x: sin B = 7 sin 50°/10 = 0.536, B = 32.4° or 147.6°. But 50° + 147.6° > 180°, so only one triangle.
+
+i: Counting triangles :: For sin B = b sin A / a: above 1, no triangle; equal to 1, one right-angled triangle; below 1, B or 180° − B, the obtuse one valid only if A + B < 180°.
+d: grid sin B ; Triangles | above 1 ; none | equal to 1 ; one, B = 90° | below 1 ; one or two
+tier: stretch
 mc: A = 40°, a = 5, b = 10. How many triangles are possible?
 * None
 - One
@@ -654,12 +662,6 @@ q: Using small angle approximations, what does (tan 4θ)/(sin 2θ) approach as �
 = 2
 tier: stretch
 x: tan 4θ ≈ 4θ and sin 2θ ≈ 2θ, so the ratio is 2.
-q: Find the percentage error (3 s.f.) when sin θ ≈ θ is used with θ = 0.3.
-= 1.5
-tol: 5%
-calc
-tier: stretch
-x: sin 0.3 = 0.29552; error = (0.3 − 0.29552)/0.29552 = 1.5%.
 mc: For small θ, which approximation is best for (1 − cos θ)/(θ sin θ)?
 * ½
 - 1
@@ -667,6 +669,16 @@ mc: For small θ, which approximation is best for (1 − cos θ)/(θ sin θ)?
 - 2
 tier: stretch
 x: (θ²/2)/(θ × θ) = ½.
+
+i: Percentage error :: Percentage error = (approximate − exact) / exact × 100%. For sin θ ≈ θ at θ = 0.5, sin 0.5 = 0.4794, so the error is (0.5 − 0.4794)/0.4794 ≈ 4.3%.
+d: eq error = (approx − exact)/exact × 100% | approx :: the estimate used | exact :: the true value, the reference
+tier: stretch
+q: Find the percentage error (3 s.f.) when sin θ ≈ θ is used with θ = 0.3.
+= 1.5
+tol: 5%
+calc
+tier: stretch
+x: sin 0.3 = 0.29552; error = (0.3 − 0.29552)/0.29552 = 1.5%.
 
 i: Graphs of sec, cosec and cot :: sec θ and cosec θ have period 360° and range y ≤ −1 or y ≥ 1. cot θ has period 180° and any real value. Each is undefined where its denominator (cos θ or sin θ) is 0.
 d: grid Function ; Undefined at | sec θ ; 90°, 270°, … | cosec θ ; 0°, 180°, 360°, … | cot θ ; 0°, 180°, 360°, …
@@ -774,6 +786,10 @@ mc: The unit circle proof of cos(A − B) compares two expressions for…
 - the gradient of PQ
 - the arc length PQ
 tier: exam
+
+i: Deriving the other compound formulae :: Replace B by −B in cos(A − B) to get cos(A + B). Then sin(A + B) = cos((90° − A) − B), which expands to sin A cos B + cos A sin B.
+d: flow cos(A − B) | B → −B :: cos(A + B) | sin θ = cos(90° − θ) :: sin(A + B)
+tier: stretch
 mc: Other compound angle formulae can be obtained from cos(A − B) by…
 * replacing B with −B, and using cos(90° − θ) = sin θ
 - differentiating
@@ -939,6 +955,10 @@ x: Period = 2π/(π/2) = 4 s. The argument πt/2 is in radians, not an angle in 
 q: A particle's velocity is v = 5 cos(2t) m s⁻¹. What is its maximum speed (m s⁻¹)?
 = 5
 tier: exam
+
+i: Radians in time models :: In x = A sin(ωt), the argument ωt is an angle in radians, so ω is in rad s⁻¹ and the period is 2π/ω. Set the calculator to radians when evaluating.
+d: eq x = A sin(ωt) | ω :: angular frequency in rad s⁻¹ | ωt :: argument in radians | 2π/ω :: the period
+tier: stretch
 mc: The argument of sin in x = A sin(ωt) is a…
 * quantity measured in radians
 - length
@@ -969,6 +989,10 @@ mc: To show that sin θ + cos θ ≡ 1 is NOT an identity, the quickest method i
 - differentiating both sides
 tier: exam
 x: At θ = 45°, sin θ + cos θ = √2 ≠ 1, so the statement is false.
+
+i: Why not work on both sides :: Rearranging both sides until they match assumes the result, and steps such as squaring are not reversible, so it proves nothing. Work on one side only, or show every step is ⇔.
+d: vs Invalid | both sides rearranged | assumes the result || Valid | one side only | LHS becomes RHS
+tier: stretch
 mc: A student 'proves' an identity by rearranging both sides until they match. Why is this not valid?
 * It starts by assuming the result, so steps may not be reversible
 - It is always valid
@@ -1479,6 +1503,10 @@ q: log₁₀ y against x has gradient −0.301. Find b in y = abˣ (2 s.f.).
 tol: 2%
 calc
 tier: exam
+
+i: Constants from ln graphs :: With ln plots, c is the intercept and m the gradient. For y = axⁿ: n = m and a = eᶜ. For y = abˣ: b = eᵐ and a = eᶜ.
+d: grid Plot ; Gradient m ; Intercept c | ln y against ln x ; n ; ln a | ln y against x ; ln b ; ln a
+tier: stretch
 q: ln y against x is a line with gradient 0.693 and intercept 1.099. Find a in y = abˣ (2 s.f.).
 = 3.0
 tol: 2%

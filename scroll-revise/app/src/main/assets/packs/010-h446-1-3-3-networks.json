@@ -488,6 +488,14 @@
    "id": "ede012de05"
   },
   {
+   "type": "info",
+   "text": "No single server could store or answer every lookup in the world. The hierarchy spreads the records and the load, and each domain's owner updates its own authoritative server, so there is no single point of failure.",
+   "title": "Why DNS is a hierarchy",
+   "image": "images/t/65c0fb5865b5.gif",
+   "tier": "stretch",
+   "id": "edbdd8294d"
+  },
+  {
    "type": "written",
    "question": "Explain why DNS is organised as a hierarchy of servers rather than one server holding every address.",
    "points": [
@@ -748,6 +756,24 @@
   },
   {
    "type": "question",
+   "question": "Which part of a packet carries the data being sent?",
+   "answer": [
+    "payload",
+    "data",
+    "body"
+   ],
+   "id": "cc20ff38e5"
+  },
+  {
+   "type": "info",
+   "text": "Each router reduces a packet's time to live (hop limit) by 1. When it reaches 0 the packet is discarded, so packets caught in routing loops do not circulate for ever and clog the network.",
+   "title": "Time to live",
+   "image": "images/t/0a3b19ea0ca2.gif",
+   "tier": "stretch",
+   "id": "322c7e00fa"
+  },
+  {
+   "type": "question",
    "question": "What is the purpose of the time to live (hop limit) in a packet header?",
    "choices": [
     "It stops packets circulating forever by discarding them after a set number of hops",
@@ -758,16 +784,6 @@
    "answer": "It stops packets circulating forever by discarding them after a set number of hops",
    "tier": "stretch",
    "id": "a86fc9abcd"
-  },
-  {
-   "type": "question",
-   "question": "Which part of a packet carries the data being sent?",
-   "answer": [
-    "payload",
-    "data",
-    "body"
-   ],
-   "id": "cc20ff38e5"
   },
   {
    "type": "info",
@@ -1162,19 +1178,6 @@
    "id": "7eae503d21"
   },
   {
-   "type": "question",
-   "question": "A user types ' OR 1=1 -- into a login box to get past the password check. This is…",
-   "choices": [
-    "SQL injection",
-    "Phishing",
-    "A brute-force attack",
-    "A DDoS attack"
-   ],
-   "answer": "SQL injection",
-   "tier": "stretch",
-   "id": "b3395d98c6"
-  },
-  {
    "type": "written",
    "question": "Describe how a brute-force attack works and one way to defend against it.",
    "points": [
@@ -1206,6 +1209,27 @@
    "model_answer": "The attacker uses software to try every possible password until one works. Defences include long complex passwords and locking the account after several failed attempts.",
    "tier": "exam",
    "id": "fa96a54963"
+  },
+  {
+   "type": "info",
+   "text": "Input such as ' OR 1=1 -- ends the string, adds an always-true condition and comments out the rest, so a login query matches every user. Defences are input validation and parameterised queries.",
+   "title": "SQL injection example",
+   "image": "images/t/c1d608d64211.gif",
+   "tier": "stretch",
+   "id": "fba04cb42d"
+  },
+  {
+   "type": "question",
+   "question": "A user types ' OR 1=1 -- into a login box to get past the password check. This is…",
+   "choices": [
+    "SQL injection",
+    "Phishing",
+    "A brute-force attack",
+    "A DDoS attack"
+   ],
+   "answer": "SQL injection",
+   "tier": "stretch",
+   "id": "b3395d98c6"
   },
   {
    "type": "info",

@@ -335,6 +335,9 @@ mc: Police seize a laptop, and the suspect refuses to give them the password nee
 - The laptop must be returned
 - The suspect gains copyright in the files
 tier: exam
+i: Disclosing encryption keys: arguments :: Supporters: criminals could hide evidence behind encryption. Critics: someone who has forgotten a key can still be punished, forced disclosure can mean self-incrimination, and innocent people's private data may be exposed.
+d: vs For | stops criminals hiding evidence || Against | forgotten key still punished | self-incrimination | private data exposed
+tier: stretch
 w: Explain why forcing people to disclose encryption keys is controversial.
 + It can reveal private data of innocent people {privacy | private | innocent | confiden*}
 + A person may have forgotten the key, or be forced to incriminate themselves {forgot* | incriminat* | rights | self}
@@ -713,11 +716,17 @@ d: vs For | solves crime | deters crime | counter-terrorism || Against | mass su
 q: What is the name for software that identifies people from images of their faces? (two words)
 = facial recognition
 = face recognition
+i: Facial recognition versus CCTV :: Ordinary CCTV only records footage that people must watch or search. Facial recognition automatically matches faces to named individuals, so people can be identified and tracked at scale, often without their knowledge or consent.
+d: vs CCTV | records footage | people review it || Facial recognition | matches faces to names | tracks people at scale
+tier: stretch
 mc: Why might facial recognition in public spaces be more intrusive than ordinary CCTV?
 * It can automatically identify and track named individuals at scale
 - It uses more electricity
 - It records sound
 - It is always less accurate
+tier: stretch
+i: The nothing to hide argument :: Privacy is a right, not just cover for wrongdoing. Collected data can be misused, leaked or wrong, and people who feel watched may change lawful behaviour (a chilling effect). So innocent people can still object.
+d: list Privacy is a right | Data can be misused, leaked or wrong | Chilling effect :: lawful behaviour changes
 tier: stretch
 w: Explain why people who have nothing to hide might still object to surveillance.
 + Privacy is a right {privacy | right* | private}
@@ -814,6 +823,9 @@ w: Describe two ways a software company can reduce piracy of its programs.
 + Watermarks or hardware dongles {watermark* | dongle*}
 marks: 2
 model: Require a licence key or online activation before the software works, and take legal action against people who distribute illegal copies.
+i: Drawbacks of DRM :: DRM can stop paying customers using content they have bought on other devices, or after the seller's servers close. It adds cost, and determined pirates often bypass it, so mostly legitimate users are inconvenienced.
+d: vs Legitimate users | limited devices | lose access if servers close || Pirates | often bypass DRM | still copy
+tier: stretch
 mc: Why can DRM annoy legitimate customers?
 * It can stop them using content they have bought on other devices
 - It makes content free
@@ -1102,6 +1114,9 @@ d: vs Keep | Book: title, ISBN | Member: ID, name | Loan: due date || Ignore | c
 
 i: Testing a model :: A model is checked by comparing its output with real results. If they differ, refine the abstraction by adding a factor that was wrongly ignored. Every model has assumptions that limit its accuracy.
 d: flow Build model | Compare with reality | Differences? :: add missing detail | Improved model
+i: Resolution of a model :: A model that uses one value per grid square or time step ignores variation inside it. Smaller squares or steps give more accuracy but need much more data and processing, so models trade accuracy against cost.
+d: vs Large squares | less detail | quick to run || Small squares | more accurate | much more processing
+tier: stretch
 w: A weather model uses one value for each 10 km square. Explain one limitation.
 + Local features smaller than a square are ignored {local | small* | within | detail* | finer}
 + Results are approximate and less accurate {approximat* | accura* | predict* | error* | inaccura*}
@@ -1155,13 +1170,6 @@ mc: Which is a precondition of a subroutine that pops an item from a stack?
 - The stack is sorted
 - The stack has an even length
 tier: exam
-w: Give two preconditions for a subroutine that reads data from a file.
-+ The file exists {exist*}
-+ The file is open or readable {open | readable | permission* | access*}
-+ The data is in the expected format {format | type | valid*}
-marks: 2
-model: The file must exist, and it must be open and readable (and in the expected format).
-tier: stretch
 
 i: Preconditions in practice :: Preconditions include valid input ranges and types, a file existing, a user being logged in, enough memory, or a network being available. If one is false, behaviour is undefined, so callers must ensure it.
 d: list Input in valid range and type | File exists | User logged in | Network available
@@ -1171,6 +1179,13 @@ mc: A subroutine averages a list by dividing by its length. Which precondition p
 - The list contains only integers
 - The list is stored in a file
 tier: exam
+w: Give two preconditions for a subroutine that reads data from a file.
++ The file exists {exist*}
++ The file is open or readable {open | readable | permission* | access*}
++ The data is in the expected format {format | type | valid*}
+marks: 2
+model: The file must exist, and it must be open and readable (and in the expected format).
+tier: stretch
 
 i: Why state preconditions? :: Stating preconditions means the subroutine doesn't need to check them itself, it's more reusable, and other programmers can see how to use it.
 d: list No need to check inside | More reusable | Clear to other programmers
@@ -1223,6 +1238,9 @@ q: A cache holds 3 items. Items are accessed in the order A, B, C, A, D. With LR
 = B
 x: After A, B, C, then A again, B has gone unused longest.
 tier: exam
+i: Cache hits and misses :: A cache hit is when the requested data is already in the cache; a miss means it is fetched and added, removing an entry if full. Under LRU, every access, hit or miss, makes that item the most recently used.
+d: flow Request | Hit :: in cache, fast | Miss :: fetch, store, evict if full | Item now most recently used
+tier: stretch
 q: A cache holds 3 items and uses LRU. Requests are A, B, C, B, A, D, C. How many requests are cache hits?
 = 2
 x: B and A hit. D evicts C, then C evicts B, so the last request is a miss.
@@ -1479,6 +1497,9 @@ tier: exam
 
 i: De Morgan's laws :: NOT (A AND B) is the same as NOT A OR NOT B, and NOT (A OR B) is the same as NOT A AND NOT B. They help negate or simplify conditions.
 d: eq NOT(A AND B) = NOT A OR NOT B | NOT :: reverses | AND :: becomes OR
+i: Negating comparisons :: To negate a comparison, use its opposite: NOT (x > 5) is x <= 5, not x < 5. Pairs: > and <=, >= and <, == and !=. With De Morgan, negate each comparison and swap AND with OR.
+d: grid Condition ; Negation | x > 5 ; x <= 5 | x >= 5 ; x < 5 | x == 5 ; x != 5
+tier: stretch
 mc: Which condition is equivalent to NOT (x > 5 AND y > 5)?
 * x <= 5 OR y <= 5
 - x <= 5 AND y <= 5

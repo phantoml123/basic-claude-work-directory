@@ -210,6 +210,10 @@ tier: exam
 q: Encrypt XYZ with a Caesar cipher using a shift of 3 (the alphabet wraps round).
 = ABC
 tier: exam
+
+i: Breaking a Caesar cipher :: A Caesar cipher has only 25 useful shifts, so brute force can try them all. A shift does not change letter frequencies: the most common ciphertext letter probably stands for E, which reveals the key.
+d: list Only 25 possible keys :: brute force tries all | Letter frequencies unchanged :: commonest letter is probably E
+tier: stretch
 w: Explain why a Caesar cipher is easy to break.
 + Only 25 possible keys/shifts, so all can be tried {25 | few key* | brute force | try all | small number}
 + Letter frequencies are preserved / the most common letter reveals the shift {frequenc* | common letter* | pattern*}
@@ -344,6 +348,10 @@ w: Explain why HTTPS uses both asymmetric and symmetric encryption.
 marks: 2
 model: Asymmetric encryption is used at the start to exchange a secret session key securely, and then faster symmetric encryption with that key encrypts the bulk of the data.
 tier: exam
+
+i: The HTTPS handshake :: The browser takes the server's public key from its certificate, makes a random session key and encrypts it with that public key. Only the server's private key can decrypt it, so only the two sides share the key.
+d: flow Browser makes session key | Encrypts with server public key | Server decrypts with private key | Both use session key
+tier: stretch
 mc: In an HTTPS connection, what is encrypted with the server's public key at the start?
 * The session key that both sides will use
 - The whole web page
@@ -365,6 +373,10 @@ tier: exam
 q: A hash function gives a 256-bit output. Is the output length different for a one-word and a one-gigabyte input (yes or no)?
 = no
 x: The output is always the fixed size, 256 bits.
+
+i: Hash functions in use :: MD5 and the SHA family, such as SHA-256, are standard hash functions. MD5 is now insecure because collisions can be found deliberately, so SHA-256, which gives a 256-bit output, is preferred.
+d: vs MD5 | 128-bit hash | collisions can be found, insecure || SHA-256 | 256-bit hash | preferred for security
+tier: stretch
 q: SHA-256 and MD5 are both examples of what type of function?
 = hash function
 = hash
@@ -827,6 +839,10 @@ q: Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5
 = 3
 tier: exam
 x: 12A gives Ali and Sam; Age 18 gives Sara. 3 records.
+
+i: AND before OR in SQL :: In a WHERE clause AND is evaluated before OR. Use brackets to change the order. A OR B AND C means A OR (B AND C), whereas (A OR B) AND C is evaluated as written.
+d: eq A OR B AND C = A OR (B AND C) | AND :: evaluated first | OR :: evaluated second
+tier: stretch
 mc: Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). WHERE Form = '12A' OR Form = '12B' AND Age = 16 returns which names? (AND is evaluated before OR.)
 * Ali, Sam, Jo
 - Jo only
@@ -1281,6 +1297,10 @@ mc: Why do DNS resolvers cache the results of lookups?
 - So the domain name is hidden
 - So the website is encrypted
 tier: exam
+
+i: Why DNS is a hierarchy :: No single server could store or answer every lookup in the world. The hierarchy spreads the records and the load, and each domain's owner updates its own authoritative server, so there is no single point of failure.
+d: tree DNS hierarchy | Root :: points to TLD servers | TLD (.uk) :: points to authoritative | Authoritative :: holds the IP
+tier: stretch
 w: Explain why DNS is organised as a hierarchy of servers rather than one server holding every address.
 + No single server could hold/handle all the names, so the load is spread {load | spread | distribut* | too many | too large | millions}
 + Updates managed locally by the domain's owner / no single point of failure {single point | failure | local* | authoritative | update* | resilien*}
@@ -1364,16 +1384,20 @@ mc: Which item in a packet allows the destination to put the packets back in the
 - The checksum
 - The source MAC address
 tier: exam
+q: Which part of a packet carries the data being sent?
+= payload
+= data
+= body
+
+i: Time to live :: Each router reduces a packet's time to live (hop limit) by 1. When it reaches 0 the packet is discarded, so packets caught in routing loops do not circulate for ever and clog the network.
+d: flow Packet sent TTL 64 | Each router :: TTL − 1 | TTL reaches 0 | Packet discarded
+tier: stretch
 mc: What is the purpose of the time to live (hop limit) in a packet header?
 * It stops packets circulating forever by discarding them after a set number of hops
 - It sets how long the user waits
 - It encrypts the packet
 - It counts the data bytes
 tier: stretch
-q: Which part of a packet carries the data being sent?
-= payload
-= data
-= body
 
 i: Routing packets :: A router reads each packet's destination IP address and forwards it to the next router (a hop) along the best available route. Each packet is routed separately, so traffic avoids busy or broken links.
 d: flow Source | Router | Router | Router | Destination
@@ -1496,18 +1520,22 @@ tier: stretch
 
 i: Other network threats :: Brute-force attacks try every password. SQL injection inserts SQL into an input box to read or damage a database. Weak passwords, unpatched software and unwanted USB devices are also vulnerabilities.
 d: term Other threats | Brute force | SQL injection | Weak passwords | Unpatched software
-mc: A user types ' OR 1=1 -- into a login box to get past the password check. This is…
-* SQL injection
-- Phishing
-- A brute-force attack
-- A DDoS attack
-tier: stretch
 w: Describe how a brute-force attack works and one way to defend against it.
 + The attacker tries every possible password/combination until one works {every | all possible | combination* | guess* | try* | automat*}
 + Defence: longer/complex passwords, lock account after failed attempts {lock* | longer | complex* | limit* | two-factor | 2fa | strong}
 marks: 2
 model: The attacker uses software to try every possible password until one works. Defences include long complex passwords and locking the account after several failed attempts.
 tier: exam
+
+i: SQL injection example :: Input such as ' OR 1=1 -- ends the string, adds an always-true condition and comments out the rest, so a login query matches every user. Defences are input validation and parameterised queries.
+d: flow Input ' OR 1=1 -- | Query condition always true | Login check bypassed
+tier: stretch
+mc: A user types ' OR 1=1 -- into a login box to get past the password check. This is…
+* SQL injection
+- Phishing
+- A brute-force attack
+- A DDoS attack
+tier: stretch
 
 i: Firewalls :: A firewall inspects incoming and outgoing packets and blocks those that break set rules, e.g. by IP address or port. It separates a trusted network from the internet.
 d: flow Internet | Firewall :: checks IP and port rules | Trusted network
@@ -1958,12 +1986,6 @@ mc: Which JavaScript line changes the text inside the element with id "result"?
 
 i: JavaScript validation example :: JavaScript reads a form value, checks it and shows a message in an element: if the age is not between 0 and 120 the page displays an error and the form is not sent.
 d: code let age = form.age.value;\nif (age < 0 || age > 120) {\n  alert("Invalid age");\n}
-mc: Which condition is true when age is outside the range 0 to 120?
-* age < 0 || age > 120
-- age < 0 && age > 120
-- age > 0 || age < 120
-- age >= 0 && age <= 120
-tier: stretch
 w: Describe how JavaScript could be used to validate a form before it is submitted.
 + Read the value entered in the form field {read* | value | input | get*}
 + Check it against rules (e.g. range, empty, type) {check* | rule* | range | empty | valid*}
@@ -1977,6 +1999,16 @@ mc: Which JavaScript displays a pop-up box with the message Done?
 - popup.innerHTML = "Done";
 - prompt = "Done";
 tier: core
+
+i: JavaScript logical operators :: && means AND, || means OR and ! means NOT. age < 0 || age > 120 is true when age is outside 0 to 120. age >= 0 && age <= 120 is true inside it.
+d: grid Operator ; Meaning | && ; AND | || ; OR | ! ; NOT
+tier: stretch
+mc: Which condition is true when age is outside the range 0 to 120?
+* age < 0 || age > 120
+- age < 0 && age > 120
+- age > 0 || age < 120
+- age >= 0 && age <= 120
+tier: stretch
 
 i: Search engine indexing :: Crawlers (spiders) follow links from page to page, recording what each page contains. This goes into a huge index, which is searched when you enter a query.
 d: flow Crawler follows links | Records page content | Index | Your search

@@ -100,6 +100,9 @@ q: A time of 4000 seconds is converted using DIV and MOD. What is (4000 MOD 3600
 tier: exam
 = 6
 x: 4000 MOD 3600 = 400 s left after 1 hour; 400 DIV 60 = 6 whole minutes.
+i: Order of operations :: Brackets first, then exponent ^, then *, /, MOD and DIV, then + and −. So 3 + 4 * 2^2 = 3 + 4 * 4 = 19.
+d: grid Order ; Operators | 1st ; brackets | 2nd ; ^ | 3rd ; * / MOD DIV | 4th ; + −
+tier: stretch
 q: What is 3 + 4 * 2 ^ 2? (exponent first, then multiplication)
 tier: stretch
 = 19
@@ -307,6 +310,9 @@ marks: 2
 + It keeps calling itself, so frames keep being added to the call stack {keeps calling | never stops | infinite | endless | repeatedly}
 + The stack runs out of memory (stack overflow) {overflow | full | out of memory | runs out}
 model: The subroutine keeps calling itself and never stops, so a new stack frame is added to the call stack every time. Eventually the stack runs out of memory and a stack overflow occurs.
+i: Avoiding stack overflow :: Make sure there is a base case and every call moves towards it. If the recursion is simply too deep, rewrite it as a loop: a loop reuses the same variables instead of adding a stack frame for every step.
+d: vs Recursive | one frame per call | too deep = overflow || Loop | same variables reused | no frame growth
+tier: stretch
 mc: Which change would stop the overflow caused by a recursion that is too deep for the stack?
 tier: stretch
 * Rewrite it as a loop, which does not add a frame for every step
@@ -485,6 +491,9 @@ tier: exam
 - They are swapped
 - Both become 0
 - An error occurs
+i: Why use byRef :: byRef lets a subroutine change the caller's variable, so it can pass back more than one result, as swap does. It also avoids copying large structures such as arrays, saving memory and time.
+d: vs Changes the caller's variable | swap(a, b) | several results || No copy made | large arrays | saves memory and time
+tier: stretch
 w: Give two reasons for passing a parameter by reference.
 tier: stretch
 marks: 2
@@ -883,6 +892,9 @@ tier: exam
 = 181440
 = 181,440
 x: 9! = 362,880, halved because each route can be run in either direction.
+i: Nearest-neighbour heuristic :: For the travelling salesman problem, start at a town and always travel to the nearest unvisited town, then return to the start. It is quick, but the route found may not be the shortest.
+d: flow Start town | Go to nearest unvisited town | Repeat until all visited | Return to start
+tier: stretch
 q: A nearest-neighbour heuristic for the travelling salesman problem starts at A. Distances: A-B 4, A-C 2, A-D 9, B-C 7, B-D 3, C-D 8. It always goes to the nearest unvisited town, then returns to A. What is the total length of the route?
 tier: stretch
 = 21
@@ -1095,6 +1107,9 @@ tier: exam
 - O(n log n)
 - O(2ⁿ)
 x: Two loops one after another cost n + n = 2n steps, which simplifies to O(n).
+i: Loops that depend on each other :: If the inner loop starts at the outer variable (j = i to n) it runs n + (n − 1) + … + 1 = n(n + 1) ÷ 2 times. Dropping the ½ and smaller term leaves O(n²).
+d: eq n + (n−1) + … + 1 = n(n + 1) ÷ 2 | n(n + 1) ÷ 2 :: total steps | ½n² + ½n :: drop the constants and smaller term | O(n²) :: result
+tier: stretch
 mc: What is the time complexity of this code?\nfor i = 1 to n\n   for j = i to n\n      print(j)\n   next j\nnext i
 tier: stretch
 * O(n²)
@@ -1168,6 +1183,9 @@ tier: exam
 = O(1)
 = 1
 = constant
+i: Space used by recursion :: Each active recursive call holds a stack frame, so extra space grows with the recursion depth. n calls deep needs O(n) space; a balanced quick sort, log n deep, needs O(log n). A loop version needs O(1).
+d: grid Recursion depth ; Stack space | n calls ; O(n) | log n calls ; O(log n) | loop version ; O(1)
+tier: stretch
 mc: A recursive routine goes n calls deep before it reaches its base case. What is its space complexity for the stack?
 tier: stretch
 * O(n)
@@ -1267,6 +1285,9 @@ marks: 2
 + The data must be sorted {sorted | order* | ascending | descending}
 + Items can be accessed directly by index (random access) {index* | direct* | random access | array | access}
 model: The data must already be sorted, and the items must be directly accessible by index (such as in an array), so the middle item can be found immediately.
+i: Sort first or search once? :: Sorting an unsorted list costs at least O(n log n), more than one O(n) linear search. Sorting first only pays off when many searches follow, because each binary search is then only O(log n).
+d: vs One search | linear search O(n) | no sorting needed || Many searches | sort once, O(n log n) | then O(log n) each
+tier: stretch
 w: A program must search an unsorted list once only. Explain why linear search is better than sorting it and then using a binary search.
 tier: stretch
 marks: 2
@@ -1450,16 +1471,6 @@ tier: exam
 + The pivot is now in its final position {final | correct position | in place}
 + The process is repeated recursively on each sub-list until each has one item or none {recurs* | repeat* | each sub* | each side | each half | until}
 model: Choose a pivot and partition the list so smaller items are before it and larger after it; the pivot is then in its final place. Repeat the process recursively on the left and right sub-lists until each has one item or none.
-q: Quick sort with the first item as pivot is run on the sorted list 1, 2, 3, 4, 5. How many levels of recursion with at least two items are needed?
-tier: stretch
-= 4
-x: The pivot is always the smallest, so each level removes just one item: 5 items need 4 levels, giving O(n²).
-mc: Which choice of pivot best avoids the O(n²) worst case on already-sorted data?
-tier: stretch
-* The middle item or a random item
-- The first item
-- The last item
-- The smallest item
 
 i: Choosing between the sorts :: Choose by data and resources. Merge sort: guaranteed O(n log n) but needs extra memory. Quick sort: fast on average and in place. Insertion sort: best for small or nearly sorted lists. Bubble sort: simple, but slow.
 d: grid Sort ; Best for | Merge ; guaranteed time | Quick ; fast average | Insertion ; nearly sorted | Bubble ; teaching only
@@ -1475,6 +1486,9 @@ tier: exam
 - Merge sort
 - Quick sort with a poor pivot
 - Bubble sort with no flag
+i: Stable sorts :: A stable sort keeps items with equal keys in their original order. Merge sort, insertion sort and bubble sort are stable; a typical in-place quick sort is not. Stability matters when sorting records by one field after another.
+d: vs Stable | equal keys keep their order | merge, insertion, bubble || Unstable | equal keys may swap | typical quick sort
+tier: stretch
 q: A sort that keeps equal items in their original order is called what? (stable or unstable)
 tier: stretch
 = stable
@@ -1494,6 +1508,20 @@ mc: When does quick sort perform worst?
 - When the list is random
 - When the list has an even number of items
 - When the pivot is the median
+q: Quick sort with the first item as pivot is run on the sorted list 1, 2, 3, 4, 5. How many levels of recursion with at least two items are needed?
+tier: stretch
+= 4
+x: The pivot is always the smallest, so each level removes just one item: 5 items need 4 levels, giving O(n²).
+
+i: Choosing a pivot :: A first or last item pivot gives O(n²) on sorted data. A random item, or the median of the first, middle and last items, makes a very uneven split unlikely, keeping the average O(n log n).
+d: vs Poor pivot | first item of sorted data | O(n²) || Better pivot | middle or random item | O(n log n) on average
+tier: stretch
+mc: Which choice of pivot best avoids the O(n²) worst case on already-sorted data?
+tier: stretch
+* The middle item or a random item
+- The first item
+- The last item
+- The smallest item
 
 i: Merge sort in pseudocode :: Merge sort is recursive: if the list has one item return it; otherwise split in half, merge sort each half, then merge the two sorted halves. The depth of recursion is log₂ n and each level does n work.
 d: code function mergeSort(list)\n    if list.length <= 1 then\n        return list\n    endif\n    mid = list.length DIV 2\n    left = mergeSort(first half)\n    right = mergeSort(second half)\n    return merge(left, right)\nendfunction
@@ -1610,6 +1638,9 @@ tier: exam
 - Linked lists are sorted
 - Arrays are slower to read
 - Linked lists use less memory per item
+i: Linked list versus array :: A linked list grows as needed and changes only pointers to insert or delete, but nodes need extra pointer memory and access is O(n). An array has O(1) index access, but a fixed size and inserting means shifting items.
+d: vs Linked list | grows as needed | pointers change | O(n) access || Array | fixed size | items shift | O(1) access
+tier: stretch
 w: Compare a linked list with an array for storing a list that often changes.
 tier: stretch
 marks: 3
@@ -1723,6 +1754,9 @@ tier: exam
 - To sort the nodes
 - To find the shortest weighted path
 - Because graphs have no root
+i: Breadth-first search and shortest paths :: Breadth-first search visits every node 1 edge from the start, then every node 2 edges away, and so on. The first path to reach a node therefore has the fewest edges. It ignores weights, so weighted graphs need Dijkstra's.
+d: flow Start | All nodes 1 edge away | All nodes 2 edges away | First arrival = fewest edges
+tier: stretch
 mc: Breadth-first search finds the path with the fewest edges between two nodes in an unweighted graph because…
 tier: stretch
 * It visits nodes in order of their number of edges from the start
@@ -1778,12 +1812,18 @@ x: A-C-B-D-E: 2 + 1 + 5 + 2 = 10 (the direct route via C to E costs 12).
 q: Graph edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. Give the shortest path from A to E as letters, with no spaces.
 tier: exam
 = ACBDE
+i: Dijkstra's and negative weights :: Dijkstra's treats a visited node's distance as final, assuming no later route can be shorter. A negative edge could make a later route shorter, so the final distances may be wrong. Weights must not be negative.
+d: flow Visit nearest node | Mark its distance final | Negative edge found later | Shorter route missed
+tier: stretch
 mc: Dijkstra's algorithm gives the wrong answer on a graph with a negative edge weight because…
 tier: stretch
 * A visited node is assumed final, but a later negative edge could shorten it
 - It cannot store negative numbers
 - It only works on trees
 - It always stops after one node
+i: Priority queue in Dijkstra's :: A priority queue always returns the item with the highest priority first. Holding unvisited nodes in one, ordered by distance, gives Dijkstra's the nearest node quickly instead of scanning every node each time.
+d: flow Unvisited nodes :: keyed by distance | Priority queue | Smallest distance comes out first | Visit that node
+tier: stretch
 mc: Which data structure lets Dijkstra's algorithm find the unvisited node with the smallest distance efficiently?
 tier: stretch
 * A priority queue
@@ -1845,6 +1885,9 @@ tier: stretch
 - run slower than Dijkstra's but still find the shortest path
 - find the shortest path in every case
 - never stop
+i: Straight-line distance as a heuristic :: On a road map, straight-line distance to the goal never overestimates, because no road route can be shorter than the straight line. It is admissible, so A* using it still finds the shortest route.
+d: eq h = straight-line distance to goal | h :: never more than the real road distance | admissible :: never overestimates | A* :: still finds the shortest route
+tier: stretch
 mc: Straight-line distance is a good heuristic for a road map because it never overestimates. Why?
 tier: stretch
 * No road route can be shorter than the straight line

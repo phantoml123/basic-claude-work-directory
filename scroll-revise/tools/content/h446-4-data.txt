@@ -173,6 +173,9 @@ q: The 8-bit two's complement number 11010110 is negated (flip the bits, add 1).
 = 00101010
 tier: exam
 x: The result is +42, so the original was −42.
+i: Negating −128 :: Negating the most negative two's complement number gives the same pattern: flip 10000000 to 01111111, add 1 to get 10000000. +128 is outside the 8-bit range −128 to +127, so it cannot be stored.
+d: flow 10000000 :: −128 | Flip bits :: 01111111 | Add 1 :: 10000000 | Still −128 :: +128 won't fit
+tier: stretch
 mc: What is the result of negating 10000000 in 8-bit two's complement?
 * 10000000 (it cannot be negated: +128 does not fit)
 - 01111111
@@ -494,6 +497,9 @@ mc: Which of these can be stored exactly in binary floating point?
 - 0.3
 tier: exam
 x: 0.375 = 0.011 in binary. The others are recurring in binary.
+i: Comparing floating point values :: Stored values are approximations, so results that should be equal can differ slightly (0.1 + 0.2 may not equal 0.3 exactly). Compare the difference with a small tolerance instead of testing equality.
+d: vs Risky | a = b | rounding error can make it False || Safer | |a − b| < tolerance | allows for tiny errors
+tier: stretch
 mc: Why is it risky to test if two floating point values are exactly equal?
 * Rounding errors may make values that should be equal slightly different
 - Floating point numbers cannot be compared
@@ -920,15 +926,19 @@ q: How many edges does a complete undirected graph with 5 nodes have?
 = 10
 tier: exam
 x: 5 × 4 ÷ 2 = 10.
-q: How many edges does a complete undirected graph with 6 nodes have?
-= 15
-tier: stretch
-x: n(n − 1) ÷ 2 = 6 × 5 ÷ 2.
 mc: A weighted graph of towns has the distance on each edge. What can it be used to find?
 * The shortest route between two towns
 - The alphabetical order of towns
 - How many towns there are
 - The largest town
+
+i: Edges in a complete graph :: A complete undirected graph with n nodes has n(n − 1) ÷ 2 edges: each node joins n − 1 others and each edge is counted twice. A complete directed graph has n(n − 1) edges.
+d: eq edges = n(n − 1) ÷ 2 | n :: number of nodes | n − 1 :: neighbours of each node | ÷ 2 :: each edge counted twice
+tier: stretch
+q: How many edges does a complete undirected graph with 6 nodes have?
+= 15
+tier: stretch
+x: n(n − 1) ÷ 2 = 6 × 5 ÷ 2.
 i: Storing graphs :: An adjacency matrix is a 2D grid: quick to check for an edge but wastes space if there are few edges. An adjacency list gives each node its neighbours: efficient for sparse graphs.
 d: vs Adjacency matrix | 2D grid | quick edge check | wastes space || Adjacency list | each node's neighbours | space-efficient | best for few edges
 mc: Which storage method is better for a graph with many nodes but few edges?
@@ -948,6 +958,9 @@ mc: An adjacency matrix is symmetric about its main diagonal. What does this sho
 - The graph is complete
 - The graph has a cycle
 tier: exam
+i: Counting edges from a matrix :: In an undirected graph's matrix every edge appears as two 1s, one each side of the main diagonal, so edges = number of 1s ÷ 2. In a directed graph each 1 is one edge.
+d: grid Graph ; Edges | Undirected ; number of 1s ÷ 2 | Directed ; number of 1s
+tier: stretch
 q: The matrix rows are A: 0 1 1, B: 1 0 0, C: 1 0 0 and the graph is undirected. How many edges does the graph have?
 = 2
 tier: stretch
@@ -1053,6 +1066,9 @@ q: A circular queue of 10 spaces has front 3 and rear 8. How many items does it 
 = 6
 tier: exam
 x: Slots 3 to 8 inclusive.
+i: Items in a circular queue :: With rear at the last item, items = rear − front + 1 if rear ≥ front. If rear < front it has wrapped: items = rear − front + 1 + size. Pointers can't tell full from empty.
+d: grid Case ; Items | rear ≥ front ; rear − front + 1 | rear < front ; rear − front + 1 + size
+tier: stretch
 q: A circular queue of 10 spaces has front 8 and rear 1 (pointing to the last item). How many items does it hold?
 = 4
 tier: stretch
@@ -1108,6 +1124,9 @@ tier: exam
 x: 40, 20, 30, 25.
 q: In a BST built by adding 40, 20, 60, 10, 30, 50, 70, 25 in that order, what is the right child of 20?
 = 30
+i: BST shape and efficiency :: A binary search tree's shape depends on the order items are added. Already-sorted data makes a line: one child per node, so a search takes O(n), like a linear search. Evenly spread data gives a balanced tree: O(log n).
+d: vs Added 10, 20, 30 | a line of right children | search O(n) || Added 20, 10, 30 | balanced tree | search O(log n)
+tier: stretch
 mc: A BST is built by adding 10, 20, 30, 40, 50 in order. What shape is it?
 * A line: each node only has a right child
 - Perfectly balanced
@@ -1216,6 +1235,9 @@ q: A table of size 7 uses key MOD 7 with linear probing. Keys 14, 21, 28 and 7 a
 = 3
 tier: exam
 x: All hash to 0, so they take slots 0, 1, 2, 3.
+i: Searching a full hash table :: With linear probing, a search for a missing key stops at the first empty slot. A full table has none, so the search must stop after checking every slot or it loops forever.
+d: flow Key not in table | Probe slot after slot | No empty slot to stop at | Stop after checking every slot
+tier: stretch
 mc: A hash table with linear probing is full. What happens when searching for a key that isn't there?
 * The search could loop forever unless it stops after checking every slot
 - The search returns instantly
@@ -1243,18 +1265,21 @@ mc: What is a disadvantage of chaining compared with linear probing?
 tier: exam
 i: Choosing hash tables :: A hash table gives an average lookup time of about O(1), however many items it holds. A good hash function spreads keys evenly, and a table that is too full gets more collisions, so it may be resized.
 d: vs Hash table | average O(1) | no order || Sorted array | O(log n) | items in order
-mc: What is a downside of a hash table compared with a binary search tree?
-* The items are not stored in order
-- Lookups are slower
-- It can't handle collisions
-- It uses a stack
-tier: stretch
 w: Explain why a good hash function should spread keys evenly.
 marks: 2
 + Fewer collisions {fewer collision* | less collision* | avoid collision*}
 + So lookups/inserts stay quick (close to one step) {quick* | fast* | efficient | one step | O(1) | few steps}
 model: An even spread means fewer collisions, so fewer slots are probed or chain items searched, keeping lookups and inserts quick.
 tier: exam
+i: Hash table limits :: A hash table stores items by hash value, not key order, so it cannot list them in sorted order. A binary search tree read in-order gives sorted output. Many collisions slow lookups towards O(n).
+d: vs Hash table | average O(1) lookup | no order || Binary search tree | O(log n) if balanced | in-order is sorted
+tier: stretch
+mc: What is a downside of a hash table compared with a binary search tree?
+* The items are not stored in order
+- Lookups are slower
+- It can't handle collisions
+- It uses a stack
+tier: stretch
 
 == 1.4.3 Boolean algebra
 >> Boolean logic, Karnaugh maps, laws, logic gates and truth tables, flip-flops and adders
@@ -1310,6 +1335,9 @@ i: NAND and NOR :: NAND is NOT AND: output 0 only when both inputs are 1. NOR is
 d: grid A ; B ; NAND ; NOR | 0 ; 0 ; 1 ; 1 | 0 ; 1 ; 1 ; 0 | 1 ; 0 ; 1 ; 0 | 1 ; 1 ; 0 ; 0
 q: What is the output of a NOR gate when both inputs are 0?
 = 1
+i: Building gates from NAND :: Join both NAND inputs for NOT: ¬(A ∧ A) = ¬A. A NAND followed by NOT gives AND. NAND of ¬A and ¬B gives A ∨ B (De Morgan). So NAND alone can build any gate.
+d: grid Build ; From NAND | NOT A ; NAND(A, A) | A AND B ; NAND(A, B), then NOT | A OR B ; NAND(¬A, ¬B)
+tier: stretch
 mc: A NAND gate has both its inputs joined together. It now behaves as a…
 * NOT gate
 - AND gate
@@ -1422,13 +1450,6 @@ mc: Simplify (A ∨ B) ∧ (A ∨ ¬B).
 - A ∨ B
 tier: exam
 x: Distribute: A ∨ (B ∧ ¬B) = A ∨ 0 = A.
-mc: Simplify A ∨ (¬A ∧ B).
-* A ∨ B
-- A
-- A ∧ B
-- B
-tier: stretch
-x: Distribute: (A ∨ ¬A) ∧ (A ∨ B) = 1 ∧ (A ∨ B) = A ∨ B. A common trap is to say it simplifies to A.
 mc: Simplify A ∧ (A ∨ B).
 * A
 - A ∨ B
@@ -1436,6 +1457,16 @@ mc: Simplify A ∧ (A ∨ B).
 - A ∧ B
 tier: exam
 x: Absorption: A ∧ (A ∨ B) ≡ A.
+i: Absorbing a negated term :: A ∨ (¬A ∧ B) ≡ A ∨ B, and A ∧ (¬A ∨ B) ≡ A ∧ B. Proof of the first: distribute to (A ∨ ¬A) ∧ (A ∨ B), and A ∨ ¬A = 1.
+d: grid Expression ; Simplifies to | A ∨ (¬A ∧ B) ; A ∨ B | A ∧ (¬A ∨ B) ; A ∧ B
+tier: stretch
+mc: Simplify A ∨ (¬A ∧ B).
+* A ∨ B
+- A
+- A ∧ B
+- B
+tier: stretch
+x: Distribute: (A ∨ ¬A) ∧ (A ∨ B) = 1 ∧ (A ∨ B) = A ∨ B. A common trap is to say it simplifies to A.
 i: Simplifying step by step :: Show each step with the law used. Example: ¬(¬A ∨ B) ∧ (A ∨ C): De Morgan gives (A ∧ ¬B) ∧ (A ∨ C); absorption/association then gives A ∧ ¬B ∧ (A ∨ C) = A ∧ ¬B.
 d: flow ¬(¬A ∨ B) ∧ (A ∨ C) | De Morgan :: A ∧ ¬B ∧ (A ∨ C) | Absorb A ∧ (A ∨ C) :: A | A ∧ ¬B
 mc: Simplify ¬(¬A ∨ B) ∧ (A ∨ C).
@@ -1640,6 +1671,9 @@ mc: What is a disadvantage of a ripple-carry adder?
 - It can't add negative numbers
 - It needs a different gate for every bit
 - It only adds 1-bit numbers
+tier: stretch
+i: Carry out of an adder :: A carry out of the most significant full adder means the sum needs one more bit than the adder has: unsigned overflow. In two's complement a carry out alone does not mean overflow; the result's sign must be wrong.
+d: vs Unsigned | carry out = 1 | overflow || Two's complement | carry out alone | not overflow
 tier: stretch
 q: A final carry out of the most significant full adder is 1 when adding two unsigned 8-bit numbers. What does it show?
 = overflow

@@ -11,6 +11,10 @@ mc: Why might a sample be used instead of a census?
 - A sample always gives the exact population value
 - A census is never accurate
 - Samples don't need to be random
+
+i: Finite and infinite populations :: A finite population can be listed and counted, however large, such as all the students in a school or the cod in an area of sea. An infinite population has no end, such as all possible tosses of a coin.
+d: vs Finite | can be counted | students in a school | cod in a sea area || Infinite | has no end | all possible coin tosses | no complete list
+tier: stretch
 mc: Which of these is an infinite population?
 * All possible tosses of a particular coin
 - All the students in one school
@@ -54,13 +58,6 @@ mc: A researcher doubles the sample size of a random survey. What is the most li
 - The sample becomes a census
 - The population changes
 tier: exam
-mc: A survey of 10,000 volunteers and a random sample of 200 are compared. Which is more likely to represent the population?
-* The random sample of 200, since the volunteers are self-selected
-- The 10,000 volunteers, since larger is always better
-- Neither can be used
-- They are equally reliable
-tier: stretch
-x: A large biased sample is still biased; randomness matters more than size.
 
 i: Sampling frame :: A sampling frame is a list of every member of the population from which a sample is chosen. If the frame is incomplete or out of date, the sample may be biased.
 d: flow Population | Sampling frame (list) | Sample
@@ -95,6 +92,10 @@ mc: What defines a simple random sample of size n?
 - The first n items on a list are taken
 - Items are chosen from each group in proportion
 x: "Every possible sample of size n is equally likely" is the definition used in the specification.
+
+i: Equal chance is not enough :: A simple random sample needs every possible sample of size n to be equally likely. Equal chance for each member is not enough: if some combinations cannot occur, as in systematic sampling, the sample is not simple random.
+d: vs Simple random | every possible sample equally likely | any combination can occur || Not enough | every member equally likely | some samples impossible
+tier: stretch
 mc: A list has 10 people numbered 1 to 10. A systematic sample of 2 takes person k and person k + 5 where k is chosen randomly from 1 to 5. Is this a simple random sample?
 * No, because some pairs, such as persons 1 and 2, cannot occur
 - Yes, because every person has the same chance of being chosen
@@ -122,13 +123,6 @@ q: A list of 500 is sampled systematically with interval 20 and random start 7. 
 = 47
 x: The selected numbers are 7, 27, 47, ...
 tier: exam
-mc: A systematic sample is taken from a list of households in which each street's houses are ordered corner house, middle, middle, corner house. The interval is 4. Why could this be biased?
-* The interval may match the pattern in the list, so only one kind of house is chosen
-- The start is not random
-- Systematic samples must be from a stratified list
-- The interval is always too large
-tier: stretch
-x: If the order of the list is periodic with a period that fits the interval, the same type of item is selected every time.
 
 
 i: Strengths and weaknesses of systematic sampling :: Systematic sampling is quick and spreads the sample evenly through the list. It needs a sampling frame, and can be biased if the list has a pattern that matches the interval.
@@ -138,6 +132,13 @@ mc: Which is a strength of systematic sampling?
 - Every possible sample is equally likely
 - It needs no sampling frame
 - It can never be biased
+mc: A systematic sample is taken from a list of households in which each street's houses are ordered corner house, middle, middle, corner house. The interval is 4. Why could this be biased?
+* The interval may match the pattern in the list, so only one kind of house is chosen
+- The start is not random
+- Systematic samples must be from a stratified list
+- The interval is always too large
+tier: stretch
+x: If the order of the list is periodic with a period that fits the interval, the same type of item is selected every time.
 
 i: Stratified sampling :: Use stratified sampling when the population splits into distinct groups (strata). Number from each stratum = (stratum size ÷ population size) × sample size; then select randomly within each stratum.
 d: eq number = (stratum / N) × n | stratum :: members in the group | N :: whole population | n :: total sample wanted
@@ -228,6 +229,14 @@ mc: Increasing the sample size (with the same method) will...
 - Stop different samples giving different results
 tier: stretch
 x: Asking more people through a biased method (e.g. self-selection) just gives a larger biased sample.
+mc: A survey of 10,000 volunteers and a random sample of 200 are compared. Which is more likely to represent the population?
+* The random sample of 200, since the volunteers are self-selected
+- The 10,000 volunteers, since larger is always better
+- Neither can be used
+- They are equally reliable
+tier: stretch
+x: A large biased sample is still biased; randomness matters more than size.
+
 i: Non-response :: Non-response occurs when selected people don't reply. If those who respond differ from those who don't, the results are biased even if the original sample was random. Follow-ups and incentives can reduce it.
 d: flow Random sample chosen | Some do not respond | Respondents may differ | Results biased
 mc: A random sample of 500 customers is sent a questionnaire and 60 reply. Why might the results be unreliable even though the sample was random?
@@ -356,6 +365,9 @@ mc: Two box plots show the times of two classes. Class A's box is much narrower 
 - Class A has no outliers
 tier: exam
 x: Box width is the IQR, which measures spread. Equal medians mean equal centres.
+
+i: What a box plot shows :: A box plot shows only the five-number summary and any outliers. The individual values, the mean and the number of items cannot be read from it, so it is used to compare medians and spreads.
+d: vs Can show | minimum, Q₁, median, Q₃, maximum | box = middle 50% | outliers as crosses || Cannot show | individual data values | the mean | the number of items
 mc: A box plot can't show...
 * The mean and the number of items
 - The median
@@ -426,6 +438,10 @@ tol: 0.5%
 calc
 x: (18 + 20) ÷ 68 = 0.559.
 tier: exam
+
+i: Part of a histogram bar :: To estimate the frequency in part of a class, assume the data are spread evenly across it: frequency ≈ width of the part × frequency density. Only the class total is known, not where values lie within it.
+d: eq frequency ≈ width of part × f.d. | width of part :: e.g. 15 to 18 is 3 | f.d. :: of the whole class, e.g. 4.0 | result :: 3 × 4.0 = 12
+tier: stretch
 q: A histogram has bars: 0–10 with f.d. 1.2, 10–15 with f.d. 3.6, 15–20 with f.d. 4.0, and 20–40 with f.d. 0.9. Assuming the data are spread evenly within each class, estimate how many items lie between 15 and 18.
 = 12
 x: 3 × 4.0 = 12 (width × frequency density).
@@ -448,18 +464,22 @@ tol: 0.5%
 calc
 x: n/2 = 40 lies between 20 (17) and 30 (41): 20 + (40 − 17)/(41 − 17) × 10 = 29.58.
 tier: exam
-q: Cumulative frequency table, with the upper class boundary and cumulative frequency: 10 → 5, 20 → 17, 30 → 41, 40 → 70, 50 → 80 (from 0). Estimate the interquartile range by linear interpolation (3 s.f.).
-= 15.3
-tol: 1%
-calc
-x: Q₁ at 20: 20 + (20−17)/24 × 10 = 21.25. Q₃ at 60: 30 + (60−41)/29 × 10 = 36.55. IQR = 15.3.
-tier: stretch
 mc: Why are cumulative frequencies plotted against upper class boundaries?
 * Because the cumulative frequency is only complete once the whole class has been counted
 - Because the lower boundary is always zero
 - Because midpoints can't be used for continuous data
 - Because the graph must be a straight line
 tier: exam
+
+i: Linear interpolation :: To estimate the value x at cumulative frequency F between (x₁, F₁) and (x₂, F₂): x = x₁ + (F − F₁)/(F₂ − F₁) × (x₂ − x₁). It assumes the data are spread evenly within the class.
+d: eq x = x₁ + (F − F₁)/(F₂ − F₁) × (x₂ − x₁) | F :: target cumulative frequency, e.g. n/4 | (x₁, F₁) :: point just below | (x₂, F₂) :: point just above
+q: Cumulative frequency table, with the upper class boundary and cumulative frequency: 10 → 5, 20 → 17, 30 → 41, 40 → 70, 50 → 80 (from 0). Estimate the interquartile range by linear interpolation (3 s.f.).
+= 15.3
+tol: 1%
+calc
+x: Q₁ at 20: 20 + (20−17)/24 × 10 = 21.25. Q₃ at 60: 30 + (60−41)/29 × 10 = 36.55. IQR = 15.3.
+tier: stretch
+
 i: Grouped data: modal class, mean and median :: For grouped data find the modal class (highest frequency density if widths differ), estimate the mean using midpoints, and estimate the median by linear interpolation within the median class.
 d: grid Class ; Freq ; Midpoint | 0–10 ; 5 ; 5 | 10–20 ; 12 ; 15 | 20–30 ; 24 ; 25 | 30–40 ; 29 ; 35 | 40–50 ; 10 ; 45
 q: Classes 0–10, 10–20, 20–30, 30–40, 40–50 have frequencies 5, 12, 24, 29, 10. Estimate the mean (3 s.f.).
@@ -513,6 +533,10 @@ mc: A histogram has two clear peaks. The distribution is described as...
 - Unimodal
 - Skewed
 - Uniform
+
+i: Skewness in descriptions :: Describe shape as symmetrical, unimodal, bimodal or skewed (positively or negatively). Measures of skewness are not required: only qualitative descriptions are needed.
+d: list Symmetrical | Unimodal or bimodal | Positively skewed: tail to the right | Negatively skewed: tail to the left | No skewness calculations
+tier: stretch
 mc: Which is not required of A Level students on skewness?
 * Calculating a numerical measure of skewness
 - Describing a distribution as positively skewed
@@ -687,6 +711,10 @@ mc: In the examination, what is assumed about the large data set?
 - Every question will use it
 - Learners must memorise every value
 x: Selected data or summary statistics may be provided, and only some questions in Pure and Statistics (02) use it.
+
+i: Large data set activities :: The four suggested activities are: exploratory data analysis (diagrams, calculations, investigating correlation), modelling (estimating probabilities), repeated sampling (variability and sample size), and hypothesis testing with the large data set as the population.
+d: list Exploratory data analysis | Modelling: estimate probabilities | Repeated sampling | Hypothesis testing | Not memorising values
+tier: stretch
 mc: Which is NOT one of the suggested activities for working with the large data set?
 * Memorising the individual data values
 - Exploratory data analysis with diagrams and calculations
@@ -1131,6 +1159,10 @@ mc: The probability of "at least one 6 in four throws" is calculated as 4 × 1/6
 - The probability of a 6 is not 1/6
 tier: exam
 x: Adding probabilities is valid only for mutually exclusive events. The correct answer is 1 − (5/6)⁴ = 0.518.
+
+i: Independence and complements :: If A and B are independent, so are A and B′, A′ and B, and A′ and B′. So P(A′ ∩ B′) = P(A′)P(B′), and for independent A, B, C, P(none occur) = P(A′)P(B′)P(C′).
+d: eq P(A′ ∩ B′) = P(A′) × P(B′) | A, B independent :: so A′, B′ are too | P(A′) :: 1 − P(A) | P(B′) :: 1 − P(B)
+tier: stretch
 mc: A and B are independent with P(A) = 0.4 and P(B) = 0.5. What is P(A′ ∩ B′)?
 * 0.3
 - 0.1
@@ -1460,10 +1492,6 @@ tol: 0.5%
 calc
 x: np = 4 gives n = 20; P(X = 4) = ²⁰C₄ × 0.2⁴ × 0.8¹⁶ = 0.2182.
 tier: stretch
-q: A coin is tossed n times. Find the least n for which the probability of at least one head exceeds 0.999.
-= 10
-x: 1 − 0.5ⁿ > 0.999 → 0.5ⁿ < 0.001. 0.5⁹ = 0.00195 and 0.5¹⁰ = 0.00098.
-tier: stretch
 
 i: Finding n for a probability :: To find the smallest n with P(X ≥ 1) > a, use P(X ≥ 1) = 1 − (1 − p)ⁿ. Solve 1 − (1 − p)ⁿ > a by trial with a calculator, or logs.
 d: flow 1 − (1 − p)ⁿ > a | (1 − p)ⁿ < 1 − a | Try values of n | Smallest n that works
@@ -1475,6 +1503,10 @@ q: Each trial has success probability 0.1. Find the smallest n so that P(at leas
 = 29
 x: 0.9ⁿ < 0.05. n = 28 gives 0.0523; n = 29 gives 0.0471.
 tier: stretch
+q: A coin is tossed n times. Find the least n for which the probability of at least one head exceeds 0.999.
+= 10
+x: 1 − 0.5ⁿ > 0.999 → 0.5ⁿ < 0.001. 0.5⁹ = 0.00195 and 0.5¹⁰ = 0.00098.
+tier: stretch
 
 i: The binomial as a model for data :: The binomial distribution models the number of successes in a fixed number of trials. In context, check each condition, and critique the model: independence or constant p may fail, and consider how more realistic assumptions would change results.
 d: list Fixed n | Two outcomes | Constant p | Independent trials | Compare with data
@@ -1484,6 +1516,10 @@ w: Defective items from a machine come in runs when it overheats. Explain why a 
 marks: 2
 tier: exam
 model: The defects come in runs when the machine overheats, so whether an item is defective depends on the previous ones (not independent), and the probability of a defect changes with the machine's temperature (not constant).
+
+i: Binomial shape and the Normal :: A binomial B(n, p) whose distribution is symmetrical and bell-shaped can be modelled by a Normal distribution. You only need to recognise this from the shape: B(10, 0.5) suits it, but a skewed B(5, 0.1) does not.
+d: vs Bell-shaped | B(10, 0.5) | symmetrical | Normal model suits || Skewed | B(5, 0.1) | most probability at 0 and 1 | Normal model poor
+tier: stretch
 mc: Why is the Normal distribution sometimes a good approximation to a binomial distribution B(n, p)?
 * When n is large and p is not near 0 or 1, the shape is symmetrical and bell-shaped
 - When p is very small
@@ -1612,6 +1648,10 @@ mc: X ~ N(μ, σ²). What is P(X ≤ 10) − P(X < 10)?
 - 1
 x: For a continuous random variable, single points have zero probability.
 tier: exam
+
+i: Probability density :: The height of a probability density curve is not a probability: probability is area. For N(μ, σ²) the greatest height, at x = μ, is 1/(σ√(2π)) ≈ 0.399/σ, which exceeds 1 when σ is small.
+d: eq height at μ = 1/(σ√(2π)) ≈ 0.399/σ | height :: a density, not a probability | area :: gives probability | σ small :: height can exceed 1
+tier: stretch
 mc: The height of a Normal curve at x = μ is about 0.4/σ. What does this height represent?
 * A probability density, not a probability
 - P(X = μ)
@@ -1965,6 +2005,16 @@ x: A sample can't prove anything about a population, so conclusions are non-asse
 
 i: Interpreting the significance level :: The significance level is the probability of incorrectly rejecting H₀ (when it is true). For a binomial test, the probability of the critical region is at most the intended level, usually a bit less.
 d: vs Significance level | intended maximum | e.g. 5% || Actual probability | of the critical region | ≤ the level
+mc: At the 5% level a binomial test has a critical region with probability 0.0480 under H₀. Compared with the intended significance level, the probability of the critical region is…
+* no more than 5%, as it cannot exceed it
+- more than 5%, as the region is too large
+- exactly 5%, always
+- 95%
+tier: exam
+
+i: Stating the significance level :: If asked for the probability of incorrectly rejecting H₀ in a binomial test, either the intended significance level (e.g. 5%) or the actual probability of the critical region (e.g. 0.0480) is acceptable.
+d: vs Intended level | e.g. 5% | the target || Actual probability | e.g. 0.0480 | P(critical region) | either is accepted
+tier: stretch
 mc: At the 5% level, a binomial critical region has probability 0.0480. Which can be given as the probability of incorrectly rejecting H₀?
 * Either 5% or 0.0480 is acceptable
 - Only 5%
@@ -2085,6 +2135,10 @@ mc: Why isn't the critical region for X ~ B(20, 0.3), H₁: p > 0.3, chosen as X
 - The region must have exactly probability 0.05
 tier: exam
 x: The critical region's probability must not exceed the significance level. It's rarely exactly equal for a discrete variable.
+
+i: Why the actual level is below α :: X is discrete, so cumulative probabilities jump in steps and rarely equal α exactly. The critical region is the largest one whose probability does not exceed α, so its probability is usually a little below α.
+d: flow X is discrete | Probabilities jump in steps | Cannot equal α exactly | Take the largest region with probability ≤ α
+tier: stretch
 w: Explain why a critical region for a binomial test usually has probability less than the significance level.
 + X is discrete / takes only whole values {discrete | whole | integer*}
 + So the region's probability can't match exactly; choose the largest region not exceeding it {exactly | not exceed* | less than | cannot equal | can't be exactly}
@@ -2107,12 +2161,6 @@ q: X ~ B(30, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. The low
 = 21
 x: By symmetry of B(30, 0.5), P(X ≥ 21) = P(X ≤ 9) = 0.0214, so c = 21.
 tier: exam
-q: X ~ B(30, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. The critical region is X ≤ 9 or X ≥ 21, and each tail has probability 0.0214. Find the probability of incorrectly rejecting H₀ when it is true (3 s.f.).
-= 0.0428
-tol: 0.5%
-calc
-x: 0.0214 + 0.0214 = 0.0428 (less than the 5% intended).
-tier: stretch
 q: X ~ B(12, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 10% level. What is the largest value in the lower critical region? (Given P(X ≤ 2) = 0.0193, P(X ≤ 3) = 0.0730.)
 = 2
 x: Each tail must be at most 0.05: P(X ≤ 2) = 0.0193 ≤ 0.05, P(X ≤ 3) = 0.0730 > 0.05.
@@ -2131,6 +2179,16 @@ marks: 3
 + Sufficient evidence to suggest the probability of success isn't 0.5 (has changed) {sufficient evidence | enough evidence | evidence | different | changed | not 0.5}
 tier: exam
 model: H₀: p = 0.5, H₁: p ≠ 0.5. This is two-tailed, so compare with 0.025. P(X ≤ 4) = 0.0059 < 0.025, so reject H₀. There is sufficient evidence to suggest that p is not 0.5.
+
+i: Actual significance level, two tails :: For a two-tailed test, add the probabilities of both critical regions to find the probability of incorrectly rejecting H₀. For a symmetrical distribution this is twice one tail, and at most the intended level α.
+d: eq level = P(lower) + P(upper) | P(X ≤ 9) :: 0.0214 | P(X ≥ 21) :: 0.0214 | total :: 0.0428 ≤ 0.05
+tier: stretch
+q: X ~ B(30, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. The critical region is X ≤ 9 or X ≥ 21, and each tail has probability 0.0214. Find the probability of incorrectly rejecting H₀ when it is true (3 s.f.).
+= 0.0428
+tol: 0.5%
+calc
+x: 0.0214 + 0.0214 = 0.0428 (less than the 5% intended).
+tier: stretch
 q: X ~ B(20, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5 at the 1% level. Using P(X ≤ 3) = 0.0013 and P(X ≤ 4) = 0.0059, what is the largest value in the lower critical region?
 = 3
 x: Each tail must be at most 0.005: 0.0013 ≤ 0.005 but 0.0059 > 0.005.
@@ -2236,12 +2294,6 @@ mc: In a test of H₀: μ = μ₀ using a sample of size n, why is σ/√n used 
 - Because the sample is non-random
 - To make z smaller
 x: X̄ ~ N(μ₀, σ²/n) under H₀, so standardise with its standard deviation σ/√n.
-q: H₀: μ = 50, σ = 5, n = 10 and H₁: μ > 50, at 5%. Find the least sample mean that lies in the critical region (3 s.f.).
-= 52.6
-tol: 0.2%
-calc
-x: 50 + 1.645 × 5/√10 = 50 + 2.60 = 52.6.
-tier: stretch
 
 i: Two-tailed test for a mean :: For H₁: μ ≠ μ₀, compare the p-value of one tail with α/2 (or double it and compare with α); equivalently compare |z| with the two-tailed critical value, e.g. 1.96 at 5%.
 d: vs One-tailed 5% | critical z = 1.645 | p-value vs 0.05 || Two-tailed 5% | critical z = ±1.96 | one tail vs 0.025
@@ -2285,12 +2337,6 @@ tol: 0.2%
 calc
 x: X̄ ~ N(50, 1); the critical value is 50 + 1.645 × 1 = 51.645, so the critical region is x̄ ≥ 51.6.
 tier: exam
-q: H₀: μ = 120 with σ = 15 and n = 36. Find the upper end of the acceptance region for a two-tailed test at 5% (3 s.f.).
-= 125
-tol: 0.2%
-calc
-x: 120 + 1.96 × 15/6 = 124.9. The acceptance region is 115.1 ≤ x̄ ≤ 124.9; a sample mean of 125 is just in the critical region.
-tier: stretch
 mc: The critical region for a sample mean in a one-tailed test at 5% for H₁: μ < μ₀ is...
 * x̄ < μ₀ − 1.645σ/√n
 - x̄ < μ₀ + 1.645σ/√n
@@ -2298,6 +2344,21 @@ mc: The critical region for a sample mean in a one-tailed test at 5% for H₁: �
 - x̄ < μ₀ − 1.645σ
 tier: exam
 x: The lower tail uses a negative z. The standard deviation of X̄ is σ/√n, not σ.
+
+i: Critical region for a sample mean :: With σ known, reject H₀: μ = μ₀ if x̄ ≥ μ₀ + zσ/√n (H₁: μ > μ₀) or x̄ ≤ μ₀ − zσ/√n (H₁: μ < μ₀). At 5%, z = 1.645 one-tailed; two-tailed use ±1.96.
+d: eq x̄ critical = μ₀ ± zσ/√n | z :: 1.645 one-tailed 5%, 1.96 two-tailed 5% | μ₀ :: mean under H₀ | σ/√n :: s.d. of X̄
+q: H₀: μ = 120 with σ = 15 and n = 36. Find the upper end of the acceptance region for a two-tailed test at 5% (3 s.f.).
+= 125
+tol: 0.2%
+calc
+x: 120 + 1.96 × 15/6 = 124.9. The acceptance region is 115.1 ≤ x̄ ≤ 124.9; a sample mean of 125 is just in the critical region.
+tier: stretch
+q: H₀: μ = 50, σ = 5, n = 10 and H₁: μ > 50, at 5%. Find the least sample mean that lies in the critical region (3 s.f.).
+= 52.6
+tol: 0.2%
+calc
+x: 50 + 1.645 × 5/√10 = 50 + 2.60 = 52.6.
+tier: stretch
 
 
 i: Unknown population variance :: When the population variance σ² is unknown but the sample is large, the sample standard deviation s is used as an estimate of σ in the test.
@@ -2334,6 +2395,10 @@ marks: 3
 + Sufficient evidence to suggest the mean mass is less than 100 g {sufficient evidence | enough evidence | evidence | less than 100 | lower}
 tier: exam
 model: H₀: μ = 100, H₁: μ < 100, where μ is the population mean mass. z = (98.8 − 100)/(4/6) = −1.8 < −1.645, so reject H₀. There is sufficient evidence to suggest that the mean mass of the bars is less than 100 g.
+
+i: Testing against the large data set :: When testing with the large data set, treat it as the population, so its known mean is the population value μ₀. Take your own random sample and test whether its mean is consistent with μ₀.
+d: flow LDS is the population | Known mean μ₀ from the LDS | Take your own random sample | Test the sample against μ₀
+tier: stretch
 mc: A student uses the large data set as the population to test a hypothesis, taking a random sample from it. What does the LDS provide?
 * The known population against which the hypothesis based on their sample is tested
 - A sample of unknown bias
@@ -2353,12 +2418,6 @@ mc: What does a correlation coefficient of −0.95 suggest?
 - A weak negative linear relationship
 - A strong positive linear relationship
 - No relationship at all
-mc: A scatter diagram shows a perfect U-shape and r = 0.02. What can be concluded?
-* There is no linear correlation, but there may be another (non-linear) association
-- No association at all
-- Strong positive correlation
-- A causal relationship
-tier: stretch
 mc: Values of r lie between...
 * −1 and 1
 - 0 and 1
@@ -2372,6 +2431,16 @@ mc: Which feature is true of a rank correlation coefficient?
 - It is the same as the mean
 tier: exam
 x: Ranks measure order only, so it can pick up a monotonic non-linear relationship.
+
+i: What each coefficient measures :: The pmcc r is ±1 only when the points lie exactly on a straight line. Spearman's coefficient is ±1 for any perfectly monotonic relationship, linear or not. A coefficient near 0 shows no such trend, not no association.
+d: vs pmcc r | ±1 only if exactly linear | measures linear correlation || Spearman's | ±1 if perfectly monotonic | uses ranks
+tier: stretch
+mc: A scatter diagram shows a perfect U-shape and r = 0.02. What can be concluded?
+* There is no linear correlation, but there may be another (non-linear) association
+- No association at all
+- Strong positive correlation
+- A causal relationship
+tier: stretch
 mc: A set of 12 data points follows a clear curve that always rises. The pmcc is 0.88 and the rank coefficient is 1. Why is the rank coefficient higher?
 * The relationship is perfectly increasing in order, but not linear
 - The data are discrete
@@ -2439,6 +2508,10 @@ mc: A sample of 8 has r = 0.55 with 5% one-tailed critical value 0.6215. Which c
 - H₀ is proved
 tier: exam
 x: Non-rejection means insufficient evidence, not that H₀ is true.
+
+i: Critical values and sample size :: The critical value of r depends on n and falls as n increases. With a larger sample a smaller sample coefficient is enough for significant evidence, while a small sample needs r closer to ±1.
+d: grid n ; 5% one-tailed critical r | 8 ; 0.6215 | 10 ; 0.5494 | 12 ; 0.4973 | 20 ; 0.3783
+tier: stretch
 mc: Why is a given sample correlation of 0.4 more convincing with n = 100 than with n = 10?
 * The critical value falls as the sample size rises, so 0.4 is more significant
 - The correlation is larger when n is large

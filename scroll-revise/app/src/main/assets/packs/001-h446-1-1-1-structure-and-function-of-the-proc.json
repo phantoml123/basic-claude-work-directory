@@ -206,6 +206,14 @@
    "id": "e68226c076"
   },
   {
+   "type": "info",
+   "text": "In a fixed-length instruction the operand bits hold the address. A 12-bit operand reaches 2¹² = 4096 locations. Using more bits for the opcode leaves fewer for the operand, so less memory can be addressed directly.",
+   "title": "Operand width limits memory",
+   "image": "images/t/f6de87389c19.gif",
+   "tier": "stretch",
+   "id": "131d11087b"
+  },
+  {
    "type": "question",
    "question": "An instruction is 16 bits: a 4-bit opcode and a 12-bit operand used as an address. How many memory locations can it address directly?",
    "answer": [
@@ -387,6 +395,14 @@
    "tier": "exam",
    "explanation": "2²⁴ = 16 777 216 bytes. Dividing by 2²⁰ gives 2⁴ = 16 MiB.",
    "id": "fc8c6fef18"
+  },
+  {
+   "type": "info",
+   "text": "Write the memory size as 2ⁿ bytes: n is the number of address lines needed. 1 KiB = 2¹⁰ bytes, 1 MiB = 2²⁰ bytes, 1 GiB = 2³⁰ bytes. So 64 MiB = 2²⁶ bytes needs 26 lines.",
+   "title": "Memory size to address lines",
+   "image": "images/t/912663e84c64.gif",
+   "tier": "stretch",
+   "id": "a8e582004e"
   },
   {
    "type": "question",
@@ -1525,6 +1541,14 @@
    "id": "691792050c"
   },
   {
+   "type": "info",
+   "text": "With k stages of one cycle each and no hazards, n instructions take k + (n − 1) cycles: the first needs k cycles, then one more instruction finishes every cycle. Without pipelining they would take k × n cycles.",
+   "title": "Pipeline cycle count",
+   "image": "images/t/e58b06952e78.gif",
+   "tier": "stretch",
+   "id": "e587bfad29"
+  },
+  {
    "type": "question",
    "question": "A 3-stage pipeline has no hazards. How many cycles does it need for 100 instructions?",
    "answer": [
@@ -1619,6 +1643,14 @@
    ],
    "answer": "The instructions already fetched are discarded and the pipeline refills from the correct address",
    "id": "e207ca985f"
+  },
+  {
+   "type": "info",
+   "text": "A longer pipeline holds more partly completed instructions at once. After a wrong branch prediction all of them are discarded and more cycles are needed to refill it, so the penalty grows with pipeline length.",
+   "title": "Pipeline length and branch penalty",
+   "image": "images/t/a540a732005b.gif",
+   "tier": "stretch",
+   "id": "8025f355f6"
   },
   {
    "type": "written",
@@ -1725,6 +1757,14 @@
    "answer": "Instructions are stored in the same memory as data",
    "tier": "exam",
    "id": "7c84eb0d87"
+  },
+  {
+   "type": "info",
+   "text": "In Von Neumann machines instructions and data share one writable memory. A faulty or malicious program can overwrite instructions, or data can be run as code. Harvard's separate instruction memory avoids this.",
+   "title": "Shared memory risk",
+   "image": "images/t/54f0188b5b9f.gif",
+   "tier": "stretch",
+   "id": "37c716e817"
   },
   {
    "type": "question",

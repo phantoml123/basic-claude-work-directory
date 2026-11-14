@@ -50,6 +50,9 @@ q: What is a 22 nF capacitor in picofarads (in pF)?
 = 22000
 = 2.2e4
 x: 1 nF = 1000 pF.
+i: The farad in base units :: Since C = Q/V, with Q = It and V = J C⁻¹ = kg m² s⁻³ A⁻¹, one farad is 1 F = 1 C V⁻¹ = A² s⁴ kg⁻¹ m⁻². Derive unit equivalences from the defining equations.
+d: flow F = C / V | C = A s | V = kg m² s⁻³ A⁻¹ | F = A² s⁴ kg⁻¹ m⁻²
+tier: stretch
 mc: Which is the farad in SI base units?
 tier: stretch
 * A² s⁴ kg⁻¹ m⁻²
@@ -118,6 +121,9 @@ marks: 3
 + C = Q/V = C₁ + C₂ {q/v | c = q/v | divide*}
 model: Each capacitor has the same p.d. V. The total charge Q = Q₁ + Q₂ = C₁V + C₂V = (C₁ + C₂)V. So C = Q/V = C₁ + C₂.
 tier: exam
+i: Parallel capacitors and plate area :: Connecting capacitors in parallel joins their plates, so it acts as one capacitor with the plate areas added. At fixed plate separation C ∝ A, so the total capacitance is larger.
+d: flow Plates joined together | Total plate area adds | C ∝ A at fixed d | C = C₁ + C₂
+tier: stretch
 mc: Why does connecting capacitors in parallel increase the total capacitance?
 tier: stretch
 * It is equivalent to one capacitor with a larger total plate area
@@ -322,6 +328,9 @@ tier: exam
 tol: 2%
 calc
 x: C = 2W/V² = 2 × 200 ÷ (5000)² = 1.6 × 10⁻⁵ F = 16 μF.
+i: Back-up time at constant current :: A capacitor supplying a steady current I loses charge ΔQ = CΔV = It, so its p.d. falls by ΔV in time t = CΔV/I. This holds only while the load draws a constant current.
+d: eq t = CΔV / I | t :: back-up time (s) | C :: capacitance (F) | ΔV :: fall in p.d. (V) | I :: constant current (A)
+tier: stretch
 q: A memory chip's back-up capacitor is 0.50 F. The chip draws a steady 2.0 μA and needs the p.d. to stay above 3.0 V. How long can the capacitor keep it alive from 5.0 V (in s, 2 s.f.)?
 tier: stretch
 = 5.0e5
@@ -550,6 +559,16 @@ tier: exam
 tol: 1%
 calc
 x: Step 1: ΔQ = −100/2.0 × 0.5 = −25 μC, so Q = 75. Step 2: ΔQ = −75/2.0 × 0.5 = −18.75, so Q = 56.25 μC.
+mc: In a spreadsheet model with Q, CR and Δt in cells, which formula gives the next charge?
+tier: exam
+* Q − (Q ÷ CR) × Δt
+- Q − (CR ÷ Q) × Δt
+- Q × CR × Δt
+- Q + (Q ÷ CR) × Δt
+
+i: Error in the step model :: Each step uses the rate at the start of the interval, the largest in it for a decay. The model overestimates the fall, so the calculated Q is below the true value. Smaller Δt reduces the error.
+d: flow Rate taken at start of step | Rate is the largest in the step | Fall overestimated | Calculated Q too low
+tier: stretch
 mc: In the step-by-step model, the calculated charge is lower than the true value. This is because…
 tier: stretch
 * The rate at the start of each step is the greatest, so the fall is overestimated
@@ -557,12 +576,6 @@ tier: stretch
 - The model ignores the resistor
 - The charge cannot fall below zero
 x: Q falls fastest at the start of each interval, but the model applies that rate to the whole interval. A smaller Δt reduces the error.
-mc: In a spreadsheet model with Q, CR and Δt in cells, which formula gives the next charge?
-tier: exam
-* Q − (Q ÷ CR) × Δt
-- Q − (CR ÷ Q) × Δt
-- Q × CR × Δt
-- Q + (Q ÷ CR) × Δt
 
 
 i: ln graphs :: Taking logs: ln V = ln V₀ − t/CR. A graph of ln V against t is a straight line with gradient −1/CR, which gives the time constant.
@@ -596,18 +609,22 @@ tier: exam
 tol: 1%
 calc
 x: ln V₀ = 2.48, so V₀ = e^2.48 = 11.9 V.
-q: A graph of lg V (log to base 10) against t has gradient −0.0217 s⁻¹. What is CR (in s, 3 s.f.)?
-tier: stretch
-= 20.0
-tol: 1%
-calc
-x: lg V = lg V₀ − (lg e)t/CR, so the gradient is −0.434/CR. CR = 0.434/0.0217 = 20.0 s.
 w: Give two advantages of plotting ln V against t rather than V against t to find the time constant.
 tier: exam
 marks: 2
 + A straight line is easier to draw and judge than a curve {straight line | linear | easier to draw}
 + The gradient (−1/CR) can be found from the line directly / checks for exponential decay {gradient | −1/cr | test | confirms* | exponential}
 model: The ln graph is a straight line, which is easier to draw as a best-fit line than a curve and shows whether the decay is exponential. The time constant comes directly from the gradient, −1/CR.
+
+i: Graphs of lg V against t :: Taking logs to base 10 (lg) of V = V₀e^(−t/CR) gives lg V = lg V₀ − (lg e)t/CR, with lg e = 0.434. The lg V–t graph is straight with gradient −0.434/CR, so CR = −0.434/gradient.
+d: eq lg V = lg V₀ − 0.434 t / CR | lg V :: log₁₀ of p.d. | gradient :: −0.434/CR | CR :: −0.434 ÷ gradient
+tier: stretch
+q: A graph of lg V (log to base 10) against t has gradient −0.0217 s⁻¹. What is CR (in s, 3 s.f.)?
+tier: stretch
+= 20.0
+tol: 1%
+calc
+x: lg V = lg V₀ − (lg e)t/CR, so the gradient is −0.434/CR. CR = 0.434/0.0217 = 20.0 s.
 
 i: Meters and data-loggers :: To investigate charging and discharging, use a capacitor, resistor and switch, with a voltmeter across the capacitor and an ammeter in series. Meters need a stopwatch; a data-logger samples rapidly and plots V or I against t.
 d: flow Switch closed | Voltmeter, ammeter or sensor | Readings against t | Graph of V or I
@@ -910,6 +927,9 @@ tier: exam
 + They produce an electric field opposing the field of the plates {opposing | opposite | oppos*}
 + So for the same charge the p.d. falls, and C = Q/V increases {p.d. fall* | lower p.d. | smaller p.d. | c = q/v | increase*}
 model: The polar molecules of the dielectric align with the field. They produce a field that opposes the plates' field, so for the same charge on the plates the p.d. falls. Since C = Q/V, the capacitance rises.
+i: Isolated or connected capacitor :: If a capacitor is disconnected from its supply, its charge Q stays constant. If it stays connected, its p.d. V stays constant. When C changes, V = Q/C or Q = CV then changes, and W = ½Q²/C.
+d: vs Isolated | Q constant | V = Q/C changes || Connected | V constant | Q = CV changes
+tier: stretch
 q: A charged capacitor with a 100 V p.d. is isolated from the supply. A dielectric of relative permittivity 4.0 is slid fully between its plates. What is the new p.d. (in V)?
 tier: stretch
 = 25
@@ -978,6 +998,9 @@ tier: exam
 tol: 3%
 calc
 x: t = 0.050 ÷ 2.0 × 10⁷ = 2.5 × 10⁻⁹ s. a = eE/m = 1.76 × 10¹⁵ m s⁻². y = ½at² = 5.5 × 10⁻³ m = 5.5 mm.
+i: Exit angle from a field :: Across the field a charge gains speed v_y = at, with a = EQ/m and t = x/v. The speed along the plates stays v, so the exit angle from the original direction is tan θ = v_y/v.
+d: eq tan θ = v_y / v = EQx / mv² | v_y :: speed across the field | v :: speed along plates | x :: plate length
+tier: stretch
 q: An electron enters at 2.0 × 10⁷ m s⁻¹ midway between plates, 5.0 cm long, with a field of 1.0 × 10⁴ V m⁻¹. What angle does its exit velocity make with the original direction (in degrees, 3 s.f.)? e = 1.60 × 10⁻¹⁹ C, mₑ = 9.11 × 10⁻³¹ kg
 tier: stretch
 = 12.4
@@ -1377,6 +1400,9 @@ tier: exam
 - In the same direction
 - Zero
 - Larger
+i: Moving charge at any angle :: A charge moving at speed v at angle θ to a uniform field B feels F = BQv sin θ, from the component of v perpendicular to B. Moving parallel to the field (θ = 0), the force is zero.
+d: eq F = BQv sin θ | θ :: angle between v and B | Q :: charge (C) | v :: speed (m s⁻¹)
+tier: stretch
 mc: A charged particle moves parallel to a uniform magnetic field. The magnetic force on it is…
 tier: stretch
 * Zero
@@ -1463,6 +1489,9 @@ tier: exam
 - Be deflected by the electric field only
 - Be stopped
 x: EQ = BQv gives v = E/B, independent of charge and mass.
+i: Wrong speed in a selector :: A particle with v > E/B has BQv > EQ, so the magnetic force wins and it is deflected in the direction of the magnetic force. If v < E/B, the electric force is larger and wins.
+d: vs v > E/B | BQv > EQ | magnetic force wins || v < E/B | BQv < EQ | electric force wins
+tier: stretch
 mc: In a velocity selector, a particle faster than E/B is deflected…
 tier: stretch
 * In the direction of the magnetic force
@@ -1775,6 +1804,9 @@ model: The changing flux induces eddy currents in the core, which cause heating.
 
 i: Load and the primary current :: When a load draws current from the secondary, the secondary current's flux opposes the core flux (Lenz). The back e.m.f. in the primary falls and so the primary current rises to supply the extra power.
 d: flow Load connected | Secondary current flows | Opposes core flux | Primary current increases
+i: Transformer on no load :: With an open-circuit secondary, the changing core flux still induces a back e.m.f. in the primary, almost equal to the supply p.d. So only a small magnetising current flows in the primary.
+d: flow Secondary open circuit | Changing flux induces back e.m.f. | Back e.m.f. ≈ supply p.d. | Small primary current
+tier: stretch
 mc: A transformer has an open-circuit secondary. The primary current is small because…
 tier: stretch
 * The back e.m.f. induced in the primary almost equals the supply p.d.

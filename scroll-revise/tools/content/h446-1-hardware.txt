@@ -81,6 +81,10 @@ q: An instruction is 16 bits: a 4-bit opcode and a 12-bit operand. How many diff
 = 2^4
 tier: exam
 x: 4 bits give 2⁴ = 16 different patterns.
+
+i: Operand width limits memory :: In a fixed-length instruction the operand bits hold the address. A 12-bit operand reaches 2¹² = 4096 locations. Using more bits for the opcode leaves fewer for the operand, so less memory can be addressed directly.
+d: eq locations = 2ⁿ | n :: bits in the operand | locations :: directly addressable
+tier: stretch
 q: An instruction is 16 bits: a 4-bit opcode and a 12-bit operand used as an address. How many memory locations can it address directly?
 = 4096
 = 2^12
@@ -150,6 +154,10 @@ q: A CPU has a 24-line address bus and one byte per location. What is the maximu
 = 16
 tier: exam
 x: 2²⁴ = 16 777 216 bytes. Dividing by 2²⁰ gives 2⁴ = 16 MiB.
+
+i: Memory size to address lines :: Write the memory size as 2ⁿ bytes: n is the number of address lines needed. 1 KiB = 2¹⁰ bytes, 1 MiB = 2²⁰ bytes, 1 GiB = 2³⁰ bytes. So 64 MiB = 2²⁶ bytes needs 26 lines.
+d: grid Unit ; Bytes | 1 KiB ; 2¹⁰ | 1 MiB ; 2²⁰ | 1 GiB ; 2³⁰
+tier: stretch
 q: A computer needs to address 64 MiB of byte-addressed memory. What is the smallest number of address lines it needs?
 = 26
 tier: stretch
@@ -499,6 +507,10 @@ mc: Pipelining improves…
 - The clock speed
 - The number of cores
 tier: exam
+
+i: Pipeline cycle count :: With k stages of one cycle each and no hazards, n instructions take k + (n − 1) cycles: the first needs k cycles, then one more instruction finishes every cycle. Without pipelining they would take k × n cycles.
+d: eq cycles = k + (n − 1) | k :: pipeline stages | n :: instructions
+tier: stretch
 q: A 3-stage pipeline has no hazards. How many cycles does it need for 100 instructions?
 = 102
 tier: stretch
@@ -533,6 +545,10 @@ mc: A branch prediction turns out to be wrong. What happens?
 - The program crashes
 - The correct instructions have already been executed
 - The pipeline carries on with the wrong instructions
+
+i: Pipeline length and branch penalty :: A longer pipeline holds more partly completed instructions at once. After a wrong branch prediction all of them are discarded and more cycles are needed to refill it, so the penalty grows with pipeline length.
+d: flow Wrong prediction | More stages :: more instructions discarded | Longer refill :: more cycles wasted
+tier: stretch
 w: Explain why a longer pipeline makes a wrong branch prediction more costly.
 + More instructions are in the pipeline and must be discarded {more instructions | more stages | discard* | flush*}
 + More cycles are needed to refill it {refill* | more cycles | longer | wasted}
@@ -566,6 +582,10 @@ mc: Which feature of the Von Neumann design lets a compiler produce a program an
 - The CPU has two separate memories
 - The ALU stores programs
 tier: exam
+
+i: Shared memory risk :: In Von Neumann machines instructions and data share one writable memory. A faulty or malicious program can overwrite instructions, or data can be run as code. Harvard's separate instruction memory avoids this.
+d: vs Von Neumann | one shared memory | instructions can be overwritten || Harvard | separate memories | instructions kept apart
+tier: stretch
 mc: Why can a faulty program in a Von Neumann machine sometimes overwrite instructions of another program?
 * Instructions are held in the same writable memory as data
 - The address bus is too narrow
@@ -701,6 +721,10 @@ mc: Which is a disadvantage of RISC compared with CISC?
 - Each instruction takes several cycles
 - It uses more power
 tier: exam
+
+i: RISC compilers :: A RISC compiler turns each task into a longer sequence of simple instructions and must allocate the many registers well. It is therefore more complex than a CISC compiler, which can use one complex instruction.
+d: vs CISC compiler | one complex instruction | simpler compiler || RISC compiler | many simple instructions | manages registers
+tier: stretch
 w: Explain why a RISC compiler has to do more work than a CISC compiler.
 + Each task needs more simple instructions to be chosen/generated {more instructions | simple instructions | several | combine | sequence}
 + The compiler must optimise the use of registers / order of instructions {optimis* | register* | order | efficient*}
@@ -1187,6 +1211,10 @@ mc: How does flash storage keep data when the power is off?
 - Platters stay magnetised by the spin
 - Pits on the surface reflect light
 - Capacitors are refreshed by the battery
+
+i: Wear levelling :: Each flash cell can be rewritten only a limited number of times. Wear levelling spreads writes evenly across all the cells, so none wears out early and the drive lasts longer.
+d: flow Write requests | Controller :: spreads them evenly | All cells wear equally :: longer life
+tier: stretch
 q: Name the technique used by SSDs to spread writes evenly over the memory cells to extend their life.
 = wear levelling
 = wear leveling
@@ -1242,6 +1270,10 @@ q: Which type of optical disc uses a blue-violet laser?
 = blu-ray
 = bluray
 = blu ray
+
+i: Why Blu-ray holds more :: A shorter wavelength laser (405 nm, against 650 nm for DVD) focuses to a smaller spot. So pits can be smaller and tracks closer together, more data fits on each layer and the capacity is higher.
+d: flow Shorter wavelength | Smaller laser spot | Smaller pits, closer tracks | More capacity
+tier: stretch
 mc: Why can a Blu-ray disc hold more than a DVD?
 * A shorter-wavelength laser reads smaller pits that are closer together
 - It has more layers by definition

@@ -284,6 +284,14 @@
    "id": "9ea0fa36eb"
   },
   {
+   "type": "info",
+   "text": "If the inner loop starts at the outer variable (j = i to n) it runs n + (n − 1) + … + 1 = n(n + 1) ÷ 2 times. Dropping the ½ and smaller term leaves O(n²).",
+   "title": "Loops that depend on each other",
+   "image": "images/t/0a2796267504.gif",
+   "tier": "stretch",
+   "id": "6ca9282ed9"
+  },
+  {
    "type": "question",
    "question": "What is the time complexity of this code?\nfor i = 1 to n\n   for j = i to n\n      print(j)\n   next j\nnext i",
    "choices": [
@@ -455,6 +463,14 @@
    ],
    "tier": "exam",
    "id": "925afefbc8"
+  },
+  {
+   "type": "info",
+   "text": "Each active recursive call holds a stack frame, so extra space grows with the recursion depth. n calls deep needs O(n) space; a balanced quick sort, log n deep, needs O(log n). A loop version needs O(1).",
+   "title": "Space used by recursion",
+   "image": "images/t/415129413bd4.gif",
+   "tier": "stretch",
+   "id": "b13733a874"
   },
   {
    "type": "question",
@@ -744,6 +760,14 @@
    "marks": 2,
    "model_answer": "The data must already be sorted, and the items must be directly accessible by index (such as in an array), so the middle item can be found immediately.",
    "id": "decc93358a"
+  },
+  {
+   "type": "info",
+   "text": "Sorting an unsorted list costs at least O(n log n), more than one O(n) linear search. Sorting first only pays off when many searches follow, because each binary search is then only O(log n).",
+   "title": "Sort first or search once?",
+   "image": "images/t/ca15e2bea039.gif",
+   "tier": "stretch",
+   "id": "0f2994da98"
   },
   {
    "type": "written",
@@ -1279,29 +1303,6 @@
    "id": "5efb882002"
   },
   {
-   "type": "question",
-   "question": "Quick sort with the first item as pivot is run on the sorted list 1, 2, 3, 4, 5. How many levels of recursion with at least two items are needed?",
-   "answer": [
-    "4"
-   ],
-   "tier": "stretch",
-   "explanation": "The pivot is always the smallest, so each level removes just one item: 5 items need 4 levels, giving O(n²).",
-   "id": "4b14d03126"
-  },
-  {
-   "type": "question",
-   "question": "Which choice of pivot best avoids the O(n²) worst case on already-sorted data?",
-   "choices": [
-    "The middle item or a random item",
-    "The first item",
-    "The last item",
-    "The smallest item"
-   ],
-   "answer": "The middle item or a random item",
-   "tier": "stretch",
-   "id": "13d4bbf000"
-  },
-  {
    "type": "info",
    "text": "Choose by data and resources. Merge sort: guaranteed O(n log n) but needs extra memory. Quick sort: fast on average and in place. Insertion sort: best for small or nearly sorted lists. Bubble sort: simple, but slow.",
    "title": "Choosing between the sorts",
@@ -1333,6 +1334,14 @@
    "answer": "Insertion sort",
    "tier": "exam",
    "id": "c46f950275"
+  },
+  {
+   "type": "info",
+   "text": "A stable sort keeps items with equal keys in their original order. Merge sort, insertion sort and bubble sort are stable; a typical in-place quick sort is not. Stability matters when sorting records by one field after another.",
+   "title": "Stable sorts",
+   "image": "images/t/95fde50f2931.gif",
+   "tier": "stretch",
+   "id": "3e18557d69"
   },
   {
    "type": "question",
@@ -1398,6 +1407,37 @@
    ],
    "answer": "When the pivot is always the smallest or largest item (e.g. already-sorted data with the first item as pivot)",
    "id": "d77064f99f"
+  },
+  {
+   "type": "question",
+   "question": "Quick sort with the first item as pivot is run on the sorted list 1, 2, 3, 4, 5. How many levels of recursion with at least two items are needed?",
+   "answer": [
+    "4"
+   ],
+   "tier": "stretch",
+   "explanation": "The pivot is always the smallest, so each level removes just one item: 5 items need 4 levels, giving O(n²).",
+   "id": "4b14d03126"
+  },
+  {
+   "type": "info",
+   "text": "A first or last item pivot gives O(n²) on sorted data. A random item, or the median of the first, middle and last items, makes a very uneven split unlikely, keeping the average O(n log n).",
+   "title": "Choosing a pivot",
+   "image": "images/t/19634807013c.gif",
+   "tier": "stretch",
+   "id": "003f594e15"
+  },
+  {
+   "type": "question",
+   "question": "Which choice of pivot best avoids the O(n²) worst case on already-sorted data?",
+   "choices": [
+    "The middle item or a random item",
+    "The first item",
+    "The last item",
+    "The smallest item"
+   ],
+   "answer": "The middle item or a random item",
+   "tier": "stretch",
+   "id": "13d4bbf000"
   },
   {
    "type": "info",
@@ -1693,6 +1733,14 @@
    "answer": "No items have to be shifted; only pointers are changed",
    "tier": "exam",
    "id": "9d264267b4"
+  },
+  {
+   "type": "info",
+   "text": "A linked list grows as needed and changes only pointers to insert or delete, but nodes need extra pointer memory and access is O(n). An array has O(1) index access, but a fixed size and inserting means shifting items.",
+   "title": "Linked list versus array",
+   "image": "images/t/e758861fa328.gif",
+   "tier": "stretch",
+   "id": "c64e119fa0"
   },
   {
    "type": "written",
@@ -1997,6 +2045,14 @@
    "id": "d15cb7eda6"
   },
   {
+   "type": "info",
+   "text": "Breadth-first search visits every node 1 edge from the start, then every node 2 edges away, and so on. The first path to reach a node therefore has the fewest edges. It ignores weights, so weighted graphs need Dijkstra's.",
+   "title": "Breadth-first search and shortest paths",
+   "image": "images/t/1b6ee853acaa.gif",
+   "tier": "stretch",
+   "id": "29858cd866"
+  },
+  {
    "type": "question",
    "question": "Breadth-first search finds the path with the fewest edges between two nodes in an unweighted graph because…",
    "choices": [
@@ -2149,6 +2205,14 @@
    "id": "06a34177f7"
   },
   {
+   "type": "info",
+   "text": "Dijkstra's treats a visited node's distance as final, assuming no later route can be shorter. A negative edge could make a later route shorter, so the final distances may be wrong. Weights must not be negative.",
+   "title": "Dijkstra's and negative weights",
+   "image": "images/t/0276d5ce5b09.gif",
+   "tier": "stretch",
+   "id": "3684b1f815"
+  },
+  {
    "type": "question",
    "question": "Dijkstra's algorithm gives the wrong answer on a graph with a negative edge weight because…",
    "choices": [
@@ -2160,6 +2224,14 @@
    "answer": "A visited node is assumed final, but a later negative edge could shorten it",
    "tier": "stretch",
    "id": "53bd7f653c"
+  },
+  {
+   "type": "info",
+   "text": "A priority queue always returns the item with the highest priority first. Holding unvisited nodes in one, ordered by distance, gives Dijkstra's the nearest node quickly instead of scanning every node each time.",
+   "title": "Priority queue in Dijkstra's",
+   "image": "images/t/dae62bf78131.gif",
+   "tier": "stretch",
+   "id": "e44029138a"
   },
   {
    "type": "question",
@@ -2327,6 +2399,14 @@
    "answer": "miss the shortest path",
    "tier": "stretch",
    "id": "7858870d74"
+  },
+  {
+   "type": "info",
+   "text": "On a road map, straight-line distance to the goal never overestimates, because no road route can be shorter than the straight line. It is admissible, so A* using it still finds the shortest route.",
+   "title": "Straight-line distance as a heuristic",
+   "image": "images/t/9377a722e0e8.gif",
+   "tier": "stretch",
+   "id": "b8fb8107a6"
   },
   {
    "type": "question",

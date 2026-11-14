@@ -133,6 +133,14 @@
    "id": "7a054475d5"
   },
   {
+   "type": "info",
+   "text": "Join both NAND inputs for NOT: ¬(A ∧ A) = ¬A. A NAND followed by NOT gives AND. NAND of ¬A and ¬B gives A ∨ B (De Morgan). So NAND alone can build any gate.",
+   "title": "Building gates from NAND",
+   "image": "images/t/d2ce01437cb2.gif",
+   "tier": "stretch",
+   "id": "a33d336b93"
+  },
+  {
    "type": "question",
    "question": "A NAND gate has both its inputs joined together. It now behaves as a…",
    "choices": [
@@ -407,20 +415,6 @@
   },
   {
    "type": "question",
-   "question": "Simplify A ∨ (¬A ∧ B).",
-   "choices": [
-    "A ∨ B",
-    "A",
-    "A ∧ B",
-    "B"
-   ],
-   "answer": "A ∨ B",
-   "tier": "stretch",
-   "explanation": "Distribute: (A ∨ ¬A) ∧ (A ∨ B) = 1 ∧ (A ∨ B) = A ∨ B. A common trap is to say it simplifies to A.",
-   "id": "5d160e8602"
-  },
-  {
-   "type": "question",
    "question": "Simplify A ∧ (A ∨ B).",
    "choices": [
     "A",
@@ -432,6 +426,28 @@
    "tier": "exam",
    "explanation": "Absorption: A ∧ (A ∨ B) ≡ A.",
    "id": "c5724c1ae5"
+  },
+  {
+   "type": "info",
+   "text": "A ∨ (¬A ∧ B) ≡ A ∨ B, and A ∧ (¬A ∨ B) ≡ A ∧ B. Proof of the first: distribute to (A ∨ ¬A) ∧ (A ∨ B), and A ∨ ¬A = 1.",
+   "title": "Absorbing a negated term",
+   "image": "images/t/e6706549a89b.gif",
+   "tier": "stretch",
+   "id": "de97e6cd10"
+  },
+  {
+   "type": "question",
+   "question": "Simplify A ∨ (¬A ∧ B).",
+   "choices": [
+    "A ∨ B",
+    "A",
+    "A ∧ B",
+    "B"
+   ],
+   "answer": "A ∨ B",
+   "tier": "stretch",
+   "explanation": "Distribute: (A ∨ ¬A) ∧ (A ∨ B) = 1 ∧ (A ∨ B) = A ∨ B. A common trap is to say it simplifies to A.",
+   "id": "5d160e8602"
   },
   {
    "type": "info",
@@ -1017,6 +1033,14 @@
    "answer": "Each stage waits for the carry from the one before, so it is slow for many bits",
    "tier": "stretch",
    "id": "7bcfe32dfe"
+  },
+  {
+   "type": "info",
+   "text": "A carry out of the most significant full adder means the sum needs one more bit than the adder has: unsigned overflow. In two's complement a carry out alone does not mean overflow; the result's sign must be wrong.",
+   "title": "Carry out of an adder",
+   "image": "images/t/e6d49c023fc0.gif",
+   "tier": "stretch",
+   "id": "f4e545c7aa"
   },
   {
    "type": "question",
