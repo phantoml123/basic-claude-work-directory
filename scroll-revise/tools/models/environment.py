@@ -359,9 +359,10 @@ def stylise(src, dst, size=(1024, 512), saturation=1.35, contrast=1.1, posterise
 def earth(texdir, nasa_dir):
     """Earth, from NASA's Blue Marble, a little brighter and more saturated to suit the style."""
     tex = os.path.join(texdir, "earth.png")
-    stylise(os.path.join(nasa_dir, "earth.png"), tex, saturation=1.4, contrast=1.08)
+    src = os.path.join(nasa_dir, "earth.png")
+    stylise(src, tex, size=Image.open(src).size, saturation=1.4, contrast=1.08)   # at full size
     kit.register_image("earth", tex, rough=0.6)
-    obj = kit.sphere("earth", 1.0, (0, 0, 0), mat="img:earth", segments=64)
+    obj = kit.sphere("earth", 1.0, (0, 0, 0), mat="img:earth", segments=128)
     _equirect_uvs(obj)
     # A thin, see-through atmosphere shell.
     atmo = kit.sphere("earth_air", 1.045, (0, 0, 0), mat="air", segments=48)
