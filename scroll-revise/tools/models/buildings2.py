@@ -13,7 +13,7 @@ R = math.radians
 FOOTPRINTS = {
     "drone_bay": (2, 1), "observatory": (2, 2), "fusion": (2, 2), "mass_driver": (3, 1), "concentrator": (2, 2),
     "launch_pad": (2, 2), "transmitter": (2, 1), "receiver": (2, 1), "radiator": (2, 1), "flux_tap": (2, 2),
-    "helios": (3, 2), "data_core": (2, 2), "shipyard": (3, 2), "ring_station": (3, 2),
+    "helios": (3, 2), "data_core": (2, 2), "shipyard": (3, 2), "ring_station": (3, 2), "repair_hub": (2, 1),
 }
 
 MORE = {}
@@ -1572,3 +1572,120 @@ def ring_station(root, t):
         torus("beacon_ring", 0.06, 0.008, (0.0, 0.62, zb + 0.3), mat="glow_sparks", parent=root)
         for k in range(4):
             lamp(f"pad_lamp{k}", (-0.3 + k * 0.2, 0.8, zb + 0.08), mat="glow_proofs", r=0.012, parent=root)
+
+
+def repair_rover(root, name, x, y, z, yaw=0.0):
+    """A little four-wheeled repair rover with a folded arm and a welding tip, about 0.22 long, facing +X."""
+    c, sn = math.cos(yaw), math.sin(yaw)
+
+    def P(px, py, pz):
+        return (x + px * c - py * sn, y + px * sn + py * c, z + pz)
+    box(f"{name}_chassis", (0.2, 0.12, 0.05), P(0, 0, 0.055), mat="yellow", bevel=0.015, rot=(0, 0, yaw), parent=root)
+    box(f"{name}_deck", (0.12, 0.1, 0.035), P(-0.02, 0, 0.095), mat="hull_warm", bevel=0.01, rot=(0, 0, yaw), parent=root)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cyl(f"{name}_wheel{sx}{sy}", 0.03, 0.025, P(sx * 0.07, sy * 0.07, 0.03), mat="rubber", bevel=0.006, verts=14,
+                rot=(R(90), 0, yaw), parent=root)
+    sphere(f"{name}_eye", 0.014, P(0.1, 0, 0.07), mat="glow_bits", segments=10, parent=root)
+    pipe(f"{name}_arm0", P(0.02, 0, 0.11), P(0.06, 0, 0.18), r=0.01, mat="dark", parent=root)
+    pipe(f"{name}_arm1", P(0.06, 0, 0.18), P(0.13, 0, 0.14), r=0.008, mat="dark", parent=root)
+    sphere(f"{name}_joint", 0.014, P(0.06, 0, 0.18), mat="orange", segments=10, parent=root)
+    sphere(f"{name}_tip", 0.01, P(0.135, 0, 0.135), mat="glow_sparks", segments=8, parent=root)
+    lamp(f"{name}_beacon", P(-0.06, 0, 0.125), mat="glow_sparks", r=0.01, parent=root)
+
+
+@building
+def repair_hub(root, t):
+    """Maintenance Hub: a workshop that sends repair rovers out to worn buildings. A garage with a big
+    open bay, a gantry with a robot arm welding a part, racks of spares, and a spinning amber beacon.
+    More rovers, spares and a crane at higher tiers."""
+    detailed_rect_pad(2, 1, parent=root)
+    zb = 0.07
+    # Workshop garage on the left, open bay facing the camera (-y).
+    x0, x1 = -0.93, -0.05
+    gh = 0.34
+    cx = (x0 + x1) / 2
+    box("shop_back", (x1 - x0, 0.06, gh), (cx, 0.35, zb + gh / 2), mat="hull_warm", bevel=0.02, parent=root)
+    for sx, xx in ((-1, x0 + 0.04), (1, x1 - 0.04)):
+        box(f"shop_side{sx}", (0.08, 0.76, gh), (xx, 0, zb + gh / 2), mat="hull_warm", bevel=0.02, parent=root)
+    box("shop_roof", (x1 - x0 + 0.04, 0.82, 0.05), (cx, 0, zb + gh + 0.02), mat="hull", bevel=0.02, parent=root)
+    box("shop_roof_stripe", (x1 - x0 + 0.045, 0.1, 0.052), (cx, -0.3, zb + gh + 0.02), mat="orange", bevel=0.006, parent=root)
+    box("shop_floor", (x1 - x0 - 0.12, 0.7, 0.012), (cx, 0, zb + 0.006), mat="dark", bevel=0.003, parent=root)
+    # inside: a warm work light and a tool wall
+    box("shop_light", (x1 - x0 - 0.2, 0.04, 0.012), (cx, 0.1, zb + gh - 0.02), mat="glow_sparks", bevel=0.003, parent=root)
+    box("tool_wall", (x1 - x0 - 0.2, 0.012, 0.16), (cx, 0.315, zb + 0.17), mat="panel", bevel=0.003, parent=root)
+    for k in range(6):
+        box(f"tool{k}", (0.012, 0.006, 0.06 + 0.02 * (k % 3)), (x0 + 0.17 + k * 0.1, 0.305, zb + 0.18), mat="metal" if k % 2 else "dark",
+            bevel=0.002, parent=root)
+    box("workbench", (0.36, 0.12, 0.06), (cx - 0.12, 0.22, zb + 0.07), mat="metal", bevel=0.01, parent=root)
+    crate("bench_part", (cx - 0.18, 0.22, zb + 0.1), s=0.06, mat="orange", parent=root)
+    repair_rover(root, "rover0", cx + 0.05, -0.08, zb, yaw=R(-70))
+    # bay door frame and hazard edge
+    box("bay_lintel", (x1 - x0 - 0.1, 0.05, 0.05), (cx, -0.37, zb + gh - 0.025), mat="dark", bevel=0.01, parent=root)
+    hazard("bay_haz", x0 + 0.1, x1 - 0.1, -0.4, zb + gh - 0.025, n=10, h=0.03, d=0.006, parent=root)
+    for sx, xx in ((-1, x0 + 0.08), (1, x1 - 0.08)):
+        lamp(f"bay_lamp{sx}", (xx, -0.41, zb + gh - 0.07), mat="glow_sparks", r=0.012, parent=root)
+    # the sign on the roof: a big spanner
+    sx0 = cx
+    zs = zb + gh + 0.12
+    box("sign_post", (0.02, 0.02, 0.1), (sx0, 0.0, zb + gh + 0.08), mat="dark", bevel=0.003, parent=root)
+    box("spanner_shaft", (0.26, 0.03, 0.035), (sx0, 0.0, zs), mat="yellow", bevel=0.01, rot=(R(90), R(-20), 0), parent=root)
+    for sx in (-1, 1):
+        hx = sx0 + sx * 0.14 * math.cos(R(20))
+        hz = zs + sx * 0.14 * math.sin(R(20))
+        torus(f"spanner_head{sx}", 0.04, 0.014, (hx, 0.0, hz), mat="yellow", rot=(R(90), 0, 0), parent=root)
+    # spinning amber beacon on the roof corner
+    bx, by = x0 + 0.12, 0.28
+    cyl("beacon_base", 0.03, 0.03, (bx, by, zb + gh + 0.06), mat="dark", bevel=0.006, verts=14, parent=root)
+    sphere("beacon_glass", 0.026, (bx, by, zb + gh + 0.095), mat="glow_sparks", segments=14, parent=root)
+    sp = empty("spin_beacon", (bx, by, zb + gh + 0.095), parent=root)
+    box("beacon_mirror", (0.05, 0.008, 0.03), (bx, by + 0.012, zb + gh + 0.095), mat="metal", bevel=0.002, parent=sp)
+    # Repair bay on the right: a gantry with a robot arm welding a part.
+    gx0, gx1 = 0.08, 0.9
+    gz = zb + 0.42
+    for xx in (gx0 + 0.03, gx1 - 0.03):
+        for yy in (-0.32, 0.32):
+            box(f"gantry_post{xx:.2f}{yy:.2f}", (0.04, 0.04, gz - zb), (xx, yy, (zb + gz) / 2), mat="yellow", bevel=0.008, parent=root)
+        box(f"gantry_end{xx:.2f}", (0.05, 0.7, 0.05), (xx, 0, gz), mat="yellow", bevel=0.01, parent=root)
+    for yy in (-0.32, 0.32):
+        box(f"gantry_rail{yy:.2f}", (gx1 - gx0, 0.04, 0.04), ((gx0 + gx1) / 2, yy, gz + 0.01), mat="dark", bevel=0.008, parent=root)
+    ax = 0.5
+    box("trolley", (0.1, 0.72, 0.05), (ax, 0, gz + 0.045), mat="hull", bevel=0.012, parent=root)
+    box("trolley_carriage", (0.1, 0.1, 0.06), (ax, 0.0, gz - 0.02), mat="hull_warm", bevel=0.015, parent=root)
+    # the arm: shoulder, upper arm, elbow, forearm, torch
+    sh = (ax, 0.0, gz - 0.06)
+    el = (ax + 0.12, -0.08, gz - 0.16)
+    wr = (ax + 0.06, -0.1, zb + 0.16)
+    sphere("arm_shoulder", 0.03, sh, mat="orange", segments=12, parent=root)
+    pipe("arm_upper", sh, el, r=0.018, mat="hull", parent=root)
+    sphere("arm_elbow", 0.024, el, mat="orange", segments=12, parent=root)
+    pipe("arm_fore", el, wr, r=0.014, mat="hull", parent=root)
+    sphere("arm_wrist", 0.018, wr, mat="dark", segments=10, parent=root)
+    pipe("arm_torch", wr, (wr[0] - 0.02, wr[1] - 0.01, wr[2] - 0.05), r=0.007, mat="dark", parent=root)
+    tip = (wr[0] - 0.025, wr[1] - 0.012, wr[2] - 0.062)
+    sphere("weld_tip", 0.014, tip, mat="hot", segments=10, parent=root)
+    sphere("weld_glow", 0.026, tip, mat="glow_sparks", segments=10, parent=root)
+    for k, (dx, dy, dz) in enumerate([(0.03, -0.02, 0.01), (-0.025, -0.03, 0.02), (0.01, -0.04, -0.005), (0.04, 0.01, 0.03)]):
+        sphere(f"spark{k}", 0.006, (tip[0] + dx, tip[1] + dy, tip[2] + dz), mat="glow_sparks", segments=6, parent=root)
+    # the part being fixed: a worn panel on a stand
+    box("stand", (0.24, 0.16, 0.05), (ax + 0.02, -0.12, zb + 0.025), mat="dark", bevel=0.01, parent=root)
+    box("worn_panel", (0.22, 0.12, 0.04), (ax + 0.02, -0.12, zb + 0.07), mat="panel", bevel=0.008, rot=(0, R(8), 0), parent=root)
+    box("worn_patch", (0.08, 0.124, 0.042), (ax - 0.02, -0.12, zb + 0.072), mat="orange", bevel=0.004, rot=(0, R(8), 0), parent=root)
+    # racks of spares along the back
+    racks = {1: 2, 2: 3, 3: 4}[t]
+    for i in range(racks):
+        rx = gx0 + 0.12 + i * 0.19
+        box(f"rack{i}", (0.16, 0.1, 0.012), (rx, 0.36, zb + 0.12), mat="metal", bevel=0.002, parent=root)
+        for sx in (-1, 1):
+            pipe(f"rack{i}_leg{sx}", (rx + sx * 0.07, 0.36, zb), (rx + sx * 0.07, 0.36, zb + 0.2), r=0.006, mat="dark", parent=root)
+        crate(f"spare{i}a", (rx - 0.03, 0.36, zb + 0.126), s=0.06, mat="hull_warm" if i % 2 else "orange", parent=root)
+        barrel(f"spare{i}b", (rx + 0.04, 0.36, zb), r=0.03, h=0.08, mat="metal" if i % 2 else "orange", parent=root)
+    hazard("bay_floor_haz", gx0 + 0.05, gx1 - 0.05, -0.42, zb + 0.004, n=12, h=0.006, d=0.03, parent=root)
+    label("rh_label", "REPAIR", (cx, -0.405, zb + 0.07), size=0.045, parent=root).location.y = -0.43
+    if t >= 2:
+        repair_rover(root, "rover1", 0.78, -0.3, zb, yaw=R(-150))
+        cable("power_line", (x1 - 0.02, 0.25, zb + 0.25), (gx0 + 0.03, 0.32, gz - 0.05), sag=0.05, parent=root)
+    if t >= 3:
+        repair_rover(root, "rover2", -0.2, -0.36, zb, yaw=R(200))
+        crane(root, "crane", x0 + 0.14, -0.22, zb + gh + 0.04, 0.35, jib=0.4, yaw=R(10))
+    rocks("rh_rocks", [(0.95, 0.44, 0.015), (-0.96, -0.44, 0.012)], parent=root)
