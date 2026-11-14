@@ -258,6 +258,8 @@ def height(x, y, st, craters):
     _each_crater(x, y, craters, add)
     if st.get("curve"):  # a tiny world: the ground curves away towards the horizon
         h = h - 0.0028 * np.maximum(0, r - BUILD - 3) ** 2
+    else:  # a ring of far hills at the edge, so the ground always meets the sky
+        h = h + 2.6 * smoothstep(40, 58, r) * (0.65 + 0.35 * fbm(x, y, 0.05, seed + 19, 2))
     flat = smoothstep(BUILD + 2.2, BUILD + 0.3, box)
     return h * (1 - flat)
 
@@ -580,7 +582,7 @@ def nebula_sky_texture(path, sk, w=4096, h=2048):
     t = smoothstep(0.0, 0.7, np.maximum(up, 0))[..., None]
     img = horizon * (1 - t) + top * t
     img = img + glow * (0.55 * np.exp(-(np.abs(up) / 0.1) ** 2))[..., None]
-    img = np.where(up[..., None] < 0, horizon * 0.6 + glow * 0.15, img)
+    img = np.where(up[..., None] < 0, horizon + glow * 0.55, img)   # below the horizon: the same haze
     # A band of nebula across the sky, in two or three colours, with dark dust lanes.
     nrm = np.array(sk["band"], dtype=np.float32)
     nrm /= np.linalg.norm(nrm)
@@ -617,7 +619,7 @@ def day_sky_texture(path, sk, w=4096, h=2048):
     img = hz * (1 - t1) + mid * t1
     img = img * (1 - t2) + top * t2
     img = img + np.array([1.0, 0.85, 0.7]) * (0.25 * np.exp(-(np.abs(up) / 0.06) ** 2))[..., None]
-    img = np.where(up[..., None] < 0, hz * 0.85, img)
+    img = np.where(up[..., None] < 0, hz + np.array([1.0, 0.85, 0.7]) * 0.25, img)
     # Thin, stretched clouds.
     q = p * np.array([1.0, 1.0, 4.0], dtype=np.float32)
     cl = smoothstep(0.1, 0.55, fbm3(q, 2.4, sk["seed"] + 1)) * smoothstep(0.05, 0.25, up) * (1 - smoothstep(0.6, 0.95, up))
