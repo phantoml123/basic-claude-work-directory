@@ -2,6 +2,8 @@
 each builder takes (root, tier) and builds around the origin, standing on a w x h tile footprint."""
 import math
 
+import kit
+
 from kit import (box, cyl, sphere, dome, torus, pipe, empty, legs, window_strip, dish, ico, rivets, vent, fins,
                  rail, ladder, lamp, cable, barrel, crate, rocks, hazard, label, seam, detailed_pad, detailed_rect_pad)
 
@@ -504,6 +506,40 @@ def meteor(root):
     ico("hot_core", 0.07, (0.14, 0, 0.17), mat="glow_sparks", scale=(0.4, 1.0, 0.9), subdiv=1, parent=root)
     for i, (y, z) in enumerate([(0.09, 0.22), (-0.1, 0.13), (0.04, 0.09)]):
         ico(f"ember{i}", 0.02, (0.1, y, z), mat="hot", subdiv=1, parent=root)
+
+
+def _see_through(name, alpha):
+    """Make a palette material see-through (blended), for flames and flashes."""
+    m = kit.material(name)
+    bsdf = m.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Alpha"].default_value = alpha
+    m.surface_render_method = "BLENDED"
+
+
+@single
+def meteor_trail(root):
+    """The fireball's tail: nested glowing cones streaming back along -X from the meteor (which flies
+    along +X), white-hot near the rock and red at the end, with a few sparks."""
+    z = 0.17
+    for name, r, length, alpha in (("fire_outer", 0.2, 3.2, 0.32), ("fire_mid", 0.13, 2.3, 0.55), ("fire_core", 0.07, 1.3, 0.9)):
+        cyl(f"trail_{name}", 0.004, length, (-length / 2 + 0.05, 0, z), mat=name, r2=r, bevel=0.0, verts=20,
+            rot=(0, R(90), 0), parent=root)
+        _see_through(name, alpha)
+    sphere("trail_head", 0.16, (0.0, 0, z), mat="fire_mid", scale=(1.2, 1, 1), segments=18, parent=root)
+    for i, (x, y, dz, s) in enumerate([(-0.6, 0.12, 0.05, 0.03), (-1.1, -0.1, -0.06, 0.025), (-1.7, 0.08, 0.1, 0.02),
+                                        (-2.3, -0.05, 0.02, 0.018), (-0.9, 0.02, -0.12, 0.022)]):
+        sphere(f"spark{i}", s, (x, y, z + dz), mat="fire_core", segments=8, parent=root)
+
+
+@single
+def fireball_flash(root):
+    """A burst of fire, scaled up and faded out by the game when a meteor hits or is shot down."""
+    sphere("flash_outer", 0.5, (0, 0, 0), mat="fire_outer", segments=24, parent=root)
+    sphere("flash_mid", 0.36, (0, 0, 0), mat="fire_mid", segments=20, parent=root)
+    sphere("flash_core", 0.2, (0, 0, 0), mat="fire_core", segments=16, parent=root)
+    _see_through("fire_outer", 0.35)
+    _see_through("fire_mid", 0.6)
+    _see_through("fire_core", 0.95)
 
 
 @single

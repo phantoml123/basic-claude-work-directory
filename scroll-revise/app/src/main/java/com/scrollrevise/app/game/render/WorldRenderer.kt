@@ -64,6 +64,13 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
          *  can see the horizon and the sky. */
         private const val PITCH_NEAR = 13.0
         private const val PITCH_FAR = 56.0
+
+        private const val METEOR_SCALE = 0.6
+        private const val FLASH_SECONDS = 0.7
+        /** The fire colours as exported (linear): white-hot, orange and red. */
+        private val FIRE_CORE = floatArrayOf(1f, 0.888f, 0.539f)
+        private val FIRE_MID = floatArrayOf(1f, 0.352f, 0.051f)
+        private val FIRE_OUTER = floatArrayOf(1f, 0.074f, 0.014f)
     }
 
     private val choreographer = Choreographer.getInstance()
@@ -110,8 +117,14 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         val born: Long, val spins: List<Pivot>, val suns: List<Pivot>,
     )
 
-    /** A short-lived effect: a meteor falling (and maybe being shot down), or a payload launched. */
-    private class Effect(val asset: FilamentAsset, val kind: Int, val born: Double, val x: Double, val y: Double, val dir: Double)
+    /** A short-lived effect: a fireball falling (and maybe being shot down), or a payload launched. */
+    private class Effect(
+        val asset: FilamentAsset, val kind: Int, val born: Double, val x: Double, val y: Double, val dir: Double,
+        val trail: FilamentAsset? = null,
+    )
+
+    /** A burst of fire where a meteor hit or was shot down: it swells and fades. */
+    private class Flash(val asset: FilamentAsset, val born: Double, val x: Double, val y: Double, val z: Double, val size: Double)
 
     private val available: Set<String> by lazy {
         (context.assets.list("game/models") ?: emptyArray()).filter { it.endsWith(".glb") }.map { it.removeSuffix(".glb") }.toSet()
@@ -121,6 +134,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     private val drones = HashMap<Int, FilamentAsset>()
     private val tiles = HashMap<Pair<Int, Int>, FilamentAsset>()
     private val effects = ArrayList<Effect>()
+    private val flashes = ArrayList<Flash>()
     private var terrain: FilamentAsset? = null
     private var sky: FilamentAsset? = null
     private var skyBody: FilamentAsset? = null
@@ -302,8 +316,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         drones.clear()
         tiles.values.forEach(::destroy)
         tiles.clear()
-        effects.forEach { destroy(it.asset) }
-        effects.clear()
+        clearEffects()
         listOf(terrain, sky, skyBody, sunDisc).forEach(::destroy)
         val look = def.look
         terrain = loadStatic(if (has(look.terrain)) look.terrain else "terrain", castShadows = false, receiveShadows = true)
@@ -541,7 +554,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             val x = target?.centreX ?: ((n * 2.3 + t) % (2 * k) - k)
             val y = target?.centreY ?: ((n * 3.7 + t * 1.3) % (2 * k) - k)
             loadStatic("meteor", castShadows = false, receiveShadows = false)?.let {
-                effects += Effect(it, if (stoppedOne) 1 else 0, t, x, y, n * 1.3 + t)
+                val trail = loadStatic("meteor_trail", castShadows = false, receiveShadows = false)?.also(::layerFire)
+                effects += Effect(it, if (stoppedOne) 1 else 0, t, x, y, n * 1.3 + t, trail)
             }
             n++
         }
@@ -559,18 +573,23 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         for (fx in effects) {
             val age = t - fx.born
             when (fx.kind) {
-                // A rock streaks down onto a building.
+                // A fireball streaks down onto a building and bursts on it.
                 0 -> {
                     val u = age / 1.2
-                    if (u >= 1) done += fx
-                    else setRoot(fx.asset, fx.x + 9 * (1 - u) * cos(fx.dir), 14 * (1 - u), fx.y + 9 * (1 - u) * sin(fx.dir), scale = 0.6)
+                    if (u >= 1) {
+                        done += fx
+                        flash(t, fx.x, 0.25, fx.y, 1.0)
+                    } else fly(fx, fx.x + 9 * (1 - u) * cos(fx.dir), 14 * (1 - u), fx.y + 9 * (1 - u) * sin(fx.dir),
+                        -9 * cos(fx.dir), -14.0, -9 * sin(fx.dir), age)
                 }
-                // A rock is shot down high above the base: it bursts.
+                // A fireball is shot down high above the base: it bursts in the sky.
                 1 -> {
                     val u = age / 1.0
-                    if (u >= 1) done += fx
-                    else if (u < 0.6) setRoot(fx.asset, fx.x + 9 * (1 - u) * cos(fx.dir), 6 + 8 * (1 - u), fx.y + 9 * (1 - u) * sin(fx.dir), scale = 0.6)
-                    else setRoot(fx.asset, fx.x + 3.6 * cos(fx.dir), 9.2, fx.y + 3.6 * sin(fx.dir), scale = 0.6 + (u - 0.6) * 6)
+                    if (u >= 0.6) {
+                        done += fx
+                        flash(t, fx.x + 3.6 * cos(fx.dir), 9.2, fx.y + 3.6 * sin(fx.dir), 1.4)
+                    } else fly(fx, fx.x + 9 * (1 - u) * cos(fx.dir), 6 + 8 * (1 - u), fx.y + 9 * (1 - u) * sin(fx.dir),
+                        -9 * cos(fx.dir), -8.0, -9 * sin(fx.dir), age)
                 }
                 // A payload flies off the end of the Mass Driver and up into the sky.
                 else -> {
@@ -583,7 +602,92 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
                 }
             }
         }
-        done.forEach { destroy(it.asset); effects.remove(it) }
+        done.forEach { destroy(it.asset); destroy(it.trail); effects.remove(it) }
+
+        val burnt = ArrayList<Flash>()
+        for (f in flashes) {
+            val u = (t - f.born) / FLASH_SECONDS
+            if (u >= 1) {
+                burnt += f
+                continue
+            }
+            val grow = 1 - (1 - u) * (1 - u)
+            setRoot(f.asset, f.x, f.y, f.z, scale = f.size * (0.35 + 1.3 * grow))
+            fadeFire(f.asset, ((1 - u) * (1 - u)).toFloat())
+        }
+        burnt.forEach { destroy(it.asset); flashes.remove(it) }
+    }
+
+    private fun clearEffects() {
+        effects.forEach { destroy(it.asset); destroy(it.trail) }
+        effects.clear()
+        flashes.forEach { destroy(it.asset) }
+        flashes.clear()
+    }
+
+    /** Move a falling rock and its fiery tail, both pointing along the way it's flying. */
+    private fun fly(fx: Effect, x: Double, y: Double, z: Double, vx: Double, vy: Double, vz: Double, age: Double) {
+        setOriented(fx.asset, x, y, z, vx, vy, vz, METEOR_SCALE, roll = age * 7)
+        // The tail flickers a little, like a flame.
+        fx.trail?.let { setOriented(it, x, y, z, vx, vy, vz, METEOR_SCALE, stretch = 1 + 0.12 * sin(age * 37) + 0.05 * sin(age * 61)) }
+    }
+
+    private fun flash(t: Double, x: Double, y: Double, z: Double, size: Double) {
+        val asset = loadStatic("fireball_flash", castShadows = false, receiveShadows = false) ?: return
+        layerFire(asset)
+        setRoot(asset, x, y, z, scale = size * 0.35)
+        flashes += Flash(asset, t, x, y, z, size)
+    }
+
+    /** See-through fire draws outside in: the red glow first, the white-hot core last, on top. */
+    private fun layerFire(asset: FilamentAsset) {
+        for (e in asset.renderableEntities) {
+            val name = asset.getName(e) ?: continue
+            rm.setPriority(rm.getInstance(e), if ("core" in name) 7 else if ("mid" in name) 6 else 5)
+        }
+    }
+
+    /** Fade a fire model: 1 is as exported, 0 is gone. */
+    private fun fadeFire(asset: FilamentAsset, f: Float) {
+        for (e in asset.renderableEntities) {
+            val name = asset.getName(e) ?: continue
+            val (c, a) = when {
+                "core" in name -> FIRE_CORE to 0.95f
+                "mid" in name -> FIRE_MID to 0.6f
+                else -> FIRE_OUTER to 0.35f
+            }
+            val ri = rm.getInstance(e)
+            for (i in 0 until rm.getPrimitiveCount(ri)) {
+                val mi = rm.getMaterialInstanceAt(ri, i)
+                mi.setParameter("baseColorFactor", c[0], c[1], c[2], a * f)
+                mi.setParameter("emissiveFactor", c[0] * f, c[1] * f, c[2] * f)
+            }
+        }
+    }
+
+    /**
+     * Place a model whose +X is "forward" so it points along (dx, dy, dz), keeping its top as near
+     * to up as it can. [stretch] lengthens it along the way it points; [roll] turns it about that line.
+     */
+    private fun setOriented(asset: FilamentAsset, x: Double, y: Double, z: Double, dx: Double, dy: Double, dz: Double,
+                            scale: Double, stretch: Double = 1.0, roll: Double = 0.0) {
+        val f = normalize(doubleArrayOf(dx, dy, dz))
+        val side0 = normalize(cross(f, doubleArrayOf(0.0, 1.0, 0.0)))
+        val up0 = cross(side0, f)
+        val c = cos(roll)
+        val s = sin(roll)
+        val up = DoubleArray(3) { up0[it] * c + side0[it] * s }
+        val side = DoubleArray(3) { side0[it] * c - up0[it] * s }
+        val a = scale * stretch
+        tm.setTransform(
+            tm.getInstance(asset.root),
+            floatArrayOf(
+                (f[0] * a).toFloat(), (f[1] * a).toFloat(), (f[2] * a).toFloat(), 0f,
+                (up[0] * scale).toFloat(), (up[1] * scale).toFloat(), (up[2] * scale).toFloat(), 0f,
+                (side[0] * scale).toFloat(), (side[1] * scale).toFloat(), (side[2] * scale).toFloat(), 0f,
+                x.toFloat(), y.toFloat(), z.toFloat(), 1f,
+            ),
+        )
     }
 
     private fun popCurve(u: Double): Double {
@@ -636,8 +740,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         drones.clear()
         tiles.values.forEach(::destroy)
         tiles.clear()
-        effects.forEach { destroy(it.asset) }
-        effects.clear()
+        clearEffects()
         listOf(terrain, sky, skyBody, sunDisc, selection).forEach(::destroy)
         materials.destroyMaterials()
         materials.destroy()

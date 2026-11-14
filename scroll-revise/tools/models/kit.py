@@ -48,6 +48,10 @@ PALETTE = {
     "regolith": ("#8c8a86", 0.0, 0.92, 0),
     "regolith_dark": ("#6e6c69", 0.0, 0.95, 0),
     "glass": ("#a9d8ff", 0.0, 0.08, 0.4),
+    # Fireballs (meteors streaking in, and the flash when one hits or is shot down).
+    "fire_core": ("#fff2c2", 0.0, 0.3, 7.0),
+    "fire_mid": ("#ffa040", 0.0, 0.3, 5.0),
+    "fire_outer": ("#ff4d1f", 0.0, 0.3, 3.5),
     "core_blue": ("#4aa8ff", 0.0, 0.3, 5.0),
     "plasma": ("#ff5fa8", 0.0, 0.3, 5.5),
     "frost": ("#e6f5ff", 0.0, 0.3, 0.12),
