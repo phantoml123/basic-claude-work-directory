@@ -157,6 +157,11 @@ def box(name, size, loc=(0, 0, 0), mat="hull", bevel=0.04, rot=(0, 0, 0), parent
     obj = _new(name, bpy.ops.mesh.primitive_cube_add, size=1, location=loc, rotation=rot)
     obj.scale = size
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    if LOD["on"]:
+        if min(size) < 0.03:
+            bevel = 0
+        elif min(size) < 0.07:
+            segments = 1
     return _finish(obj, mat, min(bevel, min(size) * 0.45), segments, parent=parent)
 
 
@@ -207,7 +212,7 @@ def pipe(name, a, b, r=0.03, mat="metal", parent=None):
     """A tube from point a to point b."""
     a, b = Vector(a), Vector(b)
     d = b - a
-    obj = cyl(name, r, d.length, loc=(a + b) / 2, mat=mat, bevel=r * 0.3, verts=LOD["pipe"] if LOD["on"] else 20, parent=parent)
+    obj = cyl(name, r, d.length, loc=(a + b) / 2, mat=mat, bevel=0 if LOD["on"] else r * 0.3, verts=LOD["pipe"] if LOD["on"] else 20, parent=parent)
     obj.rotation_mode = "QUATERNION"
     obj.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized())
     return obj

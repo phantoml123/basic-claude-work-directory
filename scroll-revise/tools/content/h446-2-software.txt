@@ -329,11 +329,11 @@ i: Worked example: round robin :: Jobs A (5 units), B (3) and C (2) all arrive a
 d: grid Time ; 0–2 ; 2–4 ; 4–6 ; 6–8 ; 8–9 ; 9–10 | Job ; A ; B ; C ; A ; B ; A
 q: Round robin, time slice 2, jobs A (5), B (3), C (2) all arriving at time 0 in that order. At what time does job C finish?
 = 6
-q: Same jobs and round robin. What is the average waiting time? Waiting time = finish time − run time. (in units)
+q: Round robin, time slice 2, jobs A (5), B (3) and C (2) all arriving at time 0 in that order. What is the average waiting time? Waiting time = finish time − run time. (in units)
 = 5
 tier: exam
 x: A: 10−5 = 5, B: 9−3 = 6, C: 6−2 = 4. Total 15, mean 5.
-q: Same jobs. How many separate times does job A get the CPU?
+q: Round robin, time slice 2, jobs A (5), B (3) and C (2) all arriving at time 0 in that order. How many separate times does job A get the CPU?
 = 3
 tier: exam
 x: A runs 0–2, 6–8 and 9–10.
@@ -342,7 +342,7 @@ q: Round robin, but with a time slice of 3. Jobs A (5), B (3) and C (2) all arri
 = 8
 tier: stretch
 x: A runs 0–3, B runs 3–6 and finishes, C runs 6–8 and finishes, A finishes 8–10.
-q: Same jobs and time slice of 3. What is the average waiting time (finish time − run time, to 2 d.p.)?
+q: Round robin with a time slice of 3. Jobs A (5), B (3) and C (2) all arrive at time 0 in that order. What is the average waiting time (finish time − run time, to 2 d.p.)?
 = 4.67
 tol: 1%
 tier: stretch
@@ -366,7 +366,7 @@ i: Worked example: FCFS versus SJF :: Jobs A (8 units), B (4), C (2) arrive toge
 d: grid Order ; Waits ; Mean | FCFS A,B,C ; 0, 8, 12 ; 6.67 | SJF C,B,A ; 0, 2, 6 ; 2.67
 q: Jobs A (8), B (4) and C (2) arrive together and run first come first served in that order. How long does C wait before it starts? (in units)
 = 12
-q: Same jobs under shortest job first. What is the mean waiting time? (in units, 2 d.p.)
+q: Jobs A (8), B (4) and C (2) arrive together and run under shortest job first. What is the mean waiting time? (in units, 2 d.p.)
 = 2.67
 tol: 1%
 tier: exam
@@ -394,9 +394,9 @@ i: Worked example: SJF and SRT :: P1 (6 units) arrives at 0; P2 (2 units) arrive
 d: grid Algorithm ; Run order | SJF ; P1 0–6, P2 6–8 | SRT ; P1 0–2, P2 2–4, P1 4–8
 q: Shortest job first: P1 (6 units) arrives at time 0 and P2 (2 units) at time 2. At what time does P2 finish?
 = 8
-q: Same jobs under shortest remaining time. At what time does P2 finish?
+q: Shortest remaining time: P1 (6 units) arrives at time 0 and P2 (2 units) at time 2. At what time does P2 finish?
 = 4
-q: Under shortest remaining time, how many units of P1 remain when P2 pre-empts it?
+q: Shortest remaining time: P1 (6 units) arrives at time 0 and P2 (2 units) at time 2, and P2 pre-empts P1. How many units of P1 remain when P2 pre-empts it?
 = 4
 tier: exam
 mc: Why does shortest remaining time pre-empt P1 when P2 arrives at time 2?
@@ -442,7 +442,7 @@ i: Worked example: multi-level feedback queues :: Q1 has slice 2, Q2 slice 4, Q3
 d: flow Q1 :: 2 units | Q2 :: 4 units | Q3 :: last 3 units
 q: Q1 has slice 2, Q2 slice 4 and Q3 is FCFS. A 9-unit job enters Q1. How many units does it run in Q3?
 = 3
-q: In the same system, a 5-unit job enters Q1. How many units does it run in Q2?
+q: Q1 has slice 2, Q2 slice 4 and Q3 is FCFS. A 5-unit job enters Q1. How many units does it run in Q2?
 = 3
 tier: exam
 x: 2 units in Q1 leaves 3, which is less than the Q2 slice of 4, so it finishes in Q2 after 3 units.
@@ -1513,7 +1513,7 @@ q: n = 4718\ntotal = 0\nwhile n > 0\n   total = total + n MOD 10\n   n = n DIV 1
 = 20
 tier: exam
 x: 8, then 1, 7, 4: 8+1+7+4 = 20.
-q: How many times does the loop body run for n = 4718?
+q: n = 4718\ntotal = 0\nwhile n > 0\n   total = total + n MOD 10\n   n = n DIV 10\nendwhile\nprint(total)\nHow many times does the loop body run?
 = 4
 tier: exam
 
@@ -1523,7 +1523,7 @@ q: a = 36\nb = 24\nwhile b != 0\n   t = b\n   b = a MOD b\n   a = t\nendwhile\np
 = 12
 tier: exam
 x: (36,24) -> (24,12) -> (12,0), so 12 is printed.
-q: In the trace with a = 48 and b = 18, how many times does the loop body run?
+q: a = 48\nb = 18\nwhile b != 0\n   t = b\n   b = a MOD b\n   a = t\nendwhile\nprint(a)\nHow many times does the loop body run?
 = 3
 tier: exam
 
@@ -1538,11 +1538,11 @@ x: b is 0 so the loop body never runs and a is printed unchanged.
 
 i: Worked trace: arrays and selection :: This loop finds the largest value in an array. max starts as nums[0], and is updated whenever a larger element is found. For 4, 7, 2, 9, 5 it prints 9.
 d: code max = nums[0]\nfor i = 1 to 4\n   if nums[i] > max then\n      max = nums[i]\n   endif\nnext i\nprint(max) @ 1 2 3 4 5 6 7
-q: nums holds 3, 8, 5, 12, 9 (indexes 0 to 4). How many times is max assigned in the loop above, counting the initial assignment max = nums[0]?
+q: nums holds 3, 8, 5, 12, 9 (indexes 0 to 4).\nmax = nums[0]\nfor i = 1 to 4\n   if nums[i] > max then\n      max = nums[i]\n   endif\nnext i\nprint(max)\nHow many times is max assigned when this code runs, counting the initial assignment max = nums[0]?
 = 3
 tier: exam
 x: max becomes 3 initially, then 8, then 12. The values 5 and 9 aren't larger than the current max.
-q: What is printed for nums holding 3, 8, 5, 12, 9?
+q: nums holds 3, 8, 5, 12, 9 (indexes 0 to 4).\nmax = nums[0]\nfor i = 1 to 4\n   if nums[i] > max then\n      max = nums[i]\n   endif\nnext i\nprint(max)\nWhat is printed?
 = 12
 
 i: Worked trace: do ... until :: A do ... until loop tests at the end, so it runs at least once. With x = 1 and x = x * 3, x becomes 3, 9, 27, 81; it stops when x > 50 and prints 81.
@@ -1757,14 +1757,14 @@ model: INP\nSTA a\nINP\nSTA b\nLDA a\nSUB b\nOUT\nHLT\na DAT\nb DAT
 
 i: LMC program: larger of two numbers :: After storing a and b, SUB a leaves b − a. BRP jumps to big if b ≥ a, and b is output; otherwise a is output. Inputs 9 then 4 give −5, so 9 is output.
 d: code INP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT / b DAT @ 1 2 3 4 5 6 7 8 9
-q: The larger-of-two program is run with inputs 4 then 9. What is output?
+q: This LMC program is run with inputs 4 then 9. What is output?\nINP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT\nb DAT
 = 9
 x: b − a = 9 − 4 = 5, which is positive so it branches to big and outputs b = 9.
-q: The same program is run with inputs 7 then 7. What is output?
+q: This LMC program is run with inputs 7 then 7. What is output?\nINP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT\nb DAT
 = 7
 tier: exam
 x: b − a = 0, and BRP branches when the ACC is zero or positive, so it outputs b = 7. Either value is 7 anyway.
-mc: In the larger-of-two program, what is the purpose of BRP big?
+mc: In this LMC program, which outputs the larger of two inputs, what is the purpose of BRP big?\nINP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT\nb DAT
 * To jump to the code that outputs b when b − a is zero or positive
 - To stop the program when a is larger
 - To store b in memory
@@ -1773,13 +1773,13 @@ tier: exam
 
 i: LMC program: countdown loop :: A loop: LDA n, BRZ end, OUT, SUB one, STA n, BRA loop. It outputs n, n−1, ... down to 1, then BRZ jumps to end when the ACC reaches 0.
 d: code INP\nSTA n\nloop LDA n\nBRZ end\nOUT\nSUB one\nSTA n\nBRA loop\nend HLT\nn DAT\none DAT 1 @ 1 2 3 4 5 6 7 8 3 4 9
-q: The countdown program is run with input 3. What is the third value output?
+q: This LMC program is run with input 3. What is the third value output?\nINP\nSTA n\nloop LDA n\nBRZ end\nOUT\nSUB one\nSTA n\nBRA loop\nend HLT\nn DAT\none DAT 1
 = 1
 x: The outputs are 3, 2, 1. Then n = 0, so BRZ jumps to end.
-q: The countdown program is run with input 5. How many values are output?
+q: This LMC program is run with input 5. How many values are output?\nINP\nSTA n\nloop LDA n\nBRZ end\nOUT\nSUB one\nSTA n\nBRA loop\nend HLT\nn DAT\none DAT 1
 = 5
 tier: exam
-mc: In the countdown program, what would happen if BRA loop were missing?
+mc: In this LMC countdown program, what would happen if BRA loop were missing?\nINP\nSTA n\nloop LDA n\nBRZ end\nOUT\nSUB one\nSTA n\nBRA loop\nend HLT\nn DAT\none DAT 1
 * It would output the first number once, then stop at end
 - It would loop forever
 - It would output the numbers in reverse
@@ -1789,21 +1789,21 @@ x: Without BRA the program falls through to end HLT after one pass.
 
 i: LMC program: running total :: INP; BRZ end (stop on 0); ADD total; STA total; BRA loop back to INP. After end, LDA total and OUT. Inputs 4, 5 then 0 give 9.
 d: code loop INP\nBRZ end\nADD total\nSTA total\nBRA loop\nend LDA total\nOUT\nHLT\ntotal DAT 0 @ 1 2 3 4 5 1 2 3 4 5 1 2 6 7 8
-q: The running-total program is run with inputs 4, 5, 3 then 0. What is output?
+q: This LMC program is run with inputs 4, 5, 3 then 0. What is output?\nloop INP\nBRZ end\nADD total\nSTA total\nBRA loop\nend LDA total\nOUT\nHLT\ntotal DAT 0
 = 12
 tier: exam
 x: 4 + 5 + 3 = 12; the 0 stops the loop and isn't added.
 
 i: LMC program: multiplication :: To multiply a by b, the loop (after storing a and b) adds a to total, b times, reducing the counter b by 1 each pass. When b reaches 0, BRZ jumps out and total is output.
 d: code loop LDA b\nBRZ done\nSUB one\nSTA b\nLDA total\nADD a\nSTA total\nBRA loop\ndone LDA total\nOUT\nHLT @ 1 2 3 4 5 6 7 8 1 2 9 10 11
-q: The multiplication program is run with inputs 4 then 3. How many times is ADD a executed?
+q: This LMC program is run with inputs 4 then 3. How many times is ADD a executed?\nINP\nSTA a\nINP\nSTA b\nloop LDA b\nBRZ done\nSUB one\nSTA b\nLDA total\nADD a\nSTA total\nBRA loop\ndone LDA total\nOUT\nHLT\na DAT\nb DAT\ntotal DAT 0\none DAT 1
 = 3
 tier: exam
 x: The loop runs once for each unit of b, which is 3 times.
-q: The multiplication program is run with inputs 4 then 3. What is output?
+q: This LMC program is run with inputs 4 then 3. What is output?\nINP\nSTA a\nINP\nSTA b\nloop LDA b\nBRZ done\nSUB one\nSTA b\nLDA total\nADD a\nSTA total\nBRA loop\ndone LDA total\nOUT\nHLT\na DAT\nb DAT\ntotal DAT 0\none DAT 1
 = 12
 tier: exam
-mc: If the second input to the multiplication program is 0, what is output?
+mc: If the second input to this LMC multiplication program is 0, what is output?\nINP\nSTA a\nINP\nSTA b\nloop LDA b\nBRZ done\nSUB one\nSTA b\nLDA total\nADD a\nSTA total\nBRA loop\ndone LDA total\nOUT\nHLT\na DAT\nb DAT\ntotal DAT 0\none DAT 1
 * 0
 - The first input
 - Nothing: the program never stops
@@ -1857,7 +1857,7 @@ mc: In immediate addressing, the operand is…
 - The address of the value
 - The address of the address of the value
 - Added to the index register
-q: Same memory (address 20 holds 30, address 30 holds 40). Using direct addressing, what does LDA 20 load?
+q: Address 20 holds 30 and address 30 holds 40. Using direct addressing, what does LDA 20 load?
 = 30
 
 q: Memory address 20 holds 30. With the ACC holding 5, what does ADD 20 (direct addressing) leave in the ACC?
@@ -1886,7 +1886,7 @@ q: Memory: address 20 holds 30, 30 holds 40, 40 holds 50. With index register = 
 = 50
 tier: exam
 x: The effective address is 20 + 20 = 40, and address 40 holds 50.
-q: Same memory. What does indirect addressing with operand 30 load?
+q: Memory: address 20 holds 30, 30 holds 40, 40 holds 50. What does indirect addressing with operand 30 load?
 = 50
 tier: exam
 x: Address 30 holds 40, so the data is at address 40, which holds 50.
