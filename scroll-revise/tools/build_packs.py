@@ -307,6 +307,68 @@ def finish(pack, src):
             "description": pack["description"], "cards": out}
 
 
+# ---- the app's answer marking (data/AnswerMarker.kt), so model answers can be checked here ----
+
+def normalize(s):
+    import unicodedata
+    s = s.replace("−", "-").replace("π", "pi").replace("√", " sqrt ")
+    s = "".join(ch for ch in unicodedata.normalize("NFKD", s) if unicodedata.category(ch) != "Mn")
+    s = s.lower().replace("&", " and ")
+    s = re.sub(r"(?<=\d),(?=\d{3}(\D|$))", "", s)
+    s = re.sub(r"(?<!\d)\.|\.(?!\d)", " ", s)
+    s = re.sub(r"-(?!\d)|(?<=\w)-", " ", s)
+    s = re.sub(r"[^a-z0-9.+\-]+", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return re.sub(r"^(the|a|an) ", "", s)
+
+
+def _edits(a, b):
+    d = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) + 1):
+        d[i][0] = i
+    for j in range(len(b) + 1):
+        d[0][j] = j
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            cost = 0 if a[i - 1] == b[j - 1] else 1
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+    return d[len(a)][len(b)]
+
+
+def _word_matches(word, wanted):
+    if wanted.endswith("*"):
+        stem = wanted[:-1]
+        return word.startswith(stem) or (len(stem) >= 6 and len(word) >= len(stem) and _edits(word[:len(stem)], stem) <= 1)
+    if word in (wanted, wanted + "s", wanted + "es"):
+        return True
+    if re.search(r"\d", wanted):
+        return False
+    allowed = 2 if len(wanted) >= 9 else 1 if len(wanted) >= 5 else 0
+    return allowed > 0 and abs(len(word) - len(wanted)) <= allowed and _edits(word, wanted) <= allowed
+
+
+def _phrase_hit(words, phrase):
+    wanted = []
+    for token in phrase.split():
+        prefix = token.endswith("*")
+        parts = normalize(token.rstrip("*")).split()
+        if prefix and parts:
+            parts[-1] += "*"
+        wanted += parts
+    return bool(wanted) and all(any(_word_matches(w, x) for w in words) for x in wanted)
+
+
+def model_misses(c):
+    """Mark points the model answer doesn't earn, if it doesn't earn enough for full marks."""
+    words = normalize(c.get("model_answer", "")).split()
+    hits = [any(_phrase_hit(words, k) for k in p["keywords"]) for p in c["points"]]
+    if sum(hits) >= c.get("marks", len(c["points"])):
+        return []
+    return [p["text"] for p, h in zip(c["points"], hits) if not h]
+
+
 def check_question(c, kind, where, q):
     """Check one version of a question (the main one or an alt:)."""
     if kind == "mc":
@@ -319,6 +381,9 @@ def check_question(c, kind, where, q):
     elif kind == "question":
         if not c["answer"]:
             raise BuildError(f"{where}: '{q}' has no answer (=)")
+        bad = [a for a in c["answer"] if not normalize(a)]
+        if bad:
+            raise BuildError(f"{where}: '{q}': the app can't read the answer {bad[0]!r} (only symbols); use words, or make it multiple choice")
     elif kind == "written":
         if not c["points"]:
             raise BuildError(f"{where}: '{q}' has no mark points (+)")
@@ -326,6 +391,12 @@ def check_question(c, kind, where, q):
             raise BuildError(f"{where}: '{q}' marks must be 1..number of points")
         if c.get("marks", len(c["points"])) > MAX_MARKS:
             raise BuildError(f"{where}: '{q}' is worth more than {MAX_MARKS} marks (add 'marks: N' or split it)")
+        if not c.get("model_answer"):
+            raise BuildError(f"{where}: '{q}' needs a model: answer")
+        missed = model_misses(c)
+        if missed:
+            raise BuildError(f"{where}: '{q}': its model answer doesn't earn full marks (misses: {'; '.join(missed)}); "
+                             f"add a keyword phrase it does contain, or reword it")
 
 
 def _draw(job):
