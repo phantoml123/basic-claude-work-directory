@@ -843,7 +843,7 @@ q: Using the table (0 Eve −1, 1 Bob 4, 2 Dan 0, 3 Ann 1, 4 Cat 2) and a start 
 = Cat
 tier: exam
 x: Start 3 Ann, pointer 1 Bob, pointer 4 Cat.
-q: Using the same table (0 Eve −1, 1 Bob 4, 2 Dan 0, 3 Ann 1, 4 Cat 2) and start pointer 3, what is the last item?
+q: A linked list is held in arrays (index, data, pointer): 0 Eve −1, 1 Bob 4, 2 Dan 0, 3 Ann 1, 4 Cat 2. The start pointer is 3. What is the last item?
 = Eve
 tier: exam
 x: Ann, Bob, Cat, Dan, Eve: Eve's pointer −1 is null.
@@ -854,7 +854,7 @@ mc: What does a pointer of −1 (or null) mean in an array-based linked list?
 - The list is empty
 i: Traversing a linked list :: To traverse, start at the start pointer, process the node's data, then move to the node its pointer gives, repeating until the pointer is null. There is no jumping to the middle.
 d: code p = start\nwhile p != -1\n  print(data[p])\n  p = pointer[p]\nendwhile @ 1 2 3 4 2 3 4
-mc: In the traversal code above, what ends the loop?
+mc: This code traverses a linked list held in arrays:\np = start\nwhile p != -1\n  print(data[p])\n  p = pointer[p]\nendwhile\nWhat ends the loop?
 * The pointer reaches null (−1)
 - The index reaches the array length
 - The data is an empty string
@@ -879,10 +879,10 @@ q: A list is Ann(0) → Bob(1) → Dan(2) in slots 0 to 2, and the free list is 
 = 2
 tier: exam
 x: Cat points to Dan, which is in slot 2.
-q: Continuing: Cat is in slot 3 between Bob(1) and Dan(2). What is Bob's pointer after the insertion?
+q: A list is Ann(0) → Bob(1) → Dan(2) in slots 0 to 2, and the free list is slot 3 → 4 → 5. "Cat" is inserted between Bob and Dan and stored in slot 3. What is Bob's pointer after the insertion?
 = 3
 tier: exam
-q: Continuing: slot 3 has been taken from the free list (3 → 4 → 5). What is the free pointer now?
+q: A linked list's free list is slot 3 → 4 → 5, with the free pointer at 3. Slot 3 is taken for a new node. What is the free pointer now?
 = 4
 tier: exam
 mc: When inserting a node into the middle of a linked list, why is the new node's pointer set before the previous node's pointer changes?
@@ -1102,11 +1102,11 @@ q: A BST is built by adding 40, 20, 60, 10, 30, 50, 70, 25. Which node is the le
 = 50
 tier: exam
 x: 50 < 60 so it goes left of 60.
-q: Using the same BST (40, 20, 60, 10, 30, 50, 70, 25 in that order), how many nodes are compared to find 25, including 25 itself?
+q: In a BST built by adding 40, 20, 60, 10, 30, 50, 70, 25 in that order, how many nodes are compared to find 25, including 25 itself?
 = 4
 tier: exam
 x: 40, 20, 30, 25.
-q: Using the same BST, what is the right child of 20?
+q: In a BST built by adding 40, 20, 60, 10, 30, 50, 70, 25 in that order, what is the right child of 20?
 = 30
 mc: A BST is built by adding 10, 20, 30, 40, 50 in order. What shape is it?
 * A line: each node only has a right child
@@ -1126,11 +1126,11 @@ q: The BST built from 40, 20, 60, 10, 30, 50, 70, 25 is traversed in-order. What
 = 50
 tier: exam
 x: In-order: 10, 20, 25, 30, 40, 50, 60, 70.
-q: The same BST is traversed pre-order. What is the third value?
+q: A BST built by adding 40, 20, 60, 10, 30, 50, 70, 25 in that order is traversed pre-order. What is the third value?
 = 10
 tier: exam
 x: Pre-order: 40, 20, 10, 30, 25, 60, 50, 70.
-q: The same BST is traversed post-order. What is the last value?
+q: A BST built by adding 40, 20, 60, 10, 30, 50, 70, 25 in that order is traversed post-order. What is the last value?
 = 40
 tier: exam
 x: The root is always last in post-order. The order is 10, 25, 30, 20, 50, 70, 60, 40.
@@ -1149,10 +1149,10 @@ q: In the BST built from 40, 20, 60, 10, 30, 50, 70, 25, the node 20 is deleted 
 = 25
 tier: exam
 x: The right subtree of 20 is 30 with left child 25; its smallest value is 25.
-q: In the same BST, 30 (which has the single child 25) is deleted. What is now the right child of 20?
+q: In a BST built by adding 40, 20, 60, 10, 30, 50, 70, 25 in that order, 30 (which has the single child 25) is deleted. What is now the right child of 20?
 = 25
 tier: exam
-q: In the same BST, 60 is deleted and replaced by its in-order successor. Which value is used?
+q: In a BST built by adding 40, 20, 60, 10, 30, 50, 70, 25 in that order, 60 is deleted and replaced by its in-order successor. Which value is used?
 = 70
 tier: stretch
 x: The right subtree of 60 is just 70, so its smallest value is 70.
@@ -1179,7 +1179,7 @@ q: A hash function adds the ASCII codes of the letters and takes MOD 7. 'C' is 6
 = 6
 tier: exam
 x: 216 MOD 7 = 6 (7 × 30 = 210).
-q: The same function is used (add the ASCII codes, MOD 7). 'D' is 68, 'O' is 79 and 'G' is 71. Which position does "DOG" go to?
+q: A hash function adds the ASCII codes of the letters and takes MOD 7. 'D' is 68, 'O' is 79 and 'G' is 71. Which position does "DOG" go to?
 = 1
 tier: exam
 x: 68 + 79 + 71 = 218, and 218 MOD 7 = 1.

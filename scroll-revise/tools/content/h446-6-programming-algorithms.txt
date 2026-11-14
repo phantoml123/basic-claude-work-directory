@@ -187,7 +187,7 @@ tier: exam
 
 i: Totals, counters and averages :: A running total starts at 0 and adds each value in a loop; a counter starts at 0 and adds 1 each time a condition is true. The average is the total divided by the count, calculated after the loop.
 d: code total = 0\ncount = 0\nfor i = 0 to 2\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count
-q: Marks are 12, 15 and 9. What is average after the code runs?
+q: marks holds 12, 15 and 9.\ntotal = 0\ncount = 0\nfor i = 0 to 2\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count\nWhat is average after the code runs?
 = 12
 x: total is 36 and count is 3, so 36 / 3 = 12.
 q: How many numbers from 1 to 20 are divisible by 3 or by 5 (a loop counts them using MOD)?
@@ -203,7 +203,7 @@ tier: exam
 
 i: Flag variables and validation loops :: A Boolean flag records whether something has happened. Set it false before a loop and true when the event occurs; never reset it inside the loop. A do…until loop can repeat an input until it is valid.
 d: code do\n    age = int(input("Age 0-120"))\nuntil age >= 0 AND age <= 120
-q: A user enters -5, then 200, then 30 into the validation loop above. How many times is the input statement run?
+q: A user enters -5, then 200, then 30 into this loop. How many times is the input statement run?\ndo\n    age = int(input("Age 0-120"))\nuntil age >= 0 AND age <= 120
 = 3
 q: What is found at the end? (true or false)\nfound = false\nfor i = 0 to 2\n   found = (a[i] == 9)\nnext i\nwhere a holds 4, 9, 2.
 tier: stretch
@@ -265,7 +265,7 @@ q: What does gcd(48, 18) return?\nfunction gcd(a, b)\n   if b == 0 then\n      r
 tier: stretch
 = 6
 x: gcd(48,18) → gcd(18,12) → gcd(12,6) → gcd(6,0) returns 6.
-q: How many calls (including the first) does gcd(48, 18) make?
+q: How many calls (including the first) does gcd(48, 18) make?\nfunction gcd(a, b)\n   if b == 0 then\n      return a\n   else\n      return gcd(b, a MOD b)\n   endif\nendfunction
 tier: stretch
 = 4
 
@@ -619,7 +619,7 @@ q: What is printed?\nclass Player\n   private attempts\n   public procedure new(
 tier: exam
 = 5
 x: new sets attempts to 3, then setAttempts changes it to 5.
-q: Using the Player class above, what is printed?\na = new Player(3)\nb = new Player(7)\na.setAttempts(1)\nprint(a.getAttempts() + b.getAttempts())
+q: A class Player has a private attribute attempts, a constructor new(n) that sets attempts = n, a procedure setAttempts(number) that sets attempts = number, and a function getAttempts() that returns attempts. What is printed?\na = new Player(3)\nb = new Player(7)\na.setAttempts(1)\nprint(a.getAttempts() + b.getAttempts())
 tier: stretch
 = 8
 x: Each object has its own attempts: a holds 1 and b still holds 7.
@@ -1227,18 +1227,18 @@ i: Binary search in pseudocode :: Keep low and high pointers. mid = (low + high)
 d: code low = 0\nhigh = n - 1\nwhile low <= high\n    mid = (low + high) DIV 2\n    if a[mid] == target then\n        return mid\n    elseif a[mid] < target then\n        low = mid + 1\n    else\n        high = mid - 1\n    endif\nendwhile\nreturn -1
 q: The list is 3, 8, 12, 17, 21, 25, 30, 34, 41 (indexes 0 to 8). What is the first mid index used, with low = 0 and high = 8?
 = 4
-q: Same list. A binary search for 25 uses mid indexes 4, then 6, then a third. Give the third mid index.
+q: The list is 3, 8, 12, 17, 21, 25, 30, 34, 41 (indexes 0 to 8). A binary search for 25 uses mid indexes 4, then 6, then a third. Give the third mid index.
 tier: exam
 = 5
 x: After 21 (index 4) low = 5; after 30 (index 6) high = 5; mid = (5 + 5) DIV 2 = 5, and a[5] = 25.
-q: Same list. A binary search for 10 is made. How many items are compared before low > high?
+q: The list is 3, 8, 12, 17, 21, 25, 30, 34, 41 (indexes 0 to 8). A binary search for 10 is made. How many items are compared before low > high?
 tier: exam
 = 3
 x: Mids: 4 (21), then 1 (8), then 2 (12). Then high = 1 and low = 2, so it stops: 10 is not present.
-q: Same list. A binary search for 41 compares 21, then 30, then which value?
+q: The list is 3, 8, 12, 17, 21, 25, 30, 34, 41 (indexes 0 to 8). A binary search for 41 compares 21, then 30, then which value?
 tier: exam
 = 34
-q: Same list. How many comparisons does a binary search for 41 need? (the largest item)
+q: The list is 3, 8, 12, 17, 21, 25, 30, 34, 41 (indexes 0 to 8). How many comparisons does a binary search for 41 need? (the largest item)
 tier: stretch
 = 4
 x: Mids hold 21, 30, 34 and 41: four comparisons.
@@ -1286,11 +1286,11 @@ q: Bubble sort (ascending) is used on 6, 2, 9, 3, 5. What is the list after the 
 = 2, 6, 3, 5, 9
 = 2,6,3,5,9
 x: 6>2 swap; 6<9; 9>3 swap; 9>5 swap. The 9 has bubbled to the end.
-q: Same list, 6, 2, 9, 3, 5. What is the list after the second pass? Use commas.
+q: Bubble sort (ascending) is used on 6, 2, 9, 3, 5. What is the list after the second pass? Use commas.
 tier: exam
 = 2, 3, 5, 6, 9
 = 2,3,5,6,9
-q: Same list, 6, 2, 9, 3, 5. How many swaps are made in the first pass?
+q: Bubble sort (ascending) is used on 6, 2, 9, 3, 5. How many swaps are made in the first pass?
 tier: exam
 = 3
 q: How many passes does a bubble sort with a swapped flag need for 6, 2, 9, 3, 5, counting the final pass that makes no swaps?
@@ -1350,12 +1350,12 @@ d: grid Pass ; List ; Held | Start ; 7 4 9 1 5 ; – | 1 ; 4 7 9 1 5 ; 4 | 2 ; 4
 q: Insertion sort (ascending) on 7, 4, 9, 1, 5. What is the list after the third item (9) has been inserted? Use commas.
 = 4, 7, 9, 1, 5
 = 4,7,9,1,5
-q: Same list, 7, 4, 9, 1, 5. What is the list after the fourth item (1) is inserted? Use commas.
+q: Insertion sort (ascending) on 7, 4, 9, 1, 5. What is the list after the fourth item (1) is inserted? Use commas.
 tier: exam
 = 1, 4, 7, 9, 5
 = 1,4,7,9,5
 x: The 1 is held, 9, 7 and 4 each shift right, and the 1 drops in at the start.
-q: Same list, 7, 4, 9, 1, 5. How many items are shifted right when the final item (5) is inserted?
+q: Insertion sort (ascending) on 7, 4, 9, 1, 5. How many items are shifted right when the final item (5) is inserted?
 tier: exam
 = 2
 x: 9 and 7 are larger than 5 and move right; 4 is smaller, so it stops.
@@ -1435,7 +1435,7 @@ d: tree 7 2 9 4 6 1 :: pivot 7 | 2 4 6 1 :: pivot 2 | 9 :: done
 q: First item as pivot, smaller items to its left. For 7, 2, 9, 4, 6, 1, how many items go to the left of the pivot 7?
 = 4
 x: 2, 4, 6 and 1 are smaller than 7.
-q: Same list. After the whole sort, at which index (counting from 0) does the pivot 7 end up?
+q: Quick sort with the first item as pivot is run on 7, 2, 9, 4, 6, 1. After the whole sort, at which index (counting from 0) does the pivot 7 end up?
 tier: exam
 = 4
 x: The pivot's final index equals the number of smaller items. Four items are smaller.
@@ -1539,7 +1539,7 @@ i: Stack push, pop and peek :: A stack is LIFO with a top pointer. Push: if not 
 d: code procedure push(item)\n    if top == max - 1 then\n        print("Stack full")\n    else\n        top = top + 1\n        s[top] = item\n    endif\nendprocedure
 q: What is the top item after this sequence on an empty stack? push(4), push(7), pop(), push(2)
 = 2
-q: Same sequence on an empty stack: push(4), push(7), pop(), push(2), pop(), pop(). What does the last pop() return?
+q: What does the last pop() return after this sequence on an empty stack? push(4), push(7), pop(), push(2), pop(), pop()
 tier: exam
 = 4
 x: pop returns 7, then 2, then 4 (last in, first out).
@@ -1623,7 +1623,7 @@ d: grid Index ; Data ; Next | 0 ; Ali ; 1 | 1 ; Ben ; 2 | 2 ; Dev ; -1 | 3 ; (fr
 q: In the table, head = 0. Which names are visited, in order? Use commas.\nIndex 0: Ali, next 1\nIndex 1: Ben, next 2\nIndex 2: Dev, next -1
 = Ali, Ben, Dev
 = Ali,Ben,Dev
-q: Ali (0), Ben (1) and Dev (2) are stored as above, and Cat is added in free slot 3 between Ben and Dev. What is the next value of Ben (index 1) afterwards?
+q: A linked list is held in two arrays (index, data, next): 0 Ali next 1; 1 Ben next 2; 2 Dev next -1; slot 3 is free. Cat is added in free slot 3 between Ben and Dev. What is the next value of Ben (index 1) afterwards?
 tier: exam
 = 3
 x: Cat's next is 2 (Dev); Ben's next becomes 3 (Cat).
@@ -1654,11 +1654,11 @@ tier: exam
 = 1, 3, 4, 6, 8, 10, 14
 = 1,3,4,6,8,10,14
 x: In-order on a binary search tree always gives ascending order.
-q: Same tree (8, 3, 10, 1, 6, 14, 4 added in that order). Give the post-order traversal. Use commas.
+q: Items 8, 3, 10, 1, 6, 14, 4 are added in that order to an empty binary search tree. Give the post-order traversal. Use commas.
 tier: exam
 = 1, 4, 6, 3, 14, 10, 8
 = 1,4,6,3,14,10,8
-q: Same tree. Give the pre-order traversal. Use commas.
+q: Items 8, 3, 10, 1, 6, 14, 4 are added in that order to an empty binary search tree. Give the pre-order traversal. Use commas.
 tier: exam
 = 8, 3, 1, 6, 4, 10, 14
 = 8,3,1,6,4,10,14
@@ -1693,7 +1693,7 @@ tier: exam
 - Before the left call
 - Between the two calls
 - Never
-q: Same tree as above (root 50). What is the breadth-first traversal? Use commas.
+q: A tree has root 50, with left child 30 and right child 70. 30 has children 20 and 40. 70 has children 60 and 80. What is the breadth-first traversal? Use commas.
 tier: exam
 = 50, 30, 70, 20, 40, 60, 80
 = 50,30,70,20,40,60,80
@@ -1705,7 +1705,7 @@ mc: Which data structure does a breadth-first traversal use?
 - Stack
 - Hash table
 - Linked list only
-q: Same tree (A root; B, C children; D, E children of B). Give the breadth-first traversal (no spaces).
+q: A tree has root A with children B and C; B has children D and E. Give the breadth-first traversal (no spaces).
 = ABCDE
 
 i: Graph traversal: DFS and BFS :: On a graph, mark nodes visited so none is repeated. Depth-first goes as deep as possible then backtracks, using a stack. Breadth-first visits all neighbours before going deeper, using a queue.
@@ -1713,7 +1713,7 @@ d: vs Depth-first | stack | deep first | backtracks || Breadth-first | queue | l
 q: Graph edges: A-B, A-C, B-D, B-E, C-F, E-F. Neighbours are taken in alphabetical order. Give the breadth-first order from A (no spaces).
 = ABCDEF
 x: A; then its neighbours B, C; then B's new neighbours D, E; then C's new neighbour F.
-q: Same graph. Give the depth-first order from A (no spaces), always following the alphabetically first unvisited neighbour.
+q: Graph edges: A-B, A-C, B-D, B-E, C-F, E-F. Neighbours are taken in alphabetical order. Give the depth-first order from A (no spaces), always following the alphabetically first unvisited neighbour.
 tier: exam
 = ABDEFC
 x: A → B → D (dead end, backtrack) → E → F → C.
@@ -1763,19 +1763,19 @@ d: grid Node ; Dist ; Prev | A ; 0 ; – | B ; 3 ; C | C ; 2 ; A | D ; 8 ; B | E
 q: Edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. Dijkstra from A. After A is visited, what are the distances of B and C? Give B then C with a comma.
 = 4, 2
 = 4,2
-q: Same graph. After C is visited, what is B's distance?
+q: Graph edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. Dijkstra from A. After C is visited, what is B's distance?
 tier: exam
 = 3
 x: Via C: 2 + 1 = 3, which is less than 4.
-q: Same graph. After B is visited, what is D's distance?
+q: Graph edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. Dijkstra from A. After B is visited, what is D's distance?
 tier: exam
 = 8
 x: Via B: 3 + 5 = 8, better than 2 + 8 = 10 via C.
-q: Same graph. What is the length of the shortest path from A to E?
+q: Graph edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. What is the length of the shortest path from A to E?
 tier: exam
 = 10
 x: A-C-B-D-E: 2 + 1 + 5 + 2 = 10 (the direct route via C to E costs 12).
-q: Same graph. Give the shortest path from A to E as letters, with no spaces.
+q: Graph edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. Give the shortest path from A to E as letters, with no spaces.
 tier: exam
 = ACBDE
 mc: Dijkstra's algorithm gives the wrong answer on a graph with a negative edge weight because…
@@ -1820,17 +1820,17 @@ model: A* adds a heuristic estimate of the remaining distance to the goal, so it
 
 i: A*: tracing f = g + h :: Pick the open node with the lowest f = g + h. Neighbours are updated like Dijkstra's. Stop when the goal is chosen. With h = 0 for every node, A* behaves like Dijkstra's.
 d: grid Node ; g ; h ; f | A ; 0 ; 7 ; 7 | C ; 2 ; 5 ; 7 | B ; 3 ; 6 ; 9 | D ; 8 ; 2 ; 10 | E ; 10 ; 0 ; 10
-q: Using the same graph (A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2) with h: A 7, B 6, C 5, D 2, E 0. What is f for A at the start (g = 0)?
+q: A* on the graph with edges A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2 and h values A 7, B 6, C 5, D 2, E 0. What is f for A at the start (g = 0)?
 = 7
-q: Same graph and h values. C is reached from A: g = 2. What is f(C)?
+q: A* on the graph with edges A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2 and h values A 7, B 6, C 5, D 2, E 0. C is reached from A: g = 2. What is f(C)?
 tier: exam
 = 7
 x: f = g + h = 2 + 5 = 7.
-q: Same graph and h values. B is reached from C: g = 3. What is f(B)?
+q: A* on the graph with edges A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2 and h values A 7, B 6, C 5, D 2, E 0. B is reached from C: g = 3. What is f(B)?
 tier: exam
 = 9
 x: g = 2 + 1 = 3 and h = 6, so f = 9.
-q: Same graph and h values. What is the shortest distance from A to E found by A*?
+q: A* on the graph with edges A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2 and h values A 7, B 6, C 5, D 2, E 0. What is the shortest distance from A to E found by A*?
 tier: exam
 = 10
 mc: A* is given the heuristic h = 0 for every node. Which algorithm does it behave like?

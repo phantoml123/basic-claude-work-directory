@@ -331,7 +331,7 @@ d: grid Stem ; Leaf | 1 ; 4 5 8 | 2 ; 1 2 2 5 7 | 3 ; 1 3 8
 q: The stem-and-leaf diagram has leaves: 1 | 4 5 8, 2 | 1 2 2 5 7, 3 | 1 3 8 (key 2 | 3 = 23). What is the median value?
 = 22
 x: There are 11 values; the 6th is the median. In order: 14, 15, 18, 21, 22, 22, ... so the median is 22.
-q: For the same data, what is the range?
+q: The stem-and-leaf diagram has leaves: 1 | 4 5 8, 2 | 1 2 2 5 7, 3 | 1 3 8 (key 2 | 3 = 23). What is the range?
 = 24
 x: 38 − 14 = 24.
 mc: Why should the leaves in a stem-and-leaf diagram be in order and have a key?
@@ -420,13 +420,13 @@ d: bars 0–10 :: 1.2 | 10–15 :: 3.6 | 15–20 :: 4.0 | 20–40 :: 0.9 @ f.d.
 q: A histogram has bars: 0–10 with f.d. 1.2, 10–15 with f.d. 3.6, 15–20 with f.d. 4.0, and 20–40 with f.d. 0.9. What is the total frequency?
 = 68
 x: Frequencies are 12, 18, 20 and 18, which sum to 68.
-q: Using the same histogram, what is the probability that a randomly chosen item lies between 10 and 20? (3 s.f.)
+q: A histogram has bars: 0–10 with f.d. 1.2, 10–15 with f.d. 3.6, 15–20 with f.d. 4.0, and 20–40 with f.d. 0.9. What is the probability that a randomly chosen item lies between 10 and 20? (3 s.f.)
 = 0.559
 tol: 0.5%
 calc
 x: (18 + 20) ÷ 68 = 0.559.
 tier: exam
-q: Using the same histogram and assuming the data are spread evenly within each class, estimate how many items lie between 15 and 18.
+q: A histogram has bars: 0–10 with f.d. 1.2, 10–15 with f.d. 3.6, 15–20 with f.d. 4.0, and 20–40 with f.d. 0.9. Assuming the data are spread evenly within each class, estimate how many items lie between 15 and 18.
 = 12
 x: 3 × 4.0 = 12 (width × frequency density).
 tier: stretch
@@ -448,7 +448,7 @@ tol: 0.5%
 calc
 x: n/2 = 40 lies between 20 (17) and 30 (41): 20 + (40 − 17)/(41 − 17) × 10 = 29.58.
 tier: exam
-q: Using the same table, estimate the interquartile range (3 s.f.).
+q: Cumulative frequency table, with the upper class boundary and cumulative frequency: 10 → 5, 20 → 17, 30 → 41, 40 → 70, 50 → 80 (from 0). Estimate the interquartile range by linear interpolation (3 s.f.).
 = 15.3
 tol: 1%
 calc
@@ -467,7 +467,7 @@ q: Classes 0–10, 10–20, 20–30, 30–40, 40–50 have frequencies 5, 12, 24
 tol: 0.3%
 calc
 x: Σfx = 25 + 180 + 600 + 1015 + 450 = 2270; 2270/80 = 28.375.
-q: For the same data, which class contains the median, written as its lower boundary?
+q: Classes 0–10, 10–20, 20–30, 30–40, 40–50 have frequencies 5, 12, 24, 29, 10. Which class contains the median, written as its lower boundary?
 = 20
 x: n/2 = 40 and the cumulative frequencies are 5, 17, 41...; the 40th value is in the 20–30 class.
 tier: exam
@@ -822,7 +822,7 @@ q: For x = 1, 2, 3, 4, 5 with frequencies 3, 5, 8, 6, 3 (Σfx = 76, Σfx² = 266
 = 34.96
 x: 266 − 76²/25 = 266 − 231.04 = 34.96.
 tier: exam
-q: Using the same data (Σf = 25), find the sample variance s² to 3 s.f.
+q: For x = 1, 2, 3, 4, 5 with frequencies 3, 5, 8, 6, 3 (Σf = 25, Σfx = 76, Σfx² = 266), find the sample variance s² to 3 s.f.
 = 1.46
 tol: 0.5%
 calc
@@ -831,7 +831,7 @@ tier: exam
 
 i: Variance and standard deviation :: Sample variance s² = Sxx/(n − 1), and the sample standard deviation s = √(s²). MEI uses the n − 1 divisor. Use your calculator's statistics functions for raw data.
 d: eq s = √(Sxx / (n − 1)) | s :: sample standard deviation | Sxx :: sum of squared deviations | n :: number of values
-q: For the same data (Sxx = 20, n = 4), find the sample standard deviation s to 3 s.f.
+q: The data 2, 4, 6, 8 have Sxx = 20 and n = 4. Find the sample standard deviation s to 3 s.f.
 = 2.58
 tol: 0.5%
 calc
@@ -846,7 +846,7 @@ mc: In MEI, the sample variance of n values is...
 - Sxx/n
 - Sxx/(n + 1)
 - Sxx/n − 1
-q: For the same data (Sxx = 58, n = 5), find the variance calculated with divisor n (3 s.f.).
+q: For the data 5, 7, 8, 10, 15 (Sxx = 58, n = 5), find the variance calculated with divisor n (3 s.f.).
 = 11.6
 x: 58/5 = 11.6. The specification notes this has no recognised notation, so s² always means divisor n − 1.
 tier: stretch
@@ -869,7 +869,7 @@ q: The data 2, 4, 6, 8 have mean 5 and Sxx = 20. A value 5 is added. What is the
 = 20
 x: The new deviation is 0, so Sxx is unchanged.
 tier: stretch
-q: With the same data (5 values now, Sxx = 20), find the new sample standard deviation s (3 s.f.).
+q: The data 2, 4, 6, 8 have mean 5 and Sxx = 20. A value 5 is added, making 5 values. Find the new sample standard deviation s (3 s.f.).
 = 2.24
 tol: 0.5%
 calc
@@ -1100,7 +1100,7 @@ q: 60 students: 30 take Maths (M), 25 Physics (P), 20 Chemistry (C); 10 take M a
 = 5
 x: Only M = 30 − 10 − 8 + 4 = 16; only P = 25 − 10 − 6 + 4 = 13; only C = 20 − 8 − 6 + 4 = 10; exactly two = 6 + 4 + 2 = 12; all three = 4. Total 55, so 5 take none.
 tier: exam
-q: Using the same data, how many take Maths and Physics but not Chemistry?
+q: 60 students: 30 take Maths (M), 25 Physics (P), 20 Chemistry (C); 10 take M and P, 8 take M and C, 6 take P and C, and 4 take all three. How many take Maths and Physics but not Chemistry?
 = 6
 x: 10 (M and P) − 4 (all three) = 6.
 tier: exam
@@ -1159,7 +1159,7 @@ i: Venn diagrams and conditional probability :: Conditional probability from a V
 d: grid P(A) = 0.5 ; P(B) = 0.4 ; P(A ∩ B) = 0.1 | P(A ∣ B) ; 0.1 / 0.4 ; 0.25 | P(B ∣ A) ; 0.1 / 0.5 ; 0.2
 q: P(A) = 0.5, P(B) = 0.4, P(A ∩ B) = 0.1. Find P(A ∣ B).
 = 0.25
-q: With the same probabilities find P(B ∣ A).
+q: P(A) = 0.5, P(B) = 0.4, P(A ∩ B) = 0.1. Find P(B ∣ A).
 = 0.2
 x: 0.1 ÷ 0.5. Note P(A ∣ B) ≠ P(B ∣ A) because the denominators differ.
 tier: exam
@@ -1191,7 +1191,7 @@ q: A bag has 5 red and 3 blue counters. Two are taken without replacement. Find 
 tol: 0.5%
 x: RB: 5/8 × 3/7 = 15/56; BR: 3/8 × 5/7 = 15/56; total 30/56 = 15/28.
 tier: exam
-q: The same bag, but now the first counter is replaced before the second is taken. Find the probability both are red (3 s.f.).
+q: A bag has 5 red and 3 blue counters. Two are taken with replacement (the first counter is replaced before the second is taken). Find the probability both are red (3 s.f.).
 = 0.391
 = 25/64
 tol: 0.5%
@@ -1207,10 +1207,10 @@ d: grid ; Cycle ; Don't ; Total | Male ; 24 ; 36 ; 60 | Female ; 18 ; 42 ; 60 | 
 q: Use the table (Male: 24 cycle, 36 don't; Female: 18 cycle, 42 don't). What is P(cycles)?
 = 0.35
 x: 42/120 = 0.35.
-q: Using the same table, find P(cycles ∣ female).
+q: Two-way table (Male: 24 cycle, 36 don't; Female: 18 cycle, 42 don't). Find P(cycles ∣ female).
 = 0.3
 x: The condition "female" restricts attention to the 60 females: 18/60 = 0.3.
-q: Using the same table, find P(female ∣ cycles) (3 s.f.).
+q: Two-way table (Male: 24 cycle, 36 don't; Female: 18 cycle, 42 don't). Find P(female ∣ cycles) (3 s.f.).
 = 0.429
 = 3/7
 tol: 0.5%
@@ -2064,7 +2064,7 @@ q: X ~ B(20, 0.3) under H₀, H₁: p > 0.3 at the 5% level. What is the smalles
 = 10
 x: P(X ≥ 9) = 0.1133 > 0.05, but P(X ≥ 10) = 0.0480 ≤ 0.05. So the critical region is X ≥ 10.
 tier: exam
-q: For the test in the previous question, what is the actual probability of rejecting H₀ when it is true? (3 s.f.)
+q: X ~ B(20, 0.3) under H₀, H₁: p > 0.3 at the 5% level, with critical region X ≥ 10. What is the actual probability of rejecting H₀ when it is true? (3 s.f.)
 = 0.048
 tol: 0.5%
 calc
@@ -2103,11 +2103,11 @@ q: X ~ B(30, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. Given P
 = 9
 x: Each tail must be at most 0.025. 0.0214 ≤ 0.025 but 0.0494 > 0.025.
 tier: exam
-q: In the same test, the upper critical region is X ≥ c. What is c?
+q: X ~ B(30, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. The lower critical region is X ≤ 9, with P(X ≤ 9) = 0.0214. The upper critical region is X ≥ c. What is c?
 = 21
 x: By symmetry of B(30, 0.5), P(X ≥ 21) = P(X ≤ 9) = 0.0214, so c = 21.
 tier: exam
-q: In the same test, find the probability of incorrectly rejecting H₀ when it is true (3 s.f.).
+q: X ~ B(30, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. The critical region is X ≤ 9 or X ≥ 21, and each tail has probability 0.0214. Find the probability of incorrectly rejecting H₀ when it is true (3 s.f.).
 = 0.0428
 tol: 0.5%
 calc
@@ -2151,7 +2151,7 @@ mc: The critical region for X ~ B(20, 0.5), H₁: p ≠ 0.5, at 5% is X ≤ 5 or
 - 16
 - 15
 tier: exam
-q: For the same critical region (X ≤ 5 or X ≥ 15), how many values of X are in the acceptance region?
+q: The critical region for X ~ B(20, 0.5), H₁: p ≠ 0.5, at 5% is X ≤ 5 or X ≥ 15. How many values of X are in the acceptance region?
 = 9
 x: 6 to 14 inclusive is 9 values.
 tier: exam
@@ -2184,7 +2184,7 @@ tol: 0.5%
 calc
 x: X̄ ~ N(100, 4), z = 3/2 = 1.5, P(Z > 1.5) = 0.0668.
 tier: exam
-q: For the same population X ~ N(100, 36), find P(X > 103) for a single value (3 s.f.).
+q: X ~ N(100, 36). Find P(X > 103) for a single value of X (3 s.f.).
 = 0.309
 tol: 0.5%
 calc
@@ -2217,7 +2217,7 @@ tol: 0.2%
 calc
 x: z = (497 − 500)/(8/√25) = −3/1.6 = −1.875.
 tier: exam
-q: In the same test, H₁: μ < 500. Find the p-value P(Z < −1.875) (3 s.f.).
+q: H₀: μ = 500, σ = 8, n = 25, sample mean 497 (z = −1.875), H₁: μ < 500. Find the p-value P(Z < −1.875) (3 s.f.).
 = 0.0304
 tol: 0.5%
 calc
@@ -2248,7 +2248,7 @@ d: vs One-tailed 5% | critical z = 1.645 | p-value vs 0.05 || Two-tailed 5% | cr
 q: H₀: μ = 120, σ = 15, n = 36 and the sample mean is 125. Find z.
 = 2
 x: z = 5/(15/6) = 5/2.5 = 2.
-q: With the same data, H₁: μ ≠ 120 at the 5% level. Find the two-tailed p-value (3 s.f.).
+q: H₀: μ = 120, σ = 15, n = 36 and the sample mean is 125 (z = 2). For H₁: μ ≠ 120 at the 5% level, find the two-tailed p-value (3 s.f.).
 = 0.0455
 tol: 0.5%
 calc
