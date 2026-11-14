@@ -836,7 +836,7 @@ def concentrator(root, t):
     sphere("receiver_core", 0.03, foc, mat="glow_sparks", segments=12, parent=sun)
     cyl("receiver_cup", 0.06, 0.05, (foc[0] - n[0] * 0.05, foc[1], foc[2] - n[2] * 0.05), mat="dark", bevel=0.01, verts=16, rot=(0, beta, 0), parent=sun)
     # boiler block with pipes
-    bx, by = 0.55, -0.45
+    bx, by = 0.55, 0.62
     box("boiler_base", (0.5, 0.36, 0.06), (bx, by, zb + 0.03), mat="dark", bevel=0.012, parent=root)
     cyl("boiler", 0.13, 0.4, (bx - 0.1, by, zb + 0.17 + 0.03), mat="hull", bevel=0.05, rot=(0, R(90), 0), parent=root).scale = (0.9, 1, 1)
     torus("boiler_band", 0.13, 0.012, (bx - 0.1, by, zb + 0.2), mat="orange", rot=(0, R(90), 0), parent=root)
@@ -1006,3 +1006,330 @@ def flux_tap(root, t):
                 torus(f"mini_coil{sx}{k}", 0.075 - k * 0.012, 0.012, (sx * 0.6, 0.45, zb + 0.13 + k * 0.1), mat="glow_sparks", parent=root)
             sphere(f"mini_tip{sx}", 0.025, (sx * 0.6, 0.45, zb + 0.42), mat="glow_proofs", segments=10, parent=root)
     label("flux_label", "IO FLUX", (0.55, -0.9, zb + 0.015), size=0.05, rot=(0, 0, 0), parent=root)
+
+
+# ---------------------------------------------------------------------------------------------
+# Great projects (stage 1, 2, 3 = construction stages)
+
+def beam(name, a, b, w=0.03, mat="orange", parent=None, bevel=0.006):
+    """A square-section beam from a to b."""
+    from mathutils import Vector
+    a, b = Vector(a), Vector(b)
+    d = b - a
+    obj = box(name, (w, w, d.length), (a + b) / 2, mat=mat, bevel=bevel, parent=None)
+    obj.rotation_mode = "QUATERNION"
+    obj.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized())
+    if parent is not None:
+        from kit import set_parent
+        set_parent(obj, parent)
+    return obj
+
+
+def crane(root, name, x, y, z0, h, jib=0.35, yaw=0.0, boom_to=None):
+    """A little tower crane: lattice mast, jib with counterweight, cable and hook block, cab light."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    box(f"{name}_base", (0.14, 0.14, 0.04), (x, y, z0 + 0.02), mat="dark", bevel=0.01, parent=root)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box(f"{name}_leg{sx}{sy}", (0.018, 0.018, h), (x + sx * 0.035, y + sy * 0.035, z0 + 0.04 + h / 2), mat="yellow", bevel=0.004, parent=root)
+    nb = max(2, int(h / 0.1))
+    for k in range(nb):
+        z = z0 + 0.04 + (k + 0.5) * h / nb
+        pipe(f"{name}_x{k}", (x - 0.035, y - 0.035, z - h / nb / 2), (x + 0.035, y - 0.035, z + h / nb / 2), r=0.004, mat="dark", parent=root)
+        pipe(f"{name}_y{k}", (x + 0.035, y - 0.035, z - h / nb / 2), (x + 0.035, y + 0.035, z + h / nb / 2), r=0.004, mat="dark", parent=root)
+    zt = z0 + 0.04 + h
+    box(f"{name}_cab", (0.07, 0.06, 0.05), (x, y, zt + 0.03), mat="hull", bevel=0.012, parent=root)
+    box(f"{name}_cab_win", (0.03, 0.062, 0.025), (x + c * 0.03, y + s * 0.03, zt + 0.035), mat="glow_sparks", bevel=0.004, rot=(0, 0, yaw), parent=root)
+    jx, jy = x + c * jib, y + s * jib
+    beam(f"{name}_jib", (x - c * 0.04, y - s * 0.04, zt + 0.07), (jx, jy, zt + 0.07), w=0.022, mat="yellow", parent=root)
+    beam(f"{name}_jib_low", (x - c * 0.04, y - s * 0.04, zt + 0.045), (jx, jy, zt + 0.062), w=0.012, mat="dark", parent=root, bevel=0.002)
+    box(f"{name}_cw", (0.06, 0.05, 0.05), (x - c * 0.12, y - s * 0.12, zt + 0.05), mat="dark", bevel=0.01, rot=(0, 0, yaw), parent=root)
+    pipe(f"{name}_cable", (jx - c * 0.04, jy - s * 0.04, zt + 0.07), (jx - c * 0.04, jy - s * 0.04, zt - 0.12), r=0.003, mat="dark", parent=root)
+    box(f"{name}_hook", (0.03, 0.03, 0.03), (jx - c * 0.04, jy - s * 0.04, zt - 0.125), mat="red", bevel=0.006, parent=root)
+    lamp(f"{name}_lamp", (x, y, zt + 0.12), mat="glow_sparks", r=0.012, parent=root)
+    pipe(f"{name}_apex", (x, y, zt + 0.06), (x, y, zt + 0.11), r=0.006, mat="yellow", parent=root)
+
+
+def scaffold(root, name, x0, x1, y, z0, z1, depth=0.12, bays=None, mat="yellow"):
+    """A scaffold along x: posts, ledgers and X braces on one face, plus a plank deck."""
+    n = bays or max(1, int(abs(x1 - x0) / 0.2))
+    for i in range(n + 1):
+        x = x0 + (x1 - x0) * i / n
+        for sy in (-1, 1):
+            pipe(f"{name}_p{i}_{sy}", (x, y + sy * depth / 2, z0), (x, y + sy * depth / 2, z1), r=0.007, mat=mat, parent=root)
+    for lvl in (0.5, 1.0):
+        z = z0 + (z1 - z0) * lvl
+        for sy in (-1, 1):
+            pipe(f"{name}_l{lvl}_{sy}", (x0, y + sy * depth / 2, z), (x1, y + sy * depth / 2, z), r=0.005, mat=mat, parent=root)
+    for i in range(n):
+        xa, xb = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
+        pipe(f"{name}_x{i}", (xa, y - depth / 2, z0), (xb, y - depth / 2, z1), r=0.004, mat="dark", parent=root)
+    box(f"{name}_deck", (abs(x1 - x0), depth, 0.01), ((x0 + x1) / 2, y, z0 + (z1 - z0) * 0.5), mat="metal", bevel=0.002, parent=root)
+
+
+@building
+def mass_driver(root, t):
+    """Electromagnetic launch rail (the Moon's great project): a long rail along X rising toward one end, ringed with
+    coil hoops and capacitor banks. Stage 1: foundations and the first third with cranes. Stage 2: most of the rail
+    and coils. Stage 3: complete, glowing coils and a launch carriage."""
+    detailed_rect_pad(3, 1, parent=root)
+    zb = 0.07
+    X0, X1 = -1.35, 1.35
+    z_lo, z_hi = zb + 0.17, zb + 0.5
+    slope = math.atan2(z_hi - z_lo, X1 - X0)
+
+    def rz(x):
+        return z_lo + (x - X0) / (X1 - X0) * (z_hi - z_lo)
+
+    xend = {1: X0 + 0.9, 2: X0 + 2.15, 3: X1}[t]
+    # foundation piers all along the way (the future supports), with rebar stubs where nothing is built yet
+    px = [X0 + 0.1 + 0.3 * i for i in range(10)]
+    for i, x in enumerate(px):
+        box(f"pier{i}", (0.1, 0.2, 0.05), (x, 0.0, zb + 0.025), mat="dark", bevel=0.01, parent=root)
+        if x <= xend + 0.05:
+            h = rz(x) - zb - 0.03
+            box(f"pillar{i}", (0.07, 0.12, h), (x, 0.0, zb + 0.05 + (h - 0.05) / 2), mat="hull", bevel=0.015, parent=root)
+            box(f"pillar_cap{i}", (0.11, 0.18, 0.03), (x, 0.0, rz(x) - 0.04), mat="metal", bevel=0.008, parent=root)
+            if i % 2 == 0:
+                window_strip(f"pillar_glow{i}", 0.05, (x, -0.062, zb + 0.12), rot=(0, 0, R(90)), height=0.03, mat="glow_bits", parent=root) if False else None
+        else:
+            for k in range(3):
+                pipe(f"rebar{i}{k}", (x - 0.03 + k * 0.03, -0.06 + (k % 2) * 0.1, zb + 0.05), (x - 0.03 + k * 0.03, -0.06 + (k % 2) * 0.1, zb + 0.16), r=0.004, mat="dark", parent=root)
+    # the rail itself
+    L = (xend - X0)
+    xm = (xend + X0) / 2
+    box("rail_bed", (L / math.cos(slope), 0.15, 0.05), (xm, 0.0, rz(xm)), mat="dark", bevel=0.01, rot=(0, -slope, 0), parent=root)
+    for sy in (-1, 1):
+        box(f"rail{sy}", (L / math.cos(slope), 0.026, 0.035), (xm, sy * 0.055, rz(xm) + 0.035), mat="metal", bevel=0.007, rot=(0, -slope, 0), parent=root)
+    box("rail_strip", (L / math.cos(slope), 0.03, 0.012), (xm, 0.0, rz(xm) + 0.03), mat="glow_bits" if t == 3 else "hull_warm", bevel=0.003, rot=(0, -slope, 0), parent=root)
+    # coil hoops: bigger toward the muzzle? no: all alike, glowing at stage 3
+    step = 0.17 if t == 3 else 0.2
+    cx = X0 + 0.15
+    k = 0
+    while cx <= xend - 0.05:
+        glow = "glow_bits" if t == 3 else ("orange" if k % 2 else "hull")
+        torus(f"coil{k}", 0.115, 0.022, (cx, 0.0, rz(cx) + 0.07), mat=glow if k % 2 == 0 or t == 3 else "hull", rot=(0, R(90) - slope, 0), parent=root)
+        if k % 3 == 0:
+            torus(f"coil_rim{k}", 0.13, 0.008, (cx, 0.0, rz(cx) + 0.07), mat="metal", rot=(0, R(90) - slope, 0), parent=root)
+        cx += step
+        k += 1
+    # capacitor banks along the front (-y) with cables to the rail
+    cb = X0 + 0.2
+    nb = 0
+    while cb <= xend - 0.15:
+        box(f"cap{nb}", (0.22, 0.16, 0.12), (cb, -0.32, zb + 0.06), mat="hull_warm", bevel=0.035, parent=root)
+        box(f"cap_stripe{nb}", (0.222, 0.162, 0.018), (cb, -0.32, zb + 0.1), mat="sparks", bevel=0.004, parent=root)
+        for j in range(2):
+            cyl(f"cap_can{nb}{j}", 0.03, 0.05, (cb - 0.05 + j * 0.1, -0.32, zb + 0.145), mat="dark", bevel=0.006, verts=12, parent=root)
+            torus(f"cap_can_ring{nb}{j}", 0.032, 0.006, (cb - 0.05 + j * 0.1, -0.32, zb + 0.15), mat="glow_sparks" if t == 3 else "dark", parent=root)
+        lamp(f"cap_lamp{nb}", (cb + 0.08, -0.4, zb + 0.1), mat="glow_sparks" if t == 3 else "glow_bits", r=0.009, parent=root)
+        cable(f"cap_cable{nb}_", (cb, -0.24, zb + 0.1), (cb, -0.1, rz(cb) - 0.02), sag=0.03, r=0.008, segments=3, parent=root)
+        cb += 0.4
+        nb += 1
+    # hazard stripe + sign at the near end
+    hazard("md_haz", X0 + 0.1, X0 + 0.9, -0.435, zb + 0.005, n=8, h=0.012, d=0.004, parent=root) if False else None
+    label("md_label", "MASS DRIVER", (0.0, -0.462, zb + 0.015), size=0.06, rot=(0, 0, 0), parent=root)
+    if t == 1:
+        for i, x in enumerate((X0 + 1.1, X0 + 1.45)):
+            pass
+        crane(root, "crane0", X0 + 1.05, 0.3, zb, 0.5, jib=0.4, yaw=R(-100))
+        crane(root, "crane1", X0 + 1.75, -0.3, zb, 0.55, jib=0.4, yaw=R(80))
+        scaffold(root, "scaf", X0 + 1.0, X0 + 1.75, 0.0, zb + 0.05, rz(X0 + 1.5) + 0.12, depth=0.2, bays=4)
+        for i in range(4):
+            crate(f"mat{i}", (X0 + 1.9 + (i % 2) * 0.1, 0.32 - (i // 2) * 0.1, zb), s=0.08, parent=root, rot=i)
+        barrel("mat_barrel", (X0 + 2.2, 0.3, zb), parent=root)
+        box("segment", (0.35, 0.1, 0.05), (X0 + 2.4, 0.3, zb + 0.07), mat="metal", bevel=0.01, parent=root)
+        for j in range(3):
+            torus(f"spare_coil{j}", 0.1, 0.02, (X0 + 2.0 + j * 0.0, 0.1 + j * 0.0 - 0.0, zb + 0.05 + j * 0.045), mat="hull", parent=root)
+    if t == 2:
+        crane(root, "crane0", X0 + 2.3, 0.3, zb, 0.62, jib=0.45, yaw=R(-110))
+        scaffold(root, "scaf", xend + 0.0, xend + 0.35, 0.0, zb + 0.05, rz(xend + 0.2) + 0.13, depth=0.2, bays=2)
+        beam("next_seg", (xend + 0.05, 0.1, rz(xend) + 0.22), (xend + 0.4, 0.1, rz(xend + 0.3) + 0.24), w=0.04, mat="metal", parent=root)
+        crate("mat0", (X0 + 2.1, 0.33, zb), s=0.08, parent=root)
+        crate("mat1", (X0 + 2.3, 0.4, zb), s=0.08, parent=root, rot=1)
+        for j in range(3):
+            torus(f"spare_coil{j}", 0.1, 0.02, (X0 + 2.65, 0.3, zb + 0.05 + j * 0.045), mat="hull", parent=root)
+    if t == 3:
+        # muzzle ring and exit lamps
+        torus("muzzle", 0.16, 0.03, (X1 - 0.02, 0.0, rz(X1) + 0.07), mat="orange", rot=(0, R(90) - slope, 0), parent=root)
+        torus("muzzle_glow", 0.15, 0.012, (X1 - 0.0, 0.0, rz(X1) + 0.07), mat="glow_bits", rot=(0, R(90) - slope, 0), parent=root)
+        for sy in (-1, 1):
+            box(f"muzzle_post{sy}", (0.03, 0.04, 0.22), (X1 - 0.02, sy * 0.14, rz(X1) - 0.03), mat="hull", bevel=0.008, parent=root)
+            lamp(f"muzzle_lamp{sy}", (X1 - 0.02, sy * 0.14, rz(X1) + 0.1), mat="glow_sparks", r=0.016, parent=root)
+        # launch carriage with a capsule, near the loading end
+        cxx = X0 + 0.7
+        box("carriage", (0.26, 0.15, 0.04), (cxx, 0.0, rz(cxx) + 0.062), mat="hull", bevel=0.012, rot=(0, -slope, 0), parent=root)
+        box("carriage_stripe", (0.262, 0.152, 0.012), (cxx, 0.0, rz(cxx) + 0.072), mat="orange", bevel=0.003, rot=(0, -slope, 0), parent=root)
+        cyl("capsule", 0.04, 0.2, (cxx + 0.02, 0.0, rz(cxx) + 0.12), mat="hull", bevel=0.015, verts=16, rot=(0, R(90) - slope, 0), parent=root)
+        cyl("capsule_nose", 0.04, 0.06, (cxx + 0.15, 0.0, rz(cxx) + 0.14), mat="orange", r2=0.01, bevel=0.005, verts=16, rot=(0, R(-90) + 0 - slope + R(180) * 0, 0), parent=root) if False else None
+        sphere("capsule_tail", 0.03, (cxx - 0.1, 0.0, rz(cxx) + 0.115), mat="glow_sparks", segments=10, parent=root)
+        for i in range(4):
+            lamp(f"rail_lamp{i}", (X0 + 0.5 + i * 0.7, 0.1, rz(X0 + 0.5 + i * 0.7) + 0.045), mat="glow_bits", r=0.011, parent=root)
+        # control hut at the loading end
+        box("hut", (0.2, 0.2, 0.14), (X0 + 0.05, 0.3, zb + 0.07), mat="hull_warm", bevel=0.04, parent=root)
+        window_strip("hut_win", 0.14, (X0 + 0.05, 0.201, zb + 0.09), height=0.04, mat="glow_bits", parent=root)
+        pipe("hut_mast", (X0 + 0.1, 0.35, zb + 0.14), (X0 + 0.1, 0.35, zb + 0.4), r=0.007, mat="metal", parent=root)
+        lamp("hut_mast_lamp", (X0 + 0.1, 0.35, zb + 0.41), mat="glow_sparks", r=0.012, parent=root)
+
+
+def mirror_panel(root, name, x, y, ground, face_to, size=(0.15, 0.1), lift=0.07, tilt=R(35), glass=True):
+    """A little heliostat: post, mount and a mirror panel tilted to face a point (x, y)."""
+    yaw = math.atan2(face_to[1] - y, face_to[0] - x)
+    box(f"{name}_post", (0.016, 0.016, lift), (x, y, ground + lift / 2), mat="metal", bevel=0.004, parent=root)
+    box(f"{name}_foot", (0.05, 0.05, 0.012), (x, y, ground + 0.006), mat="dark", bevel=0.004, parent=root)
+    zc = ground + lift + 0.005
+    box(f"{name}_frame", (0.016, size[0] + 0.012, size[1] + 0.012), (x, y, zc + 0.03), mat="hull", bevel=0.004, rot=(0, -tilt, yaw), parent=root)
+    if glass:
+        nx, ny, nz = math.cos(yaw) * math.cos(tilt), math.sin(yaw) * math.cos(tilt), math.sin(tilt)
+        box(f"{name}_glass", (0.01, size[0], size[1]), (x + nx * 0.006, y + ny * 0.006, zc + 0.03 + nz * 0.006), mat="ice", bevel=0.002, rot=(0, -tilt, yaw), parent=root)
+
+
+@building
+def helios(root, t):
+    """Mercury's great project: a field of mirrors and transmitters around a central tower with a glowing beam
+    emitter. The stages add mirrors and tower height."""
+    detailed_rect_pad(3, 2, parent=root)
+    zb = 0.07
+    tx, ty = 0.0, 0.1
+    H = {1: 0.5, 2: 0.85, 3: 1.2}[t]
+    # tower: stepped, tapered, with ring platforms
+    cyl("tower_base", 0.22, 0.1, (tx, ty, zb + 0.05), mat="hull_warm", bevel=0.03, verts=12, parent=root)
+    cyl("tower", 0.13, H, (tx, ty, zb + 0.1 + H / 2), mat="hull", r2=0.07, bevel=0.02, verts=16, parent=root)
+    nr = {1: 2, 2: 4, 3: 6}[t]
+    for k in range(nr):
+        f = (k + 0.5) / nr
+        rr = 0.13 - 0.06 * f
+        torus(f"tower_ring{k}", rr + 0.004, 0.012, (tx, ty, zb + 0.1 + H * f), mat="orange" if k % 2 == 0 else "glow_sparks", parent=root)
+    for k in range(6):
+        a = R(60 * k + 15)
+        seam(f"tower_seam{k}", (0.005, 0.005, H * 0.5), (tx + math.cos(a) * 0.1, ty + math.sin(a) * 0.1, zb + 0.1 + H * 0.35), parent=root)
+    ztop = zb + 0.1 + H
+    if t == 1:  # still a stub: scaffold + crane, and a half-built emitter cradle
+        for k in range(4):
+            a = R(90 * k + 45)
+            pipe(f"scaf_post{k}", (tx + math.cos(a) * 0.15, ty + math.sin(a) * 0.15, zb + 0.08), (tx + math.cos(a) * 0.15, ty + math.sin(a) * 0.15, ztop + 0.15), r=0.007, mat="yellow", parent=root)
+        for lv in (0.0, 0.5, 1.0):
+            pts = [(tx + math.cos(R(90 * k + 45)) * 0.15, ty + math.sin(R(90 * k + 45)) * 0.15) for k in range(5)]
+            rail(f"scaf_rail{int(lv * 2)}", pts, zb + 0.15 + lv * (ztop - zb), post_every=1.0, mat="yellow", parent=root)
+        crane(root, "crane0", 0.45, 0.45, zb, 0.7, jib=0.4, yaw=R(190))
+        crane(root, "crane1", -0.55, -0.25, zb, 0.45, jib=0.35, yaw=R(40))
+    # emitter on top
+    cyl("emit_base", 0.1 if t > 1 else 0.07, 0.04, (tx, ty, ztop + 0.02), mat="dark", bevel=0.01, parent=root)
+    if t >= 2:
+        sphere("emit_ball", 0.075, (tx, ty, ztop + 0.1), mat="hull", segments=20, parent=root)
+        torus("emit_ring", 0.09, 0.012, (tx, ty, ztop + 0.1), mat="glow_sparks", rot=(R(90), 0, R(25)), parent=root)
+        torus("emit_ring2", 0.09, 0.012, (tx, ty, ztop + 0.1), mat="glow_sparks", rot=(R(90), 0, R(-65)), parent=root)
+        sphere("emit_core", 0.05, (tx, ty, ztop + 0.1), mat="glow_sparks" if t == 2 else "hot", segments=16, parent=root)
+    else:
+        sphere("emit_core", 0.03, (tx, ty, ztop + 0.07), mat="glow_sparks", segments=12, parent=root)
+    if t == 3:
+        cyl("beam", 0.025, 0.55, (tx, ty, ztop + 0.38), mat="glow_sparks", bevel=0.005, verts=12, parent=root)
+        cyl("beam_core", 0.014, 0.58, (tx, ty, ztop + 0.38), mat="plasma", bevel=0.003, verts=8, parent=root) if False else None
+        sphere("beam_tip", 0.04, (tx, ty, ztop + 0.68), mat="glow_sparks", segments=12, parent=root)
+        for k in range(4):
+            a = R(90 * k + 45)
+            pipe(f"fin{k}", (tx + math.cos(a) * 0.07, ty + math.sin(a) * 0.07, ztop + 0.04), (tx + math.cos(a) * 0.16, ty + math.sin(a) * 0.16, ztop + 0.17), r=0.01, mat="metal", parent=root)
+            lamp(f"fin_lamp{k}", (tx + math.cos(a) * 0.16, ty + math.sin(a) * 0.16, ztop + 0.19), mat="glow_sparks", r=0.01, parent=root)
+    # mirror field: concentric elliptical rows
+    rings = {1: [(0.5, 8)], 2: [(0.5, 8), (0.8, 12)], 3: [(0.5, 8), (0.8, 12), (1.1, 16)]}[t]
+    for ri, (rad, n) in enumerate(rings):
+        for i in range(n):
+            a = 2 * math.pi * (i + 0.5 * (ri % 2)) / n
+            x, y = tx + math.cos(a) * rad * 1.2, ty + math.sin(a) * rad * 0.72
+            if abs(x) > 1.4 or y > 0.88 or y < -0.88:
+                continue
+            if t == 1 and i % 2:
+                # frame only, glass still to be fitted
+                mirror_panel(root, f"m{ri}_{i}", x, y, zb, (tx, ty), glass=False)
+            else:
+                mirror_panel(root, f"m{ri}_{i}", x, y, zb, (tx, ty))
+    # far corner rows of the field at higher stages
+    if t >= 2:
+        for i in range(5):
+            mirror_panel(root, f"mrow_l{i}", -1.3 + 0.0, -0.7 + i * 0.35, zb, (tx, ty))
+            mirror_panel(root, f"mrow_r{i}", 1.3, -0.7 + i * 0.35, zb, (tx, ty)) if t == 3 else None
+    # transmitter dishes + generator hut
+    box("hut", (0.34, 0.2, 0.14), (1.0, -0.62, zb + 0.07), mat="hull_warm", bevel=0.04, parent=root)
+    window_strip("hut_win", 0.2, (1.0, -0.722, zb + 0.09), height=0.04, mat="glow_sparks", parent=root)
+    label("hel_label", "HELIOS", (1.0, -0.724, zb + 0.035), size=0.04, parent=root)
+    for i in range(t):
+        cyl(f"tx_post{i}", 0.012, 0.16, (-1.1 + i * 0.22, -0.72, zb + 0.08), mat="metal", bevel=0.003, verts=8, parent=root)
+        dish(f"tx_dish{i}", 0.08, 0.035, (-1.1 + i * 0.22, -0.72, zb + 0.2), mat="hull", rot=(R(35), 0, 0), parent=root)
+        lamp(f"tx_lamp{i}", (-1.1 + i * 0.22, -0.78, zb + 0.24), mat="glow_sparks", r=0.011, parent=root)
+    cable("hel_cable", (0.85, -0.5, zb + 0.05), (0.2, -0.05, zb + 0.05), sag=0.0, segments=3, r=0.01, parent=root)
+    for k in range(t + 1):
+        barrel(f"hel_barrel{k}", (-1.3, 0.7 - k * 0.1, zb), mat="orange", parent=root)
+
+
+@building
+def data_core(root, t):
+    """Mars's great project: a planet-scale computer. Stacked server blocks with cyan light strips and vents around a
+    central glowing monolith. The stages add layers."""
+    detailed_rect_pad(2, 2, parent=root)
+    zb = 0.07
+    layers = {1: 1, 2: 3, 3: 5}[t]
+    LH = 0.11
+    spots = [(-0.55, -0.5), (0.55, -0.5), (-0.55, 0.5), (0.55, 0.5)]
+    for bi, (x, y) in enumerate(spots):
+        nl = layers if bi in (0, 3) else max(1, layers - 1 if t > 1 else 1)
+        if t == 3:
+            nl = 5 if bi in (0, 3) else 4
+        box(f"rack_base{bi}", (0.5, 0.4, 0.04), (x, y, zb + 0.02), mat="dark", bevel=0.01, parent=root)
+        for k in range(nl):
+            z = zb + 0.04 + k * LH
+            box(f"layer{bi}_{k}", (0.46, 0.36, LH - 0.012), (x, y, z + (LH - 0.012) / 2), mat="hull" if k % 2 == 0 else "hull_warm", bevel=0.03, parent=root)
+            # cyan light strip + vent on the faces towards the camera (-y and +x)
+            box(f"strip{bi}_{k}", (0.34, 0.01, 0.014), (x - 0.02, y - 0.185, z + LH * 0.62), mat="glow_bits", bevel=0.002, parent=root)
+            box(f"strip_s{bi}_{k}", (0.01, 0.26, 0.014), (x + 0.235, y, z + LH * 0.62), mat="glow_bits", bevel=0.002, parent=root)
+            vent(f"vent{bi}_{k}", (x - 0.02, y - 0.185, z + LH * 0.3), w=0.2, h=0.035, slats=2, facing="-y", parent=root) if k % 2 == 0 else None
+            lamp(f"led{bi}_{k}", (x + 0.17, y - 0.19, z + LH * 0.3), mat="glow_bits" if (bi + k) % 3 else "glow_sparks", r=0.008, parent=root)
+        zt = zb + 0.04 + nl * LH
+        # open frame where the next layer will go (not yet built)
+        if nl < 5 and t < 3:
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    pipe(f"frame{bi}{sx}{sy}", (x + sx * 0.22, y + sy * 0.17, zt), (x + sx * 0.22, y + sy * 0.17, zt + LH), r=0.006, mat="yellow", parent=root)
+            for sx in (-1, 1):
+                pipe(f"frame_t{bi}{sx}", (x + sx * 0.22, y - 0.17, zt + LH), (x + sx * 0.22, y + 0.17, zt + LH), r=0.005, mat="yellow", parent=root)
+        else:
+            cyl(f"fan{bi}", 0.05, 0.02, (x - 0.1, y, zt + 0.01), mat="dark", bevel=0.004, verts=14, parent=root)
+            torus(f"fan_ring{bi}", 0.05, 0.007, (x - 0.1, y, zt + 0.02), mat="glow_bits", parent=root)
+            vent(f"top_vent{bi}", (x + 0.12, y, zt + 0.0), w=0.1, h=0.06, facing="y", parent=root) if False else None
+        # a bridge/cable to the monolith
+        pipe(f"link{bi}", (x - (0.25 if x > 0 else -0.25), y - (0.0), zb + 0.12), (0.0, 0.0 if y < 0 else 0.0, zb + 0.12), r=0.016, mat="bits", parent=root) if False else None
+    # data cables across the floor to the monolith
+    for bi, (x, y) in enumerate(spots):
+        px, py = x * 0.45, y * 0.45
+        cable(f"floor_link{bi}_", (x * 0.62, y * 0.62, zb + 0.02), (px, py, zb + 0.02), sag=0.0, r=0.012, segments=2, mat="bits", parent=root)
+        cable(f"floor_link2{bi}_", (px, py, zb + 0.02), (0.0, 0.0, zb + 0.02), sag=0.0, r=0.012, segments=2, mat="bits", parent=root)
+    # central monolith
+    MH = {1: 0.38, 2: 0.7, 3: 1.1}[t]
+    cyl("mono_base", 0.24, 0.06, (0, 0, zb + 0.03), mat="dark", bevel=0.01, verts=8, parent=root)
+    box("mono", (0.24, 0.24, MH), (0, 0, zb + 0.06 + MH / 2), mat="dark", bevel=0.03, parent=root)
+    for sx, sy, w, d in ((0, -1, 0.07, 0.01), (1, 0, 0.01, 0.07)):
+        box(f"mono_slit{sx}", (w + 0.0 if sx else 0.07, d if sx else 0.01, MH * 0.8), (sx * 0.121, sy * 0.121, zb + 0.06 + MH / 2), mat="glow_bits", bevel=0.003, parent=root)
+    for k in range(int(MH / 0.14)):
+        z = zb + 0.12 + k * 0.14
+        box(f"mono_band{k}", (0.255, 0.255, 0.012), (0, 0, z), mat="bits", bevel=0.003, parent=root)
+    box("mono_cap", (0.2, 0.2, 0.03), (0, 0, zb + 0.06 + MH + 0.015), mat="glow_bits", bevel=0.01, parent=root)
+    if t >= 2:
+        torus("mono_halo", 0.2, 0.012, (0, 0, zb + 0.06 + MH + 0.1), mat="glow_bits", parent=root)
+    if t == 3:
+        torus("mono_halo2", 0.15, 0.01, (0, 0, zb + 0.06 + MH + 0.2), mat="glow_sparks", parent=root)
+        cyl("mono_beam", 0.02, 0.3, (0, 0, zb + 0.06 + MH + 0.25), mat="glow_bits", bevel=0.004, verts=10, parent=root)
+        for k in range(4):
+            a = R(90 * k + 45)
+            pipe(f"mono_buttress{k}", (math.cos(a) * 0.2, math.sin(a) * 0.2, zb + 0.08), (math.cos(a) * 0.1, math.sin(a) * 0.1, zb + 0.06 + MH * 0.6), r=0.012, mat="metal", parent=root)
+    if t == 1:
+        crane(root, "crane0", 0.0, 0.75, zb, 0.55, jib=0.45, yaw=R(-90))
+        scaf_h = zb + 0.06 + MH + 0.1
+        for k in range(4):
+            a = R(90 * k + 45)
+            pipe(f"mono_scaf{k}", (math.cos(a) * 0.2, math.sin(a) * 0.2, zb + 0.06), (math.cos(a) * 0.2, math.sin(a) * 0.2, scaf_h + 0.15), r=0.006, mat="yellow", parent=root)
+    if t == 2:
+        crane(root, "crane0", 0.0, 0.8, zb, 0.85, jib=0.45, yaw=R(-90))
+    # side gear: coolant tank, battery cubes
+    cyl("cool_tank", 0.08, 0.14, (0.0, -0.78, zb + 0.07), mat="hull", bevel=0.025, verts=16, parent=root)
+    torus("cool_tank_ring", 0.082, 0.01, (0.0, -0.78, zb + 0.1), mat="bits", parent=root)
+    pipe("cool_pipe", (0.0, -0.78, zb + 0.13), (0.0, -0.2, zb + 0.13), r=0.012, mat="ice", parent=root)
+    label("dc_label", "DATA CORE", (0.0, -0.905, zb + 0.015), size=0.05, rot=(0, 0, 0), parent=root)

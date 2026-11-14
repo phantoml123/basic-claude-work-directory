@@ -12,6 +12,53 @@ q: A 470 μF capacitor is charged to 12 V. How much charge does it store (in C)?
 tol: 1%
 calc
 
+q: A capacitor stores 3.6 mC of charge when the p.d. across it is 12 V. What is its capacitance (in μF)?
+= 300
+tol: 1%
+calc
+x: C = Q/V = 3.6 × 10⁻³ ÷ 12 = 3.0 × 10⁻⁴ F = 300 μF.
+q: The p.d. across a 100 μF capacitor is raised from 2.0 V to 8.0 V. How much extra charge is stored (in μC)?
+tier: exam
+= 600
+calc
+x: ΔQ = CΔV = 100 μF × 6.0 V = 600 μC.
+mc: A capacitor has a p.d. of 5.0 V and C = 2.0 μF. Its p.d. is doubled. The capacitance becomes…
+tier: exam
+* 2.0 μF, unchanged
+- 4.0 μF
+- 1.0 μF
+- 20 μF
+x: Capacitance is a property of the capacitor's size and dielectric; Q = CV doubles, but C does not change.
+
+i: Charge on a capacitor :: The charge Q stored is the magnitude of the charge on each plate: +Q on one plate and −Q on the other. The net charge on a capacitor is therefore always zero.
+d: vs Plate A | charge +Q | on one plate || Plate B | charge −Q | net total is 0
+mc: A capacitor is charged until one plate carries +5.0 mC. What is the net charge on the whole capacitor?
+tier: stretch
+* Zero
+- +5.0 mC
+- +10 mC
+- −5.0 mC
+x: Equal and opposite charges: electrons moved from one plate to the other, so nothing was created.
+
+i: The farad :: One farad is the capacitance of a capacitor that stores one coulomb of charge per volt of p.d.: 1 F = 1 C V⁻¹. Practical capacitors are measured in μF, nF and pF.
+d: grid Prefix ; In farads | μF ; 10⁻⁶ F | nF ; 10⁻⁹ F | pF ; 10⁻¹² F
+q: What is 4700 μF in farads (in F)?
+= 4.7e-3
+= 0.0047
+x: 4700 × 10⁻⁶ F = 4.7 × 10⁻³ F.
+q: What is a 22 nF capacitor in picofarads (in pF)?
+= 22000
+= 2.2e4
+x: 1 nF = 1000 pF.
+mc: Which is the farad in SI base units?
+tier: stretch
+* A² s⁴ kg⁻¹ m⁻²
+- A s kg⁻¹ m⁻²
+- kg m² s⁻³ A⁻¹
+- A² s² kg⁻¹ m⁻²
+x: F = C/V, C = A s and V = J/C = kg m² s⁻³ A⁻¹, so F = A² s⁴ kg⁻¹ m⁻².
+
+
 i: Charging and discharging :: Charging, the supply pushes electrons onto one plate and pulls them off the other: equal and opposite charges, with no charge crossing the gap. Discharging, electrons flow back round the circuit.
 d: flow Supply pushes electrons | One plate −, other plate + | No charge crosses the gap
 w: Describe what happens to the electrons when a capacitor is charged by a battery.
@@ -21,10 +68,64 @@ marks: 3
 + The plates gain equal and opposite charges; no electrons cross the insulating gap/dielectric {equal | opposite | gap | dielectric | insulator | don't cross | do not cross}
 model: Electrons flow from the battery's negative terminal onto one plate, making it negative, while electrons are pulled off the other plate towards the positive terminal, leaving it positively charged. The plates end up with equal and opposite charges; no electrons cross the insulating gap.
 
+i: Current and charge :: For a steady current, the charge that flows is Q = It. If the current varies, the charge transferred is the area under the current–time graph.
+d: graph 1.2*exp(-x) :: I against t: area = charge @ 0 5 0 1.4 @ t @ I
+q: A steady current of 50 μA charges an initially uncharged 220 μF capacitor for 60 s. What is the final p.d. (in V, 3 s.f.)?
+tier: exam
+= 13.6
+tol: 1%
+calc
+x: Q = It = 50 × 10⁻⁶ × 60 = 3.0 mC. V = Q/C = 3.0 × 10⁻³ ÷ 220 × 10⁻⁶ = 13.6 V.
+mc: What does the area under a current–time graph for a charging capacitor represent?
+* The charge stored on the capacitor
+- The energy stored
+- The p.d. across the capacitor
+- The capacitance
+
+i: Why the charging current falls :: As charge builds up, the p.d. across the capacitor rises and opposes the supply. The p.d. across the resistor falls, so the current falls, reaching zero when the capacitor p.d. equals the supply e.m.f.
+d: flow Charge builds up | Capacitor p.d. rises | Resistor p.d. falls | Current falls to zero
+w: Explain why the current in a capacitor-charging circuit falls to zero.
+marks: 3
++ As the capacitor charges, its p.d. increases {p.d. increase* | p.d. rises | voltage rises | charge builds}
++ The p.d. across the resistor (supply p.d. minus capacitor p.d.) therefore decreases {resistor p.d. | p.d. across resistor | resistor voltage}
++ So the current I = V/R falls, reaching zero when the capacitor p.d. equals the supply p.d. {current falls | equals supply | same as supply | zero current}
+model: The capacitor p.d. rises as charge builds up, so the p.d. across the resistor, which is the supply p.d. minus the capacitor p.d., decreases. The current I = V/R falls, and is zero when the capacitor p.d. equals the supply p.d.
+tier: exam
+
+
 i: Capacitors in parallel :: In parallel, C = C₁ + C₂ + …. Each has the same p.d., and the charges add.
 d: vs Parallel | C = C₁ + C₂ | same p.d. | charges add || Series | 1/C = 1/C₁ + 1/C₂ | same charge | p.d.s add
 q: What is the total capacitance of 100 μF and 50 μF in parallel (in μF)?
 = 150
+
+q: What is the total capacitance of 2.2 μF, 4.7 μF and 10 μF in parallel (in μF, 3 s.f.)?
+= 16.9
+tol: 1%
+calc
+q: A 220 μF and a 100 μF capacitor are connected in parallel across a 6.0 V supply. What total charge is stored (in mC, 3 s.f.)?
+tier: exam
+= 1.92
+tol: 1%
+calc
+x: C = 320 μF, so Q = CV = 320 × 10⁻⁶ × 6.0 = 1.92 mC.
+
+i: Deriving the parallel formula :: Each capacitor has the same p.d. V, so Q₁ = C₁V and Q₂ = C₂V. The total charge Q = Q₁ + Q₂ = (C₁ + C₂)V. Since C = Q/V, C = C₁ + C₂.
+d: flow Same V across each | Q = Q₁ + Q₂ | Q = (C₁ + C₂)V | C = C₁ + C₂
+w: Show that the total capacitance of two capacitors in parallel is C₁ + C₂.
+marks: 3
++ The p.d. V is the same across each capacitor {same p.d | same voltage | same V}
++ The total charge is the sum of the charges: Q = Q₁ + Q₂ = C₁V + C₂V {sum | add* | q1 + q2 | Q = Q₁ + Q₂}
++ C = Q/V = C₁ + C₂ {q/v | c = q/v | divide*}
+model: Each capacitor has the same p.d. V. The total charge Q = Q₁ + Q₂ = C₁V + C₂V = (C₁ + C₂)V. So C = Q/V = C₁ + C₂.
+tier: exam
+mc: Why does connecting capacitors in parallel increase the total capacitance?
+tier: stretch
+* It is equivalent to one capacitor with a larger total plate area
+- The plates are pushed closer together
+- The p.d. across each is added together
+- The charges on each capacitor cancel
+x: C ∝ A for fixed d, so the combined plate area adds.
+
 
 i: Capacitors in series :: In series, 1/C = 1/C₁ + 1/C₂ + …. Each has the same charge, the p.d.s add, and the total is less than the smallest. No steady current flows through a charged capacitor.
 d: eq 1/C = 1/C₁ + 1/C₂ | C :: total capacitance | C₁, C₂ :: each capacitor
@@ -37,6 +138,78 @@ mc: Capacitors connected in series all have the same…
 - P.d.
 - Capacitance
 - Energy
+
+q: What is the total capacitance of 10 μF, 20 μF and 40 μF in series (in μF, 3 s.f.)?
+= 5.71
+tol: 1%
+calc
+x: 1/C = 0.100 + 0.050 + 0.025 = 0.175 μF⁻¹, so C = 5.71 μF.
+mc: Two identical 100 μF capacitors are connected in series. What is the total capacitance?
+* 50 μF
+- 200 μF
+- 100 μF
+- 25 μF
+
+i: Deriving the series formula :: Capacitors in series carry the same charge Q, and their p.d.s add: V = V₁ + V₂ = Q/C₁ + Q/C₂. Dividing by Q gives 1/C = 1/C₁ + 1/C₂.
+d: flow Same charge Q on each | V = V₁ + V₂ | V = Q/C₁ + Q/C₂ | 1/C = 1/C₁ + 1/C₂
+w: Show that the total capacitance of two capacitors in series satisfies 1/C = 1/C₁ + 1/C₂.
+marks: 3
++ The same charge Q is stored on each capacitor {same charge | same Q | equal charge}
++ The total p.d. is the sum: V = V₁ + V₂ {sum | add* | v1 + v2 | V = V₁ + V₂}
++ V = Q/C, so Q/C = Q/C₁ + Q/C₂; dividing by Q gives the result {divid* | cancel* | q/c}
+model: The same charge Q is on each capacitor and the p.d.s add: V = V₁ + V₂. Using V = Q/C, Q/C = Q/C₁ + Q/C₂. Dividing by Q gives 1/C = 1/C₁ + 1/C₂.
+tier: exam
+
+i: P.d. across series capacitors :: Series capacitors carry the same charge, so V = Q/C gives the smaller capacitance the larger p.d. For two capacitors, V₁ : V₂ = C₂ : C₁.
+d: eq V₁ / V₂ = C₂ / C₁ | V₁, V₂ :: p.d. across each | C₁, C₂ :: their capacitances
+q: A 100 μF and a 50 μF capacitor are in series across 12 V. What is the p.d. across the 50 μF capacitor (in V)?
+tier: exam
+= 8
+tol: 1%
+calc
+x: Q = 33.3 μF × 12 V = 400 μC on each. V = Q/C = 400/50 = 8.0 V (and 4.0 V across the 100 μF).
+q: A 100 μF and a 50 μF capacitor are in series across 12 V. How much energy is stored in the 50 μF capacitor (in mJ, 2 s.f.)?
+tier: stretch
+= 1.6
+tol: 2%
+calc
+x: Q = 400 μC. W = Q²/2C = (4.0 × 10⁻⁴)² ÷ (2 × 50 × 10⁻⁶) = 1.6 mJ. The smaller capacitor stores more energy.
+
+i: Capacitor networks :: Reduce a network step by step: add capacitances in parallel groups first, then use the reciprocal formula for series. Charge is shared between parallel branches; p.d. is shared between series parts.
+d: flow Parallel groups: add | Series parts: reciprocals | One equivalent C | Work back for Q and V
+q: A 20 μF capacitor is in series with a parallel pair of 30 μF and 10 μF. What is the total capacitance (in μF, 3 s.f.)?
+tier: exam
+= 13.3
+tol: 1%
+calc
+x: Parallel pair = 40 μF. Series: 1/C = 1/20 + 1/40 = 0.075, so C = 13.3 μF.
+q: That network is connected across 12 V. What is the charge on the 10 μF capacitor (in μC)?
+tier: stretch
+= 40
+tol: 1%
+calc
+x: Total Q = 13.33 × 12 = 160 μC. The 20 μF has 8.0 V, so the parallel pair has 4.0 V. Q = 10 μF × 4.0 V = 40 μC.
+
+i: Equal charge in series :: In series, the isolated plates joined together stay neutral overall. Charge +Q on one capacitor's plate induces −Q on its other plate, so every capacitor in series carries the same charge.
+d: flow Charge +Q on first plate | −Q on its other plate | Joined plates stay neutral | Next plate +Q, and so on
+mc: Why is the charge the same on all capacitors in series?
+tier: stretch
+* The joined plates are isolated, so their net charge stays zero
+- Current flows through each capacitor's dielectric
+- All the capacitors have the same capacitance
+- The p.d. is the same across each
+x: Series capacitors share equal charges; it is parallel capacitors that share the same p.d.
+
+i: Investigating series and parallel (PAG9) :: Charge the capacitor combination from a known p.d., then discharge it through a resistor while a data-logger records the current. The area under the I–t graph gives Q, so C = Q/V, to compare with the formulae.
+d: flow Charge to known V | Discharge through resistor | Log I against t | Area gives Q | C = Q / V
+w: Describe how you could check the formula for two capacitors in series using a voltmeter, ammeter and a known supply.
+marks: 3
++ Charge the two capacitors in series to a known p.d. V {known p.d. | known voltage | charge}
++ Discharge through a resistor, recording the current against time with a data-logger or ammeter and stopwatch {discharge | current | data-logger | ammeter}
++ Find Q from the area under the I–t graph, and calculate C = Q/V; compare with the formula {area | q = it | c = q/v | compare}
+model: Charge the two capacitors in series to a known p.d. V. Discharge them through a resistor, recording current against time. The area under the I–t graph gives the charge Q. Calculate C = Q/V and compare with the value from 1/C = 1/C₁ + 1/C₂.
+tier: exam
+
 
 i: Energy stored :: The energy stored is the area under a graph of p.d. against charge: W = ½QV = ½Q²/C = ½CV². It's ½QV, not QV, because the p.d. rises from zero as charge builds up.
 d: graph 2*x :: V against Q, area = energy @ 0 3 0 7 @ Q @ V
@@ -55,8 +228,124 @@ w: Explain why the energy stored by a capacitor is ½QV and not QV.
 marks: 2
 model: As charge is added the p.d. rises from zero to V, so the average p.d. is ½V. The energy is the area under the p.d.–charge graph, which is a triangle: ½QV.
 
+q: How much energy is stored in a 100 μF capacitor charged to 5.0 V (in mJ, 3 s.f.)?
+= 1.25
+tol: 1%
+calc
+x: W = ½CV² = ½ × 100 × 10⁻⁶ × 25 = 1.25 mJ.
+q: A 4700 μF capacitor stores 0.50 J. What is the p.d. across it (in V, 3 s.f.)?
+tier: exam
+= 14.6
+tol: 1%
+calc
+x: V = √(2W/C) = √(2 × 0.50 ÷ 4.7 × 10⁻³) = 14.6 V.
+q: A capacitor holds 2.0 mC at a p.d. of 12 V. How much energy does it store (in mJ)?
+= 12
+tol: 1%
+calc
+x: W = ½QV = ½ × 2.0 × 10⁻³ × 12 = 12 mJ.
+
+i: Gradient of the V–Q graph :: For a capacitor, V = Q/C, so the V–Q graph is a straight line through the origin with gradient 1/C. The energy stored is the triangular area under it.
+d: graph 5*x :: gradient = 1/C @ 0 4 0 21 @ Q @ V
+q: The gradient of a capacitor's V–Q graph is 5.0 × 10³ V C⁻¹. What is its capacitance (in μF)?
+tier: exam
+= 200
+tol: 1%
+calc
+x: C = 1/gradient = 1 ÷ 5000 = 2.0 × 10⁻⁴ F = 200 μF.
+mc: A capacitor's V–Q graph is plotted. A second capacitor of larger capacitance would give a line that is…
+* Less steep
+- Steeper
+- Curved upwards
+- Horizontal
+
+i: Choosing the energy formula :: Use W = ½CV² when C and V are known, W = ½Q²/C when C and Q are known, and W = ½QV when Q and V are known. At fixed C, W ∝ V² and W ∝ Q².
+d: list W = ½QV :: Q and V known | W = ½CV² :: C and V known | W = ½Q²/C :: C and Q known
+mc: The charge on a capacitor is tripled. The energy stored becomes…
+* Nine times as much
+- Three times as much
+- Six times as much
+- A third as much
+x: At fixed C, W = ½Q²/C ∝ Q².
+mc: A capacitor of fixed C stores energy W. Its p.d. is reduced by half. The stored energy becomes…
+tier: exam
+* W/4
+- W/2
+- W/8
+- 2W
+x: W = ½CV² ∝ V².
+
+i: Energy lost in charging :: When a battery charges a capacitor to p.d. V through a resistor, it supplies energy QV but only ½QV is stored. The other half is dissipated as heat, whatever the resistance.
+d: bars Supplied by battery :: 100 | Stored in capacitor :: 50 | Heat in resistor :: 50 @ % of QV
+q: A 9.0 V battery charges a capacitor to 2.0 mC. How much energy is dissipated as heat in the circuit (in mJ)?
+tier: exam
+= 9
+tol: 1%
+calc
+x: Supplied = QV = 18 mJ. Stored = ½QV = 9.0 mJ. The other 9.0 mJ is dissipated.
+mc: A capacitor is charged by a battery through a resistor. The resistance is doubled. The energy dissipated as heat…
+tier: stretch
+* Stays the same
+- Doubles
+- Halves
+- Is four times as much
+x: Heat = ½QV regardless of R; a bigger R only makes charging slower.
+
+i: Sharing charge :: A charged capacitor connected to an uncharged one shares its charge: total charge is conserved, so the final p.d. is Q/(C₁ + C₂). The stored energy falls, because the rest is dissipated.
+d: flow Charge conserved | Final V = Q / (C₁ + C₂) | Final energy is lower | Energy lost as heat
+q: A 100 μF capacitor charged to 10 V is connected across an identical uncharged capacitor. What is the final p.d. (in V)?
+tier: exam
+= 5
+tol: 1%
+calc
+x: Q = 1.0 mC is shared over 200 μF: V = 5.0 V.
+q: A 200 μF capacitor charged to 12 V is connected across an uncharged 100 μF capacitor. How much energy is lost (in mJ, 2 s.f.)?
+tier: stretch
+= 4.8
+tol: 2%
+calc
+x: Before: ½ × 200 μF × 12² = 14.4 mJ. Q = 2.4 mC, final V = 2.4 mC ÷ 300 μF = 8.0 V, so after: ½ × 300 μF × 8² = 9.6 mJ. Lost = 4.8 mJ.
+
+
 i: Uses of capacitors :: Capacitors store energy for a quick release: camera flashes and defibrillators. They also give back-up power for memory and smooth power supplies.
 d: term Capacitor uses | Camera flash | Defibrillator | Back-up power | Smoothing
+
+w: Explain why a capacitor is used, rather than a battery, to power a camera flash.
+marks: 2
++ A capacitor can release its stored energy very quickly {quickly | rapidly | fast | short time}
++ This gives a very large current/power for a short time that a battery cannot supply {large current | high power | high current | battery slow*}
+model: A capacitor can discharge all its stored energy in a very short time, giving a large current and high power for the flash. A battery releases energy too slowly to do this.
+tier: exam
+q: A defibrillator capacitor stores 200 J when charged to 5.0 kV. What is its capacitance (in μF, 2 s.f.)?
+tier: exam
+= 16
+tol: 2%
+calc
+x: C = 2W/V² = 2 × 200 ÷ (5000)² = 1.6 × 10⁻⁵ F = 16 μF.
+q: A memory chip's back-up capacitor is 0.50 F. The chip draws a steady 2.0 μA and needs the p.d. to stay above 3.0 V. How long can the capacitor keep it alive from 5.0 V (in s, 2 s.f.)?
+tier: stretch
+= 5.0e5
+tol: 2%
+calc
+x: ΔQ = CΔV = 0.50 × 2.0 = 1.0 C. t = ΔQ/I = 1.0 ÷ 2.0 × 10⁻⁶ = 5.0 × 10⁵ s (about 5.8 days).
+
+i: Capacitor or battery :: Capacitors release energy very quickly (high power) and can be recharged many times, but store much less energy per kilogram than a battery. Batteries release their energy slowly from chemical reactions.
+d: vs Capacitor | very fast release | high power | little energy stored || Battery | slow release | lower power | much more energy
+mc: Compared with a battery of the same mass, a capacitor typically…
+* Stores less energy but can release it faster
+- Stores more energy and releases it faster
+- Stores more energy but releases it slower
+- Stores less energy and releases it slower
+
+i: Smoothing :: In a rectifier circuit, a capacitor charges as the p.d. rises, then discharges through the load as it falls. This keeps the output p.d. much steadier. A larger capacitance gives smoother output.
+d: flow Rectified supply | Capacitor charges at peaks | Discharges as supply dips | Steadier output
+w: Explain how a capacitor smooths the output of a rectifier.
+marks: 2
++ It charges up while the supply p.d. is rising to its peak {charges | charge up | stores charge}
++ It discharges through the load when the supply p.d. falls, keeping the output p.d. up {discharge* | releases | supplies current | fills in}
+model: The capacitor charges while the rectified p.d. rises to its peak. When the supply p.d. falls, it discharges through the load, keeping the output p.d. closer to the peak value.
+tier: exam
+
 
 i: Discharging through a resistor :: Discharging, the current, charge and p.d. all decay exponentially: x = x₀e^(−t/CR). The time constant τ = CR is the time to fall to 1/e, about 37%.
 img: capacitor_discharge.gif
@@ -69,6 +358,68 @@ mc: After one time constant, a discharging capacitor's charge has fallen to abou
 - 63% of its starting value
 - 0
 
+q: A 330 μF capacitor charged to 9.0 V discharges through a 47 kΩ resistor. What is the initial current (in μA, 3 s.f.)?
+= 191
+tol: 1%
+calc
+x: I₀ = V₀/R = 9.0 ÷ 47 000 = 1.91 × 10⁻⁴ A = 191 μA.
+q: What is the time constant of a 47 μF capacitor discharging through 100 kΩ (in s)?
+= 4.7
+tol: 1%
+calc
+
+i: The time constant :: The time constant τ = CR is the time for the charge, p.d. or current to fall to 1/e (about 37%) of its initial value when discharging. It is measured in seconds: 1 F × 1 Ω = 1 s.
+d: eq τ = CR | τ :: time constant (s) | C :: capacitance (F) | R :: resistance (Ω)
+mc: The resistance in a capacitor discharge circuit is doubled. The time taken for the p.d. to fall to 37% of its initial value…
+* Doubles
+- Halves
+- Stays the same
+- Quadruples
+mc: Which combination of units is equivalent to the second?
+tier: stretch
+* Ω F
+- Ω F⁻¹
+- F A⁻¹
+- V F
+x: τ = CR, and τ is a time, so Ω F = s. In base units, (V/A) × (C/V) = C/A = s.
+
+i: Initial values on discharge :: When a capacitor of p.d. V₀ discharges through R, the initial values are Q₀ = CV₀ and I₀ = V₀/R. Then Q = Q₀e^(−t/CR), V = V₀e^(−t/CR) and I = I₀e^(−t/CR): all in the same proportion.
+d: eq Q = Q₀e^(−t/CR) | Q₀ :: CV₀ initial charge | t :: time (s) | CR :: time constant (s)
+q: A 1000 μF capacitor charged to 6.0 V discharges through 2.0 kΩ. What is its charge after 3.0 s (in mC, 2 s.f.)?
+tier: exam
+= 1.3
+tol: 3%
+calc
+x: Q₀ = 6.0 mC and CR = 2.0 s. Q = 6.0e^(−1.5) = 1.34 mC.
+mc: A capacitor discharges through a resistor. When the p.d. has halved, the current has…
+* Halved
+- Fallen to 1/e of its value
+- Doubled
+- Stayed the same
+x: I = V/R, so the current is always proportional to the p.d.
+
+i: Kirchhoff in a capacitor circuit :: At every instant in a charging circuit, the supply e.m.f. equals the p.d. across the resistor plus the p.d. across the capacitor: E = V_R + V_C. At the start V_C = 0, so I₀ = E/R.
+d: eq E = V_R + V_C | E :: supply e.m.f. (V) | V_R :: p.d. across resistor | V_C :: p.d. across capacitor
+q: A 12 V supply charges a capacitor through a 2.0 kΩ resistor. When the capacitor p.d. is 7.0 V, what is the current (in mA, 2 s.f.)?
+tier: exam
+= 2.5
+tol: 1%
+calc
+x: V_R = 12 − 7.0 = 5.0 V. I = V_R/R = 5.0 ÷ 2000 = 2.5 mA.
+mc: A capacitor is connected through a resistor to a battery. The instant the switch is closed, the current is…
+* E/R, as the capacitor p.d. is zero
+- Zero, because the capacitor is uncharged
+- E/R, but it rises as the capacitor charges
+- Infinite, as there is no p.d. across the capacitor
+x: The uncharged capacitor behaves like a wire at the start: all of E is across R.
+q: A 220 μF capacitor discharges through two resistors in series, 10 kΩ and 22 kΩ. What is the time constant (in s, 3 s.f.)?
+tier: exam
+= 7.04
+tol: 1%
+calc
+x: R = 32 kΩ, so CR = 220 × 10⁻⁶ × 32 000 = 7.04 s.
+
+
 i: Charging through a resistor :: Charging, the p.d. and charge rise as V = V₀(1 − e^(−t/CR)), while the current decays as I = I₀e^(−t/CR). Investigate with meters and a stopwatch, or a data-logger.
 d: graph 1 - exp(-x) :: V charging ; exp(-x) :: I charging @ 0 5 0 1.1 @ t / CR @ fraction
 q: That capacitor (τ = 2.2 s) starts at 12 V. What is the p.d. after 4.4 s (in V, 2 s.f.)?
@@ -77,8 +428,142 @@ tol: 3%
 calc
 x: V = 12e^(−4.4/2.2) = 12e⁻² ≈ 1.62 V.
 
+q: A 1000 μF capacitor is charged by a 6.0 V supply through a 2.0 kΩ resistor. What is the p.d. across it after 3.0 s (in V, 3 s.f.)?
+tier: exam
+= 4.66
+tol: 1%
+calc
+x: CR = 2.0 s. V = 6.0(1 − e^(−1.5)) = 6.0 × 0.777 = 4.66 V.
+
+i: Charging curves :: When charging, V and Q rise from zero with a gradient that decreases, approaching their final values. The current falls exponentially from E/R. After one time constant V has reached 63% of its final value.
+d: grid Time ; V reached | τ ; 63% | 2τ ; 86% | 3τ ; 95%
+q: What percentage of the final p.d. has a charging capacitor reached after two time constants (to the nearest %)?
+= 86
+tol: 1%
+calc
+x: 1 − e⁻² = 0.865, so 86 to 87%.
+mc: Theoretically, when does a capacitor charging through a resistor reach the supply p.d.?
+tier: exam
+* Never: it approaches it exponentially
+- After one time constant
+- After two time constants
+- After 5CR exactly
+x: An exponential curve only approaches its final value, though after 5 time constants it is within 1%.
+
+i: Gradient and area on graphs :: On a Q–t graph the gradient is the current. On an I–t graph the area is the charge. On a discharge graph the initial tangent meets the t-axis at t = CR.
+d: graph exp(-x) :: Q against t ; 1 - x :: initial tangent @ 0 3 0 1.1 @ t / CR @ Q / Q₀
+q: The initial tangent to a capacitor's discharge V–t graph meets the time axis at 4.7 s. The resistor is 47 kΩ. What is the capacitance (in μF)?
+tier: stretch
+= 100
+tol: 2%
+calc
+x: The tangent intercept is at t = CR = 4.7 s, so C = 4.7 ÷ 47 000 = 1.0 × 10⁻⁴ F = 100 μF.
+q: The initial discharge current is 250 μA and CR = 8.0 s. What charge was stored initially (in mC)?
+tier: exam
+= 2
+tol: 2%
+calc
+x: The area under I = I₀e^(−t/CR) is I₀CR = 250 × 10⁻⁶ × 8.0 = 2.0 mC.
+
+
 i: Exponential decay :: Discharge follows ΔQ/Δt = −Q/CR: the rate of decrease is proportional to what's left. In equal times it falls by the same fraction, and it can be modelled step by step on a spreadsheet.
 d: grid Time ; Charge left | 0 ; 100% | τ ; 37% | 2τ ; 14% | 3τ ; 5%
+
+q: A capacitor's p.d. falls from 8.0 V to 4.0 V in 10 s. What will it be after a further 20 s (in V)?
+tier: exam
+= 1
+tol: 1%
+calc
+x: It halves every 10 s: 4.0 V → 2.0 V → 1.0 V.
+
+i: Constant-ratio property :: An exponential decay has the constant-ratio property: in any equal time intervals the quantity falls by the same fraction. So the time to halve is constant, wherever on the curve you start.
+d: graph 8*exp(-0.35*x) :: constant ratio @ 0 8 0 8.5 @ t @ V
+q: A discharging capacitor's p.d. falls from 12 V to 9.0 V in 5.0 s. What will it be after a further 5.0 s (in V, 3 s.f.)?
+tier: exam
+= 6.75
+tol: 1%
+calc
+x: It falls by the ratio 0.75 in each 5.0 s: 9.0 × 0.75 = 6.75 V.
+mc: How could you test whether a decay graph is exponential using the constant-ratio property?
+tier: stretch
+* Check that equal time intervals give equal fractional falls
+- Check that equal time intervals give equal falls
+- Check the graph passes through the origin
+- Check the gradient is constant
+x: A linear decay has equal falls; an exponential one has equal fractional falls.
+
+i: Time to halve :: The time for the charge, p.d. or current to halve is t½ = CR ln 2 ≈ 0.69CR, from ½ = e^(−t/CR). It does not depend on the starting value.
+d: eq t½ = CR ln 2 ≈ 0.69 CR | t½ :: time to halve (s) | CR :: time constant (s)
+q: What is the time for the p.d. to halve in a 1000 μF capacitor discharging through 47 kΩ (in s, 3 s.f.)?
+= 32.6
+tol: 1%
+calc
+x: CR = 47 s, so t½ = 0.693 × 47 = 32.6 s.
+q: A 470 μF capacitor's p.d. halves in 6.5 s. What is the resistance (in Ω, 2 s.f.)?
+tier: exam
+= 2.0e4
+tol: 2%
+calc
+x: CR = 6.5/0.693 = 9.38 s, so R = 9.38 ÷ 470 × 10⁻⁶ = 2.0 × 10⁴ Ω.
+w: Show that the time for a discharging capacitor's p.d. to halve is 0.69CR.
+tier: stretch
+marks: 2
++ Substitute V = V₀/2 into V = V₀e^(−t/CR), so ½ = e^(−t/CR) {substitut* | half | ½ | v0/2}
++ Take natural logs: ln 2 = t/CR, so t = CR ln 2 = 0.69CR {ln 2 | ln2 | natural log* | logs}
+model: Put V = ½V₀ in V = V₀e^(−t/CR), so ½ = e^(−t/CR). Taking natural logs, −ln 2 = −t/CR, so t = CR ln 2 = 0.69CR.
+
+i: Time to reach a given value :: Rearranging V = V₀e^(−t/CR) with natural logs gives t = CR ln(V₀/V). The same rearrangement works for the charge and the current.
+d: eq t = CR ln(V₀ / V) | t :: time taken (s) | V₀ :: initial p.d. | V :: p.d. at time t
+q: How long does it take a 470 μF capacitor discharging through 22 kΩ to fall from 12 V to 3.0 V (in s, 3 s.f.)?
+tier: exam
+= 14.3
+tol: 1%
+calc
+x: CR = 10.34 s. t = 10.34 × ln(12/3.0) = 10.34 × 1.386 = 14.3 s.
+q: How long does the charge on a 330 μF capacitor take to fall to 10% of its initial value through 47 kΩ (in s, 3 s.f.)?
+tier: exam
+= 35.7
+tol: 1%
+calc
+x: CR = 15.51 s. t = 15.51 × ln 10 = 35.7 s.
+
+i: Energy decay :: As W ∝ V², the stored energy falls as W = W₀e^(−2t/CR), twice as fast as V. After one time constant the energy is e⁻² ≈ 14% of its initial value, and it halves in 0.35CR.
+d: eq W = W₀e^(−2t/CR) | W :: stored energy (J) | W₀ :: initial energy (J) | CR :: time constant (s)
+q: What percentage of its initial energy does a discharging capacitor store after one time constant (3 s.f.)?
+tier: exam
+= 13.5
+tol: 2%
+calc
+x: W/W₀ = (V/V₀)² = (e⁻¹)² = e⁻² = 0.135.
+q: For a circuit with CR = 10 s, how long does the stored energy take to halve (in s, 2 s.f.)?
+tier: stretch
+= 3.5
+tol: 3%
+calc
+x: ½ = e^(−2t/CR), so t = CR ln 2/2 = 10 × 0.693/2 = 3.5 s.
+
+i: Numerical model of discharge :: Model discharge in steps: ΔQ = −(Q/CR)Δt, then new Q = Q + ΔQ. Repeating this on a spreadsheet gives the decay; smaller time steps Δt give a better match to the true exponential.
+d: flow ΔQ = −(Q / CR)Δt | Q = Q + ΔQ | t = t + Δt | Repeat
+q: Q₀ = 100 μC, CR = 2.0 s and Δt = 0.50 s. Using ΔQ = −(Q/CR)Δt twice, what is Q after 1.0 s (in μC)?
+tier: exam
+= 56.25
+tol: 1%
+calc
+x: Step 1: ΔQ = −100/2.0 × 0.5 = −25 μC, so Q = 75. Step 2: ΔQ = −75/2.0 × 0.5 = −18.75, so Q = 56.25 μC.
+mc: In the step-by-step model, the calculated charge is lower than the true value. This is because…
+tier: stretch
+* The rate at the start of each step is the greatest, so the fall is overestimated
+- The time step is too small
+- The model ignores the resistor
+- The charge cannot fall below zero
+x: Q falls fastest at the start of each interval, but the model applies that rate to the whole interval. A smaller Δt reduces the error.
+mc: In a spreadsheet model with Q, CR and Δt in cells, which formula gives the next charge?
+tier: exam
+* Q − (Q ÷ CR) × Δt
+- Q − (CR ÷ Q) × Δt
+- Q × CR × Δt
+- Q + (Q ÷ CR) × Δt
+
 
 i: ln graphs :: Taking logs: ln V = ln V₀ − t/CR. A graph of ln V against t is a straight line with gradient −1/CR, which gives the time constant.
 d: graph 2.5 - 0.5*x :: ln V against t @ 0 5 0 2.8 @ t @ ln V
@@ -92,6 +577,78 @@ marks: 2
 + Plot ln V (or ln I/ln Q) against t, giving a straight line {ln v | ln i | ln q | ln | natural log* | log}
 + The gradient is −1/CR, so CR = −1/gradient {gradient | -1/cr | −1/cr | 1/gradient}
 model: Measure V at regular times and plot ln V against t. This gives a straight line of gradient −1/CR, so the time constant CR = −1/gradient.
+
+q: A graph of ln V against t for a discharging capacitor has gradient −0.050 s⁻¹. The resistor is 100 kΩ. What is the capacitance (in μF)?
+tier: exam
+= 200
+tol: 2%
+calc
+x: CR = 1/0.050 = 20 s, so C = 20 ÷ 100 000 = 2.0 × 10⁻⁴ F = 200 μF.
+q: On a graph of ln V against t, ln V falls from 2.40 to 1.20 as t goes from 0 to 20 s. What is the time constant (in s, 3 s.f.)?
+tier: exam
+= 16.7
+tol: 1%
+calc
+x: Gradient = −1.20/20 = −0.060 s⁻¹, so CR = 1/0.060 = 16.7 s.
+q: The vertical intercept of an ln V against t graph is 2.48. What was the initial p.d. (in V, 3 s.f.)?
+tier: exam
+= 11.9
+tol: 1%
+calc
+x: ln V₀ = 2.48, so V₀ = e^2.48 = 11.9 V.
+q: A graph of lg V (log to base 10) against t has gradient −0.0217 s⁻¹. What is CR (in s, 3 s.f.)?
+tier: stretch
+= 20.0
+tol: 1%
+calc
+x: lg V = lg V₀ − (lg e)t/CR, so the gradient is −0.434/CR. CR = 0.434/0.0217 = 20.0 s.
+w: Give two advantages of plotting ln V against t rather than V against t to find the time constant.
+tier: exam
+marks: 2
++ A straight line is easier to draw and judge than a curve {straight line | linear | easier to draw}
++ The gradient (−1/CR) can be found from the line directly / checks for exponential decay {gradient | −1/cr | test | confirms* | exponential}
+model: The ln graph is a straight line, which is easier to draw as a best-fit line than a curve and shows whether the decay is exponential. The time constant comes directly from the gradient, −1/CR.
+
+i: Meters and data-loggers :: To investigate charging and discharging, use a capacitor, resistor and switch, with a voltmeter across the capacitor and an ammeter in series. Meters need a stopwatch; a data-logger samples rapidly and plots V or I against t.
+d: flow Switch closed | Voltmeter, ammeter or sensor | Readings against t | Graph of V or I
+w: Give two advantages of using a data-logger rather than meters and a stopwatch to investigate capacitor discharge.
+marks: 2
++ It samples much faster, so rapid changes are recorded {fast* | rapid* | short interval* | high rate}
++ No reaction-time error; readings are recorded automatically and graphed {reaction* | automatic* | graph* | no human error}
+model: A data-logger can record readings at very short intervals, capturing a fast discharge, and removes reaction-time errors in starting and reading a stopwatch. It also plots the graph automatically.
+tier: exam
+mc: To find the time constant from a discharge experiment, which approach is best?
+tier: exam
+* Plot ln V against t and use the gradient −1/CR
+- Plot V against t and read the time when V = 0
+- Measure V once after 1 s
+- Plot V against t² and take the gradient
+x: V never reaches zero, so a single reading or an end-time is unreliable; the ln graph uses all the data.
+
+i: Capacitor practical care :: Electrolytic capacitors are polarised: connect the positive terminal to the higher potential, and do not exceed the rated p.d. Discharge capacitors before reconnecting. Their tolerances are large, often ±20%.
+d: list Correct polarity | Stay below the rated p.d. | Discharge before reuse | Tolerance about ±20%
+mc: Why should an electrolytic capacitor be connected the right way round?
+* The wrong polarity can damage the dielectric layer and the capacitor may fail
+- It would otherwise have a different capacitance
+- Current could not flow in the circuit
+- The time constant would double
+mc: A capacitor marked 470 μF ±20% has a measured time constant 15% above CR. Which is the best explanation?
+tier: stretch
+* The capacitance is within tolerance, near the upper end
+- The resistor value is wrong
+- The tolerance does not matter
+- The capacitor is not charged fully
+x: A 15% difference is within the ±20% tolerance of electrolytic capacitors.
+
+i: Voltmeter resistance :: A voltmeter across the capacitor gives an extra discharge path. Use a digital voltmeter of very high resistance (about 10 MΩ), so little current flows through it and the measured time constant stays close to CR.
+d: flow Meter across capacitor | Extra discharge path | Effective R falls | Use a 10 MΩ meter
+q: A 100 μF capacitor discharges through 100 kΩ, with a 1.0 MΩ voltmeter across the capacitor. What is the actual time constant (in s, 3 s.f.)?
+tier: stretch
+= 9.09
+tol: 1%
+calc
+x: The resistors are in parallel: R = (100 × 1000)/(1100) = 90.9 kΩ. τ = 100 × 10⁻⁶ × 90 900 = 9.09 s, less than the expected 10 s.
+
 
 == 6.2 Electric fields
 >> Field lines, field strength, Coulomb's law, comparison with gravity, uniform fields, parallel plates, permittivity, motion of charges, electric potential and energy

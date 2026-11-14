@@ -172,7 +172,7 @@ class GameState {
     companion object {
         const val VERSION = 3
         /** A little research of each kind to start with, so you can unlock and build something straight away. */
-        const val START_RESEARCH = 20.0
+        const val START_RESEARCH = 30.0
 
         fun newGame(): GameState = GameState().apply {
             worlds["moon"] = WorldState.founded("moon", ::newId)

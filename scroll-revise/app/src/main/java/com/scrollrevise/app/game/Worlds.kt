@@ -284,7 +284,7 @@ object Worlds {
             debrisMetal = 12.0),
         subjects = setOf(P),
         sunlight = 0.15, light = Light(360.0, 10.0, 30.0),
-        buildings = listOf("lander", "drill", "concentrator", "smelter", "battery", "ice_miner", "water_plant", "fuel_cell",
+        buildings = listOf("lander", "drill", "concentrator", "fission", "smelter", "battery", "ice_miner", "water_plant", "fuel_cell",
             "fuel_refinery", "storage", "cryo_vault", "defence", "drone_bay", "observatory", "receiver", "launch_pad", "lab", "shipyard"),
         techs = listOf(
             Tech("ce_ice", "Ice Mining", "Build Ice Miners.", c(P, 15), unlocksBuilding = "ice_miner"),
@@ -295,6 +295,8 @@ object Worlds {
                 unlocksBuilding = "concentrator"),
             Tech("ce_water", "Brine Processing", "Build Water Plants.", c(P, 30), listOf("ce_ice"), unlocksBuilding = "water_plant"),
             Tech("ce_cells", "Fuel Cells", "Build Fuel Cell Plants.", c(P, 40), listOf("ce_water"), unlocksBuilding = "fuel_cell"),
+            Tech("ce_fission", "Compact Fission", "Build Fission Reactors: steady power this far from the Sun, with no water to boil away.",
+                c(P, 80), listOf("ce_survey5"), unlocksBuilding = "fission"),
             Tech("ce_survey5", "Survey: 5 × 5", "Grow the base to a 5 × 5 grid.", c(P, 30), gridSize = 5),
             Tech("ce_refine", "Fuel Refining", "Build Fuel Refineries.", c(P, 60), listOf("ce_water"), unlocksBuilding = "fuel_refinery"),
             Tech("ce_smelt", "Smelting", "Build Smelters.", c(P, 50), listOf("ce_drill"), unlocksBuilding = "smelter"),

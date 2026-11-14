@@ -70,12 +70,17 @@ import kotlin.math.roundToInt
 internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Unit) {
     @Suppress("UNUSED_VARIABLE") val version = session.version
     val context = LocalContext.current
-    var subject by remember { mutableStateOf<String?>(null) }
+    val subjects = remember { graph.activePacks().map { it.subject }.distinct() }
+    // On a one-subject world you get that subject's next card (Mercury: Physics, Mars: Computer
+    // Science, Ceres: Maths); the card system picks which card and how hard. Switch any time.
+    var subject by remember {
+        val only = session.world.def.subjects.singleOrNull()
+        mutableStateOf(only?.let { r -> subjects.firstOrNull { Research.forSubject(it) == r } })
+    }
     var card by remember { mutableStateOf<Card?>(null) }
     var before by remember { mutableStateOf(CardProgress()) }
     var paid by remember { mutableIntStateOf(0) }
     var serial by remember { mutableIntStateOf(0) }
-    val subjects = remember { graph.activePacks().map { it.subject }.distinct() }
 
     fun next() {
         val c = graph.pickCard(subject = subject)
