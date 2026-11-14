@@ -87,6 +87,333 @@ model: (2 sin θ + 1)(sin θ − 1) = 0, so sin θ = 1 or sin θ = −½. sin θ
 i: Principal values :: sin⁻¹ gives an angle from −90° to 90°, cos⁻¹ from 0° to 180°, and tan⁻¹ from −90° to 90°.
 d: grid Function ; Principal values | sin⁻¹ ; −90° to 90° | cos⁻¹ ; 0° to 180° | tan⁻¹ ; −90° to 90°
 
+i: Right-angled triangles :: In a right-angled triangle, sin θ = opposite/hypotenuse, cos θ = adjacent/hypotenuse and tan θ = opposite/adjacent. The opposite side faces the angle θ.
+d: eq sin θ = O/H, cos θ = A/H, tan θ = O/A | O :: opposite | A :: adjacent | H :: hypotenuse
+q: A right-angled triangle has opposite side 7 cm and hypotenuse 25 cm. Find the angle θ (in degrees, 3 s.f.).
+= 16.3
+tol: 0.5%
+calc
+q: The angle of elevation of the top of a tree from a point 40 m from its base is 28°. How tall is the tree (in m, 3 s.f.)?
+= 21.3
+tol: 0.5%
+calc
+tier: exam
+x: height = 40 tan 28° ≈ 21.27 m.
+q: A ladder of length 6 m makes an angle of 70° with the ground. How far up the wall does it reach (in m, 3 s.f.)?
+= 5.64
+tol: 0.5%
+calc
+x: height = 6 sin 70° ≈ 5.638 m.
+
+i: Signs in the four quadrants :: For θ from 0° to 90°, all of sin, cos, tan are positive; 90° to 180°, only sin; 180° to 270°, only tan; 270° to 360°, only cos (All, Sin, Tan, Cos).
+d: grid Quadrant ; Positive | 1st (0°–90°) ; all | 2nd (90°–180°) ; sin | 3rd (180°–270°) ; tan | 4th (270°–360°) ; cos
+mc: Which of sin 250°, cos 250°, tan 250° are positive?
+* tan 250° only
+- sin 250° only
+- cos 250° only
+- all three
+mc: In which quadrant are sin θ > 0 and cos θ < 0?
+* The second quadrant (90° < θ < 180°)
+- The first quadrant
+- The third quadrant
+- The fourth quadrant
+q: Find sin 210° (as a decimal).
+= -0.5
+= −0.5
+tier: exam
+x: 210° is in the third quadrant, so sin is negative: sin 210° = −sin 30° = −0.5.
+q: Find the exact value of tan 135° as a number.
+= -1
+= −1
+tier: exam
+x: tan 135° = −tan 45° = −1 (second quadrant, tan negative).
+
+i: More trig symmetries :: cos(180° − θ) = −cos θ, tan(180° − θ) = −tan θ, tan(180° + θ) = tan θ, sin(θ + 360°) = sin θ and sin(90° − θ) = cos θ.
+d: grid Identity ; Example | cos(180° − θ) = −cos θ ; cos 120° = −cos 60° | tan(180° + θ) = tan θ ; tan 225° = tan 45° | sin(90° − θ) = cos θ ; sin 70° = cos 20°
+mc: cos 120° is equal to…
+* −cos 60°
+- cos 60°
+- −sin 60°
+- cos 30°
+mc: sin 70° is equal to…
+* cos 20°
+- cos 70°
+- −cos 20°
+- sin 20°
+q: Given cos 40° = 0.766, write down cos 140° (3 s.f.).
+= -0.766
+= −0.766
+tier: exam
+x: cos 140° = cos(180° − 40°) = −cos 40°.
+
+i: Transformations of trig graphs :: y = a f(θ) is a vertical stretch by factor a. y = f(bθ) is a horizontal stretch by factor 1/b. y = f(θ − c) translates c to the right. y = f(θ) + d translates d up.
+d: grid Graph ; Effect on y = f(θ) | a f(θ) ; stretch ×a in y | f(bθ) ; stretch ×1/b in θ | f(θ − c) ; translate c right | f(θ) + d ; translate d up | −f(θ) ; reflect in x-axis
+mc: y = cos(θ − 60°) is y = cos θ transformed by…
+* a translation of 60° to the right
+- a translation of 60° to the left
+- a stretch of factor 60 in the θ direction
+- a translation of 60 units up
+mc: y = sin(2θ) is y = sin θ transformed by…
+* a horizontal stretch of scale factor ½
+- a horizontal stretch of scale factor 2
+- a vertical stretch of scale factor 2
+- a translation of 2 units left
+mc: The graph of y = sin θ is reflected in the y-axis. The new equation is…
+* y = sin(−θ), which is y = −sin θ
+- y = −sin θ, which is y = sin(−θ)
+- y = sin θ again
+- y = 1/sin θ
+tier: exam
+x: Reflection in the y-axis replaces θ with −θ. Because sin is odd, sin(−θ) = −sin θ, so here both reflections give the same curve. The statement 'y = sin θ again' is wrong; for cos the reflection would look identical.
+
+i: Period and amplitude :: For y = a sin(bθ) + d (or cos), the amplitude is |a| and the period is 360°/b (2π/b in radians). For y = tan(bθ) the period is 180°/b. Range is d − |a| to d + |a|.
+d: graph 3*sin(2*x * pi / 180) + 1 :: y = 3 sin 2θ + 1 @ 0 360 -3 5 @ θ / ° @ y
+q: What is the period of y = 3 sin 2θ (in degrees)?
+= 180
+q: What is the maximum value of y = 4 cos θ − 1?
+= 3
+q: What is the period of y = tan 3θ (in degrees)?
+= 60
+tier: exam
+x: tan has period 180°, so tan 3θ has period 180°/3 = 60°.
+mc: What is the range of y = 2 sin(θ − 30°) + 3?
+* 1 ≤ y ≤ 5
+- −2 ≤ y ≤ 2
+- 3 ≤ y ≤ 5
+- −1 ≤ y ≤ 5
+tier: exam
+mc: y = cos(3θ) has how many complete cycles for 0° ≤ θ ≤ 360°?
+* 3
+- 1
+- 6
+- 9
+tier: stretch
+x: The period is 360°/3 = 120°, so 3 cycles fit in 360°.
+
+i: Exact values from the unit circle :: Sketch the acute angle, use the exact value, then apply the quadrant sign. For example cos 135° = −cos 45° = −1/√2 and sin 120° = sin 60° = √3/2. tan 90° is undefined.
+d: flow cos 135° | 2nd quadrant, cos negative | reference angle 45° | −cos 45° = −1/√2
+mc: What is the exact value of sin 120°?
+* √3/2
+- −√3/2
+- ½
+- −½
+mc: What is the exact value of cos 135°?
+* −1/√2
+- 1/√2
+- −√3/2
+- −1
+q: Evaluate sin 300° to 3 s.f.
+= -0.866
+= −0.866
+tol: 0.5%
+calc
+tier: exam
+x: sin 300° = −sin 60° = −√3/2 ≈ −0.866.
+mc: Which is NOT defined?
+* tan 90°
+- tan 45°
+- sin 90°
+- cos 90°
+tier: exam
+
+i: Area of a triangle: ambiguity :: Given the area, sides a, b and ½ab sin C, you can find sin C. Then C may be acute or obtuse: C = sin⁻¹(…) or 180° − sin⁻¹(…), unless the question restricts it.
+d: flow Area = ½ab sin C | sin C = 2 × Area / ab | C and 180° − C
+q: A triangle has sides 8 cm and 10 cm and area 20 cm². Find the acute included angle (in degrees, 3 s.f.).
+= 30
+tol: 0.5%
+calc
+tier: exam
+x: 20 = ½ × 8 × 10 × sin C gives sin C = 0.5, so C = 30°.
+q: The same triangle (sides 8 cm and 10 cm, area 20 cm²) has an obtuse included angle. What is it (in degrees)?
+= 150
+tier: stretch
+x: 180° − 30° = 150°, and sin 150° = 0.5 too.
+q: Find the area of a triangle with sides 9 cm and 12 cm and included angle 120° (in cm², 3 s.f.).
+= 46.8
+tol: 0.5%
+calc
+x: ½ × 9 × 12 × sin 120° = 54 × 0.866 = 46.77.
+
+i: Cosine rule for an angle :: Rearranged, cos A = (b² + c² − a²)/(2bc). Use it when all three sides are known. If the result is negative, the angle is obtuse.
+d: eq cos A = (b² + c² − a²) / 2bc | a :: side opposite A | b, c :: other two sides
+q: A triangle has sides 4, 5 and 6. Find its largest angle (degrees, 3 s.f.).
+= 82.8
+tol: 0.5%
+calc
+x: The largest angle is opposite 6: cos A = (16 + 25 − 36)/40 = 0.125, so A ≈ 82.8°.
+q: A triangle has sides 7, 8 and 9. Find its smallest angle (degrees, 3 s.f.).
+= 48.2
+tol: 0.5%
+calc
+tier: exam
+x: Smallest angle is opposite 7: cos A = (64 + 81 − 49)/(2 × 8 × 9) = 96/144 = 2/3, so A ≈ 48.2°.
+mc: In a triangle with sides 5, 7 and 10, cos of the largest angle is…
+* negative, so the angle is obtuse
+- positive, so the angle is acute
+- zero, so the angle is 90°
+- greater than 1, so no triangle exists
+tier: stretch
+x: cos C = (25 + 49 − 100)/70 = −26/70 < 0, so C ≈ 111.8°. Also 5 + 7 > 10, so the triangle exists.
+
+i: Choosing the rule :: Cosine rule: SAS (two sides and the included angle) or SSS. Sine rule: a side and its opposite angle are known (AAS, ASA, or SSA, which can be ambiguous).
+d: vs Cosine rule | SAS | SSS || Sine rule | ASA or AAS | SSA (ambiguous)
+mc: Two sides and the angle between them are given. Which rule finds the third side?
+* The cosine rule
+- The sine rule
+- Either, with the same result
+- Neither; you need a right angle
+mc: Two angles and one side are given. Which rule finds another side?
+* The sine rule
+- The cosine rule
+- Pythagoras
+- The area formula
+mc: A triangle has all three sides given and you need an angle. Which is the best first step?
+* The cosine rule rearranged for cos A
+- The sine rule with any angle
+- Area = ½ab sin C
+- tan A = opposite/adjacent
+tier: exam
+
+i: The ambiguous case :: Given A, a (opposite A) and b: if a < b, sin B = b sin A / a can give two triangles, B and 180° − B. If a ≥ b, only the acute B works.
+d: flow sin B = b sin A / a | B = sin⁻¹(…) | also 180° − B ? | check angle sum < 180°
+q: In a triangle A = 30°, a = 6 and b = 10. Find the acute angle B (degrees, 3 s.f.).
+= 56.4
+tol: 0.5%
+calc
+tier: exam
+x: sin B = 10 sin 30°/6 = 0.8333, so B ≈ 56.4°.
+q: For the same triangle (A = 30°, a = 6, b = 10), find the obtuse possible value of B (degrees, 3 s.f.).
+= 124
+= 123.6
+tol: 0.5%
+calc
+tier: stretch
+x: B = 180° − 56.4° = 123.6°. Check: 30° + 123.6° < 180°, so this triangle is valid.
+mc: A = 50°, a = 10, b = 7. How many triangles are possible?
+* One
+- Two
+- None
+- Infinitely many
+tier: exam
+x: sin B = 7 sin 50°/10 = 0.536, B = 32.4° or 147.6°. But 50° + 147.6° > 180°, so only one triangle.
+mc: A = 40°, a = 5, b = 10. How many triangles are possible?
+* None
+- One
+- Two
+- Three
+tier: stretch
+x: sin B = 10 sin 40°/5 = 1.286 > 1, which is impossible.
+
+i: Bearings :: A bearing is an angle measured clockwise from north, written with three figures (e.g. 045°). The bearing of A from B differs from the bearing of B from A by 180°.
+d: flow North line | turn clockwise | three-figure angle | e.g. 045°, 270°
+mc: The bearing of B from A is 070°. The bearing of A from B is…
+* 250°
+- 110°
+- 290°
+- 070°
+q: A ship sails 12 km on a bearing of 060° and then 9 km on a bearing of 120°. How far is it from its start (in km, 3 s.f.)?
+= 18.2
+tol: 0.5%
+calc
+tier: exam
+x: The angle between the two legs at the turn is 120° (back bearing 240° and bearing 120°), so d² = 144 + 81 − 2 × 12 × 9 cos 120° = 333, d ≈ 18.2 km.
+mc: A ship leaves port on a bearing of 135° (south-east). What is the bearing of the port from the ship?
+* 315°
+- 045°
+- 225°
+- 135°
+tier: exam
+x: Add or subtract 180°: 135° + 180° = 315°.
+
+i: tan θ = sin θ / cos θ in equations :: To solve sin θ = k cos θ, divide both sides by cos θ to get tan θ = k. Never divide by cos θ without noting cos θ = 0 would be a lost solution.
+d: flow sin θ = 3 cos θ | tan θ = 3 | θ = 71.6° or 251.6°
+q: Solve sin θ = 3 cos θ for 0° ≤ θ ≤ 360°. Give the smaller solution (degrees, 1 d.p.).
+= 71.6
+tol: 0.2%
+calc
+q: For sin θ = 3 cos θ, 0° ≤ θ ≤ 360°, give the larger solution (degrees, 1 d.p.).
+= 251.6
+tol: 0.2%
+calc
+tier: exam
+x: tan θ = 3 has solutions 71.57° and 180° + 71.57° = 251.57°.
+mc: How many solutions does 2 sin θ = cos θ have for 0° ≤ θ ≤ 360°?
+* 2
+- 1
+- 3
+- 4
+tier: exam
+x: tan θ = ½ is positive, so θ is in quadrants 1 and 3: 26.6° and 206.6°.
+
+i: Equations with multiple angles :: To solve f(kθ) = c in a range for θ, extend the range for kθ to k times the length. Find all solutions for kθ, then divide by k.
+d: flow sin 2θ = 0.5 | 2θ in 0° to 720° | 2θ = 30°, 150°, 390°, 510° | θ = 15°, 75°, 195°, 255°
+q: Solve sin 2θ = 0.5 for 0° ≤ θ ≤ 360°. How many solutions are there?
+= 4
+tier: exam
+q: Solve sin 2θ = 0.5 for 0° ≤ θ ≤ 360°. What is the largest solution (degrees)?
+= 255
+tier: exam
+x: 2θ = 30°, 150°, 390°, 510°, so θ = 15°, 75°, 195°, 255°.
+q: How many solutions does cos 3θ = 0.4 have for 0° ≤ θ ≤ 360°?
+= 6
+tier: exam
+x: 3θ ranges over 0° to 1080° (three full cycles), each cycle gives two solutions.
+q: Solve sin 2θ = 3 cos 2θ for 0° ≤ θ ≤ 360°. Give the smallest solution (degrees, 1 d.p.).
+= 35.8
+tol: 0.3%
+calc
+tier: stretch
+x: tan 2θ = 3, 2θ = 71.57°, 251.57°, 431.57°, 611.57°, so θ = 35.8°, 125.8°, 215.8°, 305.8°.
+mc: A student solves sin 2θ = 0.5 (0° ≤ θ ≤ 360°) and finds only θ = 15° and 75°. What is the error?
+* They did not extend the range to 0° ≤ 2θ ≤ 720°
+- They should have divided 30° by 2 only
+- The equation has no solutions beyond 90°
+- They should have used cos instead
+tier: stretch
+
+i: Shifted arguments in equations :: To solve f(θ − c) = k for θ in a range, find the range of θ − c first, solve for θ − c, then add c back. Solutions outside the shifted range are not valid.
+d: flow cos(θ − 30°) = 0.5 | θ − 30° in −30° to 330° | θ − 30° = 60° or 300° | θ = 90° or 330°
+q: Solve cos(θ − 30°) = 0.5 for 0° ≤ θ ≤ 360°. What is the larger solution (degrees)?
+= 330
+tier: exam
+x: θ − 30° lies between −30° and 330°. cos = 0.5 gives θ − 30° = 60° or 300° (−60° is outside the range). So θ = 90° or 330°.
+q: How many solutions does sin(θ + 40°) = 0.3 have for 0° ≤ θ ≤ 360°?
+= 2
+tier: exam
+
+i: Quadratics and lost solutions :: To solve a trig equation of the form sin θ cos θ = sin θ, factorise rather than divide by sin θ: dividing loses the solutions where sin θ = 0.
+d: flow sin θ cos θ = sin θ | sin θ(cos θ − 1) = 0 | sin θ = 0 or cos θ = 1
+mc: Solve cos θ (2 cos θ − 1) = 0 for 0° ≤ θ ≤ 360°. How many solutions?
+* 4
+- 2
+- 3
+- 6
+tier: exam
+x: cos θ = 0 gives 90° and 270°; cos θ = ½ gives 60° and 300°.
+mc: A student divides both sides of sin θ cos θ = sin θ by sin θ. Which solutions are lost?
+* Those with sin θ = 0
+- Those with cos θ = 0
+- Those with cos θ = 1
+- None, the division is valid
+tier: stretch
+q: How many solutions does 2 sin²θ + sin θ = 0 have for 0° ≤ θ ≤ 360°?
+= 5
+tier: stretch
+x: sin θ(2 sin θ + 1) = 0: sin θ = 0 gives 0°, 180°, 360°; sin θ = −½ gives 210°, 330°. Total 5 (the end points count).
+
+i: Equations with no solutions :: sin θ and cos θ lie between −1 and 1. An equation such as sin θ = 1.5 has no solutions. When a quadratic gives such a root, reject it.
+d: graph sin(x * pi / 180) :: y = sin θ ; 1.5 :: y = 1.5 @ 0 360 -1.2 2 @ θ / ° @ y
+mc: Which equation has no solutions?
+* cos θ = −1.2
+- cos θ = −1
+- sin θ = 0.99
+- tan θ = 100
+q: Solve 6 cos²θ − cos θ − 1 = 0 for 0° ≤ θ ≤ 90°. What is θ (degrees, 1 d.p.)?
+= 60
+tier: exam
+x: (2 cos θ − 1)(3 cos θ + 1) = 0, so cos θ = ½ or −⅓. The root −⅓ gives θ > 90°, so only θ = 60° lies in range.
+
+
 == Pure: Trigonometry 2
 >> Radians, exact values, inverse trig, arcs and sectors, small angles, sec/cosec/cot, compound and double angles, R form, proofs, problems (Mt8–t21)
 
@@ -184,6 +511,472 @@ marks: 3
 + Cancel to sin θ/cos θ = tan θ {sin θ/cos θ | sinθ/cosθ | tan θ | tanθ | cancel*}
 model: LHS = (1 − (1 − 2sin² θ))/(2 sin θ cos θ) = 2sin² θ/(2 sin θ cos θ) = sin θ/cos θ = tan θ = RHS.
 
+i: Converting radians and degrees :: To convert degrees to radians multiply by π/180; to convert radians to degrees multiply by 180/π. Calculators must be set to radian mode for trig of angles in radians.
+d: flow degrees | × π/180 | radians || radians | × 180/π | degrees
+q: Convert 2.5 rad to degrees (3 s.f.).
+= 143
+tol: 0.5%
+calc
+q: Convert 7π/6 rad to degrees.
+= 210
+q: Convert 72° to radians (decimal, 3 s.f.).
+= 1.26
+tol: 0.5%
+calc
+tier: exam
+x: 72 × π/180 = 2π/5 ≈ 1.257.
+mc: A student finds sin(1) = 0.0175 on a calculator. What has gone wrong?
+* The calculator is in degree mode
+- The calculator is in radian mode
+- sin(1) is exactly 0.0175
+- They should have used the inverse sin
+tier: exam
+x: In radian mode sin(1) = 0.841; in degree mode sin 1° = 0.0175.
+
+i: Exact values in radians :: Using multiples of π/6, π/4, π/3, π/2: sin(π/6) = ½, cos(π/3) = ½, sin(π/4) = cos(π/4) = 1/√2, sin(π/3) = cos(π/6) = √3/2, tan(π/4) = 1, tan(π/3) = √3.
+d: grid θ ; sin ; cos ; tan | 0 ; 0 ; 1 ; 0 | π/6 ; ½ ; √3/2 ; 1/√3 | π/4 ; 1/√2 ; 1/√2 ; 1 | π/3 ; √3/2 ; ½ ; √3 | π/2 ; 1 ; 0 ; –
+mc: cos(2π/3) =
+* −½
+- ½
+- −√3/2
+- √3/2
+mc: sin(5π/6) =
+* ½
+- −½
+- √3/2
+- −√3/2
+mc: sin(3π/2) =
+* −1
+- 1
+- 0
+- undefined
+q: Find the exact value of tan(3π/4) as a number.
+= -1
+= −1
+tier: exam
+x: 3π/4 is 135°; tan 135° = −tan 45° = −1.
+mc: Which of these is undefined?
+* tan(π/2)
+- sin(π/2)
+- cos(π/2)
+- tan(π)
+tier: exam
+q: Evaluate cos(7π/6) to 3 s.f.
+= -0.866
+= −0.866
+tol: 0.5%
+calc
+tier: stretch
+x: 7π/6 = 210°, cos 210° = −cos 30° = −√3/2.
+
+i: Arc length needs radians :: s = rθ and A = ½r²θ only hold when θ is in radians. If θ is given in degrees, convert first (or use s = (θ/360) × 2πr).
+d: flow θ = 60° | × π/180 → π/3 rad | s = r θ = 5π/3 ≈ 5.24 (r = 5)
+q: A sector has radius 5 cm and angle 60°. Find its arc length (cm, 3 s.f.).
+= 5.24
+tol: 0.5%
+calc
+q: A sector has radius 6 cm and perimeter 20 cm. Find its angle in radians (3 s.f.).
+= 1.33
+tol: 0.5%
+calc
+tier: exam
+x: Perimeter = 2r + rθ, so 20 = 12 + 6θ, θ = 8/6 = 1.333.
+q: A sector has area 24 cm² and arc length 8 cm. Find its radius (cm).
+= 6
+tier: stretch
+x: A = ½ r s (since s = rθ), so 24 = ½ × r × 8, r = 6.
+
+i: Segments :: A segment is a sector minus the triangle: area = ½r²(θ − sin θ). The chord length is 2r sin(θ/2). θ in radians.
+d: eq A = ½r²(θ − sin θ) | r :: radius | θ :: angle at centre, rad | sin θ :: triangle: ½r² sin θ
+q: Find the area of the segment cut off by a chord subtending 1.5 rad at the centre of a circle of radius 8 cm (cm², 3 s.f.).
+= 16.1
+tol: 0.5%
+calc
+tier: exam
+x: ½ × 64 × (1.5 − sin 1.5) = 32 × 0.5025 = 16.08.
+q: A chord subtends 1.5 rad at the centre of a circle of radius 8 cm. Find the chord length (cm, 3 s.f.).
+= 10.9
+tol: 0.5%
+calc
+tier: exam
+x: 2 × 8 × sin 0.75 = 10.906.
+mc: The shaded segment of a circle of radius r with angle θ has area…
+* ½r²θ − ½r² sin θ
+- ½r²θ + ½r² sin θ
+- ½r²(θ − cos θ)
+- ½r²θ − ½r sin θ
+tier: exam
+
+i: Inverse trig notation :: sin⁻¹ x and arcsin x mean the angle whose sine is x, not 1/sin x. sin(arcsin x) = x for −1 ≤ x ≤ 1, but arcsin(sin x) = x only for −π/2 ≤ x ≤ π/2.
+d: vs arcsin x = sin⁻¹ x | angle whose sine is x | principal value only || 1/sin x | = cosec x | different function
+q: Evaluate arccos(−½) in radians (3 s.f.).
+= 2.09
+tol: 0.5%
+calc
+x: arccos(−½) = 2π/3 ≈ 2.094.
+q: Evaluate arctan(−1) in radians (3 s.f.).
+= -0.785
+= −0.785
+tol: 0.5%
+calc
+tier: exam
+q: Evaluate arcsin(sin(5π/6)) in radians (3 s.f.).
+= 0.524
+tol: 0.5%
+calc
+tier: stretch
+x: sin(5π/6) = ½ and arcsin(½) = π/6 ≈ 0.524, because arcsin only returns values in [−π/2, π/2].
+mc: Which is true for all x with −1 ≤ x ≤ 1?
+* sin(arcsin x) = x
+- arcsin(sin x) = x
+- arcsin x = 1/sin x
+- arcsin(−x) = arcsin x
+tier: stretch
+mc: The graph of y = arccos x is obtained from y = cos x (0 ≤ x ≤ π) by…
+* reflection in y = x
+- reflection in the x-axis
+- reflection in the y-axis
+- rotation of 90° about the origin
+tier: exam
+
+i: Small angle approximation uses :: Small angle results simplify expressions: for example (1 − cos θ)/θ² → ½ and sin 3θ/θ → 3 as θ → 0. If θ is in degrees convert to radians first.
+d: eq sin θ ≈ θ, cos θ ≈ 1 − θ²/2, tan θ ≈ θ | θ :: small, in radians
+q: Use cos θ ≈ 1 − θ²/2 to estimate cos 0.1 (3 s.f.).
+= 0.995
+tol: 0.2%
+q: Use sin θ ≈ θ to estimate sin 3° (decimal, 3 s.f.).
+= 0.0524
+tol: 0.5%
+calc
+tier: exam
+x: 3° = 3π/180 = 0.05236 rad, so sin 3° ≈ 0.0524.
+q: Using small angle approximations, what does (tan 4θ)/(sin 2θ) approach as θ → 0?
+= 2
+tier: stretch
+x: tan 4θ ≈ 4θ and sin 2θ ≈ 2θ, so the ratio is 2.
+q: Find the percentage error (3 s.f.) when sin θ ≈ θ is used with θ = 0.3.
+= 1.5
+tol: 5%
+calc
+tier: stretch
+x: sin 0.3 = 0.29552; error = (0.3 − 0.29552)/0.29552 = 1.5%.
+mc: For small θ, which approximation is best for (1 − cos θ)/(θ sin θ)?
+* ½
+- 1
+- 0
+- 2
+tier: stretch
+x: (θ²/2)/(θ × θ) = ½.
+
+i: Graphs of sec, cosec and cot :: sec θ and cosec θ have period 360° and range y ≤ −1 or y ≥ 1. cot θ has period 180° and any real value. Each is undefined where its denominator (cos θ or sin θ) is 0.
+d: grid Function ; Undefined at | sec θ ; 90°, 270°, … | cosec θ ; 0°, 180°, 360°, … | cot θ ; 0°, 180°, 360°, …
+mc: Which set of values can sec θ never take?
+* −1 < sec θ < 1
+- sec θ > 1
+- sec θ < −1
+- sec θ = 1
+mc: At which angle is cosec θ undefined?
+* 180°
+- 90°
+- 270°
+- 45°
+q: Evaluate cosec 30°.
+= 2
+q: Evaluate sec(2π/3) as a number.
+= -2
+= −2
+tier: exam
+x: cos(2π/3) = −½, so sec = −2.
+q: Evaluate cot 60° to 3 s.f.
+= 0.577
+tol: 0.5%
+calc
+tier: exam
+x: cot 60° = 1/tan 60° = 1/√3.
+mc: Compared with y = cos θ, the graph of y = sec θ has…
+* vertical asymptotes where cos θ = 0 and turning points at y = ±1
+- horizontal asymptotes at y = ±1
+- no turning points
+- the same maximum values
+tier: exam
+
+i: Solving equations with sec and cosec :: Rewrite in sin and cos, or use 1 + tan²θ = sec²θ and 1 + cot²θ = cosec²θ to get a quadratic in one function.
+d: flow 2tan²θ + sec θ = 1 | 2(sec²θ − 1) + sec θ − 1 = 0 | 2sec²θ + sec θ − 3 = 0 | (2sec θ + 3)(sec θ − 1) = 0
+w: Solve 2 tan²θ + sec θ = 1 for 0° < θ < 360°.
+marks: 4
++ Use tan²θ = sec²θ − 1 {sec2 | sec² | tan2 − 1 | sec^2 | 1 + tan}
++ Form 2sec²θ + sec θ − 3 = 0 and factorise {(2sec | 2sec | factoris* | quadratic}
++ sec θ = 1 has no solution in range (θ = 0° or 360°), sec θ = −3/2 {−3/2 | -3/2 | -1.5 | −1.5 | cos θ = −2/3 | cos = −2/3}
++ θ = 131.8° and 228.2° {131.8 | 228.2 | 131.81 | 228.19}
+model: 2(sec²θ − 1) + sec θ = 1 gives 2sec²θ + sec θ − 3 = 0, so (2sec θ + 3)(sec θ − 1) = 0. sec θ = 1 gives θ = 0° or 360°, outside the range. sec θ = −3/2 gives cos θ = −2/3, so θ = 131.8° or 228.2°.
+mc: Which is a correct rearrangement of cot²θ + 3 = 5 cosec θ in terms of cosec θ?
+* cosec²θ − 5 cosec θ + 2 = 0
+- cosec²θ + 5 cosec θ − 2 = 0
+- sec²θ − 5 sec θ + 2 = 0
+- cosec²θ − 5 cosec θ + 4 = 0
+tier: exam
+x: cot²θ = cosec²θ − 1, so cosec²θ + 2 = 5 cosec θ.
+q: How many solutions does cosec θ = 0.5 have?
+= 0
+tier: stretch
+x: |cosec θ| ≥ 1 always, so cosec θ = 0.5 (sin θ = 2) has no solutions.
+
+i: Compound angle: common errors :: sin(A + B) ≠ sin A + sin B, and likewise for cos and tan. In cos(A ± B) the sign between the terms is opposite to the sign inside the bracket.
+d: vs Wrong | sin(A + B) = sin A + sin B | cos(A + B) = cos A cos B + sin A sin B || Right | sin A cos B + cos A sin B | cos A cos B − sin A sin B
+mc: Which statement is true for all A and B?
+* cos(A + B) = cos A cos B − sin A sin B
+- sin(A + B) = sin A + sin B
+- cos(A + B) = cos A + cos B
+- tan(A + B) = tan A + tan B
+mc: sin 60° + sin 30° = 1.366 but sin 90° = 1. This shows…
+* sin(A + B) ≠ sin A + sin B
+- sin 90° is wrong
+- sin(A + B) = sin A + sin B for 60° and 30°
+- that sin is not a function
+tier: exam
+q: Find cos 15° to 4 d.p. using cos(45° − 30°).
+= 0.9659
+tol: 0.01%
+calc
+tier: exam
+x: cos 45° cos 30° + sin 45° sin 30° = (√6 + √2)/4 ≈ 0.9659.
+q: Find tan 75° to 3 s.f. using tan(45° + 30°).
+= 3.73
+tol: 0.5%
+calc
+tier: exam
+x: (1 + 1/√3)/(1 − 1/√3) = 2 + √3 ≈ 3.732.
+
+i: Compound angles from given ratios :: Given sin A and cos B for acute angles, find the missing cos A and sin B using sin² + cos² = 1 (positive roots), then substitute into the formula.
+d: flow sin A = 3/5 → cos A = 4/5 | cos B = 5/13 → sin B = 12/13 | sin(A+B) = 63/65
+q: A and B are acute, sin A = 3/5 and cos B = 5/13. Find sin(A + B) (3 s.f.).
+= 0.969
+tol: 0.5%
+calc
+x: (3/5)(5/13) + (4/5)(12/13) = 63/65 = 0.969.
+q: With the same A and B (sin A = 3/5, cos B = 5/13), find cos(A + B) (3 s.f.).
+= -0.246
+= −0.246
+tol: 0.5%
+calc
+tier: exam
+x: (4/5)(5/13) − (3/5)(12/13) = −16/65.
+q: tan A = ½ and tan B = ⅓. Find A + B in degrees.
+= 45
+tier: stretch
+x: tan(A + B) = (½ + ⅓)/(1 − 1/6) = (5/6)/(5/6) = 1, so A + B = 45° (both acute and small).
+
+i: Proof of cos(A − B) :: For P(cos A, sin A) and Q(cos B, sin B) on the unit circle, the cosine rule gives PQ² = 2 − 2cos(A − B). Coordinates give PQ² = 2 − 2(cos A cos B + sin A sin B).
+d: flow P (cos A, sin A), Q (cos B, sin B) | PQ² two ways | 2 − 2cos(A−B) = 2 − 2(cos A cos B + sin A sin B) | cos(A − B) = cos A cos B + sin A sin B
+mc: The unit circle proof of cos(A − B) compares two expressions for…
+* the squared distance PQ
+- the area of triangle OPQ
+- the gradient of PQ
+- the arc length PQ
+tier: exam
+mc: Other compound angle formulae can be obtained from cos(A − B) by…
+* replacing B with −B, and using cos(90° − θ) = sin θ
+- differentiating
+- setting A = B
+- dividing by cos A cos B
+tier: stretch
+
+i: Using double angles :: Given sin θ or cos θ, find the other with sin² + cos² = 1, then use 2θ formulae. Also cos²θ = (1 + cos 2θ)/2 and sin²θ = (1 − cos 2θ)/2.
+d: grid Rearranged ; Formula | cos²θ ; (1 + cos 2θ)/2 | sin²θ ; (1 − cos 2θ)/2
+q: θ is acute and sin θ = 3/5. Find sin 2θ.
+= 0.96
+= 24/25
+q: θ is acute and sin θ = 3/5. Find cos 2θ.
+= 0.28
+= 7/25
+tier: exam
+x: cos 2θ = 1 − 2sin²θ = 1 − 18/25 = 7/25.
+q: tan θ = 1/3. Find tan 2θ.
+= 0.75
+= 3/4
+tier: exam
+x: (2/3)/(1 − 1/9) = (2/3)(9/8) = 3/4.
+mc: Which is correct for all θ?
+* sin 2θ = 2 sin θ cos θ
+- sin 2θ = 2 sin θ
+- cos 2θ = 2 cos θ
+- tan 2θ = 2 tan θ
+mc: Which equals 1 + cos 2θ?
+* 2cos²θ
+- 2sin²θ
+- 1 − 2sin²θ
+- 2cos θ
+tier: exam
+q: Find the exact-form value of cos²(π/8) as a decimal (4 s.f.).
+= 0.8536
+tol: 0.1%
+calc
+tier: stretch
+x: cos²(π/8) = (1 + cos(π/4))/2 = (1 + 0.7071)/2 = 0.8536.
+mc: cos 3θ in terms of cos θ is…
+* 4cos³θ − 3cos θ
+- 3cos θ − 4cos³θ
+- 3cos θ
+- 2cos²θ − 1
+tier: stretch
+x: cos 3θ = cos(2θ + θ) = (2c² − 1)c − 2s²c = 4c³ − 3c.
+
+i: Equations with double angles :: Replace sin 2θ or cos 2θ with a form that matches the rest of the equation, then factorise. Never cancel a common factor that could be zero.
+d: flow sin 2θ = cos θ | 2 sin θ cos θ − cos θ = 0 | cos θ(2 sin θ − 1) = 0 | θ = 30°, 90°, 150°, 270°
+q: How many solutions does sin 2θ = cos θ have for 0° ≤ θ ≤ 360°?
+= 4
+tier: exam
+x: cos θ = 0 gives 90°, 270°; sin θ = ½ gives 30°, 150°.
+q: Solve sin 2x = cos x for 0 ≤ x ≤ 2π. Find the sum of all solutions in radians (3 s.f.).
+= 9.42
+tol: 0.5%
+calc
+tier: stretch
+x: x = π/6, π/2, 5π/6, 3π/2; sum = 3π ≈ 9.42.
+q: Solve cos 2θ = sin θ for 0° ≤ θ ≤ 360°. How many solutions are there?
+= 3
+tier: exam
+x: 1 − 2sin²θ = sin θ gives (2 sin θ − 1)(sin θ + 1) = 0: θ = 30°, 150°, 270°.
+w: Solve cos 2θ + 3 sin θ = 2 for 0° ≤ θ ≤ 360°.
+marks: 3
++ Use cos 2θ = 1 − 2sin²θ {1 − 2sin | 1 - 2sin | 1−2sin | 2sin2}
++ Form 2sin²θ − 3 sin θ + 1 = 0 and factorise to sin θ = ½ or sin θ = 1 {(2sin | 2 sin | factoris* | sin θ = 1/2 | sin θ = ½ | sin θ = 1}
++ θ = 30°, 90°, 150° {30 | 90 | 150}
+model: 1 − 2sin²θ + 3 sin θ = 2, so 2sin²θ − 3 sin θ + 1 = 0, (2 sin θ − 1)(sin θ − 1) = 0. sin θ = ½ gives 30°, 150°; sin θ = 1 gives 90°.
+tier: stretch
+
+i: The R sin(θ + α) form :: a sin θ + b cos θ = R sin(θ + α), with R = √(a² + b²), R cos α = a and R sin α = b. Use both equations to find α in the correct quadrant.
+d: eq a sin θ + b cos θ = R sin(θ + α) | R :: √(a² + b²) | cos α :: a / R | sin α :: b / R
+q: Write 3 sin θ + 4 cos θ as R sin(θ + α) with 0° < α < 90°. Find α (degrees, 1 d.p.).
+= 53.1
+tol: 0.3%
+calc
+mc: cos θ − sin θ is equal to…
+* √2 cos(θ + 45°)
+- √2 cos(θ − 45°)
+- 2 cos(θ + 45°)
+- √2 sin(θ + 45°)
+tier: exam
+x: R cos(θ + α) = R cos θ cos α − R sin θ sin α, so R cos α = 1, R sin α = 1, R = √2, α = 45°.
+mc: sin θ − √3 cos θ is equal to…
+* 2 sin(θ − 60°)
+- 2 sin(θ + 60°)
+- 4 sin(θ − 60°)
+- 2 sin(θ − 30°)
+tier: exam
+q: Write −3 cos θ + 4 sin θ as R cos(θ − α) with 0° < α < 360°. Find α (degrees, 1 d.p.).
+= 126.9
+tol: 0.3%
+calc
+tier: stretch
+x: R cos α = −3 and R sin α = 4, so α is in the second quadrant: α = 180° − 53.13° = 126.9°. Taking tan⁻¹(4/−3) alone would give the wrong quadrant.
+
+i: Equations using the R form :: To solve a cos θ + b sin θ = c, write R cos(θ − α) = c, so cos(θ − α) = c/R. Solve for θ − α in its shifted interval. No solution if |c| > R.
+d: flow 3cos θ + 4sin θ = 2 | 5cos(θ − 53.1°) = 2 | θ − 53.1° = ±66.4° | θ = 119.6° or 346.7°
+q: Solve 3 cos θ + 4 sin θ = 2 for 0° ≤ θ ≤ 360°. Give the smaller solution (degrees, 1 d.p.).
+= 119.6
+tol: 0.3%
+calc
+tier: exam
+q: For 3 cos θ + 4 sin θ = 2, give the larger solution for 0° ≤ θ ≤ 360° (degrees, 1 d.p.).
+= 346.7
+tol: 0.3%
+calc
+tier: exam
+x: θ − 53.13° = 66.42° or −66.42° ≡ 293.58°, so θ = 119.55° or 346.71°.
+q: How many solutions does 5 sin θ + 12 cos θ = 14 have for 0° ≤ θ ≤ 360°?
+= 0
+tier: exam
+x: R = 13, so the left side has a maximum of 13 < 14.
+q: What is the minimum value of 2 cos θ − 5 sin θ (3 s.f.)?
+= -5.39
+= −5.39
+tol: 0.5%
+calc
+tier: exam
+x: R = √29 = 5.385, so minimum = −5.39.
+q: Find the maximum value of 1/(7 + 3 cos θ + 4 sin θ).
+= 0.5
+tier: stretch
+x: The denominator has minimum 7 − 5 = 2, so the maximum of the reciprocal is ½.
+q: At what value of θ in [0°, 360°) does 3 cos θ + 4 sin θ first reach its maximum (degrees, 1 d.p.)?
+= 53.1
+tol: 0.3%
+calc
+tier: exam
+x: 5cos(θ − 53.13°) is a maximum when θ − 53.13° = 0.
+
+i: Graph of the R form :: y = R cos(θ − α) is the graph of y = cos θ stretched vertically by R and translated α to the right. Its amplitude is R, its period is 360° and y(0) = a.
+d: eq y = a cos θ + b sin θ = R cos(θ − α) | R :: amplitude | α :: shift right | a :: y-intercept
+q: For y = 3 cos θ + 4 sin θ, what is the y-intercept?
+= 3
+mc: y = 3 cos θ + 4 sin θ has period…
+* 360°
+- 180°
+- 720°
+- 5°
+q: Tide height is H = 6 + 3 cos(30t) + 4 sin(30t) metres, with t in hours and 30t in degrees. What is the maximum height (m)?
+= 11
+tier: exam
+x: 3 cos + 4 sin has maximum 5, so Hmax = 11.
+q: For H = 6 + 3 cos(30t) + 4 sin(30t), find the first time t > 0 at which H is a maximum (hours, 3 s.f.).
+= 1.77
+tol: 0.5%
+calc
+tier: stretch
+x: 5cos(30t − 53.13°) = max when 30t = 53.13°, t = 1.771.
+
+i: Trig in context :: Resolve vectors and forces with trig: a force F at θ above the horizontal has horizontal component F cos θ and vertical component F sin θ. Trig functions can also model time-varying quantities, where the argument is not an angle.
+d: eq Fₓ = F cos θ, F_y = F sin θ | F :: force | θ :: angle to the horizontal
+q: A 20 N force acts at 35° above the horizontal. Find its horizontal component (N, 3 s.f.).
+= 16.4
+tol: 0.5%
+calc
+q: The displacement of a particle is x = 3 sin(πt/2) m, with t in seconds. What is the period (s)?
+= 4
+tier: exam
+x: Period = 2π/(π/2) = 4 s. The argument πt/2 is in radians, not an angle in a diagram.
+q: A particle's velocity is v = 5 cos(2t) m s⁻¹. What is its maximum speed (m s⁻¹)?
+= 5
+tier: exam
+mc: The argument of sin in x = A sin(ωt) is a…
+* quantity measured in radians
+- length
+- time in seconds
+- degree measure only
+tier: stretch
+
+i: Strategies for proving identities :: Work on one side, usually the more complicated. Write everything in sin and cos, use a common denominator, or apply known identities such as sin² + cos² = 1. Finish at the other side.
+d: list Pick the more complex side | Write in sin and cos | Combine fractions | Use identities | Reach the other side
+w: Prove that tan θ + cot θ ≡ 2 cosec 2θ.
+marks: 3
++ Write tan θ + cot θ as sin θ/cos θ + cos θ/sin θ {sin θ/cos θ | sinθ/cosθ | sin/cos | cos θ/sin θ}
++ Combine to (sin²θ + cos²θ)/(sin θ cos θ) = 1/(sin θ cos θ) {sin2 | sin² | common denominator | 1/(sin θ cos θ) | 1/sin θ cos θ}
++ Use sin 2θ = 2 sin θ cos θ to get 2/sin 2θ {2 sin θ cos θ | 2sinθcosθ | sin 2θ | 2 cosec | cosec 2θ}
+model: LHS = sin θ/cos θ + cos θ/sin θ = (sin²θ + cos²θ)/(sin θ cos θ) = 1/(sin θ cos θ) = 2/(2 sin θ cos θ) = 2/sin 2θ = 2 cosec 2θ = RHS.
+tier: exam
+w: Prove that sec θ − cos θ ≡ sin θ tan θ.
+marks: 3
++ Write sec θ as 1/cos θ {1/cos θ | 1/cos | cos θ in the denominator}
++ Combine as (1 − cos²θ)/cos θ {1 − cos2 | 1 − cos² | 1 - cos2 | common denominator | (1 − cos}
++ Use 1 − cos²θ = sin²θ to get sin θ × sin θ/cos θ = sin θ tan θ {sin2 | sin² | sin θ tan θ | tan θ}
+model: sec θ − cos θ = 1/cos θ − cos θ = (1 − cos²θ)/cos θ = sin²θ/cos θ = sin θ × (sin θ/cos θ) = sin θ tan θ.
+tier: exam
+mc: To show that sin θ + cos θ ≡ 1 is NOT an identity, the quickest method is…
+* a counterexample such as θ = 45°
+- squaring both sides
+- dividing both sides by cos θ
+- differentiating both sides
+tier: exam
+x: At θ = 45°, sin θ + cos θ = √2 ≠ 1, so the statement is false.
+mc: A student 'proves' an identity by rearranging both sides until they match. Why is this not valid?
+* It starts by assuming the result, so steps may not be reversible
+- It is always valid
+- It can only be done for degrees
+- Both sides must be squared first
+tier: stretch
+
+
 == Pure: Exponentials and logarithms
 >> aˣ, logs, laws of logs, solving aˣ = b, linearising y = axⁿ and y = kbˣ, eˣ, ln x, growth and decay models (ME1–E11)
 
@@ -275,3 +1068,453 @@ w: Give one limitation of using P = 200e^(0.05t) to model a population over a lo
 + Resources/space/food are limited, disease, predators, so growth slows {resource* | space | food | limit* | disease | predator* | competition}
 marks: 1
 model: The model predicts the population grows without limit, which is unrealistic because food and space are limited, so in reality growth would slow down.
+
+i: Laws of indices :: aᵐ × aⁿ = aᵐ⁺ⁿ, aᵐ ÷ aⁿ = aᵐ⁻ⁿ, (aᵐ)ⁿ = aᵐⁿ, a⁰ = 1, a⁻ⁿ = 1/aⁿ and a^(1/n) = ⁿ√a. These underpin the laws of logarithms.
+d: grid Law ; Example | aᵐ × aⁿ = aᵐ⁺ⁿ ; 2³ × 2⁴ = 2⁷ | (aᵐ)ⁿ = aᵐⁿ ; (3²)³ = 3⁶ | a⁻ⁿ = 1/aⁿ ; 2⁻³ = 1/8 | a^(1/n) = ⁿ√a ; 27^(1/3) = 3
+q: Evaluate 27^(2/3).
+= 9
+q: Evaluate 8^(−1/3) as a decimal.
+= 0.5
+= 1/2
+tier: exam
+x: 8^(1/3) = 2, and the negative power gives 1/2.
+mc: 2^(x+1) is equal to…
+* 2 × 2ˣ
+- 2ˣ + 2
+- 2ˣ⁺¹ = 2ˣ + 1
+- 4ˣ
+tier: exam
+
+i: Transformed exponential graphs :: y = aˣ + c has asymptote y = c. y = k aˣ passes through (0, k). y = a^(x − h) passes through (h, 1). y = a⁻ˣ is y = aˣ reflected in the y-axis.
+d: graph 2^x + 3 :: y = 2ˣ + 3 ; 3 :: asymptote y = 3 @ -3 3 0 12 @ x @ y
+q: What is the equation of the asymptote of y = 2ˣ + 3?
+= 3
+= y = 3
+q: y = 5 × 2ˣ crosses the y-axis at y = ?
+= 5
+mc: y = 3^(x − 2) passes through which point?
+* (2, 1)
+- (0, 1)
+- (−2, 1)
+- (2, 0)
+tier: exam
+mc: Which curve is the reflection of y = 2ˣ in the y-axis?
+* y = 2⁻ˣ
+- y = −2ˣ
+- y = log₂ x
+- y = 2ˣ⁻¹
+tier: exam
+q: As x → −∞, what does y = 2ˣ approach?
+= 0
+tier: exam
+
+i: Index and log form :: aˣ = b ⇔ x = logₐ b (a > 0, b > 0). So 2⁵ = 32 ⇔ log₂ 32 = 5, and 3⁻² = 1/9 ⇔ log₃(1/9) = −2.
+d: flow 2⁵ = 32 | ⇔ | log₂ 32 = 5
+q: Evaluate log₉ 3.
+= 0.5
+= 1/2
+tier: exam
+x: 9^(1/2) = 3.
+q: Evaluate log₄(1/16).
+= -2
+= −2
+tier: exam
+mc: log₃ 81 = 4 is equivalent to…
+* 3⁴ = 81
+- 4³ = 81
+- 81⁴ = 3
+- 3 × 4 = 81
+q: Evaluate log₁/₂ 8.
+= -3
+= −3
+tier: stretch
+x: (½)⁻³ = 8.
+
+i: Special log values :: logₐ a = 1 and logₐ 1 = 0 for any a > 0, a ≠ 1. Also logₐ(aᵏ) = k and a^(logₐ x) = x.
+d: grid Result ; Example | logₐ a = 1 ; log₇ 7 = 1 | logₐ 1 = 0 ; log₅ 1 = 0 | logₐ(aᵏ) = k ; log₂ 2⁶ = 6 | a^(logₐ x) = x ; 10^(log 7) = 7
+q: Evaluate log₅ 5 + log₇ 1.
+= 1
+q: Evaluate 10^(log₁₀ 7).
+= 7
+tier: exam
+q: Evaluate log₃ 3⁷ − log₂ 1.
+= 7
+tier: exam
+mc: Why can logₐ 0 not be evaluated?
+* No power of a gives 0
+- Because a⁰ = 1 means logₐ 0 = 1
+- Because 0 is not an integer
+- Because logs are only defined for integers
+tier: stretch
+
+i: Powers and roots in logs :: logₐ(1/x) = −logₐ x and logₐ(√x) = ½ logₐ x. These are the cases k = −1 and k = ½ of k logₐ x = logₐ(xᵏ).
+d: grid Law ; Example | log(1/x) = −log x ; log(1/8) = −3 log 2 | log √x = ½ log x ; log √9 = ½ log 9 | log xᵏ = k log x ; log 5² = 2 log 5
+q: Evaluate log₂(1/8).
+= -3
+= −3
+q: Evaluate log₁₀ 4 + ½ log₁₀ 9 − log₁₀ 6 to 3 s.f.
+= 0.301
+tol: 0.5%
+calc
+tier: exam
+x: log(4 × 3/6) = log 2 = 0.301.
+mc: Given log₁₀ 2 = p and log₁₀ 3 = q, which is log₁₀ 12?
+* 2p + q
+- p + 2q
+- 2pq
+- p + q + 2
+tier: exam
+x: 12 = 2² × 3, so log 12 = 2p + q.
+mc: Given log₁₀ 2 = p and log₁₀ 3 = q, which is log₁₀(3/4)?
+* q − 2p
+- q − p/2
+- q/(2p)
+- q − p − 2
+tier: exam
+mc: Given log₁₀ 2 = p and log₁₀ 3 = q, which is log₁₀ √6?
+* ½(p + q)
+- √(p + q)
+- ½pq
+- p + q/2
+tier: stretch
+
+i: Log laws: common errors :: log(a + b) ≠ log a + log b. log a / log b ≠ log(a/b). (log a)² ≠ 2 log a. log(a − b) ≠ log a − log b. The laws apply only to products, quotients and powers.
+d: vs Wrong | log(a + b) = log a + log b | log a / log b = log(a/b) || Right | log a + log b = log(ab) | log a − log b = log(a/b)
+mc: Which statement is true for a, b > 0?
+* log(a²) = 2 log a
+- log(a + b) = log a + log b
+- (log a)² = 2 log a
+- log a / log b = log(a − b)
+mc: ln 8 / ln 2 equals…
+* 3
+- ln 4
+- 6
+- ln 6
+tier: exam
+x: ln 8 = 3 ln 2, so the ratio is 3. It is not the log of a quotient, so ln 8 / ln 2 ≠ ln 4.
+mc: A student writes log(x + 3) = log x + log 3. Which value of x makes both sides equal?
+* x = 1.5
+- x = 3
+- It is never true
+- x = 0
+tier: stretch
+x: log x + log 3 = log 3x, so x + 3 = 3x gives x = 1.5. The 'law' is not true in general but holds for this x.
+
+i: Solving equations with aˣ = b: further types :: Take logs of both sides, even when x is in an expression such as 2^(3x − 1) = 50. For different bases, collect x terms, e.g. 3ˣ = 2^(x+1) gives x ln 3 = (x + 1) ln 2.
+d: flow 2^(3x−1) = 50 | (3x − 1) log 2 = log 50 | 3x − 1 = 5.644 | x = 2.21
+q: Solve 2^(3x − 1) = 50 (3 s.f.).
+= 2.21
+tol: 0.5%
+calc
+tier: exam
+q: Solve 3ˣ = 2^(x+1) (3 s.f.).
+= 1.71
+tol: 0.5%
+calc
+tier: exam
+x: x ln 3 = x ln 2 + ln 2, so x = ln 2/(ln 3 − ln 2) = 1.7095.
+q: Solve 5ˣ = 3 (3 s.f.).
+= 0.683
+tol: 0.5%
+calc
+x: x = ln 3/ln 5 = 0.6826.
+q: Solve 2^(2x) − 5 × 2ˣ + 4 = 0. What is the larger solution?
+= 2
+tier: stretch
+x: Let u = 2ˣ: u² − 5u + 4 = 0, u = 1 or 4, so x = 0 or 2.
+q: Solve e^(2x) − 5eˣ + 6 = 0. What is the larger solution (3 s.f.)?
+= 1.10
+tol: 0.5%
+calc
+tier: stretch
+x: u = eˣ: (u − 2)(u − 3) = 0, so x = ln 2 or ln 3 = 1.0986.
+
+i: Solving log equations :: Combine logs into one, convert to index form, solve, then check every answer: the argument of a log must be positive. Reject any solution that makes an argument zero or negative.
+d: flow log₂(x+3) + log₂(x−1) = 5 | (x+3)(x−1) = 32 | x² + 2x − 35 = 0 | x = 5 (x = −7 rejected)
+q: Solve log₂(x + 3) + log₂(x − 1) = 5.
+= 5
+tier: exam
+x: (x + 3)(x − 1) = 2⁵ = 32, so x² + 2x − 35 = 0, x = 5 or −7. x = −7 makes log₂(x − 1) undefined.
+q: Solve 2 ln x = ln(3x + 4).
+= 4
+tier: exam
+x: x² = 3x + 4, so (x − 4)(x + 1) = 0. x = −1 is rejected because ln x needs x > 0.
+q: Solve log₃ x = 2 - log₃ 3. What is x?
+= 3
+tier: stretch
+x: log₃ x + log₃ 3 = 2, so 3x = 9, x = 3.
+
+i: Exponential and log inequalities :: Solve aˣ > b by taking logs: if a > 1 the inequality keeps its direction; if 0 < a < 1, log a is negative so the inequality reverses.
+d: flow 2ˣ > 50 | x > log 50 / log 2 | x > 5.64 || (½)ˣ < 0.1 | x > log 0.1 / log 0.5 | x > 3.32
+q: Find the smallest integer n such that 3ⁿ ≥ 100.
+= 5
+x: n ≥ log 100/log 3 = 4.19, so n = 5.
+q: Find the smallest integer n such that (0.5)ⁿ < 0.1.
+= 4
+tier: exam
+x: n > log 0.1/log 0.5 = 3.32 (inequality reversed because log 0.5 < 0), so n = 4.
+mc: Solve (0.8)ˣ < 0.5.
+* x > ln 0.5 / ln 0.8
+- x < ln 0.5 / ln 0.8
+- x > ln 0.8 / ln 0.5
+- x < ln 0.8 / ln 0.5
+tier: exam
+q: Solve 2ˣ > 50. Give the critical value of x (3 s.f.).
+= 5.64
+tol: 0.5%
+calc
+
+i: Logs of both sides in a model :: If a quantity doubles every year, the model is y = A × 2ᵗ (t years). To find when it reaches a target, take logs of both sides and solve for t.
+d: flow 500 × 2ᵗ = 4000 | 2ᵗ = 8 | t = log 8 / log 2 = 3
+q: A bacteria count of 500 doubles every hour. After how many hours does it reach 16 000?
+= 5
+q: £2000 grows by 3% per year. After how many whole years will it first exceed £3000?
+= 14
+tier: exam
+x: 2000 × 1.03ⁿ > 3000, n > ln 1.5/ln 1.03 = 13.7, so 14 years.
+
+i: Why e? :: e ≈ 2.718 is the base for which y = aˣ has gradient 1 at (0, 1). For y = eˣ the gradient at every point equals y. The tangent at x = 0 is y = x + 1.
+d: graph exp(x) :: y = eˣ ; x + 1 :: tangent at (0, 1) @ -2 2.5 -1 8 @ x @ y
+mc: What is the equation of the tangent to y = eˣ at x = 0?
+* y = x + 1
+- y = x
+- y = eˣ
+- y = 1
+q: To 3 s.f., what is the value of e?
+= 2.72
+tol: 0.2%
+mc: y = aˣ has gradient 1 at (0, 1) when a is…
+* e
+- 1
+- 10
+- 2
+tier: exam
+
+i: Gradient of eᵏˣ :: d/dx(eᵏˣ) = k eᵏˣ. So the gradient of y = A eᵏˣ at any point is k times the y-value: the gradient is proportional to y.
+d: eq d/dx (A e^(kx)) = Ak e^(kx) = k y | k :: constant | y :: current value
+q: Find the gradient of y = 5e^(0.4x) at x = 0.
+= 2
+q: Find the gradient of y = 3e^(−2x) at x = 1 (3 s.f.).
+= -0.812
+= −0.812
+tol: 0.5%
+calc
+tier: exam
+x: dy/dx = −6e^(−2x) = −6e⁻² = −0.812.
+q: Find the value of x where y = e^(2x) has gradient 10 (3 s.f.).
+= 0.805
+tol: 0.5%
+calc
+tier: stretch
+x: 2e^(2x) = 10, e^(2x) = 5, x = ½ ln 5 = 0.805.
+
+i: Gradient proportional to a coordinate :: If dy/dx is proportional to x, y is a quadratic graph. If dy/dx is proportional to y, y is an exponential graph: y = Aeᵏˣ.
+d: vs dy/dx ∝ x | gradient grows with x | y quadratic || dy/dx ∝ y | gradient grows with y | y exponential
+mc: A curve has gradient always equal to 3 times its y-value. Which graph does it have?
+* An exponential curve y = Ae^(3x)
+- A quadratic curve
+- A straight line
+- A logarithmic curve
+mc: A curve has gradient 2x at every point. What type of curve?
+* A quadratic
+- An exponential
+- A straight line
+- A reciprocal
+tier: exam
+
+i: Properties of ln x :: y = ln x has domain x > 0, range all real numbers, a vertical asymptote at x = 0 and passes through (1, 0) and (e, 1). It is increasing.
+d: graph log(x) :: y = ln x @ 0.05 6 -3 2.5 @ x @ y
+mc: What is the domain of y = ln(x − 3)?
+* x > 3
+- x > 0
+- x ≥ 3
+- All real x
+q: y = ln x + 3 crosses the x-axis where x = e^(−3). What is this value (3 s.f.)?
+= 0.0498
+tol: 0.5%
+calc
+tier: exam
+x: ln x = −3 gives x = e⁻³ = 0.0498.
+mc: Which is the vertical asymptote of y = ln(x + 2)?
+* x = −2
+- x = 2
+- y = −2
+- x = 0
+tier: exam
+q: Evaluate ln(1/e).
+= -1
+= −1
+q: Evaluate e^(2 ln 3).
+= 9
+tier: exam
+x: e^(2 ln 3) = e^(ln 9) = 9.
+
+i: Solving with e and ln :: To solve eᵃˣ⁺ᵇ = c, take ln of both sides. To solve ln(f(x)) = c, apply e to both sides: f(x) = eᶜ.
+d: flow e^(2x+1) = 7 | 2x + 1 = ln 7 | x = (ln 7 − 1)/2 ≈ 0.473
+q: Solve e^(2x + 1) = 7 (3 s.f.).
+= 0.473
+tol: 0.5%
+calc
+q: Solve ln(3x − 1) = 2 (3 s.f.).
+= 2.80
+tol: 0.5%
+calc
+tier: exam
+x: 3x − 1 = e², x = (e² + 1)/3 = 2.796.
+q: Solve eˣ + 6e⁻ˣ = 5. What is the larger solution (3 s.f.)?
+= 1.10
+tol: 0.5%
+calc
+tier: stretch
+x: Multiply by eˣ: e²ˣ − 5eˣ + 6 = 0, so eˣ = 2 or 3, x = ln 3 = 1.0986.
+
+i: Continuous compound interest :: With continuous compounding at annual rate r, A = Pe^(rt). Investment of P grows by a factor e^(rt) after t years. Doubling time = ln 2 / r.
+d: eq A = P e^(rt) | P :: initial sum | r :: rate as decimal | t :: years
+q: £1000 earns 4% continuously compounded. Find its value after 5 years (£, nearest penny).
+= 1221.40
+tol: 0.1%
+calc
+q: How long does money take to double at 4% continuous interest (years, 3 s.f.)?
+= 17.3
+tol: 0.5%
+calc
+tier: exam
+x: 2 = e^(0.04t), t = ln 2/0.04 = 17.33.
+
+i: Half-life and decay :: In N = N₀e^(−kt), the half-life T is the time for N to halve, so e^(−kT) = ½ and T = ln 2 / k. It is the same at every stage of the decay.
+d: eq T = ln 2 / k | T :: half-life | k :: decay constant
+q: A radioactive isotope has half-life 5730 years. Find k (per year, 3 s.f.).
+= 1.21e-4
+tol: 0.5%
+calc
+q: A radioactive isotope has half-life 5730 years. What fraction remains after 10 000 years (3 s.f.)?
+= 0.298
+tol: 0.5%
+calc
+tier: exam
+x: k = ln 2/5730 = 1.21 × 10⁻⁴; fraction = e^(−1.2097) = 0.298.
+q: A drug concentration is C = 80e^(−0.2t) mg/l, t in hours. Find C after 6 hours (mg/l, 3 s.f.).
+= 24.1
+tol: 0.5%
+calc
+q: C = 80e^(−0.2t) mg/l. After how many hours does C fall to 10 mg/l (3 s.f.)?
+= 10.4
+tol: 0.5%
+calc
+tier: exam
+x: e^(−0.2t) = 1/8, t = ln 8/0.2 = 10.40.
+
+i: Finding constants from data :: Substitute known points into N = Aeᵏᵗ. Use the initial value for A, then solve for k with a second point by taking natural logs.
+d: flow N(0) = 200 → A = 200 | N(4) = 500 → e^(4k) = 2.5 | k = ln 2.5 / 4 ≈ 0.229
+q: N = Aeᵏᵗ with N = 200 at t = 0 and N = 500 at t = 4. Find k (3 s.f.).
+= 0.229
+tol: 0.5%
+calc
+tier: exam
+q: A model N = Aeᵏᵗ has N = 50 at t = 2 and N = 80 at t = 5. Find k (3 s.f.).
+= 0.157
+tol: 0.5%
+calc
+tier: stretch
+x: e^(3k) = 80/50 = 1.6, k = ln 1.6/3 = 0.1567.
+
+i: Long-term values :: As t → ∞, e^(−kt) → 0 for k > 0. A model like N = 50 − 30e^(−0.4t) therefore has a long-term value of 50, and starts at 20 when t = 0.
+d: graph 50 - 30*exp(-0.4*x) :: N = 50 − 30e^(−0.4t) ; 50 :: long-term value 50 @ 0 12 0 55 @ t @ N
+q: What does N = 50 − 30e^(−0.4t) approach as t → ∞?
+= 50
+q: Newton cooling gives T = 20 + 70e^(−0.05t) °C, t in minutes. What is the room temperature (°C)?
+= 20
+tier: exam
+x: As t → ∞ the exponential term → 0, so T → 20.
+q: For T = 20 + 70e^(−0.05t), after how many minutes does T reach 40 °C (3 s.f.)?
+= 25.1
+tol: 0.5%
+calc
+tier: exam
+x: 70e^(−0.05t) = 20, t = ln 3.5/0.05 = 25.06.
+mc: Which feature shows that T = 20 + 70e^(−0.05t) is not a simple exponential decay T = Ae^(−kt)?
+* It levels off at 20, not 0
+- It decreases over time
+- It starts at a positive value
+- It involves e
+tier: stretch
+
+i: Choosing the model from graphs :: If y against x is curved, try logs. A straight line for log y against x suggests y = kbˣ. A straight line for log y against log x suggests y = axⁿ.
+d: vs Straight: log y vs x | y = k bˣ | exponential || Straight: log y vs log x | y = a xⁿ | power law
+mc: Data gives a straight line when ln y is plotted against x. The best model is…
+* y = abˣ
+- y = axⁿ
+- y = a + bx
+- y = a/x
+mc: Data gives a straight line when log y is plotted against log x. The best model is…
+* y = axⁿ
+- y = abˣ
+- y = ax + b
+- y = a log x
+mc: A graph of ln y against ln x is a straight line through the origin with gradient 3. The model is…
+* y = x³
+- y = 3x
+- y = e³ˣ
+- y = 3eˣ
+tier: exam
+x: ln y = 3 ln x gives y = x³. The intercept is ln a = 0, so a = 1.
+
+i: Reading constants from log graphs :: With log₁₀ plots, c is the intercept and m the gradient. For y = axⁿ: n = m and a = 10ᶜ. For y = abˣ: b = 10ᵐ and a = 10ᶜ.
+d: grid Model ; Plot ; Gradient ; Intercept | y = axⁿ ; log y vs log x ; n ; log a | y = abˣ ; log y vs x ; log b ; log a
+q: log₁₀ y against log₁₀ x is a straight line through (1, 3) and (3, 7). Find n in y = axⁿ.
+= 2
+tier: exam
+q: For that line (through (1, 3) and (3, 7)), the intercept is 1. Find a in y = axⁿ.
+= 10
+tier: exam
+x: log y = 2 log x + 1, so a = 10¹ = 10.
+q: ln y against ln x has intercept 1.386. Find a in y = axⁿ (2 s.f.).
+= 4.0
+tol: 2%
+calc
+tier: exam
+x: a = e^1.386 = 4.0. The intercept is ln a, not a.
+q: log₁₀ y against x has gradient −0.301. Find b in y = abˣ (2 s.f.).
+= 0.50
+tol: 2%
+calc
+tier: exam
+q: ln y against x is a line with gradient 0.693 and intercept 1.099. Find a in y = abˣ (2 s.f.).
+= 3.0
+tol: 2%
+calc
+tier: stretch
+x: a = e^1.099 = 3.0; b = e^0.693 = 2.0.
+
+i: Constants from two data points :: With y = axⁿ, two points give n = (ln y₂ − ln y₁)/(ln x₂ − ln x₁). With y = abˣ, divide the equations to find b, then substitute to find a.
+d: flow (2, 12), (4, 48) | 48/12 = 2ⁿ → n = 2 | a = 12/4 = 3 | y = 3x²
+q: y = axⁿ passes through (2, 12) and (4, 48). Find n.
+= 2
+tier: exam
+q: y = abˣ passes through (1, 6) and (4, 162). Find b.
+= 3
+tier: exam
+x: Dividing: 162/6 = b³ = 27, so b = 3.
+q: y = abˣ passes through (1, 6) and (4, 162). Find a.
+= 2
+tier: exam
+x: ab = 6 with b = 3 gives a = 2.
+mc: Why is plotting y against x² not suitable for finding n in y = axⁿ when n is unknown?
+* n is the quantity being found, so you need log y against log x
+- y never depends on x²
+- Logs only work for n = 2
+- y = axⁿ cannot be a straight line
+tier: stretch
+
+i: Logarithmic scales :: A scale such as pH = −log₁₀[H⁺] compresses large ranges. A change of 1 on a log₁₀ scale means a ×10 change in the quantity.
+d: flow [H⁺] = 3.2 × 10⁻⁵ | pH = −log₁₀[H⁺] | pH ≈ 4.49
+q: [H⁺] = 3.2 × 10⁻⁵ mol/dm³. Find pH = −log₁₀[H⁺] (3 s.f.).
+= 4.49
+tol: 0.5%
+calc
+mc: On a base-10 log scale, each increase of 2 units means the quantity is multiplied by…
+* 100
+- 20
+- 2
+- 10
+tier: exam
