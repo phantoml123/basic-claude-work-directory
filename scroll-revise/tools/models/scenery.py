@@ -219,6 +219,17 @@ def _each_crater(x, y, craters, fn):
         fn(win, d, r, cx, cy)
 
 
+def dune_field(x, y, seed):
+    """Smooth, lopsided dunes: a long gentle slope up to a rounded crest, then a steeper slip face down
+    (a skewed sine wave, so there are no sharp points). Their height wanders along each dune.
+    Returns (height 0..1, the wave 0..1 with 1 at the crests)."""
+    px = x * 0.82 + y * 0.3 + 3.0 * fbm(x, y, 0.04, seed + 14, 2)
+    phase = px * 0.6
+    wave = 0.5 + 0.5 * np.sin(phase + 0.45 * np.sin(phase))
+    amp = 0.75 + 0.25 * fbm(x, y, 0.08, seed + 15, 2)
+    return wave ** 1.6 * amp, wave
+
+
 def height(x, y, st, craters):
     """Ground height at (x, y): rolling ground, the world's landforms, craters; flat where the base goes."""
     seed = st["seed"]
@@ -238,12 +249,10 @@ def height(x, y, st, craters):
         h = h + 2.0 * smoothstep(-0.35, 0.35, y - line) * smoothstep(58, 34, np.abs(x))
     if st.get("dunes"):
         zone = smoothstep(-0.05, 0.3, fbm(x, y, 0.03, seed + 13, 2)) * away
-        px = x * 0.82 + y * 0.3 + 2.4 * fbm(x, y, 0.05, seed + 14, 2)
-        crest = 1 - np.abs(np.sin(px * 0.85))
-        h = h + 0.5 * zone * crest ** 3
+        h = h + 0.45 * zone * dune_field(x, y, seed)[0]
     if st.get("mesas"):  # stepped, flat-topped buttes
         m = fbm(x, y, 0.026, seed + 15, 3) + 0.1 * fbm(x, y, 0.2, seed + 16, 2)
-        tiers = smoothstep(0.06, 0.1, m) * 2.2 + smoothstep(0.2, 0.235, m) * 1.6 + smoothstep(0.33, 0.36, m) * 1.2
+        tiers = smoothstep(0.05, 0.12, m) * 2.2 + smoothstep(0.19, 0.25, m) * 1.6 + smoothstep(0.32, 0.37, m) * 1.2
         h = h + tiers * smoothstep(15, 24, r)
     if st.get("rings"):  # ridges round the far-off centre of an ancient impact
         d = np.sqrt((x + 95) ** 2 + (y - 40) ** 2)
@@ -339,11 +348,10 @@ def ground_texture(path, st, craters):
     layers = _ramp((np.sin(h * 3.1) * 0.5 + 0.5), st["cliff"])
     col = col * (1 - 0.85 * steep[..., None]) + layers * 0.85 * steep[..., None]
     if st.get("dunes"):
-        px = x * 0.82 + y * 0.3 + 2.4 * fbm(x, y, 0.05, seed + 14, 2)
-        crest = 1 - np.abs(np.sin(px * 0.85))
+        _, wave = dune_field(x, y, seed)
         zone = smoothstep(-0.05, 0.3, fbm(x, y, 0.03, seed + 13, 2))
-        col = _mix(col, "#ffc18f", 0.45 * zone * crest ** 6)
-        col = _mix(col, "#a3482a", 0.3 * zone * (1 - crest) ** 3)
+        col = _mix(col, "#ffc18f", 0.35 * zone * smoothstep(0.7, 1.0, wave))   # sunlit crests
+        col = _mix(col, "#a3482a", 0.25 * zone * smoothstep(0.45, 0.0, wave))  # darker sand in the troughs
     if st.get("spots"):  # salt in the bright-spot crater, and frost scattered about
         cx, cy, _ = SALT
         d = np.sqrt((x - cx) ** 2 + (y - cy) ** 2)
