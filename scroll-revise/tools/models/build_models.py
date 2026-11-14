@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw  # noqa: E402
 
 import kit  # noqa: E402
 from buildings import BUILDINGS  # noqa: E402
-from buildings2 import SINGLES, FOOTPRINTS  # noqa: E402
+from buildings2 import SINGLES, FOOTPRINTS, MORE  # noqa: E402
 import environment as env  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -49,6 +49,7 @@ def make_textures():
 
 
 def build(name, tier, offset=(0, 0, 0)):
+    kit.lod(name in MORE or name in SINGLES)
     root = kit.empty(f"{name}_{tier}", offset)
     if name in SINGLES:
         SINGLES[name](root)

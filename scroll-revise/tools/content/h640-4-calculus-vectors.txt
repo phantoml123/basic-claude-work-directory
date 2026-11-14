@@ -6,6 +6,73 @@
 
 i: Gradients and tangents :: A curve's gradient at a point is the gradient of its tangent there: the limit of the gradient of chord AP as P approaches A. dy/dx, or f′(x), is the rate of change of y with x.
 d: graph x^2 :: y = x² ; 2*x - 1 :: tangent at (1, 1) ; 3*x - 2 :: chord to (2, 4) @ -0.5 2.5 -1 5 @ x @ y
+q: Find the gradient of the chord joining (1, 1) and (2, 4) on the curve y = x².
+= 3
+q: The chord from (1, 1) to (1 + h, (1 + h)²) on y = x² has gradient 2 + h. Find its gradient when h = 0.01.
+= 2.01
+x: Gradient = [(1 + h)² − 1]/h = 2 + h. With h = 0.01 this is 2.01, close to the tangent gradient 2.
+q: The chord from (3, 9) to (3 + h, (3 + h)²) on y = x² has gradient 6 + h. What does the gradient tend to as h → 0?
+= 6
+tier: exam
+
+i: Units of dy/dx :: dy/dx is the rate of change of y with respect to x. Its units are the units of y divided by the units of x: distance in m and time in s gives dy/dx in m s⁻¹.
+d: eq dy/dx = (units of y) ÷ (units of x) | y :: distance, m | x :: time, s | dy/dx :: velocity, m s⁻¹
+mc: y is a cost in pounds and x is the number of items made. The units of dy/dx are…
+* pounds per item
+- items per pound
+- pounds
+- pounds × items
+tier: exam
+mc: A tank's volume V (litres) depends on time t (minutes). dV/dt = −3 at t = 5 means…
+* the volume is decreasing at 3 litres per minute at that time
+- the volume is 3 litres after 5 minutes
+- the volume has decreased by 3 litres in 5 minutes
+- the volume is 5 litres after 3 minutes
+tier: exam
+
+i: Sketching the gradient function :: Where a curve rises, the gradient function is positive; where it falls, negative. At stationary points it is zero, so it crosses or touches the x-axis. Steepest parts are turning points of the gradient function.
+d: vs Curve y = f(x) | rising | falling | turning point || Gradient f′(x) | positive | negative | zero (on the x-axis)
+mc: A cubic y = f(x) has a maximum at x = −1 and a minimum at x = 2. Its gradient function f′(x) is…
+* a ∪-shaped quadratic with roots −1 and 2
+- a ∩-shaped quadratic with roots −1 and 2
+- a cubic with roots −1 and 2
+- a straight line through (−1, 0) and (2, 0)
+tier: exam
+mc: The gradient function of a curve is a straight line with negative gradient. The curve is…
+* a ∩-shaped quadratic
+- a ∪-shaped quadratic
+- a straight line
+- a cubic with a minimum
+tier: stretch
+x: f′ linear and decreasing means f′ > 0 then f′ < 0: the curve rises then falls, so it is a ∩-shaped parabola.
+
+i: Average and instantaneous rate of change :: The average rate of change of y over an interval is Δy/Δx, the gradient of a chord. The instantaneous rate of change at a point is dy/dx, the gradient of the tangent there.
+d: vs Average rate | Δy/Δx | gradient of the chord || Instantaneous rate | dy/dx | gradient of the tangent
+q: A distance is s = t³ metres at time t seconds. Find the average speed between t = 1 and t = 3 (m s⁻¹).
+= 13
+x: (27 − 1)/(3 − 1) = 13.
+q: For s = t³, find the instantaneous speed at t = 2 (m s⁻¹).
+= 12
+tier: exam
+x: ds/dt = 3t² = 12.
+mc: The gradient of a chord between two points on a curve gives…
+* the average rate of change between them
+- the rate of change at one point
+- the second derivative
+- the area under the curve
+tier: core
+
+i: Estimating a gradient from a graph :: Draw the tangent at the point with a ruler, choose two points far apart on it, and find rise ÷ run, with units. This estimates the instantaneous rate of change.
+d: flow Draw tangent at the point | Pick two distant points on it | Gradient = rise ÷ run | Give units
+q: A tangent to a distance–time graph (metres, seconds) passes through (2, 3) and (6, 11). Find the speed at the point of contact (m s⁻¹).
+= 2
+x: Gradient = (11 − 3)/(6 − 2) = 2 m s⁻¹.
+mc: Why should the two points used to find a tangent gradient be far apart on the tangent line?
+* it reduces the effect of reading errors
+- it makes the tangent steeper
+- it gives the average rate
+- tangents only exist far from the curve
+tier: exam
 
 i: First principles :: Differentiating from first principles: f′(x) = the limit as h → 0 of [f(x + h) − f(x)] / h.
 d: eq f′(x) = lim (h→0) [f(x + h) − f(x)] / h | h :: a small step in x | f(x + h) − f(x) :: the change in y
@@ -15,6 +82,38 @@ marks: 3
 + = (2xh + h²)/h = 2x + h {2xh | 2x + h | 2x+h}
 + As h → 0, the gradient → 2x {h → 0 | h tends to 0 | h -> 0 | limit | 2x}
 model: Gradient of chord = [(x + h)² − x²]/h = (x² + 2xh + h² − x²)/h = 2x + h. As h → 0, this tends to 2x, so dy/dx = 2x.
+q: For y = x³ the chord gradient is 3x² + 3xh + h². Find its value at x = 2 with h = 0.1.
+= 12.61
+q: Using first principles on y = x³, what does 3x² + 3xh + h² tend to as h → 0, at x = 2?
+= 12
+tier: exam
+mc: Why do we simplify [f(x + h) − f(x)]/h before letting h → 0 in first principles?
+* Putting h = 0 straight in gives 0/0, which is undefined
+- h is never allowed to be small
+- Otherwise the answer would be negative
+- The limit only exists after dividing by x
+tier: stretch
+
+i: First principles for sin x :: The chord gradient is sin x (cos h − 1)/h + cos x (sin h)/h. As h → 0 (in radians), (cos h − 1)/h → 0 and (sin h)/h → 1, so d/dx(sin x) = cos x.
+d: flow [sin(x + h) − sin x]/h | sin x (cos h − 1)/h + cos x (sin h)/h | 0 + cos x × 1 | d/dx(sin x) = cos x
+mc: Which small-angle results (h in radians, h → 0) are used to differentiate sin x from first principles?
+* (sin h)/h → 1 and (cos h − 1)/h → 0
+- (sin h)/h → 0 and (cos h − 1)/h → 1
+- sin h → 1 and cos h → 0
+- (sin h)/h → h and (cos h − 1)/h → 1
+tier: stretch
+q: Evaluate (sin 0.01)/0.01 to 6 d.p. (x in radians).
+= 0.999983
+tol: 0.001%
+calc
+tier: stretch
+x: sin 0.01 = 0.00999983, so the ratio is 0.999983, very close to 1.
+mc: Differentiating cos x from first principles gives chord gradient…
+* −sin x (sin h)/h + cos x (cos h − 1)/h, tending to −sin x
+- sin x (cos h − 1)/h + cos x (sin h)/h, tending to cos x
+- −cos x (sin h)/h, tending to −cos x
+- sin x (sin h)/h, tending to sin x
+tier: stretch
 
 i: Differentiating xⁿ :: If y = kxⁿ, dy/dx = knxⁿ⁻¹ for any rational n. Differentiate term by term; constants give 0. Rewrite roots and fractions as powers first: √x = x^(1/2), 1/x² = x⁻².
 d: grid y ; dy/dx | x⁵ ; 5x⁴ | 3x² ; 6x | √x = x^(1/2) ; ½x^(−1/2) | 1/x = x⁻¹ ; −x⁻² | 7 ; 0
@@ -27,6 +126,45 @@ mc: What is the derivative of 1/x³?
 - 3x⁻⁴
 - −3x⁻²
 - x⁻²/2
+q: Find the gradient of y = x²(x + 3) at x = 2. (Expand first.)
+= 24
+tier: exam
+x: y = x³ + 3x², y′ = 3x² + 6x = 12 + 12 = 24.
+q: y = x^(3/2). At what value of x is the gradient equal to 3?
+= 4
+tier: exam
+x: y′ = (3/2)x^(1/2) = 3 gives √x = 2, so x = 4.
+mc: What is the derivative of (x² + 1)/x written as a sum of powers?
+* 1 − x⁻²
+- 1 + x⁻²
+- 2x − x⁻²
+- 2x
+tier: exam
+x: (x² + 1)/x = x + x⁻¹, so the derivative is 1 − x⁻².
+q: Find dy/dx at x = 4 for y = 2x² − 3/√x. Give a decimal.
+= 16.1875
+tol: 0.1%
+tier: stretch
+x: y = 2x² − 3x^(−1/2), y′ = 4x + (3/2)x^(−3/2) = 16 + 1.5/8 = 16.1875.
+
+i: The second derivative :: The second derivative d²y/dx² (or f″(x)) is the derivative of dy/dx. It is the rate of change of the gradient. For y = x⁴, dy/dx = 4x³ and d²y/dx² = 12x².
+d: flow y = x⁴ | dy/dx = 4x³ | d²y/dx² = 12x² | rate of change of gradient
+q: Find d²y/dx² at x = 1 for y = x⁴ − 2x².
+= 8
+x: y′ = 4x³ − 4x, y″ = 12x² − 4 = 8.
+q: Find d²y/dx² at x = 0 for y = e^(3x).
+= 9
+tier: exam
+mc: What is d²y/dx² for y = sin 2x?
+* −4 sin 2x
+- −2 sin 2x
+- 4 sin 2x
+- −sin 2x
+tier: exam
+x: y′ = 2 cos 2x and y″ = −4 sin 2x.
+
+q: Find the gradient of y = x² − 4x + 1 at the point where it crosses the y-axis.
+= -4
 
 i: Exponentials and logs :: d/dx(eᵏˣ) = keᵏˣ. d/dx(aᵏˣ) = k ln a × aᵏˣ. d/dx(ln x) = 1/x.
 d: grid y ; dy/dx | eᵏˣ ; keᵏˣ | aᵏˣ ; k ln a × aᵏˣ | ln x ; 1/x
@@ -37,6 +175,56 @@ mc: What is the derivative of 2ˣ?
 - 2ˣ/ln 2
 q: Differentiate y = 5 ln x. Find dy/dx at x = 2.
 = 2.5
+q: Find the gradient of y = 3e^(2x) at x = 0.
+= 6
+q: Find the gradient of y = 3ˣ at x = 0 (3 s.f.).
+= 1.10
+tol: 0.5%
+calc
+tier: exam
+x: d/dx(3ˣ) = 3ˣ ln 3; at x = 0 this is ln 3 ≈ 1.10.
+mc: What is the derivative of ln(5x)?
+* 1/x
+- 1/(5x)
+- 5/x
+- 5 ln x
+tier: exam
+x: ln 5x = ln 5 + ln x, so the derivative is 1/x. The 5 only multiplies inside the log.
+mc: What is the derivative of ln(x²), for x > 0?
+* 2/x
+- 1/x²
+- 1/x
+- 2x
+tier: stretch
+x: ln x² = 2 ln x, so the derivative is 2/x. (The chain rule gives 2x/x² = 2/x.)
+
+i: Why e is special :: e is the number for which y = aˣ has gradient equal to its own value everywhere, so d/dx(eˣ) = eˣ. For aˣ = e^(x ln a), the extra factor ln a comes from the chain rule.
+d: eq d/dx(aˣ) = aˣ ln a | a = e :: ln e = 1, so eˣ is its own derivative | aˣ = e^(x ln a) :: chain rule gives ln a
+q: Which value of a makes y = aˣ have gradient 1 at x = 0? Give it to 3 s.f.
+= 2.72
+tol: 0.5%
+tier: exam
+x: Gradient at 0 is ln a, which is 1 when a = e ≈ 2.718.
+mc: Differentiate y = 5ˣ.
+* 5ˣ ln 5
+- x5ˣ⁻¹
+- 5ˣ
+- 5ˣ/ln 5
+tier: exam
+
+i: Differentiating aˣ by taking logs :: If y = aˣ then ln y = x ln a. Differentiating implicitly, (1/y) dy/dx = ln a, so dy/dx = aˣ ln a. The same idea works for other powers where the variable is in the exponent.
+d: flow y = aˣ | ln y = x ln a | (1/y) dy/dx = ln a | dy/dx = aˣ ln a
+q: Find the gradient of y = 2ˣ at x = 3 (3 s.f.).
+= 5.55
+tol: 0.5%
+calc
+x: 2³ ln 2 = 8 × 0.6931 ≈ 5.55.
+mc: If y = 5ˣ, then taking logs and differentiating gives (1/y) dy/dx =…
+* ln 5
+- x ln 5
+- 5ˣ
+- 1/5
+tier: exam
 
 i: Trig derivatives :: With x in radians: d/dx(sin kx) = k cos kx, d/dx(cos kx) = −k sin kx and d/dx(tan kx) = k sec² kx.
 d: grid y ; dy/dx | sin kx ; k cos kx | cos kx ; −k sin kx | tan kx ; k sec² kx
@@ -45,6 +233,36 @@ mc: What is the derivative of cos 3x?
 - 3 sin 3x
 - −sin 3x
 - 3 cos 3x
+q: Find the gradient of y = sin 2x at x = 0.
+= 2
+q: Find the gradient of y = tan 2x at x = π/8.
+= 4
+tier: exam
+x: y′ = 2 sec² 2x = 2 sec²(π/4) = 2 × 2 = 4.
+mc: What is the derivative of 3 cos(x/2)?
+* −(3/2) sin(x/2)
+- −3 sin(x/2)
+- (3/2) sin(x/2)
+- −6 sin(x/2)
+tier: exam
+q: With x in degrees, d/dx(sin x) = (π/180) cos x. Evaluate this derivative at x = 0 (4 s.f.).
+= 0.01745
+tol: 0.5%
+calc
+tier: stretch
+x: The derivative formulas need radians. In degrees, sin x° = sin(πx/180) so the chain rule gives a factor π/180 ≈ 0.01745.
+
+i: Differentiating tan x by the quotient rule :: With tan x = sin x/cos x, the quotient rule gives (cos x × cos x − sin x × (−sin x))/cos²x = 1/cos²x = sec²x. So d/dx(tan kx) = k sec² kx.
+d: flow tan x = sin x/cos x | (cos²x + sin²x)/cos²x | 1/cos²x | sec²x
+q: Find the gradient of y = tan x at x = π/4.
+= 2
+x: sec²(π/4) = 1/cos²(π/4) = 1/(½) = 2.
+mc: Which identity is used to simplify the quotient-rule result for tan x?
+* cos²x + sin²x = 1
+- cos 2x = 1 − 2sin²x
+- sin 2x = 2 sin x cos x
+- tan²x + 1 = sin²x
+tier: stretch
 
 i: Product and quotient rules :: Product rule: y = uv ⇒ dy/dx = u dv/dx + v du/dx. Quotient rule: y = u/v ⇒ dy/dx = (v du/dx − u dv/dx) / v².
 d: grid Rule ; dy/dx | y = uv ; u v′ + v u′ | y = u/v ; (v u′ − u v′) / v²
@@ -58,6 +276,65 @@ mc: Differentiate sin x/x using the quotient rule.
 - (sin x − x cos x)/x²
 - cos x/1
 - (x cos x + sin x)/x²
+q: Find the gradient of y = x² sin x at x = π (3 s.f.).
+= -9.87
+tol: 0.5%
+calc
+tier: exam
+x: y′ = 2x sin x + x² cos x = 0 + π²(−1) = −π² ≈ −9.87.
+q: Find the gradient of y = x/(x + 1) at x = 1.
+= 0.25
+x: y′ = [(x + 1) − x]/(x + 1)² = 1/(x + 1)² = 1/4.
+q: Find the gradient of y = eˣ/x at x = 2 (3 s.f.).
+= 1.85
+tol: 0.5%
+calc
+tier: exam
+x: y′ = eˣ(x − 1)/x² = e²/4 ≈ 1.85.
+mc: A student differentiates x³ ln x as 3x² × 1/x = 3x. This is wrong because…
+* the product rule gives x³ × 1/x + 3x² ln x, not the product of the derivatives
+- ln x can't be differentiated
+- the answer should be 3x² + 1/x
+- it should be (3x²)(ln x)
+tier: exam
+x: (uv)′ = uv′ + vu′ = x² + 3x² ln x.
+mc: Using the product rule on y = x eˣ, which value of x gives dy/dx = 0?
+* x = −1
+- x = 0
+- x = 1
+- there is none
+tier: exam
+x: y′ = eˣ(1 + x) = 0 gives x = −1 since eˣ is never 0.
+q: Find the x-coordinate of the stationary point of y = x e^(−x).
+= 1
+tier: stretch
+x: y′ = e^(−x)(1 − x) = 0 at x = 1.
+
+i: Choosing the right rule :: A product of functions of x needs the product rule; a fraction with x in the denominator needs the quotient rule; a function of a function needs the chain rule. Many questions need two of them together.
+d: grid Form ; Rule | u × v ; product | u / v ; quotient | f(g(x)) ; chain | x e^(2x) ; product + chain
+mc: To differentiate x²e^(3x) which rules are needed?
+* Product rule, with the chain rule for e^(3x)
+- Quotient rule only
+- Chain rule only
+- Product rule only
+tier: exam
+q: Find the gradient of y = x e^(2x) at x = 0.5 (3 s.f.).
+= 5.44
+tol: 0.5%
+calc
+tier: exam
+x: y′ = e^(2x) + 2x e^(2x) = e^(2x)(1 + 2x) = 2e = 5.44.
+q: Find the gradient of y = x²/(1 + x²) at x = 1.
+= 0.5
+tier: exam
+x: y′ = [2x(1 + x²) − x² × 2x]/(1 + x²)² = 2x/(1 + x²)² = 2/4.
+
+q: Find the maximum value of y = x²e^(−x) for x > 0 (3 s.f.).
+= 0.541
+tol: 0.5%
+calc
+tier: stretch
+x: y′ = e^(−x)(2x − x²) = 0 at x = 2. y = 4e⁻² ≈ 0.541. It is a maximum since y′ changes from + to −.
 
 i: The chain rule :: For a composite function, dy/dx = dy/du × du/dx. For example, d/dx[(3x + 1)⁵] = 5(3x + 1)⁴ × 3.
 d: flow y = (3x + 1)⁵ | u = 3x + 1 :: y = u⁵ | dy/dx = 5u⁴ × 3 | 15(3x + 1)⁴
@@ -66,6 +343,94 @@ mc: Differentiate (2x − 1)⁴.
 - 4(2x − 1)³
 - 4(2x)³
 - 8(2x − 1)⁴
+q: Find the gradient of y = (x² + 1)³ at x = 1.
+= 24
+q: Find the gradient of y = e^(x²) at x = 1 (3 s.f.).
+= 5.44
+tol: 0.5%
+calc
+x: y′ = 2x e^(x²) = 2e ≈ 5.44.
+mc: What is the derivative of sin²x?
+* 2 sin x cos x
+- 2 sin x
+- cos²x
+- 2 cos x
+tier: exam
+x: sin²x = (sin x)², so y′ = 2 sin x × cos x.
+mc: What is the derivative of ln(3x + 2)?
+* 3/(3x + 2)
+- 1/(3x + 2)
+- 3x + 2
+- 3 ln(3x + 2)
+tier: exam
+q: Find the gradient of y = √(1 + x²) at x = 3 (3 s.f.).
+= 0.949
+tol: 0.5%
+calc
+tier: stretch
+x: y = (1 + x²)^(1/2), y′ = x(1 + x²)^(−1/2) = 3/√10 ≈ 0.949.
+
+i: Chain rule shortcuts :: d/dx f(ax + b) = a f′(ax + b). Also d/dx[f(x)]ⁿ = n[f(x)]ⁿ⁻¹ f′(x), d/dx e^f(x) = f′(x) e^f(x) and d/dx ln f(x) = f′(x)/f(x).
+d: grid y ; dy/dx | (ax + b)ⁿ ; na(ax + b)ⁿ⁻¹ | e^(f(x)) ; f′(x)e^(f(x)) | ln f(x) ; f′(x)/f(x) | sin f(x) ; f′(x)cos f(x)
+mc: What is the derivative of e^(x²+1)?
+* 2x e^(x²+1)
+- e^(x²+1)
+- (x² + 1)e^(x²)
+- 2x e^(2x)
+mc: What is the derivative of ln(x² + 1)?
+* 2x/(x² + 1)
+- 1/(x² + 1)
+- 2x ln(x² + 1)
+- 2x
+tier: exam
+q: Find the gradient of y = ln(x² + 4) at x = 2.
+= 0.5
+tier: exam
+x: y′ = 2x/(x² + 4) = 4/8.
+q: Find the gradient of y = (3x − 1)⁴ at x = 1.
+= 96
+x: y′ = 4 × 3 × (3x − 1)³ = 12 × 8 = 96.
+
+i: Inverse functions and dy/dx :: dy/dx = 1 / (dx/dy). If x is easier to write in terms of y, differentiate dx/dy and take the reciprocal. For example y = ln x means x = eʸ, so dy/dx = 1/eʸ = 1/x.
+d: eq dy/dx = 1 / (dx/dy) | x = y³ + y :: dx/dy = 3y² + 1 | at y = 1 :: dx/dy = 4 | so dy/dx :: ¼
+q: x = y³ + y. Find dy/dx when y = 1.
+= 0.25
+tier: exam
+mc: If x = 2y + sin y, then dy/dx is…
+* 1/(2 + cos y)
+- 2 + cos y
+- 1/(2y + cos y)
+- −1/(2 + cos y)
+tier: exam
+q: x = eʸ. Find dy/dx when x = 5, as a decimal.
+= 0.2
+tier: stretch
+x: dx/dy = eʸ = x, so dy/dx = 1/x = 0.2.
+
+i: Parametric differentiation :: If x and y are given in terms of a parameter t, dy/dx = (dy/dt) ÷ (dx/dt), by the chain rule: dy/dx = dy/dt × dt/dx.
+d: eq dy/dx = (dy/dt) / (dx/dt) | x = t² :: dx/dt = 2t | y = t³ :: dy/dt = 3t² | dy/dx :: 3t/2
+q: x = t², y = t³. Find dy/dx when t = 2.
+= 3
+x: dy/dt = 3t², dx/dt = 2t, so dy/dx = 3t/2 = 3.
+q: x = 2t + 1, y = t² − 3t. Find the value of t where the tangent is horizontal.
+= 1.5
+tier: exam
+x: dy/dt = 2t − 3 = 0 gives t = 1.5; dx/dt = 2 is not zero there.
+
+q: f(3) = 7, f′(3) = 4, g(1) = 3 and g′(1) = 5. Find the derivative of f(g(x)) at x = 1.
+= 20
+tier: stretch
+x: Chain rule: f′(g(1)) × g′(1) = f′(3) × 5 = 20.
+mc: d/dx(sin²x + cos²x) = 0 because…
+* 2 sin x cos x − 2 cos x sin x = 0, consistent with sin²x + cos²x = 1
+- the chain rule does not apply
+- sin x and cos x are constants
+- the derivative of each term is zero
+tier: stretch
+q: y = Ae^(kx) has y = 3 and dy/dx = 6 when x = 0. Find k.
+= 2
+tier: stretch
+x: At x = 0, A = 3 and dy/dx = kA = 6, so k = 2.
 
 i: Connected rates of change :: The chain rule links rates: dV/dt = dV/dr × dr/dt. For inverse functions, dx/dy = 1 / (dy/dx).
 d: eq dV/dt = dV/dr × dr/dt | dV/dt :: rate V changes | dr/dt :: rate r changes | dV/dr :: from the formula for V
@@ -74,6 +439,62 @@ q: A sphere's radius increases at 0.2 cm s⁻¹. How fast is its volume increasi
 tol: 0.5%
 calc
 x: dV/dt = 4πr² × dr/dt = 4π × 25 × 0.2 = 20π ≈ 62.8.
+q: A circle's radius grows at 0.5 cm s⁻¹. How fast is its area increasing when r = 3 cm (cm² s⁻¹, 3 s.f.)? (A = πr²)
+= 9.42
+tol: 0.5%
+calc
+x: dA/dt = 2πr × dr/dt = 2π × 3 × 0.5 = 3π ≈ 9.42.
+q: A cube of side x cm has volume increasing at 12 cm³ s⁻¹. Find dx/dt when x = 2 (cm s⁻¹).
+= 1
+tier: exam
+x: V = x³, dV/dx = 3x² = 12, so dx/dt = 12/12 = 1.
+q: A spherical balloon is inflated at 100 cm³ s⁻¹. Find dr/dt when r = 5 cm (cm s⁻¹, 3 s.f.).
+= 0.318
+tol: 0.5%
+calc
+tier: exam
+x: dr/dt = (dV/dt)/(4πr²) = 100/(100π) = 1/π ≈ 0.318.
+mc: A spherical drop has V = 4/3 πr³ and surface area S = 4πr². Which gives dS/dt in terms of dV/dt?
+* dS/dt = dS/dr × dr/dV × dV/dt
+- dS/dt = dS/dr × dV/dr × dV/dt
+- dS/dt = dS/dV + dV/dt
+- dS/dt = dr/dS × dV/dt
+tier: stretch
+q: Sand falls to form a cone with height equal to its radius, V = πh³/3. The height rises at 0.5 cm s⁻¹. Find dV/dt when h = 6 cm (cm³ s⁻¹, 3 s.f.).
+= 56.5
+tol: 0.5%
+calc
+tier: stretch
+x: dV/dt = πh² × dh/dt = π × 36 × 0.5 = 18π ≈ 56.5.
+
+i: Standard formulae for rates problems :: Circle: A = πr², C = 2πr. Sphere: V = (4/3)πr³, S = 4πr². Cylinder: V = πr²h. Cone: V = ⅓πr²h. Differentiate with respect to the variable that is changing.
+d: grid Shape ; Formulae | circle ; A = πr², C = 2πr | sphere ; V = 4/3 πr³, S = 4πr² | cylinder ; V = πr²h | cone ; V = ⅓πr²h
+q: Find dV/dr for a sphere at r = 3 (3 s.f., in terms of the numerical value).
+= 113
+tol: 0.5%
+calc
+x: dV/dr = 4πr² = 36π ≈ 113.
+mc: For a circle, dA/dr equals…
+* 2πr, the circumference
+- πr
+- 2πr², the area
+- πr²
+tier: exam
+
+i: Rate of change along a curve :: If a point moves along y = f(x), dy/dt = dy/dx × dx/dt. The y-coordinate changes at a rate depending on the gradient of the curve and on how fast x changes.
+d: eq dy/dt = dy/dx × dx/dt | dy/dt :: rate of change of y | dy/dx :: gradient of the curve | dx/dt :: rate of change of x
+q: A point moves along y = x² with dx/dt = 3 units per second. Find dy/dt when x = 2.
+= 12
+x: dy/dt = 2x × 3 = 12.
+q: A point moves along y = x³ so that dy/dt = 12 when x = 2. Find dx/dt.
+= 1
+tier: exam
+x: dy/dx = 3x² = 12, so dx/dt = 12/12 = 1.
+
+q: A 5 m ladder has its foot sliding away from a wall at 0.5 m s⁻¹. The top is at height y = √(25 − x²), where x is the foot's distance. Find the speed of the top (m s⁻¹) when x = 3.
+= 0.375
+tier: stretch
+x: dy/dt = (−x/y) dx/dt = −(3/4)(0.5) = −0.375, so the top moves down at 0.375 m s⁻¹.
 
 i: Implicit differentiation :: When y isn't the subject, as in x² + y² = 25, differentiate every term with respect to x. Terms in y need the chain rule: d/dx(y²) = 2y dy/dx, d/dx(xy) = x dy/dx + y.
 d: grid Term ; d/dx | x² ; 2x | y² ; 2y dy/dx | xy ; x dy/dx + y | 25 ; 0
@@ -82,6 +503,64 @@ mc: Find dy/dx for x² + y² = 25.
 - x/y
 - −y/x
 - 2x + 2y
+q: Find dy/dx at (1, 2) on x² + xy + y² = 7. Give a decimal.
+= -0.8
+tier: exam
+x: 2x + y + x dy/dx + 2y dy/dx = 0. At (1, 2): 4 + 5 dy/dx = 0, so dy/dx = −0.8.
+q: (x + y)² = 2x passes through (2, 0). Find dy/dx there (decimal).
+= -0.5
+tier: stretch
+x: 2(x + y)(1 + dy/dx) = 2. At (2, 0): 4(1 + dy/dx) = 2, so dy/dx = −0.5.
+mc: What is d/dx(eʸ)?
+* eʸ dy/dx
+- eʸ
+- x eʸ
+- eʸ dx/dy
+tier: exam
+mc: What is d/dx(y³)?
+* 3y² dy/dx
+- 3y²
+- 3x²
+- y³ dy/dx
+q: Find dy/dx at (1, 1) on x³ + y³ = 2xy.
+= -1
+tier: exam
+x: 3x² + 3y² dy/dx = 2y + 2x dy/dx. At (1, 1): 3 + 3m = 2 + 2m, so m = −1.
+
+i: Implicit derivatives of common terms :: d/dx(f(y)) = f′(y) dy/dx. So d/dx(y³) = 3y² dy/dx, d/dx(eʸ) = eʸ dy/dx, d/dx(sin y) = cos y dy/dx, d/dx(ln y) = (1/y) dy/dx, and d/dx(x²y) = 2xy + x² dy/dx.
+d: grid Term ; d/dx | y³ ; 3y² dy/dx | sin y ; cos y dy/dx | ln y ; (1/y) dy/dx | x²y ; 2xy + x² dy/dx
+mc: What is d/dx(x²y)?
+* 2xy + x² dy/dx
+- 2x dy/dx
+- 2xy
+- x² dy/dx
+q: x²y = 4 passes through (1, 4). Find dy/dx there.
+= -8
+tier: exam
+x: 2xy + x² dy/dx = 0. At (1, 4): 8 + dy/dx = 0.
+mc: What is d/dx(ln y)?
+* (1/y) dy/dx
+- 1/y
+- y/x
+- ln(dy/dx)
+tier: exam
+
+i: Stationary points of implicit curves :: For an implicit curve, set dy/dx = 0 (the numerator of the expression for dy/dx equal to 0), then substitute back into the curve equation to find the points.
+d: flow Find dy/dx | Numerator = 0 | Substitute into curve | Solve for points
+q: On x² + xy + y² = 3 the stationary points have y = −2x. How many stationary points are there?
+= 2
+x: Substituting: x² − 2x² + 4x² = 3x² = 3, so x = ±1, giving (1, −2) and (−1, 2).
+q: On x² + xy + y² = 3, find the y-coordinate of the stationary point with x = 1.
+= -2
+tier: stretch
+x: 2x + y + (x + 2y)dy/dx = 0. Zero gradient needs 2x + y = 0, so y = −2x, giving y = −2.
+
+mc: For x² + y² = 25, dy/dx = −x/y is undefined where…
+* y = 0, where the tangent is vertical
+- x = 0, where the tangent is vertical
+- y = 0, where the tangent is horizontal
+- x = 0, where the curve crosses
+tier: stretch
 
 i: Rearranging for dy/dx :: After differentiating, collect the dy/dx terms on one side and rearrange to make dy/dx the subject.
 d: flow 2x + 2y dy/dx = 0 | 2y dy/dx = −2x | dy/dx = −x / y
@@ -101,11 +580,110 @@ mc: The gradient function of y = f(x) is zero where…
 - The curve crosses the x-axis
 - The curve crosses the y-axis
 - f(x) is negative
+q: Find the maximum value of y = 12x − x³ for x > 0.
+= 16
+tier: exam
+x: y′ = 12 − 3x² = 0 at x = 2. y″ = −6x < 0, a maximum. y = 24 − 8 = 16.
+mc: y = x⁴ has y′ = 0 and y″ = 0 at x = 0. The point is…
+* a minimum, found by checking the gradient either side
+- a point of inflection, because y″ = 0
+- a maximum, because y″ = 0
+- not stationary
+tier: stretch
+x: y″ = 0 is inconclusive. Gradient is negative for x < 0 and positive for x > 0, so it is a minimum.
+q: y = x³ − 6x² + 9x. How many stationary points are there?
+= 2
+x: y′ = 3(x − 1)(x − 3), zero at x = 1 and x = 3.
+
+i: Testing the nature of a stationary point :: At a stationary point, if the gradient changes from + to −, it is a maximum; − to +, a minimum; no change of sign, a stationary point of inflection. This works when y″ = 0.
+d: grid Gradient before ; after ; type | + ; − ; maximum | − ; + ; minimum | + ; + ; inflection | − ; − ; inflection
+mc: y = x³ has y′ = 0 at x = 0. The gradient is positive either side of 0. The point is…
+* a stationary point of inflection
+- a maximum
+- a minimum
+- not a stationary point
+q: y = x³ − 3x² has a stationary point with y = −4. Find the value of x there.
+= 2
+tier: exam
+x: y′ = 3x² − 6x = 0 gives x = 0 (y = 0) or x = 2 (y = 8 − 12 = −4).
+
+i: Local and global extremes :: A maximum or minimum found by differentiation is local: the greatest or least value nearby. The global extreme over an interval may instead be at an end point, so compare values at stationary points and both ends.
+d: graph x^3 - 3*x :: y = x³ − 3x ; pt -1,2 :: local max ; pt 1,-2 :: local min ; pt 2,2 :: end, bigger @ -2.5 2.5 -4 5 @ x @ y
+q: Find the greatest value of y = x³ − 3x on −2 ≤ x ≤ 3.
+= 18
+tier: exam
+x: Stationary points at x = ±1 give 2 and −2. Ends: y(−2) = −2, y(3) = 18. The greatest is 18 at the end point.
+mc: Which is true of a local maximum?
+* It is higher than nearby points but may be below other points of the curve
+- It is the greatest value on the whole curve
+- It always has y″ = 0
+- It occurs where the curve crosses the x-axis
+tier: exam
+
+i: Optimisation in context :: To optimise: write the quantity as a function of ONE variable using the constraint, differentiate and set to zero, check it is a max or min, then answer in context with units. Check the domain too.
+d: flow Constraint :: eliminate a variable | Function of one variable | Set dy/dx = 0 | Test max or min | Answer with units
+q: A rectangle has perimeter 40 cm. Find the greatest possible area (cm²).
+= 100
+x: Sides x and 20 − x: A = 20x − x², A′ = 20 − 2x = 0 gives x = 10; A = 100 (a square).
+q: An open box has a square base of side x cm and volume 32 cm³. Its surface area is S = x² + 128/x. Find the x which minimises S.
+= 4
+tier: exam
+x: S′ = 2x − 128/x² = 0 gives x³ = 64, x = 4. S″ = 2 + 256/x³ > 0, so a minimum.
+q: A closed cylinder has volume 500 cm³. Its surface area is A = 2πr² + 1000/r. Find the minimum value of A (cm², 3 s.f.).
+= 349
+tol: 0.5%
+calc
+tier: exam
+x: A′ = 4πr − 1000/r² = 0 gives r³ = 250/π, r ≈ 4.30. A = 2π(18.5) + 232.5 ≈ 116.2 + 232.6 ≈ 348.8, so 349.
+q: A farmer uses 60 m of fence for three sides of a rectangular field against a wall. Find the largest area (m²).
+= 450
+tier: stretch
+x: Sides x, x and 60 − 2x: A = 60x − 2x², A′ = 60 − 4x = 0, x = 15; A = 900 − 450 = 450.
+mc: After finding a stationary value in an optimisation problem, what must you do to be sure it is the maximum or minimum asked for?
+* Test its nature (y″ or sign change) and check end points of the domain
+- Check that y′ is positive
+- Substitute x = 0
+- Check that y″ = 0
+tier: exam
+
+q: y = x³ + px² has a stationary point at x = 2. Find p.
+= -3
+tier: stretch
+x: y′ = 3x² + 2px = 12 + 4p = 0, so p = −3.
+q: A rectangle sits under y = 12 − x² with its base on the x-axis from −x to x. Find its greatest area.
+= 32
+tier: stretch
+x: A = 2x(12 − x²) = 24x − 2x³. A′ = 24 − 6x² = 0 at x = 2. A = 4 × 8 = 32.
 
 i: Increasing and decreasing :: A function is increasing where f′(x) > 0 and decreasing where f′(x) < 0. The second derivative is the rate of change of the gradient.
 d: vs f′(x) > 0 | increasing || f′(x) < 0 | decreasing
 q: Find the x-coordinate of the stationary point of y = x² − 6x + 1.
 = 3
+q: y = x³ − 12x is decreasing for −2 < x < 2. How many integer values of x lie in this open interval?
+= 3
+tier: exam
+x: y′ = 3x² − 12 < 0 for −2 < x < 2; the integers are −1, 0, 1.
+mc: For which values of x is y = x² − 4x increasing?
+* x > 2
+- x < 2
+- x > 4
+- x > 0
+q: f(x) = x³ + 3x. Find the number of values of x where f′(x) = 0.
+= 0
+tier: stretch
+x: f′(x) = 3x² + 3 > 0 always, so f is increasing everywhere with no stationary points.
+
+i: Solving f′(x) > 0 :: To find where f is increasing, solve the inequality f′(x) > 0. Factorise f′(x), find where it is zero, and use a sketch of f′ to decide the sign. Give the answer as intervals of x.
+d: flow f(x) = x³ − 3x² − 9x | f′ = 3(x − 3)(x + 1) | f′ > 0 for x < −1 or x > 3 | f′ < 0 for −1 < x < 3
+mc: f(x) = x³ − 3x² − 9x is increasing for…
+* x < −1 or x > 3
+- −1 < x < 3
+- x < 3
+- x > −1
+q: Find the number of integers x in the interval where f(x) = x³ − 3x² − 9x is decreasing.
+= 3
+tier: exam
+x: f′ < 0 for −1 < x < 3: the integers are 0, 1, 2.
 
 i: Tangents and normals :: The tangent at x = a has gradient f′(a) and passes through (a, f(a)). The normal is perpendicular to it, with gradient −1/f′(a).
 d: graph x^2/2 :: curve ; 2*x - 2 :: tangent, m = 2 ; -0.5*x + 3 :: normal, m = −½ @ -1 5 -1 5 equal @ x @ y
@@ -117,9 +695,105 @@ mc: The tangent to y = x² at (2, 4) has equation…
 q: What is the gradient of the normal to y = x² at (2, 4)? (fraction or decimal)
 = -1/4
 = -0.25
+q: Find the y-intercept of the tangent to y = x² at (2, 4).
+= -4
+x: Tangent: y − 4 = 4(x − 2), so y = 4x − 4.
+q: The normal to y = x² at (1, 1) meets the x-axis at x = …
+= 3
+tier: exam
+x: Gradient 2, normal gradient −½: y − 1 = −½(x − 1). At y = 0, x = 3.
+q: The tangent to y = x² at (a, a²) passes through (1, −3). Find the positive value of a.
+= 3
+tier: stretch
+x: Tangent is y = 2ax − a². Through (1, −3): −3 = 2a − a², so a² − 2a − 3 = 0, a = 3 or −1.
+mc: Which is the equation of the normal to y = 2x² at (1, 2)?
+* x + 4y = 9
+- 4x − y = 2
+- y = −4x + 6
+- x − 4y = −7
+tier: exam
+x: Gradient 4, normal gradient −¼: y − 2 = −¼(x − 1) gives 4y − 8 = −x + 1, so x + 4y = 9.
+
+i: Finding where a tangent has a given gradient :: To find where a curve has gradient m, solve f′(x) = m. A tangent parallel to a line y = mx + c has gradient m; one perpendicular to it has gradient −1/m.
+d: flow Tangent parallel to y = 3x + 1 | Solve f′(x) = 3 | x-values | Find y from f(x)
+q: Find the x-coordinate where y = x² − 4x has gradient 2.
+= 3
+x: y′ = 2x − 4 = 2 gives x = 3.
+q: The curve y = x³ has gradient 12 at two points. Find the positive x-coordinate.
+= 2
+tier: exam
+x: y′ = 3x² = 12 gives x = ±2.
+q: Find the x-coordinate where the tangent to y = x² − 4x is perpendicular to the line y = −x/2 + 1.
+= 3
+tier: exam
+x: Perpendicular to gradient −½ means gradient 2: 2x − 4 = 2, x = 3.
+
+i: Tangents on implicit curves :: For a curve given implicitly, find dy/dx at the point by implicit differentiation, then use y − y₁ = m(x − x₁) for the tangent. The normal has gradient −1/m, and is vertical where the tangent is horizontal.
+d: flow x² + y² = 25 | dy/dx = −x/y | At (3, 4): m = −¾ | y − 4 = −¾(x − 3)
+q: Find the gradient of the normal to x² + y² = 25 at (3, 4) (fraction or decimal).
+= 4/3
+= 1.333
+tol: 0.5%
+tier: exam
+x: The tangent gradient is −3/4, so the normal gradient is 4/3. (The normal passes through the origin, the circle's centre.)
+
+i: The equation of a tangent :: The tangent at x = a has gradient m = f′(a) and passes through (a, f(a)), so its equation is y − f(a) = f′(a)(x − a).
+d: eq y − f(a) = f′(a)(x − a) | f(a) :: y-value at the point | f′(a) :: gradient of the tangent | x − a :: horizontal distance from a
+q: Find the y-intercept of the tangent to y = x³ at x = 1.
+= -2
+x: Gradient 3, point (1, 1): y − 1 = 3(x − 1), so y = 3x − 2.
+mc: What is the tangent to y = ln x at x = 1?
+* y = x − 1
+- y = x
+- y = ln x
+- y = 1 − x
+tier: exam
+x: f′(1) = 1 and f(1) = 0, so y − 0 = 1(x − 1).
+
+i: Normals and perpendicular gradients :: Perpendicular lines have gradients m₁ and m₂ with m₁m₂ = −1. So the normal has gradient −1/f′(a). If the tangent is horizontal (f′ = 0) the normal is the vertical line x = a.
+d: eq m₁ × m₂ = −1 | m₁ :: gradient of the tangent | m₂ :: gradient of the normal | f′ = 0 :: normal is x = a
+q: A tangent has gradient 4. What is the gradient of the normal (decimal)?
+= -0.25
+mc: y = x² − 4x has a minimum at x = 2. The normal there is…
+* the vertical line x = 2
+- the horizontal line y = −4
+- y = −4x
+- undefined, so no normal exists
+tier: exam
+mc: A line perpendicular to y = 3x + 1 has gradient…
+* −1/3
+- 3
+- −3
+- 1/3
 
 i: Concavity :: A curve is concave upwards (convex) where its gradient is increasing, f″(x) > 0, and concave downwards where it's decreasing, f″(x) < 0.
 d: vs f″(x) > 0 | concave upwards | convex, like a cup || f″(x) < 0 | concave downwards | like a cap
+mc: y = x³ − 3x has y″ = 6x. For x < 0, the curve is…
+* concave downwards
+- concave upwards
+- increasing at an increasing rate
+- not curved
+tier: exam
+x: y″ = 6x < 0 for x < 0, so the gradient is decreasing: concave downwards.
+q: For y = x⁴ − 6x², find the number of x-values where y″ = 0.
+= 2
+tier: exam
+x: y″ = 12x² − 12 = 0 gives x = ±1.
+mc: A curve is concave upwards on an interval. Which is true there?
+* A chord between two points lies above the curve
+- A chord between two points lies below the curve
+- The gradient is decreasing
+- The curve has a maximum
+tier: stretch
+
+i: Concave language in examinations :: OCR examination questions use "concave upwards" (f″(x) > 0, gradient increasing) and "concave downwards" (f″(x) < 0, gradient decreasing). Concave upwards is also called convex downwards, and concave downwards convex upwards.
+d: vs Concave upwards | f″(x) > 0 | gradient increasing | like a bowl ∪ || Concave downwards | f″(x) < 0 | gradient decreasing | like a hill ∩
+mc: On which interval is y = −x² + 2x concave downwards?
+* all x, since y″ = −2
+- x > 1 only
+- x < 1 only
+- nowhere
+tier: exam
 
 i: Points of inflection :: A point of inflection is where the concavity changes, so f″(x) changes sign. It can be stationary (f′(x) = 0 too, like y = x³ at 0) or not.
 d: graph x^3 :: y = x³ ; pt 0,0 :: stationary inflection @ -2 2 -4 4 @ x @ y
@@ -131,6 +805,43 @@ mc: At a point of inflection…
 q: Find the x-coordinate of the point of inflection of y = x³ − 6x² + 4.
 = 2
 x: y″ = 6x − 12 = 0 at x = 2, and it changes sign there.
+mc: y = x³ + 3x has a point of inflection at x = 0. Is it stationary?
+* No: y′ = 3x² + 3 = 3 at x = 0
+- Yes: y″ = 0 there
+- Yes: y′ = 0 there
+- It is not an inflection
+tier: exam
+q: Find the x-coordinates of the inflection point(s) of y = x⁴ − 6x² on x > 0.
+= 1
+tier: exam
+x: y″ = 12x² − 12 = 0 at x = ±1, and y″ changes sign at each, so both are inflections. For x > 0, x = 1.
+mc: y = x⁴ has y″ = 0 at x = 0. Is it a point of inflection?
+* No: y″ = 12x² ≥ 0 does not change sign
+- Yes: y″ = 0
+- Yes: y′ = 0 as well
+- Yes, it is stationary
+tier: stretch
+x: y″ = 0 is necessary but not sufficient: y″ must change sign. Here x = 0 is a minimum.
+
+i: Classifying points of inflection :: To find a point of inflection, solve f″(x) = 0 and check f″ changes sign. If also f′(x) = 0 the point is a stationary point of inflection; if f′(x) ≠ 0 it is non-stationary.
+d: grid Point ; f′(x) ; f″(x) | y = x³ at 0 ; 0 ; changes sign | y = x³ + 3x at 0 ; 3 ; changes sign | y = x⁴ at 0 ; 0 ; stays ≥ 0
+q: y = x³ − 3x² + 4. Find the x-coordinate of its point of inflection.
+= 1
+x: y″ = 6x − 6 = 0 at x = 1, with a sign change. y′(1) = 3 − 6 = −3, so non-stationary.
+q: y = x³ − 3x² + 4. Find the gradient at its point of inflection.
+= -3
+tier: exam
+mc: At a point on a curve, y′ = 0, y″ = 0 and y″ changes sign. The point is…
+* a stationary point of inflection
+- a maximum
+- a minimum
+- a non-stationary inflection
+tier: stretch
+
+q: y = x³ + px² + 2x has a point of inflection at x = 1. Find p.
+= -3
+tier: stretch
+x: y″ = 6x + 2p = 0 at x = 1, so p = −3.
 
 == Pure: Integration
 >> Reverse of differentiation, constants, definite integrals, areas, standard integrals, limit of a sum, area between curves, substitution, by parts, partial fractions (Mc19–c30)
@@ -142,17 +853,130 @@ mc: ∫(6x² + 4x) dx = ?
 - 12x + 4 + c
 - 6x³ + 4x² + c
 - 2x³ + 4x² + c
+mc: ∫x⁻² dx = ?
+* −x⁻¹ + c
+- −2x⁻³ + c
+- x⁻¹ + c
+- x⁻³/(−3) + c
+tier: exam
+x: Add 1 to the power to get −1 and divide by −1: −x⁻¹ + c. Dividing by the old power is a classic slip.
+mc: ∫(1/x) dx cannot be found with the power rule because…
+* it would need x⁰/0, which is undefined
+- it equals x⁰ = 1
+- the power is negative
+- 1/x is not continuous
+tier: exam
+q: Evaluate ∫ from 1 to 4 of √x dx as a fraction or decimal.
+= 14/3
+= 4.667
+tol: 0.5%
+tier: exam
+x: ∫x^(1/2) dx = (2/3)x^(3/2). (2/3)(8 − 1) = 14/3.
+
+i: Fundamental Theorem of Calculus :: Differentiation and integration are inverse processes: if F′(x) = f(x), then ∫ from a to b of f(x) dx = F(b) − F(a).
+d: eq ∫ from a to b of f(x) dx = F(b) − F(a) | F′(x) :: f(x) | a, b :: the limits | F :: an antiderivative
+mc: Which statement expresses the Fundamental Theorem of Calculus?
+* Integration is the reverse of differentiation, so definite integrals can be found from an antiderivative
+- Every function has an integral equal to its derivative
+- ∫f(x) dx always equals f′(x)
+- Area under a curve is always positive
+tier: exam
+q: If d/dx(F(x)) = 3x² and F(0) = 1, find F(2).
+= 9
+tier: exam
+x: F(x) = x³ + 1, so F(2) = 9.
+
+i: Simplifying before integrating :: There is no product or quotient rule for integration. Expand brackets and split fractions into separate powers first: (x² + 1)/x² = 1 + x⁻², so its integral is x − x⁻¹ + c.
+d: flow ∫(x + 1/x)² dx | ∫(x² + 2 + x⁻²) dx | x³/3 + 2x − 1/x + c
+q: Evaluate ∫ from 1 to 2 of (x + 1/x)² dx (3 s.f.).
+= 4.83
+tol: 0.5%
+x: (x + 1/x)² = x² + 2 + x⁻². [x³/3 + 2x − 1/x] from 1 to 2 = (8/3 + 4 − ½) − (⅓ + 2 − 1) = 29/6 ≈ 4.83.
+mc: ∫(x + 3)/x dx = ?
+* x + 3 ln|x| + c
+- ln|x| + 3x + c
+- (x²/2 + 3x)/(x²/2) + c
+- x + 3/x + c
+tier: exam
+mc: A student writes ∫x²(x + 1) dx = (x³/3)(x²/2 + x). The error is…
+* integrating each factor and multiplying; expand first
+- missing a constant only
+- using the wrong power
+- nothing; it is right
+tier: exam
+
+q: ∫ from 0 to k of 2x dx = 9, where k > 0. Find k.
+= 3
 
 i: The constant of integration :: Indefinite integrals need the constant c. Find it by substituting a point the curve passes through.
 d: flow dy/dx = 4x | y = 2x² + c | Through (1, 5) :: 5 = 2 + c | y = 2x² + 3
 q: dy/dx = 2x + 3 and the curve passes through (1, 6). Find the value of y when x = 0.
 = 2
 x: y = x² + 3x + c; 6 = 1 + 3 + c ⇒ c = 2; at x = 0, y = 2.
+q: Given dy/dx = x² + 2 and y = 7 when x = 1, find the constant of integration c (3 s.f.).
+= 14/3
+= 4.67
+tol: 0.5%
+tier: exam
+x: y = x³/3 + 2x + c. At x = 1: 7 = 1/3 + 2 + c, so c = 14/3.
+mc: A student integrates dy/dx = 6x and writes y = 3x². Marks are lost because…
+* the constant of integration + c is missing
+- the power should be 3
+- the 6 should be kept
+- it should be 6x²
+q: The gradient of a curve is 3x² − 2 and it passes through (2, 5). Find where it crosses the y-axis (the y-value).
+= 1
+tier: exam
+x: y = x³ − 2x + c. 5 = 8 − 4 + c, so c = 1, and at x = 0, y = 1.
 
 i: Definite integrals :: ∫ from a to b of f(x) dx = [F(x)] from a to b = F(b) − F(a), with no constant needed.
 d: flow ∫ from 1 to 2 of 2x dx | [x²] from 1 to 2 | 4 − 1 = 3
 q: Evaluate ∫ from 0 to 2 of 3x² dx.
 = 8
+q: Evaluate ∫ from 1 to 3 of (3x² + 5x − 1) dx.
+= 44
+x: [x³ + 5x²/2 − x] from 1 to 3 = (27 + 22.5 − 3) − (1 + 2.5 − 1) = 46.5 − 2.5 = 44.
+q: Evaluate ∫ from 2 to 0 of 3x² dx (limits reversed).
+= -8
+tier: exam
+x: Swapping the limits changes the sign: −∫ from 0 to 2 of 3x² dx = −8.
+
+i: Properties of definite integrals :: Reversing the limits changes the sign. ∫ from a to a = 0. ∫ from a to c plus ∫ from c to b gives ∫ from a to b. No constant c is needed.
+d: grid Property ; Result | ∫(b→a) f ; −∫(a→b) f | ∫(a→a) f ; 0 | ∫(a→c) + ∫(c→b) ; ∫(a→b) | constant c ; cancels
+q: ∫ from 0 to 3 of f(x) dx = 5 and ∫ from 3 to 7 of f(x) dx = 2. Find ∫ from 0 to 7 of f(x) dx.
+= 7
+tier: exam
+q: ∫ from 1 to 5 of f(x) dx = 9. Find ∫ from 5 to 1 of 2f(x) dx.
+= -18
+tier: exam
+mc: In a definite integral the constant of integration…
+* cancels, so it is not needed
+- must be found from the limits
+- is always zero
+- is added at the end
+tier: exam
+
+i: Indefinite and definite integrals :: An indefinite integral ∫f(x) dx has no limits and gives a function plus a constant c. A definite integral ∫ from a to b has limits and gives a number: F(b) − F(a).
+d: vs Indefinite | ∫f(x) dx | function + c || Definite | ∫ from a to b of f(x) dx | a number
+mc: Which is a definite integral?
+* ∫ from 1 to 3 of (3x² + 5x − 1) dx
+- ∫(3x² + 5x − 1) dx
+- (x³ + 5x²/2 − x) + c
+- d/dx(3x² + 5x − 1)
+tier: core
+mc: The result of a definite integral is…
+* a number
+- a function with a constant
+- a gradient
+- always positive
+tier: core
+
+q: ∫ from 1 to k of (1/x) dx = 2, where k > 1. Find k (3 s.f.).
+= 7.39
+tol: 0.5%
+calc
+tier: stretch
+x: ln k = 2, so k = e² ≈ 7.39.
 
 i: Areas under curves :: A definite integral gives the area between the curve and the x-axis. Areas below the axis come out negative, so integrate the parts separately and add their sizes.
 d: graph x^2 - 1 :: area above is +, below is − ; pt -1,0 ; pt 1,0 @ -2 2.2 -1.5 3.5 @ x @ y
@@ -161,9 +985,101 @@ q: Find the area between y = x² − 4 and the x-axis, from x = −2 to 2 (as a 
 tol: 0.5%
 calc
 x: ∫(x² − 4) dx from −2 to 2 = −32/3, area = 32/3 ≈ 10.7.
+q: Find the total area enclosed between y = x² − 2x and the x-axis, from x = 0 to 3 (3 s.f.).
+= 2.67
+tol: 0.5%
+tier: exam
+x: The curve is below the axis for 0 < x < 2 (area 4/3) and above for 2 < x < 3 (area 4/3), so the total area is 8/3. Note ∫ from 0 to 3 of (x² − 2x) dx = 0.
+mc: ∫ from 0 to 3 of (x² − 2x) dx = 0. The shaded area between the curve and the x-axis is therefore…
+* 8/3, found by integrating each side of the axis separately
+- 0
+- −8/3
+- 4/3
+tier: exam
+q: Find ∫ from −1 to 1 of x³ dx.
+= 0
+tier: stretch
+x: x³ is odd, so the areas above and below cancel. The area itself is 1/2, not 0.
+
+i: Area between a curve and the y-axis :: To find the area between a curve and the y-axis from y = a to y = b, write x as a function of y and integrate: area = ∫ from a to b of x dy.
+d: eq Area = ∫ from a to b of x dy | x :: written in terms of y | a, b :: y-limits | dy :: strips are horizontal
+q: Find the area bounded by y = x², the y-axis and y = 4 (3 s.f.).
+= 5.33
+tol: 0.5%
+x: For x ≥ 0, x = √y. Area = ∫ from 0 to 4 of √y dy = (2/3) × 8 = 16/3 ≈ 5.33.
+mc: To find the area between y = ln x, the y-axis and y = 2, the most direct integral is…
+* ∫ from 0 to 2 of eʸ dy
+- ∫ from 0 to 2 of ln x dx
+- ∫ from 1 to e² of eʸ dy
+- ∫ from 0 to 2 of ln y dy
+tier: exam
+x: x = eʸ, strips are horizontal, y from 0 to 2: area = e² − 1.
+q: Find the area between y = ln x, the y-axis and y = 2, to 3 s.f.
+= 6.39
+tol: 0.5%
+calc
+tier: stretch
+x: ∫ from 0 to 2 of eʸ dy = e² − 1 ≈ 6.39.
+
+i: Interpreting the area under a graph :: The area under a graph has units (y-units × x-units). Under a velocity–time graph (m s⁻¹ against s) it is a displacement in m; under flow rate (litres per min) against minutes it is litres.
+d: eq area = ∫ y dx | y :: velocity, m s⁻¹ | dx :: time, s | area :: distance, m
+mc: The area under a graph of rate of flow (litres per minute) against time (minutes) represents…
+* the volume of liquid, in litres
+- the rate of flow
+- the time taken
+- the gradient
+tier: core
+q: A car's velocity-time graph is v = 2t m s⁻¹ for 0 ≤ t ≤ 5. Find the area under the graph (m).
+= 25
+tier: exam
+x: ∫ from 0 to 5 of 2t dt = 25 (a triangle: ½ × 5 × 10).
 
 i: Integration as a sum :: Integration is the limit of a sum of thin rectangles: Σ y δx → ∫ y dx as δx → 0.
 d: bars 0.5 :: 0.25 | 1.0 :: 1 | 1.5 :: 2.25 | 2.0 :: 4 | 2.5 :: 6.25 @ height
+mc: In the limit-of-a-sum definition, the area under y = f(x) from a to b is…
+* the limit as δx → 0 of Σ y δx
+- the sum of y values
+- the limit as δx → 0 of Σ δx
+- the limit as y → 0 of Σ y
+tier: core
+mc: In ∫ from a to b of y dx, the dx represents…
+* the width of an infinitely thin rectangle (δx → 0)
+- the value of y
+- the gradient of the curve
+- the area of the rectangle
+tier: exam
+
+i: Notation for the limit of a sum :: The area under y = f(x) from a to b is the limit as δx → 0 of Σ f(x) δx, written ∫ from a to b of f(x) dx. The ∫ sign is a stretched S for sum.
+d: eq lim (δx→0) Σ y δx = ∫ y dx | y δx :: area of one thin strip | Σ :: add all strips | ∫ :: the limit of the sum
+mc: As the number of rectangles increases and δx → 0, the sum of rectangle areas tends to…
+* the exact area under the curve
+- zero
+- infinity
+- the area of the widest rectangle
+tier: core
+
+i: The area function and the Fundamental Theorem :: If A(x) = ∫ from a to x of f(t) dt is the area up to x, then dA/dx = f(x). This is why the area under a curve can be found by reversing differentiation.
+d: eq d/dx ∫ from a to x of f(t) dt = f(x) | A(x) :: area from a to x | f(x) :: the curve's height | dA/dx :: rate area grows
+mc: d/dx of ∫ from 1 to x of t² dt equals…
+* x²
+- x³/3
+- 2x
+- x² − 1
+tier: stretch
+x: By the Fundamental Theorem the derivative of the area function is the integrand evaluated at x.
+q: Find d/dx of ∫ from 0 to x of e^(t²) dt at x = 1 (3 s.f.).
+= 2.72
+tol: 0.5%
+calc
+tier: stretch
+
+mc: As n → ∞, the sum Σ from i = 1 to n of (i/n)² × (1/n) tends to…
+* ∫ from 0 to 1 of x² dx = 1/3
+- ∫ from 0 to n of x² dx
+- 0
+- 1
+tier: stretch
+x: Each term is (height at x = i/n) × (width 1/n), a right-end rectangle sum for y = x² on [0, 1].
 
 i: Standard integrals: exponentials and 1/x :: ∫eᵏˣ dx = (1/k)eᵏˣ + c. ∫(1/x) dx = ln|x| + c.
 d: grid f(x) ; ∫f(x) dx | eᵏˣ ; (1/k)eᵏˣ + c | 1/x ; ln∣x∣ + c
@@ -174,6 +1090,60 @@ mc: ∫e^(2x) dx = ?
 - e^(2x+1)/(2x + 1) + c
 q: Evaluate ∫ from 1 to e of (1/x) dx.
 = 1
+q: Evaluate ∫ from 0 to ln 2 of e^(2x) dx.
+= 1.5
+x: [½e^(2x)] from 0 to ln 2 = ½(4 − 1) = 1.5.
+mc: ∫ 1/(2x) dx = ?
+* ½ ln|x| + c
+- ln|2x| × 2 + c
+- ½x⁻¹ + c
+- 2 ln|x| + c
+tier: exam
+x: 1/(2x) = ½ × 1/x, so the integral is ½ ln|x| + c. (½ ln|2x| + c is equivalent, since ln 2 is a constant.)
+q: Evaluate ∫ from −3 to −1 of (1/x) dx (3 s.f.).
+= -1.10
+tol: 0.5%
+calc
+tier: stretch
+x: ln|x| from −3 to −1: ln 1 − ln 3 = −ln 3 ≈ −1.10. The modulus matters for negative x.
+mc: ∫ e^(3x+1) dx = ?
+* ⅓e^(3x+1) + c
+- 3e^(3x+1) + c
+- e^(3x+1) + c
+- e^(3x+1)/(3x + 2) + c
+tier: exam
+
+i: Integrals of linear functions :: Divide by a: ∫(ax + b)ⁿ dx = (ax + b)ⁿ⁺¹/[a(n + 1)] + c, ∫1/(ax + b) dx = (1/a) ln|ax + b| + c, ∫e^(ax + b) dx = (1/a)e^(ax + b) + c.
+d: grid f(ax + b) ; ∫ | (ax + b)ⁿ ; (ax + b)ⁿ⁺¹ / a(n + 1) | 1/(ax + b) ; (1/a) ln∣ax + b∣ | e^(ax + b) ; (1/a) e^(ax + b) | sin(ax + b) ; −(1/a) cos(ax + b)
+q: Evaluate ∫ from 0 to 1 of (2x + 1)³ dx.
+= 10
+x: [(2x + 1)⁴/8] from 0 to 1 = (81 − 1)/8 = 10.
+mc: ∫(1 + 2x)⁸ dx = ?
+* (1 + 2x)⁹/18 + c
+- (1 + 2x)⁹/9 + c
+- 2(1 + 2x)⁹/9 + c
+- 8(1 + 2x)⁷ + c
+tier: exam
+q: Evaluate ∫ from 0 to 1 of 1/(3x + 1) dx (3 s.f.).
+= 0.462
+tol: 0.5%
+calc
+tier: exam
+x: (1/3)[ln(3x + 1)] from 0 to 1 = (1/3) ln 4 ≈ 0.462.
+
+i: Integrating aˣ :: ∫aˣ dx = aˣ/ln a + c, because d/dx(aˣ) = aˣ ln a. Divide by ln a, not multiply. For k in the exponent, ∫a^(kx) dx = a^(kx)/(k ln a) + c.
+d: eq ∫aˣ dx = aˣ / ln a + c | a :: positive constant, a ≠ 1 | ln a :: constant divisor | e^x :: a = e gives eˣ + c
+q: Evaluate ∫ from 0 to 1 of 2ˣ dx (3 s.f.).
+= 1.44
+tol: 0.5%
+calc
+x: [2ˣ/ln 2] from 0 to 1 = (2 − 1)/0.6931 ≈ 1.44.
+mc: ∫3ˣ dx = ?
+* 3ˣ/ln 3 + c
+- 3ˣ ln 3 + c
+- 3ˣ⁺¹/(x + 1) + c
+- x3ˣ⁻¹ + c
+tier: exam
 
 i: Standard integrals: trig :: ∫sin kx dx = −(1/k) cos kx + c. ∫cos kx dx = (1/k) sin kx + c. ∫sec² kx dx = (1/k) tan kx + c. They work with sums and constant multiples too.
 d: grid f(x) ; ∫f(x) dx | sin kx ; −(1/k) cos kx + c | cos kx ; (1/k) sin kx + c | sec² kx ; (1/k) tan kx + c
@@ -182,6 +1152,19 @@ mc: ∫cos 3x dx = ?
 - 3 sin 3x + c
 - −⅓ sin 3x + c
 - −3 sin 3x + c
+q: Evaluate ∫ from 0 to π/2 of sin 2x dx.
+= 1
+x: [−½ cos 2x] from 0 to π/2 = −½(−1) + ½(1) = 1.
+mc: ∫ sin(x/2) dx = ?
+* −2 cos(x/2) + c
+- −½ cos(x/2) + c
+- 2 cos(x/2) + c
+- ½ cos(x/2) + c
+tier: exam
+q: Evaluate ∫ from 0 to π/4 of sec² x dx.
+= 1
+tier: exam
+x: [tan x] from 0 to π/4 = 1 − 0.
 
 i: Area between two curves :: Area between y = f(x) (above) and y = g(x) (below) from a to b = ∫ from a to b of (f(x) − g(x)) dx. Find a and b where the curves meet.
 d: graph 2*x :: y = 2x, upper ; x^2 :: y = x², lower ; pt 0,0 ; pt 2,4 @ -0.5 2.5 -0.5 5 @ x @ y
@@ -189,6 +1172,38 @@ q: Find the area enclosed between y = x and y = x² (from x = 0 to 1), as a frac
 = 1/6
 = 0.167
 tol: 1%
+q: Find the area enclosed between y = x² and y = 2x (fraction or decimal, 3 s.f.).
+= 4/3
+= 1.33
+tol: 0.5%
+x: They meet at x = 0 and 2. ∫ from 0 to 2 of (2x − x²) dx = 4 − 8/3 = 4/3.
+q: Find the area enclosed between y = x + 2 and y = x² (3 s.f.).
+= 4.5
+tier: exam
+x: They meet where x² − x − 2 = 0, x = −1 and 2. ∫ from −1 to 2 of (x + 2 − x²) dx = [x²/2 + 2x − x³/3] = 10/3 − (−7/6) = 9/2.
+mc: The area between y = f(x) and y = g(x), where f(x) ≥ g(x) from a to b, is…
+* ∫ from a to b of [f(x) − g(x)] dx
+- ∫ from a to b of f(x) dx × ∫ from a to b of g(x) dx
+- ∫ from a to b of [g(x) − f(x)] dx
+- ∫ from a to b of f(x) dx + ∫ from a to b of g(x) dx
+tier: core
+q: Find the area enclosed between y = x² and y = 4 (3 s.f.).
+= 10.7
+tol: 0.5%
+tier: exam
+x: ∫ from −2 to 2 of (4 − x²) dx = 16 − 16/3 = 32/3 ≈ 10.7.
+
+i: Curves that cross between the limits :: If the curves cross between the limits, split the integral at the crossing point and take the larger curve minus the smaller each time. One integral of f − g would cancel areas.
+d: graph x^3 :: y = x³ ; x :: y = x ; pt 0,0 :: crossing @ -1.5 1.5 -2 2 @ x @ y
+q: Find the total area enclosed between y = x³ and y = x from x = −1 to 1.
+= 0.5
+x: By symmetry, 2∫ from 0 to 1 of (x − x³) dx = 2(½ − ¼) = ½.
+mc: ∫ from −1 to 1 of (x − x³) dx = 0. This is not the area because…
+* the curves swap which is higher at x = 0
+- the integral is negative
+- the curves never meet
+- x³ is bigger than x
+tier: exam
 
 i: Integration by substitution :: Use substitution when the integrand is a composite times the derivative of its inside: choose u, replace dx using du/dx, and change the limits (or substitute back).
 d: flow ∫2x(x² + 3)⁵ dx | u = x² + 3, du = 2x dx | ∫u⁵ du = u⁶/6 + c | (x² + 3)⁶/6 + c
@@ -197,6 +1212,38 @@ mc: ∫2x(x² + 1)⁴ dx = ?
 - (x² + 1)⁵ + c
 - 2x(x² + 1)⁵/5 + c
 - x²(x² + 1)⁵ + c
+q: Evaluate ∫ from 0 to 1 of 2x(x² + 1)³ dx using u = x² + 1 and changing the limits.
+= 3.75
+x: u goes from 1 to 2: ∫ from 1 to 2 of u³ du = (16 − 1)/4 = 3.75.
+mc: In the substitution u = x² + 3, the limits x = 0 and x = 2 become…
+* u = 3 and u = 7
+- u = 0 and u = 2
+- u = 3 and u = 5
+- u = 9 and u = 7
+tier: exam
+x: u = x² + 3: at x = 0, u = 3; at x = 2, u = 7.
+
+i: Reverse chain rule patterns :: ∫f′(x)[f(x)]ⁿ dx = [f(x)]ⁿ⁺¹/(n + 1) + c (n ≠ −1) and ∫f′(x)e^(f(x)) dx = e^(f(x)) + c. Check by differentiating, and adjust for constant multiples.
+d: grid Integral ; Answer | ∫x(x² + 1)³ dx ; (x² + 1)⁴/8 + c | ∫xe^(x²) dx ; ½e^(x²) + c | ∫sin x cos²x dx ; −⅓cos³x + c
+q: Evaluate ∫ from 0 to 1 of x(x² + 1)³ dx.
+= 1.875
+x: ½ × ∫ of 2x(x² + 1)³ = ½ × [(x² + 1)⁴/4] from 0 to 1 = (16 − 1)/8 = 15/8.
+q: Evaluate ∫ from 0 to 1 of 2x e^(x²) dx (3 s.f.).
+= 1.72
+tol: 0.5%
+calc
+x: [e^(x²)] from 0 to 1 = e − 1 ≈ 1.72.
+mc: ∫xe^(x²) dx = ?
+* ½e^(x²) + c
+- e^(x²) + c
+- 2e^(x²) + c
+- x²e^(x²)/2 + c
+tier: exam
+q: Evaluate ∫ from 0 to π/2 of sin x cos² x dx (3 s.f.).
+= 0.333
+tol: 0.5%
+tier: stretch
+x: Let u = cos x, du = −sin x dx. ∫ from 1 to 0 of −u² du = ∫ from 0 to 1 of u² du = 1/3.
 
 i: Reverse chain rule :: Recognise reverse chain rule patterns: ∫f′(x)/f(x) dx = ln|f(x)| + c.
 d: eq ∫ f′(x) / f(x) dx = ln∣f(x)∣ + c | f′(x) :: derivative of the bottom | f(x) :: the bottom
@@ -205,6 +1252,58 @@ mc: ∫ 3x²/(x³ + 1) dx = ?
 - 3 ln|x³ + 1| + c
 - (x³ + 1)⁻¹ + c
 - x³ ln x + c
+mc: ∫ tan x dx = ?
+* −ln|cos x| + c
+- ln|cos x| + c
+- sec² x + c
+- ln|sin x| + c
+tier: stretch
+x: tan x = sin x/cos x = −(−sin x)/cos x, so it is −ln|cos x|.
+q: Evaluate ∫ from 0 to 1 of x/(x² + 1) dx (3 s.f.).
+= 0.347
+tol: 0.5%
+calc
+tier: exam
+x: ½ ∫ 2x/(x² + 1) dx = ½[ln(x² + 1)] from 0 to 1 = ½ ln 2 ≈ 0.347.
+mc: ∫ 2x/(x² + 5) dx = ?
+* ln(x² + 5) + c
+- 2 ln(x² + 5) + c
+- ½ ln(x² + 5) + c
+- 2x ln(x² + 5) + c
+
+i: Substitution in other cases :: If it is not a reverse chain rule, try u = a linear factor. For x/(x + 1)³ let u = x + 1, so x = u − 1 and dx = du, giving ∫(u⁻² − u⁻³) du.
+d: flow ∫x/(x + 1)³ dx | u = x + 1, x = u − 1 | ∫(u⁻² − u⁻³) du | −1/u + 1/(2u²) + c
+mc: ∫x/(x + 1)³ dx = ?
+* −1/(x + 1) + 1/(2(x + 1)²) + c
+- −1/(x + 1) − 1/(2(x + 1)²) + c
+- 1/(x + 1) − 1/(2(x + 1)²) + c
+- −1/(2(x + 1)²) + c
+tier: exam
+x: ∫(u⁻² − u⁻³) du = −u⁻¹ + ½u⁻².
+q: Evaluate ∫ from 0 to 3 of x/√(x + 1) dx as a fraction or decimal (3 s.f.).
+= 8/3
+= 2.67
+tol: 0.5%
+tier: exam
+x: u = x + 1, limits 1 to 4: ∫(u − 1)u^(−1/2) du = [⅔u^(3/2) − 2u^(1/2)] = (16/3 − 4) − (2/3 − 2) = 8/3.
+q: Evaluate ∫ from 0 to 1 of x(1 − x)⁵ dx (3 s.f.).
+= 0.0238
+tol: 1%
+tier: stretch
+x: u = 1 − x: ∫ from 0 to 1 of (1 − u)u⁵ du = 1/6 − 1/7 = 1/42 ≈ 0.0238.
+
+mc: ∫ 1/(x ln x) dx = ?
+* ln|ln x| + c
+- ln|x ln x| + c
+- 1/ln x + c
+- ln x + c
+tier: stretch
+x: With f(x) = ln x, f′(x) = 1/x, so this is f′/f.
+q: Evaluate ∫ from 0 to 1 of x√(1 − x²) dx (3 s.f.).
+= 0.333
+tol: 0.5%
+tier: stretch
+x: u = 1 − x², du = −2x dx: ½∫ from 0 to 1 of u^(1/2) du = ½ × (2/3) = 1/3.
 
 i: Integration by parts :: ∫u (dv/dx) dx = uv − ∫v (du/dx) dx. Choose u as the factor that gets simpler when differentiated, usually a power of x — but u = ln x when ln x appears. You may need it twice.
 d: flow ∫x cos x dx | u = x, dv/dx = cos x | x sin x − ∫sin x dx | x sin x + cos x + c
@@ -218,6 +1317,99 @@ mc: When integrating x ln x by parts, which should be u?
 - x
 - x ln x
 - 1
+q: Evaluate ∫ from 0 to π of x sin x dx (3 s.f.).
+= 3.14
+tol: 0.5%
+x: u = x, v′ = sin x: [−x cos x] + ∫cos x dx = [−x cos x + sin x] from 0 to π = π.
+q: Evaluate ∫ from 0 to 1 of x eˣ dx.
+= 1
+x: [xeˣ − eˣ] from 0 to 1 = (e − e) − (0 − 1) = 1.
+mc: ∫x e^(−x) dx = ?
+* −xe^(−x) − e^(−x) + c
+- −xe^(−x) + e^(−x) + c
+- xe^(−x) − e^(−x) + c
+- −½x²e^(−x) + c
+tier: exam
+x: u = x, v′ = e^(−x), v = −e^(−x): −xe^(−x) + ∫e^(−x) dx = −xe^(−x) − e^(−x).
+mc: ∫x cos 2x dx = ?
+* ½x sin 2x + ¼ cos 2x + c
+- ½x sin 2x − ¼ cos 2x + c
+- 2x sin 2x + 4 cos 2x + c
+- ½x sin 2x + ½ cos 2x + c
+tier: exam
+x: u = x, v′ = cos 2x, v = ½ sin 2x: ½x sin 2x − ∫½ sin 2x dx = ½x sin 2x + ¼ cos 2x.
+mc: A student integrates x ln x as (x²/2)(1/x). The mistake is…
+* integrating a product by multiplying the integrals: ∫uv ≠ (∫u)(∫v)
+- ln x cannot be integrated
+- the power should be x³
+- it needs the quotient rule
+tier: exam
+
+i: Integrating ln x :: ∫ln x dx = x ln x − x + c, by parts with u = ln x and dv/dx = 1. Similarly ∫x ln x dx = (x²/2) ln x − x²/4 + c.
+d: flow ∫ln x × 1 dx | u = ln x, v′ = 1 | x ln x − ∫1 dx | x ln x − x + c
+q: Evaluate ∫ from 1 to e of ln x dx.
+= 1
+x: [x ln x − x] from 1 to e = (e − e) − (0 − 1) = 1.
+q: Evaluate ∫ from 1 to e of x ln x dx (3 s.f.).
+= 2.10
+tol: 0.5%
+calc
+tier: exam
+x: [(x²/2) ln x − x²/4] from 1 to e = e²/2 − e²/4 + 1/4 = (e² + 1)/4 ≈ 2.10.
+mc: ∫ln x dx = ?
+* x ln x − x + c
+- 1/x + c
+- x ln x + x + c
+- (ln x)²/2 + c
+tier: exam
+
+i: Integrating by parts twice :: If u = x², differentiating leaves a factor x, so use parts a second time: ∫x²eˣ dx = x²eˣ − 2∫xeˣ dx = eˣ(x² − 2x + 2) + c.
+d: flow ∫x²eˣ dx | x²eˣ − 2∫xeˣ dx | x²eˣ − 2(xeˣ − eˣ) | eˣ(x² − 2x + 2) + c
+q: Evaluate ∫ from 0 to 1 of x²eˣ dx (3 s.f.).
+= 0.718
+tol: 0.5%
+calc
+tier: exam
+x: [eˣ(x² − 2x + 2)] from 0 to 1 = e − 2 ≈ 0.718.
+q: Evaluate ∫ from 0 to π of eˣ sin x dx (3 s.f.), which needs by parts twice and rearranging.
+= 12.1
+tol: 0.5%
+calc
+tier: stretch
+x: I = ∫eˣ sin x dx = ½eˣ(sin x − cos x). From 0 to π: ½(e^π + 1) ≈ 12.07.
+
+i: Choosing u in integration by parts :: Pick u as ln x if present; otherwise a power of x (which reduces when differentiated). Take dv/dx as the part you can integrate easily, such as eˣ, sin x or cos x.
+d: grid Integral ; u ; dv/dx | x ln x ; ln x ; x | x eˣ ; x ; eˣ | x² sin x ; x² ; sin x | ln x ; ln x ; 1
+mc: For ∫x² ln x dx by parts, the best choice is…
+* u = ln x, dv/dx = x²
+- u = x², dv/dx = ln x
+- u = x² ln x, dv/dx = 1
+- u = 1, dv/dx = x² ln x
+mc: For ∫x e^(2x) dx, the best choice is…
+* u = x, dv/dx = e^(2x)
+- u = e^(2x), dv/dx = x
+- u = x e^(2x), dv/dx = 1
+- u = 2x, dv/dx = e^x
+tier: exam
+x: Differentiating x gives 1, which simplifies; integrating e^(2x) is easy.
+
+q: Evaluate ∫ from 0 to π/2 of x cos x dx (3 s.f.).
+= 0.571
+tol: 0.5%
+tier: stretch
+x: [x sin x + cos x] from 0 to π/2 = π/2 − 1 ≈ 0.571.
+q: Find the area under y = xe^(−x) from x = 0 to 1 (3 s.f.).
+= 0.264
+tol: 0.5%
+calc
+tier: stretch
+x: [−xe^(−x) − e^(−x)] from 0 to 1 = −2e⁻¹ + 1 ≈ 0.264.
+q: Evaluate ∫ from 1 to e of (ln x)² dx (3 s.f.).
+= 0.718
+tol: 0.5%
+calc
+tier: stretch
+x: Parts twice: ∫(ln x)² dx = x(ln x)² − 2x ln x + 2x. At e: e; at 1: 2. Result e − 2 ≈ 0.718.
 
 i: Integrating with partial fractions :: Split a rational function with linear factors into partial fractions, then integrate each: ∫A/(ax + b) dx = (A/a) ln|ax + b| + c.
 d: flow ∫2 / (x + 1)(x + 3) dx | ∫1/(x + 1) − 1/(x + 3) dx | ln∣x + 1∣ − ln∣x + 3∣ + c
@@ -226,6 +1418,81 @@ mc: ∫ 1/((x + 1)(x + 2)) dx = ?
 - ln|x + 1| + ln|x + 2| + c
 - ln|(x + 1)(x + 2)| + c
 - 1/(x + 1) − 1/(x + 2) + c
+q: (3x + 5)/((x + 1)(x + 3)) = 1/(x + 1) + 2/(x + 3). Evaluate ∫ from 0 to 1 of this (3 s.f.).
+= 1.27
+tol: 0.5%
+calc
+tier: exam
+x: ln(x + 1) + 2 ln(x + 3) from 0 to 1 = ln 2 + 2 ln(4/3) ≈ 0.693 + 0.575 = 1.27.
+q: Evaluate ∫ from 1 to 2 of 1/(x(x + 2)) dx (3 s.f.).
+= 0.203
+tol: 1%
+calc
+tier: exam
+x: 1/(x(x + 2)) = ½[1/x − 1/(x + 2)]. ½[ln x − ln(x + 2)] from 1 to 2 = ½(ln 3 − ln 2) = ½ ln 1.5 ≈ 0.203.
+mc: ∫ 1/(2x + 1) dx = ?
+* ½ ln|2x + 1| + c
+- ln|2x + 1| + c
+- 2 ln|2x + 1| + c
+- −1/(2x + 1)² + c
+tier: exam
+
+i: Trig identities in integration :: To integrate sin²x or cos²x, use cos 2x = 1 − 2sin²x = 2cos²x − 1: sin²x = ½(1 − cos 2x), cos²x = ½(1 + cos 2x). Then ∫sin²x dx = x/2 − (sin 2x)/4 + c.
+d: grid Identity ; Use | sin²x ; ½(1 − cos 2x) | cos²x ; ½(1 + cos 2x) | sin x cos x ; ½ sin 2x
+q: Evaluate ∫ from 0 to π of sin²x dx (3 s.f.).
+= 1.57
+tol: 0.5%
+x: ∫½(1 − cos 2x) dx = x/2 − sin 2x/4. At π: π/2 ≈ 1.57; at 0: 0.
+mc: ∫cos²x dx = ?
+* x/2 + (sin 2x)/4 + c
+- x/2 − (sin 2x)/4 + c
+- cos³x/3 + c
+- sin x cos x + c
+tier: exam
+mc: To integrate sin²x, the best method is to…
+* use sin²x = ½(1 − cos 2x)
+- use the reverse chain rule to get ⅓sin³x
+- integrate sin x and square the result
+- use integration by parts with u = sin x only
+tier: exam
+q: Evaluate ∫ from 0 to π/2 of sin x cos x dx.
+= 0.5
+tier: stretch
+x: sin x cos x = ½ sin 2x. ∫ = [−¼ cos 2x] from 0 to π/2 = ¼ + ¼ = ½.
+
+i: Integrating a rate of change :: Integrating a rate of change gives the total change. Velocity integrated gives displacement; flow rate gives volume. A definite integral from t = a to b gives the change in the quantity over that time.
+d: eq Change in Q = ∫ from a to b of (dQ/dt) dt | dQ/dt :: rate of change | a, b :: start and end times | result :: total change in Q
+q: A particle has velocity v = 3t² + 2 m s⁻¹. Find its displacement from t = 0 to t = 2 (m).
+= 12
+q: Water enters a tank at 6 − t litres per minute for the first 4 minutes. How many litres enter (t from 0 to 4)?
+= 16
+tier: exam
+x: ∫ from 0 to 4 of (6 − t) dt = 24 − 8 = 16.
+q: A population grows at rate 50e^(0.1t) per year. Find the increase in the first 5 years (3 s.f.).
+= 324
+tol: 0.5%
+calc
+tier: exam
+x: ∫ from 0 to 5 of 50e^(0.1t) dt = 500(e^0.5 − 1) = 500 × 0.6487 ≈ 324.
+
+i: Finding partial fractions :: For (px + q)/((x + a)(x + b)), write A/(x + a) + B/(x + b). Multiply through by the denominator, then put x = −a to find A and x = −b to find B.
+d: flow (4x + 1)/((x + 1)(x − 2)) | 4x + 1 = A(x − 2) + B(x + 1) | x = −1: A = 1 ; x = 2: B = 3 | 1/(x + 1) + 3/(x − 2)
+q: (4x + 1)/((x + 1)(x − 2)) = A/(x + 1) + B/(x − 2). Find B.
+= 3
+x: 4x + 1 = A(x − 2) + B(x + 1). At x = 2: 9 = 3B, so B = 3.
+q: Use the partial fractions above to evaluate ∫ from 3 to 4 of (4x + 1)/((x + 1)(x − 2)) dx (3 s.f.).
+= 2.30
+tol: 0.5%
+calc
+tier: exam
+x: ∫[1/(x + 1) + 3/(x − 2)] = ln(x + 1) + 3 ln(x − 2). From 3 to 4: (ln 5 − ln 4) + 3(ln 2 − ln 1) = 0.223 + 2.079 ≈ 2.30 (= ln 10).
+
+q: Evaluate ∫ from 2 to 3 of 1/(x² − 1) dx (3 s.f.).
+= 0.203
+tol: 1%
+calc
+tier: stretch
+x: 1/(x² − 1) = ½[1/(x − 1) − 1/(x + 1)]. ½[ln((x − 1)/(x + 1))] from 2 to 3 = ½(ln ½ − ln ⅓) = ½ ln 1.5 ≈ 0.203.
 
 == Pure: Differential equations
 >> Forming first-order differential equations, separating variables, interpreting solutions (Mc31–c33)
@@ -237,6 +1504,70 @@ mc: "The rate of growth of a population P is proportional to P" gives…
 - dP/dt = k
 - P = kt
 - dP/dt = k/P
+mc: The rate of decrease of a radioactive mass M is proportional to M. The differential equation is…
+* dM/dt = −kM, with k > 0
+- dM/dt = kM, with k > 0
+- dM/dt = −k/M
+- M = −kt
+mc: A tank of water drains so that the rate of change of depth h is proportional to √h. This gives…
+* dh/dt = −k√h, with k > 0
+- dh/dt = k√h², with k > 0
+- dh/dt = −k/√h
+- h = −k√t
+tier: exam
+mc: The rate of change of a velocity v is proportional to the square of v and opposes motion. This gives…
+* dv/dt = −kv², with k > 0
+- dv/dt = kv²
+- dv/dt = −k√v
+- v = −kt²
+tier: exam
+mc: The rate of change of the demand D with price p is inversely proportional to p. This gives…
+* dD/dp = k/p
+- dD/dp = kp
+- dD/dp = −kp²
+- D = k/p²
+tier: exam
+
+i: Differential equations from words :: "Rate of change of y is proportional to y" gives dy/dx = ky; "inversely proportional" gives k/y. A sign shows increase or decrease; k is a positive constant. In kinematics, v = dx/dt and a = dv/dt.
+d: grid Statement ; Equation | proportional to P ; dP/dt = kP | decreases at a rate proportional to P ; dP/dt = −kP | inversely proportional to P ; dP/dt = k/P | acceleration depends on v ; dv/dt = f(v)
+mc: A population grows at a rate proportional to the square root of the population P. This gives…
+* dP/dt = k√P
+- dP/dt = kP²
+- dP/dt = k/√P
+- P = k√t
+q: The rate of cooling of a hot drink is proportional to its excess temperature over the room temperature θ₀ = 20. If dθ/dt = −k(θ − 20) and θ = 80, k = 0.1, find dθ/dt (°C per min).
+= -6
+tier: exam
+x: dθ/dt = −0.1 × (80 − 20) = −6.
+
+i: Rates with inflow and outflow :: Net rate of change = rate in − rate out. For a tank with inflow 5 and outflow proportional to the contents V, dV/dt = 5 − kV. The contents are steady when dV/dt = 0.
+d: eq dV/dt = rate in − rate out | rate in :: e.g. 5 | rate out :: e.g. kV | dV/dt = 0 :: steady state
+q: dV/dt = 5 − 0.5V. Find the value of V at which V is steady.
+= 10
+x: dV/dt = 0 when 0.5V = 5, so V = 10.
+mc: A drug enters the blood at 4 mg per hour and is removed at a rate proportional to the amount A. The equation is…
+* dA/dt = 4 − kA
+- dA/dt = 4 + kA
+- dA/dt = 4kA
+- dA/dt = k − 4A
+tier: exam
+
+i: Independent variables other than time :: The rate can be with respect to any variable. "The rate at which demand D falls as price p rises is proportional to D" gives dD/dp = −kD. Check what the independent variable is.
+d: eq dD/dp = −kD | D :: demand | p :: price, the independent variable | k :: positive constant
+mc: The rate at which air pressure P falls with height h is proportional to P. The equation is…
+* dP/dh = −kP
+- dP/dt = −kP
+- dh/dP = −kP
+- P = −kh
+tier: exam
+
+mc: A population satisfies dP/dt = 0.1(1000 − P). As t → ∞ the population tends to…
+* 1000
+- 0
+- infinity
+- 100
+tier: stretch
+x: dP/dt = 0 when P = 1000, and P < 1000 gives dP/dt > 0, so P rises towards 1000.
 
 i: Separating variables :: Get all the y terms with dy and the x terms with dx, then integrate both sides (with one constant). Use initial conditions for a particular solution, and interpret it in context.
 d: flow dy/dx = 3y | ∫(1/y) dy = ∫3 dx | ln y = 3x + c | y = Ae³ˣ
@@ -249,6 +1580,160 @@ marks: 4
 model: Separate the variables: ∫(1/y) dy = ∫2x dx, so ln y = x² + c, giving y = Ae^(x²). When x = 0, y = 3, so A = 3: y = 3e^(x²).
 q: dy/dx = 6x², y = 1 when x = 0. Find y when x = 2.
 = 17
+q: dy/dx = 2y and y = 5 when x = 0. Find y when x = 1 (3 s.f.).
+= 36.9
+tol: 0.5%
+calc
+x: ln y = 2x + c, y = Ae^(2x), A = 5. y(1) = 5e² ≈ 36.9.
+mc: To solve dy/dx = x/y by separating variables, the correct step is…
+* ∫ y dy = ∫ x dx
+- ∫ dy/y = ∫ x dx
+- ∫ dy = ∫ x/y dx
+- ∫ y dy = ∫ dx/x
+tier: exam
+q: dy/dx = xy² and y = 1 when x = 0. Find y when x = 1 (fraction or decimal).
+= 2
+tier: exam
+x: ∫y⁻² dy = ∫x dx gives −1/y = x²/2 + c; at (0, 1), c = −1. So −1/y = x²/2 − 1; at x = 1, −1/y = −1/2, y = 2.
+mc: Which is the first step to solve dy/dx = x(y + 1)?
+* ∫ 1/(y + 1) dy = ∫ x dx
+- ∫ dy = ∫ x(y + 1) dx
+- ∫ (y + 1) dy = ∫ x dx
+- ∫ 1/y dy = ∫ x dx
+tier: exam
+
+i: General and particular solutions :: A general solution contains an arbitrary constant. A particular solution uses a given condition, such as y = 3 when x = 0, to find that constant. First order equations have one constant.
+d: vs General solution | y = Ae^(2x) | contains A, any value || Particular solution | y = 3e^(2x) | A found from y(0) = 3
+q: y = Ae^(2x) is the general solution of dy/dx = 2y. If y = 4 when x = 0, find y when x = ln 3.
+= 36
+tier: exam
+x: A = 4, y = 4e^(2 ln 3) = 4 × 9 = 36.
+mc: Which is a general solution of dy/dx = y/x for x > 0, y > 0?
+* y = Ax
+- y = Ae^x
+- y = x + A
+- y = A ln x
+tier: exam
+x: ∫dy/y = ∫dx/x gives ln y = ln x + c, so y = Ax.
+
+i: Exponential growth and decay :: dP/dt = kP has solution P = P₀e^(kt), where P₀ is the value at t = 0. k > 0 gives growth and k < 0 decay. The doubling time is (ln 2)/k.
+d: eq P = P₀e^(kt) | P₀ :: initial value | k :: growth rate constant | (ln 2)/k :: doubling time
+q: P = P₀e^(0.03t). Find the time for P to double (3 s.f.).
+= 23.1
+tol: 0.5%
+calc
+x: e^(0.03t) = 2 gives t = ln 2/0.03 ≈ 23.1.
+q: dP/dt = −0.2P, P = 80 when t = 0. Find P when t = 5 (3 s.f.).
+= 29.4
+tol: 0.5%
+calc
+tier: exam
+x: P = 80e^(−0.2t); P(5) = 80e⁻¹ ≈ 29.4.
+q: A population obeys dP/dt = kP. It rises from 100 to 150 in 2 years. Find k (3 s.f.).
+= 0.203
+tol: 0.5%
+calc
+tier: exam
+x: 150 = 100e^(2k), so k = ½ ln 1.5 ≈ 0.203.
+
+i: Newton's law of cooling :: If dθ/dt = −k(θ − θ₀), then θ − θ₀ = Ae^(−kt), so θ = θ₀ + Ae^(−kt). The temperature tends to the surrounding temperature θ₀ as t → ∞.
+d: graph 20 + 60*exp(-0.2*x) :: θ = 20 + 60e^(−0.2t) ; 20 :: room temperature @ 0 15 0 85 @ t @ θ
+q: θ = 20 + 60e^(−0.1t). Find θ after 10 minutes (3 s.f.).
+= 42.1
+tol: 0.5%
+calc
+x: 20 + 60e⁻¹ = 20 + 22.07 ≈ 42.1.
+q: A drink at 80 °C in a 20 °C room cools to 50 °C after 10 minutes. Find its temperature after 20 minutes (°C).
+= 35
+tier: exam
+x: θ − 20 = 60e^(−kt). At t = 10, 30 = 60e^(−10k), so e^(−10k) = ½. At 20 min, θ − 20 = 60 × ¼ = 15, θ = 35.
+mc: In θ = 20 + 60e^(−kt), what value does θ approach for large t?
+* 20
+- 0
+- 80
+- 60
+tier: exam
+
+i: Differential equations and kinematics :: Velocity v = dx/dt and acceleration a = dv/dt. If a depends on v, as in dv/dt = −kv, separate the variables. This gives v = v₀e^(−kt), and the distance travelled tends to v₀/k.
+d: flow dv/dt = −kv | ∫dv/v = −∫k dt | v = v₀e^(−kt) | x = (v₀/k)(1 − e^(−kt))
+q: dv/dt = −0.5v with v = 10 m s⁻¹ at t = 0. Find the total distance travelled as t → ∞ (m).
+= 20
+tier: exam
+x: v = 10e^(−0.5t), so x = ∫v dt → 10/0.5 = 20 m.
+q: dv/dt = −0.5v, v₀ = 10 m s⁻¹. Find v after 2 s (3 s.f.).
+= 3.68
+tol: 0.5%
+calc
+x: v = 10e⁻¹ ≈ 3.68.
+
+i: Interpreting and limiting a model :: State what the solution predicts in context, then comment on its limits: dP/dt = kP gives unbounded growth, so real populations will be limited by resources. A model may also give impossible values, such as negative quantities.
+d: vs Prediction | P = P₀e^(kt) | grows forever || Limitation | resources run out | model fails for large t
+w: A population model gives P = 200e^(0.05t). Give one limitation of this model for large t.
+marks: 1
++ Population grows without limit / reaches impossible values {without limit | unbounded | infinite | unlimited | too large | impossible}
+model: The model predicts unlimited exponential growth, which is unrealistic because food, space and resources limit real populations.
+w: A model predicts a cooling drink reaches exactly 20 °C only as t → ∞. Explain what this means in practice.
+marks: 2
++ The temperature approaches room temperature {approach* | tends to | gets close | towards}
++ It never reaches it exactly / the model only gives close values {never reach* | not exactly | never equals | asymptote}
+model: The temperature tends to the room temperature as t increases, getting ever closer but never reaching it exactly in the model, so in practice it is very close after a long time.
+tier: stretch
+mc: The solution of dP/dt = kP with P = 0 at t = 0 is P = 0 for all t. What does this show?
+* The model can't produce growth from nothing, so it is unsuitable if P starts at 0
+- k must be zero
+- The model works for any starting value
+- P grows linearly
+tier: stretch
+x: P = P₀e^(kt) with P₀ = 0 stays 0, so growth is proportional to the existing amount.
+
+i: Factorising before separating :: Take out a common factor so the variables separate: dy/dx = xy + x = x(y + 1), so ∫1/(y + 1) dy = ∫x dx, giving ln|y + 1| = x²/2 + c.
+d: flow dy/dx = xy + x | = x(y + 1) | ∫1/(y + 1) dy = ∫x dx | y = Ae^(x²/2) − 1
+q: dy/dx = xy + x with y = 2 when x = 0. Find y when x = 2 (3 s.f.).
+= 21.2
+tol: 0.5%
+calc
+tier: exam
+x: y + 1 = Ae^(x²/2), A = 3. y(2) = 3e² − 1 ≈ 21.2.
+mc: General solution of dy/dx = 2x(y − 3), y > 3, is…
+* y = 3 + Ae^(x²)
+- y = Ae^(x²) − 3
+- y = 3 + Ax²
+- y = 3e^(x²)
+tier: exam
+w: Show that y = 3 is a solution to dy/dx = 2x(y − 3) that is lost when dividing by (y − 3).
+marks: 2
++ y = 3 gives dy/dx = 0 {dy/dx = 0 | zero | constant}
++ and 2x(y − 3) = 0, so the equation is satisfied {satisfied | both sides | = 0 | equal}
+model: If y = 3 then dy/dx = 0 and 2x(y − 3) = 0, so both sides are 0. This constant solution is lost when we divide by (y − 3).
+tier: stretch
+
+i: Checking a solution of a differential equation :: To verify a solution, differentiate it and substitute both y and dy/dx into the equation. For y = Ae^(x²) and dy/dx = 2xy: dy/dx = 2xAe^(x²) = 2xy. Check any given condition too.
+d: flow y = Ae^(x²) | dy/dx = 2xAe^(x²) | = 2x × y | satisfies dy/dx = 2xy
+q: dN/dt = kN, and N doubles every 5 hours. Find k (3 s.f.).
+= 0.139
+tol: 0.5%
+calc
+x: 2 = e^(5k), so k = ln 2/5 ≈ 0.139.
+w: Show that y = 3e^(2x) is a solution of dy/dx = 2y.
+marks: 2
++ dy/dx = 6e^(2x) {6e^ | 6e | differentiate}
++ = 2 × 3e^(2x) = 2y {2y | 2 × y | equals 2y}
+model: dy/dx = 6e^(2x) = 2 × 3e^(2x) = 2y, so the equation is satisfied.
+tier: exam
+
+q: dy/dx = eˣ/y with y > 0 and y = 2 when x = 0. Find y when x = ln 3 (3 s.f.).
+= 2.83
+tol: 0.5%
+calc
+tier: stretch
+x: ∫y dy = ∫eˣ dx gives y²/2 = eˣ + c. At (0, 2): 2 = 1 + c, c = 1. So y² = 2eˣ + 2 = 8 at x = ln 3, and y = √8 ≈ 2.83.
+
+q: θ = 20 + 60e^(−0.1t). Find the time for θ to fall to 30 °C (minutes, 3 s.f.).
+= 17.9
+tol: 0.5%
+calc
+tier: exam
+x: 10 = 60e^(−0.1t), so e^(−0.1t) = 1/6 and t = 10 ln 6 ≈ 17.9.
 
 == Pure: Numerical methods
 >> Change of sign, failure cases, fixed-point iteration, cobweb and staircase diagrams, Newton-Raphson, convergence, trapezium rule, rectangles (Me1–e6, Mc34–c35)
@@ -259,6 +1744,43 @@ q: f(x) = x³ − 2x − 5. Evaluate f(2).
 = -1
 q: Evaluate f(3) for the same function.
 = 16
+q: f(x) = x³ − x − 4. Evaluate f(2).
+= 2
+x: f(1) = −4 and f(2) = 2, a change of sign, so a root lies between 1 and 2.
+mc: f(x) is continuous with f(1.2) = −0.3 and f(1.3) = 0.4. What can you conclude?
+* There is at least one root between 1.2 and 1.3
+- The root is exactly 1.25
+- There are no roots
+- There is exactly one root between 1.2 and 1.3
+tier: exam
+x: A sign change shows at least one root (an odd number of roots). It cannot show there is exactly one.
+
+i: Locating a root to a given accuracy :: To show a root is α to n decimal places, show f changes sign across α ± half a unit in the last place. For 2 d.p., test α − 0.005 and α + 0.005.
+d: flow Root ≈ 1.80 (2 d.p.) | Test 1.795 and 1.805 | f(1.795) < 0, f(1.805) > 0 | Root in (1.795, 1.805)
+q: f(x) = x³ − x − 4. Find f(1.795) (3 s.f.).
+= -0.0115
+tol: 1%
+calc
+tier: exam
+x: 1.795³ = 5.7835, so f = 5.7835 − 1.795 − 4 ≈ −0.0115 (negative). f(1.805) ≈ +0.0757, so the root lies in (1.795, 1.805), i.e. 1.80 to 2 d.p.
+mc: To show that a root is 2.35 to 2 d.p., you should show that f changes sign between…
+* 2.345 and 2.355
+- 2.30 and 2.40
+- 2.34 and 2.36
+- 2.35 and 2.36
+tier: exam
+
+i: Interval bisection :: Take the midpoint of an interval [a, b] with a sign change. Evaluate f there; the root lies in the half where the sign changes. Repeat. Each step halves the interval.
+d: flow [1, 2] f(1) < 0 f(2) > 0 | Midpoint 1.5 | f(1.5) < 0 | Root in [1.5, 2]
+q: f(x) = x³ − x − 4. Evaluate f(1.5).
+= -2.125
+x: 3.375 − 1.5 − 4 = −2.125, negative like f(1) = −4, so the root lies in [1.5, 2].
+mc: Starting with an interval of length 1, how long is the interval after 4 bisections?
+* 1/16
+- 1/8
+- 1/4
+- 1/2
+tier: exam
 
 i: When change of sign fails :: A sign change can mislead at a discontinuity: 1/x changes sign at 0 with no root. And two close roots, or a repeated root, give no sign change at all.
 d: graph 1/x :: y = 1/x: sign change, no root ; (x - 1.5)^2 :: repeated root, no sign change @ -3 3 -4 4 @ x @ y
@@ -267,6 +1789,30 @@ mc: Why might a change of sign NOT show a root of f(x) = 1/(x − 2) between 1 a
 - 1 and 3 are too far apart
 - The function is a polynomial
 - There are two roots
+mc: f(x) = (x − 1)(x − 2)(x − 3). f(0) < 0 and f(2.5) < 0, yet f has roots between. This shows…
+* two roots in an interval give no sign change
+- a sign change is needed for roots
+- the function is discontinuous
+- the roots are not real
+tier: exam
+x: f(2.5) = 1.5 × 0.5 × (−0.5) < 0 and f(0) = −6 < 0, but x = 1 and x = 2 are both roots.
+mc: f(x) = tan x has f(π/4) = 1 and f(3π/4) = −1. A sign change shows a root between them, but…
+* tan x has an asymptote at π/2, not a root
+- tan x is a polynomial
+- there are two roots
+- tan x is always positive
+tier: exam
+mc: Why does a change of sign method fail to find the root of f(x) = (x − 3)²?
+* f touches the x-axis, so f is ≥ 0 either side of the root
+- f is discontinuous
+- the root is not real
+- f has an asymptote
+tier: exam
+q: f(x) = x² − 4x + 4 (a repeated root). Evaluate f(1.9) × f(2.1).
+= 0.0001
+tier: stretch
+x: f(1.9) = 0.01 and f(2.1) = 0.01. The product is positive, so there is no sign change even though x = 2 is a root.
+tol: 1%
 
 i: Fixed-point iteration :: Rearrange f(x) = 0 into x = g(x) and iterate xₙ₊₁ = g(xₙ). A staircase diagram shows steady convergence; a cobweb diagram shows it oscillating in.
 img: cobweb.gif
@@ -274,6 +1820,57 @@ q: Use xₙ₊₁ = √(2xₙ + 3) with x₀ = 2 to find x₁ (3 s.f.).
 = 2.65
 tol: 0.5%
 calc
+q: Rearrange x³ − x − 4 = 0 as x = ∛(x + 4) and use xₙ₊₁ = ∛(xₙ + 4) with x₀ = 2. Find x₂ (3 s.f.).
+= 1.80
+tol: 0.5%
+calc
+x: x₁ = ∛6 = 1.8171, x₂ = ∛5.8171 = 1.7985 ≈ 1.80.
+mc: A fixed point x = g(x) of an iteration is found where…
+* the curve y = g(x) meets the line y = x
+- g(x) = 0
+- g′(x) = 1 everywhere
+- the curve crosses the y-axis
+tier: core
+mc: Which rearrangement of x³ − x − 4 = 0 is valid?
+* x = x³ − 4
+- x = ∛x + 4
+- x = (x + 4)³
+- x = x³ + 4
+tier: exam
+x: x³ − x − 4 = 0 gives x = x³ − 4 (move −x across). Also x = ∛(x + 4).
+q: Using ANS on a calculator: type 2 =, then ∛(ANS + 4) =, pressing = repeatedly. After 5 presses (x₅ from x₀ = 2) what is x₅ to 4 d.p.?
+= 1.7963
+tol: 0.01%
+calc
+tier: exam
+x: The iterates are 1.8171, 1.7985, 1.7965, 1.7963, 1.7963.
+
+i: Staircase and cobweb diagrams :: Draw y = g(x) and y = x, then go vertically to the curve and horizontally to the line. If g′ > 0 near the root it is a staircase; if g′ < 0, a cobweb. |g′| < 1 converges.
+d: grid g′ near root ; Diagram ; Result | 0 < g′ < 1 ; staircase ; converges | −1 < g′ < 0 ; cobweb ; converges | g′ > 1 ; staircase ; diverges | g′ < −1 ; cobweb ; diverges
+mc: Near the root, g′(x) = −0.6. The iteration…
+* converges, with the iterates alternating either side of the root
+- converges from one side only
+- diverges as a cobweb
+- diverges as a staircase
+mc: Near the root, g′(x) = 1.4. The iteration…
+* diverges as a staircase, moving away on one side
+- converges as a cobweb
+- converges as a staircase
+- diverges as a cobweb
+tier: exam
+mc: A cobweb diagram is produced when…
+* g′ is negative near the root, so the iterates alternate sides
+- g′ is positive near the root
+- g(x) is a straight line with gradient 1
+- g′ = 0
+tier: exam
+
+q: Use xₙ₊₁ = cos xₙ with x₀ = 1 (radians). Find x₂ (3 s.f.).
+= 0.858
+tol: 0.5%
+calc
+tier: exam
+x: x₁ = cos 1 = 0.5403, x₂ = cos 0.5403 = 0.8576. Since g′ = −sin x < 0 here, the iterates alternate: a cobweb.
 
 i: When iteration converges :: Iteration converges if the gradient of g near the root is between −1 and 1. Otherwise it may diverge, and a different rearrangement is needed.
 d: vs Converges | g′ between −1 and 1 near the root || Diverges | g′ steeper than that | try another rearrangement
@@ -282,12 +1879,107 @@ mc: A fixed-point iteration xₙ₊₁ = g(xₙ) converges to a root if near the
 - g′(x) > 1
 - g(x) = 0
 - g′(x) = 0 exactly
+q: For g(x) = ∛(x + 4), the root is α ≈ 1.796 and g′(x) = (x + 4)^(−2/3)/3. Find g′(α) (2 s.f.).
+= 0.10
+tol: 5%
+calc
+tier: exam
+x: g′(1.796) = 1/(3 × 5.796^(2/3)) = 1/(3 × 3.226) ≈ 0.103, which is less than 1, so it converges (quickly).
+q: For g(x) = x³ − 4 near the root α ≈ 1.796, find g′(α) = 3x² (3 s.f.).
+= 9.68
+tol: 0.5%
+calc
+tier: exam
+x: 3 × 1.796² = 9.68, much greater than 1: the iteration x = x³ − 4 diverges.
+mc: Starting at x₀ = 2, xₙ₊₁ = xₙ³ − 4 gives x₁ = 4, x₂ = 60, … This is because…
+* |g′| > 1 near the root, so the iteration diverges
+- the root does not exist
+- x₀ was too small
+- g is not continuous
+tier: exam
+
+i: Speed of convergence :: For fixed-point iteration, the error is multiplied by about g′(α) each step, so convergence is linear: the smaller |g′(α)|, the faster. Newton–Raphson is faster (typically doubling the number of correct digits each step).
+d: vs Fixed-point | error × g′(α) each step | linear || Newton–Raphson | error roughly squared | digits double
+mc: Fixed-point iteration A has g′(α) = 0.1 and B has g′(α) = 0.8. Near the root…
+* A converges faster
+- B converges faster
+- both converge at the same rate
+- A diverges
+tier: exam
+mc: An iteration has g′(α) = −0.5 and error 0.04. After one step the error is about…
+* 0.02, on the opposite side of the root
+- 0.02, on the same side
+- 0.08
+- 0.2
+tier: stretch
+
+i: Limit of an iteration :: If xₙ₊₁ = g(xₙ) converges to L, then L = g(L), since both xₙ₊₁ and xₙ tend to L. Solve this equation to find the limit of the sequence.
+d: eq L = g(L) | xₙ₊₁ → L :: and xₙ → L | solve :: for the limit
+q: xₙ₊₁ = ½xₙ + 3 converges. Find its limit.
+= 6
+x: L = ½L + 3 gives L = 6.
+q: xₙ₊₁ = √(3xₙ + 4), x₀ = 1, converges. Find its limit.
+= 4
+tier: exam
+x: L² = 3L + 4, so (L − 4)(L + 1) = 0. L = −1 is impossible since all terms are positive, so L = 4.
 
 i: The Newton–Raphson method :: xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ). Each step follows the tangent at xₙ down to where it crosses the x-axis. It usually converges very fast.
 img: newton_raphson.gif
 q: Use Newton–Raphson on f(x) = x² − 5 with x₀ = 2 to find x₁.
 = 2.25
 calc
+q: Use Newton–Raphson on f(x) = x³ − x − 4 with x₀ = 2. Find x₁ (3 s.f.).
+= 1.82
+tol: 0.5%
+calc
+x: f(2) = 2, f′(2) = 3(4) − 1 = 11. x₁ = 2 − 2/11 = 1.818.
+q: Using the same function, x₂ (4 s.f.) is…
+= 1.797
+tol: 0.1%
+calc
+tier: exam
+x: x₁ = 1.81818, f ≈ 0.192, f′ ≈ 8.917, x₂ = 1.81818 − 0.0216 = 1.7966.
+mc: The Newton–Raphson formula for f(x) = x² − 7 is…
+* xₙ₊₁ = xₙ − (xₙ² − 7)/(2xₙ)
+- xₙ₊₁ = xₙ − (2xₙ)/(xₙ² − 7)
+- xₙ₊₁ = xₙ + (xₙ² − 7)/(2xₙ)
+- xₙ₊₁ = (xₙ² − 7)/(2xₙ)
+tier: exam
+
+i: Newton–Raphson from the tangent :: The tangent at (xₙ, f(xₙ)) is y − f(xₙ) = f′(xₙ)(x − xₙ). It meets the x-axis (y = 0) at x = xₙ − f(xₙ)/f′(xₙ), which is the next approximation xₙ₊₁.
+d: flow Tangent at xₙ | y − f(xₙ) = f′(xₙ)(x − xₙ) | Put y = 0 | xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)
+q: Newton–Raphson for f(x) = x² − 10 with x₀ = 3 gives x₁ = (x₀ + 10/x₀)/2. Find x₁ (3 s.f.).
+= 3.17
+tol: 0.5%
+tier: exam
+x: x₁ = 3 − (9 − 10)/6 = 3 + 1/6 = 3.167.
+mc: The Newton–Raphson iteration for f(x) = x² − N simplifies to…
+* xₙ₊₁ = ½(xₙ + N/xₙ)
+- xₙ₊₁ = ½(xₙ − N/xₙ)
+- xₙ₊₁ = xₙ − 2xₙ/(xₙ² − N)
+- xₙ₊₁ = N/xₙ
+tier: stretch
+x: xₙ − (xₙ² − N)/(2xₙ) = (2xₙ² − xₙ² + N)/(2xₙ) = ½(xₙ + N/xₙ). It is the method for square roots.
+
+q: Use Newton–Raphson on f(x) = eˣ − 3 with x₀ = 1. Find x₁ (4 s.f.).
+= 1.104
+tol: 0.1%
+calc
+tier: exam
+x: x₁ = 1 − (e − 3)/e = 1 + 0.2817/2.718 = 1.1036.
+q: Use Newton–Raphson on f(x) = cos x − x with x₀ = 1 (radians). Find x₁ (3 s.f.).
+= 0.750
+tol: 0.5%
+calc
+tier: exam
+x: f(1) = −0.4597, f′(1) = −sin 1 − 1 = −1.8415. x₁ = 1 − (−0.4597)/(−1.8415) = 1 − 0.2496 = 0.7504.
+mc: Newton–Raphson converges quadratically near a simple root. If the error is 0.01, the next error is roughly…
+* of order 10⁻⁴
+- 0.005
+- 0.001
+- 0.01
+tier: stretch
+x: The error is roughly squared each step: 0.01² = 10⁻⁴ (times a constant depending on f).
 
 i: When Newton–Raphson fails :: It can fail if f′(xₙ) is zero or nearly zero, so the tangent is almost flat, or if the starting value is far from the root.
 d: graph x^2 - 1 :: curve ; -1 :: flat tangent at x = 0: never meets the axis @ -2 2 -1.5 3 @ x @ y
@@ -296,6 +1988,45 @@ w: Explain why the Newton–Raphson method fails if x₀ is at a stationary poin
 + So the formula divides by zero / the tangent is horizontal and never meets the x-axis {divide by zero | division by zero | horizontal | parallel | never meet* | undefined}
 marks: 2
 model: At a stationary point f′(x₀) = 0, so the formula would divide by zero — the tangent is horizontal and never crosses the x-axis.
+q: f(x) = x³ − 2x + 2 and x₀ = 0. Find x₂ using Newton–Raphson.
+= 0
+tier: stretch
+x: f(0) = 2, f′(0) = −2, x₁ = 0 − 2/(−2) = 1. f(1) = 1, f′(1) = 1, x₂ = 1 − 1 = 0. The iteration cycles 0, 1, 0, 1 and never reaches the root.
+mc: Which is a reason Newton–Raphson might fail or converge to the wrong root?
+* the starting value is near a stationary point, so the next value is far away
+- f(x) is a polynomial
+- the root is positive
+- f(x) has been written in the form x = g(x)
+tier: exam
+mc: Newton–Raphson with f(x) = x² − 1 and x₀ = 0.1 gives x₁ far from the roots, because…
+* f′(0.1) = 0.2 is small, so the tangent is nearly flat
+- f(0.1) is zero
+- the function has no roots
+- the formula needs x₀ > 1
+tier: exam
+x: x₁ = 0.1 − (0.01 − 1)/0.2 = 5.05, which is far from both roots ±1.
+q: Use Newton–Raphson on f(x) = x² − 1 from x₀ = 0.1. Find x₁ (3 s.f.).
+= 5.05
+tol: 0.5%
+tier: exam
+
+i: Numerical methods in context :: In context, give answers to the accuracy asked, with units, and check a root is sensible. Convergence can be checked by evaluating f at values either side of the answer.
+d: list Rearrange or choose method | Iterate to required accuracy | Confirm with a sign change | State with units and context
+w: An equation modelling a population gives a root of 12.37 years. How would you confirm the root to 1 d.p. is correct?
+marks: 2
++ Evaluate f at 12.35 and 12.45 {12.35 | 12.45 | either side | both sides}
++ Show a change of sign {change of sign | sign change | opposite sign*}
+model: Evaluate f(12.35) and f(12.45); a change of sign shows that the root lies between them, so it is 12.4 to 1 d.p.
+tier: exam
+
+i: Sketching Newton–Raphson :: On a graph, go from xₙ vertically to the curve, draw the tangent there, and where it meets the x-axis is xₙ₊₁. Repeat. It converges quickly when the curve is steep and not too curved near the root.
+d: flow Start at xₙ on the axis | Go vertically to the curve | Draw the tangent | Meets the axis at xₙ₊₁
+mc: On a Newton–Raphson diagram, the point xₙ₊₁ is…
+* where the tangent at (xₙ, f(xₙ)) meets the x-axis
+- where the curve meets the x-axis
+- the midpoint of xₙ and the root
+- where the normal meets the x-axis
+tier: core
 
 i: The trapezium rule :: ∫ from a to b of y dx ≈ (h/2)[y₀ + 2(y₁ + … + yₙ₋₁) + yₙ], with strip width h = (b − a)/n. More strips give a better approximation.
 img: trapezium.gif
@@ -306,6 +2037,37 @@ w: Explain how to improve the accuracy of a trapezium rule estimate.
 + Use more strips / a smaller strip width {more strips | more trapezi* | smaller | narrower | increase the number}
 marks: 1
 model: Use more strips (a smaller strip width h), so the trapeziums follow the curve more closely.
+q: Use the trapezium rule with 4 strips to estimate ∫ from 0 to 2 of x² dx.
+= 2.75
+x: h = 0.5. y values: 0, 0.25, 1, 2.25, 4. ½ × 0.5 × [0 + 2(0.25 + 1 + 2.25) + 4] = 0.25 × 11 = 2.75.
+q: Use the trapezium rule with 4 strips to estimate ∫ from 0 to 1 of eˣ dx (4 s.f.).
+= 1.727
+tol: 0.1%
+calc
+tier: exam
+x: h = 0.25. ordinates 1, 1.2840, 1.6487, 2.1170, 2.7183. (0.25/2)[1 + 2.7183 + 2(1.2840 + 1.6487 + 2.1170)] = 1.7272.
+q: Measurements of y at x = 0, 1, 2, 3, 4 are 4.1, 3.6, 3.0, 2.2, 1.0. Use the trapezium rule to estimate the area.
+= 11.35
+tier: exam
+x: h = 1: ½ × [4.1 + 1.0 + 2(3.6 + 3.0 + 2.2)] = ½ × 22.7 = 11.35.
+mc: The trapezium rule with 4 strips uses how many y-values (ordinates)?
+* 5
+- 4
+- 3
+- 6
+tier: core
+
+i: Why the trapezium rule works :: Each strip is approximated by a trapezium of width h with parallel sides yᵣ and yᵣ₊₁. Its area is ½h(yᵣ + yᵣ₊₁). Adding the strips counts each inner ordinate twice.
+d: eq ½h(y₀ + y₁) + ½h(y₁ + y₂) + … | h :: strip width | y₀ … yₙ :: ordinates | inner y values :: counted twice
+q: A strip has width 0.5 and parallel sides 3 and 5. Find its trapezium area.
+= 2
+x: ½ × 0.5 × (3 + 5) = 2.
+mc: In the trapezium rule, the first and last ordinates are multiplied by…
+* 1, with the inner ordinates multiplied by 2
+- 2, with the inner ordinates multiplied by 1
+- 1, with the inner ordinates multiplied by 4
+- ½ and the inner ordinates by 1
+tier: exam
 
 i: Over- and underestimates :: The trapezium rule overestimates if the curve is concave upwards (convex) and underestimates if it's concave downwards. Rectangle sums give lower and upper bounds for increasing or decreasing functions.
 d: vs Concave upwards | trapezia above the curve | overestimate || Concave downwards | trapezia below the curve | underestimate
@@ -314,12 +2076,154 @@ mc: The trapezium rule gives an over-estimate when the curve is…
 - Concave downwards
 - A straight line
 - Decreasing
+q: Use the trapezium rule with 4 strips for ∫ from 1 to 3 of 1/x dx (4 s.f.). Is it above or below ln 3 = 1.0986?
+= 1.117
+tol: 0.2%
+calc
+tier: exam
+x: h = 0.5: ordinates 1, 0.6667, 0.5, 0.4, 0.3333. ¼[1 + 0.3333 + 2(1.5667)] = 1.1167. This is above ln 3, an over-estimate, as 1/x is convex (concave upwards).
+mc: The trapezium rule underestimates ∫ ln x dx on [1, 5] because ln x is…
+* concave downwards, so the chords lie below the curve
+- concave upwards
+- increasing
+- decreasing
+tier: exam
+mc: A curve has y″ > 0 on part of an interval and y″ < 0 on another part. The trapezium rule…
+* may over- or under-estimate, so no conclusion can be made
+- always overestimates
+- always underestimates
+- is exact
+tier: stretch
+mc: For a decreasing, convex curve, the trapezium rule gives…
+* an overestimate
+- an underestimate
+- the exact area
+- a lower bound
+tier: exam
+
+i: Rectangles for upper and lower bounds :: For an increasing function, rectangles whose tops touch the curve at the left end give a lower bound, and those at the right end an upper bound. For a decreasing function these swap.
+d: vs Increasing f | left-end heights | lower bound || Decreasing f | left-end heights | upper bound
+q: Use 4 left-end rectangles on y = x² between x = 0 and 2 to find a lower bound for the area.
+= 1.75
+x: h = 0.5: 0.5 × (0 + 0.25 + 1 + 2.25) = 1.75.
+q: Use 4 right-end rectangles on y = x² between 0 and 2 to find an upper bound.
+= 3.75
+x: 0.5 × (0.25 + 1 + 2.25 + 4) = 3.75. The true area 8/3 lies between 1.75 and 3.75.
+q: y = 1/x on [1, 3], 4 strips. Find an upper bound using left-end rectangles (3 s.f.).
+= 1.28
+tol: 0.5%
+tier: exam
+x: 1/x is decreasing, so the left ends give the higher bound: 0.5 × (1 + 0.667 + 0.5 + 0.4) = 1.283.
+mc: Which is true for Σ from r = 2 to n of 1/r compared with ln n?
+* It is less than ln n, from right-end rectangles under y = 1/x
+- It is greater than ln n
+- It equals ln n
+- It cannot be compared
+tier: stretch
+x: Unit-width rectangles with heights 1/2, …, 1/n lie under y = 1/x on [1, n], so their total is less than ∫ from 1 to n of dx/x = ln n.
+
+i: Error in the trapezium rule :: For a smooth curve the error is roughly proportional to h², so halving the strip width cuts the error by about a factor of 4. The sign of the error depends on convexity.
+d: vs 4 strips | error E || 8 strips | error ≈ E/4
+q: A trapezium estimate with 4 strips has error 0.08. Roughly what is the error with 8 strips?
+= 0.02
+tier: stretch
+mc: Doubling the number of strips in the trapezium rule typically…
+* reduces the error by about a factor of 4
+- halves the error
+- doubles the accuracy of every y-value
+- leaves the error unchanged
+tier: stretch
 
 == Pure: Vectors
 >> Vector language, adding and scaling, magnitude and direction, position vectors, distances, problems including forces, 3D vectors (Mv1–v7)
 
 i: Vectors :: A vector has magnitude and direction, written as a column or as ai + bj (+ ck in 3D). Add and subtract component by component; multiplying by a negative scalar reverses the direction.
 d: flow (2i + j) + (i + 3j) | 3i + 4j
+mc: Which of these is a scalar?
+* the speed of a car
+- the velocity of a car
+- the displacement of a car
+- the force on a car
+q: 2(3i − j) − (i + 4j) = 5i − 6j. Find the magnitude of the result (3 s.f.).
+= 7.81
+tol: 0.5%
+calc
+tier: exam
+x: |5i − 6j| = √(25 + 36) = √61 ≈ 7.81.
+
+i: Vector language and notation :: A scalar has magnitude only; a vector has magnitude and direction. Printed vectors are bold (a), handwritten ones underlined. The modulus is |a|. Equal vectors have the same magnitude and direction.
+d: grid Term ; Meaning | scalar ; magnitude only | vector ; magnitude and direction | ∣a∣ ; modulus (magnitude) | equal vectors ; same components
+mc: Two vectors are equal when they have…
+* the same magnitude and direction
+- the same magnitude only
+- the same starting point
+- the same direction only
+q: (a + 2)i + (b − 1)j = 5i + 3j. Find a + b.
+= 7
+tier: exam
+x: Equal vectors have equal components: a + 2 = 5 gives a = 3, and b − 1 = 3 gives b = 4.
+
+i: Unit vectors :: A unit vector has magnitude 1. i, j, k are the unit vectors along the x, y, z axes. The unit vector in the direction of a is a/|a|.
+d: eq â = a / ∣a∣ | a :: any non-zero vector | ∣a∣ :: its magnitude | â :: unit vector, magnitude 1
+q: Find the i-component of the unit vector in the direction of 3i + 4j.
+= 0.6
+q: Find the j-component of the unit vector in the direction of 2i + 3j + 6k (3 s.f.).
+= 0.429
+tol: 0.5%
+tier: exam
+x: |a| = 7, so the unit vector is (2i + 3j + 6k)/7 and the j-component is 3/7 ≈ 0.429.
+mc: The unit vector in the direction of −3i + 4j is…
+* (−3i + 4j)/5
+- (−3i + 4j)/√7
+- (−3i + 4j)/7
+- −3i/5 + 4j
+tier: exam
+x: |−3i + 4j| = √(9 + 16) = 5. A common error is to add components: −3 + 4 = 1, or square-root the sum.
+
+i: Adding vectors geometrically :: Vectors add head to tail (triangle law): AB + BC = AC. Also BA = −AB, and AB + BA = 0. The resultant is the single vector with the same effect as the sum.
+d: flow A to B :: AB | B to C :: BC | A to C :: AC = AB + BC | BA = −AB
+mc: In triangle ABC, AB + BC =…
+* AC
+- CA
+- BA + CB
+- AB − BC
+mc: ABCD is a parallelogram with AB = a and AD = b. The vector AC is…
+* a + b
+- a − b
+- b − a
+- 2a + b
+tier: exam
+x: AC = AB + BC and BC = AD = b, so AC = a + b.
+mc: ABCD is a parallelogram with AB = a and AD = b. The vector BD is…
+* b − a
+- a − b
+- a + b
+- −a − b
+tier: exam
+x: BD = BA + AD = −a + b.
+
+i: Expressing vectors as combinations :: Any 2D vector can be written as λp + μq for two non-parallel vectors p and q. To find λ and μ, equate the i- and j-components to give simultaneous equations.
+d: flow 7i + 11j = λ(2i + j) + μ(i + 3j) | 2λ + μ = 7 | λ + 3μ = 11 | λ = 2, μ = 3
+q: 7i + 11j = λ(2i + j) + μ(i + 3j). Find λ.
+= 2
+tier: exam
+x: 2λ + μ = 7 and λ + 3μ = 11. Then 5μ = 15, so μ = 3 and λ = 2.
+mc: Which pair of vectors cannot be used to express every 2D vector?
+* 2i + 4j and i + 2j
+- 2i and 3j
+- i + j and i − j
+- 3i + j and i + 2j
+tier: stretch
+x: 2i + 4j = 2(i + 2j) are parallel, so they only reach vectors in one direction.
+
+i: Subtracting vectors :: a − b is a + (−b). Geometrically, if a and b are position vectors, a − b is the vector from the point B to the point A. So AB = b − a goes from A to B.
+d: flow AB = AO + OB | = −a + b | = b − a | from A to B
+mc: If OA = a and OB = b, the vector BA is…
+* a − b
+- b − a
+- a + b
+- −a − b
+x: BA = BO + OA = −b + a.
 
 i: Magnitude and direction :: The magnitude of ai + bj + ck is √(a² + b² + c²). In 2D, the angle with the x-axis has tan θ = b/a.
 d: eq ∣ai + bj + ck∣ = √(a² + b² + c²) | a, b, c :: the components | θ :: in 2D, tan θ = b/a
@@ -331,6 +2235,53 @@ q: Find the angle 3i + 4j makes with the positive x-axis, in degrees (3 s.f.).
 = 53.1
 tol: 0.5%
 calc
+q: Find the angle that −3i + 3j makes with the positive x-axis, in degrees (0° to 360°).
+= 135
+tier: exam
+x: tan⁻¹(3/−3) = −45° gives the wrong quadrant. The vector points up-left, so the angle is 180° − 45° = 135°.
+mc: Which is the direction of −2i − 2j measured anticlockwise from the positive x-axis?
+* 225°
+- 45°
+- 135°
+- 315°
+tier: exam
+x: It points down-left (third quadrant): 180° + 45° = 225°.
+q: A vector has magnitude 8 and makes 30° with the positive x-axis. Find its i-component (3 s.f.).
+= 6.93
+tol: 0.5%
+calc
+tier: exam
+x: 8 cos 30° = 4√3 ≈ 6.93.
+
+i: Magnitude-direction form :: Magnitude r at angle θ anticlockwise from the positive x-axis has components r cos θ i + r sin θ j. Conversely r = √(a² + b²) and tan θ = b/a, with θ in the correct quadrant.
+d: eq r(cos θ i + sin θ j) | r :: magnitude | θ :: angle from the positive x-axis | tan θ :: b/a, check the quadrant
+q: Write a vector of magnitude 10 at 60° as ai + bj. Find b (3 s.f.).
+= 8.66
+tol: 0.5%
+calc
+x: b = 10 sin 60° = 5√3 ≈ 8.66.
+mc: A vector 4i − 4j makes what angle with the positive x-axis, measured anticlockwise?
+* 315° (or −45°)
+- 45°
+- 135°
+- 225°
+tier: exam
+
+i: Vectors in three dimensions :: In 3D, a = a₁i + a₂j + a₃k, with |a| = √(a₁² + a₂² + a₃²). Addition, subtraction and scalar multiplication work component by component, and parallel vectors are scalar multiples as in 2D.
+d: eq a = xi + yj + zk | ∣a∣ :: √(x² + y² + z²) | i, j, k :: unit vectors on the x, y, z axes | 3D :: add component by component
+q: Find the magnitude of i + 2j − 2k.
+= 3
+mc: Which vector is parallel to 2i − j + 4k?
+* −6i + 3j − 12k
+- 4i − 2j + 4k
+- 2i + j − 4k
+- 2i − j + 8k
+tier: exam
+x: −6i + 3j − 12k = −3(2i − j + 4k).
+q: The magnitude of 2i + pj − 6k is 7, p > 0. Find p.
+= 3
+tier: exam
+x: 4 + p² + 36 = 49, so p² = 9 and p = 3.
 
 i: Position vectors :: The position vector OA gives a point's position from the origin. AB = OB − OA, and the distance AB is the magnitude of OB − OA.
 d: eq AB = OB − OA | OA :: position vector of A | OB :: position vector of B
@@ -339,6 +2290,49 @@ mc: A has position vector 2i + j and B has position vector 5i + 5j. What is AB?
 - 7i + 6j
 - −3i − 4j
 - 3i + 6j
+q: Find the distance between (1, 2, 3) and (4, 6, 15).
+= 13
+x: AB = (3, 4, 12), |AB| = √(9 + 16 + 144) = 13.
+q: P has position vector 3i − j + 2k and Q has position vector i + 3j − 2k. Find the distance PQ (3 s.f.).
+= 6
+tol: 1%
+tier: exam
+x: PQ = Q − P = −2i + 4j − 4k, |PQ| = √(4 + 16 + 16) = 6.
+mc: AB = 3i + 4j and A has position vector i + j. The position vector of B is…
+* 4i + 5j
+- 2i + 3j
+- 3i + 4j
+- −2i − 3j
+tier: exam
+x: OB = OA + AB = (i + j) + (3i + 4j) = 4i + 5j.
+
+i: Position vector of a midpoint :: If A and B have position vectors a and b, the midpoint of AB has position vector ½(a + b). P dividing AB in ratio m : n has position vector (na + mb)/(m + n).
+d: eq OM = ½(a + b) | a, b :: position vectors of A, B | M :: midpoint of AB | ratio m : n :: p = (na + mb)/(m + n)
+q: A(2, −1, 4) and B(6, 3, 0). Find the z-coordinate of the midpoint of AB.
+= 2
+q: A(1, 2) and B(9, 10). P lies on AB with AP : PB = 1 : 3. Find the x-coordinate of P.
+= 3
+tier: exam
+x: AP = ¼AB = ¼(8i + 8j) = 2i + 2j, so OP = (1 + 2)i + (2 + 2)j: P is (3, 4).
+mc: P divides AB with AP : PB = 2 : 1. Then OP is…
+* (a + 2b)/3
+- (2a + b)/3
+- (a + b)/3
+- (2a − b)
+tier: exam
+x: P is closer to B, so b has the larger weight: OP = (1a + 2b)/3.
+
+i: Displacement and position vectors :: A position vector is relative to the origin O. A displacement vector, like AB, is between two points and does not depend on the origin. The distance between A and B is |AB| = √(Δx² + Δy² + Δz²).
+d: vs Position vector OA | measured from O | depends on origin || Displacement AB | from A to B | OB − OA
+q: A(1, 3) and B(7, 11). Find the distance AB.
+= 10
+x: AB = (6, 8), so |AB| = √(36 + 64) = 10.
+mc: A displacement vector between two points…
+* is the same wherever the origin is placed
+- depends on the origin
+- always starts at the origin
+- always has magnitude 1
+tier: exam
 
 i: Parallel vectors and collinear points :: Vectors are parallel if one is a multiple of the other, e.g. 6i − 3j = 3(2i − j). If AB and BC are parallel and share point B, then A, B and C are collinear.
 d: flow AB = 2i − j | BC = 6i − 3j = 3(2i − j) | Parallel, common point B | A, B, C collinear
@@ -348,3 +2342,124 @@ marks: 3
 + BC = 4i + 6j = 2 × AB (or AC = 6i + 9j = 3 × AB) {4i + 6j | 4i+6j | 6i + 9j | 6i+9j | multiple}
 + They are parallel with a common point B, so A, B, C are collinear {parallel | common point | shared point | collinear}
 model: AB = 2i + 3j and BC = 4i + 6j = 2AB, so AB and BC are parallel. Since they share the point B, A, B and C lie on a straight line.
+q: Find k so that 2i + 3j is parallel to 4i + kj.
+= 6
+x: 4i + kj = 2(2i + 3j) needs k = 6.
+q: A(1, 2, 3), B(3, 5, 7), C(5, p, 11) are collinear. Find p.
+= 8
+tier: exam
+x: AB = (2, 3, 4) and BC = (2, p − 5, 4) must be parallel. They have equal i and k parts, so BC = AB and p − 5 = 3.
+mc: AB = 2a + 3b and AC = 6a + 9b. This shows that…
+* A, B and C are collinear
+- AB and AC are perpendicular
+- AB = AC
+- B is the midpoint of AC
+tier: exam
+x: AC = 3AB, so the vectors are parallel and share A.
+mc: AB = a + 2b and BC = 2a + 3b, where a and b are not parallel. A, B, C are…
+* not collinear, since the vectors aren't multiples
+- collinear
+- collinear with B the midpoint
+- the vertices of a right angle
+tier: stretch
+x: 2a + 3b = λ(a + 2b) needs λ = 2 from a and λ = 3/2 from b, so no single λ works.
+
+i: Geometric proofs with vectors :: To prove a geometric result: define position vectors or two edge vectors, express the other vectors in terms of them, and show relationships like parallel (multiples), equal length or a midpoint with the same position vector.
+d: flow Choose a = OA, c = OC | Express B, midpoints, diagonals | Compare vectors | Conclude in words
+w: OABC is a parallelogram with OA = a and OC = c. Show that its diagonals OB and AC bisect each other.
+marks: 4
++ OB = a + c {a + c | OB = a + c}
++ Midpoint of OB is ½(a + c) {½(a + c) | half | midpoint of OB}
++ AC = c − a, so midpoint of AC is a + ½(c − a) = ½(a + c) {AC = c − a | c − a | ½(a + c)}
++ Same midpoint, so the diagonals bisect each other {same point | same midpoint | bisect}
+model: OB = a + c, so its midpoint is ½(a + c). AC = c − a, so the midpoint of AC is a + ½(c − a) = ½(a + c). Both diagonals share the same midpoint, so they bisect each other.
+tier: stretch
+w: In triangle OAB, M and N are the midpoints of OA and OB. Show that MN is parallel to AB, and half its length.
+marks: 3
++ OM = ½a and ON = ½b {½a | ½b | half}
++ MN = ½b − ½a = ½(b − a) = ½AB {½(b − a) | ½AB | half}
++ A multiple of AB so parallel, and half the length {parallel | multiple | scalar}
+model: OM = ½a and ON = ½b, so MN = ON − OM = ½(b − a). Since AB = b − a, MN = ½AB, so MN is parallel to AB and half its length.
+tier: stretch
+mc: To prove ABCD is a parallelogram using vectors, it is enough to show…
+* AB = DC (equal vectors)
+- |AB| = |DC| only
+- AB is parallel to DC only
+- AC = BD
+tier: exam
+
+i: Vectors and forces :: Forces are vectors; the resultant is their vector sum. A body is in equilibrium when the resultant is zero. Newton's second law F = ma gives acceleration in the direction of the resultant.
+d: eq F = ma | F :: resultant force, N | m :: mass, kg | a :: acceleration, m s⁻²
+q: Forces (3i + 2j) N and (−i + 4j) N act on a particle. Find the magnitude of their resultant (3 s.f.).
+= 6.32
+tol: 0.5%
+calc
+x: Resultant = 2i + 6j N, magnitude √40 ≈ 6.32 N.
+q: Forces (2i + 3j) N and (−5i + j) N act on a particle in equilibrium with a third force F. Find |F| (N).
+= 5
+tier: exam
+x: Resultant must be zero: F = −(2i + 3j + (−5i + j)) = 3i − 4j, magnitude 5.
+q: A resultant force of (6i + 8j) N acts on a 2 kg mass. Find its acceleration magnitude (m s⁻²).
+= 5
+tier: exam
+x: a = F/m = 3i + 4j, magnitude 5.
+
+i: Position and velocity vectors :: If a particle has constant velocity v and initial position r₀, then r = r₀ + vt. Speed is the magnitude |v|, and the distance moved in time t is |v|t.
+d: eq r = r₀ + vt | r₀ :: initial position | v :: velocity | ∣v∣ :: speed
+q: A particle starts at 2i + j and has constant velocity 3i − 2j (metres, seconds). Find its distance from the origin after 2 s (3 s.f.).
+= 8.54
+tol: 0.5%
+calc
+tier: exam
+x: r = (2 + 6)i + (1 − 4)j = 8i − 3j, |r| = √73 ≈ 8.54.
+q: A boat has velocity 3i + 4j m s⁻¹. Find its speed (m s⁻¹).
+= 5
+
+i: Triangle inequality :: For any vectors, |a + b| ≤ |a| + |b|, with equality only if a and b are parallel in the same direction. So the resultant of two forces has magnitude at most the sum of their magnitudes.
+d: vs ∣a + b∣ ≤ ∣a∣ + |b| | the sum can be shorter || Equality | a, b parallel | same direction
+mc: Two forces with magnitudes 3 N and 4 N act on a particle. The magnitude of the resultant could be…
+* any value from 1 N to 7 N
+- exactly 7 N only
+- exactly 5 N only
+- any value from 0 N to 7 N
+tier: stretch
+x: Between |4 − 3| = 1 (opposite) and 4 + 3 = 7 (same direction). It is 5 only if they are perpendicular.
+
+i: Using magnitudes to classify shapes :: To show a triangle is isosceles, show two edge vectors have equal magnitude. For a right angle, show the Pythagorean relation on the three magnitudes. Use magnitudes of AB, AC and BC.
+d: flow A(0, 0, 0) B(2, 1, 2) C(1, 2, 2) | AB = 3 and AC = 3 | Two equal sides | Isosceles
+q: A(0, 0, 0), B(2, 1, 2), C(1, 2, 2). Find |BC| (3 s.f.).
+= 1.41
+tol: 0.5%
+calc
+x: BC = (−1, 1, 0), |BC| = √2 ≈ 1.41. Since |AB| = |AC| = 3, triangle ABC is isosceles.
+q: The points A(1, 1), B(4, 5) and C(1, 6) form a triangle. Find |AB| + |AC|.
+= 10
+tier: exam
+x: |AB| = √(9 + 16) = 5 and |AC| = √(0 + 25) = 5, so the sum is 10 (and AB = AC: isosceles).
+
+i: Resultant velocity :: Velocities add as vectors. For a plane flying at velocity p relative to the air in a wind w, the velocity relative to the ground is p + w. The ground speed is the magnitude of this vector.
+d: eq ground velocity = p + w | p :: velocity relative to the air | w :: wind velocity | ∣p + w∣ :: ground speed
+q: A plane has air velocity 200j km h⁻¹ and wind 50i km h⁻¹. Find its ground speed (km h⁻¹, 4 s.f.).
+= 206.2
+tol: 0.1%
+calc
+x: |50i + 200j| = √(2500 + 40000) = √42500 ≈ 206.2.
+mc: A swimmer's velocity relative to the water is 3i m s⁻¹ and the current is 1j m s⁻¹. The swimmer's velocity relative to the bank is…
+* 3i + j
+- 3i − j
+- 2i
+- i + 3j
+tier: exam
+
+mc: OP = ⅓a + ⅔b, where OA = a and OB = b. Then P lies on AB with…
+* AP : PB = 2 : 1
+- AP : PB = 1 : 2
+- AP : PB = 1 : 1
+- P is not on AB
+tier: stretch
+x: P = a + ⅔(b − a) = a + ⅔AB, so P is two-thirds of the way from A to B. The coefficients sum to 1, so P is on line AB.
+q: Find the k-component of the unit vector in the direction of 2i − 2j + k, as a fraction or decimal.
+= 1/3
+= 0.333
+tier: exam
+x: |2i − 2j + k| = 3, so the unit vector is (2i − 2j + k)/3.

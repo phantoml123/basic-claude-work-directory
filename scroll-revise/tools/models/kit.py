@@ -57,6 +57,14 @@ PALETTE = {
 _materials = {}
 _images = {}
 
+# Level-of-detail caps. The defaults leave the original buildings exactly as they were; build_models.py
+# switches the caps on (lod(True)) while it builds the newer, busier models so they stay phone-friendly.
+LOD = {"on": False, "verts": 18, "pipe": 8, "torus": (20, 6), "sphere": 16, "bevel": 2}
+
+
+def lod(on):
+    LOD["on"] = bool(on)
+
 # Filament shows emissive colours much dimmer than Blender's renderer, so the export turns glows up.
 EMISSION_SCALE = 1.0
 
@@ -117,6 +125,8 @@ def _finish(obj, mat, bevel, segments=3, smooth=True, parent=None):
         mod = obj.modifiers.new("bevel", "BEVEL")
         mod.width = bevel
         mod.segments = segments if bevel >= 0.02 else 2
+        if LOD["on"]:
+            mod.segments = min(mod.segments, LOD["bevel"])
         mod.limit_method = "ANGLE"
         mod.angle_limit = math.radians(40)
         mod.harden_normals = True
@@ -152,6 +162,8 @@ def box(name, size, loc=(0, 0, 0), mat="hull", bevel=0.04, rot=(0, 0, 0), parent
 
 def cyl(name, r, h, loc=(0, 0, 0), mat="hull", bevel=0.03, verts=32, rot=(0, 0, 0), parent=None, r2=None):
     """A cylinder (or cone/frustum if r2 is given) standing on Z, centred on loc."""
+    if LOD["on"]:
+        verts = min(verts, LOD["verts"])
     if r2 is None:
         obj = _new(name, bpy.ops.mesh.primitive_cylinder_add, radius=r, depth=h, vertices=verts, location=loc, rotation=rot)
     else:
@@ -161,6 +173,8 @@ def cyl(name, r, h, loc=(0, 0, 0), mat="hull", bevel=0.03, verts=32, rot=(0, 0, 
 
 
 def sphere(name, r, loc=(0, 0, 0), mat="hull", scale=(1, 1, 1), parent=None, segments=32):
+    if LOD["on"]:
+        segments = min(segments, LOD["sphere"])
     obj = _new(name, bpy.ops.mesh.primitive_uv_sphere_add, radius=r, location=loc, segments=segments,
                ring_count=segments // 2)
     obj.scale = scale
@@ -184,7 +198,8 @@ def dome(name, r, loc=(0, 0, 0), mat="hull", height=1.0, parent=None):
 
 def torus(name, r, thickness, loc=(0, 0, 0), mat="hull", rot=(0, 0, 0), parent=None):
     obj = _new(name, bpy.ops.mesh.primitive_torus_add, major_radius=r, minor_radius=thickness, location=loc,
-               rotation=rot, major_segments=36, minor_segments=8)
+               rotation=rot, major_segments=LOD["torus"][0] if LOD["on"] else 36,
+               minor_segments=LOD["torus"][1] if LOD["on"] else 8)
     return _finish(obj, mat, 0, parent=parent)
 
 
@@ -192,7 +207,7 @@ def pipe(name, a, b, r=0.03, mat="metal", parent=None):
     """A tube from point a to point b."""
     a, b = Vector(a), Vector(b)
     d = b - a
-    obj = cyl(name, r, d.length, loc=(a + b) / 2, mat=mat, bevel=r * 0.3, verts=20, parent=parent)
+    obj = cyl(name, r, d.length, loc=(a + b) / 2, mat=mat, bevel=r * 0.3, verts=LOD["pipe"] if LOD["on"] else 20, parent=parent)
     obj.rotation_mode = "QUATERNION"
     obj.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized())
     return obj
@@ -263,14 +278,14 @@ def join_static(root):
 
 def dish(name, r, depth, loc=(0, 0, 0), mat="hull", rot=(0, 0, 0), parent=None):
     """A shallow dish (open cone, smoothed), facing up before rotation."""
-    obj = _new(name, bpy.ops.mesh.primitive_cone_add, radius1=r * 0.12, radius2=r, depth=depth, vertices=48,
+    obj = _new(name, bpy.ops.mesh.primitive_cone_add, radius1=r * 0.12, radius2=r, depth=depth, vertices=24 if LOD["on"] else 48,
                location=loc, rotation=rot, end_fill_type="NOTHING")
     obj.data.materials.append(material(mat))
     solid = obj.modifiers.new("thick", "SOLIDIFY")
     solid.thickness = 0.015
     sub = obj.modifiers.new("smooth", "SUBSURF")
-    sub.levels = 2
-    sub.render_levels = 2
+    sub.levels = 1 if LOD["on"] else 2
+    sub.render_levels = sub.levels
     for poly in obj.data.polygons:
         poly.use_smooth = True
     if parent is not None:
