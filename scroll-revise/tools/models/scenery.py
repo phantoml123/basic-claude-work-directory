@@ -126,24 +126,24 @@ WORLDS = {
     # Lavender-grey regolith with soft blue shadows; Shackleton's inner wall falls away on one side.
     "moon": dict(
         seed=7, hills=3.2, craters=(12, 110), basin=True,
-        ground=["#7c809e", "#989cb8", "#b9bcd2"], floor="#7c7f9e", rim="#eef0fa", ejecta="#c3c6dc", accent="#9db3d9",
-        cliff=["#7d7f9b", "#9597b2", "#b0b2c9"], flat="#b4b7cc",
+        ground=["#6a6d8e", "#8487a8", "#a2a5c2"], floor="#676a8c", rim="#dfe2f2", ejecta="#acb0cc", accent="#8ea6d4",
+        cliff=["#6b6d8c", "#8183a3", "#9b9dbb"], flat="#9a9db9",
         rocks=["#a3a6be", "#7f829e"], crystal=None,
         sky=dict(kind="nebula", seed=3, top="#070b26", horizon="#1d2b66", glow="#5c86d6",
                  nebula=["#7244b4", "#e0649f", "#3ab2d4"], band=(0.35, 0.8, 0.45), stars=16000, emit=0.42)),
     # Warm sand and terracotta, heavily cratered, bright ray streaks, a long layered cliff.
     "mercury": dict(
         seed=11, hills=2.6, craters=(16, 190), rays=True, scarp=True,
-        ground=["#a07a62", "#c49a78", "#e6c39a"], floor="#8e6b57", rim="#fbe6c8", ejecta="#efd2ad", accent="#d9a07a",
-        cliff=["#9a684f", "#c4835d", "#e3aa7c", "#f2cda2"], flat="#cfae8c",
+        ground=["#946c55", "#b5876a", "#d4ad86"], floor="#835f4c", rim="#f6dcbc", ejecta="#e2c29c", accent="#cf8f68",
+        cliff=["#8f5e47", "#b77655", "#d69c70", "#e8bf94"], flat="#bf9c7c",
         rocks=["#b48c6e", "#7d5c49"], crystal=None,
         sky=dict(kind="nebula", seed=5, top="#140a2c", horizon="#5a2550", glow="#ff9a5c",
                  nebula=["#ff7a59", "#c4457a", "#ffcf6b"], band=(0.6, 0.3, 0.75), stars=12000, emit=0.42)),
     # Coral-orange dust, wind-sculpted dunes, worn craters and layered mesas on the skyline.
     "mars": dict(
         seed=23, hills=2.0, craters=(8, 40), crater_depth=0.55, dunes=True, mesas=True,
-        ground=["#c0603a", "#dd7d4c", "#f1a46c"], floor="#a9522f", rim="#ffd0a4", ejecta="#f7b88a", accent="#e98f5f",
-        cliff=["#93432a", "#bf6440", "#e48d5f", "#f6bb8e"], flat="#e09468",
+        ground=["#b5563a", "#cf6f45", "#e59460"], floor="#9c4a2c", rim="#ffc79a", ejecta="#efa97c", accent="#de8256",
+        cliff=["#93432a", "#bf6440", "#e48d5f", "#f6bb8e"], flat="#d4845a",
         rocks=["#a9532f", "#6b3121"], crystal=None,
         sky=dict(kind="day", seed=9, horizon="#f7c491", mid="#ea9d8a", top="#8676bf", cloud="#fff3ea", emit=0.16)),
     # Deep slate-blue, crowded with craters, dazzling salt deposits and glowing ice crystals.
@@ -157,7 +157,7 @@ WORLDS = {
     # Dusky mauve ice crowded with bright-rimmed craters, icy knobs, the rings of an ancient giant impact.
     "callisto": dict(
         seed=43, hills=2.4, craters=(14, 200), icy=True, rings=True, knobs=True,
-        ground=["#6a5866", "#8a7486", "#b49db3"], floor="#5b4a59", rim="#f2f5ff", ejecta="#d9d8ea", accent="#9a86a8",
+        ground=["#62505f", "#7f6a7c", "#a48ea4"], floor="#544352", rim="#eef2ff", ejecta="#cfcde2", accent="#8f7ba0",
         cliff=["#5f4e5c", "#7d6a7b", "#a28fa3"], flat="#8f7b8e",
         rocks=["#7f6b7c", "#4b3d4a"], crystal="#bfe2ff",
         sky=dict(kind="nebula", seed=17, top="#0b0822", horizon="#33204c", glow="#f0a070",
@@ -230,7 +230,9 @@ def height(x, y, st, craters):
     far = smoothstep(14, 42, r)
     h = h + st["hills"] * far * ridged(x, y, 0.03, seed + 7, 4) ** 1.6 + 0.8 * far * fbm(x, y, 0.018, seed + 9, 2)
     if st.get("basin"):  # Shackleton's inner wall: the ground falls away on one side
-        h = h - 5.0 * smoothstep(-11, -28, x + 3 * fbm(x, y, 0.05, seed + 3, 2))
+        # (and rises again to its far rim, so the ground always meets the sky)
+        xb = x + 3 * fbm(x, y, 0.05, seed + 3, 2)
+        h = h - 5.0 * smoothstep(-11, -28, xb) * smoothstep(-64, -46, xb)
     if st.get("scarp"):  # a long winding cliff, in layers
         line = 17 + 5 * fbm(x, x * 0, 0.035, seed + 11, 3)
         h = h + 2.0 * smoothstep(-0.35, 0.35, y - line) * smoothstep(58, 34, np.abs(x))

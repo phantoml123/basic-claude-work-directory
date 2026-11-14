@@ -214,10 +214,10 @@ SCENE_BASES = {
 # Per world: sky body (model, scale), sun (Cycles strength, colour, elevation, azimuth, disc scale), ambient colour, camera yaw.
 SCENE_LIGHT = {
     "moon": (("earth", 4.0), (6.0, (1.0, 0.9, 0.76), 42, 250, 2.4), (0.45, 0.5, 0.7), 38.5),
-    "mercury": (None, (7.0, (1.0, 0.88, 0.7), 45, 240, 6.5), (0.6, 0.45, 0.5), 150),
-    "mars": (None, (5.2, (1.0, 0.85, 0.68), 42, 250, 1.6), (0.75, 0.55, 0.5), 120),
-    "ceres": (None, (5.0, (1.0, 0.92, 0.82), 40, 250, 0.8), (0.4, 0.42, 0.65), 70),
-    "callisto": (("jupiter", 18.0), (4.6, (1.0, 0.9, 0.75), 38, 200, 0.5), (0.5, 0.42, 0.6), 38.5),
+    "mercury": (None, (6.0, (1.0, 0.88, 0.7), 45, 240, 6.5), (0.6, 0.45, 0.5), 150),
+    "mars": (None, (4.6, (1.0, 0.85, 0.68), 42, 250, 1.6), (0.75, 0.55, 0.5), 120),
+    "ceres": (None, (4.4, (1.0, 0.92, 0.82), 40, 250, 0.8), (0.4, 0.42, 0.65), 70),
+    "callisto": (("jupiter", 18.0), (4.0, (1.0, 0.9, 0.75), 38, 200, 0.5), (0.5, 0.42, 0.6), 38.5),
 }
 # The preview shots: (time of day, camera pitch, distance, height of the point looked at). "base" is the
 # usual view over the base; "horizon" is zoomed right in, looking out at the horizon and the sky.
@@ -273,6 +273,22 @@ def scene_preview(world, path, samples=40, res=(1600, 900)):
     el, az = math.radians(sun_el), math.radians(sun_az)
     sd = (math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el))
     sun_disc = imp("sun", (sd[0] * 80, sd[1] * 80, sd[2] * 80), sun_scale)
+    # As in the game, the sky, the sun's disc and Earth or Jupiter are only seen: they don't block the
+    # sunlight or light the ground (the game lights it with its own ambient light).
+    for o in bpy.data.objects:
+        if o.name.startswith(("sky", "sun", "earth", "jupiter")) and o.type == "MESH":
+            o.visible_shadow = False
+            o.visible_diffuse = False
+            o.visible_glossy = False
+            o.visible_transmission = False
+    # Tiles drawn faintly, as the game draws them when you're not placing a building.
+    for m in bpy.data.materials:
+        if m.name.startswith("tile"):
+            b = m.node_tree.nodes.get("Principled BSDF")
+            if b:
+                b.inputs["Alpha"].default_value = 0.22
+                b.inputs["Emission Strength"].default_value = 0.4
+                m.surface_render_method = "BLENDED"
 
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
