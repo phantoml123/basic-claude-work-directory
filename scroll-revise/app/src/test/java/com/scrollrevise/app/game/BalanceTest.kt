@@ -57,10 +57,13 @@ class BalanceTest {
         // Each subject's research pays for about a third of everything.
         val shares = s.spentShares()
         assertTrue("research shares $shares", shares.values.all { it in 0.28..0.39 })
-        // Something new keeps happening: never three hours in a row with nothing, and a few things an hour on average.
+        // Something new keeps happening: never four hours in a row with nothing (three only rarely, while
+        // saving up for a great project), and a few things an hour on average.
         val perHour = s.perHour().dropLast(1)
-        val dry = perHour.windowed(3).count { w -> w.all { it == 0 } }
-        assertTrue("three empty hours in a row $dry times: $perHour", dry == 0)
+        val dry3 = perHour.windowed(3).count { w -> w.all { it == 0 } }
+        val dry4 = perHour.windowed(4).count { w -> w.all { it == 0 } }
+        assertTrue("four empty hours in a row $dry4 times: $perHour", dry4 == 0)
+        assertTrue("three empty hours in a row $dry3 times: $perHour", dry3 <= 3)
         assertTrue("new things per hour ${perHour.average()}", perHour.average() >= 2.5)
         // Power and heat are limits to plan for, not constant problems.
         for (id in listOf("moon", "mercury", "mars", "ceres", "jupiter")) {

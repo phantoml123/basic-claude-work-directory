@@ -327,14 +327,18 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         // (Water made, before any boils off.)
         val waterMade = (w.rates.perSecond[Res.WATER] ?: 0.0) + (w.rates.boilOff[Res.WATER] ?: 0.0)
         val waterOk = w.state.resources.getValue(Res.WATER) > 60 || waterMade > 0.2
-        if (waterOk) consider("fuel_cell", 10.0)
+        val fissionHere = w.allowed(MoonData.building("fission")) && w.isUnlocked(MoonData.building("fission"))
+        // Fuel cells burn water: only worth it with water to spare (or no steady alternative).
+        if (waterOk && (!fissionHere || w.state.resources.getValue(Res.WATER) > 200 || waterMade > 0.5)) consider("fuel_cell", 10.0)
         val heliumOk = w.state.resources.getValue(Res.HELIUM3) > 20 || w.droneRates().containsKey(Res.HELIUM3)
         if (heliumOk) consider("fusion", 40.0)
         // Fusion with no helium-3 coming in: fetch some.
         if (!heliumOk && count(w, "fusion") > 0 && produce(w, Res.HELIUM3)) return true
         for ((id, _) in options.sortedBy { it.second }) if (growth(w, id)) return true
         // Fuel cells need water: make some.
-        if (!waterOk && w.isUnlocked(MoonData.building("fuel_cell")) && w.allowed(MoonData.building("fuel_cell"))) return produce(w, Res.WATER, 0)
+        if (!waterOk && !fissionHere && w.isUnlocked(MoonData.building("fuel_cell")) && w.allowed(MoonData.building("fuel_cell"))) {
+            return produce(w, Res.WATER, 0)
+        }
         return false
     }
 
