@@ -301,6 +301,29 @@ class GameEngineTest {
         assertTrue(Rewards.forMarks(q(marks = 3), fresh, now, 3) > Rewards.forMarks(q(marks = 3), fresh, now, 1))
     }
 
+    private fun mc() = QuestionCard("mc", "p", "q?", listOf("a", "b", "c", "d"), 0, emptyList(), null, false)
+
+    @Test fun guessingEarnsNothing() {
+        val fresh = CardProgress()
+        // Answered quicker than it could be read: nothing, right or wrong, any kind of question.
+        assertEquals(0, Rewards.forAnswer(mc(), fresh, now, true, seconds = 1.5))
+        assertEquals(0, Rewards.forAnswer(q(), fresh, now, true, seconds = 2.0))
+        assertEquals(0, Rewards.forMarks(q(marks = 3), fresh, now, 3, seconds = 4.0))
+        assertEquals(0, Rewards.forFact(1.0))
+        assertEquals(Rewards.FIRST_FACT, Rewards.forFact(8.0))
+        // A wrong multiple choice answer is a failed guess: nothing. A real attempt at a typed one earns a little.
+        assertEquals(0, Rewards.forAnswer(mc(), fresh, now, false, seconds = 20.0))
+        assertEquals(Rewards.WRONG, Rewards.forAnswer(q(), fresh, now, false, seconds = 20.0))
+        assertEquals(10, Rewards.forAnswer(mc(), fresh, now, true, seconds = 20.0))
+        // Multiple choice at about chance level (a quarter right) pays nothing until accuracy recovers.
+        val chance = List(20) { it % 4 == 0 }
+        assertTrue(Rewards.guessing(chance))
+        assertEquals(0, Rewards.forAnswer(mc(), fresh, now, true, seconds = 20.0, guessing = Rewards.guessing(chance)))
+        // A student finding it hard (60% right) is not guessing; nor is anyone before there's enough to judge.
+        assertFalse(Rewards.guessing(List(20) { it % 5 < 3 }))
+        assertFalse(Rewards.guessing(List(5) { false }))
+    }
+
     @Test fun bigBuildingsTakeSeveralTilesAndCanTurn() {
         val m = rich().moon
         allTechs(m)

@@ -112,6 +112,8 @@ fun CardScreen(
     aiWarmUp: (suspend () -> Unit)? = null,
     /** Written questions: called whenever the marks awarded change (keywords, the AI, "I said this"). */
     onMarks: ((QuestionCard, Int) -> Unit)? = null,
+    /** A written answer and its marks (called again if the marks change), for the written answer log. */
+    onWritten: ((QuestionCard, String, Int) -> Unit)? = null,
     /** Pad for the system bars (off when the card sits inside another screen that already does). */
     systemInsets: Boolean = true,
 ) {
@@ -137,7 +139,7 @@ fun CardScreen(
                 when (card) {
                     is InfoCard -> InfoBody(card)
                     is QuestionCard ->
-                        if (card.isWritten) WrittenBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onRegrade, onDone, aiMark, aiWarmUp, onMarks)
+                        if (card.isWritten) WrittenBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onRegrade, onDone, aiMark, aiWarmUp, onMarks, onWritten)
                         else QuestionBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onDone)
                 }
             }
@@ -454,6 +456,7 @@ private fun WrittenBody(
     aiMark: (suspend (QuestionCard, String, List<Boolean>, (Int, Boolean?) -> Unit) -> Boolean)?,
     aiWarmUp: (suspend () -> Unit)?,
     onMarks: ((QuestionCard, Int) -> Unit)?,
+    onWritten: ((QuestionCard, String, Int) -> Unit)?,
 ) {
     var text by rememberSaveable(card.id) { mutableStateOf("") }
     var awarded by remember(card.id) { mutableStateOf<List<Boolean>?>(null) }
@@ -464,7 +467,12 @@ private fun WrittenBody(
     var aiToCheck by remember(card.id) { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
     fun score(hits: List<Boolean>) = min(card.marks, hits.count { it })
-    LaunchedEffect(card.id, awarded) { awarded?.let { onMarks?.invoke(card, if (gaveUp) 0 else score(it)) } }
+    LaunchedEffect(card.id, awarded) {
+        awarded?.let {
+            onMarks?.invoke(card, if (gaveUp) 0 else score(it))
+            onWritten?.invoke(card, text, if (gaveUp) 0 else score(it))
+        }
+    }
 
     // Load the model while you're reading and typing, so marking is quick.
     LaunchedEffect(card.id) { aiWarmUp?.invoke() }

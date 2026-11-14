@@ -183,6 +183,8 @@ class GameState {
      */
     var offlineDay = 0L
     var offlineUsed = 0.0
+    /** Recent multiple choice answers, right or wrong (newest last), for spotting guessing. */
+    val recentChoices = mutableListOf<Boolean>()
 
     fun stagesDone(id: String) = projectStages[id] ?: 0
 
@@ -254,6 +256,7 @@ class GameState {
                 projectLaunches = o.optInt("projectLaunches", 0)
                 offlineDay = o.optLong("offlineDay", 0L)
                 offlineUsed = o.optDouble("offlineUsed", 0.0)
+                o.optJSONArray("recentChoices")?.let { a -> for (i in 0 until a.length()) recentChoices += a.getBoolean(i) }
                 launchTimer = o.optDouble("launchTimer", 0.0)
                 launchesTotal = o.optInt("launchesTotal", 0)
                 time = o.optDouble("time", 0.0)
@@ -299,6 +302,7 @@ class GameState {
             .put("projectLaunches", projectLaunches)
             .put("offlineDay", offlineDay)
             .put("offlineUsed", offlineUsed)
+            .put("recentChoices", JSONArray(recentChoices))
             .put("launchTimer", launchTimer)
             .put("launchesTotal", launchesTotal)
             .put("time", time)

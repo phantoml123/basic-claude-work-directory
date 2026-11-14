@@ -16,6 +16,7 @@ import com.scrollrevise.app.data.RevisionClock
 import com.scrollrevise.app.data.RevisionLog
 import com.scrollrevise.app.data.Scheduler
 import com.scrollrevise.app.data.Settings
+import com.scrollrevise.app.data.WrittenLog
 import com.scrollrevise.app.ai.AiMarker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +33,17 @@ class AppGraph private constructor(context: Context) {
     /** How much revision you've done each day, and the clock that times it. */
     val revision = RevisionLog(PrefsStore(context.getSharedPreferences("revision_log", Context.MODE_PRIVATE)))
     val clock = RevisionClock(revision)
+
+    /** Every written answer you give, for exporting (per subject) as a Word document. */
+    val written = WrittenLog(java.io.File(context.filesDir, "written_answers.json"))
+
+    /** Record a written answer and its marks (again, with the new marks, if they change). */
+    fun recordWritten(card: QuestionCard, answer: String, marks: Int, now: Long = System.currentTimeMillis()) {
+        val pack = packFor(card) ?: return
+        val order = content.allPacks().filter { it.subject == pack.subject }.indexOfFirst { it.id == pack.id }
+        written.record(WrittenLog.Entry(card.id, card.variant, pack.subject.ifEmpty { "Other" }, pack.name, order, card.prompt,
+            answer.trim(), marks, card.marks, now))
+    }
 
     /** On-device AI marking of written answers (once its model has been downloaded). */
     val ai = AiMarker(context.applicationContext)

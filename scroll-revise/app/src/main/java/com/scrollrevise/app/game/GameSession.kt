@@ -165,7 +165,17 @@ class GameSession(context: Context, private val graph: AppGraph) {
 
     fun rewardAnswer(card: QuestionCard, before: CardProgress, correct: Boolean, seconds: Double) {
         val r = research(graph.subjectOf(card)) ?: return
-        give(r, Rewards.forAnswer(card, before, System.currentTimeMillis(), correct, seconds),
+        var guessing = false
+        if (card.isMultipleChoice && seconds >= Rewards.minSeconds(card)) {
+            val was = Rewards.guessing(game.recentChoices)
+            game.recentChoices += correct
+            while (game.recentChoices.size > Rewards.GUESS_WINDOW) game.recentChoices.removeAt(0)
+            guessing = Rewards.guessing(game.recentChoices)
+            if (guessing && !was) toast("Multiple choice is paused: guesses don't earn research. Take your time and it comes back.")
+            if (!guessing && was) toast("Multiple choice is earning research again.")
+        }
+        if (seconds < Rewards.minSeconds(card)) toast("Too quick to count: read the question first.")
+        give(r, Rewards.forAnswer(card, before, System.currentTimeMillis(), correct, seconds, guessing),
             if (!correct) "keep going" else if (Rewards.isPractice(before, System.currentTimeMillis())) "practice" else null)
         if (correct) answeredRight()
     }

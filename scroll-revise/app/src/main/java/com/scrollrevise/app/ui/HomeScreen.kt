@@ -102,6 +102,7 @@ fun HomeScreen(
         SubjectsCard(graph, onImport, onShowCard, onDeletePack)
         AiMarkingCard(graph)
         StatsCard(graph)
+        WrittenAnswersCard(graph)
         DetectionCard(graph, watcherEnabled, onCopyLog)
 
         Text(
@@ -386,6 +387,54 @@ private fun StatsCard(graph: AppGraph) {
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel") } },
         )
     }
+}
+
+/**
+ * Your written (explain/describe) answers, kept with their marks, ready to export per subject as a
+ * Word document: plain question / answer / mark entries.
+ */
+@Composable
+private fun WrittenAnswersCard(graph: AppGraph) {
+    graph.observe()
+    val context = LocalContext.current
+    val logged: List<String> = graph.written.subjects()
+    Section("Written answers") {
+        Text(
+            "Every explain or describe answer you write is kept with the marks it got. Export a subject as a Word " +
+                "document listing each question, your answer and its mark.",
+            color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
+        )
+        if (logged.isEmpty()) {
+            Text("Nothing yet: answer a written question first.", color = Palette.TextMuted, fontSize = 13.sp,
+                modifier = Modifier.padding(top = 8.dp))
+        }
+        logged.forEach { subject ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 10.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(subject, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    val n = graph.written.count(subject)
+                    Text("$n answer${if (n == 1) "" else "s"}", color = Palette.TextMuted, fontSize = 12.sp)
+                }
+                OutlinedButton(onClick = { shareWritten(context, graph, subject) }) { Text("Export") }
+            }
+        }
+    }
+}
+
+private const val DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+/** Export one subject's written answers as a Word document and offer to share it (Drive, email, ...). */
+private fun shareWritten(context: android.content.Context, graph: AppGraph, subject: String) {
+    val name = subject.replace(Regex("[^A-Za-z0-9]+"), "-").trim('-') + "-written-answers.docx"
+    val file = java.io.File(context.cacheDir, "exports/$name")
+    graph.written.exportDocx(subject, file)
+    val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", file)
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+        .setType(DOCX)
+        .putExtra(android.content.Intent.EXTRA_STREAM, uri)
+        .putExtra(android.content.Intent.EXTRA_SUBJECT, "$subject: written answers")
+        .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    context.startActivity(android.content.Intent.createChooser(send, "Export $subject"))
 }
 
 @Composable
