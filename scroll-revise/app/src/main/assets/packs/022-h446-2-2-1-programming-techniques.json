@@ -1,0 +1,1901 @@
+{
+ "id": "h446-2-2-1-programming-techniques",
+ "subject": "Computer Science (H446)",
+ "name": "2.2.1 Programming techniques",
+ "description": "Constructs, recursion, scope, modularity, parameters, IDEs, object-oriented techniques",
+ "cards": [
+  {
+   "type": "info",
+   "text": "Every algorithm uses three constructs. Sequence: instructions run one after another. Selection (branching): choosing a path with if/elseif/else or switch/case.",
+   "title": "Sequence and selection",
+   "image": "images/t/6b1a95d7cbf1.gif",
+   "id": "26589a4ad9"
+  },
+  {
+   "type": "info",
+   "text": "if…then…elseif…else…endif tests conditions in order and runs only the first branch whose condition is true. switch/case compares one value with each case; default runs when no case matches.",
+   "title": "if and switch in OCR pseudocode",
+   "image": "images/t/2807e28520aa.gif",
+   "id": "7c257b9ff0"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\ngrade = \"B\"\nswitch grade:\n    case \"A\":\n        print(\"Top\")\n    case \"B\":\n        print(\"Good\")\n    default:\n        print(\"Other\")\nendswitch",
+   "answer": [
+    "Good"
+   ],
+   "id": "897fbd9807"
+  },
+  {
+   "type": "question",
+   "question": "In a switch/case statement, which part runs when the value matches none of the cases?",
+   "choices": [
+    "default",
+    "else",
+    "endswitch",
+    "elseif"
+   ],
+   "answer": "default",
+   "id": "422edb8433"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nx = 15\nif x < 10 then\n    print(\"A\")\nelseif x < 20 then\n    print(\"B\")\nelseif x < 30 then\n    print(\"C\")\nelse\n    print(\"D\")\nendif",
+   "answer": [
+    "B"
+   ],
+   "tier": "exam",
+   "explanation": "Only the first true branch runs; x < 30 is also true but is never tested.",
+   "id": "40f1fab984"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nx = 5\nif x > 1 then\n    print(\"a\")\nendif\nif x > 3 then\n    print(\"b\")\nendif",
+   "answer": [
+    "ab",
+    "a b",
+    "a, b",
+    "a,b"
+   ],
+   "tier": "exam",
+   "explanation": "Two separate if statements are both tested. With elseif, only \"a\" would print.",
+   "id": "54b2e1bae7"
+  },
+  {
+   "type": "info",
+   "text": "Iteration repeats code: count-controlled for loops; condition-controlled while loops (checked at the start); and do…until loops (checked at the end, so they always run at least once).",
+   "title": "Iteration",
+   "image": "images/t/18c03933276d.gif",
+   "id": "70b2c25cdb"
+  },
+  {
+   "type": "question",
+   "question": "Which loop always runs its body at least once?",
+   "choices": [
+    "do … until",
+    "while … endwhile",
+    "for … next",
+    "None of them"
+   ],
+   "answer": "do … until",
+   "id": "a88ed21028"
+  },
+  {
+   "type": "question",
+   "question": "How many times is \"Hello\" printed?\nfor i = 2 to 6\n   print(\"Hello\")\nnext i",
+   "answer": [
+    "5"
+   ],
+   "id": "51730b6c5f"
+  },
+  {
+   "type": "info",
+   "text": "for i = a to b runs with i = a, a+1, … b, including both ends, so b − a + 1 times. The loop ends with next i. for i = 0 to 7 runs 8 times.",
+   "title": "Count-controlled loops",
+   "image": "images/t/0665a88c4c32.gif",
+   "id": "190acf33ce"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\ntotal = 0\nfor i = 1 to 5\n   total = total + i\nnext i\nprint(total)",
+   "answer": [
+    "15"
+   ],
+   "id": "d62d8d0b70"
+  },
+  {
+   "type": "question",
+   "question": "How many times does the loop body run?\nfor i = 0 to 9\n   print(i)\nnext i",
+   "answer": [
+    "10"
+   ],
+   "id": "7f96a55f2d"
+  },
+  {
+   "type": "question",
+   "question": "How many times does count = count + 1 run?\ncount = 0\nfor i = 1 to 3\n   for j = 1 to 4\n      count = count + 1\n   next j\nnext i\nprint(count)",
+   "answer": [
+    "12"
+   ],
+   "tier": "exam",
+   "explanation": "The inner loop runs 4 times for each of the 3 outer passes: 3 × 4.",
+   "id": "e25f5eeda3"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\ncount = 0\nfor i = 1 to 4\n   for j = i to 4\n      count = count + 1\n   next j\nnext i\nprint(count)",
+   "answer": [
+    "10"
+   ],
+   "tier": "stretch",
+   "explanation": "The inner loop runs 4, 3, 2 and 1 times: 4 + 3 + 2 + 1 = 10, a triangular number.",
+   "id": "a16af12590"
+  },
+  {
+   "type": "info",
+   "text": "A while loop repeats while its condition is true and tests first, so it may never run. A do…until loop repeats until its condition becomes true and tests last, so it runs at least once.",
+   "title": "while versus do…until",
+   "image": "images/t/e29ba3b8eebf.gif",
+   "id": "5bf67e9d2e"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nx = 10\nwhile x < 5\n   x = x + 1\nendwhile\nprint(x)",
+   "answer": [
+    "10"
+   ],
+   "explanation": "The condition is false at the start, so the body never runs.",
+   "id": "1a4ead86b8"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nx = 10\ndo\n   x = x + 1\nuntil x > 5\nprint(x)",
+   "answer": [
+    "11"
+   ],
+   "tier": "exam",
+   "explanation": "The body runs once before the test. x > 5 is then true, so the loop stops.",
+   "id": "5fc462e60d"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nx = 1\ndo\n   x = x * 2\nuntil x >= 50\nprint(x)",
+   "answer": [
+    "64"
+   ],
+   "tier": "exam",
+   "explanation": "x takes 2, 4, 8, 16, 32, 64 and stops at the first value that is 50 or more.",
+   "id": "d810e174f4"
+  },
+  {
+   "type": "question",
+   "question": "A do…until loop stops when its condition is…",
+   "choices": [
+    "true",
+    "false",
+    "true at the start only",
+    "never tested"
+   ],
+   "answer": "true",
+   "id": "7bced74d6d"
+  },
+  {
+   "type": "question",
+   "question": "A programmer writes a while loop that needs to run at least once before the condition can be tested. The best replacement is…",
+   "choices": [
+    "a do…until loop",
+    "a for loop",
+    "a switch statement",
+    "a recursive function",
+    "a nested if"
+   ],
+   "answer": "a do…until loop",
+   "tier": "exam",
+   "id": "7b8e3a3c46"
+  },
+  {
+   "type": "info",
+   "text": "OCR pseudocode has + - * / and also MOD (remainder), DIV (integer quotient) and ^ (exponent). 17 DIV 5 gives 3, 12 MOD 5 gives 2, and 3^4 gives 81.",
+   "title": "Arithmetic operators",
+   "image": "images/t/ca1a1a9e631f.gif",
+   "id": "d520db85e6"
+  },
+  {
+   "type": "question",
+   "question": "What is 29 MOD 6?",
+   "answer": [
+    "5"
+   ],
+   "id": "30d28b2f72"
+  },
+  {
+   "type": "question",
+   "question": "What is 29 DIV 6?",
+   "answer": [
+    "4"
+   ],
+   "id": "582aff0664"
+  },
+  {
+   "type": "question",
+   "question": "What is 2^10?",
+   "answer": [
+    "1024"
+   ],
+   "id": "ef38f3ad7f"
+  },
+  {
+   "type": "question",
+   "question": "Which test shows that the whole number x is even?",
+   "choices": [
+    "x MOD 2 == 0",
+    "x DIV 2 == 0",
+    "x MOD 2 == 1",
+    "x / 2 == 0"
+   ],
+   "answer": "x MOD 2 == 0",
+   "id": "40bfb6b4bd"
+  },
+  {
+   "type": "question",
+   "question": "A loop adds the digits of 2749 using n MOD 10 and n DIV 10. What total does it give?\nn = 2749\ntotal = 0\nwhile n > 0\n   total = total + n MOD 10\n   n = n DIV 10\nendwhile\nprint(total)",
+   "answer": [
+    "22"
+   ],
+   "tier": "exam",
+   "explanation": "Digits taken: 9, 4, 7, 2. Total 9 + 4 + 7 + 2 = 22.",
+   "id": "85b969c75f"
+  },
+  {
+   "type": "question",
+   "question": "A time of 4000 seconds is converted using DIV and MOD. What is (4000 MOD 3600) DIV 60 (the minutes part)?",
+   "answer": [
+    "6"
+   ],
+   "tier": "exam",
+   "explanation": "4000 MOD 3600 = 400 s left after 1 hour; 400 DIV 60 = 6 whole minutes.",
+   "id": "09203d0511"
+  },
+  {
+   "type": "question",
+   "question": "What is 3 + 4 * 2 ^ 2? (exponent first, then multiplication)",
+   "answer": [
+    "19"
+   ],
+   "tier": "stretch",
+   "explanation": "2^2 = 4, then 4 * 4 = 16, then 3 + 16 = 19.",
+   "id": "6a5309676d"
+  },
+  {
+   "type": "info",
+   "text": "== tests equality (a single = assigns). Also != < <= > >=. AND, OR and NOT combine conditions; NOT is evaluated first, then AND, then OR.",
+   "title": "Comparison and logical operators",
+   "image": "images/t/f2a671044ee6.gif",
+   "id": "1b45cb26b7"
+  },
+  {
+   "type": "question",
+   "question": "Which operator tests whether two values are equal?",
+   "choices": [
+    "==",
+    "=",
+    "!=",
+    ":="
+   ],
+   "answer": "==",
+   "id": "852ad61bc1"
+  },
+  {
+   "type": "question",
+   "question": "x = 4 and y = 9. Is x > 3 AND y < 5 true or false?",
+   "answer": [
+    "false"
+   ],
+   "id": "d5e1eaf5a3"
+  },
+  {
+   "type": "question",
+   "question": "x = 4 and y = 9. Is x > 3 OR y < 5 true or false?",
+   "answer": [
+    "true"
+   ],
+   "id": "43e5ae16a5"
+  },
+  {
+   "type": "question",
+   "question": "What does NOT true OR true evaluate to? (true or false)",
+   "answer": [
+    "true"
+   ],
+   "tier": "stretch",
+   "explanation": "NOT is applied first: false OR true gives true. (NOT (true OR true) would be false.)",
+   "id": "110ba8f476"
+  },
+  {
+   "type": "question",
+   "question": "A programmer writes if answer = \"yes\" then. What is the likely error?",
+   "choices": [
+    "= assigns a value; the comparison should use ==",
+    "yes should not be in quotes",
+    "then is not allowed",
+    "answer must be an integer"
+   ],
+   "answer": "= assigns a value; the comparison should use ==",
+   "tier": "exam",
+   "id": "3dccaf4587"
+  },
+  {
+   "type": "info",
+   "text": "A variable is declared on first assignment with = and takes the data type of that value. int(), str() and float() convert types: str(3) returns \"3\", int(\"3\") returns 3. + joins strings.",
+   "title": "Variables, assignment and casting",
+   "image": "images/t/c1a30349c160.gif",
+   "id": "129f79d0bf"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nprint(int(\"12\") + 5)",
+   "answer": [
+    "17"
+   ],
+   "id": "caeee2871e"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nprint(\"12\" + \"5\")",
+   "answer": [
+    "125"
+   ],
+   "explanation": "+ joins two strings, so no arithmetic happens.",
+   "id": "1ab43b807a"
+  },
+  {
+   "type": "question",
+   "question": "A user types 17 into age = input(\"Age\"). Why does print(age + 1) fail?",
+   "choices": [
+    "input returns a string, so it needs casting with int()",
+    "input only accepts text",
+    "1 is the wrong data type for +",
+    "age was never declared"
+   ],
+   "answer": "input returns a string, so it needs casting with int()",
+   "tier": "exam",
+   "id": "927ba9b17d"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nprint(str(12) + str(5))",
+   "answer": [
+    "125"
+   ],
+   "tier": "exam",
+   "id": "47de184e4b"
+  },
+  {
+   "type": "question",
+   "question": "Which function turns the string \"3.14\" into a number that can be used in calculations?",
+   "choices": [
+    "float(\"3.14\")",
+    "str(\"3.14\")",
+    "print(\"3.14\")",
+    "int(\"3.14\")"
+   ],
+   "answer": "float(\"3.14\")",
+   "id": "ef1b5ac366"
+  },
+  {
+   "type": "info",
+   "text": "s.length gives the number of characters. s.subString(start, count) returns count characters from position start. The first character is at position 0. \"Computer Science\".subString(3,3) is \"put\".",
+   "title": "String handling",
+   "image": "images/t/b4b9071e19a4.gif",
+   "id": "dab567d0bb"
+  },
+  {
+   "type": "question",
+   "question": "What is \"Computer Science\".length?",
+   "answer": [
+    "16"
+   ],
+   "explanation": "Eight letters, a space, then seven letters: 16 characters.",
+   "id": "79176508f7"
+  },
+  {
+   "type": "question",
+   "question": "What does \"Computer Science\".subString(0,4) return?",
+   "answer": [
+    "Comp"
+   ],
+   "id": "c873983ecc"
+  },
+  {
+   "type": "question",
+   "question": "What does \"Computer Science\".subString(9,3) return?",
+   "answer": [
+    "Sci"
+   ],
+   "tier": "exam",
+   "explanation": "Positions 0 to 7 are Computer and 8 is the space, so position 9 is S.",
+   "id": "83458cc2f3"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nword = \"stack\"\nresult = \"\"\nfor i = 0 to word.length - 1\n   result = word.subString(i,1) + result\nnext i\nprint(result)",
+   "answer": [
+    "kcats"
+   ],
+   "tier": "stretch",
+   "explanation": "Each letter is joined to the front of result, so the word is reversed.",
+   "id": "f2f393ab71"
+  },
+  {
+   "type": "question",
+   "question": "What is \"Computer Science\".subString(15,1)?",
+   "answer": [
+    "e"
+   ],
+   "tier": "stretch",
+   "explanation": "The last character is at position length − 1 = 15.",
+   "id": "fb0109d2f4"
+  },
+  {
+   "type": "info",
+   "text": "Arrays are 0-based and declared with the keyword array. array names[5] has indexes 0 to 4. A 2D array such as board[8,8] holds 64 values, indexed board[row,column].",
+   "title": "Arrays",
+   "image": "images/t/6116f93f984a.gif",
+   "id": "b65f160463"
+  },
+  {
+   "type": "question",
+   "question": "array names[5] is declared. What is the index of its last element?",
+   "answer": [
+    "4"
+   ],
+   "id": "684fb7b4ad"
+  },
+  {
+   "type": "question",
+   "question": "How many elements are in the 2D array declared as array board[8,8]?",
+   "answer": [
+    "64"
+   ],
+   "id": "81e33c5833"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\narray a[4]\na[0] = 3\na[1] = 8\na[2] = 1\na[3] = 6\nbiggest = a[0]\nfor i = 1 to 3\n   if a[i] > biggest then\n      biggest = a[i]\n   endif\nnext i\nprint(biggest)",
+   "answer": [
+    "8"
+   ],
+   "tier": "exam",
+   "id": "aed67daf32"
+  },
+  {
+   "type": "question",
+   "question": "array names[5] is declared. What happens when names[5] = \"Fay\" runs?",
+   "choices": [
+    "An error, because index 5 is outside the array",
+    "Fay is stored at the end",
+    "The array grows to 6 elements",
+    "Fay replaces names[0]"
+   ],
+   "answer": "An error, because index 5 is outside the array",
+   "tier": "exam",
+   "id": "123fdc8629"
+  },
+  {
+   "type": "info",
+   "text": "A running total starts at 0 and adds each value in a loop; a counter starts at 0 and adds 1 each time a condition is true. The average is the total divided by the count, calculated after the loop.",
+   "title": "Totals, counters and averages",
+   "image": "images/t/ae4b0e43c4e7.gif",
+   "id": "3256c2aec0"
+  },
+  {
+   "type": "question",
+   "question": "marks holds 12, 15 and 9.\ntotal = 0\ncount = 0\nfor i = 0 to 2\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count\nWhat is average after the code runs?",
+   "answer": [
+    "12"
+   ],
+   "explanation": "total is 36 and count is 3, so 36 / 3 = 12.",
+   "id": "aa79d2f274"
+  },
+  {
+   "type": "question",
+   "question": "How many numbers from 1 to 20 are divisible by 3 or by 5 (a loop counts them using MOD)?",
+   "answer": [
+    "9"
+   ],
+   "tier": "stretch",
+   "explanation": "3, 5, 6, 9, 10, 12, 15, 18, 20.",
+   "id": "0db1e6a961"
+  },
+  {
+   "type": "question",
+   "question": "Where must a running total be set to 0?",
+   "choices": [
+    "Before the loop starts",
+    "Inside the loop, at the start of each pass",
+    "After the loop ends",
+    "It does not need to be set"
+   ],
+   "answer": "Before the loop starts",
+   "tier": "exam",
+   "id": "e78d14a759"
+  },
+  {
+   "type": "info",
+   "text": "A Boolean flag records whether something has happened. Set it false before a loop and true when the event occurs; never reset it inside the loop. A do…until loop can repeat an input until it is valid.",
+   "title": "Flag variables and validation loops",
+   "image": "images/t/883ffc9e34d1.gif",
+   "id": "cd43865694"
+  },
+  {
+   "type": "question",
+   "question": "A user enters -5, then 200, then 30 into this loop. How many times is the input statement run?\ndo\n    age = int(input(\"Age 0-120\"))\nuntil age >= 0 AND age <= 120",
+   "answer": [
+    "3"
+   ],
+   "id": "3b8b9f9f69"
+  },
+  {
+   "type": "question",
+   "question": "What is found at the end? (true or false)\nfound = false\nfor i = 0 to 2\n   found = (a[i] == 9)\nnext i\nwhere a holds 4, 9, 2.",
+   "answer": [
+    "false"
+   ],
+   "tier": "stretch",
+   "explanation": "found is overwritten on every pass, so the final comparison 2 == 9 gives false. It should be set true only when a match occurs.",
+   "id": "81ec708d9a"
+  },
+  {
+   "type": "info",
+   "text": "openRead(name) opens a file to read; readLine() returns the next line; endOfFile() is true at the end; close() releases the file. openWrite(name) opens a file for writing and writeLine() adds a line, overwriting old contents.",
+   "title": "Reading and writing files",
+   "image": "images/t/973eae48f63c.gif",
+   "id": "57b20e84f7"
+  },
+  {
+   "type": "question",
+   "question": "What happens to existing contents of a file opened with openWrite?",
+   "choices": [
+    "They are overwritten",
+    "They are appended to",
+    "They are read first",
+    "They are deleted when close() is called"
+   ],
+   "answer": "They are overwritten",
+   "id": "51f01acee8"
+  },
+  {
+   "type": "question",
+   "question": "Which method returns true when there are no more lines to read from a file?",
+   "answer": [
+    "endOfFile",
+    "endOfFile()"
+   ],
+   "id": "50e8ab1138"
+  },
+  {
+   "type": "question",
+   "question": "Which loop correctly reads and prints every line of myFile?",
+   "choices": [
+    "while NOT myFile.endOfFile() … print(myFile.readLine()) … endwhile",
+    "while myFile.endOfFile() … print(myFile.readLine()) … endwhile",
+    "for i = 0 to myFile.length … endif",
+    "do … until myFile.readLine()"
+   ],
+   "answer": "while NOT myFile.endOfFile() … print(myFile.readLine()) … endwhile",
+   "tier": "exam",
+   "id": "0da426e98b"
+  },
+  {
+   "type": "info",
+   "text": "// starts a comment, ignored when the program runs. print(string) outputs to the screen. variable = input(prompt) displays the prompt and returns what the user typed, as a string.",
+   "title": "Comments, output and input",
+   "image": "images/t/dc9c49e857b7.gif",
+   "id": "3bcf6fc4a0"
+  },
+  {
+   "type": "question",
+   "question": "Which symbol starts a comment in OCR pseudocode?",
+   "choices": [
+    "//",
+    "#",
+    "/*",
+    "--"
+   ],
+   "answer": "//",
+   "id": "e77448d7a1"
+  },
+  {
+   "type": "question",
+   "question": "What type of value does input() return?",
+   "choices": [
+    "A string",
+    "An integer",
+    "A real number",
+    "A Boolean"
+   ],
+   "answer": "A string",
+   "id": "f50debc47c"
+  },
+  {
+   "type": "info",
+   "text": "A recursive subroutine calls itself. It needs a base case where it stops, and each call must move towards that base case.",
+   "title": "Recursion",
+   "image": "images/t/f92f3102fbb1.gif",
+   "id": "ec56f6b375"
+  },
+  {
+   "type": "question",
+   "question": "What does this return for fact(4)?\nfunction fact(n)\n   if n == 1 then\n      return 1\n   else\n      return n * fact(n - 1)\n   endif\nendfunction",
+   "answer": [
+    "24"
+   ],
+   "id": "0a54d306cd"
+  },
+  {
+   "type": "info",
+   "text": "Calls wind down: each call waits on the stack until the base case is reached. Then each call returns and unwinds back up. Code after the recursive call runs during unwinding.",
+   "title": "Tracing recursion: winding and unwinding",
+   "image": "images/t/9127d0ab1615.gif",
+   "id": "8fe81eb291"
+  },
+  {
+   "type": "question",
+   "question": "What is printed by show(3)? (no spaces)\nprocedure show(n)\n   if n > 0 then\n      print(n)\n      show(n - 1)\n      print(n)\n   endif\nendprocedure",
+   "answer": [
+    "321123"
+   ],
+   "explanation": "Winding prints 3, 2, 1; show(0) does nothing; unwinding prints 1, 2, 3.",
+   "id": "39ab6588f5"
+  },
+  {
+   "type": "question",
+   "question": "How many calls (including the first) are made by sum(4)?\nfunction sum(n)\n   if n == 0 then\n      return 0\n   else\n      return n + sum(n - 1)\n   endif\nendfunction",
+   "answer": [
+    "5"
+   ],
+   "tier": "exam",
+   "explanation": "sum(4), sum(3), sum(2), sum(1), sum(0).",
+   "id": "b39c0cee08"
+  },
+  {
+   "type": "question",
+   "question": "What does sum(4) return?\nfunction sum(n)\n   if n == 0 then\n      return 0\n   else\n      return n + sum(n - 1)\n   endif\nendfunction",
+   "answer": [
+    "10"
+   ],
+   "explanation": "4 + 3 + 2 + 1 + 0.",
+   "id": "495c6794ed"
+  },
+  {
+   "type": "question",
+   "question": "How many calls (including the first) does power(2,10) make?\nfunction power(b, e)\n   if e == 0 then\n      return 1\n   else\n      return b * power(b, e - 1)\n   endif\nendfunction",
+   "answer": [
+    "11"
+   ],
+   "tier": "exam",
+   "explanation": "e takes the values 10, 9, … 0: eleven calls.",
+   "id": "30c9a1572e"
+  },
+  {
+   "type": "question",
+   "question": "What does gcd(48, 18) return?\nfunction gcd(a, b)\n   if b == 0 then\n      return a\n   else\n      return gcd(b, a MOD b)\n   endif\nendfunction",
+   "answer": [
+    "6"
+   ],
+   "tier": "stretch",
+   "explanation": "gcd(48,18) → gcd(18,12) → gcd(12,6) → gcd(6,0) returns 6.",
+   "id": "36b6ef3af1"
+  },
+  {
+   "type": "question",
+   "question": "How many calls (including the first) does gcd(48, 18) make?\nfunction gcd(a, b)\n   if b == 0 then\n      return a\n   else\n      return gcd(b, a MOD b)\n   endif\nendfunction",
+   "answer": [
+    "4"
+   ],
+   "tier": "stretch",
+   "id": "9fbb149f9e"
+  },
+  {
+   "type": "info",
+   "text": "Each recursive call adds a stack frame (parameters, local variables, return address) to the call stack. Without a base case, the stack fills up: stack overflow.",
+   "title": "Recursion and the stack",
+   "image": "images/t/c2647420df21.gif",
+   "id": "892bcd4f6c"
+  },
+  {
+   "type": "question",
+   "question": "What happens if a recursive function has no base case?",
+   "choices": [
+    "It keeps calling itself until the stack overflows",
+    "It returns 0",
+    "It runs once and stops",
+    "It becomes an iterative function"
+   ],
+   "answer": "It keeps calling itself until the stack overflows",
+   "id": "b924b60d2b"
+  },
+  {
+   "type": "info",
+   "text": "A stack frame holds a call's parameters, local variables and return address. Calling pushes a frame; returning pops it. The call stack is last-in, first-out, so the most recent call returns first.",
+   "title": "Stack frames in detail",
+   "image": "images/t/10a846fa0538.gif",
+   "id": "0b5c051b9c"
+  },
+  {
+   "type": "question",
+   "question": "Which three things does a stack frame hold?",
+   "choices": [
+    "Parameters, local variables and the return address",
+    "Global variables, the heap and the return value only",
+    "Only the return address",
+    "The source code of the subroutine"
+   ],
+   "answer": "Parameters, local variables and the return address",
+   "id": "29709e4145"
+  },
+  {
+   "type": "question",
+   "question": "fact(6) is called, with the base case n == 1. How many stack frames for fact exist when fact(1) is running?",
+   "answer": [
+    "6"
+   ],
+   "explanation": "fact(6), fact(5), … fact(1) are all still waiting.",
+   "id": "f49675b8de"
+  },
+  {
+   "type": "question",
+   "question": "In the call stack, which call returns first?",
+   "choices": [
+    "The most recent call (last in, first out)",
+    "The first call made",
+    "The call with the smallest argument",
+    "Whichever was fastest"
+   ],
+   "answer": "The most recent call (last in, first out)",
+   "id": "f5a272500b"
+  },
+  {
+   "type": "info",
+   "text": "Stack overflow happens when too many frames fill the stack. Causes: a missing base case, or a base case that is never reached (e.g. fact(-1) with base n == 0), or a very deep recursion.",
+   "title": "Causes of stack overflow",
+   "image": "images/t/4c9e8423e066.gif",
+   "id": "8239f3ee35"
+  },
+  {
+   "type": "question",
+   "question": "function fact(n) has the base case n == 0 and returns n * fact(n - 1). What happens for fact(-1)?",
+   "choices": [
+    "The base case is never reached, so the stack overflows",
+    "It returns -1",
+    "It returns 0",
+    "It returns 1"
+   ],
+   "answer": "The base case is never reached, so the stack overflows",
+   "tier": "exam",
+   "id": "cdb5da7dff"
+  },
+  {
+   "type": "written",
+   "question": "Explain why a recursive subroutine with no base case crashes the program.",
+   "points": [
+    {
+     "text": "It keeps calling itself, so frames keep being added to the call stack",
+     "keywords": [
+      "keeps calling",
+      "never stops",
+      "infinite",
+      "endless",
+      "repeatedly"
+     ]
+    },
+    {
+     "text": "The stack runs out of memory (stack overflow)",
+     "keywords": [
+      "overflow",
+      "full",
+      "out of memory",
+      "runs out"
+     ]
+    }
+   ],
+   "tier": "exam",
+   "marks": 2,
+   "model_answer": "The subroutine keeps calling itself and never stops, so a new stack frame is added to the call stack every time. Eventually the stack runs out of memory and a stack overflow occurs.",
+   "id": "9bfdc279e3"
+  },
+  {
+   "type": "question",
+   "question": "Which change would stop the overflow caused by a recursion that is too deep for the stack?",
+   "choices": [
+    "Rewrite it as a loop, which does not add a frame for every step",
+    "Use more global variables",
+    "Add more comments",
+    "Make every parameter byRef"
+   ],
+   "answer": "Rewrite it as a loop, which does not add a frame for every step",
+   "tier": "stretch",
+   "id": "60b6ebb73f"
+  },
+  {
+   "type": "info",
+   "text": "Recursion is often shorter and more natural, e.g. for tree traversal. But it uses more memory and can overflow the stack, so iteration is usually more efficient.",
+   "title": "Recursion vs iteration",
+   "image": "images/t/ff6f6e1f0fe1.gif",
+   "id": "2b2383355b"
+  },
+  {
+   "type": "written",
+   "question": "Compare recursion with iteration.",
+   "points": [
+    {
+     "text": "Recursion is often shorter / more natural / easier to read for some problems",
+     "keywords": [
+      "shorter",
+      "natural",
+      "elegant",
+      "fewer lines",
+      "less code",
+      "easier to read",
+      "readab*"
+     ]
+    },
+    {
+     "text": "Recursion uses more memory — each call adds a stack frame",
+     "keywords": [
+      "memory",
+      "stack frame*",
+      "stack"
+     ]
+    },
+    {
+     "text": "Recursion can cause a stack overflow if too deep",
+     "keywords": [
+      "overflow"
+     ]
+    },
+    {
+     "text": "Iteration is usually faster/more efficient",
+     "keywords": [
+      "faster",
+      "efficien*",
+      "quicker"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Recursive solutions are often shorter and more natural for problems like tree traversal. But every call adds a stack frame, so recursion uses more memory and can overflow the stack if it goes too deep; iteration is usually faster and more memory-efficient.",
+   "id": "2f7bcc0997"
+  },
+  {
+   "type": "info",
+   "text": "Any recursive routine can be written as a loop. Recursion suits problems that split into smaller copies of themselves: trees, divide and conquer, backtracking. Loops suit simple counting and very deep repetition.",
+   "title": "Recursion and iteration compared in code",
+   "image": "images/t/e6818026fcc6.gif",
+   "id": "301c224555"
+  },
+  {
+   "type": "question",
+   "question": "Which task is the most natural fit for recursion?",
+   "choices": [
+    "Traversing a binary tree",
+    "Adding up 1,000,000 numbers in an array",
+    "Counting from 1 to 10",
+    "Reading lines of a file"
+   ],
+   "answer": "Traversing a binary tree",
+   "id": "76d582e042"
+  },
+  {
+   "type": "question",
+   "question": "Name the data structure used by a computer to keep track of recursive calls.",
+   "answer": [
+    "stack",
+    "call stack",
+    "the stack"
+   ],
+   "id": "99cc2777cc"
+  },
+  {
+   "type": "question",
+   "question": "Why is a loop usually safer than recursion for adding up the numbers 1 to 1,000,000?",
+   "choices": [
+    "A loop uses a fixed amount of memory, but a million recursive calls could overflow the stack",
+    "A loop is not allowed to call functions",
+    "Recursion cannot add numbers",
+    "A loop always runs fewer instructions in every language"
+   ],
+   "answer": "A loop uses a fixed amount of memory, but a million recursive calls could overflow the stack",
+   "tier": "exam",
+   "id": "a07fb4fa11"
+  },
+  {
+   "type": "info",
+   "text": "fib(n) = fib(n-1) + fib(n-2), with fib(0) = 0 and fib(1) = 1. It recalculates the same values many times, so the number of calls roughly doubles with each step up: O(2ⁿ).",
+   "title": "Naive recursive Fibonacci",
+   "image": "images/t/4dfb06dac3bf.gif",
+   "id": "4bf915258c"
+  },
+  {
+   "type": "question",
+   "question": "How many calls (including the first) does fib(5) make?\nfunction fib(n)\n   if n < 2 then\n      return n\n   else\n      return fib(n - 1) + fib(n - 2)\n   endif\nendfunction",
+   "answer": [
+    "15"
+   ],
+   "tier": "stretch",
+   "explanation": "fib(5) makes 15 calls (fib(3) alone is calculated twice, fib(2) three times).",
+   "id": "4282003dbc"
+  },
+  {
+   "type": "question",
+   "question": "Why is naive recursive Fibonacci inefficient for large n?",
+   "choices": [
+    "The same sub-problems are calculated again and again",
+    "Each call needs a global variable",
+    "It has no base case",
+    "It cannot be written as a loop"
+   ],
+   "answer": "The same sub-problems are calculated again and again",
+   "tier": "stretch",
+   "id": "6636589332"
+  },
+  {
+   "type": "info",
+   "text": "A local variable is declared in a subroutine and only exists while it runs. A global variable is declared in the main program (global in OCR pseudocode) and can be used anywhere.",
+   "title": "Local and global variables",
+   "image": "images/t/dd48a8f397bc.gif",
+   "id": "59f56c7840"
+  },
+  {
+   "type": "info",
+   "text": "A local variable can only be used inside its subroutine, its scope. It is created when the subroutine is called, stored in its stack frame, and destroyed on return. Parameters are local too.",
+   "title": "Scope and lifetime",
+   "image": "images/t/aa69f4f02a3e.gif",
+   "id": "52e373f7dd"
+  },
+  {
+   "type": "question",
+   "question": "What is printed? (no spaces)\nprocedure calc()\n   total = 5\n   print(total)\nendprocedure\ntotal = 1\ncalc()\nprint(total)",
+   "answer": [
+    "51",
+    "5 1",
+    "5,1",
+    "5, 1"
+   ],
+   "explanation": "calc has its own local total (5). The main program's total is a different variable, still 1.",
+   "id": "5b4d94e5de"
+  },
+  {
+   "type": "question",
+   "question": "A variable is first assigned inside a procedure. The main program then tries to print it. What happens?",
+   "choices": [
+    "An error, because the variable is local to the procedure",
+    "It prints the value",
+    "It prints 0",
+    "The variable becomes global automatically"
+   ],
+   "answer": "An error, because the variable is local to the procedure",
+   "id": "9feadd4d02"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nglobal counter = 0\nprocedure inc()\n   counter = counter + 1\nendprocedure\ninc()\ninc()\nprint(counter)",
+   "answer": [
+    "2"
+   ],
+   "tier": "exam",
+   "explanation": "counter is global, so both calls change the same variable.",
+   "id": "d416c6c691"
+  },
+  {
+   "type": "question",
+   "question": "What is printed? (no spaces)\nglobal x = 10\nprocedure show(x)\n   print(x)\nendprocedure\nshow(4)\nprint(x)",
+   "answer": [
+    "410",
+    "4 10",
+    "4,10",
+    "4, 10"
+   ],
+   "tier": "stretch",
+   "explanation": "The parameter x is a separate local variable that hides the global x inside show.",
+   "id": "24f6802d34"
+  },
+  {
+   "type": "question",
+   "question": "Where is the memory for a local variable normally held?",
+   "choices": [
+    "In the stack frame of the call",
+    "In the main program for the whole run",
+    "In a global table",
+    "On the hard disk"
+   ],
+   "answer": "In the stack frame of the call",
+   "id": "a5d0d1ed30"
+  },
+  {
+   "type": "info",
+   "text": "Local variables can't be changed by accident elsewhere, names can be reused, memory is freed when the subroutine ends, and subroutines stay self-contained. Globals use memory all run and make bugs hard to trace.",
+   "title": "Why prefer local variables?",
+   "image": "images/t/ba997fb79573.gif",
+   "id": "b31970d5b5"
+  },
+  {
+   "type": "question",
+   "question": "Why are local variables usually preferred to global variables?",
+   "choices": [
+    "They can't be changed accidentally by other parts of the program",
+    "They can be used anywhere in the program",
+    "They last for the whole program run",
+    "They make the program run faster in every case"
+   ],
+   "answer": "They can't be changed accidentally by other parts of the program",
+   "id": "dabaf03ec0"
+  },
+  {
+   "type": "written",
+   "question": "Give two drawbacks of using global variables.",
+   "points": [
+    {
+     "text": "Can be changed accidentally by any part of the program / harder to debug",
+     "keywords": [
+      "accident*",
+      "anywhere",
+      "any part",
+      "debug*",
+      "trace*",
+      "unexpected*",
+      "overwrit*"
+     ]
+    },
+    {
+     "text": "Use memory for the whole time the program runs",
+     "keywords": [
+      "memory"
+     ]
+    },
+    {
+     "text": "Make subroutines less reusable / not self-contained / name clashes",
+     "keywords": [
+      "reus*",
+      "self-contained",
+      "self contained",
+      "independent",
+      "name* clash*",
+      "same name"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Any part of the program can change a global variable, so errors are hard to trace; and it stays in memory for the whole time the program is running.",
+   "id": "1fac057cf8"
+  },
+  {
+   "type": "info",
+   "text": "Modular programs are split into subroutines. A function returns a value; a procedure doesn't. Parameters pass data in.",
+   "title": "Functions and procedures",
+   "image": "images/t/ff02c9c471fb.gif",
+   "id": "6d120a872e"
+  },
+  {
+   "type": "written",
+   "question": "Explain the difference between a function and a procedure.",
+   "points": [
+    {
+     "text": "A function returns a value",
+     "keywords": [
+      "function return*"
+     ]
+    },
+    {
+     "text": "A procedure does not return a value",
+     "keywords": [
+      "procedure",
+      "doesn't",
+      "does not",
+      "no value"
+     ]
+    }
+   ],
+   "model_answer": "A function returns a value to the code that called it (so it can be used in an expression); a procedure carries out a task but doesn't return a value.",
+   "id": "d7d4d53367"
+  },
+  {
+   "type": "info",
+   "text": "Splitting a program into subroutines lets each be written, tested and debugged separately, reused without rewriting, shared between a team, and changed without affecting the rest. The main program becomes shorter and easier to read.",
+   "title": "Benefits of modularity",
+   "image": "images/t/01442ea343a9.gif",
+   "id": "b54a68d5cc"
+  },
+  {
+   "type": "written",
+   "question": "Give three benefits of writing a program as a set of subroutines.",
+   "points": [
+    {
+     "text": "Each subroutine can be tested/debugged separately",
+     "keywords": [
+      "test*",
+      "debug*",
+      "separately",
+      "individually"
+     ]
+    },
+    {
+     "text": "Code can be reused / avoids repeating code",
+     "keywords": [
+      "reus*",
+      "repeat*",
+      "duplicat*",
+      "once"
+     ]
+    },
+    {
+     "text": "Different programmers can work on different subroutines at the same time",
+     "keywords": [
+      "team",
+      "different programmers",
+      "at the same time",
+      "share the work",
+      "parallel"
+     ]
+    },
+    {
+     "text": "Easier to maintain / update / readable",
+     "keywords": [
+      "maintain*",
+      "update*",
+      "readab*",
+      "understand*",
+      "easier to read",
+      "change"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Each subroutine can be tested and debugged on its own; a subroutine can be written once and reused many times; and several programmers can write different subroutines at the same time. It is also easier to read and maintain.",
+   "id": "d90f3a48ce"
+  },
+  {
+   "type": "question",
+   "question": "A task is needed in five different places in a program. Which technique avoids repeating the code?",
+   "choices": [
+    "Write it once as a subroutine and call it five times",
+    "Copy it into each place",
+    "Make all variables global",
+    "Use a longer variable name"
+   ],
+   "answer": "Write it once as a subroutine and call it five times",
+   "id": "4d18097fbb"
+  },
+  {
+   "type": "info",
+   "text": "A function ends with return, which sends a value back and exits at once. It is called inside an expression, such as y = triple(7), while a procedure is called as a statement.",
+   "title": "Writing and calling functions",
+   "image": "images/t/16d0087cac9d.gif",
+   "id": "df96d32bda"
+  },
+  {
+   "type": "question",
+   "question": "What value is stored in y?\nfunction triple(number)\n   return number * 3\nendfunction\ny = triple(7)",
+   "answer": [
+    "21"
+   ],
+   "id": "281b2c9107"
+  },
+  {
+   "type": "question",
+   "question": "Which line correctly calls the procedure greeting(\"Hamish\")?",
+   "choices": [
+    "greeting(\"Hamish\")",
+    "y = greeting(\"Hamish\")",
+    "return greeting(\"Hamish\")",
+    "print greeting"
+   ],
+   "answer": "greeting(\"Hamish\")",
+   "id": "8591f02660"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nprocedure greeting(name)\n   print(\"hello\" + name)\nendprocedure\ngreeting(\"Hamish\")",
+   "answer": [
+    "helloHamish"
+   ],
+   "tier": "exam",
+   "explanation": "+ joins the strings with no space, so the output is helloHamish.",
+   "id": "ac7d42e790"
+  },
+  {
+   "type": "question",
+   "question": "What does f(5) return?\nfunction f(x)\n   if x > 0 then\n      return 1\n   endif\n   return 0\nendfunction",
+   "answer": [
+    "1"
+   ],
+   "tier": "exam",
+   "explanation": "return exits the function straight away, so the second return never runs.",
+   "id": "cbdd23da2f"
+  },
+  {
+   "type": "question",
+   "question": "What is the difference between print and return inside a function?",
+   "choices": [
+    "print shows a value on screen; return sends it back to the calling code",
+    "They are the same",
+    "print ends the function; return does not",
+    "return shows a value on screen; print sends it back"
+   ],
+   "answer": "print shows a value on screen; return sends it back to the calling code",
+   "tier": "exam",
+   "id": "5c127b38f5"
+  },
+  {
+   "type": "info",
+   "text": "A parameter is the name listed in the subroutine definition. An argument is the actual value passed in the call. In triple(7), number is the parameter and 7 is the argument.",
+   "title": "Parameters and arguments",
+   "image": "images/t/2d306276f287.gif",
+   "id": "1228d082cf"
+  },
+  {
+   "type": "question",
+   "question": "In the call area(4, 5), what are 4 and 5?",
+   "choices": [
+    "Arguments",
+    "Parameters",
+    "Return values",
+    "Local variables"
+   ],
+   "answer": "Arguments",
+   "id": "c43066eb93"
+  },
+  {
+   "type": "info",
+   "text": "By value (byVal) passes a copy, so the original doesn't change. By reference (byRef) passes the original's address, so changes affect it. OCR pseudocode assumes by value.",
+   "title": "By value and by reference",
+   "image": "images/t/df5f71520b48.gif",
+   "id": "3a750f418f"
+  },
+  {
+   "type": "question",
+   "question": "A variable passed by reference is changed inside a procedure. What happens to the original variable?",
+   "choices": [
+    "It changes too",
+    "It stays the same",
+    "It is deleted",
+    "It becomes global"
+   ],
+   "answer": "It changes too",
+   "id": "6c7d1d0a0f"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nprocedure addOne(x:byVal)\n   x = x + 1\nendprocedure\nn = 5\naddOne(n)\nprint(n)",
+   "answer": [
+    "5"
+   ],
+   "explanation": "By value: only a copy was changed.",
+   "id": "df95debec7"
+  },
+  {
+   "type": "info",
+   "text": "With byVal the subroutine changes only its own copy. With byRef it works on the original variable, so a change is seen by the caller. A swap procedure only works if both parameters are byRef.",
+   "title": "byRef and byVal traced",
+   "image": "images/t/3d7483557ed7.gif",
+   "id": "dd5387a882"
+  },
+  {
+   "type": "question",
+   "question": "After the code runs, what are x and y? Give x then y with a comma.\nprocedure swap(a:byRef, b:byRef)\n   temp = a\n   a = b\n   b = temp\nendprocedure\nx = 3\ny = 8\nswap(x, y)",
+   "answer": [
+    "8, 3",
+    "8,3",
+    "8 3"
+   ],
+   "id": "1f46ed6ec5"
+  },
+  {
+   "type": "question",
+   "question": "After the code runs, what are x and y? Give x then y with a comma.\nprocedure change(a:byVal, b:byRef)\n   a = a + 10\n   b = b + 10\nendprocedure\nx = 1\ny = 1\nchange(x, y)",
+   "answer": [
+    "1, 11",
+    "1,11",
+    "1 11"
+   ],
+   "tier": "exam",
+   "explanation": "a is a copy, so x is unchanged. b is the original y, so y becomes 11.",
+   "id": "c901c91a50"
+  },
+  {
+   "type": "question",
+   "question": "The swap procedure uses byVal parameters instead. What happens to x and y?",
+   "choices": [
+    "Nothing: x and y keep their original values",
+    "They are swapped",
+    "Both become 0",
+    "An error occurs"
+   ],
+   "answer": "Nothing: x and y keep their original values",
+   "tier": "exam",
+   "id": "cf67c90240"
+  },
+  {
+   "type": "written",
+   "question": "Give two reasons for passing a parameter by reference.",
+   "points": [
+    {
+     "text": "The subroutine can change the caller's variable / return more than one value",
+     "keywords": [
+      "change*",
+      "modif*",
+      "alter*",
+      "more than one",
+      "multiple",
+      "several",
+      "update*"
+     ]
+    },
+    {
+     "text": "Large data does not need to be copied, saving memory and time",
+     "keywords": [
+      "copy",
+      "copies",
+      "memory",
+      "large",
+      "efficien*",
+      "time"
+     ]
+    }
+   ],
+   "tier": "stretch",
+   "marks": 2,
+   "model_answer": "The subroutine can change the original variable, so it can pass back more than one result. A large structure is not copied, which saves memory and time.",
+   "id": "b7507667f8"
+  },
+  {
+   "type": "info",
+   "text": "An IDE helps you write code: an editor with syntax highlighting, auto-completion and auto-indentation, error diagnostics that highlight mistakes, and a translator to run the code.",
+   "title": "IDE editing tools",
+   "image": "images/t/025890449e25.gif",
+   "id": "6ef6430d50"
+  },
+  {
+   "type": "question",
+   "question": "Which IDE feature offers to finish a keyword or variable name as the programmer types?",
+   "choices": [
+    "Auto-completion",
+    "Breakpoints",
+    "Stepping",
+    "Error diagnostics"
+   ],
+   "answer": "Auto-completion",
+   "id": "7755970171"
+  },
+  {
+   "type": "question",
+   "question": "What name is given to the colouring of keywords, strings and comments in a code editor?",
+   "answer": [
+    "syntax highlighting",
+    "syntax colouring",
+    "syntax coloring"
+   ],
+   "id": "e6c98bb898"
+  },
+  {
+   "type": "info",
+   "text": "Debugging tools: breakpoints pause the program at a chosen line, stepping runs it line by line, and watch windows show variables' values as it runs.",
+   "title": "IDE debugging tools",
+   "image": "images/t/c687d9f183e2.gif",
+   "id": "293d7af07b"
+  },
+  {
+   "type": "question",
+   "question": "Which IDE feature pauses a program at a chosen line so values can be inspected?",
+   "choices": [
+    "Breakpoint",
+    "Syntax highlighting",
+    "Auto-complete",
+    "Pretty printing"
+   ],
+   "answer": "Breakpoint",
+   "id": "0ec4e1aab1"
+  },
+  {
+   "type": "written",
+   "question": "Describe two IDE features that help a programmer find logic errors.",
+   "points": [
+    {
+     "text": "Breakpoints: stop the program at a set point",
+     "keywords": [
+      "breakpoint*",
+      "break point*",
+      "pause",
+      "stop at"
+     ]
+    },
+    {
+     "text": "Stepping: run one line at a time",
+     "keywords": [
+      "step*",
+      "line by line",
+      "one line at a time"
+     ]
+    },
+    {
+     "text": "Watch window / variable inspector: shows variables' values as it runs",
+     "keywords": [
+      "watch*",
+      "variable*",
+      "inspect*",
+      "trace*",
+      "values"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Breakpoints stop the program at a chosen line so you can inspect its state, and a watch window shows the values of variables as you step through the code line by line, so you can see where values go wrong.",
+   "id": "bc5bad0345"
+  },
+  {
+   "type": "info",
+   "text": "An IDE includes a translator (compiler or interpreter) to run the code, and a run-time environment that executes it and reports errors. This lets a programmer edit, run and debug in one place.",
+   "title": "Translators and the run-time environment",
+   "image": "images/t/e3468ea48ff4.gif",
+   "id": "1e450c1dea"
+  },
+  {
+   "type": "question",
+   "question": "Which part of an IDE converts the programmer's source code into something the computer can run?",
+   "choices": [
+    "The translator (compiler or interpreter)",
+    "The syntax highlighter",
+    "The watch window",
+    "The auto-completion list"
+   ],
+   "answer": "The translator (compiler or interpreter)",
+   "id": "9f30a3b3e1"
+  },
+  {
+   "type": "info",
+   "text": "Step into enters a subroutine; step over runs a whole call as one step. The call stack window shows the chain of calls. Diagnostics find syntax errors; breakpoints, stepping and watches help find logic errors.",
+   "title": "Stepping, the call stack and error types",
+   "image": "images/t/cb4d946954c0.gif",
+   "id": "91072dac9e"
+  },
+  {
+   "type": "question",
+   "question": "A programmer wants to run a call to a trusted subroutine as one step, without going through its lines. Which debugger command is used?",
+   "choices": [
+    "Step over",
+    "Step into",
+    "Add a breakpoint",
+    "Syntax highlighting"
+   ],
+   "answer": "Step over",
+   "id": "d917d1b094"
+  },
+  {
+   "type": "question",
+   "question": "A program runs without error messages but displays the wrong total. Which kind of error is this?",
+   "choices": [
+    "A logic error",
+    "A syntax error",
+    "A compile error",
+    "A hardware error"
+   ],
+   "answer": "A logic error",
+   "id": "d68a768d08"
+  },
+  {
+   "type": "question",
+   "question": "What kind of error do an IDE's error diagnostics usually highlight, such as a missing endif?",
+   "answer": [
+    "syntax",
+    "syntax error"
+   ],
+   "id": "6c4f0b1433"
+  },
+  {
+   "type": "written",
+   "question": "A loop that adds up marks gives the wrong total. Describe how an IDE could be used to find the fault.",
+   "points": [
+    {
+     "text": "Set a breakpoint before/inside the loop",
+     "keywords": [
+      "breakpoint*"
+     ]
+    },
+    {
+     "text": "Step through the code line by line",
+     "keywords": [
+      "step*"
+     ]
+    },
+    {
+     "text": "Watch the total (and loop variable) change and spot where it goes wrong",
+     "keywords": [
+      "watch*",
+      "variable*",
+      "value*",
+      "total"
+     ]
+    }
+   ],
+   "tier": "exam",
+   "marks": 3,
+   "model_answer": "Put a breakpoint at the start of the loop, then step through it line by line. Add a watch on the total and the loop counter, and see on which pass the value becomes wrong.",
+   "id": "83d9343b2a"
+  },
+  {
+   "type": "question",
+   "question": "In which IDE window would a programmer see the chain of nested calls, which is useful when debugging recursion?",
+   "choices": [
+    "The call stack",
+    "The syntax highlighter",
+    "The auto-completion list",
+    "The pretty printer"
+   ],
+   "answer": "The call stack",
+   "tier": "stretch",
+   "id": "f179c7c826"
+  },
+  {
+   "type": "info",
+   "text": "Model the things in a problem as classes with private attributes and public methods. Create objects with objectName = new ClassName(params) and call methods with object.method().",
+   "title": "Object-oriented techniques",
+   "image": "images/t/a4f09cb51556.gif",
+   "id": "2acb61e5ef"
+  },
+  {
+   "type": "question",
+   "question": "Which line correctly creates a new Dog object in OCR pseudocode?",
+   "choices": [
+    "myDog = new Dog(\"Fido\", \"Terrier\")",
+    "myDog = Dog.create(\"Fido\")",
+    "new myDog = Dog(\"Fido\")",
+    "Dog myDog(\"Fido\")"
+   ],
+   "answer": "myDog = new Dog(\"Fido\", \"Terrier\")",
+   "id": "225e95c7df"
+  },
+  {
+   "type": "info",
+   "text": "A class is a template defining attributes (data) and methods (behaviour). An object is an instance of the class, created by instantiation with new, and has its own values for the attributes.",
+   "title": "Classes and objects",
+   "image": "images/t/14f94e7c7669.gif",
+   "id": "5767e4c85b"
+  },
+  {
+   "type": "question",
+   "question": "What is an object in object-oriented programming?",
+   "choices": [
+    "An instance of a class",
+    "A template for a class",
+    "A type of subroutine",
+    "A global variable"
+   ],
+   "answer": "An instance of a class",
+   "id": "6d1191cef8"
+  },
+  {
+   "type": "question",
+   "question": "What term is used for creating an object from a class?",
+   "answer": [
+    "instantiation",
+    "instantiate",
+    "instantiating"
+   ],
+   "id": "f65c3e256d"
+  },
+  {
+   "type": "question",
+   "question": "Which is a class and which is an object? Dog / fido = new Dog(\"Fido\", \"Terrier\")",
+   "choices": [
+    "Dog is the class and fido is an object",
+    "Dog is an object and fido is the class",
+    "Both are classes",
+    "Both are objects"
+   ],
+   "answer": "Dog is the class and fido is an object",
+   "id": "3e666d80f8"
+  },
+  {
+   "type": "written",
+   "question": "Explain the difference between a class and an object.",
+   "points": [
+    {
+     "text": "A class is a template/blueprint that defines the attributes and methods",
+     "keywords": [
+      "template",
+      "blueprint",
+      "definition",
+      "defines",
+      "design"
+     ]
+    },
+    {
+     "text": "An object is an instance of the class with its own attribute values",
+     "keywords": [
+      "instance*",
+      "created",
+      "own values",
+      "specific",
+      "example"
+     ]
+    }
+   ],
+   "tier": "exam",
+   "marks": 2,
+   "model_answer": "A class is a template that defines the attributes and methods. An object is an instance of that class, created from it, and holds its own values for the attributes.",
+   "id": "854bad7e25"
+  },
+  {
+   "type": "info",
+   "text": "Attributes are a class's data; methods are its subroutines. A private attribute can only be used inside the class, but a public method can be called from outside with object.method().",
+   "title": "Attributes, methods and access",
+   "image": "images/t/f02b83d8cade.gif",
+   "id": "e41f2d6d55"
+  },
+  {
+   "type": "question",
+   "question": "Which keyword makes an attribute usable only inside its own class?",
+   "choices": [
+    "private",
+    "public",
+    "global",
+    "static"
+   ],
+   "answer": "private",
+   "id": "531a38e37d"
+  },
+  {
+   "type": "question",
+   "question": "Which kind of method returns a value, a procedure or a function?",
+   "answer": [
+    "function"
+   ],
+   "id": "a84c850293"
+  },
+  {
+   "type": "info",
+   "text": "Encapsulation bundles data and the methods that use it into one class, and hides the data by making attributes private. Outside code must use public methods, so values can be validated and protected.",
+   "title": "Encapsulation",
+   "image": "images/t/b9d47d9765cd.gif",
+   "id": "bfd44e2d04"
+  },
+  {
+   "type": "written",
+   "question": "Explain why attributes are usually made private.",
+   "points": [
+    {
+     "text": "So they cannot be changed directly from outside the class",
+     "keywords": [
+      "outside",
+      "directly",
+      "accident*",
+      "access*"
+     ]
+    },
+    {
+     "text": "Public methods can check/validate values before they change",
+     "keywords": [
+      "validat*",
+      "check*",
+      "control*",
+      "protect*"
+     ]
+    }
+   ],
+   "tier": "exam",
+   "marks": 2,
+   "model_answer": "Making an attribute private stops other code from changing it directly or by accident. Changes have to go through public methods, which can validate the new value first.",
+   "id": "c3e389743e"
+  },
+  {
+   "type": "question",
+   "question": "A program contains player.attempts = 99 but attempts is private. What happens?",
+   "choices": [
+    "An error, because attempts cannot be accessed outside the class",
+    "attempts becomes public",
+    "99 is stored after validation",
+    "The program ignores the line"
+   ],
+   "answer": "An error, because attempts cannot be accessed outside the class",
+   "tier": "exam",
+   "id": "67f87b2955"
+  },
+  {
+   "type": "info",
+   "text": "A constructor is a procedure named new. It runs automatically when an object is created and sets the attributes' starting values. Parameters passed to new() are passed in the creation call.",
+   "title": "Constructors",
+   "image": "images/t/aa2fa8ee8554.gif",
+   "id": "e16531c17d"
+  },
+  {
+   "type": "question",
+   "question": "In OCR pseudocode, what is the name of every constructor?",
+   "answer": [
+    "new"
+   ],
+   "id": "0ff7ca29fd"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nclass Player\n   private attempts\n   public procedure new(n)\n      attempts = n\n   endprocedure\n   public procedure setAttempts(number)\n      attempts = number\n   endprocedure\n   public function getAttempts()\n      return attempts\n   endfunction\nendclass\nplayer = new Player(3)\nplayer.setAttempts(5)\nprint(player.getAttempts())",
+   "answer": [
+    "5"
+   ],
+   "tier": "exam",
+   "explanation": "new sets attempts to 3, then setAttempts changes it to 5.",
+   "id": "f58cc96700"
+  },
+  {
+   "type": "question",
+   "question": "A class Player has a private attribute attempts, a constructor new(n) that sets attempts = n, a procedure setAttempts(number) that sets attempts = number, and a function getAttempts() that returns attempts. What is printed?\na = new Player(3)\nb = new Player(7)\na.setAttempts(1)\nprint(a.getAttempts() + b.getAttempts())",
+   "answer": [
+    "8"
+   ],
+   "tier": "stretch",
+   "explanation": "Each object has its own attempts: a holds 1 and b still holds 7.",
+   "id": "792f6c6dae"
+  },
+  {
+   "type": "info",
+   "text": "A getter is a public method that returns the value of a private attribute. A setter is a public method that changes it, and can reject invalid values. This is how encapsulation is kept while allowing access.",
+   "title": "Getters and setters",
+   "image": "images/t/709f7285b5ae.gif",
+   "id": "59acc7fbc6"
+  },
+  {
+   "type": "question",
+   "question": "What is the purpose of a setter method?",
+   "choices": [
+    "To change a private attribute, after validating the new value",
+    "To create a new object",
+    "To delete an object",
+    "To return the class name"
+   ],
+   "answer": "To change a private attribute, after validating the new value",
+   "id": "5e9ed83df8"
+  },
+  {
+   "type": "question",
+   "question": "age is 12. What is age after setAge(-5) runs?\npublic procedure setAge(a)\n   if a >= 0 then\n      age = a\n   endif\nendprocedure",
+   "answer": [
+    "12"
+   ],
+   "tier": "exam",
+   "explanation": "-5 fails the test a >= 0, so age is not changed.",
+   "id": "6062025a6a"
+  },
+  {
+   "type": "info",
+   "text": "A subclass is written class Dog inherits Pet. Its constructor calls the parent's with super.new(), and it can override methods (polymorphism).",
+   "title": "Inheritance in pseudocode",
+   "image": "images/t/7a95818e8182.gif",
+   "id": "2ff13b3200"
+  },
+  {
+   "type": "question",
+   "question": "In OCR pseudocode, which keyword is used to call the superclass's constructor from a subclass? (as in ____.new())",
+   "answer": [
+    "super"
+   ],
+   "id": "d137b35c9f"
+  },
+  {
+   "type": "info",
+   "text": "A subclass inherits the attributes and methods of its superclass and can add its own. In class Dog inherits Pet, Pet is the superclass. A private attribute of Pet is set using super.new(), not directly.",
+   "title": "Inheritance and the superclass",
+   "image": "images/t/de93ef8e4789.gif",
+   "id": "5d22463b79"
+  },
+  {
+   "type": "question",
+   "question": "In class Dog inherits Pet, which class is the superclass?",
+   "answer": [
+    "Pet"
+   ],
+   "id": "902092bda4"
+  },
+  {
+   "type": "question",
+   "question": "What is the main benefit of inheritance?",
+   "choices": [
+    "Code in the superclass is reused by its subclasses",
+    "Attributes can be made global",
+    "Objects need less memory",
+    "Methods can no longer be overridden"
+   ],
+   "answer": "Code in the superclass is reused by its subclasses",
+   "id": "a147fc848b"
+  },
+  {
+   "type": "question",
+   "question": "A Dog constructor sets name using super.new(givenName) rather than name = givenName. Why?",
+   "choices": [
+    "name is a private attribute of Pet, so only Pet's own constructor can set it",
+    "name is a global variable",
+    "Dog cannot have a name",
+    "super.new is faster"
+   ],
+   "answer": "name is a private attribute of Pet, so only Pet's own constructor can set it",
+   "tier": "stretch",
+   "id": "04b8d3603a"
+  },
+  {
+   "type": "info",
+   "text": "A subclass can override an inherited method by defining one with the same name. When the method is called, the version belonging to the object's own class runs. This is polymorphism.",
+   "title": "Overriding and polymorphism",
+   "image": "images/t/7a8be323ce87.gif",
+   "id": "8bd4c39f62"
+  },
+  {
+   "type": "question",
+   "question": "Pet.speak prints \"...\" and Dog overrides it to print \"Woof\". Cat inherits Pet and does not override it. What is printed by the code? (no spaces)\nd = new Dog()\nc = new Cat()\nd.speak()\nc.speak()",
+   "answer": [
+    "Woof..."
+   ],
+   "tier": "exam",
+   "explanation": "The Dog's own speak runs first, then Cat uses the inherited Pet version.",
+   "id": "4bc3a1b242"
+  },
+  {
+   "type": "question",
+   "question": "What is method overriding?",
+   "choices": [
+    "A subclass defines a method with the same name as one in its superclass",
+    "A method with the same name but in a different file",
+    "Making a method private",
+    "Calling a method twice"
+   ],
+   "answer": "A subclass defines a method with the same name as one in its superclass",
+   "id": "a4f70a3510"
+  },
+  {
+   "type": "written",
+   "question": "Give three benefits of using object-oriented programming.",
+   "points": [
+    {
+     "text": "Inheritance allows code to be reused",
+     "keywords": [
+      "reus*",
+      "inherit*",
+      "repeat*",
+      "duplicat*"
+     ]
+    },
+    {
+     "text": "Encapsulation protects data / reduces accidental changes",
+     "keywords": [
+      "encapsulat*",
+      "private",
+      "protect*",
+      "hide*",
+      "hidden",
+      "accident*"
+     ]
+    },
+    {
+     "text": "Classes make the program modular / easier to maintain, test and extend",
+     "keywords": [
+      "modular*",
+      "maintain*",
+      "test*",
+      "extend*",
+      "update*",
+      "manage*"
+     ]
+    },
+    {
+     "text": "Objects model real-world things naturally",
+     "keywords": [
+      "real world",
+      "model*",
+      "natural*"
+     ]
+    }
+   ],
+   "tier": "exam",
+   "marks": 3,
+   "model_answer": "Inheritance lets subclasses reuse the code in a superclass. Encapsulation protects data by keeping attributes private. Classes make a program modular, so it is easier to maintain and extend.",
+   "id": "8086ba01c0"
+  }
+ ]
+}

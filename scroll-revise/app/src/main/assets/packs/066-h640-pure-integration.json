@@ -1,0 +1,1487 @@
+{
+ "id": "h640-pure-integration",
+ "subject": "Maths B MEI (H640)",
+ "name": "Pure: Integration",
+ "description": "Reverse of differentiation, constants, definite integrals, areas, standard integrals, limit of a sum, area between curves, substitution, by parts, partial fractions (Mc19–c30)",
+ "cards": [
+  {
+   "type": "info",
+   "text": "Integration reverses differentiation: ∫xⁿ dx = xⁿ⁺¹/(n + 1) + c, for n ≠ −1. The Fundamental Theorem of Calculus links the two.",
+   "title": "Integrating xⁿ",
+   "image": "images/t/9d8caaa82a2c.gif",
+   "id": "8a6f5ee70f"
+  },
+  {
+   "type": "question",
+   "question": "∫(6x² + 4x) dx = ?",
+   "choices": [
+    "2x³ + 2x² + c",
+    "12x + 4 + c",
+    "6x³ + 4x² + c",
+    "2x³ + 4x² + c"
+   ],
+   "answer": "2x³ + 2x² + c",
+   "id": "7731bcaf64"
+  },
+  {
+   "type": "question",
+   "question": "∫x⁻² dx = ?",
+   "choices": [
+    "−x⁻¹ + c",
+    "−2x⁻³ + c",
+    "x⁻¹ + c",
+    "x⁻³/(−3) + c"
+   ],
+   "answer": "−x⁻¹ + c",
+   "tier": "exam",
+   "explanation": "Add 1 to the power to get −1 and divide by −1: −x⁻¹ + c. Dividing by the old power is a classic slip.",
+   "id": "8f8e5bc312"
+  },
+  {
+   "type": "question",
+   "question": "∫(1/x) dx cannot be found with the power rule because…",
+   "choices": [
+    "it would need x⁰/0, which is undefined",
+    "it equals x⁰ = 1",
+    "the power is negative",
+    "1/x is not continuous"
+   ],
+   "answer": "it would need x⁰/0, which is undefined",
+   "tier": "exam",
+   "id": "3af5dcdc2d"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 1 to 4 of √x dx as a fraction or decimal.",
+   "answer": [
+    "14/3",
+    "4.667"
+   ],
+   "tolerance": "0.5%",
+   "tier": "exam",
+   "explanation": "∫x^(1/2) dx = (2/3)x^(3/2). (2/3)(8 − 1) = 14/3.",
+   "id": "91ec9f27a1"
+  },
+  {
+   "type": "info",
+   "text": "Differentiation and integration are inverse processes: if F′(x) = f(x), then ∫ from a to b of f(x) dx = F(b) − F(a).",
+   "title": "Fundamental Theorem of Calculus",
+   "image": "images/t/92a4c481c40b.gif",
+   "id": "62f6d4aa3f"
+  },
+  {
+   "type": "question",
+   "question": "Which statement expresses the Fundamental Theorem of Calculus?",
+   "choices": [
+    "Integration is the reverse of differentiation, so definite integrals can be found from an antiderivative",
+    "Every function has an integral equal to its derivative",
+    "∫f(x) dx always equals f′(x)",
+    "Area under a curve is always positive"
+   ],
+   "answer": "Integration is the reverse of differentiation, so definite integrals can be found from an antiderivative",
+   "tier": "exam",
+   "id": "4be64acb72"
+  },
+  {
+   "type": "question",
+   "question": "If d/dx(F(x)) = 3x² and F(0) = 1, find F(2).",
+   "answer": [
+    "9"
+   ],
+   "tier": "exam",
+   "explanation": "F(x) = x³ + 1, so F(2) = 9.",
+   "id": "28035343c4"
+  },
+  {
+   "type": "info",
+   "text": "There is no product or quotient rule for integration. Expand brackets and split fractions into separate powers first: (x² + 1)/x² = 1 + x⁻², so its integral is x − x⁻¹ + c.",
+   "title": "Simplifying before integrating",
+   "image": "images/t/c5a2a6bea413.gif",
+   "id": "ea3b6a3475"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 1 to 2 of (x + 1/x)² dx (3 s.f.).",
+   "answer": [
+    "4.83"
+   ],
+   "tolerance": "0.5%",
+   "explanation": "(x + 1/x)² = x² + 2 + x⁻². [x³/3 + 2x − 1/x] from 1 to 2 = (8/3 + 4 − ½) − (⅓ + 2 − 1) = 29/6 ≈ 4.83.",
+   "id": "6e2026a4c1"
+  },
+  {
+   "type": "question",
+   "question": "∫(x + 3)/x dx = ?",
+   "choices": [
+    "x + 3 ln|x| + c",
+    "ln|x| + 3x + c",
+    "(x²/2 + 3x)/(x²/2) + c",
+    "x + 3/x + c"
+   ],
+   "answer": "x + 3 ln|x| + c",
+   "tier": "exam",
+   "id": "7009937cb5"
+  },
+  {
+   "type": "question",
+   "question": "A student writes ∫x²(x + 1) dx = (x³/3)(x²/2 + x). The error is…",
+   "choices": [
+    "integrating each factor and multiplying; expand first",
+    "missing a constant only",
+    "using the wrong power",
+    "nothing; it is right"
+   ],
+   "answer": "integrating each factor and multiplying; expand first",
+   "tier": "exam",
+   "id": "4a806ad81d"
+  },
+  {
+   "type": "question",
+   "question": "∫ from 0 to k of 2x dx = 9, where k > 0. Find k.",
+   "answer": [
+    "3"
+   ],
+   "id": "fd6605021e"
+  },
+  {
+   "type": "info",
+   "text": "Indefinite integrals need the constant c. Find it by substituting a point the curve passes through.",
+   "title": "The constant of integration",
+   "image": "images/t/8f0d89e9f3b9.gif",
+   "id": "31c2720865"
+  },
+  {
+   "type": "question",
+   "question": "dy/dx = 2x + 3 and the curve passes through (1, 6). Find the value of y when x = 0.",
+   "answer": [
+    "2"
+   ],
+   "explanation": "y = x² + 3x + c; 6 = 1 + 3 + c ⇒ c = 2; at x = 0, y = 2.",
+   "id": "536486ae71"
+  },
+  {
+   "type": "question",
+   "question": "Given dy/dx = x² + 2 and y = 7 when x = 1, find the constant of integration c (3 s.f.).",
+   "answer": [
+    "14/3",
+    "4.67"
+   ],
+   "tolerance": "0.5%",
+   "tier": "exam",
+   "explanation": "y = x³/3 + 2x + c. At x = 1: 7 = 1/3 + 2 + c, so c = 14/3.",
+   "id": "a003700a52"
+  },
+  {
+   "type": "question",
+   "question": "A student integrates dy/dx = 6x and writes y = 3x². Marks are lost because…",
+   "choices": [
+    "the constant of integration + c is missing",
+    "the power should be 3",
+    "the 6 should be kept",
+    "it should be 6x²"
+   ],
+   "answer": "the constant of integration + c is missing",
+   "id": "42b1eccf3e"
+  },
+  {
+   "type": "question",
+   "question": "The gradient of a curve is 3x² − 2 and it passes through (2, 5). Find where it crosses the y-axis (the y-value).",
+   "answer": [
+    "1"
+   ],
+   "tier": "exam",
+   "explanation": "y = x³ − 2x + c. 5 = 8 − 4 + c, so c = 1, and at x = 0, y = 1.",
+   "id": "d2041673ab"
+  },
+  {
+   "type": "info",
+   "text": "∫ from a to b of f(x) dx = [F(x)] from a to b = F(b) − F(a), with no constant needed.",
+   "title": "Definite integrals",
+   "image": "images/t/f58186f7cabd.gif",
+   "id": "27a508d3fa"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to 2 of 3x² dx.",
+   "answer": [
+    "8"
+   ],
+   "id": "8d5eee2588"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 1 to 3 of (3x² + 5x − 1) dx.",
+   "answer": [
+    "44"
+   ],
+   "explanation": "[x³ + 5x²/2 − x] from 1 to 3 = (27 + 22.5 − 3) − (1 + 2.5 − 1) = 46.5 − 2.5 = 44.",
+   "id": "5793c2153d"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 2 to 0 of 3x² dx (limits reversed).",
+   "answer": [
+    "-8"
+   ],
+   "tier": "exam",
+   "explanation": "Swapping the limits changes the sign: −∫ from 0 to 2 of 3x² dx = −8.",
+   "id": "40e58c87b1"
+  },
+  {
+   "type": "info",
+   "text": "Reversing the limits changes the sign. ∫ from a to a = 0. ∫ from a to c plus ∫ from c to b gives ∫ from a to b. No constant c is needed.",
+   "title": "Properties of definite integrals",
+   "image": "images/t/bb53a882cab8.gif",
+   "id": "84660e831b"
+  },
+  {
+   "type": "question",
+   "question": "∫ from 0 to 3 of f(x) dx = 5 and ∫ from 3 to 7 of f(x) dx = 2. Find ∫ from 0 to 7 of f(x) dx.",
+   "answer": [
+    "7"
+   ],
+   "tier": "exam",
+   "id": "8df32c2eb3"
+  },
+  {
+   "type": "question",
+   "question": "∫ from 1 to 5 of f(x) dx = 9. Find ∫ from 5 to 1 of 2f(x) dx.",
+   "answer": [
+    "-18"
+   ],
+   "tier": "exam",
+   "id": "cec0a01ecc"
+  },
+  {
+   "type": "question",
+   "question": "In a definite integral the constant of integration…",
+   "choices": [
+    "cancels, so it is not needed",
+    "must be found from the limits",
+    "is always zero",
+    "is added at the end"
+   ],
+   "answer": "cancels, so it is not needed",
+   "tier": "exam",
+   "id": "df4c513a30"
+  },
+  {
+   "type": "info",
+   "text": "An indefinite integral ∫f(x) dx has no limits and gives a function plus a constant c. A definite integral ∫ from a to b has limits and gives a number: F(b) − F(a).",
+   "title": "Indefinite and definite integrals",
+   "image": "images/t/6c83c3d55bde.gif",
+   "id": "bf4fb5de1f"
+  },
+  {
+   "type": "question",
+   "question": "Which is a definite integral?",
+   "choices": [
+    "∫ from 1 to 3 of (3x² + 5x − 1) dx",
+    "∫(3x² + 5x − 1) dx",
+    "(x³ + 5x²/2 − x) + c",
+    "d/dx(3x² + 5x − 1)"
+   ],
+   "answer": "∫ from 1 to 3 of (3x² + 5x − 1) dx",
+   "id": "273a7962b2"
+  },
+  {
+   "type": "question",
+   "question": "The result of a definite integral is…",
+   "choices": [
+    "a number",
+    "a function with a constant",
+    "a gradient",
+    "always positive"
+   ],
+   "answer": "a number",
+   "id": "e10186c9d1"
+  },
+  {
+   "type": "question",
+   "question": "∫ from 1 to k of (1/x) dx = 2, where k > 1. Find k (3 s.f.).",
+   "answer": [
+    "7.39"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "stretch",
+   "explanation": "ln k = 2, so k = e² ≈ 7.39.",
+   "id": "90c9eccb54"
+  },
+  {
+   "type": "info",
+   "text": "A definite integral gives the area between the curve and the x-axis. Areas below the axis come out negative, so integrate the parts separately and add their sizes.",
+   "title": "Areas under curves",
+   "image": "images/t/7b73f44b2a51.gif",
+   "id": "869201612a"
+  },
+  {
+   "type": "question",
+   "question": "Find the area between y = x² − 4 and the x-axis, from x = −2 to 2 (as a positive number, 3 s.f.).",
+   "answer": [
+    "10.7"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "explanation": "∫(x² − 4) dx from −2 to 2 = −32/3, area = 32/3 ≈ 10.7.",
+   "id": "f6640e8187"
+  },
+  {
+   "type": "question",
+   "question": "Find the total area enclosed between y = x² − 2x and the x-axis, from x = 0 to 3 (3 s.f.).",
+   "answer": [
+    "2.67"
+   ],
+   "tolerance": "0.5%",
+   "tier": "exam",
+   "explanation": "The curve is below the axis for 0 < x < 2 (area 4/3) and above for 2 < x < 3 (area 4/3), so the total area is 8/3. Note ∫ from 0 to 3 of (x² − 2x) dx = 0.",
+   "id": "c1f821bd13"
+  },
+  {
+   "type": "question",
+   "question": "∫ from 0 to 3 of (x² − 2x) dx = 0. The total area between y = x² − 2x and the x-axis from x = 0 to 3 is therefore…",
+   "choices": [
+    "8/3, found by integrating each side of the axis separately",
+    "0",
+    "−8/3",
+    "4/3"
+   ],
+   "answer": "8/3, found by integrating each side of the axis separately",
+   "tier": "exam",
+   "id": "a9490afa7c"
+  },
+  {
+   "type": "question",
+   "question": "Find ∫ from −1 to 1 of x³ dx.",
+   "answer": [
+    "0"
+   ],
+   "tier": "stretch",
+   "explanation": "x³ is odd, so the areas above and below cancel. The area itself is 1/2, not 0.",
+   "id": "9f22764289"
+  },
+  {
+   "type": "info",
+   "text": "To find the area between a curve and the y-axis from y = a to y = b, write x as a function of y and integrate: area = ∫ from a to b of x dy.",
+   "title": "Area between a curve and the y-axis",
+   "image": "images/t/4b3069e21d69.gif",
+   "id": "efcf8dc4ef"
+  },
+  {
+   "type": "question",
+   "question": "Find the area bounded by y = x², the y-axis and y = 4 (3 s.f.).",
+   "answer": [
+    "5.33"
+   ],
+   "tolerance": "0.5%",
+   "explanation": "For x ≥ 0, x = √y. Area = ∫ from 0 to 4 of √y dy = (2/3) × 8 = 16/3 ≈ 5.33.",
+   "id": "5589a61754"
+  },
+  {
+   "type": "question",
+   "question": "To find the area between y = ln x, the y-axis and y = 2, the most direct integral is…",
+   "choices": [
+    "∫ from 0 to 2 of eʸ dy",
+    "∫ from 0 to 2 of ln x dx",
+    "∫ from 1 to e² of eʸ dy",
+    "∫ from 0 to 2 of ln y dy"
+   ],
+   "answer": "∫ from 0 to 2 of eʸ dy",
+   "tier": "exam",
+   "explanation": "x = eʸ, strips are horizontal, y from 0 to 2: area = e² − 1.",
+   "id": "b358e4c216"
+  },
+  {
+   "type": "question",
+   "question": "Find the area between y = ln x, the y-axis and y = 2, to 3 s.f.",
+   "answer": [
+    "6.39"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "stretch",
+   "explanation": "∫ from 0 to 2 of eʸ dy = e² − 1 ≈ 6.39.",
+   "id": "5019778485"
+  },
+  {
+   "type": "info",
+   "text": "The area under a graph has units (y-units × x-units). Under a velocity–time graph (m s⁻¹ against s) it is a displacement in m; under flow rate (litres per min) against minutes it is litres.",
+   "title": "Interpreting the area under a graph",
+   "image": "images/t/659bbf15ac64.gif",
+   "id": "01a49d97be"
+  },
+  {
+   "type": "question",
+   "question": "The area under a graph of rate of flow (litres per minute) against time (minutes) represents…",
+   "choices": [
+    "the volume of liquid, in litres",
+    "the rate of flow",
+    "the time taken",
+    "the gradient"
+   ],
+   "answer": "the volume of liquid, in litres",
+   "id": "061719be35"
+  },
+  {
+   "type": "question",
+   "question": "A car's velocity-time graph is v = 2t m s⁻¹ for 0 ≤ t ≤ 5. Find the area under the graph (m).",
+   "answer": [
+    "25"
+   ],
+   "tier": "exam",
+   "explanation": "∫ from 0 to 5 of 2t dt = 25 (a triangle: ½ × 5 × 10).",
+   "id": "32feec39bc"
+  },
+  {
+   "type": "info",
+   "text": "Integration is the limit of a sum of thin rectangles: Σ y δx → ∫ y dx as δx → 0.",
+   "title": "Integration as a sum",
+   "image": "images/t/d53fb9d7bb35.gif",
+   "id": "112c02cd1e"
+  },
+  {
+   "type": "question",
+   "question": "In the limit-of-a-sum definition, the area under y = f(x) from a to b is…",
+   "choices": [
+    "the limit as δx → 0 of Σ y δx",
+    "the sum of y values",
+    "the limit as δx → 0 of Σ δx",
+    "the limit as y → 0 of Σ y"
+   ],
+   "answer": "the limit as δx → 0 of Σ y δx",
+   "id": "e786182271"
+  },
+  {
+   "type": "question",
+   "question": "In ∫ from a to b of y dx, the dx represents…",
+   "choices": [
+    "the width of an infinitely thin rectangle (δx → 0)",
+    "the value of y",
+    "the gradient of the curve",
+    "the area of the rectangle"
+   ],
+   "answer": "the width of an infinitely thin rectangle (δx → 0)",
+   "tier": "exam",
+   "id": "3b9413a71c"
+  },
+  {
+   "type": "info",
+   "text": "The area under y = f(x) from a to b is the limit as δx → 0 of Σ f(x) δx, written ∫ from a to b of f(x) dx. The ∫ sign is a stretched S for sum.",
+   "title": "Notation for the limit of a sum",
+   "image": "images/t/40c2152800a0.gif",
+   "id": "3142ceb942"
+  },
+  {
+   "type": "question",
+   "question": "As the number of rectangles increases and δx → 0, the sum of rectangle areas tends to…",
+   "choices": [
+    "the exact area under the curve",
+    "zero",
+    "infinity",
+    "the area of the widest rectangle"
+   ],
+   "answer": "the exact area under the curve",
+   "id": "c3b2a6c78d"
+  },
+  {
+   "type": "info",
+   "text": "If A(x) = ∫ from a to x of f(t) dt is the area up to x, then dA/dx = f(x). This is why the area under a curve can be found by reversing differentiation.",
+   "title": "The area function and the Fundamental Theorem",
+   "image": "images/t/65af97cd5a7a.gif",
+   "id": "d1a995d185"
+  },
+  {
+   "type": "question",
+   "question": "d/dx of ∫ from 1 to x of t² dt equals…",
+   "choices": [
+    "x²",
+    "x³/3",
+    "2x",
+    "x² − 1"
+   ],
+   "answer": "x²",
+   "tier": "stretch",
+   "explanation": "By the Fundamental Theorem the derivative of the area function is the integrand evaluated at x.",
+   "id": "80f70a0a5c"
+  },
+  {
+   "type": "question",
+   "question": "Find d/dx of ∫ from 0 to x of e^(t²) dt at x = 1 (3 s.f.).",
+   "answer": [
+    "2.72"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "stretch",
+   "id": "b217288907"
+  },
+  {
+   "type": "question",
+   "question": "As n → ∞, the sum Σ from i = 1 to n of (i/n)² × (1/n) tends to…",
+   "choices": [
+    "∫ from 0 to 1 of x² dx = 1/3",
+    "∫ from 0 to n of x² dx",
+    "0",
+    "1"
+   ],
+   "answer": "∫ from 0 to 1 of x² dx = 1/3",
+   "tier": "stretch",
+   "explanation": "Each term is (height at x = i/n) × (width 1/n), a right-end rectangle sum for y = x² on [0, 1].",
+   "id": "3b28f994b9"
+  },
+  {
+   "type": "info",
+   "text": "∫eᵏˣ dx = (1/k)eᵏˣ + c. ∫(1/x) dx = ln|x| + c.",
+   "title": "Standard integrals: exponentials and 1/x",
+   "image": "images/t/055bc575cc80.gif",
+   "id": "d36a92fb06"
+  },
+  {
+   "type": "question",
+   "question": "∫e^(2x) dx = ?",
+   "choices": [
+    "½e^(2x) + c",
+    "2e^(2x) + c",
+    "e^(2x) + c",
+    "e^(2x+1)/(2x + 1) + c"
+   ],
+   "answer": "½e^(2x) + c",
+   "id": "7aa59f005c"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 1 to e of (1/x) dx.",
+   "answer": [
+    "1"
+   ],
+   "id": "bdd237d4eb"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to ln 2 of e^(2x) dx.",
+   "answer": [
+    "1.5"
+   ],
+   "explanation": "[½e^(2x)] from 0 to ln 2 = ½(4 − 1) = 1.5.",
+   "id": "4baec53736"
+  },
+  {
+   "type": "question",
+   "question": "∫ 1/(2x) dx = ?",
+   "choices": [
+    "½ ln|x| + c",
+    "ln|2x| × 2 + c",
+    "½x⁻¹ + c",
+    "2 ln|x| + c"
+   ],
+   "answer": "½ ln|x| + c",
+   "tier": "exam",
+   "explanation": "1/(2x) = ½ × 1/x, so the integral is ½ ln|x| + c. (½ ln|2x| + c is equivalent, since ln 2 is a constant.)",
+   "id": "97f8384f7c"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from −3 to −1 of (1/x) dx (3 s.f.).",
+   "answer": [
+    "-1.10"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "stretch",
+   "explanation": "ln|x| from −3 to −1: ln 1 − ln 3 = −ln 3 ≈ −1.10. The modulus matters for negative x.",
+   "id": "47ec4e022b"
+  },
+  {
+   "type": "question",
+   "question": "∫ e^(3x+1) dx = ?",
+   "choices": [
+    "⅓e^(3x+1) + c",
+    "3e^(3x+1) + c",
+    "e^(3x+1) + c",
+    "e^(3x+1)/(3x + 2) + c"
+   ],
+   "answer": "⅓e^(3x+1) + c",
+   "tier": "exam",
+   "id": "05a6bdcac4"
+  },
+  {
+   "type": "info",
+   "text": "Divide by a: ∫(ax + b)ⁿ dx = (ax + b)ⁿ⁺¹/[a(n + 1)] + c, ∫1/(ax + b) dx = (1/a) ln|ax + b| + c, ∫e^(ax + b) dx = (1/a)e^(ax + b) + c.",
+   "title": "Integrals of linear functions",
+   "image": "images/t/a76854ef6fe4.gif",
+   "id": "ca56d0f2a4"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to 1 of (2x + 1)³ dx.",
+   "answer": [
+    "10"
+   ],
+   "explanation": "[(2x + 1)⁴/8] from 0 to 1 = (81 − 1)/8 = 10.",
+   "id": "ea98546084"
+  },
+  {
+   "type": "question",
+   "question": "∫(1 + 2x)⁸ dx = ?",
+   "choices": [
+    "(1 + 2x)⁹/18 + c",
+    "(1 + 2x)⁹/9 + c",
+    "2(1 + 2x)⁹/9 + c",
+    "8(1 + 2x)⁷ + c"
+   ],
+   "answer": "(1 + 2x)⁹/18 + c",
+   "tier": "exam",
+   "id": "b4a4a771f6"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to 1 of 1/(3x + 1) dx (3 s.f.).",
+   "answer": [
+    "0.462"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "(1/3)[ln(3x + 1)] from 0 to 1 = (1/3) ln 4 ≈ 0.462.",
+   "id": "87d2d230e3"
+  },
+  {
+   "type": "info",
+   "text": "∫aˣ dx = aˣ/ln a + c, because d/dx(aˣ) = aˣ ln a. Divide by ln a, not multiply. For k in the exponent, ∫a^(kx) dx = a^(kx)/(k ln a) + c.",
+   "title": "Integrating aˣ",
+   "image": "images/t/6345549d3448.gif",
+   "id": "ee538cab1b"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to 1 of 2ˣ dx (3 s.f.).",
+   "answer": [
+    "1.44"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "explanation": "[2ˣ/ln 2] from 0 to 1 = (2 − 1)/0.6931 ≈ 1.44.",
+   "id": "0a82ea64ec"
+  },
+  {
+   "type": "question",
+   "question": "∫3ˣ dx = ?",
+   "choices": [
+    "3ˣ/ln 3 + c",
+    "3ˣ ln 3 + c",
+    "3ˣ⁺¹/(x + 1) + c",
+    "x3ˣ⁻¹ + c"
+   ],
+   "answer": "3ˣ/ln 3 + c",
+   "tier": "exam",
+   "id": "383e58a92e"
+  },
+  {
+   "type": "info",
+   "text": "∫sin kx dx = −(1/k) cos kx + c. ∫cos kx dx = (1/k) sin kx + c. ∫sec² kx dx = (1/k) tan kx + c. They work with sums and constant multiples too.",
+   "title": "Standard integrals: trig",
+   "image": "images/t/8ee6dd296bfc.gif",
+   "id": "dbb40dd754"
+  },
+  {
+   "type": "question",
+   "question": "∫cos 3x dx = ?",
+   "choices": [
+    "⅓ sin 3x + c",
+    "3 sin 3x + c",
+    "−⅓ sin 3x + c",
+    "−3 sin 3x + c"
+   ],
+   "answer": "⅓ sin 3x + c",
+   "id": "b878ac5890"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to π/2 of sin 2x dx.",
+   "answer": [
+    "1"
+   ],
+   "explanation": "[−½ cos 2x] from 0 to π/2 = −½(−1) + ½(1) = 1.",
+   "id": "fa8905c7bb"
+  },
+  {
+   "type": "question",
+   "question": "∫ sin(x/2) dx = ?",
+   "choices": [
+    "−2 cos(x/2) + c",
+    "−½ cos(x/2) + c",
+    "2 cos(x/2) + c",
+    "½ cos(x/2) + c"
+   ],
+   "answer": "−2 cos(x/2) + c",
+   "tier": "exam",
+   "id": "601a4e0685"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to π/4 of sec² x dx.",
+   "answer": [
+    "1"
+   ],
+   "tier": "exam",
+   "explanation": "[tan x] from 0 to π/4 = 1 − 0.",
+   "id": "5aba589668"
+  },
+  {
+   "type": "info",
+   "text": "Area between y = f(x) (above) and y = g(x) (below) from a to b = ∫ from a to b of (f(x) − g(x)) dx. Find a and b where the curves meet.",
+   "title": "Area between two curves",
+   "image": "images/t/0d4917fcd164.gif",
+   "id": "7606de095e"
+  },
+  {
+   "type": "question",
+   "question": "Find the area enclosed between y = x and y = x² (from x = 0 to 1), as a fraction or decimal.",
+   "answer": [
+    "1/6",
+    "0.167"
+   ],
+   "tolerance": "1%",
+   "id": "b90b03d00c"
+  },
+  {
+   "type": "question",
+   "question": "Find the area enclosed between y = x² and y = 2x (fraction or decimal, 3 s.f.).",
+   "answer": [
+    "4/3",
+    "1.33"
+   ],
+   "tolerance": "0.5%",
+   "explanation": "They meet at x = 0 and 2. ∫ from 0 to 2 of (2x − x²) dx = 4 − 8/3 = 4/3.",
+   "id": "57b349feb5"
+  },
+  {
+   "type": "question",
+   "question": "Find the area enclosed between y = x + 2 and y = x² (3 s.f.).",
+   "answer": [
+    "4.5"
+   ],
+   "tier": "exam",
+   "explanation": "They meet where x² − x − 2 = 0, x = −1 and 2. ∫ from −1 to 2 of (x + 2 − x²) dx = [x²/2 + 2x − x³/3] = 10/3 − (−7/6) = 9/2.",
+   "id": "6fb0996879"
+  },
+  {
+   "type": "question",
+   "question": "The area between y = f(x) and y = g(x), where f(x) ≥ g(x) from a to b, is…",
+   "choices": [
+    "∫ from a to b of [f(x) − g(x)] dx",
+    "∫ from a to b of f(x) dx × ∫ from a to b of g(x) dx",
+    "∫ from a to b of [g(x) − f(x)] dx",
+    "∫ from a to b of f(x) dx + ∫ from a to b of g(x) dx"
+   ],
+   "answer": "∫ from a to b of [f(x) − g(x)] dx",
+   "id": "dc7b3dd7a0"
+  },
+  {
+   "type": "question",
+   "question": "Find the area enclosed between y = x² and y = 4 (3 s.f.).",
+   "answer": [
+    "10.7"
+   ],
+   "tolerance": "0.5%",
+   "tier": "exam",
+   "explanation": "∫ from −2 to 2 of (4 − x²) dx = 16 − 16/3 = 32/3 ≈ 10.7.",
+   "id": "0000c96b57"
+  },
+  {
+   "type": "info",
+   "text": "If the curves cross between the limits, split the integral at the crossing point and take the larger curve minus the smaller each time. One integral of f − g would cancel areas.",
+   "title": "Curves that cross between the limits",
+   "image": "images/t/da21f46d1f1e.gif",
+   "id": "138e72269c"
+  },
+  {
+   "type": "question",
+   "question": "Find the total area enclosed between y = x³ and y = x from x = −1 to 1.",
+   "answer": [
+    "0.5"
+   ],
+   "explanation": "By symmetry, 2∫ from 0 to 1 of (x − x³) dx = 2(½ − ¼) = ½.",
+   "id": "54e87c9357"
+  },
+  {
+   "type": "question",
+   "question": "∫ from −1 to 1 of (x − x³) dx = 0. This is not the area because…",
+   "choices": [
+    "the curves swap which is higher at x = 0",
+    "the integral is negative",
+    "the curves never meet",
+    "x³ is bigger than x"
+   ],
+   "answer": "the curves swap which is higher at x = 0",
+   "tier": "exam",
+   "id": "1777c43128"
+  },
+  {
+   "type": "info",
+   "text": "Use substitution when the integrand is a composite times the derivative of its inside: choose u, replace dx using du/dx, and change the limits (or substitute back).",
+   "title": "Integration by substitution",
+   "image": "images/t/960e8e7d7cb9.gif",
+   "id": "44d72f8e9b"
+  },
+  {
+   "type": "question",
+   "question": "∫2x(x² + 1)⁴ dx = ?",
+   "choices": [
+    "(x² + 1)⁵/5 + c",
+    "(x² + 1)⁵ + c",
+    "2x(x² + 1)⁵/5 + c",
+    "x²(x² + 1)⁵ + c"
+   ],
+   "answer": "(x² + 1)⁵/5 + c",
+   "id": "5b1c2610e7"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to 1 of 2x(x² + 1)³ dx using u = x² + 1 and changing the limits.",
+   "answer": [
+    "3.75"
+   ],
+   "explanation": "u goes from 1 to 2: ∫ from 1 to 2 of u³ du = (16 − 1)/4 = 3.75.",
+   "id": "0348017189"
+  },
+  {
+   "type": "question",
+   "question": "In the substitution u = x² + 3, the limits x = 0 and x = 2 become…",
+   "choices": [
+    "u = 3 and u = 7",
+    "u = 0 and u = 2",
+    "u = 3 and u = 5",
+    "u = 9 and u = 7"
+   ],
+   "answer": "u = 3 and u = 7",
+   "tier": "exam",
+   "explanation": "u = x² + 3: at x = 0, u = 3; at x = 2, u = 7.",
+   "id": "3fa04979de"
+  },
+  {
+   "type": "info",
+   "text": "∫f′(x)[f(x)]ⁿ dx = [f(x)]ⁿ⁺¹/(n + 1) + c (n ≠ −1) and ∫f′(x)e^(f(x)) dx = e^(f(x)) + c. Check by differentiating, and adjust for constant multiples.",
+   "title": "Reverse chain rule patterns",
+   "image": "images/t/4511e2fc227f.gif",
+   "id": "daa4339f85"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to 1 of x(x² + 1)³ dx.",
+   "answer": [
+    "1.875"
+   ],
+   "explanation": "½ × ∫ of 2x(x² + 1)³ = ½ × [(x² + 1)⁴/4] from 0 to 1 = (16 − 1)/8 = 15/8.",
+   "id": "c886b6c851"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to 1 of 2x e^(x²) dx (3 s.f.).",
+   "answer": [
+    "1.72"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "explanation": "[e^(x²)] from 0 to 1 = e − 1 ≈ 1.72.",
+   "id": "3c5ddbae29"
+  },
+  {
+   "type": "question",
+   "question": "∫xe^(x²) dx = ?",
+   "choices": [
+    "½e^(x²) + c",
+    "e^(x²) + c",
+    "2e^(x²) + c",
+    "x²e^(x²)/2 + c"
+   ],
+   "answer": "½e^(x²) + c",
+   "tier": "exam",
+   "id": "5a98a8be3c"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to π/2 of sin x cos² x dx (3 s.f.).",
+   "answer": [
+    "0.333"
+   ],
+   "tolerance": "0.5%",
+   "tier": "stretch",
+   "explanation": "Let u = cos x, du = −sin x dx. ∫ from 1 to 0 of −u² du = ∫ from 0 to 1 of u² du = 1/3.",
+   "id": "1ae4099c8e"
+  },
+  {
+   "type": "info",
+   "text": "Recognise reverse chain rule patterns: ∫f′(x)/f(x) dx = ln|f(x)| + c.",
+   "title": "Reverse chain rule",
+   "image": "images/t/c2babe86063c.gif",
+   "id": "0ccdad64d5"
+  },
+  {
+   "type": "question",
+   "question": "∫ 3x²/(x³ + 1) dx = ?",
+   "choices": [
+    "ln|x³ + 1| + c",
+    "3 ln|x³ + 1| + c",
+    "(x³ + 1)⁻¹ + c",
+    "x³ ln x + c"
+   ],
+   "answer": "ln|x³ + 1| + c",
+   "id": "bf2cd93005"
+  },
+  {
+   "type": "question",
+   "question": "∫ tan x dx = ?",
+   "choices": [
+    "−ln|cos x| + c",
+    "ln|cos x| + c",
+    "sec² x + c",
+    "ln|sin x| + c"
+   ],
+   "answer": "−ln|cos x| + c",
+   "tier": "stretch",
+   "explanation": "tan x = sin x/cos x = −(−sin x)/cos x, so it is −ln|cos x|.",
+   "id": "67d1e2b176"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to 1 of x/(x² + 1) dx (3 s.f.).",
+   "answer": [
+    "0.347"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "½ ∫ 2x/(x² + 1) dx = ½[ln(x² + 1)] from 0 to 1 = ½ ln 2 ≈ 0.347.",
+   "id": "b10ce705b6"
+  },
+  {
+   "type": "question",
+   "question": "∫ 2x/(x² + 5) dx = ?",
+   "choices": [
+    "ln(x² + 5) + c",
+    "2 ln(x² + 5) + c",
+    "½ ln(x² + 5) + c",
+    "2x ln(x² + 5) + c"
+   ],
+   "answer": "ln(x² + 5) + c",
+   "id": "2863517e7a"
+  },
+  {
+   "type": "info",
+   "text": "If it is not a reverse chain rule, try u = a linear factor. For x/(x + 1)³ let u = x + 1, so x = u − 1 and dx = du, giving ∫(u⁻² − u⁻³) du.",
+   "title": "Substitution in other cases",
+   "image": "images/t/15985007fdda.gif",
+   "id": "8d7e79e796"
+  },
+  {
+   "type": "question",
+   "question": "∫x/(x + 1)³ dx = ?",
+   "choices": [
+    "−1/(x + 1) + 1/(2(x + 1)²) + c",
+    "−1/(x + 1) − 1/(2(x + 1)²) + c",
+    "1/(x + 1) − 1/(2(x + 1)²) + c",
+    "−1/(2(x + 1)²) + c"
+   ],
+   "answer": "−1/(x + 1) + 1/(2(x + 1)²) + c",
+   "tier": "exam",
+   "explanation": "∫(u⁻² − u⁻³) du = −u⁻¹ + ½u⁻².",
+   "id": "f748d782e8"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to 3 of x/√(x + 1) dx as a fraction or decimal (3 s.f.).",
+   "answer": [
+    "8/3",
+    "2.67"
+   ],
+   "tolerance": "0.5%",
+   "tier": "exam",
+   "explanation": "u = x + 1, limits 1 to 4: ∫(u − 1)u^(−1/2) du = [⅔u^(3/2) − 2u^(1/2)] = (16/3 − 4) − (2/3 − 2) = 8/3.",
+   "id": "9613d96a9e"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to 1 of x(1 − x)⁵ dx (3 s.f.).",
+   "answer": [
+    "0.0238"
+   ],
+   "tolerance": "1%",
+   "tier": "stretch",
+   "explanation": "u = 1 − x: ∫ from 0 to 1 of (1 − u)u⁵ du = 1/6 − 1/7 = 1/42 ≈ 0.0238.",
+   "id": "fec6d71ccd"
+  },
+  {
+   "type": "question",
+   "question": "∫ 1/(x ln x) dx = ?",
+   "choices": [
+    "ln|ln x| + c",
+    "ln|x ln x| + c",
+    "1/ln x + c",
+    "ln x + c"
+   ],
+   "answer": "ln|ln x| + c",
+   "tier": "stretch",
+   "explanation": "With f(x) = ln x, f′(x) = 1/x, so this is f′/f.",
+   "id": "a9d6b9250f"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to 1 of x√(1 − x²) dx (3 s.f.).",
+   "answer": [
+    "0.333"
+   ],
+   "tolerance": "0.5%",
+   "tier": "stretch",
+   "explanation": "u = 1 − x², du = −2x dx: ½∫ from 0 to 1 of u^(1/2) du = ½ × (2/3) = 1/3.",
+   "id": "d0e910a217"
+  },
+  {
+   "type": "info",
+   "text": "∫u (dv/dx) dx = uv − ∫v (du/dx) dx. Choose u as the factor that gets simpler when differentiated, usually a power of x — but u = ln x when ln x appears. You may need it twice.",
+   "title": "Integration by parts",
+   "image": "images/t/6563937e73b3.gif",
+   "id": "4767a145c4"
+  },
+  {
+   "type": "question",
+   "question": "∫x eˣ dx = ?",
+   "choices": [
+    "xeˣ − eˣ + c",
+    "xeˣ + eˣ + c",
+    "½x²eˣ + c",
+    "eˣ + c"
+   ],
+   "answer": "xeˣ − eˣ + c",
+   "id": "9f546c7c38"
+  },
+  {
+   "type": "question",
+   "question": "When integrating x ln x by parts, which should be u?",
+   "choices": [
+    "ln x",
+    "x",
+    "x ln x",
+    "1"
+   ],
+   "answer": "ln x",
+   "id": "5482b6248c"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to π of x sin x dx (3 s.f.).",
+   "answer": [
+    "3.14"
+   ],
+   "tolerance": "0.5%",
+   "explanation": "u = x, v′ = sin x: [−x cos x] + ∫cos x dx = [−x cos x + sin x] from 0 to π = π.",
+   "id": "02586d4579"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to 1 of x eˣ dx.",
+   "answer": [
+    "1"
+   ],
+   "explanation": "[xeˣ − eˣ] from 0 to 1 = (e − e) − (0 − 1) = 1.",
+   "id": "b754adb1bf"
+  },
+  {
+   "type": "question",
+   "question": "∫x e^(−x) dx = ?",
+   "choices": [
+    "−xe^(−x) − e^(−x) + c",
+    "−xe^(−x) + e^(−x) + c",
+    "xe^(−x) − e^(−x) + c",
+    "−½x²e^(−x) + c"
+   ],
+   "answer": "−xe^(−x) − e^(−x) + c",
+   "tier": "exam",
+   "explanation": "u = x, v′ = e^(−x), v = −e^(−x): −xe^(−x) + ∫e^(−x) dx = −xe^(−x) − e^(−x).",
+   "id": "62ee8b2a10"
+  },
+  {
+   "type": "question",
+   "question": "∫x cos 2x dx = ?",
+   "choices": [
+    "½x sin 2x + ¼ cos 2x + c",
+    "½x sin 2x − ¼ cos 2x + c",
+    "2x sin 2x + 4 cos 2x + c",
+    "½x sin 2x + ½ cos 2x + c"
+   ],
+   "answer": "½x sin 2x + ¼ cos 2x + c",
+   "tier": "exam",
+   "explanation": "u = x, v′ = cos 2x, v = ½ sin 2x: ½x sin 2x − ∫½ sin 2x dx = ½x sin 2x + ¼ cos 2x.",
+   "id": "fee104a319"
+  },
+  {
+   "type": "question",
+   "question": "A student integrates x ln x as (x²/2)(1/x). The mistake is…",
+   "choices": [
+    "integrating a product by multiplying the integrals: ∫uv ≠ (∫u)(∫v)",
+    "ln x cannot be integrated",
+    "the power should be x³",
+    "it needs the quotient rule"
+   ],
+   "answer": "integrating a product by multiplying the integrals: ∫uv ≠ (∫u)(∫v)",
+   "tier": "exam",
+   "id": "13929c45f9"
+  },
+  {
+   "type": "info",
+   "text": "∫ln x dx = x ln x − x + c, by parts with u = ln x and dv/dx = 1. Similarly ∫x ln x dx = (x²/2) ln x − x²/4 + c.",
+   "title": "Integrating ln x",
+   "image": "images/t/5da800302a8c.gif",
+   "id": "04273acdcd"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 1 to e of ln x dx.",
+   "answer": [
+    "1"
+   ],
+   "explanation": "[x ln x − x] from 1 to e = (e − e) − (0 − 1) = 1.",
+   "id": "e6c203ce25"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 1 to e of x ln x dx (3 s.f.).",
+   "answer": [
+    "2.10"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "[(x²/2) ln x − x²/4] from 1 to e = e²/2 − e²/4 + 1/4 = (e² + 1)/4 ≈ 2.10.",
+   "id": "f759e7f236"
+  },
+  {
+   "type": "question",
+   "question": "∫ln x dx = ?",
+   "choices": [
+    "x ln x − x + c",
+    "1/x + c",
+    "x ln x + x + c",
+    "(ln x)²/2 + c"
+   ],
+   "answer": "x ln x − x + c",
+   "tier": "exam",
+   "id": "34462901ab"
+  },
+  {
+   "type": "info",
+   "text": "If u = x², differentiating leaves a factor x, so use parts a second time: ∫x²eˣ dx = x²eˣ − 2∫xeˣ dx = eˣ(x² − 2x + 2) + c.",
+   "title": "Integrating by parts twice",
+   "image": "images/t/102aaf3b69ff.gif",
+   "id": "39412616db"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to 1 of x²eˣ dx (3 s.f.).",
+   "answer": [
+    "0.718"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "[eˣ(x² − 2x + 2)] from 0 to 1 = e − 2 ≈ 0.718.",
+   "id": "161ff9b562"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to π of eˣ sin x dx (3 s.f.), which needs by parts twice and rearranging.",
+   "answer": [
+    "12.1"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "stretch",
+   "explanation": "I = ∫eˣ sin x dx = ½eˣ(sin x − cos x). From 0 to π: ½(e^π + 1) ≈ 12.07.",
+   "id": "61fe7b7c9e"
+  },
+  {
+   "type": "info",
+   "text": "Pick u as ln x if present; otherwise a power of x (which reduces when differentiated). Take dv/dx as the part you can integrate easily, such as eˣ, sin x or cos x.",
+   "title": "Choosing u in integration by parts",
+   "image": "images/t/129e0ae9a3f5.gif",
+   "id": "3f633fba22"
+  },
+  {
+   "type": "question",
+   "question": "For ∫x² ln x dx by parts, the best choice is…",
+   "choices": [
+    "u = ln x, dv/dx = x²",
+    "u = x², dv/dx = ln x",
+    "u = x² ln x, dv/dx = 1",
+    "u = 1, dv/dx = x² ln x"
+   ],
+   "answer": "u = ln x, dv/dx = x²",
+   "id": "fe008ae16f"
+  },
+  {
+   "type": "question",
+   "question": "For ∫x e^(2x) dx, the best choice is…",
+   "choices": [
+    "u = x, dv/dx = e^(2x)",
+    "u = e^(2x), dv/dx = x",
+    "u = x e^(2x), dv/dx = 1",
+    "u = 2x, dv/dx = e^x"
+   ],
+   "answer": "u = x, dv/dx = e^(2x)",
+   "tier": "exam",
+   "explanation": "Differentiating x gives 1, which simplifies; integrating e^(2x) is easy.",
+   "id": "f48c5124e2"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to π/2 of x cos x dx (3 s.f.).",
+   "answer": [
+    "0.571"
+   ],
+   "tolerance": "0.5%",
+   "tier": "stretch",
+   "explanation": "[x sin x + cos x] from 0 to π/2 = π/2 − 1 ≈ 0.571.",
+   "id": "ff07d27013"
+  },
+  {
+   "type": "question",
+   "question": "Find the area under y = xe^(−x) from x = 0 to 1 (3 s.f.).",
+   "answer": [
+    "0.264"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "stretch",
+   "explanation": "[−xe^(−x) − e^(−x)] from 0 to 1 = −2e⁻¹ + 1 ≈ 0.264.",
+   "id": "3bf21fd1cd"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 1 to e of (ln x)² dx (3 s.f.).",
+   "answer": [
+    "0.718"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "stretch",
+   "explanation": "Parts twice: ∫(ln x)² dx = x(ln x)² − 2x ln x + 2x. At e: e; at 1: 2. Result e − 2 ≈ 0.718.",
+   "id": "b13ef44feb"
+  },
+  {
+   "type": "info",
+   "text": "Split a rational function with linear factors into partial fractions, then integrate each: ∫A/(ax + b) dx = (A/a) ln|ax + b| + c.",
+   "title": "Integrating with partial fractions",
+   "image": "images/t/15f2bd4df881.gif",
+   "id": "30db5784e5"
+  },
+  {
+   "type": "question",
+   "question": "∫ 1/((x + 1)(x + 2)) dx = ?",
+   "choices": [
+    "ln|x + 1| − ln|x + 2| + c",
+    "ln|x + 1| + ln|x + 2| + c",
+    "ln|(x + 1)(x + 2)| + c",
+    "1/(x + 1) − 1/(x + 2) + c"
+   ],
+   "answer": "ln|x + 1| − ln|x + 2| + c",
+   "id": "96628292e2"
+  },
+  {
+   "type": "question",
+   "question": "(3x + 5)/((x + 1)(x + 3)) = 1/(x + 1) + 2/(x + 3). Evaluate ∫ from 0 to 1 of (3x + 5)/((x + 1)(x + 3)) dx (3 s.f.).",
+   "answer": [
+    "1.27"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "ln(x + 1) + 2 ln(x + 3) from 0 to 1 = ln 2 + 2 ln(4/3) ≈ 0.693 + 0.575 = 1.27.",
+   "id": "dfa85beec8"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 1 to 2 of 1/(x(x + 2)) dx (3 s.f.).",
+   "answer": [
+    "0.203"
+   ],
+   "tolerance": "1%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "1/(x(x + 2)) = ½[1/x − 1/(x + 2)]. ½[ln x − ln(x + 2)] from 1 to 2 = ½(ln 3 − ln 2) = ½ ln 1.5 ≈ 0.203.",
+   "id": "ba9bd69637"
+  },
+  {
+   "type": "question",
+   "question": "∫ 1/(2x + 1) dx = ?",
+   "choices": [
+    "½ ln|2x + 1| + c",
+    "ln|2x + 1| + c",
+    "2 ln|2x + 1| + c",
+    "−1/(2x + 1)² + c"
+   ],
+   "answer": "½ ln|2x + 1| + c",
+   "tier": "exam",
+   "id": "4d901aca5a"
+  },
+  {
+   "type": "info",
+   "text": "To integrate sin²x or cos²x, use cos 2x = 1 − 2sin²x = 2cos²x − 1: sin²x = ½(1 − cos 2x), cos²x = ½(1 + cos 2x). Then ∫sin²x dx = x/2 − (sin 2x)/4 + c.",
+   "title": "Trig identities in integration",
+   "image": "images/t/4263852be501.gif",
+   "id": "f5462b8b08"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to π of sin²x dx (3 s.f.).",
+   "answer": [
+    "1.57"
+   ],
+   "tolerance": "0.5%",
+   "explanation": "∫½(1 − cos 2x) dx = x/2 − sin 2x/4. At π: π/2 ≈ 1.57; at 0: 0.",
+   "id": "9110e5bbf5"
+  },
+  {
+   "type": "question",
+   "question": "∫cos²x dx = ?",
+   "choices": [
+    "x/2 + (sin 2x)/4 + c",
+    "x/2 − (sin 2x)/4 + c",
+    "cos³x/3 + c",
+    "sin x cos x + c"
+   ],
+   "answer": "x/2 + (sin 2x)/4 + c",
+   "tier": "exam",
+   "id": "b90b715278"
+  },
+  {
+   "type": "question",
+   "question": "To integrate sin²x, the best method is to…",
+   "choices": [
+    "use sin²x = ½(1 − cos 2x)",
+    "use the reverse chain rule to get ⅓sin³x",
+    "integrate sin x and square the result",
+    "use integration by parts with u = sin x only"
+   ],
+   "answer": "use sin²x = ½(1 − cos 2x)",
+   "tier": "exam",
+   "id": "760c74f7e4"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 0 to π/2 of sin x cos x dx.",
+   "answer": [
+    "0.5"
+   ],
+   "tier": "stretch",
+   "explanation": "sin x cos x = ½ sin 2x. ∫ = [−¼ cos 2x] from 0 to π/2 = ¼ + ¼ = ½.",
+   "id": "51f664f3fc"
+  },
+  {
+   "type": "info",
+   "text": "Integrating a rate of change gives the total change. Velocity integrated gives displacement; flow rate gives volume. A definite integral from t = a to b gives the change in the quantity over that time.",
+   "title": "Integrating a rate of change",
+   "image": "images/t/a0bb888db52b.gif",
+   "id": "bf641a94af"
+  },
+  {
+   "type": "question",
+   "question": "A particle has velocity v = 3t² + 2 m s⁻¹. Find its displacement from t = 0 to t = 2 (m).",
+   "answer": [
+    "12"
+   ],
+   "id": "926b27f588"
+  },
+  {
+   "type": "question",
+   "question": "Water enters a tank at 6 − t litres per minute for the first 4 minutes. How many litres enter (t from 0 to 4)?",
+   "answer": [
+    "16"
+   ],
+   "tier": "exam",
+   "explanation": "∫ from 0 to 4 of (6 − t) dt = 24 − 8 = 16.",
+   "id": "df851af691"
+  },
+  {
+   "type": "question",
+   "question": "A population grows at rate 50e^(0.1t) per year. Find the increase in the first 5 years (3 s.f.).",
+   "answer": [
+    "324"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "∫ from 0 to 5 of 50e^(0.1t) dt = 500(e^0.5 − 1) = 500 × 0.6487 ≈ 324.",
+   "id": "1f976db9d3"
+  },
+  {
+   "type": "info",
+   "text": "For (px + q)/((x + a)(x + b)), write A/(x + a) + B/(x + b). Multiply through by the denominator, then put x = −a to find A and x = −b to find B.",
+   "title": "Finding partial fractions",
+   "image": "images/t/161acd04d5f3.gif",
+   "id": "d40c1f08e6"
+  },
+  {
+   "type": "question",
+   "question": "(4x + 1)/((x + 1)(x − 2)) = A/(x + 1) + B/(x − 2). Find B.",
+   "answer": [
+    "3"
+   ],
+   "explanation": "4x + 1 = A(x − 2) + B(x + 1). At x = 2: 9 = 3B, so B = 3.",
+   "id": "b41d08cfa9"
+  },
+  {
+   "type": "question",
+   "question": "Given (4x + 1)/((x + 1)(x − 2)) = 1/(x + 1) + 3/(x − 2), evaluate ∫ from 3 to 4 of (4x + 1)/((x + 1)(x − 2)) dx (3 s.f.).",
+   "answer": [
+    "2.30"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "∫[1/(x + 1) + 3/(x − 2)] = ln(x + 1) + 3 ln(x − 2). From 3 to 4: (ln 5 − ln 4) + 3(ln 2 − ln 1) = 0.223 + 2.079 ≈ 2.30 (= ln 10).",
+   "id": "549cfa7d7f"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ∫ from 2 to 3 of 1/(x² − 1) dx (3 s.f.).",
+   "answer": [
+    "0.203"
+   ],
+   "tolerance": "1%",
+   "calculator": true,
+   "tier": "stretch",
+   "explanation": "1/(x² − 1) = ½[1/(x − 1) − 1/(x + 1)]. ½[ln((x − 1)/(x + 1))] from 2 to 3 = ½(ln ½ − ln ⅓) = ½ ln 1.5 ≈ 0.203.",
+   "id": "bd88d5c3d9"
+  },
+  {
+   "type": "info",
+   "text": "Reversing differentiation: v = ∫a dt and s = ∫v dt, each with a constant found from initial conditions. A definite integral of v gives displacement; the area under a v–t graph is the displacement.",
+   "title": "Integration in kinematics",
+   "image": "images/t/df38dafd85e0.gif",
+   "id": "d0f83039ae"
+  },
+  {
+   "type": "question",
+   "question": "a = 6t − 2 m s⁻² and v = 1 m s⁻¹ at t = 0. Find v when t = 2 (m s⁻¹).",
+   "answer": [
+    "9"
+   ],
+   "explanation": "v = 3t² − 2t + c with c = 1. v(2) = 12 − 4 + 1 = 9.",
+   "id": "967babb048"
+  },
+  {
+   "type": "question",
+   "question": "A particle has v = 4 − t. The distance travelled from t = 0 to t = 6 is…",
+   "choices": [
+    "10 m, because the particle reverses at t = 4",
+    "6 m, the displacement",
+    "12 m",
+    "0 m"
+   ],
+   "answer": "10 m, because the particle reverses at t = 4",
+   "tier": "stretch",
+   "explanation": "v > 0 for t < 4: ∫ from 0 to 4 = 8. v < 0 for t > 4: |∫ from 4 to 6| = 2. Total distance = 10; displacement = 8 − 2 = 6.",
+   "id": "58dd25845c"
+  }
+ ]
+}

@@ -1,0 +1,905 @@
+{
+ "id": "h446-2-2-2-computational-methods",
+ "subject": "Computer Science (H446)",
+ "name": "2.2.2 Computational methods",
+ "description": "Problems solvable by computation, recognition, decomposition, divide and conquer, abstraction, backtracking, data mining, heuristics, performance modelling, pipelining, visualisation",
+ "cards": [
+  {
+   "type": "info",
+   "text": "A problem suits computational methods if an algorithm can solve it in reasonable time with the resources available, its inputs and outputs are clear, and it breaks into sub-problems.",
+   "title": "Computable problems",
+   "image": "images/t/989d062d52c4.gif",
+   "id": "9cea30945b"
+  },
+  {
+   "type": "question",
+   "question": "Which problem is least suited to being solved by computational methods?",
+   "choices": [
+    "Deciding which painting is the most beautiful",
+    "Calculating payroll for 10,000 employees",
+    "Finding the shortest route between two cities",
+    "Sorting a million records"
+   ],
+   "answer": "Deciding which painting is the most beautiful",
+   "id": "95e98dfd78"
+  },
+  {
+   "type": "info",
+   "text": "A computable problem has an algorithm that solves it in finite steps. An intractable problem is computable in theory but takes impractically long (exponential time). An uncomputable problem, such as the halting problem, has no algorithm at all.",
+   "title": "Computable, intractable and uncomputable",
+   "image": "images/t/b1445321e847.gif",
+   "id": "10861a5ff4"
+  },
+  {
+   "type": "question",
+   "question": "A problem has an algorithm, but the running time doubles with every extra input item. The problem is…",
+   "choices": [
+    "intractable",
+    "uncomputable",
+    "tractable",
+    "decomposed"
+   ],
+   "answer": "intractable",
+   "id": "70544e8995"
+  },
+  {
+   "type": "question",
+   "question": "Is the halting problem computable or uncomputable?",
+   "answer": [
+    "uncomputable",
+    "not computable",
+    "incomputable"
+   ],
+   "tier": "stretch",
+   "id": "18dc2055a5"
+  },
+  {
+   "type": "written",
+   "question": "State two features that make a problem suitable for a computational solution.",
+   "points": [
+    {
+     "text": "Inputs and outputs can be clearly defined",
+     "keywords": [
+      "input*",
+      "output*",
+      "defined",
+      "clear"
+     ]
+    },
+    {
+     "text": "It can be broken into smaller steps / sub-problems / an algorithm exists",
+     "keywords": [
+      "steps",
+      "sub-problem*",
+      "algorithm*",
+      "decompos*",
+      "break*",
+      "finite"
+     ]
+    },
+    {
+     "text": "It involves repetition or calculation",
+     "keywords": [
+      "repeat*",
+      "calculat*",
+      "iterat*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The inputs and outputs can be clearly defined, and the problem can be broken into a finite series of steps (an algorithm) that a computer can carry out.",
+   "id": "982bb4091b"
+  },
+  {
+   "type": "question",
+   "question": "Which feature makes a problem unsuitable for a computational solution?",
+   "choices": [
+    "The correct answer depends on personal opinion and cannot be defined precisely",
+    "It involves a very large amount of data",
+    "It needs the same step repeated many times",
+    "It has a clear set of inputs"
+   ],
+   "answer": "The correct answer depends on personal opinion and cannot be defined precisely",
+   "tier": "exam",
+   "id": "dc69fd0599"
+  },
+  {
+   "type": "info",
+   "text": "Problem recognition means working out exactly what the problem is, and spotting whether it's like one already solved, so existing methods can be used.",
+   "title": "Problem recognition",
+   "image": "images/t/e5aede90cb80.gif",
+   "id": "f791fe1021"
+  },
+  {
+   "type": "question",
+   "question": "Recognising that a delivery-route problem is like the shortest-path problem in a graph is an example of…",
+   "choices": [
+    "Problem recognition",
+    "Backtracking",
+    "Data mining",
+    "Concurrency"
+   ],
+   "answer": "Problem recognition",
+   "id": "eb90547735"
+  },
+  {
+   "type": "info",
+   "text": "Many new problems are variations of known ones. Spotting this allows a standard algorithm to be reused: shortest route → Dijkstra or A*, ordering data → a sort, finding an item → a search.",
+   "title": "Recognising standard problems",
+   "image": "images/t/5a1e7a7a090c.gif",
+   "id": "4482979489"
+  },
+  {
+   "type": "question",
+   "question": "A company wants the cheapest way to connect delivery depots by road, treated as a weighted graph. Which known algorithm helps with the route between two depots?",
+   "choices": [
+    "Dijkstra's algorithm",
+    "Bubble sort",
+    "Binary search",
+    "Post-order traversal"
+   ],
+   "answer": "Dijkstra's algorithm",
+   "tier": "exam",
+   "id": "c667638c50"
+  },
+  {
+   "type": "question",
+   "question": "A programmer notices that finding a name in a sorted contact list is like looking up a word in a dictionary. This helps them to choose…",
+   "choices": [
+    "binary search",
+    "linear search",
+    "bubble sort",
+    "backtracking"
+   ],
+   "answer": "binary search",
+   "id": "147f1fbcd4"
+  },
+  {
+   "type": "info",
+   "text": "Problem decomposition breaks a problem into smaller sub-problems, again and again, until each one is simple to solve. This helps teamwork, testing and reuse.",
+   "title": "Problem decomposition",
+   "image": "images/t/e56406c12c4c.gif",
+   "id": "40acb98e05"
+  },
+  {
+   "type": "info",
+   "text": "Decomposition lets sub-problems be solved, tested and debugged separately, worked on by different people at once, and reused. Each can become a subroutine or module.",
+   "title": "Benefits of decomposition",
+   "image": "images/t/77be8a68c4e3.gif",
+   "id": "e2316b5014"
+  },
+  {
+   "type": "written",
+   "question": "Describe how decomposing a problem helps a team of programmers.",
+   "points": [
+    {
+     "text": "Sub-problems can be given to different people to work on at the same time",
+     "keywords": [
+      "different",
+      "separate*",
+      "at the same time",
+      "parallel",
+      "share*",
+      "divide*"
+     ]
+    },
+    {
+     "text": "Each part is simpler / can be tested and debugged separately",
+     "keywords": [
+      "simpler",
+      "test*",
+      "debug*",
+      "manageable",
+      "easier"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The problem is split into sub-problems that different programmers can write at the same time, and each smaller part is simpler to write, test and debug on its own.",
+   "id": "b30f141d79"
+  },
+  {
+   "type": "question",
+   "question": "A programmer splits a chess program into: draw the board, validate moves, choose the computer's move. This is…",
+   "choices": [
+    "decomposition",
+    "abstraction",
+    "backtracking",
+    "pipelining"
+   ],
+   "answer": "decomposition",
+   "id": "930e67bc76"
+  },
+  {
+   "type": "info",
+   "text": "Divide and conquer splits a problem into smaller ones of the same type, solves them and combines the results: binary search, merge sort, quick sort. Often O(log n) or O(n log n).",
+   "title": "Divide and conquer",
+   "image": "images/t/f5b76c744df0.gif",
+   "id": "63cbb6d594"
+  },
+  {
+   "type": "question",
+   "question": "Which algorithm uses divide and conquer?",
+   "choices": [
+    "Merge sort",
+    "Bubble sort",
+    "Linear search",
+    "Insertion sort"
+   ],
+   "answer": "Merge sort",
+   "id": "c49350e045"
+  },
+  {
+   "type": "info",
+   "text": "Divide: split into smaller sub-problems of the same kind. Conquer: solve each (recursively, until trivial). Combine: join the answers. Binary search discards half each time, so is O(log n); merge sort is O(n log n).",
+   "title": "Divide and conquer in detail",
+   "image": "images/t/8ddaa94af581.gif",
+   "id": "8edefe78c0"
+  },
+  {
+   "type": "question",
+   "question": "What is the difference between decomposition and divide and conquer?",
+   "choices": [
+    "Divide and conquer splits into smaller problems of the same type, which are solved the same way and combined",
+    "Decomposition uses recursion and divide and conquer does not",
+    "They are exactly the same",
+    "Divide and conquer is only used for searching"
+   ],
+   "answer": "Divide and conquer splits into smaller problems of the same type, which are solved the same way and combined",
+   "tier": "exam",
+   "id": "d104647ae4"
+  },
+  {
+   "type": "question",
+   "question": "A binary search starts with 1024 items. About how many items are left to search after 3 halvings?",
+   "answer": [
+    "128"
+   ],
+   "tier": "exam",
+   "explanation": "1024 → 512 → 256 → 128.",
+   "id": "4c33cbe4a4"
+  },
+  {
+   "type": "written",
+   "question": "Explain why divide and conquer makes binary search quicker than linear search.",
+   "points": [
+    {
+     "text": "Each comparison discards half of the remaining items",
+     "keywords": [
+      "half",
+      "halves",
+      "halving",
+      "discard*"
+     ]
+    },
+    {
+     "text": "So the number of comparisons grows as log n, not n",
+     "keywords": [
+      "log*",
+      "fewer",
+      "n steps",
+      "quicker"
+     ]
+    }
+   ],
+   "tier": "stretch",
+   "marks": 2,
+   "model_answer": "Each comparison removes half of the remaining items, so the number of comparisons grows as log n, whereas linear search may have to look at all n items.",
+   "id": "0dddcf956e"
+  },
+  {
+   "type": "info",
+   "text": "Abstraction removes details that don't matter so the problem can be modelled simply: a satnav models roads as a weighted graph, ignoring buildings and scenery.",
+   "title": "Abstraction in problem solving",
+   "image": "images/t/c4d6cff640e4.gif",
+   "id": "d535e4707c"
+  },
+  {
+   "type": "question",
+   "question": "Which detail would a satnav's route-finding abstraction most likely ignore?",
+   "choices": [
+    "The colour of the buildings",
+    "Road lengths",
+    "Junctions",
+    "Speed limits"
+   ],
+   "answer": "The colour of the buildings",
+   "id": "511d58fa06"
+  },
+  {
+   "type": "info",
+   "text": "Abstraction hides unnecessary detail and keeps the essential features. Generalisation finds what problems have in common. In programs, a subroutine or class hides how it works, so the user only needs to know what it does.",
+   "title": "Levels and types of abstraction",
+   "image": "images/t/bf817b771459.gif",
+   "id": "02684deae4"
+  },
+  {
+   "type": "question",
+   "question": "A tube map shows stations and connections but not real distances or street layout. This is…",
+   "choices": [
+    "abstraction",
+    "decomposition",
+    "data mining",
+    "performance modelling"
+   ],
+   "answer": "abstraction",
+   "id": "43324724d1"
+  },
+  {
+   "type": "question",
+   "question": "Using a function sqrt(x) without knowing how it calculates the square root is an example of…",
+   "choices": [
+    "abstraction",
+    "backtracking",
+    "pipelining",
+    "visualisation"
+   ],
+   "answer": "abstraction",
+   "id": "7dc2332ddd"
+  },
+  {
+   "type": "written",
+   "question": "Explain why abstraction is useful when designing a solution.",
+   "points": [
+    {
+     "text": "Unnecessary detail is removed / ignored",
+     "keywords": [
+      "unnecessary",
+      "irrelevant",
+      "detail*",
+      "remov*",
+      "ignor*",
+      "hid*"
+     ]
+    },
+    {
+     "text": "So the problem is simpler to understand / solve / model",
+     "keywords": [
+      "simpl*",
+      "easier",
+      "focus*",
+      "manageable",
+      "essential"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Abstraction removes unnecessary detail, leaving only the essential features, so the problem is simpler to understand, model and solve.",
+   "id": "106d34669a"
+  },
+  {
+   "type": "info",
+   "text": "Backtracking builds a solution step by step. At a dead end it goes back to the last decision point and tries the next option. Used for mazes, sudoku and depth-first search, often with a stack.",
+   "title": "Backtracking",
+   "image": "images/t/e84d6d20fb07.gif",
+   "id": "b859212a54"
+  },
+  {
+   "type": "question",
+   "question": "In solving a maze, reaching a dead end and returning to the last junction to try another path is…",
+   "choices": [
+    "Backtracking",
+    "Heuristics",
+    "Data mining",
+    "Pipelining"
+   ],
+   "answer": "Backtracking",
+   "id": "bca689b1ba"
+  },
+  {
+   "type": "info",
+   "text": "Backtracking tries one choice, checks it, and goes deeper. If no valid choice remains, it undoes the last choice and tries the next. A stack records the choices. It is depth-first and avoids exploring routes that are already invalid.",
+   "title": "Backtracking in detail",
+   "image": "images/t/4d625970e282.gif",
+   "id": "dd8b69ffdb"
+  },
+  {
+   "type": "question",
+   "question": "In a sudoku solver, no digit fits the current empty cell. What does a backtracking algorithm do?",
+   "choices": [
+    "Go back to the previous cell and try its next digit",
+    "Stop and report no solution",
+    "Start again from the first cell",
+    "Choose a digit at random"
+   ],
+   "answer": "Go back to the previous cell and try its next digit",
+   "id": "bc844d2393"
+  },
+  {
+   "type": "question",
+   "question": "Which data structure is used to remember the choices made so that a backtracking algorithm can undo them?",
+   "choices": [
+    "Stack",
+    "Queue",
+    "Binary tree only",
+    "Hash table"
+   ],
+   "answer": "Stack",
+   "tier": "exam",
+   "id": "d6a71143a9"
+  },
+  {
+   "type": "question",
+   "question": "How does backtracking differ from a brute-force search of every combination?",
+   "choices": [
+    "It abandons a partial solution as soon as it breaks a rule, so whole sets of invalid combinations are never tried",
+    "It tries every combination in a random order",
+    "It never needs to undo a choice",
+    "It always finds a solution faster than any other method"
+   ],
+   "answer": "It abandons a partial solution as soon as it breaks a rule, so whole sets of invalid combinations are never tried",
+   "tier": "stretch",
+   "id": "88a26d276d"
+  },
+  {
+   "type": "info",
+   "text": "Data mining searches huge data sets for patterns that aren't obvious: products bought together, fraud, likely customer behaviour. It needs lots of processing power and raises privacy issues.",
+   "title": "Data mining",
+   "image": "images/t/79abc6d24b42.gif",
+   "id": "959a0b5496"
+  },
+  {
+   "type": "written",
+   "question": "Explain how a supermarket could use data mining.",
+   "points": [
+    {
+     "text": "Analyses large amounts of sales/customer data (loyalty cards)",
+     "keywords": [
+      "large",
+      "big data",
+      "sales",
+      "customer*",
+      "loyalty",
+      "purchas*",
+      "transaction*"
+     ]
+    },
+    {
+     "text": "To find patterns/trends/relationships",
+     "keywords": [
+      "pattern*",
+      "trend*",
+      "relationship*",
+      "correlat*",
+      "bought together",
+      "habit*"
+     ]
+    },
+    {
+     "text": "Uses them, e.g. targeted offers, stock levels, store layout",
+     "keywords": [
+      "offer*",
+      "advert*",
+      "target*",
+      "stock*",
+      "layout",
+      "promot*",
+      "predict*",
+      "recommend*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The supermarket can mine millions of loyalty-card transactions to find patterns, such as products often bought together, and use them to target offers or plan stock and store layout.",
+   "id": "b14d4fc990"
+  },
+  {
+   "type": "info",
+   "text": "Data mining finds patterns in large data sets: shop analysis, spotting fraud, recommending films. It needs big data and processing power; issues include privacy, consent and data security.",
+   "title": "Data mining uses and issues",
+   "image": "images/t/d9bf0ee2c387.gif",
+   "id": "7a2608d6a8"
+  },
+  {
+   "type": "question",
+   "question": "Name the process of searching very large data sets for patterns, correlations and trends that are not obvious.",
+   "answer": [
+    "data mining"
+   ],
+   "id": "437080185c"
+  },
+  {
+   "type": "written",
+   "question": "Give two issues raised by data mining of personal data.",
+   "points": [
+    {
+     "text": "Privacy: personal data is analysed / people can be identified",
+     "keywords": [
+      "privacy",
+      "personal",
+      "identif*",
+      "tracked",
+      "track*"
+     ]
+    },
+    {
+     "text": "Consent: people may not know / agree to how their data is used",
+     "keywords": [
+      "consent",
+      "agree*",
+      "aware*",
+      "permission",
+      "know"
+     ]
+    },
+    {
+     "text": "Security: stored data could be stolen / misused",
+     "keywords": [
+      "secur*",
+      "stolen",
+      "hack*",
+      "leak*",
+      "misus*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Personal data may be analysed without people knowing or agreeing, so there are privacy and consent problems. A large store of data could also be stolen or misused.",
+   "id": "0e80055bd8"
+  },
+  {
+   "type": "question",
+   "question": "A bank finds that unusual patterns of spending often come before card fraud, by searching millions of records. This is…",
+   "choices": [
+    "data mining",
+    "backtracking",
+    "abstraction",
+    "pipelining"
+   ],
+   "answer": "data mining",
+   "tier": "exam",
+   "id": "e00a516436"
+  },
+  {
+   "type": "info",
+   "text": "A heuristic is a rule of thumb that finds a good-enough solution quickly, when the perfect one would take too long (e.g. the travelling salesman problem). It may not be optimal.",
+   "title": "Heuristics",
+   "image": "images/t/1e6cb68d039a.gif",
+   "id": "42a5bbacdf"
+  },
+  {
+   "type": "question",
+   "question": "Why are heuristics used?",
+   "choices": [
+    "To find a good-enough solution quickly when an exact one would take too long",
+    "To guarantee the optimal solution",
+    "To make algorithms use more memory",
+    "To remove the need for an algorithm"
+   ],
+   "answer": "To find a good-enough solution quickly when an exact one would take too long",
+   "id": "5d50e5882b"
+  },
+  {
+   "type": "written",
+   "question": "Explain why a heuristic approach might be used for the travelling salesman problem.",
+   "points": [
+    {
+     "text": "Finding the perfect/optimal solution takes too long (intractable — huge number of routes)",
+     "keywords": [
+      "too long",
+      "intractable",
+      "number of routes",
+      "combination*",
+      "impractical",
+      "exponential",
+      "time"
+     ]
+    },
+    {
+     "text": "A heuristic gives a good enough / near-optimal solution in reasonable time",
+     "keywords": [
+      "good enough",
+      "near",
+      "approximat*",
+      "reasonable",
+      "quick*",
+      "fast"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The number of possible routes grows so fast that checking them all would take too long; a heuristic gives a good enough route in a reasonable time, even if it isn't the best one.",
+   "id": "6298fff858"
+  },
+  {
+   "type": "info",
+   "text": "A heuristic gives a good-enough answer much faster than an exact method, but is not guaranteed to be optimal or even correct every time. It is used when the exact method is intractable, or only an estimate is needed.",
+   "title": "Heuristics: trade-offs",
+   "image": "images/t/4ca01f183526.gif",
+   "id": "d9b4347563"
+  },
+  {
+   "type": "question",
+   "question": "A drawback of a heuristic is that it…",
+   "choices": [
+    "may not find the best solution",
+    "always takes exponential time",
+    "needs sorted data",
+    "can only be used once"
+   ],
+   "answer": "may not find the best solution",
+   "id": "cb6f67be93"
+  },
+  {
+   "type": "question",
+   "question": "Visiting 10 cities and returning to the start, there are (10 − 1)! ÷ 2 possible routes. How many is that?",
+   "answer": [
+    "181440",
+    "181,440"
+   ],
+   "tier": "exam",
+   "explanation": "9! = 362,880, halved because each route can be run in either direction.",
+   "id": "a2841b033c"
+  },
+  {
+   "type": "question",
+   "question": "A nearest-neighbour heuristic for the travelling salesman problem starts at A. Distances: A-B 4, A-C 2, A-D 9, B-C 7, B-D 3, C-D 8. It always goes to the nearest unvisited town, then returns to A. What is the total length of the route?",
+   "answer": [
+    "21"
+   ],
+   "tier": "stretch",
+   "explanation": "A→C 2, C→B 7 (7 < 8), B→D 3, D→A 9: total 21. The best route is 17 (A-B-D-C-A), so the heuristic is not optimal.",
+   "id": "68e5381072"
+  },
+  {
+   "type": "info",
+   "text": "A* uses a heuristic estimate of the distance to the goal to guide its search. Antivirus software uses heuristics to spot new viruses.",
+   "title": "Examples of heuristics",
+   "image": "images/t/87cf7106b0d0.gif",
+   "id": "6af0c34f5f"
+  },
+  {
+   "type": "info",
+   "text": "Performance modelling uses maths or simulations to predict how a system behaves under load before it's used for real — e.g. a million users on a web server. Cheaper and safer than real tests.",
+   "title": "Performance modelling",
+   "image": "images/t/64a03d152257.gif",
+   "id": "f09cb8d8b1"
+  },
+  {
+   "type": "question",
+   "question": "A company simulates 100,000 people using its website at once before launch. This is…",
+   "choices": [
+    "Performance modelling",
+    "Data mining",
+    "Backtracking",
+    "Pipelining"
+   ],
+   "answer": "Performance modelling",
+   "id": "ab21ab666e"
+  },
+  {
+   "type": "info",
+   "text": "Performance modelling builds a model or simulation using realistic loads to find bottlenecks and capacity limits before the real system is built or changed. It is cheaper, safer and allows what-if tests, but depends on the model being accurate.",
+   "title": "Uses of performance modelling",
+   "image": "images/t/343319974b8f.gif",
+   "id": "6e9bb961df"
+  },
+  {
+   "type": "written",
+   "question": "Give two advantages of performance modelling before building a system.",
+   "points": [
+    {
+     "text": "Cheaper than building / testing the real system",
+     "keywords": [
+      "cheap*",
+      "cost*",
+      "expens*",
+      "save*"
+     ]
+    },
+    {
+     "text": "Safe: problems found before real users are affected",
+     "keywords": [
+      "safe*",
+      "risk*",
+      "before",
+      "no real users",
+      "damage"
+     ]
+    },
+    {
+     "text": "Can test different loads / designs (what-if)",
+     "keywords": [
+      "different",
+      "what if",
+      "what-if",
+      "scenario*",
+      "load*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "It is cheaper than building and testing the real system, and problems such as bottlenecks can be found before real users are affected.",
+   "id": "a1ae83ae68"
+  },
+  {
+   "type": "question",
+   "question": "A limitation of a performance model is that…",
+   "choices": [
+    "its results are only as reliable as the assumptions in the model",
+    "it can only be used after the system is built",
+    "it needs the real system to be shut down",
+    "it always matches the real system"
+   ],
+   "answer": "its results are only as reliable as the assumptions in the model",
+   "tier": "exam",
+   "id": "f7e229aee2"
+  },
+  {
+   "type": "info",
+   "text": "Pipelining splits a task into stages, each stage's output being the next one's input, so different items can be at different stages at once — like a production line.",
+   "title": "Pipelining (problem solving)",
+   "image": "images/t/880b2d3d1e51.gif",
+   "id": "cdb7b6c3c2"
+  },
+  {
+   "type": "info",
+   "text": "In a pipeline, while one item is in stage 2, the next is in stage 1. This raises throughput, but each item still passes through every stage. A stage waits if the one before it is not finished.",
+   "title": "Pipelining and throughput",
+   "image": "images/t/50b729f9b507.gif",
+   "id": "4880fb4703"
+  },
+  {
+   "type": "question",
+   "question": "A 3-stage pipeline takes 1 time unit per stage. What is the total time to finish 3 items, with a new item starting each time unit?",
+   "answer": [
+    "5"
+   ],
+   "tier": "exam",
+   "explanation": "The first item finishes at time 3; the others finish at times 4 and 5.",
+   "id": "e9d9cc548b"
+  },
+  {
+   "type": "question",
+   "question": "Pipelining improves…",
+   "choices": [
+    "throughput (items finished per unit time)",
+    "the time one item takes to pass through every stage",
+    "the size of each item",
+    "the accuracy of each item"
+   ],
+   "answer": "throughput (items finished per unit time)",
+   "id": "691792050c"
+  },
+  {
+   "type": "question",
+   "question": "In pipelining, the output of one stage is…",
+   "choices": [
+    "the input of the next stage",
+    "stored on disk before any stage starts",
+    "ignored by the next stage",
+    "sent back to the first stage"
+   ],
+   "answer": "the input of the next stage",
+   "id": "9448b2187d"
+  },
+  {
+   "type": "info",
+   "text": "Visualisation presents data or problems graphically — graphs, charts, diagrams, flowcharts, trees — so patterns and solutions are easier to see.",
+   "title": "Visualisation",
+   "image": "images/t/0ce44cda6428.gif",
+   "id": "6f006e6e58"
+  },
+  {
+   "type": "question",
+   "question": "Representing a large data set as an interactive chart so trends are easy to spot is an example of…",
+   "choices": [
+    "Visualisation",
+    "Pipelining",
+    "Backtracking",
+    "Heuristics"
+   ],
+   "answer": "Visualisation",
+   "id": "29dc538440"
+  },
+  {
+   "type": "info",
+   "text": "Match the method to the need: split a task into parts (decomposition); remove detail (abstraction); halve a problem (divide and conquer); undo failed choices (backtracking); find patterns (data mining); estimate quickly (heuristics).",
+   "title": "Choosing a computational method",
+   "image": "images/t/088c585bf054.gif",
+   "id": "a4b82b1a19"
+  },
+  {
+   "type": "question",
+   "question": "A company wants to predict how its servers cope with ten times more users, without buying new hardware. Which method?",
+   "choices": [
+    "Performance modelling",
+    "Backtracking",
+    "Data mining",
+    "Decomposition"
+   ],
+   "answer": "Performance modelling",
+   "tier": "exam",
+   "id": "fc5eee93e0"
+  },
+  {
+   "type": "question",
+   "question": "A route planner ignores the colour of the roads and the buildings alongside. Which method?",
+   "choices": [
+    "Abstraction",
+    "Backtracking",
+    "Pipelining",
+    "Data mining"
+   ],
+   "answer": "Abstraction",
+   "tier": "exam",
+   "id": "052ee5cc88"
+  },
+  {
+   "type": "question",
+   "question": "A solver for a maze puzzle tries a path, undoes it at a dead end, and tries another. Which method?",
+   "choices": [
+    "Backtracking",
+    "Visualisation",
+    "Heuristics",
+    "Performance modelling"
+   ],
+   "answer": "Backtracking",
+   "tier": "exam",
+   "id": "668df249e5"
+  },
+  {
+   "type": "question",
+   "question": "A programmer chooses a quick rule-of-thumb to schedule 5,000 lessons, accepting that it may not be the best timetable. Which method?",
+   "choices": [
+    "Heuristics",
+    "Divide and conquer",
+    "Abstraction",
+    "Decomposition"
+   ],
+   "answer": "Heuristics",
+   "tier": "stretch",
+   "id": "ff04ee6db2"
+  },
+  {
+   "type": "info",
+   "text": "Visualisation turns data or processes into a picture so patterns, trends and outliers are quicker to see and to explain to others. Examples: graphs, heat maps, network diagrams, flowcharts, tree diagrams.",
+   "title": "Uses of visualisation",
+   "image": "images/t/7b198b5bdba0.gif",
+   "id": "7247ed8f12"
+  },
+  {
+   "type": "written",
+   "question": "Explain how visualisation helps with understanding a large data set.",
+   "points": [
+    {
+     "text": "Data is shown graphically (graph / chart / map)",
+     "keywords": [
+      "graph*",
+      "chart*",
+      "picture*",
+      "map*",
+      "diagram*",
+      "visual*"
+     ]
+    },
+    {
+     "text": "So patterns / trends / outliers are easier to see than in raw numbers",
+     "keywords": [
+      "pattern*",
+      "trend*",
+      "outlier*",
+      "easier",
+      "quick*",
+      "spot*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The data is shown as a graph or chart, so patterns, trends and outliers are much easier and quicker to see than when reading rows of raw numbers.",
+   "id": "1531b7487e"
+  },
+  {
+   "type": "question",
+   "question": "A programmer draws a flowchart of an algorithm before coding it. Which computational method is this?",
+   "choices": [
+    "visualisation",
+    "backtracking",
+    "data mining",
+    "heuristics"
+   ],
+   "answer": "visualisation",
+   "id": "fe329bf518"
+  }
+ ]
+}

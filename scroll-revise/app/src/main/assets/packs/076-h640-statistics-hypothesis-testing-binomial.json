@@ -1,0 +1,740 @@
+{
+ "id": "h640-statistics-hypothesis-testing-binomial",
+ "subject": "Maths B MEI (H640)",
+ "name": "Statistics: Hypothesis testing (binomial)",
+ "description": "The process and language, 1-tail and 2-tail tests, significance level, hypotheses for p, conducting tests, critical regions (MH1–H6)",
+ "cards": [
+  {
+   "type": "info",
+   "text": "A hypothesis test uses sample data to decide whether to reject a default claim, the null hypothesis H₀. H₁ is what you want evidence for: a change one way (1-tailed) or in either direction (2-tailed).",
+   "title": "Hypotheses",
+   "image": "images/t/7c80b587a627.gif",
+   "id": "8ddaa55ef5"
+  },
+  {
+   "type": "question",
+   "question": "When should a 2-tailed test be used?",
+   "choices": [
+    "When looking for a change in either direction",
+    "When the sample is small",
+    "When the significance level is 10%",
+    "When p is known to have increased"
+   ],
+   "answer": "When looking for a change in either direction",
+   "id": "3cefc4e64a"
+  },
+  {
+   "type": "question",
+   "question": "The null hypothesis is...",
+   "choices": [
+    "The default position, rejected only if the evidence is strong enough",
+    "What the researcher hopes to prove",
+    "Always p > 0.5",
+    "A statement about the sample"
+   ],
+   "answer": "The default position, rejected only if the evidence is strong enough",
+   "id": "a23454d2e2"
+  },
+  {
+   "type": "question",
+   "question": "A company claims 20% of its parcels are late. A customer thinks the proportion is different. Which are suitable hypotheses?",
+   "choices": [
+    "H₀: p = 0.2, H₁: p ≠ 0.2",
+    "H₀: p = 0.2, H₁: p > 0.2",
+    "H₀: p ≠ 0.2, H₁: p = 0.2",
+    "H₀: p = 0.2, H₁: p < 0.2"
+   ],
+   "answer": "H₀: p = 0.2, H₁: p ≠ 0.2",
+   "explanation": "\"Different\" means either direction, so the alternative is two-tailed.",
+   "id": "baf2b2629b"
+  },
+  {
+   "type": "question",
+   "question": "A drug company's old treatment has a 40% success rate. A trial investigates whether a new treatment is better. Which are suitable hypotheses?",
+   "choices": [
+    "H₀: p = 0.4, H₁: p > 0.4",
+    "H₀: p = 0.4, H₁: p ≠ 0.4",
+    "H₀: p > 0.4, H₁: p = 0.4",
+    "H₀: p = 0.4, H₁: p < 0.4"
+   ],
+   "answer": "H₀: p = 0.4, H₁: p > 0.4",
+   "tier": "exam",
+   "id": "c60de8e4c1"
+  },
+  {
+   "type": "info",
+   "text": "The test statistic is the sample quantity tested (e.g. X). The critical (rejection) region is the set of values that lead to rejecting H₀, bounded by the critical value; the acceptance region is the rest.",
+   "title": "Language of hypothesis testing",
+   "image": "images/t/8d609f7ae44d.gif",
+   "id": "1dd6679762"
+  },
+  {
+   "type": "question",
+   "question": "Which describes the critical region?",
+   "choices": [
+    "The values of the test statistic that would lead to H₀ being rejected",
+    "The values for which H₀ is true",
+    "The values that are impossible",
+    "The sample size needed"
+   ],
+   "answer": "The values of the test statistic that would lead to H₀ being rejected",
+   "id": "02f00c8ced"
+  },
+  {
+   "type": "question",
+   "question": "The critical value is...",
+   "choices": [
+    "The boundary of the critical region",
+    "The significance level",
+    "The probability of rejecting H₀",
+    "The sample mean"
+   ],
+   "answer": "The boundary of the critical region",
+   "tier": "exam",
+   "id": "688cff0435"
+  },
+  {
+   "type": "info",
+   "text": "H₀: p = a particular value, p being the population probability, defined in context. H₁ is p < , p > or p ≠ that value, decided from the question before seeing the data.",
+   "title": "Writing hypotheses",
+   "image": "images/t/4a30398bec9a.gif",
+   "id": "b25fa3c9e6"
+  },
+  {
+   "type": "question",
+   "question": "A student sees 14 heads in 20 coin tosses and then writes H₁: p > 0.5. What is wrong?",
+   "choices": [
+    "H₁ must be decided from the question before the data are seen",
+    "Nothing; H₁ should match the data",
+    "H₀ should be p > 0.5",
+    "20 is too small for a test"
+   ],
+   "answer": "H₁ must be decided from the question before the data are seen",
+   "tier": "exam",
+   "explanation": "Choosing H₁ to fit the data makes the test biased towards rejecting H₀.",
+   "id": "a13cf81fe7"
+  },
+  {
+   "type": "question",
+   "question": "Why are hypotheses written about p rather than about the sample proportion?",
+   "choices": [
+    "A hypothesis is about the population, and the sample is used to make an inference about it",
+    "p is easier to calculate",
+    "The sample proportion is always equal to p",
+    "H₀ must be certain"
+   ],
+   "answer": "A hypothesis is about the population, and the sample is used to make an inference about it",
+   "tier": "stretch",
+   "id": "923d0b27d9"
+  },
+  {
+   "type": "info",
+   "text": "The significance level (e.g. 5%) is the probability of rejecting H₀ when it's actually true. A sample can't prove anything about a population, so state conclusions non-assertively, in context.",
+   "title": "Significance and conclusions",
+   "image": "images/t/df2173823bce.gif",
+   "id": "72480fd2dc"
+  },
+  {
+   "type": "question",
+   "question": "What does a 5% significance level mean?",
+   "choices": [
+    "There is a 5% probability of rejecting H₀ when it is actually true",
+    "There is a 5% chance H₁ is true",
+    "5% of the sample is wrong",
+    "The test is 95% certain to reject H₀"
+   ],
+   "answer": "There is a 5% probability of rejecting H₀ when it is actually true",
+   "id": "189929bee7"
+  },
+  {
+   "type": "question",
+   "question": "A test at the 5% significance level gives a p-value of 0.03. Which is correct?",
+   "choices": [
+    "Reject H₀; the result is significant at 5%",
+    "Do not reject H₀ because 0.03 < 0.05",
+    "Accept H₀ as true",
+    "The probability H₀ is true is 3%"
+   ],
+   "answer": "Reject H₀; the result is significant at 5%",
+   "explanation": "p-value ≤ significance level → reject H₀. A p-value is not the probability that H₀ is true.",
+   "tier": "exam",
+   "id": "aa8450d2b6"
+  },
+  {
+   "type": "question",
+   "question": "A test does not reject H₀. Which statement is best?",
+   "choices": [
+    "There is insufficient evidence to suggest that the proportion has changed",
+    "H₀ has been proved",
+    "We accept that p is exactly as stated in H₀",
+    "H₁ is proved false"
+   ],
+   "answer": "There is insufficient evidence to suggest that the proportion has changed",
+   "tier": "exam",
+   "explanation": "Not rejecting H₀ doesn't prove it; there's simply not enough evidence against it.",
+   "id": "9465d0fd76"
+  },
+  {
+   "type": "question",
+   "question": "Which conclusion should NOT be written?",
+   "choices": [
+    "\"This proves the coin is biased\"",
+    "\"There is evidence to suggest the coin is biased\"",
+    "\"There is sufficient evidence that the coin is biased towards heads\"",
+    "\"There is insufficient evidence to suggest bias\""
+   ],
+   "answer": "\"This proves the coin is biased\"",
+   "explanation": "A sample can't prove anything about a population, so conclusions are non-assertive.",
+   "id": "1d785d56b0"
+  },
+  {
+   "type": "info",
+   "text": "The significance level is the probability of incorrectly rejecting H₀ (when it is true). For a binomial test, the probability of the critical region is at most the intended level, usually a bit less.",
+   "title": "Interpreting the significance level",
+   "image": "images/t/e90b06bee7ff.gif",
+   "id": "696083b60d"
+  },
+  {
+   "type": "question",
+   "question": "At the 5% level, a binomial critical region has probability 0.0480. Which can be given as the probability of incorrectly rejecting H₀?",
+   "choices": [
+    "Either 5% or 0.0480 is acceptable",
+    "Only 5%",
+    "Only 0.0480",
+    "95%"
+   ],
+   "answer": "Either 5% or 0.0480 is acceptable",
+   "tier": "stretch",
+   "explanation": "The specification says either the intended significance level or the actual probability of the critical region is acceptable.",
+   "id": "a54d5b4b0d"
+  },
+  {
+   "type": "info",
+   "text": "The p-value is the probability, assuming H₀ is true, of a result at least as extreme as the one observed. A small p-value is evidence against H₀; reject H₀ if p-value ≤ significance level (one-tailed).",
+   "title": "The p-value",
+   "image": "images/t/ff7d683fd372.gif",
+   "id": "d1dcd1983a"
+  },
+  {
+   "type": "question",
+   "question": "A p-value of 0.02 means...",
+   "choices": [
+    "If H₀ were true, a result at least this extreme would occur with probability 0.02",
+    "H₀ is true with probability 0.02",
+    "H₁ is true with probability 0.98",
+    "2% of the sample is faulty"
+   ],
+   "answer": "If H₀ were true, a result at least this extreme would occur with probability 0.02",
+   "id": "524b950335"
+  },
+  {
+   "type": "question",
+   "question": "Which p-value gives the strongest evidence against H₀?",
+   "choices": [
+    "0.004",
+    "0.04",
+    "0.4",
+    "0.2"
+   ],
+   "answer": "0.004",
+   "explanation": "The smaller the p-value, the less likely the result if H₀ were true.",
+   "id": "e18901b379"
+  },
+  {
+   "type": "question",
+   "question": "A one-tailed test gives p-value 0.0834. Is it significant at the 10% level? (yes or no)",
+   "answer": [
+    "yes",
+    "Yes"
+   ],
+   "tier": "exam",
+   "explanation": "0.0834 < 0.10, so H₀ is rejected at 10% but not at 5%.",
+   "id": "d5e859f200"
+  },
+  {
+   "type": "question",
+   "question": "A result is significant at the 1% level. What can be said about 5%?",
+   "choices": [
+    "It's also significant at 5%",
+    "It's not significant at 5%",
+    "Nothing can be said",
+    "It's significant only for two-tailed tests"
+   ],
+   "answer": "It's also significant at 5%",
+   "tier": "stretch",
+   "explanation": "If p-value ≤ 0.01 then p-value ≤ 0.05 too.",
+   "id": "eeac75d58c"
+  },
+  {
+   "type": "info",
+   "text": "1 Define the parameter and state H₀ and H₁. 2 State the distribution under H₀. 3 Find the p-value or critical region. 4 Compare with the significance level. 5 Conclude in context, non-assertively.",
+   "title": "A hypothesis test step by step",
+   "image": "images/t/2aab8a4a282d.gif",
+   "id": "99875eb1db"
+  },
+  {
+   "type": "question",
+   "question": "In a binomial test, which step comes before calculating the p-value?",
+   "choices": [
+    "Stating the distribution of X assuming H₀ is true",
+    "Writing the conclusion",
+    "Choosing H₁ to fit the data",
+    "Calculating the sample proportion as p"
+   ],
+   "answer": "Stating the distribution of X assuming H₀ is true",
+   "id": "c1f313c851"
+  },
+  {
+   "type": "written",
+   "question": "List the final step of a hypothesis test and give one feature a good conclusion should have.",
+   "points": [
+    {
+     "text": "Conclude in context",
+     "keywords": [
+      "context*",
+      "in the context"
+     ]
+    },
+    {
+     "text": "Non-assertive wording, e.g. \"there is evidence to suggest\"",
+     "keywords": [
+      "non-assert*",
+      "evidence",
+      "suggest*",
+      "insufficient",
+      "sufficient"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The final step is to state the conclusion in the context of the question, using non-assertive wording such as \"there is sufficient evidence to suggest ...\", never \"proves\".",
+   "id": "c3203c4b4b"
+  },
+  {
+   "type": "info",
+   "text": "H₀: p = p₀ against H₁: p > p₀, p < p₀ or p ≠ p₀. Assuming H₀, X ~ B(n, p₀). The p-value is the chance of the result or one more extreme. Below the significance level? Reject H₀.",
+   "title": "Binomial tests",
+   "image": "images/t/390096586171.gif",
+   "id": "bb5a68e044"
+  },
+  {
+   "type": "written",
+   "question": "A coin is thrown 20 times and gives 15 heads. Testing at 5% whether it's biased towards heads, P(X ≥ 15) = 0.0207 under H₀: p = 0.5. Complete the test.",
+   "points": [
+    {
+     "text": "H₀: p = 0.5, H₁: p > 0.5 (p = probability of a head)",
+     "keywords": [
+      "h0",
+      "h₀",
+      "p = 0.5",
+      "h1",
+      "h₁",
+      "p > 0.5"
+     ]
+    },
+    {
+     "text": "0.0207 < 0.05 so reject H₀ (significant)",
+     "keywords": [
+      "0.0207 < 0.05",
+      "less than 0.05",
+      "less than 5%",
+      "reject*",
+      "significant"
+     ]
+    },
+    {
+     "text": "Conclusion in context: there is sufficient evidence to suggest the coin is biased towards heads",
+     "keywords": [
+      "sufficient evidence",
+      "enough evidence",
+      "evidence to suggest",
+      "evidence that"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "H₀: p = 0.5, H₁: p > 0.5, where p is the probability of getting a head. Under H₀, P(X ≥ 15) = 0.0207 < 0.05, so the result is significant and H₀ is rejected. There is sufficient evidence to suggest that the coin is biased towards heads.",
+   "id": "8ea3443a1a"
+  },
+  {
+   "type": "question",
+   "question": "Which conclusion is worded correctly?",
+   "choices": [
+    "There is not enough evidence to suggest that the proportion has increased",
+    "This proves the proportion has not increased",
+    "The proportion is definitely 0.3",
+    "H₁ is true"
+   ],
+   "answer": "There is not enough evidence to suggest that the proportion has increased",
+   "id": "7072149a4c"
+  },
+  {
+   "type": "question",
+   "question": "In a test of H₀: p = 0.3 against H₁: p > 0.3 from 20 trials with 9 successes, the p-value is...",
+   "choices": [
+    "P(X ≥ 9) assuming X ~ B(20, 0.3)",
+    "P(X = 9)",
+    "P(X ≤ 9)",
+    "P(X ≥ 9) assuming p = 9/20"
+   ],
+   "answer": "P(X ≥ 9) assuming X ~ B(20, 0.3)",
+   "explanation": "The p-value is the probability of a result at least as extreme as the one observed, assuming H₀.",
+   "id": "f84eb08220"
+  },
+  {
+   "type": "written",
+   "question": "A manufacturer says 10% of items are faulty. In a random sample of 25, 6 are faulty. Test at the 5% level whether the proportion is higher, given P(X ≥ 6) = 0.0334 for X ~ B(25, 0.1).",
+   "points": [
+    {
+     "text": "H₀: p = 0.1, H₁: p > 0.1 (p = proportion faulty)",
+     "keywords": [
+      "h0",
+      "h₀",
+      "p = 0.1",
+      "p > 0.1",
+      "h1",
+      "h₁"
+     ]
+    },
+    {
+     "text": "0.0334 < 0.05, so reject H₀",
+     "keywords": [
+      "0.0334 < 0.05",
+      "less than 0.05",
+      "less than 5%",
+      "reject*",
+      "significant"
+     ]
+    },
+    {
+     "text": "Conclusion in context: sufficient evidence the proportion of faulty items is higher than 10%",
+     "keywords": [
+      "sufficient evidence",
+      "enough evidence",
+      "evidence",
+      "higher",
+      "greater",
+      "more"
+     ]
+    }
+   ],
+   "marks": 3,
+   "tier": "exam",
+   "model_answer": "H₀: p = 0.1, H₁: p > 0.1 where p is the proportion of faulty items. P(X ≥ 6) = 0.0334 < 0.05, so reject H₀. There is sufficient evidence to suggest that the proportion of faulty items is higher than 10%.",
+   "id": "15d970367e"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(18, 0.2) under H₀: p = 0.2 with H₁: p > 0.2. An observation of 7 gives P(X ≥ 7) = 0.0513. At the 5% level, is H₀ rejected? Answer yes or no.",
+   "answer": [
+    "no",
+    "No"
+   ],
+   "explanation": "0.0513 > 0.05, so there is insufficient evidence to reject H₀.",
+   "tier": "exam",
+   "id": "2d5b15531b"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(10, 0.5) under H₀: p = 0.5 with H₁: p > 0.5. A sample gives X = 9. Find the p-value P(X ≥ 9) (4 d.p.).",
+   "answer": [
+    "0.0107"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "explanation": "P(X ≥ 9) = 1 − P(X ≤ 8) = 1 − 0.9893 = 0.0107.",
+   "tier": "exam",
+   "id": "063316617c"
+  },
+  {
+   "type": "question",
+   "question": "A test of H₀: p = 0.4 against H₁: p < 0.4 has X = 3 out of 15, where P(X ≤ 3) = 0.0905. At 5%, the conclusion is...",
+   "choices": [
+    "Insufficient evidence that p < 0.4",
+    "Sufficient evidence that p < 0.4",
+    "H₀ is true",
+    "p = 3/15"
+   ],
+   "answer": "Insufficient evidence that p < 0.4",
+   "tier": "exam",
+   "explanation": "0.0905 > 0.05, so H₀ is not rejected.",
+   "id": "e350f2ebd0"
+  },
+  {
+   "type": "info",
+   "text": "Take the largest region with probability at most α under H₀: for H₁: p > p₀ the smallest c with P(X ≥ c) ≤ α; for p < p₀ the largest c with P(X ≤ c) ≤ α.",
+   "title": "Critical region for a one-tailed test",
+   "image": "images/t/95c28d02b567.gif",
+   "id": "cab6c3e276"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(20, 0.3) under H₀, H₁: p > 0.3 at the 5% level. What is the smallest value of X in the critical region?",
+   "answer": [
+    "10"
+   ],
+   "explanation": "P(X ≥ 9) = 0.1133 > 0.05, but P(X ≥ 10) = 0.0480 ≤ 0.05. So the critical region is X ≥ 10.",
+   "tier": "exam",
+   "id": "980b524680"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(20, 0.3) under H₀, H₁: p > 0.3 at the 5% level, with critical region X ≥ 10. What is the actual probability of rejecting H₀ when it is true? (3 s.f.)",
+   "answer": [
+    "0.048"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "explanation": "P(X ≥ 10) = 0.0480.",
+   "tier": "exam",
+   "id": "6bcc2109ee"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(15, 0.4) under H₀, H₁: p < 0.4 at the 5% level. What is the largest value of X in the critical region?",
+   "answer": [
+    "2"
+   ],
+   "explanation": "P(X ≤ 2) = 0.0271 ≤ 0.05, but P(X ≤ 3) = 0.0905 > 0.05.",
+   "tier": "exam",
+   "id": "75a0a3293b"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(50, 0.3) under H₀, H₁: p < 0.3 at the 10% level. What is the largest value of X in the critical region?",
+   "answer": [
+    "10"
+   ],
+   "explanation": "P(X ≤ 10) = 0.0789 ≤ 0.10, but P(X ≤ 11) = 0.1390 > 0.10.",
+   "tier": "stretch",
+   "id": "f38efd150f"
+  },
+  {
+   "type": "question",
+   "question": "Why isn't the critical region for X ~ B(20, 0.3), H₁: p > 0.3, chosen as X ≥ 9 at the 5% level?",
+   "choices": [
+    "P(X ≥ 9) = 0.1133 is larger than 0.05",
+    "9 is not a possible value",
+    "P(X ≥ 9) is less than 0.05",
+    "The region must have exactly probability 0.05"
+   ],
+   "answer": "P(X ≥ 9) = 0.1133 is larger than 0.05",
+   "tier": "exam",
+   "explanation": "The critical region's probability must not exceed the significance level. It's rarely exactly equal for a discrete variable.",
+   "id": "982f9a49fb"
+  },
+  {
+   "type": "written",
+   "question": "Explain why a critical region for a binomial test usually has probability less than the significance level.",
+   "points": [
+    {
+     "text": "X is discrete / takes only whole values",
+     "keywords": [
+      "discrete",
+      "whole",
+      "integer*"
+     ]
+    },
+    {
+     "text": "So the region's probability can't match exactly; choose the largest region not exceeding it",
+     "keywords": [
+      "exactly",
+      "not exceed*",
+      "less than",
+      "cannot equal",
+      "can't be exactly"
+     ]
+    }
+   ],
+   "marks": 2,
+   "tier": "stretch",
+   "model_answer": "X is discrete, so probabilities jump in steps and the region's probability is unlikely to be exactly the significance level; the largest region with probability not exceeding the level is chosen, so its probability is usually smaller.",
+   "id": "b96bb3e24d"
+  },
+  {
+   "type": "info",
+   "text": "For a 2-tailed test, compare with half the significance level in each tail. The critical region is the values that would lead to rejecting H₀; the acceptance region is the rest.",
+   "title": "Two tails and critical regions",
+   "image": "images/t/c1e565eb47dd.gif",
+   "id": "65a4a25bdc"
+  },
+  {
+   "type": "question",
+   "question": "In a 2-tailed binomial test at 10%, how much probability goes in each tail?",
+   "choices": [
+    "5%",
+    "10%",
+    "2.5%",
+    "20%"
+   ],
+   "answer": "5%",
+   "id": "87b685a689"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(30, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. Given P(X ≤ 9) = 0.0214 and P(X ≤ 10) = 0.0494, what is the largest value in the lower critical region?",
+   "answer": [
+    "9"
+   ],
+   "explanation": "Each tail must be at most 0.025. 0.0214 ≤ 0.025 but 0.0494 > 0.025.",
+   "tier": "exam",
+   "id": "2bf7c26a56"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(30, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. The lower critical region is X ≤ 9, with P(X ≤ 9) = 0.0214. The upper critical region is X ≥ c. What is c?",
+   "answer": [
+    "21"
+   ],
+   "explanation": "By symmetry of B(30, 0.5), P(X ≥ 21) = P(X ≤ 9) = 0.0214, so c = 21.",
+   "tier": "exam",
+   "id": "374059f0aa"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(30, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. The critical region is X ≤ 9 or X ≥ 21, and each tail has probability 0.0214. Find the probability of incorrectly rejecting H₀ when it is true (3 s.f.).",
+   "answer": [
+    "0.0428"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "explanation": "0.0214 + 0.0214 = 0.0428 (less than the 5% intended).",
+   "tier": "stretch",
+   "id": "81415caad0"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(12, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 10% level. What is the largest value in the lower critical region? (Given P(X ≤ 2) = 0.0193, P(X ≤ 3) = 0.0730.)",
+   "answer": [
+    "2"
+   ],
+   "explanation": "Each tail must be at most 0.05: P(X ≤ 2) = 0.0193 ≤ 0.05, P(X ≤ 3) = 0.0730 > 0.05.",
+   "tier": "exam",
+   "id": "294781e4cf"
+  },
+  {
+   "type": "question",
+   "question": "In a two-tailed test at 5%, a student compares the one-tail probability P(X ≤ 4) = 0.0059 with 0.05. What is the error?",
+   "choices": [
+    "It should be compared with 0.025, as the 5% is shared between two tails",
+    "It should be compared with 0.10",
+    "No error",
+    "It should be doubled and compared with 0.025"
+   ],
+   "answer": "It should be compared with 0.025, as the 5% is shared between two tails",
+   "tier": "exam",
+   "explanation": "Either compare the one-tail probability with α/2, or double it and compare with α.",
+   "id": "2dfd859042"
+  },
+  {
+   "type": "written",
+   "question": "Under H₀: p = 0.5, X ~ B(20, 0.5) and 4 successes are observed. Test H₁: p ≠ 0.5 at the 5% level, given P(X ≤ 4) = 0.0059.",
+   "points": [
+    {
+     "text": "H₀: p = 0.5, H₁: p ≠ 0.5, two-tailed",
+     "keywords": [
+      "h0",
+      "h₀",
+      "h1",
+      "h₁",
+      "p ≠ 0.5",
+      "two-tail*"
+     ]
+    },
+    {
+     "text": "0.0059 < 0.025, so reject H₀",
+     "keywords": [
+      "0.0059",
+      "less than 0.025",
+      "0.025",
+      "reject*",
+      "significant"
+     ]
+    },
+    {
+     "text": "Sufficient evidence to suggest the probability of success isn't 0.5 (has changed)",
+     "keywords": [
+      "sufficient evidence",
+      "enough evidence",
+      "evidence",
+      "different",
+      "changed",
+      "not 0.5"
+     ]
+    }
+   ],
+   "marks": 3,
+   "tier": "exam",
+   "model_answer": "H₀: p = 0.5, H₁: p ≠ 0.5. This is two-tailed, so compare with 0.025. P(X ≤ 4) = 0.0059 < 0.025, so reject H₀. There is sufficient evidence to suggest that p is not 0.5.",
+   "id": "1a54983201"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(20, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5 at the 1% level. Using P(X ≤ 3) = 0.0013 and P(X ≤ 4) = 0.0059, what is the largest value in the lower critical region?",
+   "answer": [
+    "3"
+   ],
+   "explanation": "Each tail must be at most 0.005: 0.0013 ≤ 0.005 but 0.0059 > 0.005.",
+   "tier": "stretch",
+   "id": "e5896e0e13"
+  },
+  {
+   "type": "question",
+   "question": "A result is in the critical region of a 5% test. The test is repeated at 1% with the same data. Which is true?",
+   "choices": [
+    "It may or may not be in the critical region at 1%",
+    "It must still be in the critical region",
+    "It is certainly not in the critical region",
+    "The test is invalid"
+   ],
+   "answer": "It may or may not be in the critical region at 1%",
+   "tier": "stretch",
+   "explanation": "A smaller significance level needs stronger evidence, so a result significant at 5% need not be significant at 1%.",
+   "id": "f2b236d85a"
+  },
+  {
+   "type": "info",
+   "text": "The acceptance region (non-rejection region) is the set of values of the test statistic that don't lead to rejecting H₀. If the observed value lies in it, there is insufficient evidence to reject H₀.",
+   "title": "Acceptance region",
+   "image": "images/t/efd59e6a7c2d.gif",
+   "id": "e3a23c4d9a"
+  },
+  {
+   "type": "question",
+   "question": "The critical region for X ~ B(20, 0.5), H₁: p ≠ 0.5, at 5% is X ≤ 5 or X ≥ 15. Which of these observed values lies in the acceptance region?",
+   "choices": [
+    "10",
+    "4",
+    "16",
+    "15"
+   ],
+   "answer": "10",
+   "tier": "exam",
+   "id": "37e53787b6"
+  },
+  {
+   "type": "question",
+   "question": "The critical region for X ~ B(20, 0.5), H₁: p ≠ 0.5, at 5% is X ≤ 5 or X ≥ 15. How many values of X are in the acceptance region?",
+   "answer": [
+    "9"
+   ],
+   "explanation": "6 to 14 inclusive is 9 values.",
+   "tier": "exam",
+   "id": "851e584a78"
+  },
+  {
+   "type": "question",
+   "question": "A 1-tailed test has critical region X ≥ 10. The observed value is 9. Which is correct?",
+   "choices": [
+    "There is insufficient evidence to reject H₀",
+    "H₀ is true",
+    "H₁ is accepted",
+    "The result is significant"
+   ],
+   "answer": "There is insufficient evidence to reject H₀",
+   "tier": "exam",
+   "explanation": "9 is in the acceptance region, which gives insufficient evidence to reject H₀; it doesn't prove H₀.",
+   "id": "4eb9fa637b"
+  }
+ ]
+}

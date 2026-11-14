@@ -1,0 +1,456 @@
+{
+ "id": "h640-pure-the-binomial-expansion",
+ "subject": "Maths B MEI (H640)",
+ "name": "Pure: The binomial expansion",
+ "description": "(a + bx)ⁿ for positive integers, n! and nCr, rational n, validity, approximations (Ms1–s5)",
+ "cards": [
+  {
+   "type": "info",
+   "text": "ⁿCᵣ = n!/(r!(n − r)!) counts the ways of choosing r objects from n distinct objects. n! = n × (n − 1) × … × 1, and 0! = 1.",
+   "title": "Choosing and factorials",
+   "image": "images/t/2db3de5e16c8.gif",
+   "id": "55d0d3afbe"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ⁶C₂.",
+   "answer": [
+    "15"
+   ],
+   "calculator": true,
+   "id": "538ca3f32b"
+  },
+  {
+   "type": "question",
+   "question": "How many ways are there to choose 3 students from a group of 10?",
+   "answer": [
+    "120"
+   ],
+   "calculator": true,
+   "id": "679297a73e"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate 7!.",
+   "answer": [
+    "5040"
+   ],
+   "calculator": true,
+   "id": "a4e2a69d4e"
+  },
+  {
+   "type": "info",
+   "text": "ⁿC₀ = ⁿCₙ = 1, ⁿC₁ = n, and ⁿCᵣ = ⁿCₙ₋ᵣ, because choosing r objects to take is the same as choosing n − r to leave.",
+   "title": "Properties of ⁿCᵣ",
+   "image": "images/t/6ae705a25e3e.gif",
+   "id": "75f9e4c788"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate ¹⁰C₇ using symmetry.",
+   "answer": [
+    "120"
+   ],
+   "id": "fe62261164"
+  },
+  {
+   "type": "question",
+   "question": "ⁿC₂ = 45. Find n.",
+   "answer": [
+    "10"
+   ],
+   "tier": "stretch",
+   "explanation": "n(n − 1)/2 = 45, so n(n − 1) = 90 and n = 10.",
+   "id": "16e18e8402"
+  },
+  {
+   "type": "info",
+   "text": "Each entry in Pascal's triangle is the sum of the two above it, and row n lists ⁿC₀ … ⁿCₙ. The entries in row n add up to 2ⁿ, since (1 + 1)ⁿ = 2ⁿ.",
+   "title": "Pascal's triangle",
+   "image": "images/t/218eadf1c604.gif",
+   "id": "2e3ed47e14"
+  },
+  {
+   "type": "question",
+   "question": "What is the largest entry in row 6 of Pascal's triangle?",
+   "answer": [
+    "20"
+   ],
+   "id": "9c34213af9"
+  },
+  {
+   "type": "question",
+   "question": "What is the sum of the entries in row 7?",
+   "answer": [
+    "128"
+   ],
+   "tier": "exam",
+   "explanation": "2⁷ = 128.",
+   "id": "903d772d6a"
+  },
+  {
+   "type": "question",
+   "question": "Which identity does Pascal's triangle show?",
+   "choices": [
+    "ⁿCᵣ + ⁿCᵣ₊₁ = ⁿ⁺¹Cᵣ₊₁",
+    "ⁿCᵣ + ⁿCᵣ₊₁ = ⁿCᵣ₊₂",
+    "ⁿCᵣ × ⁿCᵣ₊₁ = ⁿ⁺¹Cᵣ₊₁",
+    "ⁿCᵣ + ⁿCᵣ = ⁿ⁺¹Cᵣ"
+   ],
+   "answer": "ⁿCᵣ + ⁿCᵣ₊₁ = ⁿ⁺¹Cᵣ₊₁",
+   "tier": "stretch",
+   "id": "2e8422b5fa"
+  },
+  {
+   "type": "info",
+   "text": "(a + b)ⁿ = aⁿ + ⁿC₁aⁿ⁻¹b + ⁿC₂aⁿ⁻²b² + … + bⁿ for positive integer n. The coefficients are also rows of Pascal's triangle.",
+   "title": "Binomial expansion",
+   "image": "images/t/138059c4a402.gif",
+   "id": "f695ad2e1e"
+  },
+  {
+   "type": "question",
+   "question": "Find the coefficient of x³ in the expansion of (1 + 2x)⁵.",
+   "answer": [
+    "80"
+   ],
+   "calculator": true,
+   "explanation": "⁵C₃ × 2³ = 10 × 8 = 80.",
+   "id": "2d8550b905"
+  },
+  {
+   "type": "info",
+   "text": "In (a + b)ⁿ the term in bʳ is ⁿCᵣ aⁿ⁻ʳ bʳ, the (r + 1)th term. The powers of a and b always add to n. Include any numbers and signs inside b.",
+   "title": "General term",
+   "image": "images/t/7f8b748e1d23.gif",
+   "id": "f28506aa4c"
+  },
+  {
+   "type": "question",
+   "question": "Find the coefficient of x² in the expansion of (3 + x)⁵.",
+   "answer": [
+    "270"
+   ],
+   "explanation": "⁵C₂ × 3³ = 10 × 27.",
+   "id": "e63fb5438d"
+  },
+  {
+   "type": "question",
+   "question": "Find the coefficient of x³ in the expansion of (2 − x)⁶.",
+   "answer": [
+    "-160"
+   ],
+   "tier": "exam",
+   "explanation": "⁶C₃ × 2³ × (−1)³ = 20 × 8 × (−1).",
+   "id": "ea4abe984b"
+  },
+  {
+   "type": "question",
+   "question": "Find the constant term in the expansion of (x + 1/x)⁶.",
+   "answer": [
+    "20"
+   ],
+   "tier": "stretch",
+   "explanation": "The term in x³ × x⁻³ needs r = 3: ⁶C₃ = 20.",
+   "id": "4366fddc79"
+  },
+  {
+   "type": "question",
+   "question": "Find the constant term in the expansion of (x + 2/x)⁴.",
+   "answer": [
+    "24"
+   ],
+   "tier": "stretch",
+   "explanation": "x² × (2/x)² gives ⁴C₂ × 2² = 6 × 4.",
+   "id": "e53a26336a"
+  },
+  {
+   "type": "info",
+   "text": "In (a − b)ⁿ the signs alternate. For a product such as (2 + x)(1 + 3x)⁴, expand the power then collect each way of making the term you need.",
+   "title": "Signs and products",
+   "image": "images/t/3c7d6e35f301.gif",
+   "id": "1cb1737687"
+  },
+  {
+   "type": "question",
+   "question": "Find the coefficient of x² in the expansion of (1 − 2x)⁴.",
+   "answer": [
+    "24"
+   ],
+   "id": "dce4decac9"
+  },
+  {
+   "type": "question",
+   "question": "Find the coefficient of x² in (2 + x)(1 + 3x)⁴.",
+   "answer": [
+    "120"
+   ],
+   "tier": "exam",
+   "explanation": "(1 + 3x)⁴ = 1 + 12x + 54x² + …, so the x² term is 2 × 54 + 1 × 12 = 120.",
+   "id": "f6e76debf7"
+  },
+  {
+   "type": "question",
+   "question": "(1 + kx)⁸ has x² coefficient 112, with k > 0. Find k.",
+   "answer": [
+    "2"
+   ],
+   "tier": "exam",
+   "explanation": "⁸C₂k² = 28k² = 112.",
+   "id": "7e6c0341ef"
+  },
+  {
+   "type": "info",
+   "text": "ⁿCᵣ counts the arrangements of r successes in n trials. For X ~ B(n, p), P(X = r) = ⁿCᵣ pʳ(1 − p)ⁿ⁻ʳ, which is a term of the expansion of (p + (1 − p))ⁿ = 1.",
+   "title": "Link to binomial probabilities",
+   "image": "images/t/031c221bf174.gif",
+   "id": "92dfa29acc"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(4, 0.5). Find P(X = 2).",
+   "answer": [
+    "0.375"
+   ],
+   "tier": "exam",
+   "explanation": "⁴C₂ × 0.5⁴ = 6/16.",
+   "id": "77c82aa5f5"
+  },
+  {
+   "type": "info",
+   "text": "For any rational n, (1 + x)ⁿ = 1 + nx + n(n − 1)x²/2! + n(n − 1)(n − 2)x³/3! + …. It's an infinite series, valid only for −1 < x < 1.",
+   "title": "Binomial expansion for rational n",
+   "image": "images/t/29d7dccd5155.gif",
+   "id": "ab221d6b03"
+  },
+  {
+   "type": "question",
+   "question": "The first three terms of (1 + x)^(−1) are…",
+   "choices": [
+    "1 − x + x²",
+    "1 + x + x²",
+    "1 − x − x²",
+    "1 + x − x²"
+   ],
+   "answer": "1 − x + x²",
+   "id": "6af0ffcca5"
+  },
+  {
+   "type": "info",
+   "text": "If n is a positive integer the series stops after n + 1 terms and is valid for all x. If n is negative or a fraction it never stops and is valid only for |x| < 1.",
+   "title": "Terminating or infinite",
+   "image": "images/t/fe92b0e082ec.gif",
+   "id": "afc1e9720a"
+  },
+  {
+   "type": "question",
+   "question": "How many terms are in the expansion of (1 + x)⁸?",
+   "answer": [
+    "9"
+   ],
+   "id": "4c7e69f107"
+  },
+  {
+   "type": "question",
+   "question": "Find the coefficient of x³ in the expansion of (1 + x)^(−2).",
+   "answer": [
+    "-4"
+   ],
+   "explanation": "(−2)(−3)(−4)/3! = −4.",
+   "id": "0b603fc236"
+  },
+  {
+   "type": "question",
+   "question": "Find the coefficient of x³ in (1 + x)^(1/2). (decimal)",
+   "answer": [
+    "0.0625",
+    "1/16"
+   ],
+   "tier": "exam",
+   "explanation": "(½)(−½)(−3/2)/6 = (3/8)/6 = 1/16.",
+   "id": "68d449123c"
+  },
+  {
+   "type": "question",
+   "question": "Find the coefficient of x² in (1 + x)^(−1/2). (decimal)",
+   "answer": [
+    "0.375",
+    "3/8"
+   ],
+   "tier": "exam",
+   "explanation": "(−½)(−3/2)/2 = 3/8.",
+   "id": "51366e4d0a"
+  },
+  {
+   "type": "info",
+   "text": "For (a + bx)ⁿ, take out the factor: aⁿ(1 + bx/a)ⁿ. It's valid when bx/a is between −1 and 1. Cutting the series short gives a polynomial approximation for small x.",
+   "title": "Expanding (a + bx)ⁿ",
+   "image": "images/t/a77dc409adf1.gif",
+   "id": "70f96a81bf"
+  },
+  {
+   "type": "question",
+   "question": "For what values of x is the expansion of (2 + 3x)^(1/2) valid?",
+   "choices": [
+    "|x| < 2/3",
+    "|x| < 3/2",
+    "|x| < 1",
+    "All x"
+   ],
+   "answer": "|x| < 2/3",
+   "id": "9c8b04cc5f"
+  },
+  {
+   "type": "question",
+   "question": "(4 − 2x)^(−1/2) is valid for |x| < k. Find k.",
+   "answer": [
+    "2"
+   ],
+   "explanation": "4 − 2x = 4(1 − x/2), so the condition is |x/2| < 1.",
+   "tier": "exam",
+   "id": "41e761bbc7"
+  },
+  {
+   "type": "question",
+   "question": "(1 − 3x)^(1/2) is valid for |x| < k. Find k. (fraction or decimal)",
+   "answer": [
+    "1/3",
+    "0.333"
+   ],
+   "tolerance": "1%",
+   "tier": "exam",
+   "id": "91c481a754"
+  },
+  {
+   "type": "question",
+   "question": "Use (1 + x)^(1/2) ≈ 1 + x/2 − x²/8 with x = 0.02 to estimate √1.02 (to 5 d.p.).",
+   "answer": [
+    "1.00995"
+   ],
+   "tolerance": "0.001%",
+   "calculator": true,
+   "id": "0429e91f7b"
+  },
+  {
+   "type": "info",
+   "text": "Always factorise aⁿ first, so the bracket starts with 1. The classic error is expanding (2 + x)⁻¹ as 1 − x + … instead of ½(1 + x/2)⁻¹.",
+   "title": "Taking out the factor",
+   "image": "images/t/f520436b5d90.gif",
+   "id": "10d953796c"
+  },
+  {
+   "type": "question",
+   "question": "Find the coefficient of x² in the expansion of (2 + x)⁻¹. (decimal)",
+   "answer": [
+    "0.125",
+    "1/8"
+   ],
+   "tier": "exam",
+   "explanation": "½(1 − x/2 + x²/4) gives ½ × ¼ = 1/8.",
+   "id": "03a39e9b42"
+  },
+  {
+   "type": "question",
+   "question": "Find the coefficient of x² in the expansion of (4 + x)^(1/2). (decimal)",
+   "answer": [
+    "-0.015625",
+    "-1/64"
+   ],
+   "tier": "exam",
+   "explanation": "2(1 + x/4)^(1/2) = 2(1 + x/8 − x²/128 …).",
+   "id": "b53dc39f23"
+  },
+  {
+   "type": "question",
+   "question": "Find the coefficient of x² in the expansion of (3 − x)⁻². (fraction or decimal)",
+   "answer": [
+    "1/27",
+    "0.037"
+   ],
+   "tolerance": "1%",
+   "tier": "stretch",
+   "explanation": "(1/9)(1 − x/3)⁻² = (1/9)(1 + 2x/3 + 3x²/9 …), so 3/81.",
+   "id": "b184560674"
+  },
+  {
+   "type": "question",
+   "question": "Find the coefficient of x² in the expansion of (2 − x)(1 + x)⁻².",
+   "answer": [
+    "8"
+   ],
+   "tier": "stretch",
+   "explanation": "(1 + x)⁻² = 1 − 2x + 3x², so 2 × 3 + (−1)(−2) = 8.",
+   "id": "bb171ff171"
+  },
+  {
+   "type": "info",
+   "text": "Choose a small x inside the validity range. For √26, write 5(1 + 1/25)^(1/2) and use x = 0.04. Taking a few terms gives an approximation, and more terms give more accuracy.",
+   "title": "Approximations",
+   "image": "images/t/5aa57ac886cb.gif",
+   "id": "754ee6e536"
+  },
+  {
+   "type": "question",
+   "question": "Use the first three terms of (1 + x)^(1/2) with x = 0.04 to estimate √26 as 5(1 + x)^(1/2) (3 d.p.).",
+   "answer": [
+    "5.099"
+   ],
+   "tier": "exam",
+   "explanation": "5 × (1 + 0.02 − 0.0002) = 5 × 1.0198.",
+   "id": "25aea43475"
+  },
+  {
+   "type": "question",
+   "question": "Use the first three terms of (1 + x)ⁿ to estimate 1.02⁵ (3 d.p.).",
+   "answer": [
+    "1.104"
+   ],
+   "explanation": "1 + 5(0.02) + 10(0.02)² = 1.104.",
+   "id": "7692970b22"
+  },
+  {
+   "type": "question",
+   "question": "Use the first three terms of (1 − x)⁶ with x = 0.02 to estimate 0.98⁶ (3 d.p.).",
+   "answer": [
+    "0.886"
+   ],
+   "explanation": "1 − 6(0.02) + 15(0.02)² = 0.886.",
+   "id": "55be51c8ff"
+  },
+  {
+   "type": "question",
+   "question": "Which is a valid way to approximate √10 with the binomial expansion?",
+   "choices": [
+    "3(1 + 1/9)^(1/2)",
+    "(1 + 9)^(1/2)",
+    "2(1 + 1.5)^(1/2)",
+    "(1 + 10)^(1/2)"
+   ],
+   "answer": "3(1 + 1/9)^(1/2)",
+   "tier": "stretch",
+   "explanation": "The bracket's x must satisfy |x| < 1, and the factor out must be a perfect square.",
+   "id": "ea371e5f54"
+  },
+  {
+   "type": "info",
+   "text": "For (1 + x)⁻¹ = 1 − x + x² − …, the terms are a geometric series with ratio −x. It converges only when |−x| < 1, which matches the validity condition |x| < 1.",
+   "title": "Why |x| < 1?",
+   "image": "images/t/84d11544ab90.gif",
+   "id": "745383b9ca"
+  },
+  {
+   "type": "question",
+   "question": "When x = 2, the series 1 − x + x² − … for (1 + x)⁻¹…",
+   "choices": [
+    "Diverges, so it doesn't give 1/3",
+    "Converges to 1/3",
+    "Converges to 3",
+    "Equals 1/3 only for large numbers of terms"
+   ],
+   "answer": "Diverges, so it doesn't give 1/3",
+   "tier": "stretch",
+   "explanation": "Ratio −2 has |r| > 1, so the terms grow. The expansion needs |x| < 1.",
+   "id": "5e0d81a8af"
+  }
+ ]
+}

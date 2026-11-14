@@ -1,0 +1,743 @@
+{
+ "id": "h640-statistics-hypothesis-tests-for-a-mean-a",
+ "subject": "Maths B MEI (H640)",
+ "name": "Statistics: Hypothesis tests for a mean and for correlation",
+ "description": "Distribution of the sample mean, Normal tests for a mean, critical regions, correlation coefficients and tests (MH7–H11)",
+ "cards": [
+  {
+   "type": "info",
+   "text": "If X ~ N(μ, σ²), the mean of a random sample of size n is X̄ ~ N(μ, σ²/n). It's less variable than single values, and its standard deviation σ/√n shrinks as n grows.",
+   "title": "The sample mean",
+   "image": "images/t/d88169b2e321.gif",
+   "id": "d7573b629b"
+  },
+  {
+   "type": "question",
+   "question": "X ~ N(100, 36). Find the standard deviation of the mean of a random sample of size 9.",
+   "answer": [
+    "2"
+   ],
+   "id": "82f687e8c2"
+  },
+  {
+   "type": "question",
+   "question": "As the sample size increases, the distribution of the sample mean…",
+   "choices": [
+    "Becomes narrower (less spread)",
+    "Becomes wider",
+    "Moves to a larger mean",
+    "Stops being Normal"
+   ],
+   "answer": "Becomes narrower (less spread)",
+   "id": "e425c3bdf7"
+  },
+  {
+   "type": "question",
+   "question": "X ~ N(100, 36). The mean X̄ of a random sample of 9 is found. What is the variance of X̄?",
+   "answer": [
+    "4"
+   ],
+   "explanation": "σ²/n = 36/9 = 4 (so the standard deviation is 2).",
+   "id": "557cb74246"
+  },
+  {
+   "type": "question",
+   "question": "X ~ N(100, 36). A random sample of 9 is taken. Find P(X̄ > 103) (3 s.f.).",
+   "answer": [
+    "0.0668"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "explanation": "X̄ ~ N(100, 4), z = 3/2 = 1.5, P(Z > 1.5) = 0.0668.",
+   "tier": "exam",
+   "id": "c2f1fedb9a"
+  },
+  {
+   "type": "question",
+   "question": "X ~ N(100, 36). Find P(X > 103) for a single value of X (3 s.f.).",
+   "answer": [
+    "0.309"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "explanation": "z = 3/6 = 0.5, P(Z > 0.5) = 0.3085. A single value varies more than a mean, so this is much larger than 0.0668.",
+   "tier": "exam",
+   "id": "c1775952c3"
+  },
+  {
+   "type": "question",
+   "question": "Which gives the distribution of the mean X̄ of a random sample of size n from X ~ N(μ, σ²)?",
+   "choices": [
+    "N(μ, σ²/n)",
+    "N(μ, σ²)",
+    "N(nμ, σ²)",
+    "N(μ, σ/√n)"
+   ],
+   "answer": "N(μ, σ²/n)",
+   "explanation": "The variance is σ²/n; the standard deviation is σ/√n. The last option puts a standard deviation in the variance's place.",
+   "tier": "exam",
+   "id": "e1d6a8daa7"
+  },
+  {
+   "type": "info",
+   "text": "X̄ is the random variable \"sample mean\", x̄ a particular value of it, and μ the population mean. The sample mean of a Normal population is Normal for any n.",
+   "title": "Notation for means",
+   "image": "images/t/7679869e502e.gif",
+   "id": "7c91db2786"
+  },
+  {
+   "type": "question",
+   "question": "In a hypothesis test for a mean, which statement describes x̄ = 52?",
+   "choices": [
+    "The mean of the particular sample that was taken",
+    "The population mean",
+    "The sample size",
+    "The null hypothesis value"
+   ],
+   "answer": "The mean of the particular sample that was taken",
+   "id": "282a19439c"
+  },
+  {
+   "type": "info",
+   "text": "H₀: μ = μ₀ against H₁ (σ known). Under H₀, X̄ ~ N(μ₀, σ²/n). Work out z = (x̄ − μ₀)/(σ/√n), or find the p-value.",
+   "title": "Testing a Normal mean",
+   "image": "images/t/11b001b63319.gif",
+   "id": "a5a6e8d5d8"
+  },
+  {
+   "type": "question",
+   "question": "H₀: μ = 50, σ = 4, n = 16, sample mean 52. Find the test statistic z.",
+   "answer": [
+    "2"
+   ],
+   "id": "2cd7b6bd5a"
+  },
+  {
+   "type": "question",
+   "question": "H₀: μ = 500, σ = 8, n = 25, sample mean 497. Find the test statistic z (3 d.p.).",
+   "answer": [
+    "-1.875"
+   ],
+   "tolerance": "0.2%",
+   "calculator": true,
+   "explanation": "z = (497 − 500)/(8/√25) = −3/1.6 = −1.875.",
+   "tier": "exam",
+   "id": "dba2eaf075"
+  },
+  {
+   "type": "question",
+   "question": "H₀: μ = 500, σ = 8, n = 25, sample mean 497 (z = −1.875), H₁: μ < 500. Find the p-value P(Z < −1.875) (3 s.f.).",
+   "answer": [
+    "0.0304"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "explanation": "P(X̄ ≤ 497) = P(Z < −1.875) = 0.0304. This is below 0.05 but not below 0.01.",
+   "tier": "exam",
+   "id": "0dfb82ca77"
+  },
+  {
+   "type": "question",
+   "question": "A sample of 25 gives mean 497 for H₀: μ = 500 against H₁: μ < 500 (σ = 8), with p-value 0.0304. At the 1% level the conclusion is...",
+   "choices": [
+    "Insufficient evidence to suggest the mean is less than 500",
+    "Sufficient evidence to suggest it is less than 500",
+    "The mean is exactly 500",
+    "H₁ is true"
+   ],
+   "answer": "Insufficient evidence to suggest the mean is less than 500",
+   "tier": "exam",
+   "explanation": "0.0304 > 0.01, so H₀ is not rejected at 1% (although it would be rejected at 5%).",
+   "id": "a51a0607c8"
+  },
+  {
+   "type": "question",
+   "question": "In a test of H₀: μ = μ₀ using a sample of size n, why is σ/√n used in z?",
+   "choices": [
+    "The test statistic is the sample mean, whose standard deviation is σ/√n",
+    "Because σ is unknown",
+    "Because the sample is non-random",
+    "To make z smaller"
+   ],
+   "answer": "The test statistic is the sample mean, whose standard deviation is σ/√n",
+   "explanation": "X̄ ~ N(μ₀, σ²/n) under H₀, so standardise with its standard deviation σ/√n.",
+   "id": "ee263e165e"
+  },
+  {
+   "type": "question",
+   "question": "H₀: μ = 50, σ = 5, n = 10 and H₁: μ > 50, at 5%. Find the least sample mean that lies in the critical region (3 s.f.).",
+   "answer": [
+    "52.6"
+   ],
+   "tolerance": "0.2%",
+   "calculator": true,
+   "explanation": "50 + 1.645 × 5/√10 = 50 + 2.60 = 52.6.",
+   "tier": "stretch",
+   "id": "78183ff855"
+  },
+  {
+   "type": "info",
+   "text": "For H₁: μ ≠ μ₀, compare the p-value of one tail with α/2 (or double it and compare with α); equivalently compare |z| with the two-tailed critical value, e.g. 1.96 at 5%.",
+   "title": "Two-tailed test for a mean",
+   "image": "images/t/5079881e722e.gif",
+   "id": "04ce34be02"
+  },
+  {
+   "type": "question",
+   "question": "H₀: μ = 120, σ = 15, n = 36 and the sample mean is 125. Find z.",
+   "answer": [
+    "2"
+   ],
+   "explanation": "z = 5/(15/6) = 5/2.5 = 2.",
+   "id": "b762ccecd5"
+  },
+  {
+   "type": "question",
+   "question": "H₀: μ = 120, σ = 15, n = 36 and the sample mean is 125 (z = 2). For H₁: μ ≠ 120 at the 5% level, find the two-tailed p-value (3 s.f.).",
+   "answer": [
+    "0.0455"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "explanation": "2 × P(Z > 2) = 2 × 0.02275 = 0.0455 < 0.05, so reject H₀.",
+   "tier": "exam",
+   "id": "1a3e35b512"
+  },
+  {
+   "type": "question",
+   "question": "A two-tailed test at 5% has z = 1.8. What is the conclusion?",
+   "choices": [
+    "Not significant, since 1.8 < 1.96",
+    "Significant, since 1.8 > 1.645",
+    "Significant, since 1.8 > 0.05",
+    "Not significant, since 1.8 > 1.645"
+   ],
+   "answer": "Not significant, since 1.8 < 1.96",
+   "tier": "exam",
+   "explanation": "A two-tailed test uses the critical value 1.96, not the one-tailed 1.645.",
+   "id": "1a33bcecb1"
+  },
+  {
+   "type": "info",
+   "text": "Compare z with the critical value: 1.645 for a 1-tailed 5% test, 1.96 for a 2-tailed 5% test. Find the critical region for x̄ and interpret the result in context.",
+   "title": "Critical values",
+   "image": "images/t/d966308185d2.gif",
+   "id": "42d66be9ae"
+  },
+  {
+   "type": "question",
+   "question": "For a 1-tailed test at 5% with H₁: μ > μ₀, the critical value of z is…",
+   "choices": [
+    "1.645",
+    "1.96",
+    "2.326",
+    "0.05"
+   ],
+   "answer": "1.645",
+   "id": "236a7019e9"
+  },
+  {
+   "type": "written",
+   "question": "The test statistic is z = 2.0 and the critical value is 1.645 (H₁: μ > 50). State the conclusion.",
+   "points": [
+    {
+     "text": "2.0 > 1.645 so it's in the critical region / reject H₀",
+     "keywords": [
+      "2.0 > 1.645",
+      "2 > 1.645",
+      "greater than 1.645",
+      "critical region",
+      "reject*"
+     ]
+    },
+    {
+     "text": "Sufficient evidence to suggest the population mean is greater than 50",
+     "keywords": [
+      "sufficient evidence",
+      "enough evidence",
+      "evidence to suggest",
+      "greater than 50",
+      "more than 50",
+      "increased"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "2.0 > 1.645, so the result lies in the critical region and H₀ is rejected. There is sufficient evidence to suggest that the population mean is greater than 50.",
+   "id": "d9fda7fff4"
+  },
+  {
+   "type": "question",
+   "question": "A two-tailed test at the 1% level uses which critical z-value (3 s.f.)? Give the positive value.",
+   "answer": [
+    "2.58"
+   ],
+   "tolerance": "0.3%",
+   "explanation": "Each tail has 0.5%, so z = 2.576.",
+   "tier": "exam",
+   "id": "dbb85dfe4d"
+  },
+  {
+   "type": "question",
+   "question": "X ~ N(μ, 16) and H₀: μ = 50 with n = 16. Using H₁: μ > 50 at 5%, find the least sample mean in the critical region (3 s.f.).",
+   "answer": [
+    "51.6"
+   ],
+   "tolerance": "0.2%",
+   "calculator": true,
+   "explanation": "X̄ ~ N(50, 1); the critical value is 50 + 1.645 × 1 = 51.645, so the critical region is x̄ ≥ 51.6.",
+   "tier": "exam",
+   "id": "48d2534580"
+  },
+  {
+   "type": "question",
+   "question": "H₀: μ = 120 with σ = 15 and n = 36. Find the upper end of the acceptance region for a two-tailed test at 5% (3 s.f.).",
+   "answer": [
+    "125"
+   ],
+   "tolerance": "0.2%",
+   "calculator": true,
+   "explanation": "120 + 1.96 × 15/6 = 124.9. The acceptance region is 115.1 ≤ x̄ ≤ 124.9; a sample mean of 125 is just in the critical region.",
+   "tier": "stretch",
+   "id": "fccb97f39c"
+  },
+  {
+   "type": "question",
+   "question": "The critical region for a sample mean in a one-tailed test at 5% for H₁: μ < μ₀ is...",
+   "choices": [
+    "x̄ < μ₀ − 1.645σ/√n",
+    "x̄ < μ₀ + 1.645σ/√n",
+    "x̄ < μ₀ − 1.96σ/√n",
+    "x̄ < μ₀ − 1.645σ"
+   ],
+   "answer": "x̄ < μ₀ − 1.645σ/√n",
+   "tier": "exam",
+   "explanation": "The lower tail uses a negative z. The standard deviation of X̄ is σ/√n, not σ.",
+   "id": "b41fe825e1"
+  },
+  {
+   "type": "info",
+   "text": "When the population variance σ² is unknown but the sample is large, the sample standard deviation s is used as an estimate of σ in the test.",
+   "title": "Unknown population variance",
+   "image": "images/t/9e67cb0ffb3f.gif",
+   "id": "63529d6df7"
+  },
+  {
+   "type": "question",
+   "question": "H₀: μ = 30; a sample of n = 64 has x̄ = 31.5 and s = 6. Find z.",
+   "answer": [
+    "2"
+   ],
+   "explanation": "z = 1.5/(6/8) = 2.",
+   "tier": "exam",
+   "id": "bb341842e5"
+  },
+  {
+   "type": "question",
+   "question": "Which condition on the sample is needed to use the sample standard deviation in place of σ in a Normal test for a mean?",
+   "choices": [
+    "The sample is large",
+    "The sample has mean zero",
+    "The population is skewed",
+    "The sample size is 1"
+   ],
+   "answer": "The sample is large",
+   "tier": "exam",
+   "id": "78bab8fea5"
+  },
+  {
+   "type": "question",
+   "question": "Why can the sample size affect how likely a given sample mean is to give a significant result?",
+   "choices": [
+    "A larger n gives a smaller σ/√n, so the same difference gives a larger z",
+    "A larger n gives a larger mean",
+    "A smaller n always rejects H₀",
+    "n has no effect"
+   ],
+   "answer": "A larger n gives a smaller σ/√n, so the same difference gives a larger z",
+   "tier": "stretch",
+   "explanation": "The spread of the sample mean shrinks as n grows, so small differences become easier to detect.",
+   "id": "4ecec341dc"
+  },
+  {
+   "type": "info",
+   "text": "State H₀: μ = μ₀ and H₁; say X̄ ~ N(μ₀, σ²/n) under H₀; find z, the p-value or the critical region for x̄; compare with the significance level; conclude in context.",
+   "title": "Procedure for a mean test",
+   "image": "images/t/01bb27de6f3f.gif",
+   "id": "97038d6f48"
+  },
+  {
+   "type": "question",
+   "question": "In a mean test, the distribution of the sample mean under H₀ has mean...",
+   "choices": [
+    "μ₀",
+    "The sample mean x̄",
+    "0",
+    "σ"
+   ],
+   "answer": "μ₀",
+   "explanation": "Assume H₀ is true, so the mean is the value μ₀ in the null hypothesis.",
+   "id": "ec83727689"
+  },
+  {
+   "type": "written",
+   "question": "The mean mass of chocolate bars is claimed to be 100 g with σ = 4 g. A sample of 36 has mean 98.8 g. Test at 5% whether the mean mass is lower (z = −1.8, critical value −1.645).",
+   "points": [
+    {
+     "text": "H₀: μ = 100, H₁: μ < 100 (μ = population mean mass)",
+     "keywords": [
+      "h0",
+      "h₀",
+      "μ = 100",
+      "μ < 100",
+      "mean"
+     ]
+    },
+    {
+     "text": "−1.8 < −1.645 (in critical region), so reject H₀",
+     "keywords": [
+      "−1.8",
+      "-1.8",
+      "critical region",
+      "reject*",
+      "less than"
+     ]
+    },
+    {
+     "text": "Sufficient evidence to suggest the mean mass is less than 100 g",
+     "keywords": [
+      "sufficient evidence",
+      "enough evidence",
+      "evidence",
+      "less than 100",
+      "lower"
+     ]
+    }
+   ],
+   "marks": 3,
+   "tier": "exam",
+   "model_answer": "H₀: μ = 100, H₁: μ < 100, where μ is the population mean mass. z = (98.8 − 100)/(4/6) = −1.8 < −1.645, so reject H₀. There is sufficient evidence to suggest that the mean mass of the bars is less than 100 g.",
+   "id": "b77c22bf3e"
+  },
+  {
+   "type": "question",
+   "question": "A student uses the large data set as the population to test a hypothesis, taking a random sample from it. What does the LDS provide?",
+   "choices": [
+    "The known population against which the hypothesis based on their sample is tested",
+    "A sample of unknown bias",
+    "The test statistic",
+    "The significance level"
+   ],
+   "answer": "The known population against which the hypothesis based on their sample is tested",
+   "tier": "stretch",
+   "id": "f2c6cdf909"
+  },
+  {
+   "type": "info",
+   "text": "The pmcc, r, measures how close points lie to a straight line (−1 to 1). Spearman's rank coefficient uses ranks, so it suits ranked data or a non-linear but always-increasing relationship.",
+   "title": "Correlation coefficients",
+   "image": "images/t/714eb2d652af.gif",
+   "id": "ffaa6fdc02"
+  },
+  {
+   "type": "question",
+   "question": "Which coefficient is more appropriate when the relationship is non-linear but always increasing?",
+   "choices": [
+    "Spearman's rank correlation coefficient",
+    "The pmcc",
+    "The mean",
+    "The standard deviation"
+   ],
+   "answer": "Spearman's rank correlation coefficient",
+   "id": "5481deede9"
+  },
+  {
+   "type": "question",
+   "question": "What does a correlation coefficient of −0.95 suggest?",
+   "choices": [
+    "A strong negative linear relationship",
+    "A weak negative linear relationship",
+    "A strong positive linear relationship",
+    "No relationship at all"
+   ],
+   "answer": "A strong negative linear relationship",
+   "id": "934704d583"
+  },
+  {
+   "type": "question",
+   "question": "A scatter diagram shows a perfect U-shape and r = 0.02. What can be concluded?",
+   "choices": [
+    "There is no linear correlation, but there may be another (non-linear) association",
+    "No association at all",
+    "Strong positive correlation",
+    "A causal relationship"
+   ],
+   "answer": "There is no linear correlation, but there may be another (non-linear) association",
+   "tier": "stretch",
+   "id": "0a068f3ba0"
+  },
+  {
+   "type": "question",
+   "question": "Values of r lie between...",
+   "choices": [
+    "−1 and 1",
+    "0 and 1",
+    "−100 and 100",
+    "0 and 100"
+   ],
+   "answer": "−1 and 1",
+   "explanation": "r = 1 and r = −1 are perfect linear correlation.",
+   "id": "9f6758eb30"
+  },
+  {
+   "type": "question",
+   "question": "Which feature is true of a rank correlation coefficient?",
+   "choices": [
+    "It measures the correlation between ranks of the data, not the data values",
+    "It can only be positive",
+    "It needs the data to be Normal",
+    "It is the same as the mean"
+   ],
+   "answer": "It measures the correlation between ranks of the data, not the data values",
+   "tier": "exam",
+   "explanation": "Ranks measure order only, so it can pick up a monotonic non-linear relationship.",
+   "id": "3b2d33a21d"
+  },
+  {
+   "type": "question",
+   "question": "A set of 12 data points follows a clear curve that always rises. The pmcc is 0.88 and the rank coefficient is 1. Why is the rank coefficient higher?",
+   "choices": [
+    "The relationship is perfectly increasing in order, but not linear",
+    "The data are discrete",
+    "Ranking removes all errors",
+    "Rank coefficients always exceed the pmcc"
+   ],
+   "answer": "The relationship is perfectly increasing in order, but not linear",
+   "tier": "stretch",
+   "explanation": "Every increase in x gives an increase in y, so the ranks match exactly; the points don't lie on a straight line, so r < 1.",
+   "id": "d9f8a34406"
+  },
+  {
+   "type": "info",
+   "text": "Correlation coefficients are used where both variables are random, not for time series with one variable at set intervals. Outliers or distinct sections can distort the coefficient.",
+   "title": "Correlation measures and data conditions",
+   "image": "images/t/116d4372ef58.gif",
+   "id": "dbfe3d19ef"
+  },
+  {
+   "type": "question",
+   "question": "Which data should NOT be used to calculate and test a correlation coefficient?",
+   "choices": [
+    "Monthly sales plotted against month number 1 to 24 (a time series)",
+    "Heights and masses of 30 randomly chosen adults",
+    "Marks in two tests for a random sample of pupils",
+    "Rainfall and temperature on 40 randomly chosen days"
+   ],
+   "answer": "Monthly sales plotted against month number 1 to 24 (a time series)",
+   "tier": "exam",
+   "explanation": "One variable (month number) occurs at set intervals and is not random.",
+   "id": "b02bfb3ebc"
+  },
+  {
+   "type": "question",
+   "question": "A scatter diagram has two clusters, each with no correlation within it but one in the top right and one in the bottom left. What happens to r when they're analysed together?",
+   "choices": [
+    "r is high, wrongly suggesting a linear relationship overall",
+    "r is zero",
+    "r is negative",
+    "r can't be calculated"
+   ],
+   "answer": "r is high, wrongly suggesting a linear relationship overall",
+   "tier": "stretch",
+   "explanation": "Combining distinct sections can create apparent correlation that isn't present within either group.",
+   "id": "0a7c26216c"
+  },
+  {
+   "type": "info",
+   "text": "H₀: ρ = 0 (no correlation in the population) against H₁: ρ > 0, ρ < 0 or ρ ≠ 0. Compare the sample coefficient with the critical value. Outliers or separate groups can distort it.",
+   "title": "Testing correlation",
+   "image": "images/t/aa8cd12042dc.gif",
+   "id": "17f11fa265"
+  },
+  {
+   "type": "written",
+   "question": "A sample of 12 gives r = 0.62. The 5% critical value for a 1-tail test is 0.4973. Test for positive correlation.",
+   "points": [
+    {
+     "text": "H₀: ρ = 0, H₁: ρ > 0 (ρ = population pmcc)",
+     "keywords": [
+      "ρ = 0",
+      "rho = 0",
+      "h0",
+      "h₀",
+      "ρ > 0"
+     ]
+    },
+    {
+     "text": "0.62 > 0.4973, so reject H₀",
+     "keywords": [
+      "0.62 > 0.4973",
+      "greater than",
+      "reject*",
+      "significant"
+     ]
+    },
+    {
+     "text": "Sufficient evidence to suggest positive correlation in the population",
+     "keywords": [
+      "sufficient evidence",
+      "enough evidence",
+      "evidence to suggest",
+      "positive correlation"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "H₀: ρ = 0, H₁: ρ > 0, where ρ is the population pmcc. Since 0.62 > 0.4973, the result is significant, so H₀ is rejected: there is sufficient evidence to suggest positive correlation in the population.",
+   "id": "eced00774d"
+  },
+  {
+   "type": "question",
+   "question": "A sample of 10 pairs gives r = −0.70. The 5% two-tailed critical value for n = 10 is 0.6319. State whether H₀: ρ = 0 is rejected for H₁: ρ ≠ 0 (yes or no).",
+   "answer": [
+    "yes",
+    "Yes",
+    "rejected"
+   ],
+   "explanation": "|r| = 0.70 > 0.6319, so H₀ is rejected. For negative r compare the size |r| with the critical value.",
+   "tier": "exam",
+   "id": "af8d499800"
+  },
+  {
+   "type": "question",
+   "question": "A sample of 10 pairs gives r = 0.60. For H₁: ρ > 0, the 5% one-tailed critical value is 0.5494. The conclusion is...",
+   "choices": [
+    "Sufficient evidence to suggest positive correlation in the population",
+    "Insufficient evidence of positive correlation",
+    "Proof of causation",
+    "The population correlation is 0.6"
+   ],
+   "answer": "Sufficient evidence to suggest positive correlation in the population",
+   "tier": "exam",
+   "explanation": "0.60 > 0.5494, so reject H₀. This is evidence of correlation, not causation.",
+   "id": "d5a94d883d"
+  },
+  {
+   "type": "question",
+   "question": "A software test of correlation gives p = 0.012. At the 5% level, the conclusion is...",
+   "choices": [
+    "Reject H₀: sufficient evidence of correlation (or association) in the population",
+    "Do not reject H₀",
+    "Correlation proven",
+    "The sample correlation is 0.012"
+   ],
+   "answer": "Reject H₀: sufficient evidence of correlation (or association) in the population",
+   "tier": "exam",
+   "id": "a7dd0f7cba"
+  },
+  {
+   "type": "question",
+   "question": "Which is the null hypothesis for a test of association using a rank correlation coefficient?",
+   "choices": [
+    "There is no association between the variables in the population",
+    "There is perfect association",
+    "The sample ranks are equal",
+    "There is a causal link"
+   ],
+   "answer": "There is no association between the variables in the population",
+   "tier": "exam",
+   "explanation": "The (often implicit) null hypothesis is no correlation, or no association, in the population.",
+   "id": "31a2917443"
+  },
+  {
+   "type": "question",
+   "question": "A sample of 8 has r = 0.55 with 5% one-tailed critical value 0.6215. Which conclusion is worded correctly?",
+   "choices": [
+    "There is not sufficient evidence to suggest positive correlation in the population",
+    "There is no correlation in the population",
+    "Positive correlation is disproved",
+    "H₀ is proved"
+   ],
+   "answer": "There is not sufficient evidence to suggest positive correlation in the population",
+   "tier": "exam",
+   "explanation": "Non-rejection means insufficient evidence, not that H₀ is true.",
+   "id": "1e936f368f"
+  },
+  {
+   "type": "question",
+   "question": "Why is a given sample correlation of 0.4 more convincing with n = 100 than with n = 10?",
+   "choices": [
+    "The critical value falls as the sample size rises, so 0.4 is more significant",
+    "The correlation is larger when n is large",
+    "The test is two-tailed",
+    "Samples of 10 are non-random"
+   ],
+   "answer": "The critical value falls as the sample size rises, so 0.4 is more significant",
+   "tier": "stretch",
+   "explanation": "For a larger sample, a smaller value of r is enough to be unlikely under H₀, so the critical value is lower.",
+   "id": "95294cde28"
+  },
+  {
+   "type": "question",
+   "question": "A student tests for correlation between two variables from the LDS and finds r is large for the whole data but r is small within each distinct subgroup. What should they conclude?",
+   "choices": [
+    "The overall correlation may be due to differences between the subgroups, so be cautious",
+    "The subgroups must be wrong",
+    "The correlation is definitely causal",
+    "The sample is too large"
+   ],
+   "answer": "The overall correlation may be due to differences between the subgroups, so be cautious",
+   "tier": "stretch",
+   "id": "76e3f93c79"
+  },
+  {
+   "type": "info",
+   "text": "Conclude in context and non-assertively, e.g. \"there is sufficient evidence to suggest positive correlation between X and Y in the population\". A significant correlation doesn't show that one variable causes the other.",
+   "title": "Conclusions about correlation",
+   "image": "images/t/4c1c72d07442.gif",
+   "id": "7cb6374723"
+  },
+  {
+   "type": "question",
+   "question": "Which is the best conclusion if the result is significant for H₁: ρ > 0 with variables \"height\" and \"arm span\"?",
+   "choices": [
+    "There is sufficient evidence to suggest positive correlation between height and arm span",
+    "Height causes arm span",
+    "This proves they're perfectly correlated",
+    "The null hypothesis is true"
+   ],
+   "answer": "There is sufficient evidence to suggest positive correlation between height and arm span",
+   "tier": "exam",
+   "id": "162d41ff79"
+  },
+  {
+   "type": "written",
+   "question": "In a test on a random sample of 20 students, r between hours of revision and test mark is 0.52 and the critical value at the 5% level (1-tail) is 0.3783. Write down a suitable conclusion.",
+   "points": [
+    {
+     "text": "0.52 > 0.3783 so reject H₀ (significant)",
+     "keywords": [
+      "0.52 > 0.3783",
+      "greater than",
+      "reject*",
+      "significant"
+     ]
+    },
+    {
+     "text": "Sufficient evidence to suggest positive correlation between revision time and marks",
+     "keywords": [
+      "sufficient evidence",
+      "enough evidence",
+      "evidence",
+      "positive correlation",
+      "correlation"
+     ]
+    }
+   ],
+   "marks": 2,
+   "tier": "exam",
+   "model_answer": "0.52 > 0.3783, so the result is significant and H₀ is rejected. There is sufficient evidence to suggest positive correlation between hours of revision and test marks in the population.",
+   "id": "812e470732"
+  }
+ ]
+}

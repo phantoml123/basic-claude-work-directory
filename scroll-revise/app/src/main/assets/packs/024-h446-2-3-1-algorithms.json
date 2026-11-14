@@ -1,0 +1,2456 @@
+{
+ "id": "h446-2-3-1-algorithms",
+ "subject": "Computer Science (H446)",
+ "name": "2.3.1 Algorithms",
+ "description": "Analysis and design, suitability, Big O, data structure algorithms, traversals, standard sorts and searches, Dijkstra, A*",
+ "cards": [
+  {
+   "type": "info",
+   "text": "When designing an algorithm, think about its inputs, outputs, processing and the data structures to use. Test it by tracing with normal, boundary and erroneous data.",
+   "title": "Designing algorithms",
+   "image": "images/t/43faed840cc4.gif",
+   "id": "00fc93abfc"
+  },
+  {
+   "type": "info",
+   "text": "A trace table records each variable's value, line by line, as an algorithm is dry-run by hand. It tests whether the algorithm is correct and helps find logic errors. A column is added for each variable and each output.",
+   "title": "Trace tables",
+   "image": "images/t/b1924fcf1cc0.gif",
+   "id": "c68ae9b7fd"
+  },
+  {
+   "type": "question",
+   "question": "What is a trace table used for?",
+   "choices": [
+    "Recording variable values step by step to test an algorithm by hand",
+    "Storing the final test results permanently",
+    "Translating code into machine code",
+    "Measuring how fast an algorithm runs"
+   ],
+   "answer": "Recording variable values step by step to test an algorithm by hand",
+   "id": "5cf9a6c135"
+  },
+  {
+   "type": "written",
+   "question": "Describe two ways of representing the design of an algorithm before coding it.",
+   "points": [
+    {
+     "text": "Pseudocode",
+     "keywords": [
+      "pseudocode",
+      "pseudo-code"
+     ]
+    },
+    {
+     "text": "Flowchart",
+     "keywords": [
+      "flowchart*",
+      "flow chart*"
+     ]
+    },
+    {
+     "text": "Structure diagram / decomposition diagram / trace table",
+     "keywords": [
+      "structure*",
+      "decomposition",
+      "hierarchy",
+      "trace"
+     ]
+    }
+   ],
+   "tier": "exam",
+   "marks": 2,
+   "model_answer": "The algorithm can be written as pseudocode, which gives the steps in structured English or code-like form, or drawn as a flowchart showing the steps and decisions.",
+   "id": "bfa2d8dec9"
+  },
+  {
+   "type": "info",
+   "text": "Analyse efficiency: time (how steps grow with input size) and space (memory needed). Suitability depends on the data: binary search needs sorted data; insertion sort suits nearly sorted data.",
+   "title": "Choosing an algorithm",
+   "image": "images/t/4981d74036ae.gif",
+   "id": "b47980959d"
+  },
+  {
+   "type": "question",
+   "question": "Which search should be used on a small, unsorted list?",
+   "choices": [
+    "Linear search",
+    "Binary search",
+    "A*",
+    "Dijkstra's algorithm"
+   ],
+   "answer": "Linear search",
+   "id": "94701961da"
+  },
+  {
+   "type": "info",
+   "text": "Efficiency is measured by counting basic operations (comparisons, assignments) as a function of n, not by timing a run, because run time depends on the hardware and the data. Big O describes this growth.",
+   "title": "Measuring efficiency",
+   "image": "images/t/5a24e913cde9.gif",
+   "id": "b8e6f4e34a"
+  },
+  {
+   "type": "question",
+   "question": "Why is counting steps a better measure of efficiency than timing a program?",
+   "choices": [
+    "It does not depend on the speed of the computer or its other workload",
+    "It is more accurate for small inputs",
+    "Computers cannot measure time",
+    "It gives the exact run time in seconds"
+   ],
+   "answer": "It does not depend on the speed of the computer or its other workload",
+   "tier": "exam",
+   "id": "29fd080d64"
+  },
+  {
+   "type": "info",
+   "text": "Time complexity measures how the number of steps grows with input size n. Space complexity measures how the extra memory needed grows with n. An algorithm that is quicker may use more memory, and the reverse.",
+   "title": "Time and space complexity",
+   "image": "images/t/275499055428.gif",
+   "id": "ee7456c586"
+  },
+  {
+   "type": "question",
+   "question": "Merge sort is faster than bubble sort for large lists but needs extra memory. This is a trade-off between…",
+   "choices": [
+    "time and space",
+    "accuracy and speed",
+    "recursion and iteration",
+    "stability and security"
+   ],
+   "answer": "time and space",
+   "id": "656d084922"
+  },
+  {
+   "type": "question",
+   "question": "Which kind of complexity measures the memory an algorithm uses as the input grows? (time or space)",
+   "answer": [
+    "space"
+   ],
+   "id": "ab7a713d8c"
+  },
+  {
+   "type": "info",
+   "text": "Big O describes how an algorithm's time (or space) grows with input size n in the worst case, ignoring constants.",
+   "title": "Big O notation",
+   "image": "images/big_o.gif",
+   "id": "20e24b8a62"
+  },
+  {
+   "type": "info",
+   "text": "Big O keeps only the fastest-growing term and drops constants, because only growth matters for large n. For 3n² + 5n + 2 the answer is O(n²); for 5n it is O(n); for 7 it is O(1).",
+   "title": "Simplifying Big O",
+   "image": "images/t/7cfe57f2d2ef.gif",
+   "id": "0420ba18b8"
+  },
+  {
+   "type": "question",
+   "question": "What is the Big O of an algorithm that takes 4n² + 100n + 20 steps?",
+   "choices": [
+    "O(n²)",
+    "O(4n²)",
+    "O(n)",
+    "O(100n)"
+   ],
+   "answer": "O(n²)",
+   "id": "ba5d8530fa"
+  },
+  {
+   "type": "question",
+   "question": "What is the Big O of an algorithm that always takes exactly 50 steps, however large n is?",
+   "choices": [
+    "O(1)",
+    "O(50)",
+    "O(n)",
+    "O(log n)"
+   ],
+   "answer": "O(1)",
+   "id": "7b0d91ed79"
+  },
+  {
+   "type": "question",
+   "question": "Which is the correct Big O for n + n²?",
+   "choices": [
+    "O(n²)",
+    "O(n)",
+    "O(n³)",
+    "O(2n)"
+   ],
+   "answer": "O(n²)",
+   "tier": "exam",
+   "id": "d03838f875"
+  },
+  {
+   "type": "info",
+   "text": "The best case is the input that makes an algorithm quickest, and the worst case the slowest. Big O usually states the worst case, which is a guarantee. Linear search: best O(1), worst O(n).",
+   "title": "Best, average and worst case",
+   "image": "images/t/0abbf200a861.gif",
+   "id": "4e042b0704"
+  },
+  {
+   "type": "question",
+   "question": "Which case of linear search is O(1): when the target is the first item, the last item, or absent? (first/last/absent)",
+   "answer": [
+    "first"
+   ],
+   "explanation": "Only one comparison is needed.",
+   "id": "8297bd08ba"
+  },
+  {
+   "type": "question",
+   "question": "Why do we usually quote the worst-case complexity?",
+   "choices": [
+    "It is a guarantee: the algorithm will never be slower than this",
+    "It is the most likely case",
+    "It is the only case that can be calculated",
+    "It is always the same as the best case"
+   ],
+   "answer": "It is a guarantee: the algorithm will never be slower than this",
+   "tier": "exam",
+   "id": "c0fae7e0f5"
+  },
+  {
+   "type": "info",
+   "text": "Constant O(1): the same time for any n, like accessing an array element. Logarithmic O(log n): halves the problem each step (binary search). Linear O(n): grows with n (linear search).",
+   "title": "O(1), O(log n) and O(n)",
+   "image": "images/t/4f81d72fe3c4.gif",
+   "id": "778dfcfd79"
+  },
+  {
+   "type": "question",
+   "question": "What is the time complexity of a binary search?",
+   "choices": [
+    "O(log n)",
+    "O(n)",
+    "O(n²)",
+    "O(1)"
+   ],
+   "answer": "O(log n)",
+   "id": "c78674ef2e"
+  },
+  {
+   "type": "question",
+   "question": "Accessing the 500th element of an array has complexity…",
+   "choices": [
+    "O(1)",
+    "O(n)",
+    "O(log n)",
+    "O(n²)"
+   ],
+   "answer": "O(1)",
+   "id": "8daa52f718"
+  },
+  {
+   "type": "info",
+   "text": "A single loop over n items is O(n). A loop inside a loop is O(n²). A loop that halves or doubles its variable each time is O(log n). Statements run one after another add: keep the biggest.",
+   "title": "Estimating Big O from code",
+   "image": "images/t/4f26c4c30c3e.gif",
+   "id": "cd7e981439"
+  },
+  {
+   "type": "question",
+   "question": "How many times does the loop body run? (n starts at 64)\nn = 64\ncount = 0\nwhile n > 1\n   n = n DIV 2\n   count = count + 1\nendwhile\nprint(count)",
+   "answer": [
+    "6"
+   ],
+   "explanation": "64 → 32 → 16 → 8 → 4 → 2 → 1: six halvings. log₂64 = 6, so O(log n).",
+   "id": "07ced8c12f"
+  },
+  {
+   "type": "question",
+   "question": "What is the time complexity of this code?\nfor i = 1 to n\n   for j = 1 to n\n      print(i * j)\n   next j\nnext i",
+   "choices": [
+    "O(n²)",
+    "O(n)",
+    "O(log n)",
+    "O(2n)"
+   ],
+   "answer": "O(n²)",
+   "tier": "exam",
+   "id": "9cf673b0a3"
+  },
+  {
+   "type": "question",
+   "question": "What is the time complexity of this code?\nfor i = 1 to n\n   print(i)\nnext i\nfor j = 1 to n\n   print(j)\nnext j",
+   "choices": [
+    "O(n)",
+    "O(n²)",
+    "O(n log n)",
+    "O(2ⁿ)"
+   ],
+   "answer": "O(n)",
+   "tier": "exam",
+   "explanation": "Two loops one after another cost n + n = 2n steps, which simplifies to O(n).",
+   "id": "9ea0fa36eb"
+  },
+  {
+   "type": "question",
+   "question": "What is the time complexity of this code?\nfor i = 1 to n\n   for j = i to n\n      print(j)\n   next j\nnext i",
+   "choices": [
+    "O(n²)",
+    "O(n)",
+    "O(n log n)",
+    "O(n³)"
+   ],
+   "answer": "O(n²)",
+   "tier": "stretch",
+   "explanation": "The inner loop runs n + (n−1) + … + 1 = n(n+1)/2 times, which is O(n²).",
+   "id": "9ec5a363ea"
+  },
+  {
+   "type": "info",
+   "text": "Polynomial O(n²), O(n³): e.g. nested loops and bubble sort. Exponential O(2ⁿ): doubles with every extra item, so it quickly becomes impractical.",
+   "title": "Polynomial and exponential",
+   "image": "images/t/46b7db609b73.gif",
+   "id": "d6a424cd1f"
+  },
+  {
+   "type": "question",
+   "question": "Two nested loops each running n times have complexity…",
+   "choices": [
+    "O(n²)",
+    "O(2n)",
+    "O(n)",
+    "O(log n)"
+   ],
+   "answer": "O(n²)",
+   "id": "b15676eda0"
+  },
+  {
+   "type": "question",
+   "question": "Which complexity grows fastest as n increases?",
+   "choices": [
+    "O(2ⁿ)",
+    "O(n²)",
+    "O(n log n)",
+    "O(log n)"
+   ],
+   "answer": "O(2ⁿ)",
+   "id": "14f0e56612"
+  },
+  {
+   "type": "info",
+   "text": "From slowest to fastest growth: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ). For n = 20 these are about 1, 4, 20, 86, 400 and 1,048,576 steps.",
+   "title": "Comparing growth rates",
+   "image": "images/t/7366ce2808b6.gif",
+   "id": "669040c228"
+  },
+  {
+   "type": "question",
+   "question": "How many steps does an O(2ⁿ) algorithm need for n = 10?",
+   "answer": [
+    "1024"
+   ],
+   "id": "1a95e137cf"
+  },
+  {
+   "type": "question",
+   "question": "An O(n²) algorithm takes 3 seconds for n = 100. How long would it take for n = 200 (in seconds)?",
+   "answer": [
+    "12"
+   ],
+   "tier": "exam",
+   "explanation": "Doubling n multiplies the time by 2² = 4: 3 × 4 = 12 s.",
+   "id": "1281d436c5"
+  },
+  {
+   "type": "question",
+   "question": "An O(n) algorithm takes 5 ms for 1000 items. How long (in ms) would it take for 4000 items?",
+   "answer": [
+    "20"
+   ],
+   "tier": "exam",
+   "id": "e67ac3a56e"
+  },
+  {
+   "type": "question",
+   "question": "The input to an O(2ⁿ) algorithm grows from n = 30 to n = 31. What happens to the running time?",
+   "choices": [
+    "It doubles",
+    "It increases by 1 step",
+    "It increases by about 3%",
+    "It squares"
+   ],
+   "answer": "It doubles",
+   "tier": "exam",
+   "id": "1d6b54c791"
+  },
+  {
+   "type": "question",
+   "question": "Why is an O(2ⁿ) algorithm impractical for large inputs?",
+   "choices": [
+    "Each extra item doubles the time, so it quickly becomes far too long even on fast computers",
+    "It needs an infinite amount of memory",
+    "It cannot be written as a loop",
+    "It only works on sorted data"
+   ],
+   "answer": "Each extra item doubles the time, so it quickly becomes far too long even on fast computers",
+   "tier": "stretch",
+   "id": "39b6ee7789"
+  },
+  {
+   "type": "info",
+   "text": "Linear search O(n), binary search O(log n). Bubble sort O(n²), or O(n) best case with an early exit. Insertion sort O(n²), or O(n) on nearly sorted data.",
+   "title": "Search and simple sort complexities",
+   "image": "images/t/4f353a218906.gif",
+   "id": "5990581bf5"
+  },
+  {
+   "type": "question",
+   "question": "Which sort is usually fastest on data that is already nearly sorted?",
+   "choices": [
+    "Insertion sort",
+    "Merge sort",
+    "Quick sort with the first item as pivot",
+    "Bubble sort without an early exit"
+   ],
+   "answer": "Insertion sort",
+   "id": "28185c792c"
+  },
+  {
+   "type": "info",
+   "text": "Merge sort is O(n log n) in every case but needs extra memory. Quick sort is O(n log n) on average but O(n²) at worst. Bubble and insertion sort sort in place.",
+   "title": "Merge and quick sort complexities",
+   "image": "images/t/ba928c3d8dea.gif",
+   "id": "e760b2495f"
+  },
+  {
+   "type": "question",
+   "question": "Which sort has O(n log n) time in the worst case?",
+   "choices": [
+    "Merge sort",
+    "Quick sort",
+    "Bubble sort",
+    "Insertion sort"
+   ],
+   "answer": "Merge sort",
+   "id": "2a710e15f9"
+  },
+  {
+   "type": "info",
+   "text": "Bubble and insertion sort need O(1) extra space. Merge sort needs O(n) extra space. Quick sort needs little extra space except the recursion stack (O(log n) on average). Linear and binary search need O(1) if iterative.",
+   "title": "Space complexity of the standard algorithms",
+   "image": "images/t/f8d46a339738.gif",
+   "id": "8a9423061a"
+  },
+  {
+   "type": "question",
+   "question": "Which sort needs O(n) extra memory?",
+   "choices": [
+    "Merge sort",
+    "Bubble sort",
+    "Insertion sort",
+    "Linear search"
+   ],
+   "answer": "Merge sort",
+   "id": "5a8210aadb"
+  },
+  {
+   "type": "question",
+   "question": "What is the space complexity of an iterative binary search? (Big O)",
+   "answer": [
+    "O(1)",
+    "1",
+    "constant"
+   ],
+   "tier": "exam",
+   "id": "925afefbc8"
+  },
+  {
+   "type": "question",
+   "question": "A recursive routine goes n calls deep before it reaches its base case. What is its space complexity for the stack?",
+   "choices": [
+    "O(n)",
+    "O(1)",
+    "O(log n)",
+    "O(n²)"
+   ],
+   "answer": "O(n)",
+   "tier": "stretch",
+   "id": "f3188df18b"
+  },
+  {
+   "type": "info",
+   "text": "Stack push/pop and queue enqueue/dequeue are O(1). Array access is O(1). Linked list search is O(n) but insertion at a known position is O(1). Binary search tree search is O(log n) if balanced, O(n) if it is a chain.",
+   "title": "Complexity of data structure operations",
+   "image": "images/t/797425fa7f73.gif",
+   "id": "87ee34bad8"
+  },
+  {
+   "type": "question",
+   "question": "What is the time complexity of searching a linked list of n items?",
+   "choices": [
+    "O(n)",
+    "O(1)",
+    "O(log n)",
+    "O(n²)"
+   ],
+   "answer": "O(n)",
+   "id": "b5e39d9a77"
+  },
+  {
+   "type": "question",
+   "question": "What is the worst-case complexity of searching a binary search tree that has degenerated into a chain?",
+   "choices": [
+    "O(n)",
+    "O(log n)",
+    "O(1)",
+    "O(n log n)"
+   ],
+   "answer": "O(n)",
+   "tier": "exam",
+   "id": "217abd8b65"
+  },
+  {
+   "type": "question",
+   "question": "Is access to the 1000th element of an array O(1) or O(n)?",
+   "answer": [
+    "O(1)",
+    "1",
+    "constant"
+   ],
+   "id": "6f8715d20e"
+  },
+  {
+   "type": "info",
+   "text": "Linear search checks each item in turn until it finds the target or reaches the end. It works on unsorted data and is O(n).",
+   "title": "Linear search",
+   "image": "images/t/5263e45d9642.gif",
+   "id": "e33fb775a1"
+  },
+  {
+   "type": "info",
+   "text": "Linear search compares each item in turn and returns its position, or -1 if it reaches the end. Best case O(1), average about n/2 comparisons, worst case n comparisons; O(n) overall.",
+   "title": "Linear search in pseudocode",
+   "image": "images/t/7895dd0d86bb.gif",
+   "id": "ebb15e6fb3"
+  },
+  {
+   "type": "question",
+   "question": "A linear search for 12 is made on 4, 9, 12, 7, 3. How many comparisons are made?",
+   "answer": [
+    "3"
+   ],
+   "id": "64292d73c4"
+  },
+  {
+   "type": "question",
+   "question": "A linear search is made for a value that is not in a list of 500 items. How many comparisons are made?",
+   "answer": [
+    "500"
+   ],
+   "tier": "exam",
+   "id": "7bb1edd1a4"
+  },
+  {
+   "type": "question",
+   "question": "Why might linear search be chosen instead of binary search?",
+   "choices": [
+    "The data is not sorted",
+    "It is always faster",
+    "It has O(log n) complexity",
+    "It uses less memory than every other search"
+   ],
+   "answer": "The data is not sorted",
+   "tier": "exam",
+   "id": "c1612cf32f"
+  },
+  {
+   "type": "info",
+   "text": "Binary search needs sorted data. Check the middle item: if it's the target, stop; if the target is smaller, discard the upper half, otherwise the lower half. Repeat. O(log n).",
+   "title": "Binary search",
+   "image": "images/binary_search.gif",
+   "id": "35e6c67664"
+  },
+  {
+   "type": "written",
+   "question": "Describe how a binary search finds an item in a sorted list.",
+   "points": [
+    {
+     "text": "Compare the target with the middle item",
+     "keywords": [
+      "middle",
+      "midpoint",
+      "mid"
+     ]
+    },
+    {
+     "text": "If they match, the item is found / stop",
+     "keywords": [
+      "found",
+      "match*",
+      "stop",
+      "equal"
+     ]
+    },
+    {
+     "text": "If the target is smaller, discard the upper half (search the lower half), otherwise discard the lower half",
+     "keywords": [
+      "half",
+      "lower",
+      "upper",
+      "discard*",
+      "left",
+      "right"
+     ]
+    },
+    {
+     "text": "Repeat until found or the list is empty / no items left",
+     "keywords": [
+      "repeat*",
+      "until",
+      "empty",
+      "no items",
+      "not found"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Look at the middle item. If it's the target, stop. If the target is smaller, discard the upper half; if larger, discard the lower half. Repeat with the remaining half until the item is found or there are no items left.",
+   "id": "62383fad48"
+  },
+  {
+   "type": "question",
+   "question": "What is the maximum number of comparisons a binary search needs for a sorted list of 1000 items?",
+   "answer": [
+    "10"
+   ],
+   "explanation": "2^10 = 1024 ≥ 1000.",
+   "id": "992885dd77"
+  },
+  {
+   "type": "info",
+   "text": "Keep low and high pointers. mid = (low + high) DIV 2. If a[mid] equals the target, return; if it is smaller, set low = mid + 1; otherwise high = mid − 1. Stop when low > high.",
+   "title": "Binary search in pseudocode",
+   "image": "images/t/a6a568865b6c.gif",
+   "id": "3369ff5c5b"
+  },
+  {
+   "type": "question",
+   "question": "The list is 3, 8, 12, 17, 21, 25, 30, 34, 41 (indexes 0 to 8). What is the first mid index used, with low = 0 and high = 8?",
+   "answer": [
+    "4"
+   ],
+   "id": "25498ac30b"
+  },
+  {
+   "type": "question",
+   "question": "The list is 3, 8, 12, 17, 21, 25, 30, 34, 41 (indexes 0 to 8). A binary search for 25 uses mid indexes 4, then 6, then a third. Give the third mid index.",
+   "answer": [
+    "5"
+   ],
+   "tier": "exam",
+   "explanation": "After 21 (index 4) low = 5; after 30 (index 6) high = 5; mid = (5 + 5) DIV 2 = 5, and a[5] = 25.",
+   "id": "4d2de73dbe"
+  },
+  {
+   "type": "question",
+   "question": "The list is 3, 8, 12, 17, 21, 25, 30, 34, 41 (indexes 0 to 8). A binary search for 10 is made. How many items are compared before low > high?",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "explanation": "Mids: 4 (21), then 1 (8), then 2 (12). Then high = 1 and low = 2, so it stops: 10 is not present.",
+   "id": "34ce381461"
+  },
+  {
+   "type": "question",
+   "question": "The list is 3, 8, 12, 17, 21, 25, 30, 34, 41 (indexes 0 to 8). A binary search for 41 compares 21, then 30, then which value?",
+   "answer": [
+    "34"
+   ],
+   "tier": "exam",
+   "id": "40851d90ce"
+  },
+  {
+   "type": "question",
+   "question": "The list is 3, 8, 12, 17, 21, 25, 30, 34, 41 (indexes 0 to 8). How many comparisons does a binary search for 41 need? (the largest item)",
+   "answer": [
+    "4"
+   ],
+   "tier": "stretch",
+   "explanation": "Mids hold 21, 30, 34 and 41: four comparisons.",
+   "id": "42b8c2162e"
+  },
+  {
+   "type": "question",
+   "question": "A binary search is run on a list that is not sorted. What is the problem?",
+   "choices": [
+    "The discarded half might contain the target, so the result may be wrong",
+    "It runs in O(n²)",
+    "It sorts the list first",
+    "Nothing: it still works"
+   ],
+   "answer": "The discarded half might contain the target, so the result may be wrong",
+   "id": "ce8b1ef5a2"
+  },
+  {
+   "type": "question",
+   "question": "Binary search is O(log n). Roughly how many comparisons are needed in the worst case for 1,000,000 sorted items?",
+   "choices": [
+    "20",
+    "1,000",
+    "500,000",
+    "6"
+   ],
+   "answer": "20",
+   "tier": "stretch",
+   "id": "8c6a23a278"
+  },
+  {
+   "type": "info",
+   "text": "Best case O(1): the target is the first mid. Worst case O(log n): the target is absent or found at the end of the halving. Needs sorted data in an array with direct access.",
+   "title": "Binary search: best, average and worst",
+   "image": "images/t/d6bc71ca4414.gif",
+   "id": "ee3bb480d9"
+  },
+  {
+   "type": "question",
+   "question": "What is the best-case complexity of binary search?",
+   "choices": [
+    "O(1)",
+    "O(log n)",
+    "O(n)",
+    "O(n log n)"
+   ],
+   "answer": "O(1)",
+   "id": "bc59976be4"
+  },
+  {
+   "type": "written",
+   "question": "Give two conditions that must be true before a binary search can be used on an array.",
+   "points": [
+    {
+     "text": "The data must be sorted",
+     "keywords": [
+      "sorted",
+      "order*",
+      "ascending",
+      "descending"
+     ]
+    },
+    {
+     "text": "Items can be accessed directly by index (random access)",
+     "keywords": [
+      "index*",
+      "direct*",
+      "random access",
+      "array",
+      "access"
+     ]
+    }
+   ],
+   "tier": "exam",
+   "marks": 2,
+   "model_answer": "The data must already be sorted, and the items must be directly accessible by index (such as in an array), so the middle item can be found immediately.",
+   "id": "decc93358a"
+  },
+  {
+   "type": "written",
+   "question": "A program must search an unsorted list once only. Explain why linear search is better than sorting it and then using a binary search.",
+   "points": [
+    {
+     "text": "Sorting takes longer than a single linear search",
+     "keywords": [
+      "sort*",
+      "longer",
+      "slower",
+      "more time",
+      "O(n log n)"
+     ]
+    },
+    {
+     "text": "Linear search is O(n), sorting is at least O(n log n)",
+     "keywords": [
+      "n log n",
+      "O(n)",
+      "single",
+      "once"
+     ]
+    }
+   ],
+   "tier": "stretch",
+   "marks": 2,
+   "model_answer": "Sorting costs at least O(n log n), which is more than the O(n) of a single linear search, so sorting first would take longer overall.",
+   "id": "a7215434f9"
+  },
+  {
+   "type": "info",
+   "text": "Bubble sort compares each pair of adjacent items and swaps them if they're in the wrong order. After each pass, the largest remaining item has bubbled to the end.",
+   "title": "Bubble sort",
+   "image": "images/bubble_sort.gif",
+   "id": "04b71cba4a"
+  },
+  {
+   "type": "question",
+   "question": "Show the list after the first pass of a bubble sort (ascending) on 5, 1, 4, 2, 8. Use commas.",
+   "answer": [
+    "1, 4, 2, 5, 8",
+    "1,4,2,5,8"
+   ],
+   "id": "2e870ac511"
+  },
+  {
+   "type": "info",
+   "text": "Each pass compares adjacent pairs and swaps those out of order. After pass k, the k largest items are in their final places at the end. At most n − 1 passes are needed.",
+   "title": "Bubble sort passes",
+   "image": "images/t/5d228e827dfe.gif",
+   "id": "cd85150e09"
+  },
+  {
+   "type": "question",
+   "question": "Bubble sort (ascending) is used on 6, 2, 9, 3, 5. What is the list after the first pass? Use commas.",
+   "answer": [
+    "2, 6, 3, 5, 9",
+    "2,6,3,5,9"
+   ],
+   "explanation": "6>2 swap; 6<9; 9>3 swap; 9>5 swap. The 9 has bubbled to the end.",
+   "id": "d9a7d00b0e"
+  },
+  {
+   "type": "question",
+   "question": "Bubble sort (ascending) is used on 6, 2, 9, 3, 5. What is the list after the second pass? Use commas.",
+   "answer": [
+    "2, 3, 5, 6, 9",
+    "2,3,5,6,9"
+   ],
+   "tier": "exam",
+   "id": "cd60828c56"
+  },
+  {
+   "type": "question",
+   "question": "Bubble sort (ascending) is used on 6, 2, 9, 3, 5. How many swaps are made in the first pass?",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "id": "dfb7b40605"
+  },
+  {
+   "type": "question",
+   "question": "How many passes does a bubble sort with a swapped flag need for 6, 2, 9, 3, 5, counting the final pass that makes no swaps?",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "explanation": "Pass 1 swaps, pass 2 swaps, pass 3 finds the list sorted and makes no swaps.",
+   "id": "516f19e8f1"
+  },
+  {
+   "type": "question",
+   "question": "Bubble sort (ascending) on 9, 7, 5, 3, 1. What is the list after the second pass? Use commas.",
+   "answer": [
+    "5, 3, 1, 7, 9",
+    "5,3,1,7,9"
+   ],
+   "tier": "stretch",
+   "explanation": "Pass 1 gives 7, 5, 3, 1, 9; pass 2 gives 5, 3, 1, 7, 9.",
+   "id": "472c323539"
+  },
+  {
+   "type": "info",
+   "text": "A Boolean swapped is set false at the start of each pass, and true whenever a swap happens. If swapped is still false after a pass, the list is sorted and the loop ends, giving O(n) best case.",
+   "title": "Bubble sort with a swapped flag",
+   "image": "images/t/aec011099385.gif",
+   "id": "0c6fe6fafa"
+  },
+  {
+   "type": "question",
+   "question": "Why is the swapped flag reset to false at the start of every pass?",
+   "choices": [
+    "So it only records whether a swap happened in this pass",
+    "To count the number of passes",
+    "To swap the first two items",
+    "To make the list descending"
+   ],
+   "answer": "So it only records whether a swap happened in this pass",
+   "tier": "exam",
+   "id": "6412327a70"
+  },
+  {
+   "type": "question",
+   "question": "A bubble sort with a swapped flag is run on an already sorted list of 8 items. How many comparisons are made in total?",
+   "answer": [
+    "7"
+   ],
+   "tier": "exam",
+   "explanation": "One pass of 7 comparisons finds no swaps, so the sort stops.",
+   "id": "c623d99ada"
+  },
+  {
+   "type": "question",
+   "question": "A bubble sort has no swapped flag and always does n − 1 passes of n − 1 comparisons. How many comparisons for n = 10?",
+   "answer": [
+    "81"
+   ],
+   "tier": "stretch",
+   "explanation": "9 passes × 9 comparisons = 81. (With the shrinking-pass improvement it is 45.)",
+   "id": "d623216b65"
+  },
+  {
+   "type": "question",
+   "question": "Which input gives the worst case for bubble sort?",
+   "choices": [
+    "A list in reverse order",
+    "A list already sorted",
+    "A list with all items equal",
+    "A list of one item"
+   ],
+   "answer": "A list in reverse order",
+   "tier": "exam",
+   "id": "f5d22c227e"
+  },
+  {
+   "type": "info",
+   "text": "Passes repeat until a pass makes no swaps. Bubble sort is simple but O(n²), so it's slow for large lists.",
+   "title": "When bubble sort stops",
+   "image": "images/t/683cf0172c1d.gif",
+   "id": "42714b2791"
+  },
+  {
+   "type": "question",
+   "question": "How does bubble sort know the list is sorted?",
+   "choices": [
+    "A pass is completed with no swaps",
+    "The first item is the smallest",
+    "It has done n² passes",
+    "The last item is the largest"
+   ],
+   "answer": "A pass is completed with no swaps",
+   "id": "c5f915a116"
+  },
+  {
+   "type": "info",
+   "text": "Insertion sort builds a sorted section at the start of the list. Each next item is moved left past every larger item until it's in place. O(n²), but good for small or nearly sorted lists.",
+   "title": "Insertion sort",
+   "image": "images/t/c6d0e9b8a6c2.gif",
+   "id": "7eac875d88"
+  },
+  {
+   "type": "question",
+   "question": "Insertion sort on 6, 3, 8, 2. What is the list after the first two items are sorted (i.e. after inserting 3)? Use commas.",
+   "answer": [
+    "3, 6, 8, 2",
+    "3,6,8,2"
+   ],
+   "id": "a3e530a5eb"
+  },
+  {
+   "type": "question",
+   "question": "Insertion sort works by…",
+   "choices": [
+    "Taking each item in turn and inserting it into the correct place in the sorted part",
+    "Repeatedly swapping adjacent pairs until no swaps happen",
+    "Splitting the list in half and merging",
+    "Choosing a pivot and partitioning"
+   ],
+   "answer": "Taking each item in turn and inserting it into the correct place in the sorted part",
+   "id": "fea9034cf8"
+  },
+  {
+   "type": "info",
+   "text": "Take the next item, hold it, shift each larger item in the sorted part one place right, then drop it into the gap. Best case O(n) (already sorted: one comparison each); worst case O(n²) (reverse order).",
+   "title": "Insertion sort passes",
+   "image": "images/t/c27af2ea6dce.gif",
+   "id": "111311b82d"
+  },
+  {
+   "type": "question",
+   "question": "Insertion sort (ascending) on 7, 4, 9, 1, 5. What is the list after the third item (9) has been inserted? Use commas.",
+   "answer": [
+    "4, 7, 9, 1, 5",
+    "4,7,9,1,5"
+   ],
+   "id": "d2b58f50e4"
+  },
+  {
+   "type": "question",
+   "question": "Insertion sort (ascending) on 7, 4, 9, 1, 5. What is the list after the fourth item (1) is inserted? Use commas.",
+   "answer": [
+    "1, 4, 7, 9, 5",
+    "1,4,7,9,5"
+   ],
+   "tier": "exam",
+   "explanation": "The 1 is held, 9, 7 and 4 each shift right, and the 1 drops in at the start.",
+   "id": "f18df6ae80"
+  },
+  {
+   "type": "question",
+   "question": "Insertion sort (ascending) on 7, 4, 9, 1, 5. How many items are shifted right when the final item (5) is inserted?",
+   "answer": [
+    "2"
+   ],
+   "tier": "exam",
+   "explanation": "9 and 7 are larger than 5 and move right; 4 is smaller, so it stops.",
+   "id": "ebcbb25c56"
+  },
+  {
+   "type": "question",
+   "question": "Insertion sort on the reverse-ordered list 5, 4, 3, 2, 1. How many shifts are made altogether?",
+   "answer": [
+    "10"
+   ],
+   "tier": "stretch",
+   "explanation": "1 + 2 + 3 + 4 = 10 shifts: the worst case, O(n²).",
+   "id": "8bc68a2287"
+  },
+  {
+   "type": "question",
+   "question": "Insertion sort is used on a list that is already sorted. What is the time complexity?",
+   "choices": [
+    "O(n)",
+    "O(n²)",
+    "O(log n)",
+    "O(n log n)"
+   ],
+   "answer": "O(n)",
+   "id": "755db0e04a"
+  },
+  {
+   "type": "info",
+   "text": "Merge sort is divide and conquer. First split the list in half again and again until every sublist has one item, which counts as sorted.",
+   "title": "Merge sort: splitting",
+   "image": "images/merge_sort.gif",
+   "id": "a4da60d629"
+  },
+  {
+   "type": "info",
+   "text": "Split the list at the middle until single items remain. For 5, 2, 8, 1: split to [5, 2] and [8, 1], then to [5], [2], [8], [1]. With n items there are about log₂ n levels of splitting.",
+   "title": "Merge sort: tracing the splits",
+   "image": "images/t/f6bb0ffa2ff8.gif",
+   "id": "711f54ee8b"
+  },
+  {
+   "type": "question",
+   "question": "How many levels of splitting does merge sort need to reduce 8 items to single items?",
+   "answer": [
+    "3"
+   ],
+   "explanation": "8 → 4 → 2 → 1, so log₂ 8 = 3 levels.",
+   "id": "cde0678a0b"
+  },
+  {
+   "type": "question",
+   "question": "Merge sort splits a list of 16 items. What is the length of each sublist after two splits?",
+   "choices": [
+    "4",
+    "8",
+    "2",
+    "1"
+   ],
+   "answer": "4",
+   "tier": "exam",
+   "id": "a3b73d5827"
+  },
+  {
+   "type": "info",
+   "text": "Then merge pairs of sublists, comparing their front items to build sorted lists, until one sorted list is left. Always O(n log n), but it uses extra memory.",
+   "title": "Merge sort: merging",
+   "image": "images/t/fd3d256a2ccb.gif",
+   "id": "8e35a68200"
+  },
+  {
+   "type": "written",
+   "question": "Describe how merge sort works.",
+   "points": [
+    {
+     "text": "The list is repeatedly split/divided in half",
+     "keywords": [
+      "split*",
+      "divid*",
+      "halv*",
+      "half"
+     ]
+    },
+    {
+     "text": "Until each sublist contains one item",
+     "keywords": [
+      "one item",
+      "single item",
+      "one element",
+      "length 1",
+      "each item"
+     ]
+    },
+    {
+     "text": "Sublists are merged in pairs, in order",
+     "keywords": [
+      "merg*"
+     ]
+    },
+    {
+     "text": "By comparing the first items of each sublist / until one sorted list",
+     "keywords": [
+      "compar*",
+      "first item*",
+      "front",
+      "one sorted list",
+      "until"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "The list is repeatedly split in half until each sublist has just one item. Pairs of sublists are then merged by repeatedly comparing their first items and taking the smaller, until a single sorted list remains.",
+   "id": "8f40c257f3"
+  },
+  {
+   "type": "info",
+   "text": "To merge two sorted lists compare their front items, move the smaller to the output, and repeat; when one list empties, copy the rest of the other. [2, 5] and [1, 8] merge into [1, 2, 5, 8].",
+   "title": "Merge sort: tracing the merges",
+   "image": "images/t/ff607ff439c8.gif",
+   "id": "2e61a3a632"
+  },
+  {
+   "type": "question",
+   "question": "Merge the sorted lists [3, 9] and [10, 82]. What is the result? Use commas.",
+   "answer": [
+    "3, 9, 10, 82",
+    "3,9,10,82"
+   ],
+   "id": "de684a22c8"
+  },
+  {
+   "type": "question",
+   "question": "Merge the sorted lists [4, 15] and [1, 20]. Which item is moved to the output first?",
+   "answer": [
+    "1"
+   ],
+   "id": "7e217b1f6e"
+  },
+  {
+   "type": "question",
+   "question": "Merge sort on 38, 27, 43, 3, 9, 82, 10 (7 items). How many merge operations are made altogether to produce one sorted list?",
+   "answer": [
+    "6"
+   ],
+   "tier": "exam",
+   "explanation": "Seven single items need six merges to join into one (n − 1).",
+   "id": "9e538b6efc"
+  },
+  {
+   "type": "question",
+   "question": "The final merge in a merge sort joins [3, 9, 10, 82] and [27, 38, 43]. What is the final list? Use commas.",
+   "answer": [
+    "3, 9, 10, 27, 38, 43, 82",
+    "3,9,10,27,38,43,82"
+   ],
+   "tier": "exam",
+   "id": "e09861694d"
+  },
+  {
+   "type": "question",
+   "question": "Why does merge sort need extra memory?",
+   "choices": [
+    "The merged output is built in a new list, so extra space of O(n) is needed",
+    "It uses a stack for every swap",
+    "It copies the list n times",
+    "It stores every possible ordering"
+   ],
+   "answer": "The merged output is built in a new list, so extra space of O(n) is needed",
+   "tier": "exam",
+   "id": "6f4260416d"
+  },
+  {
+   "type": "question",
+   "question": "Which sorting algorithm has the same O(n log n) time in best, average and worst cases?",
+   "choices": [
+    "Merge sort",
+    "Quick sort",
+    "Bubble sort",
+    "Insertion sort"
+   ],
+   "answer": "Merge sort",
+   "tier": "stretch",
+   "id": "a107118a7d"
+  },
+  {
+   "type": "info",
+   "text": "Quick sort picks a pivot and partitions the list: smaller items before it, larger after. The pivot is now in its final place. Repeat on each side recursively.",
+   "title": "Quick sort",
+   "image": "images/t/d4a03e89ccf3.gif",
+   "id": "afffeeba0a"
+  },
+  {
+   "type": "written",
+   "question": "Describe the first step of a quick sort on a list.",
+   "points": [
+    {
+     "text": "Choose a pivot",
+     "keywords": [
+      "pivot"
+     ]
+    },
+    {
+     "text": "Move items smaller than the pivot before it and larger items after it (partition)",
+     "keywords": [
+      "smaller",
+      "less",
+      "larger",
+      "greater",
+      "partition*",
+      "either side",
+      "before",
+      "after"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Choose a pivot (e.g. the first item), then partition the list so all items smaller than the pivot are placed before it and all larger items after it.",
+   "id": "2237736109"
+  },
+  {
+   "type": "info",
+   "text": "With pivot 7, the list 7, 2, 9, 4, 6, 1 partitions into smaller items 2, 4, 6, 1 on the left and larger item 9 on the right. Each side is then sorted the same way.",
+   "title": "Quick sort: tracing a partition",
+   "image": "images/t/cc1534ce601c.gif",
+   "id": "ba4289de29"
+  },
+  {
+   "type": "question",
+   "question": "First item as pivot, smaller items to its left. For 7, 2, 9, 4, 6, 1, how many items go to the left of the pivot 7?",
+   "answer": [
+    "4"
+   ],
+   "explanation": "2, 4, 6 and 1 are smaller than 7.",
+   "id": "c8d9f37900"
+  },
+  {
+   "type": "question",
+   "question": "Quick sort with the first item as pivot is run on 7, 2, 9, 4, 6, 1. After the whole sort, at which index (counting from 0) does the pivot 7 end up?",
+   "answer": [
+    "4"
+   ],
+   "tier": "exam",
+   "explanation": "The pivot's final index equals the number of smaller items. Four items are smaller.",
+   "id": "9904be2e6d"
+  },
+  {
+   "type": "question",
+   "question": "Quick sort with the first item as pivot is run on 2, 4, 6, 1 (the left part). What are the items smaller than the pivot 2? Use commas.",
+   "answer": [
+    "1"
+   ],
+   "tier": "exam",
+   "id": "bb510cddc0"
+  },
+  {
+   "type": "written",
+   "question": "Describe how quick sort sorts a list.",
+   "points": [
+    {
+     "text": "A pivot is chosen",
+     "keywords": [
+      "pivot"
+     ]
+    },
+    {
+     "text": "Items smaller than the pivot go before it, larger after (partitioning)",
+     "keywords": [
+      "smaller",
+      "less",
+      "larger",
+      "greater",
+      "partition*"
+     ]
+    },
+    {
+     "text": "The pivot is now in its final position",
+     "keywords": [
+      "final",
+      "correct position",
+      "in place"
+     ]
+    },
+    {
+     "text": "The process is repeated recursively on each sub-list until each has one item or none",
+     "keywords": [
+      "recurs*",
+      "repeat*",
+      "each sub*",
+      "each side",
+      "each half",
+      "until"
+     ]
+    }
+   ],
+   "marks": 4,
+   "tier": "exam",
+   "model_answer": "Choose a pivot and partition the list so smaller items are before it and larger after it; the pivot is then in its final place. Repeat the process recursively on the left and right sub-lists until each has one item or none.",
+   "id": "5efb882002"
+  },
+  {
+   "type": "question",
+   "question": "Quick sort with the first item as pivot is run on the sorted list 1, 2, 3, 4, 5. How many levels of recursion with at least two items are needed?",
+   "answer": [
+    "4"
+   ],
+   "tier": "stretch",
+   "explanation": "The pivot is always the smallest, so each level removes just one item: 5 items need 4 levels, giving O(n²).",
+   "id": "4b14d03126"
+  },
+  {
+   "type": "question",
+   "question": "Which choice of pivot best avoids the O(n²) worst case on already-sorted data?",
+   "choices": [
+    "The middle item or a random item",
+    "The first item",
+    "The last item",
+    "The smallest item"
+   ],
+   "answer": "The middle item or a random item",
+   "tier": "stretch",
+   "id": "13d4bbf000"
+  },
+  {
+   "type": "info",
+   "text": "Choose by data and resources. Merge sort: guaranteed O(n log n) but needs extra memory. Quick sort: fast on average and in place. Insertion sort: best for small or nearly sorted lists. Bubble sort: simple, but slow.",
+   "title": "Choosing between the sorts",
+   "image": "images/t/2574b2b9cd9e.gif",
+   "id": "7cbb665ad8"
+  },
+  {
+   "type": "question",
+   "question": "A very large list must be sorted, a guaranteed worst-case time is vital, and memory is plentiful. Which sort?",
+   "choices": [
+    "Merge sort",
+    "Bubble sort",
+    "Quick sort with the first item as pivot",
+    "Insertion sort"
+   ],
+   "answer": "Merge sort",
+   "tier": "exam",
+   "id": "4939da2732"
+  },
+  {
+   "type": "question",
+   "question": "A small list is almost in order, and memory is tight. Which sort is most suitable?",
+   "choices": [
+    "Insertion sort",
+    "Merge sort",
+    "Quick sort with a poor pivot",
+    "Bubble sort with no flag"
+   ],
+   "answer": "Insertion sort",
+   "tier": "exam",
+   "id": "c46f950275"
+  },
+  {
+   "type": "question",
+   "question": "A sort that keeps equal items in their original order is called what? (stable or unstable)",
+   "answer": [
+    "stable"
+   ],
+   "tier": "stretch",
+   "explanation": "Merge sort and insertion sort are stable; a simple quick sort is not.",
+   "id": "446794bca7"
+  },
+  {
+   "type": "written",
+   "question": "A programmer must sort 5 million records in memory with little spare memory. Compare merge sort and quick sort for this task.",
+   "points": [
+    {
+     "text": "Merge sort is O(n log n) in every case but needs O(n) extra memory",
+     "keywords": [
+      "extra memory",
+      "O(n)",
+      "space",
+      "memory"
+     ]
+    },
+    {
+     "text": "Quick sort sorts in place, so uses little extra memory",
+     "keywords": [
+      "in place",
+      "little memory",
+      "little space",
+      "no extra"
+     ]
+    },
+    {
+     "text": "Quick sort can be O(n²) in the worst case, so a good pivot is needed",
+     "keywords": [
+      "worst",
+      "O(n²)",
+      "pivot"
+     ]
+    }
+   ],
+   "tier": "stretch",
+   "marks": 3,
+   "model_answer": "Merge sort guarantees O(n log n) but needs O(n) extra memory, which is a problem here. Quick sort works in place, so suits limited memory, but it can reach O(n²) in the worst case unless the pivot is chosen well.",
+   "id": "8cfdcb119f"
+  },
+  {
+   "type": "info",
+   "text": "Quick sort is O(n log n) on average and sorts in place. But it's O(n²) at worst, when the pivot is always the smallest or largest item.",
+   "title": "Quick sort efficiency",
+   "image": "images/t/68d71402ffd2.gif",
+   "id": "28b73dbf58"
+  },
+  {
+   "type": "question",
+   "question": "When does quick sort perform worst?",
+   "choices": [
+    "When the pivot is always the smallest or largest item (e.g. already-sorted data with the first item as pivot)",
+    "When the list is random",
+    "When the list has an even number of items",
+    "When the pivot is the median"
+   ],
+   "answer": "When the pivot is always the smallest or largest item (e.g. already-sorted data with the first item as pivot)",
+   "id": "d77064f99f"
+  },
+  {
+   "type": "info",
+   "text": "Merge sort is recursive: if the list has one item return it; otherwise split in half, merge sort each half, then merge the two sorted halves. The depth of recursion is log₂ n and each level does n work.",
+   "title": "Merge sort in pseudocode",
+   "image": "images/t/522a7c5b810a.gif",
+   "id": "f30668bf23"
+  },
+  {
+   "type": "question",
+   "question": "In a recursive merge sort, what is the base case?",
+   "choices": [
+    "A list with one item (or none)",
+    "A list with two items",
+    "A list that is already sorted",
+    "A list of even length"
+   ],
+   "answer": "A list with one item (or none)",
+   "id": "41ffbb1be5"
+  },
+  {
+   "type": "question",
+   "question": "A merge sort of 16 items splits to single items. How many levels of splitting?",
+   "answer": [
+    "4"
+   ],
+   "tier": "exam",
+   "id": "a095b90b56"
+  },
+  {
+   "type": "question",
+   "question": "Why is merge sort O(n log n)?",
+   "choices": [
+    "There are log n levels of splitting and merging, and each level processes n items",
+    "Each item is compared with every other item",
+    "It swaps adjacent items n times",
+    "It halves the list only once"
+   ],
+   "answer": "There are log n levels of splitting and merging, and each level processes n items",
+   "tier": "stretch",
+   "id": "1fb392c9a6"
+  },
+  {
+   "type": "info",
+   "text": "Push and pop check whether the stack is full or empty, then update the top pointer. Enqueue and dequeue check full/empty, update front or rear, and wrap round with MOD in a circular queue.",
+   "title": "Stack and queue algorithms",
+   "image": "images/t/449b38b5aa7e.gif",
+   "id": "d3d1010f95"
+  },
+  {
+   "type": "question",
+   "question": "What must be checked before dequeuing from a queue?",
+   "choices": [
+    "That the queue is not empty",
+    "That the queue is not full",
+    "That the front pointer is 0",
+    "That the item is the largest"
+   ],
+   "answer": "That the queue is not empty",
+   "id": "67c9a8801a"
+  },
+  {
+   "type": "question",
+   "question": "A circular queue has 5 slots (indexes 0–4). The rear pointer is 4. Using rear = (rear + 1) MOD 5, what is the new rear pointer after an enqueue?",
+   "answer": [
+    "0"
+   ],
+   "id": "59a7632914"
+  },
+  {
+   "type": "info",
+   "text": "Stacks (LIFO) hold the call stack, undo history, and the backtracking and depth-first search state. Queues (FIFO) hold print jobs, keyboard buffers and breadth-first search state.",
+   "title": "Uses of stacks and queues",
+   "image": "images/t/3cca032f00d1.gif",
+   "id": "2be3f877b0"
+  },
+  {
+   "type": "question",
+   "question": "Which structure is used for a printer's waiting jobs?",
+   "choices": [
+    "A queue",
+    "A stack",
+    "A binary tree",
+    "A hash table"
+   ],
+   "answer": "A queue",
+   "id": "5ff05554de"
+  },
+  {
+   "type": "question",
+   "question": "Which structure holds the history for an editor's undo feature, so the most recent action is undone first?",
+   "choices": [
+    "A stack",
+    "A queue",
+    "A linked list with a free list",
+    "A graph"
+   ],
+   "answer": "A stack",
+   "id": "b8267ce02a"
+  },
+  {
+   "type": "info",
+   "text": "A stack is LIFO with a top pointer. Push: if not full, add 1 to top and store the item. Pop: if not empty, return the top item and subtract 1. Peek reads the top item. All are O(1).",
+   "title": "Stack push, pop and peek",
+   "image": "images/t/ee6d319501f9.gif",
+   "id": "b01aa692ad"
+  },
+  {
+   "type": "question",
+   "question": "What is the top item after this sequence on an empty stack? push(4), push(7), pop(), push(2)",
+   "answer": [
+    "2"
+   ],
+   "id": "11cc316326"
+  },
+  {
+   "type": "question",
+   "question": "What does the last pop() return after this sequence on an empty stack? push(4), push(7), pop(), push(2), pop(), pop()",
+   "answer": [
+    "4"
+   ],
+   "tier": "exam",
+   "explanation": "pop returns 7, then 2, then 4 (last in, first out).",
+   "id": "793e48cdd9"
+  },
+  {
+   "type": "question",
+   "question": "Which stack error occurs if pop() is called on an empty stack? (overflow or underflow)",
+   "answer": [
+    "underflow"
+   ],
+   "id": "b447bc7e6a"
+  },
+  {
+   "type": "question",
+   "question": "What is an item pushed onto a full stack called?",
+   "choices": [
+    "A stack overflow",
+    "A stack underflow",
+    "A queue overflow",
+    "A null pointer"
+   ],
+   "answer": "A stack overflow",
+   "tier": "exam",
+   "id": "0bf1cf34af"
+  },
+  {
+   "type": "question",
+   "question": "A stack holds a maximum of 6 items with top = 5 (indexes 0 to 5). Is it full? (yes or no)",
+   "answer": [
+    "yes"
+   ],
+   "tier": "exam",
+   "id": "24c995c66e"
+  },
+  {
+   "type": "info",
+   "text": "A queue is FIFO. Enqueue adds at the rear, dequeue removes from the front. Both check for full or empty first. A circular queue reuses freed slots by wrapping pointers with MOD, so no items shift. All are O(1).",
+   "title": "Queue enqueue and dequeue",
+   "image": "images/t/0bf30b4ba411.gif",
+   "id": "b36d8a79ea"
+  },
+  {
+   "type": "question",
+   "question": "A circular queue has 5 slots. front = 3. After one dequeue, what is front? (front = (front + 1) MOD 5)",
+   "answer": [
+    "4"
+   ],
+   "id": "71d5bec3f5"
+  },
+  {
+   "type": "question",
+   "question": "A circular queue has 5 slots (0 to 4), front = 4. After a dequeue, what is front?",
+   "answer": [
+    "0"
+   ],
+   "tier": "exam",
+   "explanation": "(4 + 1) MOD 5 = 0: the pointer wraps round to the start.",
+   "id": "285625beae"
+  },
+  {
+   "type": "question",
+   "question": "Empty circular queue of size 5 (rear starts at -1, front at 0). enqueue A, B, C, D, then dequeue twice, then enqueue E, F, G. What is the rear pointer at the end?",
+   "answer": [
+    "1"
+   ],
+   "tier": "stretch",
+   "explanation": "Rear goes 0, 1, 2, 3, then 4 (E), 0 (F), 1 (G). The queue is then full (size 5).",
+   "id": "e91b576a13"
+  },
+  {
+   "type": "question",
+   "question": "Why is a circular queue better than a linear queue held in an array?",
+   "choices": [
+    "Freed space at the front is reused, so items are never shifted",
+    "It can hold unlimited items",
+    "It uses a stack",
+    "It sorts items automatically"
+   ],
+   "answer": "Freed space at the front is reused, so items are never shifted",
+   "tier": "exam",
+   "id": "0206653641"
+  },
+  {
+   "type": "question",
+   "question": "Items are added to a queue in the order P, Q, R and removed twice. Which item is removed second?",
+   "answer": [
+    "Q"
+   ],
+   "id": "08559971d0"
+  },
+  {
+   "type": "info",
+   "text": "For a linked list, follow pointers from the start, update pointers to add or delete, and use the free list. For a binary tree, add, search and traverse by going left or right.",
+   "title": "Linked list and tree algorithms",
+   "image": "images/t/8b38c1e4d1c3.gif",
+   "id": "faea2cc863"
+  },
+  {
+   "type": "info",
+   "text": "A linked list is a set of nodes, each holding data and a pointer to the next node. A head pointer gives the first node; the last node's pointer is null. Items are not stored contiguously.",
+   "title": "Linked list structure",
+   "image": "images/t/bdc807af8252.gif",
+   "id": "ed9cf4ca1b"
+  },
+  {
+   "type": "question",
+   "question": "What does each node of a singly linked list contain?",
+   "choices": [
+    "Data and a pointer to the next node",
+    "Data only",
+    "Two pointers and no data",
+    "An index and a key"
+   ],
+   "answer": "Data and a pointer to the next node",
+   "id": "9a5ce5ee77"
+  },
+  {
+   "type": "question",
+   "question": "What value does the last node's pointer hold?",
+   "answer": [
+    "null",
+    "-1",
+    "null pointer"
+   ],
+   "id": "73fe1ccad0"
+  },
+  {
+   "type": "info",
+   "text": "Traverse: start at the head, follow pointers until null. Add: take a free node, set its pointer to the next node, then the previous node's pointer to it. Delete: set the previous node's pointer to the deleted node's next.",
+   "title": "Linked list: traverse, add, delete",
+   "image": "images/t/a91c8e22976f.gif",
+   "id": "f089f34592"
+  },
+  {
+   "type": "question",
+   "question": "A list holds Ali → Ben → Dev. Cat is inserted between Ben and Dev. What does Cat's pointer point to?",
+   "answer": [
+    "Dev"
+   ],
+   "explanation": "The new node takes the pointer that Ben had, then Ben points to Cat.",
+   "id": "27129c97d3"
+  },
+  {
+   "type": "question",
+   "question": "A list holds Ali → Ben → Cat → Dev. Ben is deleted. Which node's pointer is changed, and to point to what? Name the node, then the target (e.g. Ali, Dev).",
+   "answer": [
+    "Ali, Cat",
+    "Ali,Cat",
+    "Ali Cat"
+   ],
+   "tier": "exam",
+   "id": "6c496845ec"
+  },
+  {
+   "type": "question",
+   "question": "Starting at the head, how many pointers must be followed to reach the 5th node of a linked list?",
+   "answer": [
+    "4"
+   ],
+   "tier": "exam",
+   "id": "0779c200df"
+  },
+  {
+   "type": "question",
+   "question": "Why is inserting into the middle of a linked list quicker than into the middle of an array?",
+   "choices": [
+    "No items have to be shifted; only pointers are changed",
+    "Linked lists are sorted",
+    "Arrays are slower to read",
+    "Linked lists use less memory per item"
+   ],
+   "answer": "No items have to be shifted; only pointers are changed",
+   "tier": "exam",
+   "id": "9d264267b4"
+  },
+  {
+   "type": "written",
+   "question": "Compare a linked list with an array for storing a list that often changes.",
+   "points": [
+    {
+     "text": "Linked list: adding/deleting only changes pointers",
+     "keywords": [
+      "pointer*",
+      "no shift*",
+      "changes pointers"
+     ]
+    },
+    {
+     "text": "Array: items must be shifted to insert or delete",
+     "keywords": [
+      "shift*",
+      "move*",
+      "contiguous"
+     ]
+    },
+    {
+     "text": "Linked list: no fixed size, but each node needs extra memory for a pointer and access is O(n)",
+     "keywords": [
+      "pointer*",
+      "extra memory",
+      "O(n)",
+      "sequential",
+      "slower access",
+      "fixed size"
+     ]
+    }
+   ],
+   "tier": "stretch",
+   "marks": 3,
+   "model_answer": "In a linked list, items are inserted or deleted by changing pointers with no shifting, and it can grow as needed, but it needs extra memory for pointers and items can only be reached by following pointers (O(n)). In an array, inserting or deleting means shifting items.",
+   "id": "6706e77b7b"
+  },
+  {
+   "type": "info",
+   "text": "A linked list can be stored in two arrays: data and next. Unused slots form a free list. To add a node, take a slot from the free list; to delete, return its slot to the free list.",
+   "title": "Linked list in arrays and the free list",
+   "image": "images/t/9946a93322a6.gif",
+   "id": "a45ea60149"
+  },
+  {
+   "type": "question",
+   "question": "In the table, head = 0. Which names are visited, in order? Use commas.\nIndex 0: Ali, next 1\nIndex 1: Ben, next 2\nIndex 2: Dev, next -1",
+   "answer": [
+    "Ali, Ben, Dev",
+    "Ali,Ben,Dev"
+   ],
+   "id": "e772530b44"
+  },
+  {
+   "type": "question",
+   "question": "A linked list is held in two arrays (index, data, next): 0 Ali next 1; 1 Ben next 2; 2 Dev next -1; slot 3 is free. Cat is added in free slot 3 between Ben and Dev. What is the next value of Ben (index 1) afterwards?",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "explanation": "Cat's next is 2 (Dev); Ben's next becomes 3 (Cat).",
+   "id": "0df4015599"
+  },
+  {
+   "type": "info",
+   "text": "In a binary search tree, left subtrees hold smaller values and right subtrees larger. To add or find, start at the root: go left if smaller, right if larger, until found or an empty place is reached.",
+   "title": "Binary search tree: adding and searching",
+   "image": "images/t/a52f7c4731fd.gif",
+   "id": "a3f3735bd6"
+  },
+  {
+   "type": "question",
+   "question": "Items 50, 30, 70, 20, 40, 60, 80 are added in that order to an empty binary search tree. What is the right child of 70?",
+   "answer": [
+    "80"
+   ],
+   "id": "d9eb75e3f2"
+  },
+  {
+   "type": "question",
+   "question": "Items 8, 3, 10, 1, 6, 14, 4 are added in that order. Which node is the right child of 3?",
+   "answer": [
+    "6"
+   ],
+   "tier": "exam",
+   "explanation": "6 > 3 so goes right; 4 goes left of 6.",
+   "id": "387d8e3f8a"
+  },
+  {
+   "type": "question",
+   "question": "Items 8, 3, 10, 1, 6, 14, 4 are added in that order. What is the height of the tree (number of levels)?",
+   "answer": [
+    "4"
+   ],
+   "tier": "exam",
+   "explanation": "8, then 3, then 6, then 4: four levels.",
+   "id": "45cce3cc4c"
+  },
+  {
+   "type": "question",
+   "question": "Items 1, 2, 3, 4 are added in that order to a binary search tree. What shape results?",
+   "choices": [
+    "A chain going down to the right, so a search is O(n)",
+    "A balanced tree",
+    "A tree with one left branch",
+    "Four separate trees"
+   ],
+   "answer": "A chain going down to the right, so a search is O(n)",
+   "tier": "stretch",
+   "id": "7a0cf200cb"
+  },
+  {
+   "type": "info",
+   "text": "Pre-order: root, left, right (copies a tree). In-order: left, root, right (a search tree gives sorted order). Post-order: left, right, root (used to delete a tree or to give a postfix expression).",
+   "title": "Tree traversal orders",
+   "image": "images/t/122eb12851aa.gif",
+   "id": "67cebdce90"
+  },
+  {
+   "type": "question",
+   "question": "Items 8, 3, 10, 1, 6, 14, 4 are added to a binary search tree. Give the in-order traversal. Use commas.",
+   "answer": [
+    "1, 3, 4, 6, 8, 10, 14",
+    "1,3,4,6,8,10,14"
+   ],
+   "tier": "exam",
+   "explanation": "In-order on a binary search tree always gives ascending order.",
+   "id": "f22c50f555"
+  },
+  {
+   "type": "question",
+   "question": "Items 8, 3, 10, 1, 6, 14, 4 are added in that order to an empty binary search tree. Give the post-order traversal. Use commas.",
+   "answer": [
+    "1, 4, 6, 3, 14, 10, 8",
+    "1,4,6,3,14,10,8"
+   ],
+   "tier": "exam",
+   "id": "8527bde0d5"
+  },
+  {
+   "type": "question",
+   "question": "Items 8, 3, 10, 1, 6, 14, 4 are added in that order to an empty binary search tree. Give the pre-order traversal. Use commas.",
+   "answer": [
+    "8, 3, 1, 6, 4, 10, 14",
+    "8,3,1,6,4,10,14"
+   ],
+   "tier": "exam",
+   "id": "e610b2052d"
+  },
+  {
+   "type": "question",
+   "question": "An expression tree has root *, left child + (with leaves 3 and 4) and right child 2. What is the post-order traversal (a postfix expression)? Give the symbols with no spaces.",
+   "answer": [
+    "34+2*"
+   ],
+   "tier": "stretch",
+   "explanation": "Left subtree (3 4 +), right subtree (2), then the root *.",
+   "id": "24c35a28b4"
+  },
+  {
+   "type": "question",
+   "question": "Which traversal of a binary search tree outputs the values in ascending order?",
+   "choices": [
+    "In-order",
+    "Pre-order",
+    "Post-order",
+    "Breadth-first"
+   ],
+   "answer": "In-order",
+   "id": "c3831d5d07"
+  },
+  {
+   "type": "info",
+   "text": "Post-order traversal visits the left subtree, then the right subtree, then the node itself. It goes as deep as possible before backtracking, using a stack or recursion.",
+   "title": "Depth-first (post-order) traversal",
+   "image": "images/traversal.gif",
+   "id": "c88560dbf1"
+  },
+  {
+   "type": "question",
+   "question": "A tree has root A with children B (left) and C (right); B has children D (left) and E (right). Give the post-order (depth-first) traversal (no spaces).",
+   "answer": [
+    "DEBCA",
+    "d,e,b,c,a"
+   ],
+   "explanation": "Left subtree (D, E, then B), right subtree (C), then the root A.",
+   "id": "4631d5653d"
+  },
+  {
+   "type": "info",
+   "text": "A recursive post-order traversal: if the node exists, traverse the left subtree, then the right subtree, then output the node. The recursive calls use the stack, and the node is output last.",
+   "title": "Post-order traversal in pseudocode",
+   "image": "images/t/8c923deabd75.gif",
+   "id": "d89999f1cc"
+  },
+  {
+   "type": "question",
+   "question": "In a post-order traversal of a tree, which node is always visited last? (root, leaf)",
+   "answer": [
+    "root"
+   ],
+   "id": "94646c9f24"
+  },
+  {
+   "type": "question",
+   "question": "A tree has root 50, with left child 30 and right child 70. 30 has children 20 and 40. 70 has children 60 and 80. Give the post-order traversal. Use commas.",
+   "answer": [
+    "20, 40, 30, 60, 80, 70, 50",
+    "20,40,30,60,80,70,50"
+   ],
+   "tier": "exam",
+   "id": "1fd0866895"
+  },
+  {
+   "type": "question",
+   "question": "In which line of the postOrder procedure is the node's data printed?",
+   "choices": [
+    "After both recursive calls",
+    "Before the left call",
+    "Between the two calls",
+    "Never"
+   ],
+   "answer": "After both recursive calls",
+   "tier": "exam",
+   "id": "a659a3c75d"
+  },
+  {
+   "type": "question",
+   "question": "A tree has root 50, with left child 30 and right child 70. 30 has children 20 and 40. 70 has children 60 and 80. What is the breadth-first traversal? Use commas.",
+   "answer": [
+    "50, 30, 70, 20, 40, 60, 80",
+    "50,30,70,20,40,60,80"
+   ],
+   "tier": "exam",
+   "id": "266b540685"
+  },
+  {
+   "type": "info",
+   "text": "Breadth-first traversal visits the nodes level by level, left to right, starting at the root. It uses a queue.",
+   "title": "Breadth-first traversal",
+   "image": "images/t/2603fbe86f10.gif",
+   "id": "612670d6ac"
+  },
+  {
+   "type": "question",
+   "question": "Which data structure does a breadth-first traversal use?",
+   "choices": [
+    "Queue",
+    "Stack",
+    "Hash table",
+    "Linked list only"
+   ],
+   "answer": "Queue",
+   "id": "f60636d947"
+  },
+  {
+   "type": "question",
+   "question": "A tree has root A with children B and C; B has children D and E. Give the breadth-first traversal (no spaces).",
+   "answer": [
+    "ABCDE"
+   ],
+   "id": "add851ad3e"
+  },
+  {
+   "type": "info",
+   "text": "On a graph, mark nodes visited so none is repeated. Depth-first goes as deep as possible then backtracks, using a stack. Breadth-first visits all neighbours before going deeper, using a queue.",
+   "title": "Graph traversal: DFS and BFS",
+   "image": "images/t/585c721063fd.gif",
+   "id": "b79b418ad4"
+  },
+  {
+   "type": "question",
+   "question": "Graph edges: A-B, A-C, B-D, B-E, C-F, E-F. Neighbours are taken in alphabetical order. Give the breadth-first order from A (no spaces).",
+   "answer": [
+    "ABCDEF"
+   ],
+   "explanation": "A; then its neighbours B, C; then B's new neighbours D, E; then C's new neighbour F.",
+   "id": "877d54e529"
+  },
+  {
+   "type": "question",
+   "question": "Graph edges: A-B, A-C, B-D, B-E, C-F, E-F. Neighbours are taken in alphabetical order. Give the depth-first order from A (no spaces), always following the alphabetically first unvisited neighbour.",
+   "answer": [
+    "ABDEFC"
+   ],
+   "tier": "exam",
+   "explanation": "A → B → D (dead end, backtrack) → E → F → C.",
+   "id": "862bbaed00"
+  },
+  {
+   "type": "question",
+   "question": "Why must a graph traversal record which nodes are visited?",
+   "choices": [
+    "The graph may contain cycles, so nodes would be revisited forever",
+    "To sort the nodes",
+    "To find the shortest weighted path",
+    "Because graphs have no root"
+   ],
+   "answer": "The graph may contain cycles, so nodes would be revisited forever",
+   "tier": "exam",
+   "id": "d15cb7eda6"
+  },
+  {
+   "type": "question",
+   "question": "Breadth-first search finds the path with the fewest edges between two nodes in an unweighted graph because…",
+   "choices": [
+    "It visits nodes in order of their number of edges from the start",
+    "It uses a stack",
+    "It always goes deep first",
+    "It visits nodes in alphabetical order"
+   ],
+   "answer": "It visits nodes in order of their number of edges from the start",
+   "tier": "stretch",
+   "id": "8ad3582e50"
+  },
+  {
+   "type": "info",
+   "text": "Dijkstra's algorithm finds the shortest path from a start node to every other node in a weighted graph with no negative weights. Start at distance 0; every other node is infinity.",
+   "title": "Dijkstra's algorithm",
+   "image": "images/dijkstra.gif",
+   "id": "2ab6675799"
+  },
+  {
+   "type": "info",
+   "text": "Pick the unvisited node with the smallest distance and mark it visited. For each neighbour, if current distance + edge weight beats its recorded distance, update it and note the previous node.",
+   "title": "Dijkstra's: each step",
+   "image": "images/t/4777cfe73404.gif",
+   "id": "5920011c65"
+  },
+  {
+   "type": "question",
+   "question": "Which node does Dijkstra's algorithm visit next?",
+   "choices": [
+    "The unvisited node with the smallest current distance",
+    "The node with the most edges",
+    "The node nearest to the destination by straight line",
+    "The node added most recently"
+   ],
+   "answer": "The unvisited node with the smallest current distance",
+   "id": "a4bf5adfbd"
+  },
+  {
+   "type": "written",
+   "question": "Explain how Dijkstra's algorithm updates the distance to a neighbouring node.",
+   "points": [
+    {
+     "text": "Add the edge weight to the current node's distance",
+     "keywords": [
+      "add*",
+      "sum",
+      "plus",
+      "weight"
+     ]
+    },
+    {
+     "text": "If this is less than the neighbour's recorded distance, replace it (and record the previous node)",
+     "keywords": [
+      "less",
+      "smaller",
+      "shorter",
+      "lower",
+      "replac*",
+      "updat*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "For each neighbour, add the weight of the connecting edge to the current node's shortest distance. If the total is smaller than the neighbour's recorded distance, update its distance and record the current node as its previous node.",
+   "id": "da69ec91d2"
+  },
+  {
+   "type": "info",
+   "text": "Dijkstra's keeps for each node a shortest distance (infinity at first), the previous node, and whether it is visited. Unreachable nodes keep infinity. The finished table gives the shortest route to every node.",
+   "title": "Dijkstra's: the working table",
+   "image": "images/t/3b6d5e6694ba.gif",
+   "id": "4b92497a7f"
+  },
+  {
+   "type": "question",
+   "question": "What initial distance does Dijkstra's algorithm give to every node except the start?",
+   "choices": [
+    "Infinity",
+    "0",
+    "1",
+    "The edge weight to the start"
+   ],
+   "answer": "Infinity",
+   "id": "95e72d9db7"
+  },
+  {
+   "type": "question",
+   "question": "What does Dijkstra's algorithm record for each node so that the route can be rebuilt?",
+   "answer": [
+    "previous node",
+    "the previous node",
+    "previous"
+   ],
+   "id": "eefe1b1fc4"
+  },
+  {
+   "type": "info",
+   "text": "Graph edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. From A, visit order is A (0), C (2), B (3, via C), D (8, via B), E (10, via D).",
+   "title": "Dijkstra's: tracing a graph",
+   "image": "images/t/e0f29595ca64.gif",
+   "id": "018e656ba3"
+  },
+  {
+   "type": "question",
+   "question": "Edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. Dijkstra from A. After A is visited, what are the distances of B and C? Give B then C with a comma.",
+   "answer": [
+    "4, 2",
+    "4,2"
+   ],
+   "id": "ea9f89cfda"
+  },
+  {
+   "type": "question",
+   "question": "Graph edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. Dijkstra from A. After C is visited, what is B's distance?",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "explanation": "Via C: 2 + 1 = 3, which is less than 4.",
+   "id": "84f43d83aa"
+  },
+  {
+   "type": "question",
+   "question": "Graph edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. Dijkstra from A. After B is visited, what is D's distance?",
+   "answer": [
+    "8"
+   ],
+   "tier": "exam",
+   "explanation": "Via B: 3 + 5 = 8, better than 2 + 8 = 10 via C.",
+   "id": "8835baace2"
+  },
+  {
+   "type": "question",
+   "question": "Graph edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. What is the length of the shortest path from A to E?",
+   "answer": [
+    "10"
+   ],
+   "tier": "exam",
+   "explanation": "A-C-B-D-E: 2 + 1 + 5 + 2 = 10 (the direct route via C to E costs 12).",
+   "id": "90ee2ea26f"
+  },
+  {
+   "type": "question",
+   "question": "Graph edges: A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2. Give the shortest path from A to E as letters, with no spaces.",
+   "answer": [
+    "ACBDE"
+   ],
+   "tier": "exam",
+   "id": "06a34177f7"
+  },
+  {
+   "type": "question",
+   "question": "Dijkstra's algorithm gives the wrong answer on a graph with a negative edge weight because…",
+   "choices": [
+    "A visited node is assumed final, but a later negative edge could shorten it",
+    "It cannot store negative numbers",
+    "It only works on trees",
+    "It always stops after one node"
+   ],
+   "answer": "A visited node is assumed final, but a later negative edge could shorten it",
+   "tier": "stretch",
+   "id": "53bd7f653c"
+  },
+  {
+   "type": "question",
+   "question": "Which data structure lets Dijkstra's algorithm find the unvisited node with the smallest distance efficiently?",
+   "choices": [
+    "A priority queue",
+    "A stack",
+    "A linked list",
+    "A binary search"
+   ],
+   "answer": "A priority queue",
+   "tier": "stretch",
+   "id": "b5b7021fc7"
+  },
+  {
+   "type": "info",
+   "text": "Dijkstra's is used in satnavs and network routing. With an array it takes O(V²) for V nodes; a priority queue gives O((V + E) log V). Weights must not be negative.",
+   "title": "Dijkstra's: uses and complexity",
+   "image": "images/t/a8f35aa826a0.gif",
+   "id": "08a033b79d"
+  },
+  {
+   "type": "question",
+   "question": "Which application uses a shortest-path algorithm such as Dijkstra's?",
+   "choices": [
+    "Finding the fastest route for a car with a satnav",
+    "Sorting a list of names",
+    "Checking a password",
+    "Compressing a file"
+   ],
+   "answer": "Finding the fastest route for a car with a satnav",
+   "id": "a0844220a0"
+  },
+  {
+   "type": "info",
+   "text": "When every node is visited, follow the recorded previous nodes back from the destination to read off the shortest path.",
+   "title": "Dijkstra's: the path",
+   "image": "images/t/835813528360.gif",
+   "id": "e184d8e7ee"
+  },
+  {
+   "type": "info",
+   "text": "A* finds the shortest path from a start node to one goal. Each node has f = g + h: g is the distance from the start, h a heuristic estimate to the goal. Lowest f goes first.",
+   "title": "The A* algorithm",
+   "image": "images/t/df9e39de6d9b.gif",
+   "id": "15dc84a939"
+  },
+  {
+   "type": "question",
+   "question": "In A*, f = g + h. What does h represent?",
+   "choices": [
+    "A heuristic estimate of the distance from the node to the goal",
+    "The actual distance travelled from the start",
+    "The number of edges from the node",
+    "The highest edge weight"
+   ],
+   "answer": "A heuristic estimate of the distance from the node to the goal",
+   "id": "e58dcd2771"
+  },
+  {
+   "type": "info",
+   "text": "Because the heuristic steers it towards the goal, A* usually explores fewer nodes than Dijkstra's. The heuristic must never overestimate (admissible) to guarantee the shortest path.",
+   "title": "A* vs Dijkstra",
+   "image": "images/t/541fd78a834f.gif",
+   "id": "450517457a"
+  },
+  {
+   "type": "written",
+   "question": "Explain why A* is often faster than Dijkstra's algorithm for finding a route to one destination.",
+   "points": [
+    {
+     "text": "It uses a heuristic (estimate of the remaining distance to the goal)",
+     "keywords": [
+      "heuristic*",
+      "estimat*",
+      "straight line",
+      "remaining"
+     ]
+    },
+    {
+     "text": "So it explores the most promising nodes first / heads towards the goal / visits fewer nodes",
+     "keywords": [
+      "fewer",
+      "less nodes",
+      "towards",
+      "direct*",
+      "promising",
+      "not explore*",
+      "doesn't explore",
+      "does not explore",
+      "goal"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "A* adds a heuristic estimate of the remaining distance to the goal, so it explores the most promising nodes first, heading towards the goal and visiting fewer nodes than Dijkstra's, which spreads out in all directions.",
+   "id": "74016903fc"
+  },
+  {
+   "type": "info",
+   "text": "Pick the open node with the lowest f = g + h. Neighbours are updated like Dijkstra's. Stop when the goal is chosen. With h = 0 for every node, A* behaves like Dijkstra's.",
+   "title": "A*: tracing f = g + h",
+   "image": "images/t/1e4d7eaa0b5b.gif",
+   "id": "b36adf961e"
+  },
+  {
+   "type": "question",
+   "question": "A* on the graph with edges A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2 and h values A 7, B 6, C 5, D 2, E 0. What is f for A at the start (g = 0)?",
+   "answer": [
+    "7"
+   ],
+   "id": "e6b58e1140"
+  },
+  {
+   "type": "question",
+   "question": "A* on the graph with edges A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2 and h values A 7, B 6, C 5, D 2, E 0. C is reached from A: g = 2. What is f(C)?",
+   "answer": [
+    "7"
+   ],
+   "tier": "exam",
+   "explanation": "f = g + h = 2 + 5 = 7.",
+   "id": "73c8eb05c6"
+  },
+  {
+   "type": "question",
+   "question": "A* on the graph with edges A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2 and h values A 7, B 6, C 5, D 2, E 0. B is reached from C: g = 3. What is f(B)?",
+   "answer": [
+    "9"
+   ],
+   "tier": "exam",
+   "explanation": "g = 2 + 1 = 3 and h = 6, so f = 9.",
+   "id": "658fd60b49"
+  },
+  {
+   "type": "question",
+   "question": "A* on the graph with edges A-B 4, A-C 2, B-C 1, B-D 5, C-D 8, C-E 10, D-E 2 and h values A 7, B 6, C 5, D 2, E 0. What is the shortest distance from A to E found by A*?",
+   "answer": [
+    "10"
+   ],
+   "tier": "exam",
+   "id": "75e1f4a3ab"
+  },
+  {
+   "type": "question",
+   "question": "A* is given the heuristic h = 0 for every node. Which algorithm does it behave like?",
+   "choices": [
+    "Dijkstra's algorithm",
+    "Breadth-first search",
+    "Binary search",
+    "Bubble sort"
+   ],
+   "answer": "Dijkstra's algorithm",
+   "tier": "stretch",
+   "id": "3b1a93c3fa"
+  },
+  {
+   "type": "question",
+   "question": "A heuristic that overestimates the true distance to the goal can cause A* to…",
+   "choices": [
+    "miss the shortest path",
+    "run slower than Dijkstra's but still find the shortest path",
+    "find the shortest path in every case",
+    "never stop"
+   ],
+   "answer": "miss the shortest path",
+   "tier": "stretch",
+   "id": "7858870d74"
+  },
+  {
+   "type": "question",
+   "question": "Straight-line distance is a good heuristic for a road map because it never overestimates. Why?",
+   "choices": [
+    "No road route can be shorter than the straight line",
+    "Roads are always straight",
+    "It is the same as g",
+    "It is calculated by Dijkstra's algorithm"
+   ],
+   "answer": "No road route can be shorter than the straight line",
+   "tier": "stretch",
+   "id": "5fd78b1189"
+  },
+  {
+   "type": "info",
+   "text": "A* keeps an open list of nodes found but not yet explored, and a closed list of those already explored. It always takes the lowest-f open node. A cheaper route to a node updates its g and f.",
+   "title": "Open and closed lists in A*",
+   "image": "images/t/6429466d605a.gif",
+   "id": "ba6d1d3b34"
+  },
+  {
+   "type": "question",
+   "question": "In A*, where is a node stored when it has been discovered but not yet explored?",
+   "choices": [
+    "The open list",
+    "The closed list",
+    "The stack frame",
+    "The free list"
+   ],
+   "answer": "The open list",
+   "id": "3406582631"
+  },
+  {
+   "type": "question",
+   "question": "Which node does A* explore next?",
+   "choices": [
+    "The node on the open list with the lowest f value",
+    "The node with the lowest h only",
+    "The node with the lowest g only",
+    "The most recently added node"
+   ],
+   "answer": "The node on the open list with the lowest f value",
+   "id": "f09a34eedb"
+  },
+  {
+   "type": "info",
+   "text": "Choose by the data and resources. Unsorted data: linear search. Sorted array: binary search. Shortest paths to all nodes: Dijkstra's. One goal and a good heuristic: A*.",
+   "title": "Comparing algorithms for a task",
+   "image": "images/t/0cbd66bc99f6.gif",
+   "id": "050324f5b4"
+  },
+  {
+   "type": "question",
+   "question": "A satnav needs a route from one town to a single destination, with straight-line distances known. Which algorithm is most efficient?",
+   "choices": [
+    "A*",
+    "Dijkstra's algorithm",
+    "Breadth-first search",
+    "Linear search"
+   ],
+   "answer": "A*",
+   "tier": "exam",
+   "id": "067e1c5b33"
+  },
+  {
+   "type": "question",
+   "question": "A delivery firm needs the shortest distance from the depot to every other town. Which algorithm?",
+   "choices": [
+    "Dijkstra's algorithm",
+    "A*",
+    "Binary search",
+    "Bubble sort"
+   ],
+   "answer": "Dijkstra's algorithm",
+   "tier": "exam",
+   "id": "ca8b624f17"
+  },
+  {
+   "type": "written",
+   "question": "Compare binary search and linear search for finding a name in a list.",
+   "points": [
+    {
+     "text": "Binary search needs the data to be sorted; linear search does not",
+     "keywords": [
+      "sorted",
+      "unsorted",
+      "order*"
+     ]
+    },
+    {
+     "text": "Binary search is O(log n) so much quicker for large lists",
+     "keywords": [
+      "log n",
+      "quicker",
+      "faster",
+      "fewer comparisons",
+      "halv*"
+     ]
+    },
+    {
+     "text": "Linear search is O(n): it may check every item",
+     "keywords": [
+      "O(n)",
+      "every item",
+      "each item",
+      "all items",
+      "slower"
+     ]
+    },
+    {
+     "text": "Linear search is simpler / suits small or unsorted lists",
+     "keywords": [
+      "simpl*",
+      "small",
+      "easy",
+      "easier"
+     ]
+    }
+   ],
+   "tier": "exam",
+   "marks": 4,
+   "model_answer": "Binary search needs the list to be sorted but is O(log n), halving the search area each time. Linear search works on unsorted data and is simpler, but is O(n) and may check every item, so it is slower for large lists.",
+   "id": "4bccca6a15"
+  }
+ ]
+}

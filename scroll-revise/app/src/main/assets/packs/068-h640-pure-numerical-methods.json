@@ -1,0 +1,959 @@
+{
+ "id": "h640-pure-numerical-methods",
+ "subject": "Maths B MEI (H640)",
+ "name": "Pure: Numerical methods",
+ "description": "Change of sign, failure cases, fixed-point iteration, cobweb and staircase diagrams, Newton-Raphson, convergence, trapezium rule, rectangles (Me1–e6, Mc34–c35)",
+ "cards": [
+  {
+   "type": "info",
+   "text": "If f(x) is continuous on [a, b] and f(a) and f(b) have opposite signs, there's a root between a and b.",
+   "title": "Change of sign",
+   "image": "images/t/8edd2c913890.gif",
+   "id": "49aeb7a077"
+  },
+  {
+   "type": "question",
+   "question": "f(x) = x³ − 2x − 5. Evaluate f(2).",
+   "answer": [
+    "-1"
+   ],
+   "id": "bd7b0c148c"
+  },
+  {
+   "type": "question",
+   "question": "f(x) = x³ − 2x − 5. Evaluate f(3).",
+   "answer": [
+    "16"
+   ],
+   "id": "6164845c91"
+  },
+  {
+   "type": "question",
+   "question": "f(x) = x³ − x − 4. Evaluate f(2).",
+   "answer": [
+    "2"
+   ],
+   "explanation": "f(1) = −4 and f(2) = 2, a change of sign, so a root lies between 1 and 2.",
+   "id": "96ed91650e"
+  },
+  {
+   "type": "question",
+   "question": "f(x) is continuous with f(1.2) = −0.3 and f(1.3) = 0.4. What can you conclude?",
+   "choices": [
+    "There is at least one root between 1.2 and 1.3",
+    "The root is exactly 1.25",
+    "There are no roots",
+    "There is exactly one root between 1.2 and 1.3"
+   ],
+   "answer": "There is at least one root between 1.2 and 1.3",
+   "tier": "exam",
+   "explanation": "A sign change shows at least one root (an odd number of roots). It cannot show there is exactly one.",
+   "id": "a2c88f4a24"
+  },
+  {
+   "type": "info",
+   "text": "To show a root is α to n decimal places, show f changes sign across α ± half a unit in the last place. For 2 d.p., test α − 0.005 and α + 0.005.",
+   "title": "Locating a root to a given accuracy",
+   "image": "images/t/1878b3d77bdd.gif",
+   "id": "c3d861d4d9"
+  },
+  {
+   "type": "question",
+   "question": "f(x) = x³ − x − 4. Find f(1.795) (3 s.f.).",
+   "answer": [
+    "-0.0115"
+   ],
+   "tolerance": "1%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "1.795³ = 5.7835, so f = 5.7835 − 1.795 − 4 ≈ −0.0115 (negative). f(1.805) ≈ +0.0757, so the root lies in (1.795, 1.805), i.e. 1.80 to 2 d.p.",
+   "id": "ba4dcbd879"
+  },
+  {
+   "type": "question",
+   "question": "To show that a root is 2.35 to 2 d.p., you should show that f changes sign between…",
+   "choices": [
+    "2.345 and 2.355",
+    "2.30 and 2.40",
+    "2.34 and 2.36",
+    "2.35 and 2.36"
+   ],
+   "answer": "2.345 and 2.355",
+   "tier": "exam",
+   "id": "fa93623d6f"
+  },
+  {
+   "type": "info",
+   "text": "Take the midpoint of an interval [a, b] with a sign change. Evaluate f there; the root lies in the half where the sign changes. Repeat. Each step halves the interval.",
+   "title": "Interval bisection",
+   "image": "images/t/8eba7067c227.gif",
+   "id": "94b8888427"
+  },
+  {
+   "type": "question",
+   "question": "f(x) = x³ − x − 4. Evaluate f(1.5).",
+   "answer": [
+    "-2.125"
+   ],
+   "explanation": "3.375 − 1.5 − 4 = −2.125, negative like f(1) = −4, so the root lies in [1.5, 2].",
+   "id": "274bf12183"
+  },
+  {
+   "type": "question",
+   "question": "Starting with an interval of length 1, how long is the interval after 4 bisections?",
+   "choices": [
+    "1/16",
+    "1/8",
+    "1/4",
+    "1/2"
+   ],
+   "answer": "1/16",
+   "tier": "exam",
+   "id": "bc1bb89ce5"
+  },
+  {
+   "type": "info",
+   "text": "A sign change can mislead at a discontinuity: 1/x changes sign at 0 with no root. And two close roots, or a repeated root, give no sign change at all.",
+   "title": "When change of sign fails",
+   "image": "images/t/86f2ae2025ca.gif",
+   "id": "013764e872"
+  },
+  {
+   "type": "question",
+   "question": "Why might a change of sign NOT show a root of f(x) = 1/(x − 2) between 1 and 3?",
+   "choices": [
+    "There is a vertical asymptote at x = 2, not a root",
+    "1 and 3 are too far apart",
+    "The function is a polynomial",
+    "There are two roots"
+   ],
+   "answer": "There is a vertical asymptote at x = 2, not a root",
+   "id": "c6c26434d8"
+  },
+  {
+   "type": "question",
+   "question": "f(x) = (x − 1)(x − 2)(x − 3). f(0) < 0 and f(2.5) < 0, yet f has roots between. This shows…",
+   "choices": [
+    "two roots in an interval give no sign change",
+    "a sign change is needed for roots",
+    "the function is discontinuous",
+    "the roots are not real"
+   ],
+   "answer": "two roots in an interval give no sign change",
+   "tier": "exam",
+   "explanation": "f(2.5) = 1.5 × 0.5 × (−0.5) < 0 and f(0) = −6 < 0, but x = 1 and x = 2 are both roots.",
+   "id": "c2462b596a"
+  },
+  {
+   "type": "question",
+   "question": "f(x) = tan x has f(π/4) = 1 and f(3π/4) = −1. A sign change shows a root between them, but…",
+   "choices": [
+    "tan x has an asymptote at π/2, not a root",
+    "tan x is a polynomial",
+    "there are two roots",
+    "tan x is always positive"
+   ],
+   "answer": "tan x has an asymptote at π/2, not a root",
+   "tier": "exam",
+   "id": "1b117b42a7"
+  },
+  {
+   "type": "question",
+   "question": "Why does a change of sign method fail to find the root of f(x) = (x − 3)²?",
+   "choices": [
+    "f touches the x-axis, so f is ≥ 0 either side of the root",
+    "f is discontinuous",
+    "the root is not real",
+    "f has an asymptote"
+   ],
+   "answer": "f touches the x-axis, so f is ≥ 0 either side of the root",
+   "tier": "exam",
+   "id": "0862ae78bd"
+  },
+  {
+   "type": "question",
+   "question": "f(x) = x² − 4x + 4 (a repeated root). Evaluate f(1.9) × f(2.1).",
+   "answer": [
+    "0.0001"
+   ],
+   "tier": "stretch",
+   "explanation": "f(1.9) = 0.01 and f(2.1) = 0.01. The product is positive, so there is no sign change even though x = 2 is a root.",
+   "tolerance": "1%",
+   "id": "821722551d"
+  },
+  {
+   "type": "info",
+   "text": "Rearrange f(x) = 0 into x = g(x) and iterate xₙ₊₁ = g(xₙ). A staircase diagram shows steady convergence; a cobweb diagram shows it oscillating in.",
+   "title": "Fixed-point iteration",
+   "image": "images/cobweb.gif",
+   "id": "9851a0fbf2"
+  },
+  {
+   "type": "question",
+   "question": "Use xₙ₊₁ = √(2xₙ + 3) with x₀ = 2 to find x₁ (3 s.f.).",
+   "answer": [
+    "2.65"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "id": "393ccd63d3"
+  },
+  {
+   "type": "question",
+   "question": "Rearrange x³ − x − 4 = 0 as x = ∛(x + 4) and use xₙ₊₁ = ∛(xₙ + 4) with x₀ = 2. Find x₂ (3 s.f.).",
+   "answer": [
+    "1.80"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "explanation": "x₁ = ∛6 = 1.8171, x₂ = ∛5.8171 = 1.7985 ≈ 1.80.",
+   "id": "14a63a5a39"
+  },
+  {
+   "type": "question",
+   "question": "A fixed point x = g(x) of an iteration is found where…",
+   "choices": [
+    "the curve y = g(x) meets the line y = x",
+    "g(x) = 0",
+    "g′(x) = 1 everywhere",
+    "the curve crosses the y-axis"
+   ],
+   "answer": "the curve y = g(x) meets the line y = x",
+   "id": "231cf37495"
+  },
+  {
+   "type": "question",
+   "question": "Which rearrangement of x³ − x − 4 = 0 is valid?",
+   "choices": [
+    "x = x³ − 4",
+    "x = ∛x + 4",
+    "x = (x + 4)³",
+    "x = x³ + 4"
+   ],
+   "answer": "x = x³ − 4",
+   "tier": "exam",
+   "explanation": "x³ − x − 4 = 0 gives x = x³ − 4 (move −x across). Also x = ∛(x + 4).",
+   "id": "721088e61d"
+  },
+  {
+   "type": "question",
+   "question": "Using ANS on a calculator: type 2 =, then ∛(ANS + 4) =, pressing = repeatedly. After 5 presses (x₅ from x₀ = 2) what is x₅ to 4 d.p.?",
+   "answer": [
+    "1.7963"
+   ],
+   "tolerance": "0.01%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "The iterates are 1.8171, 1.7985, 1.7965, 1.7963, 1.7963.",
+   "id": "a203fa4ae1"
+  },
+  {
+   "type": "info",
+   "text": "Draw y = g(x) and y = x, then go vertically to the curve and horizontally to the line. If g′ > 0 near the root it is a staircase; if g′ < 0, a cobweb. |g′| < 1 converges.",
+   "title": "Staircase and cobweb diagrams",
+   "image": "images/t/6c825a970038.gif",
+   "id": "e906ee0d0f"
+  },
+  {
+   "type": "question",
+   "question": "Near the root, g′(x) = −0.6. The iteration…",
+   "choices": [
+    "converges, with the iterates alternating either side of the root",
+    "converges from one side only",
+    "diverges as a cobweb",
+    "diverges as a staircase"
+   ],
+   "answer": "converges, with the iterates alternating either side of the root",
+   "id": "93ee6ca88b"
+  },
+  {
+   "type": "question",
+   "question": "Near the root, g′(x) = 1.4. The iteration…",
+   "choices": [
+    "diverges as a staircase, moving away on one side",
+    "converges as a cobweb",
+    "converges as a staircase",
+    "diverges as a cobweb"
+   ],
+   "answer": "diverges as a staircase, moving away on one side",
+   "tier": "exam",
+   "id": "e7915806bf"
+  },
+  {
+   "type": "question",
+   "question": "A cobweb diagram is produced when…",
+   "choices": [
+    "g′ is negative near the root, so the iterates alternate sides",
+    "g′ is positive near the root",
+    "g(x) is a straight line with gradient 1",
+    "g′ = 0"
+   ],
+   "answer": "g′ is negative near the root, so the iterates alternate sides",
+   "tier": "exam",
+   "id": "d5e4a9f325"
+  },
+  {
+   "type": "question",
+   "question": "Use xₙ₊₁ = cos xₙ with x₀ = 1 (radians). Find x₂ (3 s.f.).",
+   "answer": [
+    "0.858"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "x₁ = cos 1 = 0.5403, x₂ = cos 0.5403 = 0.8576. Since g′ = −sin x < 0 here, the iterates alternate: a cobweb.",
+   "id": "eebdea816a"
+  },
+  {
+   "type": "info",
+   "text": "Iteration converges if the gradient of g near the root is between −1 and 1. Otherwise it may diverge, and a different rearrangement is needed.",
+   "title": "When iteration converges",
+   "image": "images/t/ffffa615a322.gif",
+   "id": "3bb46c765f"
+  },
+  {
+   "type": "question",
+   "question": "A fixed-point iteration xₙ₊₁ = g(xₙ) converges to a root if near the root…",
+   "choices": [
+    "|g′(x)| < 1",
+    "g′(x) > 1",
+    "g(x) = 0",
+    "g′(x) = 0 exactly"
+   ],
+   "answer": "|g′(x)| < 1",
+   "id": "57282fff57"
+  },
+  {
+   "type": "question",
+   "question": "For g(x) = ∛(x + 4), the root is α ≈ 1.796 and g′(x) = (x + 4)^(−2/3)/3. Find g′(α) (2 s.f.).",
+   "answer": [
+    "0.10"
+   ],
+   "tolerance": "5%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "g′(1.796) = 1/(3 × 5.796^(2/3)) = 1/(3 × 3.226) ≈ 0.103, which is less than 1, so it converges (quickly).",
+   "id": "bb636fba96"
+  },
+  {
+   "type": "question",
+   "question": "For g(x) = x³ − 4 near the root α ≈ 1.796, find g′(α) = 3x² (3 s.f.).",
+   "answer": [
+    "9.68"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "3 × 1.796² = 9.68, much greater than 1: the iteration x = x³ − 4 diverges.",
+   "id": "d2269ed264"
+  },
+  {
+   "type": "question",
+   "question": "Starting at x₀ = 2, xₙ₊₁ = xₙ³ − 4 gives x₁ = 4, x₂ = 60, … This is because…",
+   "choices": [
+    "|g′| > 1 near the root, so the iteration diverges",
+    "the root does not exist",
+    "x₀ was too small",
+    "g is not continuous"
+   ],
+   "answer": "|g′| > 1 near the root, so the iteration diverges",
+   "tier": "exam",
+   "id": "27af76f8c4"
+  },
+  {
+   "type": "info",
+   "text": "For fixed-point iteration, the error is multiplied by about g′(α) each step, so convergence is linear: the smaller |g′(α)|, the faster. Newton–Raphson is faster (typically doubling the number of correct digits each step).",
+   "title": "Speed of convergence",
+   "image": "images/t/d1e4457a3783.gif",
+   "id": "153e7a80bc"
+  },
+  {
+   "type": "question",
+   "question": "Fixed-point iteration A has g′(α) = 0.1 and B has g′(α) = 0.8. Near the root…",
+   "choices": [
+    "A converges faster",
+    "B converges faster",
+    "both converge at the same rate",
+    "A diverges"
+   ],
+   "answer": "A converges faster",
+   "tier": "exam",
+   "id": "7ed36942b9"
+  },
+  {
+   "type": "question",
+   "question": "An iteration has g′(α) = −0.5 and error 0.04. After one step the error is about…",
+   "choices": [
+    "0.02, on the opposite side of the root",
+    "0.02, on the same side",
+    "0.08",
+    "0.2"
+   ],
+   "answer": "0.02, on the opposite side of the root",
+   "tier": "stretch",
+   "id": "c2c35e02b4"
+  },
+  {
+   "type": "info",
+   "text": "If xₙ₊₁ = g(xₙ) converges to L, then L = g(L), since both xₙ₊₁ and xₙ tend to L. Solve this equation to find the limit of the sequence.",
+   "title": "Limit of an iteration",
+   "image": "images/t/d3a241ebb226.gif",
+   "id": "fe589834ff"
+  },
+  {
+   "type": "question",
+   "question": "xₙ₊₁ = ½xₙ + 3 converges. Find its limit.",
+   "answer": [
+    "6"
+   ],
+   "explanation": "L = ½L + 3 gives L = 6.",
+   "id": "b29392fa15"
+  },
+  {
+   "type": "question",
+   "question": "xₙ₊₁ = √(3xₙ + 4), x₀ = 1, converges. Find its limit.",
+   "answer": [
+    "4"
+   ],
+   "tier": "exam",
+   "explanation": "L² = 3L + 4, so (L − 4)(L + 1) = 0. L = −1 is impossible since all terms are positive, so L = 4.",
+   "id": "ce4703ba0d"
+  },
+  {
+   "type": "info",
+   "text": "xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ). Each step follows the tangent at xₙ down to where it crosses the x-axis. It usually converges very fast.",
+   "title": "The Newton–Raphson method",
+   "image": "images/newton_raphson.gif",
+   "id": "00cad932b3"
+  },
+  {
+   "type": "question",
+   "question": "Use Newton–Raphson on f(x) = x² − 5 with x₀ = 2 to find x₁.",
+   "answer": [
+    "2.25"
+   ],
+   "calculator": true,
+   "id": "90bfd3adde"
+  },
+  {
+   "type": "question",
+   "question": "Use Newton–Raphson on f(x) = x³ − x − 4 with x₀ = 2. Find x₁ (3 s.f.).",
+   "answer": [
+    "1.82"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "explanation": "f(2) = 2, f′(2) = 3(4) − 1 = 11. x₁ = 2 − 2/11 = 1.818.",
+   "id": "6a6220e51d"
+  },
+  {
+   "type": "question",
+   "question": "Use Newton–Raphson on f(x) = x³ − x − 4 with x₀ = 2. Find x₂ (4 s.f.).",
+   "answer": [
+    "1.797"
+   ],
+   "tolerance": "0.1%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "x₁ = 1.81818, f ≈ 0.192, f′ ≈ 8.917, x₂ = 1.81818 − 0.0216 = 1.7966.",
+   "id": "e687b4f2b0"
+  },
+  {
+   "type": "question",
+   "question": "The Newton–Raphson formula for f(x) = x² − 7 is…",
+   "choices": [
+    "xₙ₊₁ = xₙ − (xₙ² − 7)/(2xₙ)",
+    "xₙ₊₁ = xₙ − (2xₙ)/(xₙ² − 7)",
+    "xₙ₊₁ = xₙ + (xₙ² − 7)/(2xₙ)",
+    "xₙ₊₁ = (xₙ² − 7)/(2xₙ)"
+   ],
+   "answer": "xₙ₊₁ = xₙ − (xₙ² − 7)/(2xₙ)",
+   "tier": "exam",
+   "id": "a8060fb648"
+  },
+  {
+   "type": "info",
+   "text": "The tangent at (xₙ, f(xₙ)) is y − f(xₙ) = f′(xₙ)(x − xₙ). It meets the x-axis (y = 0) at x = xₙ − f(xₙ)/f′(xₙ), which is the next approximation xₙ₊₁.",
+   "title": "Newton–Raphson from the tangent",
+   "image": "images/t/601c3b1e258f.gif",
+   "id": "88b5986bcd"
+  },
+  {
+   "type": "question",
+   "question": "Newton–Raphson for f(x) = x² − 10 with x₀ = 3 gives x₁ = (x₀ + 10/x₀)/2. Find x₁ (3 s.f.).",
+   "answer": [
+    "3.17"
+   ],
+   "tolerance": "0.5%",
+   "tier": "exam",
+   "explanation": "x₁ = 3 − (9 − 10)/6 = 3 + 1/6 = 3.167.",
+   "id": "7969886190"
+  },
+  {
+   "type": "question",
+   "question": "The Newton–Raphson iteration for f(x) = x² − N simplifies to…",
+   "choices": [
+    "xₙ₊₁ = ½(xₙ + N/xₙ)",
+    "xₙ₊₁ = ½(xₙ − N/xₙ)",
+    "xₙ₊₁ = xₙ − 2xₙ/(xₙ² − N)",
+    "xₙ₊₁ = N/xₙ"
+   ],
+   "answer": "xₙ₊₁ = ½(xₙ + N/xₙ)",
+   "tier": "stretch",
+   "explanation": "xₙ − (xₙ² − N)/(2xₙ) = (2xₙ² − xₙ² + N)/(2xₙ) = ½(xₙ + N/xₙ). It is the method for square roots.",
+   "id": "a2d984ebb0"
+  },
+  {
+   "type": "question",
+   "question": "Use Newton–Raphson on f(x) = eˣ − 3 with x₀ = 1. Find x₁ (4 s.f.).",
+   "answer": [
+    "1.104"
+   ],
+   "tolerance": "0.1%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "x₁ = 1 − (e − 3)/e = 1 + 0.2817/2.718 = 1.1036.",
+   "id": "f9dc27746a"
+  },
+  {
+   "type": "question",
+   "question": "Use Newton–Raphson on f(x) = cos x − x with x₀ = 1 (radians). Find x₁ (3 s.f.).",
+   "answer": [
+    "0.750"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "f(1) = −0.4597, f′(1) = −sin 1 − 1 = −1.8415. x₁ = 1 − (−0.4597)/(−1.8415) = 1 − 0.2496 = 0.7504.",
+   "id": "942a1a49ab"
+  },
+  {
+   "type": "question",
+   "question": "Newton–Raphson converges quadratically near a simple root. If the error is 0.01, the next error is roughly…",
+   "choices": [
+    "of order 10⁻⁴",
+    "0.005",
+    "0.001",
+    "0.01"
+   ],
+   "answer": "of order 10⁻⁴",
+   "tier": "stretch",
+   "explanation": "The error is roughly squared each step: 0.01² = 10⁻⁴ (times a constant depending on f).",
+   "id": "aa3a5307e0"
+  },
+  {
+   "type": "info",
+   "text": "It can fail if f′(xₙ) is zero or nearly zero, so the tangent is almost flat, or if the starting value is far from the root.",
+   "title": "When Newton–Raphson fails",
+   "image": "images/t/43901a77ca3f.gif",
+   "id": "2f7893ffe6"
+  },
+  {
+   "type": "written",
+   "question": "Explain why the Newton–Raphson method fails if x₀ is at a stationary point.",
+   "points": [
+    {
+     "text": "At a stationary point f′(x₀) = 0",
+     "keywords": [
+      "f′",
+      "f'",
+      "derivative",
+      "gradient",
+      "zero"
+     ]
+    },
+    {
+     "text": "So the formula divides by zero / the tangent is horizontal and never meets the x-axis",
+     "keywords": [
+      "divide by zero",
+      "division by zero",
+      "horizontal",
+      "parallel",
+      "never meet*",
+      "undefined"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "At a stationary point f′(x₀) = 0, so the formula would divide by zero — the tangent is horizontal and never crosses the x-axis.",
+   "id": "526f971512"
+  },
+  {
+   "type": "question",
+   "question": "f(x) = x³ − 2x + 2 and x₀ = 0. Find x₂ using Newton–Raphson.",
+   "answer": [
+    "0"
+   ],
+   "tier": "stretch",
+   "explanation": "f(0) = 2, f′(0) = −2, x₁ = 0 − 2/(−2) = 1. f(1) = 1, f′(1) = 1, x₂ = 1 − 1 = 0. The iteration cycles 0, 1, 0, 1 and never reaches the root.",
+   "id": "d907ea26c6"
+  },
+  {
+   "type": "question",
+   "question": "Which is a reason Newton–Raphson might fail or converge to the wrong root?",
+   "choices": [
+    "the starting value is near a stationary point, so the next value is far away",
+    "f(x) is a polynomial",
+    "the root is positive",
+    "f(x) has been written in the form x = g(x)"
+   ],
+   "answer": "the starting value is near a stationary point, so the next value is far away",
+   "tier": "exam",
+   "id": "05fd92fd9b"
+  },
+  {
+   "type": "question",
+   "question": "Newton–Raphson with f(x) = x² − 1 and x₀ = 0.1 gives x₁ far from the roots, because…",
+   "choices": [
+    "f′(0.1) = 0.2 is small, so the tangent is nearly flat",
+    "f(0.1) is zero",
+    "the function has no roots",
+    "the formula needs x₀ > 1"
+   ],
+   "answer": "f′(0.1) = 0.2 is small, so the tangent is nearly flat",
+   "tier": "exam",
+   "explanation": "x₁ = 0.1 − (0.01 − 1)/0.2 = 5.05, which is far from both roots ±1.",
+   "id": "851142909d"
+  },
+  {
+   "type": "question",
+   "question": "Use Newton–Raphson on f(x) = x² − 1 from x₀ = 0.1. Find x₁ (3 s.f.).",
+   "answer": [
+    "5.05"
+   ],
+   "tolerance": "0.5%",
+   "tier": "exam",
+   "id": "166c4a177c"
+  },
+  {
+   "type": "info",
+   "text": "In context, give answers to the accuracy asked, with units, and check a root is sensible. Convergence can be checked by evaluating f at values either side of the answer.",
+   "title": "Numerical methods in context",
+   "image": "images/t/a5f922fee997.gif",
+   "id": "a60883780a"
+  },
+  {
+   "type": "written",
+   "question": "An equation modelling a population gives a root of 12.37 years. How would you confirm the root to 1 d.p. is correct?",
+   "points": [
+    {
+     "text": "Evaluate f at 12.35 and 12.45",
+     "keywords": [
+      "12.35",
+      "12.45",
+      "either side",
+      "both sides"
+     ]
+    },
+    {
+     "text": "Show a change of sign",
+     "keywords": [
+      "change of sign",
+      "sign change",
+      "opposite sign*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Evaluate f(12.35) and f(12.45); a change of sign shows that the root lies between them, so it is 12.4 to 1 d.p.",
+   "tier": "exam",
+   "id": "cca51b8571"
+  },
+  {
+   "type": "info",
+   "text": "On a graph, go from xₙ vertically to the curve, draw the tangent there, and where it meets the x-axis is xₙ₊₁. Repeat. It converges quickly when the curve is steep and not too curved near the root.",
+   "title": "Sketching Newton–Raphson",
+   "image": "images/t/7bc8b27750e3.gif",
+   "id": "46efdad728"
+  },
+  {
+   "type": "question",
+   "question": "On a Newton–Raphson diagram, the point xₙ₊₁ is…",
+   "choices": [
+    "where the tangent at (xₙ, f(xₙ)) meets the x-axis",
+    "where the curve meets the x-axis",
+    "the midpoint of xₙ and the root",
+    "where the normal meets the x-axis"
+   ],
+   "answer": "where the tangent at (xₙ, f(xₙ)) meets the x-axis",
+   "id": "53a692dd41"
+  },
+  {
+   "type": "info",
+   "text": "Newton–Raphson is the fixed-point iteration xₙ₊₁ = g(xₙ) with g(x) = x − f(x)/f′(x). At a simple root g′ = f f″/(f′)² = 0, so |g′| < 1 and the convergence is very fast.",
+   "title": "Newton–Raphson as an iteration",
+   "image": "images/t/a11f95918e83.gif",
+   "id": "f5cb34d7aa"
+  },
+  {
+   "type": "question",
+   "question": "At a simple root of f, the Newton–Raphson function g(x) = x − f/f′ has g′(α) equal to…",
+   "choices": [
+    "0",
+    "1",
+    "−1",
+    "f′(α)"
+   ],
+   "answer": "0",
+   "tier": "stretch",
+   "explanation": "g′ = 1 − (f′² − f f″)/f′² = f f″/f′², which is 0 where f = 0.",
+   "id": "39ac904847"
+  },
+  {
+   "type": "info",
+   "text": "∫ from a to b of y dx ≈ (h/2)[y₀ + 2(y₁ + … + yₙ₋₁) + yₙ], with strip width h = (b − a)/n. More strips give a better approximation.",
+   "title": "The trapezium rule",
+   "image": "images/trapezium.gif",
+   "id": "990136b30d"
+  },
+  {
+   "type": "question",
+   "question": "Use the trapezium rule with 2 strips to estimate ∫ from 0 to 2 of x² dx.",
+   "answer": [
+    "3"
+   ],
+   "explanation": "h = 1: ½ × 1 × [0 + 2(1) + 4] = 3 (true value 8/3).",
+   "id": "29b3993142"
+  },
+  {
+   "type": "written",
+   "question": "Explain how to improve the accuracy of a trapezium rule estimate.",
+   "points": [
+    {
+     "text": "Use more strips / a smaller strip width",
+     "keywords": [
+      "more strips",
+      "more trapezi*",
+      "smaller",
+      "narrower",
+      "increase the number"
+     ]
+    }
+   ],
+   "marks": 1,
+   "model_answer": "Use more strips (a smaller strip width h), so the trapeziums follow the curve more closely.",
+   "id": "9cb3262bc8"
+  },
+  {
+   "type": "question",
+   "question": "Use the trapezium rule with 4 strips to estimate ∫ from 0 to 2 of x² dx.",
+   "answer": [
+    "2.75"
+   ],
+   "explanation": "h = 0.5. y values: 0, 0.25, 1, 2.25, 4. ½ × 0.5 × [0 + 2(0.25 + 1 + 2.25) + 4] = 0.25 × 11 = 2.75.",
+   "id": "043b6cca7c"
+  },
+  {
+   "type": "question",
+   "question": "Use the trapezium rule with 4 strips to estimate ∫ from 0 to 1 of eˣ dx (4 s.f.).",
+   "answer": [
+    "1.727"
+   ],
+   "tolerance": "0.1%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "h = 0.25. ordinates 1, 1.2840, 1.6487, 2.1170, 2.7183. (0.25/2)[1 + 2.7183 + 2(1.2840 + 1.6487 + 2.1170)] = 1.7272.",
+   "id": "1a85e7995c"
+  },
+  {
+   "type": "question",
+   "question": "Measurements of y at x = 0, 1, 2, 3, 4 are 4.1, 3.6, 3.0, 2.2, 1.0. Use the trapezium rule to estimate the area.",
+   "answer": [
+    "11.35"
+   ],
+   "tier": "exam",
+   "explanation": "h = 1: ½ × [4.1 + 1.0 + 2(3.6 + 3.0 + 2.2)] = ½ × 22.7 = 11.35.",
+   "id": "a3a2a46361"
+  },
+  {
+   "type": "question",
+   "question": "The trapezium rule with 4 strips uses how many y-values (ordinates)?",
+   "choices": [
+    "5",
+    "4",
+    "3",
+    "6"
+   ],
+   "answer": "5",
+   "id": "c03af345df"
+  },
+  {
+   "type": "info",
+   "text": "Each strip is approximated by a trapezium of width h with parallel sides yᵣ and yᵣ₊₁. Its area is ½h(yᵣ + yᵣ₊₁). Adding the strips counts each inner ordinate twice.",
+   "title": "Why the trapezium rule works",
+   "image": "images/t/9bda73bceca5.gif",
+   "id": "5b24d84105"
+  },
+  {
+   "type": "question",
+   "question": "A strip has width 0.5 and parallel sides 3 and 5. Find its trapezium area.",
+   "answer": [
+    "2"
+   ],
+   "explanation": "½ × 0.5 × (3 + 5) = 2.",
+   "id": "35c9e9c985"
+  },
+  {
+   "type": "question",
+   "question": "In the trapezium rule, the first and last ordinates are multiplied by…",
+   "choices": [
+    "1, with the inner ordinates multiplied by 2",
+    "2, with the inner ordinates multiplied by 1",
+    "1, with the inner ordinates multiplied by 4",
+    "½ and the inner ordinates by 1"
+   ],
+   "answer": "1, with the inner ordinates multiplied by 2",
+   "tier": "exam",
+   "id": "fb5c8e4c0e"
+  },
+  {
+   "type": "info",
+   "text": "The trapezium rule overestimates if the curve is concave upwards (convex) and underestimates if it's concave downwards. Rectangle sums give lower and upper bounds for increasing or decreasing functions.",
+   "title": "Over- and underestimates",
+   "image": "images/t/ef7cdc697f8a.gif",
+   "id": "2a1ea6f393"
+  },
+  {
+   "type": "question",
+   "question": "The trapezium rule gives an over-estimate when the curve is…",
+   "choices": [
+    "Concave upwards (convex)",
+    "Concave downwards",
+    "A straight line",
+    "Decreasing"
+   ],
+   "answer": "Concave upwards (convex)",
+   "id": "48ccc00b49"
+  },
+  {
+   "type": "question",
+   "question": "Use the trapezium rule with 4 strips for ∫ from 1 to 3 of 1/x dx (4 s.f.). Is it above or below ln 3 = 1.0986?",
+   "answer": [
+    "1.117"
+   ],
+   "tolerance": "0.2%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "h = 0.5: ordinates 1, 0.6667, 0.5, 0.4, 0.3333. ¼[1 + 0.3333 + 2(1.5667)] = 1.1167. This is above ln 3, an over-estimate, as 1/x is convex (concave upwards).",
+   "id": "126f621adf"
+  },
+  {
+   "type": "question",
+   "question": "The trapezium rule underestimates ∫ ln x dx on [1, 5] because ln x is…",
+   "choices": [
+    "concave downwards, so the chords lie below the curve",
+    "concave upwards",
+    "increasing",
+    "decreasing"
+   ],
+   "answer": "concave downwards, so the chords lie below the curve",
+   "tier": "exam",
+   "id": "8c0b35d2fc"
+  },
+  {
+   "type": "question",
+   "question": "A curve has y″ > 0 on part of an interval and y″ < 0 on another part. The trapezium rule…",
+   "choices": [
+    "may over- or under-estimate, so no conclusion can be made",
+    "always overestimates",
+    "always underestimates",
+    "is exact"
+   ],
+   "answer": "may over- or under-estimate, so no conclusion can be made",
+   "tier": "stretch",
+   "id": "1e81ecd396"
+  },
+  {
+   "type": "question",
+   "question": "For a decreasing, convex curve, the trapezium rule gives…",
+   "choices": [
+    "an overestimate",
+    "an underestimate",
+    "the exact area",
+    "a lower bound"
+   ],
+   "answer": "an overestimate",
+   "tier": "exam",
+   "id": "59f2d7adda"
+  },
+  {
+   "type": "info",
+   "text": "For an increasing function, rectangles whose tops touch the curve at the left end give a lower bound, and those at the right end an upper bound. For a decreasing function these swap.",
+   "title": "Rectangles for upper and lower bounds",
+   "image": "images/t/e1ae1f680e9e.gif",
+   "id": "53eba4ae3a"
+  },
+  {
+   "type": "question",
+   "question": "Use 4 left-end rectangles on y = x² between x = 0 and 2 to find a lower bound for the area.",
+   "answer": [
+    "1.75"
+   ],
+   "explanation": "h = 0.5: 0.5 × (0 + 0.25 + 1 + 2.25) = 1.75.",
+   "id": "113e46ed39"
+  },
+  {
+   "type": "question",
+   "question": "Use 4 right-end rectangles on y = x² between 0 and 2 to find an upper bound.",
+   "answer": [
+    "3.75"
+   ],
+   "explanation": "0.5 × (0.25 + 1 + 2.25 + 4) = 3.75. The true area 8/3 lies between 1.75 and 3.75.",
+   "id": "41ec9b2a98"
+  },
+  {
+   "type": "question",
+   "question": "y = 1/x on [1, 3], 4 strips. Find an upper bound using left-end rectangles (3 s.f.).",
+   "answer": [
+    "1.28"
+   ],
+   "tolerance": "0.5%",
+   "tier": "exam",
+   "explanation": "1/x is decreasing, so the left ends give the higher bound: 0.5 × (1 + 0.667 + 0.5 + 0.4) = 1.283.",
+   "id": "614f1d0736"
+  },
+  {
+   "type": "question",
+   "question": "Which is true for Σ from r = 2 to n of 1/r compared with ln n?",
+   "choices": [
+    "It is less than ln n, from right-end rectangles under y = 1/x",
+    "It is greater than ln n",
+    "It equals ln n",
+    "It cannot be compared"
+   ],
+   "answer": "It is less than ln n, from right-end rectangles under y = 1/x",
+   "tier": "stretch",
+   "explanation": "Unit-width rectangles with heights 1/2, …, 1/n lie under y = 1/x on [1, n], so their total is less than ∫ from 1 to n of dx/x = ln n.",
+   "id": "0ef5347f2c"
+  },
+  {
+   "type": "info",
+   "text": "For a smooth curve the error is roughly proportional to h², so halving the strip width cuts the error by about a factor of 4. The sign of the error depends on convexity.",
+   "title": "Error in the trapezium rule",
+   "image": "images/t/5911c0dccf75.gif",
+   "id": "f859c57218"
+  },
+  {
+   "type": "question",
+   "question": "A trapezium estimate with 4 strips has error 0.08. Roughly what is the error with 8 strips?",
+   "answer": [
+    "0.02"
+   ],
+   "tier": "stretch",
+   "id": "3f49fb289b"
+  },
+  {
+   "type": "question",
+   "question": "Doubling the number of strips in the trapezium rule typically…",
+   "choices": [
+    "reduces the error by about a factor of 4",
+    "halves the error",
+    "doubles the accuracy of every y-value",
+    "leaves the error unchanged"
+   ],
+   "answer": "reduces the error by about a factor of 4",
+   "tier": "stretch",
+   "id": "e7e52df575"
+  }
+ ]
+}

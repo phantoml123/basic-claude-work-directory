@@ -1,0 +1,675 @@
+{
+ "id": "h640-statistics-the-binomial-distribution-and",
+ "subject": "Maths B MEI (H640)",
+ "name": "Statistics: The binomial distribution and discrete distributions",
+ "description": "Binomial situations, P(X = r), mean np, expected frequencies, probability functions, discrete uniform (MR1–R7)",
+ "cards": [
+  {
+   "type": "info",
+   "text": "X ~ B(n, p) counts successes when there's a fixed number n of trials, each with two outcomes, the same probability p of success, and independent trials.",
+   "title": "Binomial conditions",
+   "image": "images/t/aff19b4ad5d7.gif",
+   "id": "cdafa98d77"
+  },
+  {
+   "type": "question",
+   "question": "Which is NOT a condition for a binomial model?",
+   "choices": [
+    "The probability of success changes from trial to trial",
+    "There is a fixed number of trials",
+    "Each trial has two outcomes",
+    "Trials are independent"
+   ],
+   "answer": "The probability of success changes from trial to trial",
+   "id": "8c3e6e031e"
+  },
+  {
+   "type": "written",
+   "question": "A bag has 5 red and 5 blue counters. Four are taken without replacement and the number of reds is counted. Explain why a binomial model isn't suitable.",
+   "points": [
+    {
+     "text": "Without replacement, the probability of red changes after each draw",
+     "keywords": [
+      "change*",
+      "not constant",
+      "different",
+      "not the same"
+     ]
+    },
+    {
+     "text": "So the trials aren't independent / p isn't constant",
+     "keywords": [
+      "independent",
+      "constant"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Because the counters are not replaced, the probability of picking a red changes after each draw, so the trials aren't independent and p isn't constant — the conditions for a binomial model aren't met.",
+   "id": "77bdc276a0"
+  },
+  {
+   "type": "question",
+   "question": "A fair die is rolled 20 times and X is the number of sixes. What is the distribution of X?",
+   "choices": [
+    "B(20, 1/6)",
+    "B(6, 1/20)",
+    "B(20, 1/2)",
+    "B(1/6, 20)"
+   ],
+   "answer": "B(20, 1/6)",
+   "explanation": "There are n = 20 trials, each with probability of success p = 1/6.",
+   "id": "b0f64ae292"
+  },
+  {
+   "type": "question",
+   "question": "The number of defective bulbs in a random sample of 15 from a very large batch, 4% defective, is modelled as...",
+   "choices": [
+    "B(15, 0.04)",
+    "B(15, 0.96)",
+    "B(0.04, 15)",
+    "B(100, 0.04)"
+   ],
+   "answer": "B(15, 0.04)",
+   "id": "4ec0572e17"
+  },
+  {
+   "type": "question",
+   "question": "The random variable X is the number of successes in n independent trials. Which of these must also be true for X ~ B(n, p)?",
+   "choices": [
+    "Each trial has the same probability p of success",
+    "p = 0.5",
+    "n is large",
+    "The trials have three or more possible outcomes"
+   ],
+   "answer": "Each trial has the same probability p of success",
+   "tier": "exam",
+   "id": "7504d15136"
+  },
+  {
+   "type": "written",
+   "question": "Pupils in a school are surveyed in a class, and X counts those who walk to school. Give one reason why a binomial model may not be suitable for the number of walkers in a class of friends.",
+   "points": [
+    {
+     "text": "Trials may not be independent (friends live near each other)",
+     "keywords": [
+      "independent*",
+      "influence*",
+      "friends",
+      "similar"
+     ]
+    },
+    {
+     "text": "The probability of walking may not be the same for each pupil",
+     "keywords": [
+      "same probability",
+      "constant",
+      "different probabilit*",
+      "vary*"
+     ]
+    }
+   ],
+   "marks": 1,
+   "tier": "stretch",
+   "model_answer": "Friends often live near each other and travel together, so the pupils' choices aren't independent, and the probability of walking may differ between pupils.",
+   "id": "4fff848bc2"
+  },
+  {
+   "type": "info",
+   "text": "X is the random variable and x (or r) a value it takes. P(X = r) is a probability, P(X ≤ r) a cumulative probability. q = 1 − p, and \"~\" means \"has the distribution\".",
+   "title": "Notation for distributions",
+   "image": "images/t/1001fdfcfd66.gif",
+   "id": "d78de57bbf"
+  },
+  {
+   "type": "question",
+   "question": "What does X ~ B(12, 0.3) say?",
+   "choices": [
+    "X is the number of successes in 12 independent trials, each with probability 0.3",
+    "X is 12 times 0.3",
+    "X is 30% of 12 trials exactly",
+    "X is the probability of 12 successes"
+   ],
+   "answer": "X is the number of successes in 12 independent trials, each with probability 0.3",
+   "id": "f6fc68f4e1"
+  },
+  {
+   "type": "question",
+   "question": "If X ~ B(10, 0.2), what is q?",
+   "choices": [
+    "0.8",
+    "0.2",
+    "8",
+    "2"
+   ],
+   "answer": "0.8",
+   "id": "535883e4e7"
+  },
+  {
+   "type": "info",
+   "text": "P(X = r) = ⁿCᵣ pʳ(1 − p)ⁿ⁻ʳ. The mean is E(X) = np. Use your calculator's binomial functions for cumulative probabilities like P(X ≤ r).",
+   "title": "Binomial probabilities",
+   "image": "images/t/8b1a7e145517.gif",
+   "id": "3c4ee72ea1"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(5, 0.3). Find P(X = 2) to 4 d.p.",
+   "answer": [
+    "0.3087"
+   ],
+   "tolerance": "0.05%",
+   "calculator": true,
+   "explanation": "⁵C₂ × 0.3² × 0.7³ = 10 × 0.09 × 0.343 = 0.3087.",
+   "id": "e21dd6dce7"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(20, 0.15). Find E(X).",
+   "answer": [
+    "3"
+   ],
+   "id": "2c98b04072"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(10, 0.5). Find P(X = 5) to 4 d.p.",
+   "answer": [
+    "0.2461"
+   ],
+   "tolerance": "0.05%",
+   "calculator": true,
+   "id": "14b747253d"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(8, 0.4). Find P(X = 3) to 4 d.p.",
+   "answer": [
+    "0.2787"
+   ],
+   "tolerance": "0.05%",
+   "calculator": true,
+   "explanation": "⁸C₃ × 0.4³ × 0.6⁵ = 56 × 0.064 × 0.07776 = 0.2787.",
+   "id": "85a1633b70"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(10, 0.2). Find P(X = 0) to 4 d.p.",
+   "answer": [
+    "0.1074"
+   ],
+   "tolerance": "0.05%",
+   "calculator": true,
+   "explanation": "P(X = 0) = 0.8¹⁰ = 0.1074. With no successes, every trial is a failure, probability q = 0.8.",
+   "id": "fde280e42b"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(15, 0.3). Find P(X = 6) to 4 d.p.",
+   "answer": [
+    "0.1472"
+   ],
+   "tolerance": "0.05%",
+   "calculator": true,
+   "tier": "exam",
+   "id": "190931fe72"
+  },
+  {
+   "type": "question",
+   "question": "Which expression gives P(X = 2) for X ~ B(6, 0.25)?",
+   "choices": [
+    "⁶C₂ × 0.25² × 0.75⁴",
+    "⁶C₂ × 0.25⁴ × 0.75²",
+    "0.25² × 0.75⁴",
+    "⁶C₄ × 0.25² × 0.75²"
+   ],
+   "answer": "⁶C₂ × 0.25² × 0.75⁴",
+   "tier": "exam",
+   "explanation": "The coefficient counts the ways of arranging 2 successes among 6 trials; the powers are 2 successes and 4 failures.",
+   "id": "af5c470820"
+  },
+  {
+   "type": "info",
+   "text": "P(X < k) = P(X ≤ k − 1) and P(X ≥ k) = 1 − P(X ≤ k − 1). P(a ≤ X ≤ b) = P(X ≤ b) − P(X ≤ a − 1). Watch strict inequalities.",
+   "title": "Cumulative binomial probabilities",
+   "image": "images/t/5d4479022ae7.gif",
+   "id": "851d163e17"
+  },
+  {
+   "type": "question",
+   "question": "P(X ≥ 4) is equal to...",
+   "choices": [
+    "1 − P(X ≤ 3)",
+    "1 − P(X ≤ 4)",
+    "P(X ≤ 3)",
+    "1 − P(X < 3)"
+   ],
+   "answer": "1 − P(X ≤ 3)",
+   "explanation": "\"At least 4\" excludes 0 to 3, so subtract P(X ≤ 3).",
+   "id": "b94a3940b2"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(10, 0.2). Find P(X < 3) to 4 d.p.",
+   "answer": [
+    "0.6778"
+   ],
+   "tolerance": "0.05%",
+   "calculator": true,
+   "explanation": "P(X < 3) = P(X ≤ 2) = 0.6778.",
+   "id": "5685f26591"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(10, 0.2). Find P(X ≥ 3) to 4 d.p.",
+   "answer": [
+    "0.3222"
+   ],
+   "tolerance": "0.05%",
+   "calculator": true,
+   "explanation": "1 − P(X ≤ 2) = 1 − 0.6778.",
+   "tier": "exam",
+   "id": "1a88fb82ba"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(12, 0.5). Find P(4 ≤ X ≤ 7) to 4 d.p.",
+   "answer": [
+    "0.7332"
+   ],
+   "tolerance": "0.05%",
+   "calculator": true,
+   "explanation": "P(X ≤ 7) − P(X ≤ 3) = 0.8062 − 0.0730 = 0.7332 (using more accurate values, 0.733154).",
+   "tier": "exam",
+   "id": "28df8b298d"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(20, 0.3). Find P(X ≥ 8) to 4 d.p.",
+   "answer": [
+    "0.2277"
+   ],
+   "tolerance": "0.05%",
+   "calculator": true,
+   "explanation": "1 − P(X ≤ 7).",
+   "tier": "exam",
+   "id": "4da04b9e0f"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(8, 0.4). Find P(X ≤ 2) to 4 d.p.",
+   "answer": [
+    "0.3154"
+   ],
+   "tolerance": "0.05%",
+   "calculator": true,
+   "id": "6f93b1d17c"
+  },
+  {
+   "type": "question",
+   "question": "A student writes P(X > 5) = 1 − P(X ≤ 4) for a binomial X. What is the error?",
+   "choices": [
+    "It should be 1 − P(X ≤ 5), since \"> 5\" excludes 5 as well",
+    "No error",
+    "It should be 1 − P(X < 5), the same thing",
+    "It should be P(X ≤ 5)"
+   ],
+   "answer": "It should be 1 − P(X ≤ 5), since \"> 5\" excludes 5 as well",
+   "tier": "exam",
+   "explanation": "P(X > 5) = P(X ≥ 6) = 1 − P(X ≤ 5).",
+   "id": "b60a24f351"
+  },
+  {
+   "type": "info",
+   "text": "B(n, p) is symmetrical when p = 0.5, positively skewed when p is small and negatively skewed when p is large. The most likely value is near np.",
+   "title": "Shape of the binomial distribution",
+   "image": "images/t/5180983d2e7b.gif",
+   "id": "39761dbf07"
+  },
+  {
+   "type": "question",
+   "question": "Which distribution is symmetrical?",
+   "choices": [
+    "B(10, 0.5)",
+    "B(10, 0.1)",
+    "B(10, 0.9)",
+    "B(5, 0.1)"
+   ],
+   "answer": "B(10, 0.5)",
+   "id": "a4241f660e"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(5, 0.1). What is the shape of its distribution?",
+   "choices": [
+    "Positively skewed, with most probability at 0 and 1",
+    "Symmetrical",
+    "Negatively skewed",
+    "Uniform"
+   ],
+   "answer": "Positively skewed, with most probability at 0 and 1",
+   "tier": "exam",
+   "id": "3fc77c7c82"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(20, 0.25). What is the most likely value of X?",
+   "answer": [
+    "5"
+   ],
+   "explanation": "The mean is 5 and P(X = 5) = 0.2023 is the largest.",
+   "tier": "stretch",
+   "id": "bb474ae1e2"
+  },
+  {
+   "type": "info",
+   "text": "If X ~ B(n, p) then E(X) = np. This is the expected number of successes, and the expected frequency in N repeats of the experiment is N × np.",
+   "title": "Mean of a binomial",
+   "image": "images/t/d1193bf8702c.gif",
+   "id": "f11e46c72b"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(50, 0.02). Find E(X).",
+   "answer": [
+    "1"
+   ],
+   "id": "e683c37bfa"
+  },
+  {
+   "type": "question",
+   "question": "Quality control: each batch has 12 items and each is faulty with probability 0.1. Out of 50 batches, how many faulty items would you expect in total?",
+   "answer": [
+    "60"
+   ],
+   "explanation": "Mean per batch 12 × 0.1 = 1.2, so 50 × 1.2 = 60.",
+   "tier": "exam",
+   "id": "97221e8d9d"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(30, 0.1) has mean 3. What does it mean?",
+   "choices": [
+    "In the long run the number of successes averages 3, but any one run can differ",
+    "Exactly 3 successes occur each time",
+    "P(X = 3) = 1",
+    "At least 3 successes occur each time"
+   ],
+   "answer": "In the long run the number of successes averages 3, but any one run can differ",
+   "tier": "exam",
+   "id": "f3c7033834"
+  },
+  {
+   "type": "question",
+   "question": "X ~ B(n, 0.2) has mean 4. Find n, then P(X = 4) (3 s.f.).",
+   "answer": [
+    "0.218"
+   ],
+   "tolerance": "0.5%",
+   "calculator": true,
+   "explanation": "np = 4 gives n = 20; P(X = 4) = ²⁰C₄ × 0.2⁴ × 0.8¹⁶ = 0.2182.",
+   "tier": "stretch",
+   "id": "e47ad86416"
+  },
+  {
+   "type": "question",
+   "question": "A coin is tossed n times. Find the least n for which the probability of at least one head exceeds 0.999.",
+   "answer": [
+    "10"
+   ],
+   "explanation": "1 − 0.5ⁿ > 0.999 → 0.5ⁿ < 0.001. 0.5⁹ = 0.00195 and 0.5¹⁰ = 0.00098.",
+   "tier": "stretch",
+   "id": "05ff29c042"
+  },
+  {
+   "type": "info",
+   "text": "To find the smallest n with P(X ≥ 1) > a, use P(X ≥ 1) = 1 − (1 − p)ⁿ. Solve 1 − (1 − p)ⁿ > a by trial with a calculator, or logs.",
+   "title": "Finding n for a probability",
+   "image": "images/t/31c417339dfd.gif",
+   "id": "b4f3485029"
+  },
+  {
+   "type": "question",
+   "question": "A die is rolled n times. Find the smallest n for which the probability of at least one 6 exceeds 0.99.",
+   "answer": [
+    "26"
+   ],
+   "explanation": "1 − (5/6)ⁿ > 0.99 → (5/6)ⁿ < 0.01. n = 25 gives 0.0105; n = 26 gives 0.0087.",
+   "tier": "stretch",
+   "id": "0bdc2f6fd3"
+  },
+  {
+   "type": "question",
+   "question": "Each trial has success probability 0.1. Find the smallest n so that P(at least one success) > 0.95.",
+   "answer": [
+    "29"
+   ],
+   "explanation": "0.9ⁿ < 0.05. n = 28 gives 0.0523; n = 29 gives 0.0471.",
+   "tier": "stretch",
+   "id": "98e0503868"
+  },
+  {
+   "type": "info",
+   "text": "The binomial distribution models the number of successes in a fixed number of trials. In context, check each condition, and critique the model: independence or constant p may fail, and consider how more realistic assumptions would change results.",
+   "title": "The binomial as a model for data",
+   "image": "images/t/1331fa0a4ad8.gif",
+   "id": "dca60e3836"
+  },
+  {
+   "type": "written",
+   "question": "Defective items from a machine come in runs when it overheats. Explain why a binomial model for the number of defective items in a batch may not be appropriate.",
+   "points": [
+    {
+     "text": "The trials are not independent (defects come in runs)",
+     "keywords": [
+      "independent*",
+      "runs",
+      "cluster*",
+      "dependent",
+      "linked"
+     ]
+    },
+    {
+     "text": "The probability of a defect isn't constant (changes with temperature)",
+     "keywords": [
+      "constant",
+      "same",
+      "changes",
+      "vary*",
+      "different"
+     ]
+    }
+   ],
+   "marks": 2,
+   "tier": "exam",
+   "model_answer": "The defects come in runs when the machine overheats, so whether an item is defective depends on the previous ones (not independent), and the probability of a defect changes with the machine's temperature (not constant).",
+   "id": "774c06effb"
+  },
+  {
+   "type": "question",
+   "question": "Why is the Normal distribution sometimes a good approximation to a binomial distribution B(n, p)?",
+   "choices": [
+    "When n is large and p is not near 0 or 1, the shape is symmetrical and bell-shaped",
+    "When p is very small",
+    "When n = 1",
+    "When the trials are not independent"
+   ],
+   "answer": "When n is large and p is not near 0 or 1, the shape is symmetrical and bell-shaped",
+   "tier": "stretch",
+   "explanation": "Recognising when the binomial is symmetrical and bell-shaped is what the specification asks. The skewed B(n, p) for small p has a different shape.",
+   "id": "20d51bdc73"
+  },
+  {
+   "type": "info",
+   "text": "A discrete random variable takes countable values, each with a probability, and the probabilities add up to 1. They're given as a formula or a table.",
+   "title": "Discrete random variables",
+   "image": "images/t/12ffce5ffc3a.gif",
+   "id": "a896b0b591"
+  },
+  {
+   "type": "question",
+   "question": "P(X = r) = kr for r = 1, 2, 3, 4. Find k (fraction or decimal).",
+   "answer": [
+    "1/10",
+    "0.1"
+   ],
+   "id": "1ebfbfe6fa"
+  },
+  {
+   "type": "question",
+   "question": "Which could be a probability distribution for X taking values 1, 2, 3?",
+   "choices": [
+    "P(X = 1) = 0.2, P(X = 2) = 0.5, P(X = 3) = 0.3",
+    "0.3, 0.5, 0.3",
+    "0.5, 0.5, 0.5",
+    "−0.1, 0.6, 0.5"
+   ],
+   "answer": "P(X = 1) = 0.2, P(X = 2) = 0.5, P(X = 3) = 0.3",
+   "explanation": "Probabilities must be between 0 and 1 and sum to 1. The second set sums to 1.1, the third to 1.5, the fourth includes a negative.",
+   "id": "6ed718a014"
+  },
+  {
+   "type": "question",
+   "question": "X takes the values 1, 2, 3 and 4 with probabilities 0.1, 0.2, k and 0.4. Find k.",
+   "answer": [
+    "0.3"
+   ],
+   "id": "50a7c4800e"
+  },
+  {
+   "type": "question",
+   "question": "In the table X = 1, 2, 3 with P = 0.2, 0.5, 0.3, find P(X ≥ 2).",
+   "answer": [
+    "0.8"
+   ],
+   "explanation": "0.5 + 0.3 = 0.8.",
+   "id": "f3425a1c1e"
+  },
+  {
+   "type": "question",
+   "question": "P(X = x) = x/15 for x = 1, 2, 3, 4, 5. Find P(X > 3) (fraction or decimal).",
+   "answer": [
+    "0.6",
+    "3/5"
+   ],
+   "explanation": "P(X = 4) + P(X = 5) = 4/15 + 5/15 = 9/15.",
+   "tier": "exam",
+   "id": "27bbe00421"
+  },
+  {
+   "type": "question",
+   "question": "P(X = r) = k(r + 1) for r = 0, 1, 2, 3. Find k (fraction or decimal).",
+   "answer": [
+    "0.1",
+    "1/10"
+   ],
+   "explanation": "k(1 + 2 + 3 + 4) = 10k = 1.",
+   "tier": "exam",
+   "id": "d4b5a63501"
+  },
+  {
+   "type": "question",
+   "question": "The probability function is P(X = x) = k(5 − x) for x = 1, 2, 3, 4. Which equation finds k?",
+   "choices": [
+    "k(4 + 3 + 2 + 1) = 1",
+    "k(5 − 1) = 1",
+    "4k = 1",
+    "k(1 + 2 + 3 + 4 + 5) = 1"
+   ],
+   "answer": "k(4 + 3 + 2 + 1) = 1",
+   "tier": "exam",
+   "id": "cc93b3309c"
+  },
+  {
+   "type": "question",
+   "question": "Which is a discrete random variable?",
+   "choices": [
+    "The number of heads in 10 tosses",
+    "The mass of a bag of flour",
+    "The time to run a mile",
+    "The height of a plant"
+   ],
+   "answer": "The number of heads in 10 tosses",
+   "tier": "exam",
+   "explanation": "A discrete random variable takes separate, countable values. \"Simple finite\" distributions are tested; E(X) and Var(X) calculations are excluded from this specification.",
+   "id": "e4fa3cda19"
+  },
+  {
+   "type": "info",
+   "text": "A discrete uniform distribution gives every value the same probability, like a fair die.",
+   "title": "Discrete uniform distribution",
+   "image": "images/t/fbcbd57f5a36.gif",
+   "id": "693d94f994"
+  },
+  {
+   "type": "question",
+   "question": "A fair 8-sided die is rolled. What is P(X = 3)?",
+   "choices": [
+    "1/8",
+    "3/8",
+    "1/3",
+    "1/6"
+   ],
+   "answer": "1/8",
+   "id": "7439ea8474"
+  },
+  {
+   "type": "question",
+   "question": "X is uniform on 1, 2, 3, 4, 5. Find P(X ≥ 4) (fraction or decimal).",
+   "answer": [
+    "2/5",
+    "0.4"
+   ],
+   "id": "e0d6599c01"
+  },
+  {
+   "type": "question",
+   "question": "A fair spinner has equal sectors numbered 1 to 5. What is P(X = 2) (fraction or decimal)?",
+   "answer": [
+    "1/5",
+    "0.2"
+   ],
+   "id": "fcefe6a34f"
+  },
+  {
+   "type": "question",
+   "question": "The random variable X has P(X = x) = 1/10 for x = 1, 2, …, 10. This is...",
+   "choices": [
+    "A discrete uniform distribution",
+    "A binomial distribution",
+    "A Normal distribution",
+    "Not a valid distribution"
+   ],
+   "answer": "A discrete uniform distribution",
+   "id": "6987803069"
+  },
+  {
+   "type": "question",
+   "question": "A fair die is rolled. Which describes X, the score?",
+   "choices": [
+    "Uniform on 1 to 6, with P(X = x) = 1/6",
+    "B(6, 1/6)",
+    "Uniform on 0 to 6",
+    "B(1, 1/6)"
+   ],
+   "answer": "Uniform on 1 to 6, with P(X = x) = 1/6",
+   "tier": "exam",
+   "explanation": "Each score is equally likely. B(1, 1/6) would count only the number of sixes in one roll.",
+   "id": "e07cfb970a"
+  },
+  {
+   "type": "question",
+   "question": "Rolling a pair of fair dice and adding the scores gives X. Why is X not a discrete uniform distribution?",
+   "choices": [
+    "The totals are not all equally likely (e.g. 7 is more likely than 2)",
+    "The totals are not discrete",
+    "The dice are not fair",
+    "The values are not whole numbers"
+   ],
+   "answer": "The totals are not all equally likely (e.g. 7 is more likely than 2)",
+   "tier": "stretch",
+   "explanation": "P(X = 7) = 6/36 but P(X = 2) = 1/36.",
+   "id": "0a41b89692"
+  }
+ ]
+}

@@ -1,0 +1,1002 @@
+{
+ "id": "h640-pure-sequences-and-series",
+ "subject": "Maths B MEI (H640)",
+ "name": "Pure: Sequences and series",
+ "description": "Sequences, recurrence relations, sigma notation, increasing/decreasing/periodic, convergence, arithmetic and geometric series, sum to infinity, modelling (Ms6–s17)",
+ "cards": [
+  {
+   "type": "info",
+   "text": "A sequence is an ordered list of terms, finite or infinite. It can be defined by a formula for the kth term, like uₖ = 3k + 2, or a recurrence relation uₖ₊₁ = f(uₖ) with a first term.",
+   "title": "Sequences",
+   "image": "images/t/bb35a85f7225.gif",
+   "id": "6550233f8a"
+  },
+  {
+   "type": "question",
+   "question": "u₁ = 2, uₙ₊₁ = 3uₙ − 1. Find u₃.",
+   "answer": [
+    "14"
+   ],
+   "id": "ae111e3a36"
+  },
+  {
+   "type": "question",
+   "question": "A sequence has kth term aₖ = k² − 3k. Find a₅.",
+   "answer": [
+    "10"
+   ],
+   "id": "98a7adc65d"
+  },
+  {
+   "type": "question",
+   "question": "Which of these is a finite sequence?",
+   "choices": [
+    "The multiples of 5 up to 100",
+    "The multiples of 5",
+    "The square numbers",
+    "The reciprocals 1, ½, ⅓, …"
+   ],
+   "answer": "The multiples of 5 up to 100",
+   "explanation": "A finite sequence has a last term.",
+   "id": "70633ddf5f"
+  },
+  {
+   "type": "info",
+   "text": "A recurrence relation aₖ₊₁ = f(aₖ) gives each term from the one before, so it needs a starting term. For example aₖ₊₁ = aₖ + 3 with a₁ = 5 gives 5, 8, 11, 14, ….",
+   "title": "Recurrence relations",
+   "image": "images/t/f207f2a6a74e.gif",
+   "id": "846bd982f6"
+  },
+  {
+   "type": "question",
+   "question": "a₁ = 4 and aₖ₊₁ = 2aₖ − 3. Find a₅.",
+   "answer": [
+    "19"
+   ],
+   "explanation": "4, 5, 7, 11, 19.",
+   "id": "6a6c927f64"
+  },
+  {
+   "type": "question",
+   "question": "a₁ = 5 and aₖ₊₁ = aₖ + 3. Find a₁₀.",
+   "answer": [
+    "32"
+   ],
+   "tier": "exam",
+   "id": "43717bae04"
+  },
+  {
+   "type": "question",
+   "question": "A sequence is defined by aₖ₊₁ = aₖ + 3. What else is needed to define it fully?",
+   "choices": [
+    "The first term",
+    "The last term",
+    "The common ratio",
+    "The 10th term"
+   ],
+   "answer": "The first term",
+   "tier": "exam",
+   "id": "db0ad0eb7a"
+  },
+  {
+   "type": "info",
+   "text": "Increasing: each term bigger than the last. Decreasing: each smaller. Periodic: the terms repeat in a cycle. A convergent sequence tends to a limit; a divergent one doesn't.",
+   "title": "Types of sequence",
+   "image": "images/t/5b152ab23d78.gif",
+   "id": "39d631072e"
+  },
+  {
+   "type": "question",
+   "question": "The sequence uₙ₊₁ = −uₙ, u₁ = 4 is…",
+   "choices": [
+    "Periodic (4, −4, 4, −4, …)",
+    "Increasing",
+    "Decreasing",
+    "Convergent to 0"
+   ],
+   "answer": "Periodic (4, −4, 4, −4, …)",
+   "id": "de40c118b2"
+  },
+  {
+   "type": "question",
+   "question": "Which sequence converges?",
+   "choices": [
+    "uₙ = 1/n",
+    "uₙ = 2ⁿ",
+    "uₙ = (−1)ⁿ",
+    "uₙ = n²"
+   ],
+   "answer": "uₙ = 1/n",
+   "id": "072af05e47"
+  },
+  {
+   "type": "info",
+   "text": "A sequence is increasing if aₖ₊₁ > aₖ for all k and decreasing if aₖ₊₁ < aₖ for all k. Show it by checking the sign of aₖ₊₁ − aₖ. Some sequences are neither.",
+   "title": "Increasing and decreasing",
+   "image": "images/t/8295c01ab03e.gif",
+   "id": "42651f0dd1"
+  },
+  {
+   "type": "question",
+   "question": "aₖ = k² − 6k. What is the smallest value taken by any term?",
+   "answer": [
+    "-9"
+   ],
+   "tier": "exam",
+   "explanation": "aₖ = (k − 3)² − 9, so a₃ = −9. The sequence falls and then rises, so it's neither increasing nor decreasing.",
+   "id": "10396afe07"
+  },
+  {
+   "type": "question",
+   "question": "aₖ = 5 − 2k is…",
+   "choices": [
+    "Decreasing",
+    "Increasing",
+    "Periodic",
+    "Neither increasing nor decreasing"
+   ],
+   "answer": "Decreasing",
+   "id": "05218de178"
+  },
+  {
+   "type": "question",
+   "question": "uₙ = (−1)ⁿ/n is…",
+   "choices": [
+    "Neither increasing nor decreasing",
+    "Increasing",
+    "Decreasing",
+    "Periodic"
+   ],
+   "answer": "Neither increasing nor decreasing",
+   "tier": "stretch",
+   "explanation": "−1, ½, −⅓, ¼, … goes up and down. It does converge to 0.",
+   "id": "e1b71de852"
+  },
+  {
+   "type": "info",
+   "text": "A sequence has period p if aₖ₊ₚ = aₖ for all k, with p the smallest such number. To find a distant term, divide the position by p and use the remainder.",
+   "title": "Periodic sequences",
+   "image": "images/t/4d69eb03079b.gif",
+   "id": "5f51e1d7a4"
+  },
+  {
+   "type": "question",
+   "question": "What is the period of 3, −1, 2, 3, −1, 2, 3, …?",
+   "answer": [
+    "3"
+   ],
+   "id": "8b1f07dcfa"
+  },
+  {
+   "type": "question",
+   "question": "a₁ = 2 and aₖ₊₁ = 1/(1 − aₖ). Find a₁₀₀.",
+   "answer": [
+    "2"
+   ],
+   "tier": "stretch",
+   "explanation": "The terms are 2, −1, ½, 2, …, so the period is 3. 100 = 3 × 33 + 1, so a₁₀₀ = a₁.",
+   "id": "bf89f304a9"
+  },
+  {
+   "type": "question",
+   "question": "aₖ = sin(90k°). Find a₁₀.",
+   "answer": [
+    "0"
+   ],
+   "tier": "exam",
+   "explanation": "sin 900° = sin 180° = 0.",
+   "id": "f47371c114"
+  },
+  {
+   "type": "info",
+   "text": "A sequence converges if its terms get closer to a limit L. It diverges if they grow without bound or oscillate without settling. A periodic sequence with more than one value is divergent.",
+   "title": "Convergent and divergent",
+   "image": "images/t/0546a54b48cb.gif",
+   "id": "838d9c8e45"
+  },
+  {
+   "type": "question",
+   "question": "What is the limit of 5 + (½)ⁿ as n → ∞?",
+   "answer": [
+    "5"
+   ],
+   "id": "4b68c6b209"
+  },
+  {
+   "type": "question",
+   "question": "Which sequence is divergent but does not tend to infinity?",
+   "choices": [
+    "uₙ = (−1)ⁿ",
+    "uₙ = n²",
+    "uₙ = 1/n",
+    "uₙ = 2 + 1/n"
+   ],
+   "answer": "uₙ = (−1)ⁿ",
+   "tier": "exam",
+   "id": "cd1fcac028"
+  },
+  {
+   "type": "question",
+   "question": "What is the limit of (2n + 1)/(n + 3) as n → ∞?",
+   "answer": [
+    "2"
+   ],
+   "tier": "stretch",
+   "explanation": "Divide top and bottom by n: (2 + 1/n)/(1 + 3/n).",
+   "id": "b6cb8c4dda"
+  },
+  {
+   "type": "info",
+   "text": "If aₖ₊₁ = f(aₖ) converges to L, then L = f(L). Solve this for the limit. Not every recurrence converges, so check the behaviour first.",
+   "title": "Limits of recurrence relations",
+   "image": "images/t/e6c94d5467f5.gif",
+   "id": "e8549d98c9"
+  },
+  {
+   "type": "question",
+   "question": "aₖ₊₁ = 0.5aₖ + 3 with a₁ = 1 converges. Find its limit.",
+   "answer": [
+    "6"
+   ],
+   "id": "8cf60014a6"
+  },
+  {
+   "type": "question",
+   "question": "aₖ₊₁ = √(aₖ + 6) with a₁ = 1 converges. Find the limit.",
+   "answer": [
+    "3"
+   ],
+   "tier": "stretch",
+   "explanation": "L² = L + 6, so (L − 3)(L + 2) = 0. The terms are positive, so L = 3.",
+   "id": "aed561ed95"
+  },
+  {
+   "type": "question",
+   "question": "A population follows Pₖ₊₁ = 0.8Pₖ + 50. What value does it settle at?",
+   "answer": [
+    "250"
+   ],
+   "tier": "exam",
+   "explanation": "L = 0.8L + 50 so 0.2L = 50.",
+   "id": "2be76d6d84"
+  },
+  {
+   "type": "info",
+   "text": "A series is the sum of a sequence's terms. Σ from r = 1 to n of uᵣ means u₁ + u₂ + … + uₙ, e.g. the sum of r² from 1 to 4 is 30.",
+   "title": "Sigma notation",
+   "image": "images/t/328ca842b028.gif",
+   "id": "faef88ed9a"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate Σ from r = 1 to 5 of (2r + 1).",
+   "answer": [
+    "35"
+   ],
+   "id": "ed2f70f8df"
+  },
+  {
+   "type": "info",
+   "text": "In Σ from r = m to n, the number of terms is n − m + 1. A sum need not start at r = 1. A sum of a constant c over N terms is Nc.",
+   "title": "Limits of a sum",
+   "image": "images/t/829746ccc0a4.gif",
+   "id": "0298309a61"
+  },
+  {
+   "type": "question",
+   "question": "How many terms are in the sum from r = 3 to 12?",
+   "answer": [
+    "10"
+   ],
+   "id": "cbdda30736"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate Σ from r = 3 to 6 of r².",
+   "answer": [
+    "86"
+   ],
+   "tier": "exam",
+   "explanation": "9 + 16 + 25 + 36.",
+   "id": "a282349048"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate Σ from r = 1 to 20 of 3.",
+   "answer": [
+    "60"
+   ],
+   "tier": "exam",
+   "id": "faa62660ee"
+  },
+  {
+   "type": "info",
+   "text": "Σ(uᵣ + vᵣ) = Σuᵣ + Σvᵣ, and Σ(c uᵣ) = cΣuᵣ. But Σ(uᵣvᵣ) is not (Σuᵣ)(Σvᵣ), and Σr² is not (Σr)².",
+   "title": "Rules for sigma",
+   "image": "images/t/9d553d54ea3b.gif",
+   "id": "61f5d43bf9"
+  },
+  {
+   "type": "question",
+   "question": "Which statement is true for sums from r = 1 to 4?",
+   "choices": [
+    "Σr² = 30 but (Σr)² = 100",
+    "Σr² = (Σr)²",
+    "Σr² = 100",
+    "Σr² = 10"
+   ],
+   "answer": "Σr² = 30 but (Σr)² = 100",
+   "tier": "exam",
+   "id": "756b2866e6"
+  },
+  {
+   "type": "question",
+   "question": "2 + 4 + 6 + … + 20 can be written as…",
+   "choices": [
+    "Σ from r = 1 to 10 of 2r",
+    "Σ from r = 1 to 20 of 2r",
+    "Σ from r = 2 to 20 of r",
+    "Σ from r = 1 to 10 of r + 2"
+   ],
+   "answer": "Σ from r = 1 to 10 of 2r",
+   "id": "2fec63e002"
+  },
+  {
+   "type": "info",
+   "text": "An arithmetic sequence has a common difference d: uₙ = a + (n − 1)d.",
+   "title": "Arithmetic sequences",
+   "image": "images/t/42c57579ede0.gif",
+   "id": "62f6aef4cb"
+  },
+  {
+   "type": "question",
+   "question": "An arithmetic sequence has first term 7 and common difference 3. Find the 20th term.",
+   "answer": [
+    "64"
+   ],
+   "id": "cc99289529"
+  },
+  {
+   "type": "question",
+   "question": "The sequence 3, 7, 11, … has a term equal to 99. Which term is it?",
+   "answer": [
+    "25"
+   ],
+   "tier": "exam",
+   "explanation": "3 + 4(n − 1) = 99 gives n = 25.",
+   "id": "00bc9af5c7"
+  },
+  {
+   "type": "question",
+   "question": "An arithmetic sequence has a₃ = 11 and a₈ = 31. Find a₁₀.",
+   "answer": [
+    "39"
+   ],
+   "tier": "exam",
+   "explanation": "5d = 20, d = 4, a = 3, so a₁₀ = 3 + 36.",
+   "id": "52a9feb4d1"
+  },
+  {
+   "type": "question",
+   "question": "Is 150 a term of 7, 12, 17, …?",
+   "choices": [
+    "No, because 7 + 5(n − 1) = 150 gives n = 29.6",
+    "Yes, it is the 30th term",
+    "Yes, it is the 29th term",
+    "No, because 150 is too large"
+   ],
+   "answer": "No, because 7 + 5(n − 1) = 150 gives n = 29.6",
+   "tier": "exam",
+   "id": "0026fc4c03"
+  },
+  {
+   "type": "info",
+   "text": "If a, b, c are consecutive terms of an arithmetic sequence, b − a = c − b, so 2b = a + c.",
+   "title": "Consecutive terms of an arithmetic sequence",
+   "image": "images/t/2b4aafebe7de.gif",
+   "id": "a8bd7477e7"
+  },
+  {
+   "type": "question",
+   "question": "x, 2x + 1 and 5x − 4 are consecutive terms of an arithmetic sequence. Find x.",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "explanation": "2(2x + 1) = x + 5x − 4 gives x = 3 (terms 3, 7, 11).",
+   "id": "42fc7deb09"
+  },
+  {
+   "type": "info",
+   "text": "The sum of the first n terms is Sₙ = n/2 (2a + (n − 1)d), or n/2 (a + l) where l is the last term.",
+   "title": "Arithmetic series",
+   "image": "images/t/8031a11c1737.gif",
+   "id": "a4225d1b32"
+  },
+  {
+   "type": "question",
+   "question": "Find the sum of the first 20 terms of the arithmetic sequence with first term a = 7 and common difference d = 3.",
+   "answer": [
+    "710"
+   ],
+   "calculator": true,
+   "id": "59a6792ded"
+  },
+  {
+   "type": "question",
+   "question": "Find the sum of the integers from 1 to 100.",
+   "answer": [
+    "5050"
+   ],
+   "id": "e953a23cd5"
+  },
+  {
+   "type": "question",
+   "question": "Find the sum of the first 30 terms with a = 5 and d = 2.",
+   "answer": [
+    "1020"
+   ],
+   "explanation": "15 × (10 + 58).",
+   "id": "2485592f4c"
+  },
+  {
+   "type": "info",
+   "text": "Write Sₙ forwards and backwards and add. Each pair of terms sums to 2a + (n − 1)d, and there are n pairs, so 2Sₙ = n(2a + (n − 1)d).",
+   "title": "Proof of the arithmetic sum formula",
+   "image": "images/t/8b7886700bce.gif",
+   "id": "2cbfaa7c55"
+  },
+  {
+   "type": "written",
+   "question": "Prove the formula Sₙ = n/2 (2a + (n − 1)d) for an arithmetic series.",
+   "points": [
+    {
+     "text": "Write the series forwards: Sₙ = a + (a + d) + … + (a + (n − 1)d)",
+     "keywords": [
+      "forwards",
+      "a + (a + d)",
+      "list terms",
+      "write*"
+     ]
+    },
+    {
+     "text": "Write it in reverse order",
+     "keywords": [
+      "reverse*",
+      "backwards",
+      "opposite order",
+      "other way"
+     ]
+    },
+    {
+     "text": "Add the two: each pair gives 2a + (n − 1)d",
+     "keywords": [
+      "2a + (n − 1)d",
+      "each pair",
+      "pairs",
+      "same sum"
+     ]
+    },
+    {
+     "text": "There are n pairs, so 2Sₙ = n(2a + (n − 1)d) and divide by 2",
+     "keywords": [
+      "n pairs",
+      "n lots",
+      "n times",
+      "divide*",
+      "halve"
+     ]
+    }
+   ],
+   "marks": 4,
+   "model_answer": "Write Sₙ = a + (a + d) + … + (a + (n − 1)d) and also in reverse. Adding gives n pairs, each 2a + (n − 1)d, so 2Sₙ = n(2a + (n − 1)d). Divide by 2.",
+   "tier": "stretch",
+   "id": "10c990a40c"
+  },
+  {
+   "type": "info",
+   "text": "1 + 2 + … + n = n(n + 1)/2. This is the arithmetic series with a = 1 and d = 1. The sum of the first n odd numbers is n².",
+   "title": "Sum of the first n natural numbers",
+   "image": "images/t/edd33f4efe10.gif",
+   "id": "e664e750e0"
+  },
+  {
+   "type": "question",
+   "question": "Find the sum of the first 50 natural numbers.",
+   "answer": [
+    "1275"
+   ],
+   "id": "1e037a5457"
+  },
+  {
+   "type": "question",
+   "question": "Find the sum of the first 15 odd numbers.",
+   "answer": [
+    "225"
+   ],
+   "tier": "exam",
+   "explanation": "a = 1, d = 2, n = 15: 15/2 × (2 + 28) = 225.",
+   "id": "e90dca7253"
+  },
+  {
+   "type": "question",
+   "question": "Find Σ from r = 1 to 20 of (3r + 2).",
+   "answer": [
+    "670"
+   ],
+   "tier": "exam",
+   "explanation": "3 × 210 + 2 × 20.",
+   "id": "3fc1530a25"
+  },
+  {
+   "type": "question",
+   "question": "Find Σ from r = 5 to 15 of (2r − 1).",
+   "answer": [
+    "209"
+   ],
+   "tier": "exam",
+   "explanation": "11 terms from 9 to 29: 11/2 × 38.",
+   "id": "99ba87a5ae"
+  },
+  {
+   "type": "info",
+   "text": "Many problems need solving Sₙ = value for n. Use a calculator or trial values, checking the integer on either side of any solution. For a given Sₙ, find terms from uₙ = Sₙ − Sₙ₋₁.",
+   "title": "Using Sₙ in problems",
+   "image": "images/t/4e42c75f1872.gif",
+   "id": "023761a64e"
+  },
+  {
+   "type": "question",
+   "question": "How many terms of 2, 5, 8, … are needed for the sum to exceed 1000?",
+   "answer": [
+    "26"
+   ],
+   "tier": "exam",
+   "explanation": "Sₙ = n(3n + 1)/2. S₂₅ = 950 and S₂₆ = 1027.",
+   "id": "ee1ff03909"
+  },
+  {
+   "type": "question",
+   "question": "Find the sum of the multiples of 7 between 1 and 200.",
+   "answer": [
+    "2842"
+   ],
+   "tier": "exam",
+   "explanation": "7, 14, …, 196 has 28 terms: 14 × 203.",
+   "id": "aebf6b7818"
+  },
+  {
+   "type": "question",
+   "question": "An arithmetic sequence has a = 4 and S₈ = 88. Find d.",
+   "answer": [
+    "2"
+   ],
+   "tier": "exam",
+   "explanation": "4(8 + 7d) = 88.",
+   "id": "648b75381a"
+  },
+  {
+   "type": "question",
+   "question": "Sₙ = n² + 3n. Find the 5th term.",
+   "answer": [
+    "12"
+   ],
+   "tier": "stretch",
+   "explanation": "S₅ − S₄ = 40 − 28.",
+   "id": "f86f6ac150"
+  },
+  {
+   "type": "question",
+   "question": "An arithmetic series has Sₙ = 3n² + 2n. Find its common difference.",
+   "answer": [
+    "6"
+   ],
+   "tier": "stretch",
+   "explanation": "a = S₁ = 5, S₂ = 16 so a₂ = 11 and d = 6.",
+   "id": "f7bc663f60"
+  },
+  {
+   "type": "info",
+   "text": "Quantities growing by a fixed amount each step are modelled by arithmetic sequences. State what a, d and n stand for. The model assumes a constant increase and a limited range.",
+   "title": "Arithmetic modelling",
+   "image": "images/t/c912abd9256b.gif",
+   "id": "559c4b2051"
+  },
+  {
+   "type": "question",
+   "question": "A theatre has 20 seats in row 1 and each row has 3 more than the one before. How many seats are in 15 rows?",
+   "answer": [
+    "615"
+   ],
+   "tier": "exam",
+   "explanation": "S₁₅ = 15/2 × (40 + 42).",
+   "id": "94aa552318"
+  },
+  {
+   "type": "question",
+   "question": "A salary starts at £24 000 and rises by £1500 each year. What is the total earned in 10 years, in £?",
+   "answer": [
+    "307500"
+   ],
+   "tier": "exam",
+   "explanation": "5 × (48 000 + 13 500).",
+   "id": "667feb3865"
+  },
+  {
+   "type": "info",
+   "text": "A geometric sequence has a common ratio r: uₙ = arⁿ⁻¹. The sum of the first n terms is Sₙ = a(1 − rⁿ)/(1 − r). They model compound interest and population growth.",
+   "title": "Geometric sequences",
+   "image": "images/t/cae163170642.gif",
+   "id": "de1f4cecb8"
+  },
+  {
+   "type": "question",
+   "question": "Find the 6th term of the geometric sequence 3, 6, 12, …",
+   "answer": [
+    "96"
+   ],
+   "id": "3f052cacc8"
+  },
+  {
+   "type": "question",
+   "question": "£1000 is invested at 3% compound interest per year. What is it worth after 10 years (in £, nearest penny)?",
+   "answer": [
+    "1343.92"
+   ],
+   "tolerance": "0.01%",
+   "calculator": true,
+   "id": "8ddbfac618"
+  },
+  {
+   "type": "question",
+   "question": "Find the 6th term of 8, −4, 2, …",
+   "answer": [
+    "-0.25",
+    "-1/4"
+   ],
+   "tier": "exam",
+   "explanation": "r = −½, so 8 × (−½)⁵.",
+   "id": "914319ee14"
+  },
+  {
+   "type": "question",
+   "question": "A geometric sequence has u₂ = 6 and u₅ = 48. Find u₁₀.",
+   "answer": [
+    "1536"
+   ],
+   "tier": "exam",
+   "explanation": "r³ = 8 so r = 2, a = 3, and 3 × 2⁹.",
+   "id": "3ac1197b95"
+  },
+  {
+   "type": "question",
+   "question": "A geometric sequence has first term 2 and common ratio 3. Which term is the first to exceed 1000?",
+   "answer": [
+    "7"
+   ],
+   "tier": "exam",
+   "explanation": "2 × 3ⁿ⁻¹ > 1000, 3ⁿ⁻¹ > 500, and 3⁶ = 729, so n = 7.",
+   "id": "304d59b984"
+  },
+  {
+   "type": "info",
+   "text": "If a, b, c are consecutive terms of a geometric sequence, b/a = c/b, so b² = ac.",
+   "title": "Geometric mean",
+   "image": "images/t/f371a911ecbd.gif",
+   "id": "569908428c"
+  },
+  {
+   "type": "question",
+   "question": "k, k + 4 and 9k are consecutive terms of a geometric sequence with k > 0. Find k.",
+   "answer": [
+    "2"
+   ],
+   "tier": "exam",
+   "explanation": "(k + 4)² = 9k², so k + 4 = 3k. The terms are 2, 6, 18.",
+   "id": "adc28c6052"
+  },
+  {
+   "type": "info",
+   "text": "Sₙ = a(1 − rⁿ)/(1 − r), or a(rⁿ − 1)/(r − 1), which is easier when r > 1. Proof: Sₙ − rSₙ = a − arⁿ, as the middle terms cancel.",
+   "title": "Geometric series sum",
+   "image": "images/t/8925661f57b4.gif",
+   "id": "95e929b5bf"
+  },
+  {
+   "type": "question",
+   "question": "Find the sum of the first 8 terms of 3, 6, 12, …",
+   "answer": [
+    "765"
+   ],
+   "id": "1c6e9edbe8"
+  },
+  {
+   "type": "question",
+   "question": "A geometric series has a = 16 and r = ½. Find S₅.",
+   "answer": [
+    "31"
+   ],
+   "explanation": "16 × (1 − 1/32)/(½).",
+   "id": "082d182952"
+  },
+  {
+   "type": "written",
+   "question": "Prove that the sum of the first n terms of a geometric series is a(1 − rⁿ)/(1 − r).",
+   "points": [
+    {
+     "text": "Write Sₙ = a + ar + … + arⁿ⁻¹",
+     "keywords": [
+      "a + ar",
+      "write*",
+      "series"
+     ]
+    },
+    {
+     "text": "Multiply by r: rSₙ = ar + ar² + … + arⁿ",
+     "keywords": [
+      "multipl*",
+      "rSₙ",
+      "times r"
+     ]
+    },
+    {
+     "text": "Subtract: Sₙ − rSₙ = a − arⁿ, then factorise and divide by 1 − r",
+     "keywords": [
+      "subtract*",
+      "a − arⁿ",
+      "divide*",
+      "factor*"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Sₙ = a + ar + … + arⁿ⁻¹ and rSₙ = ar + … + arⁿ. Subtracting gives (1 − r)Sₙ = a(1 − rⁿ), so Sₙ = a(1 − rⁿ)/(1 − r).",
+   "tier": "stretch",
+   "id": "e22608a6da"
+  },
+  {
+   "type": "info",
+   "text": "A geometric series converges only if r is between −1 and 1. Then the sum to infinity is S∞ = a/(1 − r).",
+   "title": "Sum to infinity",
+   "image": "images/t/af2cef96af5c.gif",
+   "id": "4b57d09a84"
+  },
+  {
+   "type": "question",
+   "question": "Find the sum to infinity of 8 + 4 + 2 + 1 + …",
+   "answer": [
+    "16"
+   ],
+   "id": "ffb32692db"
+  },
+  {
+   "type": "written",
+   "question": "Explain why the geometric series 2 + 6 + 18 + … has no sum to infinity.",
+   "points": [
+    {
+     "text": "The common ratio is 3",
+     "keywords": [
+      "ratio",
+      "r = 3",
+      "3"
+     ]
+    },
+    {
+     "text": "A sum to infinity only exists if |r| < 1; here |r| > 1 so it diverges / terms keep growing",
+     "keywords": [
+      "r",
+      "< 1",
+      "less than 1",
+      "diverge*",
+      "grow*",
+      "increase*",
+      "not converge"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The common ratio is r = 3. A geometric series only has a sum to infinity when |r| < 1; here the terms keep getting bigger, so the series diverges.",
+   "id": "c504e69e2e"
+  },
+  {
+   "type": "question",
+   "question": "Find the sum to infinity of 12 − 4 + 4/3 − …",
+   "answer": [
+    "9"
+   ],
+   "tier": "exam",
+   "explanation": "r = −⅓, so 12/(1 + ⅓).",
+   "id": "0d44a52ffb"
+  },
+  {
+   "type": "question",
+   "question": "A geometric series has first term 10 and sum to infinity 25. Find r.",
+   "answer": [
+    "0.6"
+   ],
+   "tier": "exam",
+   "explanation": "10/(1 − r) = 25 gives 1 − r = 0.4.",
+   "id": "8bda5d879d"
+  },
+  {
+   "type": "question",
+   "question": "1 + 2x + 4x² + … converges for |x| < ½. Find its sum to infinity when x = 0.25.",
+   "answer": [
+    "2"
+   ],
+   "tier": "exam",
+   "explanation": "r = 2x = 0.5, so 1/(1 − 0.5).",
+   "id": "2798bc36f2"
+  },
+  {
+   "type": "info",
+   "text": "Sₙ = a(1 − rⁿ)/(1 − r). If |r| < 1, rⁿ → 0 as n → ∞, so Sₙ → a/(1 − r). If |r| ≥ 1, rⁿ does not tend to 0, so S∞ does not exist.",
+   "title": "Why S∞ = a/(1 − r)",
+   "image": "images/t/854bc4c4b67d.gif",
+   "id": "586e1a9b0c"
+  },
+  {
+   "type": "question",
+   "question": "A geometric series has r = 1. Which is true?",
+   "choices": [
+    "It diverges, as Sₙ = na grows without limit",
+    "Its sum to infinity is a/(1 − 1)",
+    "Its sum to infinity is a",
+    "It converges to 0"
+   ],
+   "answer": "It diverges, as Sₙ = na grows without limit",
+   "tier": "stretch",
+   "id": "e16bb81e68"
+  },
+  {
+   "type": "question",
+   "question": "Σ from r = 0 to ∞ of (⅓)ʳ equals…",
+   "choices": [
+    "3/2",
+    "1/2",
+    "3",
+    "2/3"
+   ],
+   "answer": "3/2",
+   "tier": "stretch",
+   "explanation": "First term (r = 0) is 1, so 1/(1 − ⅓). Starting at r = 1 would give ½.",
+   "id": "707a0c778e"
+  },
+  {
+   "type": "question",
+   "question": "Find the sum of the series from r = 1 to ∞ of (⅓)ʳ. (decimal)",
+   "answer": [
+    "0.5",
+    "1/2"
+   ],
+   "tier": "exam",
+   "id": "279cc8cbc4"
+  },
+  {
+   "type": "question",
+   "question": "A ball is dropped from 10 m and rebounds to 0.6 of its previous height each time. Find the total distance it travels, in m.",
+   "answer": [
+    "40"
+   ],
+   "tier": "stretch",
+   "explanation": "Down 10, then 2 × (6 + 3.6 + …) = 2 × 15.",
+   "id": "519d006a86"
+  },
+  {
+   "type": "info",
+   "text": "A recurring decimal is a geometric series with |r| < 1. For 0.272727…, write 0.27 + 0.0027 + … with a = 0.27, r = 0.01, so S∞ = 0.27/0.99 = 3/11.",
+   "title": "Recurring decimals",
+   "image": "images/t/db7867a3eeaa.gif",
+   "id": "f5519b3a79"
+  },
+  {
+   "type": "question",
+   "question": "Write 0.272727… as a fraction in its lowest terms. What is the denominator?",
+   "answer": [
+    "11"
+   ],
+   "tier": "stretch",
+   "id": "5d26cb3f27"
+  },
+  {
+   "type": "question",
+   "question": "Write 0.777… as a fraction. What is the numerator in lowest terms?",
+   "answer": [
+    "7"
+   ],
+   "tier": "exam",
+   "explanation": "0.7/(1 − 0.1) = 7/9.",
+   "id": "1fc35d30db"
+  },
+  {
+   "type": "info",
+   "text": "A sum like Σ from k = 1 to n of 2ᵏ is geometric. Find the first term (use the lowest k), the ratio (what each term is multiplied by) and the number of terms, n − m + 1.",
+   "title": "Sigma with geometric series",
+   "image": "images/t/64ae24a103f3.gif",
+   "id": "6d3ca7c7a4"
+  },
+  {
+   "type": "question",
+   "question": "Evaluate Σ from r = 1 to 10 of 2ʳ.",
+   "answer": [
+    "2046"
+   ],
+   "tier": "exam",
+   "explanation": "First term 2, ratio 2, 10 terms: 2(2¹⁰ − 1).",
+   "id": "76e93015c6"
+  },
+  {
+   "type": "info",
+   "text": "Growth or decay by a fixed percentage each period gives a geometric sequence with ratio 1 + p/100 (growth) or 1 − p/100 (decay). The model assumes a constant rate, which may fail in the long term.",
+   "title": "Geometric modelling",
+   "image": "images/t/d91052dbe7d7.gif",
+   "id": "0965e78e6c"
+  },
+  {
+   "type": "question",
+   "question": "A car worth £20 000 loses 15% of its value each year. What is its value after 4 years, to the nearest £?",
+   "answer": [
+    "10440"
+   ],
+   "tolerance": "0.01%",
+   "calculator": true,
+   "tier": "exam",
+   "explanation": "20 000 × 0.85⁴ = 10 440.1.",
+   "id": "558c00065c"
+  },
+  {
+   "type": "question",
+   "question": "A car worth £20 000 loses 15% of its value each year. After how many whole years is it worth less than £5000?",
+   "answer": [
+    "9"
+   ],
+   "tier": "exam",
+   "explanation": "0.85ⁿ < 0.25 gives n > ln 0.25 / ln 0.85 = 8.53.",
+   "id": "326b82b762"
+  },
+  {
+   "type": "written",
+   "question": "A population is modelled as a geometric sequence growing 5% a year. Give two limitations.",
+   "points": [
+    {
+     "text": "Real populations are limited by resources",
+     "keywords": [
+      "resource*",
+      "food",
+      "space",
+      "limit*"
+     ]
+    },
+    {
+     "text": "The growth rate won't stay constant",
+     "keywords": [
+      "constant",
+      "change*",
+      "vary",
+      "fixed"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Growth is limited by resources such as food and space, and the 5% rate would not stay constant over many years.",
+   "tier": "exam",
+   "id": "b5a491ec25"
+  },
+  {
+   "type": "info",
+   "text": "A balance that earns interest and receives a fixed deposit follows Sₖ₊₁ = rSₖ + d. Compute terms one at a time. In the long term it may converge, grow or fall.",
+   "title": "Recurrence models",
+   "image": "images/t/fd348a0a51ca.gif",
+   "id": "83128a45e9"
+  },
+  {
+   "type": "question",
+   "question": "Sₖ₊₁ = 1.02Sₖ + 100 with S₀ = 1000. Find S₂.",
+   "answer": [
+    "1242.4"
+   ],
+   "tier": "exam",
+   "id": "de662bb2ff"
+  }
+ ]
+}

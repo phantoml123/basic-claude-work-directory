@@ -1,0 +1,564 @@
+{
+ "id": "h446-2-1-1-thinking-abstractly",
+ "subject": "Computer Science (H446)",
+ "name": "2.1.1 Thinking abstractly",
+ "description": "The nature of and need for abstraction, abstraction vs reality, abstract models",
+ "cards": [
+  {
+   "type": "info",
+   "text": "Abstraction means removing unnecessary detail from a problem so you can focus on what's important.",
+   "title": "Abstraction",
+   "image": "images/t/338746c0de50.gif",
+   "id": "951d3e68b0"
+  },
+  {
+   "type": "info",
+   "text": "A representational abstraction is a simplified version of something real. The London Underground map shows stations and connections, not real distances or streets.",
+   "title": "Representational abstraction",
+   "image": "images/t/7ab41bc656b3.gif",
+   "id": "67fada570c"
+  },
+  {
+   "type": "question",
+   "question": "The London Underground map ignores real distances and shows only stations and connections. This is an example of…",
+   "choices": [
+    "Abstraction",
+    "Decomposition",
+    "Concurrency",
+    "Caching"
+   ],
+   "answer": "Abstraction",
+   "id": "f4447b1883"
+  },
+  {
+   "type": "written",
+   "question": "A satnav shows roads as lines and junctions with distances. Explain how this is an abstraction.",
+   "points": [
+    {
+     "text": "It leaves out unnecessary detail such as buildings and trees",
+     "keywords": [
+      "detail*",
+      "building*",
+      "ignor*",
+      "leave*",
+      "left out",
+      "remov*",
+      "unnecessary"
+     ]
+    },
+    {
+     "text": "It keeps what is needed: roads, junctions and distances",
+     "keywords": [
+      "road*",
+      "junction*",
+      "distance*",
+      "key",
+      "needed",
+      "important"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "It leaves out unnecessary details such as buildings and trees, and keeps only what is needed to navigate: roads, junctions and distances.",
+   "tier": "exam",
+   "id": "b63a7ea788"
+  },
+  {
+   "type": "question",
+   "question": "The London Underground map is a representational abstraction. Which detail does it deliberately leave out?",
+   "choices": [
+    "Exact geographical distances between stations",
+    "Station names",
+    "Which lines connect",
+    "Where interchanges are"
+   ],
+   "answer": "Exact geographical distances between stations",
+   "id": "a85a26c292"
+  },
+  {
+   "type": "info",
+   "text": "Abstraction by generalisation groups things by what they have in common to find a general solution, e.g. one Vehicle class for cars, vans and buses.",
+   "title": "Abstraction by generalisation",
+   "image": "images/t/d19ca7088d6f.gif",
+   "id": "33455792ba"
+  },
+  {
+   "type": "question",
+   "question": "Grouping Car, Van and Bus into one Vehicle class is abstraction by...",
+   "choices": [
+    "Generalisation",
+    "Decomposition",
+    "Caching",
+    "Concurrency"
+   ],
+   "answer": "Generalisation",
+   "id": "79b6f0e6fd"
+  },
+  {
+   "type": "written",
+   "question": "Explain how generalisation lets a solution be reused.",
+   "points": [
+    {
+     "text": "It finds features that different problems have in common",
+     "keywords": [
+      "common",
+      "similar",
+      "shared",
+      "same"
+     ]
+    },
+    {
+     "text": "One general solution then works for many problems",
+     "keywords": [
+      "one solution",
+      "reus*",
+      "many",
+      "general"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Generalisation identifies what different problems have in common, so one general solution can be reused for many of them.",
+   "tier": "exam",
+   "id": "882cd0d34a"
+  },
+  {
+   "type": "info",
+   "text": "Information hiding shows users only what they need and hides the implementation. A class has public methods but private attributes, so other code cannot depend on, or corrupt, its internal details.",
+   "title": "Information hiding",
+   "image": "images/t/bdb017c3ad80.gif",
+   "id": "628b538e0e"
+  },
+  {
+   "type": "question",
+   "question": "Which design supports information hiding?",
+   "choices": [
+    "Private attributes accessed only through public methods",
+    "Making every attribute public",
+    "Using only global variables",
+    "Writing one very long subroutine"
+   ],
+   "answer": "Private attributes accessed only through public methods",
+   "id": "45275ae18d"
+  },
+  {
+   "type": "written",
+   "question": "Explain two benefits of information hiding.",
+   "points": [
+    {
+     "text": "Internals can change without affecting other code",
+     "keywords": [
+      "change*",
+      "modify*",
+      "update*",
+      "without affect*",
+      "internal*"
+     ]
+    },
+    {
+     "text": "Prevents accidental corruption of data",
+     "keywords": [
+      "prevent*",
+      "accident*",
+      "corrupt*",
+      "protect*"
+     ]
+    },
+    {
+     "text": "Simpler for other programmers to use",
+     "keywords": [
+      "simpl*",
+      "easier",
+      "interface",
+      "use"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The internal implementation can be changed without affecting code that uses the class, and other code cannot accidentally corrupt private data.",
+   "tier": "exam",
+   "id": "2f48a8bf8e"
+  },
+  {
+   "type": "info",
+   "text": "Procedural abstraction means using a procedure by name without knowing its steps. Functional abstraction means using a function that returns a value without knowing how it is calculated.",
+   "title": "Procedural and functional abstraction",
+   "image": "images/t/ff1ca83d54b3.gif",
+   "id": "59838ae5b7"
+  },
+  {
+   "type": "question",
+   "question": "You call sqrt(25) and get 5 without knowing the algorithm. Which abstraction is this?",
+   "choices": [
+    "Functional abstraction",
+    "Information hiding of a class",
+    "Decomposition",
+    "Generalisation"
+   ],
+   "answer": "Functional abstraction",
+   "id": "9503ccbcbf"
+  },
+  {
+   "type": "info",
+   "text": "Data abstraction hides how a data structure is stored and exposes only its operations. A programmer uses a stack through push and pop without knowing whether an array or linked list is underneath.",
+   "title": "Data abstraction",
+   "image": "images/t/4dc08fe64e0b.gif",
+   "id": "ca95dfc5bd"
+  },
+  {
+   "type": "question",
+   "question": "Which is an example of data abstraction?",
+   "choices": [
+    "Using a queue's enqueue and dequeue without knowing how it is stored",
+    "Removing the colour of cars from a simulation",
+    "Splitting a program into subroutines",
+    "Running two tasks at once"
+   ],
+   "answer": "Using a queue's enqueue and dequeue without knowing how it is stored",
+   "tier": "exam",
+   "id": "a6bd8ab148"
+  },
+  {
+   "type": "info",
+   "text": "Problem abstraction (reduction) removes details until the problem looks like one already solved, so a known algorithm can be reused. Planning a delivery route reduces to shortest path on a weighted graph.",
+   "title": "Problem abstraction",
+   "image": "images/t/50370c405023.gif",
+   "id": "115d7650db"
+  },
+  {
+   "type": "question",
+   "question": "Finding the cheapest route between depots is reduced to which known problem?",
+   "choices": [
+    "Shortest path in a weighted graph",
+    "Sorting a list",
+    "Binary search",
+    "Hashing"
+   ],
+   "answer": "Shortest path in a weighted graph",
+   "tier": "exam",
+   "id": "eb5c45d333"
+  },
+  {
+   "type": "question",
+   "question": "Reducing a new problem to a problem that is already solved is called problem ...? (one word)",
+   "answer": [
+    "abstraction",
+    "reduction"
+   ],
+   "tier": "stretch",
+   "id": "f98107afee"
+  },
+  {
+   "type": "info",
+   "text": "Abstraction makes problems simpler: programmers focus on the key parts, programs need less memory and processing, solutions are quicker to build, and they can be reused.",
+   "title": "Why use abstraction?",
+   "image": "images/t/8f415883bb0c.gif",
+   "id": "2a0ab98ba7"
+  },
+  {
+   "type": "written",
+   "question": "Explain why abstraction is used when designing a computer simulation of traffic.",
+   "points": [
+    {
+     "text": "Removes unnecessary detail (e.g. car colour, driver names)",
+     "keywords": [
+      "unnecessary",
+      "irrelevant",
+      "detail*",
+      "not needed",
+      "remov*"
+     ]
+    },
+    {
+     "text": "Makes the problem simpler / easier to program / focus on what matters",
+     "keywords": [
+      "simpl*",
+      "easier",
+      "focus",
+      "important",
+      "key"
+     ]
+    },
+    {
+     "text": "Reduces processing/memory needed / faster to develop",
+     "keywords": [
+      "processing",
+      "memory",
+      "resource*",
+      "faster",
+      "quick*",
+      "time"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Abstraction removes details that don't affect the result, like the colour of each car, so the programmer can focus on what matters (speed, junctions, traffic lights). This makes it simpler to program and needs less processing power.",
+   "id": "a4ecbe609b"
+  },
+  {
+   "type": "question",
+   "question": "A programmer ignores the colour of cars in a traffic model. What is the main benefit?",
+   "choices": [
+    "The model is simpler and needs less processing",
+    "The model becomes more detailed",
+    "The model matches reality exactly",
+    "The program needs more memory"
+   ],
+   "answer": "The model is simpler and needs less processing",
+   "id": "73c89d79ea"
+  },
+  {
+   "type": "info",
+   "text": "Layers of abstraction let people use systems without knowing how they work underneath: high-level languages hide machine code, and the OS hides the hardware.",
+   "title": "Layers of abstraction",
+   "image": "images/t/f1ef242db122.gif",
+   "id": "4b7c94685b"
+  },
+  {
+   "type": "question",
+   "question": "Which layer hides the hardware from application programs?",
+   "choices": [
+    "The operating system",
+    "The machine code",
+    "The keyboard",
+    "The compiler's output file"
+   ],
+   "answer": "The operating system",
+   "id": "27bb2005e2"
+  },
+  {
+   "type": "written",
+   "question": "Explain how layers of abstraction help a programmer writing a web app.",
+   "points": [
+    {
+     "text": "They need not understand the hardware or machine code",
+     "keywords": [
+      "hardware",
+      "machine code",
+      "low-level",
+      "internal*"
+     ]
+    },
+    {
+     "text": "One layer can change without affecting others / faster development",
+     "keywords": [
+      "change*",
+      "replace*",
+      "faster",
+      "easier",
+      "simpl*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The programmer can use high-level features without understanding the hardware or machine code, and a lower layer can change without affecting the app.",
+   "tier": "exam",
+   "id": "9117e7234e"
+  },
+  {
+   "type": "info",
+   "text": "An abstraction is a model: simpler than reality, with things left out. So results from it are approximations — a weather model can't include every air molecule.",
+   "title": "Abstraction vs reality",
+   "image": "images/t/3f1340c528b9.gif",
+   "id": "e76486d5a5"
+  },
+  {
+   "type": "question",
+   "question": "Why might the results of a simulation differ from what happens in reality?",
+   "choices": [
+    "The simulation is an abstraction that leaves out some details of reality",
+    "Simulations always contain syntax errors",
+    "Reality is simpler than the model",
+    "Abstraction adds extra details"
+   ],
+   "answer": "The simulation is an abstraction that leaves out some details of reality",
+   "id": "4c98f26341"
+  },
+  {
+   "type": "written",
+   "question": "A game models a football match. Give two ways the abstraction differs from a real match.",
+   "points": [
+    {
+     "text": "Leaves out real-world detail (weather, crowd, fatigue, injuries, grass, emotions...)",
+     "keywords": [
+      "weather",
+      "crowd",
+      "tired*",
+      "fatigue",
+      "injur*",
+      "pitch",
+      "grass",
+      "emotion*",
+      "wind",
+      "referee",
+      "crowd"
+     ]
+    },
+    {
+     "text": "Simplified physics/behaviour (ball movement, player decisions based on simple rules/stats)",
+     "keywords": [
+      "physic*",
+      "simplif*",
+      "rule*",
+      "stat*",
+      "random*",
+      "predict*",
+      "ball",
+      "decision*",
+      "behaviour*"
+     ]
+    },
+    {
+     "text": "Fewer details represented (graphics, players as sprites, fixed timings)",
+     "keywords": [
+      "graphic*",
+      "sprite*",
+      "shape*",
+      "time",
+      "fewer"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The game probably ignores factors such as weather, crowd noise and player fatigue, and players follow simplified rules and statistics rather than real human decision making.",
+   "id": "e4a3b2cde8"
+  },
+  {
+   "type": "question",
+   "question": "A simulation predicts a bridge will withstand a load, but the real bridge fails. What is the most likely explanation?",
+   "choices": [
+    "The model left out or simplified a factor that mattered",
+    "Simulations are always exact",
+    "The bridge was not real",
+    "Abstraction adds extra detail"
+   ],
+   "answer": "The model left out or simplified a factor that mattered",
+   "tier": "stretch",
+   "id": "24bdb96a87"
+  },
+  {
+   "type": "info",
+   "text": "To build a model: find the key features that affect the outcome, decide what to ignore, and choose representations — e.g. a weighted graph for roads, a queue for a checkout.",
+   "title": "Devising abstract models",
+   "image": "images/t/a75c618e696d.gif",
+   "id": "1de5ac7dcf"
+  },
+  {
+   "type": "question",
+   "question": "Which abstraction suits finding the shortest driving route between towns?",
+   "choices": [
+    "A weighted graph with towns as nodes and roads as edges",
+    "A stack of town names",
+    "A 3D model of every building",
+    "A list of the colour of each car"
+   ],
+   "answer": "A weighted graph with towns as nodes and roads as edges",
+   "id": "b268721b10"
+  },
+  {
+   "type": "question",
+   "question": "Name a data structure that models a queue of customers at a checkout. (one word)",
+   "answer": [
+    "queue"
+   ],
+   "id": "f6992f1b55"
+  },
+  {
+   "type": "written",
+   "question": "A bank wants to model a savings account in a program. State two features to include and one to leave out.",
+   "points": [
+    {
+     "text": "Include: balance",
+     "keywords": [
+      "balance",
+      "amount",
+      "money"
+     ]
+    },
+    {
+     "text": "Include: interest rate, transactions or account number",
+     "keywords": [
+      "interest",
+      "transaction*",
+      "withdraw*",
+      "deposit*",
+      "account number",
+      "owner"
+     ]
+    },
+    {
+     "text": "Leave out: irrelevant detail such as favourite colour or hobbies",
+     "keywords": [
+      "colour*",
+      "hobb*",
+      "favourite",
+      "appearance",
+      "height",
+      "irrelevant"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Include the balance and the interest rate (or transactions). Leave out irrelevant details such as the customer's favourite colour.",
+   "tier": "exam",
+   "id": "446ddd5cc7"
+  },
+  {
+   "type": "question",
+   "question": "Which data structure best models a chess board?",
+   "choices": [
+    "A two-dimensional array",
+    "A stack",
+    "A queue",
+    "A binary tree"
+   ],
+   "answer": "A two-dimensional array",
+   "tier": "exam",
+   "id": "24a7e2ea14"
+  },
+  {
+   "type": "info",
+   "text": "Choose the entities, attributes and operations the purpose needs. A library system models Book, Member and Loan (title, due date) but not a book's cover colour, which affects no decision.",
+   "title": "Modelling a scenario",
+   "image": "images/t/5eb231e844d0.gif",
+   "id": "801da02d57"
+  },
+  {
+   "type": "info",
+   "text": "A model is checked by comparing its output with real results. If they differ, refine the abstraction by adding a factor that was wrongly ignored. Every model has assumptions that limit its accuracy.",
+   "title": "Testing a model",
+   "image": "images/t/8cac3adca338.gif",
+   "id": "ac512ddaf4"
+  },
+  {
+   "type": "written",
+   "question": "A weather model uses one value for each 10 km square. Explain one limitation.",
+   "points": [
+    {
+     "text": "Local features smaller than a square are ignored",
+     "keywords": [
+      "local",
+      "small*",
+      "within",
+      "detail*",
+      "finer"
+     ]
+    },
+    {
+     "text": "Results are approximate and less accurate",
+     "keywords": [
+      "approximat*",
+      "accura*",
+      "predict*",
+      "error*",
+      "inaccura*"
+     ]
+    }
+   ],
+   "marks": 1,
+   "model_answer": "Features smaller than a grid square are ignored, so the forecast is only an approximation of reality.",
+   "tier": "stretch",
+   "id": "f372e1a4ca"
+  }
+ ]
+}

@@ -1,0 +1,587 @@
+{
+ "id": "h446-2-1-2-thinking-ahead",
+ "subject": "Computer Science (H446)",
+ "name": "2.1.2 Thinking ahead",
+ "description": "Inputs and outputs, preconditions, caching, reusable components",
+ "cards": [
+  {
+   "type": "info",
+   "text": "Before designing a solution, identify the inputs (what data it needs, and from where) and the outputs (what it must produce, in what form).",
+   "title": "Inputs and outputs",
+   "image": "images/t/6dfa7cb5f10f.gif",
+   "id": "16c26f0460"
+  },
+  {
+   "type": "written",
+   "question": "A program calculates the cost of a taxi journey. Identify two inputs and one output.",
+   "points": [
+    {
+     "text": "Input: distance / miles / journey length",
+     "keywords": [
+      "distance",
+      "mile*",
+      "km",
+      "kilomet*",
+      "length"
+     ]
+    },
+    {
+     "text": "Input: time / number of passengers / time of day / waiting time / rate",
+     "keywords": [
+      "time",
+      "passenger*",
+      "day",
+      "night",
+      "rate",
+      "price per",
+      "waiting",
+      "luggage",
+      "start*",
+      "destination",
+      "location*"
+     ]
+    },
+    {
+     "text": "Output: total cost/fare",
+     "keywords": [
+      "cost",
+      "fare",
+      "price",
+      "total",
+      "charge"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Inputs: the distance travelled and the time of day (or number of passengers). Output: the total fare.",
+   "id": "4ee18cda0b"
+  },
+  {
+   "type": "question",
+   "question": "Which of these is an input to a thermostat program?",
+   "choices": [
+    "The temperature reading from a sensor",
+    "Switching on the heating",
+    "The message displayed on screen",
+    "The heating bill"
+   ],
+   "answer": "The temperature reading from a sensor",
+   "explanation": "Switching on the heating and the screen message are outputs.",
+   "id": "fe063085e1"
+  },
+  {
+   "type": "info",
+   "text": "Inputs can come from the user, files, sensors, the network or other subroutines. Outputs can go to the screen, files, speakers, actuators or other subroutines. State each one's data type and format before coding.",
+   "title": "Input sources and output forms",
+   "image": "images/t/668d7cf19c09.gif",
+   "id": "95bd9b9e47"
+  },
+  {
+   "type": "written",
+   "question": "A program lets users book cinema seats. Identify two inputs and two outputs.",
+   "points": [
+    {
+     "text": "Input: film or showing chosen",
+     "keywords": [
+      "film",
+      "show*",
+      "time",
+      "date",
+      "movie"
+     ]
+    },
+    {
+     "text": "Input: seat choice",
+     "keywords": [
+      "seat*"
+     ]
+    },
+    {
+     "text": "Input: number of tickets, customer or payment details",
+     "keywords": [
+      "ticket*",
+      "number",
+      "name",
+      "payment",
+      "card",
+      "detail*"
+     ]
+    },
+    {
+     "text": "Output: booking confirmation or reference",
+     "keywords": [
+      "confirm*",
+      "reference",
+      "booking",
+      "ticket"
+     ]
+    },
+    {
+     "text": "Output: total price",
+     "keywords": [
+      "price",
+      "cost",
+      "total"
+     ]
+    },
+    {
+     "text": "Output: seating plan showing availability",
+     "keywords": [
+      "plan",
+      "availab*",
+      "display",
+      "map"
+     ]
+    }
+   ],
+   "marks": 4,
+   "model_answer": "Inputs: the film or showing chosen and the seats selected. Outputs: a booking confirmation and the total price.",
+   "tier": "exam",
+   "id": "c061b1bbfc"
+  },
+  {
+   "type": "info",
+   "text": "Preconditions must be true before an algorithm or subroutine runs: a binary search needs a sorted list; popping needs a non-empty stack.",
+   "title": "Preconditions",
+   "image": "images/t/04ff3e6a1fb0.gif",
+   "id": "7f463e6e56"
+  },
+  {
+   "type": "question",
+   "question": "What is a precondition of a binary search?",
+   "choices": [
+    "The list must be sorted",
+    "The list must contain only numbers",
+    "The list must be stored in a stack",
+    "The list must have an even number of items"
+   ],
+   "answer": "The list must be sorted",
+   "id": "4171172092"
+  },
+  {
+   "type": "question",
+   "question": "Which is a precondition of a subroutine that pops an item from a stack?",
+   "choices": [
+    "The stack is not empty",
+    "The stack contains numbers",
+    "The stack is sorted",
+    "The stack has an even length"
+   ],
+   "answer": "The stack is not empty",
+   "tier": "exam",
+   "id": "5e20bf4f22"
+  },
+  {
+   "type": "written",
+   "question": "Give two preconditions for a subroutine that reads data from a file.",
+   "points": [
+    {
+     "text": "The file exists",
+     "keywords": [
+      "exist*"
+     ]
+    },
+    {
+     "text": "The file is open or readable",
+     "keywords": [
+      "open",
+      "readable",
+      "permission*",
+      "access*"
+     ]
+    },
+    {
+     "text": "The data is in the expected format",
+     "keywords": [
+      "format",
+      "type",
+      "valid*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The file must exist, and it must be open and readable (and in the expected format).",
+   "tier": "stretch",
+   "id": "86bd70cfcb"
+  },
+  {
+   "type": "info",
+   "text": "Preconditions include valid input ranges and types, a file existing, a user being logged in, enough memory, or a network being available. If one is false, behaviour is undefined, so callers must ensure it.",
+   "title": "Preconditions in practice",
+   "image": "images/t/3a58760002dd.gif",
+   "id": "ff59b7e540"
+  },
+  {
+   "type": "question",
+   "question": "A subroutine averages a list by dividing by its length. Which precondition prevents a runtime error?",
+   "choices": [
+    "The list is not empty",
+    "The list is sorted",
+    "The list contains only integers",
+    "The list is stored in a file"
+   ],
+   "answer": "The list is not empty",
+   "tier": "exam",
+   "id": "9edb530135"
+  },
+  {
+   "type": "info",
+   "text": "Stating preconditions means the subroutine doesn't need to check them itself, it's more reusable, and other programmers can see how to use it.",
+   "title": "Why state preconditions?",
+   "image": "images/t/3f963e99ed05.gif",
+   "id": "eafa2d08f7"
+  },
+  {
+   "type": "written",
+   "question": "Explain one benefit of specifying preconditions for a subroutine.",
+   "points": [
+    {
+     "text": "The subroutine doesn't need to check them itself / shorter, simpler code",
+     "keywords": [
+      "check*",
+      "shorter",
+      "simpl*",
+      "less code"
+     ]
+    },
+    {
+     "text": "Makes it clear to other programmers how to use it / easier to reuse",
+     "keywords": [
+      "clear",
+      "reus*",
+      "other programmer*",
+      "document*",
+      "know*"
+     ]
+    }
+   ],
+   "marks": 1,
+   "model_answer": "The subroutine can assume the conditions are true, so its code is simpler, and other programmers can see exactly what must be true before they call it, making it easier to reuse.",
+   "id": "2563f281af"
+  },
+  {
+   "type": "info",
+   "text": "Caching keeps recently used (or likely) data in a faster store so it's quick to fetch next time: the CPU cache, a browser's cache of pages and images, DNS caches.",
+   "title": "Caching",
+   "image": "images/t/ef82e979000e.gif",
+   "id": "d9d5f19791"
+  },
+  {
+   "type": "written",
+   "question": "Explain how a web browser uses caching to make websites load faster.",
+   "points": [
+    {
+     "text": "Stores copies of pages/images/files locally after they're first downloaded",
+     "keywords": [
+      "stor*",
+      "save*",
+      "copy",
+      "copies",
+      "local*"
+     ]
+    },
+    {
+     "text": "Next visit it loads them from the cache instead of downloading again",
+     "keywords": [
+      "instead",
+      "again",
+      "next time",
+      "not download*",
+      "without download*",
+      "reload*"
+     ]
+    },
+    {
+     "text": "Local access is faster than over the network / reduces traffic",
+     "keywords": [
+      "faster",
+      "quick*",
+      "traffic",
+      "bandwidth",
+      "network"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The browser stores copies of pages and images on the device the first time they're downloaded. On later visits it loads them from this local cache instead of downloading them again, which is faster and reduces network traffic.",
+   "id": "91bd4bff54"
+  },
+  {
+   "type": "question",
+   "question": "Which of these is stored in a cache?",
+   "choices": [
+    "Recently used data kept for faster access",
+    "Data waiting to be deleted",
+    "The operating system itself",
+    "Unused programs"
+   ],
+   "answer": "Recently used data kept for faster access",
+   "id": "0564952935"
+  },
+  {
+   "type": "info",
+   "text": "Caches exist at many levels: CPU cache (L1, L2, L3), disk cache, browser cache, DNS cache and CDN servers (content delivery networks). Each keeps copies of frequently used data nearer to where it is needed.",
+   "title": "Types of cache",
+   "image": "images/t/356c09685c48.gif",
+   "id": "7bb69cece8"
+  },
+  {
+   "type": "question",
+   "question": "A website's images are served from a server near the user instead of the origin server. Which technique is this?",
+   "choices": [
+    "Caching on a content delivery network",
+    "Lossy compression",
+    "Concurrency",
+    "Decomposition"
+   ],
+   "answer": "Caching on a content delivery network",
+   "tier": "exam",
+   "id": "f5ab1161b9"
+  },
+  {
+   "type": "info",
+   "text": "Prefetching loads data into a cache before it is requested, by predicting what will be needed next: a video player buffers the next seconds, and a browser can preload the page a user is likely to open.",
+   "title": "Prefetching",
+   "image": "images/t/bf717e96c97a.gif",
+   "id": "624c8e568e"
+  },
+  {
+   "type": "question",
+   "question": "What is the term for loading data into a cache before it is requested?",
+   "answer": [
+    "prefetching",
+    "prefetch",
+    "pre-fetching"
+   ],
+   "id": "6553bf203f"
+  },
+  {
+   "type": "question",
+   "question": "A video app downloads the next 30 seconds while you watch. Which technique is this?",
+   "choices": [
+    "Prefetching into a buffer",
+    "Lossy compression",
+    "Normalisation",
+    "Decomposition"
+   ],
+   "answer": "Prefetching into a buffer",
+   "tier": "exam",
+   "id": "8a19c69444"
+  },
+  {
+   "type": "info",
+   "text": "A cache has limited space, so when full it must remove an entry. Least recently used (LRU) removes the item unused for the longest time. Another policy is first in, first out.",
+   "title": "Cache replacement",
+   "image": "images/t/f458e83c3f11.gif",
+   "id": "371dd3a1e7"
+  },
+  {
+   "type": "question",
+   "question": "A cache holds 3 items. Items are accessed in the order A, B, C, A, D. With LRU, which item is removed when D is added?",
+   "answer": [
+    "B"
+   ],
+   "explanation": "After A, B, C, then A again, B has gone unused longest.",
+   "tier": "exam",
+   "id": "123c7d8623"
+  },
+  {
+   "type": "question",
+   "question": "A cache holds 3 items and uses LRU. Requests are A, B, C, B, A, D, C. How many requests are cache hits?",
+   "answer": [
+    "2"
+   ],
+   "explanation": "B and A hit. D evicts C, then C evicts B, so the last request is a miss.",
+   "tier": "stretch",
+   "id": "f0d036b332"
+  },
+  {
+   "type": "info",
+   "text": "Memoisation caches a function's results by its arguments, so repeated calls return the stored answer instead of recalculating. It makes recursive functions such as Fibonacci far faster.",
+   "title": "Memoisation",
+   "image": "images/t/c91c258ef6ba.gif",
+   "id": "0aaa6b03a6"
+  },
+  {
+   "type": "question",
+   "question": "Why does memoising a recursive Fibonacci function make it faster?",
+   "choices": [
+    "Each value is calculated once and then reused",
+    "It removes the recursion",
+    "It uses a faster processor",
+    "It compresses the numbers"
+   ],
+   "answer": "Each value is calculated once and then reused",
+   "tier": "exam",
+   "id": "b7c990a891"
+  },
+  {
+   "type": "info",
+   "text": "Caching gives faster access and less network traffic. But cached data can go out of date (stale), takes extra space, and deciding what to cache is complex.",
+   "title": "Caching: pros and cons",
+   "image": "images/t/dec010e388cd.gif",
+   "id": "2c09c9ae3d"
+  },
+  {
+   "type": "question",
+   "question": "What is a drawback of caching web pages?",
+   "choices": [
+    "The cached copy may be out of date",
+    "Pages always load more slowly",
+    "It increases network traffic",
+    "It prevents the page loading at all"
+   ],
+   "answer": "The cached copy may be out of date",
+   "id": "8720f69c3a"
+  },
+  {
+   "type": "written",
+   "question": "A news website serves a cached copy of its front page for five minutes. Give one benefit and one drawback.",
+   "points": [
+    {
+     "text": "Benefit: faster loading / less load on the server",
+     "keywords": [
+      "fast*",
+      "quick*",
+      "load",
+      "traffic",
+      "less",
+      "reduc*"
+     ]
+    },
+    {
+     "text": "Drawback: may show out-of-date content",
+     "keywords": [
+      "out of date",
+      "stale",
+      "old",
+      "outdated",
+      "not latest",
+      "update*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Pages load faster and the server handles less traffic, but visitors may see out-of-date content.",
+   "tier": "exam",
+   "id": "c573cdc2b9"
+  },
+  {
+   "type": "question",
+   "question": "What word describes cached data that no longer matches the original?",
+   "answer": [
+    "stale",
+    "out of date",
+    "outdated"
+   ],
+   "id": "c9d0f26b37"
+  },
+  {
+   "type": "info",
+   "text": "Reusable components (subroutines, classes, libraries) are written for use in many programs. They save time, are already tested, behave consistently, and a fix in one place fixes every program.",
+   "title": "Reusable components",
+   "image": "images/t/7f6065d889ec.gif",
+   "id": "56e994588d"
+  },
+  {
+   "type": "written",
+   "question": "Give two benefits of using reusable program components.",
+   "points": [
+    {
+     "text": "Saves time — don't have to write the code again",
+     "keywords": [
+      "time",
+      "quick*",
+      "again",
+      "rewrit*"
+     ]
+    },
+    {
+     "text": "Already tested so more reliable / fewer errors",
+     "keywords": [
+      "test*",
+      "reliab*",
+      "error*",
+      "bug*"
+     ]
+    },
+    {
+     "text": "Easier maintenance — fix in one place / consistent",
+     "keywords": [
+      "maintain*",
+      "one place",
+      "update*",
+      "consisten*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "They save time because code doesn't have to be written again, and they're already tested, so they're more reliable.",
+   "id": "2b85e3fd89"
+  },
+  {
+   "type": "info",
+   "text": "Make components reusable with parameters instead of fixed values, clear documentation and tested edge cases. Risks: dependence on external libraries, unused code bloating programs, and vulnerabilities or licence limits in others' code.",
+   "title": "Reusable components: design and risks",
+   "image": "images/t/a6676e1af7b8.gif",
+   "id": "f38db6b9c8"
+  },
+  {
+   "type": "question",
+   "question": "A subroutine calculates VAT at a fixed 20%. Which change makes it more reusable?",
+   "choices": [
+    "Pass the rate in as a parameter",
+    "Use a global variable for the rate",
+    "Remove its comments",
+    "Copy it into every program"
+   ],
+   "answer": "Pass the rate in as a parameter",
+   "tier": "exam",
+   "id": "c159ff25c2"
+  },
+  {
+   "type": "written",
+   "question": "Explain two disadvantages of using a third-party library.",
+   "points": [
+    {
+     "text": "May contain bugs or security vulnerabilities you cannot fix",
+     "keywords": [
+      "vulnerab*",
+      "bug*",
+      "error*",
+      "secur*"
+     ]
+    },
+    {
+     "text": "Dependence: changes or withdrawal can break your program",
+     "keywords": [
+      "depend*",
+      "withdrawn",
+      "updat*",
+      "break*"
+     ]
+    },
+    {
+     "text": "Adds unused code, making the program larger",
+     "keywords": [
+      "large*",
+      "bloat*",
+      "unused",
+      "size"
+     ]
+    },
+    {
+     "text": "Licence restrictions or costs",
+     "keywords": [
+      "licen*",
+      "cost*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The library may contain bugs or security vulnerabilities that the programmer cannot fix, and the program depends on it, so an update or withdrawal could break the program.",
+   "tier": "exam",
+   "id": "faf3518e5e"
+  }
+ ]
+}

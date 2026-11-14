@@ -1,0 +1,357 @@
+{
+ "id": "h446-2-1-5-thinking-concurrently",
+ "subject": "Computer Science (H446)",
+ "name": "2.1.5 Thinking concurrently",
+ "description": "Parts of a problem that can be tackled at the same time, benefits and trade-offs",
+ "cards": [
+  {
+   "type": "info",
+   "text": "Concurrency means processing more than one task at the same time, or appearing to. Find parts of a problem that don't depend on each other, so they can run at once.",
+   "title": "Concurrent thinking",
+   "image": "images/t/abd4a8e97ef2.gif",
+   "id": "0fa2950d90"
+  },
+  {
+   "type": "question",
+   "question": "Which tasks could be done concurrently in a weather-forecast program?",
+   "choices": [
+    "Processing the data from different weather stations",
+    "Reading a value and then using that value",
+    "Printing a result before calculating it",
+    "Steps that each need the previous step's output"
+   ],
+   "answer": "Processing the data from different weather stations",
+   "id": "0a53de4ba7"
+  },
+  {
+   "type": "question",
+   "question": "Which two tasks in a video game could run concurrently?",
+   "choices": [
+    "Playing sound and rendering graphics",
+    "Reading a value and then using it",
+    "Printing a score before calculating it",
+    "Each step needing the previous result"
+   ],
+   "answer": "Playing sound and rendering graphics",
+   "id": "4bb843cd9e"
+  },
+  {
+   "type": "written",
+   "question": "Identify two tasks in a video game that can run concurrently.",
+   "points": [
+    {
+     "text": "Rendering graphics",
+     "keywords": [
+      "render*",
+      "graphic*",
+      "draw*"
+     ]
+    },
+    {
+     "text": "Playing sound or music",
+     "keywords": [
+      "sound*",
+      "audio",
+      "music"
+     ]
+    },
+    {
+     "text": "Updating AI or physics",
+     "keywords": [
+      "ai",
+      "physic*",
+      "npc*",
+      "enem*"
+     ]
+    },
+    {
+     "text": "Reading player input",
+     "keywords": [
+      "input*",
+      "controller*",
+      "key*"
+     ]
+    },
+    {
+     "text": "Loading the next level in the background",
+     "keywords": [
+      "load*",
+      "background",
+      "stream*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Rendering the graphics and playing the sound can run at the same time because neither needs the other's result.",
+   "tier": "exam",
+   "id": "107b93284d"
+  },
+  {
+   "type": "info",
+   "text": "Concurrency interleaves tasks on one core by switching rapidly between them. Parallel processing runs tasks at the exact same instant on several cores or processors.",
+   "title": "Concurrent versus parallel",
+   "image": "images/t/54220ca2afbc.gif",
+   "id": "e333d3fe44"
+  },
+  {
+   "type": "question",
+   "question": "What is the minimum number of cores needed to run two tasks at exactly the same instant?",
+   "answer": [
+    "2",
+    "two"
+   ],
+   "id": "19d360e850"
+  },
+  {
+   "type": "question",
+   "question": "A single-core computer switches rapidly between two programs so both appear to run. This is...",
+   "choices": [
+    "Concurrency but not true parallel processing",
+    "True parallel processing",
+    "Caching",
+    "Decomposition"
+   ],
+   "answer": "Concurrency but not true parallel processing",
+   "tier": "exam",
+   "id": "1c57da7896"
+  },
+  {
+   "type": "info",
+   "text": "Tasks can run concurrently if neither needs the other's result. Splitting data into independent chunks, such as rows of an image or weather stations, suits it; a calculation using the previous answer does not.",
+   "title": "Spotting parts that can run together",
+   "image": "images/t/db10ef573159.gif",
+   "id": "0a6b78a89b"
+  },
+  {
+   "type": "question",
+   "question": "Which calculation is hardest to split between processors?",
+   "choices": [
+    "Each term depends on the previous two terms (such as Fibonacci)",
+    "Brightening every pixel of an image",
+    "Searching separate files for a word",
+    "Marking each pupil's test independently"
+   ],
+   "answer": "Each term depends on the previous two terms (such as Fibonacci)",
+   "tier": "exam",
+   "id": "0c5b1a8cde"
+  },
+  {
+   "type": "info",
+   "text": "Concurrency finishes tasks faster overall, makes better use of the processor while waiting (e.g. for the network), and keeps a program responsive.",
+   "title": "Benefits of concurrency",
+   "image": "images/t/dac924199174.gif",
+   "id": "a7d23b168b"
+  },
+  {
+   "type": "written",
+   "question": "Outline one benefit and one drawback of concurrent processing.",
+   "points": [
+    {
+     "text": "Benefit: faster completion / more efficient use of the processor / more responsive",
+     "keywords": [
+      "faster",
+      "quick*",
+      "sooner",
+      "efficien*",
+      "responsive",
+      "less time",
+      "throughput",
+      "idle",
+      "same time"
+     ]
+    },
+    {
+     "text": "Drawback: harder to program/debug, shared data conflicts, waiting/limited speed-up, overhead",
+     "keywords": [
+      "harder",
+      "difficult",
+      "complex",
+      "debug*",
+      "shared",
+      "conflict*",
+      "wait*",
+      "depend*",
+      "overhead",
+      "deadlock",
+      "race"
+     ]
+    }
+   ],
+   "model_answer": "Tasks can finish sooner because independent parts run at the same time, but it's more complex to program and debug, and tasks sharing data must be coordinated so they don't interfere.",
+   "id": "e6ef5b6634"
+  },
+  {
+   "type": "info",
+   "text": "Parts that must run sequentially limit the gain from extra processors. If 20% of a job is sequential, the best possible speed-up is 5 times, however many processors are used (Amdahl's law).",
+   "title": "Limits to speed-up",
+   "image": "images/t/c9be90f52bdf.gif",
+   "id": "ec58ecf916"
+  },
+  {
+   "type": "question",
+   "question": "A job has a sequential fraction of 25%. What is the maximum possible speed-up? (a number)",
+   "answer": [
+    "4"
+   ],
+   "tier": "stretch",
+   "id": "8d4f71cfb5"
+  },
+  {
+   "type": "question",
+   "question": "A job has a sequential fraction of 50%. What is the maximum possible speed-up? (a number)",
+   "answer": [
+    "2"
+   ],
+   "tier": "exam",
+   "id": "631a883f70"
+  },
+  {
+   "type": "question",
+   "question": "Why does doubling the number of processors not always halve the time?",
+   "choices": [
+    "Some parts must run sequentially, and coordination adds overhead",
+    "Processors cannot work at the same time",
+    "Extra processors make data stale",
+    "Memory becomes lossy"
+   ],
+   "answer": "Some parts must run sequentially, and coordination adds overhead",
+   "tier": "exam",
+   "id": "bc991bc99a"
+  },
+  {
+   "type": "info",
+   "text": "Concurrent programs are harder to design and debug. Shared data can be corrupted if two tasks change it at once, needing locking; some tasks must wait; managing tasks adds overhead.",
+   "title": "Drawbacks of concurrency",
+   "image": "images/t/0a2e28aca54f.gif",
+   "id": "e08a0fcc30"
+  },
+  {
+   "type": "question",
+   "question": "What is the term for two tasks each waiting for a resource held by the other, so neither can continue?",
+   "answer": [
+    "deadlock"
+   ],
+   "id": "78f2461281"
+  },
+  {
+   "type": "info",
+   "text": "A race condition occurs when the result depends on which of two tasks happens to run first, e.g. two updating one shared value. Locks prevent this, but two tasks each waiting for a resource the other holds cause deadlock.",
+   "title": "Race conditions and deadlock",
+   "image": "images/t/d55e5960a2f6.gif",
+   "id": "7d535686d7"
+  },
+  {
+   "type": "question",
+   "question": "Two users book the last cinema seat at the same moment and both receive confirmation. What has happened?",
+   "choices": [
+    "A race condition on the shared seat data",
+    "Deadlock",
+    "Caching",
+    "Abstraction"
+   ],
+   "answer": "A race condition on the shared seat data",
+   "tier": "exam",
+   "id": "8318ae8400"
+  },
+  {
+   "type": "written",
+   "question": "Explain how a booking system can prevent two customers booking the same seat.",
+   "points": [
+    {
+     "text": "Lock the seat or record while one booking is processed",
+     "keywords": [
+      "lock*",
+      "exclusive",
+      "mutual",
+      "block*"
+     ]
+    },
+    {
+     "text": "The second customer must wait or is refused / availability is rechecked",
+     "keywords": [
+      "wait*",
+      "refus*",
+      "check*",
+      "available",
+      "unavailable"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Lock the seat while one booking is being processed, so a second customer must wait and then finds it unavailable.",
+   "tier": "exam",
+   "id": "0e1f83f9b4"
+  },
+  {
+   "type": "info",
+   "text": "Concurrency suits large, repetitive, independent jobs such as rendering or simulation. It is a poor fit for small or dependent tasks, where splitting and combining results costs more than it saves.",
+   "title": "Weighing concurrency in context",
+   "image": "images/t/9be1bd33a33f.gif",
+   "id": "050f4f95ac"
+  },
+  {
+   "type": "written",
+   "question": "A company is deciding whether to run its payroll calculation for 50 000 employees concurrently. Discuss the benefits and trade-offs.",
+   "points": [
+    {
+     "text": "Finishes faster / meets the deadline",
+     "keywords": [
+      "fast*",
+      "quick*",
+      "sooner",
+      "less time",
+      "deadline"
+     ]
+    },
+    {
+     "text": "Each employee's pay is independent, so it suits parallel working",
+     "keywords": [
+      "independent",
+      "separate",
+      "no dependen*"
+     ]
+    },
+    {
+     "text": "Needs more processors, so costs more",
+     "keywords": [
+      "cost*",
+      "hardware",
+      "expensive",
+      "processors"
+     ]
+    },
+    {
+     "text": "More complex to program and debug",
+     "keywords": [
+      "complex*",
+      "harder",
+      "debug*",
+      "difficult",
+      "skill"
+     ]
+    },
+    {
+     "text": "Shared data (e.g. tax tables) needs coordination, adding overhead",
+     "keywords": [
+      "shared",
+      "conflict*",
+      "coordinat*",
+      "overhead",
+      "synchronis*"
+     ]
+    },
+    {
+     "text": "Sequential parts limit the speed-up",
+     "keywords": [
+      "sequential",
+      "limit*"
+     ]
+    }
+   ],
+   "marks": 4,
+   "model_answer": "Each employee's pay can be calculated independently, so the job finishes much faster. But it needs more hardware, is more complex to program and debug, and shared data needs coordination, which adds overhead.",
+   "tier": "exam",
+   "id": "28166191ca"
+  }
+ ]
+}
