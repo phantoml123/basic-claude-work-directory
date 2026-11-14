@@ -14,6 +14,8 @@ data class InfoCard(
     val text: String,
     /** Optional picture/animated GIF, as "asset:path" or "file:/absolute/path". */
     val image: String? = null,
+    /** A stretch fact (the extra knowledge for stretch questions) only comes up once its topic's stretch questions do. */
+    val tier: Tier = Tier.CORE,
 ) : Card()
 
 /**

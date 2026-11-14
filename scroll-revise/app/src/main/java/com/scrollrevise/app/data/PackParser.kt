@@ -98,7 +98,8 @@ object PackParser {
                     throw PackFormatException("$where (info) needs some \"text\".")
                 }
                 val title = obj.optString("title").trim().ifEmpty { null }
-                InfoCard(cardId(obj, packId, "i:" + (title ?: "") + text, usedIds), packId, title, text, image)
+                InfoCard(cardId(obj, packId, "i:" + (title ?: "") + text, usedIds), packId, title, text, image,
+                    tier = tier(obj, where))
             }
 
             "question", "q" -> {

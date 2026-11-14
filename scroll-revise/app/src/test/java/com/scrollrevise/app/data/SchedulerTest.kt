@@ -186,12 +186,33 @@ class SchedulerTest {
         progress["p/q1"] = Leitner.answered(CardProgress(), true, now)
         assertEquals("p/q2", s.pick(listOf(tiered), progress, now, lastShownId = "p/q1")!!.id)
         assertEquals(setOf(Tier.CORE, Tier.EXAM), Scheduler.unlockedTiers(tiered) { progress[it.id] ?: CardProgress() })
-        // Stretch waits until both are solid.
-        progress["p/q2"] = CardProgress(box = 2, correct = 2, dueAt = now + 1_000_000)
+        // Stretch waits until the exam one has been answered right too.
         progress["p/q1"] = CardProgress(box = 3, correct = 3, dueAt = now + 1_000_000)
+        progress["p/q2"] = CardProgress(box = 1, wrong = 1, dueAt = now + 1_000_000)
         assertTrue(Tier.STRETCH !in Scheduler.unlockedTiers(tiered) { progress[it.id] ?: CardProgress() })
-        progress["p/q2"] = CardProgress(box = 3, correct = 3, dueAt = now + 1_000_000)
+        progress["p/q2"] = CardProgress(box = 1, correct = 1, dueAt = now + 1_000_000)
         assertEquals("p/q3", s.pick(listOf(tiered), progress, now, lastShownId = "p/q2")!!.id)
+    }
+
+    @Test fun stretchFactsOnlyComeWithTheStretchQuestions() {
+        val stretchFact = InfoCard("p/i2", "p", "Extra", "The A* detail.", tier = Tier.STRETCH)
+        val sq = QuestionCard("p/q3", "p", "hard?", emptyList(), -1, listOf("a"), null, false, infoId = "p/i2", tier = Tier.STRETCH)
+        val pack = Pack("p", "P", "", listOf(info(1), tq(1, Tier.CORE), stretchFact, sq, tq(2, Tier.EXAM)), builtIn = true)
+        val s = Scheduler(Random(1), reviewChance = 0.0, refresherChance = 0.0)
+        val progress = HashMap<String, CardProgress>()
+        progress["p/i1"] = Leitner.infoSeen(CardProgress(), now)
+        progress["p/q1"] = Leitner.answered(CardProgress(), true, now)
+        // The exam question comes before the stretch fact, even though the fact is earlier in the topic.
+        assertEquals("p/q2", s.pick(listOf(pack), progress, now, lastShownId = "p/q1")!!.id)
+        // While stretch is locked, the stretch fact never comes up, not even as a refresher.
+        progress["p/q2"] = Leitner.answered(CardProgress(), false, now)
+        val refresher = Scheduler(Random(1), reviewChance = 0.0, refresherChance = 1.0)
+        repeat(20) { assertNotEquals("p/i2", refresher.pick(listOf(pack), progress, now + it * 1000L, lastShownId = "p/q2")!!.id) }
+        // Exam question right: the stretch fact comes first, then its question.
+        progress["p/q2"] = Leitner.answered(CardProgress(), true, now)
+        assertEquals("p/i2", s.pick(listOf(pack), progress, now, lastShownId = "p/q2")!!.id)
+        progress["p/i2"] = Leitner.infoSeen(CardProgress(), now)
+        assertEquals("p/q3", s.pick(listOf(pack), progress, now, lastShownId = "p/i2")!!.id)
     }
 
     @Test fun tierNamesParse() {

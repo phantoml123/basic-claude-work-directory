@@ -33,7 +33,10 @@ Format (one card per tag; indented lines continue the previous line; "\\n" makes
     tol: 2%                               numeric answers: allowed error
     strict                                no spelling tolerance
     calc                                  show the calculator (any question type; calculations only)
-    tier: exam                            optional, any question type: core (default), exam or stretch (A*)
+    tier: exam                            optional, any question type: core (default), exam or stretch (A*).
+                                          On a fact (after i:), "tier: stretch" makes it a stretch fact: the
+                                          extra knowledge stretch questions need. It only comes up once its
+                                          topic's stretch questions do, so its questions must be stretch too.
 
     mc: A multiple choice question?
     * the right answer
@@ -196,7 +199,7 @@ def parse_file(path):
                 need_card(lineno, ["question", "mc", "written"])
                 card["calculator"] = True
             elif tag == "tier":
-                need_card(lineno, ["question", "mc", "written"])
+                need_card(lineno, ["question", "mc", "written", "info"])
                 t = rest.strip().lower()
                 if t not in ("core", "exam", "stretch"):
                     fail(lineno, "tier must be core, exam or stretch")
@@ -242,9 +245,17 @@ def finish(pack, src):
     if pack["cards"][0]["type"] != "info":
         raise BuildError(f"{where}: the first card must be an info card (i:)")
     out, seen_ids = [], set()
+    rank = {"core": 0, "exam": 1, "stretch": 2}
+    fact_tier = "core"
     for c in pack["cards"]:
         c = dict(c)
         q = c.get("question", c.get("text", ""))[:50]
+        # A question can't be easier than its fact (a stretch fact only appears with stretch questions).
+        if c["type"] == "info":
+            fact_tier = c.get("tier", "core")
+        elif rank[c.get("tier", "core")] < rank[fact_tier]:
+            raise BuildError(f"{where}: '{q}' is {c.get('tier', 'core')} but its fact is a {fact_tier} fact; "
+                             f"make the question {fact_tier} too, or move it under an earlier fact")
         if c["type"] == "info" and not DRAFT:
             if "image" not in c:
                 raise BuildError(f"{where}: '{q}' needs a diagram (d: or img:)")

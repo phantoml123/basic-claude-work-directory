@@ -77,9 +77,13 @@ class Scheduler(
         // before its fact was rewritten): show the fact instead, and the question comes next.
         fun taught(c: Card): Card = (c as? QuestionCard)?.let { q -> infoFor(q)?.takeIf { !p(it).seen } } ?: c
 
-        // Harder questions wait until the easier ones in their topic are known (see Tier).
+        // Harder questions (and the facts that go with them) wait until the easier ones in their topic are known (see Tier).
         val unlocked = packs.associate { pack -> pack.id to unlockedTiers(pack, ::p) }
-        fun available(c: Card) = c !is QuestionCard || c.tier in unlocked[c.packId].orEmpty()
+        fun available(c: Card) = when (c) {
+            is QuestionCard -> c.tier in unlocked[c.packId].orEmpty()
+            is InfoCard -> c.tier in unlocked[c.packId].orEmpty()
+            else -> true
+        }
 
         if (pendingId != null) byId[pendingId]?.let { return it }
 
@@ -140,12 +144,10 @@ class Scheduler(
         /** Come back to a half-finished topic after this long and you get the fact again first. */
         private const val INFO_REFRESH_MS = 60 * 60_000L
 
-        /** A stretch question unlocks once every core and exam question in its topic is in this box. */
-        const val STRETCH_UNLOCK_BOX = 3
-
         /**
-         * Which tiers of [pack]'s questions can come up: core always; exam once every core question
-         * has been answered right at least once; stretch once every core and exam question is solid.
+         * Which tiers of [pack]'s cards can come up: core always; exam once every core question has
+         * been answered right at least once; stretch once every core and exam question has been.
+         * (Spaced repetition keeps reviewing the easier ones alongside.)
          */
         fun unlockedTiers(pack: Pack, p: (Card) -> CardProgress): Set<Tier> {
             val questions = pack.cards.filterIsInstance<QuestionCard>()
@@ -153,7 +155,7 @@ class Scheduler(
             val exam = questions.filter { it.tier == Tier.EXAM }
             val tiers = mutableSetOf(Tier.CORE)
             if (core.all { p(it).correct > 0 }) tiers += Tier.EXAM else return tiers
-            if ((core + exam).all { p(it).box >= STRETCH_UNLOCK_BOX }) tiers += Tier.STRETCH
+            if (exam.all { p(it).correct > 0 }) tiers += Tier.STRETCH
             return tiers
         }
     }
