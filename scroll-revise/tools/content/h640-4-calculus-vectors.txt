@@ -486,7 +486,7 @@ d: eq dy/dt = dy/dx × dx/dt | dy/dt :: rate of change of y | dy/dx :: gradient 
 q: A point moves along y = x² with dx/dt = 3 units per second. Find dy/dt when x = 2.
 = 12
 x: dy/dt = 2x × 3 = 12.
-q: A point moves along y = x³ so that dy/dt = 12 when x = 2. Find dx/dt.
+q: A point moves along the curve y = x³ so that dy/dt = 12 when x = 2. Find dx/dt.
 = 1
 tier: exam
 x: dy/dx = 3x² = 12, so dx/dt = 12/12 = 1.
@@ -564,7 +564,7 @@ tier: stretch
 
 i: Rearranging for dy/dx :: After differentiating, collect the dy/dx terms on one side and rearrange to make dy/dx the subject.
 d: flow 2x + 2y dy/dx = 0 | 2y dy/dx = −2x | dy/dx = −x / y
-q: Using dy/dx = −x/y, find the gradient of x² + y² = 25 at (3, 4) (fraction or decimal).
+q: Given that dy/dx = −x/y for x² + y² = 25, find the gradient at (3, 4) (fraction or decimal).
 = -3/4
 = -0.75
 
@@ -795,6 +795,16 @@ mc: On which interval is y = −x² + 2x concave downwards?
 - nowhere
 tier: exam
 
+i: Differentiation in kinematics :: For displacement s at time t, velocity v = ds/dt and acceleration a = dv/dt = d²s/dt². A particle is instantaneously at rest when v = 0. The gradient of a displacement–time graph is the velocity.
+d: flow s :: displacement | v = ds/dt :: velocity | a = dv/dt :: acceleration | v = 0 :: at rest
+q: A particle has displacement s = t³ − 6t² + 9t. Find the smaller time (t > 0) at which it is at rest.
+= 1
+x: v = 3t² − 12t + 9 = 3(t − 1)(t − 3) = 0 at t = 1 and t = 3.
+q: A particle has displacement s = t³ − 6t² + 9t. Find its acceleration at t = 2.
+= 0
+tier: exam
+x: a = d²s/dt² = 6t − 12 = 0 at t = 2, the moment velocity is least.
+
 i: Points of inflection :: A point of inflection is where the concavity changes, so f″(x) changes sign. It can be stationary (f′(x) = 0 too, like y = x³ at 0) or not.
 d: graph x^3 :: y = x³ ; pt 0,0 :: stationary inflection @ -2 2 -4 4 @ x @ y
 mc: At a point of inflection…
@@ -990,7 +1000,7 @@ q: Find the total area enclosed between y = x² − 2x and the x-axis, from x = 
 tol: 0.5%
 tier: exam
 x: The curve is below the axis for 0 < x < 2 (area 4/3) and above for 2 < x < 3 (area 4/3), so the total area is 8/3. Note ∫ from 0 to 3 of (x² − 2x) dx = 0.
-mc: ∫ from 0 to 3 of (x² − 2x) dx = 0. The shaded area between the curve and the x-axis is therefore…
+mc: ∫ from 0 to 3 of (x² − 2x) dx = 0. The total area between y = x² − 2x and the x-axis from x = 0 to 3 is therefore…
 * 8/3, found by integrating each side of the axis separately
 - 0
 - −8/3
@@ -1418,7 +1428,7 @@ mc: ∫ 1/((x + 1)(x + 2)) dx = ?
 - ln|x + 1| + ln|x + 2| + c
 - ln|(x + 1)(x + 2)| + c
 - 1/(x + 1) − 1/(x + 2) + c
-q: (3x + 5)/((x + 1)(x + 3)) = 1/(x + 1) + 2/(x + 3). Evaluate ∫ from 0 to 1 of this (3 s.f.).
+q: (3x + 5)/((x + 1)(x + 3)) = 1/(x + 1) + 2/(x + 3). Evaluate ∫ from 0 to 1 of (3x + 5)/((x + 1)(x + 3)) dx (3 s.f.).
 = 1.27
 tol: 0.5%
 calc
@@ -1480,7 +1490,7 @@ d: flow (4x + 1)/((x + 1)(x − 2)) | 4x + 1 = A(x − 2) + B(x + 1) | x = −1:
 q: (4x + 1)/((x + 1)(x − 2)) = A/(x + 1) + B/(x − 2). Find B.
 = 3
 x: 4x + 1 = A(x − 2) + B(x + 1). At x = 2: 9 = 3B, so B = 3.
-q: Use the partial fractions above to evaluate ∫ from 3 to 4 of (4x + 1)/((x + 1)(x − 2)) dx (3 s.f.).
+q: Given (4x + 1)/((x + 1)(x − 2)) = 1/(x + 1) + 3/(x − 2), evaluate ∫ from 3 to 4 of (4x + 1)/((x + 1)(x − 2)) dx (3 s.f.).
 = 2.30
 tol: 0.5%
 calc
@@ -1493,6 +1503,19 @@ tol: 1%
 calc
 tier: stretch
 x: 1/(x² − 1) = ½[1/(x − 1) − 1/(x + 1)]. ½[ln((x − 1)/(x + 1))] from 2 to 3 = ½(ln ½ − ln ⅓) = ½ ln 1.5 ≈ 0.203.
+
+i: Integration in kinematics :: Reversing differentiation: v = ∫a dt and s = ∫v dt, each with a constant found from initial conditions. A definite integral of v gives displacement; the area under a v–t graph is the displacement.
+d: flow a = 6t − 2 | v = 3t² − 2t + c | v(0) = 1 gives c = 1 | v = 3t² − 2t + 1
+q: a = 6t − 2 m s⁻² and v = 1 m s⁻¹ at t = 0. Find v when t = 2 (m s⁻¹).
+= 9
+x: v = 3t² − 2t + c with c = 1. v(2) = 12 − 4 + 1 = 9.
+mc: A particle has v = 4 − t. The distance travelled from t = 0 to t = 6 is…
+* 10 m, because the particle reverses at t = 4
+- 6 m, the displacement
+- 12 m
+- 0 m
+tier: stretch
+x: v > 0 for t < 4: ∫ from 0 to 4 = 8. v < 0 for t > 4: |∫ from 4 to 6| = 2. Total distance = 10; displacement = 8 − 2 = 6.
 
 == Pure: Differential equations
 >> Forming first-order differential equations, separating variables, interpreting solutions (Mc31–c33)
@@ -1742,7 +1765,7 @@ i: Change of sign :: If f(x) is continuous on [a, b] and f(a) and f(b) have oppo
 d: graph x^3 - x - 1 :: y = x³ − x − 1 ; pt 1,-1 :: f(1) < 0 ; pt 2,5 :: f(2) > 0 @ -0.5 2.5 -2 6 @ x @ y
 q: f(x) = x³ − 2x − 5. Evaluate f(2).
 = -1
-q: Evaluate f(3) for the same function.
+q: f(x) = x³ − 2x − 5. Evaluate f(3).
 = 16
 q: f(x) = x³ − x − 4. Evaluate f(2).
 = 2
@@ -1933,7 +1956,7 @@ q: Use Newton–Raphson on f(x) = x³ − x − 4 with x₀ = 2. Find x₁ (3 s.
 tol: 0.5%
 calc
 x: f(2) = 2, f′(2) = 3(4) − 1 = 11. x₁ = 2 − 2/11 = 1.818.
-q: Using the same function, x₂ (4 s.f.) is…
+q: Use Newton–Raphson on f(x) = x³ − x − 4 with x₀ = 2. Find x₂ (4 s.f.).
 = 1.797
 tol: 0.1%
 calc
@@ -2027,6 +2050,16 @@ mc: On a Newton–Raphson diagram, the point xₙ₊₁ is…
 - the midpoint of xₙ and the root
 - where the normal meets the x-axis
 tier: core
+
+i: Newton–Raphson as an iteration :: Newton–Raphson is the fixed-point iteration xₙ₊₁ = g(xₙ) with g(x) = x − f(x)/f′(x). At a simple root g′ = f f″/(f′)² = 0, so |g′| < 1 and the convergence is very fast.
+d: eq g(x) = x − f(x)/f′(x) | g′(x) :: f(x)f″(x)/(f′(x))² | at the root :: f = 0, so g′ = 0 | result :: very fast convergence
+mc: At a simple root of f, the Newton–Raphson function g(x) = x − f/f′ has g′(α) equal to…
+* 0
+- 1
+- −1
+- f′(α)
+tier: stretch
+x: g′ = 1 − (f′² − f f″)/f′² = f f″/f′², which is 0 where f = 0.
 
 i: The trapezium rule :: ∫ from a to b of y dx ≈ (h/2)[y₀ + 2(y₁ + … + yₙ₋₁) + yₙ], with strip width h = (b − a)/n. More strips give a better approximation.
 img: trapezium.gif
