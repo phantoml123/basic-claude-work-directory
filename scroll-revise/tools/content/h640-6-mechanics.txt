@@ -20,6 +20,43 @@ mc: Modelling a car as a particle means…
 i: More modelling assumptions :: Uniform: mass spread evenly, so the centre of mass is in the middle. Rigid body: doesn't bend. Air resistance is often ignored. Results are only as good as the assumptions.
 d: list Uniform :: centre of mass in the middle | Rigid :: doesn't bend | No air resistance
 
+i: Thin rods and laminas :: A thin rod has its thickness ignored and is modelled as a line. A thin lamina is a flat sheet with negligible thickness. A rigid body keeps its shape and does not bend or stretch under load.
+d: vs Thin rod | thickness ignored | modelled as a line || Rigid | keeps its shape | no bending
+mc: Modelling a plank as a thin rigid rod means…
+* Its thickness is ignored and it doesn't bend
+- It has no mass
+- It is smooth
+- Its weight acts at one end
+mc: Which assumption lets us say that a uniform rod's weight acts at its midpoint?
+* The rod is uniform: its mass is spread evenly
+- The rod is light
+- The rod is smooth
+- The rod is inextensible
+tier: exam
+
+i: Light inextensible strings :: Light string: tension is the same throughout it, including either side of a smooth pulley. Inextensible: connected particles move with accelerations of equal magnitude along the string while it stays taut.
+d: list Light :: same tension throughout | Inextensible :: same acceleration size | Smooth pulley :: no friction on string
+mc: A string passes over a pulley. Which assumptions make the tension equal on both sides?
+* Light string and smooth pulley
+- Inextensible string and rough pulley
+- Inextensible string and heavy particles
+- Taut string and uniform pulley
+mc: A string joining two particles is modelled as inextensible. What follows?
+* The particles have accelerations of equal magnitude along the string
+- The tension is the same at every point
+- There is no friction
+- The string has no mass
+tier: exam
+
+i: Commenting on a model :: To evaluate a model, name an assumption, its effect and the direction of the error. Ignoring air resistance makes a predicted speed too high; treating a heavy rope as light makes a tension too small.
+d: flow Assumption | Real effect | Result too high or too low
+w: A skydiver's fall is modelled with a constant acceleration of 9.8 m s⁻². State one limitation of this model and its effect on the predicted speed.
+marks: 2
++ Air resistance is ignored {air resistance | drag | resistance}
++ The predicted speed is too large (an overestimate) {overestimat* | too large | too high | greater | higher}
+model: The model ignores air resistance, which opposes the fall, so it overestimates the speed.
+tier: exam
+
 i: Units :: SI base units: metre (m), second (s), kilogram (kg). Derived: velocity m s⁻¹, acceleration m s⁻², force N = kg m s⁻², moment of a force N m.
 d: grid Quantity ; Unit | Velocity ; m s⁻¹ | Acceleration ; m s⁻² | Force, weight ; N = kg m s⁻² | Moment ; N m
 mc: What are the units of the moment of a force?
@@ -27,6 +64,36 @@ mc: What are the units of the moment of a force?
 - N
 - N m⁻¹
 - J s
+
+i: Mass and weight :: Mass is the amount of matter in a body (kg, scalar). Weight is the gravitational force on it: W = mg, in newtons (N), acting vertically downwards. One newton is 1 kg m s⁻².
+d: eq W = mg | W :: weight (N) | m :: mass (kg) | g :: 9.8 m s⁻²
+q: What is the weight of a 6 kg object (in N, 3 s.f.)? Use g = 9.8 m s⁻².
+= 58.8
+tol: 0.5%
+calc
+mc: What is 1 newton in SI base units?
+* kg m s⁻²
+- kg m s⁻¹
+- kg m² s⁻²
+- kg s⁻²
+x: F = ma, so units are kg × m s⁻². kg m² s⁻² is the joule.
+mc: An astronaut travels from Earth to the Moon. What happens to her mass and weight?
+* Mass is unchanged, weight is smaller
+- Both are smaller
+- Mass is smaller, weight unchanged
+- Both are unchanged
+tier: exam
+
+i: Converting units :: To convert km h⁻¹ to m s⁻¹ divide by 3.6 (× 1000 ÷ 3600). To go from m s⁻¹ to km h⁻¹, multiply by 3.6. Always convert to SI units before using formulae.
+d: flow km h⁻¹ | ÷ 3.6 | m s⁻¹
+q: Convert 108 km h⁻¹ to m s⁻¹.
+= 30
+q: Convert 15 m s⁻¹ to km h⁻¹.
+= 54
+q: A car brakes uniformly from 72 km h⁻¹ to rest in 4 s. Find the magnitude of its acceleration (in m s⁻²).
+= 5
+x: 72 km h⁻¹ = 20 m s⁻¹, so a = 20 ÷ 4 = 5. Using 72 directly is the trap.
+tier: exam
 
 == Mechanics: Kinematics in one dimension
 >> Language, position/displacement/distance, velocity/speed, graphs, calculus, constant acceleration formulae, problem solving (Mk1–k8)
@@ -39,6 +106,48 @@ mc: A ball is thrown up 5 m and falls back to its starting point. Which is corre
 - Displacement 5 m, distance 5 m
 - Displacement 10 m, distance 10 m
 
+i: Position and distance from the origin :: Position is measured from an origin and may be negative. Displacement is final position minus initial position. Distance from the origin is the size of the position. Distance travelled is total path length and never decreases.
+d: grid Term ; Sign ; Meaning | Position ; ± ; from origin | Displacement ; ± ; change in position | Distance from ; + ; size of position | Distance travelled ; + ; total path
+q: A particle has position x = 5 m at t = 0 and x = −3 m at t = 4 s. Find its displacement (in m).
+= -8
+q: What is its distance from the origin at t = 4 s (in m)?
+= 3
+q: A particle has position x = t² − 4t metres. Find the distance it travels from t = 0 to t = 4 (in m).
+= 8
+x: It goes 0 to −4 (at t = 2) and back to 0: 4 + 4 = 8 m, but the displacement is 0.
+tier: stretch
+
+i: Average speed and average velocity :: Average speed = distance travelled ÷ elapsed time. Average velocity = overall displacement ÷ elapsed time. Speed is never negative; velocity carries a sign for direction.
+d: vs Average speed | distance travelled ÷ time | scalar || Average velocity | displacement ÷ time | vector
+q: A runner does 3 laps of a 400 m track in 300 s. What is her average speed (in m s⁻¹)?
+= 4
+q: What is her average velocity over the 3 laps (in m s⁻¹)?
+= 0
+q: A particle moves 6 m east then 2 m west in 4 s. Find its average velocity, east positive (in m s⁻¹).
+= 1
+tier: exam
+q: For that same motion, find the average speed (in m s⁻¹).
+= 2
+tier: exam
+
+i: Acceleration and its magnitude :: Acceleration is a vector, so its sign depends on the chosen positive direction. A negative acceleration slows the particle only if its velocity is positive. If velocity and acceleration are both negative, it speeds up.
+d: vs v > 0 and a < 0 | slowing down || v < 0 and a < 0 | speeding up
+mc: A particle has v = −3 m s⁻¹ and a = −2 m s⁻². It is…
+* Speeding up, moving in the negative direction
+- Slowing down
+- At rest
+- Moving at constant speed
+tier: exam
+
+i: Relative velocity in one dimension :: The velocity of A relative to B is vA − vB: what A appears to do when observed from B. The position of A relative to B is xA − xB. Fix a positive direction first.
+d: eq vAB = vA − vB | vAB :: A relative to B | vA :: velocity of A | vB :: velocity of B
+q: Car A travels east at 30 m s⁻¹ and car B east at 20 m s⁻¹. Find the velocity of A relative to B, east positive (in m s⁻¹).
+= 10
+q: A travels east at 25 m s⁻¹ and B west at 15 m s⁻¹. Find the velocity of B relative to A, east positive (in m s⁻¹).
+= -40
+x: vB − vA = −15 − 25 = −40.
+tier: exam
+
 i: Kinematics graphs :: On a position–time graph, the gradient is the velocity. On a velocity–time graph, the gradient is the acceleration and the area under it is the displacement.
 d: graph (x < 3) * 2*x + (x >= 3) * 6 :: velocity–time @ 0 8 0 8 @ t / s @ v / m s⁻¹
 q: A velocity–time graph goes from (0, 0) to (4, 12) then stays at 12 m s⁻¹ until t = 10. What distance is travelled in 10 s (in m)?
@@ -46,8 +155,39 @@ q: A velocity–time graph goes from (0, 0) to (4, 12) then stays at 12 m s⁻¹
 calc
 x: Triangle ½ × 4 × 12 = 24, plus rectangle 6 × 12 = 72.
 
+i: Other kinematics graphs :: Distance–time gradient is speed. Speed–time area is distance travelled. Acceleration–time area is change in velocity. A horizontal line on a position–time graph means at rest; a straight line means constant velocity.
+d: grid Graph ; Gradient ; Area | Position–time ; velocity ; – | Velocity–time ; acceleration ; displacement | Acceleration–time ; – ; change in v
+mc: On a position–time graph, a straight line with negative gradient shows…
+* Constant velocity in the negative direction
+- The particle at rest
+- Constant negative acceleration
+- Decreasing speed
+q: A velocity–time graph falls in a straight line from 20 m s⁻¹ at t = 0 to 0 at t = 8 s. Find the acceleration (in m s⁻²).
+= -2.5
+q: Find the distance travelled in those 8 s (in m).
+= 80
+q: An acceleration–time graph shows a constant 3 m s⁻² for 5 s. The particle started at 2 m s⁻¹. Find its final velocity (in m s⁻¹).
+= 17
+x: Area = 3 × 5 = 15 is the change in velocity; 2 + 15 = 17.
+tier: exam
+
 i: Areas below the axis :: On a velocity–time graph, area below the time axis is negative displacement. For distance travelled, add the sizes of the areas.
 d: graph 4 - x :: velocity @ 0 7 -4 5 @ t @ v
+q: A velocity–time graph is a straight line from 6 m s⁻¹ at t = 0 to −4 m s⁻¹ at t = 5 s. Find the total distance travelled (in m).
+= 13
+x: Zero at t = 3. Area above ½ × 3 × 6 = 9, below ½ × 2 × 4 = 4. Distance 9 + 4 = 13.
+tier: exam
+q: For that same graph, find the displacement at t = 5 (in m).
+= 5
+tier: exam
+
+i: Curved graphs :: On a curved graph, the gradient at a point is the gradient of the tangent there: the instantaneous rate of change. The area under a curve is found by integration, or estimated using trapezia.
+d: graph x^2 :: s = t² @ 0 4 0 16 @ t @ s
+mc: How do you find the velocity at t = 2 s from a curved position–time graph?
+* Find the gradient of the tangent at t = 2
+- Find the area under the graph up to t = 2
+- Divide the position at t = 2 by 2
+- Find the gradient of the chord from t = 0
 
 i: Calculus in kinematics :: v = dr/dt and a = dv/dt = d²r/dt². Going back: v = ∫a dt and r = ∫v dt, using initial conditions for the constants. Use calculus whenever acceleration isn't constant.
 d: flow r = t² + 2t | v = dr/dt = 2t + 2 | a = dv/dt = 2
@@ -60,9 +200,47 @@ mc: a = 6t m s⁻², and v = 2 m s⁻¹ when t = 0. What is v?
 - v = 6t + 2
 - v = 3t²
 - v = 6t² + 2
+mc: A particle has displacement s = 2t³ − 3t² from the origin. What is its acceleration?
+* a = 12t − 6
+- a = 6t² − 6t
+- a = 12t
+- a = 2t − 3
+tier: exam
+
+i: Turning points and extremes :: A particle is instantaneously at rest when v = 0. Its velocity is a maximum or minimum when a = 0. Its greatest distance from the origin occurs where v = 0 and v changes sign.
+d: list v = 0 :: instantaneously at rest | a = 0 :: v is stationary | v changes sign :: turns round
+q: A particle has v = 6t − t² m s⁻¹. Find its maximum velocity (in m s⁻¹).
+= 9
+x: a = 6 − 2t = 0 at t = 3, so v = 18 − 9 = 9.
+tier: exam
+q: For v = 6t − t², find the displacement from t = 0 to t = 6 (in m).
+= 36
+x: ∫ from 0 to 6 of (6t − t²) dt = [3t² − t³/3] = 108 − 72 = 36.
+tier: exam
+q: A particle has v = t² − 4t m s⁻¹. Find the distance it travels in the first 5 s (in m, 3 s.f.).
+= 13.0
+tol: 0.5%
+calc
+x: v < 0 for 0 < t < 4. Integral gives −10.67 for 0 to 4, then +2.33 for 4 to 5: distance 10.67 + 2.33 = 13.0. The displacement is −8.33.
+tier: stretch
+
+i: Integrating with initial conditions :: Indefinite integration gives + c, found from initial conditions such as v = u when t = 0. A definite integral of v between t₁ and t₂ gives the change in displacement.
+d: flow a = 2t + 1 | v = t² + t + c, c = v(0) | s = t³/3 + t²/2 + k
+q: A particle starts from rest at the origin with a = 2t + 1 m s⁻². Find its displacement at t = 3 (in m).
+= 13.5
+x: v = t² + t; s = t³/3 + t²/2 = 9 + 4.5 = 13.5.
+tier: exam
+q: A particle has a = 4 − 2t m s⁻² and v = 3 m s⁻¹ at t = 0. Find v when t = 2 (in m s⁻¹).
+= 7
+x: v = 4t − t² + 3 = 8 − 4 + 3 = 7.
 
 i: Constant acceleration formulae :: Only for constant acceleration: v = u + at; s = ut + ½at²; s = ½(u + v)t; v² = u² + 2as; s = vt − ½at². MEI uses g = 9.8 m s⁻².
 d: grid Formula ; Doesn't use | v = u + at ; s | s = ut + ½at² ; v | s = ½(u + v)t ; a | v² = u² + 2as ; t | s = vt − ½at² ; u
+mc: Which formula contains u, v, a and s but not t?
+* v² = u² + 2as
+- v = u + at
+- s = ut + ½at²
+- s = ½(u + v)t
 q: A stone is thrown upwards at 14 m s⁻¹. What is its maximum height (in m)? Use g = 9.8 m s⁻².
 = 10
 calc
@@ -75,6 +253,99 @@ w: Explain why the constant acceleration formulae can't be used for a = 3t.
 marks: 2
 model: The formulae only apply when acceleration is constant, but here a = 3t varies with time, so integration must be used instead.
 
+i: Deriving the formulae :: With constant a, v = u + at. The v–t graph is a trapezium, so s = ½(u + v)t. Substituting v gives s = ut + ½at²; eliminating t gives v² = u² + 2as.
+d: flow v = u + at | s = ½(u+v)t | s = ut + ½at² | v² = u² + 2as
+mc: A v–t graph is a straight line from u at t = 0 to v at time t. What does the area under it give?
+* s = ½(u + v)t
+- s = (v − u)t
+- s = ut
+- s = ½at²
+w: Derive v² = u² + 2as from v = u + at and s = ½(u + v)t.
+marks: 3
++ Make t the subject: t = (v − u)/a {t = (v − u)/a | (v − u)/a | rearrang* | subject}
++ Substitute into s = ½(u + v)t {substitut* | replace*}
++ Use the difference of two squares to get 2as = v² − u² {difference of squares | v² − u² | v^2 - u^2}
+model: From v = u + at, t = (v − u)/a. Then s = ½(u + v)(v − u)/a = (v² − u²)/(2a), so v² = u² + 2as.
+tier: stretch
+w: Show that s = vt − ½at² follows from s = ut + ½at² and v = u + at.
+marks: 2
++ Replace u by v − at {u = v − at | substitut* | replace*}
++ Expand to get s = vt − at² + ½at² = vt − ½at² {expand* | vt − ½at² | vt - 0.5at}
+model: Substitute u = v − at: s = (v − at)t + ½at² = vt − at² + ½at² = vt − ½at².
+tier: stretch
+
+i: When the formulae apply :: Use them only for straight-line motion with constant acceleration. If it changes, split into stages: the final velocity of one stage is the initial velocity of the next. Pick the formula with three known quantities and the one wanted.
+d: list Constant a, straight line | Split into stages | Pick formula by known and wanted quantities
+mc: For which motion are the constant acceleration formulae NOT suitable?
+* A car whose acceleration decreases steadily
+- A stone falling with no air resistance
+- A train braking with a constant force
+- A ball thrown vertically upwards, no air resistance
+q: A car accelerates from rest at 2 m s⁻² for 10 s, then travels at constant speed for 20 s. Find the total distance (in m).
+= 500
+x: Stage 1: ½ × 2 × 100 = 100 m, ending at 20 m s⁻¹. Stage 2: 20 × 20 = 400 m.
+tier: exam
+q: A car travelling at 25 m s⁻¹ brakes uniformly and stops in 50 m. Find the magnitude of its deceleration (in m s⁻²).
+= 6.25
+x: 0 = 625 − 2a × 50, so a = 6.25.
+q: A train accelerates uniformly from rest at 0.5 m s⁻² until it reaches 20 m s⁻¹. How far does it travel (in m)?
+= 400
+x: v² = u² + 2as: 400 = 2 × 0.5 × s.
+
+i: Choosing a sign convention :: Choose a positive direction and keep to it. With upwards positive, free fall has a = −9.8 and a stone below its start has negative displacement. Mixing up signs is the commonest error in vertical motion.
+d: vs Up positive | a = −9.8 | v > 0 rising || Down positive | a = +9.8 | v > 0 falling
+q: A ball is thrown upwards at 12 m s⁻¹ from the ground. Find its velocity after 2 s, upwards positive (in m s⁻¹).
+= -7.6
+tol: 0.5%
+calc
+x: v = 12 − 9.8 × 2 = −7.6: negative, so moving downwards.
+mc: A ball is thrown upwards at 10 m s⁻¹ from a cliff top and lands in the sea 40 m below after t seconds. Which equation is correct (upwards positive)?
+* −40 = 10t − 4.9t²
+- 40 = 10t − 4.9t²
+- −40 = 10t + 4.9t²
+- 40 = 10t + 4.9t²
+tier: exam
+q: For that ball, find t (in s, 3 s.f.).
+= 4.05
+tol: 0.5%
+calc
+x: 4.9t² − 10t − 40 = 0, t = (10 + √884)/9.8 = 4.05 (reject the negative root).
+tier: exam
+
+i: Motion under gravity :: With no air resistance, a = g downwards. A particle thrown up at u rises for time u/g to height u²/2g, and returns after 2u/g with speed u. At the top v = 0 but a is still g.
+d: list Top :: v = 0 but a = g down | Time up = time down | Same speed at same height
+q: A stone is dropped from rest and falls 44.1 m. How long does it take (in s)? Use g = 9.8 m s⁻².
+= 3
+x: 44.1 = ½ × 9.8 × t², so t² = 9.
+q: A ball is thrown upwards at 21 m s⁻¹. How long does it take to reach its highest point (in s, 3 s.f.)?
+= 2.14
+tol: 0.5%
+calc
+mc: What is the acceleration of a ball at the top of its flight (no air resistance)?
+* 9.8 m s⁻² downwards
+- Zero
+- 9.8 m s⁻² upwards
+- It depends on the launch speed
+x: Velocity is zero only for an instant; gravity still acts.
+tier: exam
+q: A stone is thrown upwards at 20 m s⁻¹. For how long is it more than 15 m above its launch point (in s, 3 s.f.)?
+= 2.10
+tol: 0.5%
+calc
+x: 15 = 20t − 4.9t² gives t = (20 ± √106)/9.8. The difference of roots is 2√106/9.8 = 2.10.
+tier: stretch
+
+i: Meeting problems :: Two particles meet when their positions are equal at the same time. Write each position in terms of t (allowing for different start times and origins), set them equal and solve. Interpret each root.
+d: flow Position of A | Position of B | Set equal, solve for t
+q: A moves from the origin at a constant 4 m s⁻¹. B starts at rest at x = 12 m and accelerates at 0.5 m s⁻² in the same direction. Find the first time they meet (in s).
+= 4
+x: 4t = 12 + 0.25t² gives t² − 16t + 48 = 0, so t = 4 or 12.
+tier: exam
+q: For that motion, find the velocity of B relative to A at the second meeting (in m s⁻¹).
+= 2
+x: At t = 12, B has speed 6, A has 4: 6 − 4 = 2. B is overtaking A again.
+tier: stretch
+
 == Mechanics: Kinematics in two dimensions and projectiles
 >> Vectors in kinematics, cartesian equation of a path, projectiles: position, velocity, range, height, launch velocity, trajectory (Mk9–k12, My1–y5)
 
@@ -82,6 +353,50 @@ i: Vectors in kinematics :: Use r = xi + yj, v = dr/dt and a = dv/dt component b
 d: flow r = 3t i + t² j | v = 3i + 2t j | a = 2j
 q: A particle starts at rest at the origin with constant acceleration (2i + 3j) m s⁻². Find the i-component of its position after 4 s.
 = 16
+
+i: Vector suvat :: With constant acceleration, v = u + at, r = r₀ + ut + ½at² and s = ½(u + v)t all hold as vectors. The vector form of v² = u² + 2as is not used.
+d: flow u, a, t | v = u + at | r = r₀ + ut + ½at²
+q: A particle has initial velocity (2i − j) m s⁻¹ and constant acceleration (i + 2j) m s⁻². Find its speed after 3 s (in m s⁻¹, 3 s.f.).
+= 7.07
+tol: 0.5%
+calc
+x: v = (2 + 3)i + (−1 + 6)j = 5i + 5j, speed √50 = 7.07.
+q: For that particle starting at the origin, find the j-component of its displacement after 3 s (in m).
+= 6
+x: s = ut + ½at²: j-component −3 + ½ × 2 × 9 = 6.
+mc: Which of these does NOT hold in vector form for constant acceleration?
+* v² = u² + 2as
+- v = u + at
+- s = ut + ½at²
+- s = ½(u + v)t
+x: v² and u² would be vector squares, which are not defined. Use components.
+tier: exam
+
+i: Position vectors and relative position :: Position vector r is measured from the origin; distance from the origin is |r|. The position of B relative to A is rB − rA, and the velocity of B relative to A is vB − vA.
+d: eq rBA = rB − rA | rBA :: B relative to A | rB :: position of B | rA :: position of A
+q: A particle has position r = 2t i + (t² − 4)j m. Find its distance from the origin when t = 3 (in m, 3 s.f.).
+= 7.81
+tol: 0.5%
+calc
+q: A is at (2i + 5j) m and B at (8i − 3j) m. Find the distance AB (in m).
+= 10
+calc
+x: rB − rA = 6i − 8j, magnitude √(36 + 64) = 10.
+
+i: Direction of motion :: The velocity vector gives the direction of motion; the acceleration vector gives the direction of the resultant force. The angle of v from the i direction is tan⁻¹(vy/vx), with the quadrant taken from the signs.
+d: eq tan θ = vy / vx | θ :: angle from the i direction | vy :: j component | vx :: i component
+q: A particle has v = (−3i + 4j) m s⁻¹. Find the angle of its direction from the positive i direction, anticlockwise (in degrees, 1 d.p.).
+= 126.9
+tol: 0.2%
+calc
+x: tan⁻¹(4/−3) = −53.1° on a calculator is in the wrong quadrant: add 180° to get 126.9°.
+tier: exam
+mc: A particle has velocity (−2i + 2j). Its direction is…
+* 135° anticlockwise from the i direction
+- 45° from the i direction
+- −45° from the i direction
+- 225° anticlockwise from the i direction
+tier: exam
 
 i: Speed and paths :: Speed is the magnitude of v; direction comes from its components. If x and y are given in terms of t, eliminate t to find the cartesian equation of the path.
 d: flow x = 3t, y = t² | t = x/3 | y = x²/9
@@ -93,6 +408,26 @@ mc: A particle has position r = 2t i + t² j. What is the cartesian equation of 
 - y = 2x²
 - y = x/2
 - y = x²
+q: A particle has x = 2t and y = 5t − t². Find y when x = 4.
+= 6
+x: t = 2, so y = 10 − 4 = 6. Check: y = 5x/2 − x²/4 = 10 − 4.
+tier: exam
+
+i: Variable acceleration in two dimensions :: Differentiate or integrate each component separately. For a = 2t i + 6j, v = t² i + 6t j + c, and c comes from the initial velocity. Speed is the magnitude of v.
+d: flow a = 2t i + 6j | v = t² i + 6t j + c | r = ∫v dt + r₀
+q: A particle starts at rest with a = (6t i − 2j) m s⁻². Find its speed when t = 2 (in m s⁻¹, 3 s.f.).
+= 12.6
+tol: 0.5%
+calc
+x: v = 3t² i − 2t j = 12i − 4j, speed √160 = 12.6.
+q: A particle has position r = (t³ − 3t)i + 2t² j. At what positive time is it moving parallel to the j direction?
+= 1
+x: v = (3t² − 3)i + 4t j. The i component is zero when t = 1.
+tier: exam
+q: A particle has velocity v = (t² − 4)i + (3t − 6)j. At what time is it instantaneously at rest?
+= 2
+x: Both components must be zero at the same time: i is zero at t = ±2, j at t = 2.
+tier: stretch
 
 i: Projectiles :: With no air resistance, acceleration is g downwards only. Launched at U at angle θ: horizontal velocity U cos θ stays constant; vertically v = U sin θ − gt and y = Ut sin θ − ½gt².
 img: projectile.gif
@@ -101,6 +436,34 @@ mc: At the top of its path, a projectile's velocity is…
 - Zero
 - Vertical
 - Equal to U
+mc: A ball is dropped from rest at the instant another is thrown horizontally from the same height. Which lands first (no air resistance)?
+* They land together
+- The dropped ball
+- The ball thrown horizontally
+- It depends on the horizontal speed
+tier: exam
+
+i: Launch velocity :: Launched at U, angle θ above horizontal: u = U cos θ i + U sin θ j, a = −g j. Given u = p i + q j: U = √(p² + q²), tan θ = q/p.
+d: eq u = U cosθ i + U sinθ j | U :: launch speed | θ :: angle above horizontal
+q: A ball is launched with velocity (12i + 16j) m s⁻¹. Find its launch speed (in m s⁻¹).
+= 20
+q: Find the angle above the horizontal of that launch (in degrees, 1 d.p.).
+= 53.1
+tol: 0.2%
+calc
+
+i: Position and velocity at time t :: Horizontally x = U cos θ t. Vertically v_y = U sin θ − gt and y = U sin θ t − ½gt², from the launch point. Zero vertical velocity marks the top of the flight.
+d: flow Horizontal :: constant velocity | Vertical :: a = −g | v and r at time t
+q: A ball is launched from the origin with velocity (15i + 20j) m s⁻¹. Find its height at t = 3 s (in m, 3 s.f.).
+= 15.9
+tol: 0.5%
+calc
+x: y = 20 × 3 − 4.9 × 9 = 15.9.
+q: For that ball, find the j-component of its velocity at t = 3 s (in m s⁻¹).
+= -9.4
+tol: 0.5%
+calc
+x: 20 − 9.8 × 3 = −9.4: negative, so the ball is on its way down.
 
 i: Projectile results :: Time of flight 2U sin θ / g. Maximum height U² sin²θ / 2g. Range U² sin 2θ / g, greatest at 45°. The path is a parabola: y = x tan θ − gx²/(2U² cos²θ).
 d: grid Quantity ; Formula | Time of flight ; 2U sin θ / g | Maximum height ; U² sin²θ / 2g | Range ; U² sin 2θ / g
@@ -116,6 +479,100 @@ q: What is its maximum height (in m, 3 s.f.)?
 = 5.10
 tol: 0.5%
 calc
+q: A ball is projected at 20 m s⁻¹ at 30° above the horizontal from level ground. At what time does it reach its highest point (in s, 3 s.f.)?
+= 1.02
+tol: 0.5%
+calc
+tier: exam
+x: Vertical velocity zero: 10 − 9.8t = 0. This is half the time of flight.
+mc: A projectile lands on the level ground it was launched from. How does its landing speed compare with its launch speed (no air resistance)?
+* They are equal
+- Landing speed is greater
+- Landing speed is smaller
+- It depends on the angle
+tier: exam
+
+i: Deriving the range :: Level ground: y = 0 gives T = 2U sin θ / g. Range = U cos θ × T = 2U² sin θ cos θ / g = U² sin 2θ / g, using the double angle formula.
+d: flow y = 0 :: T = 2U sinθ / g | R = U cosθ × T | R = U² sin 2θ / g
+q: What is the maximum possible range (in m) of a projectile launched at 14 m s⁻¹ from level ground? Use g = 9.8 m s⁻².
+= 20
+x: Maximum range U²/g when sin 2θ = 1, θ = 45°: 196/9.8 = 20.
+tier: exam
+q: A ball launched at 20° has range R on level ground. At what other launch angle (in degrees) would the same speed give the same range?
+= 70
+x: sin 2θ = sin(180° − 2θ), so θ and 90° − θ give equal ranges.
+tier: exam
+q: A projectile with speed 20 m s⁻¹ lands 30 m away on level ground. Find the smaller launch angle (in degrees, 1 d.p.).
+= 23.7
+tol: 0.5%
+calc
+x: sin 2θ = 30 × 9.8 / 400 = 0.735, so 2θ = 47.3° and θ = 23.7° (the other is 66.3°).
+tier: stretch
+
+i: Projectile from a height :: Launched from height h above the landing level: put y = −h in the vertical equation, solve the quadratic for t and reject the negative root. Then horizontal distance = U cos θ × t.
+d: flow y = −h | quadratic in t | positive root | x = U cosθ × t
+q: A ball is thrown horizontally at 8 m s⁻¹ from a cliff 20 m above the sea. How long until it hits the sea (in s, 3 s.f.)?
+= 2.02
+tol: 0.5%
+calc
+x: 20 = ½ × 9.8t² gives t = 2.02, since the vertical launch speed is zero.
+q: How far from the foot of the cliff does it land (in m, 3 s.f.)?
+= 16.2
+tol: 0.5%
+calc
+q: At what speed does it hit the sea (in m s⁻¹, 3 s.f.)?
+= 21.4
+tol: 0.5%
+calc
+x: v_y = 9.8 × 2.02 = 19.8, v_x = 8; speed √(64 + 392) = 21.4.
+tier: exam
+
+i: Equation of the trajectory :: Eliminate t using x = U cos θ t. Then y = x tan θ − g x² / (2U² cos²θ), a downward parabola. Equivalent form: y = x tan θ − g x²(1 + tan²θ) / (2U²).
+d: eq y = x tanθ − g x² / (2U² cos²θ) | y :: height | x :: horizontal distance | θ :: launch angle
+mc: Which is the equation of the trajectory of a projectile from the origin?
+* y = x tan θ − g x² / (2U² cos²θ)
+- y = x tan θ − g x² / (2U² sin²θ)
+- y = x tan θ − g x² / (U² cos²θ)
+- y = x cos θ − g x² / (2U² sin²θ)
+q: A ball is hit at 20 m s⁻¹ at 30° from the origin. Find its height when x = 20 m (in m, 3 s.f.).
+= 5.01
+tol: 0.5%
+calc
+x: 20 tan 30° − 9.8 × 400 / (2 × 400 × 0.75) = 11.55 − 6.53 = 5.01.
+tier: exam
+q: A ball is hit at 20 m s⁻¹ at 45° from ground level. How high above the ground is it when 25 m away horizontally (in m, 3 s.f.)?
+= 9.69
+tol: 0.5%
+calc
+tier: exam
+q: A projectile's path is y = 0.75x − 0.05x² (metres). Find its range on level ground (in m).
+= 15
+x: y = 0 gives x = 0 or x = 0.75/0.05 = 15.
+tier: stretch
+q: For y = 0.75x − 0.05x², find the maximum height (in m, 3 s.f.).
+= 2.81
+tol: 0.5%
+calc
+x: The top is at x = 7.5: 5.625 − 2.8125 = 2.81.
+tier: stretch
+q: For y = 0.75x − 0.05x², find the launch speed (in m s⁻¹, 3 s.f.). Use g = 9.8 m s⁻².
+= 12.4
+tol: 0.5%
+calc
+x: tan θ = 0.75 so cos²θ = 0.64. Then g / (2U² × 0.64) = 0.05 gives U² = 153.1, U = 12.4.
+tier: stretch
+
+i: Finding the launch velocity :: A maximum height H gives U sin θ = √(2gH). A range R on level ground gives U cos θ = R/T, where T = 2U sin θ / g. Then combine the components for U and θ.
+d: flow Height H :: U sinθ = √(2gH) | Range R :: U cosθ = R / T | U = √(ux² + uy²)
+q: A ball reaches a maximum height of 10 m and lands 40 m away on level ground. Find its launch speed (in m s⁻¹, 3 s.f.).
+= 19.8
+tol: 0.5%
+calc
+x: u_y = √(2 × 9.8 × 10) = 14, T = 28/9.8, u_x = 40/T = 14, U = 14√2 = 19.8.
+tier: stretch
+q: For that ball, find the launch angle above the horizontal (in degrees).
+= 45
+tier: stretch
 
 i: Projectile model assumptions :: The simple model treats the object as a particle (no size or spin), ignores air resistance and takes g as constant. Real air resistance makes the range and height smaller than predicted.
 d: list Particle :: no size or spin | No air resistance :: real range is shorter | g constant :: 9.8 m s⁻²
@@ -124,6 +581,20 @@ marks: 2
 + The object is a particle / no air resistance / g constant / no spin / flat ground {particle | air resistance | g is constant | constant g | no spin | flat}
 + A second assumption or its effect, e.g. ignoring air resistance overestimates the range/height {overestimat* | further | higher | larger range | less accurate | further than}
 model: The ball is modelled as a particle and air resistance is ignored. Ignoring air resistance means the model overestimates how far and how high the ball goes.
+
+i: Why g is constant and vertical :: Horizontal distances are small, so gravity can be taken as always in the same direction (vertical). Vertical distances are small, so g is constant. Calculations with air resistance are excluded.
+d: list Small horizontal distance :: g direction fixed | Small vertical distance :: g constant | Particle, no air resistance
+mc: A small horizontal range of a projectile justifies assuming that…
+* Gravity always acts in the same (vertical) direction
+- Gravity has constant magnitude
+- There is no air resistance
+- The projectile is a particle
+mc: Which assumption is justified by a small vertical distance travelled?
+* g is constant
+- Gravity acts in a fixed direction
+- The projectile has no spin
+- The ground is flat
+tier: exam
 
 == Mechanics: Forces and equilibrium
 >> Language of forces, g, force diagrams, internal/external forces, resultants, resolving, equilibrium, polygons of forces, friction and normal contact force (MF1–F12)
@@ -136,8 +607,45 @@ mc: Which force always acts perpendicular to the surface?
 - Weight
 - Tension
 
+i: Language of forces :: Tension acts in a string or rope (pulling); thrust or compression acts in a rod (pushing). Resistance opposes motion (drag). Driving force propels. The normal reaction depends on the other forces acting; it cannot be assumed equal to mg.
+d: term Forces | Tension :: string pulls | Thrust :: rod pushes | Resistance :: opposes motion | Driving force :: propels
+q: A 2 kg block rests on horizontal ground. A string pulls it with tension 5 N at 30° above the horizontal. Find the normal reaction (in N, 3 s.f.).
+= 17.1
+tol: 0.5%
+calc
+x: R + 5 sin 30° = 2 × 9.8, so R = 19.6 − 2.5 = 17.1. The pull reduces R.
+tier: exam
+mc: A rod joins two particles and is being squeezed. The force in the rod is called…
+* Thrust (compression)
+- Tension
+- Normal reaction
+- Friction
+
 i: g and force diagrams :: g varies from about 9.78 to 9.83 m s⁻² on Earth but is modelled as 9.8. Draw a force diagram for each object. External forces act from outside a system; internal ones act between its parts.
 d: vs External forces | from outside the system | e.g. weight, driving force || Internal forces | between parts | e.g. tension in a coupling
+mc: A system is a car and its trailer. Which force is internal to this system?
+* Tension in the tow bar
+- Weight of the car
+- Driving force from the road
+- Air resistance
+mc: A block slides down a rough slope. Which set of forces acts on it?
+* Weight, normal reaction and friction up the slope
+- Weight, normal reaction, friction and a force down the slope
+- Weight and normal reaction only
+- Weight, friction and a force up the slope
+x: Weight already provides the pull down the slope. A separate force down the slope would be counted twice.
+tier: exam
+
+i: The value of g :: Take g = 9.8 m s⁻² unless told otherwise (sometimes g ≈ 10). Standard g = 9.80665 m s⁻²; it varies from 9.76 to 9.83 with latitude and height above sea level. Mass is fixed; weight depends on g.
+d: list Exams: g = 9.8 | Varies 9.76 to 9.83 | Depends on latitude, height | Standard 9.80665
+mc: Which affects the value of g at a place on Earth?
+* Its latitude and height above sea level
+- The mass of the object falling
+- The speed of the object
+- The air temperature at that place
+q: A ball falls from rest for 2 s (no air resistance, g = 9.8 m s⁻²). Find its speed (in m s⁻¹).
+= 19.6
+calc
 
 i: Resultants and resolving :: Resolve each force into components in two perpendicular directions, add them, then the resultant has size √(X² + Y²) and direction tan θ = Y/X. On a slope, resolve along and perpendicular to it.
 d: eq R = √(X² + Y²) | X :: sum of horizontal components | Y :: sum of vertical components | R :: resultant
@@ -148,6 +656,37 @@ q: A 10 N force acts at 60° to the horizontal. What is its horizontal component
 = 5
 calc
 
+i: Components of a force :: A force F at angle θ to a direction has component F cos θ along it and F sin θ perpendicular to it. If θ is measured from the perpendicular, swap sin and cos.
+d: eq along = F cosθ | along :: component along the direction | θ :: angle to that direction | F :: force (N)
+mc: A 20 N force acts at 30° above the horizontal. What is its vertical component?
+* 20 sin 30° = 10 N
+- 20 cos 30° = 17.3 N
+- 20 tan 30° = 11.5 N
+- 20 N
+q: A force of 50 N acts at 40° above the horizontal. Find its horizontal component (in N, 3 s.f.).
+= 38.3
+tol: 0.5%
+calc
+q: Find the vertical component of that 50 N force (in N, 3 s.f.).
+= 32.1
+tol: 0.5%
+calc
+
+i: Direction of the resultant :: For resultant components X and Y, the angle to the horizontal is tan⁻¹(|Y|/|X|); take the quadrant from the signs. The resultant of forces given as vectors is their vector sum.
+d: eq tan θ = Y / X | θ :: angle to the i direction | X :: sum of i components | Y :: sum of j components
+q: Forces of 6 N east and 8 N north act on a particle. Find the angle of the resultant above the east direction (in degrees, 1 d.p.).
+= 53.1
+tol: 0.2%
+calc
+q: Forces (2i + 3j) N, (a i − 5j) N and (−6i + b j) N keep a particle in equilibrium. Find a.
+= 4
+x: i components: 2 + a − 6 = 0.
+tier: exam
+q: For the same three forces, find b.
+= 2
+x: j components: 3 − 5 + b = 0.
+tier: exam
+
 i: Equilibrium :: A particle is in equilibrium if and only if the resultant force is zero: every component sums to zero. The forces then form a closed polygon (a triangle for three forces).
 d: list Resolve in two directions | Each direction sums to 0 | Or: triangle of forces with sine/cosine rule
 q: A particle hangs from two strings and is in equilibrium. Horizontal components: one string pulls 12 N left. What horizontal force must the other string exert (in N, to the right)?
@@ -157,6 +696,59 @@ w: A 5 kg mass hangs at rest from a string. Explain why the tension in the strin
 + Tension = weight = mg = 5 × 9.8 = 49 N {mg | 5 × 9.8 | 5 x 9.8 | weight}
 marks: 2
 model: The mass is at rest, so it's in equilibrium and the resultant force is zero. The tension therefore balances the weight: T = mg = 5 × 9.8 = 49 N.
+
+i: Triangle of forces :: Three forces in equilibrium, drawn head to tail, form a closed triangle; a polygon for more forces. Each side is parallel to its force, so the sine and cosine rules give unknown forces.
+d: flow F₁ | F₂ (head to tail) | F₃ closes the triangle
+q: A particle is in equilibrium under 6 N, 8 N and a third force F, where the 6 N and 8 N forces are perpendicular. Find F (in N).
+= 10
+calc
+mc: Forces of 5 N, 12 N and 13 N can be in equilibrium. What angle is there between the 5 N and 12 N forces?
+* 90°
+- 45°
+- 60°
+- 30°
+x: 5² + 12² = 13², so the triangle is right-angled and the forces 5 and 12 are perpendicular.
+tier: exam
+q: A weight of 20 N hangs from two strings making 30° and 60° with the horizontal on opposite sides. Find the tension in the string at 30° (in N).
+= 10
+calc
+x: Horizontal: T₁ cos 30° = T₂ cos 60°. Vertical: T₁ sin 30° + T₂ sin 60° = 20. Solve: T₁ = 10, T₂ = 17.3.
+tier: stretch
+q: A 5 kg lamp hangs from two equal light strings, each at 30° to the horizontal. Find the tension in each (in N).
+= 49
+calc
+x: 2T sin 30° = 5 × 9.8 = 49, so T = 49. Taking T = 24.5 is the common slip.
+tier: exam
+
+i: Resolving on a slope :: On a slope at angle θ, weight has component mg sin θ down the slope and mg cos θ into it. With no other perpendicular forces, R = mg cos θ. Swapping sin and cos is the classic error.
+d: eq R = mg cosθ | R :: normal reaction | θ :: slope angle | mg sinθ :: weight component down slope
+q: Find the component of the weight of a 3 kg block down a slope at 30° (in N).
+= 14.7
+tol: 0.5%
+calc
+q: Find the normal reaction on that 3 kg block (in N, 3 s.f.).
+= 25.5
+tol: 0.5%
+calc
+x: R = 3 × 9.8 × cos 30° = 25.46.
+mc: A 2 kg block rests in equilibrium on a rough slope at 25°. What is the friction force?
+* 2g sin 25°
+- 2g cos 25°
+- μ × 2g cos 25°
+- 2g
+tier: exam
+q: A 4 kg particle is held at rest on a smooth slope at 30° by a horizontal force P. Find P (in N, 3 s.f.).
+= 22.6
+tol: 0.5%
+calc
+x: Along the slope: P cos 30° = 4g sin 30°, so P = 4g tan 30° = 22.6.
+tier: stretch
+q: For that particle, find the normal reaction (in N, 3 s.f.).
+= 45.3
+tol: 0.5%
+calc
+x: Perpendicular: R = 4g cos 30° + P sin 30° = 4g/cos 30° = 45.3. It is not mg cos θ.
+tier: stretch
 
 i: Friction :: Contact force has a normal part R (never negative — otherwise the objects separate) and friction F along the surface, opposing sliding. F ≤ μR, where μ is the coefficient of friction.
 d: eq F ≤ μR | F :: friction (N) | μ :: coefficient of friction | R :: normal contact force (N)
@@ -177,6 +769,49 @@ mc: A box is pushed with 5 N on rough ground where the limiting friction is 8 N.
 - 8 N, and the box moves backwards
 - 3 N
 - 13 N
+
+i: Friction on a slope :: A particle at rest on a slope has F = mg sin θ, not μR, unless limiting. It is on the point of sliding when tan θ = μ, and it slides if tan θ > μ.
+d: vs tan θ < μ | stays at rest | F = mg sinθ || tan θ > μ | slides down | F = μR
+q: A 5 kg box rests on a rough slope at 30° with μ = 0.7. Find the friction force on it (in N, 3 s.f.).
+= 24.5
+tol: 0.5%
+calc
+x: tan 30° = 0.58 < 0.7, so it stays at rest and F = mg sin 30° = 24.5. μR = 29.7 would be wrong.
+tier: exam
+mc: A box rests on a rough slope at 30°. Which μ means it slides?
+* μ = 0.5
+- μ = 0.6
+- μ = 0.8
+- μ = 1
+x: tan 30° = 0.577. It slides if μ is less than this.
+tier: exam
+
+i: Pushing and pulling with friction :: A pull T at angle θ above horizontal gives R = mg − T sin θ and so reduces the maximum friction μR. A downward push increases R. Check whether the required friction exceeds μR.
+d: eq R = mg − T sinθ | R :: normal reaction | T :: pull | θ :: angle above horizontal
+q: A 10 kg box on rough ground (μ = 0.4) is pulled by 30 N at 20° above the horizontal. Find the normal reaction (in N, 3 s.f.).
+= 87.7
+tol: 0.5%
+calc
+x: R = 98 − 30 sin 20° = 87.7.
+tier: exam
+mc: In that situation the maximum friction is 35.1 N and the horizontal pull is 28.2 N. What happens?
+* The box stays at rest with friction of 28.2 N
+- The box moves with friction of 35.1 N
+- The box stays at rest with friction of 35.1 N
+- The box accelerates at 0.69 m s⁻²
+x: Friction is only as large as needed (up to μR). Needed 28.2 < 35.1, so F = 28.2.
+tier: exam
+q: What is the least horizontal force needed to start an 8 kg box moving on rough ground with μ = 0.35 (in N, 3 s.f.)?
+= 27.4
+tol: 0.5%
+calc
+x: Limiting friction μmg = 0.35 × 8 × 9.8 = 27.44.
+q: A 2 kg particle on a smooth horizontal table is pulled by a string at 60° above the horizontal. What tension makes the normal reaction zero (in N, 3 s.f.)?
+= 22.6
+tol: 0.5%
+calc
+x: R = 0 when T sin 60° = 2g, so T = 19.6 / sin 60° = 22.6. For larger T it leaves the surface.
+tier: stretch
 
 == Mechanics: Newton's laws of motion
 >> Newton's three laws, equations of motion, motion along a line and in a plane, connected particles, pulleys (Mn1–n7)

@@ -209,8 +209,16 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     /** While true, even the newest world only spends what's left over beyond its next research. */
     private var thrifty = false
 
-    private fun spare(r: Research, amount: Double, frontierSpend: Boolean) =
-        game.research.getValue(r) - amount >= (if (frontierSpend && !thrifty) 0.0 else reserve(r)) - 1e-9
+    /**
+     * Spend only what's left over beyond the newest world's next research, but only while that's
+     * within reach (half saved up): a real player doesn't sit on research for hours with nothing to show.
+     */
+    private fun spare(r: Research, amount: Double, frontierSpend: Boolean): Boolean {
+        if (frontierSpend && !thrifty) return game.research.getValue(r) >= amount - 1e-9
+        val goal = reserve(r)
+        val keep = if (game.research.getValue(r) >= goal * 0.5) goal else 0.0
+        return game.research.getValue(r) - amount >= keep - 1e-9
+    }
 
     private fun affordable(w: WorldEngine, cost: Cost, frontierSpend: Boolean) =
         w.canAfford(cost) && (cost.research == null || spare(cost.research, cost.amount, frontierSpend))

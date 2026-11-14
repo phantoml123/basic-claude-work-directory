@@ -349,7 +349,7 @@ object Worlds {
             "fetch water from Europa; a tap on the Io flux tube makes enormous power. Sunlight is useless out here.",
         subjects = Research.entries.toSet(),
         sunlight = 0.04, light = Light(1200.0, 5.0, 30.0),
-        buildings = listOf("lander", "drill", "smelter", "battery", "ice_miner", "water_plant", "fuel_refinery", "fusion", "flux_tap",
+        buildings = listOf("lander", "drill", "smelter", "battery", "ice_miner", "water_plant", "fuel_refinery", "fission", "fusion", "flux_tap",
             "storage", "drone_bay", "observatory", "receiver", "launch_pad", "lab", "ring_station"),
         techs = listOf(
             Tech("ju_ice", "Callisto Ice", "Build Ice Miners.", c(B, 50), unlocksBuilding = "ice_miner"),
@@ -362,6 +362,8 @@ object Worlds {
             Tech("ju_drones", "Jovian Drones", "Build Drone Bays.", c(B, 190), listOf("ju_depot"), unlocksBuilding = "drone_bay"),
             Tech("ju_obs", "Jovian Survey", "Build an Observatory: it finds the helium-3 clouds and Europa's water.", c(P, 225),
                 listOf("ju_survey5"), unlocksBuilding = "observatory"),
+            Tech("ju_fission", "Shielded Fission", "Build Fission Reactors, shielded from Jupiter's radiation: steady power with no fuel.",
+                c(S, 110), listOf("ju_battery"), unlocksBuilding = "fission"),
             Tech("ju_fusion", "Fusion", "Build Fusion Reactors (fed with helium-3 from Jupiter).", c(S, 255),
                 listOf("ju_battery"), unlocksBuilding = "fusion"),
             Tech("ju_refine", "Fuel Refining", "Build Fuel Refineries.", c(P, 160), listOf("ju_survey5"), unlocksBuilding = "fuel_refinery"),
