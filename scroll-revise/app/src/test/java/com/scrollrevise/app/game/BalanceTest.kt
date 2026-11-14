@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit
  */
 class BalanceTest {
     companion object {
-        private const val MAX_HOURS = 450.0
+        private const val MAX_HOURS = 400.0
 
         /** Every profile, simulated once (in parallel: each simulation is independent). */
         val sims: Map<String, BalanceSim> by lazy {
@@ -39,25 +39,33 @@ class BalanceTest {
         println(text)
     }
 
-    /** The main way to play: revise the subject whose research the next thing needs. */
+    /**
+     * The main way to play: revise the subject the newest world needs, and spend about a third of the
+     * time on the finished worlds' network research.
+     */
     @Test fun mainPlayer() {
         val s = sim(0)
         val first = s.firstBuildMinutes()
         assertTrue("first building after $first min", first != null && first <= 4.0)
-        // About 200 hours of revision: the time it takes to revise three A Levels to an A*.
-        assertNotNull("the swarm wasn't finished", s.doneMinute)
+        // This version (the Moon to the Relay Network) is about the first third of the ~600 hours it takes
+        // to cover every card of all three A Levels.
+        assertNotNull("the Relay Network wasn't finished", s.doneMinute)
         val total = s.totalHours()
-        assertTrue("whole game $total h", total in 170.0..240.0)
+        assertTrue("this version took $total h", total in 150.0..230.0)
         // Every world is a real chapter, and none drags on.
-        for (id in listOf("moon", "mercury", "mars", "ceres", "jupiter")) {
+        for (id in listOf("moon", "mercury", "venus", "mars")) {
             val h = s.worldHours(id)
-            assertTrue("$id took $h h", h != null && h in 15.0..45.0)
+            assertTrue("$id took $h h", h != null && h in 28.0..55.0)
         }
-        val swarm = (s.doneMinute!! - s.finished.getValue("jupiter")) / 60
-        assertTrue("swarm took $swarm h", swarm in 12.0..40.0)
-        // Each subject's research pays for about a third of everything.
+        val relay = (s.doneMinute!! - s.finished.getValue("mars")) / 60
+        assertTrue("the Relay Network took $relay h", relay in 10.0..40.0)
+        // Each subject pays for about a third of everything...
         val shares = s.spentShares()
         assertTrue("research shares $shares", shares.values.all { it in 0.28..0.39 })
+        // ...and on a one-subject world, the other subjects still get a quarter to a third (the network).
+        for (id in listOf("mercury", "venus", "mars")) {
+            assertTrue("other subjects while on $id: ${s.otherShare(id)}", s.otherShare(id) in 0.18..0.4)
+        }
         // Something new keeps happening: never four hours in a row with nothing (three only rarely, while
         // saving up for a great project), and a few things an hour on average.
         val perHour = s.perHour().dropLast(1)
@@ -66,13 +74,31 @@ class BalanceTest {
         assertTrue("four empty hours in a row $dry4 times: $perHour", dry4 == 0)
         assertTrue("three empty hours in a row $dry3 times: $perHour", dry3 <= 3)
         assertTrue("new things per hour ${perHour.average()}", perHour.average() >= 2.5)
-        // Power and heat are limits to plan for, not constant problems.
-        for (id in listOf("moon", "mercury", "mars", "ceres", "jupiter")) {
+        // Power, heat and lift are limits to plan for, not constant problems.
+        for (id in listOf("moon", "mercury", "venus", "mars")) {
             assertTrue("$id short of power ${s.offShare(id)}", s.offShare(id) < 0.12)
         }
         assertTrue("Mercury overheated ${s.hotShare("mercury")}", s.hotShare("mercury") < 0.15)
+        assertTrue("Venus sinking ${s.sinkShare()}", s.sinkShare() < 0.1)
         // Buildings can be lost on the harsh worlds, but a careful player rarely loses any.
         assertTrue("lost ${s.lostTotal()} buildings", s.lostTotal() <= 6)
+    }
+
+    /**
+     * Other ways of playing the building side still finish, but none is much faster than the main way
+     * (anything that is gets toned down), and the network research is worth doing.
+     */
+    @Test fun noPlayStyleIsFarBetterThanTheRest() {
+        val main = sim(0).totalHours()
+        for (i in 4 until BalanceSim.PROFILES.size) {
+            val s = sim(i)
+            val name = BalanceSim.PROFILES[i].name
+            assertNotNull("$name didn't finish", s.doneMinute)
+            assertTrue("$name: ${s.totalHours()} h vs $main h", s.totalHours() >= main * 0.85)
+            assertTrue("$name: ${s.totalHours()} h vs $main h", s.totalHours() <= main * 1.6)
+        }
+        val noNetwork = BalanceSim.PROFILES.indexOfFirst { it.style == BalanceSim.Style.NO_NETWORK }
+        assertTrue("ignoring network research ${sim(noNetwork).totalHours()} h vs $main h", sim(noNetwork).totalHours() >= main * 0.97)
     }
 
     @Test fun keenPlayersAreFasterAndStrugglingOnesStillFinish() {

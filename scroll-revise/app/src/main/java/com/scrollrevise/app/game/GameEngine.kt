@@ -473,7 +473,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
      * times worse; on Venus, coatings cut the acid's wear and sinking into the heat adds to it.
      */
     fun environmentWear(): Double {
-        var w = def.wear * (1 - techs().sumOf { it.acidCut }).coerceAtLeast(0.2)
+        var w = def.wear * (1 - techs().sumOf { it.acidCut }).coerceAtLeast(0.2) * (1 - sys.systemSum { it.wearSaving }).coerceAtLeast(0.4)
         if (def.inStorm(state.age)) w *= 4
         if (def.heat != null && rates.speed < 0.999) w *= 4
         def.lift?.let { w *= 1 + (it.worstWear - 1) * state.sink }
@@ -812,13 +812,19 @@ class GameEngine(val game: GameState) {
     /** The total of one effect over every Solar System upgrade bought. */
     fun systemSum(effect: (SystemUpgrade) -> Double): Double = SystemUpgrade.all.sumOf { effect(it) * upgradeLevel(it) }
 
-    /** They open once the Moon is finished. */
-    fun systemOpen() = game.moon.capstoneDone
+    /** A world's network research opens once its great project is finished. */
+    fun upgradeOpen(u: SystemUpgrade) = game.worlds[u.world]?.capstoneDone == true
 
-    fun systemCost(u: SystemUpgrade): Cost? = if (upgradeLevel(u) >= u.maxLevel) null else u.cost(upgradeLevel(u))
+    /** Any network research open yet (the Moon's comes first). */
+    fun systemOpen() = SystemUpgrade.all.any(::upgradeOpen)
+
+    /** The network research left on [worldId] (empty until its great project is finished). */
+    fun networkResearch(worldId: String) = SystemUpgrade.all.filter { it.world == worldId && upgradeOpen(it) }
+
+    fun systemCost(u: SystemUpgrade): Cost? = if (!upgradeOpen(u) || upgradeLevel(u) >= u.maxLevel) null else u.cost(upgradeLevel(u))
 
     fun buySystem(u: SystemUpgrade): String? {
-        if (!systemOpen()) return "Finish the Moon's Mass Driver first."
+        if (!upgradeOpen(u)) return "Finish the ${MoonData.building(Worlds.get(u.world).capstone).name} first."
         val cost = systemCost(u) ?: return "That's as far as it goes."
         if (game.research.getValue(u.research) < cost.amount - 1e-9) return "Not enough yet."
         game.research[u.research] = game.research.getValue(u.research) - cost.amount
@@ -1089,7 +1095,7 @@ class GameEngine(val game: GameState) {
     fun aiLevel(): Int = stagesBuilt("mars", "data_core")
 
     /** Bases run at this speed while you're away: half speed, a little more with each AI stage. */
-    fun offlineSpeed() = OFFLINE_SPEED + 0.1 * aiLevel()
+    fun offlineSpeed() = min(1.0, OFFLINE_SPEED + 0.1 * aiLevel() + systemSum { it.offlineBoost })
 
     /** The longest one catch-up runs for: two hours, three once the AI is complete. */
     fun offlineMax() = if (aiLevel() >= 3) 3 * 3600.0 else OFFLINE_MAX_SECONDS

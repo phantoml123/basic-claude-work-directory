@@ -241,28 +241,45 @@ data class SystemUpgrade(
     val research: Research,
     val baseCost: Double,
     val maxLevel: Int,
+    /** The world it's researched on: it opens once that world's great project is finished. */
+    val world: String,
     val production: Double = 0.0,
     val researchBonus: Double = 0.0,
     val cargo: Double = 0.0,
     val fuelSaving: Double = 0.0,
     val powerSaving: Double = 0.0,
     val droneCargo: Double = 0.0,
+    /** Buildings on every world wear this much more slowly. */
+    val wearSaving: Double = 0.0,
+    /** Bases run this much faster while you're away. */
+    val offlineBoost: Double = 0.0,
 ) {
     fun cost(level: Int) = Cost(research, Pace.scale(Math.round(baseCost * GROWTH.pow(level)).toDouble()))
 
     companion object {
         const val GROWTH = 1.3
+        /**
+         * Network research: once a world's great project is finished, it leaves research behind that helps
+         * every world, in that world's subject (the Moon's in two subjects). It's what your other subjects
+         * go on while you build the next world.
+         */
         val all = listOf(
-            SystemUpgrade("sys_auto", "Interplanetary Automation", "Every building on every world works 4% faster.",
-                Research.BITS, 120.0, 20, production = 0.04),
-            SystemUpgrade("sys_cargo", "Logistics Network", "Rockets carry 20% more on every trip.", Research.BITS, 90.0, 20, cargo = 0.20),
-            SystemUpgrade("sys_power", "Superconductors", "Every building on every world uses 3% less power.", Research.SPARKS, 120.0, 20,
-                powerSaving = 0.03),
-            SystemUpgrade("sys_drive", "Ion Drives", "Rockets burn 6% less fuel on every trip.", Research.SPARKS, 90.0, 20, fuelSaving = 0.06),
-            SystemUpgrade("sys_learn", "Memory Science", "Every answer earns 2% more research.", Research.PROOFS, 150.0, 20,
-                researchBonus = 0.02),
+            SystemUpgrade("sys_cargo", "Logistics Network", "Rockets carry 20% more on every trip.", Research.BITS, 90.0, 20,
+                world = "moon", cargo = 0.20),
             SystemUpgrade("sys_drones", "Optimal Paths", "Drones on every world bring back 7% more.", Research.PROOFS, 90.0, 20,
-                droneCargo = 0.07),
+                world = "moon", droneCargo = 0.07),
+            SystemUpgrade("sys_power", "Superconductors", "Every building on every world uses 3% less power.", Research.SPARKS, 120.0, 20,
+                world = "mercury", powerSaving = 0.03),
+            SystemUpgrade("sys_drive", "Ion Drives", "Rockets burn 6% less fuel on every trip.", Research.SPARKS, 90.0, 20,
+                world = "mercury", fuelSaving = 0.06),
+            SystemUpgrade("sys_learn", "Memory Science", "Every answer earns 2% more research.", Research.PROOFS, 150.0, 20,
+                world = "venus", researchBonus = 0.02),
+            SystemUpgrade("sys_hulls", "Composite Hulls", "Buildings on every world wear out 3% more slowly.", Research.PROOFS, 110.0, 20,
+                world = "venus", wearSaving = 0.03),
+            SystemUpgrade("sys_auto", "Interplanetary Automation", "Every building on every world works 4% faster.",
+                Research.BITS, 120.0, 20, world = "mars", production = 0.04),
+            SystemUpgrade("sys_netai", "Network AI", "Bases run 1% faster while you're away.", Research.BITS, 130.0, 20,
+                world = "mars", offlineBoost = 0.01),
         )
 
         fun get(id: String) = all.first { it.id == id }

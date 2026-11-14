@@ -29,7 +29,33 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
          * mixed). This is how the game is meant to be played, and what it's balanced for.
          */
         val needsDriven: Boolean = false,
+        /**
+         * Share of revision that goes on the finished worlds' network research (the rest on the newest
+         * world). This is how the game is meant to be played: about a quarter to a third.
+         */
+        val networkShare: Double = 0.3,
+        /** A play style, to look for strategies that beat the rest by a lot (see [Style]). */
+        val style: Style = Style.NORMAL,
     )
+
+    /** Ways of playing the building side, to check none of them is far better than the rest. */
+    enum class Style {
+        NORMAL,
+        /** Builds more cheap copies and never upgrades. */
+        SPAM,
+        /** Upgrades what it has and never builds a second copy. */
+        UPGRADE,
+        /** Only what the great project needs: no labs, no steady growth. */
+        RUSH,
+        /** Research Labs first, whenever there's spare research (research snowballs). */
+        LABS,
+        /** Leans on other worlds: beams and cargo routes whenever they could help. */
+        TRADE,
+        /** Never repairs anything and never builds a Maintenance Hub. */
+        NEGLECT,
+        /** Ignores the network research. */
+        NO_NETWORK,
+    }
 
     data class Event(val studyMinutes: Double, val what: String)
 
@@ -87,6 +113,9 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     // ---- revising ----
 
     private fun pickSubject(): Research {
+        if (profile.needsDriven && profile.style != Style.NO_NETWORK && rng.nextDouble() < profile.networkShare) {
+            networkSubject()?.let { return it }
+        }
         if (profile.needsDriven && rng.nextDouble() < 0.9) neededSubject()?.let { return it }
         val total = profile.subjects.values.sum()
         var x = rng.nextDouble() * total
@@ -96,6 +125,10 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         }
         return profile.subjects.keys.last()
     }
+
+    /** The subject of the cheapest network research that's open (what the other subjects go on), if any. */
+    private fun networkSubject(): Research? =
+        SystemUpgrade.all.mapNotNull { u -> engine.systemCost(u)?.let { u to it } }.minByOrNull { it.second.amount }?.first?.research
 
     /** The subject of the nearest thing the player can't afford yet (on the newest world, or the Relay Network). */
     private fun neededSubject(): Research? {
@@ -119,8 +152,9 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         }
         val correct = rng.nextDouble() < profile.accuracy
         val practice = rng.nextDouble() < profile.practiceShare
-        val base = if (!correct) Rewards.WRONG.toDouble() else Rewards.base(com.scrollrevise.app.data.Tier.CORE) *
-            (if (practice) Rewards.PRACTICE_FACTOR else 1.0)
+        // A wrong multiple choice answer (about half the questions) earns nothing; a wrong typed or written one a little.
+        val base = if (!correct) (if (rng.nextDouble() < 0.45) 0.0 else Rewards.WRONG.toDouble())
+            else Rewards.base(com.scrollrevise.app.data.Tier.CORE) * (if (practice) Rewards.PRACTICE_FACTOR else 1.0)
         engine.addResearch(r, Math.round(base * mult).toDouble())
         if (correct) {
             engine.addOverclock(now)
@@ -292,6 +326,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         } ?: 0.0
         return when {
             newValue == 0.0 && upValue == 0.0 -> false
+            profile.style == Style.SPAM -> if (canBuild) tryBuild(w, id) else up?.let { tryUpgrade(w, it) } ?: false
+            profile.style == Style.UPGRADE && count(w, id) > 0 -> up?.let { tryUpgrade(w, it) } ?: false
             newValue >= upValue -> tryBuild(w, id)
             else -> tryUpgrade(w, up!!)
         }
@@ -366,6 +402,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
 
     /** Keep the base in repair: metal for upkeep, a Maintenance Hub once it's established, hand repairs before that. */
     private fun keepRepaired(w: WorldEngine): Boolean {
+        if (profile.style == Style.NEGLECT) return w.rates.upkeepPaid < 0.999 && produce(w, Res.METAL)
         if (w.rates.upkeepPaid < 0.999 && produce(w, Res.METAL)) return true
         val hub = MoonData.building("repair_hub")
         val hubs = count(w, "repair_hub")
@@ -386,6 +423,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     var repairs = 0
 
     private fun keepRunning(w: WorldEngine): Boolean {
+        // Venus: lift ahead of weight (sinking slows everything and wears it out).
+        if (w.def.lift != null && w.liftTotal() < w.weight() * 1.15 + 3 && growth(w, "lift_cell")) return true
         if (keepRepaired(w)) return true
         // Power ahead of demand (so nothing switches off), and enough for the night.
         if (dayPowerSpare(w) < 3 || w.rates.switchedOff > 0) {
@@ -518,7 +557,12 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         }
         if (keepRunning(w)) return true
         // Research Labs (everything goes faster with more research).
-        if (front && w.state.buildings.filter { it.type == "lab" }.sumOf { it.level } < 1 + w.state.techs.size / 6 && growth(w, "lab")) return true
+        val labTarget = when (profile.style) {
+            Style.RUSH -> 0
+            Style.LABS -> Int.MAX_VALUE
+            else -> 1 + w.state.techs.size / 6
+        }
+        if (front && w.state.buildings.filter { it.type == "lab" }.sumOf { it.level } < labTarget && growth(w, "lab")) return true
         // Storage when a goal needs more room than there is.
         val needRoom = goals(w).flatMap { it.resources.values }.maxOrNull() ?: 0.0
         if (needRoom > w.storageCap() * 0.95) {
@@ -529,7 +573,11 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         thrifty = true
         try {
             bottleneck(w)?.let { r -> if (produce(w, r)) return true }
-            for (id in listOf("drill", "ice_miner", "smelter", "water_plant")) if (count(w, id) < (if (id == "drill") 2 else 1) && growth(w, id)) return true
+            if (profile.style != Style.RUSH) {
+                for (id in listOf("drill", "ice_miner", "smelter", "water_plant", "dredge")) {
+                    if (count(w, id) < (if (id == "drill") 2 else 1) && growth(w, id)) return true
+                }
+            }
         } finally {
             thrifty = false
         }
@@ -575,7 +623,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         if (mercury != null && mercury.isUnlocked(MoonData.building("transmitter"))) {
             for (w in engine.worlds.filter { it.def.id != "mercury" && it.allowed(MoonData.building("receiver")) }) {
                 if (!w.isUnlocked(MoonData.building("receiver"))) continue
-                val short = w.rates.switchedOff > 0 || dayPowerSpare(w) < 3 || w.batteryCap() < nightNeed(w)
+                val short = profile.style == Style.TRADE || w.rates.switchedOff > 0 || dayPowerSpare(w) < 3 || w.batteryCap() < nightNeed(w)
                 if (!short) continue
                 val free = w.state.buildings.firstOrNull { rx -> MoonData.building(rx.type).receiver && game.beams.none { it.toWorld == w.def.id && it.receiverId == rx.id } }
                 val tx = mercury.state.buildings.firstOrNull { t -> t.type == "transmitter" && game.beams.none { it.fromWorld == "mercury" && it.transmitterId == t.id } }
@@ -598,7 +646,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         for (g in goals(f)) for ((r, n) in g.resources) {
             if (f.state.resources.getValue(r) >= n) continue
             val ownRate = (f.rates.perSecond[r] ?: 0.0) + (f.droneRates()[r] ?: 0.0)
-            if (ownRate * 1800 >= n - f.state.resources.getValue(r)) continue // it'll make enough itself soon
+            if (profile.style != Style.TRADE && ownRate * 1800 >= n - f.state.resources.getValue(r)) continue // it'll make enough itself soon
             if (game.routes.any { it.to == f.def.id && it.resource == r }) continue
             val supplier = engine.worlds.filter { it !== f && it.state.resources.getValue(r) >= 200 }
                 .maxByOrNull { it.state.resources.getValue(r) } ?: continue
@@ -635,12 +683,12 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         return act("relay network stages") { engine.startStage() }
     }
 
-    /** Off-subject research: Solar System upgrades, cheapest first, from whatever's left over. */
+    /** Network research on the finished worlds, cheapest first, from what isn't being saved for the newest world. */
     private fun systemStep(): Boolean {
-        if (!engine.systemOpen()) return false
+        if (!engine.systemOpen() || profile.style == Style.NO_NETWORK) return false
         for (u in SystemUpgrade.all.sortedBy { engine.systemCost(it)?.amount ?: Double.MAX_VALUE }) {
             val cost = engine.systemCost(u) ?: continue
-            if (spare(u.research, cost.amount, frontierSpend = false) && act("solar system upgrades") { engine.buySystem(u) }) return true
+            if (spare(u.research, cost.amount, frontierSpend = false) && act("network research") { engine.buySystem(u) }) return true
         }
         return false
     }
@@ -701,7 +749,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         appendLine()
         appendLine("- Research spent overall: " + spent.entries.joinToString { "${it.key.label} ${it.value.toInt()}" } +
             " (" + spent.values.sum().let { tot -> spent.entries.joinToString(" / ") { "%.0f%%".format(100 * it.value / max(1.0, tot)) } } + ")")
-        appendLine("- Solar System upgrades: " + SystemUpgrade.all.joinToString { "${it.name} ${engine.upgradeLevel(it)}" })
+        appendLine("- Network research: " + SystemUpgrade.all.joinToString { "${it.name} ${engine.upgradeLevel(it)}" })
         game.worlds["venus"]?.let { appendLine("- Venus: sinking ${"%.0f".format(100 * sinkShare())}% of the time") }
         appendLine("- Buildings lost (worn down and collapsed): " + game.worlds.entries.joinToString { "${Worlds.get(it.key).name} ${it.value.lost}" } +
             "; hand repairs: $repairs")
@@ -740,16 +788,31 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     fun hotShare(id: String) = (hotSeconds[id] ?: 0.0) / max(1.0, worldSeconds[id] ?: 0.0)
     fun sinkShare() = sinkSeconds / max(1.0, worldSeconds["venus"] ?: 0.0)
 
+    /** While [id] was the newest world: the share of research spent in subjects other than its own. */
+    fun otherShare(id: String): Double {
+        val own = Worlds.get(id).subjects.singleOrNull() ?: return 0.0
+        val ph = spentInPhase[id] ?: return 0.0
+        return 1 - ph.getValue(own) / max(1.0, ph.values.sum())
+    }
+
     init {
         bankedAt["moon"] = game.research.toMap()
     }
 
     companion object {
         val PROFILES = listOf(
-            Profile("Main: revises the subject the next thing needs", needsDriven = true),
-            Profile("Keen: needs-driven, quick and accurate", cardsPerMinute = 1.6, accuracy = 0.9, needsDriven = true),
-            Profile("Finding it hard: needs-driven", cardsPerMinute = 1.0, accuracy = 0.6, needsDriven = true),
+            Profile("Main: revises what the next thing needs, about a third of it for the network", needsDriven = true),
+            Profile("Keen: quick and accurate", cardsPerMinute = 1.6, accuracy = 0.9, needsDriven = true),
+            Profile("Finding it hard", cardsPerMinute = 1.0, accuracy = 0.6, needsDriven = true),
             Profile("All three subjects evenly, whatever the game needs"),
+            // Different ways of playing the building side: none should be far better than the rest.
+            Profile("Spams cheap buildings, never upgrades", needsDriven = true, style = Style.SPAM),
+            Profile("Only upgrades, never builds a second", needsDriven = true, style = Style.UPGRADE),
+            Profile("Rushes the great projects", needsDriven = true, style = Style.RUSH),
+            Profile("Research Labs first", needsDriven = true, style = Style.LABS),
+            Profile("Trades between worlds whenever it could help", needsDriven = true, style = Style.TRADE),
+            Profile("Never repairs", needsDriven = true, style = Style.NEGLECT),
+            Profile("Ignores network research", needsDriven = true, style = Style.NO_NETWORK),
         )
     }
 }

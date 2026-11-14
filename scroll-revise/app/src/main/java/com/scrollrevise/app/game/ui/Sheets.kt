@@ -105,13 +105,14 @@ internal fun ResearchSheet(session: GameSession, onClose: () -> Unit) {
             color = Palette.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(bottom = 10.dp),
         )
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (session.engine.systemOpen()) {
+            val network = session.engine.networkResearch(w.def.id)
+            if (network.isNotEmpty()) {
                 item {
-                    Text("Whole Solar System", color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text("These help every world at once, and you can keep buying levels, so there's always something to " +
-                        "spend any subject on.", color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
+                    Text("For the whole network", color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("${w.def.name}'s mission is done, so it can help every other world: these work everywhere, and " +
+                        "you can keep adding levels.", color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
                 }
-                items(SystemUpgrade.all, key = { it.id }) { u -> SystemUpgradeRow(session, u) }
+                items(network, key = { it.id }) { u -> SystemUpgradeRow(session, u) }
                 item { Text("${w.def.name}", color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 8.dp)) }
             }
