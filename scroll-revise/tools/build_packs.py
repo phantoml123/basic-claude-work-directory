@@ -50,6 +50,15 @@ Format (one card per tag; indented lines continue the previous line; "\\n" makes
     model: A full-mark answer.
 
     x: Explanation shown after answering the question above.
+
+    alt: Another version of the question above   variations of one question card: the app shows a
+    = its own answer                             different version each time the card comes back
+                                                 (so after a wrong answer you don't just recall the
+                                                 answer you saw). Same kind as the question (typed,
+                                                 multiple choice or written), testing the same thing
+                                                 at the same difficulty; give each its own answers,
+                                                 options or mark points, model: and x: lines. tier,
+                                                 calc and strict apply to every version.
     %% a comment line
 
 Questions always belong to the nearest info card above them: the app shows that fact first, and
@@ -96,7 +105,7 @@ def text(s):
 
 def parse_file(path):
     subject, prefix, packs = None, None, []
-    pack = card = None
+    pack = card = target = None
     last_field = None  # (dict, key) that indented continuation lines append to
 
     def fail(lineno, msg):
@@ -138,7 +147,7 @@ def parse_file(path):
                 fail(lineno, "description before any topic")
             pack["description"] = text(line[3:])
         else:
-            m = re.match(r"^(i|q|mc|w|x|img|d|tol|marks|model|=|\*|-|\+|strict|calc|tier)(:\s?|\s|$)(.*)$", line)
+            m = re.match(r"^(i|q|mc|w|x|img|d|tol|marks|model|alt|=|\*|-|\+|strict|calc|tier)(:\s?|\s|$)(.*)$", line)
             if not m:
                 fail(lineno, f"don't understand this line: {line[:60]}")
             tag, rest = m.group(1), m.group(3)
@@ -150,6 +159,7 @@ def parse_file(path):
                 if sep:
                     card["title"] = text(title)
                 pack["cards"].append(card)
+                target = card
                 last_field = (card, "text")
             elif tag in ("q", "mc", "w"):
                 kind = {"q": "question", "mc": "mc", "w": "written"}[tag]
@@ -161,18 +171,33 @@ def parse_file(path):
                 else:
                     card["points"] = []
                 pack["cards"].append(card)
+                target = card
                 last_field = (card, "question")
+            elif tag == "alt":
+                # Another version of the question above: its answers, options, points, model and
+                # explanation lines below belong to it.
+                need_card(lineno, ["question", "mc", "written"])
+                v = {"question": text(rest)}
+                if card["type"] == "mc":
+                    v["choices"], v["answer"] = [], None
+                elif card["type"] == "question":
+                    v["answer"] = []
+                else:
+                    v["points"] = []
+                card.setdefault("variants", []).append(v)
+                target = v
+                last_field = (v, "question")
             elif tag == "=":
                 need_card(lineno, ["question"])
-                card["answer"].append(text(rest))
+                target["answer"].append(text(rest))
                 last_field = None
             elif tag in ("*", "-"):
                 need_card(lineno, ["mc"])
                 if tag == "*":
-                    if card["answer"] is not None:
+                    if target["answer"] is not None:
                         fail(lineno, "more than one right answer (*)")
-                    card["answer"] = text(rest)
-                card["choices"].append(text(rest))
+                    target["answer"] = text(rest)
+                target["choices"].append(text(rest))
                 last_field = None
             elif tag == "+":
                 need_card(lineno, ["written"])
@@ -180,18 +205,18 @@ def parse_file(path):
                 if not pm:
                     fail(lineno, "mark point needs keywords in {braces | like this}")
                 keywords = [k.strip() for k in pm.group(2).split("|") if k.strip()]
-                card["points"].append({"text": text(pm.group(1)), "keywords": keywords})
+                target["points"].append({"text": text(pm.group(1)), "keywords": keywords})
                 last_field = None
             elif tag == "marks":
                 need_card(lineno, ["written"])
-                card["marks"] = int(rest.strip())
+                target["marks"] = int(rest.strip())
             elif tag == "model":
                 need_card(lineno, ["written"])
-                card["model_answer"] = text(rest)
-                last_field = (card, "model_answer")
+                target["model_answer"] = text(rest)
+                last_field = (target, "model_answer")
             elif tag == "tol":
                 need_card(lineno, ["question"])
-                card["tolerance"] = rest.strip()
+                target["tolerance"] = rest.strip()
             elif tag == "strict":
                 need_card(lineno, ["question"])
                 card["strict"] = True
@@ -207,8 +232,8 @@ def parse_file(path):
                     card["tier"] = t
             elif tag == "x":
                 need_card(lineno, ["question", "mc", "written"])
-                card["explanation"] = text(rest)
-                last_field = (card, "explanation")
+                target["explanation"] = text(rest)
+                last_field = (target, "explanation")
             elif tag == "d":
                 if card is None or card["type"] != "info":
                     fail(lineno, "d: must follow an info card (i:)")
@@ -262,24 +287,14 @@ def finish(pack, src):
             words = len(c["text"].split())
             if words > MAX_WORDS:
                 raise BuildError(f"{where}: '{q}' is {words} words; split it (at most {MAX_WORDS})")
+        if c["type"] != "info":
+            for v in [c] + c.get("variants", []):
+                check_question(v, c["type"], where, v.get("question", "")[:50])
+            seen_q = [v["question"] for v in [c] + c.get("variants", [])]
+            if len(set(seen_q)) != len(seen_q):
+                raise BuildError(f"{where}: '{q}' has two versions with the same wording")
         if c["type"] == "mc":
-            if c["answer"] is None:
-                raise BuildError(f"{where}: '{q}' has no right answer (*)")
-            if len(c["choices"]) < 2:
-                raise BuildError(f"{where}: '{q}' needs at least 2 options")
-            if len(set(c["choices"])) != len(c["choices"]):
-                raise BuildError(f"{where}: '{q}' has duplicate options")
             c["type"] = "question"
-        elif c["type"] == "question":
-            if not c["answer"]:
-                raise BuildError(f"{where}: '{q}' has no answer (=)")
-        elif c["type"] == "written":
-            if not c["points"]:
-                raise BuildError(f"{where}: '{q}' has no mark points (+)")
-            if not 1 <= c.get("marks", len(c["points"])) <= len(c["points"]):
-                raise BuildError(f"{where}: '{q}' marks must be 1..number of points")
-            if c.get("marks", len(c["points"])) > MAX_MARKS:
-                raise BuildError(f"{where}: '{q}' is worth more than {MAX_MARKS} marks (add 'marks: N' or split it)")
         # Stable id from the card's own text, so editing other cards doesn't reset its progress.
         key = c["type"] + ":" + (c.get("question") or "") + (c.get("title") or "") + (c.get("text") or "")
         cid = hashlib.sha1(key.encode()).hexdigest()[:10]
@@ -290,6 +305,27 @@ def finish(pack, src):
         out.append(c)
     return {"id": pack["id"], "subject": pack["subject"], "name": pack["name"],
             "description": pack["description"], "cards": out}
+
+
+def check_question(c, kind, where, q):
+    """Check one version of a question (the main one or an alt:)."""
+    if kind == "mc":
+        if c["answer"] is None:
+            raise BuildError(f"{where}: '{q}' has no right answer (*)")
+        if len(c["choices"]) < 2:
+            raise BuildError(f"{where}: '{q}' needs at least 2 options")
+        if len(set(c["choices"])) != len(c["choices"]):
+            raise BuildError(f"{where}: '{q}' has duplicate options")
+    elif kind == "question":
+        if not c["answer"]:
+            raise BuildError(f"{where}: '{q}' has no answer (=)")
+    elif kind == "written":
+        if not c["points"]:
+            raise BuildError(f"{where}: '{q}' has no mark points (+)")
+        if not 1 <= c.get("marks", len(c["points"])) <= len(c["points"]):
+            raise BuildError(f"{where}: '{q}' marks must be 1..number of points")
+        if c.get("marks", len(c["points"])) > MAX_MARKS:
+            raise BuildError(f"{where}: '{q}' is worth more than {MAX_MARKS} marks (add 'marks: N' or split it)")
 
 
 def _draw(job):

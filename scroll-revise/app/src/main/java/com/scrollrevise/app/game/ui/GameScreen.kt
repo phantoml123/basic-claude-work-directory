@@ -84,12 +84,14 @@ internal fun resColor(r: Res) = when (r) {
     Res.METAL -> Color(0xFFC9D1DC)
     Res.HELIUM3 -> Color(0xFFFF9EDB)
     Res.FUEL -> Color(0xFFFF8A4C)
+    Res.CARBON -> Color(0xFF8E97A8)
 }
 
 /** Each world's colour, for its chips and globe. */
 internal fun worldColor(id: String) = when (id) {
     "moon" -> Color(0xFFC9CCD3)
     "mercury" -> Color(0xFFD9A066)
+    "venus" -> Color(0xFFF0CF84)
     "mars" -> Color(0xFFE0703F)
     "ceres" -> Color(0xFF9FB4D9)
     else -> Color(0xFFE8B98A)
@@ -427,7 +429,7 @@ private fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> Un
                 }
             }
             Spacer(Modifier.weight(1f))
-            // The world you're on: tap for all your worlds, rockets and the swarm.
+            // The world you're on: tap for all your worlds, rockets and the system projects.
             val alerts = engine.worlds.count { it !== w && (it.rates.switchedOff > 0 || it.state.buildings.any { b -> b.damaged > 0 }) }
             Chip(Modifier.clickable(onClick = onWorlds), border = worldColor(w.def.id).copy(alpha = 0.6f)) {
                 WorldGlobe(w.def.id, 16.dp)
@@ -484,7 +486,7 @@ private fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> Un
     }
 }
 
-/** This world's own troubles: Mercury's heat, Mars's storms, Ceres's boil-off and meteors, and worn buildings. */
+/** This world's own troubles: Mercury's heat, Venus's lift, Mars's storms, Ceres's boil-off and meteors, and worn buildings. */
 @Composable
 private fun LimitChips(w: WorldEngine) {
     val st = w.state
@@ -514,6 +516,22 @@ private fun LimitChips(w: WorldEngine) {
             Text(
                 if (hot) "Overheating: ${(rates.speed * 100).roundToInt()}% speed" else "${fmt(rates.heatIn)} in · ${fmt(rates.heatOut)} out",
                 color = if (hot) Palette.Wrong else Palette.TextMuted, fontSize = 12.sp,
+            )
+        }
+    }
+    w.def.lift?.let {
+        val lift = w.liftTotal()
+        val weight = w.weight()
+        val sinking = st.sink > 0.01
+        Chip(border = if (sinking || lift < weight) Palette.Wrong.copy(alpha = 0.7f) else GlassLine) {
+            Text("🎈", fontSize = 12.sp)
+            Spacer(Modifier.width(4.dp))
+            Text(
+                when {
+                    sinking -> "Sinking: ${(100 * st.sink).roundToInt()}% down · lift ${fmt(lift)} of ${fmt(weight)} weight"
+                    else -> "Lift ${fmt(lift)} · weight ${fmt(weight)}"
+                },
+                color = if (sinking || lift < weight) Palette.Wrong else Palette.TextMuted, fontSize = 12.sp,
             )
         }
     }

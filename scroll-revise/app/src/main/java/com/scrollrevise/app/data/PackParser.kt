@@ -50,7 +50,9 @@ object PackParser {
         for (i in 0 until cardsJson.length()) {
             val obj = cardsJson.optJSONObject(i)
                 ?: throw PackFormatException("Card ${i + 1} isn't an object { ... }.")
-            val card = parseCard(obj, i, packId, usedIds, imageRoot, lastInfoId)
+            val card = parseCard(obj, i, packId, usedIds, imageRoot, lastInfoId).let { c ->
+                if (c is QuestionCard) c.copy(variants = parseVariants(obj, i, packId, imageRoot, lastInfoId)) else c
+            }
             if (card is InfoCard) lastInfoId = card.id
             cards += card
         }
@@ -72,6 +74,26 @@ object PackParser {
             builtIn = builtIn,
             subject = root.optString("subject").trim(),
         )
+    }
+
+    /**
+     * A question's other versions ("variants"): each is read as a question of the same kind, from its own
+     * wording, answers or mark points and explanation (everything else is shared with the main version).
+     */
+    private fun parseVariants(obj: JSONObject, index: Int, packId: String, imageRoot: String, lastInfoId: String?): List<QuestionVariant> {
+        val list = obj.optJSONArray("variants") ?: return emptyList()
+        val own = setOf("question", "prompt", "choices", "answer", "also_accept", "explanation", "points", "model_answer", "tolerance", "marks")
+        return (0 until list.length()).map { k ->
+            val v = list.optJSONObject(k) ?: throw PackFormatException("Card ${index + 1}: version ${k + 2} isn't an object { ... }.")
+            val merged = JSONObject(obj.toString())
+            merged.remove("variants")
+            merged.remove("id")
+            own.forEach { merged.remove(it) }
+            v.keys().forEach { key -> merged.put(key, v.get(key)) }
+            val q = parseCard(merged, index, packId, HashSet(), imageRoot, lastInfoId) as? QuestionCard
+                ?: throw PackFormatException("Card ${index + 1}: version ${k + 2} must be a question too.")
+            QuestionVariant(q.prompt, q.choices, q.correctChoice, q.accepted, q.explanation, q.points, q.marks, q.modelAnswer, q.tolerance)
+        }
     }
 
     private fun parseCard(

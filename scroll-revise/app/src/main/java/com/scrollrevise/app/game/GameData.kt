@@ -26,6 +26,8 @@ enum class Res(val label: String) {
     METAL("Metal"),
     HELIUM3("Helium-3"),
     FUEL("Rocket fuel"),
+    /** Venus: split from the carbon dioxide air. */
+    CARBON("Carbon"),
 }
 
 /**
@@ -106,6 +108,10 @@ data class BuildingType(
     val defence: Double = 0.0,
     /** Maintenance Hub: condition it restores across the base per hour at level 1 (1.0 = one whole building). */
     val repairRate: Double = 0.0,
+    /** Venus: weight a Lift Cell holds up at level 1 (every other building is weight; see WorldEngine.weight). */
+    val lift: Double = 0.0,
+    /** Wears out this many times as fast as other buildings (Venus's Surface Dredges, down at 460 °C). */
+    val wearFactor: Double = 1.0,
 ) {
     val isGenerator get() = power > 0
     val isConsumer get() = power < 0
@@ -161,6 +167,8 @@ data class Tech(
     val defenceBonus: Double = 0.0,
     /** Ceres: repairs go this much faster, e.g. 1.0 = twice as fast. */
     val repairBonus: Double = 0.0,
+    /** Venus: the acid wears buildings this much less, e.g. 0.5 = half as fast. */
+    val acidCut: Double = 0.0,
 )
 
 /**
@@ -185,18 +193,40 @@ data class Deposit(
  * Starting it costs [cost] (research); then it needs [launches] launches, each carrying [payload].
  * When it's finished, the swarm beams [power] down to the base and everything works [productionBonus] faster.
  */
-data class DysonStage(
+/**
+ * One stage of a system project: paid for in research, then launched as [launches] payloads from the
+ * Moon's Mass Driver. Once finished it helps every world.
+ */
+data class ProjectStage(
     val name: String,
     val description: String,
     val cost: Cost,
     val launches: Int,
     val payload: Map<Res, Double>,
-    val power: Double,
-    val productionBonus: Double,
+    /** Power beamed down to the Moon. */
+    val power: Double = 0.0,
+    /** Every building on every world makes this much more. */
+    val productionBonus: Double = 0.0,
+    /** Every answer earns this much more research. */
     val researchBonus: Double = 0.0,
+    /** Power beams keep this much more of what they send (added to the share that arrives). */
+    val beamBonus: Double = 0.0,
+    /** Cargo loses this share less to boiling off on the way (0.1 = a tenth less). */
+    val transitCut: Double = 0.0,
 ) {
     val totalPayload get() = payload.mapValues { it.value * launches }
 }
+
+/** A great project for the whole Solar System, built in stages after the great projects in [opensAfter]. */
+data class SystemProject(
+    val id: String,
+    val name: String,
+    val description: String,
+    val stages: List<ProjectStage> = emptyList(),
+    val opensAfter: List<String> = emptyList(),
+    /** Not in this version yet: shown, but can't be started. */
+    val comingSoon: Boolean = false,
+)
 
 /**
  * A Solar System upgrade: it helps every world at once, and can be bought again and again (each level
@@ -324,7 +354,7 @@ object MoonData {
         ),
         BuildingType(
             "mass_driver", "Mass Driver", "The Moon's great project: an electromagnetic rail that throws cargo into orbit. " +
-                "Built in three stages; later it launches the Dyson swarm. Takes up 3 × 1 tiles.",
+                "Built in three stages; later it launches the Relay Network's satellites. Takes up 3 × 1 tiles.",
             c(Research.PROOFS, 260, Res.REGOLITH to 800, Res.METAL to 400), power = -2.0, w = 3, h = 1, unique = true, powerOrder = 9,
             maxLevel = 3,
             stages = listOf(
@@ -391,6 +421,27 @@ object MoonData {
                 "power. Takes up 2 × 2 tiles.",
             c(Research.SPARKS, 300, Res.METAL to 400, Res.REGOLITH to 300), power = 60.0, w = 2, h = 2, unique = true,
         ),
+        // ---- Venus: a city floating in the clouds ----
+        BuildingType(
+            "lift_cell", "Lift Cell", "A giant envelope of breathable air (on Venus, ordinary air floats in the heavy " +
+                "carbon dioxide). Each holds up part of the city: every other building is weight.",
+            c(Research.PROOFS, 20, Res.METAL to 20, Res.REGOLITH to 20), lift = 12.0,
+        ),
+        BuildingType(
+            "acid_condenser", "Acid Condenser", "Scoops droplets of sulphuric acid out of the clouds and splits water from them.",
+            c(Research.PROOFS, 25, Res.METAL to 30, Res.REGOLITH to 20), produces = mapOf(Res.WATER to 0.25), power = -3.0,
+        ),
+        BuildingType(
+            "carbon_cracker", "Carbon Cracker", "Splits carbon dioxide (the air outside is 96% CO₂) into carbon and oxygen. " +
+                "Power hungry.",
+            c(Research.PROOFS, 45, Res.METAL to 50, Res.REGOLITH to 30), produces = mapOf(Res.CARBON to 0.2), power = -8.0,
+        ),
+        BuildingType(
+            "dredge", "Surface Dredge", "Lowers a heat-proof bucket 50 km on a cable to the 460 °C surface and hauls up rock " +
+                "and metal. The heat wears it out five times as fast as anything else.",
+            c(Research.PROOFS, 30, Res.METAL to 25, Res.REGOLITH to 10), produces = mapOf(Res.REGOLITH to 0.5, Res.METAL to 0.12),
+            power = -4.0, wearFactor = 5.0,
+        ),
         // ---- each world's great project ----
         BuildingType(
             "helios", "Helios Array", "Mercury's great project: a vast field of mirrors and transmitters. Each stage makes " +
@@ -404,8 +455,20 @@ object MoonData {
             ),
         ),
         BuildingType(
-            "data_core", "Olympus Data Core", "Mars's great project: a planet-scale computer. After each stage it must run " +
-                "(using lots of power) to compile before the next can start. Takes up 2 × 2 tiles.",
+            "sky_foundry", "Sky Foundry", "Venus's great project: weaves carbon from the air into composites lighter and " +
+                "stronger than steel. Each stage makes every building on every world cost 8% less metal. Takes up 3 × 2 tiles.",
+            c(Research.PROOFS, 260, Res.METAL to 600, Res.CARBON to 600), power = -6.0, w = 3, h = 2, unique = true, maxLevel = 3,
+            powerOrder = 9,
+            stages = listOf(
+                c(Research.PROOFS, 260, Res.METAL to 600, Res.CARBON to 600),
+                c(Research.PROOFS, 320, Res.METAL to 900, Res.CARBON to 900),
+                c(Research.PROOFS, 380, Res.CARBON to 1200, Res.FUEL to 300),
+            ),
+        ),
+        BuildingType(
+            "data_core", "Olympus Data Core", "Mars's great project: a planet-scale computer whose AI looks after every base " +
+                "while you're away (it never plays for you). After each stage it must run (using lots of power) to compile " +
+                "before the next can start. Takes up 2 × 2 tiles.",
             c(Research.BITS, 300, Res.METAL to 700, Res.REGOLITH to 500), power = -15.0, w = 2, h = 2, unique = true, maxLevel = 3,
             powerOrder = 9,
             stages = listOf(
@@ -519,31 +582,62 @@ object MoonData {
             14.0, 1.5, 0.15, observatory = 1),
     )
 
+    private fun stage(name: String, description: String, cost: Cost, launches: Int, payload: Map<Res, Double>,
+                      power: Double = 0.0, productionBonus: Double = 0.0, researchBonus: Double = 0.0,
+                      beamBonus: Double = 0.0, transitCut: Double = 0.0) =
+        ProjectStage(name, description, cost, launches, payload, power, productionBonus, researchBonus, beamBonus, transitCut)
+
     /**
-     * The late-game megaproject. Once the Mass Driver is finished it can start launching a swarm of
-     * solar collectors into orbit round the Sun, a stage at a time (the subjects take turns).
+     * The great projects for the whole Solar System, launched stage by stage from the Moon's Mass Driver
+     * (the subjects take turns). Only the Relay Network is in this version; the rest are coming soon.
      */
-    val dysonStages: List<DysonStage> = listOf(
-        DysonStage("Pathfinder Collectors", "The first handful of mirrored collectors, to test the orbit.",
-            c(Research.BITS, 250), 30, mapOf(Res.METAL to 120.0, Res.REGOLITH to 160.0), power = 20.0, productionBonus = 0.03),
-        DysonStage("First Ring", "A thin ring of collectors circling the Sun.",
-            c(Research.SPARKS, 325), 37, mapOf(Res.METAL to 140.0, Res.WATER to 40.0), power = 25.0, productionBonus = 0.03),
-        DysonStage("Relay Satellites", "Satellites that relay the collected power back towards the Moon.",
-            c(Research.PROOFS, 400), 37, mapOf(Res.METAL to 160.0, Res.HELIUM3 to 8.0), power = 30.0, productionBonus = 0.03),
-        DysonStage("Mirror Array", "Huge folding mirrors that steer extra sunlight onto the collectors.",
-            c(Research.BITS, 475), 45, mapOf(Res.METAL to 180.0, Res.REGOLITH to 220.0), power = 35.0, productionBonus = 0.04),
-        DysonStage("Second Ring", "A second, tilted ring, catching sunlight the first one misses.",
-            c(Research.SPARKS, 550), 45, mapOf(Res.METAL to 200.0, Res.WATER to 60.0), power = 40.0, productionBonus = 0.04),
-        DysonStage("Orbital Factory", "A factory in orbit that builds collectors from the material you send up.",
-            c(Research.PROOFS, 625), 52, mapOf(Res.METAL to 220.0, Res.HELIUM3 to 10.0), power = 50.0, productionBonus = 0.05),
-        DysonStage("Power Beaming", "Microwave beams carry the swarm's power straight down to your base.",
-            c(Research.BITS, 700), 52, mapOf(Res.METAL to 240.0, Res.REGOLITH to 280.0), power = 60.0, productionBonus = 0.05),
-        DysonStage("Third Ring", "A third ring: the Sun starts to glitter with collectors.",
-            c(Research.SPARKS, 775), 60, mapOf(Res.METAL to 260.0, Res.WATER to 80.0), power = 80.0, productionBonus = 0.06),
-        DysonStage("Full Swarm", "Thousands of collectors in many rings: a true Dyson swarm.",
-            c(Research.PROOFS, 850), 67, mapOf(Res.METAL to 280.0, Res.HELIUM3 to 14.0), power = 120.0, productionBonus = 0.08,
-            researchBonus = 0.15),
+    val systemProjects: List<SystemProject> = listOf(
+        SystemProject(
+            "relay", "Relay Network",
+            "Relay satellites at the Lagrange points of the inner Solar System, launched by the Moon's Mass Driver with " +
+                "carbon composites from Venus. Each stage makes power beams lose a little less and cargo boil off a little " +
+                "less on the way, and research flow a little faster across the network.",
+            opensAfter = listOf("mass_driver", "data_core"),
+            stages = listOf(
+                stage("Earth–Moon L1 Relay", "The first relay, hanging between the Earth and the Moon.",
+                    c(Research.BITS, 260), 20, mapOf(Res.METAL to 40.0, Res.CARBON to 15.0),
+                    researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
+                stage("Trojan Relays", "Two relays 60° ahead of and behind the Earth (its L4 and L5 points).",
+                    c(Research.SPARKS, 320), 24, mapOf(Res.METAL to 45.0, Res.CARBON to 20.0),
+                    researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
+                stage("Venus Relay", "A relay at Venus's L1 point, on the line to the Sun.",
+                    c(Research.PROOFS, 380), 28, mapOf(Res.METAL to 50.0, Res.CARBON to 25.0, Res.WATER to 10.0),
+                    researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
+                stage("Mercury and Mars Relays", "Relays at the inner and outer edges of the network.",
+                    c(Research.BITS, 440), 32, mapOf(Res.METAL to 55.0, Res.CARBON to 30.0, Res.FUEL to 10.0),
+                    researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
+                stage("Deep Space Backbone", "Big dishes linking every relay into one network for the whole inner system.",
+                    c(Research.SPARKS, 500), 36, mapOf(Res.METAL to 60.0, Res.CARBON to 35.0, Res.FUEL to 15.0),
+                    researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
+            ),
+        ),
+        SystemProject(
+            "dyson", "Dyson Swarm", "A swarm of solar collectors circling the Sun: every base makes more.",
+            opensAfter = listOf("ring_station"), comingSoon = true,
+            stages = listOf(
+                stage("Pathfinder Collectors", "The first handful of mirrored collectors, to test the orbit.",
+                    c(Research.BITS, 250), 30, mapOf(Res.METAL to 120.0, Res.REGOLITH to 160.0), power = 20.0, productionBonus = 0.03),
+                stage("First Ring", "A thin ring of collectors circling the Sun.",
+                    c(Research.SPARKS, 325), 37, mapOf(Res.METAL to 140.0, Res.WATER to 40.0), power = 25.0, productionBonus = 0.03),
+                stage("Full Swarm", "Thousands of collectors in many rings: a true Dyson swarm.",
+                    c(Research.PROOFS, 850), 67, mapOf(Res.METAL to 280.0, Res.HELIUM3 to 14.0), power = 120.0, productionBonus = 0.08,
+                    researchBonus = 0.15),
+            ),
+        ),
+        SystemProject("fusion_torch", "Fusion Torch Fleet",
+            "Fast fusion ships running on Europa's deuterium and Titan's methane: shorter trips and longer transfer windows.",
+            comingSoon = true),
+        SystemProject("starship", "Interstellar Starship",
+            "A ship for another star, with a part from every world: the Moon's hull, Mercury's sail lasers, Venus's carbon " +
+                "frame, the Mars AI and more.", comingSoon = true),
     )
+
+    fun project(id: String) = systemProjects.first { it.id == id }
 
     /** The Mass Driver can launch one payload this often (seconds). */
     const val LAUNCH_SECONDS = 6.0

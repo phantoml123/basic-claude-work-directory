@@ -45,7 +45,7 @@ class BalanceTest {
         val first = s.firstBuildMinutes()
         assertTrue("first building after $first min", first != null && first <= 4.0)
         // About 200 hours of revision: the time it takes to revise three A Levels to an A*.
-        assertNotNull("the swarm wasn't finished", s.swarmMinute)
+        assertNotNull("the swarm wasn't finished", s.doneMinute)
         val total = s.totalHours()
         assertTrue("whole game $total h", total in 170.0..240.0)
         // Every world is a real chapter, and none drags on.
@@ -53,7 +53,7 @@ class BalanceTest {
             val h = s.worldHours(id)
             assertTrue("$id took $h h", h != null && h in 15.0..45.0)
         }
-        val swarm = (s.swarmMinute!! - s.finished.getValue("jupiter")) / 60
+        val swarm = (s.doneMinute!! - s.finished.getValue("jupiter")) / 60
         assertTrue("swarm took $swarm h", swarm in 12.0..40.0)
         // Each subject's research pays for about a third of everything.
         val shares = s.spentShares()
@@ -79,8 +79,8 @@ class BalanceTest {
         val typical = sim(0).totalHours()
         val keen = sim(1)
         val hard = sim(2)
-        assertNotNull("keen didn't finish", keen.swarmMinute)
-        assertNotNull("struggling didn't finish in $MAX_HOURS h", hard.swarmMinute)
+        assertNotNull("keen didn't finish", keen.doneMinute)
+        assertNotNull("struggling didn't finish in $MAX_HOURS h", hard.doneMinute)
         assertTrue("keen ${keen.totalHours()} vs typical $typical", keen.totalHours() < typical * 0.85)
         assertTrue("struggling ${hard.totalHours()} vs typical $typical", hard.totalHours() > typical)
     }
@@ -88,7 +88,7 @@ class BalanceTest {
     @Test fun revisingEvenlyStillWorks() {
         val main = sim(0).totalHours()
         val even = sim(3)
-        assertNotNull("even revision didn't finish", even.swarmMinute)
+        assertNotNull("even revision didn't finish", even.doneMinute)
         assertTrue("even ${even.totalHours()} vs needs-driven $main", even.totalHours() <= main * 1.5)
     }
 }

@@ -61,6 +61,8 @@ class WorldState(val id: String) {
     var capstoneDone = false
     /** Mercury: heat the base has soaked up. */
     var heat = 0.0
+    /** Venus: how far the city has sunk for lack of lift, 0 (up in the mild air) to 1 (deep in the heat and acid). */
+    var sink = 0.0
     /** Seconds this world has been running (storms and meteor showers keep time by it). */
     var age = 0.0
     /** Ceres: the meteors' dice, and how many rocks have hit or been shot down (the 3D view shows each). */
@@ -93,6 +95,7 @@ class WorldState(val id: String) {
             .put("compute", projectCompute)
             .put("done", capstoneDone)
             .put("heat", heat)
+            .put("sink", sink)
             .put("age", age)
             .put("rng", rng)
             .put("hits", hits)
@@ -125,6 +128,7 @@ class WorldState(val id: String) {
             projectCompute = o.optDouble("compute", 0.0)
             capstoneDone = o.optBoolean("done", o.optBoolean("complete", false))
             heat = o.optDouble("heat", 0.0)
+            sink = o.optDouble("sink", 0.0)
             age = o.optDouble("age", 0.0)
             rng = o.optLong("rng", rng)
             hits = o.optInt("hits", 0)
@@ -163,17 +167,27 @@ class GameState {
     val rewardedFacts = mutableSetOf<String>()
     /** Solar System upgrades: id to level. */
     val upgrades = mutableMapOf<String, Int>()
-    /** Dyson swarm: stages finished, whether the next one has been started (paid for), its launches so far. */
-    var dysonDone = 0
-    var dysonActive = false
-    var dysonLaunches = 0
+    /** System projects: stages finished of each; whether the current one's next stage is paid for; its launches so far. */
+    val projectStages = mutableMapOf<String, Int>()
+    var projectActive = false
+    var projectLaunches = 0
     var launchTimer = 0.0
     /** Every launch ever (the 3D view watches this to show each one). */
     var launchesTotal = 0
     /** Seconds the Solar System has been running: the planets' orbits, and so the transfer windows, follow it. */
     var time = 0.0
 
-    val swarmComplete get() = dysonDone >= MoonData.dysonStages.size
+    /**
+     * Time away the bases have already caught up on today (catch-up is shared out across the day, so
+     * opening the game many times doesn't beat coming back twice): which day, and seconds used.
+     */
+    var offlineDay = 0L
+    var offlineUsed = 0.0
+
+    fun stagesDone(id: String) = projectStages[id] ?: 0
+
+    /** Every system project in this version is finished: free play from here. */
+    val systemComplete get() = MoonData.systemProjects.filter { !it.comingSoon }.all { stagesDone(it.id) >= it.stages.size }
     val moon get() = worlds.getValue("moon")
     fun newId() = nextId++
 
@@ -235,9 +249,11 @@ class GameState {
                 val maxId = worlds.values.flatMap { w -> w.buildings.map { it.id } + w.drones.map { it.id } }.maxOrNull() ?: 0
                 nextId = maxOf(o.optInt("nextId", 1), maxId + 1)
                 savedAt = o.optLong("savedAt", 0L)
-                dysonDone = o.optInt("dysonDone", 0)
-                dysonActive = o.optBoolean("dysonActive", false)
-                dysonLaunches = o.optInt("dysonLaunches", 0)
+                o.optJSONObject("projects")?.let { m -> m.keys().forEach { k -> projectStages[k] = m.getInt(k) } }
+                projectActive = o.optBoolean("projectActive", false)
+                projectLaunches = o.optInt("projectLaunches", 0)
+                offlineDay = o.optLong("offlineDay", 0L)
+                offlineUsed = o.optDouble("offlineUsed", 0.0)
                 launchTimer = o.optDouble("launchTimer", 0.0)
                 launchesTotal = o.optInt("launchesTotal", 0)
                 time = o.optDouble("time", 0.0)
@@ -278,9 +294,11 @@ class GameState {
             .put("correctSinceCrate", correctSinceCrate)
             .put("nextId", nextId)
             .put("savedAt", savedAt)
-            .put("dysonDone", dysonDone)
-            .put("dysonActive", dysonActive)
-            .put("dysonLaunches", dysonLaunches)
+            .put("projects", JSONObject().apply { projectStages.forEach { (k, v) -> put(k, v) } })
+            .put("projectActive", projectActive)
+            .put("projectLaunches", projectLaunches)
+            .put("offlineDay", offlineDay)
+            .put("offlineUsed", offlineUsed)
             .put("launchTimer", launchTimer)
             .put("launchesTotal", launchesTotal)
             .put("time", time)

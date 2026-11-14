@@ -87,6 +87,38 @@ class PackParserTest {
         assertEquals("matching text wins over index", 2, q[3].correctChoice)
     }
 
+    @Test fun questionVersionsKeepTheirOwnAnswersAndCycleRound() {
+        val pack = PackParser.parse(
+            """
+            {"id": "v", "name": "V", "cards": [
+              {"type": "info", "text": "Acceleration is the rate of change of velocity."},
+              {"type": "question", "question": "0 to 20 m/s in 5 s: acceleration?", "answer": ["4"], "explanation": "20/5", "calculator": true,
+               "variants": [{"question": "2 to 8 m/s in 3 s: acceleration?", "answer": ["2"], "explanation": "6/3"}]},
+              {"type": "question", "question": "Unit of acceleration?", "choices": ["m s⁻²", "m s⁻¹"], "answer": "m s⁻²",
+               "variants": [{"question": "Which unit is acceleration measured in?", "choices": ["N", "J", "m/s²"], "answer": "m/s²"}]},
+              {"type": "written", "question": "Explain acceleration.", "points": [{"text": "rate", "keywords": ["rate"]}],
+               "variants": [{"question": "Define acceleration.", "points": [{"text": "change", "keywords": ["change"]}, {"text": "time", "keywords": ["time"]}], "marks": 2}]}
+            ]}
+            """.trimIndent(), false,
+        )
+        val (typed, mc, written) = pack.cards.filterIsInstance<QuestionCard>()
+        assertEquals(2, typed.versions)
+        val t1 = typed.withVariant(1)
+        assertEquals(typed.id, t1.id)
+        assertEquals("2 to 8 m/s in 3 s: acceleration?", t1.prompt)
+        assertEquals(listOf("2"), t1.accepted)
+        assertEquals("6/3", t1.explanation)
+        assertTrue(t1.calculator)
+        assertEquals(typed.prompt, typed.withVariant(2).prompt) // wraps round to the main version
+        val m1 = mc.withVariant(1)
+        assertEquals(2, m1.correctChoice)
+        assertEquals(listOf("N", "J", "m/s²"), m1.choices)
+        val w1 = written.withVariant(1)
+        assertEquals(2, w1.marks)
+        assertEquals(listOf("change", "time"), w1.points.map { it.text })
+        assertEquals(1, written.marks)
+    }
+
     @Test fun typedAnswersAndDefaults() {
         val pack = PackParser.parse(
             """{"name":"My Pack!","cards":[

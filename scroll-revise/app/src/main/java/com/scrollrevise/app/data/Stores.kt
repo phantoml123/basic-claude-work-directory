@@ -151,6 +151,7 @@ class ProgressStore(context: Context) {
                 map[key] = CardProgress(
                     box = a.getInt(0), dueAt = a.getLong(1), correct = a.getInt(2),
                     wrong = a.getInt(3), lastShownAt = a.getLong(4), lastWrong = a.optInt(5, 0) == 1,
+                    variant = a.optInt(6, 0),
                 )
             }
         }
@@ -164,7 +165,7 @@ class ProgressStore(context: Context) {
             obj.put(
                 k,
                 JSONArray().put(p.box).put(p.dueAt).put(p.correct).put(p.wrong).put(p.lastShownAt)
-                    .put(if (p.lastWrong) 1 else 0),
+                    .put(if (p.lastWrong) 1 else 0).put(p.variant),
             )
         }
         prefs.edit().putString("json", obj.toString()).apply()

@@ -5,7 +5,7 @@ import kotlin.math.max
 import kotlin.random.Random
 
 /**
- * Plays the whole game (the Moon, then Mercury, Mars, Ceres, the Jupiter system and the Dyson swarm)
+ * Plays the whole game (the Moon, then Mercury, Venus and Mars, then the Relay Network)
  * with a model player who revises in sessions, so the game's numbers can be checked: how long each
  * world takes, what you end up waiting for, and whether each subject is needed equally. It uses the
  * real [GameEngine]; only the player is simulated. The player is sensible, not perfect.
@@ -45,7 +45,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     /** Study minutes when each world was founded and when its great project was finished. */
     val founded = LinkedHashMap<String, Double>().apply { put("moon", 0.0) }
     val finished = LinkedHashMap<String, Double>()
-    var swarmMinute: Double? = null
+    /** Study minutes when everything in this version was finished (the Relay Network complete). */
+    var doneMinute: Double? = null
 
     /** Research spent, overall, per phase (the newest world at the time) and per kind of thing. */
     val spent = Research.entries.associateWith { 0.0 }.toMutableMap()
@@ -60,6 +61,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     val worldSeconds = HashMap<String, Double>()
     val offSeconds = HashMap<String, Double>()
     val hotSeconds = HashMap<String, Double>()
+    /** Seconds the Venus city spent sinking for lack of lift. */
+    var sinkSeconds = 0.0
     var launchSeconds = 0.0
     var launchWaitSeconds = 0.0
     private var lastLaunchLogged = 0
@@ -71,15 +74,15 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         events += Event(studyMinutes, what)
     }
 
-    /** The phase of the game: the newest world being built up, then the swarm. */
+    /** The phase of the game: the newest world being built up, then the Relay Network. */
     fun phase(): String = when {
-        game.swarmComplete -> "done"
-        game.worlds["jupiter"]?.capstoneDone == true -> "swarm"
+        game.systemComplete -> "done"
+        game.worlds["mars"]?.capstoneDone == true -> "relay"
         else -> game.worlds.keys.last()
     }
 
     /** The newest world (where most research goes). */
-    private fun frontier(): WorldEngine = engine.world(if (phase() == "swarm" || phase() == "done") "moon" else game.worlds.keys.last())
+    private fun frontier(): WorldEngine = engine.world(if (phase() == "relay" || phase() == "done") "moon" else game.worlds.keys.last())
 
     // ---- revising ----
 
@@ -94,11 +97,11 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         return profile.subjects.keys.last()
     }
 
-    /** The subject of the nearest thing the player can't afford yet (on the newest world, or the swarm). */
+    /** The subject of the nearest thing the player can't afford yet (on the newest world, or the Relay Network). */
     private fun neededSubject(): Research? {
         val f = frontier()
         val goals = mutableListOf<Cost>()
-        if (phase() == "swarm") engine.nextDysonStage()?.let { if (!game.dysonActive) goals += it.cost }
+        if (phase() == "relay") engine.nextStage()?.let { if (!game.projectActive) goals += it.cost }
         f.def.techs.filter { f.techAvailable(it) }.forEach { goals += it.cost }
         capstoneCost(f)?.let { goals += it }
         val short = goals.filter { it.research != null && game.research.getValue(it.research) < it.amount }
@@ -125,12 +128,12 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         }
     }
 
-    /** Play until the swarm is finished or [maxStudyHours] of revision. */
+    /** Play until the Relay Network is finished or [maxStudyHours] of revision. */
     fun run(maxStudyHours: Double): BalanceSim {
         val sessionSeconds = profile.sessionMinutes * 60
         val gap = (24.0 * 3600 / profile.sessionsPerDay - sessionSeconds)
         var cardClock = 0.0
-        while (studyMinutes < maxStudyHours * 60 && !game.swarmComplete) {
+        while (studyMinutes < maxStudyHours * 60 && !game.systemComplete) {
             for (s in 0 until sessionSeconds step 2) {
                 engine.tick(2.0, now)
                 now += 2000
@@ -142,9 +145,9 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
                     answerCard()
                 }
                 if (s % 10 == 0) decide()
-                if (game.swarmComplete) break
+                if (game.systemComplete) break
             }
-            if (game.swarmComplete) break
+            if (game.systemComplete) break
             // Away until the next session: the bases run at half speed for up to 2 hours.
             engine.catchUp(gap, now)
             now += (gap * 1000).toLong()
@@ -160,9 +163,10 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
             val id = w.def.id
             worldSeconds[id] = (worldSeconds[id] ?: 0.0) + dt
             if (w.rates.switchedOff > 0) offSeconds[id] = (offSeconds[id] ?: 0.0) + dt
-            if (w.rates.speed < 0.999) hotSeconds[id] = (hotSeconds[id] ?: 0.0) + dt
+            if (w.def.heat != null && w.rates.speed < 0.999) hotSeconds[id] = (hotSeconds[id] ?: 0.0) + dt
+            if (w.def.lift != null && w.state.sink > 0.01) sinkSeconds += dt
         }
-        if (game.dysonActive) {
+        if (game.projectActive) {
             launchSeconds += dt
             if (engine.launchProblem() != null) launchWaitSeconds += dt
         }
@@ -185,8 +189,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
                 log("FINISHED ${Worlds.get(id).name}")
             }
         }
-        if (game.swarmComplete && swarmMinute == null) {
-            swarmMinute = studyMinutes
+        if (game.systemComplete && doneMinute == null) {
+            doneMinute = studyMinutes
             log("SWARM COMPLETE")
         }
     }
@@ -217,7 +221,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
      */
     private fun reserve(r: Research): Double {
         val f = frontier()
-        if (phase() == "swarm") return engine.nextDysonStage()?.cost?.takeIf { it.research == r && !game.dysonActive }?.amount ?: 0.0
+        if (phase() == "relay") return engine.nextStage()?.cost?.takeIf { it.research == r && !game.projectActive }?.amount ?: 0.0
         var need = 0.0
         f.def.techs.filter { f.techAvailable(it) }.map { it.cost }.filter { it.research == r }.minByOrNull { it.amount }?.let { need += it.amount }
         capstoneCost(f)?.takeIf { it.research == r }?.let { need = max(need, it.amount) }
@@ -316,14 +320,14 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     /** Power to spare in full sun, counting fuelled generators only if they have fuel. */
     private fun dayPowerSpare(w: WorldEngine): Double {
         val made = w.state.buildings.filter { fuelled(w, it) }.sumOf { w.output(it, w.def.sunlight) } +
-            (if (w.def.id == "moon") engine.swarmPower() else 0.0)
+            (if (w.def.id == "moon") engine.projectSum { it.power } else 0.0)
         return made - w.state.buildings.sumOf { w.demand(it) }
     }
 
     /** Power needed through the night (or a dust storm) beyond steady sources. */
     private fun nightNeed(w: WorldEngine): Double {
         val steady = w.state.buildings.filter { !MoonData.building(it.type).solar && fuelled(w, it) }.sumOf { w.output(it, 0.0) } +
-            (if (w.def.id == "moon") engine.swarmPower() else 0.0)
+            (if (w.def.id == "moon") engine.projectSum { it.power } else 0.0)
         return max(0.0, w.state.buildings.sumOf { w.demand(it) } - steady) * nightSeconds(w)
     }
 
@@ -423,9 +427,9 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         // A world that will launch the next colony rocket.
         nextWorld()?.let { next -> if (sourceFor(next) === w) out += Cost(null, 0.0, next.foundCost) }
         // Rockets on routes from here need fuel.
-        if (game.routes.any { it.from == w.def.id }) out += Cost(null, 0.0, mapOf(Res.FUEL to 2 * engine.tripFuel(w.def.id, "jupiter")))
-        // The Moon feeds the swarm.
-        if (w.def.id == "moon" && engine.dysonOpen()) engine.nextDysonStage()?.let { st ->
+        if (game.routes.any { it.from == w.def.id }) out += Cost(null, 0.0, mapOf(Res.FUEL to 2 * engine.tripFuel(w.def.id, "mars")))
+        // The Moon launches the Relay Network.
+        if (w.def.id == "moon" && engine.projectOpen()) engine.nextStage()?.let { st ->
             out += Cost(null, 0.0, st.payload.mapValues { it.value * 8 })
         }
         return out
@@ -538,7 +542,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
 
     // ---- between worlds ----
 
-    private val order = listOf("mercury", "mars", "ceres", "jupiter")
+    private val order = Worlds.playable.map { it.id }.filter { it != "moon" }
 
     private fun nextWorld(): WorldDef? = order.map(Worlds::get).firstOrNull { !engine.founded(it.id) && !engine.inFlightTo(it.id) }
         ?.takeIf { engine.isOpen(it) || it.foundNeeds.all { n -> game.worlds.values.any { w -> w.def.capstone == n } } }
@@ -624,11 +628,11 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         return false
     }
 
-    private fun dysonStep(): Boolean {
-        if (!engine.canStartDyson()) return false
-        val stage = engine.nextDysonStage() ?: return false
+    private fun relayStep(): Boolean {
+        if (!engine.canStartStage()) return false
+        val stage = engine.nextStage() ?: return false
         if (!m.canAfford(stage.cost)) return false
-        return act("dyson swarm stages") { engine.startDysonStage() }
+        return act("relay network stages") { engine.startStage() }
     }
 
     /** Off-subject research: Solar System upgrades, cheapest first, from whatever's left over. */
@@ -645,7 +649,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         recordWaiting()
         repeat(16) {
             val f = frontier()
-            val did = tryFound() || worldStep(f) || dysonStep() ||
+            val did = tryFound() || worldStep(f) || relayStep() ||
                 engine.worlds.filter { it !== f }.any { worldStep(it) } || logistics() || systemStep()
             if (!did) return
         }
@@ -676,7 +680,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         appendLine()
         appendLine("| World | Founded at | Finished at | Took | Research saved up when founded | Spent while it was newest (B / S / P) | Short of power | Waiting for |")
         appendLine("|---|---|---|---|---|---|---|---|")
-        for (id in listOf("moon", "mercury", "mars", "ceres", "jupiter")) {
+        for (id in Worlds.playable.map { it.id }) {
             val ph = spentInPhase[id]
             val tot = ph?.values?.sum() ?: 0.0
             val waits = blocked[id]
@@ -689,16 +693,16 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
                 (if (id == "mercury") ", overheated ${"%.0f".format(100 * (hotSeconds[id] ?: 0.0) / max(1.0, worldSeconds[id] ?: 0.0))}%" else "") + " | " +
                 (waits?.entries?.sortedByDescending { it.value }?.take(2)?.joinToString { "${it.key} ${"%.0f".format(100 * it.value / max(1.0, waitTot))}%" } ?: "–") + " |")
         }
-        appendLine("| Dyson swarm | ${hours(finished["jupiter"])} | ${hours(swarmMinute)} | " +
-            "${if (swarmMinute != null && finished["jupiter"] != null) "%.1f h".format((swarmMinute!! - finished["jupiter"]!!) / 60) else "–"} | – | " +
-            (spentInPhase["swarm"]?.let { ph -> val tot = ph.values.sum(); Research.entries.joinToString(" / ") { r -> "%.0f%%".format(100 * ph.getValue(r) / max(1.0, tot)) } } ?: "–") +
+        val marsDone = finished["mars"]
+        appendLine("| Relay Network | ${hours(marsDone)} | ${hours(doneMinute)} | " +
+            "${if (doneMinute != null && marsDone != null) "%.1f h".format((doneMinute!! - marsDone) / 60) else "–"} | – | " +
+            (spentInPhase["relay"]?.let { ph -> val tot = ph.values.sum(); Research.entries.joinToString(" / ") { r -> "%.0f%%".format(100 * ph.getValue(r) / max(1.0, tot)) } } ?: "–") +
             " | Mass Driver waiting ${"%.0f".format(100 * launchWaitSeconds / max(1.0, launchSeconds))}% | – |")
         appendLine()
         appendLine("- Research spent overall: " + spent.entries.joinToString { "${it.key.label} ${it.value.toInt()}" } +
             " (" + spent.values.sum().let { tot -> spent.entries.joinToString(" / ") { "%.0f%%".format(100 * it.value / max(1.0, tot)) } } + ")")
         appendLine("- Solar System upgrades: " + SystemUpgrade.all.joinToString { "${it.name} ${engine.upgradeLevel(it)}" })
-        val ce = game.worlds["ceres"]
-        if (ce != null) appendLine("- Ceres meteors: ${ce.hits} hit, ${ce.stopped} shot down")
+        game.worlds["venus"]?.let { appendLine("- Venus: sinking ${"%.0f".format(100 * sinkShare())}% of the time") }
         appendLine("- Buildings lost (worn down and collapsed): " + game.worlds.entries.joinToString { "${Worlds.get(it.key).name} ${it.value.lost}" } +
             "; hand repairs: $repairs")
         appendLine("- Research multiplier at the end: " + Research.entries.joinToString { "${it.label} ×${"%.2f".format(engine.researchMultiplier(it))}" })
@@ -734,6 +738,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
 
     fun offShare(id: String) = (offSeconds[id] ?: 0.0) / max(1.0, worldSeconds[id] ?: 0.0)
     fun hotShare(id: String) = (hotSeconds[id] ?: 0.0) / max(1.0, worldSeconds[id] ?: 0.0)
+    fun sinkShare() = sinkSeconds / max(1.0, worldSeconds["venus"] ?: 0.0)
 
     init {
         bankedAt["moon"] = game.research.toMap()

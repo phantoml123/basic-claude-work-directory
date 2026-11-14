@@ -13,6 +13,8 @@ data class CardProgress(
     val lastShownAt: Long = 0L,
     /** The last answer to this question was wrong (so its fact gets shown again first). */
     val lastWrong: Boolean = false,
+    /** Which version of the question to show next (it moves on after every answer). */
+    val variant: Int = 0,
 ) {
     val seen: Boolean get() = box > 0
 }

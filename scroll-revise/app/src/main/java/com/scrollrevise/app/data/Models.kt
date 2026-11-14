@@ -56,9 +56,31 @@ data class QuestionCard(
     val calculator: Boolean = false,
     /** How hard it is; harder tiers only come up once the easier ones in the topic are known. */
     val tier: Tier = Tier.CORE,
+    /**
+     * Other versions of the same question (different wording or numbers, same knowledge). The card
+     * shows a different one each time it comes back, so its answer is never just remembered.
+     */
+    val variants: List<QuestionVariant> = emptyList(),
+    /** Which version this is (0 = the main one), once one has been chosen to show. */
+    val variant: Int = 0,
 ) : Card() {
     val isMultipleChoice: Boolean get() = choices.isNotEmpty()
     val isWritten: Boolean get() = points.isNotEmpty()
+
+    /** How many versions there are, counting the main one. */
+    val versions: Int get() = 1 + variants.size
+
+    /** This question as its version [i] (wrapping round), keeping the same id and progress. */
+    fun withVariant(i: Int): QuestionCard {
+        val k = Math.floorMod(i, versions)
+        if (k == 0) return copy(variant = 0)
+        val v = variants[k - 1]
+        return copy(
+            prompt = v.prompt, choices = v.choices, correctChoice = v.correctChoice, accepted = v.accepted,
+            explanation = v.explanation, points = v.points, marks = v.marks, modelAnswer = v.modelAnswer,
+            tolerance = v.tolerance, variant = k,
+        )
+    }
 
     /** The answer shown to the user when they get it wrong. */
     val displayAnswer: String
@@ -68,6 +90,19 @@ data class QuestionCard(
             else -> accepted.first()
         }
 }
+
+/** One alternative version of a question card: its own wording, answers or mark scheme. */
+data class QuestionVariant(
+    val prompt: String,
+    val choices: List<String>,
+    val correctChoice: Int,
+    val accepted: List<String>,
+    val explanation: String?,
+    val points: List<MarkPoint> = emptyList(),
+    val marks: Int = points.size,
+    val modelAnswer: String? = null,
+    val tolerance: Double = 0.0,
+)
 
 /**
  * A topic: an ordered list of cards (earlier cards are introduced first). Packs with the same

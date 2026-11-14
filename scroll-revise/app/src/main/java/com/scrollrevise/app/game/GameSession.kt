@@ -75,8 +75,11 @@ class GameSession(context: Context, private val graph: AppGraph) {
         val hits = game.worlds.mapValues { it.value.hits }
         val stopped = game.worlds.mapValues { it.value.stopped }
         val lost = game.worlds.mapValues { it.value.lost }
-        val dyson = game.dysonDone
+        val stages = game.projectStages.values.sum()
+        val complete = game.systemComplete
         val capstones = game.worlds.filterValues { it.capstoneDone }.keys
+        private val doneBefore = game.projectStages.toMap()
+        fun stagesBefore(id: String) = doneBefore[id] ?: 0
 
         fun news(): List<String> {
             val out = mutableListOf<String>()
@@ -92,7 +95,13 @@ class GameSession(context: Context, private val graph: AppGraph) {
                     " on ${Worlds.get(id).name} wore right down and collapsed."
                 if (w.capstoneDone && id !in capstones) out += "${MoonData.building(w.def.capstone).name} finished!"
             }
-            if (game.dysonDone > dyson) out += "A Dyson swarm stage is finished: ${MoonData.dysonStages[game.dysonDone - 1].name}."
+            for (p in MoonData.systemProjects) {
+                val done = game.stagesDone(p.id)
+                if (done > 0 && game.projectStages.values.sum() > stages && p.stages.getOrNull(done - 1) != null &&
+                    stagesBefore(p.id) < done) out += "${p.name}: ${p.stages[done - 1].name} is finished."
+            }
+            if (game.systemComplete && !complete) out += "The Relay Network is complete: every world is linked. " +
+                "Keep building as you like; more worlds are coming soon."
             return out
         }
     }
@@ -101,7 +110,7 @@ class GameSession(context: Context, private val graph: AppGraph) {
         val before = Snapshot()
         engine.tick(dt, System.currentTimeMillis())
         before.news().forEach { toast(it) }
-        if (game.worlds.size != before.worlds.size || game.dysonDone != before.dyson) save()
+        if (game.worlds.size != before.worlds.size || game.projectStages.values.sum() != before.stages) save()
         version++
     }
 
@@ -139,10 +148,11 @@ class GameSession(context: Context, private val graph: AppGraph) {
         changed()
     }
 
-    fun rewardFact(card: InfoCard) {
+    /** A fact read for the first time, paid as you move on from it (by how long you looked at it). */
+    fun rewardFact(card: InfoCard, seconds: Double) {
         val r = research(graph.subjectOf(card)) ?: return
         if (!game.rewardedFacts.add(card.id)) return
-        give(r, Rewards.FIRST_FACT, "new fact")
+        give(r, Rewards.forFact(seconds), "new fact")
     }
 
     private fun answeredRight() {
@@ -153,17 +163,17 @@ class GameSession(context: Context, private val graph: AppGraph) {
         }
     }
 
-    fun rewardAnswer(card: QuestionCard, before: CardProgress, correct: Boolean) {
+    fun rewardAnswer(card: QuestionCard, before: CardProgress, correct: Boolean, seconds: Double) {
         val r = research(graph.subjectOf(card)) ?: return
-        give(r, Rewards.forAnswer(card, before, System.currentTimeMillis(), correct),
+        give(r, Rewards.forAnswer(card, before, System.currentTimeMillis(), correct, seconds),
             if (!correct) "keep going" else if (Rewards.isPractice(before, System.currentTimeMillis())) "practice" else null)
         if (correct) answeredRight()
     }
 
     /** Written answers pay per mark; [paid] is what this answer has already earned. Returns the new total. */
-    fun rewardMarks(card: QuestionCard, before: CardProgress, marks: Int, paid: Int): Int {
+    fun rewardMarks(card: QuestionCard, before: CardProgress, marks: Int, paid: Int, seconds: Double): Int {
         val r = research(graph.subjectOf(card)) ?: return paid
-        val total = Rewards.forMarks(card, before, System.currentTimeMillis(), marks)
+        val total = Rewards.forMarks(card, before, System.currentTimeMillis(), marks, seconds)
         if (total > paid) {
             give(r, total - paid, "$marks/${card.marks} marks")
             if (marks >= card.marks && paid < total) answeredRight()

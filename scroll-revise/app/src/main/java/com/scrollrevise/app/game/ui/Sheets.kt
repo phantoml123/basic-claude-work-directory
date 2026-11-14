@@ -193,7 +193,7 @@ private fun Pill(text: String, on: Boolean, colour: Color = Palette.Accent, onCl
 
 /**
  * Every world: the ones you've settled (go there), the next one to open (send a colony rocket), and
- * the ones still to come. Then cargo routes, power beams and the Dyson swarm: everything that makes
+ * the ones still to come. Then cargo routes, power beams and the system projects: everything that makes
  * your worlds work together.
  */
 @Composable
@@ -209,7 +209,8 @@ internal fun WorldsSheet(session: GameSession, onClose: () -> Unit) {
                     color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
                 )
             }
-            items(Worlds.all, key = { it.id }) { def -> WorldCard(session, def, onClose) }
+            items(Worlds.playable, key = { it.id }) { def -> WorldCard(session, def, onClose) }
+            items(Worlds.future, key = { it.first }) { (name, tagline) -> ComingSoonCard(name, tagline) }
             item { Heading("Transfer windows") }
             item { OrbitsSection(session) }
             item { Heading("Cargo routes") }
@@ -231,8 +232,8 @@ internal fun WorldsSheet(session: GameSession, onClose: () -> Unit) {
                     }
                 }
             }
-            item { Heading("Dyson swarm") }
-            item { DysonSection(session) }
+            item { Heading("System projects") }
+            item { ProjectsSection(session) }
             item { Spacer(Modifier.height(20.dp)) }
         }
     }
@@ -246,7 +247,7 @@ internal fun WorldsSheet(session: GameSession, onClose: () -> Unit) {
 private fun OrbitsSection(session: GameSession) {
     val engine = session.engine
     val game = session.game
-    val ids = listOf("mercury", "moon", "mars", "ceres", "jupiter")
+    val ids = listOf("mercury", "venus", "moon", "mars")
     Column(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(190.dp)) {
             val c = center
@@ -254,7 +255,7 @@ private fun OrbitsSection(session: GameSession) {
             drawCircle(Color(0xFFFFD27A), 9.dp.toPx(), c)
             drawCircle(Color(0x33FFD27A), 15.dp.toPx(), c)
             ids.forEachIndexed { i, id ->
-                val r = maxR * (0.24f + 0.76f * i / 4f)
+                val r = maxR * (0.3f + 0.7f * i / (ids.size - 1f))
                 drawCircle(Color(0x26FFFFFF), r, c, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
                 val a = Worlds.orbitAngle(id, game.time)
                 val pos = androidx.compose.ui.geometry.Offset(c.x + (kotlin.math.cos(a) * r).toFloat(), c.y + (kotlin.math.sin(a) * r).toFloat())
@@ -325,13 +326,14 @@ private fun WorldCard(session: GameSession, def: WorldDef, onClose: () -> Unit) 
                 val w = engine.world(def.id)
                 val warnings = buildList {
                     if (w.rates.switchedOff > 0) add("${w.rates.switchedOff} switched off for lack of power")
-                    if (w.rates.speed < 0.999) add("overheating")
+                    if (w.def.heat != null && w.rates.speed < 0.999) add("overheating")
+                    if (w.sinking()) add("sinking for lack of lift")
                     val knocked = w.state.buildings.count { it.damaged > 0 }
                     if (knocked > 0) add("$knocked knocked out by meteors")
                     if (w.state.capstoneDone) add("${MoonData.building(def.capstone).name} finished ✓")
                 }
                 Text("${w.state.buildings.size} buildings" + warnings.joinToString("") { " · $it" },
-                    color = if (warnings.any { "off" in it || "heat" in it || "meteor" in it }) Palette.Partial else Palette.TextMuted,
+                    color = if (warnings.any { "off" in it || "heat" in it || "meteor" in it || "sinking" in it }) Palette.Partial else Palette.TextMuted,
                     fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
             }
             flight != null -> Text("Colony rocket on its way from ${Worlds.get(flight.from).name}: lands in ${clock(flight.secondsLeft)}.",
@@ -440,43 +442,78 @@ private fun RouteRow(session: GameSession, r: Route) {
     }
 }
 
+/** A world that isn't in this version yet. */
 @Composable
-private fun DysonSection(session: GameSession) {
+private fun ComingSoonCard(name: String, tagline: String) {
+    Column(Modifier.fillMaxWidth().background(CardBg.copy(alpha = 0.5f), RoundedCornerShape(16.dp)).padding(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(name, color = Palette.TextMuted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text("Coming soon", color = Palette.Info, fontSize = 12.sp)
+        }
+        Text(tagline, color = Palette.TextMuted.copy(alpha = 0.8f), fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+/**
+ * The great projects for the whole Solar System: the one under way (launched from the Moon's Mass
+ * Driver, a payload at a time), the finished ones, and the ones still to come.
+ */
+@Composable
+private fun ProjectsSection(session: GameSession) {
     val engine = session.engine
     val game = session.game
-    Column(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            "The last and biggest project: a swarm of collectors in orbit round the Sun, launched one payload at a time " +
-                "by the Moon's Mass Driver. Each finished stage beams power down to the Moon and speeds up every world.",
-            color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
-        )
-        Text("${game.dysonDone} of ${MoonData.dysonStages.size} stages finished" +
-            (if (game.dysonDone > 0) " · +${fmt(engine.swarmPower())} power on the Moon · +${(engine.swarmBonus() * 100).roundToInt()}% everywhere" else ""),
-            color = Palette.Text, fontSize = 13.sp)
-        val stage = engine.nextDysonStage()
-        when {
-            game.swarmComplete -> Text("The swarm is complete. You've finished the game: well done!", color = Palette.Accent, fontSize = 14.sp,
-                fontWeight = FontWeight.Bold)
-            !engine.dysonOpen() -> Text("Opens once the Jovian Ring Station is finished.", color = Palette.Partial, fontSize = 13.sp)
-            stage == null -> {}
-            game.dysonActive -> {
-                Text("${stage.name}: launch ${game.dysonLaunches} of ${stage.launches}", color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                Meter(game.dysonLaunches.toDouble() / stage.launches, Palette.Accent, 200.dp)
-                Text("Each launch takes from the Moon:", color = Palette.TextMuted, fontSize = 12.sp)
-                CostRow(session, Cost(null, 0.0, stage.payload), engine.world("moon"))
-                engine.launchProblem()?.let { Text(it, color = Palette.Partial, fontSize = 13.sp) }
-            }
-            else -> {
-                Text("Next: ${stage.name}", color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                Text(stage.description, color = Palette.TextMuted, fontSize = 12.sp)
-                Text("${stage.launches} launches, each taking from the Moon:", color = Palette.TextMuted, fontSize = 12.sp)
-                CostRow(session, Cost(null, 0.0, stage.payload), engine.world("moon"))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (p in MoonData.systemProjects) {
+            val done = game.stagesDone(p.id)
+            val current = engine.currentProject() == p
+            Column(
+                Modifier.fillMaxWidth().background(if (p.comingSoon) CardBg.copy(alpha = 0.5f) else CardBg, RoundedCornerShape(16.dp))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { CostRow(session, stage.cost, engine.world("moon")) }
-                    Button(onClick = { session.act(engine.startDysonStage()) }, enabled = engine.world("moon").canAfford(stage.cost),
-                        shape = RoundedCornerShape(12.dp)) { Text("Start") }
+                    Text(p.name, color = if (p.comingSoon) Palette.TextMuted else Palette.Text, fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    when {
+                        p.comingSoon -> Text("Coming soon", color = Palette.Info, fontSize = 12.sp)
+                        done >= p.stages.size -> Text("Finished ✓", color = Palette.Accent, fontSize = 12.sp)
+                        else -> Text("$done of ${p.stages.size} stages", color = Palette.TextMuted, fontSize = 12.sp)
+                    }
+                }
+                Text(p.description, color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
+                if (!current) continue
+                val stage = engine.nextStage() ?: continue
+                when {
+                    !engine.projectOpen(p) -> Text(
+                        "Opens once the " + p.opensAfter.joinToString(" and ") { MoonData.building(it).name } + " are finished.",
+                        color = Palette.Partial, fontSize = 13.sp,
+                    )
+                    game.projectActive -> {
+                        Text("${stage.name}: launch ${game.projectLaunches} of ${stage.launches}", color = Palette.Text, fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold)
+                        Meter(game.projectLaunches.toDouble() / stage.launches, Palette.Accent, 200.dp)
+                        Text("Each launch takes from the Moon:", color = Palette.TextMuted, fontSize = 12.sp)
+                        CostRow(session, Cost(null, 0.0, stage.payload), engine.world("moon"))
+                        engine.launchProblem()?.let { Text(it, color = Palette.Partial, fontSize = 13.sp) }
+                    }
+                    else -> {
+                        Text("Next: ${stage.name}", color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stage.description, color = Palette.TextMuted, fontSize = 12.sp)
+                        Text("${stage.launches} launches from the Moon's Mass Driver, each taking:", color = Palette.TextMuted, fontSize = 12.sp)
+                        CostRow(session, Cost(null, 0.0, stage.payload), engine.world("moon"))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f)) { CostRow(session, stage.cost, engine.world("moon")) }
+                            Button(onClick = { session.act(engine.startStage()) }, enabled = engine.world("moon").canAfford(stage.cost),
+                                shape = RoundedCornerShape(12.dp)) { Text("Start") }
+                        }
+                    }
                 }
             }
         }
+        if (game.systemComplete) Text(
+            "Everything in this version is built: the inner Solar System is one network. Keep building and upgrading as you " +
+                "like (your revision keeps paying research); more worlds and projects are coming soon.",
+            color = Palette.Accent, fontSize = 13.sp, lineHeight = 18.sp,
+        )
     }
 }

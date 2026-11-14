@@ -621,7 +621,8 @@ private fun MoonBaseCard(@Suppress("UNUSED_PARAMETER") graph: AppGraph) {
     val context = LocalContext.current
     Section("Bases across the Solar System", highlight = Color(0xFF5CE1F0)) {
         Text(
-            "Revise inside the game to build bases on the Moon, then Mercury, Mars, Ceres and Jupiter. Computer " +
+            "Revise inside the game to build bases on the Moon, then Mercury, Venus and Mars, and link them with a Relay " +
+                "Network (more worlds are coming). Computer " +
                 "Science earns Bits, Physics earns Sparks, Maths earns Proofs. (Shorts are separate: they don't count here.)",
             color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
         )

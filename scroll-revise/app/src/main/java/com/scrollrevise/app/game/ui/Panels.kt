@@ -377,9 +377,9 @@ private fun ProjectSection(session: GameSession, p: Placed, onWorlds: () -> Unit
         w.state.capstoneDone -> Text("Finished! " + nextWorldText(p.type), color = Palette.Accent, fontSize = 13.sp)
         else -> Text("${t.maxLevel - p.level} more stage${if (t.maxLevel - p.level > 1) "s" else ""} to finish it.", color = Palette.TextMuted, fontSize = 13.sp)
     }
-    if (p.type == "mass_driver" && w.state.capstoneDone) TextButton(onClick = onWorlds) { Text("Rockets, worlds and the Dyson swarm ›") }
+    if (p.type == "mass_driver" && w.state.capstoneDone) TextButton(onClick = onWorlds) { Text("Rockets, worlds and system projects ›") }
 }
 
 private fun nextWorldText(capstone: String): String =
-    Worlds.all.firstOrNull { capstone in it.foundNeeds }?.let { "${it.name} is open: send a colony rocket from a Launch Pad." }
-        ?: "The Dyson swarm is open: launch it from the Moon's Mass Driver."
+    Worlds.playable.firstOrNull { capstone in it.foundNeeds }?.let { "${it.name} is open: send a colony rocket from a Launch Pad." }
+        ?: "The Relay Network is open: launch it from the Moon's Mass Driver (see Worlds)."

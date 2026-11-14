@@ -416,15 +416,20 @@ class GameEngineTest {
 
     @Test fun worldsOpenOneAtATime() {
         val g = rich()
-        val order = listOf("mercury", "mars", "ceres", "jupiter")
+        val order = listOf("mercury", "venus", "mars", "ceres", "jupiter")
         assertTrue(order.none { g.isOpen(Worlds.get(it)) })
         g.moon.state.capstoneDone = true
         assertEquals(listOf("mercury"), order.filter { g.isOpen(Worlds.get(it)) })
         g.settle("mercury").state.capstoneDone = true
-        assertEquals(listOf("mercury", "mars"), order.filter { g.isOpen(Worlds.get(it)) })
+        assertEquals(listOf("mercury", "venus"), order.filter { g.isOpen(Worlds.get(it)) })
+        g.settle("venus").state.capstoneDone = true
+        assertEquals(listOf("mercury", "venus", "mars"), order.filter { g.isOpen(Worlds.get(it)) })
+        // Ceres and the Jupiter system are coming soon: they never open in this version.
         g.settle("mars").state.capstoneDone = true
         g.settle("ceres").state.capstoneDone = true
-        assertTrue(g.isOpen(Worlds.JUPITER))
+        assertFalse(g.isOpen(Worlds.CERES))
+        assertFalse(g.isOpen(Worlds.JUPITER))
+        assertEquals(listOf("moon", "mercury", "venus", "mars"), Worlds.playable.map { it.id })
     }
 
     @Test fun aColonyRocketFoundsANewBaseAndBothKeepRunning() {
@@ -522,7 +527,7 @@ class GameEngineTest {
     @Test fun beamsLoseMoreTheFurtherTheyGo() {
         assertTrue(Worlds.beamEfficiency("mercury", "moon") > Worlds.beamEfficiency("mercury", "mars"))
         assertTrue(Worlds.beamEfficiency("mercury", "mars") > Worlds.beamEfficiency("mercury", "jupiter"))
-        assertEquals(0.25, Worlds.beamEfficiency("mercury", "jupiter"), 1e-9)
+        assertEquals(0.2, Worlds.beamEfficiency("mercury", "jupiter"), 1e-9)
     }
 
     @Test fun powerBeamsFromMercuryToMars() {
@@ -546,7 +551,7 @@ class GameEngineTest {
         val sent = me.demand(tx)
         assertEquals(20.0, sent, 1e-6)
         assertEquals(sent * g.beamEfficiency("mercury", "mars"), mars.output(rx), 1e-6)
-        assertTrue(mars.rates.powerMade >= sent * 0.6 - 1e-6)
+        assertTrue(mars.rates.powerMade >= sent * g.beamEfficiency("mercury", "mars") - 1e-6)
         // Power that leaves Mercury doesn't heat it.
         assertEquals(0.0, me.workHeat(), 1e-9)
         // When the Sun gets between them, the beam stops: Mars is on its own.
@@ -737,38 +742,54 @@ class GameEngineTest {
         return g
     }
 
-    @Test fun theDysonSwarmOpensAfterJupiterAndLaunchesFromTheMoon() {
+    @Test fun theRelayNetworkOpensAfterMarsAndLaunchesFromTheMoon() {
         val g = swarmReady()
         val m = g.moon
-        assertNotNull(g.startDysonStage()) // needs the Jovian Ring Station
-        g.settle("jupiter").state.capstoneDone = true
-        val stage = g.nextDysonStage()!!
-        assertNull(g.startDysonStage())
-        assertNotNull(g.startDysonStage()) // already under way
+        assertEquals("relay", g.currentProject()!!.id)
+        assertNotNull(g.startStage()) // needs the Olympus Data Core
+        g.settle("mars").state.capstoneDone = true
+        val stage = g.nextStage()!!
+        val beamBefore = g.beamEfficiency("moon", "mars")
+        val lossBefore = g.transitLoss()
+        val researchBefore = g.researchMultiplier()
+        assertNull(g.startStage())
+        assertNotNull(g.startStage()) // already under way
         var seconds = 0
-        while (g.game.dysonDone == 0 && seconds < 10_000) {
+        while (g.game.stagesDone("relay") == 0 && seconds < 10_000) {
             Res.entries.forEach { m.state.resources[it] = 5000.0 }
             m.state.battery = m.batteryCap()
             g.tick(1.0, now)
             seconds++
         }
-        assertEquals(1, g.game.dysonDone)
+        assertEquals(1, g.game.stagesDone("relay"))
         assertEquals(stage.launches, g.game.launchesTotal)
         assertTrue(seconds <= stage.launches * MoonData.LAUNCH_SECONDS + 5)
-        // The finished stage beams power down and speeds every world up.
-        assertEquals(stage.power, g.swarmPower(), 1e-9)
-        assertTrue(m.globalBonus() > 1.0)
-        assertTrue(g.world("jupiter").globalBonus() > 1.0)
+        // The finished stage makes beams and cargo lose less, and research a little faster.
+        assertEquals(beamBefore + stage.beamBonus, g.beamEfficiency("moon", "mars"), 1e-9)
+        assertTrue(g.transitLoss() < lossBefore)
+        assertTrue(g.researchMultiplier() > researchBefore)
+    }
+
+    @Test fun theRelayNetworkIsTheWholeOfThisVersion() {
+        val g = swarmReady()
+        g.settle("mars").state.capstoneDone = true
+        assertFalse(g.gameComplete())
+        val relay = MoonData.project("relay")
+        g.game.projectStages["relay"] = relay.stages.size
+        assertTrue(g.gameComplete())
+        assertNull(g.currentProject()) // the rest are coming soon
+        assertTrue(MoonData.systemProjects.filter { it.id != "relay" }.all { it.comingSoon })
+        assertFalse(g.isOpen(Worlds.CERES))
     }
 
     @Test fun launchesWaitForMaterials() {
         val g = swarmReady()
         val m = g.moon
-        g.settle("jupiter").state.capstoneDone = true
-        assertNull(g.startDysonStage())
+        g.settle("mars").state.capstoneDone = true
+        assertNull(g.startStage())
         Res.entries.forEach { m.state.resources[it] = 0.0 }
         repeat(60) { g.tick(1.0, now) }
-        assertEquals(0, g.game.dysonLaunches)
+        assertEquals(0, g.game.projectLaunches)
         assertNotNull(g.launchProblem())
     }
 
@@ -862,7 +883,7 @@ class GameEngineTest {
         g.addRoute("moon", "ceres", Res.WATER)
         g.game.flights += Flight(g.game.newId(), "moon", "mars", 40.0, mapOf(Res.METAL to 10.0))
         g.game.rewardedFacts += "fact1"
-        g.game.dysonDone = 3
+        g.game.projectStages["relay"] = 3
         g.game.launchesTotal = 62
         g.game.active = "ceres"
         val copy = GameState.fromJson(g.game.toJson())
@@ -879,7 +900,7 @@ class GameEngineTest {
         assertEquals(g.game.flights, copy.flights)
         assertEquals(g.game.research, copy.research)
         assertEquals(setOf("fact1"), copy.rewardedFacts)
-        assertEquals(3, copy.dysonDone)
+        assertEquals(3, copy.stagesDone("relay"))
         assertEquals(62, copy.launchesTotal)
         assertEquals("ceres", copy.active)
     }

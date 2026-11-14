@@ -74,12 +74,27 @@ data class Impacts(
     fun showerLeft(age: Double) = if (inShower(age)) everySeconds - (age % everySeconds) else 0.0
 }
 
+/**
+ * Venus's limit: the city floats. Every building but the Lift Cells is weight; the colony ship's own
+ * envelope holds up [baseLift]. Short of lift, the city sinks into hotter, more acidic air ([sink] goes
+ * from 0 to 1 at [sinkPerSecond] times the share it's short by), and everything slows down (to
+ * [slowest] at the bottom) and wears faster (up to [worstWear] times). With spare lift it rises again.
+ */
+data class LiftRules(
+    val baseLift: Double,
+    val sinkPerSecond: Double,
+    val risePerSecond: Double,
+    val slowest: Double,
+    val worstWear: Double,
+)
+
 /** Something that makes a world hard, and how to deal with it. */
 data class Limit(val name: String, val help: String)
 
 /**
- * One world you can build on. Mercury, Mars and Ceres each take only their own subject's research
- * ([subjects] has one entry), and everything there is paid for in it.
+ * One world you can build on. Mercury, Venus, Mars and Ceres each have one subject ([subjects] has one
+ * entry): every building there is paid for in it, and most of the research too; the rest of the
+ * research comes from the other worlds in the network, in the other subjects.
  */
 data class WorldDef(
     val id: String,
@@ -102,7 +117,7 @@ data class WorldDef(
     val startResources: Map<Res, Double>,
     /**
      * What a rocket must bring to found a base here, and the great project that must be finished
-     * first: the worlds open one at a time (Moon, Mercury, Mars, Ceres, Jupiter).
+     * first: the worlds open one at a time (Moon, Mercury, Venus, Mars; more to come).
      */
     val foundCost: Map<Res, Double> = emptyMap(),
     val foundNeeds: List<String> = emptyList(),
@@ -119,6 +134,9 @@ data class WorldDef(
     val heat: HeatRules? = null,
     val sublimation: Sublimation? = null,
     val impacts: Impacts? = null,
+    val lift: LiftRules? = null,
+    /** Not in this version yet: shown as "Coming soon" and can't be founded. */
+    val comingSoon: Boolean = false,
 ) {
     /** The research a building costs here: a one-subject world always uses its own. */
     fun researchFor(type: BuildingType): Research? =
@@ -180,25 +198,29 @@ object Worlds {
                 buildingBonus = "radiator" to 0.5),
             Tech("me_shade", "Sunshades", "Reflective shades: the Sun heats the base 40% less.", c(S, 100), listOf("me_pipes"),
                 sunShade = 0.4),
-            Tech("me_battery", "Batteries", "Build Battery Banks.", c(S, 30), listOf("me_solar"), unlocksBuilding = "battery"),
+            Tech("me_battery", "Batteries", "Build Battery Banks.",
+                c(S, 30), listOf("me_solar"), unlocksBuilding = "battery"),
             Tech("me_drones", "Polar Drones", "Build Drone Bays: drones fetch ice from the polar craters.", c(S, 50),
                 listOf("me_survey5"), unlocksBuilding = "drone_bay"),
             Tech("me_water", "Ice Melting", "Build Water Plants.", c(S, 45), listOf("me_drones"), unlocksBuilding = "water_plant"),
-            Tech("me_depot", "Depots", "Build Storage Depots.", c(S, 30), listOf("me_survey5"), unlocksBuilding = "storage"),
+            Tech("me_depot", "Depots", "Build Storage Depots.", c(S, 30),
+                listOf("me_survey5"), unlocksBuilding = "storage"),
             Tech("me_fission", "Fission", "Build Fission Reactors.", c(S, 75), listOf("me_salt"), unlocksBuilding = "fission"),
             Tech("me_beams", "Power Export", "Build Power Transmitters, to beam Mercury's spare power to other worlds.",
                 c(S, 80), listOf("me_salt"), unlocksBuilding = "transmitter"),
             Tech("me_survey7", "Survey: 7 × 7", "Grow the base to a 7 × 7 grid.", c(S, 90), listOf("me_survey5"), gridSize = 7),
             Tech("me_refine", "Fuel Refining", "Build Fuel Refineries.", c(S, 70), listOf("me_water"), unlocksBuilding = "fuel_refinery"),
-            Tech("me_pad", "Launch Pads", "Build Launch Pads.", c(S, 90), listOf("me_refine"), unlocksBuilding = "launch_pad"),
-            Tech("me_hub", "Maintenance Drones", "Build a Maintenance Hub: repair drones for the heat-worn base. Costly to run.",
-                c(S, 180), listOf("me_drones", "me_survey7"), unlocksBuilding = "repair_hub"),
-            Tech("me_lab", "Hot Lab", "Build Research Labs.", c(S, 90), listOf("me_survey7"), unlocksBuilding = "lab"),
+            Tech("me_pad", "Launch Pads", "Build Launch Pads.",
+                c(S, 90), listOf("me_refine"), unlocksBuilding = "launch_pad"),
+            Tech("me_hub", "Maintenance Drones", "Build a Maintenance Hub: repair drones for the heat-worn base. Costly to run.", c(S, 180), listOf("me_drones", "me_survey7"), unlocksBuilding = "repair_hub"),
+            Tech("me_lab", "Hot Lab", "Build Research Labs.", c(S, 90),
+                listOf("me_survey7"), unlocksBuilding = "lab"),
             Tech("me_cells", "Heat-Proof Cells", "Solar Arrays make 50% more.", c(S, 120), listOf("me_survey7"),
                 buildingBonus = "solar" to 0.5),
             Tech("me_fins", "Black-Body Fins", "Radiator Fins shed another 50% more heat.", c(S, 150), listOf("me_pipes", "me_survey7"),
                 buildingBonus = "radiator" to 0.5),
-            Tech("me_furnace", "Solar Furnaces", "Smelters make 50% more metal.", c(S, 120), listOf("me_smelt"),
+            Tech("me_furnace", "Solar Furnaces", "Smelters make 50% more metal.",
+                c(S, 120), listOf("me_smelt"),
                 buildingBonus = "smelter" to 0.5),
             Tech("me_survey9", "Survey: 9 × 9", "Grow the base to a 9 × 9 grid.", c(S, 180, Res.REGOLITH to 300), listOf("me_survey7"),
                 gridSize = 9),
@@ -219,10 +241,79 @@ object Worlds {
             floatArrayOf(0.6f, 0.45f, 0.5f), floatArrayOf(0.32f, 0.26f, 0.22f), floatArrayOf(1.0f, 0.88f, 0.7f)),
     )
 
+    // ---- Venus: Maths. A city floating in the clouds. ----
+    private val P = Research.PROOFS
+    val VENUS = WorldDef(
+        id = "venus", name = "Venus", tagline = "Maths: a city floating in the acid clouds. Opens when Mercury's Helios Array is done",
+        description = "Fifty kilometres up, the air is at Earth's pressure and a mild temperature, so the base floats on giant " +
+            "Lift Cells above the clouds, where the Sun is twice as strong as on Earth. There's no ground to stand on: dredges " +
+            "lowered on cables scrape rock and metal from the 460 °C surface, and the air itself is the richest resource.",
+        limits = listOf(
+            Limit("Lift", "Every building is weight, and the city floats on its Lift Cells. Short of lift, it sinks into " +
+                "hotter, more acidic air: everything slows down and wears faster until you add lift (or upgrade the cells), " +
+                "and then it rises again."),
+            Limit("Acid", "The clouds are sulphuric acid, so buildings wear out faster here; Surface Dredges, down at 460 °C, " +
+                "wear five times as fast. Acid-Proof Coatings halve it."),
+        ),
+        lift = LiftRules(baseLift = 14.0, sinkPerSecond = 0.004, risePerSecond = 0.008, slowest = 0.5, worstWear = 3.0),
+        subjects = setOf(P),
+        sunlight = 1.9, light = Light(800.0, 6.0, 34.0),
+        buildings = listOf("lander", "lift_cell", "solar", "battery", "acid_condenser", "dredge", "smelter", "carbon_cracker",
+            "storage", "fuel_refinery", "launch_pad", "transmitter", "receiver", "repair_hub", "lab", "sky_foundry"),
+        techs = listOf(
+            Tech("ve_lift", "Lift Cells", "Build Lift Cells to hold up the city.", c(P, 10), unlocksBuilding = "lift_cell"),
+            Tech("ve_solar", "Above the Clouds", "Build Solar Arrays: nearly twice as strong as on the Moon.", c(P, 10),
+                unlocksBuilding = "solar"),
+            Tech("ve_dredge", "Surface Dredges", "Build Surface Dredges, to haul rock and metal up from the surface.", c(P, 15),
+                listOf("ve_lift"), unlocksBuilding = "dredge"),
+            Tech("ve_survey5", "Survey: 5 × 5", "Grow the city to a 5 × 5 grid.", c(P, 20), gridSize = 5),
+            Tech("ve_condense", "Acid Condensers", "Build Acid Condensers: water from the clouds.", c(P, 25), unlocksBuilding = "acid_condenser"),
+            Tech("ve_battery", "Batteries", "Build Battery Banks, for the long night.",
+                c(P, 30), listOf("ve_solar"),
+                unlocksBuilding = "battery"),
+            Tech("ve_smelt", "Smelting", "Build Smelters.", c(P, 35), listOf("ve_dredge"), unlocksBuilding = "smelter"),
+            Tech("ve_depot", "Depots", "Build Storage Depots.", c(P, 35), listOf("ve_survey5"), unlocksBuilding = "storage"),
+            Tech("ve_crack", "Carbon Cracking", "Build Carbon Crackers: carbon out of the carbon dioxide air.", c(P, 50),
+                listOf("ve_condense"), unlocksBuilding = "carbon_cracker"),
+            Tech("ve_coat", "Acid-Proof Coatings", "Carbon coatings: buildings here wear half as fast.", c(P, 70),
+                listOf("ve_crack"), acidCut = 0.5),
+            Tech("ve_envelope", "Graphene Envelopes", "Lift Cells hold up 50% more.", c(P, 80), listOf("ve_crack"),
+                buildingBonus = "lift_cell" to 0.5),
+            Tech("ve_refine", "Fuel Refining", "Build Fuel Refineries.", c(P, 70),
+                listOf("ve_condense"), unlocksBuilding = "fuel_refinery"),
+            Tech("ve_survey7", "Survey: 7 × 7", "Grow the city to a 7 × 7 grid.", c(P, 90), listOf("ve_survey5"), gridSize = 7),
+            Tech("ve_beams", "Power Export", "Build Power Transmitters, to beam Venus's strong sunlight to other worlds.", c(P, 80),
+                listOf("ve_battery"), unlocksBuilding = "transmitter"),
+            Tech("ve_receive", "Power Import", "Build Power Receivers.", c(P, 60), listOf("ve_battery"),
+                unlocksBuilding = "receiver"),
+            Tech("ve_pad", "Launch Pads", "Build Launch Pads: carbon for the rest of the network.",
+                c(P, 90), listOf("ve_refine"),
+                unlocksBuilding = "launch_pad"),
+            Tech("ve_lab", "Cloud Lab", "Build Research Labs.", c(P, 90), listOf("ve_survey7"), unlocksBuilding = "lab"),
+            Tech("ve_bucket", "Ceramic Buckets", "Surface Dredges haul 50% more.", c(P, 110), listOf("ve_smelt", "ve_survey7"),
+                buildingBonus = "dredge" to 0.5),
+            Tech("ve_plasma", "Plasma Cracking", "Carbon Crackers make 50% more carbon.", c(P, 120), listOf("ve_crack", "ve_survey7"),
+                buildingBonus = "carbon_cracker" to 0.5),
+            Tech("ve_hub", "Maintenance Drones", "Build a Maintenance Hub: repair drones for the acid-worn city. Costly to run.", c(P, 180), listOf("ve_coat", "ve_survey7"), unlocksBuilding = "repair_hub"),
+            Tech("ve_survey9", "Survey: 9 × 9", "Grow the city to a 9 × 9 grid.", c(P, 180, Res.METAL to 300), listOf("ve_survey7"),
+                gridSize = 9),
+            Tech("ve_foundry", "Sky Foundry", "Build the Sky Foundry, Venus's great project.", c(P, 210),
+                listOf("ve_survey9", "ve_plasma"), unlocksBuilding = "sky_foundry"),
+        ),
+        deposits = emptyList(),
+        capstone = "sky_foundry",
+        startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 80.0),
+        foundCost = mapOf(Res.FUEL to 250.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
+        foundNeeds = listOf("helios"),
+        wear = 0.03, upkeep = 2.0,
+        look = WorldLook("terrain_venus", "sky_venus", null, 0.0, 3.2,
+            floatArrayOf(0.8f, 0.66f, 0.45f), floatArrayOf(0.55f, 0.42f, 0.28f), floatArrayOf(1.0f, 0.9f, 0.7f), nightSky = 0.25f),
+    )
+
     // ---- Mars: Computer Science. Robots and data, but very little power. ----
     private val B = Research.BITS
     val MARS = WorldDef(
-        id = "mars", name = "Mars", tagline = "Computer Science: robots, data, and almost no power. Opens after Mercury",
+        id = "mars", name = "Mars", tagline = "Computer Science: robots, data, and almost no power. Opens when Venus's Sky Foundry is done",
         description = "Weak sunlight, and dust storms that black out solar for minutes at a time. Power here means burning " +
             "fuel in fuel cells, or beaming it in from another world. Plenty of ice under the ground.",
         limits = listOf(Limit("Power", "Solar Arrays make less than half what they do on the Moon, and dust storms black " +
@@ -242,16 +333,19 @@ object Worlds {
             Tech("ma_cells", "Fuel Cells", "Build Fuel Cell Plants: power from water, storm or not.", c(B, 40), listOf("ma_water"),
                 unlocksBuilding = "fuel_cell"),
             Tech("ma_survey5", "Survey: 5 × 5", "Grow the base to a 5 × 5 grid.", c(B, 30), gridSize = 5),
-            Tech("ma_receiver", "Rectennas", "Build Power Receivers, to catch power beamed from Mercury or the Moon.", c(B, 60),
+            Tech("ma_receiver", "Rectennas", "Build Power Receivers, to catch power beamed from Mercury or Venus.", c(B, 60),
                 listOf("ma_survey5"), unlocksBuilding = "receiver"),
-            Tech("ma_battery", "Batteries", "Build Battery Banks.", c(B, 50), listOf("ma_film"), unlocksBuilding = "battery"),
+            Tech("ma_battery", "Batteries", "Build Battery Banks.", c(B, 50), listOf("ma_film"),
+                unlocksBuilding = "battery"),
             Tech("ma_sabatier", "Sabatier Process", "Build Sabatier Reactors: rocket fuel from ice and air.", c(B, 70),
                 listOf("ma_water"), unlocksBuilding = "sabatier"),
             Tech("ma_smelt", "Hematite Smelting", "Build Smelters.", c(B, 60), listOf("ma_drill"), unlocksBuilding = "smelter"),
-            Tech("ma_depot", "Depots", "Build Storage Depots.", c(B, 40), listOf("ma_survey5"), unlocksBuilding = "storage"),
+            Tech("ma_depot", "Depots", "Build Storage Depots.", c(B, 40), listOf("ma_survey5"),
+                unlocksBuilding = "storage"),
             Tech("ma_drones", "Rover Drones", "Build Drone Bays.", c(B, 90), listOf("ma_depot"), unlocksBuilding = "drone_bay"),
             Tech("ma_pad", "Launch Pads", "Build Launch Pads.", c(B, 110), listOf("ma_sabatier"), unlocksBuilding = "launch_pad"),
-            Tech("ma_survey7", "Survey: 7 × 7", "Grow the base to a 7 × 7 grid.", c(B, 120), listOf("ma_survey5"), gridSize = 7),
+            Tech("ma_survey7", "Survey: 7 × 7", "Grow the base to a 7 × 7 grid.", c(B, 120),
+                listOf("ma_survey5"), gridSize = 7),
             Tech("ma_hub", "Maintenance Drones", "Build a Maintenance Hub: repair drones that clear dust and fix storm damage. " +
                 "Costly to run.", c(B, 180), listOf("ma_drones", "ma_survey7"), unlocksBuilding = "repair_hub"),
             Tech("ma_lab", "Mars Lab", "Build Research Labs.", c(B, 120), listOf("ma_survey7"), unlocksBuilding = "lab"),
@@ -273,14 +367,13 @@ object Worlds {
         capstone = "data_core",
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0, Res.WATER to 60.0),
         foundCost = mapOf(Res.FUEL to 300.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
-        foundNeeds = listOf("helios"),
+        foundNeeds = listOf("sky_foundry"),
         wear = 0.04, upkeep = 2.5,
         look = WorldLook("terrain_mars", "sky_mars", null, 0.0, 1.6,
             floatArrayOf(0.75f, 0.55f, 0.5f), floatArrayOf(0.4f, 0.24f, 0.17f), floatArrayOf(1.0f, 0.85f, 0.68f), nightSky = 0.15f),
     )
 
     // ---- Ceres: Maths. Dim, icy, and the gateway to the asteroid belt. ----
-    private val P = Research.PROOFS
     val CERES = WorldDef(
         id = "ceres", name = "Ceres", tagline = "Maths: ice everywhere, but it won't stay put. Opens after Mars",
         description = "Ice everywhere, bright salty brine spots, and metal-rich asteroids nearby, but no air: ice, water and " +
@@ -355,6 +448,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0, Res.ICE to 60.0),
         foundCost = mapOf(Res.FUEL to 350.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("data_core"),
+        comingSoon = true,
         wear = 0.03, upkeep = 2.0,
         look = WorldLook("terrain_ceres", "sky_ceres", null, 0.0, 0.8,
             floatArrayOf(0.4f, 0.42f, 0.65f), floatArrayOf(0.2f, 0.22f, 0.3f), floatArrayOf(1.0f, 0.92f, 0.82f)),
@@ -411,26 +505,42 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 150.0, Res.METAL to 200.0, Res.ICE to 100.0),
         foundCost = mapOf(Res.FUEL to 1000.0, Res.METAL to 800.0, Res.REGOLITH to 400.0),
         foundNeeds = listOf("shipyard"),
+        comingSoon = true,
         wear = 0.05, upkeep = 3.0,
         look = WorldLook("terrain_callisto", "sky_callisto", "jupiter", 18.0, 0.5,
             floatArrayOf(0.5f, 0.42f, 0.6f), floatArrayOf(0.24f, 0.2f, 0.24f), floatArrayOf(1.0f, 0.9f, 0.75f)),
     )
 
-    val all = listOf(MOON, MERCURY, MARS, CERES, JUPITER)
+    val all = listOf(MOON, MERCURY, VENUS, MARS, CERES, JUPITER)
     fun get(id: String) = all.first { it.id == id }
+
+    /** The worlds you can found in this version, in the order they open. */
+    val playable get() = all.filter { !it.comingSoon }
+
+    /** Worlds still to come, shown in the Worlds list as "Coming soon". */
+    val future = listOf(
+        "Ceres" to "Maths: ice that boils away, and meteor showers",
+        "Callisto, by Jupiter" to "Every subject: far from the Sun",
+        "Europa" to "Physics: radiation, and an ocean under the ice",
+        "Io" to "Computer Science: volcanoes, and the Io flux tube",
+        "Titan" to "Maths: −180 °C, and lakes of methane",
+        "Enceladus" to "Physics: the geysers of the tiger stripes",
+        "Triton" to "Computer Science: a long, fading Neptune season",
+        "Pluto" to "Every subject: the edge of the Solar System",
+    )
+
+    /** The worlds in order out from the Sun (for distances). */
+    private val ORDER = listOf("mercury", "venus", "moon", "mars", "ceres", "jupiter")
 
     /** One-way rocket flight time between worlds (seconds of game time). */
     fun travelSeconds(a: String, b: String): Double {
         if (a == b) return 0.0
-        val order = listOf("mercury", "moon", "mars", "ceres", "jupiter")
-        val gap = kotlin.math.abs(order.indexOf(a) - order.indexOf(b))
-        return 90.0 + 70.0 * gap
+        return 90.0 + 70.0 * gap(a, b)
     }
 
     /** How many steps apart two worlds are, in order from the Sun. */
     fun gap(a: String, b: String): Int {
-        val order = listOf("mercury", "moon", "mars", "ceres", "jupiter")
-        return kotlin.math.abs(order.indexOf(a) - order.indexOf(b))
+        return kotlin.math.abs(ORDER.indexOf(a) - ORDER.indexOf(b))
     }
 
     /** Rocket fuel for an empty round trip between two worlds (a full rocket burns more: see [cargoFuel]). */
@@ -448,7 +558,7 @@ object Worlds {
     fun boilsInTransit(r: Res) = r == Res.ICE || r == Res.WATER || r == Res.FUEL || r == Res.HELIUM3
 
     /** How much of a power beam arrives (the rest is lost on the way): less the further it goes. */
-    fun beamEfficiency(a: String, b: String): Double = listOf(1.0, 0.58, 0.42, 0.32, 0.25)[gap(a, b)]
+    fun beamEfficiency(a: String, b: String): Double = listOf(1.0, 0.58, 0.42, 0.32, 0.25, 0.2)[gap(a, b)]
 
     // ---- orbits and transfer windows ----
 
@@ -458,6 +568,7 @@ object Worlds {
      */
     private val ORBITS = mapOf(
         "mercury" to (1800.0 to 0.0),
+        "venus" to (2950.0 to 0.4),
         "moon" to (4800.0 to 1.1),
         "mars" to (9000.0 to 2.3),
         "ceres" to (21600.0 to 3.7),

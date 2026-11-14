@@ -56,7 +56,8 @@ class AppGraph private constructor(context: Context) {
         settings.lastShownId = card.id
         settings.pendingId = if (card is QuestionCard) card.id else null
         if (card is InfoCard) progress.update(card.id) { Leitner.infoSeen(it, now) }
-        return card
+        // A question shows its next version (the same one again if it was left unanswered).
+        return if (card is QuestionCard) card.withVariant(progress[card.id].variant) else card
     }
 
     fun findCard(id: String): Card? = content.allPacks().asSequence().flatMap { it.cards }.firstOrNull { it.id == id }
@@ -75,7 +76,8 @@ class AppGraph private constructor(context: Context) {
 
     private fun apply(card: QuestionCard, correct: Boolean, now: Long) {
         lastUndo = Undo(card.id, progress[card.id], settings.statsSnapshot(), settings.pendingId, now, correct)
-        progress.update(card.id) { Leitner.answered(it, correct, now) }
+        // After every answer the card moves on to its next version.
+        progress.update(card.id) { Leitner.answered(it, correct, now).copy(variant = it.variant + 1) }
         settings.recordAnswer(correct)
         if (settings.pendingId == card.id) settings.pendingId = null
     }

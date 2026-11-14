@@ -94,7 +94,8 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     // ---- actions (each returns null on success, or why it can't be done) ----
 
     /** What the next one of [type] costs here (each extra copy costs more). */
-    fun buildCost(type: BuildingType): Cost = def.costHere(type.buildCost(state.buildings.count { it.type == type.id }))
+    fun buildCost(type: BuildingType): Cost =
+        sys.lighter(def.costHere(type.buildCost(state.buildings.count { it.type == type.id })))
 
     fun build(typeId: String, x: Int, y: Int, rotated: Boolean = false): String? {
         val type = MoonData.building(typeId)
@@ -118,7 +119,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     fun upgradeCost(p: Placed): Cost? {
         val type = MoonData.building(p.type)
-        return if (p.level >= type.maxLevel) null else def.costHere(type.upgradeCost(p.level + 1))
+        return if (p.level >= type.maxLevel) null else sys.lighter(def.costHere(type.upgradeCost(p.level + 1)))
     }
 
     /** The great project still compiling after its last stage (Mars): seconds left, or 0. */
@@ -267,7 +268,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     fun freeShips() = shipCapacity() - shipsInUse()
 
-    /** Every Dyson swarm payload launched so far (the 3D view shows each one leaving the Mass Driver). */
+    /** Every system project payload launched so far (the 3D view shows each one leaving the Mass Driver). */
     fun launchesSoFar() = game.launchesTotal
 
     // ---- power ----
@@ -282,7 +283,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     /** Is it working: powered, and not knocked out by a meteor? */
     fun isWorking(p: Placed) = p.damaged <= 0 && isPowered(p)
 
-    private fun launching() = def.id == "moon" && game.dysonActive && state.capstoneDone
+    private fun launching() = def.id == "moon" && game.projectActive && state.capstoneDone
 
     /** How much of its power a building actually draws (Smart Grid, Efficient Code save some). */
     fun powerUseFactor(): Double = (1 - techs().sumOf { it.powerSaving } - sys.systemSum { it.powerSaving }).coerceAtLeast(0.2)
@@ -326,11 +327,11 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     private class Supply(val free: Double, val dispatchable: Double, val generators: List<Pair<Placed, Double>>)
 
     /**
-     * Free power (lander, solar, fission, beams, the swarm) and what fuelled generators could add
+     * Free power (lander, solar, fission, beams, finished system projects) and what fuelled generators could add
      * (limited by their fuel); fusion is burned before fuel cells, since helium-3 goes further than water.
      */
     private fun powerSupply(dtFuel: Double, sun: Double): Supply {
-        var free = if (def.id == "moon") sys.swarmPower() else 0.0
+        var free = if (def.id == "moon") sys.projectSum { it.power } else 0.0
         val gens = ArrayList<Pair<Placed, Double>>()
         for (p in state.buildings) {
             val t = MoonData.building(p.type)
@@ -467,13 +468,32 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     /** The lander and the great projects never collapse; they just stop until they're repaired. */
     fun canCollapse(p: Placed) = p.type != "lander" && !MoonData.building(p.type).isProject
 
-    /** Wear from the world itself, per hour: dust storms on Mars and overheating on Mercury make it four times worse. */
+    /**
+     * Wear from the world itself, per hour: dust storms on Mars and overheating on Mercury make it four
+     * times worse; on Venus, coatings cut the acid's wear and sinking into the heat adds to it.
+     */
     fun environmentWear(): Double {
-        var w = def.wear
+        var w = def.wear * (1 - techs().sumOf { it.acidCut }).coerceAtLeast(0.2)
         if (def.inStorm(state.age)) w *= 4
         if (def.heat != null && rates.speed < 0.999) w *= 4
+        def.lift?.let { w *= 1 + (it.worstWear - 1) * state.sink }
         return w
     }
+
+    // ---- Venus: lift ----
+
+    /** What the city weighs: every building but the Lift Cells and the colony ship, more for big and upgraded ones. */
+    fun weight(): Double = state.buildings
+        .filter { it.type != "lander" && MoonData.building(it.type).lift == 0.0 }
+        .sumOf { it.w * it.h * (1 + 0.5 * (it.level - 1)) }
+
+    /** What the Lift Cells (and the colony ship's own envelope) hold up. A worn or knocked-out cell holds less. */
+    fun liftTotal(): Double = (def.lift?.baseLift ?: 0.0) + state.buildings.sumOf {
+        val t = MoonData.building(it.type)
+        if (t.lift > 0 && it.damaged <= 0) t.lift * BuildingType.levelFactor(it.level) * (1 + typeBonus(it.type)) * efficiency(it) else 0.0
+    }
+
+    fun sinking() = def.lift != null && state.sink > 0.01
 
     /** Metal per hour for every building's upkeep (more for higher levels; a Maintenance Hub takes four times as much). */
     fun upkeepPerHour(): Double = state.buildings.filter { it.type != "lander" }.sumOf {
@@ -497,7 +517,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         flow[Res.METAL] = flow.getValue(Res.METAL) - need * paid / dt
         val fragile = if (def.id == "moon") 0.25 else 1.0
         val wear = environmentWear() + GameEngine.UPKEEP_WEAR * fragile * (1 - paid)
-        for (p in state.buildings) p.condition = max(0.0, p.condition - wear * h)
+        for (p in state.buildings) p.condition = max(0.0, p.condition - wear * h * MoonData.building(p.type).wearFactor)
 
         // Maintenance Hubs fix the most worn buildings first, paying metal for each repair.
         var capacity = repairCapacity() * h
@@ -540,7 +560,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         state.resources[r] = min(storageCap(), state.resources.getValue(r) + n)
     }
 
-    fun globalBonus() = 1.0 + techs().sumOf { it.productionBonus } + sys.swarmBonus() + sys.systemSum { it.production }
+    fun globalBonus() = 1.0 + techs().sumOf { it.productionBonus } + sys.projectSum { it.productionBonus } + sys.systemSum { it.production }
 
     fun typeBonus(type: String) = techs().filter { it.buildingBonus?.first == type }.sumOf { it.buildingBonus!!.second }
 
@@ -613,6 +633,18 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             heatIn = sunIn + work * working
             state.heat = (state.heat + (heatIn - heatOut) * dt * speed).coerceIn(0.0, cap)
         }
+        // Venus: short of lift, the city sinks into the hotter, more acidic air and everything slows; with
+        // spare lift it rises again.
+        def.lift?.let { l ->
+            val heavy = weight()
+            val up = liftTotal()
+            state.sink = if (up < heavy) {
+                min(1.0, state.sink + l.sinkPerSecond * min(1.0, 5 * (heavy - up) / max(1.0, heavy)) * dt * speed)
+            } else {
+                max(0.0, state.sink - l.risePerSecond * dt * speed)
+            }
+            working *= 1 - (1 - l.slowest) * state.sink
+        }
 
         // Production: simple producers first, then converters, which need their inputs.
         val storage = storageCap()
@@ -671,7 +703,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             }
         }
 
-        // The Moon's Mass Driver launches the Dyson swarm's payloads, one every LAUNCH_SECONDS while
+        // The Moon's Mass Driver launches the system project's payloads, one every LAUNCH_SECONDS while
         // it has the materials and the power.
         val driver = state.buildings.firstOrNull { it.type == "mass_driver" }
         if (launching() && driver != null && running(driver)) sys.launchFrom(this, dt * speed, flow, dt)
@@ -716,7 +748,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
 /**
  * The whole game: every world with a base, the shared research pool, and what links the worlds:
- * colony rockets, cargo routes, power beams and, at the end, the Dyson swarm.
+ * colony rockets, cargo routes, power beams and the system projects (the Relay Network).
  */
 class GameEngine(val game: GameState) {
     private val engines = HashMap<String, WorldEngine>()
@@ -742,13 +774,13 @@ class GameEngine(val game: GameState) {
     /**
      * How much research an answer in [r] earns, as a multiple: +10% per working Research Lab level. Labs
      * on Mercury, Mars and Ceres only boost their own subject; labs on the Moon and at Jupiter boost all
-     * three. Plus research bonuses from any world's tree, the swarm and the Solar System upgrades.
+     * three. Plus research bonuses from any world's tree, the system projects and the Solar System upgrades.
      */
     fun researchMultiplier(r: Research? = null): Double =
         1.0 + worlds.filter { w -> r == null || w.def.subjects.size > 1 || r in w.def.subjects }
             .sumOf { w -> w.state.buildings.filter { w.isWorking(it) }.sumOf { MoonData.building(it.type).researchBonus * it.level } } +
             worlds.sumOf { w -> w.techs().sumOf { it.researchBonus } } +
-            MoonData.dysonStages.take(game.dysonDone).sumOf { it.researchBonus } + systemSum { it.researchBonus }
+            projectSum { it.researchBonus } + systemSum { it.researchBonus }
 
     fun overclocked(now: Long) = game.overclockUntil > now
 
@@ -813,7 +845,7 @@ class GameEngine(val game: GameState) {
     private fun capstoneDone(capstone: String) = game.worlds.values.any { it.def.capstone == capstone && it.capstoneDone }
 
     /** Is [dest] open to settle yet (its previous world's project finished)? */
-    fun isOpen(dest: WorldDef) = dest.foundNeeds.all(::capstoneDone)
+    fun isOpen(dest: WorldDef) = !dest.comingSoon && dest.foundNeeds.all(::capstoneDone)
 
     // ---- orbits and transfer windows ----
 
@@ -877,7 +909,10 @@ class GameEngine(val game: GameState) {
 
     /** How much of a cargo arrives: ice, water, fuel and helium-3 partly boil off on long trips. */
     fun delivered(r: Route, amount: Double) =
-        if (Worlds.boilsInTransit(r.resource)) amount * (1 - Worlds.TRANSIT_LOSS * Worlds.gap(r.from, r.to)).coerceAtLeast(0.3) else amount
+        if (Worlds.boilsInTransit(r.resource)) amount * (1 - transitLoss() * Worlds.gap(r.from, r.to)).coerceAtLeast(0.3) else amount
+
+    /** The share boiling off per step of distance (the Relay Network cuts it). */
+    fun transitLoss() = Worlds.TRANSIT_LOSS * (1 - projectSum { it.transitCut }).coerceAtLeast(0.2)
 
     /** Why a route's rocket is sitting on the pad, or null if it's flying. */
     fun routeProblem(r: Route): String? {
@@ -932,9 +967,14 @@ class GameEngine(val game: GameState) {
         game.beams.remove(b)
     }
 
-    /** How much of a beam arrives: less the further it goes; the Helios Array cuts Mercury's losses a little. */
+    /**
+     * How much of a beam arrives: less the further it goes; the Helios Array cuts Mercury's losses a
+     * little, and the Relay Network everyone's (never above 90%).
+     */
     fun beamEfficiency(fromWorld: String, toWorld: String) =
-        min(0.9, Worlds.beamEfficiency(fromWorld, toWorld) + if (fromWorld == "mercury") 0.06 * heliosStages() else 0.0)
+        if (fromWorld == toWorld) 1.0
+        else min(0.9, Worlds.beamEfficiency(fromWorld, toWorld) + (if (fromWorld == "mercury") 0.06 * heliosStages() else 0.0) +
+            projectSum { it.beamBonus })
 
     fun heliosStages(): Int = game.worlds["mercury"]?.buildings?.firstOrNull { it.type == "helios" }?.level ?: 0
 
@@ -959,34 +999,39 @@ class GameEngine(val game: GameState) {
         beamIn = incoming
     }
 
-    // ---- the Dyson swarm ----
+    // ---- system projects (the Relay Network in this version) ----
 
-    /** The next stage to build, or null when the swarm is finished. */
-    fun nextDysonStage(): DysonStage? = MoonData.dysonStages.getOrNull(game.dysonDone)
+    /** The project being built now: the first one (in this version) that isn't finished. */
+    fun currentProject(): SystemProject? =
+        MoonData.systemProjects.firstOrNull { !it.comingSoon && game.stagesDone(it.id) < it.stages.size }
 
-    /** The swarm opens once the Jupiter system's Ring Station is finished (and is launched from the Moon). */
-    fun dysonOpen() = game.worlds["jupiter"]?.capstoneDone == true && game.moon.capstoneDone
+    fun nextStage(): ProjectStage? = currentProject()?.let { it.stages.getOrNull(game.stagesDone(it.id)) }
 
-    fun canStartDyson() = dysonOpen() && !game.dysonActive && nextDysonStage() != null
+    /** A project opens once its great projects are finished; it's launched from the Moon's Mass Driver. */
+    fun projectOpen(p: SystemProject? = currentProject()) =
+        p != null && !p.comingSoon && p.opensAfter.all(::capstoneDone) && game.moon.capstoneDone
+
+    fun canStartStage() = projectOpen() && !game.projectActive && nextStage() != null
 
     /** Pay to start the next stage; the Moon's Mass Driver then launches its payloads one by one. */
-    fun startDysonStage(): String? {
-        val stage = nextDysonStage() ?: return "The swarm is finished."
-        if (!dysonOpen()) return "Finish the Jovian Ring Station first."
-        if (game.dysonActive) return "This stage is already under way."
+    fun startStage(): String? {
+        val project = currentProject() ?: return "Every project in this version is finished."
+        val stage = nextStage() ?: return "${project.name} is finished."
+        if (!projectOpen(project)) return "Finish the " + project.opensAfter.joinToString(" and ") { MoonData.building(it).name } + " first."
+        if (game.projectActive) return "This stage is already under way."
         val moon = world("moon")
         if (!moon.canAfford(stage.cost)) return "Not enough yet."
         moon.pay(stage.cost)
-        game.dysonActive = true
-        game.dysonLaunches = 0
+        game.projectActive = true
+        game.projectLaunches = 0
         game.launchTimer = 0.0
         return null
     }
 
     /** Why the Mass Driver isn't launching right now (null if it is, or nothing's planned). */
     fun launchProblem(): String? {
-        val stage = nextDysonStage() ?: return null
-        if (!game.dysonActive) return null
+        val stage = nextStage() ?: return null
+        if (!game.projectActive) return null
         val moon = world("moon")
         val short = stage.payload.filter { (r, n) -> moon.state.resources.getValue(r) < n - 1e-9 }.keys
         return when {
@@ -998,7 +1043,8 @@ class GameEngine(val game: GameState) {
     }
 
     internal fun launchFrom(moon: WorldEngine, dt: Double, flow: MutableMap<Res, Double>, realDt: Double) {
-        val stage = nextDysonStage() ?: return
+        val project = currentProject() ?: return
+        val stage = nextStage() ?: return
         game.launchTimer = min(game.launchTimer + dt, MoonData.LAUNCH_SECONDS)
         if (game.launchTimer < MoonData.LAUNCH_SECONDS) return
         if (!stage.payload.all { (r, n) -> moon.state.resources.getValue(r) >= n - 1e-9 }) return
@@ -1007,19 +1053,46 @@ class GameEngine(val game: GameState) {
             moon.state.resources[r] = moon.state.resources.getValue(r) - n
             flow[r] = flow.getValue(r) - n / max(realDt, MoonData.LAUNCH_SECONDS)
         }
-        game.dysonLaunches++
+        game.projectLaunches++
         game.launchesTotal++
-        if (game.dysonLaunches >= stage.launches) {
-            game.dysonDone++
-            game.dysonActive = false
-            game.dysonLaunches = 0
+        if (game.projectLaunches >= stage.launches) {
+            game.projectStages[project.id] = game.stagesDone(project.id) + 1
+            game.projectActive = false
+            game.projectLaunches = 0
         }
     }
 
-    /** Power the finished parts of the swarm beam down to the Moon. */
-    fun swarmPower() = MoonData.dysonStages.take(game.dysonDone).sumOf { it.power }
+    /** Sum of something over every finished stage of every system project. */
+    fun projectSum(f: (ProjectStage) -> Double): Double =
+        MoonData.systemProjects.sumOf { p -> p.stages.take(game.stagesDone(p.id)).sumOf(f) }
 
-    fun swarmBonus() = MoonData.dysonStages.take(game.dysonDone).sumOf { it.productionBonus }
+    // ---- the Sky Foundry (Venus) and the Olympus AI (Mars): help for the whole network ----
+
+    /** Stages of a great project that are finished (a compiling stage doesn't count until it's compiled). */
+    private fun stagesBuilt(worldId: String, type: String): Int {
+        val w = game.worlds[worldId] ?: return 0
+        val p = w.buildings.firstOrNull { it.type == type } ?: return 0
+        return if (world(worldId).computeLeft(p) > 0) p.level - 1 else p.level
+    }
+
+    /** Each finished stage of the Sky Foundry makes every building cost this much less metal. */
+    fun metalSaving(): Double = 0.08 * stagesBuilt("venus", "sky_foundry")
+
+    /** A building's cost with the Sky Foundry's saving on metal. */
+    fun lighter(c: Cost): Cost {
+        val cut = metalSaving()
+        if (cut <= 0 || Res.METAL !in c.resources) return c
+        return c.copy(resources = c.resources.mapValues { (r, n) -> if (r == Res.METAL) Math.round(n * (1 - cut)).toDouble() else n })
+    }
+
+    /** How much the Olympus Data Core's AI helps while you're away: its finished stages, 0 to 3. */
+    fun aiLevel(): Int = stagesBuilt("mars", "data_core")
+
+    /** Bases run at this speed while you're away: half speed, a little more with each AI stage. */
+    fun offlineSpeed() = OFFLINE_SPEED + 0.1 * aiLevel()
+
+    /** The longest one catch-up runs for: two hours, three once the AI is complete. */
+    fun offlineMax() = if (aiLevel() >= 3) 3 * 3600.0 else OFFLINE_MAX_SECONDS
 
     // ---- running everything ----
 
@@ -1040,13 +1113,26 @@ class GameEngine(val game: GameState) {
         }
     }
 
-    /** Catch up on time away: half speed, at most [OFFLINE_MAX_SECONDS]. Returns what each world gained. */
+    /**
+     * Catch up on time away, at [offlineSpeed], for at most [offlineMax] at a time and at most
+     * twice that in a day, so coming back many times a day doesn't beat coming back
+     * twice. The Olympus AI (if built) looks after the bases a little meanwhile. Returns what each world gained.
+     */
     fun catchUp(secondsAway: Double, now: Long): Map<String, Map<Res, Double>> {
         val before = game.worlds.mapValues { it.value.resources.toMap() }
-        var left = min(secondsAway, OFFLINE_MAX_SECONDS)
+        val day = now / 86_400_000L
+        if (day != game.offlineDay) {
+            game.offlineDay = day
+            game.offlineUsed = 0.0
+        }
+        val perDay = 2 * offlineMax()
+        var left = minOf(secondsAway, offlineMax(), max(0.0, perDay - game.offlineUsed))
+        game.offlineUsed += left
+        val speed = offlineSpeed()
         while (left > 0) {
             val step = min(5.0, left)
-            tick(step, now, speed = OFFLINE_SPEED)
+            tick(step, now, speed = speed)
+            aiChores()
             left -= step
         }
         return game.worlds.mapValues { (id, w) ->
@@ -1055,8 +1141,32 @@ class GameEngine(val game: GameState) {
         }.filterValues { it.isNotEmpty() }
     }
 
-    /** Everything that's finished, for the game's progress. */
-    fun gameComplete() = game.swarmComplete
+    /**
+     * The Olympus AI's help while you're away (it never researches, builds or upgrades): from stage 1 it
+     * sends idle drones to whatever's scarcest; from stage 2 it repairs, for metal, any building about to collapse.
+     */
+    private fun aiChores() {
+        val level = aiLevel()
+        if (level <= 0) return
+        for (w in worlds) {
+            for (d in w.state.drones.filter { it.target == null }) {
+                w.visibleDeposits().filter { !w.exhausted(it) }.minByOrNull { w.state.resources.getValue(it.resource) }
+                    ?.let { d.target = it.id }
+            }
+            if (level >= 2) {
+                for (p in w.state.buildings.filter { it.condition < 0.12 && w.canCollapse(it) }) {
+                    val cost = (0.5 - p.condition) * REPAIR_METAL * p.level
+                    if (w.state.resources.getValue(Res.METAL) >= cost) {
+                        w.state.resources[Res.METAL] = w.state.resources.getValue(Res.METAL) - cost
+                        p.condition = 0.5
+                    }
+                }
+            }
+        }
+    }
+
+    /** Everything in this version is finished: free play from here. */
+    fun gameComplete() = game.systemComplete
 
     companion object {
         const val OVERCLOCK_FACTOR = 1.5

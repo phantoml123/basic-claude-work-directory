@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -71,8 +72,9 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
     @Suppress("UNUSED_VARIABLE") val version = session.version
     val context = LocalContext.current
     val subjects = remember { graph.activePacks().map { it.subject }.distinct() }
-    // On a one-subject world you get that subject's next card (Mercury: Physics, Mars: Computer
-    // Science, Ceres: Maths); the card system picks which card and how hard. Switch any time.
+    // On a one-subject world you start on that subject's next card (Mercury: Physics, Venus: Maths,
+    // Mars: Computer Science); the card system picks which card and how hard. Switch any time (some
+    // research there comes from the other worlds, in the other subjects).
     var subject by remember {
         val only = session.world.def.subjects.singleOrNull()
         mutableStateOf(only?.let { r -> subjects.firstOrNull { Research.forSubject(it) == r } })
@@ -81,14 +83,18 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
     var before by remember { mutableStateOf(CardProgress()) }
     var paid by remember { mutableIntStateOf(0) }
     var serial by remember { mutableIntStateOf(0) }
+    var shownAt by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    fun secondsOnCard() = (System.currentTimeMillis() - shownAt) / 1000.0
 
     fun next() {
+        // A fact pays as you move on from it, by how long you read it.
+        (card as? InfoCard)?.let { session.rewardFact(it, secondsOnCard()) }
         val c = graph.pickCard(subject = subject)
         before = c?.let { graph.progress[it.id] } ?: CardProgress()
         paid = 0
         card = c
+        shownAt = System.currentTimeMillis()
         serial++
-        if (c is InfoCard) session.rewardFact(c)
     }
     LaunchedEffect(subject) { next() }
     LaunchedEffect(serial) { card?.let { graph.clock.start(graph.subjectOf(it)) } }
@@ -130,7 +136,7 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
                     Text("No cards to study: tick some topics on the home screen.", color = Palette.TextMuted,
                         modifier = Modifier.align(Alignment.Center).padding(24.dp))
                 } else {
-                    key(serial) { TerminalCard(session, graph, c, before, context, paidNow = { paid }, setPaid = { paid = it }, onNext = ::next) }
+                    key(serial) { TerminalCard(session, graph, c, before, context, paidNow = { paid }, setPaid = { paid = it }, seconds = ::secondsOnCard, onNext = ::next) }
                 }
             }
         }
@@ -142,7 +148,7 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
 @Composable
 private fun TerminalCard(
     session: GameSession, graph: AppGraph, c: Card, before: CardProgress, context: android.content.Context,
-    paidNow: () -> Int, setPaid: (Int) -> Unit, onNext: () -> Unit,
+    paidNow: () -> Int, setPaid: (Int) -> Unit, seconds: () -> Double, onNext: () -> Unit,
 ) {
     val pack = graph.packFor(c)
     val r = Research.forSubject(graph.subjectOf(c))
@@ -195,11 +201,11 @@ private fun TerminalCard(
                     backPresses = 0,
                     doneLabel = "Next",
                     onAnswered = { q, correct ->
-                        if (!q.isWritten) session.rewardAnswer(q, before, correct)
+                        if (!q.isWritten) session.rewardAnswer(q, before, correct, seconds())
                         graph.recordAnswer(q, correct)
                     },
                     onRegrade = { q, correct -> graph.regrade(q, correct) },
-                    onMarks = { q, marks -> setPaid(session.rewardMarks(q, before, marks, paidNow())) },
+                    onMarks = { q, marks -> setPaid(session.rewardMarks(q, before, marks, paidNow(), seconds())) },
                     aiMark = ai?.let { it::mark },
                     aiWarmUp = ai?.let { it::warmUp },
                     onDone = onNext,
