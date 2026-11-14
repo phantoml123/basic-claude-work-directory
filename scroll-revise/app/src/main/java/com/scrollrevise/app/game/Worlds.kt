@@ -107,6 +107,13 @@ data class WorldDef(
     val look: WorldLook,
     /** What makes this world hard (each subject world has its own), and how to deal with it. */
     val limits: List<Limit> = emptyList(),
+    /**
+     * How fast buildings wear down here (fraction of their condition per hour), and the metal each one
+     * needs per hour for upkeep at level 1. Buildings only repair themselves while they have power and
+     * the upkeep is paid; one that wears down to nothing collapses. The Moon is gentle; Jupiter isn't.
+     */
+    val wear: Double = 0.02,
+    val upkeep: Double = 1.0,
     val heat: HeatRules? = null,
     val sublimation: Sublimation? = null,
     val impacts: Impacts? = null,
@@ -136,7 +143,7 @@ object Worlds {
         sunlight = 1.0, light = Light(480.0, 9.0, 13.0),
         buildings = listOf("lander", "drill", "solar", "smelter", "battery", "fission", "fusion", "ice_miner", "water_plant",
             "storage", "drone_bay", "fuel_cell", "lab", "observatory", "concentrator", "fuel_refinery",
-            "launch_pad", "transmitter", "receiver", "mass_driver"),
+            "launch_pad", "transmitter", "receiver", "repair_hub", "mass_driver"),
         techs = MoonData.techs, deposits = MoonData.deposits, capstone = "mass_driver",
         startResources = mapOf(Res.REGOLITH to 40.0),
         look = WorldLook("terrain", "sky", "earth", 4.0, 2.4,
@@ -152,12 +159,12 @@ object Worlds {
             "only in the polar craters.",
         limits = listOf(Limit("Heat", "Everything the base uses turns into heat, and the Sun bakes every building by day. " +
             "Radiator Fins shed it (twice as fast at night). When the base can't shed it fast enough, every building slows " +
-            "down. Power you beam to another world makes no heat here.")),
+            "down and wears out four times as fast. Power you beam to another world makes no heat here.")),
         heat = HeatRules(sunPerTile = 0.5, baseShed = 5.0, darkBoost = 2.0, buffer = 500.0, minSpeed = 0.25),
         subjects = setOf(S),
         sunlight = 4.5, light = Light(960.0, 0.0, 30.0),
         buildings = listOf("lander", "drill", "solar", "smelter", "battery", "thermal_storage", "radiator", "fission",
-            "water_plant", "storage", "drone_bay", "fuel_refinery", "launch_pad", "transmitter", "lab", "helios"),
+            "water_plant", "storage", "drone_bay", "fuel_refinery", "launch_pad", "transmitter", "repair_hub", "lab", "helios"),
         techs = listOf(
             Tech("me_solar", "Furnace Light", "Build Solar Arrays: they're four and a half times as strong here.", c(S, 10), unlocksBuilding = "solar"),
             Tech("me_drill", "Drilling", "Build Regolith Drills.", c(S, 10), unlocksBuilding = "drill"),
@@ -182,6 +189,8 @@ object Worlds {
             Tech("me_survey7", "Survey: 7 × 7", "Grow the base to a 7 × 7 grid.", c(S, 90), listOf("me_survey5"), gridSize = 7),
             Tech("me_refine", "Fuel Refining", "Build Fuel Refineries.", c(S, 70), listOf("me_water"), unlocksBuilding = "fuel_refinery"),
             Tech("me_pad", "Launch Pads", "Build Launch Pads.", c(S, 90), listOf("me_refine"), unlocksBuilding = "launch_pad"),
+            Tech("me_hub", "Maintenance Drones", "Build a Maintenance Hub: repair drones for the heat-worn base. Costly to run.",
+                c(S, 180), listOf("me_drones", "me_survey7"), unlocksBuilding = "repair_hub"),
             Tech("me_lab", "Hot Lab", "Build Research Labs.", c(S, 90), listOf("me_survey7"), unlocksBuilding = "lab"),
             Tech("me_cells", "Heat-Proof Cells", "Solar Arrays make 50% more.", c(S, 120), listOf("me_survey7"),
                 buildingBonus = "solar" to 0.5),
@@ -203,6 +212,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0),
         foundCost = mapOf(Res.FUEL to 250.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("mass_driver"),
+        wear = 0.06, upkeep = 4.0,
         look = WorldLook("terrain_mercury", "sky", null, 0.0, 6.5,
             floatArrayOf(0.4f, 0.38f, 0.36f), floatArrayOf(0.3f, 0.27f, 0.24f), floatArrayOf(1.0f, 0.97f, 0.88f)),
     )
@@ -214,13 +224,13 @@ object Worlds {
         description = "Weak sunlight, and dust storms that black out solar for minutes at a time. Power here means burning " +
             "fuel in fuel cells, or beaming it in from another world. Plenty of ice under the ground.",
         limits = listOf(Limit("Power", "Solar Arrays make less than half what they do on the Moon, and dust storms black " +
-            "them out every so often. Burn water in Fuel Cell Plants, write Efficient Code, or beam power in from Mercury " +
-            "to a Power Receiver.")),
+            "them out every so often (and the dust wears buildings out four times as fast). Burn water in Fuel Cell " +
+            "Plants, write Efficient Code, or beam power in from Mercury while the transfer window is open.")),
         subjects = setOf(B),
         sunlight = 0.43, light = Light(600.0, 15.0, 35.0),
         stormEvery = 1500.0, stormLength = 360.0, stormSolar = 0.1,
         buildings = listOf("lander", "drill", "solar", "smelter", "battery", "ice_miner", "water_plant", "fuel_cell", "sabatier",
-            "storage", "drone_bay", "receiver", "launch_pad", "lab", "data_core"),
+            "storage", "drone_bay", "receiver", "launch_pad", "repair_hub", "lab", "data_core"),
         techs = listOf(
             Tech("ma_drill", "Rovers' Drills", "Build Regolith Drills.", c(B, 15), unlocksBuilding = "drill"),
             Tech("ma_ice", "Ground Ice", "Build Ice Miners.", c(B, 15), unlocksBuilding = "ice_miner"),
@@ -240,6 +250,8 @@ object Worlds {
             Tech("ma_drones", "Rover Drones", "Build Drone Bays.", c(B, 90), listOf("ma_depot"), unlocksBuilding = "drone_bay"),
             Tech("ma_pad", "Launch Pads", "Build Launch Pads.", c(B, 110), listOf("ma_sabatier"), unlocksBuilding = "launch_pad"),
             Tech("ma_survey7", "Survey: 7 × 7", "Grow the base to a 7 × 7 grid.", c(B, 120), listOf("ma_survey5"), gridSize = 7),
+            Tech("ma_hub", "Maintenance Drones", "Build a Maintenance Hub: repair drones that clear dust and fix storm damage. " +
+                "Costly to run.", c(B, 180), listOf("ma_drones", "ma_survey7"), unlocksBuilding = "repair_hub"),
             Tech("ma_lab", "Mars Lab", "Build Research Labs.", c(B, 120), listOf("ma_survey7"), unlocksBuilding = "lab"),
             Tech("ma_dust", "Dust Shields", "Solar Arrays keep 40% of their power in dust storms instead of 10%.", c(B, 140),
                 listOf("ma_film", "ma_survey7")),
@@ -260,6 +272,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0, Res.WATER to 60.0),
         foundCost = mapOf(Res.FUEL to 300.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("helios"),
+        wear = 0.08, upkeep = 5.0,
         look = WorldLook("terrain_mars", "sky_mars", null, 0.0, 1.6,
             floatArrayOf(0.62f, 0.45f, 0.34f), floatArrayOf(0.38f, 0.24f, 0.17f), floatArrayOf(1.0f, 0.88f, 0.74f)),
     )
@@ -285,7 +298,7 @@ object Worlds {
         subjects = setOf(P),
         sunlight = 0.15, light = Light(360.0, 10.0, 30.0),
         buildings = listOf("lander", "drill", "concentrator", "fission", "smelter", "battery", "ice_miner", "water_plant", "fuel_cell",
-            "fuel_refinery", "storage", "cryo_vault", "defence", "drone_bay", "observatory", "receiver", "launch_pad", "lab", "shipyard"),
+            "fuel_refinery", "storage", "cryo_vault", "defence", "drone_bay", "observatory", "receiver", "launch_pad", "repair_hub", "lab", "shipyard"),
         techs = listOf(
             Tech("ce_ice", "Ice Mining", "Build Ice Miners.", c(P, 15), unlocksBuilding = "ice_miner"),
             Tech("ce_drill", "Drilling", "Build Regolith Drills.", c(P, 15), unlocksBuilding = "drill"),
@@ -308,6 +321,8 @@ object Worlds {
             Tech("ce_receiver", "Rectennas", "Build Power Receivers.", c(P, 70), listOf("ce_survey5"), unlocksBuilding = "receiver"),
             Tech("ce_pad", "Low-Gravity Pads", "Build Launch Pads.", c(P, 100), listOf("ce_refine"), unlocksBuilding = "launch_pad"),
             Tech("ce_survey7", "Survey: 7 × 7", "Grow the base to a 7 × 7 grid.", c(P, 120), listOf("ce_survey5"), gridSize = 7),
+            Tech("ce_hub", "Maintenance Drones", "Build a Maintenance Hub: repair drones that patch meteor damage. Costly to run.",
+                c(P, 180), listOf("ce_drones", "ce_survey7"), unlocksBuilding = "repair_hub"),
             Tech("ce_lab", "Belt Lab", "Build Research Labs.", c(P, 120), listOf("ce_survey7"), unlocksBuilding = "lab"),
             Tech("ce_defence", "Point Defence", "Build Point Defence turrets, to shoot down meteors before they hit.", c(P, 35),
                 listOf("ce_drill"), unlocksBuilding = "defence"),
@@ -338,6 +353,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0, Res.ICE to 60.0),
         foundCost = mapOf(Res.FUEL to 350.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("data_core"),
+        wear = 0.05, upkeep = 4.0,
         look = WorldLook("terrain_ceres", "sky", null, 0.0, 0.8,
             floatArrayOf(0.34f, 0.36f, 0.44f), floatArrayOf(0.2f, 0.19f, 0.19f), floatArrayOf(0.95f, 0.95f, 1.0f)),
     )
@@ -350,7 +366,7 @@ object Worlds {
         subjects = Research.entries.toSet(),
         sunlight = 0.04, light = Light(1200.0, 5.0, 30.0),
         buildings = listOf("lander", "drill", "smelter", "battery", "ice_miner", "water_plant", "fuel_refinery", "fission", "fusion", "flux_tap",
-            "storage", "drone_bay", "observatory", "receiver", "launch_pad", "lab", "ring_station"),
+            "storage", "drone_bay", "observatory", "receiver", "launch_pad", "repair_hub", "lab", "ring_station"),
         techs = listOf(
             Tech("ju_ice", "Callisto Ice", "Build Ice Miners.", c(B, 50), unlocksBuilding = "ice_miner"),
             Tech("ju_drill", "Drilling", "Build Regolith Drills.", c(S, 50), unlocksBuilding = "drill"),
@@ -370,6 +386,8 @@ object Worlds {
             Tech("ju_pad", "Launch Pads", "Build Launch Pads.", c(P, 225), listOf("ju_refine"), unlocksBuilding = "launch_pad"),
             Tech("ju_receiver", "Rectennas", "Build Power Receivers.", c(B, 160), listOf("ju_water"), unlocksBuilding = "receiver"),
             Tech("ju_survey7", "Survey: 7 × 7", "Grow the base to a 7 × 7 grid.", c(P, 255), listOf("ju_survey5"), gridSize = 7),
+            Tech("ju_hub", "Maintenance Drones", "Build a Maintenance Hub: repair drones for radiation-worn machinery. Costly to run.",
+                c(B, 220), listOf("ju_drones", "ju_survey7"), unlocksBuilding = "repair_hub"),
             Tech("ju_lab", "Jovian Lab", "Build Research Labs.", c(P, 255), listOf("ju_survey7"), unlocksBuilding = "lab"),
             Tech("ju_flux", "Flux Tube", "Build the Flux Tube Tap.", c(S, 415), listOf("ju_fusion"), unlocksBuilding = "flux_tap"),
             Tech("ju_auto", "Swarm Automation", "Every building here works 30% faster.", c(B, 415), listOf("ju_drones"),
@@ -391,6 +409,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 150.0, Res.METAL to 200.0, Res.ICE to 100.0),
         foundCost = mapOf(Res.FUEL to 1000.0, Res.METAL to 800.0, Res.REGOLITH to 400.0),
         foundNeeds = listOf("shipyard"),
+        wear = 0.12, upkeep = 6.0,
         look = WorldLook("terrain_callisto", "sky", "jupiter", 18.0, 0.5,
             floatArrayOf(0.32f, 0.33f, 0.4f), floatArrayOf(0.18f, 0.17f, 0.16f), floatArrayOf(1.0f, 0.95f, 0.85f)),
     )
@@ -406,12 +425,70 @@ object Worlds {
         return 90.0 + 70.0 * gap
     }
 
-    /** Rocket fuel for a round trip between two worlds. */
+    /** How many steps apart two worlds are, in order from the Sun. */
+    fun gap(a: String, b: String): Int {
+        val order = listOf("mercury", "moon", "mars", "ceres", "jupiter")
+        return kotlin.math.abs(order.indexOf(a) - order.indexOf(b))
+    }
+
+    /** Rocket fuel for an empty round trip between two worlds (a full rocket burns more: see [cargoFuel]). */
     fun tripFuel(a: String, b: String): Double = 15.0 + 0.2 * travelSeconds(a, b)
+
+    /** Extra fuel to carry [amount] of cargo between two worlds: heavier and further costs more. */
+    fun cargoFuel(a: String, b: String, amount: Double): Double = 0.12 * amount * gap(a, b)
 
     /** How much a rocket carries at once. */
     const val CARGO_PER_TRIP = 120.0
 
-    /** How much of a power beam arrives (the rest is lost on the way); the Helios Array improves it. */
-    const val BEAM_EFFICIENCY = 0.6
+    /** Ice, water, fuel and helium-3 partly boil off on the way: this share per step of distance. */
+    const val TRANSIT_LOSS = 0.10
+
+    fun boilsInTransit(r: Res) = r == Res.ICE || r == Res.WATER || r == Res.FUEL || r == Res.HELIUM3
+
+    /** How much of a power beam arrives (the rest is lost on the way): less the further it goes. */
+    fun beamEfficiency(a: String, b: String): Double = listOf(1.0, 0.58, 0.42, 0.32, 0.25)[gap(a, b)]
+
+    // ---- orbits and transfer windows ----
+
+    /**
+     * Each world's orbit (sped up a lot): its period in seconds of game time and where it starts. The
+     * Moon goes round the Sun with the Earth, and Callisto with Jupiter.
+     */
+    private val ORBITS = mapOf(
+        "mercury" to (1800.0 to 0.0),
+        "moon" to (4800.0 to 1.1),
+        "mars" to (9000.0 to 2.3),
+        "ceres" to (21600.0 to 3.7),
+        "jupiter" to (57000.0 to 5.0),
+    )
+
+    /** Where a world is round the Sun at [time] (radians). */
+    fun orbitAngle(id: String, time: Double): Double {
+        val (period, start) = ORBITS.getValue(id)
+        return (2 * PI * time / period + start).mod(2 * PI)
+    }
+
+    /**
+     * Two worlds can beam power or launch rockets to each other only while the Sun isn't too nearly
+     * between them: within this angle of each other, round the Sun (open a little over half the time).
+     */
+    val WINDOW_HALF_ANGLE = Math.toRadians(105.0)
+
+    fun windowOpen(a: String, b: String, time: Double): Boolean {
+        if (a == b) return true
+        var d = (orbitAngle(a, time) - orbitAngle(b, time)).mod(2 * PI)
+        if (d > PI) d -= 2 * PI
+        return kotlin.math.abs(d) <= WINDOW_HALF_ANGLE
+    }
+
+    /** Seconds until the window between two worlds opens (if shut) or shuts (if open). */
+    fun windowChange(a: String, b: String, time: Double): Double {
+        val open = windowOpen(a, b, time)
+        var t = 0.0
+        while (t < 200_000) {
+            t += 20
+            if (windowOpen(a, b, time + t) != open) return t
+        }
+        return t
+    }
 }

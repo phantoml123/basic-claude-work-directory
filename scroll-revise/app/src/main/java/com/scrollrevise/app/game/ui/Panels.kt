@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.scrollrevise.app.game.BuildingType
 import com.scrollrevise.app.game.Drone
+import com.scrollrevise.app.game.GameEngine
 import com.scrollrevise.app.game.GameSession
 import com.scrollrevise.app.game.MoonData
 import com.scrollrevise.app.game.Placed
@@ -112,10 +113,11 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
                 Spacer(Modifier.height(4.dp))
                 Text(text, color = colour, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
-            if (p.damaged > 0) {
+            ConditionLine(w, p)
+            if (w.needsRepair(p)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Repair it now", color = Palette.TextMuted, fontSize = 12.sp)
+                        Text("Repair it by hand", color = Palette.TextMuted, fontSize = 12.sp)
                         CostRow(session, w.repairCost(p))
                     }
                     Button(onClick = { session.act(w.repairNow(p)) }, enabled = w.canAfford(w.repairCost(p)),
@@ -177,6 +179,35 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
             dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text("Cancel") } },
         )
     }
+}
+
+/** How worn a building is, and why it's wearing. */
+@Composable
+private fun ConditionLine(w: WorldEngine, p: Placed) {
+    val c = p.condition
+    val colour = when {
+        c >= 0.67 -> Palette.Accent
+        c >= 0.34 -> Palette.Partial
+        else -> Palette.Wrong
+    }
+    Spacer(Modifier.height(6.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Condition ${(c * 100).roundToInt()}%", color = colour, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.width(8.dp))
+        Meter(c, colour, 80.dp)
+    }
+    val why = buildList {
+        if (w.def.inStorm(w.state.age)) add("the dust storm is wearing it four times as fast")
+        if (w.def.heat != null && w.rates.speed < 0.999) add("overheating wears it four times as fast")
+        if (w.rates.upkeepPaid < 0.999) add("there isn't enough metal for upkeep")
+    }
+    val repairing = w.repairCapacity() > 0
+    Text(
+        (if (why.isNotEmpty()) "Wearing faster: " + why.joinToString("; ") + ". " else "") +
+            (if (repairing) "The Maintenance Hub repairs it." else if (c < 0.34 && MoonData.building(p.type).isProject.not() && p.type != "lander")
+                "If it wears right down it collapses." else ""),
+        color = Palette.TextMuted, fontSize = 12.sp, lineHeight = 17.sp,
+    )
 }
 
 // ---- drones ----
@@ -285,11 +316,20 @@ private fun TransmitterSection(session: GameSession, tx: Placed) {
     if (beam != null) {
         val to = engine.world(beam.toWorld)
         val sent = w.demand(tx)
-        Text(
-            "Beaming ${fmt(sent)} power to ${to.def.name}: ${(engine.beamEfficiency(w.def.id) * 100).roundToInt()}% arrives " +
-                "(${fmt(sent * engine.beamEfficiency(w.def.id))}).",
-            color = Palette.Text, fontSize = 13.sp,
-        )
+        val eff = engine.beamEfficiency(w.def.id, beam.toWorld)
+        if (engine.windowOpen(w.def.id, beam.toWorld)) {
+            Text(
+                "Beaming ${fmt(sent)} power to ${to.def.name}: ${(eff * 100).roundToInt()}% arrives (${fmt(sent * eff)}). " +
+                    "The window closes in ${GameEngine.clockText(engine.windowChange(w.def.id, beam.toWorld))}.",
+                color = Palette.Text, fontSize = 13.sp,
+            )
+        } else {
+            Text(
+                "Linked to ${to.def.name}, but the Sun's in the way: the transfer window opens in " +
+                    "${GameEngine.clockText(engine.windowChange(w.def.id, beam.toWorld))}. ${to.def.name} is on its own until then.",
+                color = Palette.Partial, fontSize = 13.sp,
+            )
+        }
         TextButton(onClick = { engine.removeBeam(beam); session.changed() }) { Text("Stop beaming", color = Palette.Wrong) }
     } else {
         val receivers = engine.worlds.filter { it !== w }.flatMap { o ->

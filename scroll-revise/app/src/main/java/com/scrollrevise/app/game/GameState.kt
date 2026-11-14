@@ -13,6 +13,8 @@ data class Placed(
     var priority: Boolean = false,
     /** Seconds until a building knocked out by a meteor is working again (0 = fine). */
     var damaged: Double = 0.0,
+    /** How sound it is, 0..1: it wears down and repairs itself with power and upkeep; at 0 it collapses. */
+    var condition: Double = 1.0,
 ) {
     val w get() = if (rotated) MoonData.building(type).h else MoonData.building(type).w
     val h get() = if (rotated) MoonData.building(type).w else MoonData.building(type).h
@@ -65,6 +67,8 @@ class WorldState(val id: String) {
     var rng = 0x2545F4914F6CDD1DL
     var hits = 0
     var stopped = 0
+    /** Buildings that wore down to nothing and collapsed. */
+    var lost = 0
 
     val def get() = Worlds.get(id)
 
@@ -75,7 +79,7 @@ class WorldState(val id: String) {
             .put("buildings", JSONArray().apply {
                 buildings.forEach {
                     put(JSONObject().put("id", it.id).put("type", it.type).put("x", it.x).put("y", it.y).put("level", it.level)
-                        .put("rot", it.rotated).put("pri", it.priority).put("dmg", it.damaged))
+                        .put("rot", it.rotated).put("pri", it.priority).put("dmg", it.damaged).put("cond", it.condition))
                 }
             })
             .put("drones", JSONArray().apply {
@@ -93,6 +97,7 @@ class WorldState(val id: String) {
             .put("rng", rng)
             .put("hits", hits)
             .put("stopped", stopped)
+            .put("lost", lost)
     }
 
     companion object {
@@ -104,7 +109,7 @@ class WorldState(val id: String) {
                 val type = p.getString("type")
                 if (MoonData.buildings.none { it.id == type }) continue
                 buildings += Placed(p.getInt("id"), type, p.getInt("x"), p.getInt("y"), p.getInt("level"), p.optBoolean("rot"),
-                    p.optBoolean("pri"), p.optDouble("dmg", 0.0))
+                    p.optBoolean("pri"), p.optDouble("dmg", 0.0), p.optDouble("cond", 1.0))
             }
             val d = o.optJSONArray("drones") ?: JSONArray()
             for (i in 0 until d.length()) {
@@ -124,6 +129,7 @@ class WorldState(val id: String) {
             rng = o.optLong("rng", rng)
             hits = o.optInt("hits", 0)
             stopped = o.optInt("stopped", 0)
+            lost = o.optInt("lost", 0)
             drones.removeAll { dr -> buildings.none { it.id == dr.bayId } }
         }
 
@@ -164,6 +170,8 @@ class GameState {
     var launchTimer = 0.0
     /** Every launch ever (the 3D view watches this to show each one). */
     var launchesTotal = 0
+    /** Seconds the Solar System has been running: the planets' orbits, and so the transfer windows, follow it. */
+    var time = 0.0
 
     val swarmComplete get() = dysonDone >= MoonData.dysonStages.size
     val moon get() = worlds.getValue("moon")
@@ -232,6 +240,7 @@ class GameState {
                 dysonLaunches = o.optInt("dysonLaunches", 0)
                 launchTimer = o.optDouble("launchTimer", 0.0)
                 launchesTotal = o.optInt("launchesTotal", 0)
+                time = o.optDouble("time", 0.0)
                 o.optJSONObject("upgrades")?.let { m -> m.keys().forEach { k -> if (SystemUpgrade.all.any { it.id == k }) upgrades[k] = m.getInt(k) } }
                 val f = o.optJSONArray("facts") ?: JSONArray()
                 for (i in 0 until f.length()) rewardedFacts += f.getString(i)
@@ -274,6 +283,7 @@ class GameState {
             .put("dysonLaunches", dysonLaunches)
             .put("launchTimer", launchTimer)
             .put("launchesTotal", launchesTotal)
+            .put("time", time)
             .put("facts", JSONArray(rewardedFacts.toList()))
             .put("upgrades", JSONObject().apply { upgrades.forEach { (k, v) -> put(k, v) } })
             .toString()

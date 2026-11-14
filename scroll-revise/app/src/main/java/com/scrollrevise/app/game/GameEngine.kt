@@ -34,6 +34,9 @@ data class Rates(
     val speed: Double = 1.0,
     /** Ceres: how much of each resource is boiling off per second. */
     val boilOff: Map<Res, Double> = emptyMap(),
+    /** Metal the base needs per hour for upkeep, and the share of it that's being paid. */
+    val upkeep: Double = 0.0,
+    val upkeepPaid: Double = 1.0,
 )
 
 /** Where a drone is: tile coordinates, height above the ground, and whether it's carrying a load. */
@@ -314,7 +317,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             p.type == "solar" && def.inStorm(state.age) && techOwned("ma_dust") -> sunNow / def.stormSolar * 0.4
             else -> sunNow
         }
-        return t.power * BuildingType.levelFactor(p.level) * (1 + typeBonus(p.type)) * sun
+        return t.power * BuildingType.levelFactor(p.level) * (1 + typeBonus(p.type)) * sun * efficiency(p)
     }
 
     /** Priority buildings first, then each type's usual order, then oldest first. */
@@ -399,15 +402,25 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     /** The chance a rock is stopped: 1 − (chance every working turret misses). */
     fun defenceChance(): Double = 1 - state.buildings.filter { isWorking(it) }.fold(1.0) { miss, p -> miss * (1 - turretChance(p)) }
 
-    /** What it costs to repair a knocked-out building straight away. */
-    fun repairCost(p: Placed) = Cost(null, 0.0, mapOf(Res.METAL to 15.0 * p.level))
+    /**
+     * What it costs to repair a building by hand: its wear (twice what a Maintenance Hub pays for the
+     * same repair) plus, if a meteor knocked it out, getting it going again.
+     */
+    fun repairCost(p: Placed): Cost {
+        val wear = (1 - p.condition).coerceAtLeast(0.0) * GameEngine.REPAIR_METAL * p.level * GameEngine.HAND_REPAIR
+        val restart = if (p.damaged > 0) 15.0 * p.level else 0.0
+        return Cost(null, 0.0, mapOf(Res.METAL to Math.round(wear + restart).toDouble()))
+    }
+
+    fun needsRepair(p: Placed) = p.damaged > 0 || p.condition < 0.995
 
     fun repairNow(p: Placed): String? {
-        if (p.damaged <= 0) return "It's working fine."
+        if (!needsRepair(p)) return "It's in good condition."
         val cost = repairCost(p)
         if (!canAfford(cost)) return "Not enough metal yet."
         pay(cost)
         p.damaged = 0.0
+        p.condition = 1.0
         return null
     }
 
@@ -440,9 +453,76 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
                 var pick = random() * targets.sumOf { it.w * it.h }
                 val hit = targets.firstOrNull { pick -= it.w * it.h; pick < 0 } ?: targets.last()
                 hit.damaged = im.repairSeconds
+                hit.condition = max(0.0, hit.condition - GameEngine.METEOR_WEAR)
                 state.hits++
             }
         }
+    }
+
+    // ---- condition: wear, upkeep and repairs ----
+
+    /** A worn building works less well: full strength down to half condition, then less and less. */
+    fun efficiency(p: Placed) = min(1.0, 0.4 + 1.2 * p.condition)
+
+    /** The lander and the great projects never collapse; they just stop until they're repaired. */
+    fun canCollapse(p: Placed) = p.type != "lander" && !MoonData.building(p.type).isProject
+
+    /** Wear from the world itself, per hour: dust storms on Mars and overheating on Mercury make it four times worse. */
+    fun environmentWear(): Double {
+        var w = def.wear
+        if (def.inStorm(state.age)) w *= 4
+        if (def.heat != null && rates.speed < 0.999) w *= 4
+        return w
+    }
+
+    /** Metal per hour for every building's upkeep (more for higher levels; a Maintenance Hub takes four times as much). */
+    fun upkeepPerHour(): Double = state.buildings.filter { it.type != "lander" }.sumOf {
+        def.upkeep * (1 + 0.5 * (it.level - 1)) * (if (MoonData.building(it.type).repairRate > 0) 4 else 1)
+    }
+
+    /** Buildings worn below a third (working badly, and at risk of collapsing). */
+    fun failing() = state.buildings.filter { it.condition < 0.34 }
+
+    /** Condition per hour the working Maintenance Hubs restore. */
+    fun repairCapacity(): Double = state.buildings.filter { isWorking(it) }.sumOf {
+        MoonData.building(it.type).repairRate * BuildingType.levelFactor(it.level)
+    }
+
+    private fun upkeepAndWear(h: Double, flow: MutableMap<Res, Double>, dt: Double): Double {
+        // Upkeep: spare parts, paid in metal from the stockpile. Unpaid upkeep wears buildings out too.
+        val need = upkeepPerHour() * h
+        val metal = state.resources.getValue(Res.METAL)
+        val paid = if (need <= 1e-12) 1.0 else min(1.0, metal / need)
+        state.resources[Res.METAL] = metal - need * paid
+        flow[Res.METAL] = flow.getValue(Res.METAL) - need * paid / dt
+        val fragile = if (def.id == "moon") 0.25 else 1.0
+        val wear = environmentWear() + GameEngine.UPKEEP_WEAR * fragile * (1 - paid)
+        for (p in state.buildings) p.condition = max(0.0, p.condition - wear * h)
+
+        // Maintenance Hubs fix the most worn buildings first, paying metal for each repair.
+        var capacity = repairCapacity() * h
+        if (capacity > 0) {
+            for (p in state.buildings.filter { it.condition < 0.999 }.sortedBy { it.condition }) {
+                if (capacity <= 0) break
+                val perPoint = GameEngine.REPAIR_METAL * p.level
+                val affordable = state.resources.getValue(Res.METAL) / perPoint
+                val amount = minOf(1 - p.condition, capacity, affordable)
+                if (amount <= 0) break
+                p.condition += amount
+                capacity -= amount
+                state.resources[Res.METAL] = state.resources.getValue(Res.METAL) - amount * perPoint
+                flow[Res.METAL] = flow.getValue(Res.METAL) - amount * perPoint / dt
+            }
+        }
+
+        // Anything worn right down collapses and is lost.
+        for (p in state.buildings.filter { it.condition <= 0 && canCollapse(it) }) {
+            state.buildings.remove(p)
+            state.drones.removeAll { it.bayId == p.id }
+            game.beams.removeAll { (it.fromWorld == def.id && it.transmitterId == p.id) || (it.toWorld == def.id && it.receiverId == p.id) }
+            state.lost++
+        }
+        return paid
     }
 
     // ---- storage and bonuses ----
@@ -539,7 +619,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         for (p in state.buildings.sortedBy { MoonData.building(it.type).consumes.size }) {
             val t = MoonData.building(p.type)
             if (t.produces.isEmpty() || !running(p)) continue
-            var rate = BuildingType.levelFactor(p.level) * boost * working * (1 + typeBonus(p.type))
+            var rate = BuildingType.levelFactor(p.level) * boost * working * (1 + typeBonus(p.type)) * efficiency(p)
             for ((r, n) in t.consumes) {
                 val need2 = n * rate * dt
                 if (need2 > 0) rate *= min(1.0, state.resources.getValue(r) / need2)
@@ -599,6 +679,10 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         // Ceres: meteor showers.
         def.impacts?.let { im -> if (im.inShower(state.age)) meteors(im, dt * speed, flow, dt) }
 
+        // Wear, upkeep, repairs, and buildings collapsing.
+        val upkeepNeed = upkeepPerHour()
+        val paid = upkeepAndWear(dt * speed / 3600, flow, dt)
+
         // Ceres: ice, water and fuel outside the vaults boil away, halving every half-life.
         val boiled = HashMap<Res, Double>()
         halfLife()?.let { half ->
@@ -615,7 +699,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         }
 
         rates = Rates(flow, supply.free + burned, wanted, if (wanted > 0) used / wanted else 1.0, consumers.size - on.size,
-            heatIn, heatOut, working, boiled)
+            heatIn, heatOut, working, boiled, upkeepNeed, paid)
     }
 
     /** Average resources per second the drones bring in (for the screen). */
@@ -713,8 +797,11 @@ class GameEngine(val game: GameState) {
     /** What a rocket carries on each trip. */
     fun cargoPerTrip() = Worlds.CARGO_PER_TRIP * (1 + systemSum { it.cargo })
 
-    /** Rocket fuel for a round trip between two worlds. */
-    fun tripFuel(a: String, b: String) = Worlds.tripFuel(a, b) * (1 - systemSum { it.fuelSaving }).coerceAtLeast(0.3)
+    /** How much of the usual fuel rockets burn (Ion Drives cut it). */
+    fun fuelFactor() = (1 - systemSum { it.fuelSaving }).coerceAtLeast(0.3)
+
+    /** Rocket fuel for an empty round trip between two worlds (a load burns more). */
+    fun tripFuel(a: String, b: String) = Worlds.tripFuel(a, b) * fuelFactor()
 
     // ---- founding new worlds ----
 
@@ -728,6 +815,16 @@ class GameEngine(val game: GameState) {
     /** Is [dest] open to settle yet (its previous world's project finished)? */
     fun isOpen(dest: WorldDef) = dest.foundNeeds.all(::capstoneDone)
 
+    // ---- orbits and transfer windows ----
+
+    /** Can these two worlds beam power or send rockets to each other right now? */
+    fun windowOpen(a: String, b: String) = Worlds.windowOpen(a, b, game.time)
+
+    /** Seconds until the window between two worlds opens (if shut) or shuts (if open). */
+    fun windowChange(a: String, b: String) = Worlds.windowChange(a, b, game.time)
+
+    private fun windowText(a: String, b: String) = "The transfer window to ${Worlds.get(b).name} opens in " + clockText(windowChange(a, b)) + "."
+
     /** Why a colony rocket can't go from [from] to [dest] now, or null if it can. */
     fun foundProblem(dest: WorldDef, from: WorldEngine): String? = when {
         founded(dest.id) -> "You already have a base there."
@@ -735,6 +832,7 @@ class GameEngine(val game: GameState) {
         !isOpen(dest) -> "Finish the " + dest.foundNeeds.joinToString { MoonData.building(it).name } + " first."
         from.shipCapacity() == 0 -> "${from.def.name} needs a Launch Pad."
         from.freeShips() <= 0 -> "Every rocket on ${from.def.name} is busy."
+        !windowOpen(from.def.id, dest.id) -> windowText(from.def.id, dest.id)
         !from.canAfford(Cost(null, 0.0, dest.foundCost)) -> "${from.def.name} needs " +
             dest.foundCost.entries.joinToString { "${it.value.toInt()} ${it.key.label}" } + " for the rocket."
         else -> null
@@ -764,15 +862,32 @@ class GameEngine(val game: GameState) {
         game.routes.remove(r)
     }
 
+    /** What a rocket would load now, and the fuel the round trip with it takes. */
+    private fun loadFor(r: Route): Pair<Double, Double> {
+        val from = game.worlds.getValue(r.from)
+        val trip = tripFuel(r.from, r.to)
+        var amount = min(cargoPerTrip(), from.resources.getValue(r.resource))
+        if (r.resource == Res.FUEL) {
+            // Shipping fuel: what's carried and what's burned come out of the same tanks.
+            val perUnit = Worlds.cargoFuel(r.from, r.to, 1.0) * fuelFactor()
+            amount = min(amount, ((from.resources.getValue(Res.FUEL) - trip) / (1 + perUnit)).coerceAtLeast(0.0))
+        }
+        return amount to trip + Worlds.cargoFuel(r.from, r.to, amount) * fuelFactor()
+    }
+
+    /** How much of a cargo arrives: ice, water, fuel and helium-3 partly boil off on long trips. */
+    fun delivered(r: Route, amount: Double) =
+        if (Worlds.boilsInTransit(r.resource)) amount * (1 - Worlds.TRANSIT_LOSS * Worlds.gap(r.from, r.to)).coerceAtLeast(0.3) else amount
+
     /** Why a route's rocket is sitting on the pad, or null if it's flying. */
     fun routeProblem(r: Route): String? {
         if (r.t > 0) return null
         val from = world(r.from)
-        val fuel = tripFuel(r.from, r.to)
+        val (amount, fuel) = loadFor(r)
         return when {
-            from.state.resources.getValue(Res.FUEL) < fuel + (if (r.resource == Res.FUEL) 1.0 else 0.0) ->
-                "Waiting for ${fuel.toInt()} rocket fuel on ${from.def.name}."
+            !windowOpen(r.from, r.to) -> "Waiting for the transfer window: it opens in ${clockText(windowChange(r.from, r.to))}."
             from.state.resources.getValue(r.resource) < 1 -> "Nothing to send yet."
+            amount < 1 || from.state.resources.getValue(Res.FUEL) < fuel -> "Waiting for ${fuel.toInt()} rocket fuel on ${from.def.name}."
             else -> null
         }
     }
@@ -782,16 +897,13 @@ class GameEngine(val game: GameState) {
             val from = game.worlds[r.from] ?: continue
             val to = game.worlds[r.to] ?: continue
             val travel = Worlds.travelSeconds(r.from, r.to)
-            val fuel = tripFuel(r.from, r.to)
             if (r.t <= 0) {
-                // Load and launch when there's fuel for the round trip and something to carry.
-                if (from.resources.getValue(Res.FUEL) < fuel) continue
+                // Launch only while the transfer window is open, with fuel for the round trip (more with a
+                // heavier load) and something to carry.
+                if (!windowOpen(r.from, r.to)) continue
+                val (amount, fuel) = loadFor(r)
+                if (amount < 1 || from.resources.getValue(Res.FUEL) < fuel) continue
                 from.resources[Res.FUEL] = from.resources.getValue(Res.FUEL) - fuel
-                val amount = min(cargoPerTrip(), from.resources.getValue(r.resource))
-                if (amount < 1) {
-                    from.resources[Res.FUEL] = from.resources.getValue(Res.FUEL) + fuel
-                    continue
-                }
                 from.resources[r.resource] = from.resources.getValue(r.resource) - amount
                 r.carrying = amount
                 r.t = 1e-6
@@ -799,7 +911,7 @@ class GameEngine(val game: GameState) {
             val before = r.t
             r.t += dt
             if (before < travel && r.t >= travel) {
-                world(to.id).add(r.resource, r.carrying)
+                world(to.id).add(r.resource, delivered(r, r.carrying))
                 r.carrying = 0.0
             }
             if (r.t >= 2 * travel) r.t = 0.0
@@ -820,19 +932,20 @@ class GameEngine(val game: GameState) {
         game.beams.remove(b)
     }
 
-    /** How much of a beam arrives; the Helios Array cuts Mercury's losses. */
-    fun beamEfficiency(fromWorld: String) =
-        min(0.95, Worlds.BEAM_EFFICIENCY + if (fromWorld == "mercury") 0.1 * heliosStages() else 0.0)
+    /** How much of a beam arrives: less the further it goes; the Helios Array cuts Mercury's losses a little. */
+    fun beamEfficiency(fromWorld: String, toWorld: String) =
+        min(0.9, Worlds.beamEfficiency(fromWorld, toWorld) + if (fromWorld == "mercury") 0.06 * heliosStages() else 0.0)
 
     fun heliosStages(): Int = game.worlds["mercury"]?.buildings?.firstOrNull { it.type == "helios" }?.level ?: 0
 
     /** How much a transmitter sends (its demand): limited by itself and by what its receiver can catch. */
     internal fun beamLoad(world: String, tx: Placed): Double {
         val b = game.beams.firstOrNull { it.fromWorld == world && it.transmitterId == tx.id } ?: return 0.0
+        if (!windowOpen(world, b.toWorld)) return 0.0
         val rx = game.worlds[b.toWorld]?.buildings?.firstOrNull { it.id == b.receiverId } ?: return 0.0
         val send = world(world).beamCapacity(tx)
         val catch = world(b.toWorld).beamCapacity(rx)
-        return min(send, catch / beamEfficiency(world))
+        return min(send, catch / beamEfficiency(world, b.toWorld))
     }
 
     private fun updateBeams() {
@@ -840,8 +953,8 @@ class GameEngine(val game: GameState) {
         for (b in game.beams) {
             val from = game.worlds[b.fromWorld] ?: continue
             val tx = from.buildings.firstOrNull { it.id == b.transmitterId } ?: continue
-            if (!world(b.fromWorld).isWorking(tx)) continue
-            incoming[b.receiverId] = (incoming[b.receiverId] ?: 0.0) + beamLoad(b.fromWorld, tx) * beamEfficiency(b.fromWorld)
+            if (!world(b.fromWorld).isWorking(tx) || !windowOpen(b.fromWorld, b.toWorld)) continue
+            incoming[b.receiverId] = (incoming[b.receiverId] ?: 0.0) + beamLoad(b.fromWorld, tx) * beamEfficiency(b.fromWorld, b.toWorld)
         }
         beamIn = incoming
     }
@@ -911,6 +1024,7 @@ class GameEngine(val game: GameState) {
     // ---- running everything ----
 
     fun tick(dt: Double, now: Long, speed: Double = 1.0) {
+        game.time += dt
         for (w in worlds) w.tick(dt, now, speed)
         updateBeams()
         tickRoutes(dt * speed)
@@ -951,5 +1065,21 @@ class GameEngine(val game: GameState) {
         const val CRATE_EVERY = 10
         const val OFFLINE_SPEED = 0.5
         const val OFFLINE_MAX_SECONDS = 2 * 3600.0
+
+        /** Metal to repair one whole building's worth of wear, per level (a Maintenance Hub's price). */
+        const val REPAIR_METAL = 30.0
+        /** Repairing by hand costs this many times as much as a Maintenance Hub does. */
+        const val HAND_REPAIR = 2.0
+        /** Extra wear per hour when the upkeep isn't paid at all. */
+        const val UPKEEP_WEAR = 0.15
+        /** Wear from a meteor that gets through. */
+        const val METEOR_WEAR = 0.35
+
+        fun clockText(seconds: Double): String {
+            val s = seconds.coerceAtLeast(0.0).toInt()
+            val h = s / 3600
+            val m = (s % 3600) / 60
+            return if (h > 0) "${h} h ${m} min" else "${m} min"
+        }
     }
 }

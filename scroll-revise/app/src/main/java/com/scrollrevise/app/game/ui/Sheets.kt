@@ -210,6 +210,8 @@ internal fun WorldsSheet(session: GameSession, onClose: () -> Unit) {
                 )
             }
             items(Worlds.all, key = { it.id }) { def -> WorldCard(session, def, onClose) }
+            item { Heading("Transfer windows") }
+            item { OrbitsSection(session) }
             item { Heading("Cargo routes") }
             item { RoutesSection(session) }
             if (game.beams.isNotEmpty()) {
@@ -220,7 +222,9 @@ internal fun WorldsSheet(session: GameSession, onClose: () -> Unit) {
                     Row(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(12.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             "${Worlds.get(b.fromWorld).name} → ${Worlds.get(b.toWorld).name}: ${fmt(sent)} sent, " +
-                                "${fmt(sent * engine.beamEfficiency(b.fromWorld))} arrives",
+                                "${fmt(sent * engine.beamEfficiency(b.fromWorld, b.toWorld))} arrives" +
+                                (if (engine.windowOpen(b.fromWorld, b.toWorld)) "" else " (window shut: opens in " +
+                                    "${com.scrollrevise.app.game.GameEngine.clockText(engine.windowChange(b.fromWorld, b.toWorld))})"),
                             color = Palette.Text, fontSize = 13.sp, modifier = Modifier.weight(1f),
                         )
                         Text("Stop", color = Palette.Wrong, fontSize = 13.sp, modifier = Modifier.clickable { engine.removeBeam(b); session.changed() }.padding(6.dp))
@@ -230,6 +234,52 @@ internal fun WorldsSheet(session: GameSession, onClose: () -> Unit) {
             item { Heading("Dyson swarm") }
             item { DysonSection(session) }
             item { Spacer(Modifier.height(20.dp)) }
+        }
+    }
+}
+
+/**
+ * The worlds on their orbits round the Sun, and when each pair can beam power or send rockets: only
+ * while the Sun isn't between them.
+ */
+@Composable
+private fun OrbitsSection(session: GameSession) {
+    val engine = session.engine
+    val game = session.game
+    val ids = listOf("mercury", "moon", "mars", "ceres", "jupiter")
+    Column(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(190.dp)) {
+            val c = center
+            val maxR = kotlin.math.min(size.width, size.height) / 2 - 10.dp.toPx()
+            drawCircle(Color(0xFFFFD27A), 9.dp.toPx(), c)
+            drawCircle(Color(0x33FFD27A), 15.dp.toPx(), c)
+            ids.forEachIndexed { i, id ->
+                val r = maxR * (0.24f + 0.76f * i / 4f)
+                drawCircle(Color(0x26FFFFFF), r, c, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+                val a = Worlds.orbitAngle(id, game.time)
+                val pos = androidx.compose.ui.geometry.Offset(c.x + (kotlin.math.cos(a) * r).toFloat(), c.y + (kotlin.math.sin(a) * r).toFloat())
+                val mine = id in game.worlds
+                drawCircle(worldColor(id).copy(alpha = if (mine) 1f else 0.35f), (if (mine) 6 else 4).dp.toPx(), pos)
+            }
+        }
+        Text("Beams and rockets only get through while the Sun isn't in the way. Plan around the gaps: a world " +
+            "still needs to stand on its own when its window shuts.", color = Palette.TextMuted, fontSize = 12.sp, lineHeight = 17.sp)
+        val mine = ids.filter { it in game.worlds }
+        for (i in mine.indices) for (j in i + 1 until mine.size) {
+            val a = mine[i]
+            val b = mine[j]
+            val open = engine.windowOpen(a, b)
+            val change = com.scrollrevise.app.game.GameEngine.clockText(engine.windowChange(a, b))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                WorldGlobe(a, 12.dp)
+                Text(" ↔ ", color = Palette.TextMuted, fontSize = 12.sp)
+                WorldGlobe(b, 12.dp)
+                Spacer(Modifier.width(6.dp))
+                Text("${Worlds.get(a).name.substringBefore(",")} and ${Worlds.get(b).name.substringBefore(",")}: ",
+                    color = Palette.Text, fontSize = 13.sp)
+                Text(if (open) "open, shuts in $change" else "shut, opens in $change",
+                    color = if (open) Palette.Accent else Palette.Partial, fontSize = 13.sp)
+            }
         }
     }
 }
@@ -356,8 +406,10 @@ private fun RoutesSection(session: GameSession) {
             if (from != to) {
                 Text(
                     "${engine.cargoPerTrip().toInt()} ${res.label} a trip · round trip ${clock(2 * Worlds.travelSeconds(from, to))} · " +
-                        "${engine.tripFuel(from, to).roundToInt()} rocket fuel from ${Worlds.get(from).name} each time · " +
-                        "rockets free there: ${engine.world(from).freeShips().coerceAtLeast(0)}",
+                        "${(engine.tripFuel(from, to) + Worlds.cargoFuel(from, to, engine.cargoPerTrip()) * engine.fuelFactor()).roundToInt()} " +
+                        "rocket fuel from ${Worlds.get(from).name} for a full load" +
+                        (if (Worlds.boilsInTransit(res)) " · ${(Worlds.TRANSIT_LOSS * Worlds.gap(from, to) * 100).roundToInt()}% boils off on the way" else "") +
+                        " · only while the transfer window is open · rockets free there: ${engine.world(from).freeShips().coerceAtLeast(0)}",
                     color = Palette.TextMuted, fontSize = 12.sp, lineHeight = 17.sp,
                 )
             }

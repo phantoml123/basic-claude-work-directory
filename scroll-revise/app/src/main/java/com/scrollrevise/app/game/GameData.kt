@@ -104,6 +104,8 @@ data class BuildingType(
     val vault: Double = 0.0,
     /** Point Defence: its chance of shooting down each meteor at level 1 (+10 points a level). */
     val defence: Double = 0.0,
+    /** Maintenance Hub: condition it restores across the base per hour at level 1 (1.0 = one whole building). */
+    val repairRate: Double = 0.0,
 ) {
     val isGenerator get() = power > 0
     val isConsumer get() = power < 0
@@ -373,6 +375,13 @@ object MoonData {
             c(Research.PROOFS, 40, Res.METAL to 40, Res.REGOLITH to 30), power = -2.0, defence = 0.5, powerOrder = 2,
         ),
         BuildingType(
+            "repair_hub", "Maintenance Hub", "A hangar of repair drones that keeps the base in good condition by itself, " +
+                "fixing the most worn buildings first. Expensive to run: lots of power, and metal for every repair. " +
+                "Takes up 2 × 1 tiles.",
+            c(Research.BITS, 170, Res.METAL to 300, Res.REGOLITH to 200), power = -10.0, repairRate = 0.8, w = 2, h = 1,
+            powerOrder = 3,
+        ),
+        BuildingType(
             "cryo_vault", "Cryo Vault", "A shaded, sealed cold store dug into the crust. Ice, water and fuel inside it don't " +
                 "boil away, and it adds a little storage.",
             c(Research.PROOFS, 30, Res.REGOLITH to 50, Res.METAL to 20), vault = 150.0, storage = 60.0,
@@ -464,6 +473,8 @@ object MoonData {
         Tech("cargo", "Bigger Pods", "Drones carry 50% more.", c(Research.BITS, 140), listOf("drones"), droneCargoBonus = 0.5),
         Tech("filters", "Better Filters", "Water Plants make 40% more water.", c(Research.BITS, 130), listOf("auto1"),
             buildingBonus = "water_plant" to 0.4),
+        Tech("maintenance", "Maintenance Drones", "Build a Maintenance Hub: repair drones that keep worn buildings going by " +
+            "themselves. Costly to run.", c(Research.BITS, 180), listOf("drones", "survey7"), unlocksBuilding = "repair_hub"),
         Tech("swarm", "Drone Swarms", "Every Drone Bay holds one more drone.", c(Research.BITS, 220), listOf("cargo"),
             extraDroneSlots = 1),
         Tech("auto2", "Automation II", "Every building works another 25% faster.", c(Research.BITS, 260), listOf("filters", "swarm"),

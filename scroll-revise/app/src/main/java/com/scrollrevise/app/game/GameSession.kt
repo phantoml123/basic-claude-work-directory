@@ -74,6 +74,7 @@ class GameSession(context: Context, private val graph: AppGraph) {
         val worlds = game.worlds.keys.toSet()
         val hits = game.worlds.mapValues { it.value.hits }
         val stopped = game.worlds.mapValues { it.value.stopped }
+        val lost = game.worlds.mapValues { it.value.lost }
         val dyson = game.dysonDone
         val capstones = game.worlds.filterValues { it.capstoneDone }.keys
 
@@ -86,6 +87,9 @@ class GameSession(context: Context, private val graph: AppGraph) {
                 if (newHits > 0) out += "Meteor! " + (if (newHits > 1) "$newHits buildings" else "A building") +
                     " on ${Worlds.get(id).name} knocked out."
                 if (newStops > 0) out += "Point Defence shot down ${if (newStops > 1) "$newStops rocks" else "a rock"}."
+                val newLost = w.lost - (lost[id] ?: w.lost)
+                if (newLost > 0) out += (if (newLost > 1) "$newLost buildings" else "A building") +
+                    " on ${Worlds.get(id).name} wore right down and collapsed."
                 if (w.capstoneDone && id !in capstones) out += "${MoonData.building(w.def.capstone).name} finished!"
             }
             if (game.dysonDone > dyson) out += "A Dyson swarm stage is finished: ${MoonData.dysonStages[game.dysonDone - 1].name}."

@@ -484,11 +484,25 @@ private fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> Un
     }
 }
 
-/** This world's own troubles: Mercury's heat, Mars's storms, Ceres's boil-off and meteors. */
+/** This world's own troubles: Mercury's heat, Mars's storms, Ceres's boil-off and meteors, and worn buildings. */
 @Composable
 private fun LimitChips(w: WorldEngine) {
     val st = w.state
     val rates = w.rates
+    val failing = w.failing().size
+    if (failing > 0 || rates.upkeepPaid < 0.999) {
+        Chip(border = Palette.Wrong.copy(alpha = 0.7f)) {
+            Text("⚠", color = Palette.Wrong, fontSize = 12.sp)
+            Spacer(Modifier.width(4.dp))
+            Text(
+                listOfNotNull(
+                    if (failing > 0) "$failing worn out" else null,
+                    if (rates.upkeepPaid < 0.999) "upkeep short of metal" else null,
+                ).joinToString(" · "),
+                color = Palette.Wrong, fontSize = 12.sp,
+            )
+        }
+    }
     w.def.heat?.let {
         val frac = st.heat / w.heatBuffer()
         val hot = rates.speed < 0.999
