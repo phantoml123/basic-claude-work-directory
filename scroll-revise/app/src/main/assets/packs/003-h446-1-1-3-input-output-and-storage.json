@@ -28,6 +28,28 @@
     "An OMR form"
    ],
    "answer": "RFID tags and readers",
+   "variants": [
+    {
+     "question": "Which input device suits fast, accurate stock entry using a printed code on each item?",
+     "choices": [
+      "A barcode scanner",
+      "A microphone",
+      "A touchscreen",
+      "A temperature sensor"
+     ],
+     "answer": "A barcode scanner"
+    },
+    {
+     "question": "A railway station wants passengers to choose and buy tickets at a kiosk. Which input device suits it best?",
+     "choices": [
+      "A touchscreen",
+      "A barcode scanner",
+      "A microphone",
+      "A joystick"
+     ],
+     "answer": "A touchscreen"
+    }
+   ],
    "id": "d61cbb7ae3"
   },
   {
@@ -66,6 +88,72 @@
     }
    ],
    "model_answer": "A barcode scanner: it reads product codes quickly and accurately, and is easy for untrained customers to use, which reduces errors at the checkout.",
+   "variants": [
+    {
+     "question": "Suggest a suitable input device for a ticket machine at a railway station and justify it.",
+     "points": [
+      {
+       "text": "Names a suitable device (touchscreen / card reader / keypad / contactless reader)",
+       "keywords": [
+        "touch*",
+        "card reader",
+        "contactless",
+        "nfc",
+        "keypad",
+        "button*"
+       ]
+      },
+      {
+       "text": "Justification linked to the context (easy for untrained users, no keyboard to damage, quick...)",
+       "keywords": [
+        "fast",
+        "quick*",
+        "accura*",
+        "easy",
+        "error*",
+        "untrained",
+        "simple",
+        "intuitive",
+        "speed",
+        "reliab*",
+        "robust",
+        "damage*"
+       ]
+      }
+     ],
+     "model_answer": "A touchscreen: it is easy for untrained passengers to use, quick, and has no keyboard that could be damaged."
+    },
+    {
+     "question": "Suggest a suitable input device for a shop's stock-taking system and justify it.",
+     "points": [
+      {
+       "text": "Names a suitable device (barcode scanner / RFID reader / handheld scanner)",
+       "keywords": [
+        "barcode",
+        "scanner",
+        "rfid",
+        "reader",
+        "camera"
+       ]
+      },
+      {
+       "text": "Justification linked to the context (fast, accurate, reads many items, fewer errors...)",
+       "keywords": [
+        "fast",
+        "quick*",
+        "accura*",
+        "easy",
+        "error*",
+        "simple",
+        "speed",
+        "reliab*",
+        "many"
+       ]
+      }
+     ],
+     "model_answer": "A barcode scanner: it reads the product codes quickly and accurately, so stock can be counted fast with fewer errors than typing."
+    }
+   ],
    "id": "2030c1a6d1"
   },
   {
@@ -83,6 +171,24 @@
     "analogue to digital converter",
     "analogue-to-digital converter"
    ],
+   "variants": [
+    {
+     "question": "What does ADC stand for?",
+     "answer": [
+      "analogue to digital converter",
+      "analogue-to-digital converter",
+      "analogue to digital conversion"
+     ]
+    },
+    {
+     "question": "Which component, between a sensor and the CPU, changes a varying voltage into binary data? (abbreviation or name)",
+     "answer": [
+      "adc",
+      "analogue to digital converter",
+      "analogue-to-digital converter"
+     ]
+    }
+   ],
    "id": "a973cac46e"
   },
   {
@@ -95,6 +201,28 @@
     "A microphone"
    ],
    "answer": "A temperature sensor",
+   "variants": [
+    {
+     "question": "A system measures how bright a room is, automatically. Which input device does it use?",
+     "choices": [
+      "A light sensor",
+      "A barcode scanner",
+      "A touchscreen",
+      "A microphone"
+     ],
+     "answer": "A light sensor"
+    },
+    {
+     "question": "Which input device would a burglar alarm use to detect someone moving in a room?",
+     "choices": [
+      "A motion sensor",
+      "A temperature sensor",
+      "A barcode scanner",
+      "A keyboard"
+     ],
+     "answer": "A motion sensor"
+    }
+   ],
    "id": "c8c2d8519e"
   },
   {
@@ -133,6 +261,77 @@
    "marks": 3,
    "model_answer": "A temperature sensor measures the temperature, and an ADC converts the reading to digital data. The processor compares it with the required value and sends a signal to an actuator, such as a heater or vent motor, to correct it.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A central heating system keeps a house at a set temperature. Describe how input and output devices are used.",
+     "points": [
+      {
+       "text": "A temperature sensor measures the temperature",
+       "keywords": [
+        "sensor",
+        "temperature"
+       ]
+      },
+      {
+       "text": "The processor compares it with the set value (after ADC conversion)",
+       "keywords": [
+        "compar*",
+        "adc",
+        "analogue",
+        "processor",
+        "set value"
+       ]
+      },
+      {
+       "text": "An actuator switches the boiler on or off",
+       "keywords": [
+        "actuator",
+        "boiler",
+        "heating",
+        "switch*",
+        "motor",
+        "valve"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "A temperature sensor measures the temperature and an ADC converts the reading to digital data. The processor compares it with the set value and sends a signal to an actuator that switches the boiler on or off."
+    },
+    {
+     "question": "A fish tank is kept at a set water temperature by a computer. Describe how input and output devices are used.",
+     "points": [
+      {
+       "text": "A temperature sensor measures the water temperature",
+       "keywords": [
+        "sensor",
+        "temperature"
+       ]
+      },
+      {
+       "text": "The processor compares the reading with the set value",
+       "keywords": [
+        "compar*",
+        "adc",
+        "analogue",
+        "processor",
+        "set value"
+       ]
+      },
+      {
+       "text": "An actuator turns the heater on or off",
+       "keywords": [
+        "actuator",
+        "heater",
+        "switch*",
+        "motor",
+        "relay"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "A temperature sensor measures the water temperature and the processor compares it with the set value. It then signals an actuator that turns the heater on or off."
+    }
+   ],
    "id": "2733fdc446"
   },
   {
@@ -152,6 +351,28 @@
     "A touchscreen"
    ],
    "answer": "An actuator, an output device",
+   "variants": [
+    {
+     "question": "Which of these is an actuator?",
+     "choices": [
+      "A motor that opens a vent",
+      "A temperature sensor",
+      "A touchscreen",
+      "A barcode scanner"
+     ],
+     "answer": "A motor that opens a vent"
+    },
+    {
+     "question": "A computer switches on a heater. The heater is an example of…",
+     "choices": [
+      "An actuator, an output device",
+      "A sensor, an input device",
+      "A storage device",
+      "A touchscreen"
+     ],
+     "answer": "An actuator, an output device"
+    }
+   ],
    "id": "2605fa5493"
   },
   {
@@ -160,6 +381,22 @@
    "answer": [
     "output",
     "output device"
+   ],
+   "variants": [
+    {
+     "question": "Is a sensor an input device or an output device?",
+     "answer": [
+      "input",
+      "input device"
+     ]
+    },
+    {
+     "question": "Is a motor that is switched on by a computer an input device or an output device?",
+     "answer": [
+      "output",
+      "output device"
+     ]
+    }
    ],
    "id": "8adf896fe7"
   },
@@ -210,6 +447,88 @@
    "marks": 2,
    "model_answer": "RFID tags can be read by radio without line of sight, even inside packaging. Many tags can be read at the same time, so stock checks are much quicker than scanning barcodes one at a time.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A library wants to speed up stock-taking. Give two advantages of RFID tags over barcodes.",
+     "points": [
+      {
+       "text": "No line of sight needed / can be read through covers",
+       "keywords": [
+        "line of sight",
+        "cover*",
+        "through",
+        "hidden",
+        "no need to see"
+       ]
+      },
+      {
+       "text": "Many tags can be read at once, so it is quicker",
+       "keywords": [
+        "many",
+        "at once",
+        "several",
+        "multiple",
+        "simultaneous*",
+        "faster",
+        "quicker",
+        "bulk"
+       ]
+      },
+      {
+       "text": "Data can be rewritten/stored more",
+       "keywords": [
+        "rewrit*",
+        "updat*",
+        "write",
+        "store more"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "RFID tags can be read by radio without line of sight, even through book covers. Many tags can be read at once, so stock-taking is much quicker than scanning barcodes one by one."
+    },
+    {
+     "question": "Explain two reasons a warehouse might choose RFID instead of barcodes for tracking boxes.",
+     "points": [
+      {
+       "text": "Boxes can be read without line of sight, even inside packaging",
+       "keywords": [
+        "line of sight",
+        "packaging",
+        "through",
+        "hidden",
+        "no need to see",
+        "inside"
+       ]
+      },
+      {
+       "text": "A whole stack of boxes can be read at once, which is faster",
+       "keywords": [
+        "many",
+        "at once",
+        "several",
+        "multiple",
+        "simultaneous*",
+        "faster",
+        "quicker",
+        "bulk",
+        "stack"
+       ]
+      },
+      {
+       "text": "Tag data can be updated",
+       "keywords": [
+        "rewrit*",
+        "updat*",
+        "write",
+        "store more"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "RFID tags can be read by radio without line of sight, even through packaging. A whole stack of boxes can be read at once, which is much faster than scanning each barcode in turn."
+    }
+   ],
    "id": "78983a550e"
   },
   {
@@ -223,6 +542,28 @@
    ],
    "answer": "RFID tags",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A clothes shop wants to detect every item in a customer's bag at the door without taking them out. Which technology best suits this?",
+     "choices": [
+      "RFID tags",
+      "Barcodes",
+      "A keyboard",
+      "OMR forms"
+     ],
+     "answer": "RFID tags"
+    },
+    {
+     "question": "Which technology lets a reader count all the items in a closed box without opening it?",
+     "choices": [
+      "RFID",
+      "Barcodes",
+      "OCR",
+      "A touchscreen"
+     ],
+     "answer": "RFID"
+    }
+   ],
    "id": "1fa1e0e296"
   },
   {
@@ -242,6 +583,28 @@
     "RFID"
    ],
    "answer": "OMR",
+   "variants": [
+    {
+     "question": "Which technology converts a scanned page of typed text into editable text?",
+     "choices": [
+      "OCR",
+      "OMR",
+      "MICR",
+      "RFID"
+     ],
+     "answer": "OCR"
+    },
+    {
+     "question": "Which technology reads the magnetic ink numbers printed on a cheque?",
+     "choices": [
+      "MICR",
+      "OCR",
+      "OMR",
+      "RFID"
+     ],
+     "answer": "MICR"
+    }
+   ],
    "id": "0bcb6fc3c7"
   },
   {
@@ -253,6 +616,22 @@
    ],
    "tier": "exam",
    "explanation": "Don't confuse optical character recognition (the technology) with OCR the exam board.",
+   "variants": [
+    {
+     "question": "Which technology reads characters printed in magnetic ink, such as those on cheques? (abbreviation)",
+     "answer": [
+      "micr",
+      "magnetic ink character recognition"
+     ]
+    },
+    {
+     "question": "Which technology reads marks made in set positions on a form, such as a lottery ticket? (abbreviation)",
+     "answer": [
+      "omr",
+      "optical mark recognition"
+     ]
+    }
+   ],
    "id": "b8950e716b"
   },
   {
@@ -273,6 +652,28 @@
    ],
    "answer": "Resistive, because it responds to pressure from any object",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A site-office screen must be operated by workers in thick gloves. Which touchscreen suits it?",
+     "choices": [
+      "Resistive, because it responds to pressure from any object",
+      "Capacitive, because it senses charge through gloves",
+      "Capacitive, because it is cheaper",
+      "Neither can work with gloves"
+     ],
+     "answer": "Resistive, because it responds to pressure from any object"
+    },
+    {
+     "question": "A phone designer wants a clear, responsive screen that supports pinch-to-zoom. Which touchscreen suits it?",
+     "choices": [
+      "Capacitive, because it senses a finger's charge and supports multi-touch",
+      "Resistive, because it supports multi-touch more easily",
+      "Resistive, because it gives a clearer picture",
+      "Neither can support multi-touch"
+     ],
+     "answer": "Capacitive, because it senses a finger's charge and supports multi-touch"
+    }
+   ],
    "id": "a631c5c1c6"
   },
   {
@@ -282,6 +683,20 @@
     "capacitive"
    ],
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which type of touchscreen works by sensing the electrical charge of a finger, capacitive or resistive?",
+     "answer": [
+      "capacitive"
+     ]
+    },
+    {
+     "question": "Which type of touchscreen, capacitive or resistive, responds to pressure from a stylus or any other object?",
+     "answer": [
+      "resistive"
+     ]
+    }
+   ],
    "id": "e400d4aa33"
   },
   {
@@ -301,6 +716,28 @@
     "An OMR reader"
    ],
    "answer": "A braille display",
+   "variants": [
+    {
+     "question": "Which output device suits a visually impaired user who wants a web page read aloud?",
+     "choices": [
+      "A screen reader (text-to-speech)",
+      "A projector",
+      "A webcam",
+      "An OMR reader"
+     ],
+     "answer": "A screen reader (text-to-speech)"
+    },
+    {
+     "question": "Which input device lets a user who cannot use their hands control a computer by speaking?",
+     "choices": [
+      "Voice recognition",
+      "A braille display",
+      "A barcode scanner",
+      "A projector"
+     ],
+     "answer": "Voice recognition"
+    }
+   ],
    "id": "875c27e436"
   },
   {
@@ -333,6 +770,67 @@
    "marks": 2,
    "model_answer": "Voice recognition through a microphone lets the user give commands and dictate text without any hand movement.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A user can only move their head and eyes. Suggest an input device and explain why it is suitable.",
+     "points": [
+      {
+       "text": "A suitable device (eye tracking / head pointer / voice recognition / switch)",
+       "keywords": [
+        "eye*",
+        "head",
+        "voice",
+        "speech",
+        "switch*",
+        "microphone"
+       ]
+      },
+      {
+       "text": "Needs no hand movement",
+       "keywords": [
+        "hands",
+        "no hand",
+        "hands-free",
+        "without hands",
+        "no need",
+        "control*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Eye-tracking lets the user move the pointer just by looking at the screen, so it needs no hand movement."
+    },
+    {
+     "question": "A user cannot type because of severe arthritis in their fingers. Suggest an input device and explain why it is suitable.",
+     "points": [
+      {
+       "text": "A suitable device (voice recognition / eye tracking / switch / microphone)",
+       "keywords": [
+        "voice",
+        "speech",
+        "microphone",
+        "eye*",
+        "switch*",
+        "head"
+       ]
+      },
+      {
+       "text": "Avoids using fingers/hands",
+       "keywords": [
+        "hands",
+        "no hand",
+        "hands-free",
+        "fingers",
+        "without",
+        "no need",
+        "control*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Voice recognition through a microphone lets the user dictate text and give commands without using their fingers at all."
+    }
+   ],
    "id": "25cef3b67c"
   },
   {
@@ -349,6 +847,23 @@
     "3d printer",
     "three dimensional printer"
    ],
+   "variants": [
+    {
+     "question": "Which output device makes a physical prototype by adding layers of plastic?",
+     "answer": [
+      "3d printer",
+      "three dimensional printer"
+     ]
+    },
+    {
+     "question": "Which output device produces sound?",
+     "answer": [
+      "speaker",
+      "speakers",
+      "loudspeaker"
+     ]
+    }
+   ],
    "id": "d6b80e5e84"
   },
   {
@@ -361,6 +876,28 @@
     "A touchpad"
    ],
    "answer": "A projector",
+   "variants": [
+    {
+     "question": "Which output device puts a computer's display on a wall for a meeting?",
+     "choices": [
+      "A projector",
+      "A braille display",
+      "A 3D printer",
+      "A touchpad"
+     ],
+     "answer": "A projector"
+    },
+    {
+     "question": "Which output device gives a printed copy of a document on paper?",
+     "choices": [
+      "A printer",
+      "A projector",
+      "A speaker",
+      "An actuator"
+     ],
+     "answer": "A printer"
+    }
+   ],
    "id": "378c686762"
   },
   {
@@ -380,6 +917,28 @@
     "A plotter for photos"
    ],
    "answer": "A laser printer",
+   "variants": [
+    {
+     "question": "A photographer prints a few high-quality colour photos each month. Which printer is best?",
+     "choices": [
+      "An inkjet printer",
+      "A laser printer",
+      "A 3D printer",
+      "A dot matrix printer"
+     ],
+     "answer": "An inkjet printer"
+    },
+    {
+     "question": "A school office prints 500-page booklets every day. Which printer is the fastest and cheapest per page?",
+     "choices": [
+      "A laser printer",
+      "An inkjet printer",
+      "A 3D printer",
+      "A projector"
+     ],
+     "answer": "A laser printer"
+    }
+   ],
    "id": "7fa8a692c8"
   },
   {
@@ -409,6 +968,63 @@
    "marks": 2,
    "model_answer": "An inkjet printer is cheap to buy and produces good quality colour photos. The family prints little, so the higher cost per page does not matter much.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A small business prints occasional colour leaflets and has little money to spend. Explain why an inkjet printer suits it better than a laser printer.",
+     "points": [
+      {
+       "text": "Inkjet printers are cheaper to buy",
+       "keywords": [
+        "cheap*",
+        "cost less",
+        "lower cost"
+       ]
+      },
+      {
+       "text": "Good quality colour / low volume use so the cost per page matters less",
+       "keywords": [
+        "colour",
+        "quality",
+        "few",
+        "low volume",
+        "little",
+        "occasional",
+        "photo*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "An inkjet printer is cheap to buy and gives good quality colour prints. The business prints little, so the higher cost per page does not matter much."
+    },
+    {
+     "question": "A solicitor's office prints thousands of pages of text each week. Explain why a laser printer suits it better than an inkjet printer.",
+     "points": [
+      {
+       "text": "Laser printers are fast",
+       "keywords": [
+        "fast*",
+        "quick*",
+        "speed"
+       ]
+      },
+      {
+       "text": "Lower cost per page when printing lots",
+       "keywords": [
+        "cost per page",
+        "cheap*",
+        "cheaper",
+        "economical",
+        "high volume",
+        "lots",
+        "thousands",
+        "volume"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A laser printer is fast, so it can get through thousands of pages quickly. It also costs less per page than an inkjet, which matters when printing a high volume."
+    }
+   ],
    "id": "ffdce66888"
   },
   {
@@ -453,6 +1069,73 @@
    "marks": 2,
    "model_answer": "A sealed touchscreen can be wiped clean and has large buttons, so staff can enter orders quickly with greasy hands without damaging it.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A mechanic with oily hands needs to record repairs on a computer in the garage. Suggest an input device and justify it.",
+     "points": [
+      {
+       "text": "A suitable device (touchscreen / voice recognition / foot pedal / sealed keyboard)",
+       "keywords": [
+        "touch*",
+        "voice",
+        "speech",
+        "microphone",
+        "pedal",
+        "waterproof",
+        "sealed"
+       ]
+      },
+      {
+       "text": "Linked to oily hands (can be wiped clean, hands-free, large buttons)",
+       "keywords": [
+        "oily",
+        "greasy",
+        "dirt*",
+        "clean",
+        "wipe*",
+        "hands-free",
+        "hands free",
+        "large buttons",
+        "no keys",
+        "sealed"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A sealed touchscreen can be wiped clean after use and has large buttons, so the mechanic can record repairs quickly even with oily hands."
+    },
+    {
+     "question": "A surgeon wearing sterile gloves needs to give commands to a computer without touching anything. Suggest an input device and justify it.",
+     "points": [
+      {
+       "text": "A suitable device (voice recognition / microphone / foot pedal / gesture sensor)",
+       "keywords": [
+        "voice",
+        "speech",
+        "microphone",
+        "pedal",
+        "gesture*",
+        "eye*"
+       ]
+      },
+      {
+       "text": "Linked to the need to avoid touching (hands-free, keeps gloves sterile)",
+       "keywords": [
+        "sterile",
+        "touch*",
+        "hands-free",
+        "hands free",
+        "without hands",
+        "no hands",
+        "clean",
+        "hygien*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Voice recognition through a microphone lets the surgeon give commands hands-free, so the sterile gloves never touch the computer."
+    }
+   ],
    "id": "6610a32d41"
   },
   {
@@ -484,6 +1167,66 @@
    "marks": 2,
    "model_answer": "A touchscreen needs no keyboard or mouse that could be damaged or stolen, and visitors can use it intuitively without training.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain why a touchscreen suits a ticket machine at a railway station.",
+     "points": [
+      {
+       "text": "No separate keyboard or mouse is needed, so there is less to damage or steal",
+       "keywords": [
+        "no keyboard",
+        "no mouse",
+        "robust",
+        "steal*",
+        "damage*"
+       ]
+      },
+      {
+       "text": "Easy for untrained passengers to use / intuitive",
+       "keywords": [
+        "easy",
+        "intuitive",
+        "untrained",
+        "simple",
+        "natural",
+        "passengers"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A touchscreen has no keyboard or mouse that could be damaged or stolen, and passengers can use it intuitively without any training."
+    },
+    {
+     "question": "Explain why a touchscreen suits a self-service ordering kiosk in a fast-food restaurant.",
+     "points": [
+      {
+       "text": "No separate keyboard or mouse is needed, which saves space and is hard to damage",
+       "keywords": [
+        "no keyboard",
+        "no mouse",
+        "robust",
+        "space",
+        "damage*",
+        "steal*"
+       ]
+      },
+      {
+       "text": "Easy and quick for any customer to use without training",
+       "keywords": [
+        "easy",
+        "intuitive",
+        "untrained",
+        "simple",
+        "natural",
+        "customers",
+        "quick*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A touchscreen needs no keyboard or mouse, so it saves space and is hard to damage, and customers can use it quickly and easily without any training."
+    }
+   ],
    "id": "0f0586921c"
   },
   {
@@ -503,6 +1246,28 @@
     "ROM"
    ],
    "answer": "A solid state drive",
+   "variants": [
+    {
+     "question": "Which is primary storage?",
+     "choices": [
+      "RAM",
+      "A hard disk drive",
+      "A solid state drive",
+      "An optical disc"
+     ],
+     "answer": "RAM"
+    },
+    {
+     "question": "Which of these is secondary storage?",
+     "choices": [
+      "A hard disk drive",
+      "ROM",
+      "Cache",
+      "RAM"
+     ],
+     "answer": "A hard disk drive"
+    }
+   ],
    "id": "083b747910"
   },
   {
@@ -511,6 +1276,22 @@
    "answer": [
     "secondary",
     "secondary storage"
+   ],
+   "variants": [
+    {
+     "question": "Is RAM primary or secondary storage?",
+     "answer": [
+      "primary",
+      "primary storage"
+     ]
+    },
+    {
+     "question": "Is an SSD primary or secondary storage?",
+     "answer": [
+      "secondary",
+      "secondary storage"
+     ]
+    }
    ],
    "id": "2dcc59c00a"
   },
@@ -525,6 +1306,26 @@
    ],
    "tier": "stretch",
    "explanation": "The CPU fetches instructions from primary storage, so programs on secondary storage are copied into RAM first. RAM is also much faster.",
+   "variants": [
+    {
+     "question": "Why must a program held on a hard disk be copied into RAM before the CPU can run it?",
+     "answer": [
+      "cpu accesses ram directly",
+      "the cpu can only access ram directly",
+      "secondary storage is not directly accessible",
+      "ram is faster"
+     ],
+     "explanation": "The CPU fetches instructions from primary storage, so programs on secondary storage are copied into RAM first. RAM is also much faster."
+    },
+    {
+     "question": "Which type of storage can the CPU access directly, primary or secondary?",
+     "answer": [
+      "primary",
+      "primary storage"
+     ],
+     "explanation": "The CPU reads instructions straight from primary storage (RAM, ROM and cache). Secondary storage has to be loaded into RAM first."
+    }
+   ],
    "id": "3420ea0b01"
   },
   {
@@ -545,6 +1346,28 @@
    ],
    "answer": "Low cost per GB and high capacity",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A bank must keep ten years of transaction logs that are almost never read. Which factor matters most in choosing the storage?",
+     "choices": [
+      "Low cost per GB and high capacity",
+      "Fast random access",
+      "Very low power use",
+      "Light weight and small size"
+     ],
+     "answer": "Low cost per GB and high capacity"
+    },
+    {
+     "question": "A film crew carries storage on location, where it is often knocked and dropped. Which factor matters most in choosing the storage?",
+     "choices": [
+      "Robustness and portability",
+      "Lowest cost per GB",
+      "Very high capacity",
+      "Sequential access"
+     ],
+     "answer": "Robustness and portability"
+    }
+   ],
    "id": "ca258b61e3"
   },
   {
@@ -564,6 +1387,28 @@
     "RAM"
    ],
    "answer": "Magnetic tape",
+   "variants": [
+    {
+     "question": "Which of these is cheaper per gigabyte than an SSD?",
+     "choices": [
+      "A magnetic hard disk",
+      "RAM",
+      "L1 cache",
+      "An SRAM chip"
+     ],
+     "answer": "A magnetic hard disk"
+    },
+    {
+     "question": "A company backs up several hundred terabytes each month and wants the lowest possible cost per GB. Which storage suits best?",
+     "choices": [
+      "Magnetic tape",
+      "An SSD",
+      "A USB stick",
+      "RAM"
+     ],
+     "answer": "Magnetic tape"
+    }
+   ],
    "id": "c439622a72"
   },
   {
@@ -583,6 +1428,28 @@
     "By storing electrons in capacitors"
    ],
    "answer": "By magnetising tiny areas of the platter in one of two polarities",
+   "variants": [
+    {
+     "question": "What is stored on a hard disk platter to represent a binary 1?",
+     "choices": [
+      "An area magnetised with a particular polarity",
+      "A pit that reflects less light",
+      "Charge trapped in a transistor",
+      "A charged capacitor"
+     ],
+     "answer": "An area magnetised with a particular polarity"
+    },
+    {
+     "question": "Which part of a hard disk is coated with magnetic material?",
+     "choices": [
+      "The spinning platters",
+      "The read/write head",
+      "The case",
+      "The controller"
+     ],
+     "answer": "The spinning platters"
+    }
+   ],
    "id": "13bd98f02e"
   },
   {
@@ -593,6 +1460,27 @@
     "read write head",
     "head",
     "read-write head"
+   ],
+   "variants": [
+    {
+     "question": "What spins inside a hard disk drive and holds the data? (one word)",
+     "answer": [
+      "platter",
+      "platters",
+      "disk",
+      "disc"
+     ]
+    },
+    {
+     "question": "A hard disk's read/write head moves just above what? (one word)",
+     "answer": [
+      "platter",
+      "platters",
+      "surface",
+      "disk",
+      "disc"
+     ]
+    }
    ],
    "id": "67c8fcbe88"
   },
@@ -624,6 +1512,64 @@
    "marks": 2,
    "model_answer": "An HDD has to spin its platters and move the read/write head to the right place before it can read data, which takes time. An SSD has no moving parts so it can reach any location almost instantly.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain why an SSD can access data faster than an HDD.",
+     "points": [
+      {
+       "text": "An SSD has no moving parts so data is accessed electronically",
+       "keywords": [
+        "no moving",
+        "electronic*",
+        "no mechanical",
+        "solid state"
+       ]
+      },
+      {
+       "text": "An HDD must spin the platter and move the head, which takes time",
+       "keywords": [
+        "spin*",
+        "move*",
+        "head",
+        "platter",
+        "mechanical",
+        "seek*",
+        "time",
+        "delay*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "An SSD has no moving parts so it can reach any location electronically almost instantly. An HDD has to spin the platter and move the read/write head to the data, which takes time."
+    },
+    {
+     "question": "A hard disk takes longer to find a file than an SSD does. Explain why.",
+     "points": [
+      {
+       "text": "The platter has to spin to the right position and the head has to move",
+       "keywords": [
+        "spin*",
+        "move*",
+        "head",
+        "platter",
+        "mechanical",
+        "seek*"
+       ]
+      },
+      {
+       "text": "This takes time, whereas an SSD has no moving parts",
+       "keywords": [
+        "time",
+        "delay*",
+        "no moving",
+        "electronic*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The HDD has to spin the platter and move the read/write head to the right place, which takes time. An SSD has no moving parts so it reaches the data much faster."
+    }
+   ],
    "id": "9d926dcb1b"
   },
   {
@@ -644,6 +1590,28 @@
    ],
    "answer": "It has moving parts that can be damaged by the knock",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Why is an SSD more suitable than an HDD for a laptop used on a bumpy train journey?",
+     "choices": [
+      "It has no moving parts that can be damaged by knocks",
+      "It has more capacity",
+      "It is non-volatile",
+      "It uses a laser"
+     ],
+     "answer": "It has no moving parts that can be damaged by knocks"
+    },
+    {
+     "question": "Why can a knock destroy data on a hard disk but not on an SD card?",
+     "choices": [
+      "The hard disk's head can hit the spinning platter",
+      "An SD card has a platter that is magnetic",
+      "An SD card is volatile",
+      "A hard disk uses less power"
+     ],
+     "answer": "The hard disk's head can hit the spinning platter"
+    }
+   ],
    "id": "4949dd09b3"
   },
   {
@@ -660,6 +1628,39 @@
     "not robust",
     "fragile",
     "heavy"
+   ],
+   "variants": [
+    {
+     "question": "Name one disadvantage of a hard disk drive compared with an SSD.",
+     "answer": [
+      "moving parts",
+      "slow",
+      "slower",
+      "noisy",
+      "power",
+      "uses more power",
+      "damaged by knocks",
+      "not robust",
+      "fragile",
+      "heavy"
+     ]
+    },
+    {
+     "question": "Give one reason a tablet designer would choose flash storage instead of an HDD.",
+     "answer": [
+      "no moving parts",
+      "robust",
+      "faster",
+      "quicker",
+      "light",
+      "lighter",
+      "low power",
+      "less power",
+      "quiet",
+      "silent",
+      "durable"
+     ]
+    }
    ],
    "id": "2fd4f6b14a"
   },
@@ -679,6 +1680,26 @@
     "serially",
     "serial"
    ],
+   "variants": [
+    {
+     "question": "What word describes how data is read from magnetic tape, one item after another in order?",
+     "answer": [
+      "sequentially",
+      "sequential",
+      "serially",
+      "serial"
+     ]
+    },
+    {
+     "question": "Is data on a hard disk accessed sequentially or directly (randomly)?",
+     "answer": [
+      "directly",
+      "direct",
+      "randomly",
+      "random"
+     ]
+    }
+   ],
    "id": "aebcd46512"
   },
   {
@@ -692,6 +1713,28 @@
    ],
    "answer": "Data must be found sequentially, which is very slow",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Why is tape a poor choice for files that a user opens many times a day?",
+     "choices": [
+      "Data must be found sequentially, which is very slow",
+      "It has very low capacity",
+      "It is volatile",
+      "It can only be read once"
+     ],
+     "answer": "Data must be found sequentially, which is very slow"
+    },
+    {
+     "question": "Which feature of tape makes it slow to find a particular file?",
+     "choices": [
+      "It must be wound through all the data before the file",
+      "It has moving heads",
+      "It is optical",
+      "It is volatile"
+     ],
+     "answer": "It must be wound through all the data before the file"
+    }
+   ],
    "id": "4d8f1846dc"
   },
   {
@@ -731,6 +1774,72 @@
    "marks": 2,
    "model_answer": "Tape has a very large capacity and is cheap per GB, so it can hold big backups economically. Backups are written in order and rarely needed, so slow sequential access doesn't matter.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A bank archives old transaction records that are rarely read. Explain why magnetic tape is suitable.",
+     "points": [
+      {
+       "text": "Very large capacity",
+       "keywords": [
+        "large capacity",
+        "high capacity",
+        "huge",
+        "lots of data",
+        "big"
+       ]
+      },
+      {
+       "text": "Cheap per GB",
+       "keywords": [
+        "cheap*",
+        "low cost",
+        "cost"
+       ]
+      },
+      {
+       "text": "Records are rarely read so slow sequential access does not matter",
+       "keywords": [
+        "sequential",
+        "rarely",
+        "archive",
+        "not fast",
+        "not needed quickly",
+        "in order",
+        "slow"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Tape has a very large capacity and is cheap per GB. The records are rarely read, so the slow sequential access does not matter."
+    },
+    {
+     "question": "Explain why a firm uses magnetic tape rather than SSDs for its yearly archive.",
+     "points": [
+      {
+       "text": "Much cheaper per GB, so large amounts cost less",
+       "keywords": [
+        "cheap*",
+        "low cost",
+        "cost",
+        "less expensive"
+       ]
+      },
+      {
+       "text": "Very large capacity, and slow access does not matter for an archive",
+       "keywords": [
+        "large capacity",
+        "high capacity",
+        "huge",
+        "archive",
+        "rarely",
+        "slow"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Tape is much cheaper per GB than an SSD and has a very large capacity. An archive is rarely read, so the slow access does not matter."
+    }
+   ],
    "id": "2df36e6bf1"
   },
   {
@@ -750,6 +1859,28 @@
     "It stores data magnetically"
    ],
    "answer": "No moving parts, so it is faster, more robust and uses less power",
+   "variants": [
+    {
+     "question": "Which is a disadvantage of an SSD compared with an HDD?",
+     "choices": [
+      "It costs more per gigabyte",
+      "It is slower to access",
+      "It uses more power",
+      "It has moving parts that can be damaged"
+     ],
+     "answer": "It costs more per gigabyte"
+    },
+    {
+     "question": "Which is a benefit of using an SSD in a phone?",
+     "choices": [
+      "It has no moving parts and uses little power",
+      "It is cheaper per gigabyte than any other storage",
+      "It can be written to an unlimited number of times",
+      "It stores data magnetically"
+     ],
+     "answer": "It has no moving parts and uses little power"
+    }
+   ],
    "id": "6647a9bb27"
   },
   {
@@ -769,6 +1900,28 @@
     "Capacitors are refreshed by the battery"
    ],
    "answer": "Charge is trapped in transistor cells",
+   "variants": [
+    {
+     "question": "How is a bit stored in a flash memory cell?",
+     "choices": [
+      "As charge trapped in a transistor",
+      "As a magnetised area",
+      "As a pit on a surface",
+      "As a charged capacitor that is refreshed"
+     ],
+     "answer": "As charge trapped in a transistor"
+    },
+    {
+     "question": "Why does an SSD not lose its data when the power is removed?",
+     "choices": [
+      "The charge trapped in its cells stays in place",
+      "The platters keep spinning",
+      "A battery refreshes it",
+      "The data is copied to RAM"
+     ],
+     "answer": "The charge trapped in its cells stays in place"
+    }
+   ],
    "id": "d85b7add3c"
   },
   {
@@ -788,6 +1941,22 @@
    ],
    "tier": "stretch",
    "explanation": "It stops some cells wearing out sooner than others.",
+   "variants": [
+    {
+     "question": "An SSD controller moves data around so no cell is written far more often than the others. Name this technique.",
+     "answer": [
+      "wear levelling",
+      "wear leveling"
+     ]
+    },
+    {
+     "question": "Which technique helps stop some SSD cells wearing out sooner than others?",
+     "answer": [
+      "wear levelling",
+      "wear leveling"
+     ]
+    }
+   ],
    "id": "322cba3ddb"
   },
   {
@@ -807,6 +1976,28 @@
     "A DVD, because it is rewritable"
    ],
    "answer": "An SD card, because it is small and robust",
+   "variants": [
+    {
+     "question": "A smartphone needs storage that is small, light and silent. Which is best?",
+     "choices": [
+      "Flash memory, because it has no moving parts and is small",
+      "A hard disk, because it is cheapest per GB",
+      "Magnetic tape, because it has high capacity",
+      "A DVD, because it is rewritable"
+     ],
+     "answer": "Flash memory, because it has no moving parts and is small"
+    },
+    {
+     "question": "A dashcam in a vibrating vehicle needs storage. Which is best?",
+     "choices": [
+      "An SD card, because it has no moving parts",
+      "A hard disk, because it has the largest capacity",
+      "Magnetic tape, because it is cheapest",
+      "A CD-R, because it is portable"
+     ],
+     "answer": "An SD card, because it has no moving parts"
+    }
+   ],
    "id": "adf1fdd308"
   },
   {
@@ -814,6 +2005,20 @@
    "question": "Which storage would a smartphone use to store photos: magnetic, flash or optical?",
    "answer": [
     "flash"
+   ],
+   "variants": [
+    {
+     "question": "Which storage does a USB stick use: magnetic, flash or optical?",
+     "answer": [
+      "flash"
+     ]
+    },
+    {
+     "question": "Which storage does a CD-R use: magnetic, flash or optical?",
+     "answer": [
+      "optical"
+     ]
+    }
    ],
    "id": "fb2df82700"
   },
@@ -868,6 +2073,90 @@
    "marks": 3,
    "model_answer": "An SSD gives faster access and boot times, is more robust because it has no moving parts, and uses less power, so the battery lasts longer.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A photographer carries a laptop to remote locations and chooses an SSD. Give three reasons this is sensible.",
+     "points": [
+      {
+       "text": "Faster access/boot times",
+       "keywords": [
+        "fast*",
+        "quick*",
+        "boot",
+        "speed"
+       ]
+      },
+      {
+       "text": "More robust as there are no moving parts, so knocks don't damage it",
+       "keywords": [
+        "robust",
+        "no moving",
+        "durable",
+        "knock*",
+        "shock*"
+       ]
+      },
+      {
+       "text": "Lower power use, so longer battery life",
+       "keywords": [
+        "power",
+        "battery",
+        "energy"
+       ]
+      },
+      {
+       "text": "Lighter / silent",
+       "keywords": [
+        "light*",
+        "silent",
+        "quiet",
+        "noise"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "An SSD is faster to access, more robust because it has no moving parts so knocks won't damage it, and uses less power so the battery lasts longer."
+    },
+    {
+     "question": "A pilot uses a tablet with SSD storage rather than an HDD. Give three reasons this is sensible.",
+     "points": [
+      {
+       "text": "No moving parts, so it is robust and not damaged by vibration or knocks",
+       "keywords": [
+        "robust",
+        "no moving",
+        "durable",
+        "knock*",
+        "shock*",
+        "vibrat*"
+       ]
+      },
+      {
+       "text": "Lower power use, so longer battery life",
+       "keywords": [
+        "power",
+        "battery",
+        "energy"
+       ]
+      },
+      {
+       "text": "Faster access / lighter / silent",
+       "keywords": [
+        "fast*",
+        "quick*",
+        "boot",
+        "speed",
+        "light*",
+        "silent",
+        "quiet",
+        "noise"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "An SSD has no moving parts, so it is robust and not damaged by knocks or vibration. It uses less power so the battery lasts longer, and it is faster, lighter and silent."
+    }
+   ],
    "id": "49e3e40f68"
   },
   {
@@ -899,6 +2188,67 @@
    "marks": 2,
    "model_answer": "Hard disks cost much less per gigabyte, so hundreds of terabytes can be stored far more cheaply than on SSDs. Fast access is not essential for stored footage.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A CCTV company must store 300 TB of footage as cheaply as possible. Explain why hard disks are more suitable than SSDs.",
+     "points": [
+      {
+       "text": "HDDs are cheaper per GB",
+       "keywords": [
+        "cheap*",
+        "lower cost",
+        "cost per gb",
+        "less expensive",
+        "less money"
+       ]
+      },
+      {
+       "text": "HDDs come in large capacities / speed is not essential for stored footage",
+       "keywords": [
+        "large*",
+        "capacity",
+        "tb",
+        "not essential",
+        "do not need",
+        "doesn't need"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Hard disks cost much less per gigabyte, so 300 TB can be stored far more cheaply than on SSDs, and fast access is not essential for stored footage."
+    },
+    {
+     "question": "A film archive must keep 800 TB of rarely used footage as cheaply as possible. Explain why magnetic hard disks are more suitable than SSDs.",
+     "points": [
+      {
+       "text": "Magnetic hard disks cost less per GB",
+       "keywords": [
+        "cheap*",
+        "lower cost",
+        "cost per gb",
+        "less expensive",
+        "less money",
+        "cost less",
+        "less per"
+       ]
+      },
+      {
+       "text": "They are available in large capacities, and fast access is not needed for rarely used files",
+       "keywords": [
+        "large*",
+        "capacity",
+        "tb",
+        "not essential",
+        "do not need",
+        "doesn't need",
+        "rarely"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Magnetic hard disks cost far less per gigabyte, so 800 TB costs much less than it would on SSDs. They are available in large capacities and speed is not important for rarely used footage."
+    }
+   ],
    "id": "7ad710c58e"
   },
   {
@@ -964,6 +2314,120 @@
    ],
    "marks": 3,
    "model_answer": "Optical discs are cheap to give away but have low capacity and scratch easily. Flash drives cost more each but hold far more photos, are small, robust and fast, and can be reused.",
+   "variants": [
+    {
+     "question": "A school wants to give every student a copy of a 2 GB project. Discuss whether to use DVDs or USB flash drives.",
+     "points": [
+      {
+       "text": "DVDs are cheap",
+       "keywords": [
+        "dvd* cheap",
+        "disc* cheap",
+        "cheaper",
+        "low cost",
+        "inexpensive"
+       ]
+      },
+      {
+       "text": "DVDs have a low capacity / are slow / scratch easily",
+       "keywords": [
+        "scratch*",
+        "low capacity",
+        "small capacity",
+        "slow",
+        "less capacity"
+       ]
+      },
+      {
+       "text": "Flash drives are robust/small/fast",
+       "keywords": [
+        "flash robust",
+        "robust",
+        "durable",
+        "small",
+        "fast",
+        "portable"
+       ]
+      },
+      {
+       "text": "Flash drives have higher capacity / can be reused",
+       "keywords": [
+        "higher capacity",
+        "more capacity",
+        "large capacity",
+        "rewrit*",
+        "reus*"
+       ]
+      },
+      {
+       "text": "Flash drives cost more per unit",
+       "keywords": [
+        "expensive",
+        "cost more",
+        "more cost*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "DVDs are cheap to give out but have a low capacity and scratch easily. Flash drives cost more each but have a higher capacity, are small, robust and fast, and can be reused."
+    },
+    {
+     "question": "A band wants to sell copies of its album. Discuss whether to use CDs or USB flash drives.",
+     "points": [
+      {
+       "text": "CDs are cheap to produce",
+       "keywords": [
+        "cd* cheap",
+        "disc* cheap",
+        "cheaper",
+        "low cost",
+        "inexpensive"
+       ]
+      },
+      {
+       "text": "CDs have a low capacity / are slow / scratch easily",
+       "keywords": [
+        "scratch*",
+        "low capacity",
+        "small capacity",
+        "slow",
+        "less capacity"
+       ]
+      },
+      {
+       "text": "Flash drives are robust/small/fast",
+       "keywords": [
+        "flash robust",
+        "robust",
+        "durable",
+        "small",
+        "fast",
+        "portable"
+       ]
+      },
+      {
+       "text": "Flash drives have a higher capacity / can be reused",
+       "keywords": [
+        "higher capacity",
+        "more capacity",
+        "large capacity",
+        "rewrit*",
+        "reus*"
+       ]
+      },
+      {
+       "text": "Flash drives cost more per unit",
+       "keywords": [
+        "expensive",
+        "cost more",
+        "more cost*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "CDs are cheap to produce in bulk but have a low capacity and scratch easily. Flash drives cost more each but hold far more, are small, robust and fast, and can be reused."
+    }
+   ],
    "id": "f4aeb9665d"
   },
   {
@@ -983,6 +2447,28 @@
     "A capacitor is read"
    ],
    "answer": "A laser is reflected differently by pits and lands",
+   "variants": [
+    {
+     "question": "What do the pits and lands on an optical disc do to a laser beam?",
+     "choices": [
+      "They reflect it differently, which gives 0s and 1s",
+      "They magnetise it",
+      "They store charge from it",
+      "They block it completely"
+     ],
+     "answer": "They reflect it differently, which gives 0s and 1s"
+    },
+    {
+     "question": "Which part of an optical drive detects the reflected light to read the bits?",
+     "choices": [
+      "A light sensor",
+      "A read/write head that senses magnetism",
+      "A transistor cell",
+      "A capacitor"
+     ],
+     "answer": "A light sensor"
+    }
+   ],
    "id": "01a04c6803"
   },
   {
@@ -992,6 +2478,22 @@
     "blu-ray",
     "bluray",
     "blu ray"
+   ],
+   "variants": [
+    {
+     "question": "Which optical disc has the highest capacity: CD, DVD or Blu-ray?",
+     "answer": [
+      "blu-ray",
+      "bluray",
+      "blu ray"
+     ]
+    },
+    {
+     "question": "Which type of optical disc is read by a 650 nm red laser: CD, DVD or Blu-ray?",
+     "answer": [
+      "dvd"
+     ]
+    }
    ],
    "id": "a4f3d818ae"
   },
@@ -1014,6 +2516,28 @@
    ],
    "answer": "A shorter-wavelength laser reads smaller pits that are closer together",
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "What allows a Blu-ray disc to store its data in smaller pits than a DVD?",
+     "choices": [
+      "A shorter wavelength laser that focuses to a smaller spot",
+      "A bigger disc",
+      "A magnetic coating",
+      "A slower spinning speed"
+     ],
+     "answer": "A shorter wavelength laser that focuses to a smaller spot"
+    },
+    {
+     "question": "Why is a Blu-ray disc's capacity per layer higher than a CD's?",
+     "choices": [
+      "Its pits are smaller and its tracks are closer together",
+      "It is made of a magnetic material",
+      "It is larger in diameter",
+      "It uses a red laser"
+     ],
+     "answer": "Its pits are smaller and its tracks are closer together"
+    }
+   ],
    "id": "d0adde4c69"
   },
   {
@@ -1029,6 +2553,20 @@
    "answer": [
     "25"
    ],
+   "variants": [
+    {
+     "question": "What is the approximate capacity of a single-layer DVD, in GB?",
+     "answer": [
+      "4.7"
+     ]
+    },
+    {
+     "question": "What is the approximate capacity of a CD, in MB?",
+     "answer": [
+      "700"
+     ]
+    }
+   ],
    "id": "4a21e5e780"
   },
   {
@@ -1038,6 +2576,22 @@
     "140"
    ],
    "tier": "exam",
+   "variants": [
+    {
+     "question": "How many 2 MB photos fit on a 700 MB CD? (use 1 GB = 1000 MB if needed)",
+     "answer": [
+      "350"
+     ],
+     "explanation": "700 ÷ 2 = 350."
+    },
+    {
+     "question": "How many 7 MB photos fit on a 700 MB CD? (use 1 GB = 1000 MB if needed)",
+     "answer": [
+      "100"
+     ],
+     "explanation": "700 ÷ 7 = 100."
+    }
+   ],
    "id": "0239f8ad05"
   },
   {
@@ -1048,6 +2602,22 @@
    ],
    "tier": "exam",
    "explanation": "4200 ÷ 700 = 6.",
+   "variants": [
+    {
+     "question": "How many 700 MB CDs are needed to back up 5.6 GB of files? (1 GB = 1000 MB)",
+     "answer": [
+      "8"
+     ],
+     "explanation": "5600 ÷ 700 = 8."
+    },
+    {
+     "question": "How many 700 MB CDs are needed to back up 2.8 GB of files? (1 GB = 1000 MB)",
+     "answer": [
+      "4"
+     ],
+     "explanation": "2800 ÷ 700 = 4."
+    }
+   ],
    "id": "b9904a907b"
   },
   {
@@ -1061,6 +2631,28 @@
    ],
    "answer": "Single-layer Blu-ray",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A game of about 4 GB needs to be distributed on a single disc. Which is the smallest disc type that can hold it?",
+     "choices": [
+      "Single-layer DVD",
+      "CD",
+      "Single-layer Blu-ray",
+      "None; no disc can hold it"
+     ],
+     "answer": "Single-layer DVD"
+    },
+    {
+     "question": "A music album of about 600 MB needs to be distributed on a disc. Which is the smallest disc type that can hold it?",
+     "choices": [
+      "CD",
+      "Single-layer DVD",
+      "Single-layer Blu-ray",
+      "None; no disc can hold it"
+     ],
+     "answer": "CD"
+    }
+   ],
    "id": "31a9870dd4"
   },
   {
@@ -1081,6 +2673,28 @@
    ],
    "answer": "A pressed ROM disc",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A software company distributes thousands of copies of a game. Which disc type is the best choice?",
+     "choices": [
+      "A pressed ROM disc",
+      "A DVD-RW",
+      "A hard disk",
+      "Magnetic tape"
+     ],
+     "answer": "A pressed ROM disc"
+    },
+    {
+     "question": "A student wants to back up essays, and erase and reuse the disc afterwards. Which disc type is the best choice?",
+     "choices": [
+      "An RW disc",
+      "A pressed ROM disc",
+      "An R disc",
+      "A hard disk"
+     ],
+     "answer": "An RW disc"
+    }
+   ],
    "id": "0554d7d553"
   },
   {
@@ -1091,6 +2705,26 @@
     "dvd-r",
     "cd-r",
     "write once"
+   ],
+   "variants": [
+    {
+     "question": "Which type of optical disc is pressed in a factory and can only be read? (ROM, R or RW)",
+     "answer": [
+      "rom",
+      "cd-rom",
+      "dvd-rom",
+      "read only"
+     ]
+    },
+    {
+     "question": "Which type of optical disc can be erased and rewritten? (ROM, R or RW)",
+     "answer": [
+      "rw",
+      "cd-rw",
+      "dvd-rw",
+      "rewritable"
+     ]
+    }
    ],
    "id": "dd57a940f7"
   },
@@ -1112,6 +2746,28 @@
    ],
    "answer": "Flash",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which storage type has the lowest cost per GB and suits bulk storage?",
+     "choices": [
+      "Magnetic",
+      "Flash",
+      "Optical",
+      "RAM"
+     ],
+     "answer": "Magnetic"
+    },
+    {
+     "question": "Which storage type is slow, low in capacity and easily scratched?",
+     "choices": [
+      "Optical",
+      "Magnetic",
+      "Flash",
+      "Tape"
+     ],
+     "answer": "Optical"
+    }
+   ],
    "id": "237c81eccb"
   },
   {
@@ -1161,6 +2817,100 @@
    "marks": 4,
    "model_answer": "Magnetic hard disks suit the 40 TB because they give the largest capacity at the lowest cost per GB. A flash USB drive or portable SSD suits teachers because it is fast, small, robust and easy to carry.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A hospital must store 200 TB of scan images cheaply, and radiographers need a fast, portable device to carry scans. Recommend a storage type for each.",
+     "points": [
+      {
+       "text": "Magnetic hard disks for the 200 TB because of large capacity",
+       "keywords": [
+        "hard disk*",
+        "hdd",
+        "magnetic",
+        "server",
+        "nas"
+       ]
+      },
+      {
+       "text": "Reason: cheapest per GB for large capacity",
+       "keywords": [
+        "cheap*",
+        "large capacity",
+        "high capacity",
+        "cost"
+       ]
+      },
+      {
+       "text": "Flash (USB or SSD) for the portable device",
+       "keywords": [
+        "flash",
+        "usb",
+        "ssd",
+        "memory stick"
+       ]
+      },
+      {
+       "text": "Reason: fast, small and robust",
+       "keywords": [
+        "fast",
+        "small",
+        "robust",
+        "light",
+        "portable",
+        "durable"
+       ]
+      }
+     ],
+     "marks": 4,
+     "model_answer": "Magnetic hard disks suit the 200 TB because they give the largest capacity at the lowest cost per GB. A flash USB drive or portable SSD suits the radiographers because it is fast, small, robust and easy to carry."
+    },
+    {
+     "question": "A video studio keeps 100 TB of footage, and editors need a robust, fast, portable drive for location shoots. Recommend a storage type for each.",
+     "points": [
+      {
+       "text": "Magnetic hard disks for the 100 TB because of large capacity",
+       "keywords": [
+        "hard disk*",
+        "hdd",
+        "magnetic",
+        "server",
+        "nas"
+       ]
+      },
+      {
+       "text": "Reason: cheapest per GB for large capacity",
+       "keywords": [
+        "cheap*",
+        "large capacity",
+        "high capacity",
+        "cost"
+       ]
+      },
+      {
+       "text": "Flash (portable SSD) for the location drive",
+       "keywords": [
+        "flash",
+        "usb",
+        "ssd",
+        "memory stick"
+       ]
+      },
+      {
+       "text": "Reason: robust, fast and small",
+       "keywords": [
+        "fast",
+        "small",
+        "robust",
+        "light",
+        "portable",
+        "durable"
+       ]
+      }
+     ],
+     "marks": 4,
+     "model_answer": "Magnetic hard disks suit the 100 TB because they give a large capacity at the lowest cost per GB. A flash portable SSD suits the location drive because it is robust, fast, small and easy to carry."
+    }
+   ],
    "id": "4baf7e26e1"
   },
   {
@@ -1175,6 +2925,22 @@
    "question": "What word describes memory that loses its contents when the power is switched off?",
    "answer": [
     "volatile"
+   ],
+   "variants": [
+    {
+     "question": "Is RAM volatile or non-volatile?",
+     "answer": [
+      "volatile"
+     ]
+    },
+    {
+     "question": "Is ROM volatile or non-volatile?",
+     "answer": [
+      "non-volatile",
+      "non volatile",
+      "nonvolatile"
+     ]
+    }
    ],
    "id": "ae7eb04454"
   },
@@ -1196,6 +2962,28 @@
    ],
    "answer": "SRAM",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which type of memory is used for main memory and needs constant refreshing?",
+     "choices": [
+      "DRAM",
+      "SRAM",
+      "ROM",
+      "Magnetic"
+     ],
+     "answer": "DRAM"
+    },
+    {
+     "question": "Which type of memory is faster but more expensive and does not need refreshing?",
+     "choices": [
+      "SRAM",
+      "DRAM",
+      "ROM",
+      "Optical"
+     ],
+     "answer": "SRAM"
+    }
+   ],
    "id": "e487213c5f"
   },
   {
@@ -1224,6 +3012,56 @@
    "marks": 2,
    "model_answer": "DRAM is cheaper per bit than SRAM, and denser, so much more memory fits in the same space.",
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "Give two advantages of SRAM over DRAM.",
+     "points": [
+      {
+       "text": "SRAM is faster",
+       "keywords": [
+        "fast*",
+        "quick*",
+        "speed"
+       ]
+      },
+      {
+       "text": "SRAM needs no refreshing",
+       "keywords": [
+        "refresh*",
+        "no refresh"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "SRAM is faster than DRAM, and it does not need to be refreshed constantly."
+    },
+    {
+     "question": "Explain why a computer's main memory uses DRAM but its cache uses SRAM.",
+     "points": [
+      {
+       "text": "DRAM is cheaper and denser, so large amounts of main memory are affordable",
+       "keywords": [
+        "cheap*",
+        "dens*",
+        "cost*",
+        "capacity",
+        "large",
+        "affordable"
+       ]
+      },
+      {
+       "text": "SRAM is faster so it suits the small, speed-critical cache",
+       "keywords": [
+        "fast*",
+        "quick*",
+        "speed"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "DRAM is cheaper and denser, so large amounts of main memory are affordable. SRAM is faster, so it suits the small cache where speed matters most."
+    }
+   ],
    "id": "23c1fcd8d9"
   },
   {
@@ -1240,6 +3078,20 @@
     "virtual memory"
    ],
    "tier": "exam",
+   "variants": [
+    {
+     "question": "When RAM fills up, part of the hard disk is used as an extension of RAM. What is this called?",
+     "answer": [
+      "virtual memory"
+     ]
+    },
+    {
+     "question": "Which type of memory, held on secondary storage, is used when a computer runs out of RAM?",
+     "answer": [
+      "virtual memory"
+     ]
+    }
+   ],
    "id": "f5b9873eb6"
   },
   {
@@ -1270,6 +3122,62 @@
    "marks": 2,
    "model_answer": "More RAM lets more programs and data stay in memory at once. So the computer needs to use slow virtual memory on the disk less often.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A user upgrades from 4 GB to 16 GB of RAM and finds video editing runs more smoothly. Explain why.",
+     "points": [
+      {
+       "text": "More programs and data can be held in RAM at once",
+       "keywords": [
+        "more programs",
+        "more data",
+        "held",
+        "fit",
+        "store*",
+        "at once"
+       ]
+      },
+      {
+       "text": "So the slow virtual memory on the disk is used less",
+       "keywords": [
+        "virtual",
+        "swap*",
+        "disk",
+        "secondary",
+        "slower"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "With more RAM, more of the programs and data can be held in memory at once. So the computer uses the slow virtual memory on the disk less often."
+    },
+    {
+     "question": "Explain why having too little RAM makes a computer slow when it is running several programs.",
+     "points": [
+      {
+       "text": "RAM becomes full, so data has to be moved to virtual memory on the disk",
+       "keywords": [
+        "full",
+        "virtual",
+        "swap*",
+        "disk",
+        "secondary"
+       ]
+      },
+      {
+       "text": "The disk is much slower than RAM",
+       "keywords": [
+        "slower",
+        "slow",
+        "time",
+        "delay*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "RAM becomes full, so the operating system moves data to virtual memory on the disk. The disk is much slower than RAM, so the computer slows down."
+    }
+   ],
    "id": "87cb72c37a"
   },
   {
@@ -1289,6 +3197,28 @@
     "It is faster than cache"
    ],
    "answer": "It is non-volatile and holds the startup instructions",
+   "variants": [
+    {
+     "question": "Which statement about RAM is true?",
+     "choices": [
+      "It is volatile and holds programs and data currently in use",
+      "It is non-volatile and holds the startup instructions",
+      "It is read only",
+      "It is used only to boot the computer"
+     ],
+     "answer": "It is volatile and holds programs and data currently in use"
+    },
+    {
+     "question": "Which of these is normally stored in ROM?",
+     "choices": [
+      "The startup (bootstrap) instructions",
+      "The user's open documents",
+      "The operating system's virtual memory",
+      "Programs currently running"
+     ],
+     "answer": "The startup (bootstrap) instructions"
+    }
+   ],
    "id": "e0a748d1fd"
   },
   {
@@ -1326,6 +3256,62 @@
    ],
    "marks": 2,
    "model_answer": "RAM is volatile but ROM keeps its contents without power; RAM can be written to while ROM is read only; RAM holds programs and data in use, while ROM holds the startup (bootstrap/BIOS) instructions.",
+   "variants": [
+    {
+     "question": "Compare RAM and ROM in terms of volatility and what is stored in them.",
+     "points": [
+      {
+       "text": "RAM is volatile, ROM is non-volatile",
+       "keywords": [
+        "volatile"
+       ]
+      },
+      {
+       "text": "RAM holds programs and data in use, ROM holds the boot program/BIOS",
+       "keywords": [
+        "boot*",
+        "bios",
+        "startup",
+        "start up",
+        "current*",
+        "in use",
+        "running"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "RAM is volatile but ROM is non-volatile and keeps its contents without power. RAM holds programs and data in use, whereas ROM holds the startup (bootstrap/BIOS) instructions."
+    },
+    {
+     "question": "Explain how ROM differs from RAM in whether its contents can be changed and in what it is used for.",
+     "points": [
+      {
+       "text": "RAM can be read and written, ROM is (normally) read only",
+       "keywords": [
+        "read only",
+        "written",
+        "write",
+        "change*",
+        "modif*"
+       ]
+      },
+      {
+       "text": "ROM holds the startup program, RAM holds programs and data in use",
+       "keywords": [
+        "boot*",
+        "bios",
+        "startup",
+        "start up",
+        "current*",
+        "in use",
+        "running"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "RAM can be read and written, whereas ROM is normally read only. ROM holds the startup program (bootstrap), while RAM holds the programs and data in use."
+    }
+   ],
    "id": "f33dabe208"
   },
   {
@@ -1357,6 +3343,65 @@
    "marks": 2,
    "model_answer": "RAM is volatile, so it is empty when the computer is switched on. ROM is non-volatile, so the bootstrap instructions are still there to start the computer.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "When the power is switched off, RAM loses its contents. Explain why the instructions needed to start the computer are not kept in RAM.",
+     "points": [
+      {
+       "text": "RAM is volatile so loses its contents when powered off",
+       "keywords": [
+        "volatile",
+        "loses",
+        "lost",
+        "empty",
+        "wiped"
+       ]
+      },
+      {
+       "text": "ROM keeps its contents / is non-volatile so instructions are there at start-up",
+       "keywords": [
+        "non-volatile",
+        "keeps",
+        "remain*",
+        "retain*",
+        "permanent",
+        "start"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "RAM is volatile, so it loses its contents when the power is off. The startup instructions are kept in ROM, which is non-volatile, so they are still there at start-up."
+    },
+    {
+     "question": "Explain why a computer cannot rely on RAM alone to hold the program that starts it.",
+     "points": [
+      {
+       "text": "RAM is volatile so it is empty when the computer is switched on",
+       "keywords": [
+        "volatile",
+        "loses",
+        "lost",
+        "empty",
+        "wiped"
+       ]
+      },
+      {
+       "text": "So the start-up instructions must be in non-volatile ROM that keeps its contents",
+       "keywords": [
+        "non-volatile",
+        "keeps",
+        "remain*",
+        "retain*",
+        "permanent",
+        "start",
+        "rom"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "RAM is volatile, so it is empty when the computer is switched on. The start-up instructions must be in ROM, which is non-volatile and keeps its contents."
+    }
+   ],
    "id": "5d87402782"
   },
   {
@@ -1377,6 +3422,28 @@
    ],
    "answer": "It can be updated to fix bugs",
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "A manufacturer wants to fix a bug in a router's firmware without replacing any hardware. Which storage type makes this possible?",
+     "choices": [
+      "Flash memory, which can be rewritten",
+      "Pressed ROM, which is read only",
+      "A DVD-ROM",
+      "Cache"
+     ],
+     "answer": "Flash memory, which can be rewritten"
+    },
+    {
+     "question": "Why can firmware held in flash be improved after a device is sold?",
+     "choices": [
+      "Flash can be rewritten, so updates can be installed",
+      "Flash is volatile",
+      "Flash is faster than RAM",
+      "Flash must be erased every time the power is off"
+     ],
+     "answer": "Flash can be rewritten, so updates can be installed"
+    }
+   ],
    "id": "c26a26ecea"
   },
   {
@@ -1384,6 +3451,20 @@
    "question": "What name is given to software stored permanently in ROM or flash on a device?",
    "answer": [
     "firmware"
+   ],
+   "variants": [
+    {
+     "question": "The BIOS or UEFI is an example of what kind of software? (one word)",
+     "answer": [
+      "firmware"
+     ]
+    },
+    {
+     "question": "A washing machine's control program is stored in ROM. What type of software is this? (one word)",
+     "answer": [
+      "firmware"
+     ]
+    }
    ],
    "id": "053bede33e"
   },
@@ -1404,6 +3485,28 @@
     "Compiles the user's programs"
    ],
    "answer": "Loads the operating system into RAM",
+   "variants": [
+    {
+     "question": "Which is the first thing the CPU does when a computer is switched on?",
+     "choices": [
+      "Runs the bootstrap program stored in ROM",
+      "Loads the user's files into RAM",
+      "Starts virtual memory",
+      "Compiles the user's programs"
+     ],
+     "answer": "Runs the bootstrap program stored in ROM"
+    },
+    {
+     "question": "The bootstrap program loads the operating system. From where, and to where?",
+     "choices": [
+      "From secondary storage into RAM",
+      "From RAM into ROM",
+      "From ROM into the registers",
+      "From the cache into the disk"
+     ],
+     "answer": "From secondary storage into RAM"
+    }
+   ],
    "id": "ebb599ce3c"
   },
   {
@@ -1412,6 +3515,22 @@
    "answer": [
     "rom",
     "read only memory"
+   ],
+   "variants": [
+    {
+     "question": "Into which type of memory is the operating system loaded during the boot process? (abbreviation or name)",
+     "answer": [
+      "ram",
+      "random access memory"
+     ]
+    },
+    {
+     "question": "From which type of storage does the bootstrap program load the operating system? (primary or secondary)",
+     "answer": [
+      "secondary",
+      "secondary storage"
+     ]
+    }
    ],
    "id": "28f971f477"
   },
@@ -1432,6 +3551,28 @@
     "A USB stick plugged into the computer"
    ],
    "answer": "Cloud storage that appears as a normal drive",
+   "variants": [
+    {
+     "question": "Which appears to the user as a local drive but is actually held on other devices?",
+     "choices": [
+      "Network storage presented as a mapped drive",
+      "A DVD in the disc tray",
+      "L2 cache",
+      "A ROM chip"
+     ],
+     "answer": "Network storage presented as a mapped drive"
+    },
+    {
+     "question": "Which of these is virtual storage?",
+     "choices": [
+      "A NAS that appears as drive Y: on a PC",
+      "RAM",
+      "A USB stick plugged into the PC",
+      "A CD-ROM"
+     ],
+     "answer": "A NAS that appears as drive Y: on a PC"
+    }
+   ],
    "id": "b8754d40f7"
   },
   {
@@ -1475,6 +3616,76 @@
     }
    ],
    "model_answer": "You can reach your files from any device anywhere and the provider backs them up, but you need an internet connection, and you rely on the provider's security.",
+   "variants": [
+    {
+     "question": "Give one benefit and one drawback of a company using cloud storage for its documents.",
+     "points": [
+      {
+       "text": "Benefit: access from anywhere / any device / easy sharing / scalable / provider backs up",
+       "keywords": [
+        "anywhere",
+        "any device",
+        "shar*",
+        "scal*",
+        "backup",
+        "backed up",
+        "collaborat*",
+        "access from"
+       ]
+      },
+      {
+       "text": "Drawback: needs internet/network / security or privacy risk / ongoing cost / provider dependence",
+       "keywords": [
+        "internet",
+        "connection",
+        "network",
+        "secur*",
+        "privacy",
+        "hack*",
+        "cost",
+        "subscription",
+        "provider",
+        "outage"
+       ]
+      }
+     ],
+     "model_answer": "Staff can reach the documents from any device anywhere and the provider backs them up, but an internet connection is needed to access them."
+    },
+    {
+     "question": "A student stores their coursework in the cloud. Give one advantage and one disadvantage.",
+     "points": [
+      {
+       "text": "Advantage: can be accessed from any device / backed up by the provider / easy to share",
+       "keywords": [
+        "anywhere",
+        "any device",
+        "shar*",
+        "scal*",
+        "backup",
+        "backed up",
+        "collaborat*",
+        "access from"
+       ]
+      },
+      {
+       "text": "Disadvantage: needs an internet connection / security or privacy risk / ongoing cost",
+       "keywords": [
+        "internet",
+        "connection",
+        "network",
+        "secur*",
+        "privacy",
+        "hack*",
+        "cost",
+        "subscription",
+        "provider",
+        "outage"
+       ]
+      }
+     ],
+     "model_answer": "The student can reach the coursework from any device and it is backed up by the provider, but they need an internet connection to open it."
+    }
+   ],
    "id": "2ad70008ad"
   },
   {
@@ -1494,6 +3705,28 @@
     "Files are read only"
    ],
    "answer": "Files are stored on remote servers and accessed over a network",
+   "variants": [
+    {
+     "question": "Which statement about cloud storage is true?",
+     "choices": [
+      "The provider keeps copies of the data so it can be recovered if hardware fails",
+      "Files are held in the user's RAM",
+      "Files can only be opened on one device",
+      "Files are held on the user's own hard disk"
+     ],
+     "answer": "The provider keeps copies of the data so it can be recovered if hardware fails"
+    },
+    {
+     "question": "Where are files held in cloud storage?",
+     "choices": [
+      "On a provider's servers in data centres",
+      "On the user's own hard disk",
+      "In the user's RAM",
+      "On a DVD in the user's drawer"
+     ],
+     "answer": "On a provider's servers in data centres"
+    }
+   ],
    "id": "cea9033dfc"
   },
   {
@@ -1505,6 +3738,27 @@
     "network connection",
     "network",
     "an internet connection"
+   ],
+   "variants": [
+    {
+     "question": "What must a user have to open a cloud file when away from home? (one or two words)",
+     "answer": [
+      "internet connection",
+      "internet",
+      "network connection",
+      "network",
+      "an internet connection"
+     ]
+    },
+    {
+     "question": "Cloud files are held on servers owned by whom: the user or the provider?",
+     "answer": [
+      "the provider",
+      "provider",
+      "the cloud provider",
+      "cloud provider"
+     ]
+    }
    ],
    "id": "216a245115"
   },
@@ -1526,6 +3780,28 @@
    ],
    "answer": "Using part of the hard disk as an extension of RAM",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is virtual storage rather than virtual memory?",
+     "choices": [
+      "Saving files to a cloud drive",
+      "Using part of the hard disk as an extension of RAM",
+      "Swapping data between RAM and the disk",
+      "Increasing the RAM available to programs"
+     ],
+     "answer": "Saving files to a cloud drive"
+    },
+    {
+     "question": "Which describes virtual memory?",
+     "choices": [
+      "Part of secondary storage used as an extension of RAM",
+      "A drive that is shared across a network",
+      "Files stored on a provider's servers",
+      "A cache inside the CPU"
+     ],
+     "answer": "Part of secondary storage used as an extension of RAM"
+    }
+   ],
    "id": "2d84d755da"
   },
   {
@@ -1536,6 +3812,22 @@
     "storage"
    ],
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A laptop uses part of its SSD as extra RAM when memory is full. Is this virtual storage or virtual memory?",
+     "answer": [
+      "virtual memory",
+      "memory"
+     ]
+    },
+    {
+     "question": "A school's shared files on a server appear as drive S: on every PC. Is this virtual storage or virtual memory?",
+     "answer": [
+      "virtual storage",
+      "storage"
+     ]
+    }
+   ],
    "id": "0976fdcd4a"
   },
   {
@@ -1556,6 +3848,28 @@
    ],
    "answer": "Capacity can be increased immediately without buying hardware",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A business has unpredictable storage needs. Why might cloud storage suit it?",
+     "choices": [
+      "It can scale up or down at once and the business pays only for what it uses",
+      "It never needs an internet connection",
+      "It is faster than a local SSD",
+      "It has no ongoing cost"
+     ],
+     "answer": "It can scale up or down at once and the business pays only for what it uses"
+    },
+    {
+     "question": "Which is a drawback of cloud storage for a business?",
+     "choices": [
+      "It has an ongoing cost and depends on the network connection",
+      "It cannot be expanded",
+      "It must be bought outright with new hardware",
+      "It only works without an internet connection"
+     ],
+     "answer": "It has an ongoing cost and depends on the network connection"
+    }
+   ],
    "id": "596668f26a"
   },
   {
@@ -1597,6 +3911,86 @@
    "marks": 2,
    "model_answer": "The business doesn't need to buy and maintain its own servers, which lowers the upfront cost. It can also add more storage whenever it needs it and staff can reach the files from anywhere.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A start-up is deciding between buying a file server and using cloud storage. Give two benefits of cloud storage.",
+     "points": [
+      {
+       "text": "No need to buy/maintain a server, lower upfront cost",
+       "keywords": [
+        "no need",
+        "upfront",
+        "maintain*",
+        "hardware",
+        "cheaper",
+        "cost"
+       ]
+      },
+      {
+       "text": "Easily scaled up or down",
+       "keywords": [
+        "scal*",
+        "increase*",
+        "expand*",
+        "grow*",
+        "flexible"
+       ]
+      },
+      {
+       "text": "Provider backs up / accessible from anywhere",
+       "keywords": [
+        "backup",
+        "anywhere",
+        "any device",
+        "access*",
+        "remote*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The start-up does not have to buy and maintain a server, which lowers its upfront cost. It can also add more storage whenever it needs to, and staff can reach files from anywhere."
+    },
+    {
+     "question": "Explain two reasons a charity might use cloud storage instead of running its own servers.",
+     "points": [
+      {
+       "text": "It saves the cost of buying and maintaining servers",
+       "keywords": [
+        "no need",
+        "upfront",
+        "maintain*",
+        "hardware",
+        "cheaper",
+        "cost",
+        "saves"
+       ]
+      },
+      {
+       "text": "Storage can easily be increased as needed / staff can access files from anywhere",
+       "keywords": [
+        "scal*",
+        "increase*",
+        "expand*",
+        "grow*",
+        "flexible",
+        "anywhere",
+        "any device",
+        "access*",
+        "remote*"
+       ]
+      },
+      {
+       "text": "The provider backs up the data",
+       "keywords": [
+        "backup",
+        "backed up"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The charity saves the cost of buying and maintaining its own servers. It can also increase its storage easily when it needs more, and staff can access files from anywhere."
+    }
+   ],
    "id": "1ec5e14e02"
   },
   {
@@ -1646,6 +4040,86 @@
    "marks": 2,
    "model_answer": "A breach at the provider could expose confidential patient records. Staff also couldn't reach the records if there was an outage or no internet connection.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A bank is considering cloud storage for customer data. Give two risks.",
+     "points": [
+      {
+       "text": "Security/privacy risk: a breach could expose the data",
+       "keywords": [
+        "secur*",
+        "privacy",
+        "breach*",
+        "hack*",
+        "leak*",
+        "confidential*"
+       ]
+      },
+      {
+       "text": "Relies on the internet/provider: outages block access",
+       "keywords": [
+        "outage*",
+        "internet",
+        "connection",
+        "provider",
+        "downtime",
+        "access"
+       ]
+      },
+      {
+       "text": "Data may be held in another country, with different laws",
+       "keywords": [
+        "abroad",
+        "country",
+        "law*",
+        "legal*",
+        "gdpr"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A breach at the provider could expose confidential customer data. The bank could also not reach the data if there was an outage or no internet connection."
+    },
+    {
+     "question": "A solicitor's firm plans to store client files in the cloud. Give two risks.",
+     "points": [
+      {
+       "text": "Security/privacy risk: client files could be exposed by a breach or hacking",
+       "keywords": [
+        "secur*",
+        "privacy",
+        "breach*",
+        "hack*",
+        "leak*",
+        "confidential*"
+       ]
+      },
+      {
+       "text": "Relies on the provider/internet: an outage stops access",
+       "keywords": [
+        "outage*",
+        "internet",
+        "connection",
+        "provider",
+        "downtime",
+        "access"
+       ]
+      },
+      {
+       "text": "Data may be held in another country, with different laws",
+       "keywords": [
+        "abroad",
+        "country",
+        "law*",
+        "legal*",
+        "gdpr"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Client files could be exposed if the provider suffers a security breach or is hacked. The firm also could not access the files during an outage or without an internet connection."
+    }
+   ],
    "id": "40a9dfbde6"
   },
   {
@@ -1665,6 +4139,28 @@
     "BIOS"
    ],
    "answer": "NAS",
+   "variants": [
+    {
+     "question": "Which device gives servers fast access to shared storage that appears as local disks?",
+     "choices": [
+      "SAN",
+      "NAS",
+      "RAM",
+      "BIOS"
+     ],
+     "answer": "SAN"
+    },
+    {
+     "question": "A small office wants a storage device on its LAN where all staff can save and share files. Which is best?",
+     "choices": [
+      "NAS",
+      "SAN",
+      "ROM",
+      "Cache"
+     ],
+     "answer": "NAS"
+    }
+   ],
    "id": "2e459a419c"
   },
   {
@@ -1675,6 +4171,22 @@
     "storage area network"
    ],
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "Which of NAS or SAN is a storage device on a local network that shares files with many users?",
+     "answer": [
+      "nas",
+      "network attached storage"
+     ]
+    },
+    {
+     "question": "What does NAS stand for?",
+     "answer": [
+      "network attached storage",
+      "network-attached storage"
+     ]
+    }
+   ],
    "id": "a5c745cb6b"
   }
  ]
