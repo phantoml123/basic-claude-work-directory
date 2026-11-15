@@ -180,6 +180,17 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     internal fun techs() = def.techs.filter { it.id in state.techs }
 
+    /**
+     * How much of this world is done (0 to 1): its techs and its network research. The great project
+     * opens the next world before this reaches 100%; the rest can be finished any time after.
+     */
+    fun completion(): Double {
+        val lines = SystemUpgrade.all.filter { it.world == def.id }
+        val total = def.techs.size + lines.sumOf { it.maxLevel }
+        val done = state.techs.count { id -> def.techs.any { it.id == id } } + lines.sumOf { sys.upgradeLevel(it) }
+        return if (total == 0) 1.0 else done.toDouble() / total
+    }
+
     fun droneSlots(bay: Placed): Int {
         val t = MoonData.building(bay.type)
         return if (t.droneSlots == 0) 0 else t.droneSlots + (bay.level - 1) + techs().sumOf { it.extraDroneSlots }

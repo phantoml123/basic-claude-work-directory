@@ -126,9 +126,16 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         return profile.subjects.keys.last()
     }
 
-    /** The subject of the cheapest network research that's open (what the other subjects go on), if any. */
-    private fun networkSubject(): Research? =
-        SystemUpgrade.all.mapNotNull { u -> engine.systemCost(u)?.let { u to it } }.minByOrNull { it.second.amount }?.first?.research
+    /**
+     * What the other subjects go on: finishing earlier worlds (the cheapest of their open network research and
+     * leftover techs), if there's anything left.
+     */
+    private fun networkSubject(): Research? {
+        val f = frontier()
+        val options = SystemUpgrade.all.mapNotNull { u -> engine.systemCost(u) } +
+            engine.worlds.filter { it !== f && it.state.capstoneDone }.flatMap { w -> w.def.techs.filter { w.techAvailable(it) }.map { w.techCost(it) } }
+        return options.filter { it.research != null }.minByOrNull { it.amount }?.research
+    }
 
     /** The subject of the nearest thing the player can't afford yet (on the newest world, or the Relay Network). */
     private fun neededSubject(): Research? {
@@ -733,6 +740,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     fun totalHours() = studyMinutes / 60
 
     fun report(): String = buildString {
+        val completion = engine.worlds.joinToString { "${it.def.name} ${(it.completion() * 100).toInt()}%" }
         val p = profile
         appendLine("### ${p.name}")
         appendLine()
@@ -767,6 +775,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         appendLine("- Research spent overall: " + spent.entries.joinToString { "${it.key.label} ${it.value.toInt()}" } +
             " (" + spent.values.sum().let { tot -> spent.entries.joinToString(" / ") { "%.0f%%".format(100 * it.value / max(1.0, tot)) } } + ")")
         appendLine("- Network research: " + SystemUpgrade.all.joinToString { "${it.name} ${engine.upgradeLevel(it)}" })
+        appendLine("- Worlds complete at the end: $completion")
         game.worlds["venus"]?.let { appendLine("- Venus: sinking ${"%.0f".format(100 * sinkShare())}% of the time") }
         appendLine("- Buildings lost (worn down and collapsed): " + game.worlds.entries.joinToString { "${Worlds.get(it.key).name} ${it.value.lost}" } +
             "; hand repairs: $repairs")

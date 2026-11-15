@@ -37,7 +37,7 @@ enum class Res(val label: String) {
  * still build something within minutes of starting. (Materials aren't scaled.)
  */
 object Pace {
-    const val LENGTH = 2.6
+    const val LENGTH = 1.9
 
     fun scale(n: Double): Double {
         if (n <= 0) return n
@@ -259,34 +259,38 @@ data class SystemUpgrade(
 
     companion object {
         const val GROWTH = 1.3
+        /** Every line of network research has this many levels (so a world can be finished: 100%). */
+        const val LEVELS = 6
         /**
-         * Network research: once a world's great project is finished, it leaves research behind that helps
-         * every world, in that world's subject (the Moon's in two subjects). It's what your other subjects
-         * go on while you build the next world.
+         * Network research: once a world's great project is finished (which opens the next world), the world
+         * isn't done yet: it has network research that helps every world, in that world's subject (the
+         * Moon's in two), plus any of its own techs still to research. Finishing it off is what your other
+         * subjects go on while you build the next world. None of it is needed to go on, and none of it
+         * changes research: it helps the bases.
          */
         val all = listOf(
-            SystemUpgrade("sys_cargo", "Logistics Network", "Rockets carry 20% more on every trip.", Research.BITS, 90.0, 20,
-                world = "moon", cargo = 0.20),
-            SystemUpgrade("sys_drones", "Optimal Paths", "Drones on every world bring back 7% more.", Research.PROOFS, 90.0, 20,
-                world = "moon", droneCargo = 0.07),
+            SystemUpgrade("sys_cargo", "Logistics Network", "Rockets carry 25% more on every trip.", Research.BITS, 90.0, LEVELS,
+                world = "moon", cargo = 0.25),
+            SystemUpgrade("sys_drones", "Optimal Paths", "Drones on every world bring back 12% more.", Research.PROOFS, 90.0, LEVELS,
+                world = "moon", droneCargo = 0.12),
             SystemUpgrade("sys_prefab", "Prefabricated Parts",
-                "The Moon's factories turn out standard parts: buildings, upgrades and techs on every world need 4% less " +
+                "The Moon's factories turn out standard parts: buildings, upgrades and techs on every world need 5% less " +
                     "regolith and metal.",
-                Research.BITS, 70.0, 10, world = "moon", materialSaving = 0.04),
-            SystemUpgrade("sys_power", "Superconductors", "Every building on every world uses 3% less power.", Research.SPARKS, 120.0, 20,
-                world = "mercury", powerSaving = 0.03),
-            SystemUpgrade("sys_drive", "Ion Drives", "Rockets burn 6% less fuel on every trip.", Research.SPARKS, 90.0, 20,
-                world = "mercury", fuelSaving = 0.06),
-            SystemUpgrade("sys_arrays", "Phased Arrays", "Sharper power beams from every world: 2% more of what they send arrives.",
-                Research.SPARKS, 80.0, 10, world = "mercury", beamBonus = 0.02),
-            SystemUpgrade("sys_tanks", "Composite Tanks", "Venus carbon tanks: ice, water, fuel and helium-3 boil off 6% less " +
-                "on the way between worlds.", Research.PROOFS, 90.0, 10, world = "venus", transitCut = 0.06),
-            SystemUpgrade("sys_hulls", "Composite Hulls", "Buildings on every world wear out 3% more slowly.", Research.PROOFS, 110.0, 20,
-                world = "venus", wearSaving = 0.03),
-            SystemUpgrade("sys_auto", "Interplanetary Automation", "Every building on every world works 4% faster.",
-                Research.BITS, 120.0, 20, world = "mars", production = 0.04),
-            SystemUpgrade("sys_netai", "Network AI", "Bases run 1% faster while you're away.", Research.BITS, 130.0, 20,
-                world = "mars", offlineBoost = 0.01),
+                Research.BITS, 80.0, LEVELS, world = "moon", materialSaving = 0.05),
+            SystemUpgrade("sys_power", "Superconductors", "Every building on every world uses 5% less power.", Research.SPARKS, 100.0, LEVELS,
+                world = "mercury", powerSaving = 0.05),
+            SystemUpgrade("sys_drive", "Ion Drives", "Rockets burn 10% less fuel on every trip.", Research.SPARKS, 90.0, LEVELS,
+                world = "mercury", fuelSaving = 0.10),
+            SystemUpgrade("sys_arrays", "Phased Arrays", "Sharper power beams from every world: 3% more of what they send arrives.",
+                Research.SPARKS, 90.0, LEVELS, world = "mercury", beamBonus = 0.03),
+            SystemUpgrade("sys_tanks", "Composite Tanks", "Venus carbon tanks: ice, water, fuel and helium-3 boil off 10% less " +
+                "on the way between worlds.", Research.PROOFS, 90.0, LEVELS, world = "venus", transitCut = 0.10),
+            SystemUpgrade("sys_hulls", "Composite Hulls", "Buildings on every world wear out 6% more slowly.", Research.PROOFS, 100.0, LEVELS,
+                world = "venus", wearSaving = 0.06),
+            SystemUpgrade("sys_auto", "Interplanetary Automation", "Every building on every world works 5% faster.",
+                Research.BITS, 110.0, LEVELS, world = "mars", production = 0.05),
+            SystemUpgrade("sys_netai", "Network AI", "Bases run 3% faster while you're away.", Research.BITS, 110.0, LEVELS,
+                world = "mars", offlineBoost = 0.03),
         )
 
         fun get(id: String) = all.first { it.id == id }
@@ -619,25 +623,25 @@ object MoonData {
     val systemProjects: List<SystemProject> = listOf(
         SystemProject(
             "relay", "Relay Network",
-            "Relay satellites at the Lagrange points of the inner Solar System, launched by the Moon's Mass Driver with " +
-                "carbon composites from Venus. Each stage makes power beams lose a little less and cargo boil off a little " +
-                "less on the way, and every base work a little faster.",
+            "Relay satellites at the Lagrange points of the inner Solar System, launched by the Moon's Mass Driver. Each " +
+                "stage makes power beams lose a little less and cargo boil off a little less on the way, and every base work " +
+                "a little faster.",
             opensAfter = listOf("mass_driver", "data_core"),
             stages = listOf(
                 stage("Earth–Moon L1 Relay", "The first relay, hanging between the Earth and the Moon.",
-                    c(Research.BITS, 780), 24, mapOf(Res.METAL to 40.0, Res.CARBON to 15.0),
+                    c(Research.BITS, 780), 24, mapOf(Res.METAL to 40.0, Res.REGOLITH to 30.0),
                     productionBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
                 stage("Trojan Relays", "Two relays 60° ahead of and behind the Earth (its L4 and L5 points).",
-                    c(Research.SPARKS, 960), 28, mapOf(Res.METAL to 45.0, Res.CARBON to 20.0),
+                    c(Research.SPARKS, 960), 28, mapOf(Res.METAL to 45.0, Res.REGOLITH to 35.0),
                     productionBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
                 stage("Venus Relay", "A relay at Venus's L1 point, on the line to the Sun.",
-                    c(Research.PROOFS, 1140), 32, mapOf(Res.METAL to 50.0, Res.CARBON to 25.0, Res.WATER to 10.0),
+                    c(Research.PROOFS, 1140), 32, mapOf(Res.METAL to 50.0, Res.REGOLITH to 40.0, Res.WATER to 10.0),
                     productionBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
                 stage("Mercury and Mars Relays", "Relays at the inner and outer edges of the network.",
-                    c(Research.BITS, 1320), 36, mapOf(Res.METAL to 55.0, Res.CARBON to 30.0, Res.FUEL to 10.0),
+                    c(Research.BITS, 1320), 36, mapOf(Res.METAL to 55.0, Res.REGOLITH to 45.0, Res.FUEL to 10.0),
                     productionBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
                 stage("Deep Space Backbone", "Big dishes linking every relay into one network for the whole inner system.",
-                    c(Research.SPARKS, 1500), 40, mapOf(Res.METAL to 60.0, Res.CARBON to 35.0, Res.FUEL to 15.0),
+                    c(Research.SPARKS, 1500), 40, mapOf(Res.METAL to 60.0, Res.REGOLITH to 50.0, Res.FUEL to 15.0),
                     productionBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
             ),
         ),

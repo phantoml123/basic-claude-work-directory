@@ -98,6 +98,8 @@ internal fun ResearchSheet(session: GameSession, onClose: () -> Unit) {
         compareBy<Tech>({ if (it.id in w.state.techs) 2 else if (w.techAvailable(it)) 0 else 1 }, { w.techCost(it).amount }),
     )
     SheetFrame("Research on ${w.def.name}", onClose) {
+        Text("${(w.completion() * 100).toInt()}% complete", color = worldColor(w.def.id), fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 4.dp))
         Text(
             if (w.def.subjects.size == 1) "${w.def.name} only takes ${w.def.subjects.first().label}: revise " +
                 "${w.def.subjects.first().subjectName} to build here. Research is shared by all your worlds."
@@ -109,8 +111,9 @@ internal fun ResearchSheet(session: GameSession, onClose: () -> Unit) {
             if (network.isNotEmpty()) {
                 item {
                     Text("For the whole network", color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text("${w.def.name}'s mission is done, so it can help every other world: these work everywhere, and " +
-                        "you can keep adding levels.", color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
+                    Text("${w.def.name}'s great project is done, so it can help every other world: these work everywhere. " +
+                        "Finish them and the techs below to complete ${w.def.name}.", color = Palette.TextMuted, fontSize = 13.sp,
+                        lineHeight = 18.sp)
                 }
                 items(network, key = { it.id }) { u -> SystemUpgradeRow(session, u) }
                 item { Text("${w.def.name}", color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold,
@@ -312,8 +315,11 @@ private fun WorldCard(session: GameSession, def: WorldDef, onClose: () -> Unit) 
                 }
             }
             when {
-                here -> Text("You're here", color = worldColor(def.id), fontSize = 13.sp)
-                founded -> Button(onClick = { session.switchTo(def.id); onClose() }, shape = RoundedCornerShape(12.dp)) { Text("Go") }
+                here -> Text("You're here · ${(engine.world(def.id).completion() * 100).toInt()}%", color = worldColor(def.id), fontSize = 13.sp)
+                founded -> Column(horizontalAlignment = Alignment.End) {
+                    Button(onClick = { session.switchTo(def.id); onClose() }, shape = RoundedCornerShape(12.dp)) { Text("Go") }
+                    Text("${(engine.world(def.id).completion() * 100).toInt()}% complete", color = Palette.TextMuted, fontSize = 12.sp)
+                }
             }
         }
         Spacer(Modifier.height(6.dp))
