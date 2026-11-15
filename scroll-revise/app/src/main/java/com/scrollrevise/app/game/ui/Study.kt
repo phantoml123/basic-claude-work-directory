@@ -253,15 +253,6 @@ private fun BoostRow(session: GameSession) {
                 Text("Right answers overclock every base", color = Palette.TextMuted, fontSize = 12.sp)
             }
         }
-        val mix = session.engine.mixBonus()
-        Chip(border = if (mix > 0) Palette.Accent.copy(alpha = 0.6f) else GlassLine) {
-            if (mix > 0) {
-                Text("Mixed practice ×${"%.2f".format(1 + mix).trimEnd('0').trimEnd('.')}", color = Palette.Accent, fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold)
-            } else {
-                Text("Mix in other subjects: +${(Rewards.MIX_BONUS * 100).toInt()}% research", color = Palette.TextMuted, fontSize = 12.sp)
-            }
-        }
         Chip {
             Text("Supply crate", color = Palette.TextMuted, fontSize = 12.sp)
             Spacer(Modifier.width(6.dp))

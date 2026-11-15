@@ -134,8 +134,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     private fun neededSubject(): Research? {
         val f = frontier()
         val goals = mutableListOf<Cost>()
-        if (phase() == "relay") engine.nextStage()?.let { if (!game.projectActive) goals += it.cost }
-        f.def.techs.filter { f.techAvailable(it) }.forEach { goals += it.cost }
+        if (phase() == "relay") engine.nextStage()?.let { if (!game.projectActive) goals += engine.stageCost(it) }
+        f.def.techs.filter { f.techAvailable(it) }.forEach { goals += f.techCost(it) }
         capstoneCost(f)?.let { goals += it }
         val short = goals.filter { it.research != null && game.research.getValue(it.research) < it.amount }
             .minByOrNull { it.amount - game.research.getValue(it.research!!) }
@@ -254,9 +254,9 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
      */
     private fun reserve(r: Research): Double {
         val f = frontier()
-        if (phase() == "relay") return engine.nextStage()?.cost?.takeIf { it.research == r && !game.projectActive }?.amount ?: 0.0
+        if (phase() == "relay") return engine.nextStage()?.let(engine::stageCost)?.takeIf { it.research == r && !game.projectActive }?.amount ?: 0.0
         var need = 0.0
-        f.def.techs.filter { f.techAvailable(it) }.map { it.cost }.filter { it.research == r }.minByOrNull { it.amount }?.let { need += it.amount }
+        f.def.techs.filter { f.techAvailable(it) }.map { f.techCost(it) }.filter { it.research == r }.minByOrNull { it.amount }?.let { need += it.amount }
         capstoneCost(f)?.takeIf { it.research == r }?.let { need = max(need, it.amount) }
         return need
     }
@@ -285,7 +285,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
      */
     private fun materialsHeld(w: WorldEngine, cost: Cost): Boolean {
         if (w !== frontier() || cost.resources.isEmpty()) return false
-        val goals = w.def.techs.filter { w.techAvailable(it) }.map { it.cost } + listOfNotNull(capstoneCost(w))
+        val goals = w.def.techs.filter { w.techAvailable(it) }.map { w.techCost(it) } + listOfNotNull(capstoneCost(w))
         if (cost in goals) return false
         for ((r, n) in cost.resources) {
             val need = goals.mapNotNull { it.resources[r] }.filter { it > 0 }.minOrNull() ?: continue
@@ -475,7 +475,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         val out = mutableListOf<Cost>()
         val front = w === frontier()
         if (front) {
-            w.def.techs.filter { w.techAvailable(it) }.sortedBy { it.cost.amount }.take(3).forEach { out += it.cost }
+            w.def.techs.filter { w.techAvailable(it) }.sortedBy { w.techCost(it).amount }.take(3).forEach { out += w.techCost(it) }
             capstoneCost(w)?.let { out += it }
         }
         // A world that will launch the next colony rocket.
@@ -561,8 +561,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
             if (t.id in w.state.techs && count(w, b) == 0 && tryBuild(w, b)) return true
         }
         // Research whatever's affordable, cheapest first (other worlds only with what's left over).
-        for (t in w.def.techs.filter { w.techAvailable(it) }.sortedBy { it.cost.amount }) {
-            if (affordable(w, t.cost, front) && act("research") { w.research(t) }) return true
+        for (t in w.def.techs.filter { w.techAvailable(it) }.sortedBy { w.techCost(it).amount }) {
+            if (affordable(w, w.techCost(t), front) && act("research") { w.research(t) }) return true
         }
         // The great project, stage by stage.
         if (front) {
@@ -694,7 +694,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     private fun relayStep(): Boolean {
         if (!engine.canStartStage()) return false
         val stage = engine.nextStage() ?: return false
-        if (!m.canAfford(stage.cost)) return false
+        if (!m.canAfford(engine.stageCost(stage))) return false
         return act("relay network stages") { engine.startStage() }
     }
 
@@ -828,6 +828,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
             Profile("Trades between worlds whenever it could help", needsDriven = true, style = Style.TRADE),
             Profile("Never repairs", needsDriven = true, style = Style.NEGLECT),
             Profile("Ignores network research", needsDriven = true, style = Style.NO_NETWORK),
+            Profile("Half its revision on network research", needsDriven = true, networkShare = 0.5),
         )
     }
 }

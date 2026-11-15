@@ -185,8 +185,6 @@ class GameState {
     var offlineUsed = 0.0
     /** Recent multiple choice answers, right or wrong (newest last), for spotting guessing. */
     val recentChoices = mutableListOf<Boolean>()
-    /** The subjects (research names) of recent answers that earned something, newest last: the mixed practice bonus. */
-    val recentSubjects = mutableListOf<String>()
 
     fun stagesDone(id: String) = projectStages[id] ?: 0
 
@@ -259,7 +257,6 @@ class GameState {
                 offlineDay = o.optLong("offlineDay", 0L)
                 offlineUsed = o.optDouble("offlineUsed", 0.0)
                 o.optJSONArray("recentChoices")?.let { a -> for (i in 0 until a.length()) recentChoices += a.getBoolean(i) }
-                o.optJSONArray("recentSubjects")?.let { a -> for (i in 0 until a.length()) recentSubjects += a.getString(i) }
                 launchTimer = o.optDouble("launchTimer", 0.0)
                 launchesTotal = o.optInt("launchesTotal", 0)
                 time = o.optDouble("time", 0.0)
@@ -306,7 +303,6 @@ class GameState {
             .put("offlineDay", offlineDay)
             .put("offlineUsed", offlineUsed)
             .put("recentChoices", JSONArray(recentChoices))
-            .put("recentSubjects", JSONArray(recentSubjects))
             .put("launchTimer", launchTimer)
             .put("launchesTotal", launchesTotal)
             .put("time", time)

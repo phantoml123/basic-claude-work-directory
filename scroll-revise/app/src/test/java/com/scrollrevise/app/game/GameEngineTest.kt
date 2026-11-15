@@ -847,19 +847,20 @@ class GameEngineTest {
         assertTrue(ju.first("storage").condition < m.first("storage").condition - 0.15)
     }
 
-    @Test fun mixingSubjectsEarnsMore() {
-        assertEquals(0.0, Rewards.mixBonus(List(20) { "SPARKS" }), 1e-9)
-        assertEquals(Rewards.MIX_BONUS, Rewards.mixBonus(List(15) { "SPARKS" } + List(5) { "BITS" }), 1e-9)
-        assertEquals(0.0, Rewards.mixBonus(List(5) { "BITS" } + List(4) { "PROOFS" }), 1e-9) // too few answers yet
+    @Test fun prefabricatedPartsCutEveryResearchPrice() {
         val g = rich()
-        val start = g.game.research.getValue(Research.SPARKS)
-        repeat(20) { g.earn(Research.SPARKS, 10.0) }
-        val focused = g.game.research.getValue(Research.SPARKS) - start
-        repeat(5) { g.earn(Research.BITS, 10.0); repeat(3) { g.earn(Research.SPARKS, 10.0) } }
-        val before = g.game.research.getValue(Research.SPARKS)
-        g.earn(Research.SPARKS, 10.0)
-        assertEquals(10.0 * g.researchMultiplier(Research.SPARKS) * (1 + Rewards.MIX_BONUS), g.game.research.getValue(Research.SPARKS) - before, 1.0)
-        assertEquals(200.0 * g.researchMultiplier(Research.SPARKS), focused, 2.0)
+        val m = g.moon
+        val lab = MoonData.building("lab")
+        val before = m.buildCost(lab).amount
+        val tech = m.def.techs.first { m.techAvailable(it) }
+        val techBefore = m.techCost(tech).amount
+        g.moon.state.capstoneDone = true
+        val u = SystemUpgrade.get("sys_prefab")
+        repeat(5) { assertNull(g.buySystem(u)) }
+        assertEquals(before * 0.85, m.buildCost(lab).amount, 1.0)
+        assertEquals(techBefore * 0.85, m.techCost(tech).amount, 1.0)
+        repeat(u.maxLevel - 5) { assertNull(g.buySystem(u)) }
+        assertEquals(GameEngine.MAX_RESEARCH_SAVING, g.researchSaving(), 1e-9)
     }
 
     @Test fun workingBuildingsMendMostEverydayWear() {

@@ -95,7 +95,7 @@ internal fun BuildSheet(session: GameSession, at: Pair<Int, Int>?, onClose: () -
 internal fun ResearchSheet(session: GameSession, onClose: () -> Unit) {
     val w = session.world
     val techs = w.def.techs.sortedWith(
-        compareBy<Tech>({ if (it.id in w.state.techs) 2 else if (w.techAvailable(it)) 0 else 1 }, { it.cost.amount }),
+        compareBy<Tech>({ if (it.id in w.state.techs) 2 else if (w.techAvailable(it)) 0 else 1 }, { w.techCost(it).amount }),
     )
     SheetFrame("Research on ${w.def.name}", onClose) {
         Text(
@@ -121,7 +121,7 @@ internal fun ResearchSheet(session: GameSession, onClose: () -> Unit) {
                 val available = w.techAvailable(t)
                 Column(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(16.dp)).padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        t.cost.research?.let { ResearchIcon(it, 18.dp) }
+                        w.techCost(t).research?.let { ResearchIcon(it, 18.dp) }
                         Spacer(Modifier.width(8.dp))
                         Text(t.name, color = if (done) Palette.TextMuted else Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f))
@@ -132,8 +132,8 @@ internal fun ResearchSheet(session: GameSession, onClose: () -> Unit) {
                         Spacer(Modifier.height(6.dp))
                         if (available) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.weight(1f)) { CostRow(session, t.cost) }
-                                Button(onClick = { session.act(w.research(t)) }, enabled = w.canAfford(t.cost),
+                                Box(Modifier.weight(1f)) { CostRow(session, w.techCost(t)) }
+                                Button(onClick = { session.act(w.research(t)) }, enabled = w.canAfford(w.techCost(t)),
                                     shape = RoundedCornerShape(12.dp)) { Text("Research") }
                             }
                         } else {
@@ -503,8 +503,8 @@ private fun ProjectsSection(session: GameSession) {
                         Text("${stage.launches} launches from the Moon's Mass Driver, each taking:", color = Palette.TextMuted, fontSize = 12.sp)
                         CostRow(session, Cost(null, 0.0, stage.payload), engine.world("moon"))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.weight(1f)) { CostRow(session, stage.cost, engine.world("moon")) }
-                            Button(onClick = { session.act(engine.startStage()) }, enabled = engine.world("moon").canAfford(stage.cost),
+                            Box(Modifier.weight(1f)) { CostRow(session, engine.stageCost(stage), engine.world("moon")) }
+                            Button(onClick = { session.act(engine.startStage()) }, enabled = engine.world("moon").canAfford(engine.stageCost(stage)),
                                 shape = RoundedCornerShape(12.dp)) { Text("Start") }
                         }
                     }

@@ -37,7 +37,7 @@ enum class Res(val label: String) {
  * still build something within minutes of starting. (Materials aren't scaled.)
  */
 object Pace {
-    const val LENGTH = 3.4
+    const val LENGTH = 2.6
 
     fun scale(n: Double): Double {
         if (n <= 0) return n
@@ -253,6 +253,8 @@ data class SystemUpgrade(
     val wearSaving: Double = 0.0,
     /** Bases run this much faster while you're away. */
     val offlineBoost: Double = 0.0,
+    /** Everything bought with research on any world (buildings, upgrades, techs, drones, Relay stages) costs this much less. */
+    val researchSaving: Double = 0.0,
 ) {
     fun cost(level: Int) = Cost(research, Pace.scale(Math.round(baseCost * GROWTH.pow(level)).toDouble()))
 
@@ -268,12 +270,18 @@ data class SystemUpgrade(
                 world = "moon", cargo = 0.20),
             SystemUpgrade("sys_drones", "Optimal Paths", "Drones on every world bring back 7% more.", Research.PROOFS, 90.0, 20,
                 world = "moon", droneCargo = 0.07),
+            SystemUpgrade("sys_prefab", "Prefabricated Parts",
+                "The Moon's factories turn out standard parts: everything you buy with research on any world costs 3% less.",
+                Research.BITS, 70.0, 13, world = "moon", researchSaving = 0.03),
             SystemUpgrade("sys_power", "Superconductors", "Every building on every world uses 3% less power.", Research.SPARKS, 120.0, 20,
                 world = "mercury", powerSaving = 0.03),
             SystemUpgrade("sys_drive", "Ion Drives", "Rockets burn 6% less fuel on every trip.", Research.SPARKS, 90.0, 20,
                 world = "mercury", fuelSaving = 0.06),
-            SystemUpgrade("sys_learn", "Memory Science", "Every answer earns 2% more research.", Research.PROOFS, 150.0, 20,
-                world = "venus", researchBonus = 0.02),
+            SystemUpgrade("sys_sensors", "Solar Observatory",
+                "Mercury's instruments feed experiments to every lab: every answer earns 3% more research.",
+                Research.SPARKS, 80.0, 20, world = "mercury", researchBonus = 0.03),
+            SystemUpgrade("sys_learn", "Memory Science", "Every answer earns 3% more research.", Research.PROOFS, 90.0, 20,
+                world = "venus", researchBonus = 0.03),
             SystemUpgrade("sys_hulls", "Composite Hulls", "Buildings on every world wear out 3% more slowly.", Research.PROOFS, 110.0, 20,
                 world = "venus", wearSaving = 0.03),
             SystemUpgrade("sys_auto", "Interplanetary Automation", "Every building on every world works 4% faster.",

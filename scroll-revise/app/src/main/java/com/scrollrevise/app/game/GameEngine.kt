@@ -163,10 +163,14 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         return null
     }
 
+    /** What a tech costs now (network research can make it cheaper). */
+    fun techCost(t: Tech): Cost = sys.lighter(t.cost)
+
     fun research(t: Tech): String? {
         if (!techAvailable(t)) return "Not available yet."
-        if (!canAfford(t.cost)) return "Not enough yet."
-        pay(t.cost)
+        val cost = techCost(t)
+        if (!canAfford(cost)) return "Not enough yet."
+        pay(cost)
         state.techs += t.id
         t.gridSize?.let { state.gridSize = max(state.gridSize, it) }
         return null
@@ -183,7 +187,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     fun dronesOf(bay: Placed) = state.drones.filter { it.bayId == bay.id }
 
-    fun nextDroneCost(): Cost = def.costHere(MoonData.droneCost(state.drones.size))
+    fun nextDroneCost(): Cost = sys.lighter(def.costHere(MoonData.droneCost(state.drones.size)))
 
     fun buyDrone(bay: Placed): String? {
         if (dronesOf(bay).size >= droneSlots(bay)) return "This bay is full: upgrade it for more room."
@@ -777,18 +781,10 @@ class GameEngine(val game: GameState) {
         game.earned[r] = game.earned.getValue(r) + amount
     }
 
-    /** The mixed practice bonus now (0 to [Rewards.MIX_BONUS]). */
-    fun mixBonus(): Double = Rewards.mixBonus(game.recentSubjects)
-
-    /**
-     * Research for an answer worth [base] in [r]: counts it towards the mix of subjects, then applies the
-     * research multiplier and the mixed practice bonus. Returns what was added.
-     */
+    /** Research for an answer worth [base] in [r], with the research multiplier. Returns what was added. */
     fun earn(r: Research, base: Double): Double {
         if (base <= 0) return 0.0
-        game.recentSubjects += r.name
-        while (game.recentSubjects.size > Rewards.MIX_WINDOW) game.recentSubjects.removeAt(0)
-        val n = Math.round(base * researchMultiplier(r) * (1 + mixBonus())).toDouble()
+        val n = Math.round(base * researchMultiplier(r)).toDouble()
         addResearch(r, n)
         return n
     }
@@ -1048,8 +1044,9 @@ class GameEngine(val game: GameState) {
         if (!projectOpen(project)) return "Finish the " + project.opensAfter.joinToString(" and ") { MoonData.building(it).name } + " first."
         if (game.projectActive) return "This stage is already under way."
         val moon = world("moon")
-        if (!moon.canAfford(stage.cost)) return "Not enough yet."
-        moon.pay(stage.cost)
+        val cost = stageCost(stage)
+        if (!moon.canAfford(cost)) return "Not enough yet."
+        moon.pay(cost)
         game.projectActive = true
         game.projectLaunches = 0
         game.launchTimer = 0.0
@@ -1106,12 +1103,23 @@ class GameEngine(val game: GameState) {
     /** Each finished stage of the Sky Foundry makes every building cost this much less metal. */
     fun metalSaving(): Double = 0.08 * stagesBuilt("venus", "sky_foundry")
 
-    /** A building's cost with the Sky Foundry's saving on metal. */
+    /** Share of every research price the network research has cut (the Moon's Prefabricated Parts). */
+    fun researchSaving(): Double = min(MAX_RESEARCH_SAVING, systemSum { it.researchSaving })
+
+    /** A price with the network's savings: the Sky Foundry's on metal, Prefabricated Parts' on research. */
     fun lighter(c: Cost): Cost {
         val cut = metalSaving()
-        if (cut <= 0 || Res.METAL !in c.resources) return c
-        return c.copy(resources = c.resources.mapValues { (r, n) -> if (r == Res.METAL) Math.round(n * (1 - cut)).toDouble() else n })
+        val save = researchSaving()
+        var out = c
+        if (save > 0 && c.research != null) out = out.copy(amount = Math.round(c.amount * (1 - save)).toDouble())
+        if (cut > 0 && Res.METAL in c.resources) {
+            out = out.copy(resources = c.resources.mapValues { (r, n) -> if (r == Res.METAL) Math.round(n * (1 - cut)).toDouble() else n })
+        }
+        return out
     }
+
+    /** What a Relay Network stage costs now. */
+    fun stageCost(s: ProjectStage): Cost = lighter(s.cost)
 
     /** How much the Olympus Data Core's AI helps while you're away: its finished stages, 0 to 3. */
     fun aiLevel(): Int = stagesBuilt("mars", "data_core")
@@ -1212,6 +1220,8 @@ class GameEngine(val game: GameState) {
         const val UPKEEP_WEAR = 0.15
         /** Wear from a meteor that gets through. */
         const val METEOR_WEAR = 0.1
+        /** Network research can cut research prices by at most this share. */
+        const val MAX_RESEARCH_SAVING = 0.4
         /** Working buildings with upkeep paid mend this share of the world's everyday wear by themselves. */
         const val SELF_REPAIR = 0.75
 

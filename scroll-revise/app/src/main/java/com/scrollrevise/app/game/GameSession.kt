@@ -141,15 +141,9 @@ class GameSession(context: Context, private val graph: AppGraph) {
     private fun research(subject: String) = Research.forSubject(subject)
 
     private fun give(r: Research, base: Int, why: String? = null) {
-        if (base <= 0) return
-        val mixed = engine.mixBonus() > 0
         val n = engine.earn(r, base.toDouble()).roundToInt()
         if (n <= 0) return
-        val nowMixed = engine.mixBonus() > 0
-        val tag = listOfNotNull(why, if (nowMixed) "mixed" else null)
-        toast("+$n ${r.label}" + (if (tag.isEmpty()) "" else " · " + tag.joinToString(" · ")), r)
-        if (nowMixed && !mixed) toast("Mixed practice: +${(Rewards.MIX_BONUS * 100).roundToInt()}% research while you mix subjects.")
-        if (!nowMixed && mixed) toast("Mixed practice bonus off: almost every recent answer was one subject.")
+        toast("+$n ${r.label}" + (why?.let { " · $it" } ?: ""), r)
         changed()
     }
 
