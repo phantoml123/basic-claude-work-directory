@@ -384,12 +384,12 @@ object MoonData {
         BuildingType(
             "mass_driver", "Mass Driver", "The Moon's great project: an electromagnetic rail that throws cargo into orbit. " +
                 "Built in three stages; later it launches the Relay Network's satellites. Takes up 3 × 1 tiles.",
-            c(Research.PROOFS, 260, Res.REGOLITH to 800, Res.METAL to 400), power = -2.0, w = 3, h = 1, unique = true, powerOrder = 9,
+            c(Research.PROOFS, 260, Res.REGOLITH to 1440, Res.METAL to 720), power = -2.0, w = 3, h = 1, unique = true, powerOrder = 9,
             maxLevel = 3,
             stages = listOf(
-                c(Research.PROOFS, 260, Res.REGOLITH to 800, Res.METAL to 400),
-                c(Research.SPARKS, 300, Res.METAL to 700, Res.WATER to 300),
-                c(Research.BITS, 300, Res.METAL to 700, Res.HELIUM3 to 80),
+                c(Research.PROOFS, 260, Res.REGOLITH to 1440, Res.METAL to 720),
+                c(Research.SPARKS, 300, Res.METAL to 1260, Res.WATER to 540),
+                c(Research.BITS, 300, Res.METAL to 1260, Res.HELIUM3 to 140),
             ),
         ),
         // ---- getting around the Solar System ----
@@ -475,35 +475,35 @@ object MoonData {
         BuildingType(
             "helios", "Helios Array", "Mercury's great project: a vast field of mirrors and transmitters. Each stage makes " +
                 "Mercury's power beams stronger and lose less on the way. Takes up 3 × 2 tiles.",
-            c(Research.SPARKS, 260, Res.METAL to 900, Res.REGOLITH to 600), power = -3.0, w = 3, h = 2, unique = true, maxLevel = 3,
+            c(Research.SPARKS, 260, Res.METAL to 1620, Res.REGOLITH to 1080), power = -3.0, w = 3, h = 2, unique = true, maxLevel = 3,
             powerOrder = 9,
             stages = listOf(
-                c(Research.SPARKS, 260, Res.METAL to 900, Res.REGOLITH to 600),
-                c(Research.SPARKS, 320, Res.METAL to 1300, Res.WATER to 300),
-                c(Research.SPARKS, 380, Res.METAL to 1700, Res.FUEL to 300),
+                c(Research.SPARKS, 260, Res.METAL to 1620, Res.REGOLITH to 1080),
+                c(Research.SPARKS, 320, Res.METAL to 2340, Res.WATER to 540),
+                c(Research.SPARKS, 380, Res.METAL to 3060, Res.FUEL to 540),
             ),
         ),
         BuildingType(
             "sky_foundry", "Sky Foundry", "Venus's great project: weaves carbon from the air into composites lighter and " +
                 "stronger than steel. Each stage makes every building on every world cost 8% less metal. Takes up 3 × 2 tiles.",
-            c(Research.PROOFS, 260, Res.METAL to 600, Res.CARBON to 600), power = -6.0, w = 3, h = 2, unique = true, maxLevel = 3,
+            c(Research.PROOFS, 260, Res.METAL to 1080, Res.CARBON to 1080), power = -6.0, w = 3, h = 2, unique = true, maxLevel = 3,
             powerOrder = 9,
             stages = listOf(
-                c(Research.PROOFS, 260, Res.METAL to 600, Res.CARBON to 600),
-                c(Research.PROOFS, 320, Res.METAL to 900, Res.CARBON to 900),
-                c(Research.PROOFS, 380, Res.CARBON to 1200, Res.FUEL to 300),
+                c(Research.PROOFS, 260, Res.METAL to 1080, Res.CARBON to 1080),
+                c(Research.PROOFS, 320, Res.METAL to 1620, Res.CARBON to 1620),
+                c(Research.PROOFS, 380, Res.CARBON to 2160, Res.FUEL to 540),
             ),
         ),
         BuildingType(
             "data_core", "Olympus Data Core", "Mars's great project: a planet-scale computer whose AI looks after every base " +
                 "while you're away (it never plays for you). After each stage it must run (using lots of power) to compile " +
                 "before the next can start. Takes up 2 × 2 tiles.",
-            c(Research.BITS, 300, Res.METAL to 700, Res.REGOLITH to 500), power = -15.0, w = 2, h = 2, unique = true, maxLevel = 3,
+            c(Research.BITS, 300, Res.METAL to 1260, Res.REGOLITH to 900), power = -15.0, w = 2, h = 2, unique = true, maxLevel = 3,
             powerOrder = 9,
             stages = listOf(
-                c(Research.BITS, 300, Res.METAL to 700, Res.REGOLITH to 500),
-                c(Research.BITS, 380, Res.METAL to 1000, Res.WATER to 300),
-                c(Research.BITS, 460, Res.METAL to 1300, Res.FUEL to 300),
+                c(Research.BITS, 300, Res.METAL to 1260, Res.REGOLITH to 900),
+                c(Research.BITS, 380, Res.METAL to 1800, Res.WATER to 540),
+                c(Research.BITS, 460, Res.METAL to 2340, Res.FUEL to 540),
             ),
             computeSeconds = listOf(900.0, 1200.0, 1500.0),
         ),

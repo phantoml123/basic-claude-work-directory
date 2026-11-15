@@ -138,9 +138,8 @@ data class WorldDef(
     /** Not in this version yet: shown as "Coming soon" and can't be founded. */
     val comingSoon: Boolean = false,
     /**
-     * Research prices for buildings here (and, set in [Worlds], its tree) are this many times the Moon's.
-     * Research bonuses pile up as the network grows, so without it each world would go faster than the
-     * last; with it, each one is a full chapter.
+     * Research prices for buildings here (and, set in [Worlds], its tree) are this many times the Moon's:
+     * how long the world takes, tuned so each world is a full chapter (see docs/balance.md).
      */
     val costFactor: Double = 1.0,
 ) {
@@ -168,7 +167,7 @@ object Worlds {
     private fun List<Tech>.priced(f: Double) = map { t -> t.copy(cost = t.cost.copy(amount = Math.round(t.cost.amount * f).toDouble())) }
 
     private const val MERCURY_COST = 1.0
-    private const val VENUS_COST = 0.9
+    private const val VENUS_COST = 0.8
     private const val MARS_COST = 1.0
 
     val MOON = WorldDef(
