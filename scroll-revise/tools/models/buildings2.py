@@ -14,6 +14,7 @@ FOOTPRINTS = {
     "drone_bay": (2, 1), "observatory": (2, 2), "fusion": (2, 2), "mass_driver": (3, 1), "concentrator": (2, 2),
     "launch_pad": (2, 2), "transmitter": (2, 1), "receiver": (2, 1), "radiator": (2, 1), "flux_tap": (2, 2),
     "helios": (3, 2), "data_core": (2, 2), "shipyard": (3, 2), "ring_station": (3, 2), "repair_hub": (2, 1),
+    "sky_foundry": (3, 2),
 }
 
 MORE = {}
@@ -1689,3 +1690,205 @@ def repair_hub(root, t):
         repair_rover(root, "rover2", -0.2, -0.36, zb, yaw=R(200))
         crane(root, "crane", x0 + 0.14, -0.22, zb + gh + 0.04, 0.35, jib=0.4, yaw=R(10))
     rocks("rh_rocks", [(0.95, 0.44, 0.015), (-0.96, -0.44, 0.012)], parent=root)
+
+
+# ---------------------------------------------------------------------------------------------
+# Venus: a city floating in the clouds
+
+@building
+def lift_cell(root, t):
+    """A giant envelope of breathable air (on Venus, air floats): a tall cream balloon with a net of ribs and
+    an orange band, moored to a frame by cables, with a valve and a light on top. Bigger at higher tiers,
+    and a second, smaller envelope at tier 3."""
+    detailed_pad(parent=root)
+    zb = 0.07
+    r = {1: 0.33, 2: 0.37, 3: 0.37}[t]
+    hz = {1: 0.42, 2: 0.48, 3: 0.48}[t]
+    cz = zb + 0.32 + hz * 0.85
+    # The mooring frame: four posts and a ring, cables up to the envelope.
+    for k in range(4):
+        a = R(45 + 90 * k)
+        px, py = math.cos(a) * 0.34, math.sin(a) * 0.34
+        cyl(f"post{k}", 0.025, 0.24, (px, py, zb + 0.12), mat="metal", bevel=0.006, verts=12, parent=root)
+        lamp(f"post_lamp{k}", (px, py, zb + 0.26), mat="glow_sparks", r=0.012, parent=root)
+        pipe(f"cable{k}", (px, py, zb + 0.24), (math.cos(a) * r * 0.75, math.sin(a) * r * 0.75, cz - hz * 0.55), r=0.005,
+             mat="dark", parent=root)
+    torus("frame_ring", 0.34, 0.016, (0, 0, zb + 0.2), mat="hull_warm", parent=root)
+    cyl("base_hub", 0.12, 0.08, (0, 0, zb + 0.04), mat="dark", bevel=0.02, parent=root)
+    # The envelope, with its net of ribs.
+    sphere("envelope", r, (0, 0, cz), mat="envelope", scale=(1, 1, hz / r), segments=40, parent=root)
+    torus("band", r * 1.005, 0.02, (0, 0, cz), mat="envelope_band", parent=root)
+    for k in range(8):
+        a = R(22.5 * k)
+        rib = torus(f"rib{k}", r * 1.008, 0.006, (0, 0, cz), mat="hull_warm", rot=(R(90), 0, a), parent=root)
+        rib.scale = (1, hz / r, 1)
+    cyl("valve", 0.05, 0.05, (0, 0, cz + hz + 0.01), mat="metal", bevel=0.01, verts=14, parent=root)
+    lamp("top_lamp", (0, 0, cz + hz + 0.06), mat="glow_sparks", r=0.016, parent=root)
+    if t >= 2:
+        for k in range(3):
+            a = R(120 * k + 30)
+            box(f"gondola{k}", (0.07, 0.05, 0.04), (math.cos(a) * r * 0.9, math.sin(a) * r * 0.9, cz - hz * 0.62),
+                mat="hull_warm", bevel=0.012, rot=(0, 0, a), parent=root)
+            lamp(f"gondola_lamp{k}", (math.cos(a) * r * 0.97, math.sin(a) * r * 0.97, cz - hz * 0.6), mat="glow_bits",
+                 r=0.008, parent=root)
+    if t >= 3:
+        sphere("envelope2", 0.16, (0.3, -0.28, zb + 0.5), mat="envelope", scale=(1, 1, 1.25), segments=24, parent=root)
+        torus("band2", 0.161, 0.012, (0.3, -0.28, zb + 0.5), mat="envelope_band", parent=root)
+        pipe("cable_b", (0.3, -0.28, zb + 0.3), (0.3, -0.28, zb + 0.08), r=0.004, mat="dark", parent=root)
+
+
+@building
+def acid_condenser(root, t):
+    """Scoops sulphuric-acid droplets out of the clouds and splits water from them: an upturned scoop with
+    vanes over a condensing column, its sight glass glowing acid-yellow, and a water tank with a blue band."""
+    detailed_pad(parent=root)
+    zb = 0.07
+    cols = {1: [(-0.12, 0.06)], 2: [(-0.16, 0.08), (0.14, 0.14)], 3: [(-0.16, 0.08), (0.14, 0.14), (0.16, -0.14)]}[t]
+    for i, (x, y) in enumerate(cols):
+        h = 0.42 if i == 0 else 0.32
+        cyl(f"column{i}", 0.09, h, (x, y, zb + h / 2), mat="hull", bevel=0.03, parent=root)
+        for k in range(3):
+            torus(f"col_band{i}{k}", 0.093, 0.008, (x, y, zb + h * (0.25 + 0.3 * k)), mat="panel", parent=root)
+        a = R(-60)
+        on_wall(f"sight_frame{i}", x, y, 0.09, a, zb + h * 0.55, (0.02, 0.06, 0.12), "dark", root, push=0.004, bevel=0.01)
+        on_wall(f"sight{i}", x, y, 0.09, a, zb + h * 0.55, (0.02, 0.045, 0.1), "acid", root, push=0.012, bevel=0.01)
+        # The scoop on top: an open cone facing the sky, with vanes.
+        cyl(f"scoop{i}", 0.06, 0.12, (x, y, zb + h + 0.06), mat="metal", r2=0.16, bevel=0.0, verts=24, parent=root)
+        for k in range(6):
+            aa = R(60 * k)
+            box(f"vane{i}{k}", (0.1, 0.006, 0.08), (x + math.cos(aa) * 0.08, y + math.sin(aa) * 0.08, zb + h + 0.07),
+                mat="hull_warm", bevel=0.002, rot=(0, 0, aa), parent=root)
+        lamp(f"col_lamp{i}", (x + 0.07, y - 0.05, zb + h - 0.02), mat="acid", r=0.01, parent=root)
+    # The water tank and pipes.
+    tank_h("tank", 0.18, -0.24, zb + 0.08, 0.26, 0.07, along="x", mat="hull_warm", band="blue", parent=root)
+    pipe("feed", (cols[0][0], cols[0][1] - 0.08, zb + 0.1), (0.12, -0.24, zb + 0.1), r=0.014, mat="metal", parent=root)
+    box("pump", (0.08, 0.07, 0.07), (-0.3, -0.28, zb + 0.035), mat="dark", bevel=0.015, parent=root)
+    lamp("pump_lamp", (-0.3, -0.32, zb + 0.08), mat="glow_bits", r=0.01, parent=root)
+    label("ac_label", "H2O", (0.18, -0.315, zb + 0.08), size=0.03, parent=root)
+
+
+@building
+def carbon_cracker(root, t):
+    """Splits carbon dioxide into carbon and oxygen: a squat reactor with a glowing violet plasma window, intake
+    fans drawing in the air, and a stack of black carbon bricks on a conveyor. A second reactor at tier 2,
+    and a taller stack at tier 3."""
+    detailed_pad(parent=root)
+    zb = 0.07
+    reactors = {1: [(-0.06, 0.08, 0.17)], 2: [(-0.12, 0.1, 0.15), (0.2, 0.16, 0.11)], 3: [(-0.12, 0.1, 0.16), (0.2, 0.16, 0.12)]}[t]
+    for i, (x, y, r) in enumerate(reactors):
+        cyl(f"reactor{i}", r, 0.3, (x, y, zb + 0.15), mat="hull", bevel=0.04, parent=root)
+        dome(f"reactor_top{i}", r * 0.95, (x, y, zb + 0.3), mat="hull_warm", height=0.4, parent=root)
+        torus(f"coil{i}a", r + 0.006, 0.012, (x, y, zb + 0.1), mat="proofs", parent=root)
+        torus(f"coil{i}b", r + 0.006, 0.012, (x, y, zb + 0.2), mat="proofs", parent=root)
+        on_wall(f"window_frame{i}", x, y, r, R(-70), zb + 0.15, (0.02, r * 0.7, 0.09), "dark", root, push=0.004, bevel=0.012)
+        on_wall(f"window{i}", x, y, r, R(-70), zb + 0.15, (0.02, r * 0.55, 0.07), "glow_proofs", root, push=0.012, bevel=0.01)
+        sp = empty(f"spin_fan{i}", (x, y, zb + 0.3 + r * 0.42), parent=root)
+        cyl(f"fan_ring{i}", r * 0.5, 0.025, (x, y, zb + 0.3 + r * 0.4), mat="dark", bevel=0.005, parent=root)
+        for k in range(3):
+            box(f"fan_blade{i}{k}", (r * 0.85, 0.025, 0.006), (x, y, zb + 0.3 + r * 0.43), mat="metal", bevel=0.002,
+                rot=(0, R(12), R(60 * k)), parent=sp)
+    # The conveyor of carbon bricks.
+    box("conveyor", (0.5, 0.1, 0.03), (0.05, -0.27, zb + 0.06), mat="dark", bevel=0.008, parent=root)
+    for k in range(5):
+        cyl(f"roller{k}", 0.012, 0.11, (-0.17 + k * 0.11, -0.27, zb + 0.075), mat="metal", bevel=0.0, verts=10,
+            rot=(R(90), 0, 0), parent=root)
+    stack = {1: 2, 2: 3, 3: 5}[t]
+    for k in range(stack):
+        box(f"brick{k}", (0.09, 0.07, 0.045), (0.2, -0.27 + (0.002 if k % 2 else -0.002), zb + 0.11 + k * 0.046),
+            mat="carbon", bevel=0.008, rot=(0, 0, R(8 * (k % 2))), parent=root)
+    box("brick_moving", (0.08, 0.06, 0.04), (-0.08, -0.27, zb + 0.1), mat="carbon", bevel=0.008, parent=root)
+    pipe("o2_vent", (reactors[0][0], reactors[0][1] + reactors[0][2], zb + 0.25), (-0.36, 0.36, zb + 0.42), r=0.016, mat="metal", parent=root)
+    cyl("o2_cap", 0.03, 0.04, (-0.36, 0.36, zb + 0.44), mat="hull_warm", bevel=0.008, verts=12, parent=root)
+    label("cc_label", "C", (0.2, -0.32, zb + 0.13 + stack * 0.046), size=0.04, mat="proofs", parent=root)
+
+
+@building
+def dredge(root, t):
+    """Lowers a heat-proof bucket 50 km on a cable to the 460 °C surface: a winch drum on an A-frame over a
+    hatch in the deck, the cable running down into a glowing shaft, and a scorched spare bucket. A bigger
+    drum at tier 2 and a second cable at tier 3."""
+    detailed_pad(parent=root)
+    zb = 0.07
+    # The hatch: a dark shaft ringed with hazard stripes and a hot glow from far below.
+    cyl("hatch_rim", 0.17, 0.03, (0.05, -0.02, zb + 0.015), mat="yellow", bevel=0.008, parent=root)
+    cyl("hatch", 0.14, 0.032, (0.05, -0.02, zb + 0.017), mat="rubber", bevel=0.004, parent=root)
+    cyl("hatch_glow", 0.1, 0.034, (0.05, -0.02, zb + 0.018), mat="hot", bevel=0.0, parent=root)
+    # The A-frame and winch.
+    for sy in (-1, 1):
+        pipe(f"aframe{sy}a", (-0.22, sy * 0.2, zb + 0.02), (0.05, sy * 0.07, zb + 0.5), r=0.018, mat="orange", parent=root)
+        pipe(f"aframe{sy}b", (0.32, sy * 0.2, zb + 0.02), (0.05, sy * 0.07, zb + 0.5), r=0.018, mat="orange", parent=root)
+    box("aframe_top", (0.08, 0.2, 0.05), (0.05, 0, zb + 0.51), mat="dark", bevel=0.01, parent=root)
+    pulley = empty("spin_pulley", (0.05, 0.0, zb + 0.47), parent=root)
+    torus("pulley", 0.05, 0.014, (0.05, 0.0, zb + 0.47), mat="metal", rot=(R(90), 0, 0), parent=pulley)
+    cables = [(0.05, -0.02)] if t < 3 else [(0.02, -0.03), (0.08, -0.01)]
+    for i, (x, y) in enumerate(cables):
+        pipe(f"cable{i}", (x, y, zb + 0.45), (x, y, zb - 0.02), r=0.005, mat="dark", parent=root)
+    drum_r = 0.09 if t == 1 else 0.11
+    drum = empty("spin_drum", (-0.24, 0.0, zb + 0.14), parent=root)
+    cyl("drum", drum_r, 0.24, (-0.24, 0.0, zb + 0.14), mat="metal", bevel=0.01, rot=(R(90), 0, 0), parent=drum)
+    for k in range(4):
+        box(f"drum_rib{k}", (0.012, 0.25, drum_r * 2.05), (-0.24, 0.0, zb + 0.14), mat="dark", bevel=0.002,
+            rot=(0, R(45 * k), 0), parent=drum)
+    for sy in (-1, 1):
+        box(f"drum_stand{sy}", (0.08, 0.03, 0.16), (-0.24, sy * 0.14, zb + 0.08), mat="hull_warm", bevel=0.01, parent=root)
+    pipe("cable_feed", (-0.24, 0.0, zb + 0.14 + drum_r), (0.05, 0.0, zb + 0.47 + 0.05), r=0.005, mat="dark", parent=root)
+    box("motor", (0.1, 0.08, 0.08), (-0.38, 0.12, zb + 0.04), mat="dark", bevel=0.015, parent=root)
+    lamp("motor_lamp", (-0.38, 0.17, zb + 0.09), mat="glow_sparks", r=0.01, parent=root)
+    # A scorched spare bucket.
+    cyl("bucket", 0.07, 0.08, (0.32, 0.28, zb + 0.04), mat="dark", r2=0.05, bevel=0.01, parent=root)
+    torus("bucket_rim", 0.07, 0.01, (0.32, 0.28, zb + 0.08), mat="hot", parent=root)
+    hazard("dr_haz", -0.35, 0.35, -0.42, zb + 0.004, n=10, h=0.006, d=0.03, parent=root)
+
+
+@building
+def sky_foundry(root, t):
+    """Venus's great project: a foundry that weaves carbon from the air into composite sheets. A long hall with
+    roller looms feeding glossy black sheets, a furnace glowing orange, a carbon silo; stage 2 adds a second
+    loom line and a chimney; stage 3 a tall weaving tower crowned with a lift envelope."""
+    detailed_rect_pad(3, 2, parent=root)
+    zb = 0.07
+    # The hall.
+    box("hall", (1.6, 0.9, 0.34), (-0.45, 0.25, zb + 0.17), mat="hull_warm", bevel=0.05, parent=root)
+    vault("hall_roof", -1.24, 0.34, 0.25, zb + 0.34, 0.45, 0.16, mat="hull", parent=root)
+    for k in range(6):
+        vault(f"hall_rib{k}", -1.2 + k * 0.3, -1.18 + k * 0.3, 0.25, zb + 0.34, 0.455, 0.165, mat="panel", parent=root, bevel=0.004)
+    for k in range(5):
+        window_strip(f"hall_win{k}", 0.2, (-1.1 + k * 0.32, -0.205, zb + 0.22), height=0.06, mat="window", parent=root)
+    label("sf_label", "SKY FOUNDRY", (-0.45, -0.21, zb + 0.09), size=0.06, parent=root).location.y = -0.215
+    # The loom: rollers and black sheets coming out of the front of the hall.
+    lines = 1 if t == 1 else 2
+    for ln in range(lines):
+        y = -0.42 - ln * 0.32
+        box(f"loom_bed{ln}", (1.3, 0.22, 0.05), (-0.5, y, zb + 0.06), mat="dark", bevel=0.01, parent=root)
+        for k in range(5):
+            sp = empty(f"spin_roll{ln}{k}", (-1.05 + k * 0.28, y, zb + 0.14), parent=root)
+            cyl(f"roll{ln}{k}", 0.04, 0.24, (-1.05 + k * 0.28, y, zb + 0.14), mat="metal", bevel=0.006, verts=20,
+                rot=(R(90), 0, 0), parent=sp)
+        box(f"sheet{ln}", (1.25, 0.2, 0.008), (-0.5, y, zb + 0.185), mat="carbon_sheet", bevel=0.002, parent=root)
+        for k in range(3):
+            box(f"stack{ln}{k}", (0.24, 0.2, 0.012), (0.42, y, zb + 0.09 + k * 0.016), mat="carbon_sheet", bevel=0.002, parent=root)
+    # The furnace.
+    cyl("furnace", 0.22, 0.42, (0.85, 0.35, zb + 0.21), mat="hull", bevel=0.05, parent=root)
+    dome("furnace_top", 0.21, (0.85, 0.35, zb + 0.42), mat="hull_warm", height=0.5, parent=root)
+    on_wall("furnace_door", 0.85, 0.35, 0.22, R(-90), zb + 0.16, (0.02, 0.14, 0.14), "hot", root, push=0.012, bevel=0.02)
+    torus("furnace_band", 0.225, 0.014, (0.85, 0.35, zb + 0.32), mat="orange", parent=root)
+    # The carbon silo.
+    cyl("silo", 0.15, 0.6, (1.2, -0.45, zb + 0.3), mat="carbon", bevel=0.04, parent=root)
+    dome("silo_top", 0.145, (1.2, -0.45, zb + 0.6), mat="metal", height=0.5, parent=root)
+    pipe("silo_feed", (1.2, -0.3, zb + 0.5), (0.85, 0.2, zb + 0.4), r=0.02, mat="metal", parent=root)
+    ladder("silo_ladder", 1.05, -0.45, zb + 0.02, zb + 0.6, facing=R(90), parent=root)
+    if t >= 2:
+        cyl("chimney", 0.06, 0.55, (0.6, 0.62, zb + 0.6), mat="hull_warm", bevel=0.01, parent=root)
+        torus("chimney_band", 0.062, 0.01, (0.6, 0.62, zb + 0.8), mat="orange", parent=root)
+        lamp("chimney_lamp", (0.6, 0.62, zb + 0.9), mat="glow_sparks", r=0.014, parent=root)
+    if t >= 3:
+        # The weaving tower, held up by its own envelope.
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                pipe(f"tower_leg{sx}{sy}", (-1.1 + sx * 0.12, 0.55 + sy * 0.12, zb), (-1.1 + sx * 0.06, 0.55 + sy * 0.06, zb + 0.9),
+                     r=0.016, mat="carbon", parent=root)
+        for k in range(4):
+            torus(f"tower_ring{k}", 0.1 - k * 0.012, 0.01, (-1.1, 0.55, zb + 0.2 + k * 0.22), mat="proofs", parent=root)
+        sphere("tower_envelope", 0.24, (-1.1, 0.55, zb + 1.2), mat="envelope", scale=(1, 1, 1.3), segments=32, parent=root)
+        torus("tower_band", 0.242, 0.016, (-1.1, 0.55, zb + 1.2), mat="envelope_band", parent=root)
+        lamp("tower_lamp", (-1.1, 0.55, zb + 1.53), mat="glow_sparks", r=0.018, parent=root)

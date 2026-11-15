@@ -56,6 +56,13 @@ PALETTE = {
     "plasma": ("#ff5fa8", 0.0, 0.3, 5.5),
     "frost": ("#e6f5ff", 0.0, 0.3, 0.12),
     "blue": ("#3d7be0", 0.0, 0.38, 0),
+    # Venus
+    "envelope": ("#f7f1e3", 0.0, 0.35, 0.05),
+    "envelope_band": ("#f0b45a", 0.0, 0.4, 0),
+    "acid": ("#d9ec5c", 0.0, 0.2, 2.5),
+    "carbon": ("#25262c", 0.3, 0.25, 0),
+    "carbon_sheet": ("#1c1d22", 0.6, 0.15, 0),
+    "deck": ("#ddd6c6", 0.0, 0.55, 0),
 }
 
 _materials = {}
