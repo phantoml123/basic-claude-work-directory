@@ -90,12 +90,13 @@ class GameEngineTest {
     @Test fun solarSystemUpgradesHelpEveryWorldAndCostMoreEachLevel() {
         val g = rich()
         val u = SystemUpgrade.get("sys_auto")
-        assertNotNull(g.buySystem(u)) // the Moon isn't finished yet
+        val mars = g.settle("mars")
+        assertNotNull(g.buySystem(u)) // it's Mars's network research: Mars isn't finished yet
+        mars.state.capstoneDone = true
         g.moon.state.capstoneDone = true
         val first = g.systemCost(u)!!.amount
         assertNull(g.buySystem(u))
         assertTrue(g.systemCost(u)!!.amount > first)
-        val mars = g.settle("mars")
         assertEquals(1.04, mars.globalBonus(), 1e-9)
         assertEquals(1.04, g.moon.globalBonus(), 1e-9)
         val cargo = SystemUpgrade.get("sys_cargo")
@@ -824,8 +825,9 @@ class GameEngineTest {
         allTechs(ju)
         assertNull(ju.build("drill", 1, 1))
         val drill = ju.first("drill")
-        drill.condition = 0.02
-        ju.first("lander").condition = 0.02
+        // (Working buildings mend most everyday wear themselves, so it takes a while from here.)
+        drill.condition = 0.01
+        ju.first("lander").condition = 0.01
         repeat(3600) { g.tick(1.0, now) }
         assertTrue(ju.state.buildings.none { it.type == "drill" })
         assertEquals(1, ju.state.lost)
@@ -840,9 +842,34 @@ class GameEngineTest {
         allTechs(ju)
         assertNull(m.build("storage", 1, 1))
         assertNull(ju.build("storage", 1, 1))
-        repeat(5 * 360) { Res.entries.forEach { r -> m.state.resources[r] = 3000.0; ju.state.resources[r] = 3000.0 }; g.tick(10.0, now) }
+        repeat(20 * 360) { Res.entries.forEach { r -> m.state.resources[r] = 3000.0; ju.state.resources[r] = 3000.0 }; g.tick(10.0, now) }
         assertTrue(m.first("storage").condition > 0.85)
         assertTrue(ju.first("storage").condition < m.first("storage").condition - 0.15)
+    }
+
+    @Test fun mixingSubjectsEarnsMore() {
+        assertEquals(0.0, Rewards.mixBonus(List(20) { "SPARKS" }), 1e-9)
+        assertEquals(Rewards.MIX_BONUS, Rewards.mixBonus(List(15) { "SPARKS" } + List(5) { "BITS" }), 1e-9)
+        assertEquals(0.0, Rewards.mixBonus(List(5) { "BITS" } + List(4) { "PROOFS" }), 1e-9) // too few answers yet
+        val g = rich()
+        val start = g.game.research.getValue(Research.SPARKS)
+        repeat(20) { g.earn(Research.SPARKS, 10.0) }
+        val focused = g.game.research.getValue(Research.SPARKS) - start
+        repeat(5) { g.earn(Research.BITS, 10.0); repeat(3) { g.earn(Research.SPARKS, 10.0) } }
+        val before = g.game.research.getValue(Research.SPARKS)
+        g.earn(Research.SPARKS, 10.0)
+        assertEquals(10.0 * g.researchMultiplier(Research.SPARKS) * (1 + Rewards.MIX_BONUS), g.game.research.getValue(Research.SPARKS) - before, 1.0)
+        assertEquals(200.0 * g.researchMultiplier(Research.SPARKS), focused, 2.0)
+    }
+
+    @Test fun workingBuildingsMendMostEverydayWear() {
+        val g = rich()
+        val ju = g.settle("jupiter")
+        allTechs(ju)
+        assertNull(ju.build("storage", 1, 1))
+        repeat(360) { ju.state.resources[Res.METAL] = 1000.0; g.tick(10.0, now) }
+        val worn = 1 - ju.first("storage").condition
+        assertEquals(Worlds.get("jupiter").wear * (1 - GameEngine.SELF_REPAIR), worn, 0.004)
     }
 
     @Test fun unpaidUpkeepWearsBuildingsFaster() {

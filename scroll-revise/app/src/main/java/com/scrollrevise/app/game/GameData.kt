@@ -37,7 +37,7 @@ enum class Res(val label: String) {
  * still build something within minutes of starting. (Materials aren't scaled.)
  */
 object Pace {
-    const val LENGTH = 2.6
+    const val LENGTH = 3.4
 
     fun scale(n: Double): Double {
         if (n <= 0) return n
@@ -617,19 +617,19 @@ object MoonData {
             opensAfter = listOf("mass_driver", "data_core"),
             stages = listOf(
                 stage("Earth–Moon L1 Relay", "The first relay, hanging between the Earth and the Moon.",
-                    c(Research.BITS, 260), 20, mapOf(Res.METAL to 40.0, Res.CARBON to 15.0),
+                    c(Research.BITS, 780), 24, mapOf(Res.METAL to 40.0, Res.CARBON to 15.0),
                     researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
                 stage("Trojan Relays", "Two relays 60° ahead of and behind the Earth (its L4 and L5 points).",
-                    c(Research.SPARKS, 320), 24, mapOf(Res.METAL to 45.0, Res.CARBON to 20.0),
+                    c(Research.SPARKS, 960), 28, mapOf(Res.METAL to 45.0, Res.CARBON to 20.0),
                     researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
                 stage("Venus Relay", "A relay at Venus's L1 point, on the line to the Sun.",
-                    c(Research.PROOFS, 380), 28, mapOf(Res.METAL to 50.0, Res.CARBON to 25.0, Res.WATER to 10.0),
+                    c(Research.PROOFS, 1140), 32, mapOf(Res.METAL to 50.0, Res.CARBON to 25.0, Res.WATER to 10.0),
                     researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
                 stage("Mercury and Mars Relays", "Relays at the inner and outer edges of the network.",
-                    c(Research.BITS, 440), 32, mapOf(Res.METAL to 55.0, Res.CARBON to 30.0, Res.FUEL to 10.0),
+                    c(Research.BITS, 1320), 36, mapOf(Res.METAL to 55.0, Res.CARBON to 30.0, Res.FUEL to 10.0),
                     researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
                 stage("Deep Space Backbone", "Big dishes linking every relay into one network for the whole inner system.",
-                    c(Research.SPARKS, 500), 36, mapOf(Res.METAL to 60.0, Res.CARBON to 35.0, Res.FUEL to 15.0),
+                    c(Research.SPARKS, 1500), 40, mapOf(Res.METAL to 60.0, Res.CARBON to 35.0, Res.FUEL to 15.0),
                     researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
             ),
         ),

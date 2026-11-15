@@ -137,12 +137,21 @@ data class WorldDef(
     val lift: LiftRules? = null,
     /** Not in this version yet: shown as "Coming soon" and can't be founded. */
     val comingSoon: Boolean = false,
+    /**
+     * Research prices for buildings here (and, set in [Worlds], its tree) are this many times the Moon's.
+     * Research bonuses pile up as the network grows, so without it each world would go faster than the
+     * last; with it, each one is a full chapter.
+     */
+    val costFactor: Double = 1.0,
 ) {
     /** The research a building costs here: a one-subject world always uses its own. */
     fun researchFor(type: BuildingType): Research? =
         if (subjects.size == 1) subjects.first() else type.cost.research
 
-    fun costHere(c: Cost): Cost = if (subjects.size == 1 && c.research != null) c.copy(research = subjects.first()) else c
+    fun costHere(c: Cost): Cost {
+        val r = if (subjects.size == 1 && c.research != null) subjects.first() else c.research
+        return c.copy(research = r, amount = if (r == null) c.amount else Math.round(c.amount * costFactor).toDouble())
+    }
 
     /** Storms run on the world's own clock ([age], seconds it has been running), not the time of day. */
     fun inStorm(age: Double): Boolean = stormEvery > 0 && (age % stormEvery) >= stormEvery - stormLength
@@ -154,6 +163,13 @@ data class WorldDef(
 object Worlds {
     private fun c(r: Research?, n: Int, vararg res: Pair<Res, Int>) =
         Cost(r, Pace.scale(n.toDouble()), res.associate { it.first to it.second.toDouble() })
+
+    /** A world's tree, priced at its [WorldDef.costFactor]. */
+    private fun List<Tech>.priced(f: Double) = map { t -> t.copy(cost = t.cost.copy(amount = Math.round(t.cost.amount * f).toDouble())) }
+
+    private const val MERCURY_COST = 1.3
+    private const val VENUS_COST = 1.4
+    private const val MARS_COST = 1.75
 
     val MOON = WorldDef(
         id = "moon", name = "The Moon", tagline = "Where it all starts: every subject",
@@ -226,7 +242,13 @@ object Worlds {
                 gridSize = 9),
             Tech("me_helios", "Helios Array", "Build the Helios Array, Mercury's great project.", c(S, 210),
                 listOf("me_survey9", "me_beams"), unlocksBuilding = "helios"),
-        ),
+            Tech("me_deep", "Deep Drilling", "Regolith Drills make 50% more: the crust is loose and iron-rich further down.",
+                c(S, 160), listOf("me_survey9"), buildingBonus = "drill" to 0.5),
+            Tech("me_salts", "Hotter Salts", "Molten Salt Stores hold 50% more heat.", c(S, 170), listOf("me_salt", "me_survey9"),
+                buildingBonus = "thermal_storage" to 0.5),
+            Tech("me_visors", "Multi-Layer Insulation", "Foil blankets: the Sun heats the base another 25% less.", c(S, 200),
+                listOf("me_shade", "me_survey9"), sunShade = 0.25),
+        ).priced(MERCURY_COST),
         deposits = listOf(
             Deposit("me_iron", "Iron Plains", "Mercury's surface is unusually rich in iron.", Res.METAL, 9.0, 6.0, 0.9),
             Deposit("me_flats", "Scorched Flats", "Baked, loose regolith.", Res.REGOLITH, -8.5, 7.5, 1.0),
@@ -236,7 +258,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0),
         foundCost = mapOf(Res.FUEL to 250.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("mass_driver"),
-        wear = 0.03, upkeep = 2.0,
+        wear = 0.03, upkeep = 2.0, costFactor = MERCURY_COST,
         look = WorldLook("terrain_mercury", "sky_mercury", null, 0.0, 6.5,
             floatArrayOf(0.6f, 0.45f, 0.5f), floatArrayOf(0.32f, 0.26f, 0.22f), floatArrayOf(1.0f, 0.88f, 0.7f)),
     )
@@ -299,15 +321,21 @@ object Worlds {
                 gridSize = 9),
             Tech("ve_foundry", "Sky Foundry", "Build the Sky Foundry, Venus's great project.", c(P, 210),
                 listOf("ve_survey9", "ve_plasma"), unlocksBuilding = "sky_foundry"),
-        ),
+            Tech("ve_mist", "Mist Nets", "Acid Condensers pull 50% more water out of the clouds.", c(P, 150),
+                listOf("ve_condense", "ve_survey9"), buildingBonus = "acid_condenser" to 0.5),
+            Tech("ve_mirror", "Cloud-Top Mirrors", "Solar Arrays also catch the sunlight the clouds reflect: 30% more.", c(P, 180),
+                listOf("ve_survey9"), buildingBonus = "solar" to 0.3),
+            Tech("ve_aerogel", "Aerogel Frames", "Lighter frames: Lift Cells hold up another 30%.", c(P, 200),
+                listOf("ve_envelope", "ve_survey9"), buildingBonus = "lift_cell" to 0.3),
+        ).priced(VENUS_COST),
         deposits = emptyList(),
         capstone = "sky_foundry",
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 80.0),
         foundCost = mapOf(Res.FUEL to 250.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("helios"),
-        wear = 0.03, upkeep = 2.0,
+        wear = 0.03, upkeep = 2.0, costFactor = VENUS_COST,
         look = WorldLook("terrain_venus", "sky_venus", null, 0.0, 3.2,
-            floatArrayOf(0.8f, 0.66f, 0.45f), floatArrayOf(0.55f, 0.42f, 0.28f), floatArrayOf(1.0f, 0.9f, 0.7f), nightSky = 0.25f),
+            floatArrayOf(0.8f, 0.66f, 0.45f), floatArrayOf(0.72f, 0.58f, 0.44f), floatArrayOf(1.0f, 0.9f, 0.7f), nightSky = 0.25f),
     )
 
     // ---- Mars: Computer Science. Robots and data, but very little power. ----
@@ -357,7 +385,13 @@ object Worlds {
                 gridSize = 9),
             Tech("ma_core", "Olympus Data Core", "Build the Data Core, Mars's great project (it needs a lot of power).", c(B, 280),
                 listOf("ma_survey9", "ma_receiver"), unlocksBuilding = "data_core"),
-        ),
+            Tech("ma_paths", "Pathfinding", "A* route planning round the boulders: drones here travel 40% faster.", c(B, 180),
+                listOf("ma_drones", "ma_survey9"), droneSpeedBonus = 0.4),
+            Tech("ma_fleet", "Fleet Control", "One more drone fits in every Drone Bay here.", c(B, 220), listOf("ma_paths"),
+                extraDroneSlots = 1),
+            Tech("ma_sched", "Task Scheduling", "A scheduler shares out the work: every building here works 10% faster.", c(B, 260),
+                listOf("ma_efficient", "ma_survey9"), productionBonus = 0.1),
+        ).priced(MARS_COST),
         deposits = listOf(
             Deposit("ma_glacier", "Buried Glacier", "A glacier under a thin layer of dust.", Res.ICE, -9.5, 6.5, 1.2),
             Deposit("ma_basalt", "Basalt Plains", "Dark volcanic regolith.", Res.REGOLITH, 9.0, 7.5, 1.0),
@@ -368,7 +402,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0, Res.WATER to 60.0),
         foundCost = mapOf(Res.FUEL to 300.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("sky_foundry"),
-        wear = 0.04, upkeep = 2.5,
+        wear = 0.04, upkeep = 2.5, costFactor = MARS_COST,
         look = WorldLook("terrain_mars", "sky_mars", null, 0.0, 1.6,
             floatArrayOf(0.75f, 0.55f, 0.5f), floatArrayOf(0.4f, 0.24f, 0.17f), floatArrayOf(1.0f, 0.85f, 0.68f), nightSky = 0.15f),
     )

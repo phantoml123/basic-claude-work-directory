@@ -146,6 +146,10 @@ WORLDS = {
         cliff=["#93432a", "#bf6440", "#e48d5f", "#f6bb8e"], flat="#d4845a",
         rocks=["#a9532f", "#6b3121"], crystal=None,
         sky=dict(kind="day", seed=9, horizon="#f7c491", mid="#ea9d8a", top="#8676bf", cloud="#fff3ea", emit=0.16)),
+    # Venus: a floating city above golden clouds (its scenery is built in venus.py).
+    "venus": dict(
+        seed=51,
+        sky=dict(kind="venus", seed=19, horizon="#ffe0ae", mid="#f9c187", top="#ec9474", cloud="#fff6e6", emit=0.24)),
     # Deep slate-blue, crowded with craters, dazzling salt deposits and glowing ice crystals.
     "ceres": dict(
         seed=31, hills=2.2, craters=(14, 150), spots=True, curve=True,
@@ -509,6 +513,9 @@ def palette(name, st):
 # The ground
 
 def terrain(texdir, world):
+    if world == "venus":
+        import venus
+        return venus.terrain(texdir)
     st = WORLDS[world]
     palette(world, st)
     craters = craters_for(st)
@@ -691,7 +698,11 @@ def sky(texdir, world):
     sk = WORLDS[world]["sky"]
     name = "sky" if world == "moon" else f"sky_{world}"
     tex = os.path.join(texdir, f"{name}.png")
-    (day_sky_texture if sk["kind"] == "day" else nebula_sky_texture)(tex, sk)
+    if sk["kind"] == "venus":
+        import venus
+        venus.sky_texture(tex, sk)
+    else:
+        (day_sky_texture if sk["kind"] == "day" else nebula_sky_texture)(tex, sk)
     kit.register_image(name, tex, rough=1.0, emit=sk["emit"])
     obj = kit.sphere("sky", 90, (0, 0, 0), mat=f"img:{name}", segments=96)
     bpy.context.view_layer.objects.active = obj

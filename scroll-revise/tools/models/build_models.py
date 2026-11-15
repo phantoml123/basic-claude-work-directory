@@ -83,11 +83,13 @@ def export_env(only=None):
     for name, make in (
         ("terrain", lambda: scenery.terrain(TEX, "moon")),
         ("terrain_mercury", lambda: scenery.terrain(TEX, "mercury")),
+        ("terrain_venus", lambda: scenery.terrain(TEX, "venus")),
         ("terrain_mars", lambda: scenery.terrain(TEX, "mars")),
         ("terrain_ceres", lambda: scenery.terrain(TEX, "ceres")),
         ("terrain_callisto", lambda: scenery.terrain(TEX, "callisto")),
         ("sky", lambda: scenery.sky(TEX, "moon")),
         ("sky_mercury", lambda: scenery.sky(TEX, "mercury")),
+        ("sky_venus", lambda: scenery.sky(TEX, "venus")),
         ("sky_mars", lambda: scenery.sky(TEX, "mars")),
         ("sky_ceres", lambda: scenery.sky(TEX, "ceres")),
         ("sky_callisto", lambda: scenery.sky(TEX, "callisto")),
@@ -208,6 +210,9 @@ SCENE_BASES = {
              ("storage_1", 0, -2, False), ("lab_2", -2, -1, False), ("battery_2", 1, -1, False), ("drone_bay_2", -1.5, -3, False)],
     "mercury": [("lander_2", 0, 0, False), ("solar_2", 2, 1, False), ("radiator_2", -1.5, 1, False), ("thermal_storage_2", 1, -1, False),
                 ("drill_2", -2, -1, False), ("smelter_1", 0, -2, False), ("lab_1", 2, -2, False)],
+    "venus": [("lander_2", 0, 0, False), ("lift_cell_2", 2, 0, False), ("lift_cell_2", -2, 0, False), ("solar_2", 1, 2, False),
+              ("solar_2", 2, 2, False), ("acid_condenser_2", -1, 2, False), ("carbon_cracker_2", -2, -2, False),
+              ("dredge_2", 2, -2, False), ("sky_foundry_1", 0, -2.5, False), ("battery_2", -2, 2, False)],
     "mars": [("lander_2", 0, 0, False), ("solar_2", 2, 0, False), ("fuel_cell_2", -2, 0, False), ("sabatier_1", 1, -2, False),
              ("ice_miner_2", -1, 2, False), ("battery_2", 1, 1, False), ("lab_1", -2, -2, False)],
     "ceres": [("lander_2", 0, 0, False), ("cryo_vault_2", 2, 0, False), ("defence_2", -2, 1, False), ("fission_2", 1, -2, False),
@@ -219,6 +224,7 @@ SCENE_BASES = {
 SCENE_LIGHT = {
     "moon": (("earth", 4.0), (6.0, (1.0, 0.9, 0.76), 42, 250, 2.4), (0.45, 0.5, 0.7), 38.5),
     "mercury": (None, (6.0, (1.0, 0.88, 0.7), 45, 240, 6.5), (0.6, 0.45, 0.5), 150),
+    "venus": (None, (5.2, (1.0, 0.92, 0.78), 40, 250, 3.2), (0.85, 0.7, 0.55), 120),
     "mars": (None, (4.6, (1.0, 0.85, 0.68), 42, 250, 1.6), (0.75, 0.55, 0.5), 120),
     "ceres": (None, (4.4, (1.0, 0.92, 0.82), 40, 250, 0.8), (0.4, 0.42, 0.65), 70),
     "callisto": (("jupiter", 18.0), (4.0, (1.0, 0.9, 0.75), 38, 200, 0.5), (0.5, 0.42, 0.6), 38.5),
@@ -228,9 +234,9 @@ SCENE_LIGHT = {
 SCENE_VIEWS = {"day": ("day", 22, 11.5, 0.4), "night": ("night", 22, 11.5, 0.4), "horizon": ("day", 9, 5.0, 0.9)}
 # At night: no sun, a dim cool ambient light, and the sky a little dimmer (Mars's dusty sky much dimmer).
 NIGHT_AMBIENT = 0.3
-NIGHT_SKY = {"mars": 0.15}
+NIGHT_SKY = {"mars": 0.15, "venus": 0.25}
 # The biggest grid on each world, outlined in the preview to show the ground under it is clear.
-SCENE_GRID = {"moon": 11, "mercury": 9, "mars": 9, "ceres": 9, "callisto": 9}
+SCENE_GRID = {"moon": 11, "mercury": 9, "venus": 9, "mars": 9, "ceres": 9, "callisto": 9}
 
 
 def scene_preview(world, path, samples=40, res=(1600, 900)):

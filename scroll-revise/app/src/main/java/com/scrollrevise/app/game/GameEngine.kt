@@ -518,6 +518,12 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         val fragile = if (def.id == "moon") 0.25 else 1.0
         val wear = environmentWear() + GameEngine.UPKEEP_WEAR * fragile * (1 - paid)
         for (p in state.buildings) p.condition = max(0.0, p.condition - wear * h * MoonData.building(p.type).wearFactor)
+        // Working buildings with their upkeep paid mend most of the world's everyday wear themselves (not
+        // storms, heat, acid or meteors: those need a Maintenance Hub or repairs by hand).
+        if (paid >= 0.999) {
+            val mend = GameEngine.SELF_REPAIR * def.wear * h
+            for (p in state.buildings) if (p.condition > 0 && isWorking(p)) p.condition = min(1.0, p.condition + mend * MoonData.building(p.type).wearFactor)
+        }
 
         // Maintenance Hubs fix the most worn buildings first, paying metal for each repair.
         var capacity = repairCapacity() * h
@@ -769,6 +775,22 @@ class GameEngine(val game: GameState) {
     fun addResearch(r: Research, amount: Double) {
         game.research[r] = game.research.getValue(r) + amount
         game.earned[r] = game.earned.getValue(r) + amount
+    }
+
+    /** The mixed practice bonus now (0 to [Rewards.MIX_BONUS]). */
+    fun mixBonus(): Double = Rewards.mixBonus(game.recentSubjects)
+
+    /**
+     * Research for an answer worth [base] in [r]: counts it towards the mix of subjects, then applies the
+     * research multiplier and the mixed practice bonus. Returns what was added.
+     */
+    fun earn(r: Research, base: Double): Double {
+        if (base <= 0) return 0.0
+        game.recentSubjects += r.name
+        while (game.recentSubjects.size > Rewards.MIX_WINDOW) game.recentSubjects.removeAt(0)
+        val n = Math.round(base * researchMultiplier(r) * (1 + mixBonus())).toDouble()
+        addResearch(r, n)
+        return n
     }
 
     /**
@@ -1190,6 +1212,8 @@ class GameEngine(val game: GameState) {
         const val UPKEEP_WEAR = 0.15
         /** Wear from a meteor that gets through. */
         const val METEOR_WEAR = 0.1
+        /** Working buildings with upkeep paid mend this share of the world's everyday wear by themselves. */
+        const val SELF_REPAIR = 0.75
 
         fun clockText(seconds: Double): String {
             val s = seconds.coerceAtLeast(0.0).toInt()

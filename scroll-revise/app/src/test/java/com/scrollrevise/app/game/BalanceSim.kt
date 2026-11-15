@@ -145,9 +145,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     private fun answerCard() {
         cardsAnswered++
         val r = pickSubject()
-        val mult = engine.researchMultiplier(r)
         if (rng.nextDouble() < profile.factShare) {
-            engine.addResearch(r, Rewards.FIRST_FACT * mult)
+            engine.earn(r, Rewards.FIRST_FACT.toDouble())
             return
         }
         val correct = rng.nextDouble() < profile.accuracy
@@ -155,7 +154,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         // A wrong multiple choice answer (about half the questions) earns nothing; a wrong typed or written one a little.
         val base = if (!correct) (if (rng.nextDouble() < 0.45) 0.0 else Rewards.WRONG.toDouble())
             else Rewards.base(com.scrollrevise.app.data.Tier.CORE) * (if (practice) Rewards.PRACTICE_FACTOR else 1.0)
-        engine.addResearch(r, Math.round(base * mult).toDouble())
+        engine.earn(r, base)
         if (correct) {
             engine.addOverclock(now)
             engine.countCorrect()
@@ -278,7 +277,23 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     }
 
     private fun affordable(w: WorldEngine, cost: Cost, frontierSpend: Boolean) =
-        w.canAfford(cost) && (cost.research == null || spare(cost.research, cost.amount, frontierSpend))
+        w.canAfford(cost) && (cost.research == null || spare(cost.research, cost.amount, frontierSpend)) && !materialsHeld(w, cost)
+
+    /**
+     * Materials the newest world is saving up for its next tech or great project (like the regolith for a
+     * bigger survey): once it has half of what that needs, it stops spending them on anything else.
+     */
+    private fun materialsHeld(w: WorldEngine, cost: Cost): Boolean {
+        if (w !== frontier() || cost.resources.isEmpty()) return false
+        val goals = w.def.techs.filter { w.techAvailable(it) }.map { it.cost } + listOfNotNull(capstoneCost(w))
+        if (cost in goals) return false
+        for ((r, n) in cost.resources) {
+            val need = goals.mapNotNull { it.resources[r] }.filter { it > 0 }.minOrNull() ?: continue
+            val have = w.state.resources.getValue(r)
+            if (have >= 0.5 * need && have - n < need) return true
+        }
+        return false
+    }
 
     // ---- building ----
 
