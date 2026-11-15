@@ -23,9 +23,11 @@ CLOUD = dict(
     sigma=0.55,                  # how quickly light dies away in the cloud, per unit of density
     sigma_light=0.5,
     steps=32,
-    reach=150.0,                 # rays stop this far away
+    reach=70.0,                  # beyond this far into the cloud, a ray just sees the far haze
     wind=(0.35, 0.0, 0.12), wind_detail=(0.6, 0.0, -0.22),
-    albedo_low=(1.0, 0.84, 0.74), albedo_high=(1.0, 0.97, 0.92),
+    albedo_low=(1.0, 0.9, 0.82), albedo_high=(1.0, 0.98, 0.95),
+    # The light from the sky on the clouds (times the sky's brightness): cream above, gold from the cloud below.
+    sky_top=(1.0, 0.93, 0.82), sky_bottom=(1.0, 0.86, 0.68),
 )
 
 
@@ -117,12 +119,13 @@ def _smooth(e0, e1, x):
     return t * t * (3 - 2 * t)
 
 
-def density(vol, p, time):
+def density(vol, p, time, near=1.0):
+    """[near] (1 close by, 0 far away) fades out the fine wisps with distance, so far clouds don't shimmer."""
     c = CLOUD
     h = np.clip((p[..., 1] - c["bottom"]) / (c["top"] - c["bottom"]), 0, 1)
     n = _sample(vol, p * c["scale"] + np.array(c["wind"], dtype=np.float32) * c["scale"] * time)
     dn = _sample(vol, p * c["detail"] + np.array(c["wind_detail"], dtype=np.float32) * c["detail"] * time)
-    n = n - 0.35 * (1 - dn) * h                       # wisps eaten away more near the top
+    n = n - 0.35 * (1 - dn) * h * near                # wisps eaten away more near the top
     cover = c["cover_low"] + (c["cover_high"] - c["cover_low"]) * h
     d = np.clip((n - cover) / (1 - cover), 0, 1)
     d = d * _smooth(1.0, 0.8, h)                       # no hard ceiling
@@ -143,7 +146,9 @@ def march(vol, cam, dirs, limit, sun_dir, sun_col, amb_top, amb_bottom, time=0.0
     ta = (c["top"] - cam[1]) / dy
     tb = (c["bottom"] - cam[1]) / dy
     t0 = np.maximum(np.minimum(ta, tb), 0)
-    t1 = np.minimum(np.minimum(np.maximum(ta, tb), lim), t0 + c["reach"])
+    t_end = np.minimum(np.maximum(ta, tb), lim)
+    capped = t0 + c["reach"] < t_end
+    t1 = np.minimum(t_end, t0 + c["reach"])
     live = t1 > t0
     j = jitter.reshape(-1) if jitter is not None else np.full(len(d), 0.5, dtype=np.float32)
     sun_dir = np.asarray(sun_dir, dtype=np.float32)
@@ -159,15 +164,17 @@ def march(vol, cam, dirs, limit, sun_dir, sun_col, amb_top, amb_bottom, time=0.0
         t = t0[idx] + span * a0
         dt = span * (np.minimum(a1, 1.0) - a0)
         p = cam[None, :] + d[idx] * t[:, None]
-        rho = density(vol, p, time)
+        near = 1 - _smooth(15.0, 45.0, t)
+        rho = density(vol, p, time, near)
         has = rho > 0.001
         if not has.any():
             continue
-        idx, p, rho, dt = idx[has], p[has], rho[has], dt[has]
+        idx, p, rho, dt, near = idx[has], p[has], rho[has], dt[has], near[has]
         h = np.clip((p[:, 1] - c["bottom"]) / (c["top"] - c["bottom"]), 0, 1)
-        # Light from the Sun, dimmed by the cloud between here and it (two looks towards it).
-        od = density(vol, p + sun_dir * 1.2, time) * 1.2 + density(vol, p + sun_dir * 3.5, time) * 2.3
-        tsun = np.exp(-c["sigma_light"] * od)
+        # Light from the Sun, dimmed by the cloud between here and it (two looks towards it); light
+        # bouncing around inside the cloud keeps the shaded parts from going dark.
+        od = density(vol, p + sun_dir * 1.2, time, near) * 1.2 + density(vol, p + sun_dir * 3.5, time, near) * 2.3
+        tsun = np.maximum(np.exp(-c["sigma_light"] * od), 0.35 * np.exp(-0.12 * od))
         cos = d[idx] @ sun_dir
         phase = 0.55 + 0.9 * np.maximum(cos, 0) ** 8
         amb = np.asarray(amb_bottom, np.float32)[None] * (1 - h[:, None]) + np.asarray(amb_top, np.float32)[None] * h[:, None]
@@ -176,6 +183,11 @@ def march(vol, cam, dirs, limit, sun_dir, sun_col, amb_top, amb_bottom, time=0.0
         a = 1 - np.exp(-c["sigma"] * rho * dt)
         col[idx] += (T[idx] * a)[:, None] * light
         T[idx] *= 1 - a
+    # A ray that goes on further into the cloud sees the far haze: lit cloud, all the way.
+    haze = hi * (np.asarray(sun_col, np.float32) * 0.55 + np.asarray(amb_top, np.float32))
+    far = capped & live
+    col[far] += T[far, None] * haze[None]
+    T[far] = 0
     # The game draws the clouds on a box just inside the sky dome: they fade out towards its edge.
     entry = cam[None, :] + d * t0[:, None]
     fade = 1 - _smooth(46.0, 59.0, np.hypot(entry[:, 0], entry[:, 2]))
@@ -183,11 +195,10 @@ def march(vol, cam, dirs, limit, sun_dir, sun_col, amb_top, amb_bottom, time=0.0
     return (col * fade[:, None]).reshape(*shape, 3), ((1 - T) * fade).reshape(shape)
 
 
-def jitter(w, h):
-    """Interleaved gradient noise, as the shader uses to stagger each pixel's steps."""
-    y, x = np.mgrid[0:h, 0:w].astype(np.float64) + 0.5
-    y = h - y   # gl_FragCoord counts up from the bottom
-    return np.mod(52.9829189 * np.mod(x * 0.06711056 + y * 0.00583715, 1.0), 1.0).astype(np.float32)
+def jitter(xs, ys):
+    """The random offset (0..1) the shader staggers each pixel's steps by, from its position on screen
+    (gl_FragCoord, counted from the bottom left)."""
+    return np.mod(np.sin(xs * 12.9898 + ys * 78.233) * 43758.5453, 1.0).astype(np.float32)
 
 
 if __name__ == "__main__":

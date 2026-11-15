@@ -25,7 +25,7 @@ DECK_THICK = 0.45
 ENV_R, ENV_H, ENV_Z = 8.6, 3.1, -3.75   # the lift envelope under the deck: radius, half-height, centre
 GORES = 16                               # lobes round the envelope
 # The sister cities: angle (degrees), distance, deck height and size (VenusClouds.kt keeps their envelopes out of the clouds).
-SISTERS = [(28, 44, 0.8, 0.45), (115, 52, 2.2, 0.55), (205, 38, -0.6, 0.32), (300, 48, 1.4, 0.4)]
+SISTERS = [(28, 44, -0.4, 0.45), (115, 52, 0.3, 0.55), (205, 38, -0.9, 0.32), (300, 48, -0.2, 0.4)]
 
 CLOUD = dict(
     hollow="#dcb0ae", low="#efc4a6", mid="#fbdcb8", top="#fff4e4", haze="#ffe4b8",
@@ -237,9 +237,9 @@ def sister_city(i, x, y, z, s, rng):
     out = envelope(f"far_env{i}", (x, y, z - (ENV_H + 0.35) * s), r=ENV_R * s, hh=ENV_H * s, lat_n=28, lon_n=96)
     out.append(kit.cyl(f"far_deck{i}", ENV_R * 0.72 * s, 0.45 * s, loc=(x, y, z - 0.22 * s), mat="hull_warm", verts=8))
     out.append(kit.cyl(f"far_lights{i}", ENV_R * 0.725 * s, 0.08 * s, loc=(x, y, z - 0.25 * s), mat="window", verts=8))
-    for k in range(rng.integers(4, 7)):
-        a, d = rng.uniform(0, 2 * math.pi), rng.uniform(0, ENV_R * 0.45 * s)
-        h = rng.uniform(0.8, 2.6) * s
+    for k in range(rng.integers(7, 11)):
+        a, d = rng.uniform(0, 2 * math.pi), rng.uniform(0, ENV_R * 0.5 * s)
+        h = rng.uniform(0.8, 3.6) * s
         w = rng.uniform(0.7, 1.3) * s
         tx, ty = x + d * math.cos(a), y + d * math.sin(a)
         out.append(kit.box(f"far_tower{i}_{k}", (w, w, h), loc=(tx, ty, z + h / 2), mat="hull" if k % 2 else "panel"))

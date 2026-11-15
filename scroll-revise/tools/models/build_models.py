@@ -349,10 +349,10 @@ def scene_preview(world, path, samples=40, res=(1600, 900)):
         scene.render.filepath = path.replace(".png", f"_{view}.png")
         if world == "venus":
             sun_col = [0.0, 0.0, 0.0] if night else [c * sun_e / math.pi for c in sun_c]
-            amb_now = bg.inputs["Color"].default_value[:3]
+            import venus_clouds as vc
             k = bg.inputs["Strength"].default_value
             _venus_view(scene, cam, scene.render.filepath, (sd[0], sd[2], -sd[1]), sun_col,
-                        [a * k for a in amb_now], [a * k * 0.75 for a in amb_now])
+                        [a * k for a in vc.CLOUD["sky_top"]], [a * k for a in vc.CLOUD["sky_bottom"]])
         else:
             bpy.ops.render.render(write_still=True)
 
@@ -421,7 +421,7 @@ def _venus_view(scene, cam, path, sun_dir, sun_col, amb_top, amb_bottom):
     dirs = np.stack([world[..., 0], world[..., 2], -world[..., 1]], axis=-1)
     loc = cam.matrix_world.translation
     eye = np.array([loc.x, loc.z, -loc.y], dtype=np.float32)
-    jit = np.mod(52.9829189 * np.mod(xs * 0.06711056 + ys * 0.00583715, 1.0), 1.0).astype(np.float32)
+    jit = vc.jitter(xs.astype(np.float64), ys.astype(np.float64))
     vol = vc.load_noise()
     cloud, cover = vc.march(vol, eye, dirs, far, np.array(sun_dir) / np.linalg.norm(sun_dir), sun_col, amb_top,
                             amb_bottom, jitter=jit)

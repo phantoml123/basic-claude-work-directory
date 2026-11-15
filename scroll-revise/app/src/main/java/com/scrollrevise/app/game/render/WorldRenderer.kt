@@ -525,8 +525,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
                 c.update(
                     floatArrayOf(sx.toFloat(), sy.toFloat(), sz.toFloat()),
                     FloatArray(3) { look.sunColour[it] * sun },
-                    FloatArray(3) { look.ambientUp[it] * sky },
-                    FloatArray(3) { look.ambientDown[it] * sky },
+                    FloatArray(3) { VenusClouds.SKY_TOP[it] * sky },
+                    FloatArray(3) { VenusClouds.SKY_BOTTOM[it] * sky },
                     t,
                 )
             }

@@ -111,6 +111,9 @@ class VenusClouds private constructor(
         /** Half the box's width: its corners stay inside the sky dome (radius 90). */
         const val HALF = 60f
         private const val NOISE_SIZE = 128
+        /** The light from the sky on the clouds, times the sky's brightness: cream from above, gold from the cloud below. */
+        val SKY_TOP = floatArrayOf(1.0f, 0.93f, 0.82f)
+        val SKY_BOTTOM = floatArrayOf(1.0f, 0.86f, 0.68f)
 
         /**
          * The solid envelopes the cloud wraps round (x, y, z, radius; each is 0.36 times as tall as it is
@@ -119,8 +122,8 @@ class VenusClouds private constructor(
         private val ENVELOPES: FloatArray = run {
             val out = mutableListOf(0f, -3.75f, 0f, 8.6f)
             for ((ang, dist, z, s) in listOf(
-                floatArrayOf(28f, 44f, 0.8f, 0.45f), floatArrayOf(115f, 52f, 2.2f, 0.55f),
-                floatArrayOf(205f, 38f, -0.6f, 0.32f), floatArrayOf(300f, 48f, 1.4f, 0.4f),
+                floatArrayOf(28f, 44f, -0.4f, 0.45f), floatArrayOf(115f, 52f, 0.3f, 0.55f),
+                floatArrayOf(205f, 38f, -0.9f, 0.32f), floatArrayOf(300f, 48f, -0.2f, 0.4f),
             )) {
                 val a = Math.toRadians(ang.toDouble())
                 // Blender (x, y, z) is the game's (x, z, -y).
@@ -139,12 +142,13 @@ class VenusClouds private constructor(
                 return clamp((y - materialParams.band.x) / (materialParams.band.y - materialParams.band.x), 0.0, 1.0);
             }
 
-            float cloudDensity(highp vec3 p) {
+            // [near] (1 close by, 0 far away) fades out the fine wisps with distance, so far clouds don't shimmer.
+            float cloudDensity(highp vec3 p, float near) {
                 float h = bandHeight(p.y);
                 highp float time = materialParams.band.z;
                 float n = noiseAt(p * (1.0 / 26.0) + vec3(0.35, 0.0, 0.12) * (time / 26.0));
                 float dn = noiseAt(p * (1.0 / 7.0) + vec3(0.6, 0.0, -0.22) * (time / 7.0));
-                n = n - 0.35 * (1.0 - dn) * h;
+                n = n - 0.35 * (1.0 - dn) * h * near;
                 float cover = mix(0.3, 0.64, h);
                 float d = clamp((n - cover) / (1.0 - cover), 0.0, 1.0);
                 d *= 1.0 - smoothstep(0.8, 1.0, h);
@@ -173,14 +177,17 @@ class VenusClouds private constructor(
                 highp float ta = (materialParams.band.y - eye.y) / dy;
                 highp float tb = (materialParams.band.x - eye.y) / dy;
                 highp float t0 = max(min(ta, tb), 0.0);
-                highp float t1 = min(max(ta, tb), t0 + 150.0);
+                highp float tEnd = max(ta, tb);
                 for (int k = 0; k < 5; k++) {
-                    t1 = min(t1, hitEnvelope(eye, dir, materialParams.envelopes[k]));
+                    tEnd = min(tEnd, hitEnvelope(eye, dir, materialParams.envelopes[k]));
                 }
+                // Beyond 70 units into the cloud a ray just sees the far haze.
+                bool capped = t0 + 70.0 < tEnd;
+                highp float t1 = min(tEnd, t0 + 70.0);
                 vec3 col = vec3(0.0);
                 float trans = 1.0;
                 if (t1 > t0) {
-                    float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+                    highp float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
                     highp float span = t1 - t0;
                     vec3 sunDir = materialParams.sunDir;
                     float glow = 0.55 + 0.9 * pow(max(dot(dir, sunDir), 0.0), 8.0);
@@ -191,17 +198,23 @@ class VenusClouds private constructor(
                         highp float t = t0 + span * a0;
                         highp float dt = span * (a1 - a0);
                         highp vec3 p = eye + dir * t;
-                        float rho = cloudDensity(p);
+                        float near = 1.0 - smoothstep(15.0, 45.0, t);
+                        float rho = cloudDensity(p, near);
                         if (rho <= 0.001) continue;
                         float h = bandHeight(p.y);
-                        float od = cloudDensity(p + sunDir * 1.2) * 1.2 + cloudDensity(p + sunDir * 3.5) * 2.3;
-                        float tsun = exp(-0.5 * od);
+                        // Sunlight dimmed by the cloud towards the Sun; light bouncing inside keeps the shade bright.
+                        float od = cloudDensity(p + sunDir * 1.2, near) * 1.2 + cloudDensity(p + sunDir * 3.5, near) * 2.3;
+                        float tsun = max(exp(-0.5 * od), 0.35 * exp(-0.12 * od));
                         vec3 amb = mix(materialParams.ambBottom, materialParams.ambTop, h);
-                        vec3 albedo = mix(vec3(1.0, 0.84, 0.74), vec3(1.0, 0.97, 0.92), h);
+                        vec3 albedo = mix(vec3(1.0, 0.9, 0.82), vec3(1.0, 0.98, 0.95), h);
                         vec3 light = albedo * (materialParams.sunColor * (tsun * glow) + amb);
                         float a = 1.0 - exp(-0.55 * rho * dt);
                         col += trans * a * light;
                         trans *= 1.0 - a;
+                    }
+                    if (capped) {
+                        col += trans * vec3(1.0, 0.98, 0.95) * (materialParams.sunColor * 0.55 + materialParams.ambTop);
+                        trans = 0.0;
                     }
                     // Fade out towards the edge of the box (just inside the sky dome).
                     highp vec3 entry = eye + dir * t0;
