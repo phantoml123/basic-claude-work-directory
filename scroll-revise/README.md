@@ -223,6 +223,7 @@ The game doesn't choose how hard the cards are: it gives you the next card for t
 - **Power:** solar panels follow the Sun and stop at night; batteries, fuel cells, fission and fusion keep things going. Without enough power the lowest-priority buildings switch off until there's enough again (mark the important ones as priority).
 - **While you're away** every base keeps working at half speed, for up to 2 hours at a time (more with the Mars AI), and catch-up is shared out across the day, so opening the game many times doesn't beat coming back twice.
 - **Controls:** drag to move, pinch to zoom, and twist with two fingers to turn. Zoom in close to see the horizon and the sky.
+- **The map:** tap the world's name at the top (**Map ▾**) for the Solar System map: every world on its orbit (the ones you've founded, with how complete they are; the next one to found; locked ones; and the ones still to come), the Relay Network's satellites lighting up as each stage goes up, the system projects still to come, power beams and rockets in flight. Pinch and drag to look around, and tap anything for its card: **Go** to a base, launch a colony rocket, or start the next Relay stage. Its **Trade** tab has the transfer windows, cargo routes and beams.
 - Time spent playing doesn't count as revision time. Only time on cards does.
 
 ### The worlds

@@ -429,15 +429,13 @@ private fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> Un
                 }
             }
             Spacer(Modifier.weight(1f))
-            // The world you're on: tap for all your worlds, rockets and the system projects.
+            // The world you're on: tap for the Solar System map (every world, rockets and the system projects).
             val alerts = engine.worlds.count { it !== w && (it.rates.switchedOff > 0 || it.state.buildings.any { b -> b.damaged > 0 }) }
             Chip(Modifier.clickable(onClick = onWorlds), border = worldColor(w.def.id).copy(alpha = 0.6f)) {
                 WorldGlobe(w.def.id, 16.dp)
                 Spacer(Modifier.width(5.dp))
                 Text(w.def.name.substringBefore(","), color = Palette.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                if (game.worlds.size > 1 || alerts > 0) {
-                    Text(" ▾", color = if (alerts > 0) Palette.Partial else Palette.TextMuted, fontSize = 12.sp)
-                }
+                Text("  Map ▾", color = if (alerts > 0) Palette.Partial else Palette.TextMuted, fontSize = 12.sp)
             }
         }
         Row(
