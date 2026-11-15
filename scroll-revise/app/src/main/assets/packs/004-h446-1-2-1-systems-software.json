@@ -41,6 +41,63 @@
     }
    ],
    "model_answer": "The operating system manages the hardware and resources — memory, processor time and devices — and provides an interface and platform so users and applications can use the computer without dealing with the hardware directly.",
+   "variants": [
+    {
+     "question": "Describe what would be difficult for a programmer if there were no operating system.",
+     "points": [
+      {
+       "text": "Every program would have to contain its own code to control the hardware and devices directly",
+       "keywords": [
+        "hardware",
+        "device*",
+        "directly",
+        "own code"
+       ]
+      },
+      {
+       "text": "Programs would have to manage memory and share the processor themselves, and could conflict",
+       "keywords": [
+        "memory",
+        "processor",
+        "share*",
+        "conflict*",
+        "manag*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Every program would have to include its own code to control the hardware and devices directly, and programs would have to manage memory and share the processor between themselves, which could cause conflicts."
+    },
+    {
+     "question": "An operating system provides a platform for application software. Explain what this means.",
+     "points": [
+      {
+       "text": "Applications run on top of the operating system rather than directly on the hardware",
+       "keywords": [
+        "on top",
+        "run*",
+        "built on",
+        "rather than directly",
+        "use the os"
+       ]
+      },
+      {
+       "text": "The OS provides services such as file handling, memory and input/output so app developers don't have to write them",
+       "keywords": [
+        "service*",
+        "file*",
+        "memory",
+        "input",
+        "output",
+        "don't have to",
+        "without"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Applications run on top of the operating system rather than directly on the hardware. The OS provides services such as file handling, memory management and input/output, so application developers don't have to write these themselves."
+    }
+   ],
    "id": "1d4ceffa0e"
   },
   {
@@ -84,6 +141,83 @@
    "tier": "exam",
    "marks": 2,
    "model_answer": "It provides a user interface such as a GUI so the user never has to issue hardware commands, and it uses device drivers and allocates memory and processor time automatically so programs can save files or print without knowing how the hardware works.",
+   "variants": [
+    {
+     "question": "Describe two ways an operating system makes it easier for a programmer to write a program that saves files and prints documents.",
+     "points": [
+      {
+       "text": "Provides system calls or library routines for saving and printing",
+       "keywords": [
+        "system call*",
+        "api",
+        "routine*",
+        "function*",
+        "library"
+       ]
+      },
+      {
+       "text": "Device drivers deal with the details of each device, so the program doesn't need to know them",
+       "keywords": [
+        "driver*",
+        "details",
+        "specific",
+        "any printer",
+        "each device"
+       ]
+      },
+      {
+       "text": "The file system decides where on the disk a file is stored",
+       "keywords": [
+        "file system",
+        "directory",
+        "location",
+        "where",
+        "folders"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The OS provides system calls so a program can simply ask to save or print, and device drivers deal with the details of each device, so the programmer needn't know how the hardware works."
+    },
+    {
+     "question": "Describe two ways an operating system hides the complexity of managing the processor and memory from application programs.",
+     "points": [
+      {
+       "text": "Allocates memory to each program automatically so programs don't choose their own addresses",
+       "keywords": [
+        "allocat*",
+        "automatic*",
+        "memory",
+        "addresses",
+        "manag*"
+       ]
+      },
+      {
+       "text": "Scheduling shares the processor so each program seems to have the CPU to itself",
+       "keywords": [
+        "schedul*",
+        "share*",
+        "time slice*",
+        "seems",
+        "appear*",
+        "processor",
+        "cpu"
+       ]
+      },
+      {
+       "text": "Virtual memory lets programs use more memory than RAM without the program having to handle swapping",
+       "keywords": [
+        "virtual",
+        "swap*",
+        "more memory",
+        "disk"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The OS allocates memory to each program automatically so programs never choose addresses themselves, and its scheduler shares the processor between programs so that each appears to have the CPU to itself."
+    }
+   ],
    "id": "34c59c3c2a"
   },
   {
@@ -103,6 +237,30 @@
     "So that virtual memory is not needed"
    ],
    "answer": "So a faulty or malicious program can't corrupt or read another program's data",
+   "variants": [
+    {
+     "question": "What could happen if the OS did not stop a process accessing another process's memory?",
+     "choices": [
+      "One program could overwrite or steal another program's data, or make it crash",
+      "The CPU would automatically run all programs faster",
+      "Virtual memory would no longer be needed",
+      "Paging would become impossible"
+     ],
+     "answer": "One program could overwrite or steal another program's data, or make it crash",
+     "explanation": "Without separation a faulty or malicious process could read, corrupt or overwrite another process's data."
+    },
+    {
+     "question": "Which problem does the OS's separation of process memory mainly prevent?",
+     "choices": [
+      "A malicious program reading a password that another program is holding in memory",
+      "The monitor flickering when two programs are open",
+      "Network packets being lost",
+      "The CPU overheating"
+     ],
+     "answer": "A malicious program reading a password that another program is holding in memory",
+     "explanation": "Keeping each process's memory separate stops programs reading or changing each other's data."
+    }
+   ],
    "id": "e8f8f312a5"
   },
   {
@@ -116,6 +274,30 @@
    ],
    "answer": "Allocating RAM to a process when it starts and freeing it when it ends",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is a memory management task of the OS?",
+     "choices": [
+      "Stopping a process from using RAM that belongs to another process",
+      "Translating high-level code into machine code",
+      "Deciding which process uses the CPU next",
+      "Recording which user owns each file"
+     ],
+     "answer": "Stopping a process from using RAM that belongs to another process",
+     "explanation": "Memory management allocates RAM to processes and keeps them separate. Translating code is done by a compiler, choosing the next process is scheduling and file ownership is file management or security."
+    },
+    {
+     "question": "What does the OS do with a process's RAM when the process ends?",
+     "choices": [
+      "Frees it so it can be used by other processes",
+      "Keeps it reserved for that process permanently",
+      "Copies it into the BIOS",
+      "Compiles it into bytecode"
+     ],
+     "answer": "Frees it so it can be used by other processes",
+     "explanation": "When a process ends the OS frees its memory so that it can be reallocated."
+    }
+   ],
    "id": "17b73f667e"
   },
   {
@@ -135,6 +317,30 @@
     "Interrupt handling"
    ],
    "answer": "File management",
+   "variants": [
+    {
+     "question": "Which OS function organises files into a hierarchy of folders and controls how they are copied and deleted?",
+     "choices": [
+      "File management",
+      "Memory management",
+      "Interrupt handling",
+      "Scheduling"
+     ],
+     "answer": "File management",
+     "explanation": "File management organises the directory structure and handles naming, copying and deleting files."
+    },
+    {
+     "question": "What is the main job of file management in an operating system?",
+     "choices": [
+      "Organising files in directories and recording where each one is stored",
+      "Sharing RAM between running processes",
+      "Choosing which process runs on the CPU",
+      "Handling signals from devices"
+     ],
+     "answer": "Organising files in directories and recording where each one is stored",
+     "explanation": "File management keeps track of files and where they are stored on secondary storage."
+    }
+   ],
    "id": "50c4adb0f8"
   },
   {
@@ -173,6 +379,61 @@
    "tier": "exam",
    "marks": 2,
    "model_answer": "Each student logs in with their own password-protected account, and the file permissions set by the OS only give each student access to their own files.",
+   "variants": [
+    {
+     "question": "Explain how an operating system can stop a pupil deleting the system files on a shared school computer.",
+     "points": [
+      {
+       "text": "The pupil's account only has limited access rights or permissions",
+       "keywords": [
+        "permission*",
+        "access right*",
+        "privilege*",
+        "restrict*",
+        "limited"
+       ]
+      },
+      {
+       "text": "Only an administrator account, protected by a password, can change system files",
+       "keywords": [
+        "administrator",
+        "admin",
+        "password*",
+        "authoris*",
+        "account*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A pupil's account only has limited access rights, and only an administrator account, protected by a password, has permission to change or delete system files."
+    },
+    {
+     "question": "Explain how an operating system can stop an employee outside the accounts team opening the company's payroll files.",
+     "points": [
+      {
+       "text": "Each employee logs in with their own username and password",
+       "keywords": [
+        "log*",
+        "username*",
+        "password*",
+        "account*"
+       ]
+      },
+      {
+       "text": "Permissions on the payroll folder only allow the accounts team to open it",
+       "keywords": [
+        "permission*",
+        "access right*",
+        "accounts team",
+        "restrict*",
+        "group"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each employee logs in with their own username and password, and the permissions set on the payroll folder only allow members of the accounts team to open the files."
+    }
+   ],
    "id": "90868b737e"
   },
   {
@@ -192,6 +453,30 @@
     "It needs no commands to be remembered"
    ],
    "answer": "Fast, powerful commands using few system resources",
+   "variants": [
+    {
+     "question": "Which is a disadvantage of a command-line interface for a beginner?",
+     "choices": [
+      "Commands must be learned and typed exactly",
+      "It uses windows and icons that are confusing",
+      "It needs a lot of memory",
+      "It cannot run any programs"
+     ],
+     "answer": "Commands must be learned and typed exactly",
+     "explanation": "A command-line interface is harder to learn because commands must be remembered and typed correctly."
+    },
+    {
+     "question": "Which is an advantage of a GUI for a novice user?",
+     "choices": [
+      "Icons and menus show the available options, so little needs to be remembered",
+      "It uses the fewest system resources",
+      "Commands can be typed for fast scripting",
+      "It needs no screen"
+     ],
+     "answer": "Icons and menus show the available options, so little needs to be remembered",
+     "explanation": "A GUI uses windows, icons, menus and pointers, which makes it easy for beginners but needs more resources."
+    }
+   ],
    "id": "a83cc65d05"
   },
   {
@@ -211,6 +496,30 @@
     "Managing peripherals"
    ],
    "answer": "Compiling source code into machine code",
+   "variants": [
+    {
+     "question": "Which of these is NOT done by an operating system?",
+     "choices": [
+      "Translating assembly language into machine code",
+      "Handling interrupts",
+      "Managing files",
+      "Providing a user interface"
+     ],
+     "answer": "Translating assembly language into machine code",
+     "explanation": "Translating code is done by a translator such as an assembler or compiler, not the OS."
+    },
+    {
+     "question": "Which of these is a function of an operating system?",
+     "choices": [
+      "Managing user accounts and access permissions",
+      "Checking the spelling in a document",
+      "Converting source code into bytecode",
+      "Editing photographs"
+     ],
+     "answer": "Managing user accounts and access permissions",
+     "explanation": "Security and user management is an OS function; the others are done by application software or translators."
+    }
+   ],
    "id": "bf5c7fad70"
   },
   {
@@ -234,6 +543,22 @@
     "5"
    ],
    "explanation": "18 ÷ 4 = 4.5, so 5 whole pages are needed.",
+   "variants": [
+    {
+     "question": "A program is divided into 8 KB pages. How many pages does a 30 KB program need?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "30 ÷ 8 = 3.75, so 4 whole pages are needed."
+    },
+    {
+     "question": "A program is stored in 4 KB pages. How many pages does a 25 KB program need?",
+     "answer": [
+      "7"
+     ],
+     "explanation": "25 ÷ 4 = 6.25, so 7 pages are needed."
+    }
+   ],
    "id": "41d70117f6"
   },
   {
@@ -244,6 +569,22 @@
    ],
    "tier": "exam",
    "explanation": "5 pages = 20 KB, so 20 − 18 = 2 KB is unused. This wasted space inside a page is internal fragmentation.",
+   "variants": [
+    {
+     "question": "A program of 50 KB is stored in 8 KB pages. How much of the last page is wasted? (in KB)",
+     "answer": [
+      "6"
+     ],
+     "explanation": "50 ÷ 8 = 6.25, so 7 pages = 56 KB. 56 − 50 = 6 KB is unused (internal fragmentation)."
+    },
+    {
+     "question": "A program of 27 KB is stored in 4 KB pages. How much of the last page is wasted? (in KB)",
+     "answer": [
+      "1"
+     ],
+     "explanation": "27 ÷ 4 = 6.75, so 7 pages = 28 KB. 28 − 27 = 1 KB is unused (internal fragmentation)."
+    }
+   ],
    "id": "24ed33d760"
   },
   {
@@ -257,6 +598,30 @@
    ],
    "answer": "Internal: the last page is only partly filled",
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "Which kind of wasted memory is caused by the last page of a program not being completely full?",
+     "choices": [
+      "Internal fragmentation",
+      "External fragmentation",
+      "Disk fragmentation",
+      "Cache fragmentation"
+     ],
+     "answer": "Internal fragmentation",
+     "explanation": "Space unused inside a page is internal fragmentation."
+    },
+    {
+     "question": "Why does paging not suffer from external fragmentation?",
+     "choices": [
+      "All pages are the same size, so any free frame can hold any page",
+      "Pages are always stored next to each other",
+      "Pages are only ever stored on disk",
+      "The page table moves pages when they leave gaps"
+     ],
+     "answer": "All pages are the same size, so any free frame can hold any page",
+     "explanation": "Fixed-size pages fit any free frame, so no unusable gaps appear between them."
+    }
+   ],
    "id": "1c5d114ebe"
   },
   {
@@ -289,6 +654,64 @@
    "tier": "exam",
    "marks": 2,
    "model_answer": "The pages of a program can be stored in any free frames, not necessarily next to each other, so the OS doesn't need one large free block and memory isn't wasted in awkward gaps.",
+   "variants": [
+    {
+     "question": "A system with contiguous allocation has plenty of free RAM, but it is split into many small gaps, so a new program cannot be loaded. Explain how paging would solve this.",
+     "points": [
+      {
+       "text": "The program is split into fixed-size pages",
+       "keywords": [
+        "split",
+        "divid*",
+        "fixed",
+        "pages",
+        "broken"
+       ]
+      },
+      {
+       "text": "The pages can be placed in the small free frames, so the scattered gaps are used",
+       "keywords": [
+        "frame*",
+        "gaps",
+        "scatter*",
+        "anywhere",
+        "any free",
+        "non-contiguous",
+        "small"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The program is split into fixed-size pages, which can be placed in any free frames, so the small scattered gaps can be used and no single large free block is needed."
+    },
+    {
+     "question": "Explain how a page table allows a program's pages to be scattered around RAM and still be found.",
+     "points": [
+      {
+       "text": "The table records which frame holds each page",
+       "keywords": [
+        "record*",
+        "frame*",
+        "which",
+        "map*",
+        "stores"
+       ]
+      },
+      {
+       "text": "The OS looks up the page number to find the frame (address)",
+       "keywords": [
+        "look*",
+        "page number",
+        "find",
+        "translat*",
+        "address"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The page table records which frame of RAM holds each page. The OS looks up the page number in the table to find the frame, so the pages need not be next to each other."
+    }
+   ],
    "id": "7830a04e44"
   },
   {
@@ -308,6 +731,30 @@
     "Segments are always smaller than pages"
    ],
    "answer": "Pages are fixed size physical divisions; segments are variable size logical divisions",
+   "variants": [
+    {
+     "question": "Which statement about segments is correct?",
+     "choices": [
+      "Their sizes vary to match logical parts of a program, such as a function",
+      "They are all the same size",
+      "They are fixed-size physical blocks of memory",
+      "They are only ever stored in the cache"
+     ],
+     "answer": "Their sizes vary to match logical parts of a program, such as a function",
+     "explanation": "Segments are variable-size logical divisions; pages are fixed-size physical ones."
+    },
+    {
+     "question": "Which statement about pages is correct?",
+     "choices": [
+      "They are fixed-size physical blocks of memory",
+      "They are variable-size logical blocks matching functions",
+      "There is exactly one for every function",
+      "Each one holds a whole program"
+     ],
+     "answer": "They are fixed-size physical blocks of memory",
+     "explanation": "Pages are fixed-size physical blocks, so they don't match the structure of the program."
+    }
+   ],
    "id": "aa8a16a721"
   },
   {
@@ -328,6 +775,30 @@
    ],
    "answer": "External fragmentation: free memory split into pieces too small to use",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Why can free memory become unusable in a system that uses segmentation?",
+     "choices": [
+      "The gaps left between segments may be too small to hold any new segment",
+      "The last segment is always only partly filled",
+      "The segment table is always full",
+      "Every segment has to be copied to disk"
+     ],
+     "answer": "The gaps left between segments may be too small to hold any new segment",
+     "explanation": "Different-sized segments leave awkward gaps (external fragmentation)."
+    },
+    {
+     "question": "A system using segmentation has 20 KB free in four separate 5 KB gaps and cannot load a 10 KB segment. What is this problem called?",
+     "choices": [
+      "External fragmentation",
+      "Internal fragmentation",
+      "Thrashing",
+      "Paging"
+     ],
+     "answer": "External fragmentation",
+     "explanation": "Enough memory is free in total but split into pieces too small to use: external fragmentation."
+    }
+   ],
    "id": "9c7c1ce4b6"
   },
   {
@@ -350,6 +821,43 @@
    "tier": "stretch",
    "marks": 1,
    "model_answer": "Segments correspond to logical parts of a program, such as a function or its data, so each one can be protected or shared on its own.",
+   "variants": [
+    {
+     "question": "Explain why segmentation makes it easy to share a library function between several programs.",
+     "points": [
+      {
+       "text": "The function is in its own segment, so that one segment can be shared",
+       "keywords": [
+        "segment*",
+        "own",
+        "share*",
+        "logical",
+        "function*"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "The function is held in its own segment, so that one segment can be shared by several programs."
+    },
+    {
+     "question": "Give one reason why segmentation lets the OS stop a program's code being overwritten.",
+     "points": [
+      {
+       "text": "The code is in its own segment, which can be made read-only or given its own permissions",
+       "keywords": [
+        "own segment",
+        "read-only",
+        "read only",
+        "permission*",
+        "protect*",
+        "separate*"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "The code is in its own segment, which can be set to read-only or given its own permissions."
+    }
+   ],
    "id": "34b6bc1214"
   },
   {
@@ -365,6 +873,24 @@
    "answer": [
     "disk thrashing",
     "thrashing"
+   ],
+   "variants": [
+    {
+     "question": "A computer has too little RAM for its running programs, so it constantly swaps pages in and out while the CPU mostly waits for the disk. What is this problem called?",
+     "answer": [
+      "disk thrashing",
+      "thrashing"
+     ],
+     "explanation": "Constant swapping with little useful work is disk thrashing."
+    },
+    {
+     "question": "What is the two-word term for the state in which a computer's virtual memory swapping takes up most of its time?",
+     "answer": [
+      "disk thrashing",
+      "thrashing"
+     ],
+     "explanation": "This is called disk thrashing."
+    }
    ],
    "id": "a3035a4465"
   },
@@ -412,6 +938,73 @@
    ],
    "marks": 3,
    "model_answer": "When RAM is full, part of secondary storage is used as virtual memory. Pages that aren't currently needed are swapped out to it and swapped back into RAM when needed. Secondary storage is much slower than RAM, so if a lot of swapping happens (disk thrashing) the computer slows down.",
+   "variants": [
+    {
+     "question": "Explain why a computer with 4 GB of RAM can still run programs needing more than 4 GB in total, and one drawback of this.",
+     "points": [
+      {
+       "text": "Part of the disk (secondary storage) is used as if it were RAM",
+       "keywords": [
+        "disk",
+        "secondary",
+        "ssd",
+        "hard",
+        "swap",
+        "backing"
+       ]
+      },
+      {
+       "text": "Pages not currently needed are swapped out to it and back in when needed",
+       "keywords": [
+        "swap*",
+        "moved",
+        "out",
+        "page*"
+       ]
+      },
+      {
+       "text": "The disk is much slower than RAM, so lots of swapping slows the computer",
+       "keywords": [
+        "slow*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Part of the disk is used as virtual memory, and pages that are not currently needed are swapped out to it and back in when needed. The drawback is that the disk is much slower than RAM, so a lot of swapping slows the computer."
+    },
+    {
+     "question": "A student opens many programs and the computer becomes very slow, with the disk light flashing constantly. Explain what is happening in terms of virtual memory.",
+     "points": [
+      {
+       "text": "RAM is full so pages are being swapped to and from the disk",
+       "keywords": [
+        "full",
+        "not enough",
+        "swap*",
+        "insufficient",
+        "runs out"
+       ]
+      },
+      {
+       "text": "The disk is much slower than RAM",
+       "keywords": [
+        "slow*"
+       ]
+      },
+      {
+       "text": "The computer is thrashing: it spends more time swapping than running programs",
+       "keywords": [
+        "thrash*",
+        "more time",
+        "constantly",
+        "useful work"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "RAM is full, so pages are constantly swapped to and from the disk. The disk is much slower than RAM, so the computer is thrashing: it spends more time swapping pages than running the programs."
+    }
+   ],
    "id": "265198f692"
   },
   {
@@ -426,6 +1019,22 @@
    "question": "What is the name of the event that occurs when a program needs a page that is not currently in RAM?",
    "answer": [
     "page fault"
+   ],
+   "variants": [
+    {
+     "question": "A program accesses a page whose page table entry shows it is not in RAM. What is this event called?",
+     "answer": [
+      "page fault"
+     ],
+     "explanation": "A page fault occurs when a needed page isn't in RAM."
+    },
+    {
+     "question": "What event makes the OS fetch a page from the swap area on disk into RAM?",
+     "answer": [
+      "page fault"
+     ],
+     "explanation": "A page fault makes the OS load the page from disk."
+    }
    ],
    "id": "d57095cda9"
   },
@@ -477,6 +1086,92 @@
    "tier": "exam",
    "marks": 3,
    "model_answer": "The OS finds the page in the swap area on disk. If RAM is full it swaps out a page that isn't needed, then loads the required page into RAM and updates the page table so the program can resume.",
+   "variants": [
+    {
+     "question": "A program tries to read data on a page that is stored in the swap area. Describe how the OS deals with this.",
+     "points": [
+      {
+       "text": "The OS finds the page on the disk (swap area)",
+       "keywords": [
+        "disk",
+        "swap",
+        "secondary",
+        "virtual",
+        "backing"
+       ]
+      },
+      {
+       "text": "The page is loaded into a frame in RAM",
+       "keywords": [
+        "load*",
+        "frame",
+        "into ram",
+        "copied",
+        "moved"
+       ]
+      },
+      {
+       "text": "The page table is updated and the program resumes",
+       "keywords": [
+        "updat*",
+        "page table",
+        "resum*",
+        "restart*",
+        "continue*"
+       ]
+      },
+      {
+       "text": "If RAM is full, a page not needed is swapped out first",
+       "keywords": [
+        "swap* out",
+        "remov*",
+        "free*",
+        "replace*",
+        "full"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The OS finds the page in the swap area on disk and loads it into a frame in RAM, swapping out a page that isn't needed first if RAM is full. It then updates the page table and the program resumes."
+    },
+    {
+     "question": "Describe the steps the OS takes after a page fault when RAM is already full.",
+     "points": [
+      {
+       "text": "Choose a page that has not been used recently",
+       "keywords": [
+        "recent*",
+        "not used",
+        "least",
+        "choose",
+        "select"
+       ]
+      },
+      {
+       "text": "Swap that page out to the disk to free a frame",
+       "keywords": [
+        "swap*",
+        "disk",
+        "written",
+        "copied",
+        "out",
+        "free*"
+       ]
+      },
+      {
+       "text": "Load the needed page into the freed frame and update the page table",
+       "keywords": [
+        "load*",
+        "frame",
+        "page table",
+        "updat*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The OS chooses a page that hasn't been used recently and swaps it out to the disk to free a frame, then loads the needed page into that frame and updates the page table."
+    }
+   ],
    "id": "28374a5e1d"
   },
   {
@@ -497,6 +1192,30 @@
    ],
    "answer": "Installing more RAM",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A computer is very slow because of thrashing and its disk light is constantly on. Which action is most likely to help?",
+     "choices": [
+      "Closing some of the running programs",
+      "Running more programs so the CPU stays busy",
+      "Replacing the monitor with a higher resolution one",
+      "Reducing the amount of RAM"
+     ],
+     "answer": "Closing some of the running programs",
+     "explanation": "Fewer programs need fewer pages in RAM, so there is less swapping."
+    },
+    {
+     "question": "Which is a cause of disk thrashing?",
+     "choices": [
+      "Too many programs running for the amount of RAM installed",
+      "Too much RAM installed",
+      "A very fast CPU",
+      "Too few files on the disk"
+     ],
+     "answer": "Too many programs running for the amount of RAM installed",
+     "explanation": "Thrashing occurs when too little RAM is available for the pages in active use."
+    }
+   ],
    "id": "5a2c3b1322"
   },
   {
@@ -527,6 +1246,60 @@
    "tier": "stretch",
    "marks": 2,
    "model_answer": "Thrashing is caused by too little RAM for the pages being actively used, so pages are still constantly swapped between RAM and the slow disk, however big the swap area is.",
+   "variants": [
+    {
+     "question": "A user doubles the size of the swap file, but the computer still thrashes. Explain why running fewer programs would help more.",
+     "points": [
+      {
+       "text": "Fewer programs means fewer pages need to be in RAM at once",
+       "keywords": [
+        "fewer",
+        "less",
+        "smaller",
+        "working",
+        "active"
+       ]
+      },
+      {
+       "text": "So there is less swapping between RAM and the slow disk",
+       "keywords": [
+        "swap*",
+        "less",
+        "disk",
+        "fewer"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Fewer programs mean fewer pages need to be in RAM at once, so there is less swapping between RAM and the slow disk. A bigger swap area doesn't reduce the amount of swapping."
+    },
+    {
+     "question": "Explain why adding more RAM is a more effective cure for thrashing than installing a faster CPU.",
+     "points": [
+      {
+       "text": "More RAM holds more of the actively used pages, so there is less swapping",
+       "keywords": [
+        "more ram",
+        "more pages",
+        "fewer swap*",
+        "less swap*",
+        "hold*"
+       ]
+      },
+      {
+       "text": "The CPU is mostly waiting for the disk, so a faster CPU doesn't help",
+       "keywords": [
+        "wait*",
+        "disk",
+        "bottleneck",
+        "idle"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "More RAM can hold more of the pages in active use, so there is less swapping. The CPU is mostly idle waiting for the disk, so a faster CPU would not help."
+    }
+   ],
    "id": "60f1d1d98b"
   },
   {
@@ -546,6 +1319,30 @@
     "It removes the need for a page table"
    ],
    "answer": "A program larger than the available RAM can still be run",
+   "variants": [
+    {
+     "question": "Which is a disadvantage of virtual memory?",
+     "choices": [
+      "Reading pages from the swap area is much slower than reading from RAM",
+      "Programs larger than RAM can no longer be run",
+      "It makes the CPU cache smaller",
+      "It stops more than one program being open"
+     ],
+     "answer": "Reading pages from the swap area is much slower than reading from RAM",
+     "explanation": "Disk is far slower than RAM, so lots of swapping reduces performance."
+    },
+    {
+     "question": "Why does virtual memory let more programs be open at the same time?",
+     "choices": [
+      "Pages of idle programs can be moved to disk, freeing RAM for others",
+      "It physically increases the size of the RAM chips",
+      "Every program is compressed to a quarter of its size",
+      "It makes the CPU run faster"
+     ],
+     "answer": "Pages of idle programs can be moved to disk, freeing RAM for others",
+     "explanation": "Pages not in use are swapped out to disk, leaving RAM free for active programs."
+    }
+   ],
    "id": "50ff8c707e"
   },
   {
@@ -577,6 +1374,58 @@
    "tier": "stretch",
    "marks": 2,
    "model_answer": "All the pages that the running programs need fit in the RAM, so no pages have to be swapped out to the disk.",
+   "variants": [
+    {
+     "question": "Explain why upgrading the RAM of a computer that swaps a lot may make it run faster.",
+     "points": [
+      {
+       "text": "More of the programs' pages can fit in RAM",
+       "keywords": [
+        "fit*",
+        "more pages",
+        "more",
+        "hold"
+       ]
+      },
+      {
+       "text": "So less swapping to the slow disk is needed",
+       "keywords": [
+        "less",
+        "fewer",
+        "swap*",
+        "slow*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "More of the programs' pages fit in RAM, so less swapping to and from the slow disk is needed."
+    },
+    {
+     "question": "A computer has 32 GB of RAM and is only used for a web browser and a word processor. Explain why its swap file is hardly used.",
+     "points": [
+      {
+       "text": "The pages that the programs need all fit in RAM",
+       "keywords": [
+        "fit*",
+        "enough",
+        "plenty",
+        "all"
+       ]
+      },
+      {
+       "text": "So nothing needs to be swapped out to the disk",
+       "keywords": [
+        "nothing",
+        "no",
+        "swap*",
+        "disk"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The pages the programs need all fit in RAM, so nothing has to be swapped out to the disk."
+    }
+   ],
    "id": "02debac9c9"
   },
   {
@@ -596,6 +1445,30 @@
     "Once every second"
    ],
    "answer": "At the end of each fetch-decode-execute cycle",
+   "variants": [
+    {
+     "question": "At which point does the CPU look for a waiting interrupt?",
+     "choices": [
+      "After the execute stage of the current instruction",
+      "Before the decode stage",
+      "Only while the fetch stage is running",
+      "After the whole program has ended"
+     ],
+     "answer": "After the execute stage of the current instruction",
+     "explanation": "The check is made at the end of each fetch-decode-execute cycle."
+    },
+    {
+     "question": "What does the processor do at the end of each FDE cycle, before fetching the next instruction?",
+     "choices": [
+      "Checks whether an interrupt is waiting",
+      "Clears all the RAM",
+      "Empties the cache",
+      "Runs the POST again"
+     ],
+     "answer": "Checks whether an interrupt is waiting",
+     "explanation": "The CPU checks for interrupts at the end of each FDE cycle."
+    }
+   ],
    "id": "c655a10939"
   },
   {
@@ -615,6 +1488,30 @@
     "A printer running out of paper"
    ],
    "answer": "A program tries to divide by zero",
+   "variants": [
+    {
+     "question": "Which of these is a hardware interrupt?",
+     "choices": [
+      "A printer signalling that it has run out of paper",
+      "A program trying to access memory outside its own area",
+      "A program dividing by zero",
+      "A program requesting an OS service"
+     ],
+     "answer": "A printer signalling that it has run out of paper",
+     "explanation": "Hardware interrupts come from devices; the others are caused by running programs."
+    },
+    {
+     "question": "Which event generates a software interrupt?",
+     "choices": [
+      "A running program tries to access memory that it does not own",
+      "A mouse being moved",
+      "A USB drive being plugged in",
+      "A hard disk finishing a read"
+     ],
+     "answer": "A running program tries to access memory that it does not own",
+     "explanation": "Software interrupts are generated by programs (errors or OS requests); the others come from hardware."
+    }
+   ],
    "id": "fcc337e7bb"
   },
   {
@@ -662,6 +1559,99 @@
    "marks": 3,
    "tier": "exam",
    "model_answer": "Any three from: a key press, a printer running out of paper, a disk read finishing, the timer signalling the end of a time slice, or a program error such as division by zero.",
+   "variants": [
+    {
+     "question": "A computer is printing a document while playing music. Give three events that could cause an interrupt.",
+     "points": [
+      {
+       "text": "The printer runs out of paper or finishes",
+       "keywords": [
+        "printer",
+        "paper",
+        "finish*",
+        "ready"
+       ]
+      },
+      {
+       "text": "A key is pressed or the mouse is clicked",
+       "keywords": [
+        "key*",
+        "mouse",
+        "click*",
+        "keyboard"
+       ]
+      },
+      {
+       "text": "The sound device needs more data / a timer signal",
+       "keywords": [
+        "sound",
+        "audio",
+        "data",
+        "timer",
+        "clock",
+        "device*"
+       ]
+      },
+      {
+       "text": "A software error such as division by zero",
+       "keywords": [
+        "error*",
+        "divide*",
+        "division",
+        "zero",
+        "overflow",
+        "memory"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Any three from: the printer running out of paper or finishing, a key being pressed, the sound device needing more data, a timer signal, or a program error such as division by zero."
+    },
+    {
+     "question": "State three different events that would cause a hardware or software interrupt on a desktop computer.",
+     "points": [
+      {
+       "text": "A key press or mouse movement",
+       "keywords": [
+        "key*",
+        "mouse",
+        "keyboard"
+       ]
+      },
+      {
+       "text": "A disk read or write completing",
+       "keywords": [
+        "disk",
+        "drive",
+        "read",
+        "write",
+        "usb"
+       ]
+      },
+      {
+       "text": "A timer signal / end of time slice",
+       "keywords": [
+        "timer",
+        "clock",
+        "time slice"
+       ]
+      },
+      {
+       "text": "A program error such as an illegal memory access",
+       "keywords": [
+        "error*",
+        "illegal",
+        "memory",
+        "divide*",
+        "zero",
+        "overflow"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Any three from: a key press, a disk read completing, a timer signalling the end of a time slice, or a program error such as illegal memory access."
+    }
+   ],
    "id": "956633411b"
   },
   {
@@ -702,6 +1692,62 @@
    "tier": "exam",
    "marks": 2,
    "model_answer": "The processor can get on with useful work instead of wasting time repeatedly checking devices, and each device is dealt with promptly, only when it signals that it needs attention.",
+   "variants": [
+    {
+     "question": "Explain why polling a keyboard is less efficient than using an interrupt.",
+     "points": [
+      {
+       "text": "The CPU has to keep checking even when no key has been pressed, wasting time",
+       "keywords": [
+        "wast*",
+        "keep* check*",
+        "repeat*",
+        "even when",
+        "nothing"
+       ]
+      },
+      {
+       "text": "With an interrupt the keyboard signals only when needed, so the CPU can do other tasks",
+       "keywords": [
+        "only when",
+        "other task*",
+        "free",
+        "signal*",
+        "other work"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "With polling the CPU keeps checking even when no key has been pressed, which wastes time. With an interrupt the keyboard only signals when needed, so the CPU can do other tasks."
+    },
+    {
+     "question": "A processor checks a mouse 100 times a second even when it isn't moved. Explain why using interrupts would be better.",
+     "points": [
+      {
+       "text": "Time is wasted on checks when the mouse hasn't moved",
+       "keywords": [
+        "wast*",
+        "not moved",
+        "no movement",
+        "unnecessary",
+        "needlessly"
+       ]
+      },
+      {
+       "text": "An interrupt happens only when the mouse moves, leaving the CPU free for other work",
+       "keywords": [
+        "only when",
+        "other work",
+        "other task*",
+        "free",
+        "efficient"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Time is wasted on checks when the mouse hasn't moved. With an interrupt the mouse only signals when it moves, so the CPU is free to do other work in between."
+    }
+   ],
    "id": "056103abe8"
   },
   {
@@ -722,6 +1768,30 @@
    ],
    "answer": "The key press waits until the power-failure routine has finished",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "An ISR for a key press is running when a power failure interrupt arrives. What happens?",
+     "choices": [
+      "The key press ISR is suspended (its registers saved) and the power failure ISR runs",
+      "The power failure interrupt waits until the key press routine has finished",
+      "The power failure interrupt is discarded",
+      "Both routines run at exactly the same time"
+     ],
+     "answer": "The key press ISR is suspended (its registers saved) and the power failure ISR runs",
+     "explanation": "The power failure has the higher priority, so it pre-empts the current routine."
+    },
+    {
+     "question": "The CPU is running the ISR for a disk-ready interrupt when a lower-priority mouse-click interrupt arrives. What happens to the mouse click?",
+     "choices": [
+      "It waits in a queue until the disk routine has finished",
+      "It interrupts the disk routine immediately",
+      "It is discarded permanently",
+      "The disk routine is restarted from the beginning"
+     ],
+     "answer": "It waits in a queue until the disk routine has finished",
+     "explanation": "An interrupt of lower priority waits until the current routine ends."
+    }
+   ],
    "id": "e842c40535"
   },
   {
@@ -776,6 +1846,80 @@
    ],
    "marks": 3,
    "model_answer": "At the end of the current fetch-decode-execute cycle the CPU checks the interrupt's priority. Because it's higher, the register contents (including the PC) are saved on a stack, and the address of the matching Interrupt Service Routine is loaded into the PC and run. When it finishes, the saved values are restored and the original program resumes.",
+   "variants": [
+    {
+     "question": "Describe what happens to the registers when an interrupt is accepted, and again when its ISR finishes.",
+     "points": [
+      {
+       "text": "The register contents, including the PC, are saved on a stack",
+       "keywords": [
+        "stack",
+        "saved",
+        "push*",
+        "store*"
+       ]
+      },
+      {
+       "text": "The PC is loaded with the address of the ISR, which runs",
+       "keywords": [
+        "isr",
+        "address",
+        "pc",
+        "program counter",
+        "service routine"
+       ]
+      },
+      {
+       "text": "When the ISR ends, the saved values are restored (popped)",
+       "keywords": [
+        "restor*",
+        "pop*",
+        "reload*",
+        "back"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The register contents, including the PC, are saved on a stack and the PC is loaded with the address of the ISR, which then runs. When the ISR ends the saved values are restored so the original program carries on."
+    },
+    {
+     "question": "A timer interrupt arrives while a program is running. Describe how the CPU deals with it so that the program can later continue correctly.",
+     "points": [
+      {
+       "text": "At the end of the FDE cycle the CPU detects the interrupt and compares priorities",
+       "keywords": [
+        "end*",
+        "check*",
+        "detect*",
+        "cycle",
+        "priorit*"
+       ]
+      },
+      {
+       "text": "The registers, including the PC, are saved on a stack, and the ISR is run",
+       "keywords": [
+        "stack",
+        "saved",
+        "push*",
+        "isr",
+        "service routine"
+       ]
+      },
+      {
+       "text": "Afterwards the saved values are restored and the program carries on",
+       "keywords": [
+        "restor*",
+        "pop*",
+        "resum*",
+        "carr*",
+        "continue*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "At the end of the FDE cycle the CPU detects the interrupt and checks its priority. The registers, including the PC, are saved on a stack and the ISR runs. Afterwards the saved values are restored and the program carries on."
+    }
+   ],
    "id": "b0c1df6272"
   },
   {
@@ -783,6 +1927,22 @@
    "question": "When a higher-priority interrupt is accepted, the register contents are saved on which data structure?",
    "answer": [
     "stack"
+   ],
+   "variants": [
+    {
+     "question": "Which last-in-first-out data structure holds the saved PC while an ISR runs?",
+     "answer": [
+      "stack"
+     ],
+     "explanation": "Saved registers are pushed onto a stack."
+    },
+    {
+     "question": "When nested ISRs finish, the saved registers are popped back from which data structure?",
+     "answer": [
+      "stack"
+     ],
+     "explanation": "A stack gives last in, first out, so values are restored in the correct reverse order."
+    }
    ],
    "id": "ac5c906e06"
   },
@@ -803,6 +1963,30 @@
     "A queue of jobs waiting for the CPU"
    ],
    "answer": "A routine the processor runs to deal with one particular type of interrupt",
+   "variants": [
+    {
+     "question": "What does an Interrupt Service Routine do?",
+     "choices": [
+      "It deals with the event that caused the interrupt, such as reading the key that was pressed",
+      "It generates interrupts when a device needs attention",
+      "It decides which process gets the CPU next",
+      "It stores the BIOS settings"
+     ],
+     "answer": "It deals with the event that caused the interrupt, such as reading the key that was pressed",
+     "explanation": "An ISR is the short routine run to handle one type of interrupt."
+    },
+    {
+     "question": "Which statement about ISRs is correct?",
+     "choices": [
+      "Each type of interrupt has its own ISR held in memory",
+      "There is only one ISR that handles every interrupt",
+      "An ISR is a hardware component on the motherboard",
+      "ISRs only run when the computer is switched on"
+     ],
+     "answer": "Each type of interrupt has its own ISR held in memory",
+     "explanation": "Each type of interrupt has its own Interrupt Service Routine."
+    }
+   ],
    "id": "628d2a4c12"
   },
   {
@@ -816,6 +2000,30 @@
    ],
    "answer": "The first instruction of the matching ISR",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "After an interrupt is accepted, the PC is loaded with which address?",
+     "choices": [
+      "The start address of the matching ISR",
+      "The address of the interrupted instruction",
+      "The address of the first instruction in the BIOS",
+      "The address of the next instruction of the interrupted program"
+     ],
+     "answer": "The start address of the matching ISR",
+     "explanation": "The PC is set to the ISR so its first instruction is fetched next."
+    },
+    {
+     "question": "After the last instruction of an ISR, which instruction does the processor execute next?",
+     "choices": [
+      "The next instruction of the interrupted program, using the restored PC",
+      "The first instruction of the ISR again",
+      "The first instruction of the BIOS",
+      "Another copy of the interrupt"
+     ],
+     "answer": "The next instruction of the interrupted program, using the restored PC",
+     "explanation": "The saved registers (including the PC) are restored, so the program resumes where it stopped."
+    }
+   ],
    "id": "d7cd78afd4"
   },
   {
@@ -855,6 +2063,64 @@
    "tier": "exam",
    "marks": 2,
    "model_answer": "Checking only after an instruction completes means no instruction is left half-finished, so the saved register contents form a consistent state and the interrupted program can resume correctly.",
+   "variants": [
+    {
+     "question": "Explain why it is acceptable for the CPU to wait until the end of the current instruction before handling an interrupt.",
+     "points": [
+      {
+       "text": "Instructions are very short so the delay is tiny",
+       "keywords": [
+        "short",
+        "tiny",
+        "fast",
+        "small",
+        "nanosecond*",
+        "negligible",
+        "quick"
+       ]
+      },
+      {
+       "text": "Waiting means no instruction is left half finished and the saved state is consistent",
+       "keywords": [
+        "complet*",
+        "finish*",
+        "half",
+        "consistent",
+        "partial*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Instructions are very short, so the delay is tiny, and waiting means no instruction is left half finished so the saved state is consistent."
+    },
+    {
+     "question": "If an interrupt were accepted in the middle of an instruction, describe one problem that could result.",
+     "points": [
+      {
+       "text": "The instruction would be left unfinished",
+       "keywords": [
+        "unfinish*",
+        "half",
+        "incomplete",
+        "partly",
+        "partial*"
+       ]
+      },
+      {
+       "text": "The saved register values would be inconsistent, so the program may resume incorrectly or be corrupted",
+       "keywords": [
+        "corrupt*",
+        "incorrect*",
+        "wrong",
+        "inconsistent",
+        "error*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The instruction would be left unfinished, so the saved register values would be inconsistent and the program could resume incorrectly or become corrupted."
+    }
+   ],
    "id": "f3f2a6f1d8"
   },
   {
@@ -874,6 +2140,30 @@
     "So the stack can be emptied"
    ],
    "answer": "So the CPU knows which instruction of the interrupted program to fetch next",
+   "variants": [
+    {
+     "question": "What would go wrong if the PC were not saved before an ISR ran?",
+     "choices": [
+      "The CPU would not know where to resume the interrupted program",
+      "The ISR would be unable to start",
+      "The stack would overflow immediately",
+      "The ACC would be erased"
+     ],
+     "answer": "The CPU would not know where to resume the interrupted program",
+     "explanation": "The saved PC tells the CPU which instruction of the interrupted program comes next."
+    },
+    {
+     "question": "Which register's saved value tells the processor where to continue the interrupted program?",
+     "choices": [
+      "Program counter",
+      "Memory address register",
+      "Accumulator",
+      "Memory data register"
+     ],
+     "answer": "Program counter",
+     "explanation": "The PC holds the address of the next instruction, so it must be saved and restored."
+    }
+   ],
    "id": "b3e51f2742"
   },
   {
@@ -895,6 +2185,30 @@
    ],
    "answer": "The ISR may overwrite the ACC, and the interrupted program needs its original value back",
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "Why must all the registers, not just the PC, be saved when an interrupt is accepted?",
+     "choices": [
+      "The ISR will use the registers and overwrite their values",
+      "The stack can only store a whole set of registers",
+      "The PC can't be pushed on its own",
+      "ISRs are not allowed to use registers"
+     ],
+     "answer": "The ISR will use the registers and overwrite their values",
+     "explanation": "The ISR overwrites register contents, so they must be saved for the program to continue correctly."
+    },
+    {
+     "question": "A program is part-way through an addition using the ACC when it is interrupted. What would happen if the ACC were not saved?",
+     "choices": [
+      "The ISR might overwrite the ACC, so the program would carry on with the wrong value",
+      "The program would restart from its first instruction",
+      "The ISR would never finish",
+      "The PC would be set to zero"
+     ],
+     "answer": "The ISR might overwrite the ACC, so the program would carry on with the wrong value",
+     "explanation": "The ACC must be saved so its original value can be restored."
+    }
+   ],
    "id": "79d3cab8ea"
   },
   {
@@ -934,6 +2248,61 @@
    "tier": "stretch",
    "marks": 2,
    "model_answer": "A stack is last-in-first-out, so the most recently saved state is restored first. Nested interrupts therefore unwind in reverse order and the original program is resumed last.",
+   "variants": [
+    {
+     "question": "Explain why a queue would be unsuitable for storing saved register contents when interrupts are nested.",
+     "points": [
+      {
+       "text": "A queue is first in, first out, so the oldest saved state would be restored first",
+       "keywords": [
+        "fifo",
+        "first in",
+        "oldest",
+        "original",
+        "first"
+       ]
+      },
+      {
+       "text": "That is the wrong order: the original program would resume before the ISRs that interrupted it have finished",
+       "keywords": [
+        "wrong",
+        "order",
+        "incorrect",
+        "before",
+        "reverse"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A queue is first in, first out, so the oldest saved state (the original program) would be restored first. This is the wrong order, because it must resume only after the ISRs that interrupted it have finished."
+    },
+    {
+     "question": "ISR B interrupts ISR A, and ISR C then interrupts ISR B. Explain how a stack ensures they resume in the right order.",
+     "points": [
+      {
+       "text": "Saved states are pushed in turn, so the most recently saved state is on top (last in, first out)",
+       "keywords": [
+        "top",
+        "last",
+        "most recent",
+        "lifo",
+        "last in"
+       ]
+      },
+      {
+       "text": "They are popped in reverse order: B resumes after C, then A after B",
+       "keywords": [
+        "reverse",
+        "pop*",
+        "order",
+        "resume*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The saved states are pushed in turn, so the most recently saved is on top (last in, first out). They are popped in reverse order: B resumes when C ends, and A resumes when B ends."
+    }
+   ],
    "id": "cc90ad9d89"
   },
   {
@@ -949,6 +2318,22 @@
    "answer": [
     "B"
    ],
+   "variants": [
+    {
+     "question": "ISR X is running when an interrupt Y of higher priority arrives. Which routine finishes first, X or Y?",
+     "answer": [
+      "Y"
+     ],
+     "explanation": "Y pre-empts X, so it runs to completion first; X resumes afterwards."
+    },
+    {
+     "question": "Program P is interrupted by ISR A, and A is interrupted by higher-priority ISR B. Which of P, A or B finishes last?",
+     "answer": [
+      "P"
+     ],
+     "explanation": "B finishes first, then A resumes and finishes, then P resumes and finishes last."
+    }
+   ],
    "id": "af98823c24"
   },
   {
@@ -959,6 +2344,22 @@
    ],
    "tier": "exam",
    "explanation": "One set for program P and one set for ISR A.",
+   "variants": [
+    {
+     "question": "Program P is interrupted by ISR A, A by ISR B, and B by ISR C. ISR C is now running. How many sets of saved register values are on the stack?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "One set each for P, A and B."
+    },
+    {
+     "question": "Program P is interrupted by ISR A, A by ISR B, B by ISR C and C by ISR D. ISR D is now running. How many sets of saved register values are on the stack?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "One set each for P, A, B and C."
+    }
+   ],
    "id": "c5c9887217"
   },
   {
@@ -972,6 +2373,30 @@
    ],
    "answer": "The second interrupt waits until the first ISR has finished",
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "An interrupt arrives with a lower priority than the ISR currently running. What happens?",
+     "choices": [
+      "It waits until the current ISR has finished",
+      "It pre-empts the running ISR",
+      "It is discarded for ever",
+      "Both routines run at once on one core"
+     ],
+     "answer": "It waits until the current ISR has finished",
+     "explanation": "Interrupts that are not of higher priority wait."
+    },
+    {
+     "question": "Which kind of interrupt can pre-empt an ISR that is already running?",
+     "choices": [
+      "One with a higher priority",
+      "One with equal priority",
+      "Any new interrupt",
+      "None: ISRs can never be interrupted"
+     ],
+     "answer": "One with a higher priority",
+     "explanation": "Only a higher-priority interrupt can pre-empt a running ISR."
+    }
+   ],
    "id": "d86c38a893"
   },
   {
@@ -988,6 +2413,26 @@
     "scheduler",
     "the scheduler",
     "process scheduler"
+   ],
+   "variants": [
+    {
+     "question": "Which part of the OS chooses which ready process is given the CPU next?",
+     "answer": [
+      "scheduler",
+      "the scheduler",
+      "process scheduler"
+     ],
+     "explanation": "The scheduler decides which process gets the CPU."
+    },
+    {
+     "question": "Name the OS component that shares CPU time between processes.",
+     "answer": [
+      "scheduler",
+      "the scheduler",
+      "process scheduler"
+     ],
+     "explanation": "The scheduler."
+    }
    ],
    "id": "39080adbaf"
   },
@@ -1008,6 +2453,30 @@
     "Multi-level feedback queues"
    ],
    "answer": "First come first served",
+   "variants": [
+    {
+     "question": "Which of these scheduling algorithms is non-pre-emptive?",
+     "choices": [
+      "Shortest job first",
+      "Round robin",
+      "Shortest remaining time",
+      "Multi-level feedback queues"
+     ],
+     "answer": "Shortest job first",
+     "explanation": "Shortest job first (like FCFS) lets a process run until it finishes or blocks."
+    },
+    {
+     "question": "Which of these scheduling algorithms is pre-emptive?",
+     "choices": [
+      "Multi-level feedback queues",
+      "First come first served",
+      "Shortest job first",
+      "None of them pre-empt"
+     ],
+     "answer": "Multi-level feedback queues",
+     "explanation": "MLFQ, round robin and shortest remaining time pre-empt; FCFS and SJF don't."
+    }
+   ],
    "id": "9443ebd3ac"
   },
   {
@@ -1027,6 +2496,30 @@
     "Terminated"
    ],
    "answer": "Blocked",
+   "variants": [
+    {
+     "question": "A process has everything it needs and is waiting for the CPU. What state is it in?",
+     "choices": [
+      "Ready",
+      "Blocked",
+      "Running",
+      "Terminated"
+     ],
+     "answer": "Ready",
+     "explanation": "A ready process is waiting only for the CPU."
+    },
+    {
+     "question": "A process is currently executing instructions on the CPU. What state is it in?",
+     "choices": [
+      "Running",
+      "Ready",
+      "Blocked",
+      "Waiting for I/O"
+     ],
+     "answer": "Running",
+     "explanation": "A running process is the one using the CPU."
+    }
+   ],
    "id": "5b910c989d"
   },
   {
@@ -1040,6 +2533,30 @@
    ],
    "answer": "A timer interrupt at the end of its time slice",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which event moves a process from blocked to ready?",
+     "choices": [
+      "The I/O it was waiting for completes",
+      "A timer interrupt ends its time slice",
+      "It is chosen by the scheduler",
+      "It runs out of instructions"
+     ],
+     "answer": "The I/O it was waiting for completes",
+     "explanation": "A blocked process becomes ready when its event (e.g. I/O) finishes."
+    },
+    {
+     "question": "Which event moves a process from running to blocked?",
+     "choices": [
+      "It requests data from a disk and must wait for it",
+      "Its time slice ends",
+      "Another process finishes",
+      "The scheduler gives it the CPU"
+     ],
+     "answer": "It requests data from a disk and must wait for it",
+     "explanation": "Waiting for I/O blocks a process; a timer interrupt moves it to ready instead."
+    }
+   ],
    "id": "d8a31e84e6"
   },
   {
@@ -1059,6 +2576,30 @@
     "Multi-level feedback queues"
    ],
    "answer": "Round robin",
+   "variants": [
+    {
+     "question": "Which scheduling algorithm runs jobs in the order they arrive, each until it finishes?",
+     "choices": [
+      "First come first served",
+      "Round robin",
+      "Shortest job first",
+      "Shortest remaining time"
+     ],
+     "answer": "First come first served",
+     "explanation": "FCFS runs jobs in arrival order."
+    },
+    {
+     "question": "Which scheduling algorithm sends a process to the back of the queue when its time slice expires?",
+     "choices": [
+      "Round robin",
+      "First come first served",
+      "Shortest job first",
+      "Shortest remaining time"
+     ],
+     "answer": "Round robin",
+     "explanation": "Round robin uses fixed time slices and returns unfinished jobs to the back of the queue."
+    }
+   ],
    "id": "c2174490e4"
   },
   {
@@ -1071,6 +2612,30 @@
     "It uses multiple queues"
    ],
    "answer": "A long job blocks everything behind it until it finishes",
+   "variants": [
+    {
+     "question": "Why does round robin suit interactive systems better than first come first served?",
+     "choices": [
+      "Every process gets the CPU regularly, so each responds quickly",
+      "It runs the longest job first",
+      "It needs no queue",
+      "It has no context switches"
+     ],
+     "answer": "Every process gets the CPU regularly, so each responds quickly",
+     "explanation": "Time slices stop any one job holding up the others."
+    },
+    {
+     "question": "Under first come first served, a job needing 60 s arrives first, then a job needing 1 s. What is the problem for the short job?",
+     "choices": [
+      "It has to wait about 60 s for the first job to finish",
+      "It pre-empts the long job",
+      "It is starved for ever",
+      "It runs in parallel with the long job"
+     ],
+     "answer": "It has to wait about 60 s for the first job to finish",
+     "explanation": "FCFS doesn't pre-empt, so the long job holds up the short one."
+    }
+   ],
    "id": "3ebf424e94"
   },
   {
@@ -1086,6 +2651,22 @@
    "answer": [
     "6"
    ],
+   "variants": [
+    {
+     "question": "Round robin, time slice 2, jobs A (4), B (2) and C (3) all arriving at time 0 in that order. At what time does job C finish?",
+     "answer": [
+      "9"
+     ],
+     "explanation": "A 0–2, B 2–4 (done), C 4–6, A 6–8 (done), C 8–9 (done)."
+    },
+    {
+     "question": "Round robin, time slice 3, jobs A (6), B (2) and C (4) all arriving at time 0 in that order. At what time does job C finish?",
+     "answer": [
+      "12"
+     ],
+     "explanation": "A 0–3, B 3–5 (done), C 5–8, A 8–11 (done), C 11–12 (done)."
+    }
+   ],
    "id": "f8392c5bd5"
   },
   {
@@ -1096,6 +2677,23 @@
    ],
    "tier": "exam",
    "explanation": "A: 10−5 = 5, B: 9−3 = 6, C: 6−2 = 4. Total 15, mean 5.",
+   "variants": [
+    {
+     "question": "Round robin, time slice 2, jobs A (4), B (2) and C (3) all arriving at time 0 in that order. What is the average waiting time? Waiting time = finish time − run time. (in units)",
+     "answer": [
+      "4"
+     ],
+     "explanation": "Finish times: A 8, B 4, C 9. Waits: 4, 2, 6. Total 12, mean 4."
+    },
+    {
+     "question": "Round robin, time slice 3, jobs A (6), B (2) and C (4) all arriving at time 0 in that order. What is the average waiting time? Waiting time = finish time − run time. (in units, 2 d.p.)",
+     "answer": [
+      "5.33"
+     ],
+     "tolerance": "1%",
+     "explanation": "Finish times: A 11, B 5, C 12. Waits: 5, 3, 8. Total 16, mean 16 ÷ 3 = 5.33."
+    }
+   ],
    "id": "5014c1f2ac"
   },
   {
@@ -1106,6 +2704,22 @@
    ],
    "tier": "exam",
    "explanation": "A runs 0–2, 6–8 and 9–10.",
+   "variants": [
+    {
+     "question": "Round robin, time slice 2, jobs A (5), B (3) and C (5) all arriving at time 0 in that order. How many separate times does job B get the CPU?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "A 0–2, B 2–4, C 4–6, A 6–8, B 8–9 (done), C 9–11, A 11–12, C 12–13. B runs twice."
+    },
+    {
+     "question": "Round robin, time slice 3, jobs A (6), B (2) and C (4) all arriving at time 0 in that order. How many separate times does job C get the CPU?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "C runs 5–8 and 11–12."
+    }
+   ],
    "id": "b6e5be6070"
   },
   {
@@ -1116,6 +2730,22 @@
    ],
    "tier": "stretch",
    "explanation": "A runs 0–3, B runs 3–6 and finishes, C runs 6–8 and finishes, A finishes 8–10.",
+   "variants": [
+    {
+     "question": "Round robin with a time slice of 3. Jobs A (7), B (2) and C (4) all arrive at time 0 in that order. At what time does job A finish?",
+     "answer": [
+      "13"
+     ],
+     "explanation": "A 0–3, B 3–5 (done), C 5–8, A 8–11, C 11–12 (done), A 12–13 (done)."
+    },
+    {
+     "question": "Round robin with a time slice of 4. Jobs A (6), B (3) and C (5) all arrive at time 0 in that order. At what time does job C finish?",
+     "answer": [
+      "14"
+     ],
+     "explanation": "A 0–4, B 4–7 (done), C 7–11, A 11–13 (done), C 13–14 (done)."
+    }
+   ],
    "id": "8402095cd9"
   },
   {
@@ -1127,6 +2757,24 @@
    "tolerance": "1%",
    "tier": "stretch",
    "explanation": "Finish times: A 10, B 6, C 8. Waits: 5, 3, 6. Total 14; mean 14 ÷ 3 = 4.67.",
+   "variants": [
+    {
+     "question": "Round robin with a time slice of 4. Jobs A (6), B (3) and C (5) all arrive at time 0 in that order. What is the average waiting time (finish time − run time, to 2 d.p.)?",
+     "answer": [
+      "6.67"
+     ],
+     "tolerance": "1%",
+     "explanation": "Finish times: A 13, B 7, C 14. Waits: 7, 4, 9. Total 20; mean 20 ÷ 3 = 6.67."
+    },
+    {
+     "question": "Round robin with a time slice of 3. Jobs A (7), B (2) and C (4) all arrive at time 0 in that order. What is the average waiting time (finish time − run time, to 2 d.p.)?",
+     "answer": [
+      "5.67"
+     ],
+     "tolerance": "1%",
+     "explanation": "Finish times: A 13, B 5, C 12. Waits: 6, 3, 8. Total 17; mean 17 ÷ 3 = 5.67."
+    }
+   ],
    "id": "8b82f7c275"
   },
   {
@@ -1147,6 +2795,30 @@
    ],
    "answer": "It behaves more like FCFS, so short jobs wait longer",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A round robin time slice is made very short. What is the main effect?",
+     "choices": [
+      "More time is spent context switching, so less useful work is done",
+      "It behaves like first come first served",
+      "Long jobs run before short ones",
+      "Jobs are never switched"
+     ],
+     "answer": "More time is spent context switching, so less useful work is done",
+     "explanation": "Very short slices mean frequent saving and loading of registers."
+    },
+    {
+     "question": "Which time slice gives the best balance for an interactive round robin system?",
+     "choices": [
+      "One long enough to avoid excessive switching but short enough for quick responses",
+      "One as long as the longest job",
+      "One as short as a single clock cycle",
+      "A time slice of zero"
+     ],
+     "answer": "One long enough to avoid excessive switching but short enough for quick responses",
+     "explanation": "Too long behaves like FCFS; too short wastes time on context switches."
+    }
+   ],
    "id": "c4b3d3a548"
   },
   {
@@ -1169,6 +2841,45 @@
    "marks": 1,
    "tier": "exam",
    "model_answer": "The CPU spends a large proportion of its time context switching, saving and loading registers, so less time is spent running the jobs.",
+   "variants": [
+    {
+     "question": "Explain one problem with using a very long time slice in round robin.",
+     "points": [
+      {
+       "text": "It behaves like first come first served, so short jobs wait a long time for a turn",
+       "keywords": [
+        "fcfs",
+        "first come",
+        "wait*",
+        "long job*",
+        "slow response*",
+        "respon*"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "It behaves like first come first served, so short jobs have to wait a long time for their turn."
+    },
+    {
+     "question": "Explain why context switching is an overhead in round robin scheduling.",
+     "points": [
+      {
+       "text": "Saving and loading registers takes CPU time that does no useful work",
+       "keywords": [
+        "register*",
+        "saving",
+        "loading",
+        "state",
+        "overhead",
+        "wast*",
+        "no useful"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "Each context switch saves and loads registers, which takes CPU time that does no useful work."
+    }
+   ],
    "id": "e54177284d"
   },
   {
@@ -1184,6 +2895,22 @@
    "answer": [
     "12"
    ],
+   "variants": [
+    {
+     "question": "Jobs A (6), B (3) and C (5) arrive together and run first come first served in that order. How long does C wait before it starts? (in units)",
+     "answer": [
+      "9"
+     ],
+     "explanation": "C waits for A and B: 6 + 3 = 9."
+    },
+    {
+     "question": "Jobs A (7), B (1), C (4) and D (2) arrive together and run first come first served in that order. How long does D wait before it starts? (in units)",
+     "answer": [
+      "12"
+     ],
+     "explanation": "D waits for A, B and C: 7 + 1 + 4 = 12."
+    }
+   ],
    "id": "a9cdea5e14"
   },
   {
@@ -1194,6 +2921,25 @@
    ],
    "tolerance": "1%",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Jobs A (6), B (3) and C (9) arrive together and run under shortest job first. What is the mean waiting time? (in units, 2 d.p.)",
+     "answer": [
+      "4.00",
+      "4"
+     ],
+     "tolerance": "1%",
+     "explanation": "Order B, A, C: waits 0, 3, 9. Total 12, mean 4.00."
+    },
+    {
+     "question": "Jobs A (7), B (2), C (5) and D (3) arrive together and run under shortest job first. What is the mean waiting time? (in units, 2 d.p.)",
+     "answer": [
+      "4.25"
+     ],
+     "tolerance": "1%",
+     "explanation": "Order B, D, C, A: waits 0, 2, 5, 10. Total 17, mean 17 ÷ 4 = 4.25."
+    }
+   ],
    "id": "185a00a0b1"
   },
   {
@@ -1223,6 +2969,62 @@
    "tier": "exam",
    "marks": 2,
    "model_answer": "If a long job arrives first, every job behind it must wait until it has finished, so short jobs have long waits even though they could have been completed quickly.",
+   "variants": [
+    {
+     "question": "Explain why a job that needs 1 second can have to wait several minutes under first come first served.",
+     "points": [
+      {
+       "text": "A long job that arrived earlier is at the front and is ahead of it",
+       "keywords": [
+        "earlier",
+        "before",
+        "first",
+        "long job",
+        "front",
+        "ahead"
+       ]
+      },
+      {
+       "text": "FCFS doesn't pre-empt, so the long job runs until it has finished",
+       "keywords": [
+        "pre-empt*",
+        "until",
+        "complete*",
+        "finish*",
+        "non"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A long job that arrived earlier is ahead of it in the queue, and because FCFS doesn't pre-empt, the long job runs until it has finished before the short job can start."
+    },
+    {
+     "question": "Explain why shortest job first usually gives a lower average waiting time than first come first served.",
+     "points": [
+      {
+       "text": "Short jobs run first, so they wait very little",
+       "keywords": [
+        "short*",
+        "first",
+        "little",
+        "quick*"
+       ]
+      },
+      {
+       "text": "Fewer jobs have to wait behind a long job",
+       "keywords": [
+        "fewer",
+        "few",
+        "less",
+        "behind",
+        "delay*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Short jobs run first so they wait very little, and fewer jobs have to wait behind a long job, so the average waiting time is lower."
+    }
+   ],
    "id": "d5fcc1eaf5"
   },
   {
@@ -1233,6 +3035,22 @@
    ],
    "tier": "stretch",
    "explanation": "P1 runs 0–3 without being pre-empted. At time 3, P3 (1) is shorter than P2 (5), so P3 runs 3–4.",
+   "variants": [
+    {
+     "question": "Non-pre-emptive shortest job first. P1 (4 units) arrives at time 0, P2 (6 units) at time 1 and P3 (2 units) at time 2. At what time does P3 finish?",
+     "answer": [
+      "6"
+     ],
+     "explanation": "P1 runs 0–4 without being pre-empted. At time 4, P3 (2) is shorter than P2 (6), so P3 runs 4–6."
+    },
+    {
+     "question": "Non-pre-emptive shortest job first. P1 (5 units) arrives at time 0, P2 (2 units) at time 1 and P3 (4 units) at time 2. At what time does P3 finish?",
+     "answer": [
+      "11"
+     ],
+     "explanation": "P1 runs 0–5. P2 (2) is shorter than P3 (4), so P2 runs 5–7, then P3 runs 7–11."
+    }
+   ],
    "id": "75bbf65d2d"
   },
   {
@@ -1252,6 +3070,30 @@
     "Round robin with no time slice"
    ],
    "answer": "Shortest remaining time",
+   "variants": [
+    {
+     "question": "A job with 2 units remaining is running when a new job needing 1 unit arrives and runs straight away. Which algorithm is being used?",
+     "choices": [
+      "Shortest remaining time",
+      "Shortest job first",
+      "First come first served",
+      "Non-pre-emptive round robin"
+     ],
+     "answer": "Shortest remaining time",
+     "explanation": "SRT pre-empts when a new job has less time than the running job's remaining time."
+    },
+    {
+     "question": "Under shortest job first, a short job arrives while a longer job is running. What happens?",
+     "choices": [
+      "The short job waits until the longer job has finished",
+      "The short job pre-empts the longer job",
+      "The longer job is cancelled",
+      "The two jobs run at the same time"
+     ],
+     "answer": "The short job waits until the longer job has finished",
+     "explanation": "SJF is non-pre-emptive, so the running job completes first."
+    }
+   ],
    "id": "0faa95d6d7"
   },
   {
@@ -1267,6 +3109,22 @@
    "answer": [
     "8"
    ],
+   "variants": [
+    {
+     "question": "Shortest job first: P1 (7 units) arrives at time 0 and P2 (3 units) at time 1. At what time does P2 finish?",
+     "answer": [
+      "10"
+     ],
+     "explanation": "SJF doesn't pre-empt, so P1 runs 0–7 and P2 runs 7–10."
+    },
+    {
+     "question": "Shortest job first: P1 (5 units) arrives at time 0 and P2 (1 unit) at time 3. At what time does P2 finish?",
+     "answer": [
+      "6"
+     ],
+     "explanation": "P1 runs 0–5 and P2 runs 5–6."
+    }
+   ],
    "id": "667a9e179a"
   },
   {
@@ -1274,6 +3132,22 @@
    "question": "Shortest remaining time: P1 (6 units) arrives at time 0 and P2 (2 units) at time 2. At what time does P2 finish?",
    "answer": [
     "4"
+   ],
+   "variants": [
+    {
+     "question": "Shortest remaining time: P1 (8 units) arrives at time 0 and P2 (3 units) at time 2. At what time does P2 finish?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "At time 2, P1 has 6 left and P2 needs 3, so P2 pre-empts and runs 2–5."
+    },
+    {
+     "question": "Shortest remaining time: P1 (9 units) arrives at time 0 and P2 (2 units) at time 4. At what time does P2 finish?",
+     "answer": [
+      "6"
+     ],
+     "explanation": "At time 4, P1 has 5 left and P2 needs 2, so P2 pre-empts and runs 4–6."
+    }
    ],
    "id": "cd3e71bdbd"
   },
@@ -1284,6 +3158,22 @@
     "4"
    ],
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Shortest remaining time: P1 (10 units) arrives at time 0 and P2 (3 units) at time 4, and P2 pre-empts P1. How many units of P1 remain when P2 pre-empts it?",
+     "answer": [
+      "6"
+     ],
+     "explanation": "P1 has run for 4 units, so 10 − 4 = 6 remain."
+    },
+    {
+     "question": "Shortest remaining time: P1 (12 units) arrives at time 0 and P2 (4 units) at time 5, and P2 pre-empts P1. How many units of P1 remain when P2 pre-empts it?",
+     "answer": [
+      "7"
+     ],
+     "explanation": "P1 has run for 5 units, so 12 − 5 = 7 remain."
+    }
+   ],
    "id": "a14b5994a2"
   },
   {
@@ -1297,6 +3187,30 @@
    ],
    "answer": "P2's run time (2) is less than P1's remaining time (4)",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Under shortest remaining time, P1 (5 units) starts at time 0. At time 3 P2 (3 units) arrives. What happens?",
+     "choices": [
+      "P1 continues, because its remaining time (2) is less than P2's run time (3)",
+      "P2 pre-empts P1 because it arrived later",
+      "P2 pre-empts P1 because 3 is less than P1's total of 5",
+      "P1 is stopped because its time slice has ended"
+     ],
+     "answer": "P1 continues, because its remaining time (2) is less than P2's run time (3)",
+     "explanation": "SRT compares P2's run time with P1's remaining time, not P1's total time."
+    },
+    {
+     "question": "Why does shortest job first not pre-empt P1 when a shorter P2 arrives?",
+     "choices": [
+      "It only chooses the next job when the current one has finished",
+      "P2 arrived after P1 so it must always wait",
+      "P1 always has a higher priority",
+      "It needs a time slice to be set"
+     ],
+     "answer": "It only chooses the next job when the current one has finished",
+     "explanation": "SJF is non-pre-emptive: it picks the shortest waiting job only when the running job ends."
+    }
+   ],
    "id": "4da8d9e93d"
   },
   {
@@ -1342,6 +3256,62 @@
    "tier": "stretch",
    "marks": 2,
    "model_answer": "Pre-empting jobs causes extra context switching, long jobs can be repeatedly delayed (starved) by newly arrived short jobs, and the remaining time of each job has to be known or estimated.",
+   "variants": [
+    {
+     "question": "Explain why a very long job may never finish on a system that uses shortest remaining time.",
+     "points": [
+      {
+       "text": "New short jobs keep arriving and always have less time remaining",
+       "keywords": [
+        "short*",
+        "keep arriving",
+        "new",
+        "less",
+        "shorter"
+       ]
+      },
+      {
+       "text": "So the long job is repeatedly pre-empted or never gets the CPU (starvation)",
+       "keywords": [
+        "starv*",
+        "pre-empt*",
+        "delay*",
+        "never",
+        "wait*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "New short jobs keep arriving and always have less time remaining, so the long job is repeatedly pre-empted and may never get the CPU (it is starved)."
+    },
+    {
+     "question": "Describe two overheads of shortest remaining time scheduling.",
+     "points": [
+      {
+       "text": "Every pre-emption causes a context switch, saving and loading registers",
+       "keywords": [
+        "context switch*",
+        "pre-empt*",
+        "saving",
+        "loading",
+        "register*",
+        "switching"
+       ]
+      },
+      {
+       "text": "The OS must track or estimate the remaining time of every job",
+       "keywords": [
+        "track*",
+        "estimat*",
+        "remaining time",
+        "know*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Every pre-emption causes a context switch, saving and loading registers, and the OS must track or estimate the remaining time of every job."
+    }
+   ],
    "id": "4fb2be8bc7"
   },
   {
@@ -1361,6 +3331,30 @@
     "First come first served"
    ],
    "answer": "Shortest remaining time",
+   "variants": [
+    {
+     "question": "Which algorithm can pre-empt jobs but does NOT need their run times to be known?",
+     "choices": [
+      "Round robin",
+      "Shortest job first",
+      "Shortest remaining time",
+      "First come first served"
+     ],
+     "answer": "Round robin",
+     "explanation": "Round robin pre-empts using time slices and needs no run times; SRT needs them and FCFS and SJF don't pre-empt."
+    },
+    {
+     "question": "Which algorithm needs run times estimated but never pre-empts?",
+     "choices": [
+      "Shortest job first",
+      "Shortest remaining time",
+      "Round robin",
+      "First come first served"
+     ],
+     "answer": "Shortest job first",
+     "explanation": "SJF needs run times but runs each job to completion."
+    }
+   ],
    "id": "6e20293e60"
   },
   {
@@ -1374,6 +3368,30 @@
    ],
    "answer": "Round robin",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which algorithm is a poor choice for a multi-user system where every user needs a quick response?",
+     "choices": [
+      "First come first served",
+      "Round robin",
+      "Multi-level feedback queues",
+      "Shortest remaining time"
+     ],
+     "answer": "First come first served",
+     "explanation": "In FCFS one long job makes everyone else wait."
+    },
+    {
+     "question": "Why is round robin suited to a time-sharing system?",
+     "choices": [
+      "Each user's process gets a regular turn on the CPU",
+      "It always runs the shortest job first",
+      "It needs every job's run time in advance",
+      "It never switches between processes"
+     ],
+     "answer": "Each user's process gets a regular turn on the CPU",
+     "explanation": "Fixed time slices give every process regular turns."
+    }
+   ],
    "id": "2250ed9084"
   },
   {
@@ -1411,6 +3429,42 @@
    ],
    "marks": 1,
    "model_answer": "Long jobs can be starved — kept waiting indefinitely — if shorter jobs keep arriving, and the system has to know (or estimate) how long each job will take.",
+   "variants": [
+    {
+     "question": "Explain why a long job may never run under shortest job first.",
+     "points": [
+      {
+       "text": "If shorter jobs keep arriving they are always chosen first, so the long job is starved",
+       "keywords": [
+        "starv*",
+        "never",
+        "short*",
+        "keep arriving",
+        "delay*",
+        "indefinite*"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "If shorter jobs keep arriving they are always chosen first, so the long job is starved and may never run."
+    },
+    {
+     "question": "Explain why shortest job first is hard to implement in a real system.",
+     "points": [
+      {
+       "text": "The run time of each job has to be known or estimated in advance",
+       "keywords": [
+        "know*",
+        "estimat*",
+        "predict*",
+        "in advance"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "The run time of each job has to be known or estimated in advance, and this is hard to predict."
+    }
+   ],
    "id": "a63058dee6"
   },
   {
@@ -1433,6 +3487,22 @@
    "answer": [
     "3"
    ],
+   "variants": [
+    {
+     "question": "Q1 has slice 3, Q2 slice 6 and Q3 is FCFS. A 14-unit job enters Q1. How many units does it run in Q3?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "3 in Q1 and 6 in Q2 is 9 units, leaving 14 − 9 = 5 for Q3."
+    },
+    {
+     "question": "Q1 has slice 2, Q2 slice 4 and Q3 is FCFS. A 13-unit job enters Q1. How many units does it run in Q3?",
+     "answer": [
+      "7"
+     ],
+     "explanation": "2 in Q1 and 4 in Q2 is 6 units, leaving 13 − 6 = 7 for Q3."
+    }
+   ],
    "id": "6c6909a84e"
   },
   {
@@ -1443,6 +3513,22 @@
    ],
    "tier": "exam",
    "explanation": "2 units in Q1 leaves 3, which is less than the Q2 slice of 4, so it finishes in Q2 after 3 units.",
+   "variants": [
+    {
+     "question": "Q1 has slice 3, Q2 slice 6 and Q3 is FCFS. A 7-unit job enters Q1. How many units does it run in Q2?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "3 units in Q1 leaves 4, which is less than the Q2 slice of 6, so it finishes in Q2 after 4 units."
+    },
+    {
+     "question": "Q1 has slice 2, Q2 slice 8 and Q3 is FCFS. A 7-unit job enters Q1. How many units does it run in Q2?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "2 units in Q1 leaves 5, which is less than the Q2 slice of 8, so it finishes in Q2 after 5 units."
+    }
+   ],
    "id": "83d3a9df26"
   },
   {
@@ -1464,6 +3550,30 @@
    ],
    "answer": "The running job is pre-empted so the higher-priority queue's job can run",
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "Q1 is empty, Q2 holds one job and Q3 holds three jobs. Which job does a multi-level feedback queue scheduler run next?",
+     "choices": [
+      "The job in Q2",
+      "A job in Q3, because there are more of them",
+      "The job that has waited longest across all queues",
+      "Whichever job needs least time"
+     ],
+     "answer": "The job in Q2",
+     "explanation": "The scheduler always runs a job from the highest-priority non-empty queue."
+    },
+    {
+     "question": "When does a job in the lowest queue of a multi-level feedback queue system get the CPU?",
+     "choices": [
+      "When all the higher-priority queues are empty",
+      "Immediately, as it has waited longest",
+      "After exactly one time slice",
+      "Only after it has been moved up by ageing"
+     ],
+     "answer": "When all the higher-priority queues are empty",
+     "explanation": "Lower queues run only when all higher queues are empty."
+    }
+   ],
    "id": "454a507289"
   },
   {
@@ -1501,6 +3611,60 @@
    "tier": "stretch",
    "marks": 2,
    "model_answer": "Ageing increases the priority of jobs that have waited a long time, moving them to a higher queue, which prevents jobs in the low-priority queues from starving.",
+   "variants": [
+    {
+     "question": "A long job has waited in the lowest queue for a long time. Describe how ageing helps it.",
+     "points": [
+      {
+       "text": "Its priority is raised, moving it up to a higher queue",
+       "keywords": [
+        "raise*",
+        "increas*",
+        "promot*",
+        "higher",
+        "move* up"
+       ]
+      },
+      {
+       "text": "So it eventually gets the CPU instead of starving",
+       "keywords": [
+        "eventual*",
+        "starv*",
+        "cpu",
+        "run"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Ageing raises the priority of the job because it has waited so long, moving it to a higher queue, so it eventually gets the CPU instead of starving."
+    },
+    {
+     "question": "Explain what problem ageing solves in a priority-based scheduling system.",
+     "points": [
+      {
+       "text": "Low-priority jobs could wait for ever as higher-priority jobs keep arriving",
+       "keywords": [
+        "forever",
+        "for ever",
+        "indefinite*",
+        "never",
+        "starv*"
+       ]
+      },
+      {
+       "text": "Ageing raises the priority of waiting jobs over time so they eventually run",
+       "keywords": [
+        "rais*",
+        "increas*",
+        "waiting",
+        "eventual*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Low-priority jobs could wait for ever (starve) because higher-priority jobs keep arriving. Ageing raises the priority of a job as it waits, so it eventually runs."
+    }
+   ],
    "id": "5f2d9a4da5"
   },
   {
@@ -1549,6 +3713,79 @@
    "tier": "stretch",
    "marks": 3,
    "model_answer": "Short interactive jobs finish quickly in the high-priority queues, long jobs drop to lower queues so they don't hold up the short ones, and they still get the CPU when the higher queues are empty.",
+   "variants": [
+    {
+     "question": "A school server runs short interactive log-ins during the day and long backup jobs overnight. Explain why multi-level feedback queues suit it.",
+     "points": [
+      {
+       "text": "Log-ins are short, so they finish in the high-priority queue with quick responses",
+       "keywords": [
+        "short",
+        "quick*",
+        "high priority",
+        "respon*",
+        "finish*"
+       ]
+      },
+      {
+       "text": "The long backup uses lots of CPU time, so it drops to a low queue and doesn't hold up users",
+       "keywords": [
+        "lower",
+        "low queue",
+        "drop*",
+        "demot*",
+        "hold* up",
+        "block*"
+       ]
+      },
+      {
+       "text": "The backup still runs when the higher queues are empty",
+       "keywords": [
+        "still",
+        "eventually",
+        "empty",
+        "when"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Short log-ins finish quickly in the high-priority queue, so users get quick responses. The long backup uses a lot of CPU time so it drops to a lower queue and doesn't hold users up, but it still runs when the higher queues are empty."
+    },
+    {
+     "question": "Describe three features of multi-level feedback queue scheduling.",
+     "points": [
+      {
+       "text": "There are several queues with different priorities",
+       "keywords": [
+        "several",
+        "multiple",
+        "different priorit*",
+        "queues"
+       ]
+      },
+      {
+       "text": "Jobs move between queues depending on their behaviour, such as CPU time used",
+       "keywords": [
+        "move*",
+        "behav*",
+        "cpu time",
+        "demot*"
+       ]
+      },
+      {
+       "text": "The scheduler always runs a job from the highest-priority queue that isn't empty",
+       "keywords": [
+        "highest",
+        "top",
+        "higher",
+        "empty"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "There are several queues with different priorities. Jobs move between the queues depending on their behaviour, such as how much CPU time they use. The scheduler always runs a job from the highest-priority queue that isn't empty."
+    }
+   ],
    "id": "74c31f969a"
   },
   {
@@ -1568,6 +3805,30 @@
     "Multi-user"
    ],
    "answer": "Distributed",
+   "variants": [
+    {
+     "question": "An engine control unit in a car runs an OS that does one fixed task. This is a…",
+     "choices": [
+      "Embedded OS",
+      "Distributed OS",
+      "Real-time OS",
+      "Multi-user OS"
+     ],
+     "answer": "Embedded OS",
+     "explanation": "An embedded OS is built into a device to do one specific job."
+    },
+    {
+     "question": "A research lab joins 500 PCs so a single large simulation is shared between them and appears to the user as one computer. This is a…",
+     "choices": [
+      "Distributed OS",
+      "Embedded OS",
+      "Multi-tasking OS",
+      "Real-time OS"
+     ],
+     "answer": "Distributed OS",
+     "explanation": "A distributed OS makes many networked computers act as one."
+    }
+   ],
    "id": "f3f627b4b3"
   },
   {
@@ -1599,6 +3860,67 @@
     }
    ],
    "model_answer": "A washing machine only needs to do one specific job, so a small, efficient embedded OS that runs on limited hardware (little memory, low power, low cost) and is very reliable is ideal.",
+   "variants": [
+    {
+     "question": "Explain why a digital camera uses an embedded OS rather than a general-purpose OS.",
+     "points": [
+      {
+       "text": "It only has to do one specific task",
+       "keywords": [
+        "one",
+        "specific",
+        "dedicated",
+        "single",
+        "fixed"
+       ]
+      },
+      {
+       "text": "It has limited memory, power and cost, so a small efficient OS is needed",
+       "keywords": [
+        "limited",
+        "small",
+        "efficient",
+        "cheap",
+        "low power",
+        "battery",
+        "memory"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A camera only has to do one specific job, and it has limited memory, power and cost, so a small, efficient embedded OS is ideal."
+    },
+    {
+     "question": "Explain why an embedded OS is usually stored in ROM or flash memory rather than loaded from a hard disk.",
+     "points": [
+      {
+       "text": "The device does one fixed job so the OS doesn't need to change",
+       "keywords": [
+        "fixed",
+        "one job",
+        "not change",
+        "doesn't change",
+        "never changes",
+        "single"
+       ]
+      },
+      {
+       "text": "ROM or flash is non-volatile, so the device starts immediately without a disk, which is cheaper and smaller",
+       "keywords": [
+        "non-volatile",
+        "immediate*",
+        "start*",
+        "cheap*",
+        "no disk",
+        "small*",
+        "without"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The device does one fixed job so its OS does not need to change. ROM or flash is non-volatile, so the device starts immediately without needing a disk, which keeps it small and cheap."
+    }
+   ],
    "id": "09159a802b"
   },
   {
@@ -1618,6 +3940,30 @@
     "It uses no network bandwidth"
    ],
    "answer": "If one computer fails the others can carry on",
+   "variants": [
+    {
+     "question": "Which is a disadvantage of a distributed OS?",
+     "choices": [
+      "It relies on the network, so a slow or failed network affects it",
+      "If one computer fails, all the others stop",
+      "It cannot share the work between computers",
+      "It can't be extended by adding computers"
+     ],
+     "answer": "It relies on the network, so a slow or failed network affects it",
+     "explanation": "A distributed OS depends on the network and is complex to set up and secure."
+    },
+    {
+     "question": "Why can a distributed OS be expanded easily?",
+     "choices": [
+      "More computers can be added to the network to share the work",
+      "The OS is replaced by a larger one",
+      "A faster CPU is fitted to one computer",
+      "More RAM is installed in a single server"
+     ],
+     "answer": "More computers can be added to the network to share the work",
+     "explanation": "Adding computers to the network adds capacity."
+    }
+   ],
    "id": "0b3c92f8ea"
   },
   {
@@ -1654,6 +4000,78 @@
    "tier": "exam",
    "marks": 2,
    "model_answer": "It is complex to set up and manage, and it relies on the network, so a slow or failed connection affects performance. It can also be harder to secure.",
+   "variants": [
+    {
+     "question": "Give two benefits of a distributed OS for a large organisation.",
+     "points": [
+      {
+       "text": "The workload is shared between computers, so jobs are done faster",
+       "keywords": [
+        "share*",
+        "load",
+        "spread",
+        "faster",
+        "parallel"
+       ]
+      },
+      {
+       "text": "If one machine fails the others can carry on",
+       "keywords": [
+        "fail*",
+        "carry on",
+        "continue",
+        "fault toler*",
+        "reliab*"
+       ]
+      },
+      {
+       "text": "It is easy to expand by adding more computers",
+       "keywords": [
+        "add*",
+        "scal*",
+        "expand*",
+        "grow*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The workload is shared between the computers so jobs are done faster, and if one machine fails the others can carry on."
+    },
+    {
+     "question": "A bank is thinking of using a distributed OS across its branches. Give two possible drawbacks.",
+     "points": [
+      {
+       "text": "It is complex to set up and manage",
+       "keywords": [
+        "complex*",
+        "difficult",
+        "hard",
+        "manage*"
+       ]
+      },
+      {
+       "text": "It depends on the network, so a failed or slow link affects it",
+       "keywords": [
+        "network",
+        "bandwidth",
+        "connection",
+        "link",
+        "latency"
+       ]
+      },
+      {
+       "text": "It is harder to keep secure",
+       "keywords": [
+        "secur*",
+        "attack*",
+        "hack*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "It is complex to set up and manage, and it depends on the network, so a slow or failed link affects performance."
+    }
+   ],
    "id": "bc9c590066"
   },
   {
@@ -1673,6 +4091,30 @@
     "In virtual memory"
    ],
    "answer": "In ROM or flash memory",
+   "variants": [
+    {
+     "question": "Which is typical of an embedded OS?",
+     "choices": [
+      "It is designed for one fixed purpose and has limited resources",
+      "It lets the user install any program",
+      "It runs across a cluster of servers",
+      "It needs a hard disk to start"
+     ],
+     "answer": "It is designed for one fixed purpose and has limited resources",
+     "explanation": "Embedded OSs are small, held in ROM or flash and do one job."
+    },
+    {
+     "question": "Which of these contains an embedded OS?",
+     "choices": [
+      "A car's engine control unit",
+      "A school's file server",
+      "A laptop",
+      "A web server"
+     ],
+     "answer": "A car's engine control unit",
+     "explanation": "An engine control unit does one fixed job."
+    }
+   ],
    "id": "cc406da395"
   },
   {
@@ -1690,6 +4132,26 @@
     "multitasking",
     "multi tasking"
    ],
+   "variants": [
+    {
+     "question": "What name is given to an OS that lets several users share the same computer at the same time?",
+     "answer": [
+      "multi-user",
+      "multiuser",
+      "multi user"
+     ],
+     "explanation": "A multi-user OS lets several users share one computer's resources at once."
+    },
+    {
+     "question": "A laptop user has a music player, a web browser and a word processor all open at once. Which OS feature makes this possible?",
+     "answer": [
+      "multi-tasking",
+      "multitasking",
+      "multi tasking"
+     ],
+     "explanation": "Multi-tasking switches quickly between programs so they seem to run together."
+    }
+   ],
    "id": "ae4bb86c63"
   },
   {
@@ -1703,6 +4165,30 @@
    ],
    "answer": "Multi-user",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A user has a music player, a browser and a word processor all appearing to run at once on a laptop. Which OS type or feature is this?",
+     "choices": [
+      "Multi-tasking",
+      "Multi-user",
+      "Distributed",
+      "Embedded"
+     ],
+     "answer": "Multi-tasking",
+     "explanation": "Multi-tasking switches rapidly between programs so they seem to run at the same time."
+    },
+    {
+     "question": "Two members of staff log in to the same server at the same time and each can only see their own files. Which OS type is this?",
+     "choices": [
+      "Multi-user",
+      "Embedded",
+      "Real-time",
+      "Multi-tasking only"
+     ],
+     "answer": "Multi-user",
+     "explanation": "A multi-user OS gives each user a separate account and permissions."
+    }
+   ],
    "id": "3eb86abb5d"
   },
   {
@@ -1742,6 +4228,61 @@
    "tier": "exam",
    "marks": 2,
    "model_answer": "File permissions stop one user reading, changing or deleting another user's files, which protects each user's privacy and the security of their data.",
+   "variants": [
+    {
+     "question": "Explain why a multi-user operating system needs separate user accounts.",
+     "points": [
+      {
+       "text": "So the system can identify who each user is when they log in",
+       "keywords": [
+        "identif*",
+        "log*",
+        "who",
+        "username",
+        "authenticat*"
+       ]
+      },
+      {
+       "text": "So permissions and resources can be given to each user separately",
+       "keywords": [
+        "permission*",
+        "access",
+        "own",
+        "their own",
+        "separate*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Separate accounts let the system identify each user when they log in, so permissions and resources can be given to each user separately."
+    },
+    {
+     "question": "Explain why a multi-user OS needs a scheduler that shares the processor fairly.",
+     "points": [
+      {
+       "text": "Many users' processes want the CPU at the same time",
+       "keywords": [
+        "many",
+        "several",
+        "all users",
+        "same time"
+       ]
+      },
+      {
+       "text": "Fair sharing means no user is starved and each gets a reasonable response",
+       "keywords": [
+        "fair*",
+        "starv*",
+        "share*",
+        "each",
+        "respon*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Many users' processes want the CPU at the same time, so the scheduler shares it fairly to make sure no user is starved and each gets a reasonable response."
+    }
+   ],
    "id": "91cf7ceaf7"
   },
   {
@@ -1761,6 +4302,30 @@
     "Batch OS"
    ],
    "answer": "Real-time OS",
+   "variants": [
+    {
+     "question": "A robot arm in a factory must react within 5 milliseconds of a sensor signal. Which type of OS does it need?",
+     "choices": [
+      "Real-time OS",
+      "Distributed OS",
+      "Multi-user OS",
+      "Batch OS"
+     ],
+     "answer": "Real-time OS",
+     "explanation": "A real-time OS guarantees a response within a set time."
+    },
+    {
+     "question": "What is the key guarantee given by a real-time OS?",
+     "choices": [
+      "A response within a fixed time limit",
+      "Many users can share one computer",
+      "Many computers act as one",
+      "It runs on any hardware"
+     ],
+     "answer": "A response within a fixed time limit",
+     "explanation": "Real-time OSs guarantee a response within a set time."
+    }
+   ],
    "id": "e7d544ae38"
   },
   {
@@ -1780,6 +4345,30 @@
     "A streaming video buffer"
    ],
    "answer": "A car airbag controller",
+   "variants": [
+    {
+     "question": "Which of these is an example of a soft real-time system?",
+     "choices": [
+      "Streaming video, where a late frame only reduces quality",
+      "A pacemaker",
+      "A car anti-lock braking system",
+      "An aircraft autopilot"
+     ],
+     "answer": "Streaming video, where a late frame only reduces quality",
+     "explanation": "In a soft real-time system a late response only lowers quality."
+    },
+    {
+     "question": "Which of these systems needs a hard real-time operating system?",
+     "choices": [
+      "A car anti-lock braking system",
+      "An online video call",
+      "A spreadsheet",
+      "A web browser downloading a file"
+     ],
+     "answer": "A car anti-lock braking system",
+     "explanation": "Missing a deadline in a braking system could be dangerous, so it needs hard real-time."
+    }
+   ],
    "id": "4fefec540d"
   },
   {
@@ -1812,6 +4401,66 @@
    "tier": "exam",
    "marks": 2,
    "model_answer": "It must respond to sensor input within a guaranteed time limit, because a late response could cause a crash and endanger lives.",
+   "variants": [
+    {
+     "question": "Explain why a pacemaker needs a real-time operating system.",
+     "points": [
+      {
+       "text": "It must respond to the heart sensor within a guaranteed time",
+       "keywords": [
+        "within",
+        "guarantee*",
+        "deadline*",
+        "time limit",
+        "respon*",
+        "immediate*"
+       ]
+      },
+      {
+       "text": "A late response could endanger the patient's life",
+       "keywords": [
+        "life",
+        "danger*",
+        "death",
+        "harm*",
+        "patient",
+        "safety"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "It must respond to the heart sensor within a guaranteed time, because a late response could endanger the patient's life."
+    },
+    {
+     "question": "A car's anti-lock braking system uses a real-time operating system. Explain why.",
+     "points": [
+      {
+       "text": "It must respond to the wheel sensors within a guaranteed time",
+       "keywords": [
+        "within",
+        "guarantee*",
+        "deadline*",
+        "time limit",
+        "respon*",
+        "immediate*"
+       ]
+      },
+      {
+       "text": "A late response could cause a crash",
+       "keywords": [
+        "crash*",
+        "danger*",
+        "accident*",
+        "safety",
+        "life",
+        "lives"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "It must respond to the wheel sensors within a guaranteed time, because a late response could cause a crash."
+    }
+   ],
    "id": "a866156c4d"
   },
   {
@@ -1848,6 +4497,61 @@
    "tier": "stretch",
    "marks": 2,
    "model_answer": "Priority-based pre-emptive scheduling means critical tasks always run first, and interrupts are handled quickly and predictably, so deadlines can be guaranteed.",
+   "variants": [
+    {
+     "question": "Explain how priority-based pre-emptive scheduling helps a real-time OS meet deadlines.",
+     "points": [
+      {
+       "text": "Critical tasks have the highest priority so they run first",
+       "keywords": [
+        "priorit*",
+        "critical",
+        "first",
+        "important"
+       ]
+      },
+      {
+       "text": "A running lower-priority task is pre-empted as soon as a critical task is ready",
+       "keywords": [
+        "pre-empt*",
+        "interrupt*",
+        "stop*",
+        "immediately",
+        "as soon"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Critical tasks have the highest priority so they run first, and a lower-priority task that is running is pre-empted as soon as a critical task is ready."
+    },
+    {
+     "question": "Explain why a real-time OS is kept small and handles interrupts quickly.",
+     "points": [
+      {
+       "text": "A small OS has little overhead so responses are fast and predictable",
+       "keywords": [
+        "small",
+        "little",
+        "overhead",
+        "fast",
+        "predictab*"
+       ]
+      },
+      {
+       "text": "Quick, predictable interrupt handling means the worst-case response time is known, so deadlines are met",
+       "keywords": [
+        "worst",
+        "known",
+        "guarantee*",
+        "deadline*",
+        "predictab*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A small OS has little overhead, so responses are fast and predictable, and quick interrupt handling means the worst-case response time is known so that deadlines can be met."
+    }
+   ],
    "id": "969ac3ce4d"
   },
   {
@@ -1867,6 +4571,30 @@
     "Multi-tasking"
    ],
    "answer": "Embedded",
+   "variants": [
+    {
+     "question": "A hospital heart monitor must respond to patient sensors within a guaranteed time. Which type of OS does it use?",
+     "choices": [
+      "Real-time",
+      "Distributed",
+      "Multi-user",
+      "Multi-tasking"
+     ],
+     "answer": "Real-time",
+     "explanation": "A real-time OS guarantees a response time."
+    },
+    {
+     "question": "Which type of OS lets many people log in to one shared computer, each with their own account?",
+     "choices": [
+      "Multi-user",
+      "Embedded",
+      "Real-time",
+      "Distributed"
+     ],
+     "answer": "Multi-user",
+     "explanation": "A multi-user OS lets many users share one system."
+    }
+   ],
    "id": "2d8a5a31a1"
   },
   {
@@ -1880,6 +4608,30 @@
    ],
    "answer": "Distributed",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A satellite navigation unit has an OS in flash memory that only handles routing. Which OS type is it?",
+     "choices": [
+      "Embedded",
+      "Distributed",
+      "Multi-user",
+      "Real-time"
+     ],
+     "answer": "Embedded",
+     "explanation": "An embedded OS does one fixed job on a device with limited resources."
+    },
+    {
+     "question": "A user runs a browser, a music player and a spreadsheet at once on one PC. Which OS type allows this?",
+     "choices": [
+      "Multi-tasking",
+      "Embedded",
+      "Distributed",
+      "Real-time"
+     ],
+     "answer": "Multi-tasking",
+     "explanation": "Multi-tasking switches between programs so they appear to run at the same time."
+    }
+   ],
    "id": "df77bcedb1"
   },
   {
@@ -1895,6 +4647,25 @@
    "answer": [
     "POST",
     "power on self test"
+   ],
+   "variants": [
+    {
+     "question": "What does the abbreviation POST stand for?",
+     "answer": [
+      "power on self test",
+      "power-on self-test",
+      "power-on self test"
+     ],
+     "explanation": "POST is the Power-On Self Test."
+    },
+    {
+     "question": "At start-up, which test checks the RAM and keyboard before the OS is loaded? (abbreviation)",
+     "answer": [
+      "POST",
+      "power on self test"
+     ],
+     "explanation": "The POST checks the hardware."
+    }
    ],
    "id": "356efc5cd2"
   },
@@ -1915,6 +4686,30 @@
     "So that user programs can edit it"
    ],
    "answer": "It must be available at switch-on before the OS has been loaded into RAM",
+   "variants": [
+    {
+     "question": "Where are BIOS settings such as the boot order kept?",
+     "choices": [
+      "In battery-backed CMOS memory",
+      "On the hard disk",
+      "In the CPU cache",
+      "In virtual memory"
+     ],
+     "answer": "In battery-backed CMOS memory",
+     "explanation": "Settings are kept in CMOS memory powered by a small battery."
+    },
+    {
+     "question": "Why can the BIOS firmware on a modern computer be updated?",
+     "choices": [
+      "It is held in flash memory, which can be rewritten",
+      "It is held in RAM",
+      "It is held in the CPU cache",
+      "It is part of the operating system"
+     ],
+     "answer": "It is held in flash memory, which can be rewritten",
+     "explanation": "Flash memory is non-volatile but rewritable."
+    }
+   ],
    "id": "4612860a34"
   },
   {
@@ -1946,6 +4741,62 @@
    "tier": "exam",
    "marks": 2,
    "model_answer": "RAM is volatile and empty at switch-on, so the processor needs a program already stored in non-volatile ROM or flash that can find the operating system on disk and load it into RAM.",
+   "variants": [
+    {
+     "question": "Explain why the instructions that start a computer are held in non-volatile memory.",
+     "points": [
+      {
+       "text": "RAM is volatile so it is empty when the computer is switched on",
+       "keywords": [
+        "volatile",
+        "empty",
+        "lost",
+        "blank",
+        "nothing"
+       ]
+      },
+      {
+       "text": "The start-up instructions must be available straight away at power on",
+       "keywords": [
+        "available",
+        "power",
+        "switch*",
+        "start*",
+        "boot*",
+        "immediately"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "RAM is volatile and empty at switch-on, so the instructions that start the computer must be in non-volatile memory where they are available as soon as the power is on."
+    },
+    {
+     "question": "Describe the job of the bootstrap program and why a computer cannot start without it.",
+     "points": [
+      {
+       "text": "It finds the operating system on secondary storage",
+       "keywords": [
+        "find*",
+        "locat*",
+        "search*",
+        "secondary",
+        "disk"
+       ]
+      },
+      {
+       "text": "It loads (copies) the OS into RAM so the CPU can run it",
+       "keywords": [
+        "load*",
+        "copy*",
+        "ram",
+        "memory"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The bootstrap program finds the operating system on secondary storage and loads it into RAM so the CPU can run it. Without it the OS would never be loaded."
+    }
+   ],
    "id": "8658a0a47e"
   },
   {
@@ -1964,6 +4815,23 @@
     "boot loader",
     "bootstrap program"
    ],
+   "variants": [
+    {
+     "question": "At power-on, which program run by the CPU contains the POST and the bootstrap loader? (abbreviation)",
+     "answer": [
+      "BIOS"
+     ],
+     "explanation": "The BIOS runs first and includes the POST and bootstrap loader."
+    },
+    {
+     "question": "At start-up, which test checks the hardware before the OS is loaded? (abbreviation)",
+     "answer": [
+      "POST",
+      "power on self test"
+     ],
+     "explanation": "The POST runs before the bootstrap loader."
+    }
+   ],
    "id": "78a5c74703"
   },
   {
@@ -1977,6 +4845,30 @@
    ],
    "answer": "BIOS runs, POST, bootstrap loader, OS loaded",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which step comes immediately after the POST completes successfully?",
+     "choices": [
+      "The bootstrap loader runs",
+      "The OS takes control",
+      "The BIOS starts running",
+      "The log-in screen appears"
+     ],
+     "answer": "The bootstrap loader runs",
+     "explanation": "After the POST the bootstrap loader loads the OS."
+    },
+    {
+     "question": "Which is the last step in the start-up sequence?",
+     "choices": [
+      "The OS takes control and shows the log-in screen",
+      "The POST checks the hardware",
+      "The bootstrap loader runs",
+      "The BIOS starts running"
+     ],
+     "answer": "The OS takes control and shows the log-in screen",
+     "explanation": "The order is BIOS, POST, bootstrap loader, then the OS takes control."
+    }
+   ],
    "id": "07f40d7f47"
   },
   {
@@ -2016,6 +4908,64 @@
    "tier": "stretch",
    "marks": 2,
    "model_answer": "The POST checks that essential hardware such as RAM is working, because loading the OS onto faulty hardware could fail or corrupt data, so any errors are reported first.",
+   "variants": [
+    {
+     "question": "A computer beeps several times at switch-on and does not load the OS. Explain what this tells you.",
+     "points": [
+      {
+       "text": "The POST found a hardware fault",
+       "keywords": [
+        "post",
+        "fault*",
+        "hardware",
+        "error*",
+        "problem"
+       ]
+      },
+      {
+       "text": "Start-up stops and the beep code identifies the problem so the OS isn't loaded onto faulty hardware",
+       "keywords": [
+        "stop*",
+        "not load*",
+        "beep*",
+        "code",
+        "indicat*",
+        "identif*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The POST found a hardware fault. Start-up stops and the beep code identifies the problem, so the OS is not loaded onto faulty hardware."
+    },
+    {
+     "question": "Explain why it is sensible for the POST to test the RAM before the bootstrap loader copies the OS into it.",
+     "points": [
+      {
+       "text": "If the RAM were faulty the OS could be corrupted or fail to run",
+       "keywords": [
+        "corrupt*",
+        "fail*",
+        "faulty",
+        "fault*",
+        "error*"
+       ]
+      },
+      {
+       "text": "So the problem is found and reported first",
+       "keywords": [
+        "first",
+        "before",
+        "report*",
+        "beep",
+        "found",
+        "detect*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "If the RAM were faulty the OS could be corrupted or fail to run, so the problem is found and reported first."
+    }
+   ],
    "id": "674ab67ca4"
   },
   {
@@ -2035,6 +4985,30 @@
     "The size of the page table"
    ],
    "answer": "The order in which storage devices are searched for an OS",
+   "variants": [
+    {
+     "question": "Which would you change in the BIOS setup utility to make the computer start from a USB drive?",
+     "choices": [
+      "The boot order",
+      "The page size",
+      "The round robin time slice",
+      "The screen resolution in the OS"
+     ],
+     "answer": "The boot order",
+     "explanation": "The boot order decides which device is searched for an OS first."
+    },
+    {
+     "question": "Which is a feature of UEFI compared with the older BIOS?",
+     "choices": [
+      "Faster start-up and a graphical setup screen",
+      "It is stored in RAM",
+      "It removes the need for an operating system",
+      "It only has a text menu"
+     ],
+     "answer": "Faster start-up and a graphical setup screen",
+     "explanation": "UEFI is a newer replacement for BIOS with faster start-up and a graphical setup."
+    }
+   ],
    "id": "bd6282ab5c"
   },
   {
@@ -2054,6 +5028,30 @@
     "Schedules processes"
    ],
    "answer": "Loads the operating system into RAM",
+   "variants": [
+    {
+     "question": "Which program locates the OS on storage and copies it into RAM?",
+     "choices": [
+      "The bootstrap loader",
+      "The scheduler",
+      "The compiler",
+      "The POST"
+     ],
+     "answer": "The bootstrap loader",
+     "explanation": "The bootstrap loader loads the OS."
+    },
+    {
+     "question": "What happens immediately after the bootstrap loader has finished its job?",
+     "choices": [
+      "The OS is in RAM and takes control",
+      "The POST runs",
+      "The BIOS is erased",
+      "Virtual memory is created"
+     ],
+     "answer": "The OS is in RAM and takes control",
+     "explanation": "Once loaded, the OS takes control of the computer."
+    }
+   ],
    "id": "66785aa664"
   },
   {
@@ -2073,6 +5071,30 @@
     "They store the BIOS"
    ],
    "answer": "They translate OS commands into instructions a specific device understands",
+   "variants": [
+    {
+     "question": "What does a printer driver do?",
+     "choices": [
+      "It converts the OS's general print commands into instructions the printer understands",
+      "It speeds up the printer's motor",
+      "It compiles documents into machine code",
+      "It stores the BIOS settings"
+     ],
+     "answer": "It converts the OS's general print commands into instructions the printer understands",
+     "explanation": "A driver translates general OS commands into device-specific instructions."
+    },
+    {
+     "question": "What is likely to happen if a new scanner is connected but the correct driver is not installed?",
+     "choices": [
+      "The OS cannot communicate with it, so it will not work properly",
+      "The CPU will overheat",
+      "The BIOS will reformat the disk",
+      "The scanner will work at half speed"
+     ],
+     "answer": "The OS cannot communicate with it, so it will not work properly",
+     "explanation": "Without a driver the OS doesn't know how to give the device commands."
+    }
+   ],
    "id": "264b828542"
   },
   {
@@ -2108,6 +5130,61 @@
     }
    ],
    "model_answer": "A driver translates the operating system's commands into instructions the printer understands. Windows and macOS talk to hardware in different ways, so each needs its own driver.",
+   "variants": [
+    {
+     "question": "Explain why a driver written for one operating system cannot normally be used with another.",
+     "points": [
+      {
+       "text": "Each OS has its own way of sending commands to devices",
+       "keywords": [
+        "different",
+        "own",
+        "each",
+        "interface",
+        "command*"
+       ]
+      },
+      {
+       "text": "The driver translates between that OS and the device, so it must match the OS",
+       "keywords": [
+        "translat*",
+        "match*",
+        "specific",
+        "convert*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each operating system sends commands to devices in its own way, and a driver translates between that OS and the device, so it must be written for that OS."
+    },
+    {
+     "question": "Explain why each different model of graphics card needs its own device driver.",
+     "points": [
+      {
+       "text": "Each device has its own specific instructions",
+       "keywords": [
+        "specific",
+        "different",
+        "own",
+        "each",
+        "model"
+       ]
+      },
+      {
+       "text": "The driver translates the OS's general commands into those instructions",
+       "keywords": [
+        "translat*",
+        "convert*",
+        "general",
+        "command*",
+        "instruction*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each graphics card understands its own specific instructions, and the driver translates the OS's general commands into those instructions."
+    }
+   ],
    "id": "71f35de53e"
   },
   {
@@ -2127,6 +5204,30 @@
     "The compiler writer"
    ],
    "answer": "The printer manufacturer",
+   "variants": [
+    {
+     "question": "Why is it an advantage that drivers are separate from the operating system?",
+     "choices": [
+      "A driver can be updated or added without changing the OS",
+      "Hardware needs no instructions",
+      "The OS becomes much larger",
+      "Drivers are no longer needed"
+     ],
+     "answer": "A driver can be updated or added without changing the OS",
+     "explanation": "Separate drivers can be installed or updated on their own."
+    },
+    {
+     "question": "Why doesn't the OS contain code for every possible device?",
+     "choices": [
+      "Manufacturers supply drivers for their own devices, including ones made after the OS was released",
+      "Devices don't need instructions",
+      "The CPU cannot run that much code",
+      "ROM can't store any code"
+     ],
+     "answer": "Manufacturers supply drivers for their own devices, including ones made after the OS was released",
+     "explanation": "Hardware makers write the drivers, so the OS needn't include them all."
+    }
+   ],
    "id": "365d6c5f28"
   },
   {
@@ -2156,6 +5257,62 @@
    "tier": "exam",
    "marks": 2,
    "model_answer": "The OS cannot communicate with the webcam without a driver, which translates the OS's general commands into instructions the webcam understands, and this driver has not been installed.",
+   "variants": [
+    {
+     "question": "A new graphics tablet is plugged in but can't be used until a driver is installed. Explain why.",
+     "points": [
+      {
+       "text": "The OS doesn't know how to communicate with that particular device",
+       "keywords": [
+        "communicat*",
+        "know how",
+        "instruction*",
+        "command*",
+        "specific"
+       ]
+      },
+      {
+       "text": "The driver translates between OS and tablet, so it must be installed",
+       "keywords": [
+        "driver*",
+        "translat*",
+        "missing",
+        "install*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The OS doesn't know how to communicate with the tablet. The driver translates the OS's general commands into instructions the tablet understands, so it has to be installed first."
+    },
+    {
+     "question": "Explain why updating a device driver can fix a problem with a device without updating the OS.",
+     "points": [
+      {
+       "text": "The fault may be in the driver's translation of commands to the device",
+       "keywords": [
+        "fault*",
+        "bug*",
+        "error*",
+        "problem",
+        "translat*",
+        "command*"
+       ]
+      },
+      {
+       "text": "The driver is separate software that can be replaced with a new version",
+       "keywords": [
+        "separate*",
+        "replace*",
+        "updat*",
+        "install*",
+        "new version"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The fault may be in the driver's translation of commands for the device, and the driver is separate software that can be replaced with a new version without changing the OS."
+    }
+   ],
    "id": "b226c56c1a"
   },
   {
@@ -2195,6 +5352,64 @@
    "tier": "stretch",
    "marks": 2,
    "model_answer": "Drivers run with privileged, direct access to hardware and memory, so an error in a driver can corrupt memory or the OS itself and bring the whole system down.",
+   "variants": [
+    {
+     "question": "Explain why a bug in a device driver is more serious than a bug in a word processor.",
+     "points": [
+      {
+       "text": "A driver runs with privileged access to hardware and memory",
+       "keywords": [
+        "privileg*",
+        "direct",
+        "kernel",
+        "hardware",
+        "memory",
+        "access"
+       ]
+      },
+      {
+       "text": "So a bug can corrupt the OS and crash the whole computer, whereas a word processor's bug is contained by the OS",
+       "keywords": [
+        "corrupt*",
+        "crash*",
+        "whole",
+        "contain*",
+        "protect*",
+        "isolated"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A driver runs with privileged access to hardware and memory, so a bug in it can corrupt the OS and crash the whole computer, whereas a bug in a word processor is contained by the OS."
+    },
+    {
+     "question": "Explain why the OS cannot easily protect itself from a faulty driver.",
+     "points": [
+      {
+       "text": "Drivers run with the same privilege as the OS",
+       "keywords": [
+        "same",
+        "privileg*",
+        "kernel",
+        "trusted"
+       ]
+      },
+      {
+       "text": "So the OS cannot stop them overwriting memory or misusing hardware",
+       "keywords": [
+        "cannot",
+        "can't",
+        "memory",
+        "overwrit*",
+        "corrupt*",
+        "stop"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Drivers run with the same privilege as the OS, so the OS cannot stop a faulty driver overwriting memory or misusing the hardware."
+    }
+   ],
    "id": "542ae6e739"
   },
   {
@@ -2241,6 +5456,83 @@
     }
    ],
    "model_answer": "The program is compiled once into intermediate code (bytecode). Each type of computer has a virtual machine that interprets this bytecode, so the same compiled code runs on any platform that has the VM.",
+   "variants": [
+    {
+     "question": "Explain why a Java program can run on a Windows PC and on an Android phone without being compiled separately for each.",
+     "points": [
+      {
+       "text": "It is compiled once to bytecode (intermediate code)",
+       "keywords": [
+        "intermediate",
+        "bytecode",
+        "byte code"
+       ]
+      },
+      {
+       "text": "Each device has a virtual machine that runs the bytecode",
+       "keywords": [
+        "virtual machine",
+        "vm",
+        "jvm",
+        "interpret*",
+        "each device"
+       ]
+      },
+      {
+       "text": "So the same bytecode works on all of them",
+       "keywords": [
+        "same",
+        "any",
+        "portab*",
+        "independent",
+        "without",
+        "no need"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The program is compiled once into bytecode. Each device has a virtual machine that runs the bytecode, so the same bytecode works on all of them without being compiled separately."
+    },
+    {
+     "question": "Describe the role of a virtual machine in running a program that has been compiled to bytecode.",
+     "points": [
+      {
+       "text": "It is software that imitates a computer",
+       "keywords": [
+        "software",
+        "imitat*",
+        "emulat*",
+        "simulat*",
+        "acts as",
+        "takes on"
+       ]
+      },
+      {
+       "text": "It interprets the bytecode, or compiles it to machine code as it runs",
+       "keywords": [
+        "interpret*",
+        "translat*",
+        "jit",
+        "just-in-time",
+        "convert*",
+        "machine code"
+       ]
+      },
+      {
+       "text": "There is one for each platform, so the bytecode is platform independent",
+       "keywords": [
+        "each",
+        "platform",
+        "independent",
+        "different",
+        "portab*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "A virtual machine is software that imitates a computer. It interprets the bytecode or compiles it to machine code as the program runs, and there is one for each platform, so the bytecode is platform independent."
+    }
+   ],
    "id": "2f3b302262"
   },
   {
@@ -2260,6 +5552,30 @@
     "A comment removed by the compiler"
    ],
    "answer": "Code between source and machine code, run by a virtual machine",
+   "variants": [
+    {
+     "question": "Which statement about Java bytecode is correct?",
+     "choices": [
+      "It is not machine code for any real processor, so it needs a virtual machine",
+      "The CPU runs it directly without any translation",
+      "It is the human-readable source code",
+      "It only runs on the computer it was written on"
+     ],
+     "answer": "It is not machine code for any real processor, so it needs a virtual machine",
+     "explanation": "Bytecode is run by a virtual machine, not directly by a processor."
+    },
+    {
+     "question": "How does just-in-time compilation help a virtual machine?",
+     "choices": [
+      "It turns bytecode into native machine code as the program runs, so it runs faster",
+      "It converts source code into bytecode",
+      "It deletes the bytecode after use",
+      "It stores the bytecode in the BIOS"
+     ],
+     "answer": "It turns bytecode into native machine code as the program runs, so it runs faster",
+     "explanation": "JIT compilation produces machine code while the program is running."
+    }
+   ],
    "id": "f078fbf1e1"
   },
   {
@@ -2273,6 +5589,30 @@
    ],
    "answer": "Each platform has its own virtual machine that can run the bytecode",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Why must a user install a Java runtime (a virtual machine) before running a Java program?",
+     "choices": [
+      "The bytecode needs a virtual machine on that computer to run it",
+      "The source code must be compiled again every time",
+      "The BIOS requires it",
+      "The VM supplies the computer's hardware"
+     ],
+     "answer": "The bytecode needs a virtual machine on that computer to run it",
+     "explanation": "Bytecode only runs with a VM for the platform."
+    },
+    {
+     "question": "What makes bytecode platform independent?",
+     "choices": [
+      "It isn't tied to one processor, and each platform's VM handles the differences",
+      "It is machine code for the fastest processor",
+      "It is source code that every OS can read",
+      "It is stored in ROM on every computer"
+     ],
+     "answer": "It isn't tied to one processor, and each platform's VM handles the differences",
+     "explanation": "The VM on each platform deals with the differences, so the same bytecode runs everywhere."
+    }
+   ],
    "id": "aecf88e920"
   },
   {
@@ -2286,6 +5626,30 @@
    ],
    "answer": "The virtual machine has to interpret or translate it as the program runs",
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "Compared with machine code, why may a bytecode program run more slowly?",
+     "choices": [
+      "There is an extra layer: the VM translates it while the program runs",
+      "Bytecode contains more comments",
+      "Bytecode has to be compiled by the BIOS",
+      "Bytecode can only use one core"
+     ],
+     "answer": "There is an extra layer: the VM translates it while the program runs",
+     "explanation": "Interpretation or JIT compilation adds work at run time."
+    },
+    {
+     "question": "Which is a performance disadvantage of running a program on a virtual machine?",
+     "choices": [
+      "There is an extra layer of translation between the program and the hardware",
+      "Machine code is always longer than bytecode",
+      "The CPU has no cache",
+      "Fixed-size pages can't be used"
+     ],
+     "answer": "There is an extra layer of translation between the program and the hardware",
+     "explanation": "A VM adds an extra layer, so programs usually run slower."
+    }
+   ],
    "id": "c924f29f2d"
   },
   {
@@ -2305,6 +5669,30 @@
     "To compile the program into machine code"
    ],
    "answer": "To test software on that OS without needing another physical computer",
+   "variants": [
+    {
+     "question": "Why might a school run an old program in a virtual machine?",
+     "choices": [
+      "The VM can run the old OS the program needs on a modern computer",
+      "It makes the program faster than on real hardware",
+      "It removes the need for hardware",
+      "It stops all viruses"
+     ],
+     "answer": "The VM can run the old OS the program needs on a modern computer",
+     "explanation": "A guest OS can be run in a VM to support old software."
+    },
+    {
+     "question": "A security researcher wants to open a suspicious file without risking her main system. Why is a VM suitable?",
+     "choices": [
+      "It is isolated, so any malware stays inside the guest",
+      "It is faster than the host",
+      "It switches off the host's network for good",
+      "It scans files with the BIOS"
+     ],
+     "answer": "It is isolated, so any malware stays inside the guest",
+     "explanation": "A VM is isolated from the host."
+    }
+   ],
    "id": "1c57052fc6"
   },
   {
@@ -2324,6 +5712,30 @@
     "It needs no host operating system"
    ],
    "answer": "It runs more slowly than directly on the hardware",
+   "variants": [
+    {
+     "question": "Which is a benefit of using virtual machines?",
+     "choices": [
+      "A crash or virus in the guest is isolated from the host",
+      "Programs run faster than on real hardware",
+      "They need no host operating system",
+      "They use fewer resources"
+     ],
+     "answer": "A crash or virus in the guest is isolated from the host",
+     "explanation": "Isolation is a key benefit; the other options are wrong."
+    },
+    {
+     "question": "Why does running a virtual machine need more resources than running a program directly?",
+     "choices": [
+      "The host has to run the guest OS and the VM software too, sharing RAM and CPU",
+      "Bytecode is longer than source code",
+      "The BIOS has to be loaded again",
+      "The hardware is duplicated"
+     ],
+     "answer": "The host has to run the guest OS and the VM software too, sharing RAM and CPU",
+     "explanation": "A VM adds a whole extra OS and VM layer on the same hardware."
+    }
+   ],
    "id": "09aaa2a885"
   },
   {
@@ -2355,6 +5767,65 @@
    "tier": "exam",
    "marks": 2,
    "model_answer": "Each operating system is installed as a guest in its own virtual machine on the one computer, so the company can test on all three without buying separate machines.",
+   "variants": [
+    {
+     "question": "A student wants to try Linux without removing Windows or buying another computer. Explain how a virtual machine helps.",
+     "points": [
+      {
+       "text": "Linux is installed as a guest in a VM running inside Windows",
+       "keywords": [
+        "guest",
+        "inside",
+        "within",
+        "run* on",
+        "install*"
+       ]
+      },
+      {
+       "text": "Both can be used alongside each other and the Windows system is unaffected",
+       "keywords": [
+        "alongside",
+        "unaffected",
+        "remov*",
+        "delet*",
+        "without",
+        "no need",
+        "switch*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Linux is installed as a guest inside a virtual machine running on Windows, so both can be used alongside each other and the Windows system is unaffected."
+    },
+    {
+     "question": "A school wants to run a 20-year-old program that only works on an obsolete operating system. Explain how a virtual machine could help.",
+     "points": [
+      {
+       "text": "The obsolete OS is installed as a guest in a VM on a modern computer",
+       "keywords": [
+        "guest",
+        "install*",
+        "obsolete",
+        "old",
+        "inside",
+        "virtual"
+       ]
+      },
+      {
+       "text": "There is no need to keep the old hardware, as the program runs as if on the original system",
+       "keywords": [
+        "no need",
+        "hardware",
+        "original",
+        "keep",
+        "emulat*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The obsolete operating system is installed as a guest in a virtual machine on a modern computer, so the program runs as if on the original system without needing the old hardware."
+    }
+   ],
    "id": "b6bbce784f"
   },
   {
@@ -2384,6 +5855,61 @@
    "tier": "stretch",
    "marks": 2,
    "model_answer": "The guest runs in an isolated sandbox with only virtual hardware and its own virtual disk, so the virus cannot normally reach the host's files or system.",
+   "variants": [
+    {
+     "question": "Explain why testing suspicious software in a virtual machine is safer than testing it on the host.",
+     "points": [
+      {
+       "text": "The VM is isolated in a sandbox, separate from the host",
+       "keywords": [
+        "isolat*",
+        "sandbox",
+        "separate*",
+        "contained"
+       ]
+      },
+      {
+       "text": "The software can only reach virtual hardware and its own virtual disk, not the host's files",
+       "keywords": [
+        "virtual*",
+        "files",
+        "disk",
+        "own",
+        "access"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The VM is an isolated sandbox, and the software can only reach virtual hardware and its own virtual disk, not the host's files."
+    },
+    {
+     "question": "Explain why deleting a corrupted virtual machine doesn't damage the host system.",
+     "points": [
+      {
+       "text": "The VM's OS and files are held in its own virtual disk, separate from the host",
+       "keywords": [
+        "virtual disk",
+        "own",
+        "separate*",
+        "file",
+        "isolat*"
+       ]
+      },
+      {
+       "text": "So removing it leaves the host's files untouched",
+       "keywords": [
+        "untouched",
+        "unaffected",
+        "host",
+        "not affect*",
+        "delete"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The VM's OS and files are held in its own virtual disk, separate from the host, so deleting it leaves the host's files untouched."
+    }
+   ],
    "id": "0103f2f0db"
   },
   {
@@ -2403,6 +5929,30 @@
     "Time slicing"
    ],
    "answer": "Emulation using a virtual machine",
+   "variants": [
+    {
+     "question": "What is emulation?",
+     "choices": [
+      "Software on one machine imitating the hardware of a different machine",
+      "Splitting a program into fixed-size pages",
+      "Compiling a program into bytecode",
+      "Saving registers on a stack"
+     ],
+     "answer": "Software on one machine imitating the hardware of a different machine",
+     "explanation": "An emulator makes one computer behave like another."
+    },
+    {
+     "question": "A company runs 1990s accounting software on new servers using software that imitates the original hardware. Why is emulation useful here?",
+     "choices": [
+      "The old software can run without the original, possibly unobtainable, hardware",
+      "It makes the software run faster",
+      "It compiles the software to bytecode",
+      "It removes the need for any OS"
+     ],
+     "answer": "The old software can run without the original, possibly unobtainable, hardware",
+     "explanation": "Emulation lets old software run on modern hardware."
+    }
+   ],
    "id": "d889301e91"
   }
  ]

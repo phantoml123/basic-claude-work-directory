@@ -15,11 +15,13 @@ Switch **Revision mode** on and keep scrolling as normal. Every 5 or so Shorts (
 
 **Not too much at once:** the facts are bite-sized, and each one's questions come straight after it, so you learn a little, get tested on it, then learn the next bit. A question's fact always **comes first**. If you come back to a half-finished topic much later, you see the fact again first. Get a question wrong and the fact is shown as a reminder straight away. The next card is that fact again (the full card, with its diagram), and the question comes back a few minutes after that. This happens every time you get it wrong. Ones you get right come back less and less often (after 10 minutes, then 1 hour, 8 hours, 1 day, 3 days, 7 days). So over time it builds up what you know instead of repeating random facts.
 
+**No answers to memorise:** every question comes in three versions (the same idea with different numbers, the other way round, or a different example), and each time a card comes back you get the next version. So when a question you got wrong comes back, you have to work it out again rather than remember the answer you were shown.
+
 | Home screen | Quick fact | Wrong answer | Written answer | Calculator |
 |---|---|---|---|---|
 | <img src="docs/1-home.png" width="160"> | <img src="docs/2-info.png" width="160"> | <img src="docs/3-question-wrong.png" width="160"> | <img src="docs/4-written.png" width="160"> | <img src="docs/5-calculator.png" width="160"> |
 
-Every fact has its own diagram: about 830 in all, in `app/src/main/assets/packs/images/`. One of them:
+Every fact has its own diagram: about 2,500 in all, in `app/src/main/assets/packs/images/`. One of them:
 
 <img src="app/src/main/assets/packs/images/fde_cycle.gif" width="420">
 
@@ -31,108 +33,110 @@ Three OCR A Level subjects are built in, written from the current specifications
 
 | Subject | Topics | Cards | Facts (each with a diagram) | Multiple choice | Typed | Written | With calculator |
 |---|---|---|---|---|---|---|---|
-| Computer Science (H446) | 24 | 607 | 295 | 179 | 51 | 82 | 0 |
-| Physics A (H556) | 24 | 699 | 332 | 135 | 159 | 73 | 139 |
-| Maths B MEI (H640) | 32 | 468 | 202 | 116 | 120 | 30 | 48 |
+| Computer Science (H446) | 24 | 2,578 | 868 | 748 | 659 | 303 | 0 |
+| Physics A (H556) | 27 | 2,967 | 1,005 | 809 | 904 | 249 | 744 |
+| Maths B MEI (H640) | 32 | 2,592 | 696 | 745 | 1,064 | 87 | 326 |
+
+Every one of the 5,568 questions also has two other versions (11,136 in all; see above). Questions come in three tiers: **core** (facts and definitions), **exam** (exam-style questions) and **stretch** (A\*). You can't choose: a topic's exam questions come up once you've got every core question in it right at least once, and its stretch questions, with the extra facts they need, once you've got every exam one right at least once.
 
 <details><summary><b>Computer Science (H446)</b>: the topics</summary>
 
 Component 01 (Computer systems) is sections 1.1–1.5 and component 02 (Algorithms and programming) is sections 2.1–2.3. The programming project (component 03/04) is coursework, not an exam, so it isn't included.
-
-- 1.1.1 Structure and function of the processor (39 cards)
-- 1.1.2 Types of processor (14)
-- 1.1.3 Input, output and storage (19)
-- 1.2.1 Systems software (39)
-- 1.2.2 Applications generation (32)
-- 1.2.3 Software development (24)
-- 1.2.4 Types of programming language (29)
-- 1.3.1 Compression, encryption and hashing (22)
-- 1.3.2 Databases (39)
-- 1.3.3 Networks (33)
-- 1.3.4 Web technologies (25)
-- 1.4.1 Data types (55)
-- 1.4.2 Data structures (31)
-- 1.4.3 Boolean algebra (29)
-- 1.5.1 Computing related legislation (13)
-- 1.5.2 Moral and ethical issues (22)
-- 2.1.1 Thinking abstractly (12)
-- 2.1.2 Thinking ahead (12)
-- 2.1.3 Thinking procedurally (7)
-- 2.1.4 Thinking logically (5)
-- 2.1.5 Thinking concurrently (5)
-- 2.2.1 Programming techniques (27)
-- 2.2.2 Computational methods (22)
-- 2.3.1 Algorithms (50)
+- 1.1.1 Structure and function of the processor (155 cards)
+- 1.1.2 Types of processor (64)
+- 1.1.3 Input, output and storage (117)
+- 1.2.1 Systems software (172)
+- 1.2.2 Applications generation (103)
+- 1.2.3 Software development (93)
+- 1.2.4 Types of programming language (114)
+- 1.3.1 Compression, encryption and hashing (111)
+- 1.3.2 Databases (146)
+- 1.3.3 Networks (130)
+- 1.3.4 Web technologies (111)
+- 1.4.1 Data types (214)
+- 1.4.2 Data structures (141)
+- 1.4.3 Boolean algebra (95)
+- 1.5.1 Computing related legislation (84)
+- 1.5.2 Moral and ethical issues (115)
+- 2.1.1 Thinking abstractly (37)
+- 2.1.2 Thinking ahead (36)
+- 2.1.3 Thinking procedurally (22)
+- 2.1.4 Thinking logically (27)
+- 2.1.5 Thinking concurrently (22)
+- 2.2.1 Programming techniques (171)
+- 2.2.2 Computational methods (69)
+- 2.3.1 Algorithms (229)
 
 </details>
 
 <details><summary><b>Physics A (H556)</b>: the topics</summary>
 
-Modules 1–6. Module 1 covers the practical skills that are tested in the written papers (1.1). The practical endorsement (1.2) is assessed in class, not on paper, so it isn't included.
-
-- 1.1 Practical skills (16 cards)
-- 2.1 Physical quantities and units (17)
-- 2.2 Making measurements and analysing data (16)
-- 2.3 Scalars and vectors (12)
-- 3.1 Motion (29)
-- 3.2 Forces in action (35)
-- 3.3 Work, energy and power (16)
-- 3.4 Materials (17)
-- 3.5 Newton's laws of motion and momentum (17)
-- 4.1 Charge and current (17)
-- 4.2 Energy, power and resistance (33)
-- 4.3 Electrical circuits (22)
-- 4.4 Waves (65)
-- 4.5 Quantum physics (28)
-- 5.1 Thermal physics (44)
-- 5.2 Circular motion (11)
-- 5.3 Oscillations (25)
-- 5.4 Gravitational fields (24)
-- 5.5 Astrophysics and cosmology (57)
-- 6.1 Capacitors (23)
-- 6.2 Electric fields (26)
-- 6.3 Electromagnetism (30)
-- 6.4 Nuclear and particle physics (74)
-- 6.5 Medical imaging (39)
+Modules 1–6. Module 1 covers the practical skills and the apparatus and techniques the written papers can ask about (1.1 and 1.2); there are also topics for the specification's mathematical requirements for practical work (5e) and the twelve practical activity groups (PAG1–12), as the written papers test them. The practical endorsement itself is assessed in class, not on paper, so it isn't included.
+- 1.1 Practical skills (43 cards)
+- 1.2 Practical apparatus and techniques (43)
+- 2.1 Physical quantities and units (54)
+- 2.2 Making measurements and analysing data (55)
+- 2.3 Scalars and vectors (45)
+- 5e Mathematical requirements for practical work (50)
+- 5g Practical activity groups (PAG1 to PAG12) (19)
+- 3.1 Motion (111)
+- 3.2 Forces in action (122)
+- 3.3 Work, energy and power (59)
+- 3.4 Materials (70)
+- 3.5 Newton's laws of motion and momentum (63)
+- 4.1 Charge and current (59)
+- 4.2 Energy, power and resistance (157)
+- 4.3 Electrical circuits (121)
+- 4.4 Waves (252)
+- 4.5 Quantum physics (106)
+- 5.1 Thermal physics (193)
+- 5.2 Circular motion (74)
+- 5.3 Oscillations (132)
+- 5.4 Gravitational fields (140)
+- 5.5 Astrophysics and cosmology (216)
+- 6.1 Capacitors (133)
+- 6.2 Electric fields (107)
+- 6.3 Electromagnetism (133)
+- 6.4 Nuclear and particle physics (256)
+- 6.5 Medical imaging (154)
 
 </details>
 
 <details><summary><b>Maths B MEI (H640)</b>: the topics</summary>
 
 Pure maths, statistics and mechanics, grouped the way the MEI specification groups its content. Mechanics uses g = 9.8 m s⁻².
-
-- Pure: Proof (13 cards)
-- Pure: Algebra and equations (21)
-- Pure: Surds, indices and proportion (17)
-- Pure: Partial fractions and rational expressions (7)
-- Pure: Polynomials and functions (22)
-- Pure: Graphs, curve sketching and transformations (13)
-- Pure: Coordinate geometry (15)
-- Pure: Parametric equations (7)
-- Pure: The binomial expansion (10)
-- Pure: Sequences and series (18)
-- Pure: Trigonometry 1 (21)
-- Pure: Trigonometry 2 (26)
-- Pure: Exponentials and logarithms (25)
-- Pure: Differentiation (35)
-- Pure: Integration (25)
-- Pure: Differential equations (5)
-- Pure: Numerical methods (18)
-- Pure: Vectors (8)
-- Statistics: Sampling (10)
-- Statistics: Data presentation and interpretation (18)
-- Statistics: Summary measures and outliers (13)
-- Statistics: Probability (14)
-- Statistics: The binomial distribution and discrete distributions (10)
-- Statistics: The Normal distribution (11)
-- Statistics: Hypothesis testing (binomial) (9)
-- Statistics: Hypothesis tests for a mean and for correlation (12)
-- Mechanics: Models and units (6)
-- Mechanics: Kinematics in one dimension (13)
-- Mechanics: Kinematics in two dimensions and projectiles (12)
-- Mechanics: Forces and equilibrium (14)
-- Mechanics: Newton's laws of motion (11)
-- Mechanics: Moments (6)
+- Pure: Proof (68 cards)
+- Pure: Algebra and equations (115)
+- Pure: Surds, indices and proportion (87)
+- Pure: Partial fractions and rational expressions (39)
+- Pure: Polynomials and functions (136)
+- Pure: Graphs, curve sketching and transformations (74)
+- Pure: Coordinate geometry (66)
+- Pure: Parametric equations (44)
+- Pure: The binomial expansion (51)
+- Pure: Sequences and series (101)
+- Pure: Trigonometry 1 (92)
+- Pure: Trigonometry 2 (125)
+- Pure: Exponentials and logarithms (129)
+- Pure: Differentiation (204)
+- Pure: Integration (144)
+- Pure: Differential equations (53)
+- Pure: Numerical methods (88)
+- Pure: Vectors (76)
+- Statistics: Sampling (54)
+- Statistics: Data presentation and interpretation (101)
+- Statistics: Summary measures and outliers (64)
+- Statistics: Probability (68)
+- Statistics: The binomial distribution and discrete distributions (59)
+- Statistics: The Normal distribution (65)
+- Statistics: Hypothesis testing (binomial) (59)
+- Statistics: Hypothesis tests for a mean and for correlation (61)
+- Mechanics: Models and units (31)
+- Mechanics: Kinematics in one dimension (92)
+- Mechanics: Kinematics in two dimensions and projectiles (79)
+- Mechanics: Forces and equilibrium (65)
+- Mechanics: Newton's laws of motion (58)
+- Mechanics: Moments (44)
 
 </details>
 
@@ -169,6 +173,7 @@ Tap **Try a card** to see what a card looks like.
 - **Back button on a question:** it won't let you leave until you answer. **I don't know — show me** counts as a wrong answer and shows you the answer. If you press Home instead, the same question is waiting for you next time.
 - **Revision time:** how long you've revised today, with this week's bars (coloured by subject), your day streak, and **History** for every day. It counts time on fact and question cards, including reading the answers, and stops counting if you don't touch the screen for 90 seconds. Questions never show a timer.
 - **Your progress:** answered, accuracy, streak, and how many Shorts it has counted.
+- **Written answers:** every answer you write to an explain or describe question is kept, with the question and the marks it got (from Shorts and from the game's Study terminal alike). Under **Written answers** on the home screen, **Export** makes a Word document for one subject: each topic in specification order, then each question with its number of marks, the date, your answer and your mark, plus a summary at the top. It's a plain record of questions, answers and marks (nothing about how you revised), for independent study evidence or to show a teacher. Each version of a question appears once, with your latest answer.
 
 ### How written answers are marked
 
@@ -200,63 +205,80 @@ On calculation questions, tap **Calculator**. It has the usual scientific keys: 
 
 ## The space base game
 
-Tap **Play** on the home screen. You start with one lander by Shackleton crater near the Moon's south pole, and over the whole course you spread across the Solar System: the Moon, then Mercury, Mars, Ceres and Callisto by Jupiter, and finally a Dyson swarm round the Sun. It's built to last the whole of A-level revision: about 200 hours of revision for a typical player to finish everything.
+Tap **Play** on the home screen. You start with one lander by Shackleton crater near the Moon's south pole and spread across the inner Solar System: the **Moon**, then **Mercury**, **Venus** and **Mars**, and finally the **Relay Network**, a chain of relay satellites linking them all. After that it's free play: keep building, finish every world and carry on revising. Later worlds (Ceres, the moons of Jupiter, Saturn and Neptune, and Pluto) and bigger system projects (a Dyson swarm, a fusion torch fleet and an interstellar starship) are shown as **Coming soon**: the whole game is planned to be long enough to see every card in all three A Levels (about 600 hours of revision), and this version is the first part of it, about {HOURS} hours for a typical player.
 
-**Revision is what builds the base.** The **Study** terminal in the game opens an endless run of cards for the subject you pick (fact cards first, as usual), with the same spaced repetition, AI marking and calculator as Shorts. It's styled like the rest of the game so it doesn't feel like leaving it. Every answer earns research:
+**Revision is what builds the base.** The **Study** terminal in the game opens an endless run of cards for the subject you pick (or a mix), with the same spaced repetition, question versions, AI marking and calculator as Shorts. It's styled like the rest of the game so it doesn't feel like leaving it. Every answer earns research:
 - **Bits** (cyan data cubes) from Computer Science
 - **Sparks** (golden energy orbs) from Physics
 - **Proofs** (violet crystals) from Maths
 
-The game doesn't choose how hard the cards are: it just gives you the next card for that subject, and the card system's own scheduling and difficulty tiers do the rest. Shorts are completely separate and don't help the game.
+The game doesn't choose how hard the cards are: it gives you the next card for that subject, and the card system's own scheduling and tiers do the rest. Shorts are completely separate and don't help the game.
 
-- **How much research:** a right answer earns 10 (exam-tier questions 15, stretch 22). Written answers pay per mark. A wrong answer still earns 2, and a new fact earns 3 the first time. Questions that aren't due yet earn 40%, so proper revision beats repeating easy ones. Speed never matters.
+- **How much research:** a right answer earns 10 (exam-tier questions 15, stretch 22). Written answers pay per mark. A new fact earns 3 the first time. Questions that aren't due yet earn 40%, so proper revision beats repeating easy ones. A wrong typed or written answer still earns 2.
+- **Guessing earns nothing.** A wrong multiple choice answer earns nothing; an answer given quicker than the question could be read (4 seconds for multiple choice, 5 for typed, 10 for written; 3 for skipping past a fact) earns nothing; and while your recent multiple choice answers are coming out at about chance level (under 40% of the last 20), multiple choice earns nothing until you slow down. Speed never earns more.
+- **Nothing changes what revision is worth.** No building, tech or upgrade makes an answer earn more research or makes anything cheaper in research: how much revision the game takes is fixed by the cards. Everything in the game helps the bases instead (more production, less power, less wear, cheaper materials, faster drones and rockets).
 - **Overclock:** each right answer gives 30 seconds of +50% production (up to 10 minutes stacked). Every 10 right answers brings a supply crate to the world you're looking at.
-- **Research** unlocks buildings, bigger grids (5 × 5 up to 11 × 11) and upgrades. Research is one shared pool across all your worlds. Each thing costs one kind of research, and every world's subject is the one it mostly needs, so the easiest way to play is to revise whatever subject the thing you want next costs.
+- **Research** unlocks buildings, bigger grids (5 × 5 up to 11 × 11) and upgrades. It's one shared pool across all your worlds. The Moon takes all three subjects; Mercury, Venus and Mars each take only their own.
 - **Buildings** upgrade to level 8 and change their look at levels 2 and 4. Tap a building to upgrade, move, turn or remove it, or to repair it; tap an empty tile to build there. Bigger buildings take 2 × 1 up to 3 × 2 tiles.
 - **Power:** solar panels follow the Sun and stop at night; batteries, fuel cells, fission and fusion keep things going. Without enough power the lowest-priority buildings switch off until there's enough again (mark the important ones as priority).
-- **While you're away** every base keeps working at half speed, for up to 2 hours.
+- **While you're away** every base keeps working at half speed, for up to 2 hours at a time (more with the Mars AI), and catch-up is shared out across the day, so opening the game many times doesn't beat coming back twice.
 - **Controls:** drag to move, pinch to zoom, and twist with two fingers to turn. Zoom in close to see the horizon and the sky.
 - Time spent playing doesn't count as revision time. Only time on cards does.
 
 ### The worlds
 
-Each world has its own subject, its own scenery and its own problem to solve. A world opens when the one before it finishes its great project, and every world you've founded keeps running.
+Each world has its own subject, its own scenery, its own buildings and its own problem to solve. Its **great project** opens the next world and gives something to the whole network. No two worlds in a row use the same subject.
 
-| World | Subject | The catch | Great project |
+| World | Subject | The catch | Great project, and what it gives the network |
 |---|---|---|---|
-| The Moon | all three | The lunar night. Gentle: buildings barely wear out here. | Mass Driver |
-| Mercury | Physics | **Heat.** Everything the base uses turns into heat and the Sun bakes it by day. Radiator Fins and Thermal Storage shed and soak it up; an overheated base slows down and wears out fast. | Helios Array |
-| Mars | Computer Science | **Power.** Weak sunlight and dust storms that black out the panels. Fuel cells, fission, efficient code, or power beamed from Mercury. | Olympus Data Core |
-| Ceres | Maths | **Boil-off and meteors.** Ice, water and fuel left in the open halve every 5 minutes unless they're in a Cryo Vault, and meteor showers knock out buildings unless Point Defence shoots the rocks down. | Orbital Shipyard |
-| Callisto (Jupiter) | all three | Far from the Sun: no solar power at all, and the harshest wear. | Jovian Ring Station |
+| The Moon | all three | The lunar night. Gentle: buildings barely wear out here. | **Mass Driver**: an electromagnetic rail that will launch the Relay Network. Opens Mercury. |
+| Mercury | Physics | **Heat.** Everything the base uses turns into heat and the Sun bakes it by day. Radiator Fins and Molten Salt Stores shed and soak it up; an overheated base slows down and wears out fast. | **Helios Array**: Mercury's power beams reach further. Opens Venus. |
+| Venus | Maths | **Lift and acid.** The base is a floating city 55 km up, above the clouds. Lift Cells hold it up; if the city gets heavier than they can lift, it sinks into the heat (everything slows down and wears faster) until you add lift. The sulphuric acid clouds wear buildings out (Surface Dredges, down at 460 °C, five times as fast). | **Sky Foundry**: carbon composites, so buildings on every world need less metal. Opens Mars. |
+| Mars | Computer Science | **Power.** Weak sunlight and dust storms that black out the panels. Fuel cells, fission, efficient code, or power beamed from Mercury or Venus. | **Olympus Data Core**: an AI that looks after the whole network while you're away (bases run faster and longer while you're gone, and it sends idle drones out and makes emergency repairs). With the Mass Driver, opens the Relay Network. |
 
-After the Moon's Mass Driver is finished it can launch a **Dyson swarm** round the Sun, stage by stage; each stage makes every base produce more. **Solar System upgrades** (faster buildings, bigger rocket loads, less power and fuel, more research) open up too, for whatever research you have spare.
+### Finishing a world
+
+A world's great project opens the next one **before the world itself is finished**. Each world shows how complete it is: its techs, plus its **network research**, which opens when its great project is done and helps every world:
+
+| World | Network research (6 levels each) |
+|---|---|
+| The Moon | Logistics Network (rockets carry more), Optimal Paths (drones bring back more), Prefabricated Parts (less metal and regolith) |
+| Mercury | Superconductors (less power), Ion Drives (rockets use less fuel), Phased Arrays (beams deliver more) |
+| Venus | Composite Tanks (less boils off between worlds), Composite Hulls (buildings wear out more slowly) |
+| Mars | Interplanetary Automation (every building works faster), Network AI (bases run faster while you're away) |
+
+While you build up a one-subject world, finishing off the earlier worlds is what your other subjects go on: about a quarter to a third of your revision for a typical player, so no subject is left for long. None of it is needed to go on, and none of it changes what revision is worth: it makes the bases run better.
+
+### The Relay Network
+
+Once the Mass Driver and the Olympus Data Core are both finished, the Moon's Mass Driver launches the **Relay Network** stage by stage: relays between the Earth and the Moon, at the Earth's Trojan points, at Venus, then Mercury and Mars, and finally a deep-space backbone linking them all. Each stage costs research, then the Mass Driver throws its payloads (metal, regolith, water and fuel, all of which the Moon can make) into orbit one by one. Each finished stage makes power beams lose less, cargo boil off less, and every base work a little faster. When the last stage is up, this version is complete.
 
 ### Moving things between worlds
 
-Launch pads send rockets of supplies along routes, transmitters beam power to receivers on other worlds, and colony rockets found new bases. It works, but it's deliberately not an easy fix for a world that's short of something:
+Launch pads send rockets of supplies along routes, transmitters beam power to receivers on other worlds, and colony rockets found new bases. Trade is never required (every world can stand on its own), but it's often worth it, as long as you plan around:
 - **Transfer windows.** The worlds go round the Sun at different speeds, so each pair is only lined up some of the time (about 58%). Beams and rockets only work while the window is open; the Worlds sheet shows when each one opens and closes.
-- **Distance.** A beam loses more the further it goes: 58% of the power arrives at the next world out, down to 25% four worlds away (the Helios Array improves Mercury's beams a little). Rockets burn fuel for every load, more for longer trips.
-- **Transit loss.** Ice, water, fuel and helium-3 partly boil away on the way: 10% for each step between worlds.
-
-So trade helps, but each world still needs to stand on its own.
+- **Distance.** A beam loses more the further it goes: 58% of the power arrives at the next world out, down to about a third three worlds away (the Helios Array, the Relay Network and Phased Arrays improve this). Rockets burn fuel for every load, more for longer trips.
+- **Transit loss.** Ice, water, fuel and helium-3 partly boil away on the way: 10% for each step between worlds (less with the Relay Network and Composite Tanks).
 
 ### Keeping a base running
 
 Buildings slowly wear out, and on the harder worlds a base can fall apart if it's neglected:
-- **Wear** is very slow on the Moon and much faster on the outer worlds (and four times as fast in a Mars dust storm or an overheated Mercury base). A worn building works less well, and one that wears right down collapses and is lost. The lander and great projects never collapse.
+- **Wear** is very slow on the Moon and faster on the other worlds (four times as fast in a Mars dust storm or an overheated Mercury base, up to three times in a sinking Venus city). Buildings that are working and have their upkeep paid mend most everyday wear themselves, but not storms, heat, acid or meteors. A worn building works less well, and one that wears right down collapses and is lost. The lander and great projects never collapse.
 - **Upkeep:** every building needs a little metal each hour (more on harder worlds, and more at higher levels). If the metal runs out, the base wears out faster.
-- **Power:** a shortage doesn't damage anything, but buildings without power stop, so a base that can't power itself can't keep itself going.
+- **Power:** a shortage doesn't damage anything, but buildings without power stop (and stop mending themselves).
 - **Repairs:** tap a worn building and **Repair** it for metal. There's no "repair everything" button: once a base is established, build a **Maintenance Hub**, whose rovers repair the most worn buildings by themselves. It's expensive to run (power plus the metal for repairs), so it suits a base that's already doing well.
 
 ### How the 3D models are made
 
-Every building and the scenery are built by Python scripts in `tools/models/`, using Blender's Python module (`bpy`). There are no hand-made model files. The style is cosy and toy-like: chunky rounded shapes, off-white hulls with accent colours, rivets, vents, ladders, hazard stripes and glowing lights. Each world's ground (craters, dunes, cliffs, salt spots, ice) and the Mars sky and Jupiter are generated by `environment.py`; Earth uses NASA's Blue Marble (public domain). The game draws them with [Filament](https://github.com/google/filament).
+Every building and the scenery are built by Python scripts in `tools/models/`, using Blender's Python module (`bpy`). There are no hand-made model files. The style is cosy and toy-like: chunky rounded shapes, off-white hulls with accent colours, rivets, vents, ladders, hazard stripes and glowing lights. Each world's ground (craters, dunes, cliffs, salt spots, ice) and sky are generated by `scenery.py`, Venus's floating city by `venus.py`; Earth and Jupiter use NASA's real maps (public domain, see `tools/models/nasa/SOURCE.txt`). The game draws them with [Filament](https://github.com/google/filament).
+
+Venus's clouds aren't models: they're a real volume, drawn by a shader (`VenusClouds.kt`) that marches each pixel's view ray through a block of 3D cloud noise below the city and lights it with the Sun and the sky. The phone compiles the shader the first time you visit Venus (in the background) and keeps it. `venus_clouds.py` makes the noise and runs the same steps for the scene previews.
 
 ```bash
 python3 -m venv venv && venv/bin/pip install bpy numpy pillow
 venv/bin/python tools/models/build_models.py --env                 # every model -> app/src/main/assets/game/models
 venv/bin/python tools/models/build_models.py --only drill --preview drill.png --no-export   # a preview render
+venv/bin/python tools/models/build_models.py --scene venus --scene-dir previews              # a world's scene, as the game shows it
 ```
 
 Parts named `spin_*` (drills, dishes, fans, beacons) spin in the game, and `sun_*` parts (solar panels) turn to face the sun. `--env-only --only terrain_mars sky_mars` rebuilds just some of the scenery.
@@ -310,7 +332,8 @@ model: a = −ω²x: the acceleration is proportional to the displacement and al
 - `strict` on a typed question turns off spelling tolerance (for when a near miss is a different word).
 - Questions belong to the nearest fact above them.
 - No question is worth more than **4 marks** (the build refuses more).
-- `tier:` sets how hard a question is. **core** (the default) covers facts and definitions. **exam** questions only come up once you've got every core question in that topic right at least once. **stretch** (A\*) questions only come up once the topic's core and exam questions are all solid (box 3 or higher).
+- `tier:` sets how hard a question is. **core** (the default) covers facts and definitions. **exam** questions only come up once you've got every core question in that topic right at least once. **stretch** (A\*) questions only come up once you've got every exam question in the topic right at least once. `tier: stretch` on a fact makes it a stretch fact (the extra knowledge stretch questions need), which only comes up with them.
+- `alt:` after a question gives it another version: the same kind of question, testing the same thing at the same difficulty, with its own answers (or options, or mark points), `model:` and `x:`. The app shows the next version each time the card comes back. `tier`, `calc` and `strict` apply to every version. The build checks each version like a question of its own, and refuses two versions with the same wording.
 
 ### Diagrams
 
@@ -484,10 +507,10 @@ app/src/main/
     RevisionTileService.kt           Quick Settings tile
     AppGraph.kt                      wiring + "time for a card?" logic
     detect/                          swipe → new video logic, pager vs panel rules, detection log
-    data/                            packs, parser, marking, calculator, spaced repetition, storage
+    data/                            packs, parser, marking, calculator, spaced repetition, storage, written answer log (Word export)
     ai/                              on-device AI marking: model download, prompt, LiteRT-LM engine
-    game/                            the Moon base: rules (GameEngine), buildings and research (GameData), rewards, save
-    game/render/                     the 3D view (Filament)
+    game/                            the game: rules (GameEngine), worlds (Worlds), buildings and research (GameData), rewards, save
+    game/render/                     the 3D view (Filament), including Venus's volumetric clouds
     game/ui/                         the game's screens: HUD, build and research menus, Study panel
     ui/                              Compose screens (cards, calculator, home) and theme
 app/src/test/                        unit tests (including checks on every built-in card)

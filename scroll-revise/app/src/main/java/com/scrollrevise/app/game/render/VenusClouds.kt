@@ -144,14 +144,20 @@ class VenusClouds private constructor(
 
             // [near] (1 close by, 0 far away) fades out the fine wisps with distance, so far clouds don't shimmer.
             float cloudDensity(highp vec3 p, float near) {
-                float h = bandHeight(p.y);
                 highp float time = materialParams.band.z;
+                // The big picture: long banks stretched along the wind, their tops at different heights, with
+                // thinner stretches and clearings between them.
+                float bank = noiseAt(p * vec3(1.0 / 170.0, 1.0 / 90.0, 1.0 / 65.0) + vec3(0.37, 0.11, 0.73)
+                    + vec3(0.35, 0.0, 0.12) * (time / 170.0));
+                bank = smoothstep(0.3, 0.72, bank);
+                highp float top = materialParams.band.y - 8.0 * (1.0 - bank);
+                float h = clamp((p.y - materialParams.band.x) / (top - materialParams.band.x), 0.0, 1.0001);
                 float n = noiseAt(p * (1.0 / 26.0) + vec3(0.35, 0.0, 0.12) * (time / 26.0));
                 float dn = noiseAt(p * (1.0 / 7.0) + vec3(0.6, 0.0, -0.22) * (time / 7.0));
                 n = n - 0.35 * (1.0 - dn) * h * near;
-                float cover = mix(0.3, 0.64, h);
+                float cover = mix(0.3, 0.64, h) + 0.3 * (0.5 - bank);
                 float d = clamp((n - cover) / (1.0 - cover), 0.0, 1.0);
-                d *= 1.0 - smoothstep(0.8, 1.0, h);
+                d *= (1.0 - smoothstep(0.8, 1.0, h)) * step(h, 1.0);
                 return d * mix(2.2, 0.9, h) + 1.2 * (1.0 - smoothstep(0.0, 0.12, h));
             }
 
@@ -206,8 +212,9 @@ class VenusClouds private constructor(
                         float od = cloudDensity(p + sunDir * 1.2, near) * 1.2 + cloudDensity(p + sunDir * 3.5, near) * 2.3;
                         float tsun = max(exp(-0.5 * od), 0.35 * exp(-0.12 * od));
                         vec3 amb = mix(materialParams.ambBottom, materialParams.ambTop, h);
-                        vec3 albedo = mix(vec3(1.0, 0.9, 0.82), vec3(1.0, 0.98, 0.95), h);
-                        vec3 light = albedo * (materialParams.sunColor * (tsun * glow) + amb);
+                        vec3 albedo = mix(vec3(1.0, 0.84, 0.74), vec3(1.0, 0.98, 0.95), h);
+                        float deep = 0.5 + 0.5 * smoothstep(0.0, 0.85, h);   // less light gets down into the deep cloud
+                        vec3 light = albedo * (materialParams.sunColor * (tsun * glow) + amb) * deep;
                         float a = 1.0 - exp(-0.55 * rho * dt);
                         col += trans * a * light;
                         trans *= 1.0 - a;

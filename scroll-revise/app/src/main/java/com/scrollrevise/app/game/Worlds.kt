@@ -168,7 +168,7 @@ object Worlds {
     private fun List<Tech>.priced(f: Double) = map { t -> t.copy(cost = t.cost.copy(amount = Math.round(t.cost.amount * f).toDouble())) }
 
     private const val MERCURY_COST = 1.0
-    private const val VENUS_COST = 1.0
+    private const val VENUS_COST = 0.9
     private const val MARS_COST = 1.0
 
     val MOON = WorldDef(

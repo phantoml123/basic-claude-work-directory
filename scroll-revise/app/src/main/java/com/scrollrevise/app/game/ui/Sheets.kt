@@ -184,7 +184,7 @@ private fun Heading(text: String) {
 }
 
 @Composable
-private fun Pill(text: String, on: Boolean, colour: Color = Palette.Accent, onClick: () -> Unit) {
+internal fun Pill(text: String, on: Boolean, colour: Color = Palette.Accent, onClick: () -> Unit) {
     Text(
         text, color = if (on) Palette.Text else Palette.TextMuted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
         modifier = Modifier
@@ -196,50 +196,45 @@ private fun Pill(text: String, on: Boolean, colour: Color = Palette.Accent, onCl
 }
 
 /**
- * Every world: the ones you've settled (go there), the next one to open (send a colony rocket), and
- * the ones still to come. Then cargo routes, power beams and the system projects: everything that makes
- * your worlds work together.
+ * Moving things between worlds: when each pair's transfer window is open, cargo routes, power beams,
+ * and the system projects. The Trade tab of the Solar System map.
  */
 @Composable
-internal fun WorldsSheet(session: GameSession, onClose: () -> Unit) {
+internal fun TradeList(session: GameSession) {
     val engine = session.engine
     val game = session.game
-    SheetFrame("Your worlds", onClose) {
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item {
-                Text(
-                    "Every base you found keeps running, and you can switch between them any time. Research is shared; " +
-                        "materials stay on their world unless a rocket carries them.",
-                    color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
-                )
-            }
-            items(Worlds.playable, key = { it.id }) { def -> WorldCard(session, def, onClose) }
-            items(Worlds.future, key = { it.first }) { (name, tagline) -> ComingSoonCard(name, tagline) }
-            item { Heading("Transfer windows") }
-            item { OrbitsSection(session) }
-            item { Heading("Cargo routes") }
-            item { RoutesSection(session) }
-            if (game.beams.isNotEmpty()) {
-                item { Heading("Power beams") }
-                items(game.beams.toList(), key = { it.id }) { b ->
-                    val tx = game.worlds[b.fromWorld]?.buildings?.firstOrNull { it.id == b.transmitterId }
-                    val sent = tx?.let { engine.world(b.fromWorld).demand(it) } ?: 0.0
-                    Row(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(12.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "${Worlds.get(b.fromWorld).name} → ${Worlds.get(b.toWorld).name}: ${fmt(sent)} sent, " +
-                                "${fmt(sent * engine.beamEfficiency(b.fromWorld, b.toWorld))} arrives" +
-                                (if (engine.windowOpen(b.fromWorld, b.toWorld)) "" else " (window shut: opens in " +
-                                    "${com.scrollrevise.app.game.GameEngine.clockText(engine.windowChange(b.fromWorld, b.toWorld))})"),
-                            color = Palette.Text, fontSize = 13.sp, modifier = Modifier.weight(1f),
-                        )
-                        Text("Stop", color = Palette.Wrong, fontSize = 13.sp, modifier = Modifier.clickable { engine.removeBeam(b); session.changed() }.padding(6.dp))
-                    }
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            Text(
+                "Every base you found keeps running, and you can switch between them on the map. Research is shared; " +
+                    "materials stay on their world unless a rocket carries them. Trade is never needed, but it often helps.",
+                color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
+            )
+        }
+        item { Heading("Transfer windows") }
+        item { OrbitsSection(session) }
+        item { Heading("Cargo routes") }
+        item { RoutesSection(session) }
+        if (game.beams.isNotEmpty()) {
+            item { Heading("Power beams") }
+            items(game.beams.toList(), key = { it.id }) { b ->
+                val tx = game.worlds[b.fromWorld]?.buildings?.firstOrNull { it.id == b.transmitterId }
+                val sent = tx?.let { engine.world(b.fromWorld).demand(it) } ?: 0.0
+                Row(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(12.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "${Worlds.get(b.fromWorld).name} → ${Worlds.get(b.toWorld).name}: ${fmt(sent)} sent, " +
+                            "${fmt(sent * engine.beamEfficiency(b.fromWorld, b.toWorld))} arrives" +
+                            (if (engine.windowOpen(b.fromWorld, b.toWorld)) "" else " (window shut: opens in " +
+                                "${com.scrollrevise.app.game.GameEngine.clockText(engine.windowChange(b.fromWorld, b.toWorld))})"),
+                        color = Palette.Text, fontSize = 13.sp, modifier = Modifier.weight(1f),
+                    )
+                    Text("Stop", color = Palette.Wrong, fontSize = 13.sp, modifier = Modifier.clickable { engine.removeBeam(b); session.changed() }.padding(6.dp))
                 }
             }
-            item { Heading("System projects") }
-            item { ProjectsSection(session) }
-            item { Spacer(Modifier.height(20.dp)) }
         }
+        item { Heading("System projects") }
+        item { ProjectsSection(session) }
+        item { Spacer(Modifier.height(20.dp)) }
     }
 }
 
@@ -290,7 +285,7 @@ private fun OrbitsSection(session: GameSession) {
 }
 
 @Composable
-private fun WorldCard(session: GameSession, def: WorldDef, onClose: () -> Unit) {
+internal fun WorldCard(session: GameSession, def: WorldDef, onClose: () -> Unit) {
     val engine = session.engine
     val game = session.game
     val founded = def.id in game.worlds
@@ -466,7 +461,7 @@ private fun ComingSoonCard(name: String, tagline: String) {
  * Driver, a payload at a time), the finished ones, and the ones still to come.
  */
 @Composable
-private fun ProjectsSection(session: GameSession) {
+internal fun ProjectsSection(session: GameSession) {
     val engine = session.engine
     val game = session.game
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

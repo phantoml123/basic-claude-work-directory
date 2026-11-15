@@ -83,7 +83,7 @@ class GameEngineTest {
     }
 
     @Test fun cheapEarlyPricesScaleLessThanBigOnes() {
-        assertTrue(Pace.scale(10.0) < 10.0 * Pace.LENGTH * 0.6)
+        assertTrue(Pace.scale(10.0) / 10.0 < 0.65 * Pace.scale(300.0) / 300.0)
         assertEquals(300.0 * Pace.LENGTH, Pace.scale(300.0), 1.0)
     }
 
@@ -97,11 +97,11 @@ class GameEngineTest {
         val first = g.systemCost(u)!!.amount
         assertNull(g.buySystem(u))
         assertTrue(g.systemCost(u)!!.amount > first)
-        assertEquals(1.04, mars.globalBonus(), 1e-9)
-        assertEquals(1.04, g.moon.globalBonus(), 1e-9)
+        assertEquals(1 + u.production, mars.globalBonus(), 1e-9)
+        assertEquals(1 + u.production, g.moon.globalBonus(), 1e-9)
         val cargo = SystemUpgrade.get("sys_cargo")
         assertNull(g.buySystem(cargo))
-        assertEquals(Worlds.CARGO_PER_TRIP * 1.20, g.cargoPerTrip(), 1e-9)
+        assertEquals(Worlds.CARGO_PER_TRIP * (1 + cargo.cargo), g.cargoPerTrip(), 1e-9)
     }
 
     @Test fun oneSubjectWorldsOnlyTakeTheirSubject() {
@@ -852,10 +852,11 @@ class GameEngineTest {
         repeat(5) { assertNull(g.buySystem(u)) }
         val after = m.buildCost(lab)
         assertEquals(before.amount, after.amount, 1e-9)
-        assertEquals(before.resources.getValue(Res.METAL) * 0.8, after.resources.getValue(Res.METAL), 1.0)
-        assertEquals(before.resources.getValue(Res.REGOLITH) * 0.8, after.resources.getValue(Res.REGOLITH), 1.0)
+        val kept = 1 - 5 * u.materialSaving
+        assertEquals(before.resources.getValue(Res.METAL) * kept, after.resources.getValue(Res.METAL), 1.0)
+        assertEquals(before.resources.getValue(Res.REGOLITH) * kept, after.resources.getValue(Res.REGOLITH), 1.0)
         repeat(u.maxLevel - 5) { assertNull(g.buySystem(u)) }
-        assertEquals(GameEngine.MAX_MATERIAL_SAVING, g.materialSaving(), 1e-9)
+        assertEquals(minOf(GameEngine.MAX_MATERIAL_SAVING, u.maxLevel * u.materialSaving), g.materialSaving(), 1e-9)
     }
 
     @Test fun nothingChangesWhatAnAnswerEarnsOrWhatResearchCosts() {

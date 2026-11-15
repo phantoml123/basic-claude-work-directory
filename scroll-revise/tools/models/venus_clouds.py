@@ -25,7 +25,7 @@ CLOUD = dict(
     steps=32,
     reach=70.0,                  # beyond this far into the cloud, a ray just sees the far haze
     wind=(0.35, 0.0, 0.12), wind_detail=(0.6, 0.0, -0.22),
-    albedo_low=(1.0, 0.9, 0.82), albedo_high=(1.0, 0.98, 0.95),
+    albedo_low=(1.0, 0.84, 0.74), albedo_high=(1.0, 0.98, 0.95),
     # The light from the sky on the clouds (times the sky's brightness): cream above, gold from the cloud below.
     sky_top=(1.0, 0.93, 0.82), sky_bottom=(1.0, 0.86, 0.68),
 )
@@ -122,13 +122,19 @@ def _smooth(e0, e1, x):
 def density(vol, p, time, near=1.0):
     """[near] (1 close by, 0 far away) fades out the fine wisps with distance, so far clouds don't shimmer."""
     c = CLOUD
-    h = np.clip((p[..., 1] - c["bottom"]) / (c["top"] - c["bottom"]), 0, 1)
+    # The big picture: long banks of cloud stretched along the wind, their tops at different heights, with
+    # thinner stretches and clearings between them.
+    bank = _sample(vol, p * np.array([1 / 170.0, 1 / 90.0, 1 / 65.0], np.float32)
+                   + np.array([0.37, 0.11, 0.73], np.float32) + np.array(c["wind"], np.float32) * time / 170.0)
+    bank = _smooth(0.3, 0.72, bank)
+    top = c["top"] - 8.0 * (1 - bank)
+    h = np.clip((p[..., 1] - c["bottom"]) / (top - c["bottom"]), 0, 1.0001)
     n = _sample(vol, p * c["scale"] + np.array(c["wind"], dtype=np.float32) * c["scale"] * time)
     dn = _sample(vol, p * c["detail"] + np.array(c["wind_detail"], dtype=np.float32) * c["detail"] * time)
     n = n - 0.35 * (1 - dn) * h * near                # wisps eaten away more near the top
-    cover = c["cover_low"] + (c["cover_high"] - c["cover_low"]) * h
+    cover = c["cover_low"] + (c["cover_high"] - c["cover_low"]) * h + 0.3 * (0.5 - bank)
     d = np.clip((n - cover) / (1 - cover), 0, 1)
-    d = d * _smooth(1.0, 0.8, h)                       # no hard ceiling
+    d = d * _smooth(1.0, 0.8, h) * (h <= 1.0)          # no hard ceiling
     d = d * (2.2 + (0.9 - 2.2) * h) + 1.2 * _smooth(0.12, 0.0, h)   # thicker lower down, a solid floor at the bottom
     return d
 
@@ -179,7 +185,8 @@ def march(vol, cam, dirs, limit, sun_dir, sun_col, amb_top, amb_bottom, time=0.0
         phase = 0.55 + 0.9 * np.maximum(cos, 0) ** 8
         amb = np.asarray(amb_bottom, np.float32)[None] * (1 - h[:, None]) + np.asarray(amb_top, np.float32)[None] * h[:, None]
         albedo = lo[None] * (1 - h[:, None]) + hi[None] * h[:, None]
-        light = albedo * (np.asarray(sun_col, np.float32)[None] * (tsun * phase)[:, None] + amb)
+        deep = 0.5 + 0.5 * _smooth(0.0, 0.85, h)          # less light gets down into the deep cloud
+        light = albedo * (np.asarray(sun_col, np.float32)[None] * (tsun * phase)[:, None] + amb) * deep[:, None]
         a = 1 - np.exp(-c["sigma"] * rho * dt)
         col[idx] += (T[idx] * a)[:, None] * light
         T[idx] *= 1 - a

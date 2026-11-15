@@ -381,7 +381,7 @@ fun GameScreen(
                 }
             }
             Sheet.RESEARCH -> ResearchSheet(session, onClose = { sheet = null })
-            Sheet.WORLDS -> WorldsSheet(session, onClose = { sheet = null })
+            Sheet.WORLDS -> SystemMapSheet(session, onClose = { sheet = null })
             null -> {}
         }
 

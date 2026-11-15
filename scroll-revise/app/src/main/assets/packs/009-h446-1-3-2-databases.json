@@ -21,6 +21,30 @@
     "It must have foreign keys"
    ],
    "answer": "Data is repeated (redundancy), which can cause inconsistencies",
+   "variants": [
+    {
+     "question": "Why does a flat file make updating a customer's phone number error-prone?",
+     "choices": [
+      "The number is stored in many records, so some copies may be missed",
+      "Flat files can't be edited once saved",
+      "Phone numbers can't be stored in a flat file",
+      "Flat files need a foreign key for every field"
+     ],
+     "answer": "The number is stored in many records, so some copies may be missed",
+     "explanation": "Repeated data (redundancy) must be changed everywhere, otherwise copies disagree."
+    },
+    {
+     "question": "Which is a disadvantage of keeping all of a school's data in a single flat file table?",
+     "choices": [
+      "The same teacher's details are repeated on many rows, wasting storage",
+      "It needs too many foreign keys",
+      "The rows can't be sorted",
+      "It can't be opened without SQL"
+     ],
+     "answer": "The same teacher's details are repeated on many rows, wasting storage",
+     "explanation": "A flat file repeats data (redundancy)."
+    }
+   ],
    "id": "9dcd2bacd7"
   },
   {
@@ -41,6 +65,30 @@
    ],
    "answer": "Data inconsistency caused by redundancy",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "What is the underlying cause of data inconsistency in a flat file database?",
+     "choices": [
+      "The same data is stored in many places and only some copies are updated",
+      "Too few records in the table",
+      "Fields are too long",
+      "A primary key is used"
+     ],
+     "answer": "The same data is stored in many places and only some copies are updated",
+     "explanation": "Redundant copies can disagree if not all are changed."
+    },
+    {
+     "question": "A flat file contains the entries \"Smith, 4 High St\" and \"Smith, 4 Hihg St\" for the same customer. What problem does this show?",
+     "choices": [
+      "Data inconsistency caused by redundancy",
+      "Referential integrity",
+      "Atomicity",
+      "Normalisation"
+     ],
+     "answer": "Data inconsistency caused by redundancy",
+     "explanation": "The same fact is stored several times and the copies differ."
+    }
+   ],
    "id": "79bf953ae7"
   },
   {
@@ -80,6 +128,82 @@
    "marks": 2,
    "model_answer": "Data is repeated across records, which wastes storage, and when something changes every copy must be updated or the data becomes inconsistent.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "State two disadvantages of a school keeping all its data in one flat file.",
+     "points": [
+      {
+       "text": "Data is repeated (redundancy), wasting storage",
+       "keywords": [
+        "redundan*",
+        "repeat*",
+        "duplicat*",
+        "wast*"
+       ]
+      },
+      {
+       "text": "Inconsistency: changing data in one place but not another",
+       "keywords": [
+        "inconsisten*",
+        "update*",
+        "different",
+        "mismatch*",
+        "out of date"
+       ]
+      },
+      {
+       "text": "Harder to maintain / search as the file grows",
+       "keywords": [
+        "hard*",
+        "difficult",
+        "slow*",
+        "maintain*",
+        "search*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Details such as a teacher's name are repeated on many rows, wasting storage, and if one copy is changed but the others are not, the data is inconsistent."
+    },
+    {
+     "question": "Explain two problems that arise when a shop stores customers and their orders together in one table.",
+     "points": [
+      {
+       "text": "Customer details are repeated on every order (redundancy), wasting storage",
+       "keywords": [
+        "redundan*",
+        "repeat*",
+        "duplicat*",
+        "wast*"
+       ]
+      },
+      {
+       "text": "A change must be made in every copy, so copies can become inconsistent",
+       "keywords": [
+        "inconsisten*",
+        "update*",
+        "different",
+        "mismatch*",
+        "out of date",
+        "every copy",
+        "each copy"
+       ]
+      },
+      {
+       "text": "The table gets harder to search and maintain as it grows",
+       "keywords": [
+        "hard*",
+        "difficult",
+        "slow*",
+        "maintain*",
+        "search*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each customer's details are repeated on every order, wasting storage, and changing them means updating every copy or the data becomes inconsistent."
+    }
+   ],
    "id": "582f833ccb"
   },
   {
@@ -103,6 +227,24 @@
     "field",
     "attribute"
    ],
+   "variants": [
+    {
+     "question": "In the table Student(StudentID, Name, Age), what term describes Age?",
+     "answer": [
+      "field",
+      "attribute"
+     ],
+     "explanation": "Each column is a field (attribute)."
+    },
+    {
+     "question": "What is the term for each column of a table, which holds one data item about every record?",
+     "answer": [
+      "field",
+      "attribute"
+     ],
+     "explanation": "A column is a field."
+    }
+   ],
    "id": "71d5b41828"
   },
   {
@@ -111,6 +253,24 @@
    "answer": [
     "record",
     "tuple"
+   ],
+   "variants": [
+    {
+     "question": "In the table Student(StudentID, Name, Age), what term describes all the data about one student?",
+     "answer": [
+      "record",
+      "tuple"
+     ],
+     "explanation": "Each row is a record."
+    },
+    {
+     "question": "What is the term for one row of a table, which holds one instance of an entity?",
+     "answer": [
+      "record",
+      "tuple"
+     ],
+     "explanation": "A row is a record."
+    }
    ],
    "id": "9ebb0504f3"
   },
@@ -125,6 +285,30 @@
    ],
    "answer": "30",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A table Book(ISBN, Title, Author, Price) has 200 rows. How many fields does it have?",
+     "choices": [
+      "4",
+      "200",
+      "204",
+      "800"
+     ],
+     "answer": "4",
+     "explanation": "Fields are the columns: ISBN, Title, Author, Price."
+    },
+    {
+     "question": "A table Car(Reg, Make, Colour, Year) has 50 rows. How many records does it have?",
+     "choices": [
+      "50",
+      "4",
+      "54",
+      "200"
+     ],
+     "answer": "50",
+     "explanation": "Each row is a record."
+    }
+   ],
    "id": "0d33fee67a"
   },
   {
@@ -152,6 +336,30 @@
    ],
    "answer": "StudentID, a unique number given to each student",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which field is the best primary key for a Book table?",
+     "choices": [
+      "ISBN, a unique number for each book",
+      "Title, which describes the book",
+      "Author, which names the writer",
+      "Price"
+     ],
+     "answer": "ISBN, a unique number for each book",
+     "explanation": "A primary key must be unique for every record; titles and authors can repeat."
+    },
+    {
+     "question": "Which field is the best primary key for a Customer table?",
+     "choices": [
+      "CustomerID, a unique number given to each customer",
+      "Postcode",
+      "Phone number, which may change",
+      "Town"
+     ],
+     "answer": "CustomerID, a unique number given to each customer",
+     "explanation": "It must be unique, never empty and should not change."
+    }
+   ],
    "id": "63d9fbd5df"
   },
   {
@@ -179,6 +387,56 @@
    "marks": 2,
    "model_answer": "Two people can have the same name, but a primary key must uniquely identify every record, so a unique ID number is used instead.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain why a date of birth is unsuitable as a primary key for a Student table.",
+     "points": [
+      {
+       "text": "Many students can share the same date of birth, so it is not unique",
+       "keywords": [
+        "not unique",
+        "same",
+        "duplicate*",
+        "share*",
+        "repeat*"
+       ]
+      },
+      {
+       "text": "A primary key must uniquely identify each record",
+       "keywords": [
+        "unique*",
+        "identif*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Many students can share a date of birth, but a primary key must uniquely identify every record, so a unique ID is used instead."
+    },
+    {
+     "question": "Explain why a car's colour is unsuitable as the primary key of a Car table.",
+     "points": [
+      {
+       "text": "Many cars have the same colour, so it is not unique",
+       "keywords": [
+        "not unique",
+        "same",
+        "duplicate*",
+        "share*",
+        "repeat*"
+       ]
+      },
+      {
+       "text": "A primary key must uniquely identify each record",
+       "keywords": [
+        "unique*",
+        "identif*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Many cars share the same colour, but a primary key must uniquely identify each record, so a unique field such as the registration is used."
+    }
+   ],
    "id": "7d93a725cc"
   },
   {
@@ -189,6 +447,24 @@
     "candidate"
    ],
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "A Student table has two fields that are unique and never empty: StudentID and ExamNumber. Either could be the primary key. What term describes each of them?",
+     "answer": [
+      "candidate key",
+      "candidate"
+     ],
+     "explanation": "Any field that could serve as the primary key is a candidate key."
+    },
+    {
+     "question": "What name is given to the one candidate key that is actually chosen to identify the records in a table?",
+     "answer": [
+      "primary key",
+      "the primary key"
+     ],
+     "explanation": "The primary key is the candidate key chosen to identify each record."
+    }
+   ],
    "id": "afdc392944"
   },
   {
@@ -209,6 +485,30 @@
    ],
    "answer": "StudentID and CourseID together",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A table Booking has rows (R1, Mon), (R1, Tue) and (R2, Mon) of (RoomID, Day). Which is the smallest set of fields forming the primary key?",
+     "choices": [
+      "RoomID and Day together",
+      "RoomID alone",
+      "Day alone",
+      "Neither, no key is possible"
+     ],
+     "answer": "RoomID and Day together",
+     "explanation": "RoomID repeats and Day repeats, but the pair is unique."
+    },
+    {
+     "question": "A table OrderLine has rows (1, P1), (1, P2) and (2, P1) of (OrderID, ProductID). Which is the smallest set of fields forming the primary key?",
+     "choices": [
+      "OrderID and ProductID together",
+      "OrderID alone",
+      "ProductID alone",
+      "Neither, no key is possible"
+     ],
+     "answer": "OrderID and ProductID together",
+     "explanation": "Each field repeats alone; the pair is unique, so it is a composite key."
+    }
+   ],
    "id": "8c9ebaa416"
   },
   {
@@ -228,6 +528,30 @@
     "Candidate key"
    ],
    "answer": "Foreign key",
+   "variants": [
+    {
+     "question": "In Employee(EmpID, Name, DeptID), DeptID is the primary key of the Department table. What type of key is DeptID in Employee?",
+     "choices": [
+      "Foreign key",
+      "Secondary key",
+      "Composite key",
+      "Candidate key"
+     ],
+     "answer": "Foreign key",
+     "explanation": "A foreign key is the primary key of another table, linking the two."
+    },
+    {
+     "question": "Which type of key is used to link one table to another?",
+     "choices": [
+      "Foreign key",
+      "Secondary key",
+      "Composite key",
+      "Candidate key"
+     ],
+     "answer": "Foreign key",
+     "explanation": "A foreign key links to another table's primary key."
+    }
+   ],
    "id": "d192864ff7"
   },
   {
@@ -240,6 +564,30 @@
     "Primary key"
    ],
    "answer": "Secondary key",
+   "variants": [
+    {
+     "question": "An index is created on Surname in a Student table to speed up searching. In this role Surname is a…",
+     "choices": [
+      "Secondary key",
+      "Foreign key",
+      "Composite key",
+      "Primary key"
+     ],
+     "answer": "Secondary key",
+     "explanation": "An indexed field that isn't the primary key is a secondary key."
+    },
+    {
+     "question": "Which type of key helps searches on a non-primary field such as Town?",
+     "choices": [
+      "Secondary key",
+      "Foreign key",
+      "Composite key",
+      "Primary key"
+     ],
+     "answer": "Secondary key",
+     "explanation": "A secondary key is an indexed field used for fast searching."
+    }
+   ],
    "id": "8eccab3401"
   },
   {
@@ -255,6 +603,22 @@
    "answer": [
     "CustomerID"
    ],
+   "variants": [
+    {
+     "question": "In Book(BookID, Title, AuthorID), where AuthorID is the primary key of the Author table, which field is the foreign key?",
+     "answer": [
+      "AuthorID"
+     ],
+     "explanation": "AuthorID is the primary key of another table."
+    },
+    {
+     "question": "In Employee(EmpID, Name, DeptID, Salary), where DeptID is the primary key of the Department table, which field is the foreign key?",
+     "answer": [
+      "DeptID"
+     ],
+     "explanation": "DeptID is the primary key of another table."
+    }
+   ],
    "id": "bd199ad915"
   },
   {
@@ -268,6 +632,30 @@
    ],
    "answer": "Order (the many side)",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A Teacher teaches many Students and each Student has one Teacher. In which table does the foreign key go?",
+     "choices": [
+      "Student (the many side)",
+      "Teacher (the one side)",
+      "Both tables",
+      "A third table is always needed"
+     ],
+     "answer": "Student (the many side)",
+     "explanation": "The foreign key goes on the many side."
+    },
+    {
+     "question": "An Author writes many Books and each Book has one Author. In which table does the foreign key go?",
+     "choices": [
+      "Book (the many side)",
+      "Author (the one side)",
+      "Both tables",
+      "A third table is always needed"
+     ],
+     "answer": "Book (the many side)",
+     "explanation": "The foreign key goes on the many side."
+    }
+   ],
    "id": "d5fd2451ae"
   },
   {
@@ -281,6 +669,30 @@
    ],
    "answer": "Yes, e.g. one customer with several orders",
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "Can the same CustomerID appear many times in the Order table, where it is a foreign key?",
+     "choices": [
+      "Yes, because one customer can place many orders",
+      "No, because it must be unique",
+      "No, because it must be empty",
+      "Only if it is also the primary key"
+     ],
+     "answer": "Yes, because one customer can place many orders",
+     "explanation": "A foreign key is on the many side, so values repeat."
+    },
+    {
+     "question": "Must every value of a foreign key in a table be unique?",
+     "choices": [
+      "No, many records can share the same value",
+      "Yes, because it is a key",
+      "Yes, because it is also the primary key",
+      "No, because foreign keys must be empty"
+     ],
+     "answer": "No, many records can share the same value",
+     "explanation": "Only a primary key must be unique."
+    }
+   ],
    "id": "e66ed8ca41"
   },
   {
@@ -307,6 +719,30 @@
     "many-to-one is not possible"
    ],
    "answer": "one-to-many",
+   "variants": [
+    {
+     "question": "A building has many rooms and each room is in one building. This relationship is…",
+     "choices": [
+      "one-to-many",
+      "one-to-one",
+      "many-to-many",
+      "many-to-one is not possible"
+     ],
+     "answer": "one-to-many",
+     "explanation": "One building links to many rooms."
+    },
+    {
+     "question": "Each employee has exactly one staff pass and each pass belongs to one employee. This relationship is…",
+     "choices": [
+      "one-to-one",
+      "one-to-many",
+      "many-to-many",
+      "many-to-one is not possible"
+     ],
+     "answer": "one-to-one",
+     "explanation": "Each record links to at most one on the other side."
+    }
+   ],
    "id": "3c8e202b75"
   },
   {
@@ -320,6 +756,30 @@
    ],
    "answer": "Person and passport (one valid passport each)",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which relationship is most likely to be one-to-one?",
+     "choices": [
+      "Car and its registration plate",
+      "Customer and orders",
+      "Student and subjects",
+      "Publisher and books"
+     ],
+     "answer": "Car and its registration plate",
+     "explanation": "Each car has one plate and each plate belongs to one car."
+    },
+    {
+     "question": "Which pair is most likely to be a one-to-many relationship?",
+     "choices": [
+      "Mother and her children",
+      "Person and their fingerprints record (one each)",
+      "Car and its registration plate",
+      "Student and student ID card"
+     ],
+     "answer": "Mother and her children",
+     "explanation": "One mother can have many children, but each child has one mother."
+    }
+   ],
    "id": "a2843f5b46"
   },
   {
@@ -330,6 +790,24 @@
     "many side"
    ],
    "explanation": "The crow's foot always marks the \"many\" end.",
+   "variants": [
+    {
+     "question": "An ER diagram shows a crow's foot next to Book and a single line at Author. Is Book on the one side or the many side?",
+     "answer": [
+      "many",
+      "many side"
+     ],
+     "explanation": "The crow's foot marks the \"many\" end."
+    },
+    {
+     "question": "An ER diagram shows a crow's foot next to Student and a single bar at Teacher. Is Teacher on the one side or the many side?",
+     "answer": [
+      "one",
+      "one side"
+     ],
+     "explanation": "The single bar marks the \"one\" end."
+    }
+   ],
    "id": "d69f04df54"
   },
   {
@@ -349,6 +827,30 @@
     "By merging both tables into one"
    ],
    "answer": "With a link table containing foreign keys to both tables",
+   "variants": [
+    {
+     "question": "Actors appear in many films and each film has many actors. How is this implemented in a relational database?",
+     "choices": [
+      "With a link table containing foreign keys to both tables",
+      "By storing a list of films in one field of the actor table",
+      "With a one-to-one relationship",
+      "By merging both tables into one"
+     ],
+     "answer": "With a link table containing foreign keys to both tables",
+     "explanation": "A many-to-many is resolved with a link table."
+    },
+    {
+     "question": "Customers buy many products and each product is bought by many customers. Which is the correct way to implement this?",
+     "choices": [
+      "A link table holding CustomerID and ProductID as foreign keys",
+      "A Products field in the Customer table holding several values",
+      "A foreign key only in the Product table",
+      "A single table with repeated rows for everything"
+     ],
+     "answer": "A link table holding CustomerID and ProductID as foreign keys",
+     "explanation": "A link table gives two one-to-many relationships."
+    }
+   ],
    "id": "260e8611a1"
   },
   {
@@ -365,6 +867,23 @@
     "2"
    ],
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Authors write many books and books have many authors. After resolving this with a link table, how many tables are needed altogether?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "Author, Book and the link table."
+    },
+    {
+     "question": "A many-to-many between Player and Team is resolved with a link table. What relationship is there from Player to the link table (one-to-many or many-to-many)?",
+     "answer": [
+      "one-to-many",
+      "one to many"
+     ],
+     "explanation": "Each player has many records in the link table, and each of those has one player."
+    }
+   ],
    "id": "54b0944993"
   },
   {
@@ -378,6 +897,30 @@
    ],
    "answer": "StudentID and CourseID together (composite)",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is a suitable primary key for the link table Casting between Actor and Film?",
+     "choices": [
+      "ActorID and FilmID together (composite)",
+      "ActorID only",
+      "FilmID only",
+      "Role name"
+     ],
+     "answer": "ActorID and FilmID together (composite)",
+     "explanation": "Each ID alone repeats; the pair is unique."
+    },
+    {
+     "question": "Which is a suitable primary key for the link table OrderLine between Order and Product?",
+     "choices": [
+      "OrderID and ProductID together (composite)",
+      "OrderID only",
+      "ProductID only",
+      "Quantity"
+     ],
+     "answer": "OrderID and ProductID together (composite)",
+     "explanation": "Each ID alone repeats; the pair is unique."
+    }
+   ],
    "id": "00d2c36ee1"
   },
   {
@@ -417,6 +960,80 @@
    "marks": 3,
    "model_answer": "Create a link table (e.g. Enrolment) containing StudentID and CourseID as foreign keys, usually forming a composite primary key, so that Student to Enrolment and Course to Enrolment are each one-to-many.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Describe how a many-to-many relationship between Actor and Film is implemented in a relational database.",
+     "points": [
+      {
+       "text": "Create a new link/junction table, e.g. Casting",
+       "keywords": [
+        "link table",
+        "junction",
+        "linking",
+        "new table",
+        "casting",
+        "intermediate"
+       ]
+      },
+      {
+       "text": "It holds foreign keys ActorID and FilmID",
+       "keywords": [
+        "foreign key*",
+        "actorid",
+        "filmid",
+        "both keys"
+       ]
+      },
+      {
+       "text": "Giving two one-to-many relationships (a composite primary key of both)",
+       "keywords": [
+        "one-to-many",
+        "one to many",
+        "composite",
+        "two relationship*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Create a link table (e.g. Casting) containing ActorID and FilmID as foreign keys, usually forming a composite primary key, so that Actor to Casting and Film to Casting are each one-to-many."
+    },
+    {
+     "question": "Describe how a many-to-many relationship between Customer and Product is implemented in a relational database.",
+     "points": [
+      {
+       "text": "Create a new link/junction table, e.g. OrderLine",
+       "keywords": [
+        "link table",
+        "junction",
+        "linking",
+        "new table",
+        "orderline",
+        "intermediate"
+       ]
+      },
+      {
+       "text": "It holds foreign keys CustomerID and ProductID",
+       "keywords": [
+        "foreign key*",
+        "customerid",
+        "productid",
+        "both keys"
+       ]
+      },
+      {
+       "text": "Giving two one-to-many relationships (a composite primary key of both)",
+       "keywords": [
+        "one-to-many",
+        "one to many",
+        "composite",
+        "two relationship*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Create a link table (e.g. OrderLine) containing CustomerID and ProductID as foreign keys, usually forming a composite primary key, so that Customer to link table and Product to link table are each one-to-many."
+    }
+   ],
    "id": "4843b87011"
   },
   {
@@ -437,6 +1054,30 @@
    ],
    "answer": "A rectangle",
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "In an ER diagram, what does a line between two entities show?",
+     "choices": [
+      "A relationship between them",
+      "That one entity is a field of the other",
+      "That the tables must be merged",
+      "The primary key"
+     ],
+     "answer": "A relationship between them",
+     "explanation": "Lines show relationships."
+    },
+    {
+     "question": "In an ER diagram, what does a crow's foot at the end of a line show?",
+     "choices": [
+      "The \"many\" end of the relationship",
+      "The \"one\" end of the relationship",
+      "A primary key",
+      "A one-to-one relationship"
+     ],
+     "answer": "The \"many\" end of the relationship",
+     "explanation": "The crow's foot marks \"many\"."
+    }
+   ],
    "id": "45c23480b3"
   },
   {
@@ -456,6 +1097,30 @@
     "Any form — this is allowed"
    ],
    "answer": "First normal form",
+   "variants": [
+    {
+     "question": "Which of these tables is NOT in first normal form?",
+     "choices": [
+      "Pupil(PupilID, Name, Clubs) where Clubs holds \"Chess, Drama\"",
+      "Pupil(PupilID, Name, Form) where each field holds one value",
+      "Book(ISBN, Title) where each field holds one value",
+      "Car(Reg, Make) where each field holds one value"
+     ],
+     "answer": "Pupil(PupilID, Name, Clubs) where Clubs holds \"Chess, Drama\"",
+     "explanation": "A field with several values breaks 1NF."
+    },
+    {
+     "question": "Which requirement is part of first normal form?",
+     "choices": [
+      "Every field holds a single (atomic) value",
+      "Every non-key field depends on the whole key",
+      "No non-key field depends on another non-key field",
+      "Every field is indexed"
+     ],
+     "answer": "Every field holds a single (atomic) value",
+     "explanation": "1NF needs atomic values, no repeating groups and a unique key."
+    }
+   ],
    "id": "9480505a23"
   },
   {
@@ -473,6 +1138,26 @@
     "first normal form",
     "1"
    ],
+   "variants": [
+    {
+     "question": "A table has a field Emails containing \"a@x.com; b@x.com\". Which normal form does this break (1NF, 2NF or 3NF)?",
+     "answer": [
+      "1NF",
+      "first normal form",
+      "1"
+     ],
+     "explanation": "A field holding several values breaks 1NF."
+    },
+    {
+     "question": "A table has a field Hobbies containing \"chess, tennis, golf\". Which normal form does this break (1NF, 2NF or 3NF)?",
+     "answer": [
+      "1NF",
+      "first normal form",
+      "1"
+     ],
+     "explanation": "A field holding several values breaks 1NF."
+    }
+   ],
    "id": "fae175fc5a"
   },
   {
@@ -486,6 +1171,30 @@
    ],
    "answer": "Store each phone number in its own record or field value",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which change puts a table with a multi-valued Hobbies field into 1NF?",
+     "choices": [
+      "Store each hobby in its own record",
+      "Delete the Hobbies field",
+      "Add a secondary key",
+      "Store the hobbies in a longer text field"
+     ],
+     "answer": "Store each hobby in its own record",
+     "explanation": "Every field must hold one value."
+    },
+    {
+     "question": "Student(ID, Name, Subject1, Subject2, Subject3) has repeating attributes. Which change puts it in 1NF?",
+     "choices": [
+      "Move the subjects into a separate table with one record per subject",
+      "Add a fourth subject field",
+      "Make Name the primary key",
+      "Index every field"
+     ],
+     "answer": "Move the subjects into a separate table with one record per subject",
+     "explanation": "Repeating groups are removed by giving each value its own record."
+    }
+   ],
    "id": "76993d2ba4"
   },
   {
@@ -505,6 +1214,30 @@
     "None"
    ],
    "answer": "2NF (partial dependency)",
+   "variants": [
+    {
+     "question": "A table has a composite key (OrderID, ProductID) and a field ProductPrice that depends only on ProductID. Which normal form does it break?",
+     "choices": [
+      "2NF (partial dependency)",
+      "1NF",
+      "3NF only",
+      "None"
+     ],
+     "answer": "2NF (partial dependency)",
+     "explanation": "A non-key field depends on only part of the key."
+    },
+    {
+     "question": "Which kind of dependency breaks second normal form?",
+     "choices": [
+      "A non-key field depending on only part of a composite key",
+      "A non-key field depending on another non-key field",
+      "A field holding several values",
+      "A key that is unique"
+     ],
+     "answer": "A non-key field depending on only part of a composite key",
+     "explanation": "That is a partial dependency."
+    }
+   ],
    "id": "a20508a33c"
   },
   {
@@ -525,6 +1258,30 @@
    ],
    "answer": "ProductName",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "In OrderLine(OrderID, ProductID, Description, Qty) with key (OrderID, ProductID), which field causes a partial dependency, given that Description depends only on ProductID?",
+     "choices": [
+      "Description",
+      "Qty",
+      "OrderID",
+      "ProductID"
+     ],
+     "answer": "Description",
+     "explanation": "Description depends on only part of the key."
+    },
+    {
+     "question": "In Enrolment(StudentID, CourseID, CourseTitle, Grade) with key (StudentID, CourseID), which field causes a partial dependency, given that CourseTitle depends only on CourseID?",
+     "choices": [
+      "CourseTitle",
+      "Grade",
+      "StudentID",
+      "CourseID"
+     ],
+     "answer": "CourseTitle",
+     "explanation": "CourseTitle depends on only part of the key."
+    }
+   ],
    "id": "6cf938f56f"
   },
   {
@@ -535,6 +1292,22 @@
    ],
    "explanation": "A partial dependency means depending on part of a composite key, so a single-field key can't have one: it is automatically 2NF.",
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "A table is in 1NF and has the composite primary key (A, B). Can it have a partial dependency (yes or no)?",
+     "answer": [
+      "yes"
+     ],
+     "explanation": "A field could depend on A alone or on B alone."
+    },
+    {
+     "question": "A table in 1NF has a primary key made of a single field, ID. Is it automatically in 2NF (yes or no)?",
+     "answer": [
+      "yes"
+     ],
+     "explanation": "Partial dependency needs a composite key, so a single-field key means 2NF."
+    }
+   ],
    "id": "7b44dd8a9b"
   },
   {
@@ -569,6 +1342,60 @@
     }
    ],
    "model_answer": "The table must already be in 2NF, and there must be no transitive dependencies: every non-key field depends only on the primary key and not on another non-key field.",
+   "variants": [
+    {
+     "question": "Describe what must be true of every non-key field in a table in third normal form.",
+     "points": [
+      {
+       "text": "The table is already in 2NF",
+       "keywords": [
+        "2nf",
+        "second normal"
+       ]
+      },
+      {
+       "text": "It depends only on the primary key, not on another non-key field (no transitive dependency)",
+       "keywords": [
+        "transitive",
+        "non-key",
+        "non key",
+        "only on the key",
+        "only on the primary key",
+        "nothing but the key",
+        "depend*"
+       ]
+      }
+     ],
+     "model_answer": "The table must already be in 2NF, and every non-key field must depend only on the primary key and not on another non-key field, so there are no transitive dependencies."
+    },
+    {
+     "question": "Explain what a transitive dependency is and why it must be removed for a table to be in 3NF.",
+     "points": [
+      {
+       "text": "A non-key field depends on another non-key field",
+       "keywords": [
+        "non-key",
+        "non key",
+        "another field",
+        "other field",
+        "transitive"
+       ]
+      },
+      {
+       "text": "Rather than directly on the primary key, so it must be moved to its own table",
+       "keywords": [
+        "primary key",
+        "directly",
+        "only on the key",
+        "own table",
+        "separate table",
+        "remov*"
+       ]
+      }
+     ],
+     "model_answer": "A transitive dependency is when a non-key field depends on another non-key field rather than directly on the primary key. It must be removed (by moving the fields to their own table) for the table to be in 3NF."
+    }
+   ],
    "id": "8a29a0121c"
   },
   {
@@ -589,6 +1416,30 @@
    ],
    "answer": "TutorName depends on TutorID, which is not the key",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "In Employee(EmpID, Name, DeptID, DeptName), which dependency breaks 3NF?",
+     "choices": [
+      "DeptName depends on DeptID, which is not the key",
+      "Name depends on EmpID",
+      "DeptID depends on EmpID",
+      "EmpID is unique"
+     ],
+     "answer": "DeptName depends on DeptID, which is not the key",
+     "explanation": "A non-key field depends on another non-key field: a transitive dependency."
+    },
+    {
+     "question": "In Book(BookID, Title, PublisherID, PublisherCity), which dependency breaks 3NF?",
+     "choices": [
+      "PublisherCity depends on PublisherID, which is not the key",
+      "Title depends on BookID",
+      "PublisherID depends on BookID",
+      "BookID is never empty"
+     ],
+     "answer": "PublisherCity depends on PublisherID, which is not the key",
+     "explanation": "A non-key field depends on another non-key field."
+    }
+   ],
    "id": "0fbb39e821"
   },
   {
@@ -623,6 +1474,70 @@
    "marks": 3,
    "model_answer": "1NF: remove repeating groups so every field is atomic. 2NF: remove partial dependencies on part of a composite key. 3NF: remove transitive dependencies of non-key fields on other non-key fields.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Describe the three stages of normalisation.",
+     "points": [
+      {
+       "text": "1NF: no repeating groups, every field atomic",
+       "keywords": [
+        "1nf",
+        "repeating",
+        "atomic",
+        "one value"
+       ]
+      },
+      {
+       "text": "2NF: no partial dependencies on part of a composite key",
+       "keywords": [
+        "2nf",
+        "partial"
+       ]
+      },
+      {
+       "text": "3NF: no transitive dependencies between non-key fields",
+       "keywords": [
+        "3nf",
+        "transitive",
+        "non-key"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "First normal form: no repeating groups and every field holds one value. Second normal form: no partial dependencies on part of a composite key. Third normal form: no transitive dependencies between non-key fields."
+    },
+    {
+     "question": "A designer normalises a table to 3NF. State what is removed at each of 1NF, 2NF and 3NF.",
+     "points": [
+      {
+       "text": "1NF: repeating groups / multi-valued fields are removed",
+       "keywords": [
+        "1nf",
+        "repeating",
+        "multi*",
+        "atomic"
+       ]
+      },
+      {
+       "text": "2NF: partial dependencies are removed",
+       "keywords": [
+        "2nf",
+        "partial"
+       ]
+      },
+      {
+       "text": "3NF: transitive dependencies are removed",
+       "keywords": [
+        "3nf",
+        "transitive",
+        "non-key"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "At 1NF repeating groups and multi-valued fields are removed; at 2NF partial dependencies on part of a composite key are removed; at 3NF transitive dependencies between non-key fields are removed."
+    }
+   ],
    "id": "e4dae7ebf8"
   },
   {
@@ -651,6 +1566,60 @@
    "marks": 2,
    "model_answer": "Redundancy is reduced, saving storage, and because each fact is stored once there are no inconsistencies and updates need to be made in one place only.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Give two advantages of using a normalised database rather than a flat file.",
+     "points": [
+      {
+       "text": "Reduces data redundancy / duplication",
+       "keywords": [
+        "redundan*",
+        "duplicat*",
+        "repeat*"
+       ]
+      },
+      {
+       "text": "Avoids inconsistency / easier to update in one place",
+       "keywords": [
+        "inconsisten*",
+        "update*",
+        "consisten*",
+        "integrity",
+        "accura*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "There is less repeated data, saving storage, and each fact is stored once, so updates are made in one place and the data stays consistent."
+    },
+    {
+     "question": "A developer splits one large table into several linked tables. State two benefits.",
+     "points": [
+      {
+       "text": "Less repeated (redundant) data so less storage is used",
+       "keywords": [
+        "redundan*",
+        "duplicat*",
+        "repeat*",
+        "storage"
+       ]
+      },
+      {
+       "text": "Each fact is stored once so there are no inconsistencies and updates are easier",
+       "keywords": [
+        "inconsisten*",
+        "update*",
+        "consisten*",
+        "integrity",
+        "accura*",
+        "once"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "There is less repeated data, saving storage, and each fact is stored once, so updates are easy and the data cannot become inconsistent."
+    }
+   ],
    "id": "0dc4808546"
   },
   {
@@ -670,6 +1639,30 @@
     "Records can no longer be sorted"
    ],
    "answer": "Inserting and updating records becomes slower and more storage is used",
+   "variants": [
+    {
+     "question": "Which is a benefit of creating an index on a field?",
+     "choices": [
+      "Searches on that field are faster",
+      "Inserting records becomes faster",
+      "Less storage is used",
+      "The field becomes the primary key"
+     ],
+     "answer": "Searches on that field are faster",
+     "explanation": "The index is sorted, so records are found without scanning the whole table."
+    },
+    {
+     "question": "Why might a designer avoid creating an index on every field of a table?",
+     "choices": [
+      "Each index uses storage and must be updated on every insert, update and delete",
+      "Indexes stop the table being searched",
+      "Indexes can only be created on primary keys",
+      "Indexes make records unsorted"
+     ],
+     "answer": "Each index uses storage and must be updated on every insert, update and delete",
+     "explanation": "Indexes speed searching but add storage and slow changes."
+    }
+   ],
    "id": "d54e14f752"
   },
   {
@@ -690,6 +1683,30 @@
    ],
    "answer": "Create an index on Surname",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A large table is often searched by Postcode. What should be done to speed this up?",
+     "choices": [
+      "Create an index on Postcode",
+      "Make Postcode the foreign key",
+      "Add more fields",
+      "Normalise to 1NF"
+     ],
+     "answer": "Create an index on Postcode",
+     "explanation": "An index lets the database find records without scanning the table."
+    },
+    {
+     "question": "Why is a search on an indexed field fast?",
+     "choices": [
+      "The index is sorted, so records can be found without scanning every record",
+      "The index holds a copy of the whole database",
+      "Indexed fields are stored in memory only",
+      "The index turns the search into a join"
+     ],
+     "answer": "The index is sorted, so records can be found without scanning every record",
+     "explanation": "The index is an ordered structure of key values with pointers to records."
+    }
+   ],
    "id": "888636ca2d"
   },
   {
@@ -703,6 +1720,30 @@
    ],
    "answer": "Inserting a record",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which operation would be slowed down by a table having many indexes?",
+     "choices": [
+      "Deleting a record",
+      "Searching by an indexed field",
+      "Reading one record by its primary key",
+      "Viewing the table structure"
+     ],
+     "answer": "Deleting a record",
+     "explanation": "Each index must be updated when records change."
+    },
+    {
+     "question": "Which is made slower by adding indexes to a table?",
+     "choices": [
+      "Updating the value of an indexed field",
+      "Searching on an indexed field",
+      "Sorting by an indexed field",
+      "Finding a record by its key"
+     ],
+     "answer": "Updating the value of an indexed field",
+     "explanation": "Indexes must be maintained on changes."
+    }
+   ],
    "id": "2c4bcb1937"
   },
   {
@@ -739,6 +1780,73 @@
    "marks": 2,
    "model_answer": "Every index uses extra storage and has to be updated whenever records are added, changed or deleted, slowing those operations, with little benefit if the field is rarely searched.",
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "Explain why a school database should not index a rarely searched field such as MiddleName.",
+     "points": [
+      {
+       "text": "An index uses extra storage",
+       "keywords": [
+        "storage",
+        "space",
+        "memory"
+       ]
+      },
+      {
+       "text": "It must be updated on every insert/update/delete, slowing them down",
+       "keywords": [
+        "slow*",
+        "update*",
+        "maintain*",
+        "overhead"
+       ]
+      },
+      {
+       "text": "And gives no benefit if rarely searched",
+       "keywords": [
+        "benefit",
+        "no use",
+        "not used",
+        "rarely"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The index would use extra storage and have to be updated whenever records change, slowing those operations, with almost no benefit since the field is rarely searched."
+    },
+    {
+     "question": "Explain why indexing every field of a table that is updated hundreds of times a minute is a poor idea.",
+     "points": [
+      {
+       "text": "Every index must be updated on each insert/update/delete",
+       "keywords": [
+        "update*",
+        "maintain*",
+        "each",
+        "every"
+       ]
+      },
+      {
+       "text": "This slows the changes down",
+       "keywords": [
+        "slow*",
+        "overhead",
+        "delay*"
+       ]
+      },
+      {
+       "text": "And uses extra storage for each index",
+       "keywords": [
+        "storage",
+        "space",
+        "memory"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each index must be updated on every insert, update and delete, which slows the frequent changes down, and each index also uses extra storage."
+    }
+   ],
    "id": "2e040f6784"
   },
   {
@@ -758,6 +1866,30 @@
     "EDI"
    ],
    "answer": "OMR",
+   "variants": [
+    {
+     "question": "A scanner reads a printed page and converts it into editable text. Which technology does this?",
+     "choices": [
+      "OCR",
+      "OMR",
+      "RFID",
+      "EDI"
+     ],
+     "answer": "OCR",
+     "explanation": "OCR reads printed text; OMR reads marks."
+    },
+    {
+     "question": "A supermarket till reads the stripes on a product to identify it. Which data capture method is this?",
+     "choices": [
+      "Barcode scanning",
+      "OMR",
+      "OCR",
+      "EDI"
+     ],
+     "answer": "Barcode scanning",
+     "explanation": "Barcodes identify products when scanned."
+    }
+   ],
    "id": "15e76bfff6"
   },
   {
@@ -777,6 +1909,30 @@
     "Database memory storage"
    ],
    "answer": "Database management system",
+   "variants": [
+    {
+     "question": "Which of these does a DBMS do?",
+     "choices": [
+      "Controls access to the data and keeps backups",
+      "Compresses every record",
+      "Draws the ER diagram",
+      "Converts the tables into CSV"
+     ],
+     "answer": "Controls access to the data and keeps backups",
+     "explanation": "A DBMS stores, secures, backs up and controls access to a database."
+    },
+    {
+     "question": "In the term DBMS, what does the S stand for?",
+     "choices": [
+      "System",
+      "Storage",
+      "Server",
+      "Software"
+     ],
+     "answer": "System",
+     "explanation": "Database management system."
+    }
+   ],
    "id": "ea44691114"
   },
   {
@@ -787,6 +1943,23 @@
     "database management system"
    ],
    "tier": "exam",
+   "variants": [
+    {
+     "question": "What is the abbreviation for the software that stores, secures and backs up a database and controls who can access it?",
+     "answer": [
+      "DBMS",
+      "database management system"
+     ],
+     "explanation": "A DBMS manages the database."
+    },
+    {
+     "question": "What do the letters DBMS stand for?",
+     "answer": [
+      "database management system"
+     ],
+     "explanation": "Database management system."
+    }
+   ],
    "id": "1421999dfc"
   },
   {
@@ -806,6 +1979,30 @@
     "EDI"
    ],
    "answer": "CSV",
+   "variants": [
+    {
+     "question": "Which format exchanges data using opening and closing tags that describe each item?",
+     "choices": [
+      "XML",
+      "CSV",
+      "JSON",
+      "EDI"
+     ],
+     "answer": "XML",
+     "explanation": "XML wraps data in descriptive tags."
+    },
+    {
+     "question": "Which format exchanges data as \"key\": value pairs inside braces?",
+     "choices": [
+      "JSON",
+      "CSV",
+      "XML",
+      "EDI"
+     ],
+     "answer": "JSON",
+     "explanation": "JSON uses key: value pairs in braces."
+    }
+   ],
    "id": "c9fee99513"
   },
   {
@@ -821,6 +2018,22 @@
    "answer": [
     "4"
    ],
+   "variants": [
+    {
+     "question": "How many fields does the CSV record 3,Sam,17 contain?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "Fields are separated by commas: 3,Sam,17."
+    },
+    {
+     "question": "How many fields does the CSV record 101,Beth,17,12A,Maths contain?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "Five values separated by commas."
+    }
+   ],
    "id": "479128107b"
   },
   {
@@ -834,6 +2047,30 @@
    ],
    "answer": "It has no built-in way to show nested or hierarchical data",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Why is CSV unsuitable for data where each student has several addresses of their own?",
+     "choices": [
+      "It is flat, with no built-in way to show nested data",
+      "It can only be read by one program",
+      "It is a binary format",
+      "It can't hold text"
+     ],
+     "answer": "It is flat, with no built-in way to show nested data",
+     "explanation": "CSV has no structure for nested or hierarchical data."
+    },
+    {
+     "question": "Which is an advantage of CSV over XML?",
+     "choices": [
+      "It is simple and the files are smaller",
+      "It can show nested data",
+      "It names every item with tags",
+      "It has data types built in"
+     ],
+     "answer": "It is simple and the files are smaller",
+     "explanation": "CSV is plain, compact text."
+    }
+   ],
    "id": "7288d9fa83"
   },
   {
@@ -853,6 +2090,30 @@
     "A record"
    ],
    "answer": "A key, whose value is 16",
+   "variants": [
+    {
+     "question": "In {\"city\": \"Leeds\", \"pop\": 800000}, what is \"city\"?",
+     "choices": [
+      "A key, whose value is \"Leeds\"",
+      "A value, whose key is \"Leeds\"",
+      "A tag",
+      "A record"
+     ],
+     "answer": "A key, whose value is \"Leeds\"",
+     "explanation": "The text before the colon is the key."
+    },
+    {
+     "question": "In {\"colour\": \"red\"}, what is \"red\"?",
+     "choices": [
+      "A value, whose key is \"colour\"",
+      "A key, whose value is \"colour\"",
+      "A tag",
+      "An array"
+     ],
+     "answer": "A value, whose key is \"colour\"",
+     "explanation": "The part after the colon is the value."
+    }
+   ],
    "id": "e8efd0ecb0"
   },
   {
@@ -862,6 +2123,22 @@
     "12B"
    ],
    "tier": "exam",
+   "variants": [
+    {
+     "question": "In the JSON {\"name\":\"Beth\",\"age\":17,\"town\":\"Hull\"}, what is the value of town?",
+     "answer": [
+      "Hull"
+     ],
+     "explanation": "The value after \"town\": is Hull."
+    },
+    {
+     "question": "In the JSON {\"id\":7,\"item\":\"pen\",\"qty\":30}, what is the value of qty?",
+     "answer": [
+      "30"
+     ],
+     "explanation": "The value after \"qty\": is 30."
+    }
+   ],
    "id": "7d928b12a3"
   },
   {
@@ -882,6 +2159,30 @@
    ],
    "answer": "More verbose, so larger files for the same data",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Why is an XML file usually larger than a CSV file holding the same data?",
+     "choices": [
+      "Every item is wrapped in opening and closing tags",
+      "XML stores data in binary",
+      "XML can't be nested",
+      "XML has no field names"
+     ],
+     "answer": "Every item is wrapped in opening and closing tags",
+     "explanation": "Tags add extra characters, making it more verbose."
+    },
+    {
+     "question": "Which is an advantage of XML over CSV?",
+     "choices": [
+      "It can show nested data and describes each item with tags",
+      "The files are always smaller",
+      "It needs no tags",
+      "It has no structure"
+     ],
+     "answer": "It can show nested data and describes each item with tags",
+     "explanation": "XML is self-describing and can be nested."
+    }
+   ],
    "id": "5f478a5ba1"
   },
   {
@@ -919,6 +2220,69 @@
    "marks": 2,
    "model_answer": "XML marks up each data item with named tags and can be nested, so it handles hierarchical data, while CSV is flat rows of comma separated values with no tags, but is smaller and simpler.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "State two ways XML differs from CSV when used to send data between systems.",
+     "points": [
+      {
+       "text": "XML labels each item with tags, CSV has no field names",
+       "keywords": [
+        "tag*",
+        "self-describ*",
+        "label*",
+        "name*"
+       ]
+      },
+      {
+       "text": "XML can show nested/hierarchical data, CSV is flat",
+       "keywords": [
+        "nest*",
+        "hierarch*",
+        "flat",
+        "tree"
+       ]
+      },
+      {
+       "text": "CSV is smaller and simpler",
+       "keywords": [
+        "smaller",
+        "simpler",
+        "compact",
+        "verbose"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "XML marks up each item with tags and can show nested data, whereas CSV is flat rows of values with no tags, but CSV is smaller and simpler."
+    },
+    {
+     "question": "A company must send its staff, each with several phone numbers, to another system. Explain why XML suits this better than CSV.",
+     "points": [
+      {
+       "text": "XML can nest data, so several numbers sit inside each person",
+       "keywords": [
+        "nest*",
+        "hierarch*",
+        "inside",
+        "within",
+        "tree"
+       ]
+      },
+      {
+       "text": "Tags describe each item, so the receiver can tell what each value is",
+       "keywords": [
+        "tag*",
+        "self-describ*",
+        "label*",
+        "name*",
+        "describe*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "XML can nest data, so several phone numbers can sit inside each staff member, and its tags describe what each value is, whereas CSV is flat."
+    }
+   ],
    "id": "cc4ebe6dc9"
   },
   {
@@ -934,6 +2298,23 @@
    "answer": [
     "electronic data interchange"
    ],
+   "variants": [
+    {
+     "question": "Which term describes organisations exchanging standard-format business documents, such as orders and invoices, directly between their computer systems?",
+     "answer": [
+      "EDI",
+      "electronic data interchange"
+     ],
+     "explanation": "EDI is electronic data interchange."
+    },
+    {
+     "question": "What is the full name of the abbreviation EDI?",
+     "answer": [
+      "electronic data interchange"
+     ],
+     "explanation": "Electronic data interchange."
+    }
+   ],
    "id": "31adc1ee1d"
   },
   {
@@ -947,6 +2328,30 @@
    ],
    "answer": "EDI",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A hospital's computer sends standard-format purchase orders directly to a drug supplier's computer, with no one re-typing them. This is…",
+     "choices": [
+      "EDI",
+      "OCR",
+      "OMR",
+      "A proxy"
+     ],
+     "answer": "EDI",
+     "explanation": "Direct computer-to-computer exchange in a standard format is EDI."
+    },
+    {
+     "question": "Which is an example of EDI?",
+     "choices": [
+      "A car maker's system sending invoices straight to a supplier's system in an agreed format",
+      "A customer emailing a PDF order to a shop",
+      "A worker typing orders into a supplier's website",
+      "A scanner reading a barcode"
+     ],
+     "answer": "A car maker's system sending invoices straight to a supplier's system in an agreed format",
+     "explanation": "EDI passes standard documents between organisations' systems with no re-keying."
+    }
+   ],
    "id": "6f5a76bd2b"
   },
   {
@@ -978,6 +2383,68 @@
    "marks": 2,
    "model_answer": "Documents pass directly between computers with no re-keying, so there are fewer errors, and orders are processed faster and more cheaply.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "State two advantages of a car manufacturer ordering parts by EDI rather than on paper.",
+     "points": [
+      {
+       "text": "No manual re-entry, so fewer errors",
+       "keywords": [
+        "error*",
+        "re-key*",
+        "rekey*",
+        "manual",
+        "human"
+       ]
+      },
+      {
+       "text": "Faster / cheaper processing of orders",
+       "keywords": [
+        "fast*",
+        "quick*",
+        "cheap*",
+        "cost*",
+        "time",
+        "automatic"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Orders pass between computers with no re-keying, so there are fewer errors, and they are processed faster and more cheaply."
+    },
+    {
+     "question": "Explain two reasons companies exchange invoices using EDI.",
+     "points": [
+      {
+       "text": "Data goes directly between systems, so no re-typing and fewer mistakes",
+       "keywords": [
+        "error*",
+        "mistake*",
+        "re-key*",
+        "rekey*",
+        "manual",
+        "human",
+        "re-typ*",
+        "retyp*"
+       ]
+      },
+      {
+       "text": "It is quicker and saves money",
+       "keywords": [
+        "fast*",
+        "quick*",
+        "cheap*",
+        "cost*",
+        "time",
+        "save*",
+        "automatic"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Invoices pass directly between computer systems with no re-typing, so there are fewer mistakes, and the process is quicker and cheaper."
+    }
+   ],
    "id": "72e991aeb8"
   },
   {
@@ -1001,6 +2468,22 @@
     "3"
    ],
    "explanation": "Beth (17), Sam (17) and Sara (18).",
+   "variants": [
+    {
+     "question": "Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). How many records does SELECT * FROM Student WHERE Age < 18 return?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "Ali (16), Beth (17), Sam (17) and Jo (16)."
+    },
+    {
+     "question": "Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). How many records does SELECT * FROM Student WHERE Form = '12B' return?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "Beth and Jo."
+    }
+   ],
    "id": "bb71a85244"
   },
   {
@@ -1014,6 +2497,30 @@
    ],
    "answer": "Sam",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). What does SELECT Name FROM Student WHERE Age = 16 AND Form = '12B' return?",
+     "choices": [
+      "Jo",
+      "Ali and Jo",
+      "Beth",
+      "Ali"
+     ],
+     "answer": "Jo",
+     "explanation": "Only Jo is both 16 and in 12B."
+    },
+    {
+     "question": "Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). What does SELECT Name FROM Student WHERE Age >= 17 AND Form = '13A' return?",
+     "choices": [
+      "Sara",
+      "Beth and Sara",
+      "Sam and Sara",
+      "Beth, Sam and Sara"
+     ],
+     "answer": "Sara",
+     "explanation": "Only Sara is in 13A."
+    }
+   ],
    "id": "5a3ba5c186"
   },
   {
@@ -1024,6 +2531,22 @@
    ],
    "tier": "exam",
    "explanation": "12A gives Ali and Sam; Age 18 gives Sara. 3 records.",
+   "variants": [
+    {
+     "question": "Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). How many records does SELECT Name FROM Student WHERE Form = '12A' OR Form = '12B' return?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "12A gives Ali and Sam; 12B gives Beth and Jo."
+    },
+    {
+     "question": "Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). How many records does SELECT Name FROM Student WHERE Name = 'Jo' OR Age = 16 return?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "Jo is also 16, so the records are Ali and Jo."
+    }
+   ],
    "id": "222680dbf2"
   },
   {
@@ -1046,6 +2569,30 @@
    "answer": "Ali, Sam, Jo",
    "tier": "stretch",
    "explanation": "AND binds first: (Form = '12B' AND Age = 16) is only Jo. OR with Form = '12A' adds Ali and Sam.",
+   "variants": [
+    {
+     "question": "Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). WHERE Form = '12B' OR Form = '12A' AND Age = 17 returns which names? (AND is evaluated before OR.)",
+     "choices": [
+      "Beth, Sam, Jo",
+      "Sam only",
+      "Beth, Jo",
+      "Ali, Beth, Sam, Jo"
+     ],
+     "answer": "Beth, Sam, Jo",
+     "explanation": "AND first: (Form = '12A' AND Age = 17) is only Sam. OR with Form = '12B' adds Beth and Jo."
+    },
+    {
+     "question": "Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). WHERE Age = 18 OR Age = 16 AND Form = '12B' returns which names? (AND is evaluated before OR.)",
+     "choices": [
+      "Sara, Jo",
+      "Sara, Ali, Jo",
+      "Jo only",
+      "Sara only"
+     ],
+     "answer": "Sara, Jo",
+     "explanation": "AND first: (Age = 16 AND Form = '12B') is only Jo. OR with Age = 18 adds Sara."
+    }
+   ],
    "id": "d2e8e1991e"
   },
   {
@@ -1067,6 +2614,30 @@
    "answer": "Sara, Beth, Sam, Ali, Jo",
    "tier": "exam",
    "explanation": "Age 18 first, then 17 (Beth before Sam alphabetically), then 16 (Ali before Jo).",
+   "variants": [
+    {
+     "question": "Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). SELECT Name FROM Student ORDER BY Age, Name DESC returns, in order:",
+     "choices": [
+      "Jo, Ali, Sam, Beth, Sara",
+      "Ali, Jo, Beth, Sam, Sara",
+      "Sara, Beth, Sam, Ali, Jo",
+      "Jo, Ali, Beth, Sam, Sara"
+     ],
+     "answer": "Jo, Ali, Sam, Beth, Sara",
+     "explanation": "Age ascending: 16 first (Name descending: Jo, Ali), then 17 (Sam, Beth), then 18 (Sara)."
+    },
+    {
+     "question": "Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). SELECT Name FROM Student ORDER BY Form, Name returns, in order:",
+     "choices": [
+      "Ali, Sam, Beth, Jo, Sara",
+      "Ali, Beth, Jo, Sam, Sara",
+      "Sara, Jo, Beth, Sam, Ali",
+      "Ali, Sam, Jo, Beth, Sara"
+     ],
+     "answer": "Ali, Sam, Beth, Jo, Sara",
+     "explanation": "Form 12A (Ali, Sam), then 12B (Beth, Jo), then 13A (Sara)."
+    }
+   ],
    "id": "86941d2961"
   },
   {
@@ -1075,6 +2646,24 @@
    "answer": [
     "DESC",
     "descending"
+   ],
+   "variants": [
+    {
+     "question": "Which keyword sorts results from lowest to highest (the default)?",
+     "answer": [
+      "ASC",
+      "ascending"
+     ],
+     "explanation": "ASC is ascending."
+    },
+    {
+     "question": "Which SQL clause is used to sort the results of a query?",
+     "answer": [
+      "ORDER BY",
+      "order by"
+     ],
+     "explanation": "ORDER BY sorts results."
+    }
    ],
    "id": "3fb93628dd"
   },
@@ -1095,6 +2684,30 @@
     "WHERE Name LIKE 'Sa'"
    ],
    "answer": "WHERE Name LIKE 'Sa%'",
+   "variants": [
+    {
+     "question": "Which condition finds every name ending with \"son\"?",
+     "choices": [
+      "WHERE Name LIKE '%son'",
+      "WHERE Name LIKE 'son%'",
+      "WHERE Name = '%son'",
+      "WHERE Name LIKE 'son'"
+     ],
+     "answer": "WHERE Name LIKE '%son'",
+     "explanation": "% before 'son' matches any characters before it."
+    },
+    {
+     "question": "Which condition finds every name containing \"an\"?",
+     "choices": [
+      "WHERE Name LIKE '%an%'",
+      "WHERE Name LIKE 'an%'",
+      "WHERE Name = '%an%'",
+      "WHERE Name LIKE 'an'"
+     ],
+     "answer": "WHERE Name LIKE '%an%'",
+     "explanation": "% on both sides matches any text either side."
+    }
+   ],
    "id": "419819b6fe"
   },
   {
@@ -1114,6 +2727,30 @@
     "Ali and Beth"
    ],
    "answer": "Sam and Sara",
+   "variants": [
+    {
+     "question": "Student names: Ali, Beth, Sam, Sara, Jo. Which names does WHERE Name LIKE '%a' return?",
+     "choices": [
+      "Sara only",
+      "Sam and Sara",
+      "Ali only",
+      "Beth only"
+     ],
+     "answer": "Sara only",
+     "explanation": "Only Sara ends with a."
+    },
+    {
+     "question": "Student names: Tom, Tim, Tara, Ben, Tess. Which names does WHERE Name LIKE 'T_m' return?",
+     "choices": [
+      "Tom and Tim",
+      "Tom, Tim, Tara and Tess",
+      "Tom only",
+      "Tara and Tess"
+     ],
+     "answer": "Tom and Tim",
+     "explanation": "_ matches exactly one character: T, any letter, m."
+    }
+   ],
    "id": "cf3cab3cac"
   },
   {
@@ -1124,6 +2761,22 @@
    ],
    "tier": "exam",
    "explanation": "Sam and Sara contain an a. Tom, Beth and Jo don't.",
+   "variants": [
+    {
+     "question": "Student names: Ann, Dan, Jan, Ben, Tom. How many names match LIKE '%n%'?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "Ann, Dan, Jan and Ben contain an n. Tom doesn't."
+    },
+    {
+     "question": "Student names: Mia, Max, Mo, Zara, Tom. How many names match LIKE '%a%'?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "Mia, Max and Zara contain an a. Mo and Tom don't."
+    }
+   ],
    "id": "b50d84b41a"
   },
   {
@@ -1137,6 +2790,30 @@
    ],
    "answer": "LIKE 'S_m'",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which pattern matches Pam but not Pat?",
+     "choices": [
+      "LIKE 'P_m'",
+      "LIKE 'P%'",
+      "LIKE 'Pa%'",
+      "LIKE '%a%'"
+     ],
+     "answer": "LIKE 'P_m'",
+     "explanation": "P, any one character, m matches Pam only."
+    },
+    {
+     "question": "Which pattern matches Cat but not Coat?",
+     "choices": [
+      "LIKE 'C_t'",
+      "LIKE 'C%t'",
+      "LIKE 'C__t'",
+      "LIKE 'C%'"
+     ],
+     "answer": "LIKE 'C_t'",
+     "explanation": "_ matches exactly one character, so C_t matches Cat but not Coat."
+    }
+   ],
    "id": "3e18e10dc6"
   },
   {
@@ -1165,6 +2842,61 @@
    "marks": 2,
    "model_answer": "= only matches values that are exactly equal, whereas LIKE matches a pattern using wildcards such as % for any characters, so it can find partial matches.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "WHERE Surname = 'Pat%' returns nothing, but WHERE Surname LIKE 'Pat%' finds records. Explain why.",
+     "points": [
+      {
+       "text": "= looks for exactly that value, so % is just a character",
+       "keywords": [
+        "exact*",
+        "equal",
+        "literal",
+        "whole"
+       ]
+      },
+      {
+       "text": "LIKE treats % as a wildcard, matching any characters",
+       "keywords": [
+        "wildcard*",
+        "pattern*",
+        "any characters",
+        "partial",
+        "%"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "= looks for the exact value, so it treats % as an ordinary character and finds nothing, whereas LIKE treats % as a wildcard that matches any characters, so it finds surnames starting with Pat."
+    },
+    {
+     "question": "Explain when you would use LIKE instead of = in a WHERE clause.",
+     "points": [
+      {
+       "text": "When only part of the value is known / a partial match is needed",
+       "keywords": [
+        "part*",
+        "partial",
+        "pattern*",
+        "begins",
+        "starts",
+        "contains"
+       ]
+      },
+      {
+       "text": "LIKE uses wildcards such as % or _ to match any characters",
+       "keywords": [
+        "wildcard*",
+        "%",
+        "_",
+        "any character*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Use LIKE when only part of a value is known, such as the first letters, since it matches a pattern using wildcards such as % for any characters."
+    }
+   ],
    "id": "f524400d8d"
   },
   {
@@ -1186,6 +2918,30 @@
    "answer": "2",
    "tier": "exam",
    "explanation": "Ali and Sam are in C1 (Room 5). Beth is in Room 7.",
+   "variants": [
+    {
+     "question": "Student: (Ali C1), (Beth C2), (Sam C1). Class: (C1 Room 5), (C2 Room 7). How many rows does SELECT Name, Room FROM Student JOIN Class ON Student.ClassID = Class.ClassID WHERE Room = 7 return?",
+     "choices": [
+      "1",
+      "2",
+      "3",
+      "6"
+     ],
+     "answer": "1",
+     "explanation": "Only Beth is in C2 (Room 7)."
+    },
+    {
+     "question": "Student: (Ali C1), (Beth C2), (Sam C1). Class: (C1 Room 5), (C2 Room 7). How many rows does SELECT Name, Room FROM Student JOIN Class ON Student.ClassID = Class.ClassID return?",
+     "choices": [
+      "3",
+      "1",
+      "2",
+      "6"
+     ],
+     "answer": "3",
+     "explanation": "Each student matches one class: Ali 5, Beth 7, Sam 5."
+    }
+   ],
    "id": "d139cad748"
   },
   {
@@ -1196,6 +2952,22 @@
    ],
    "tier": "stretch",
    "explanation": "Student.ClassID is the foreign key that refers to the primary key in Class.",
+   "variants": [
+    {
+     "question": "In the JOIN condition Order.CustID = Customer.CustID, Customer has CustID as its primary key. Which table holds the foreign key? Answer: Order or Customer.",
+     "answer": [
+      "Order"
+     ],
+     "explanation": "Order.CustID refers to the primary key in Customer."
+    },
+    {
+     "question": "In the JOIN condition Class.TeacherID = Teacher.TeacherID, Teacher has TeacherID as its primary key. Which table holds the foreign key? Answer: Class or Teacher.",
+     "answer": [
+      "Class"
+     ],
+     "explanation": "Class.TeacherID refers to the primary key in Teacher."
+    }
+   ],
    "id": "5a6ceed62a"
   },
   {
@@ -1216,6 +2988,30 @@
    ],
    "answer": "Ali and Sam",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Student: (Ali C1), (Beth C2), (Sam C1). Class: (C1 Room 5), (C2 Room 7). What does SELECT Name FROM Student WHERE ClassID IN (SELECT ClassID FROM Class WHERE Room = 7) return?",
+     "choices": [
+      "Beth",
+      "Ali and Sam",
+      "C2",
+      "Ali, Beth and Sam"
+     ],
+     "answer": "Beth",
+     "explanation": "The inner query gives C2; only Beth is in C2."
+    },
+    {
+     "question": "Student: (Ali C1), (Beth C2), (Sam C1). Class: (C1 Room 5), (C2 Room 7). What does SELECT Room FROM Class WHERE ClassID IN (SELECT ClassID FROM Student WHERE Name = 'Ali') return?",
+     "choices": [
+      "5",
+      "7",
+      "C1",
+      "Ali"
+     ],
+     "answer": "5",
+     "explanation": "The inner query gives C1; the Room for C1 is 5."
+    }
+   ],
    "id": "de4a2a549f"
   },
   {
@@ -1226,6 +3022,24 @@
     "the inner one"
    ],
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "In a nested SELECT, which query's result is passed to the other as a condition: inner or outer?",
+     "answer": [
+      "inner",
+      "the inner one"
+     ],
+     "explanation": "The inner query runs first and its result is used by the outer query."
+    },
+    {
+     "question": "In a nested SELECT, which query is run last: inner or outer?",
+     "answer": [
+      "outer",
+      "the outer one"
+     ],
+     "explanation": "The outer query uses the inner query's result, so it runs last."
+    }
+   ],
    "id": "32f1a7c764"
   },
   {
@@ -1245,6 +3059,30 @@
     "SELECT *"
    ],
    "answer": "DROP TABLE",
+   "variants": [
+    {
+     "question": "Which SQL statement removes records from a table but leaves the empty table?",
+     "choices": [
+      "DELETE FROM",
+      "DROP TABLE",
+      "REMOVE TABLE",
+      "SELECT *"
+     ],
+     "answer": "DELETE FROM",
+     "explanation": "DELETE FROM removes records; DROP TABLE removes the table."
+    },
+    {
+     "question": "Which SQL statement adds a new record to a table?",
+     "choices": [
+      "INSERT INTO",
+      "ADD RECORD",
+      "UPDATE",
+      "CREATE ROW"
+     ],
+     "answer": "INSERT INTO",
+     "explanation": "INSERT INTO adds a record."
+    }
+   ],
    "id": "9b24540e9a"
   },
   {
@@ -1252,6 +3090,22 @@
    "question": "Complete the SQL to add a record: ____ INTO Student (ID, Name) VALUES (7, 'Ali')",
    "answer": [
     "INSERT"
+   ],
+   "variants": [
+    {
+     "question": "Complete the SQL to remove records: ____ FROM Student WHERE ID = 7",
+     "answer": [
+      "DELETE"
+     ],
+     "explanation": "DELETE FROM removes records."
+    },
+    {
+     "question": "Complete the SQL to remove a whole table: ____ TABLE Student",
+     "answer": [
+      "DROP"
+     ],
+     "explanation": "DROP TABLE removes the table."
+    }
    ],
    "id": "4c91964aab"
   },
@@ -1265,6 +3119,30 @@
     "Removes only the first unpaid order"
    ],
    "answer": "Removes every record in Orders where Paid is No",
+   "variants": [
+    {
+     "question": "What does DELETE FROM Student WHERE Form = '12B' do?",
+     "choices": [
+      "Removes every record in Student where Form is 12B",
+      "Removes the Form field from Student",
+      "Deletes the whole Student table",
+      "Removes only the first 12B student"
+     ],
+     "answer": "Removes every record in Student where Form is 12B",
+     "explanation": "DELETE FROM with WHERE removes the matching records only."
+    },
+    {
+     "question": "What does DROP TABLE Orders do?",
+     "choices": [
+      "Removes the Orders table, including its structure and data",
+      "Removes the records but leaves the empty table",
+      "Removes only the unpaid orders",
+      "Removes the first record"
+     ],
+     "answer": "Removes the Orders table, including its structure and data",
+     "explanation": "DROP TABLE removes the table itself."
+    }
+   ],
    "id": "641316355d"
   },
   {
@@ -1285,6 +3163,30 @@
    ],
    "answer": "Every record's Age becomes 17",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "What happens if UPDATE Product SET Price = 0 is run with no WHERE clause?",
+     "choices": [
+      "Every record's Price becomes 0",
+      "Nothing, it gives an error",
+      "Only the first record changes",
+      "The Price field is deleted"
+     ],
+     "answer": "Every record's Price becomes 0",
+     "explanation": "Without WHERE, every record is changed."
+    },
+    {
+     "question": "How can an UPDATE statement be restricted to change only one record?",
+     "choices": [
+      "Add a WHERE clause that identifies the record",
+      "Add ORDER BY",
+      "Add DISTINCT",
+      "Use DROP first"
+     ],
+     "answer": "Add a WHERE clause that identifies the record",
+     "explanation": "WHERE limits the records changed."
+    }
+   ],
    "id": "021f766350"
   },
   {
@@ -1292,6 +3194,22 @@
    "question": "Which SQL command changes the values in existing records?",
    "answer": [
     "UPDATE"
+   ],
+   "variants": [
+    {
+     "question": "Complete the SQL to change a record: ____ Student SET Form = '13A' WHERE ID = 2",
+     "answer": [
+      "UPDATE"
+     ],
+     "explanation": "UPDATE changes existing records."
+    },
+    {
+     "question": "Which SQL command is used to modify records already in a table?",
+     "answer": [
+      "UPDATE"
+     ],
+     "explanation": "UPDATE changes existing records."
+    }
    ],
    "id": "dcb5e5916b"
   },
@@ -1302,6 +3220,22 @@
     "17"
    ],
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Student: (1 Ali 16 12A), (2 Beth 17 12B). After UPDATE Student SET Age = Age + 2 WHERE Name = 'Beth', what is Beth's age?",
+     "answer": [
+      "19"
+     ],
+     "explanation": "17 + 2 = 19."
+    },
+    {
+     "question": "Student: (1 Ali 16 12A), (2 Beth 17 12B). After UPDATE Student SET Age = Age + 1 (no WHERE), what is Beth's age?",
+     "answer": [
+      "18"
+     ],
+     "explanation": "With no WHERE every record changes: 17 + 1 = 18."
+    }
+   ],
    "id": "16d286a9fa"
   },
   {
@@ -1322,6 +3256,30 @@
    ],
    "answer": "Removes all records but leaves the empty table",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "What does DROP TABLE Student do?",
+     "choices": [
+      "Removes the whole table, including its structure",
+      "Removes all records but leaves the empty table",
+      "Removes only the first record",
+      "Does nothing"
+     ],
+     "answer": "Removes the whole table, including its structure",
+     "explanation": "DROP TABLE removes the table itself."
+    },
+    {
+     "question": "A Product table has 50 records. How many records does it contain after DELETE FROM Product (no WHERE)?",
+     "choices": [
+      "0, and the empty table still exists",
+      "50",
+      "49",
+      "0, and the table no longer exists"
+     ],
+     "answer": "0, and the empty table still exists",
+     "explanation": "DELETE FROM with no WHERE removes every record but keeps the table."
+    }
+   ],
    "id": "70596b85a4"
   },
   {
@@ -1335,6 +3293,30 @@
    ],
    "answer": "Ali only",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A). After DELETE FROM Student WHERE Form = '12A', which remains?",
+     "choices": [
+      "Beth only",
+      "Ali and Sam",
+      "Ali only",
+      "Nothing"
+     ],
+     "answer": "Beth only",
+     "explanation": "Ali and Sam are in 12A and are deleted."
+    },
+    {
+     "question": "Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A). After DELETE FROM Student WHERE Age < 17, which remain?",
+     "choices": [
+      "Beth and Sam",
+      "Ali only",
+      "Ali and Sam",
+      "Nothing"
+     ],
+     "answer": "Beth and Sam",
+     "explanation": "Only Ali is under 17."
+    }
+   ],
    "id": "cbd76db658"
   },
   {
@@ -1348,6 +3330,30 @@
    ],
    "answer": "INSERT INTO Student (ID, Name) VALUES (8, 'Zoe')",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which statement correctly changes Beth's Form to 13A?",
+     "choices": [
+      "UPDATE Student SET Form = '13A' WHERE Name = 'Beth'",
+      "UPDATE Student Form = '13A' WHERE Name = 'Beth'",
+      "SET Student Form = '13A' WHERE Name = 'Beth'",
+      "CHANGE Student SET Form = '13A'"
+     ],
+     "answer": "UPDATE Student SET Form = '13A' WHERE Name = 'Beth'",
+     "explanation": "UPDATE table SET field = value WHERE condition."
+    },
+    {
+     "question": "Which statement correctly adds a record to Product?",
+     "choices": [
+      "INSERT INTO Product (ID, Name) VALUES (3, 'Pen')",
+      "INSERT Product (ID, Name) = (3, 'Pen')",
+      "ADD Product VALUES (3, 'Pen')",
+      "INSERT INTO Product SET ID = 3"
+     ],
+     "answer": "INSERT INTO Product (ID, Name) VALUES (3, 'Pen')",
+     "explanation": "INSERT INTO table (fields) VALUES (...)."
+    }
+   ],
    "id": "ad678297b5"
   },
   {
@@ -1384,6 +3390,73 @@
    "marks": 2,
    "model_answer": "DELETE FROM removes the records but leaves the empty table and its structure in place, whereas DROP TABLE removes the whole table, including its structure and data.",
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "A developer wants to empty a table so new data can be inserted later. Explain whether to use DELETE FROM or DROP TABLE.",
+     "points": [
+      {
+       "text": "Use DELETE FROM, which removes the records (rows)",
+       "keywords": [
+        "delete*",
+        "records",
+        "rows",
+        "data"
+       ]
+      },
+      {
+       "text": "The table structure remains so new records can be inserted",
+       "keywords": [
+        "structure",
+        "remains",
+        "empty table",
+        "still exists",
+        "insert*"
+       ]
+      },
+      {
+       "text": "DROP TABLE would remove the whole table, including its structure",
+       "keywords": [
+        "whole table",
+        "entire table",
+        "structure",
+        "drop",
+        "definition"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Use DELETE FROM, which removes the records but leaves the empty table and its structure so new data can be inserted. DROP TABLE would remove the whole table, including its structure."
+    },
+    {
+     "question": "Explain what remains of a table after DELETE FROM Orders and after DROP TABLE Orders.",
+     "points": [
+      {
+       "text": "After DELETE FROM the records are gone but the empty table and its structure remain",
+       "keywords": [
+        "records",
+        "rows",
+        "empty table",
+        "structure",
+        "remains",
+        "still exists"
+       ]
+      },
+      {
+       "text": "After DROP TABLE the whole table is gone, including its structure",
+       "keywords": [
+        "whole table",
+        "entire table",
+        "no table",
+        "structure",
+        "definition",
+        "gone"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "After DELETE FROM the records are removed but the empty table and its structure remain. After DROP TABLE the whole table is removed, including its structure."
+    }
+   ],
    "id": "9decf7ae9f"
   },
   {
@@ -1403,6 +3476,30 @@
     "Indexing"
    ],
    "answer": "Referential integrity",
+   "variants": [
+    {
+     "question": "Which rule ensures that every CustomerID in the Order table matches an existing customer?",
+     "choices": [
+      "Referential integrity",
+      "Normalisation",
+      "Atomicity",
+      "Indexing"
+     ],
+     "answer": "Referential integrity",
+     "explanation": "Every foreign key must match an existing primary key."
+    },
+    {
+     "question": "Deleting a department that still has employees assigned to it would break which rule?",
+     "choices": [
+      "Referential integrity",
+      "Normalisation",
+      "Isolation",
+      "Durability"
+     ],
+     "answer": "Referential integrity",
+     "explanation": "Employee records would hold a foreign key that matches no department."
+    }
+   ],
    "id": "48091f103e"
   },
   {
@@ -1423,6 +3520,30 @@
    ],
    "answer": "Referential integrity",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "An employee record is inserted with DeptID 12 but no department 12 exists. Which rule rejects it?",
+     "choices": [
+      "Referential integrity",
+      "Atomicity",
+      "Normalisation",
+      "Isolation"
+     ],
+     "answer": "Referential integrity",
+     "explanation": "A foreign key must match an existing primary key."
+    },
+    {
+     "question": "What does referential integrity ensure?",
+     "choices": [
+      "Every foreign key value matches an existing primary key",
+      "Every field holds a single value",
+      "Every record has a unique primary key",
+      "Every transaction is all or nothing"
+     ],
+     "answer": "Every foreign key value matches an existing primary key",
+     "explanation": "It prevents orphan records."
+    }
+   ],
    "id": "80e46e65cc"
   },
   {
@@ -1433,6 +3554,23 @@
     "orphan record"
    ],
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "An Order has CustomerID 99, but there is no customer 99. What type of record is this Order?",
+     "answer": [
+      "orphan",
+      "orphan record"
+     ],
+     "explanation": "An orphan record has a foreign key matching no primary key."
+    },
+    {
+     "question": "A record whose foreign key matches nothing in the table it refers to is called an ____ record. Which word completes it?",
+     "answer": [
+      "orphan"
+     ],
+     "explanation": "Referential integrity prevents orphan records."
+    }
+   ],
    "id": "01249af57c"
   },
   {
@@ -1462,6 +3600,60 @@
    "marks": 2,
    "model_answer": "The deletion can be refused while the customer still has orders, or the delete can be cascaded so that all of that customer's orders are deleted as well.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Describe two ways a database can maintain referential integrity when a department that still has employees is deleted.",
+     "points": [
+      {
+       "text": "Refuse/block the deletion while employees exist",
+       "keywords": [
+        "refus*",
+        "block*",
+        "prevent*",
+        "not allow*",
+        "reject*",
+        "restrict*"
+       ]
+      },
+      {
+       "text": "Cascade the delete so their employee records are deleted too",
+       "keywords": [
+        "cascade*",
+        "delet* the employee*",
+        "also delet*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The deletion can be refused while the department still has employees, or the delete can be cascaded so that all of its employee records are deleted as well."
+    },
+    {
+     "question": "Describe two ways a database can avoid leaving orphan Order records when a Customer record is deleted.",
+     "points": [
+      {
+       "text": "Block the deletion while the customer still has orders",
+       "keywords": [
+        "refus*",
+        "block*",
+        "prevent*",
+        "not allow*",
+        "reject*",
+        "restrict*"
+       ]
+      },
+      {
+       "text": "Cascade the delete so the customer's orders are deleted too",
+       "keywords": [
+        "cascade*",
+        "delet* the orders",
+        "also delet*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The deletion can be blocked while the customer still has orders, or it can be cascaded so that the customer's orders are deleted as well."
+    }
+   ],
    "id": "97a6735e07"
   },
   {
@@ -1481,6 +3673,30 @@
     "Durability"
    ],
    "answer": "Atomicity",
+   "variants": [
+    {
+     "question": "A transaction must move a database from one valid state to another valid state. Which ACID property is this?",
+     "choices": [
+      "Consistency",
+      "Atomicity",
+      "Isolation",
+      "Durability"
+     ],
+     "answer": "Consistency",
+     "explanation": "Consistency keeps the database valid."
+    },
+    {
+     "question": "An online shop takes payment but crashes before recording the order, so neither should be saved. Which ACID property should ensure this?",
+     "choices": [
+      "Atomicity",
+      "Consistency",
+      "Isolation",
+      "Durability"
+     ],
+     "answer": "Atomicity",
+     "explanation": "Atomicity: all of the transaction happens or none of it."
+    }
+   ],
    "id": "d74d6e8f8b"
   },
   {
@@ -1497,6 +3713,23 @@
     "rollback",
     "roll back"
    ],
+   "variants": [
+    {
+     "question": "What is the name for making a transaction's changes permanent once all its steps succeed?",
+     "answer": [
+      "commit"
+     ],
+     "explanation": "COMMIT makes the changes permanent."
+    },
+    {
+     "question": "A transaction fails partway and the database returns to its state before the transaction began. What is this called?",
+     "answer": [
+      "rollback",
+      "roll back"
+     ],
+     "explanation": "Rolling back removes partial changes."
+    }
+   ],
    "id": "bf60c2c7e3"
   },
   {
@@ -1510,6 +3743,30 @@
    ],
    "answer": "Rollback",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A transaction finishes all its steps successfully and its changes are saved permanently. This is a…",
+     "choices": [
+      "Commit",
+      "Rollback",
+      "Index",
+      "Normalisation"
+     ],
+     "answer": "Commit",
+     "explanation": "Commit makes the changes permanent."
+    },
+    {
+     "question": "A booking fails at the payment step, so the seat reserved earlier is released. This is a…",
+     "choices": [
+      "Rollback",
+      "Commit",
+      "Index",
+      "Normalisation"
+     ],
+     "answer": "Rollback",
+     "explanation": "Rollback returns the database to its state before the transaction."
+    }
+   ],
    "id": "66e053f8ff"
   },
   {
@@ -1524,6 +3781,30 @@
    "answer": "A £150 and B £150",
    "tier": "exam",
    "explanation": "Money is moved, not created or lost, so the total stays £300.",
+   "variants": [
+    {
+     "question": "In a transfer of £30 from A to B, A starts at £120 and B at £80. Which end state keeps the database consistent?",
+     "choices": [
+      "A £90 and B £110",
+      "A £90 and B £80",
+      "A £120 and B £110",
+      "A £150 and B £50"
+     ],
+     "answer": "A £90 and B £110",
+     "explanation": "The total stays £200."
+    },
+    {
+     "question": "In a transfer of £75 from A to B, A starts at £300 and B at £50. Which end state keeps the database consistent?",
+     "choices": [
+      "A £225 and B £125",
+      "A £225 and B £50",
+      "A £300 and B £125",
+      "A £375 and B £0"
+     ],
+     "answer": "A £225 and B £125",
+     "explanation": "The total stays £350."
+    }
+   ],
    "id": "2a631dfc9e"
   },
   {
@@ -1543,6 +3824,30 @@
     "Consistency"
    ],
    "answer": "Durability",
+   "variants": [
+    {
+     "question": "Which ACID property means concurrent transactions don't interfere with one another?",
+     "choices": [
+      "Isolation",
+      "Durability",
+      "Atomicity",
+      "Consistency"
+     ],
+     "answer": "Isolation",
+     "explanation": "Isolation makes concurrent transactions behave as if they ran one after another."
+    },
+    {
+     "question": "A confirmed order must still exist after a server crash and restart. Which ACID property is this?",
+     "choices": [
+      "Durability",
+      "Isolation",
+      "Atomicity",
+      "Consistency"
+     ],
+     "answer": "Durability",
+     "explanation": "Durability: committed changes survive failures."
+    }
+   ],
    "id": "2655ae1b3c"
   },
   {
@@ -1563,6 +3868,30 @@
    ],
    "answer": "Isolation",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Two cashiers each read a balance of £100 at the same time, each withdraw £10 and write back £90. Which ACID property has been broken?",
+     "choices": [
+      "Isolation",
+      "Durability",
+      "Atomicity",
+      "Consistency"
+     ],
+     "answer": "Isolation",
+     "explanation": "The transactions interfered, so one withdrawal was lost."
+    },
+    {
+     "question": "Two users edit the same record at the same time and one update overwrites the other. Which ACID property failed?",
+     "choices": [
+      "Isolation",
+      "Durability",
+      "Atomicity",
+      "Consistency"
+     ],
+     "answer": "Isolation",
+     "explanation": "Concurrent transactions must not interfere."
+    }
+   ],
    "id": "b0a0e97ddf"
   },
   {
@@ -1576,6 +3905,30 @@
    ],
    "answer": "Durability",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "A bank confirms a transfer, then a crash occurs and the transfer has vanished. Which property has failed?",
+     "choices": [
+      "Durability",
+      "Isolation",
+      "Atomicity",
+      "Consistency"
+     ],
+     "answer": "Durability",
+     "explanation": "Committed changes must survive failures."
+    },
+    {
+     "question": "Which of these is a failure of durability?",
+     "choices": [
+      "A committed order is missing after a power cut",
+      "A transfer that debits one account but never credits the other",
+      "Two users overwriting each other's update",
+      "A transaction leaving the database in an invalid state"
+     ],
+     "answer": "A committed order is missing after a power cut",
+     "explanation": "Durability means committed changes persist."
+    }
+   ],
    "id": "a2c9cc82ee"
   },
   {
@@ -1584,6 +3937,22 @@
    "answer": [
     "atomicity"
    ],
+   "variants": [
+    {
+     "question": "What does the C in ACID stand for?",
+     "answer": [
+      "consistency"
+     ],
+     "explanation": "ACID: Atomicity, Consistency, Isolation, Durability."
+    },
+    {
+     "question": "What does the I in ACID stand for?",
+     "answer": [
+      "isolation"
+     ],
+     "explanation": "ACID: Atomicity, Consistency, Isolation, Durability."
+    }
+   ],
    "id": "e32e55c61a"
   },
   {
@@ -1591,6 +3960,22 @@
    "question": "In ACID, what does the D stand for?",
    "answer": [
     "durability"
+   ],
+   "variants": [
+    {
+     "question": "Which ACID property says that once changes are committed they survive even a power cut?",
+     "answer": [
+      "durability"
+     ],
+     "explanation": "Durability."
+    },
+    {
+     "question": "What is the last letter of ACID short for?",
+     "answer": [
+      "durability"
+     ],
+     "explanation": "ACID: Atomicity, Consistency, Isolation, Durability."
+    }
    ],
    "id": "4f40a784de"
   },
@@ -1633,6 +4018,85 @@
    "marks": 4,
    "model_answer": "Atomicity: a transaction is all or nothing. Consistency: it moves the database from one valid state to another. Isolation: concurrent transactions don't interfere. Durability: once committed, changes survive failures.",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Describe the four ACID properties that a database transaction should have.",
+     "points": [
+      {
+       "text": "Atomicity: all steps happen or none do",
+       "keywords": [
+        "atomic*",
+        "all or nothing",
+        "all of it"
+       ]
+      },
+      {
+       "text": "Consistency: database goes from one valid state to another",
+       "keywords": [
+        "consisten*",
+        "valid"
+       ]
+      },
+      {
+       "text": "Isolation: concurrent transactions don't interfere",
+       "keywords": [
+        "isolat*",
+        "interfere",
+        "concurrent"
+       ]
+      },
+      {
+       "text": "Durability: committed changes are permanent, even after a failure",
+       "keywords": [
+        "durab*",
+        "permanent",
+        "survive*"
+       ]
+      }
+     ],
+     "marks": 4,
+     "model_answer": "Atomicity: all steps of a transaction happen or none do. Consistency: the database goes from one valid state to another. Isolation: concurrent transactions don't interfere. Durability: committed changes are permanent even after a failure."
+    },
+    {
+     "question": "A bank transfer must satisfy the ACID properties. Explain what each of the four properties means.",
+     "points": [
+      {
+       "text": "Atomicity: the whole transfer happens or none of it",
+       "keywords": [
+        "atomic*",
+        "all or nothing",
+        "all of it"
+       ]
+      },
+      {
+       "text": "Consistency: the database stays valid, such as the total money unchanged",
+       "keywords": [
+        "consisten*",
+        "valid"
+       ]
+      },
+      {
+       "text": "Isolation: simultaneous transfers don't interfere",
+       "keywords": [
+        "isolat*",
+        "interfere",
+        "concurrent",
+        "simultaneous"
+       ]
+      },
+      {
+       "text": "Durability: a committed transfer survives a crash",
+       "keywords": [
+        "durab*",
+        "permanent",
+        "survive*"
+       ]
+      }
+     ],
+     "marks": 4,
+     "model_answer": "Atomicity: the whole transfer happens or none of it does. Consistency: the database remains valid, for example the total money is unchanged. Isolation: simultaneous transfers don't interfere. Durability: a committed transfer survives a crash."
+    }
+   ],
    "id": "c3457b3f7f"
   },
   {
@@ -1675,6 +4139,78 @@
    ],
    "marks": 2,
    "model_answer": "When the first user opens the record it is locked, so the second user can't change it until the first finishes and the lock is released. This stops one update overwriting the other.",
+   "variants": [
+    {
+     "question": "Two airline agents try to book the last seat at the same time. Explain how record locking stops it being sold twice.",
+     "points": [
+      {
+       "text": "When one agent accesses the seat record it is locked so the other can't edit it",
+       "keywords": [
+        "lock*"
+       ]
+      },
+      {
+       "text": "The lock is released when they finish, then the other agent sees the updated record",
+       "keywords": [
+        "releas*",
+        "unlock*",
+        "finished",
+        "finish*",
+        "then",
+        "updated"
+       ]
+      },
+      {
+       "text": "So one booking can't overwrite the other / the seat can't be sold twice",
+       "keywords": [
+        "overwrit*",
+        "lost",
+        "lose",
+        "twice",
+        "double",
+        "both"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "When the first agent opens the seat record it is locked, so the second agent can't change it until the first has finished and the lock is released. The second agent then sees the seat is taken, so it can't be sold twice."
+    },
+    {
+     "question": "Explain why record locking is needed in a database used by many people at once.",
+     "points": [
+      {
+       "text": "Without it two users could update the same record at the same time",
+       "keywords": [
+        "same record",
+        "same time",
+        "simultaneous*",
+        "concurrent*",
+        "both"
+       ]
+      },
+      {
+       "text": "One update could overwrite the other, so changes would be lost",
+       "keywords": [
+        "overwrit*",
+        "lost",
+        "lose",
+        "inconsisten*"
+       ]
+      },
+      {
+       "text": "Locking makes the second user wait until the first has finished",
+       "keywords": [
+        "lock*",
+        "wait*",
+        "finish*",
+        "releas*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Without locking two users could update the same record at the same time and one update would overwrite and lose the other. Locking makes the second user wait until the first has finished."
+    }
+   ],
    "id": "8077a4ed28"
   },
   {
@@ -1682,6 +4218,25 @@
    "question": "What is the name for a situation where two transactions each wait forever for a record the other has locked?",
    "answer": [
     "deadlock"
+   ],
+   "variants": [
+    {
+     "question": "Two transactions each hold a lock that the other needs, so neither can continue. Name this situation.",
+     "answer": [
+      "deadlock"
+     ],
+     "explanation": "Each waits for the other forever."
+    },
+    {
+     "question": "What name is given to the mechanism that stops two users changing the same record at the same time?",
+     "answer": [
+      "record locking",
+      "locking",
+      "locks",
+      "lock"
+     ],
+     "explanation": "Record locking prevents lost updates."
+    }
    ],
    "id": "6c535def9f"
   },
@@ -1703,6 +4258,30 @@
    ],
    "answer": "Deadlock",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which situation is an example of deadlock?",
+     "choices": [
+      "T1 waits for a record held by T2 while T2 waits for a record held by T1",
+      "A transaction is undone after a failure",
+      "Two users read the same record at the same time",
+      "A table has no primary key"
+     ],
+     "answer": "T1 waits for a record held by T2 while T2 waits for a record held by T1",
+     "explanation": "Neither can proceed, because each waits for the other."
+    },
+    {
+     "question": "T1 holds a lock on record A and wants B. T2 holds B and wants A. Neither can continue. What has occurred?",
+     "choices": [
+      "Deadlock",
+      "Rollback",
+      "Referential integrity",
+      "Redundancy"
+     ],
+     "answer": "Deadlock",
+     "explanation": "Each transaction is waiting for the other: deadlock."
+    }
+   ],
    "id": "b3c359b909"
   },
   {
@@ -1732,6 +4311,61 @@
    "marks": 2,
    "model_answer": "The DBMS detects the deadlock and rolls back one of the transactions, which releases its locks so the other transaction can continue; the aborted one can be run again.",
    "tier": "stretch",
+   "variants": [
+    {
+     "question": "Explain how a DBMS can recover from a deadlock.",
+     "points": [
+      {
+       "text": "It detects the deadlock and aborts/rolls back one transaction",
+       "keywords": [
+        "rollback",
+        "roll* back",
+        "abort*",
+        "cancel*",
+        "terminat*",
+        "detect*"
+       ]
+      },
+      {
+       "text": "That releases its locks so the other can continue",
+       "keywords": [
+        "releas*",
+        "unlock*",
+        "continue*",
+        "proceed*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The DBMS detects the deadlock and rolls back one of the transactions, which releases its locks so the other can continue."
+    },
+    {
+     "question": "Two transactions are deadlocked. Describe what the DBMS can do so that work can carry on.",
+     "points": [
+      {
+       "text": "One of the transactions is aborted / rolled back",
+       "keywords": [
+        "rollback",
+        "roll* back",
+        "abort*",
+        "cancel*",
+        "terminat*"
+       ]
+      },
+      {
+       "text": "Its locks are released so the other transaction can proceed",
+       "keywords": [
+        "releas*",
+        "unlock*",
+        "continue*",
+        "proceed*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The DBMS rolls back (aborts) one of the transactions, releasing its locks so that the other transaction can proceed."
+    }
+   ],
    "id": "ec9309b564"
   },
   {
@@ -1745,6 +4379,30 @@
    ],
    "answer": "Record locking",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Two users try to edit the same stock record at the same time. Which mechanism stops one update overwriting the other?",
+     "choices": [
+      "Record locking",
+      "Indexing",
+      "Normalisation",
+      "Referential integrity"
+     ],
+     "answer": "Record locking",
+     "explanation": "The record is locked while the first user updates it."
+    },
+    {
+     "question": "Which mechanism makes the second user wait until the first has finished updating a record?",
+     "choices": [
+      "Record locking",
+      "Indexing",
+      "Compression",
+      "Hashing"
+     ],
+     "answer": "Record locking",
+     "explanation": "Locking makes the second user wait."
+    }
+   ],
    "id": "1469255984"
   },
   {
@@ -1772,6 +4430,30 @@
    ],
    "answer": "Deliberate (system) redundancy for availability",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is an example of unwanted data redundancy?",
+     "choices": [
+      "The same customer's address stored in many rows of a table",
+      "A second server holding a copy of the database",
+      "A backup stored in another building",
+      "Two power supplies in one server"
+     ],
+     "answer": "The same customer's address stored in many rows of a table",
+     "explanation": "Unwanted data redundancy is repeated data within a database."
+    },
+    {
+     "question": "A hospital keeps a copy of its patient database on a server in another building so it keeps running if the main server fails. This is…",
+     "choices": [
+      "Deliberate (system) redundancy for availability",
+      "Unwanted data redundancy",
+      "Normalisation",
+      "Referential integrity"
+     ],
+     "answer": "Deliberate (system) redundancy for availability",
+     "explanation": "Duplicated hardware or data keeps the service running after a failure."
+    }
+   ],
    "id": "72de55504e"
   },
   {
@@ -1785,6 +4467,30 @@
    ],
    "answer": "Data redundancy: repeated data in tables",
    "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is an example of system redundancy?",
+     "choices": [
+      "A second server holding a copy of the database",
+      "The same address repeated in many table rows",
+      "A table with a repeating group",
+      "A field holding several values"
+     ],
+     "answer": "A second server holding a copy of the database",
+     "explanation": "System redundancy is deliberate duplication so a failure doesn't stop service."
+    },
+    {
+     "question": "Splitting a flat file into linked tables removes which type of redundancy?",
+     "choices": [
+      "Data redundancy: repeated data",
+      "Hardware redundancy",
+      "Network redundancy",
+      "Power redundancy"
+     ],
+     "answer": "Data redundancy: repeated data",
+     "explanation": "Normalisation reduces repeated data."
+    }
+   ],
    "id": "06ef352336"
   }
  ]
