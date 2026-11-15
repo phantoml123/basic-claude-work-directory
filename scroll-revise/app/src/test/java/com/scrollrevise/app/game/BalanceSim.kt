@@ -287,8 +287,10 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         if (w !== frontier() || cost.resources.isEmpty()) return false
         val goals = w.def.techs.filter { w.techAvailable(it) }.map { w.techCost(it) } + listOfNotNull(capstoneCost(w))
         if (cost in goals) return false
+        // (Only for goals that fit in storage: otherwise saving up would block the depots it needs.)
+        val room = 0.8 * w.storageCap()
         for ((r, n) in cost.resources) {
-            val need = goals.mapNotNull { it.resources[r] }.filter { it > 0 }.minOrNull() ?: continue
+            val need = goals.mapNotNull { it.resources[r] }.filter { it > 0 && it <= room }.minOrNull() ?: continue
             val have = w.state.resources.getValue(r)
             if (have >= 0.5 * need && have - n < need) return true
         }
@@ -768,7 +770,6 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         game.worlds["venus"]?.let { appendLine("- Venus: sinking ${"%.0f".format(100 * sinkShare())}% of the time") }
         appendLine("- Buildings lost (worn down and collapsed): " + game.worlds.entries.joinToString { "${Worlds.get(it.key).name} ${it.value.lost}" } +
             "; hand repairs: $repairs")
-        appendLine("- Research multiplier at the end: " + Research.entries.joinToString { "${it.label} ×${"%.2f".format(engine.researchMultiplier(it))}" })
         for (w in engine.worlds) {
             appendLine("- ${w.def.name}: " + w.state.buildings.groupBy { it.type }.entries.joinToString { (t, l) ->
                 "${l.size} ${MoonData.building(t).name} (lv ${l.joinToString("/") { it.level.toString() }})" } +

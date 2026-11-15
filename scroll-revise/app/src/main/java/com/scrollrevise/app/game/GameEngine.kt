@@ -570,7 +570,8 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         state.resources[r] = min(storageCap(), state.resources.getValue(r) + n)
     }
 
-    fun globalBonus() = 1.0 + techs().sumOf { it.productionBonus } + sys.projectSum { it.productionBonus } + sys.systemSum { it.production }
+    fun globalBonus() = 1.0 + techs().sumOf { it.productionBonus } + sys.projectSum { it.productionBonus } + sys.systemSum { it.production } +
+        state.buildings.filter { isWorking(it) }.sumOf { MoonData.building(it.type).productionBonus * it.level }
 
     fun typeBonus(type: String) = techs().filter { it.buildingBonus?.first == type }.sumOf { it.buildingBonus!!.second }
 
@@ -781,24 +782,16 @@ class GameEngine(val game: GameState) {
         game.earned[r] = game.earned.getValue(r) + amount
     }
 
-    /** Research for an answer worth [base] in [r], with the research multiplier. Returns what was added. */
+    /**
+     * Research for an answer worth [base] in [r]. Nothing in the game changes how much an answer earns or
+     * what things cost in research: how much revision the game takes is fixed by the cards.
+     */
     fun earn(r: Research, base: Double): Double {
         if (base <= 0) return 0.0
-        val n = Math.round(base * researchMultiplier(r)).toDouble()
+        val n = Math.round(base).toDouble()
         addResearch(r, n)
         return n
     }
-
-    /**
-     * How much research an answer in [r] earns, as a multiple: +10% per working Research Lab level. Labs
-     * on Mercury, Mars and Ceres only boost their own subject; labs on the Moon and at Jupiter boost all
-     * three. Plus research bonuses from any world's tree, the system projects and the Solar System upgrades.
-     */
-    fun researchMultiplier(r: Research? = null): Double =
-        1.0 + worlds.filter { w -> r == null || w.def.subjects.size > 1 || r in w.def.subjects }
-            .sumOf { w -> w.state.buildings.filter { w.isWorking(it) }.sumOf { MoonData.building(it.type).researchBonus * it.level } } +
-            worlds.sumOf { w -> w.techs().sumOf { it.researchBonus } } +
-            projectSum { it.researchBonus } + systemSum { it.researchBonus }
 
     fun overclocked(now: Long) = game.overclockUntil > now
 
@@ -936,7 +929,7 @@ class GameEngine(val game: GameState) {
         if (Worlds.boilsInTransit(r.resource)) amount * (1 - transitLoss() * Worlds.gap(r.from, r.to)).coerceAtLeast(0.3) else amount
 
     /** The share boiling off per step of distance (the Relay Network cuts it). */
-    fun transitLoss() = Worlds.TRANSIT_LOSS * (1 - projectSum { it.transitCut }).coerceAtLeast(0.2)
+    fun transitLoss() = Worlds.TRANSIT_LOSS * (1 - projectSum { it.transitCut } - systemSum { it.transitCut }).coerceAtLeast(0.2)
 
     /** Why a route's rocket is sitting on the pad, or null if it's flying. */
     fun routeProblem(r: Route): String? {
@@ -998,7 +991,7 @@ class GameEngine(val game: GameState) {
     fun beamEfficiency(fromWorld: String, toWorld: String) =
         if (fromWorld == toWorld) 1.0
         else min(0.9, Worlds.beamEfficiency(fromWorld, toWorld) + (if (fromWorld == "mercury") 0.06 * heliosStages() else 0.0) +
-            projectSum { it.beamBonus })
+            projectSum { it.beamBonus } + systemSum { it.beamBonus })
 
     fun heliosStages(): Int = game.worlds["mercury"]?.buildings?.firstOrNull { it.type == "helios" }?.level ?: 0
 
@@ -1103,19 +1096,24 @@ class GameEngine(val game: GameState) {
     /** Each finished stage of the Sky Foundry makes every building cost this much less metal. */
     fun metalSaving(): Double = 0.08 * stagesBuilt("venus", "sky_foundry")
 
-    /** Share of every research price the network research has cut (the Moon's Prefabricated Parts). */
-    fun researchSaving(): Double = min(MAX_RESEARCH_SAVING, systemSum { it.researchSaving })
+    /** Share of regolith and metal prices the network research has cut (the Moon's Prefabricated Parts). */
+    fun materialSaving(): Double = min(MAX_MATERIAL_SAVING, systemSum { it.materialSaving })
 
-    /** A price with the network's savings: the Sky Foundry's on metal, Prefabricated Parts' on research. */
+    /**
+     * A price with the network's savings on materials: the Sky Foundry's on metal and Prefabricated Parts'
+     * on regolith and metal. Research prices never change.
+     */
     fun lighter(c: Cost): Cost {
-        val cut = metalSaving()
-        val save = researchSaving()
-        var out = c
-        if (save > 0 && c.research != null) out = out.copy(amount = Math.round(c.amount * (1 - save)).toDouble())
-        if (cut > 0 && Res.METAL in c.resources) {
-            out = out.copy(resources = c.resources.mapValues { (r, n) -> if (r == Res.METAL) Math.round(n * (1 - cut)).toDouble() else n })
-        }
-        return out
+        val metal = 1 - min(0.7, metalSaving() + materialSaving())
+        val regolith = 1 - materialSaving()
+        if (metal >= 1 && regolith >= 1) return c
+        return c.copy(resources = c.resources.mapValues { (r, n) ->
+            when (r) {
+                Res.METAL -> Math.round(n * metal).toDouble()
+                Res.REGOLITH -> Math.round(n * regolith).toDouble()
+                else -> n
+            }
+        })
     }
 
     /** What a Relay Network stage costs now. */
@@ -1220,8 +1218,8 @@ class GameEngine(val game: GameState) {
         const val UPKEEP_WEAR = 0.15
         /** Wear from a meteor that gets through. */
         const val METEOR_WEAR = 0.1
-        /** Network research can cut research prices by at most this share. */
-        const val MAX_RESEARCH_SAVING = 0.4
+        /** Network research can cut material prices by at most this share. */
+        const val MAX_MATERIAL_SAVING = 0.4
         /** Working buildings with upkeep paid mend this share of the world's everyday wear by themselves. */
         const val SELF_REPAIR = 0.75
 

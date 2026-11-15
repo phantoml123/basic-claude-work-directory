@@ -68,8 +68,8 @@ data class BuildingType(
     val solar: Boolean = false,
     val batteryCapacity: Double = 0.0,
     val storage: Double = 0.0,
-    /** Extra research per answer, e.g. 0.1 = +10% (per level). */
-    val researchBonus: Double = 0.0,
+    /** Every building on its world works this much faster per level, e.g. 0.05 = +5% (Research Labs). */
+    val productionBonus: Double = 0.0,
     /** Extra drone cargo per level, e.g. 0.15 = +15%. */
     val cargoBonus: Double = 0.0,
     val maxLevel: Int = 8,
@@ -157,8 +157,6 @@ data class Tech(
     val extraDroneSlots: Int = 0,
     /** Every building uses this much less power, e.g. 0.2 = 20% less. */
     val powerSaving: Double = 0.0,
-    /** Extra research for every answer, e.g. 0.1 = +10%. */
-    val researchBonus: Double = 0.0,
     /** Mercury: the Sun heats the base this much less, e.g. 0.4 = 40% less. */
     val sunShade: Double = 0.0,
     /** Ceres: things boil off this much more slowly, e.g. 0.5 = half as fast. */
@@ -207,8 +205,6 @@ data class ProjectStage(
     val power: Double = 0.0,
     /** Every building on every world makes this much more. */
     val productionBonus: Double = 0.0,
-    /** Every answer earns this much more research. */
-    val researchBonus: Double = 0.0,
     /** Power beams keep this much more of what they send (added to the share that arrives). */
     val beamBonus: Double = 0.0,
     /** Cargo loses this share less to boiling off on the way (0.1 = a tenth less). */
@@ -244,7 +240,6 @@ data class SystemUpgrade(
     /** The world it's researched on: it opens once that world's great project is finished. */
     val world: String,
     val production: Double = 0.0,
-    val researchBonus: Double = 0.0,
     val cargo: Double = 0.0,
     val fuelSaving: Double = 0.0,
     val powerSaving: Double = 0.0,
@@ -253,8 +248,12 @@ data class SystemUpgrade(
     val wearSaving: Double = 0.0,
     /** Bases run this much faster while you're away. */
     val offlineBoost: Double = 0.0,
-    /** Everything bought with research on any world (buildings, upgrades, techs, drones, Relay stages) costs this much less. */
-    val researchSaving: Double = 0.0,
+    /** Buildings, upgrades and techs on every world need this much less regolith and metal. */
+    val materialSaving: Double = 0.0,
+    /** Power beams deliver this much more of what they send (added to the share that arrives). */
+    val beamBonus: Double = 0.0,
+    /** Cargo boils off this share less on the way. */
+    val transitCut: Double = 0.0,
 ) {
     fun cost(level: Int) = Cost(research, Pace.scale(Math.round(baseCost * GROWTH.pow(level)).toDouble()))
 
@@ -271,17 +270,17 @@ data class SystemUpgrade(
             SystemUpgrade("sys_drones", "Optimal Paths", "Drones on every world bring back 7% more.", Research.PROOFS, 90.0, 20,
                 world = "moon", droneCargo = 0.07),
             SystemUpgrade("sys_prefab", "Prefabricated Parts",
-                "The Moon's factories turn out standard parts: everything you buy with research on any world costs 3% less.",
-                Research.BITS, 70.0, 13, world = "moon", researchSaving = 0.03),
+                "The Moon's factories turn out standard parts: buildings, upgrades and techs on every world need 4% less " +
+                    "regolith and metal.",
+                Research.BITS, 70.0, 10, world = "moon", materialSaving = 0.04),
             SystemUpgrade("sys_power", "Superconductors", "Every building on every world uses 3% less power.", Research.SPARKS, 120.0, 20,
                 world = "mercury", powerSaving = 0.03),
             SystemUpgrade("sys_drive", "Ion Drives", "Rockets burn 6% less fuel on every trip.", Research.SPARKS, 90.0, 20,
                 world = "mercury", fuelSaving = 0.06),
-            SystemUpgrade("sys_sensors", "Solar Observatory",
-                "Mercury's instruments feed experiments to every lab: every answer earns 3% more research.",
-                Research.SPARKS, 80.0, 20, world = "mercury", researchBonus = 0.03),
-            SystemUpgrade("sys_learn", "Memory Science", "Every answer earns 3% more research.", Research.PROOFS, 90.0, 20,
-                world = "venus", researchBonus = 0.03),
+            SystemUpgrade("sys_arrays", "Phased Arrays", "Sharper power beams from every world: 2% more of what they send arrives.",
+                Research.SPARKS, 80.0, 10, world = "mercury", beamBonus = 0.02),
+            SystemUpgrade("sys_tanks", "Composite Tanks", "Venus carbon tanks: ice, water, fuel and helium-3 boil off 6% less " +
+                "on the way between worlds.", Research.PROOFS, 90.0, 10, world = "venus", transitCut = 0.06),
             SystemUpgrade("sys_hulls", "Composite Hulls", "Buildings on every world wear out 3% more slowly.", Research.PROOFS, 110.0, 20,
                 world = "venus", wearSaving = 0.03),
             SystemUpgrade("sys_auto", "Interplanetary Automation", "Every building on every world works 4% faster.",
@@ -368,8 +367,9 @@ object MoonData {
             c(Research.PROOFS, 120, Res.METAL to 90, Res.REGOLITH to 120), power = 24.0, solar = true, w = 2, h = 2,
         ),
         BuildingType(
-            "lab", "Research Lab", "Each level adds 10% to the research you get for every answer.",
-            c(Research.PROOFS, 70, Res.REGOLITH to 60, Res.METAL to 40), power = -3.0, researchBonus = 0.10, powerOrder = 2,
+            "lab", "Research Lab", "Scientists keep improving the base's machines: each level makes every building on this " +
+                "world work 5% faster.",
+            c(Research.PROOFS, 70, Res.REGOLITH to 60, Res.METAL to 40), power = -3.0, productionBonus = 0.05, powerOrder = 2,
         ),
         BuildingType(
             "observatory", "Observatory", "Maps the surroundings: reveals the crashed probe and the helium-3 hotspot, and adds " +
@@ -577,8 +577,8 @@ object MoonData {
         Tech("lab", "Research Lab", "Build Research Labs.", c(Research.PROOFS, 80), listOf("survey7"), unlocksBuilding = "lab"),
         Tech("observatory", "Astronomy", "Build an Observatory to find new resource sites.", c(Research.PROOFS, 100),
             listOf("survey7"), unlocksBuilding = "observatory"),
-        Tech("learning", "Learning Theory", "Every answer earns 10% more research.", c(Research.PROOFS, 150), listOf("lab"),
-            researchBonus = 0.1),
+        Tech("learning", "Process Optimisation", "Every building here works 10% faster.", c(Research.PROOFS, 150), listOf("lab"),
+            productionBonus = 0.1),
         Tech("survey9", "Survey: 9 × 9", "Grow the base to a 9 × 9 grid.", c(Research.PROOFS, 160, Res.REGOLITH to 300), listOf("lab"), gridSize = 9),
         Tech("orbits", "Flight Dynamics", "Drones fly 30% faster.", c(Research.SPARKS, 180), listOf("observatory"), droneSpeedBonus = 0.3),
         Tech("optimise", "Optimised Geometry", "Storage Depots hold 50% more.", c(Research.PROOFS, 200), listOf("survey9"),
@@ -608,9 +608,9 @@ object MoonData {
     )
 
     private fun stage(name: String, description: String, cost: Cost, launches: Int, payload: Map<Res, Double>,
-                      power: Double = 0.0, productionBonus: Double = 0.0, researchBonus: Double = 0.0,
+                      power: Double = 0.0, productionBonus: Double = 0.0,
                       beamBonus: Double = 0.0, transitCut: Double = 0.0) =
-        ProjectStage(name, description, cost, launches, payload, power, productionBonus, researchBonus, beamBonus, transitCut)
+        ProjectStage(name, description, cost, launches, payload, power, productionBonus, beamBonus, transitCut)
 
     /**
      * The great projects for the whole Solar System, launched stage by stage from the Moon's Mass Driver
@@ -621,24 +621,24 @@ object MoonData {
             "relay", "Relay Network",
             "Relay satellites at the Lagrange points of the inner Solar System, launched by the Moon's Mass Driver with " +
                 "carbon composites from Venus. Each stage makes power beams lose a little less and cargo boil off a little " +
-                "less on the way, and research flow a little faster across the network.",
+                "less on the way, and every base work a little faster.",
             opensAfter = listOf("mass_driver", "data_core"),
             stages = listOf(
                 stage("Earth–Moon L1 Relay", "The first relay, hanging between the Earth and the Moon.",
                     c(Research.BITS, 780), 24, mapOf(Res.METAL to 40.0, Res.CARBON to 15.0),
-                    researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
+                    productionBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
                 stage("Trojan Relays", "Two relays 60° ahead of and behind the Earth (its L4 and L5 points).",
                     c(Research.SPARKS, 960), 28, mapOf(Res.METAL to 45.0, Res.CARBON to 20.0),
-                    researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
+                    productionBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
                 stage("Venus Relay", "A relay at Venus's L1 point, on the line to the Sun.",
                     c(Research.PROOFS, 1140), 32, mapOf(Res.METAL to 50.0, Res.CARBON to 25.0, Res.WATER to 10.0),
-                    researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
+                    productionBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
                 stage("Mercury and Mars Relays", "Relays at the inner and outer edges of the network.",
                     c(Research.BITS, 1320), 36, mapOf(Res.METAL to 55.0, Res.CARBON to 30.0, Res.FUEL to 10.0),
-                    researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
+                    productionBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
                 stage("Deep Space Backbone", "Big dishes linking every relay into one network for the whole inner system.",
                     c(Research.SPARKS, 1500), 40, mapOf(Res.METAL to 60.0, Res.CARBON to 35.0, Res.FUEL to 15.0),
-                    researchBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
+                    productionBonus = 0.02, beamBonus = 0.02, transitCut = 0.1),
             ),
         ),
         SystemProject(
@@ -650,8 +650,8 @@ object MoonData {
                 stage("First Ring", "A thin ring of collectors circling the Sun.",
                     c(Research.SPARKS, 325), 37, mapOf(Res.METAL to 140.0, Res.WATER to 40.0), power = 25.0, productionBonus = 0.03),
                 stage("Full Swarm", "Thousands of collectors in many rings: a true Dyson swarm.",
-                    c(Research.PROOFS, 850), 67, mapOf(Res.METAL to 280.0, Res.HELIUM3 to 14.0), power = 120.0, productionBonus = 0.08,
-                    researchBonus = 0.15),
+                    c(Research.PROOFS, 850), 67, mapOf(Res.METAL to 280.0, Res.HELIUM3 to 14.0), power = 120.0, productionBonus = 0.12,
+                    ),
             ),
         ),
         SystemProject("fusion_torch", "Fusion Torch Fleet",

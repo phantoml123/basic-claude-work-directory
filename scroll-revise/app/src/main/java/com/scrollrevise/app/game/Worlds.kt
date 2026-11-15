@@ -167,9 +167,9 @@ object Worlds {
     /** A world's tree, priced at its [WorldDef.costFactor]. */
     private fun List<Tech>.priced(f: Double) = map { t -> t.copy(cost = t.cost.copy(amount = Math.round(t.cost.amount * f).toDouble())) }
 
-    private const val MERCURY_COST = 1.3
-    private const val VENUS_COST = 1.4
-    private const val MARS_COST = 1.75
+    private const val MERCURY_COST = 1.0
+    private const val VENUS_COST = 1.0
+    private const val MARS_COST = 1.0
 
     val MOON = WorldDef(
         id = "moon", name = "The Moon", tagline = "Where it all starts: every subject",

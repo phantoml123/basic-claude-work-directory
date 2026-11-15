@@ -64,8 +64,7 @@ private fun describe(w: WorldEngine, p: Placed): String {
     if (use > 0) parts += "uses ${fmt(use)} power"
     if (t.batteryCapacity > 0) parts += "stores ${fmt(t.batteryCapacity * f)} power"
     if (t.storage > 0) parts += "+${fmt(t.storage * f)} storage"
-    if (t.researchBonus > 0) parts += "+${(t.researchBonus * p.level * 100).roundToInt()}% " +
-        (if (w.def.subjects.size == 1) w.def.subjects.first().label else "research") + " for every answer"
+    if (t.productionBonus > 0) parts += "+${(t.productionBonus * p.level * 100).roundToInt()}% speed for every building here"
     if (t.cargoBonus > 0) parts += "+${(t.cargoBonus * p.level * 100).roundToInt()}% drone loads"
     if (t.cooling > 0) parts += "sheds ${fmt(t.cooling * f)} heat/s (${fmt(t.cooling * f * (w.def.heat?.darkBoost ?: 1.0))} at night)"
     if (t.heatBuffer > 0 && w.def.heat != null) parts += "soaks up ${fmt(t.heatBuffer * BuildingType.levelFactor(p.level))} heat"

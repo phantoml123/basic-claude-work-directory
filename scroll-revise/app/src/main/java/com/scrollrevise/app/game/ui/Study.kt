@@ -154,12 +154,11 @@ private fun TerminalCard(
     val r = Research.forSubject(graph.subjectOf(c))
     val colour = r?.let(::researchColor) ?: Palette.Accent
     val ai = graph.ai.takeIf { graph.settings.aiMarking && ModelStore.isReady(context) }
-    val m = session.engine.researchMultiplier(r)
     val now = System.currentTimeMillis()
     val worth = when (c) {
         is QuestionCard -> {
             val base = Rewards.base(c.tier) * (if (Rewards.isPractice(before, now)) Rewards.PRACTICE_FACTOR else 1.0)
-            if (c.isWritten) "up to ${(base * 0.7 * c.marks * m).roundToInt()}" else "${(base * m).roundToInt()}"
+            if (c.isWritten) "up to ${(base * 0.7 * c.marks).roundToInt()}" else "${base.roundToInt()}"
         }
         is InfoCard -> null
     }

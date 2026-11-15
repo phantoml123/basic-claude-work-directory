@@ -254,23 +254,18 @@ class GameEngineTest {
         assertTrue(listOf(Res.REGOLITH, Res.ICE, Res.WATER, Res.METAL).all { (crate[it] ?: 0.0) > 0 })
     }
 
-    @Test fun labsOnAnyWorldBoostResearch() {
+    @Test fun labsSpeedUpTheirOwnWorldNotResearch() {
         val g = rich()
         val m = g.moon
         listOf("survey5", "depot", "survey7", "lab").forEach { assertNull(m.research(MoonData.tech(it))) }
         m.state.resources[Res.METAL] = 1000.0
+        val before = m.globalBonus()
         assertNull(m.build("lab", 1, 1))
         m.state.dayTime = Daylight.CYCLE_SECONDS / 4
         g.tick(0.1, now)
-        assertEquals(1.1, g.researchMultiplier(), 1e-9)
-        val mars = g.settle("mars")
-        allTechs(mars)
-        assertNull(mars.build("lab", 1, 1))
-        mars.state.battery = 1e6
-        g.tick(0.1, now)
-        // A lab on Mars only boosts Computer Science.
-        assertEquals(1.2, g.researchMultiplier(Research.BITS), 1e-9)
-        assertEquals(1.1, g.researchMultiplier(Research.SPARKS), 1e-9)
+        assertEquals(before + 0.05, m.globalBonus(), 1e-9)
+        // Research per answer never changes.
+        assertEquals(10.0, g.earn(Research.PROOFS, 10.0), 1e-9)
     }
 
     @Test fun moveAndDemolish() {
@@ -775,7 +770,7 @@ class GameEngineTest {
         val stage = g.nextStage()!!
         val beamBefore = g.beamEfficiency("moon", "mars")
         val lossBefore = g.transitLoss()
-        val researchBefore = g.researchMultiplier()
+        val productionBefore = m.globalBonus()
         assertNull(g.startStage())
         assertNotNull(g.startStage()) // already under way
         var seconds = 0
@@ -788,10 +783,10 @@ class GameEngineTest {
         assertEquals(1, g.game.stagesDone("relay"))
         assertEquals(stage.launches, g.game.launchesTotal)
         assertTrue(seconds <= stage.launches * MoonData.LAUNCH_SECONDS + 5)
-        // The finished stage makes beams and cargo lose less, and research a little faster.
+        // The finished stage makes beams and cargo lose less, and every base work a little faster.
         assertEquals(beamBefore + stage.beamBonus, g.beamEfficiency("moon", "mars"), 1e-9)
         assertTrue(g.transitLoss() < lossBefore)
-        assertTrue(g.researchMultiplier() > researchBefore)
+        assertEquals(productionBefore + stage.productionBonus, m.globalBonus(), 1e-9)
     }
 
     @Test fun theRelayNetworkIsTheWholeOfThisVersion() {
@@ -847,20 +842,31 @@ class GameEngineTest {
         assertTrue(ju.first("storage").condition < m.first("storage").condition - 0.15)
     }
 
-    @Test fun prefabricatedPartsCutEveryResearchPrice() {
+    @Test fun prefabricatedPartsCutMaterialsButNeverResearch() {
         val g = rich()
         val m = g.moon
         val lab = MoonData.building("lab")
-        val before = m.buildCost(lab).amount
-        val tech = m.def.techs.first { m.techAvailable(it) }
-        val techBefore = m.techCost(tech).amount
+        val before = m.buildCost(lab)
         g.moon.state.capstoneDone = true
         val u = SystemUpgrade.get("sys_prefab")
         repeat(5) { assertNull(g.buySystem(u)) }
-        assertEquals(before * 0.85, m.buildCost(lab).amount, 1.0)
-        assertEquals(techBefore * 0.85, m.techCost(tech).amount, 1.0)
+        val after = m.buildCost(lab)
+        assertEquals(before.amount, after.amount, 1e-9)
+        assertEquals(before.resources.getValue(Res.METAL) * 0.8, after.resources.getValue(Res.METAL), 1.0)
+        assertEquals(before.resources.getValue(Res.REGOLITH) * 0.8, after.resources.getValue(Res.REGOLITH), 1.0)
         repeat(u.maxLevel - 5) { assertNull(g.buySystem(u)) }
-        assertEquals(GameEngine.MAX_RESEARCH_SAVING, g.researchSaving(), 1e-9)
+        assertEquals(GameEngine.MAX_MATERIAL_SAVING, g.materialSaving(), 1e-9)
+    }
+
+    @Test fun nothingChangesWhatAnAnswerEarnsOrWhatResearchCosts() {
+        val g = rich()
+        val tech = g.moon.def.techs.first { g.moon.techAvailable(it) }
+        val price = g.moon.techCost(tech).amount
+        val worlds = SystemUpgrade.all.map { it.world }.distinct().associateWith { if (it == "moon") g.moon else g.settle(it) }
+        worlds.values.forEach { it.state.capstoneDone = true }
+        for (u in SystemUpgrade.all) repeat(u.maxLevel) { g.buySystem(u) }
+        assertEquals(price, g.moon.techCost(tech).amount, 1e-9)
+        assertEquals(15.0, g.earn(Research.SPARKS, 15.0), 1e-9)
     }
 
     @Test fun workingBuildingsMendMostEverydayWear() {

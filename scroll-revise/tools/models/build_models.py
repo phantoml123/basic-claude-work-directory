@@ -347,7 +347,92 @@ def scene_preview(world, path, samples=40, res=(1600, 900)):
         cam.rotation_mode = "QUATERNION"
         cam.rotation_quaternion = (kit.Vector((0, 0, lift)) - cam.location).to_track_quat("-Z", "Y")
         scene.render.filepath = path.replace(".png", f"_{view}.png")
-        bpy.ops.render.render(write_still=True)
+        if world == "venus":
+            sun_col = [0.0, 0.0, 0.0] if night else [c * sun_e / math.pi for c in sun_c]
+            amb_now = bg.inputs["Color"].default_value[:3]
+            k = bg.inputs["Strength"].default_value
+            _venus_view(scene, cam, scene.render.filepath, (sd[0], sd[2], -sd[1]), sun_col,
+                        [a * k for a in amb_now], [a * k * 0.75 for a in amb_now])
+        else:
+            bpy.ops.render.render(write_still=True)
+
+
+def _venus_view(scene, cam, path, sun_dir, sun_col, amb_top, amb_bottom):
+    """A Venus preview with its clouds drawn the way the game draws them: render the scene (linear)
+    and how far away each pixel's surface is, then march every pixel's ray through the cloud volume
+    with venus_clouds.march (the shader's own steps) and lay the clouds over it."""
+    import math
+    import numpy as np
+    import venus_clouds as vc
+    w, h = scene.render.resolution_x, scene.render.resolution_y
+    tmp = os.path.dirname(path)
+    fmt = scene.render.image_settings
+    old_fmt = (fmt.file_format, fmt.color_depth)
+    fmt.file_format, fmt.color_depth = "OPEN_EXR", "32"
+    colour = os.path.join(tmp, "_venus_colour.exr")
+    scene.render.filepath = colour
+    bpy.ops.render.render(write_still=True)
+    # The distance to the nearest surface (sky and sun hidden; empty pixels are infinitely far).
+    dm = bpy.data.materials.get("_distance") or bpy.data.materials.new("_distance")
+    dm.use_nodes = True
+    nt = dm.node_tree
+    nt.nodes.clear()
+    cd = nt.nodes.new("ShaderNodeCameraData")
+    em = nt.nodes.new("ShaderNodeEmission")
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(cd.outputs["View Distance"], em.inputs["Color"])
+    nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+    hidden = [o for o in bpy.data.objects if o.name.startswith(("sky", "sun")) and not o.hide_render]
+    for o in hidden:
+        o.hide_render = True
+    vl = scene.view_layers[0]
+    keep = (scene.cycles.samples, scene.cycles.use_denoising, scene.render.film_transparent, scene.cycles.filter_width,
+            scene.cycles.max_bounces)
+    scene.cycles.samples, scene.cycles.use_denoising, scene.render.film_transparent = 1, False, True
+    scene.cycles.filter_width, scene.cycles.max_bounces = 0.01, 0
+    vl.material_override = dm
+    distance = os.path.join(tmp, "_venus_distance.exr")
+    scene.render.filepath = distance
+    bpy.ops.render.render(write_still=True)
+    vl.material_override = None
+    for o in hidden:
+        o.hide_render = False
+    (scene.cycles.samples, scene.cycles.use_denoising, scene.render.film_transparent, scene.cycles.filter_width,
+     scene.cycles.max_bounces) = keep
+    fmt.file_format, fmt.color_depth = old_fmt
+
+    def pixels(p):
+        img = bpy.data.images.load(p)
+        a = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)   # rows from the bottom
+        bpy.data.images.remove(img)
+        return a
+    col = pixels(colour)
+    dist = pixels(distance)
+    far = np.where(dist[..., 3] > 0.5, dist[..., 0], np.inf)
+    # Each pixel's ray, in the game's coordinates (y up): Blender (x, y, z) is the game's (x, z, -y).
+    half = math.tan(cam.data.angle / 2)
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
+    rx = (xs / w * 2 - 1) * half * w / h
+    ry = (ys / h * 2 - 1) * half
+    local = np.stack([rx, ry, -np.ones_like(rx)], axis=-1)
+    local /= np.linalg.norm(local, axis=-1, keepdims=True)
+    m = np.array(cam.matrix_world.to_3x3(), dtype=np.float32)
+    world = local @ m.T
+    dirs = np.stack([world[..., 0], world[..., 2], -world[..., 1]], axis=-1)
+    loc = cam.matrix_world.translation
+    eye = np.array([loc.x, loc.z, -loc.y], dtype=np.float32)
+    jit = np.mod(52.9829189 * np.mod(xs * 0.06711056 + ys * 0.00583715, 1.0), 1.0).astype(np.float32)
+    vol = vc.load_noise()
+    cloud, cover = vc.march(vol, eye, dirs, far, np.array(sun_dir) / np.linalg.norm(sun_dir), sun_col, amb_top,
+                            amb_bottom, jitter=jit)
+    rgb = cloud + (1 - cover[..., None]) * col[..., :3]
+    img = bpy.data.images.new("_venus_final", w, h, alpha=True, float_buffer=True)
+    img.pixels[:] = np.concatenate([rgb, np.ones((h, w, 1), np.float32)], axis=-1).ravel()
+    img.save_render(path, scene=scene)
+    bpy.data.images.remove(img)
+    for p in (colour, distance):
+        os.remove(p)
+    scene.render.filepath = path
 
 
 def main():

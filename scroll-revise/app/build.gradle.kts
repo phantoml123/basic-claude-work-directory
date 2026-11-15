@@ -82,6 +82,8 @@ dependencies {
     implementation("com.google.android.filament:filament-android:1.75.0")
     implementation("com.google.android.filament:gltfio-android:1.75.0")
     implementation("com.google.android.filament:filament-utils-android:1.75.0")
+    // Compiles Venus's cloud shader on the phone (once; then it's kept).
+    implementation("com.google.android.filament:filamat-android:1.75.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

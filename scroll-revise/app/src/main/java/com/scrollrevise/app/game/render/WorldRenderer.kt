@@ -59,6 +59,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         fun modelFor(type: String, level: Int) = "${type}_${if (level >= 4) 3 else if (level >= 2) 2 else 1}"
 
         private const val FOV = 34.0
+        /** The camera's exposure (f/16, 1/125 s, ISO 100) as a multiplier: what unlit light has to be scaled by. */
+        private const val EXPOSURE = 1.0 / (1.2 * 256 * 125)
         const val MIN_DISTANCE = 4.0
         const val MAX_DISTANCE = 30.0
         /** Looking down steeply when zoomed out (to see the whole base), and lower when zoomed in, so you
@@ -137,6 +139,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     private val effects = ArrayList<Effect>()
     private val flashes = ArrayList<Flash>()
     private var terrain: FilamentAsset? = null
+    /** Venus's volumetric clouds (only there; null until their material is ready). */
+    private var clouds: VenusClouds? = null
     private var sky: FilamentAsset? = null
     private var skyBody: FilamentAsset? = null
     private var sunDisc: FilamentAsset? = null
@@ -319,6 +323,9 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         tiles.clear()
         clearEffects()
         listOf(terrain, sky, skyBody, sunDisc).forEach(::destroy)
+        clouds?.destroy()
+        clouds = null
+        if (def.id == "venus") VenusClouds.prepare(context, engine)
         val look = def.look
         terrain = loadStatic(if (has(look.terrain)) look.terrain else "terrain", castShadows = false, receiveShadows = true)
         sky = loadStatic(if (has(look.sky)) look.sky else "sky", castShadows = false, receiveShadows = false)
@@ -507,6 +514,23 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             else -> nightLight
         }
         sunDisc?.let { setRoot(it, sx * 80, sy * 80, sz * 80, scale = def.look.sunScale) }
+        if (def.id == "venus") {
+            if (clouds == null) clouds = VenusClouds.create(context, engine, scene)
+            clouds?.let { c ->
+                // The same light as the buildings get, in the units an unlit material writes (after exposure).
+                val sun = (110_000 * strength * daylight * EXPOSURE / PI).toFloat()
+                val day = daylight > 0.3
+                val sky = ((if (day) 34_000.0 else 13_000.0) * EXPOSURE).toFloat()
+                val look = def.look
+                c.update(
+                    floatArrayOf(sx.toFloat(), sy.toFloat(), sz.toFloat()),
+                    FloatArray(3) { look.sunColour[it] * sun },
+                    FloatArray(3) { look.ambientUp[it] * sky },
+                    FloatArray(3) { look.ambientDown[it] * sky },
+                    t,
+                )
+            }
+        }
         // The sky is brightest by day and dimmer at night (a starry sky only a little; Mars's dusty sky a lot); dust storms dim it.
         val night = def.look.nightSky.toDouble()
         skyGlow(((night + (1 - night) * daylight) * (if (storm) 0.55 else 1.0)).toFloat())
@@ -759,6 +783,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         tiles.clear()
         clearEffects()
         listOf(terrain, sky, skyBody, sunDisc, selection).forEach(::destroy)
+        clouds?.destroy()
+        clouds = null
         materials.destroyMaterials()
         materials.destroy()
         assetLoader.destroy()
