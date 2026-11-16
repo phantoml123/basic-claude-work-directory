@@ -59,8 +59,9 @@ private class Stat(val icon: Int?, val label: String, val value: Double, val uni
 private fun stats(w: WorldEngine, q: Placed): List<Stat> {
     val t = MoonData.building(q.type)
     val out = mutableListOf<Stat>()
-    t.produces.keys.forEach { r -> out += Stat(resIcon(r), "${r.label} made", w.makes(q, r), "/s", sign = "+") }
-    t.consumes.keys.forEach { r -> out += Stat(resIcon(r), "${r.label} used", w.uses(q, r), "/s", lowerIsBetter = true, sign = "−") }
+    // Materials come in slowly, so they're counted a minute at a time (power, which is quick, stays per second).
+    t.produces.keys.forEach { r -> out += Stat(resIcon(r), "${r.label} made", w.makes(q, r) * 60, "/min", sign = "+") }
+    t.consumes.keys.forEach { r -> out += Stat(resIcon(r), "${r.label} used", w.uses(q, r) * 60, "/min", lowerIsBetter = true, sign = "−") }
     if (t.isGenerator) {
         val made = t.power * w.outputFactor(q) * (if (t.solar) w.def.sunlight else 1.0)
         out += Stat(R.drawable.icon_power, "Power made", made, "/s", sign = "+", caption = if (t.solar) "in sun" else "")

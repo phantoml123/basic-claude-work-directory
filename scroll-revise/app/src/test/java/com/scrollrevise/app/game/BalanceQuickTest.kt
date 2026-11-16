@@ -14,10 +14,10 @@ import java.util.concurrent.TimeUnit
 class BalanceQuickTest {
     @Test fun quick() {
         val ids = (System.getenv("BALANCE_PROFILE") ?: "0").split(",").mapNotNull { it.trim().toIntOrNull() }
-        // For trying settings without rebuilding: MATERIAL_PRICES=moon=8,mercury=3 POWER_USE=1.3 BALANCE_HOURS=35 ...
-        System.getenv("MATERIAL_PRICES")?.split(",")?.forEach { kv ->
+        // For trying settings without rebuilding: MATERIAL_RATES=moon=0.1,mercury=0.3 POWER_USE=1.3 BALANCE_HOURS=35 ...
+        System.getenv("MATERIAL_RATES")?.split(",")?.forEach { kv ->
             val (k, v) = kv.split("=").map { it.trim() }
-            GameEngine.MATERIAL_PRICES[k] = v.toDouble()
+            GameEngine.MATERIAL_RATES[k] = v.toDouble()
         }
         System.getenv("POWER_USE")?.toDoubleOrNull()?.let { GameEngine.POWER_USE = it }
         val hours = System.getenv("BALANCE_HOURS")?.toDoubleOrNull() ?: 400.0

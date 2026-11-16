@@ -196,8 +196,7 @@ class WorldState(val id: String) {
         /** A new base: a lander and the world's starting supplies. */
         fun founded(id: String, nextId: () -> Int): WorldState = WorldState(id).apply {
             buildings += Placed(nextId(), "lander", 0, 0)
-            // Starting supplies grow with material prices, so the first buildings cost about the same share of them.
-            def.startResources.forEach { (r, n) -> resources[r] = n * GameEngine.materialFactor(id) }
+            def.startResources.forEach { (r, n) -> resources[r] = n }
             dayTime = def.light.cycleSeconds * 0.15
         }
     }

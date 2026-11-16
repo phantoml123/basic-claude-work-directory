@@ -626,11 +626,12 @@ private fun MaterialsBar(w: WorldEngine, onTip: (String) -> Unit) {
     ) {
         for (r in shown) {
             val amount = st.resources.getValue(r)
-            val rate = rates.perSecond[r] ?: 0.0
+            // Per minute: materials come in slowly.
+            val rate = (rates.perSecond[r] ?: 0.0) * 60
             val full = amount >= cap - 0.5
             Row(Modifier.clickable {
                 onTip("${r.label}: ${fmt(amount)} of ${fmt(cap)} storage" +
-                    (if (rate > 0.005) ", +${fmt(rate)} a second." else if (rate < -0.005) ", −${fmt(-rate)} a second." else ".") +
+                    (if (rate > 0.05) ", +${fmt(rate)} a minute." else if (rate < -0.05) ", −${fmt(-rate)} a minute." else ".") +
                     if (full) " Storage is full: build or upgrade a Storage Depot." else "")
             }, verticalAlignment = Alignment.CenterVertically) {
                 Icon3D(resIcon(r), 26.dp)
@@ -638,8 +639,8 @@ private fun MaterialsBar(w: WorldEngine, onTip: (String) -> Unit) {
                     GameText(fmt(amount), size = 13.sp, weight = FontWeight.Bold, color = if (full) Ui.Warn else Ui.Ink, maxLines = 1)
                     when {
                         full -> GameText("Full", size = 9.sp, color = Ui.Warn, caps = true)
-                        rate > 0.01 -> GameText("+${fmt(rate)}/s", size = 9.sp, color = Ui.Good)
-                        rate < -0.01 -> GameText("−${fmt(-rate)}/s", size = 9.sp, color = Ui.Bad)
+                        rate > 0.05 -> GameText("+${fmt(rate)}/min", size = 9.sp, color = Ui.Good)
+                        rate < -0.05 -> GameText("−${fmt(-rate)}/min", size = 9.sp, color = Ui.Bad)
                         else -> GameText("–", size = 9.sp, color = Ui.InkFaint)
                     }
                 }
