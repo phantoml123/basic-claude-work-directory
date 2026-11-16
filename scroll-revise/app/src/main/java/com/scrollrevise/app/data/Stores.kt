@@ -37,12 +37,12 @@ class Settings(private val prefs: SharedPreferences) {
     /** Show a card about every N videos... */
     var every: Int
         get() = prefs.getInt("every", 5)
-        set(v) = edit { putInt("every", v); putInt("nextCardAfter", -1) }
+        set(v) = edit { putInt("every", v) }
 
     /** ...give or take this many. */
     var spread: Int
         get() = prefs.getInt("spread", 2)
-        set(v) = edit { putInt("spread", v); putInt("nextCardAfter", -1) }
+        set(v) = edit { putInt("spread", v) }
 
     /** Count any full-screen vertical swipe in YouTube, not just ones we can confirm are Shorts. */
     var lenientDetection: Boolean
@@ -89,24 +89,6 @@ class Settings(private val prefs: SharedPreferences) {
         set(v) = edit { putBoolean("toastOnCount", v) }
 
     // --- Card timing -------------------------------------------------------------------------
-
-    var videosSinceCard: Int
-        get() = prefs.getInt("videosSinceCard", 0)
-        set(v) = edit { putInt("videosSinceCard", v) }
-
-    /** Videos between the last card and the next one; rolled at random each time. */
-    var nextCardAfter: Int
-        get() {
-            val stored = prefs.getInt("nextCardAfter", -1)
-            if (stored > 0) return stored
-            // Roll quietly (no redraw), since this can be read while the UI is drawing.
-            return CardFrequency.nextGap(every, spread).also { prefs.edit().putInt("nextCardAfter", it).apply() }
-        }
-        set(v) = edit { putInt("nextCardAfter", v) }
-
-    var totalShorts: Long
-        get() = prefs.getLong("totalShorts", 0)
-        set(v) = edit { putLong("totalShorts", v) }
 
     /** Last card shown, so the same one doesn't come up twice in a row. */
     var lastShownId: String?

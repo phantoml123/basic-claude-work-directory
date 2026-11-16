@@ -13,6 +13,8 @@ import android.widget.Toast
 import com.scrollrevise.app.detect.DetectionLog
 import com.scrollrevise.app.detect.ShortsViewRules
 import com.scrollrevise.app.detect.SwipeCounter
+import com.scrollrevise.app.detect.WatcherStatus
+import com.scrollrevise.app.detect.refreshSettings
 import kotlin.math.max
 
 /**
@@ -54,9 +56,15 @@ class ShortsWatcherService : AccessibilityService() {
     private var lastScreenLine = ""
     private var lastScreenLineAt = 0L
 
+    override fun onCreate() {
+        super.onCreate()
+        DetectionLog.init(this)
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         LiveState.serviceConnected.value = true
+        WatcherStatus.started(this)
         DetectionLog.add("Shorts counter started")
     }
 
@@ -74,8 +82,11 @@ class ShortsWatcherService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        // The settings are changed in the app's own process: pick up any change (cheap when there's none).
+        refreshSettings(this)
         if (!graph.settings.enabled) return
         LiveState.youtubeEvents.value++
+        WatcherStatus.heard(this, event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED)
         when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED -> contentChanges++
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> onScreenChanged(event)
@@ -165,10 +176,11 @@ class ShortsWatcherService : AccessibilityService() {
         }
         DetectionLog.add("swipe: $views$details → $outcome${contentNote()}")
         LiveState.lastScroll.value = "$views → $outcome"
+        WatcherStatus.swipe(this, "$views → $outcome", counted = newVideos > 0 && graph.settings.enabled)
 
         if (newVideos > 0 && !cardDue && graph.settings.toastOnCount) {
             val s = graph.settings
-            val left = max(1, s.nextCardAfter - s.videosSinceCard)
+            val left = graph.counters.cardIn(s.every, s.spread)
             runCatching {
                 Toast.makeText(this, "Short #${LiveState.shortsThisSession.value} counted · card in $left", Toast.LENGTH_SHORT).show()
             }

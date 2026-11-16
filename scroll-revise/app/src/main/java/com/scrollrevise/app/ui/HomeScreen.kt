@@ -56,7 +56,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.scrollrevise.app.AppGraph
-import com.scrollrevise.app.LiveState
+import com.scrollrevise.app.CrashLog
+import com.scrollrevise.app.detect.WatcherStatus
+import com.scrollrevise.app.detect.isWatcherRunning
 import com.scrollrevise.app.data.stats
 import com.scrollrevise.app.detect.DetectionLog
 import kotlin.math.max
@@ -93,9 +95,12 @@ fun HomeScreen(
             Text("Little bits of revision between your Shorts.", color = Palette.TextMuted, fontSize = 15.sp)
         }
 
+        val watcher = rememberWatcher()
+        CrashCard()
         if (!watcherEnabled) SetupCard(onOpenAccessibility, onOpenAppInfo)
+        else if (!watcher.running) StoppedCard(onOpenAccessibility)
 
-        ToggleCard(graph, watcherEnabled)
+        ToggleCard(graph, watcherEnabled, watcher)
         FrequencyCard(graph)
         RevisionTimeCard(graph)
         MoonBaseCard(graph)
@@ -103,7 +108,7 @@ fun HomeScreen(
         AiMarkingCard(graph)
         StatsCard(graph)
         WrittenAnswersCard(graph)
-        DetectionCard(graph, watcherEnabled, onCopyLog)
+        DetectionCard(graph, watcherEnabled, watcher, onCopyLog)
 
         Text(
             "Built in: OCR A Level Computer Science (H446), Physics A (H556) and Maths B MEI (H640), " +
@@ -114,6 +119,55 @@ fun HomeScreen(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
         )
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** The Shorts counter, as seen from the app: is Android running it, and what it has reported (from its own process). */
+private class WatcherView(val running: Boolean, val status: WatcherStatus.Snapshot)
+
+/** Read the Shorts counter's state once a second while the home screen is showing. */
+@Composable
+private fun rememberWatcher(): WatcherView {
+    val context = LocalContext.current
+    var view by remember { mutableStateOf(WatcherView(isWatcherRunning(context), WatcherStatus.read(context))) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000)
+            view = WatcherView(isWatcherRunning(context), WatcherStatus.read(context))
+        }
+    }
+    return view
+}
+
+/** Android has stopped the Shorts counter (it does that when the app crashes) though it's still switched on. */
+@Composable
+private fun StoppedCard(onOpenAccessibility: () -> Unit) {
+    Section("The Shorts counter has stopped", highlight = Palette.Wrong) {
+        Text(
+            "Android stopped it, probably after the app crashed. It stays stopped until you switch it off and on again: " +
+                "Accessibility → Installed apps → ScrollRevise → off, then on.",
+            color = Palette.Text, fontSize = 14.sp, lineHeight = 20.sp,
+        )
+        Spacer(Modifier.height(10.dp))
+        Button(onClick = onOpenAccessibility, modifier = Modifier.fillMaxWidth()) { Text("Open Accessibility settings") }
+    }
+}
+
+/** If the app crashed last time: what happened, to copy and send on. */
+@Composable
+private fun CrashCard() {
+    val context = LocalContext.current
+    var text by remember { mutableStateOf(CrashLog.last(context)) }
+    val crash = text ?: return
+    Section("The app crashed last time", highlight = Palette.Partial) {
+        Text(crash.lines().take(4).joinToString("\n"), color = Palette.TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
+        Row {
+            TextButton(onClick = {
+                context.getSystemService(android.content.ClipboardManager::class.java)
+                    .setPrimaryClip(android.content.ClipData.newPlainText("ScrollRevise crash", crash))
+            }) { Text("Copy the details") }
+            TextButton(onClick = { CrashLog.clear(context); text = null }) { Text("Dismiss", color = Palette.TextMuted) }
+        }
     }
 }
 
@@ -171,10 +225,10 @@ private fun SetupCard(onOpenAccessibility: () -> Unit, onOpenAppInfo: () -> Unit
 }
 
 @Composable
-private fun ToggleCard(graph: AppGraph, watcherEnabled: Boolean) {
+private fun ToggleCard(graph: AppGraph, watcherEnabled: Boolean, watcher: WatcherView) {
     graph.observe()
     val s = graph.settings
-    val shorts by LiveState.shortsThisSession.collectAsState()
+    val shorts = watcher.status.shorts
     Section(highlight = if (s.enabled && watcherEnabled) Palette.Accent.copy(alpha = 0.5f) else null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -192,7 +246,7 @@ private fun ToggleCard(graph: AppGraph, watcherEnabled: Boolean) {
             Text("Finish the one-time setup above for this to work.", color = Palette.Wrong, fontSize = 14.sp)
         } else if (s.enabled) {
             Spacer(Modifier.height(12.dp))
-            val left = max(1, s.nextCardAfter - s.videosSinceCard)
+            val left = graph.counters.cardIn(s.every, s.spread)
             Text(
                 "Shorts counted this session: $shorts  ·  next card in $left",
                 color = Palette.TextMuted, fontSize = 14.sp,
@@ -370,17 +424,19 @@ private fun StatsCard(graph: AppGraph) {
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Stat("Streak (best)", "${s.streak} (${s.bestStreak})", Modifier.weight(1f))
-            Stat("Shorts counted", s.totalShorts.toString(), Modifier.weight(1f))
+            Stat("Shorts counted", graph.counters.totalShorts.toString(), Modifier.weight(1f))
         }
-        TextButton(onClick = { confirmReset = true }, modifier = Modifier.padding(top = 6.dp)) {
-            Text("Reset progress", color = Palette.TextMuted)
+        Spacer(Modifier.height(10.dp))
+        OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("Reset card progress", color = Palette.Wrong)
         }
     }
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("Reset all progress?") },
-            text = { Text("Every card goes back to unseen and your stats are cleared. This can't be undone.") },
+            title = { Text("Reset card progress?") },
+            text = { Text("Every card goes back to unseen and your stats are cleared. Your bases in the game are kept. " +
+                "This can't be undone.") },
             confirmButton = {
                 TextButton(onClick = { graph.resetProgress(); confirmReset = false }) { Text("Reset", color = Palette.Wrong) }
             },
@@ -450,13 +506,13 @@ internal fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun DetectionCard(graph: AppGraph, watcherEnabled: Boolean, onCopyLog: () -> Unit) {
+private fun DetectionCard(graph: AppGraph, watcherEnabled: Boolean, watcher: WatcherView, onCopyLog: () -> Unit) {
     graph.observe()
     val s = graph.settings
-    val connected by LiveState.serviceConnected.collectAsState()
-    val last by LiveState.lastScroll.collectAsState()
-    val events by LiveState.youtubeEvents.collectAsState()
-    val scrolls by LiveState.scrollEvents.collectAsState()
+    val connected = watcher.running
+    val last = watcher.status.lastSwipe
+    val events = watcher.status.events
+    val scrolls = watcher.status.scrolls
     var showLog by remember { mutableStateOf(false) }
 
     Section("Detection") {
@@ -470,7 +526,7 @@ private fun DetectionCard(graph: AppGraph, watcherEnabled: Boolean, onCopyLog: (
             Text(
                 when {
                     watcherEnabled && connected -> "Shorts counter is running"
-                    watcherEnabled -> "Shorts counter is switched on (waiting for Android to start it)"
+                    watcherEnabled -> "Shorts counter is switched on, but Android has stopped it (see above)"
                     else -> "Shorts counter is off — see setup above"
                 },
                 color = Palette.Text, fontSize = 14.sp,
@@ -619,8 +675,14 @@ private fun SettingSwitch(title: String, description: String, checked: Boolean, 
 
 @Composable
 private fun DetectionLogDialog(onCopy: () -> Unit, onDismiss: () -> Unit) {
-    val version by DetectionLog.version.collectAsState()
-    val lines = remember(version) { DetectionLog.snapshot() }
+    // The counter writes the log from its own process: read it again every second while it's open.
+    var lines by remember { mutableStateOf(DetectionLog.snapshot()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000)
+            lines = DetectionLog.snapshot()
+        }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Detection log") },

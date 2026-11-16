@@ -15,6 +15,7 @@
     </queries>
 
     <application
+        android:name=".App"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -80,9 +81,11 @@
             android:theme="@style/Theme.ScrollRevise.Card"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Watches YouTube for Shorts swipes -->
+        <!-- Watches YouTube for Shorts swipes. In its own process, so a crash anywhere else in the app can't stop it
+             (Android switches an accessibility service off when its app crashes). -->
         <service
             android:name=".ShortsWatcherService"
+            android:process=":watcher"
             android:exported="true"
             android:label="@string/accessibility_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">

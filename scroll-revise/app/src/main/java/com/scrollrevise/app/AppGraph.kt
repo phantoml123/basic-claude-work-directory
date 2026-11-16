@@ -1,5 +1,7 @@
 package com.scrollrevise.app
 
+import com.scrollrevise.app.detect.WatcherCounters
+
 import android.annotation.SuppressLint
 import android.content.Context
 import com.scrollrevise.app.data.Card
@@ -26,6 +28,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 /** Holds the app's shared objects. Everything runs on the main thread, so no locking needed. */
 class AppGraph private constructor(context: Context) {
     val settings = Settings(context.getSharedPreferences("settings", Context.MODE_PRIVATE))
+    /** Shorts counted and when the next card is due (kept by the Shorts counter, in its own process). */
+    val counters = WatcherCounters(context)
     val progress = ProgressStore(context)
     val content = ContentRepository(context)
     private val scheduler = Scheduler()
@@ -110,22 +114,13 @@ class AppGraph private constructor(context: Context) {
     /** Called by the watcher for each new Short. Returns true when it's time for a card. */
     fun onShortWatched(): Boolean {
         LiveState.shortsThisSession.value++
-        settings.totalShorts = settings.totalShorts + 1
-        val seen = settings.videosSinceCard + 1
-        val target = settings.nextCardAfter
-        return if (seen >= target && hasActiveCards()) {
-            settings.videosSinceCard = 0
-            settings.nextCardAfter = CardFrequency.nextGap(settings.every, settings.spread)
-            true
-        } else {
-            settings.videosSinceCard = seen
-            false
-        }
+        return counters.countShort(settings.every, settings.spread, hasActiveCards())
     }
 
     fun resetProgress() {
         progress.clear()
         settings.resetStats()
+        counters.reset()
     }
 
     companion object {

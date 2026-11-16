@@ -23,6 +23,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.scrollrevise.app.data.PackFormatException
 import com.scrollrevise.app.detect.DetectionLog
+import com.scrollrevise.app.detect.WatcherStatus
+import com.scrollrevise.app.detect.isWatcherRunning
 import com.scrollrevise.app.ui.HomeScreen
 import com.scrollrevise.app.ui.ScrollReviseTheme
 
@@ -119,7 +121,10 @@ class MainActivity : ComponentActivity() {
         val header = listOf(
             "ScrollRevise ${BuildConfigInfo.versionName(this)} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}",
             "YouTube $youtube · counter ${if (isWatcherEnabled()) "on" else "off"} · revision mode ${if (s.enabled) "on" else "off"} · lenient ${if (s.lenientDetection) "on" else "off"}",
-            "Heard: ${LiveState.youtubeEvents.value} events, ${LiveState.scrollEvents.value} scrolls · Shorts counted: ${LiveState.shortsThisSession.value}",
+            WatcherStatus.read(this).let { st ->
+                "Counter ${if (isWatcherRunning(this)) "running" else "stopped by Android"} · heard: ${st.events} events, " +
+                    "${st.scrolls} scrolls · Shorts counted: ${st.shorts}"
+            },
             "",
         )
         val text = (header + DetectionLog.snapshot()).joinToString("\n")
