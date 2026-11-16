@@ -534,6 +534,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     private val matTicks = HashMap<String, Int>()
     private val matShort = HashMap<String, Int>()
     private val fullTicks = HashMap<String, Int>()
+    /** Time each material sat full, by phase. */
+    private val fullBy = HashMap<String, HashMap<Res, Int>>()
 
     /** Share of the time the newest world's next goal was short of materials, and its regolith or metal storage was full. */
     fun materialsShort(id: String) = (matShort[id] ?: 0).toDouble() / (matTicks[id] ?: 1).coerceAtLeast(1)
@@ -706,6 +708,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         recordShop(f)
         val cap = f.storageCap()
         fullTicks[phase()] = (fullTicks[phase()] ?: 0) + if (listOf(Res.REGOLITH, Res.METAL).any { f.state.resources.getValue(it) >= cap - 1 }) 1 else 0
+        val fb = fullBy.getOrPut(phase()) { HashMap() }
+        for (r in Res.entries) if (f.state.resources.getValue(r) >= cap - 1) fb[r] = (fb[r] ?: 0) + 1
         val g = goals(f).firstOrNull()
         if (g == null || f.canAfford(g) || (g.research != null && game.research.getValue(g.research) < g.amount)) endMaterialsWait()
         if (g == null) return
@@ -1075,7 +1079,11 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
             Worlds.playable.filter { shop.containsKey(it.id) }.joinToString { w ->
                 val c = shop.getValue(w.id)
                 val stuck = (c[1] + c[2] + c[3]).coerceAtLeast(1)
-                "${w.name} full ${"%.0f".format(100 * storageFull(w.id))}%, too big ${"%.0f".format(100.0 * (shopTooBig[w.id] ?: 0) / stuck)}%"
+                val ticks = (matTicks[w.id] ?: 1).coerceAtLeast(1)
+                "${w.name} full ${"%.0f".format(100 * storageFull(w.id))}% (" +
+                    (fullBy[w.id] ?: emptyMap()).entries.sortedByDescending { it.value }.take(4)
+                        .joinToString(" ") { "${it.key.label} ${"%.0f".format(100.0 * it.value / ticks)}%" } +
+                    "), too big ${"%.0f".format(100.0 * (shopTooBig[w.id] ?: 0) / stuck)}%"
             })
         appendLine("- Waits for materials alone were for: " + materialsAloneFor.entries.sortedByDescending { it.value }.take(8)
             .joinToString { "${it.key} ${"%.0f".format(it.value / 60)} min" } +
