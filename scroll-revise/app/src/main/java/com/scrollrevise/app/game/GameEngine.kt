@@ -1539,7 +1539,7 @@ class GameEngine(val game: GameState) {
         /** Seconds of repairs a drone needs after being caught out by a storm front. */
         const val DRONE_STORM_REPAIR = 180.0
         /** Condition a storm front scours off an open Solar Array. */
-        const val STORM_SCOUR = 0.03
+        const val STORM_SCOUR = 0.012
         /** Seconds a rocket takes to latch on to a comet. */
         const val CATCH_SECONDS = 60.0
         /** The Mars AI starts sheltering a base this long (on top of the time the arrays take to fold) before a storm. */

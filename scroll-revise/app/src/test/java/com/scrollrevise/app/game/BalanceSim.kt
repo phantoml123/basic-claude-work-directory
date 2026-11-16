@@ -804,6 +804,20 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         engine.stageCost(st).amount - game.research.getValue(st.cost.research!!)
     }
 
+    /**
+     * Once the Comet Watch is up, send a rocket after any comet passing, from whichever world can reach it most cheaply
+     * and still keep some fuel back for its cargo routes.
+     */
+    private fun cometStep(): Boolean {
+        for (c in engine.cometsNow()) {
+            val from = engine.worlds.filter { w -> engine.catchProblem(c, w) == null &&
+                w.state.resources.getValue(Res.FUEL) >= engine.cometFuel(c, w.def.id) + 100 }
+                .minByOrNull { engine.cometFuel(c, it.def.id) } ?: continue
+            if (act("catch comets") { engine.catchComet(c, from) }) return true
+        }
+        return false
+    }
+
     private fun relayStep(): Boolean {
         if (game.projectActive || !engine.projectOpen()) return false
         val stage = relayNext() ?: return false
@@ -825,7 +839,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         recordWaiting()
         repeat(16) {
             val f = frontier()
-            val did = tryFound() || worldStep(f) || relayStep() ||
+            val did = tryFound() || worldStep(f) || relayStep() || cometStep() ||
                 engine.worlds.filter { it !== f }.any { worldStep(it) } || logistics() || systemStep()
             if (!did) return
         }
