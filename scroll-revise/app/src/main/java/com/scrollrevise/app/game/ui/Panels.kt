@@ -66,7 +66,7 @@ private fun stats(w: WorldEngine, q: Placed): List<Stat> {
         val made = t.power * w.outputFactor(q) * (if (t.solar) w.def.sunlight else 1.0)
         out += Stat(R.drawable.icon_power, "Power made", made, "/s", sign = "+", caption = if (t.solar) "in sun" else "")
         t.fuelPerPower.forEach { (r, n) ->
-            out += Stat(resIcon(r), "${r.label} burned at full power", n * 60 * made * w.fuelUseOf(q), "/min", lowerIsBetter = true, sign = "−")
+            out += Stat(resIcon(r), "${r.label} burned at full power", n * 60 * made * w.fuelUseOf(q, r), "/min", lowerIsBetter = true, sign = "−")
         }
     }
     if (t.isConsumer && !t.isProject && t.beam == 0.0) out += Stat(R.drawable.icon_power, "Power used", w.powerUseOf(q), "/s", lowerIsBetter = true, sign = "−")

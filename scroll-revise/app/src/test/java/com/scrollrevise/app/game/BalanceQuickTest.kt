@@ -20,6 +20,10 @@ class BalanceQuickTest {
             GameEngine.MATERIAL_RATES[k] = v.toDouble()
         }
         System.getenv("POWER_USE")?.toDoubleOrNull()?.let { GameEngine.POWER_USE = it }
+        System.getenv("RESOURCE_RATES")?.split(",")?.forEach { kv ->
+            val (k, v) = kv.split("=").map { it.trim() }
+            GameEngine.RESOURCE_RATES[Res.valueOf(k)] = v.toDouble()
+        }
         val hours = System.getenv("BALANCE_HOURS")?.toDoubleOrNull() ?: 400.0
         val pool = Executors.newFixedThreadPool(ids.size.coerceIn(1, 5))
         val runs = ids.map { i -> pool.submit<String> { BalanceSim(BalanceSim.PROFILES[i]).run(hours).report() } }

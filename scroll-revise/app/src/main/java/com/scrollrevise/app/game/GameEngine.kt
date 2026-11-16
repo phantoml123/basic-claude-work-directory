@@ -55,6 +55,12 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     /** How fast materials flow here ([GameEngine.MATERIAL_RATES]): production, use, drone loads and fuel burned. */
     val materialRate: Double = GameEngine.materialRate(def.id)
+    private val flowRates = java.util.EnumMap<Res, Double>(Res::class.java).apply {
+        for (r in Res.entries) put(r, materialRate * GameEngine.resourceRate(r))
+    }
+
+    /** How fast [r] flows here: this world's rate times the material's own ([GameEngine.RESOURCE_RATES]). */
+    fun rateOf(r: Res): Double = flowRates.getValue(r)
     var rates = Rates()
         private set
 
@@ -138,14 +144,19 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun outputFactor(p: Placed) = BuildingType.levelFactor(p.level) * (1 + typeBonus(p.type)) * spec(p) { it.output }
 
     /** What it makes of [r] per second at full speed. */
-    fun makes(p: Placed, r: Res): Double = (MoonData.building(p.type).produces[r] ?: 0.0) * outputFactor(p) * materialRate *
+    fun makes(p: Placed, r: Res): Double = (MoonData.building(p.type).produces[r] ?: 0.0) * outputFactor(p) * rateOf(r) *
         p.specs.fold(1.0) { a, id -> Specs.get(p.type, id)?.boost?.takeIf { it.first == r }?.let { a * it.second } ?: a }
 
     /** What it uses up of [r] per second at full speed. */
-    fun uses(p: Placed, r: Res): Double = (MoonData.building(p.type).consumes[r] ?: 0.0) * outputFactor(p) * materialRate * spec(p) { it.inputs }
+    fun uses(p: Placed, r: Res): Double {
+        val t = MoonData.building(p.type)
+        // A converter's inputs keep pace with what it makes.
+        val pace = t.produces.keys.firstOrNull()?.let(::rateOf) ?: materialRate
+        return (t.consumes[r] ?: 0.0) * outputFactor(p) * pace * spec(p) { it.inputs }
+    }
 
     /** Fuel a generator burns for each unit of power, after its specialisations. */
-    fun fuelUseOf(p: Placed) = materialRate * spec(p) { it.inputs }
+    fun fuelUseOf(p: Placed, r: Res) = rateOf(r) * spec(p) { it.inputs }
 
     fun storageOf(p: Placed) = MoonData.building(p.type).storage * outputFactor(p)
     fun batteryOf(p: Placed) = MoonData.building(p.type).batteryCapacity * outputFactor(p)
@@ -314,7 +325,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     }
 
     /** What one load from [site] brings back. */
-    fun load(site: Deposit): Double = droneCargo() * site.richness
+    fun load(site: Deposit): Double = droneCargo() * site.richness * GameEngine.resourceRate(site.resource)
 
     /** Where a drone is right now, for drawing it. */
     /**
@@ -508,7 +519,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             }
             var cap = output(p, sun)
             for ((r, perPower) in t.fuelPerPower) {
-                if (perPower > 0 && dtFuel > 0) cap = min(cap, state.resources.getValue(r) / (perPower * fuelUseOf(p) * dtFuel))
+                if (perPower > 0 && dtFuel > 0) cap = min(cap, state.resources.getValue(r) / (perPower * fuelUseOf(p, r) * dtFuel))
             }
             if (cap > 0) gens += p to cap
         }
@@ -768,7 +779,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             burned += out
             val t = MoonData.building(gen.type)
             for ((r, perPower) in t.fuelPerPower) {
-                val fuel = out * perPower * fuelUseOf(gen) * dt * speed
+                val fuel = out * perPower * fuelUseOf(gen, r) * dt * speed
                 state.resources[r] = max(0.0, state.resources.getValue(r) - fuel)
                 flow[r] = flow.getValue(r) - fuel / dt
             }
@@ -971,7 +982,7 @@ class GameEngine(val game: GameState) {
         val scale = 1.0 + w.state.techs.size / 4.0
         val minimum = mapOf(Res.REGOLITH to 40.0, Res.ICE to 10.0, Res.WATER to 10.0, Res.METAL to 12.0)
         val contents = minimum.mapValues { (r, n) ->
-            max(n * scale * w.materialRate, (w.rates.perSecond[r] ?: 0.0).coerceAtLeast(0.0) * CRATE_SECONDS)
+            max(n * scale * w.rateOf(r), (w.rates.perSecond[r] ?: 0.0).coerceAtLeast(0.0) * CRATE_SECONDS)
         }
         contents.forEach { (r, n) -> w.add(r, n) }
         return contents
@@ -1458,6 +1469,14 @@ class GameEngine(val game: GameState) {
         ))
 
         fun materialRate(world: String): Double = MATERIAL_RATES[world] ?: 1.0
+
+        /**
+         * How fast each material flows on every world, on top of [MATERIAL_RATES]: regolith comes in bulk, so it's cut
+         * the most. (Mutable only so the balance tests can try others.)
+         */
+        val RESOURCE_RATES: MutableMap<Res, Double> = java.util.concurrent.ConcurrentHashMap(Res.entries.associateWith { 1.0 })
+
+        fun resourceRate(r: Res): Double = RESOURCE_RATES[r] ?: 1.0
         /** Every building draws this many times its listed power: enough that power has to be planned. */
         var POWER_USE = 1.0
 
