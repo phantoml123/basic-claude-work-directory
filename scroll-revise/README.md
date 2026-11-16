@@ -221,6 +221,13 @@ The game doesn't choose how hard the cards are: it gives you the next card for t
 - **Overclock:** each right answer gives 30 seconds of +50% production (up to 10 minutes stacked). Every 10 right answers brings a supply crate to the world you're looking at.
 - **Research** unlocks buildings, bigger grids (5 × 5 up to 11 × 11) and upgrades. It's one shared pool across all your worlds. The Moon takes all three subjects; Mercury, Venus and Mars each take only their own.
 - **Buildings** upgrade to level 8 and change their look at levels 2 and 4. Tap a building to upgrade, move, turn or remove it, or to repair it; tap an empty tile to build there. Bigger buildings take 2 × 1 up to 3 × 2 tiles.
+- **Upgrades** make a building 60% better each level (and cost more each time); the building's card shows exactly what the next one changes, before and after. At **levels 3 and 6** you also choose how to specialise it, one of two, for good. Each specialisation changes only that building, for example:
+  - a Regolith Drill: **Wide Bit** (30% more regolith) or **Quiet Motor** (40% less power), then **Twin Augers** or **Diamond Bits** (wears out half as fast, less upkeep);
+  - a Solar Array: **Sun Trackers** or **Self-Cleaning Glass**, then **Multi-Junction Cells** or **Featherweight Frames** (half the weight, for a floating city);
+  - a Sabatier Reactor: **Hot Catalyst** or **Ice Recycler**, then **Twin Reactors** or **Argon Trap** (three times the argon, for the Relay);
+  - a Drone Bay or Launch Pad: room for more drones or rockets, or cheaper to run.
+
+  None of them touches research. The simulated player takes the power saver when power is short, the lighter one when Venus is sinking, and otherwise whichever does more.
 - **Power:** solar panels follow the Sun and stop at night; batteries, fuel cells, fission and fusion keep things going. Without enough power the lowest-priority buildings switch off until there's enough again (mark the important ones as priority).
 - **While you're away** every base keeps working at half speed, for up to 2 hours at a time (more with the Mars AI), and catch-up is shared out across the day, so opening the game many times doesn't beat coming back twice.
 - **Controls:** drag with one finger to orbit round the base (side to side to turn, up and down to tilt from the horizon to nearly overhead), and pinch to zoom. Tilt down and zoom in close to see the horizon and the sky.
