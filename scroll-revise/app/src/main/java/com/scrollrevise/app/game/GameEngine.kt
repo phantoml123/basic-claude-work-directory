@@ -98,7 +98,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     /** What the next one of [type] costs here (each extra copy costs more). */
     fun buildCost(type: BuildingType): Cost =
-        sys.lighter(def.costHere(type.buildCost(state.buildings.count { it.type == type.id })))
+        sys.lighter(def.costHere(type.buildCost(state.buildings.count { it.type == type.id })), materialFactor)
 
     fun build(typeId: String, x: Int, y: Int, rotated: Boolean = false): String? {
         val type = MoonData.building(typeId)
@@ -122,7 +122,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     fun upgradeCost(p: Placed): Cost? {
         val type = MoonData.building(p.type)
-        return if (p.level >= type.maxLevel) null else sys.lighter(def.costHere(type.upgradeCost(p.level + 1)))
+        return if (p.level >= type.maxLevel) null else sys.lighter(def.costHere(type.upgradeCost(p.level + 1)), materialFactor)
     }
 
     // ---- one building's numbers (its level, the techs that help its kind, and its specialisations) ----
@@ -144,12 +144,15 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     /** Fuel a generator burns for each unit of power, after its specialisations. */
     fun fuelUseOf(p: Placed) = spec(p) { it.inputs }
 
-    /** Storage grows with prices ([GameEngine.MATERIAL_COST]), so anything you can buy still fits. */
-    fun storageOf(p: Placed) = MoonData.building(p.type).storage * outputFactor(p) * GameEngine.MATERIAL_COST
+    /** This world's material prices against the base numbers ([GameEngine.MATERIAL_PRICES]). */
+    val materialFactor: Double = GameEngine.materialFactor(def.id)
+
+    /** Storage grows with the world's prices ([materialFactor]), so anything you can buy still fits. */
+    fun storageOf(p: Placed) = MoonData.building(p.type).storage * outputFactor(p) * materialFactor
     fun batteryOf(p: Placed) = MoonData.building(p.type).batteryCapacity * outputFactor(p)
     fun coolingOf(p: Placed) = MoonData.building(p.type).cooling * outputFactor(p)
     fun heatBufferOf(p: Placed) = MoonData.building(p.type).heatBuffer * BuildingType.levelFactor(p.level) * spec(p) { it.output }
-    fun vaultOf(p: Placed) = MoonData.building(p.type).vault * outputFactor(p) * GameEngine.MATERIAL_COST
+    fun vaultOf(p: Placed) = MoonData.building(p.type).vault * outputFactor(p) * materialFactor
     fun liftOf(p: Placed) = MoonData.building(p.type).lift * outputFactor(p)
     fun repairOf(p: Placed) = MoonData.building(p.type).repairRate * BuildingType.levelFactor(p.level) * spec(p) { it.output }
 
@@ -219,7 +222,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     }
 
     /** What a tech costs now (network research can make it cheaper). */
-    fun techCost(t: Tech): Cost = sys.lighter(t.cost)
+    fun techCost(t: Tech): Cost = sys.lighter(t.cost, materialFactor)
 
     fun research(t: Tech): String? {
         if (!techAvailable(t)) return "Not available yet."
@@ -262,7 +265,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     fun dronesOf(bay: Placed) = state.drones.filter { it.bayId == bay.id }
 
-    fun nextDroneCost(): Cost = sys.lighter(def.costHere(MoonData.droneCost(state.drones.size)))
+    fun nextDroneCost(): Cost = sys.lighter(def.costHere(MoonData.droneCost(state.drones.size)), materialFactor)
 
     fun buyDrone(bay: Placed): String? {
         if (dronesOf(bay).size >= droneSlots(bay)) return "This bay is full: upgrade it for more room."
@@ -700,7 +703,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     // ---- storage and bonuses ----
 
-    fun storageCap(): Double = MoonData.BASE_STORAGE * GameEngine.MATERIAL_COST + state.buildings.sumOf { storageOf(it) }
+    fun storageCap(): Double = MoonData.BASE_STORAGE * materialFactor + state.buildings.sumOf { storageOf(it) }
 
     fun batteryCap(): Double = 20.0 + state.buildings.sumOf { batteryOf(it) }
 
@@ -1402,17 +1405,17 @@ class GameEngine(val game: GameState) {
     fun materialSaving(): Double = min(MAX_MATERIAL_SAVING, systemSum { it.materialSaving })
 
     /**
-     * A price with the network's savings on materials: the Sky Foundry's on metal and Prefabricated Parts'
-     * on regolith and metal. Research prices never change.
+     * A price with the world's material prices ([factor], see [MATERIAL_PRICES]) and the network's savings on materials:
+     * the Sky Foundry's on metal and Prefabricated Parts' on regolith and metal. Research prices never change.
      */
-    fun lighter(c: Cost): Cost {
-        val metal = MATERIAL_COST * (1 - min(0.7, metalSaving() + materialSaving()))
-        val regolith = MATERIAL_COST * (1 - materialSaving())
+    fun lighter(c: Cost, factor: Double = 1.0): Cost {
+        val metal = factor * (1 - min(0.7, metalSaving() + materialSaving()))
+        val regolith = factor * (1 - materialSaving())
         return c.copy(resources = c.resources.mapValues { (r, n) ->
             when (r) {
                 Res.METAL -> Math.round(n * metal).toDouble()
                 Res.REGOLITH -> Math.round(n * regolith).toDouble()
-                else -> Math.round(n * MATERIAL_COST).toDouble()
+                else -> Math.round(n * factor).toDouble()
             }
         })
     }
@@ -1530,10 +1533,15 @@ class GameEngine(val game: GameState) {
 
     companion object {
         /**
-         * Material prices (buildings, upgrades, techs and drones) are this many times the base numbers in [MoonData] and
-         * [Worlds]: enough that materials hold you up too, not only research.
+         * Material prices on each world (buildings, upgrades, techs and drones) are this many times the base numbers in
+         * [MoonData] and [Worlds], and its storage and starting supplies grow with them: enough that materials hold you
+         * up too, not only research. (Mutable only so the balance tests can try other numbers.)
          */
-        var MATERIAL_COST = 1.0
+        val MATERIAL_PRICES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf(
+            "moon" to 1.0, "mercury" to 1.0, "venus" to 1.0, "mars" to 1.0,
+        ))
+
+        fun materialFactor(world: String): Double = MATERIAL_PRICES[world] ?: 1.0
         /** Every building draws this many times its listed power: enough that power has to be planned. */
         var POWER_USE = 1.0
 

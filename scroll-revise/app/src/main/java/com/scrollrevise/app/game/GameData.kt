@@ -38,7 +38,7 @@ enum class Res(val label: String) {
  * How long the game is. Every research price in the game is written as if the whole game took about
  * 85 hours of revision, then scaled by [scale] here: the real game is meant to take about 200 hours,
  * the time it takes to revise all three A Levels to an A*. Cheap early prices scale less, so you can
- * still build something within minutes of starting. (Material prices have their own scale, GameEngine.MATERIAL_COST.)
+ * still build something within minutes of starting. (Material prices have their own scale per world, GameEngine.MATERIAL_PRICES.)
  */
 object Pace {
     const val LENGTH = 1.9

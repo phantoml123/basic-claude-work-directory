@@ -14,11 +14,15 @@ import java.util.concurrent.TimeUnit
 class BalanceQuickTest {
     @Test fun quick() {
         val ids = (System.getenv("BALANCE_PROFILE") ?: "0").split(",").mapNotNull { it.trim().toIntOrNull() }
-        // For trying settings without rebuilding: MATERIAL_COST=2 POWER_USE=1.3 ...
-        System.getenv("MATERIAL_COST")?.toDoubleOrNull()?.let { GameEngine.MATERIAL_COST = it }
+        // For trying settings without rebuilding: MATERIAL_PRICES=moon=8,mercury=3 POWER_USE=1.3 BALANCE_HOURS=35 ...
+        System.getenv("MATERIAL_PRICES")?.split(",")?.forEach { kv ->
+            val (k, v) = kv.split("=").map { it.trim() }
+            GameEngine.MATERIAL_PRICES[k] = v.toDouble()
+        }
         System.getenv("POWER_USE")?.toDoubleOrNull()?.let { GameEngine.POWER_USE = it }
+        val hours = System.getenv("BALANCE_HOURS")?.toDoubleOrNull() ?: 400.0
         val pool = Executors.newFixedThreadPool(ids.size.coerceIn(1, 5))
-        val runs = ids.map { i -> pool.submit<String> { BalanceSim(BalanceSim.PROFILES[i]).run(400.0).report() } }
+        val runs = ids.map { i -> pool.submit<String> { BalanceSim(BalanceSim.PROFILES[i]).run(hours).report() } }
         pool.shutdown()
         pool.awaitTermination(2, TimeUnit.HOURS)
         File("build").mkdirs()
