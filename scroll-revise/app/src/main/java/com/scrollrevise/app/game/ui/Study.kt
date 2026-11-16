@@ -122,7 +122,7 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
                     Text("Back to base", color = Palette.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
-            BoostRow(session)
+            BoostRow(session, graph)
             Row(
                 Modifier.padding(vertical = 8.dp).horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -237,7 +237,7 @@ private fun ResearchCounter(r: Research, value: Double) {
 
 /** What right answers are doing for your bases: the overclock, and the next supply crate. */
 @Composable
-private fun BoostRow(session: GameSession) {
+private fun BoostRow(session: GameSession, graph: AppGraph) {
     val game = session.game
     val now = System.currentTimeMillis()
     Row(
@@ -251,6 +251,16 @@ private fun BoostRow(session: GameSession) {
             } else {
                 Text("Right answers overclock every base", color = Palette.TextMuted, fontSize = 12.sp)
             }
+        }
+        // Today's revision against your daily goal.
+        val today = graph.revision.today().millis
+        val goal = graph.settings.dailyGoalMinutes * 60_000L
+        Chip(border = if (today >= goal) Palette.Accent.copy(alpha = 0.6f) else GlassLine) {
+            Text("Today", color = Palette.TextMuted, fontSize = 12.sp)
+            Spacer(Modifier.width(6.dp))
+            Meter((today.toDouble() / goal).coerceIn(0.0, 1.0), Palette.Accent, 40.dp)
+            Text("  ${com.scrollrevise.app.ui.formatDuration(today)} / ${com.scrollrevise.app.ui.formatDuration(goal)}" +
+                if (today >= goal) " ✓" else "", color = if (today >= goal) Palette.Accent else Palette.TextMuted, fontSize = 12.sp)
         }
         Chip {
             Text("Supply crate", color = Palette.TextMuted, fontSize = 12.sp)

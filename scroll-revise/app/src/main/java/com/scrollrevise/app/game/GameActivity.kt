@@ -34,6 +34,7 @@ class GameActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        com.scrollrevise.app.GoalReminder.schedule(this)
         session = GameSession(this, graph)
         setContent {
             ScrollReviseTheme {

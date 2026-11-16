@@ -104,8 +104,9 @@ internal fun RevisionTimeCard(graph: AppGraph) {
             ).joinToString(" · ").ifEmpty { "Counted while you're on a fact or question card." },
             color = Palette.TextMuted, fontSize = 13.sp,
         )
+        GoalSection(graph, day.millis)
         Spacer(Modifier.height(14.dp))
-        WeekBars(week, today)
+        WeekBars(week, today, graph.settings.dailyGoalMinutes * 60_000L)
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -119,10 +120,66 @@ internal fun RevisionTimeCard(graph: AppGraph) {
     if (showHistory) HistoryDialog(log, onDismiss = { showHistory = false })
 }
 
+/**
+ * Your daily goal: change it in quarter hours, see how today is going, and choose whether to get a
+ * reminder the day after a day you didn't reach it (asks for permission to notify, once).
+ */
+@Composable
+private fun GoalSection(graph: AppGraph, todayMillis: Long) {
+    val settings = graph.settings
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val goal = settings.dailyGoalMinutes
+    val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { }
+    fun askToNotify() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) launcher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (settings.goalReminder && !settings.askedNotifications) {
+            settings.askedNotifications = true
+            askToNotify()
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Daily goal", color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        TextButton(onClick = { settings.dailyGoalMinutes = goal - com.scrollrevise.app.data.Settings.GOAL_STEP }, enabled = goal > com.scrollrevise.app.data.Settings.GOAL_STEP) {
+            Text("−", fontSize = 20.sp)
+        }
+        Text(formatDuration(goal * 60_000L), color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.width(76.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        TextButton(onClick = { settings.dailyGoalMinutes = goal + com.scrollrevise.app.data.Settings.GOAL_STEP }, enabled = goal < com.scrollrevise.app.data.Settings.GOAL_MAX) {
+            Text("+", fontSize = 20.sp)
+        }
+    }
+    val frac = (todayMillis.toFloat() / (goal * 60_000L)).coerceIn(0f, 1f)
+    Box(Modifier.fillMaxWidth().height(8.dp).background(Palette.SurfaceHigh, RoundedCornerShape(4.dp))) {
+        Box(Modifier.fillMaxWidth(frac).height(8.dp).background(Palette.Accent, RoundedCornerShape(4.dp)))
+    }
+    Text(
+        if (frac >= 1f) "Goal reached today ✓" else "${formatDuration(goal * 60_000L - todayMillis)} to go today",
+        color = if (frac >= 1f) Palette.Accent else Palette.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp),
+    )
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text("Remind me", color = Palette.Text, fontSize = 14.sp)
+            Text("A small notification at 6 pm the day after a day you didn't reach your goal.",
+                color = Palette.TextMuted, fontSize = 12.sp)
+        }
+        androidx.compose.material3.Switch(checked = settings.goalReminder, onCheckedChange = { on ->
+            settings.goalReminder = on
+            if (on) askToNotify()
+        })
+    }
+}
+
 /** Monday to Sunday, each bar split into subject colours. */
 @Composable
-private fun WeekBars(week: List<RevisionLog.Day>, today: LocalDate) {
-    val most = (week.maxOf { it.millis }).coerceAtLeast(15 * 60_000L)
+private fun WeekBars(week: List<RevisionLog.Day>, today: LocalDate, goal: Long) {
+    val most = maxOf(week.maxOf { it.millis }, goal + goal / 8, 15 * 60_000L)
     Row(Modifier.fillMaxWidth().height(110.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (d in week) {
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -133,6 +190,10 @@ private fun WeekBars(week: List<RevisionLog.Day>, today: LocalDate) {
                 Canvas(Modifier.fillMaxWidth().weight(1f)) {
                     val r = CornerRadius(6.dp.toPx())
                     drawRoundRect(Palette.SurfaceHigh, size = size, cornerRadius = r)
+                    // The daily goal, as a dashed line across every day.
+                    val gy = size.height * (1 - goal.toFloat() / most)
+                    drawLine(Palette.Accent.copy(alpha = 0.55f), Offset(0f, gy), Offset(size.width, gy), 1.5.dp.toPx(),
+                        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
                     var top = size.height
                     // Stack the subjects from the bottom, biggest first.
                     for ((subject, ms) in d.bySubject.entries.sortedByDescending { it.value }) {

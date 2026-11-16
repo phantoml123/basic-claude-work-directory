@@ -9,6 +9,12 @@ import org.json.JSONObject
 
 /** User settings plus a few counters. Everything lives in SharedPreferences on the phone. */
 class Settings(private val prefs: SharedPreferences) {
+    companion object {
+        /** The daily goal goes up and down in quarter hours, up to six hours. */
+        const val GOAL_STEP = 15
+        const val GOAL_MAX = 6 * 60
+    }
+
 
     private val _version = MutableStateFlow(0)
     /** Bumped on every change so the UI can redraw (also when the Quick Settings tile flips the switch). */
@@ -57,6 +63,26 @@ class Settings(private val prefs: SharedPreferences) {
     var modelDownloadId: Long
         get() = prefs.getLong("modelDownloadId", -1L)
         set(v) = edit { putLong("modelDownloadId", v) }
+
+    /** How long you aim to revise each day, in minutes. */
+    var dailyGoalMinutes: Int
+        get() = prefs.getInt("dailyGoal", 120)
+        set(v) = edit { putInt("dailyGoal", v.coerceIn(GOAL_STEP, GOAL_MAX)) }
+
+    /** A small notification the day after a day you didn't reach your goal. */
+    var goalReminder: Boolean
+        get() = prefs.getBoolean("goalReminder", true)
+        set(v) = edit { putBoolean("goalReminder", v) }
+
+    /** Whether we've asked for permission to show notifications yet (only asked once). */
+    var askedNotifications: Boolean
+        get() = prefs.getBoolean("askedNotifications", false)
+        set(v) = edit { putBoolean("askedNotifications", v) }
+
+    /** The day (yyyy-mm-dd) the last goal reminder went out, so there's never more than one a day. */
+    var lastGoalReminder: String
+        get() = prefs.getString("lastGoalReminder", "")!!
+        set(v) = edit { putString("lastGoalReminder", v) }
 
     var toastOnCount: Boolean
         get() = prefs.getBoolean("toastOnCount", false)

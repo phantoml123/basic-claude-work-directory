@@ -5,6 +5,10 @@
          app. Nothing you write, and nothing from YouTube, is ever sent anywhere. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- The daily revision goal reminder: a small notification, re-armed when the phone restarts. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <!-- Only so the detection log can say which YouTube version you have. -->
     <queries>
         <package android:name="com.google.android.youtube" />
@@ -31,6 +35,15 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The daily revision goal reminder (its alarm), and re-arming it after a restart. -->
+        <receiver
+            android:name=".GoalReminder$Receiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
 

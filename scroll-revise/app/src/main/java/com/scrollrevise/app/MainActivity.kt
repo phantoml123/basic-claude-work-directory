@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        GoalReminder.schedule(this)
         setContent {
             ScrollReviseTheme {
                 HomeScreen(
