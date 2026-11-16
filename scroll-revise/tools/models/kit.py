@@ -4,10 +4,12 @@ The style is cosy and toy-like: chunky shapes with big rounded edges, off-white 
 accent colours, and glowing windows. Everything is made from a few primitives here, so the whole set
 shares one look. Units: one grid tile is 1 x 1; Blender's Z is up (the glTF export turns it into Y).
 
-Parts that the game animates are parented to empties with special names:
-    spin_*    rotates about its own up axis (drills, dishes, fans)
+Parts that the game animates (only while the building is working) are parented to empties with special names:
+    spin_*    turns round and round about its own up axis (drill bits, dishes, fans, radar)
+    roll_*    turns round and round about its own Y axis: lying down, like a roller, drum or pulley
+    bob_*     moves up and down a little (pistons, a drill bit plunging, a crane's bucket)
+    swing_*   rocks to and fro about its own Y axis (a robot arm)
     sun_*     turns to face the sun (solar panels)
-    pulse_*   glow that brightens and dims (status lights)
 """
 import math
 
@@ -232,7 +234,7 @@ def pipe(name, a, b, r=0.03, mat="metal", parent=None):
 
 
 def empty(name, loc=(0, 0, 0), parent=None):
-    """A named pivot: children of 'spin_*' / 'sun_*' empties are animated by the game."""
+    """A named pivot: children of 'spin_*', 'roll_*', 'bob_*', 'swing_*' and 'sun_*' empties are animated by the game."""
     obj = bpy.data.objects.new(name, None)
     bpy.context.scene.collection.objects.link(obj)
     obj.location = loc

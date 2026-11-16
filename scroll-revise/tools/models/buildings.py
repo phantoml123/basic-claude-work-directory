@@ -105,10 +105,13 @@ def drill(root, t):
         for sx in (-1, 1):
             pipe(f"piston{i}{sx}", (x + sx * 0.06, y, 0.07 + h - 0.05), (x + sx * 0.045, y, 0.3), r=0.014, mat="metal",
                  parent=root)
-            pipe(f"piston_rod{i}{sx}", (x + sx * 0.045, y, 0.3), (x + sx * 0.035, y, 0.22), r=0.008, mat="hull", parent=root)
+        # The bit plunges up and down as it bores (the piston rods ride with it).
+        bob = empty(f"bob_bit{i}", (x, y, 0.2), parent=root)
+        for sx in (-1, 1):
+            pipe(f"piston_rod{i}{sx}", (x + sx * 0.045, y, 0.3), (x + sx * 0.035, y, 0.22), r=0.008, mat="hull", parent=bob)
         cable(f"hose{i}_", (x + 0.06, y + 0.02, 0.07 + h - 0.08), (x + 0.12, y - 0.2, 0.2), sag=0.05, mat="rubber",
               parent=root)
-        spin = empty(f"spin_bit{i}", (x, y, 0.2), parent=root)
+        spin = empty(f"spin_bit{i}", (x, y, 0.2), parent=bob)
         pipe(f"shaft{i}", (x, y, 0.07 + h - 0.16), (x, y, 0.2), r=0.022, mat="metal", parent=spin)
         cyl(f"collar{i}", 0.04, 0.03, (x, y, 0.27), mat="dark", bevel=0.006, parent=spin)
         cyl(f"bit{i}", 0.06, 0.12, (x, y, 0.16), mat="metal", r2=0.012, verts=8, bevel=0.004, rot=(math.pi, 0, 0),
@@ -246,10 +249,12 @@ def ice_miner(root, t):
         pipe("tank_pipe", (0.18, -0.2, 0.12), (-0.07, -0.2, 0.12), r=0.018, mat="metal", parent=root)
     if t >= 3:
         pipe("arm1", (-0.3, 0.22, 0.08), (-0.22, 0.2, 0.44), r=0.03, mat="bits", parent=root)
-        pipe("arm2", (-0.22, 0.2, 0.44), (0.04, 0.13, 0.3), r=0.025, mat="bits", parent=root)
         sphere("joint", 0.045, (-0.22, 0.2, 0.44), mat="dark", parent=root)
         box("arm_base", (0.12, 0.12, 0.06), (-0.3, 0.22, 0.1), mat="dark", bevel=0.015, parent=root)
-        cyl("scoop", 0.045, 0.06, (0.05, 0.12, 0.26), mat="metal", r2=0.03, rot=(R(30), 0, 0), parent=root)
+        # The forearm and scoop dip into the pit and lift out again.
+        arm = empty("swing_arm", (-0.22, 0.2, 0.44), parent=root)
+        pipe("arm2", (-0.22, 0.2, 0.44), (0.04, 0.13, 0.3), r=0.025, mat="bits", parent=arm)
+        cyl("scoop", 0.045, 0.06, (0.05, 0.12, 0.26), mat="metal", r2=0.03, rot=(R(30), 0, 0), parent=arm)
 
 
 def water_plant(root, t):
@@ -277,6 +282,11 @@ def water_plant(root, t):
              mat="metal", parent=root)
     box("pumphouse", (0.38, 0.16, 0.15), (0, -0.27, 0.145), mat="hull_warm", bevel=0.04, parent=root)
     box("pump_screen", (0.1, 0.005, 0.05), (0.09, -0.351, 0.16), mat="glow_bits", bevel=0.002, parent=root)
+    # The pump's piston, working up and down in its housing on the roof.
+    cyl("piston_housing", 0.045, 0.06, (-0.1, -0.27, 0.25), mat="dark", bevel=0.01, parent=root)
+    piston = empty("bob_piston", (-0.1, -0.27, 0.28), parent=root)
+    pipe("piston_rod", (-0.1, -0.27, 0.26), (-0.1, -0.27, 0.34), r=0.014, mat="metal", parent=piston)
+    cyl("piston_cap", 0.032, 0.02, (-0.1, -0.27, 0.345), mat="bits", bevel=0.006, parent=piston)
     vent("pump_vent", (-0.08, -0.351, 0.14), w=0.12, h=0.06, facing="-y", parent=root)
     for i, x in enumerate(xs):
         pipe(f"pipe{i}", (x, -0.03, 0.12), (x * 0.5, -0.19, 0.16), r=0.022, mat="metal", parent=root)
@@ -324,8 +334,10 @@ def smelter(root, t):
         box("mouth2", (0.005, 0.1, 0.06), (0.189, 0.3, 0.16), mat="hot", bevel=0.002, parent=root)
         pipe("crane_post", (-0.36, 0.36, 0.07), (-0.36, 0.36, 0.62), r=0.02, mat="orange", parent=root)
         pipe("crane_arm", (-0.36, 0.36, 0.6), (-0.1, 0.16, 0.66), r=0.016, mat="orange", parent=root)
-        pipe("crane_cable", (-0.1, 0.16, 0.66), (-0.1, 0.16, 0.56), r=0.004, mat="dark", parent=root)
-        box("crane_bucket", (0.06, 0.06, 0.05), (-0.1, 0.16, 0.54), mat="metal", bevel=0.01, parent=root)
+        # The crane's bucket lifts ore up to the chute and lowers again.
+        hoist = empty("bob_crane", (-0.1, 0.16, 0.6), parent=root)
+        pipe("crane_cable", (-0.1, 0.16, 0.66), (-0.1, 0.16, 0.56), r=0.004, mat="dark", parent=hoist)
+        box("crane_bucket", (0.06, 0.06, 0.05), (-0.1, 0.16, 0.54), mat="metal", bevel=0.01, parent=hoist)
 
 
 def lab(root, t):

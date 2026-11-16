@@ -492,10 +492,9 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         return false
     }
 
-    /** Keep the base in repair: metal for upkeep, a Maintenance Hub once it's established, hand repairs before that. */
+    /** Keep the base in repair: hand repairs, then a Maintenance Hub once it's established (nothing mends itself). */
     private fun keepRepaired(w: WorldEngine): Boolean {
-        if (profile.style == Style.NEGLECT) return w.rates.upkeepPaid < 0.999 && produce(w, Res.METAL)
-        if (w.rates.upkeepPaid < 0.999 && produce(w, Res.METAL)) return true
+        if (profile.style == Style.NEGLECT) return false
         val hub = MoonData.building("repair_hub")
         val hubs = count(w, "repair_hub")
         if (w.allowed(hub) && w.isUnlocked(hub)) {

@@ -125,9 +125,22 @@ class Scheduler(
             }
         }
         // Mix subjects, but within a subject work through its topics in order (packs are listed in
-        // spec order), so you're not starting ten topics at once.
-        val bySubject = nextNewPerPack.groupBy { card -> packs.first { it.id == card.packId }.subject }
-        val nextNew = if (bySubject.isEmpty()) null else bySubject.values.toList()[random.nextInt(bySubject.size)].first()
+        // spec order), so you're not starting ten topics at once. A subject split into components that
+        // are learnt side by side (Computer Science's two papers) has a track for each, and the next
+        // topic comes from whichever track is further behind, so both move on together.
+        val packOf = packs.associateBy { it.id }
+        val bySubject = nextNewPerPack.groupBy { card -> packOf.getValue(card.packId).subject }
+        val nextNew = if (bySubject.isEmpty()) null else {
+            val choices = bySubject.values.toList()[random.nextInt(bySubject.size)]
+            val byTrack = choices.groupBy { card -> trackOf(packOf.getValue(card.packId)) }
+            if (byTrack.size == 1) choices.first() else {
+                fun started(track: String): Double {
+                    val inTrack = packs.filter { trackOf(it) == track }
+                    return inTrack.count { pk -> pk.cards.any { p(it).seen } }.toDouble() / inTrack.size.coerceAtLeast(1)
+                }
+                byTrack.minBy { (track, _) -> started(track) }.value.first()
+            }
+        }
 
         if (due.isNotEmpty() && (nextNew == null || random.nextDouble() < reviewChance)) return taught(due.first())
         if (nextNew != null) return nextNew
@@ -143,6 +156,15 @@ class Scheduler(
     }
 
     companion object {
+        /**
+         * Which track of its subject a pack is in: Computer Science (H446) has one per component (paper 1,
+         * computer systems, and paper 2, algorithms and programming), learnt side by side; every other
+         * subject is one track, in specification order.
+         */
+        fun trackOf(pack: Pack): String = PARALLEL.find(pack.id)?.value ?: pack.subject
+
+        private val PARALLEL = Regex("^h446-\\d")
+
         /** Come back to a half-finished topic after this long and you get the fact again first. */
         private const val INFO_REFRESH_MS = 60 * 60_000L
 

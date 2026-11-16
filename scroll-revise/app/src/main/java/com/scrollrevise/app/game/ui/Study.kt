@@ -31,6 +31,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,39 +74,46 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
     @Suppress("UNUSED_VARIABLE") val version = session.version
     val context = LocalContext.current
     // Pick the research you want to earn, and you get that subject's next card (the card system picks which card and how
-    // hard). On a one-subject world you start on its own (Mercury: Sparks, Venus: Proofs, Mars: Bits); on the Moon, on
-    // whichever you have least of. Only subjects with topics ticked on the home screen are offered.
+    // hard). Nothing comes up until you've picked. Only subjects with topics ticked on the home screen are offered.
     val subjects = remember { graph.activePacks().map { it.subject }.distinct() }
     val materials = remember(subjects) {
         Research.entries.mapNotNull { r -> subjects.firstOrNull { Research.forSubject(it) == r }?.let { r to it } }
     }
-    var material by remember {
-        val own = session.world.def.subjects.singleOrNull()
-        mutableStateOf(materials.firstOrNull { it.first == own }?.first
-            ?: materials.minByOrNull { session.game.research.getValue(it.first) }?.first)
-    }
+    var material by remember { mutableStateOf<Research?>(null) }
     val subject = materials.firstOrNull { it.first == material }?.second
     var card by remember { mutableStateOf<Card?>(null) }
     var before by remember { mutableStateOf(CardProgress()) }
     var paid by remember { mutableIntStateOf(0) }
     var serial by remember { mutableIntStateOf(0) }
 
-    fun next() {
-        // A fact counts as read, and pays, as you move on from it.
-        (card as? InfoCard)?.let {
-            graph.factRead(it)
-            session.rewardFact(it)
-        }
-        val c = graph.pickCard(subject = subject)
+    fun load() {
+        val c = if (subject == null) null else graph.pickCard(subject = subject)
         before = c?.let { graph.progress[it.id] } ?: CardProgress()
         paid = 0
         card = c
         serial++
     }
-    LaunchedEffect(subject) { next() }
-    LaunchedEffect(serial) { card?.let { graph.clock.start(graph.subjectOf(it)) } }
+
+    /** Next: a fact counts as read, and pays, only now, as you move on from it. */
+    fun next() {
+        (card as? InfoCard)?.let {
+            graph.factRead(it)
+            session.rewardFact(it)
+        }
+        load()
+    }
+
+    // Switching to another research (or leaving) passes the card up: a fact isn't counted as read, and the card isn't
+    // left waiting to pop up in Shorts.
+    LaunchedEffect(subject) {
+        card?.let(graph::letGo)
+        load()
+    }
+    LaunchedEffect(serial) { card?.let { graph.clock.start(graph.subjectOf(it)) } ?: graph.clock.stop() }
+    val current = rememberUpdatedState(card)
     DisposableEffect(Unit) {
         onDispose {
+            current.value?.let(graph::letGo)
             graph.clock.stop()
             graph.background.launch { graph.ai.release() }
         }
@@ -132,9 +141,12 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
             }
             Box(Modifier.weight(1f).fillMaxWidth().padding(bottom = 8.dp)) {
                 val c = card
-                if (c == null) {
-                    Text("No cards to study: tick some topics on the home screen.", color = Palette.TextMuted,
-                        modifier = Modifier.align(Alignment.Center).padding(24.dp))
+                if (material == null && materials.isNotEmpty()) {
+                    GameText("Pick what you want to earn, and you'll get that subject's next card.",
+                        Modifier.align(Alignment.Center).padding(24.dp), size = 15.sp, color = Ui.InkSoft, align = TextAlign.Center)
+                } else if (c == null) {
+                    GameText("No cards to study: tick some topics on the home screen.", Modifier.align(Alignment.Center).padding(24.dp),
+                        size = 15.sp, color = Ui.InkSoft, align = TextAlign.Center)
                 } else {
                     key(serial) { TerminalCard(session, graph, c, before, context, paidNow = { paid }, setPaid = { paid = it }, onNext = ::next) }
                 }

@@ -34,9 +34,6 @@ data class Rates(
     val speed: Double = 1.0,
     /** Ceres: how much of each resource is boiling off per second. */
     val boilOff: Map<Res, Double> = emptyMap(),
-    /** Metal the base needs per hour for upkeep, and the share of it that's being paid. */
-    val upkeep: Double = 0.0,
-    val upkeepPaid: Double = 1.0,
 )
 
 /** Where a drone is: tile coordinates, height above the ground, and whether it's carrying a load. */
@@ -154,10 +151,6 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun vaultOf(p: Placed) = MoonData.building(p.type).vault * outputFactor(p)
     fun liftOf(p: Placed) = MoonData.building(p.type).lift * outputFactor(p)
     fun repairOf(p: Placed) = MoonData.building(p.type).repairRate * BuildingType.levelFactor(p.level) * spec(p) { it.output }
-
-    /** Metal per hour to keep it going (more at higher levels; a Maintenance Hub takes four times as much). */
-    fun upkeepOf(p: Placed): Double = if (p.type == "lander") 0.0 else
-        def.upkeep * (1 + 0.5 * (p.level - 1)) * (if (MoonData.building(p.type).repairRate > 0) 4 else 1) * spec(p) { it.upkeep }
 
     /** What it weighs (Venus): bigger and upgraded buildings weigh more; the lander and Lift Cells don't count. */
     fun weightOf(p: Placed): Double = if (p.type == "lander" || MoonData.building(p.type).lift > 0) 0.0 else
@@ -548,10 +541,12 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun repairCost(p: Placed): Cost {
         val wear = (1 - p.condition).coerceAtLeast(0.0) * GameEngine.REPAIR_METAL * p.level * GameEngine.HAND_REPAIR
         val restart = if (p.damaged > 0) 15.0 * p.level else 0.0
-        return Cost(null, 0.0, mapOf(Res.METAL to Math.round(wear + restart).toDouble()))
+        // Always at least 1 metal, rounded up: a repair is never free.
+        return Cost(null, 0.0, mapOf(Res.METAL to kotlin.math.ceil(wear + restart).coerceAtLeast(1.0)))
     }
 
-    fun needsRepair(p: Placed) = p.damaged > 0 || p.condition < 0.995
+    /** Worth repairing: knocked out, or worn below [GameEngine.REPAIR_BELOW]. */
+    fun needsRepair(p: Placed) = p.damaged > 0 || p.condition < GameEngine.REPAIR_BELOW
 
     fun repairNow(p: Placed): String? {
         if (!needsRepair(p)) return "It's in good condition."
@@ -598,7 +593,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         }
     }
 
-    // ---- condition: wear, upkeep and repairs ----
+    // ---- condition: wear and repairs ----
 
     /** A worn building works less well: full strength down to half condition, then less and less. */
     fun efficiency(p: Placed) = min(1.0, 0.4 + 1.2 * p.condition)
@@ -630,39 +625,23 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     fun sinking() = def.lift != null && state.sink > 0.01
 
-    /** Metal per hour for every building's upkeep (more for higher levels; a Maintenance Hub takes four times as much). */
-    fun upkeepPerHour(): Double = max(0.0, state.buildings.sumOf { upkeepOf(it) } - landerUpkeep())
-
-    /** The lander's own spare parts cover the upkeep of a base's first few buildings (before it can make any metal). */
-    fun landerUpkeep(): Double = GameEngine.LANDER_COVERS * def.upkeep
-
     /** Buildings worn below a third (working badly, and at risk of collapsing). */
     fun failing() = state.buildings.filter { it.condition < 0.34 }
 
     /** Condition per hour the working Maintenance Hubs restore. */
     fun repairCapacity(): Double = state.buildings.filter { isWorking(it) }.sumOf { repairOf(it) }
 
-    private fun upkeepAndWear(h: Double, flow: MutableMap<Res, Double>, dt: Double): Double {
-        // Upkeep: spare parts, paid in metal from the stockpile. Unpaid upkeep wears buildings out too.
-        val need = upkeepPerHour() * h
-        val metal = state.resources.getValue(Res.METAL)
-        val paid = if (need <= 1e-12) 1.0 else min(1.0, metal / need)
-        state.resources[Res.METAL] = metal - need * paid
-        flow[Res.METAL] = flow.getValue(Res.METAL) - need * paid / dt
-        val fragile = if (def.id == "moon") 0.25 else 1.0
-        val env = environmentWear()
-        val wear = env + GameEngine.UPKEEP_WEAR * fragile * (1 - paid)
+    /**
+     * Buildings wear down with the world's wear (nothing mends them by itself, and nothing is paid for them
+     * automatically): you repair them, for metal, when you choose, or build a Maintenance Hub to do it for you.
+     */
+    private fun wearAndRepairs(h: Double, flow: MutableMap<Res, Double>, dt: Double) {
+        val wear = environmentWear()
         // Folded Solar Arrays are out of the dust: a storm wears them no more than usual.
-        val folded = if (def.inStorm(state.age)) env * 0.75 * state.fold else 0.0
+        val folded = if (def.inStorm(state.age)) wear * 0.75 * state.fold else 0.0
         for (p in state.buildings) {
             val wp = if (p.type == "solar") wear - folded else wear
             p.condition = max(0.0, p.condition - wp * h * wearOf(p))
-        }
-        // Working buildings with their upkeep paid mend most of the world's everyday wear themselves (not
-        // storms, heat, acid or meteors: those need a Maintenance Hub or repairs by hand).
-        if (paid >= 0.999) {
-            val mend = GameEngine.SELF_REPAIR * def.wear * h
-            for (p in state.buildings) if (p.condition > 0 && isWorking(p)) p.condition = min(1.0, p.condition + mend * wearOf(p))
         }
 
         // Maintenance Hubs fix the most worn buildings first, paying metal for each repair.
@@ -688,7 +667,6 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             game.beams.removeAll { (it.fromWorld == def.id && it.transmitterId == p.id) || (it.toWorld == def.id && it.receiverId == p.id) }
             state.lost++
         }
-        return paid
     }
 
     // ---- storage and bonuses ----
@@ -869,9 +847,8 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         // Ceres: meteor showers.
         def.impacts?.let { im -> if (im.inShower(state.age)) meteors(im, dt * speed, flow, dt) }
 
-        // Wear, upkeep, repairs, and buildings collapsing.
-        val upkeepNeed = upkeepPerHour()
-        val paid = upkeepAndWear(dt * speed / 3600, flow, dt)
+        // Wear, repairs, and buildings collapsing.
+        wearAndRepairs(dt * speed / 3600, flow, dt)
 
         // Ceres: ice, water and fuel outside the vaults boil away, halving every half-life.
         val boiled = HashMap<Res, Double>()
@@ -889,7 +866,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         }
 
         rates = Rates(flow, supply.free + burned, wanted, if (wanted > 0) used / wanted else 1.0, consumers.size - on.size,
-            heatIn, heatOut, working, boiled, upkeepNeed, paid)
+            heatIn, heatOut, working, boiled)
     }
 
     /** Average resources per second the drones bring in (for the screen). */
@@ -1532,16 +1509,12 @@ class GameEngine(val game: GameState) {
         const val REPAIR_METAL = 30.0
         /** Repairing by hand costs this many times as much as a Maintenance Hub does. */
         const val HAND_REPAIR = 2.0
-        /** Extra wear per hour when the upkeep isn't paid at all. */
-        const val UPKEEP_WEAR = 0.15
         /** Wear from a meteor that gets through. */
         const val METEOR_WEAR = 0.1
         /** Network research can cut material prices by at most this share. */
         const val MAX_MATERIAL_SAVING = 0.4
-        /** Working buildings with upkeep paid mend this share of the world's everyday wear by themselves. */
-        /** How many level-1 buildings' upkeep the lander's spare parts cover on every world. */
-        const val LANDER_COVERS = 3.0
-        const val SELF_REPAIR = 0.75
+        /** A building is worth repairing once it's worn below this. */
+        const val REPAIR_BELOW = 0.95
 
         /** Seconds for Solar Arrays to fold away (or open up) for a dust storm. */
         const val FOLD_SECONDS = 45.0

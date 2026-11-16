@@ -19,8 +19,6 @@ data class Spec(
     val power: Double = 1.0,
     /** How fast it wears out. */
     val wear: Double = 1.0,
-    /** The metal it needs each hour. */
-    val upkeep: Double = 1.0,
     /** What it weighs (it matters on Venus). */
     val weight: Double = 1.0,
     /** Its special effect: a lab's speed-up, an observatory's drone loads, a turret's aim. */
@@ -34,13 +32,13 @@ object Specs {
     val LEVELS = listOf(3, 6)
 
     private fun s(id: String, name: String, description: String, output: Double = 1.0, boost: Pair<Res, Double>? = null,
-                  inputs: Double = 1.0, power: Double = 1.0, wear: Double = 1.0, upkeep: Double = 1.0, weight: Double = 1.0,
+                  inputs: Double = 1.0, power: Double = 1.0, wear: Double = 1.0, weight: Double = 1.0,
                   effect: Double = 1.0, extra: Int = 0) =
-        Spec(id, name, description, output, boost, inputs, power, wear, upkeep, weight, effect, extra)
+        Spec(id, name, description, output, boost, inputs, power, wear, weight, effect, extra)
 
     // Shared tough-and-cheap choices.
-    private fun rugged(id: String, name: String, what: String) = s(id, name, "$what: wears out half as fast and needs 30% less upkeep.",
-        wear = 0.5, upkeep = 0.7)
+    private fun rugged(id: String, name: String, what: String) = s(id, name, "$what: wears out half as fast.",
+        wear = 0.5)
     private fun frugal(id: String, name: String, what: String) = s(id, name, "$what: draws 40% less power.", power = 0.6)
 
     /** For each kind of building: the pair offered at level 3, then the pair at level 6. */
@@ -49,8 +47,8 @@ object Specs {
             listOf(s("holds", "Extra Holds", "Packs more into the old lander: 30% more storage.", output = 1.3),
                 rugged("patched", "Patched Hull", "Welded and sealed")),
             listOf(s("deck", "Command Deck", "Rebuilt around a bigger hold: 50% more storage, and more power and regolith.",
-                output = 1.5), s("light", "Stripped Down", "Everything it doesn't need goes: half the upkeep and weight.",
-                upkeep = 0.5, weight = 0.5)),
+                output = 1.5), s("light", "Stripped Down", "Everything it doesn't need goes: half the weight, and it wears out half as fast.",
+                wear = 0.5, weight = 0.5)),
         ),
         "drill" to listOf(
             listOf(s("wide_bit", "Wide Bit", "A wider cutting head: 30% more regolith.", output = 1.3),
@@ -62,8 +60,8 @@ object Specs {
             listOf(s("trackers", "Sun Trackers", "Turns to follow the Sun: 25% more power.", output = 1.25),
                 s("dust_glass", "Self-Cleaning Glass", "Sheds dust and acid: wears out half as fast.", wear = 0.5)),
             listOf(s("multi_junction", "Multi-Junction Cells", "Three layers of cells, each catching different light: 40% " +
-                "more power.", output = 1.4), s("light_frames", "Featherweight Frames", "Half the weight and 40% less " +
-                "upkeep (good for a floating city).", weight = 0.5, upkeep = 0.6)),
+                "more power.", output = 1.4), s("light_frames", "Featherweight Frames", "Half the weight, and wears " +
+                "out 40% slower (good for a floating city).", weight = 0.5, wear = 0.6)),
         ),
         "smelter" to listOf(
             listOf(s("hot_furnace", "Hotter Furnace", "30% more metal, for 20% more power.", output = 1.3, power = 1.2),
@@ -77,7 +75,7 @@ object Specs {
             listOf(s("dense_cells", "Denser Cells", "30% more storage.", output = 1.3),
                 rugged("long_life", "Long-Life Cells", "Gentler charging")),
             listOf(s("solid_state", "Solid-State Cells", "50% more storage.", output = 1.5),
-                s("light_cells", "Light Cells", "Half the weight and 30% less upkeep.", weight = 0.5, upkeep = 0.7)),
+                s("light_cells", "Light Cells", "Half the weight and wears out 30% slower.", weight = 0.5, wear = 0.7)),
         ),
         "fusion" to listOf(
             listOf(s("magnets", "Stronger Magnets", "Holds a hotter plasma: 25% more power.", output = 1.25),
@@ -88,7 +86,7 @@ object Specs {
         "fission" to listOf(
             listOf(s("rods", "Better Fuel Rods", "25% more power.", output = 1.25), rugged("long_core", "Long-Life Core", "A tougher core")),
             listOf(s("breeder", "Breeder Core", "Makes some of its own fuel as it runs: 40% more power.", output = 1.4),
-                s("compact", "Compact Core", "Half the weight and 40% less upkeep.", weight = 0.5, upkeep = 0.6)),
+                s("compact", "Compact Core", "Half the weight and wears out 40% slower.", weight = 0.5, wear = 0.6)),
         ),
         "ice_miner" to listOf(
             listOf(s("heated_scoop", "Heated Scoop", "30% more ice.", output = 1.3), frugal("low_pumps", "Low-Power Pumps", "Smaller pumps")),
@@ -104,7 +102,7 @@ object Specs {
         "storage" to listOf(
             listOf(s("tall_silos", "Taller Silos", "30% more storage.", output = 1.3), rugged("robot_stackers", "Robot Stackers", "Tidier stacking")),
             listOf(s("domes", "Pressurised Domes", "50% more storage.", output = 1.5),
-                s("light_silos", "Light Silos", "Half the weight and 30% less upkeep.", weight = 0.5, upkeep = 0.7)),
+                s("light_silos", "Light Silos", "Half the weight and wears out 30% slower.", weight = 0.5, wear = 0.7)),
         ),
         "drone_bay" to listOf(
             listOf(s("extra_berth", "Extra Berth", "Room for one more drone.", extra = 1), frugal("fast_chargers", "Fast Chargers", "Smarter chargers")),
@@ -120,7 +118,7 @@ object Specs {
             listOf(s("wide_mirror", "Wider Mirror", "25% more power.", output = 1.25), s("polished", "Polished Mirror",
                 "A hard coating: wears out half as fast.", wear = 0.5)),
             listOf(s("second_boiler", "Second Boiler", "40% more power.", output = 1.4),
-                s("light_mirror", "Thin-Film Mirror", "Half the weight and 40% less upkeep.", weight = 0.5, upkeep = 0.6)),
+                s("light_mirror", "Thin-Film Mirror", "Half the weight and wears out 40% slower.", weight = 0.5, wear = 0.6)),
         ),
         "lab" to listOf(
             listOf(s("engineers", "Process Engineers", "Its speed-up for every building here is 30% bigger.", effect = 1.3),
@@ -149,23 +147,23 @@ object Specs {
         ),
         "launch_pad" to listOf(
             listOf(s("second_gantry", "Second Gantry", "Room for one more rocket.", extra = 1),
-                s("quick_turnaround", "Quick Turnaround", "Half the power and half the upkeep.", power = 0.5, upkeep = 0.5)),
+                s("quick_turnaround", "Quick Turnaround", "Half the power and wears out half as fast.", power = 0.5, wear = 0.5)),
         ),
         "transmitter" to listOf(
             listOf(s("big_emitter", "Bigger Emitter", "Beams 30% more.", output = 1.3), rugged("cool_emitter", "Cooled Emitter", "Liquid-cooled")),
             listOf(s("phased_emitter", "Phased Emitter", "Beams 50% more.", output = 1.5),
-                s("light_emitter", "Light Emitter", "Half the weight and 40% less upkeep.", weight = 0.5, upkeep = 0.6)),
+                s("light_emitter", "Light Emitter", "Half the weight and wears out 40% slower.", weight = 0.5, wear = 0.6)),
         ),
         "receiver" to listOf(
             listOf(s("big_rectenna", "Bigger Rectenna", "Catches 30% more.", output = 1.3), rugged("tough_rectenna", "Tough Rectenna", "A sealed grid")),
             listOf(s("wide_rectenna", "Wide Rectenna", "Catches 50% more.", output = 1.5),
-                s("mesh_rectenna", "Mesh Rectenna", "A fine wire mesh: half the weight and 40% less upkeep.", weight = 0.5, upkeep = 0.6)),
+                s("mesh_rectenna", "Mesh Rectenna", "A fine wire mesh: half the weight and wears out 40% slower.", weight = 0.5, wear = 0.6)),
         ),
         "thermal_storage" to listOf(
             listOf(s("more_salt", "More Salt", "30% more power stored, and 30% more heat soaked up.", output = 1.3),
                 rugged("insulation", "Better Insulation", "Thicker insulation")),
             listOf(s("deep_tanks", "Deep Tanks", "50% more power and heat.", output = 1.5),
-                s("salt_pumps", "Salt Pumps", "Keeps the salt moving: 40% less upkeep.", upkeep = 0.6)),
+                s("salt_pumps", "Salt Pumps", "Keeps the salt moving: wears out 40% slower.", wear = 0.6)),
         ),
         "radiator" to listOf(
             listOf(s("wide_fins", "Wider Fins", "Sheds 30% more heat.", output = 1.3), rugged("ceramic_fins", "Ceramic Fins", "Heat-proof ceramic")),
@@ -180,9 +178,9 @@ object Specs {
         ),
         "repair_hub" to listOf(
             listOf(s("more_rovers", "More Rovers", "Repairs 30% more.", output = 1.3),
-                s("efficient_rovers", "Efficient Rovers", "40% less power and 30% less upkeep.", power = 0.6, upkeep = 0.7)),
+                s("efficient_rovers", "Efficient Rovers", "40% less power and wears out 30% slower.", power = 0.6, wear = 0.7)),
             listOf(s("fast_rovers", "Fast Rovers", "Repairs 50% more.", output = 1.5),
-                s("scrap", "Scrap Recycling", "Half the upkeep.", upkeep = 0.5)),
+                s("scrap", "Scrap Recycling", "Wears out half as fast.", wear = 0.5)),
         ),
         "cryo_vault" to listOf(
             listOf(s("deep_freeze", "Deep Freeze", "Keeps 30% more safe.", output = 1.3), rugged("tough_vault", "Tough Vault", "Thicker walls")),
@@ -191,7 +189,7 @@ object Specs {
         "flux_tap" to listOf(
             listOf(s("more_coils", "More Coils", "25% more power.", output = 1.25), rugged("shielded", "Shielded Coils", "Radiation shielding")),
             listOf(s("superconducting", "Superconducting Loop", "40% more power.", output = 1.4),
-                s("light_tap", "Light Tap", "40% less upkeep.", upkeep = 0.6)),
+                s("light_tap", "Light Tap", "Wears out 40% slower.", wear = 0.6)),
         ),
         "lift_cell" to listOf(
             listOf(s("big_envelope", "Bigger Envelope", "Lifts 30% more.", output = 1.3),

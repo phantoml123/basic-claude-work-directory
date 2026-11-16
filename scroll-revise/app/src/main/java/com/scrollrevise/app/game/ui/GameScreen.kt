@@ -458,6 +458,8 @@ internal fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> U
     val w = session.world
     val now = System.currentTimeMillis()
     var stormControls by remember { mutableStateOf(false) }
+    var energy by remember { mutableStateOf(false) }
+    if (energy) EnergyDialog(session) { energy = false }
     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
         // Back, the world you're on, and your research.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -483,7 +485,7 @@ internal fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> U
                 }
             }
         }
-        StatusStrip(session, w, onTip, onWeather = { stormControls = !stormControls })
+        StatusStrip(session, w, onTip, onWeather = { stormControls = !stormControls }, onEnergy = { energy = true })
         MaterialsBar(w, onTip)
         val forecast = engine.forecasts().firstOrNull { it.world == w.def.id }
         val stormy = w.hasStorms() && (w.def.inStorm(w.state.age) || (forecast != null && forecast.inSeconds < 300) ||
@@ -515,35 +517,27 @@ internal fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> U
 
 /** Power, the batteries, how long until dusk or dawn, and (on Mars) the weather: one console strip. */
 @Composable
-private fun StatusStrip(session: GameSession, w: WorldEngine, onTip: (String) -> Unit, onWeather: () -> Unit) {
+private fun StatusStrip(session: GameSession, w: WorldEngine, onTip: (String) -> Unit, onWeather: () -> Unit, onEnergy: () -> Unit) {
     val st = w.state
     val rates = w.rates
     Row(
         Modifier.fillMaxWidth().consoleFrame(8.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val made = rates.powerMade
-        val used = rates.powerUsed
-        val spare = made - used
+        // Power: plainly how much is spare (or how many buildings are off for lack of it), and the batteries' direction.
+        // Either one opens the full breakdown.
+        val spare = rates.powerMade - rates.powerUsed
         val short = rates.switchedOff > 0
-        Row(Modifier.clickable {
-            onTip("Power: making ${fmt(made)}, using ${fmt(used)}. " +
-                (if (short) "${rates.switchedOff} building${if (rates.switchedOff > 1) "s are" else " is"} switched off: build more power. " else "") +
-                "When you use more than you make, the batteries cover the gap; when they're empty, buildings switch off.")
-        }, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.clickable(onClick = onEnergy), verticalAlignment = Alignment.CenterVertically) {
             Icon3D(R.drawable.icon_power, 26.dp)
-            GameBar(if (made <= 0) (if (used > 0) 1.0 else 0.0) else used / made, if (short) Ui.Bad else if (spare < 1) Ui.Warn else Ui.Good,
-                Modifier.width(38.dp))
-            Spacer(Modifier.width(5.dp))
-            GameText(if (short) "Short" else "+${fmt(spare.coerceAtLeast(0.0))}", size = 13.sp, weight = FontWeight.Bold,
-                color = if (short) Ui.Bad else Ui.Good, caps = short)
+            GameText(if (short) "${rates.switchedOff} off" else "+${fmt(spare.coerceAtLeast(0.0))} spare", size = 13.sp,
+                weight = FontWeight.Bold, color = if (short) Ui.Bad else if (spare < 0.5) Ui.Warn else Ui.Good)
         }
         StripDivider()
-        val battery = st.battery / w.batteryCap()
-        Row(Modifier.clickable { onTip("Batteries: ${(battery * 100).roundToInt()}% full. They store spare power for the night and dust storms.") },
-            verticalAlignment = Alignment.CenterVertically) {
+        val trend = batteryTrend(w)
+        Row(Modifier.clickable(onClick = onEnergy), verticalAlignment = Alignment.CenterVertically) {
             Icon3D(R.drawable.icon_battery, 24.dp)
-            GameText("${(battery * 100).roundToInt()}%", size = 13.sp, weight = FontWeight.SemiBold)
+            GameText(batteryText(w), size = 13.sp, weight = FontWeight.SemiBold, color = if (trend.draining) Ui.Warn else Ui.Ink)
         }
         StripDivider()
         val night = w.def.light.isNight(st.dayTime)
@@ -648,28 +642,22 @@ private fun StormControls(session: GameSession, w: WorldEngine) {
     }
 }
 
-/** This world's troubles: upkeep, worn buildings, Mercury's heat, Venus's lift, Mars's storms, Ceres's boil-off and meteors. */
+/** This world's troubles: worn buildings, Mercury's heat, Venus's lift, Ceres's boil-off and meteors. */
 @androidx.compose.runtime.NonSkippableComposable
 @Composable
 private fun AlertPills(w: WorldEngine, onTip: (String) -> Unit) {
     val st = w.state
     val rates = w.rates
-    if (rates.upkeepPaid < 0.999) {
-        HudPill(border = Ui.Bad, onClick = {
-            onTip("Upkeep: your buildings need ${fmt(w.upkeepPerHour())} metal an hour to stay in repair (the lander covers the first " +
-                "three). Without it they wear out faster. Make metal with a Smelter.")
+    // Nothing repairs itself: a reminder once buildings are getting worn (red when one is close to collapsing).
+    val worn = st.buildings.count { it.condition < 0.6 && w.canCollapse(it) }
+    val failing = w.failing().count { w.canCollapse(it) }
+    if (worn > 0) {
+        HudPill(border = if (failing > 0) Ui.Bad else Ui.Warn, onClick = {
+            onTip("$worn building${if (worn > 1) "s are" else " is"} getting worn. Nothing repairs itself: tap one and Repair it " +
+                "(it costs metal). One that wears right down collapses. A Maintenance Hub can do the repairs for you.")
         }) {
             Icon3D(R.drawable.icon_upkeep, 24.dp)
-            GameText("Needs metal", size = 13.sp, weight = FontWeight.SemiBold, color = Ui.Bad)
-        }
-    }
-    val failing = w.failing().size
-    if (failing > 0) {
-        HudPill(border = Ui.Bad, onClick = {
-            onTip("$failing building${if (failing > 1) "s are" else " is"} badly worn: tap it and repair it, or build a Maintenance Hub.")
-        }) {
-            Icon3D(R.drawable.icon_upkeep, 24.dp)
-            GameText("$failing worn out", size = 13.sp, weight = FontWeight.SemiBold, color = Ui.Bad)
+            GameText("$worn to repair", size = 13.sp, weight = FontWeight.SemiBold, color = if (failing > 0) Ui.Bad else Ui.Warn)
         }
     }
     w.def.heat?.let {

@@ -86,7 +86,6 @@ private fun stats(w: WorldEngine, q: Placed): List<Stat> {
     if (t.droneSlots > 0) out += Stat(buildingThumb("drone_bay"), "Drones", w.droneSlots(q).toDouble(), whole = true, caption = "drones")
     if (t.padShips > 0) out += Stat(buildingThumb("launch_pad"), "Rockets", (t.padShips + q.level - 1 + w.extraSlots(q)).toDouble(), whole = true,
         caption = "rockets")
-    out += Stat(R.drawable.icon_metal, "Upkeep", w.upkeepOf(q), "/h", lowerIsBetter = true, caption = "upkeep")
     out += Stat(R.drawable.icon_upkeep, "Wear", w.wearOf(q) / MoonData.building(q.type).wearFactor, "×", lowerIsBetter = true, caption = "wear")
     if (w.def.lift != null) out += Stat(R.drawable.icon_lift, "Weight", w.weightOf(q), lowerIsBetter = true, caption = "weight")
     return out
@@ -185,42 +184,42 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
     val t = MoonData.building(p.type)
     var confirmRemove by remember { mutableStateOf(false) }
     var choosing by remember { mutableStateOf(false) }
+    var previewing by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
+    var more by remember { mutableStateOf(false) }
     if (choosing) SpecDialog(session, p) { choosing = false }
-    GamePanel(Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
+    GamePanel(Modifier.fillMaxWidth().heightIn(max = 460.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            buildingThumb(t.id)?.let { Icon3D(it, 64.dp) }
+            buildingThumb(t.id)?.let { Icon3D(it, 56.dp) }
             Spacer(Modifier.width(6.dp))
             Column(Modifier.weight(1f)) {
-                GameText(t.name, size = 19.sp, weight = FontWeight.Bold, maxLines = 1)
+                GameText(t.name, size = 18.sp, weight = FontWeight.Bold, maxLines = 1)
                 LevelPips(p.level, t.maxLevel, t.isProject)
                 val chosen = w.specsOf(p)
                 if (chosen.isNotEmpty()) Row(Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     for (sp in chosen) Badge(sp.name, Ui.Violet)
                 }
             }
+            if (p.type != "lander") {
+                RoundButton("⋯", size = 34.dp, colour = if (more) Ui.Line else Ui.Grey) { more = !more }
+                Spacer(Modifier.width(6.dp))
+            }
             RoundButton("?", size = 34.dp, colour = if (about) Ui.Line else Ui.Grey) { about = !about }
             Spacer(Modifier.width(6.dp))
-            RoundButton("✕", onClick = onClose)
+            RoundButton("✕", size = 34.dp, onClick = onClose)
         }
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (about) GameText(t.description, size = 14.sp, color = Ui.InkSoft, lineHeight = 19.sp)
+            if (more) MoreRow(session, w, p, onMove = onMove, onRemove = { confirmRemove = true })
             status(w, p)?.let { (text, colour) ->
-                Row(Modifier.fillMaxWidth().background(colour.copy(alpha = 0.14f), cut(6.dp)).border(1.dp, colour.copy(alpha = 0.4f), cut(6.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().background(colour.copy(alpha = 0.14f), cut(6.dp)).border(1.dp, colour.copy(alpha = 0.4f), cut(6.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     GameText("⚠ $text", size = 14.sp, weight = FontWeight.SemiBold, color = colour)
                 }
             }
             StatChips(w, p)
             ConditionRow(session, w, p)
-            if (w.demand(p) > 0 || (p.priority && t.isConsumer)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon3D(R.drawable.icon_power, 26.dp)
-                    GameText("Power first when it's short", Modifier.weight(1f), size = 14.sp)
-                    TechToggle(p.priority) { p.priority = it; session.changed() }
-                }
-            }
             when {
                 t.droneSlots > 0 -> DroneSection(session, p)
                 t.padShips > 0 -> PadSection(session, p, onWorlds)
@@ -229,47 +228,54 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
                 t.isProject -> ProjectSection(session, p, onWorlds)
                 p.type == "solar" && w.hasStorms() -> Row(verticalAlignment = Alignment.CenterVertically) {
                     GameText(
-                        if (w.state.fold > 0.999) "Folded away from the dust (no power)" else if (w.state.foldArrays) "Folding…"
-                        else "Fold every array away before a dust storm", Modifier.weight(1f), size = 14.sp,
+                        if (w.state.fold > 0.999) "Folded away from the dust" else if (w.state.foldArrays) "Folding…"
+                        else "Fold the arrays for a dust storm", Modifier.weight(1f), size = 14.sp,
                     )
                     TechToggle(w.state.foldArrays) { w.setFolded(it); session.changed() }
                 }
             }
-            val cost = w.upgradeCost(p)
-            if (cost != null && !t.isProject && Specs.choices(p.type, p.level + 1).isEmpty()) Changes(w, p, p.upgraded())
         }
         Spacer(Modifier.height(10.dp))
         val cost = w.upgradeCost(p)
         if (cost != null) {
             val choices = Specs.choices(p.type, p.level + 1)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    if (choices.isNotEmpty()) GameText("Level ${p.level + 1}: pick a specialisation", size = 13.sp, color = Ui.Violet.lighten(0.3f),
-                        weight = FontWeight.SemiBold)
-                    CostRow(session, cost)
-                }
-                CandyButton(
+                Box(Modifier.weight(1f)) { CostRow(session, cost) }
+                TechButton(
                     when {
-                        t.isProject -> "Build"
-                        choices.isNotEmpty() -> "Choose"
+                        t.isProject -> "Build stage"
+                        choices.isNotEmpty() -> "Specialise"
                         else -> "Upgrade"
                     },
-                    Modifier.width(150.dp), colour = if (choices.isNotEmpty()) Ui.Violet else Ui.Green, height = 50.dp,
+                    Modifier.width(150.dp), colour = if (choices.isNotEmpty()) Ui.Violet else Ui.Green, height = 46.dp,
                     enabled = w.canAfford(cost) && w.computeLeft(p) <= 0,
-                ) { if (choices.isNotEmpty()) choosing = true else session.act(w.upgrade(p)) }
-            }
-            if (!t.isProject && choices.isEmpty()) Specs.nextChoiceLevel(p.type, p.level + 1)?.let { lvl ->
-                GameText("Level $lvl: ${Specs.choices(p.type, lvl).joinToString(" or ") { it.name }}", Modifier.padding(top = 4.dp), size = 12.sp,
-                    color = Ui.InkFaint, maxLines = 1)
+                ) {
+                    when {
+                        choices.isNotEmpty() -> choosing = true
+                        t.isProject -> session.act(w.upgrade(p))
+                        else -> previewing = true
+                    }
+                }
             }
         } else if (!t.isProject) {
             GameText("Fully upgraded", size = 14.sp, color = Ui.Good, weight = FontWeight.SemiBold)
         }
-        if (p.type != "lander") {
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CandyButton("Move", Modifier.weight(1f), colour = Ui.Blue, height = 40.dp, textSize = 15.sp, onClick = onMove)
-                if (!t.isProject) CandyButton("Remove", Modifier.weight(1f), colour = Ui.Bad, height = 40.dp, textSize = 15.sp) {
-                    confirmRemove = true
+    }
+    if (previewing) {
+        // What the upgrade changes, before you spend anything.
+        GameDialog(onDismiss = { previewing = false }) {
+            GameText("Upgrade to level ${p.level + 1}", size = 19.sp, weight = FontWeight.Bold, caps = true)
+            Spacer(Modifier.height(8.dp))
+            Changes(w, p, p.upgraded())
+            Spacer(Modifier.height(10.dp))
+            w.upgradeCost(p)?.let { CostRow(session, it) }
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TechButton("Cancel", Modifier.weight(1f), colour = Ui.Grey, height = 44.dp) { previewing = false }
+                TechButton("Upgrade", Modifier.weight(1f), colour = Ui.Green, height = 44.dp,
+                    enabled = w.upgradeCost(p)?.let(w::canAfford) == true) {
+                    session.act(w.upgrade(p))
+                    previewing = false
                 }
             }
         }
@@ -280,11 +286,28 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
             GameText("You get half its materials back, but not the research.", size = 15.sp, color = Ui.InkSoft, lineHeight = 20.sp)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CandyButton("Keep it", Modifier.weight(1f), colour = Ui.Grey, height = 46.dp) { confirmRemove = false }
-                CandyButton("Remove", Modifier.weight(1f), colour = Ui.Bad, height = 46.dp) {
+                TechButton("Keep it", Modifier.weight(1f), colour = Ui.Grey, height = 44.dp) { confirmRemove = false }
+                TechButton("Remove", Modifier.weight(1f), colour = Ui.Bad, height = 44.dp) {
                     session.act(w.demolish(p)); confirmRemove = false; onClose()
                 }
             }
+        }
+    }
+}
+
+/** The less-used things, behind the ⋯ button: move it, remove it, and give it power first when there isn't enough. */
+@Composable
+private fun MoreRow(session: GameSession, w: WorldEngine, p: Placed, onMove: () -> Unit, onRemove: () -> Unit) {
+    val t = MoonData.building(p.type)
+    GameCard(Modifier.fillMaxWidth()) {
+        if (t.isConsumer && !t.isProject) Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon3D(R.drawable.icon_power, 24.dp)
+            GameText("Power first when it's short", Modifier.weight(1f), size = 13.sp)
+            TechToggle(p.priority) { p.priority = it; session.changed() }
+        }
+        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TechButton("Move", Modifier.weight(1f), colour = Ui.Blue, height = 38.dp, textSize = 13.sp, onClick = onMove)
+            if (!t.isProject) TechButton("Remove", Modifier.weight(1f), colour = Ui.Bad, height = 38.dp, textSize = 13.sp, onClick = onRemove)
         }
     }
 }
@@ -297,37 +320,30 @@ internal fun GameDialog(onDismiss: () -> Unit, content: @Composable androidx.com
     }
 }
 
-/** How worn a building is: a bar, why it's wearing faster, and the repair button when it needs one. */
+/**
+ * How worn a building is, shown only once it's worth repairing: a bar and the Repair button with its price. Nothing is
+ * repaired, or paid for, until you tap it.
+ */
 @androidx.compose.runtime.NonSkippableComposable
 @Composable
 private fun ConditionRow(session: GameSession, w: WorldEngine, p: Placed) {
+    if (!w.needsRepair(p)) return
     val c = p.condition
     val colour = when {
         c >= 0.67 -> Ui.Good
         c >= 0.34 -> Ui.Warn
         else -> Ui.Bad
     }
+    val cost = w.repairCost(p)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon3D(R.drawable.icon_upkeep, 26.dp)
-        GameBar(c, colour, Modifier.width(90.dp))
+        Icon3D(R.drawable.icon_upkeep, 24.dp)
+        GameBar(c, colour, Modifier.width(80.dp))
         GameText("  ${(c * 100).roundToInt()}%", size = 14.sp, weight = FontWeight.SemiBold, color = colour)
         Spacer(Modifier.weight(1f))
-        if (w.needsRepair(p)) {
-            val cost = w.repairCost(p)
-            CandyButton("Repair", Modifier.width(118.dp), colour = Ui.Orange, height = 38.dp, textSize = 15.sp, enabled = w.canAfford(cost)) {
-                session.act(w.repairNow(p))
-            }
+        TechButton("Repair ${fmt(cost.resources.getValue(com.scrollrevise.app.game.Res.METAL))}", Modifier.width(140.dp),
+            colour = Ui.Warn, icon = R.drawable.icon_metal, height = 38.dp, textSize = 13.sp, enabled = w.canAfford(cost)) {
+            session.act(w.repairNow(p))
         }
-    }
-    val why = buildList {
-        if (w.def.inStorm(w.state.age)) add("dust storm")
-        if (w.def.heat != null && w.rates.speed < 0.999) add("overheating")
-        if (w.rates.upkeepPaid < 0.999) add("no metal for upkeep")
-    }
-    if (why.isNotEmpty()) GameText("Wearing faster: " + why.joinToString(", "), size = 13.sp, color = Ui.Warn)
-    if (w.needsRepair(p)) Row(verticalAlignment = Alignment.CenterVertically) {
-        GameText("Repair costs ", size = 12.sp, color = Ui.InkFaint)
-        CostRow(session, w.repairCost(p))
     }
 }
 

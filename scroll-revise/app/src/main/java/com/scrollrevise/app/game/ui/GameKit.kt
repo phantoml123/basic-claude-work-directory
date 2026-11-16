@@ -358,12 +358,52 @@ fun researchIcon(r: Research): Int = when (r) {
     Research.PROOFS -> R.drawable.icon_proofs
 }
 
-private val thumbs = HashMap<String, Int>()
+/**
+ * Every building's picture (its model, rendered by tools/models/ui_icons.py), listed by name: the release build drops
+ * resources nothing refers to, so they can't be looked up by name at run time.
+ */
+private val thumbs: Map<String, Int> = mapOf(
+    "acid_condenser" to R.drawable.thumb_acid_condenser,
+    "battery" to R.drawable.thumb_battery,
+    "carbon_cracker" to R.drawable.thumb_carbon_cracker,
+    "concentrator" to R.drawable.thumb_concentrator,
+    "cryo_vault" to R.drawable.thumb_cryo_vault,
+    "data_core" to R.drawable.thumb_data_core,
+    "defence" to R.drawable.thumb_defence,
+    "dredge" to R.drawable.thumb_dredge,
+    "drill" to R.drawable.thumb_drill,
+    "drone_bay" to R.drawable.thumb_drone_bay,
+    "fission" to R.drawable.thumb_fission,
+    "flux_tap" to R.drawable.thumb_flux_tap,
+    "fuel_cell" to R.drawable.thumb_fuel_cell,
+    "fuel_refinery" to R.drawable.thumb_fuel_refinery,
+    "fusion" to R.drawable.thumb_fusion,
+    "helios" to R.drawable.thumb_helios,
+    "ice_miner" to R.drawable.thumb_ice_miner,
+    "lab" to R.drawable.thumb_lab,
+    "lander" to R.drawable.thumb_lander,
+    "launch_pad" to R.drawable.thumb_launch_pad,
+    "lift_cell" to R.drawable.thumb_lift_cell,
+    "mass_driver" to R.drawable.thumb_mass_driver,
+    "observatory" to R.drawable.thumb_observatory,
+    "radiator" to R.drawable.thumb_radiator,
+    "receiver" to R.drawable.thumb_receiver,
+    "repair_hub" to R.drawable.thumb_repair_hub,
+    "ring_station" to R.drawable.thumb_ring_station,
+    "sabatier" to R.drawable.thumb_sabatier,
+    "shipyard" to R.drawable.thumb_shipyard,
+    "silicon_works" to R.drawable.thumb_silicon_works,
+    "sky_foundry" to R.drawable.thumb_sky_foundry,
+    "smelter" to R.drawable.thumb_smelter,
+    "solar" to R.drawable.thumb_solar,
+    "storage" to R.drawable.thumb_storage,
+    "thermal_storage" to R.drawable.thumb_thermal_storage,
+    "transmitter" to R.drawable.thumb_transmitter,
+    "water_plant" to R.drawable.thumb_water_plant,
+)
 
-/** A building's picture (its model, rendered), or null if there isn't one. */
-fun buildingThumb(type: String): Int? = thumbs.getOrPut(type) {
-    runCatching { R.drawable::class.java.getField("thumb_$type").getInt(null) }.getOrDefault(0)
-}.takeIf { it != 0 }
+/** A building's picture, or null if there isn't one. */
+fun buildingThumb(type: String): Int? = thumbs[type]
 
 private val globes = HashMap<String, ImageBitmap?>()
 

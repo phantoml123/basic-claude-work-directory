@@ -137,12 +137,11 @@ data class WorldDef(
     /** What makes this world hard (each subject world has its own), and how to deal with it. */
     val limits: List<Limit> = emptyList(),
     /**
-     * How fast buildings wear down here (fraction of their condition per hour), and the metal each one
-     * needs per hour for upkeep at level 1. Buildings only repair themselves while they have power and
-     * the upkeep is paid; one that wears down to nothing collapses. The Moon is gentle; Jupiter isn't.
+     * How fast buildings wear down here (fraction of their condition per hour). Nothing mends them by itself and nothing
+     * is paid for them automatically: you repair them for metal (or build a Maintenance Hub to). One that wears down to
+     * nothing collapses. The Moon is gentle; Jupiter isn't.
      */
     val wear: Double = 0.01,
-    val upkeep: Double = 0.5,
     val heat: HeatRules? = null,
     val sublimation: Sublimation? = null,
     val impacts: Impacts? = null,
@@ -284,6 +283,8 @@ object Worlds {
             "launch_pad", "transmitter", "receiver", "repair_hub", "mass_driver"),
         techs = MoonData.techs, deposits = MoonData.deposits, capstone = "mass_driver",
         startResources = mapOf(Res.REGOLITH to 40.0),
+        // The gentlest world: a building here goes about 200 hours (in game time) before it collapses.
+        wear = 0.005,
         look = WorldLook("terrain", "sky", "earth", 4.0, 2.4,
             floatArrayOf(0.45f, 0.5f, 0.7f), floatArrayOf(0.27f, 0.26f, 0.3f), floatArrayOf(1.0f, 0.9f, 0.76f)),
     )
@@ -363,7 +364,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0),
         foundCost = mapOf(Res.FUEL to 250.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("mass_driver"),
-        wear = 0.03, upkeep = 2.0, costFactor = MERCURY_COST,
+        wear = 0.03, costFactor = MERCURY_COST,
         look = WorldLook("terrain_mercury", "sky_mercury", null, 0.0, 6.5,
             floatArrayOf(0.6f, 0.45f, 0.5f), floatArrayOf(0.32f, 0.26f, 0.22f), floatArrayOf(1.0f, 0.88f, 0.7f)),
     )
@@ -438,7 +439,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 80.0),
         foundCost = mapOf(Res.FUEL to 250.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("helios"),
-        wear = 0.03, upkeep = 2.0, costFactor = VENUS_COST,
+        wear = 0.03, costFactor = VENUS_COST,
         look = WorldLook("terrain_venus", "sky_venus", null, 0.0, 3.2,
             floatArrayOf(0.8f, 0.66f, 0.45f), floatArrayOf(0.72f, 0.58f, 0.44f), floatArrayOf(1.0f, 0.9f, 0.7f), nightSky = 0.25f),
     )
@@ -507,7 +508,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0, Res.WATER to 60.0),
         foundCost = mapOf(Res.FUEL to 300.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("sky_foundry"),
-        wear = 0.04, upkeep = 2.5, costFactor = MARS_COST,
+        wear = 0.04, costFactor = MARS_COST,
         look = WorldLook("terrain_mars", "sky_mars", null, 0.0, 1.6,
             floatArrayOf(0.75f, 0.55f, 0.5f), floatArrayOf(0.4f, 0.24f, 0.17f), floatArrayOf(1.0f, 0.85f, 0.68f), nightSky = 0.15f),
     )
@@ -588,7 +589,7 @@ object Worlds {
         foundCost = mapOf(Res.FUEL to 350.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("data_core"),
         comingSoon = true,
-        wear = 0.03, upkeep = 2.0,
+        wear = 0.03,
         look = WorldLook("terrain_ceres", "sky_ceres", null, 0.0, 0.8,
             floatArrayOf(0.4f, 0.42f, 0.65f), floatArrayOf(0.2f, 0.22f, 0.3f), floatArrayOf(1.0f, 0.92f, 0.82f)),
     )
@@ -645,7 +646,7 @@ object Worlds {
         foundCost = mapOf(Res.FUEL to 1000.0, Res.METAL to 800.0, Res.REGOLITH to 400.0),
         foundNeeds = listOf("shipyard"),
         comingSoon = true,
-        wear = 0.05, upkeep = 3.0,
+        wear = 0.05,
         look = WorldLook("terrain_callisto", "sky_callisto", "jupiter", 18.0, 0.5,
             floatArrayOf(0.5f, 0.42f, 0.6f), floatArrayOf(0.24f, 0.2f, 0.24f), floatArrayOf(1.0f, 0.9f, 0.75f)),
     )

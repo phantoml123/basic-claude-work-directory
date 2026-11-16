@@ -78,6 +78,14 @@ class AppGraph private constructor(context: Context) {
         return if (card is QuestionCard) card.withVariant(progress[card.id].variant) else card
     }
 
+    /**
+     * You've passed a card up without dealing with it (switched subject, or left the game's Study panel): it isn't left
+     * waiting to come back first.
+     */
+    fun letGo(card: Card) {
+        if (settings.pendingId == card.id) settings.pendingId = null
+    }
+
     /** You've read a fact and moved on from it: now its questions can come up. */
     fun factRead(card: InfoCard, now: Long = System.currentTimeMillis()) {
         progress.update(card.id) { Leitner.infoSeen(it, now) }

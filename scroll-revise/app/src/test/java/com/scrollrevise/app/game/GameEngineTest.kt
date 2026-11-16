@@ -1194,7 +1194,7 @@ class GameEngineTest {
         assertNotNull(g.launchProblem())
     }
 
-    // ---- wear, upkeep and repairs ----
+    // ---- wear and repairs ----
 
     @Test fun buildingsWearDownAndCollapseButTheLanderDoesnt() {
         val g = rich()
@@ -1202,7 +1202,6 @@ class GameEngineTest {
         allTechs(ju)
         assertNull(ju.build("drill", 1, 1))
         val drill = ju.first("drill")
-        // (Working buildings mend most everyday wear themselves, so it takes a while from here.)
         drill.condition = 0.01
         ju.first("lander").condition = 0.01
         repeat(3600) { g.tick(1.0, now) }
@@ -1220,8 +1219,9 @@ class GameEngineTest {
         assertNull(m.build("storage", 1, 1))
         assertNull(ju.build("storage", 1, 1))
         repeat(20 * 360) { Res.entries.forEach { r -> m.state.resources[r] = 3000.0; ju.state.resources[r] = 3000.0 }; g.tick(10.0, now) }
+        // Twenty hours without a repair: the Moon's depot has a little wear; Jupiter's has worn away and collapsed.
         assertTrue(m.first("storage").condition > 0.85)
-        assertTrue(ju.first("storage").condition < m.first("storage").condition - 0.15)
+        assertTrue(ju.state.buildings.none { it.type == "storage" } || ju.first("storage").condition < 0.2)
     }
 
     @Test fun prefabricatedPartsCutMaterialsButNeverResearch() {
@@ -1252,29 +1252,35 @@ class GameEngineTest {
         assertEquals(15.0, g.earn(Research.SPARKS, 15.0), 1e-9)
     }
 
-    @Test fun workingBuildingsMendMostEverydayWear() {
+    @Test fun buildingsWearDownAndNothingIsPaidUntilYouRepair() {
+        val g = rich()
+        val ju = g.settle("jupiter")
+        allTechs(ju)
+        for ((x, y) in listOf(2 to 2, -2 to 2, 2 to -2, -2 to -2, 3 to 0)) assertNull(ju.build("storage", x, y))
+        ju.state.resources[Res.METAL] = 500.0
+        repeat(360) { g.tick(10.0, now) }
+        // An hour of the world's wear, with nothing mended and no metal spent by itself.
+        assertEquals(1 - Worlds.get("jupiter").wear, ju.first("storage").condition, 0.002)
+        assertEquals(500.0, ju.state.resources.getValue(Res.METAL), 1e-6)
+    }
+
+    @Test fun aRepairIsNeverFreeAndOnlyOfferedOnceItsWorn() {
         val g = rich()
         val ju = g.settle("jupiter")
         allTechs(ju)
         assertNull(ju.build("storage", 1, 1))
-        repeat(360) { ju.state.resources[Res.METAL] = 1000.0; g.tick(10.0, now) }
-        val worn = 1 - ju.first("storage").condition
-        assertEquals(Worlds.get("jupiter").wear * (1 - GameEngine.SELF_REPAIR), worn, 0.004)
-    }
-
-    @Test fun unpaidUpkeepWearsBuildingsFaster() {
-        val g = rich()
-        val a = g.settle("jupiter")
-        allTechs(a)
-        // More than the lander's spare parts cover.
-        for ((x, y) in listOf(2 to 2, -2 to 2, 2 to -2, -2 to -2, 3 to 0)) assertNull(a.build("storage", x, y))
-        assertTrue(a.upkeepPerHour() > 0)
-        a.state.resources[Res.METAL] = 0.0
-        repeat(360) { g.tick(10.0, now) }
-        val unpaid = a.first("storage").condition
-        a.first("storage").condition = 1.0
-        repeat(360) { a.state.resources[Res.METAL] = 1000.0; g.tick(10.0, now) }
-        assertTrue(a.first("storage").condition > unpaid + 0.1)
+        val store = ju.first("storage")
+        store.condition = 0.99
+        assertFalse(ju.needsRepair(store))
+        assertNotNull(ju.repairNow(store))
+        store.condition = 0.949
+        assertTrue(ju.needsRepair(store))
+        val cost = ju.repairCost(store).resources.getValue(Res.METAL)
+        assertTrue(cost >= 1.0)
+        assertEquals(kotlin.math.ceil(0.051 * GameEngine.REPAIR_METAL * GameEngine.HAND_REPAIR), cost, 1e-9)
+        val metal = ju.state.resources.getValue(Res.METAL)
+        assertNull(ju.repairNow(store))
+        assertEquals(metal - cost, ju.state.resources.getValue(Res.METAL), 1e-9)
     }
 
     @Test fun aMaintenanceHubRepairsForMetalAndHandRepairCostsDouble() {

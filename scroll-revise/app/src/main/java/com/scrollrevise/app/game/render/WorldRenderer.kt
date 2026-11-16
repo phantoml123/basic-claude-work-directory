@@ -124,8 +124,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     private class Shown(
         val asset: FilamentAsset, val model: String, var x: Double, var y: Double, var rotated: Boolean, val scale: Double,
         val born: Long, val spins: List<Pivot>, val suns: List<Pivot>,
-        /** Status lamps (they blink while it works) and pump parts (they pump). */
-        val lamps: List<Pivot> = emptyList(), val pumps: List<Pivot> = emptyList(),
+        /** Moving parts: rollers, drums and pulleys (roll), pistons and plunging bits (bob), and arms (swing). */
+        val rolls: List<Pivot> = emptyList(), val bobs: List<Pivot> = emptyList(), val swings: List<Pivot> = emptyList(),
     )
 
     /** A short-lived effect: a fireball falling (and maybe being shot down), or a payload launched. */
@@ -382,10 +382,6 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     private fun pivots(asset: FilamentAsset, prefix: String): List<Pivot> =
         asset.getEntitiesByPrefix(prefix).map { e -> Pivot(e, tm.getTransform(tm.getInstance(e), FloatArray(16))) }
 
-    /** The parts whose names pass [test] (status lamps, say), each with its resting transform. */
-    private fun parts(asset: FilamentAsset, test: (String) -> Boolean): List<Pivot> =
-        asset.entities.filter { e -> asset.getName(e)?.let(test) == true && tm.hasComponent(e) }
-            .map { e -> Pivot(e, tm.getTransform(tm.getInstance(e), FloatArray(16))) }
 
     /**
      * The model for a building, falling back to a lower tier, or (while a model is still missing)
@@ -462,8 +458,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             val footprint = if (scale < 1.0) min(MoonData.building(p.type).w, MoonData.building(p.type).h) * scale else 1.0
             shown[p.id] = Shown(asset, model, p.centreX, p.centreY, p.rotated, footprint, System.nanoTime(),
                 pivots(asset, "spin_"), pivots(asset, "sun_"),
-                lamps = parts(asset) { n -> "lamp" in n && !n.endsWith("_cup") },
-                pumps = parts(asset) { n -> n.startsWith("pump_") && "lamp" !in n })
+                rolls = pivots(asset, "roll_"), bobs = pivots(asset, "bob_"), swings = pivots(asset, "swing_"))
             glowLevel = -1f
         }
         shown.keys.filter { it !in alive }.forEach { id -> shown.remove(id)?.let { destroy(it.asset) } }
@@ -657,8 +652,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             setRoot(it, -0.62 * far, 0.03 * far + s * 0.5, -0.78 * far, scale = s, rotY = t * 0.02)
         }
 
-        // Buildings: pop in when new, then animate (only while they're working): moving parts turn, pumps pump, status
-        // lamps blink, and the machine hums very slightly. Solar Arrays fold away for a dust storm.
+        // Buildings: pop in when new, then their moving parts move (only while they're working: a building without
+        // moving parts stays still). Solar panels follow the Sun, and fold away for a dust storm.
         val sunAngle = atan2(-sz, sx)
         val byId = w.state.buildings.associateBy { it.id }
         for ((id, s) in shown) {
@@ -668,22 +663,16 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             val knocked = p != null && p.damaged > 0
             val tilt = if (knocked) 0.06 * sin(t * 9) else 0.0
             val working = p != null && w.isWorking(p)
-            val hum = if (working && pop >= 1.0) 1.0 + 0.006 * sin(t * 7.5 + id) else 1.0
-            setRoot(s.asset, s.x, tilt.coerceAtLeast(0.0), s.y, scale = pop * s.scale, rotY = if (s.rotated) PI / 2 else 0.0,
-                sy = pop * s.scale * hum)
-            if (working) for ((i, pv) in s.spins.withIndex()) applyRotation(pv, t * (1.6 + 0.3 * i))
+            setRoot(s.asset, s.x, tilt.coerceAtLeast(0.0), s.y, scale = pop * s.scale, rotY = if (s.rotated) PI / 2 else 0.0)
+            if (working) {
+                for ((i, pv) in s.spins.withIndex()) applyRotation(pv, t * (1.6 + 0.3 * i))
+                for ((i, pv) in s.rolls.withIndex()) rollPart(pv, t * (2.2 + 0.2 * i))
+                // A steady stroke, each part a little out of step with the next.
+                for ((i, pv) in s.bobs.withIndex()) movePart(pv, (-0.035 * (0.5 - 0.5 * cos(t * 2.4 + i * 1.3))).toFloat())
+                for ((i, pv) in s.swings.withIndex()) rollPart(pv, 0.28 * sin(t * 0.9 + i))
+            }
             val fold = if (p?.type == "solar") w.state.fold else 0.0
             for (pv in s.suns) applyRotation(pv, sunAngle - (if (s.rotated) PI / 2 else 0.0), squash = (1 - 0.85 * fold).toFloat())
-            for ((i, pv) in s.lamps.withIndex()) {
-                val phase = (t * 0.6 + i * 0.37 + id * 0.11) % 1.0
-                val k = when {
-                    !working -> 0.45
-                    phase < 0.08 -> 0.35
-                    else -> 1.0 + 0.12 * sin(t * 3 + i)
-                }
-                scalePart(pv, k.toFloat())
-            }
-            for ((i, pv) in s.pumps.withIndex()) movePart(pv, if (working) (0.012 * sin(t * 5 + i * 0.6)).toFloat() else 0f)
         }
 
         // Drones fly their rounds.
@@ -876,12 +865,17 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         tm.setTransform(tm.getInstance(p.entity), multiply(p.base, r))
     }
 
-    /** Scale a part about its own middle (a status lamp blinking). */
-    private fun scalePart(p: Pivot, k: Float) {
-        tm.setTransform(tm.getInstance(p.entity), multiply(p.base, floatArrayOf(k, 0f, 0f, 0f, 0f, k, 0f, 0f, 0f, 0f, k, 0f, 0f, 0f, 0f, 1f)))
+    /**
+     * Turn a part about its own lying-down axis (the model's Y, which the glTF export makes Z): a roller, drum or
+     * pulley going round, or an arm rocking.
+     */
+    private fun rollPart(p: Pivot, angle: Double) {
+        val c = cos(angle).toFloat()
+        val s = sin(angle).toFloat()
+        tm.setTransform(tm.getInstance(p.entity), multiply(p.base, floatArrayOf(c, s, 0f, 0f, -s, c, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)))
     }
 
-    /** Move a part up or down a little from where it rests (a pump working). */
+    /** Move a part up or down from where it rests (a piston working, a drill bit plunging). */
     private fun movePart(p: Pivot, dy: Float) {
         tm.setTransform(tm.getInstance(p.entity), multiply(p.base, floatArrayOf(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, dy, 0f, 1f)))
     }

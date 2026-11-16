@@ -1875,13 +1875,13 @@ def dredge(root, t):
         pipe(f"aframe{sy}a", (-0.22, sy * 0.2, zb + 0.02), (0.05, sy * 0.07, zb + 0.5), r=0.018, mat="orange", parent=root)
         pipe(f"aframe{sy}b", (0.32, sy * 0.2, zb + 0.02), (0.05, sy * 0.07, zb + 0.5), r=0.018, mat="orange", parent=root)
     box("aframe_top", (0.08, 0.2, 0.05), (0.05, 0, zb + 0.51), mat="dark", bevel=0.01, parent=root)
-    pulley = empty("spin_pulley", (0.05, 0.0, zb + 0.47), parent=root)
+    pulley = empty("roll_pulley", (0.05, 0.0, zb + 0.47), parent=root)
     torus("pulley", 0.05, 0.014, (0.05, 0.0, zb + 0.47), mat="metal", rot=(R(90), 0, 0), parent=pulley)
     cables = [(0.05, -0.02)] if t < 3 else [(0.02, -0.03), (0.08, -0.01)]
     for i, (x, y) in enumerate(cables):
         pipe(f"cable{i}", (x, y, zb + 0.45), (x, y, zb - 0.02), r=0.005, mat="dark", parent=root)
     drum_r = 0.09 if t == 1 else 0.11
-    drum = empty("spin_drum", (-0.24, 0.0, zb + 0.14), parent=root)
+    drum = empty("roll_drum", (-0.24, 0.0, zb + 0.14), parent=root)
     cyl("drum", drum_r, 0.24, (-0.24, 0.0, zb + 0.14), mat="metal", bevel=0.01, rot=(R(90), 0, 0), parent=drum)
     for k in range(4):
         box(f"drum_rib{k}", (0.012, 0.25, drum_r * 2.05), (-0.24, 0.0, zb + 0.14), mat="dark", bevel=0.002,
@@ -1918,7 +1918,7 @@ def sky_foundry(root, t):
         y = -0.42 - ln * 0.32
         box(f"loom_bed{ln}", (1.3, 0.22, 0.05), (-0.5, y, zb + 0.06), mat="dark", bevel=0.01, parent=root)
         for k in range(5):
-            sp = empty(f"spin_roll{ln}{k}", (-1.05 + k * 0.28, y, zb + 0.14), parent=root)
+            sp = empty(f"roll_loom{ln}{k}", (-1.05 + k * 0.28, y, zb + 0.14), parent=root)
             cyl(f"roll{ln}{k}", 0.04, 0.24, (-1.05 + k * 0.28, y, zb + 0.14), mat="metal", bevel=0.006, verts=20,
                 rot=(R(90), 0, 0), parent=sp)
         box(f"sheet{ln}", (1.25, 0.2, 0.008), (-0.5, y, zb + 0.185), mat="carbon_sheet", bevel=0.002, parent=root)

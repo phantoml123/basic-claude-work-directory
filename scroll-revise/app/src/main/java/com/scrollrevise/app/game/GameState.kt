@@ -13,7 +13,7 @@ data class Placed(
     var priority: Boolean = false,
     /** Seconds until a building knocked out by a meteor is working again (0 = fine). */
     var damaged: Double = 0.0,
-    /** How sound it is, 0..1: it wears down and repairs itself with power and upkeep; at 0 it collapses. */
+    /** How sound it is, 0..1: it wears down until you repair it (or a Maintenance Hub does); at 0 it collapses. */
     var condition: Double = 1.0,
     /** The specialisations picked at levels 3 and 6 (see [Specs]). */
     val specs: MutableList<String> = mutableListOf(),

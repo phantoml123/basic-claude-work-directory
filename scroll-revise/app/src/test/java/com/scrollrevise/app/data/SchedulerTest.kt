@@ -52,6 +52,29 @@ class SchedulerTest {
         }
     }
 
+    @Test fun computerSciencesTwoPapersMoveOnTogether() {
+        // Two topics from paper 1 and one from paper 2, listed in specification order.
+        val cs = "Computer Science (H446)"
+        fun topic(id: String) = Pack(id, id, "", listOf(info(1, id), q(1, id)), builtIn = true, subject = cs)
+        val packs = listOf(topic("h446-1-1-1-a"), topic("h446-1-1-2-b"), topic("h446-2-1-1-c"))
+        assertEquals("h446-1", Scheduler.trackOf(packs[0]))
+        assertEquals("h446-2", Scheduler.trackOf(packs[2]))
+        val s = Scheduler(Random(3))
+        val progress = HashMap<String, CardProgress>()
+        val started = mutableListOf<String>()
+        var last: String? = null
+        repeat(4) {
+            val c = s.pick(packs, progress, now, lastShownId = last)!!
+            if (c is InfoCard) started += c.packId
+            last = c.id
+            progress[c.id] = if (c is QuestionCard) Leitner.answered(CardProgress(), true, now) else Leitner.infoSeen(CardProgress(), now)
+        }
+        // After paper 1's first topic comes paper 2's, not paper 1's second.
+        assertEquals(listOf("h446-1-1-1-a", "h446-2-1-1-c"), started)
+        // Other subjects stay one track, in order.
+        assertEquals("Physics A (H556)", Scheduler.trackOf(Pack("h556-1-1-x", "x", "", emptyList(), true, subject = "Physics A (H556)")))
+    }
+
     @Test fun emptyPacksGiveNothing() {
         assertEquals(null, Scheduler().pick(emptyList(), emptyMap(), now))
     }
