@@ -147,11 +147,11 @@ class GameSession(context: Context, private val graph: AppGraph) {
         changed()
     }
 
-    /** A fact read for the first time, paid as you move on from it (by how long you looked at it). */
-    fun rewardFact(card: InfoCard, seconds: Double) {
+    /** A fact read for the first time, paid as you move on from it. */
+    fun rewardFact(card: InfoCard) {
         val r = research(graph.subjectOf(card)) ?: return
         if (!game.rewardedFacts.add(card.id)) return
-        give(r, Rewards.forFact(seconds), "new fact")
+        give(r, Rewards.FIRST_FACT, "new fact")
     }
 
     private fun answeredRight() {
@@ -162,10 +162,10 @@ class GameSession(context: Context, private val graph: AppGraph) {
         }
     }
 
-    fun rewardAnswer(card: QuestionCard, before: CardProgress, correct: Boolean, seconds: Double) {
+    fun rewardAnswer(card: QuestionCard, before: CardProgress, correct: Boolean) {
         val r = research(graph.subjectOf(card)) ?: return
         var guessing = false
-        if (card.isMultipleChoice && seconds >= Rewards.minSeconds(card)) {
+        if (card.isMultipleChoice) {
             val was = Rewards.guessing(game.recentChoices)
             game.recentChoices += correct
             while (game.recentChoices.size > Rewards.GUESS_WINDOW) game.recentChoices.removeAt(0)
@@ -173,16 +173,15 @@ class GameSession(context: Context, private val graph: AppGraph) {
             if (guessing && !was) toast("Multiple choice is paused: guesses don't earn research. Take your time and it comes back.")
             if (!guessing && was) toast("Multiple choice is earning research again.")
         }
-        if (seconds < Rewards.minSeconds(card)) toast("Too quick to count: read the question first.")
-        give(r, Rewards.forAnswer(card, before, System.currentTimeMillis(), correct, seconds, guessing),
+        give(r, Rewards.forAnswer(card, before, System.currentTimeMillis(), correct, guessing),
             if (!correct) "keep going" else if (Rewards.isPractice(before, System.currentTimeMillis())) "practice" else null)
         if (correct) answeredRight()
     }
 
     /** Written answers pay per mark; [paid] is what this answer has already earned. Returns the new total. */
-    fun rewardMarks(card: QuestionCard, before: CardProgress, marks: Int, paid: Int, seconds: Double): Int {
+    fun rewardMarks(card: QuestionCard, before: CardProgress, marks: Int, paid: Int): Int {
         val r = research(graph.subjectOf(card)) ?: return paid
-        val total = Rewards.forMarks(card, before, System.currentTimeMillis(), marks, seconds)
+        val total = Rewards.forMarks(card, before, System.currentTimeMillis(), marks)
         if (total > paid) {
             give(r, total - paid, "$marks/${card.marks} marks")
             if (marks >= card.marks && paid < total) answeredRight()

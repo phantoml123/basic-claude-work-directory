@@ -10,7 +10,7 @@ BALANCE_PROFILE=0,10 ./gradlew testDebugUnitTest --tests '*BalanceQuickTest*'   
 ## Principles
 
 - **Revision is fixed by the cards.** Nothing in the game changes what an answer earns or what anything costs in research: no research labs that multiply research, no discounts. Everything the game offers helps the bases instead (production, power, wear, materials, drones, rockets). So the only way to go faster is to revise more, and better.
-- **Guessing earns nothing** (see `Rewards.kt`): a wrong multiple choice answer, an answer quicker than the question could be read, and multiple choice while recent answers are at about chance level all pay nothing.
+- **Guessing earns nothing** (see `Rewards.kt`): a wrong multiple choice answer, and multiple choice while recent answers are at about chance level, pay nothing. There is no timer: an answer counts however quickly it comes.
 - **One subject per world, never twice in a row**: the Moon takes all three, then Mercury (Physics), Venus (Maths), Mars (Computer Science).
 - **The other subjects finish earlier worlds.** A world's great project opens the next world before the world is complete; its leftover techs and its network research (in its own subject) are what the other subjects go on. It's a small edge (the bases run better), never a requirement.
 - **Trade helps but is never needed.** Every world can stand on its own, and the Relay Network's payloads are all things the Moon makes.
