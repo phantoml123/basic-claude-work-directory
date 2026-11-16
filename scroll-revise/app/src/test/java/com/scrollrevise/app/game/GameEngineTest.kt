@@ -142,6 +142,61 @@ class GameEngineTest {
         assertEquals(2, drill.level)
     }
 
+    @Test fun levelsThreeAndSixComeWithAChoiceOfTwo() {
+        for (t in MoonData.buildings.filter { !it.isProject }) {
+            for (lvl in Specs.LEVELS.filter { it <= t.maxLevel }) {
+                val c = Specs.choices(t.id, lvl)
+                assertEquals("${t.id} at level $lvl", 2, c.size)
+                assertTrue("${t.id}: two the same", c[0] != c[1])
+            }
+            val ids = Specs.LEVELS.flatMap { Specs.choices(t.id, it) }.map { it.id }
+            assertEquals("${t.id}: repeated ids", ids.size, ids.toSet().size)
+        }
+        assertTrue(MoonData.buildings.filter { it.isProject }.all { t -> Specs.LEVELS.all { Specs.choices(t.id, it).isEmpty() } })
+    }
+
+    @Test fun aSpecialisationChangesOnlyItsOwnBuilding() {
+        val g = rich()
+        val m = g.moon
+        allTechs(m)
+        m.build("drill", 1, 0)
+        m.build("drill", -1, 0)
+        val (a, b) = m.state.buildings.filter { it.type == "drill" }
+        assertNull(m.upgrade(a))
+        assertNull(m.upgrade(b))
+        assertEquals(2, a.level)
+        // Level 3 needs a pick, and only one of the two on offer.
+        assertNotNull(m.upgrade(a))
+        assertNotNull(m.upgrade(a, "twin_augers")) // that's the level 6 one
+        assertEquals(2, a.level)
+        assertNull(m.upgrade(a, "wide_bit"))
+        assertNull(m.upgrade(b, "quiet_motor"))
+        assertEquals(listOf("wide_bit"), a.specs)
+        val plain = BuildingType.levelFactor(3) * (1 + m.typeBonus("drill")) * 0.6
+        assertEquals(plain * 1.3, m.makes(a, Res.REGOLITH), 1e-9)
+        assertEquals(plain, m.makes(b, Res.REGOLITH), 1e-9)
+        assertEquals(m.powerUseOf(a) * 0.6, m.powerUseOf(b), 1e-9)
+        // It's kept when the game is saved.
+        val copy = GameState.fromJson(g.game.toJson())
+        assertEquals(listOf("wide_bit"), copy.worlds.getValue("moon").buildings.first { it.id == a.id }.specs)
+    }
+
+    @Test fun anArgonTrapTriplesTheArgon() {
+        val g = rich()
+        val mars = g.settle("mars")
+        allTechs(mars)
+        mars.build("sabatier", 1, 0)
+        val p = mars.first("sabatier")
+        p.level = 5
+        p.specs += "water_recycler"
+        val fuel = mars.makes(p, Res.FUEL)
+        val argon = mars.makes(p, Res.ARGON)
+        assertNull(mars.upgrade(p, "argon_trap"))
+        assertEquals(6, p.level)
+        assertEquals(fuel * BuildingType.LEVEL_GROWTH, mars.makes(p, Res.FUEL), 1e-9)
+        assertEquals(argon * BuildingType.LEVEL_GROWTH * 3, mars.makes(p, Res.ARGON), 1e-9)
+    }
+
     @Test fun gridGrowsWithSurveys() {
         val m = rich().moon
         assertNotNull(m.research(MoonData.tech("survey7"))) // needs the 5 x 5 survey first

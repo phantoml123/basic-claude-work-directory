@@ -34,6 +34,8 @@ import com.scrollrevise.app.game.GameEngine
 import com.scrollrevise.app.game.GameSession
 import com.scrollrevise.app.game.MoonData
 import com.scrollrevise.app.game.Placed
+import com.scrollrevise.app.game.Spec
+import com.scrollrevise.app.game.Specs
 import com.scrollrevise.app.game.WorldEngine
 import com.scrollrevise.app.game.Worlds
 import com.scrollrevise.app.ui.Palette
@@ -76,6 +78,62 @@ private fun describe(w: WorldEngine, p: Placed): String {
     return parts.joinToString(" · ")
 }
 
+/** One number about a building, for comparing it before and after an upgrade. */
+private class Stat(val label: String, val value: Double, val unit: String = "", val lowerIsBetter: Boolean = false,
+                   val percent: Boolean = false, val whole: Boolean = false)
+
+/** Everything an upgrade or a specialisation can change about [q] (a building as it is, or as it would be). */
+private fun stats(w: WorldEngine, q: Placed): List<Stat> {
+    val t = MoonData.building(q.type)
+    val out = mutableListOf<Stat>()
+    t.produces.keys.forEach { r -> out += Stat("${r.label} made", w.makes(q, r), "/s") }
+    t.consumes.keys.forEach { r -> out += Stat("${r.label} used", w.uses(q, r), "/s", lowerIsBetter = true) }
+    if (t.isGenerator) {
+        val made = t.power * w.outputFactor(q) * (if (t.solar) w.def.sunlight else 1.0)
+        out += Stat("Power made" + if (t.solar) " in full sun" else "", made)
+        t.fuelPerPower.forEach { (r, n) -> out += Stat("${r.label} burned at full power", n * 60 * made * w.fuelUseOf(q), "/min", lowerIsBetter = true) }
+    }
+    if (t.isConsumer && !t.isProject && t.beam == 0.0) out += Stat("Power used", w.powerUseOf(q), lowerIsBetter = true)
+    if (t.batteryCapacity > 0) out += Stat("Power stored", w.batteryOf(q))
+    if (t.storage > 0) out += Stat("Storage", w.storageOf(q))
+    if (t.cooling > 0) out += Stat("Heat shed", w.coolingOf(q), "/s")
+    if (t.heatBuffer > 0 && w.def.heat != null) out += Stat("Heat soaked up", w.heatBufferOf(q))
+    if (t.vault > 0) out += Stat("Kept from boiling off", w.vaultOf(q))
+    if (t.lift > 0) out += Stat("Lift", w.liftOf(q))
+    if (t.beam > 0) out += Stat(if (t.receiver) "Catches up to" else "Beams up to", w.beamCapacity(q), " power")
+    if (t.repairRate > 0) out += Stat("Repairs", w.repairOf(q), " buildings/h")
+    if (t.productionBonus > 0) out += Stat("Speed-up for every building here", t.productionBonus * q.level * w.effectOf(q), percent = true)
+    if (t.cargoBonus > 0) out += Stat("Bigger drone loads", t.cargoBonus * q.level * w.effectOf(q), percent = true)
+    if (t.defence > 0) out += Stat("Chance to stop each rock", w.turretChance(q), percent = true)
+    if (t.droneSlots > 0) out += Stat("Drones", w.droneSlots(q).toDouble(), whole = true)
+    if (t.padShips > 0) out += Stat("Rockets", (t.padShips + q.level - 1 + w.extraSlots(q)).toDouble(), whole = true)
+    out += Stat("Upkeep", w.upkeepOf(q), " metal/h", lowerIsBetter = true)
+    out += Stat("Wears out", w.wearOf(q) / t.wearFactor, "× as fast", lowerIsBetter = true)
+    if (w.def.lift != null) out += Stat("Weight", w.weightOf(q), lowerIsBetter = true)
+    return out
+}
+
+private fun Stat.text(v: Double) = when {
+    percent -> "${(v * 100).roundToInt()}%"
+    whole -> v.roundToInt().toString()
+    else -> fmt(v) + unit
+}
+
+/** What changes between [before] and [after], one line each, green for better and amber for worse. */
+@Composable
+private fun Changes(w: WorldEngine, before: Placed, after: Placed) {
+    val a = stats(w, before)
+    val b = stats(w, after)
+    for ((x, y) in a.zip(b)) {
+        if (kotlin.math.abs(x.value - y.value) < 1e-6 * maxOf(1.0, kotlin.math.abs(x.value))) continue
+        val better = (y.value > x.value) != x.lowerIsBetter
+        Text("${x.label}: ${x.text(x.value)} → ${y.text(y.value)}", color = if (better) Palette.Accent else Palette.Partial,
+            fontSize = 12.sp, lineHeight = 16.sp)
+    }
+}
+
+private fun Placed.upgraded(spec: Spec? = null) = copy(level = level + 1, specs = (specs + listOfNotNull(spec?.id)).toMutableList())
+
 /** Is it working, and if not, why not. */
 private fun status(w: WorldEngine, p: Placed): Pair<String, androidx.compose.ui.graphics.Color>? {
     val t = MoonData.building(p.type)
@@ -96,6 +154,8 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
     val w = session.world
     val t = MoonData.building(p.type)
     var confirmRemove by remember { mutableStateOf(false) }
+    var choosing by remember { mutableStateOf(false) }
+    if (choosing) SpecDialog(session, p) { choosing = false }
     PanelBox {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(t.name, color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -108,6 +168,9 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
             Text(t.description, color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
             Spacer(Modifier.height(4.dp))
             Text(describe(w, p), color = Palette.Text, fontSize = 13.sp, lineHeight = 18.sp)
+            val chosen = w.specsOf(p)
+            if (chosen.isNotEmpty()) Text("Specialised: " + chosen.joinToString(" · ") { it.name }, color = Palette.Info,
+                fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 2.dp))
             status(w, p)?.let { (text, colour) ->
                 Spacer(Modifier.height(4.dp))
                 Text(text, color = colour, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -148,16 +211,32 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
         Spacer(Modifier.height(8.dp))
         val cost = w.upgradeCost(p)
         if (cost != null) {
+            val choices = Specs.choices(p.type, p.level + 1)
+            if (!t.isProject && choices.isEmpty()) {
+                Text("Upgrade to level ${p.level + 1}:", color = Palette.TextMuted, fontSize = 12.sp)
+                Changes(w, p, p.upgraded())
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(if (t.isProject) "Build stage ${p.level + 1}" else "Upgrade to level ${p.level + 1}", color = Palette.TextMuted, fontSize = 12.sp)
+                    Text(
+                        when {
+                            t.isProject -> "Build stage ${p.level + 1}"
+                            choices.isNotEmpty() -> "Level ${p.level + 1}: choose how to specialise it"
+                            else -> "Cost"
+                        },
+                        color = if (choices.isNotEmpty()) Palette.Info else Palette.TextMuted, fontSize = 12.sp,
+                    )
                     CostRow(session, cost)
                 }
                 Button(
-                    onClick = { session.act(w.upgrade(p)) },
+                    onClick = { if (choices.isNotEmpty()) choosing = true else session.act(w.upgrade(p)) },
                     enabled = w.canAfford(cost) && w.computeLeft(p) <= 0,
                     shape = RoundedCornerShape(12.dp),
-                ) { Text(if (t.isProject) "Build" else "Upgrade") }
+                ) { Text(if (t.isProject) "Build" else if (choices.isNotEmpty()) "Choose…" else "Upgrade") }
+            }
+            if (!t.isProject && choices.isEmpty()) Specs.nextChoiceLevel(p.type, p.level + 1)?.let { lvl ->
+                val next = Specs.choices(p.type, lvl)
+                Text("At level $lvl you choose: ${next.joinToString(" or ") { it.name }}.", color = Palette.TextMuted, fontSize = 12.sp)
             }
         }
         if (p.type != "lander") {
@@ -382,3 +461,39 @@ private fun ProjectSection(session: GameSession, p: Placed, onWorlds: () -> Unit
 private fun nextWorldText(capstone: String): String =
     Worlds.playable.firstOrNull { capstone in it.foundNeeds }?.let { "${it.name} is open: send a colony rocket from a Launch Pad." }
         ?: "The Relay Network is open: launch it from the Moon's Mass Driver (see Worlds)."
+
+/** The two specialisations on offer at this upgrade: what each does, side by side, to pick one. */
+@Composable
+private fun SpecDialog(session: GameSession, p: Placed, onClose: () -> Unit) {
+    val w = session.world
+    val t = MoonData.building(p.type)
+    val choices = Specs.choices(p.type, p.level + 1)
+    val cost = w.upgradeCost(p)
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("${t.name}: level ${p.level + 1}") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Pick one. It's for good: this ${t.name} keeps it.", color = Palette.TextMuted, fontSize = 13.sp)
+                for (sp in choices) {
+                    Column(
+                        Modifier.fillMaxWidth().background(Palette.Surface, RoundedCornerShape(14.dp)).padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Text(sp.name, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(sp.description, color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 17.sp)
+                        Changes(w, p, p.upgraded(sp))
+                        Button(
+                            onClick = { session.act(w.upgrade(p, sp.id)); onClose() },
+                            enabled = cost != null && w.canAfford(cost),
+                            shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(top = 4.dp),
+                        ) { Text("Choose ${sp.name}") }
+                    }
+                }
+                cost?.let { CostRow(session, it) }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onClose) { Text("Not now") } },
+    )
+}

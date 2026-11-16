@@ -343,7 +343,23 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         val cost = w.upgradeCost(p) ?: return false
         if (!affordable(w, cost, frontierSpend) || w.computeLeft(p) > 0) return false
         val what = if (MoonData.building(p.type).isProject) "great projects" else "upgrade ${p.type}"
-        return act(what) { w.upgrade(p) }
+        return act(what) { w.upgrade(p, pickSpec(w, p)) }
+    }
+
+    /**
+     * The specialisation a sensible player picks at levels 3 and 6: the power saver when power is short, the lighter
+     * one when Venus is sinking, the tougher one if it never repairs, and otherwise whichever does more.
+     */
+    private fun pickSpec(w: WorldEngine, p: Placed): String? {
+        val choices = Specs.choices(p.type, p.level + 1)
+        if (choices.isEmpty()) return null
+        val shortOfPower = w.rates.switchedOff > 0 || dayPowerSpare(w) < 3
+        return when {
+            shortOfPower && choices.any { it.power < 1 } -> choices.first { it.power < 1 }
+            w.sinking() && choices.any { it.weight < 1 } -> choices.first { it.weight < 1 }
+            profile.style == Style.NEGLECT && choices.any { it.wear < 1 } -> choices.first { it.wear < 1 }
+            else -> choices.first()
+        }.id
     }
 
     /**

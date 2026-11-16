@@ -122,6 +122,57 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         return if (p.level >= type.maxLevel) null else sys.lighter(def.costHere(type.upgradeCost(p.level + 1)))
     }
 
+    // ---- one building's numbers (its level, the techs that help its kind, and its specialisations) ----
+
+    fun specsOf(p: Placed): List<Spec> = p.specs.mapNotNull { Specs.get(p.type, it) }
+
+    private inline fun spec(p: Placed, f: (Spec) -> Double) = p.specs.fold(1.0) { a, id -> Specs.get(p.type, id)?.let { a * f(it) } ?: a }
+
+    /** How much more it does than a level 1 one: its level, its kind's techs and its specialisations. */
+    fun outputFactor(p: Placed) = BuildingType.levelFactor(p.level) * (1 + typeBonus(p.type)) * spec(p) { it.output }
+
+    /** What it makes of [r] per second at full speed. */
+    fun makes(p: Placed, r: Res): Double = (MoonData.building(p.type).produces[r] ?: 0.0) * outputFactor(p) *
+        p.specs.fold(1.0) { a, id -> Specs.get(p.type, id)?.boost?.takeIf { it.first == r }?.let { a * it.second } ?: a }
+
+    /** What it uses up of [r] per second at full speed. */
+    fun uses(p: Placed, r: Res): Double = (MoonData.building(p.type).consumes[r] ?: 0.0) * outputFactor(p) * spec(p) { it.inputs }
+
+    /** Fuel a generator burns for each unit of power, after its specialisations. */
+    fun fuelUseOf(p: Placed) = spec(p) { it.inputs }
+
+    fun storageOf(p: Placed) = MoonData.building(p.type).storage * outputFactor(p)
+    fun batteryOf(p: Placed) = MoonData.building(p.type).batteryCapacity * outputFactor(p)
+    fun coolingOf(p: Placed) = MoonData.building(p.type).cooling * outputFactor(p)
+    fun heatBufferOf(p: Placed) = MoonData.building(p.type).heatBuffer * BuildingType.levelFactor(p.level) * spec(p) { it.output }
+    fun vaultOf(p: Placed) = MoonData.building(p.type).vault * outputFactor(p)
+    fun liftOf(p: Placed) = MoonData.building(p.type).lift * outputFactor(p)
+    fun repairOf(p: Placed) = MoonData.building(p.type).repairRate * BuildingType.levelFactor(p.level) * spec(p) { it.output }
+
+    /** Metal per hour to keep it going (more at higher levels; a Maintenance Hub takes four times as much). */
+    fun upkeepOf(p: Placed): Double = if (p.type == "lander") 0.0 else
+        def.upkeep * (1 + 0.5 * (p.level - 1)) * (if (MoonData.building(p.type).repairRate > 0) 4 else 1) * spec(p) { it.upkeep }
+
+    /** What it weighs (Venus): bigger and upgraded buildings weigh more; the lander and Lift Cells don't count. */
+    fun weightOf(p: Placed): Double = if (p.type == "lander" || MoonData.building(p.type).lift > 0) 0.0 else
+        p.w * p.h * (1 + 0.5 * (p.level - 1)) * spec(p) { it.weight }
+
+    /** How fast it wears, against the usual. */
+    fun wearOf(p: Placed) = MoonData.building(p.type).wearFactor * spec(p) { it.wear }
+
+    /** Its special effect, against the usual (a lab's speed-up, an observatory's bonus, a turret's aim). */
+    fun effectOf(p: Placed) = spec(p) { it.effect }
+
+    /** The power it draws when it's running normally (not a project, a transmitter, or the Mass Driver mid-launch). */
+    fun powerUseOf(p: Placed): Double {
+        val t = MoonData.building(p.type)
+        if (!t.isConsumer || t.isProject) return 0.0
+        return -t.power * BuildingType.powerFactor(p.level) * powerUseFactor() * spec(p) { it.power }
+    }
+
+    /** Extra drones or rockets its specialisations make room for. */
+    fun extraSlots(p: Placed) = specsOf(p).sumOf { it.extra }
+
     /** The great project still compiling after its last stage (Mars): seconds left, or 0. */
     fun computeLeft(p: Placed): Double {
         val type = MoonData.building(p.type)
@@ -129,12 +180,16 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         return max(0.0, need - state.projectCompute)
     }
 
-    fun upgrade(p: Placed): String? {
+    /** Upgrade [p]; at level 3 and 6 that needs [spec], one of the two specialisations on offer (see [Specs]). */
+    fun upgrade(p: Placed, spec: String? = null): String? {
         val cost = upgradeCost(p) ?: return "It's fully upgraded."
         if (computeLeft(p) > 0) return "It's still compiling the last stage."
+        val choices = Specs.choices(p.type, p.level + 1)
+        val pick = if (choices.isEmpty()) null else choices.firstOrNull { it.id == spec } ?: return "Pick one of the two specialisations."
         if (!canAfford(cost)) return "Not enough yet."
         pay(cost)
         p.level++
+        pick?.let { p.specs += it.id }
         val type = MoonData.building(p.type)
         if (type.isProject) {
             state.projectCompute = 0.0
@@ -193,7 +248,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     fun droneSlots(bay: Placed): Int {
         val t = MoonData.building(bay.type)
-        return if (t.droneSlots == 0) 0 else t.droneSlots + (bay.level - 1) + techs().sumOf { it.extraDroneSlots }
+        return if (t.droneSlots == 0) 0 else t.droneSlots + (bay.level - 1) + techs().sumOf { it.extraDroneSlots } + extraSlots(bay)
     }
 
     fun dronesOf(bay: Placed) = state.drones.filter { it.bayId == bay.id }
@@ -233,7 +288,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     fun droneCargo(): Double =
         MoonData.DRONE_CARGO * (1 + techs().sumOf { it.droneCargoBonus } + sys.systemSum { it.droneCargo } + sys.projectSum { it.droneCargo }) *
-            (1 + state.buildings.filter { isWorking(it) }.sumOf { MoonData.building(it.type).cargoBonus * it.level })
+            (1 + state.buildings.filter { isWorking(it) }.sumOf { MoonData.building(it.type).cargoBonus * it.level * effectOf(it) })
 
     fun droneSpeed(): Double = MoonData.DRONE_SPEED * (1 + techs().sumOf { it.droneSpeedBonus })
 
@@ -276,7 +331,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     /** Rockets this world's Launch Pads hold. */
     fun shipCapacity(): Int = state.buildings.filter { MoonData.building(it.type).padShips > 0 }
-        .sumOf { MoonData.building(it.type).padShips + it.level - 1 }
+        .sumOf { MoonData.building(it.type).padShips + it.level - 1 + extraSlots(it) }
 
     /** Rockets busy on cargo routes or colony flights from here. */
     fun shipsInUse(): Int = game.routes.count { it.from == def.id } + game.flights.count { it.from == def.id }
@@ -308,7 +363,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         val t = MoonData.building(p.type)
         if (t.beam == 0.0) return 0.0
         val helios = if (def.id == "mercury" && !t.receiver) 1 + 0.5 * sys.heliosStages() else 1.0
-        return t.beam * BuildingType.levelFactor(p.level) * helios
+        return t.beam * BuildingType.levelFactor(p.level) * spec(p) { it.output } * helios
     }
 
     /** Power a building needs to run right now (0 for ones that don't use any). */
@@ -319,7 +374,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         if (!t.isConsumer) return 0.0
         val base = if (p.type == "mass_driver" && launching()) MoonData.LAUNCH_POWER else -t.power
         val stage = if (t.computeSeconds.isNotEmpty()) p.level.toDouble() else BuildingType.powerFactor(p.level)
-        return base * stage * powerUseFactor()
+        return base * stage * powerUseFactor() * (if (t.isProject) 1.0 else spec(p) { it.power })
     }
 
     /** What a generator can make at full output now. */
@@ -333,7 +388,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             p.type == "solar" && def.inStorm(state.age) && techOwned("ma_dust") -> sunNow / def.stormSolar * 0.4
             else -> sunNow
         }
-        return t.power * BuildingType.levelFactor(p.level) * (1 + typeBonus(p.type)) * sun * efficiency(p)
+        return t.power * outputFactor(p) * sun * efficiency(p)
     }
 
     /** Priority buildings first, then each type's usual order, then oldest first. */
@@ -357,7 +412,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             }
             var cap = output(p, sun)
             for ((r, perPower) in t.fuelPerPower) {
-                if (perPower > 0 && dtFuel > 0) cap = min(cap, state.resources.getValue(r) / (perPower * dtFuel))
+                if (perPower > 0 && dtFuel > 0) cap = min(cap, state.resources.getValue(r) / (perPower * fuelUseOf(p) * dtFuel))
             }
             if (cap > 0) gens += p to cap
         }
@@ -369,15 +424,13 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     /** Heat the base can soak up before it overheats. */
     fun heatBuffer(): Double = (def.heat?.buffer ?: 0.0) +
-        state.buildings.sumOf { MoonData.building(it.type).heatBuffer * BuildingType.levelFactor(it.level) }
+        state.buildings.sumOf { heatBufferOf(it) }
 
     /** Heat shed into space per second (radiators work better in the dark). */
     fun heatShed(dayTime: Double = state.dayTime): Double {
         val h = def.heat ?: return 0.0
         val dark = if (def.light.isNight(dayTime)) h.darkBoost else 1.0
-        return h.baseShed + dark * state.buildings.sumOf {
-            MoonData.building(it.type).cooling * BuildingType.levelFactor(it.level) * (1 + typeBonus(it.type))
-        }
+        return h.baseShed + dark * state.buildings.sumOf { coolingOf(it) }
     }
 
     /** Heat the Sun pours into the buildings per second. */
@@ -395,9 +448,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     // ---- Ceres: boil-off ----
 
     /** How much of each boiling resource the Cryo Vaults keep safe. */
-    fun vaultCap(): Double = state.buildings.sumOf {
-        MoonData.building(it.type).vault * BuildingType.levelFactor(it.level) * (1 + typeBonus(it.type))
-    }
+    fun vaultCap(): Double = state.buildings.sumOf { vaultOf(it) }
 
     /** How long it takes for half of what's in the open to boil away, in seconds (null if nothing does here). */
     fun halfLife(): Double? = def.sublimation?.let {
@@ -412,7 +463,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun turretChance(p: Placed): Double {
         val t = MoonData.building(p.type)
         if (t.defence == 0.0) return 0.0
-        return (t.defence + 0.1 * (p.level - 1) + techs().sumOf { it.defenceBonus }).coerceAtMost(0.95)
+        return ((t.defence + 0.1 * (p.level - 1) + techs().sumOf { it.defenceBonus }) * effectOf(p)).coerceAtMost(0.95)
     }
 
     /** The chance a rock is stopped: 1 − (chance every working turret misses). */
@@ -498,30 +549,23 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     // ---- Venus: lift ----
 
     /** What the city weighs: every building but the Lift Cells and the colony ship, more for big and upgraded ones. */
-    fun weight(): Double = state.buildings
-        .filter { it.type != "lander" && MoonData.building(it.type).lift == 0.0 }
-        .sumOf { it.w * it.h * (1 + 0.5 * (it.level - 1)) }
+    fun weight(): Double = state.buildings.sumOf { weightOf(it) }
 
     /** What the Lift Cells (and the colony ship's own envelope) hold up. A worn or knocked-out cell holds less. */
     fun liftTotal(): Double = (def.lift?.baseLift ?: 0.0) + state.buildings.sumOf {
-        val t = MoonData.building(it.type)
-        if (t.lift > 0 && it.damaged <= 0) t.lift * BuildingType.levelFactor(it.level) * (1 + typeBonus(it.type)) * efficiency(it) else 0.0
+        if (it.damaged <= 0) liftOf(it) * efficiency(it) else 0.0
     }
 
     fun sinking() = def.lift != null && state.sink > 0.01
 
     /** Metal per hour for every building's upkeep (more for higher levels; a Maintenance Hub takes four times as much). */
-    fun upkeepPerHour(): Double = state.buildings.filter { it.type != "lander" }.sumOf {
-        def.upkeep * (1 + 0.5 * (it.level - 1)) * (if (MoonData.building(it.type).repairRate > 0) 4 else 1)
-    }
+    fun upkeepPerHour(): Double = state.buildings.sumOf { upkeepOf(it) }
 
     /** Buildings worn below a third (working badly, and at risk of collapsing). */
     fun failing() = state.buildings.filter { it.condition < 0.34 }
 
     /** Condition per hour the working Maintenance Hubs restore. */
-    fun repairCapacity(): Double = state.buildings.filter { isWorking(it) }.sumOf {
-        MoonData.building(it.type).repairRate * BuildingType.levelFactor(it.level)
-    }
+    fun repairCapacity(): Double = state.buildings.filter { isWorking(it) }.sumOf { repairOf(it) }
 
     private fun upkeepAndWear(h: Double, flow: MutableMap<Res, Double>, dt: Double): Double {
         // Upkeep: spare parts, paid in metal from the stockpile. Unpaid upkeep wears buildings out too.
@@ -532,12 +576,12 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         flow[Res.METAL] = flow.getValue(Res.METAL) - need * paid / dt
         val fragile = if (def.id == "moon") 0.25 else 1.0
         val wear = environmentWear() + GameEngine.UPKEEP_WEAR * fragile * (1 - paid)
-        for (p in state.buildings) p.condition = max(0.0, p.condition - wear * h * MoonData.building(p.type).wearFactor)
+        for (p in state.buildings) p.condition = max(0.0, p.condition - wear * h * wearOf(p))
         // Working buildings with their upkeep paid mend most of the world's everyday wear themselves (not
         // storms, heat, acid or meteors: those need a Maintenance Hub or repairs by hand).
         if (paid >= 0.999) {
             val mend = GameEngine.SELF_REPAIR * def.wear * h
-            for (p in state.buildings) if (p.condition > 0 && isWorking(p)) p.condition = min(1.0, p.condition + mend * MoonData.building(p.type).wearFactor)
+            for (p in state.buildings) if (p.condition > 0 && isWorking(p)) p.condition = min(1.0, p.condition + mend * wearOf(p))
         }
 
         // Maintenance Hubs fix the most worn buildings first, paying metal for each repair.
@@ -568,21 +612,16 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     // ---- storage and bonuses ----
 
-    fun storageCap(): Double = MoonData.BASE_STORAGE + state.buildings.sumOf {
-        val t = MoonData.building(it.type)
-        t.storage * BuildingType.levelFactor(it.level) * (1 + typeBonus(it.type))
-    }
+    fun storageCap(): Double = MoonData.BASE_STORAGE + state.buildings.sumOf { storageOf(it) }
 
-    fun batteryCap(): Double = 20.0 + state.buildings.sumOf {
-        MoonData.building(it.type).batteryCapacity * BuildingType.levelFactor(it.level) * (1 + typeBonus(it.type))
-    }
+    fun batteryCap(): Double = 20.0 + state.buildings.sumOf { batteryOf(it) }
 
     internal fun add(r: Res, n: Double) {
         state.resources[r] = min(storageCap(), state.resources.getValue(r) + n)
     }
 
     fun globalBonus() = 1.0 + techs().sumOf { it.productionBonus } + sys.projectSum { it.productionBonus } + sys.systemSum { it.production } +
-        state.buildings.filter { isWorking(it) }.sumOf { MoonData.building(it.type).productionBonus * it.level }
+        state.buildings.filter { isWorking(it) }.sumOf { MoonData.building(it.type).productionBonus * it.level * effectOf(it) }
 
     fun typeBonus(type: String) = techs().filter { it.buildingBonus?.first == type }.sumOf { it.buildingBonus!!.second }
 
@@ -630,7 +669,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             burned += out
             val t = MoonData.building(gen.type)
             for ((r, perPower) in t.fuelPerPower) {
-                val fuel = out * perPower * dt * speed
+                val fuel = out * perPower * fuelUseOf(gen) * dt * speed
                 state.resources[r] = max(0.0, state.resources.getValue(r) - fuel)
                 flow[r] = flow.getValue(r) - fuel / dt
             }
@@ -675,19 +714,20 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             if (t.produces.isEmpty() || !running(p)) continue
             // A converter with nowhere to put what it makes stands idle rather than burning its inputs.
             if (t.consumes.isNotEmpty() && t.produces.keys.all { state.resources.getValue(it) >= storage - 1e-9 }) continue
-            var rate = BuildingType.levelFactor(p.level) * boost * working * (1 + typeBonus(p.type)) * efficiency(p)
-            for ((r, n) in t.consumes) {
-                val need2 = n * rate * dt
+            // The share of its full rate it runs at (bonuses, heat or sinking, condition, then short inputs).
+            var rate = boost * working * efficiency(p)
+            for (r in t.consumes.keys) {
+                val need2 = uses(p, r) * rate * dt
                 if (need2 > 0) rate *= min(1.0, state.resources.getValue(r) / need2)
             }
-            for ((r, n) in t.consumes) {
-                val usedR = n * rate * dt
+            for (r in t.consumes.keys) {
+                val usedR = uses(p, r) * rate * dt
                 state.resources[r] = state.resources.getValue(r) - usedR
                 flow[r] = flow.getValue(r) - usedR / dt
             }
-            for ((r, n) in t.produces) {
+            for (r in t.produces.keys) {
                 val before = state.resources.getValue(r)
-                state.resources[r] = min(storage, before + n * rate * dt)
+                state.resources[r] = min(storage, before + makes(p, r) * rate * dt)
                 flow[r] = flow.getValue(r) + (state.resources.getValue(r) - before) / dt
             }
         }

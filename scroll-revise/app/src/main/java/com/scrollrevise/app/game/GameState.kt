@@ -15,6 +15,8 @@ data class Placed(
     var damaged: Double = 0.0,
     /** How sound it is, 0..1: it wears down and repairs itself with power and upkeep; at 0 it collapses. */
     var condition: Double = 1.0,
+    /** The specialisations picked at levels 3 and 6 (see [Specs]). */
+    val specs: MutableList<String> = mutableListOf(),
 ) {
     val w get() = if (rotated) MoonData.building(type).h else MoonData.building(type).w
     val h get() = if (rotated) MoonData.building(type).w else MoonData.building(type).h
@@ -81,7 +83,8 @@ class WorldState(val id: String) {
             .put("buildings", JSONArray().apply {
                 buildings.forEach {
                     put(JSONObject().put("id", it.id).put("type", it.type).put("x", it.x).put("y", it.y).put("level", it.level)
-                        .put("rot", it.rotated).put("pri", it.priority).put("dmg", it.damaged).put("cond", it.condition))
+                        .put("rot", it.rotated).put("pri", it.priority).put("dmg", it.damaged).put("cond", it.condition)
+                        .put("specs", JSONArray(it.specs)))
                 }
             })
             .put("drones", JSONArray().apply {
@@ -112,7 +115,8 @@ class WorldState(val id: String) {
                 val type = p.getString("type")
                 if (MoonData.buildings.none { it.id == type }) continue
                 buildings += Placed(p.getInt("id"), type, p.getInt("x"), p.getInt("y"), p.getInt("level"), p.optBoolean("rot"),
-                    p.optBoolean("pri"), p.optDouble("dmg", 0.0), p.optDouble("cond", 1.0))
+                    p.optBoolean("pri"), p.optDouble("dmg", 0.0), p.optDouble("cond", 1.0),
+                    p.optJSONArray("specs")?.let { a -> MutableList(a.length()) { a.getString(it) } } ?: mutableListOf())
             }
             val d = o.optJSONArray("drones") ?: JSONArray()
             for (i in 0 until d.length()) {
