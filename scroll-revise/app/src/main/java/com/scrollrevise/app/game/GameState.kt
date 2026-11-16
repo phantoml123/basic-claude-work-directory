@@ -31,19 +31,51 @@ data class Placed(
  * A cargo drone. It lives on a Drone Bay ([bayId]) and, when given a [target] site, keeps flying
  * there and back; [t] is how far through the current round trip it is, in seconds.
  */
-data class Drone(val id: Int, val bayId: Int, var target: String? = null, var t: Double = 0.0)
+data class Drone(
+    val id: Int, val bayId: Int, var target: String? = null, var t: Double = 0.0,
+    /** Seconds of repairs left after being caught out in a dust storm (0 = fine). */
+    var hurt: Double = 0.0,
+    /** Where it was working before it was called home (so it can be sent back out). */
+    var home: String? = null,
+)
 
 /**
  * A cargo route: a rocket from [from]'s Launch Pad keeps carrying [resource] to [to] and coming back.
  * [t] is seconds into the round trip (0 = waiting to load), [carrying] what's on board.
  */
-data class Route(val id: Int, val from: String, val to: String, val resource: Res, var t: Double = 0.0, var carrying: Double = 0.0)
+data class Route(
+    val id: Int, val from: String, val to: String, val resource: Res, var t: Double = 0.0, var carrying: Double = 0.0,
+    /** Go by way of the Transfer Relay when the Sun's in the way (your choice; it costs more). */
+    var viaRelay: Boolean = false,
+    /** The trip under way is going by way of the Transfer Relay. */
+    var relayTrip: Boolean = false,
+)
 
 /** A power beam from a Transmitter on one world to a Receiver on another. */
-data class Beam(val id: Int, val fromWorld: String, val transmitterId: Int, val toWorld: String, val receiverId: Int)
+data class Beam(
+    val id: Int, val fromWorld: String, val transmitterId: Int, val toWorld: String, val receiverId: Int,
+    /** Bounce it off the Transfer Relay when the Sun's in the way (your choice; less arrives). */
+    var viaRelay: Boolean = false,
+)
 
 /** A colony rocket on its way to found a base on [to]. */
 data class Flight(val id: Int, val from: String, val to: String, var secondsLeft: Double, val cargo: Map<Res, Double>)
+
+/**
+ * A comet the Comet Watch has spotted. It can be caught from [appears] until [leaves] (game time); [ring] is
+ * how far out it passes, in the same steps as the worlds (0 = Mercury's orbit, 2 = the Earth's), and [angle]
+ * where round the Sun. A catch brings back [ice] and [carbon].
+ */
+data class Comet(
+    val id: Int, val name: String, val appears: Double, val leaves: Double, val ring: Double, val angle: Double,
+    val ice: Double, val carbon: Double, var caught: Boolean = false,
+)
+
+/** A rocket from [from] out to catch a comet and bring it home: [t] seconds into a round trip of [total]. */
+data class CometRun(
+    val id: Int, val cometId: Int, val from: String, val total: Double, var t: Double = 0.0,
+    val ice: Double, val carbon: Double,
+)
 
 /** Everything on one world. */
 class WorldState(val id: String) {
@@ -73,6 +105,12 @@ class WorldState(val id: String) {
     var stopped = 0
     /** Buildings that wore down to nothing and collapsed. */
     var lost = 0
+    /** Mars: you've asked for the Solar Arrays to be folded away (for a dust storm). */
+    var foldArrays = false
+    /** How far folded they are, 0 (open) to 1 (folded flat): it takes [GameEngine.FOLD_SECONDS] either way. */
+    var fold = 0.0
+    /** A storm was blowing last tick (so the front's arrival can be spotted). */
+    var stormBlowing = false
 
     val def get() = Worlds.get(id)
 
@@ -88,7 +126,10 @@ class WorldState(val id: String) {
                 }
             })
             .put("drones", JSONArray().apply {
-                drones.forEach { put(JSONObject().put("id", it.id).put("bay", it.bayId).put("target", it.target ?: "").put("t", it.t)) }
+                drones.forEach {
+                    put(JSONObject().put("id", it.id).put("bay", it.bayId).put("target", it.target ?: "").put("t", it.t)
+                        .put("hurt", it.hurt).put("home", it.home ?: ""))
+                }
             })
             .put("techs", JSONArray(techs.toList()))
             .put("mined", JSONObject().apply { mined.forEach { (k, v) -> put(k, v) } })
@@ -104,6 +145,9 @@ class WorldState(val id: String) {
             .put("hits", hits)
             .put("stopped", stopped)
             .put("lost", lost)
+            .put("foldArrays", foldArrays)
+            .put("fold", fold)
+            .put("storm", stormBlowing)
     }
 
     companion object {
@@ -121,7 +165,8 @@ class WorldState(val id: String) {
             val d = o.optJSONArray("drones") ?: JSONArray()
             for (i in 0 until d.length()) {
                 val p = d.getJSONObject(i)
-                drones += Drone(p.getInt("id"), p.getInt("bay"), p.optString("target").ifEmpty { null }, p.optDouble("t", 0.0))
+                drones += Drone(p.getInt("id"), p.getInt("bay"), p.optString("target").ifEmpty { null }, p.optDouble("t", 0.0),
+                    p.optDouble("hurt", 0.0), p.optString("home").ifEmpty { null })
             }
             val t = o.optJSONArray("techs") ?: JSONArray()
             for (i in 0 until t.length()) techs += t.getString(i)
@@ -138,6 +183,9 @@ class WorldState(val id: String) {
             hits = o.optInt("hits", 0)
             stopped = o.optInt("stopped", 0)
             lost = o.optInt("lost", 0)
+            foldArrays = o.optBoolean("foldArrays", false)
+            fold = o.optDouble("fold", 0.0)
+            stormBlowing = o.optBoolean("storm", false)
             drones.removeAll { dr -> buildings.none { it.id == dr.bayId } }
         }
 
@@ -171,15 +219,22 @@ class GameState {
     val rewardedFacts = mutableSetOf<String>()
     /** Solar System upgrades: id to level. */
     val upgrades = mutableMapOf<String, Int>()
-    /** System projects: stages finished of each; whether the current one's next stage is paid for; its launches so far. */
-    val projectStages = mutableMapOf<String, Int>()
-    var projectActive = false
+    /** System project stages that are finished (by stage id), the one being launched now (paid for), and its launches so far. */
+    val stagesBuilt = mutableSetOf<String>()
+    var activeStage: String? = null
+    val projectActive get() = activeStage != null
     var projectLaunches = 0
     var launchTimer = 0.0
     /** Every launch ever (the 3D view watches this to show each one). */
     var launchesTotal = 0
     /** Seconds the Solar System has been running: the planets' orbits, and so the transfer windows, follow it. */
     var time = 0.0
+    /** Comets the Comet Watch has spotted (passing now, or caught and on their way home), and rockets out catching them. */
+    val comets = mutableListOf<Comet>()
+    val cometRuns = mutableListOf<CometRun>()
+    /** When the Comet Watch spots the next one (game time; below 0 until it's up), and how many it has spotted. */
+    var nextCometAt = -1.0
+    var cometsSpotted = 0
 
     /**
      * Time away the bases have already caught up on today (catch-up is shared out across the day, so
@@ -190,12 +245,36 @@ class GameState {
     /** Recent multiple choice answers, right or wrong (newest last), for spotting guessing. */
     val recentChoices = mutableListOf<Boolean>()
 
-    fun stagesDone(id: String) = projectStages[id] ?: 0
+    fun stagesDone(id: String) = MoonData.systemProjects.firstOrNull { it.id == id }?.stages?.count { it.id in stagesBuilt } ?: 0
+
+    /** Is the relay with this job up? */
+    fun hasRelay(job: RelayJob) = MoonData.project("relay").stages.any { it.job == job && it.id in stagesBuilt }
 
     /** Every system project in this version is finished: free play from here. */
     val systemComplete get() = MoonData.systemProjects.filter { !it.comingSoon }.all { stagesDone(it.id) >= it.stages.size }
     val moon get() = worlds.getValue("moon")
     fun newId() = nextId++
+
+    /**
+     * A save from when the Relay Network was seven satellites in a set order: the Venus, Mars and Mercury relays
+     * (the 2nd, 4th and 6th) became the Transfer, Weather and Comet relays. One of the others half-launched is
+     * refunded (its research comes back).
+     */
+    internal fun oldRelays(done: Int, active: Boolean) {
+        val now = mapOf(1 to "transfer_relay", 3 to "weather_relay", 5 to "comet_watch")
+        for (i in 0 until done) now[i]?.let { stagesBuilt += it }
+        if (!active) return
+        val id = now[done]
+        if (id != null && id !in stagesBuilt) {
+            activeStage = id
+            projectLaunches = projectLaunches.coerceAtMost(MoonData.project("relay").stages.first { it.id == id }.launches - 1)
+        } else {
+            val refund = mapOf(0 to (Research.BITS to 700.0), 2 to (Research.SPARKS to 800.0), 4 to (Research.PROOFS to 840.0),
+                6 to (Research.BITS to 900.0))
+            refund[done]?.let { (r, n) -> research[r] = research.getValue(r) + n }
+            projectLaunches = 0
+        }
+    }
 
     companion object {
         const val VERSION = 3
@@ -234,13 +313,14 @@ class GameState {
                     for (i in 0 until a.length()) {
                         val r = a.getJSONObject(i)
                         routes += Route(r.getInt("id"), r.getString("from"), r.getString("to"), Res.valueOf(r.getString("res")),
-                            r.optDouble("t"), r.optDouble("carrying"))
+                            r.optDouble("t"), r.optDouble("carrying"), r.optBoolean("viaRelay"), r.optBoolean("relayTrip"))
                     }
                 }
                 o.optJSONArray("beams")?.let { a ->
                     for (i in 0 until a.length()) {
                         val b = a.getJSONObject(i)
-                        beams += Beam(b.getInt("id"), b.getString("from"), b.getInt("tx"), b.getString("to"), b.getInt("rx"))
+                        beams += Beam(b.getInt("id"), b.getString("from"), b.getInt("tx"), b.getString("to"), b.getInt("rx"),
+                            b.optBoolean("viaRelay"))
                     }
                 }
                 o.optJSONArray("flights")?.let { a ->
@@ -255,9 +335,26 @@ class GameState {
                 val maxId = worlds.values.flatMap { w -> w.buildings.map { it.id } + w.drones.map { it.id } }.maxOrNull() ?: 0
                 nextId = maxOf(o.optInt("nextId", 1), maxId + 1)
                 savedAt = o.optLong("savedAt", 0L)
-                o.optJSONObject("projects")?.let { m -> m.keys().forEach { k -> projectStages[k] = m.getInt(k) } }
-                projectActive = o.optBoolean("projectActive", false)
+                o.optJSONArray("built")?.let { a -> for (i in 0 until a.length()) stagesBuilt += a.getString(i) }
+                activeStage = o.optString("activeStage").ifEmpty { null }
                 projectLaunches = o.optInt("projectLaunches", 0)
+                o.optJSONObject("projects")?.let { m -> if (!o.has("built")) oldRelays(m.optInt("relay", 0), o.optBoolean("projectActive")) }
+                o.optJSONArray("comets")?.let { a ->
+                    for (i in 0 until a.length()) {
+                        val c = a.getJSONObject(i)
+                        comets += Comet(c.getInt("id"), c.getString("name"), c.getDouble("appears"), c.getDouble("leaves"),
+                            c.getDouble("ring"), c.getDouble("angle"), c.getDouble("ice"), c.getDouble("carbon"), c.optBoolean("caught"))
+                    }
+                }
+                o.optJSONArray("cometRuns")?.let { a ->
+                    for (i in 0 until a.length()) {
+                        val c = a.getJSONObject(i)
+                        cometRuns += CometRun(c.getInt("id"), c.getInt("comet"), c.getString("from"), c.getDouble("total"), c.getDouble("t"),
+                            c.getDouble("ice"), c.getDouble("carbon"))
+                    }
+                }
+                nextCometAt = o.optDouble("nextCometAt", -1.0)
+                cometsSpotted = o.optInt("cometsSpotted", 0)
                 offlineDay = o.optLong("offlineDay", 0L)
                 offlineUsed = o.optDouble("offlineUsed", 0.0)
                 o.optJSONArray("recentChoices")?.let { a -> for (i in 0 until a.length()) recentChoices += a.getBoolean(i) }
@@ -285,11 +382,11 @@ class GameState {
             .put("active", active)
             .put("routes", JSONArray().apply {
                 routes.forEach { put(JSONObject().put("id", it.id).put("from", it.from).put("to", it.to).put("res", it.resource.name)
-                    .put("t", it.t).put("carrying", it.carrying)) }
+                    .put("t", it.t).put("carrying", it.carrying).put("viaRelay", it.viaRelay).put("relayTrip", it.relayTrip)) }
             })
             .put("beams", JSONArray().apply {
                 beams.forEach { put(JSONObject().put("id", it.id).put("from", it.fromWorld).put("tx", it.transmitterId)
-                    .put("to", it.toWorld).put("rx", it.receiverId)) }
+                    .put("to", it.toWorld).put("rx", it.receiverId).put("viaRelay", it.viaRelay)) }
             })
             .put("flights", JSONArray().apply {
                 flights.forEach { f ->
@@ -301,9 +398,23 @@ class GameState {
             .put("correctSinceCrate", correctSinceCrate)
             .put("nextId", nextId)
             .put("savedAt", savedAt)
-            .put("projects", JSONObject().apply { projectStages.forEach { (k, v) -> put(k, v) } })
-            .put("projectActive", projectActive)
+            .put("built", JSONArray(stagesBuilt.toList()))
+            .put("activeStage", activeStage ?: "")
             .put("projectLaunches", projectLaunches)
+            .put("comets", JSONArray().apply {
+                comets.forEach { c ->
+                    put(JSONObject().put("id", c.id).put("name", c.name).put("appears", c.appears).put("leaves", c.leaves)
+                        .put("ring", c.ring).put("angle", c.angle).put("ice", c.ice).put("carbon", c.carbon).put("caught", c.caught))
+                }
+            })
+            .put("cometRuns", JSONArray().apply {
+                cometRuns.forEach { c ->
+                    put(JSONObject().put("id", c.id).put("comet", c.cometId).put("from", c.from).put("total", c.total).put("t", c.t)
+                        .put("ice", c.ice).put("carbon", c.carbon))
+                }
+            })
+            .put("nextCometAt", nextCometAt)
+            .put("cometsSpotted", cometsSpotted)
             .put("offlineDay", offlineDay)
             .put("offlineUsed", offlineUsed)
             .put("recentChoices", JSONArray(recentChoices))

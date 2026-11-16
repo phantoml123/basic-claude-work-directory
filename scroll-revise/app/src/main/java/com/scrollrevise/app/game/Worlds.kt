@@ -105,7 +105,10 @@ data class WorldDef(
     /** How strong sunlight is compared with the Moon's (solar panels and concentrators). */
     val sunlight: Double,
     val light: Light,
-    /** Dust storms come round every [stormEvery] seconds and last [stormLength]; solar drops to [stormSolar]. */
+    /**
+     * Dust storms come round about every [stormEvery] seconds (not like clockwork: see [Storms]) and last about
+     * [stormLength]; solar drops to [stormSolar].
+     */
     val stormEvery: Double = 0.0,
     val stormLength: Double = 0.0,
     val stormSolar: Double = 1.0,
@@ -153,10 +156,65 @@ data class WorldDef(
     }
 
     /** Storms run on the world's own clock ([age], seconds it has been running), not the time of day. */
-    fun inStorm(age: Double): Boolean = stormEvery > 0 && (age % stormEvery) >= stormEvery - stormLength
+    fun inStorm(age: Double): Boolean = Storms.at(this, age) != null
+
+    /** Seconds until the next dust storm reaches the base (0 while one's blowing; infinite on a world without them). */
+    fun nextStormIn(age: Double): Double = Storms.nextIn(this, age)
 
     fun solarNow(dayTime: Double, age: Double): Double =
         sunlight * light.solarFactor(dayTime) * (if (inStorm(age)) stormSolar else 1.0)
+}
+
+/**
+ * When each world's dust storms blow. They come round about every [WorldDef.stormEvery] seconds and last about
+ * [WorldDef.stormLength], but the gaps and lengths vary (the same for everyone, worked out from the world and
+ * the storm's number), so you can't set your watch by them: the Weather Relay can warn you.
+ */
+object Storms {
+    private val cache = HashMap<String, ArrayList<DoubleArray>>()
+
+    /** Storm [n] on [def]: when it starts and ends (world age). */
+    private fun storm(def: WorldDef, prevEnd: Double, n: Int): DoubleArray {
+        val r = java.util.Random(def.id.hashCode() * 1_000_003L + n * 7919L)
+        val gap = def.stormEvery * (if (n == 0) 0.76 else 0.55 + 0.9 * r.nextDouble()) - (if (n == 0) 0.0 else def.stormLength)
+        val start = prevEnd + kotlin.math.max(def.stormEvery * 0.3, gap)
+        return doubleArrayOf(start, start + def.stormLength * (0.75 + 0.5 * r.nextDouble()))
+    }
+
+    /** The storms on [def] up to a little after [age]. */
+    @Synchronized
+    private fun upTo(def: WorldDef, age: Double): List<DoubleArray> {
+        val list = cache.getOrPut(def.id) { ArrayList() }
+        while (list.isEmpty() || list.last()[0] <= age) list += storm(def, list.lastOrNull()?.get(1) ?: 0.0, list.size)
+        return list
+    }
+
+    /** The storm blowing at [age] (start, end), or null. */
+    fun at(def: WorldDef, age: Double): DoubleArray? {
+        if (def.stormEvery <= 0) return null
+        val list = upTo(def, age)
+        var lo = 0
+        var hi = list.size - 1
+        while (lo < hi) {
+            val mid = (lo + hi + 1) / 2
+            if (list[mid][0] <= age) lo = mid else hi = mid - 1
+        }
+        return list[lo].takeIf { age >= it[0] && age < it[1] }
+    }
+
+    /** Seconds until the next storm starts (0 while one is blowing). */
+    fun nextIn(def: WorldDef, age: Double): Double {
+        if (def.stormEvery <= 0) return Double.POSITIVE_INFINITY
+        if (at(def, age) != null) return 0.0
+        return upTo(def, age).first { it[0] > age }[0] - age
+    }
+
+    /** How long the storm blowing at [age] has left (0 if none). */
+    fun leftIn(def: WorldDef, age: Double): Double = at(def, age)?.let { it[1] - age } ?: 0.0
+
+    /** How long the next storm after [age] will last. */
+    fun nextLength(def: WorldDef, age: Double): Double =
+        if (def.stormEvery <= 0) 0.0 else upTo(def, age).first { it[0] > age }.let { it[1] - it[0] }
 }
 
 object Worlds {
@@ -575,8 +633,23 @@ object Worlds {
     /** One-way rocket flight time between worlds (seconds of game time). */
     fun travelSeconds(a: String, b: String): Double {
         if (a == b) return 0.0
-        return 90.0 + 70.0 * gap(a, b)
+        return travelFor(gap(a, b).toDouble())
     }
+
+    /** Flight time for a trip [steps] long. */
+    fun travelFor(steps: Double): Double = 90.0 + 70.0 * steps
+
+    /**
+     * How far a world is from the Transfer Relay, high above the Sun, in the same steps as between worlds:
+     * the further out its orbit, the further from the relay (Mercury 1, Venus 1.5, the Moon 2, Mars 2.5...).
+     */
+    fun relaySteps(id: String): Double = 1.0 + 0.5 * ORDER.indexOf(id)
+
+    /** A trip by way of the Transfer Relay: there and on again, and always at least a step longer than going direct. */
+    fun viaRelaySteps(a: String, b: String): Double = kotlin.math.max(relaySteps(a) + relaySteps(b), gap(a, b) + 1.0)
+
+    /** Where a world's orbit is, in steps out from the Sun (Mercury 0, Venus 1, the Moon 2, Mars 3...). */
+    fun ringOf(id: String): Int = ORDER.indexOf(id)
 
     /** How many steps apart two worlds are, in order from the Sun. */
     fun gap(a: String, b: String): Int {
@@ -584,10 +657,14 @@ object Worlds {
     }
 
     /** Rocket fuel for an empty round trip between two worlds (a full rocket burns more: see [cargoFuel]). */
-    fun tripFuel(a: String, b: String): Double = 15.0 + 0.2 * travelSeconds(a, b)
+    fun tripFuel(a: String, b: String): Double = tripFuelFor(gap(a, b).toDouble())
+
+    fun tripFuelFor(steps: Double): Double = 15.0 + 0.2 * travelFor(steps)
 
     /** Extra fuel to carry [amount] of cargo between two worlds: heavier and further costs more. */
-    fun cargoFuel(a: String, b: String, amount: Double): Double = 0.12 * amount * gap(a, b)
+    fun cargoFuel(a: String, b: String, amount: Double): Double = cargoFuelFor(gap(a, b).toDouble(), amount)
+
+    fun cargoFuelFor(steps: Double, amount: Double): Double = 0.12 * amount * steps
 
     /** How much a rocket carries at once. */
     const val CARGO_PER_TRIP = 120.0
@@ -598,7 +675,17 @@ object Worlds {
     fun boilsInTransit(r: Res) = r == Res.ICE || r == Res.WATER || r == Res.FUEL || r == Res.HELIUM3
 
     /** How much of a power beam arrives (the rest is lost on the way): less the further it goes. */
-    fun beamEfficiency(a: String, b: String): Double = listOf(1.0, 0.58, 0.42, 0.32, 0.25, 0.2)[gap(a, b)]
+    fun beamEfficiency(a: String, b: String): Double = beamEfficiencyFor(gap(a, b).toDouble())
+
+    private val BEAM = doubleArrayOf(1.0, 0.58, 0.42, 0.32, 0.25, 0.2)
+
+    /** How much of a beam arrives over [steps] (between whole steps it's in between; past five it keeps falling). */
+    fun beamEfficiencyFor(steps: Double): Double {
+        if (steps >= BEAM.size - 1) return BEAM.last() * (BEAM.size - 1) / steps
+        val i = steps.toInt()
+        val f = steps - i
+        return BEAM[i] + (BEAM[i + 1] - BEAM[i]) * f
+    }
 
     // ---- orbits and transfer windows ----
 

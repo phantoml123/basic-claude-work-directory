@@ -9,6 +9,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 
 class GameEngineTest {
     private val now = 1_000_000_000L
@@ -630,6 +631,73 @@ class GameEngineTest {
         assertEquals(0.0, me.demand(tx), 1e-9)
     }
 
+    private fun firstStorm() = generateSequence(0.0) { it + 1 }.first { Worlds.MARS.inStorm(it) }
+
+    @Test fun stormsComeAboutAsOftenAsBeforeButNotLikeClockwork() {
+        val def = Worlds.MARS
+        val starts = ArrayList<Double>()
+        var age = 0.0
+        var was = false
+        while (age < 200 * def.stormEvery) {
+            val now = def.inStorm(age)
+            if (now && !was) starts += age
+            was = now
+            age += 5
+        }
+        val gaps = starts.zipWithNext { a, b -> b - a }
+        assertEquals(def.stormEvery, gaps.average(), def.stormEvery * 0.08)
+        assertTrue(gaps.max() - gaps.min() > def.stormEvery * 0.5)
+        // The forecast agrees with what happens.
+        assertEquals(100.0, def.nextStormIn(starts[3] - 100), 5.0)
+        assertEquals(0.0, def.nextStormIn(starts[3] + 1), 1e-9)
+    }
+
+    @Test fun aStormFrontCatchesDronesOutAndOpenArrays() {
+        val g = rich()
+        val mars = g.settle("mars")
+        allTechs(mars)
+        assertNull(mars.build("solar", 1, 1))
+        assertNull(mars.build("solar", -1, 1))
+        assertNull(mars.build("drone_bay", 1, -1))
+        val bay = mars.first("drone_bay")
+        while (mars.state.drones.size < 2) assertNull(mars.buyDrone(bay))
+        while (mars.state.drones.size > 2) mars.state.drones.removeAt(2)
+        val site = Worlds.MARS.deposits.first().id
+        val (out, parked) = mars.state.drones
+        mars.setTarget(out, site)
+        mars.setTarget(parked, site)
+        assertEquals(2, mars.dronesOut())
+        // Just before the front arrives: fold the arrays and call one drone home.
+        mars.state.age = firstStorm() - 60
+        mars.setFolded(true)
+        parked.home = parked.target
+        parked.target = null
+        assertEquals(1, mars.dronesParked())
+        repeat(70) { Res.entries.forEach { r -> mars.state.resources[r] = 5000.0 }; g.tick(1.0, now) }
+        assertTrue(Worlds.MARS.inStorm(mars.state.age))
+        assertEquals(1.0, mars.state.fold, 1e-9)
+        assertTrue(mars.state.buildings.filter { it.type == "solar" }.all { it.condition > 0.99 })
+        assertEquals(0.0, mars.output(mars.first("solar")), 1e-9) // folded: no power
+        assertTrue(out.hurt > 0)
+        assertEquals(0.0, parked.hurt, 1e-9)
+        assertEquals(1, mars.stormNews!!.drones)
+        assertEquals(0, mars.stormNews!!.arrays)
+        // Sent back out, the parked one goes back to its site.
+        mars.sendDronesOut()
+        assertEquals(site, parked.target)
+        assertNull(parked.home)
+
+        // Left open, the next front scours the arrays.
+        mars.setFolded(false)
+        mars.state.fold = 0.0
+        val end = mars.state.age + Storms.leftIn(Worlds.MARS, mars.state.age)
+        mars.state.age = end + 1
+        mars.state.age += Worlds.MARS.nextStormIn(mars.state.age) - 2
+        repeat(4) { g.tick(1.0, now) }
+        assertEquals(mars.state.buildings.count { it.type == "solar" }, mars.stormNews!!.arrays)
+        assertTrue(mars.state.buildings.filter { it.type == "solar" }.all { it.condition < 1 - GameEngine.STORM_SCOUR * 0.9 })
+    }
+
     @Test fun marsDustStormsCutSolar() {
         val g = rich()
         val mars = g.settle("mars")
@@ -640,17 +708,18 @@ class GameEngineTest {
         mars.state.dayTime = Worlds.MARS.light.cycleSeconds / 4
         mars.state.age = 10.0
         val clear = mars.output(p)
-        mars.state.age = Worlds.MARS.stormEvery - 10
+        val stormAge = firstStorm() + 10
+        mars.state.age = stormAge
         assertTrue(Worlds.MARS.inStorm(mars.state.age))
         assertEquals(clear * Worlds.MARS.stormSolar, mars.output(p), 1e-9)
         // Storms come round on the world's own clock, so they really happen.
         mars.state.age = 0.0
         var stormy = 0
-        repeat(Worlds.MARS.stormEvery.toInt()) { g.tick(1.0, now); if (Worlds.MARS.inStorm(mars.state.age)) stormy++ }
-        assertEquals(Worlds.MARS.stormLength, stormy.toDouble(), 2.0)
+        repeat(2000) { g.tick(1.0, now); if (Worlds.MARS.inStorm(mars.state.age)) stormy++ }
+        assertTrue(stormy in 250..460)
         mars.state.techs += "ma_dust"
         mars.state.dayTime = Worlds.MARS.light.cycleSeconds / 4
-        mars.state.age = Worlds.MARS.stormEvery - 10
+        mars.state.age = stormAge
         assertEquals(clear * 0.4, mars.output(p), 1e-9)
     }
 
@@ -810,16 +879,18 @@ class GameEngineTest {
         return g
     }
 
+    private fun relay(job: RelayJob) = MoonData.project("relay").stages.first { it.job == job }
+
     @Test fun theRelayNetworkOpensAfterMarsAndLaunchesFromTheMoon() {
         val g = swarmReady()
         val m = g.moon
         assertEquals("relay", g.currentProject()!!.id)
-        assertNotNull(g.startStage()) // needs the Olympus Data Core
+        val watch = relay(RelayJob.COMETS)
+        assertNotNull(g.startStage(watch)) // needs the Olympus Data Core
         g.settle("mars").state.capstoneDone = true
-        val stage = g.nextStage()!!
-        val offlineBefore = g.offlineSpeed()
-        assertNull(g.startStage())
-        assertNotNull(g.startStage()) // already under way
+        assertNull(g.startStage(watch))
+        assertNotNull(g.startStage(watch)) // already under way
+        assertNotNull(g.startStage(relay(RelayJob.WEATHER))) // one at a time
         var seconds = 0
         while (g.game.stagesDone("relay") == 0 && seconds < 10_000) {
             Res.entries.forEach { m.state.resources[it] = 5000.0 }
@@ -828,25 +899,25 @@ class GameEngineTest {
             seconds++
         }
         assertEquals(1, g.game.stagesDone("relay"))
-        assertEquals(stage.launches, g.game.launchesTotal)
-        assertTrue(seconds <= stage.launches * MoonData.LAUNCH_SECONDS + 5)
-        // The first relay is the line to Earth: bases run faster while you're away.
-        assertTrue(stage.offlineBoost > 0)
-        assertEquals(offlineBefore + stage.offlineBoost, g.offlineSpeed(), 1e-9)
+        assertTrue(g.game.hasRelay(RelayJob.COMETS))
+        assertEquals(watch.launches, g.game.launchesTotal)
+        assertTrue(seconds <= watch.launches * MoonData.LAUNCH_SECONDS + 5)
+        // Any of the others next.
+        assertEquals(2, g.stagesLeft().size)
+        assertNull(g.startStage(relay(RelayJob.WEATHER)))
     }
 
-    @Test fun eachRelayDoesItsOwnJobAndSomeNeedTheOtherWorlds() {
+    @Test fun eachRelayDoesItsOwnJobAndNeedsAnotherWorld() {
         val stages = MoonData.project("relay").stages
-        fun job(s: ProjectStage) = listOf(s.productionBonus, s.beamBonus, s.transitCut, s.fuelSaving, s.wearSaving, s.offlineBoost,
-            s.droneCargo, s.power).map { it > 0 }
-        assertEquals("no two relays do the same thing", stages.size, stages.map(::job).toSet().size)
-        // Carbon, silicon and argon each come from just one world, and the Relay needs all three.
+        assertEquals(3, stages.size)
+        assertEquals(RelayJob.entries.toSet(), stages.mapNotNull { it.job }.toSet())
+        // Carbon, silicon and argon each come from just one world, and each relay needs one of them.
         assertEquals("venus", Worlds.onlyMadeOn(Res.CARBON)?.id)
         assertEquals("mercury", Worlds.onlyMadeOn(Res.SILICON)?.id)
         assertEquals("mars", Worlds.onlyMadeOn(Res.ARGON)?.id)
-        assertEquals(setOf("venus", "mercury", "mars"), stages.flatMap { it.payload.keys }.mapNotNull { Worlds.onlyMadeOn(it)?.id }.toSet())
-        // The first relay needs only what the Moon makes; the Moon can't make what the others ship in.
-        assertTrue(stages.first().payload.keys.all { Worlds.onlyMadeOn(it) == null })
+        assertEquals(listOf("mercury", "venus", "mars"), stages.map { s -> s.payload.keys.firstNotNullOf { Worlds.onlyMadeOn(it)?.id } })
+        // ...and is paid for in that world's subject.
+        assertEquals(listOf(Research.SPARKS, Research.PROOFS, Research.BITS), stages.map { it.cost.research })
         assertTrue(Worlds.MOON.buildings.none { (MoonData.building(it).produces[Res.SILICON] ?: 0.0) > 0 })
     }
 
@@ -854,10 +925,9 @@ class GameEngineTest {
         val g = swarmReady()
         val m = g.moon
         g.settle("mars").state.capstoneDone = true
-        g.game.projectStages["relay"] = 1 // the Venus Relay is next: it needs carbon
-        val stage = g.nextStage()!!
+        val stage = relay(RelayJob.TRANSFER)
         assertTrue(Res.CARBON in stage.payload)
-        assertNull(g.startStage())
+        assertNull(g.startStage(stage))
         Res.entries.forEach { m.state.resources[it] = 5000.0 }
         m.state.resources[Res.CARBON] = 0.0
         repeat(120) {
@@ -873,6 +943,144 @@ class GameEngineTest {
             g.tick(1.0, now)
         }
         assertTrue(g.game.projectLaunches > 0)
+    }
+
+    // ---- the Comet Watch ----
+
+    @Test fun cometsAppearOnceTheCometWatchIsUpAndAnyWorldCanCatchOne() {
+        val g = rich()
+        repeat(4 * 3600) { g.tick(1.0, now) }
+        assertTrue(g.game.comets.isEmpty()) // nobody watching
+        g.game.stagesBuilt += relay(RelayJob.COMETS).id
+        var t = 0
+        while (g.cometsNow().isEmpty() && t < 3600) { g.tick(1.0, now); t++ }
+        assertEquals(GameEngine.FIRST_COMET_SECONDS, t.toDouble(), 2.0)
+        val c = g.cometsNow().single()
+        val m = g.moon
+        assertNotNull(g.catchProblem(c, m)) // no Launch Pad
+        allTechs(m)
+        assertNull(m.build("launch_pad", 1, 1))
+        m.state.resources[Res.FUEL] = 0.0
+        assertTrue(g.catchProblem(c, m)!!.contains("fuel"))
+        m.state.resources[Res.FUEL] = 5000.0
+        // A world further from where it passes takes longer (and burns more) to get there.
+        val mars = g.settle("mars")
+        val near = if (abs(Worlds.ringOf("moon") - c.ring) < abs(Worlds.ringOf("mars") - c.ring)) "moon" else "mars"
+        val far = if (near == "moon") "mars" else "moon"
+        assertTrue(g.cometTravel(c, near) <= g.cometTravel(c, far))
+        assertTrue(g.cometFuel(c, near) <= g.cometFuel(c, far))
+        val free = m.freeShips()
+        assertNull(g.catchComet(c, m))
+        assertEquals(free - 1, m.freeShips())
+        assertTrue(g.cometsNow().isEmpty()) // it's taken
+        assertNotNull(g.catchComet(c, mars))
+        // The rocket brings the core home: ice and carbon on the Moon.
+        m.state.resources[Res.ICE] = 0.0
+        m.state.resources[Res.CARBON] = 0.0
+        val run = g.runFor(c)!!
+        repeat(run.total.toInt() + 2) { g.tick(1.0, now) }
+        assertEquals(run.ice, m.state.resources.getValue(Res.ICE), 1.0)
+        assertTrue(m.state.resources.getValue(Res.CARBON) > 30)
+        assertEquals(free, m.freeShips())
+    }
+
+    @Test fun aCometTooFarAwayIsGoneBeforeARocketGetsThere() {
+        val g = rich()
+        g.game.stagesBuilt += relay(RelayJob.COMETS).id
+        val m = g.moon
+        allTechs(m)
+        assertNull(m.build("launch_pad", 1, 1))
+        val c = Comet(g.game.newId(), "Test", g.game.time, g.game.time + 100, ring = 3.5, angle = 0.0, ice = 200.0, carbon = 40.0)
+        g.game.comets += c
+        assertTrue(g.catchProblem(c, m)!!.contains("gone before"))
+    }
+
+    // ---- the Transfer Relay ----
+
+    @Test fun throughTheTransferRelayIsAlwaysFurtherThanDirect() {
+        val ids = Worlds.all.map { it.id }
+        for (a in ids) for (b in ids) if (a != b) {
+            assertTrue("$a to $b", Worlds.viaRelaySteps(a, b) >= Worlds.gap(a, b) + 1)
+        }
+        // Inner worlds are nearer the relay.
+        assertTrue(Worlds.relaySteps("mercury") < Worlds.relaySteps("venus"))
+        assertTrue(Worlds.relaySteps("moon") < Worlds.relaySteps("mars"))
+    }
+
+    @Test fun cargoGoesByTheTransferRelayWhenTheWindowIsShutButCostsMore() {
+        val g = rich()
+        val m = g.moon
+        allTechs(m)
+        assertNull(m.build("launch_pad", 1, 1))
+        val mars = g.settle("mars")
+        assertNull(g.addRoute("moon", "mars", Res.METAL))
+        val r = g.game.routes.single()
+        g.shutWindow("moon", "mars")
+        m.state.resources[Res.FUEL] = 5000.0
+        m.state.resources[Res.METAL] = 500.0
+        g.tick(1.0, now)
+        assertEquals(0.0, r.t, 1e-9) // waits for the window
+        r.viaRelay = true
+        g.tick(1.0, now)
+        assertEquals(0.0, r.t, 1e-9) // no relay up yet
+        assertTrue(g.routeProblem(r)!!.contains("window"))
+        g.game.stagesBuilt += relay(RelayJob.TRANSFER).id
+        val fuelBefore = m.state.resources.getValue(Res.FUEL)
+        mars.state.resources[Res.METAL] = 0.0
+        g.tick(1.0, now)
+        assertTrue(r.t > 0)
+        assertTrue(r.relayTrip)
+        val burned = fuelBefore - m.state.resources.getValue(Res.FUEL)
+        val direct = (Worlds.tripFuel("moon", "mars") + Worlds.cargoFuel("moon", "mars", r.carrying)) * g.fuelFactor()
+        assertTrue(burned > direct * 2)
+        val travel = g.routeTravel(r)
+        assertEquals(Worlds.travelFor(Worlds.viaRelaySteps("moon", "mars")), travel, 1e-9)
+        assertTrue(travel > Worlds.travelSeconds("moon", "mars"))
+        repeat(travel.toInt() + 2) { g.tick(1.0, now) }
+        assertTrue(mars.state.resources.getValue(Res.METAL) > 0)
+    }
+
+    @Test fun beamsBounceOffTheTransferRelayButLessArrives() {
+        val g = rich()
+        g.game.stagesBuilt += relay(RelayJob.TRANSFER).id
+        val direct = g.beamEfficiency("mercury", "mars")
+        val bounced = g.beamEfficiency("mercury", "mars", Worlds.viaRelaySteps("mercury", "mars"))
+        assertTrue(bounced < direct)
+        val b = Beam(1, "mercury", 2, "mars", 3)
+        g.shutWindow("mercury", "mars")
+        assertNull(g.beamSteps(b))
+        b.viaRelay = true
+        assertEquals(Worlds.viaRelaySteps("mercury", "mars"), g.beamSteps(b)!!, 1e-9)
+        g.openWindow("mercury", "mars")
+        assertEquals(Worlds.gap("mercury", "mars").toDouble(), g.beamSteps(b)!!, 1e-9) // direct when it can be
+    }
+
+    // ---- the Weather Relay ----
+
+    @Test fun theWeatherRelayWarnsBeforeAStorm() {
+        val g = rich()
+        val mars = g.settle("mars")
+        mars.state.age = firstStorm() - 300
+        assertTrue(g.forecasts().isEmpty())
+        g.game.stagesBuilt += relay(RelayJob.WEATHER).id
+        val f = g.forecasts().single()
+        assertEquals("mars", f.world)
+        assertEquals(300.0, f.inSeconds, 1.0)
+        assertTrue(f.lasts > 200)
+    }
+
+    @Test fun oldSavesKeepTheRelaysThatStillExist() {
+        val g = rich()
+        val o = org.json.JSONObject(g.game.toJson())
+        o.remove("built")
+        o.put("projects", org.json.JSONObject().put("relay", 4))
+        o.put("projectActive", true)
+        o.put("projectLaunches", 7)
+        val before = g.game.research.getValue(Research.PROOFS)
+        val copy = GameState.fromJson(o.toString())
+        assertEquals(setOf("transfer_relay", "weather_relay"), copy.stagesBuilt)
+        assertNull(copy.activeStage) // the 5th was one that's gone: refunded
+        assertEquals(before + 840.0, copy.research.getValue(Research.PROOFS), 1e-9)
     }
 
     @Test fun aFullConverterStandsIdle() {
@@ -898,7 +1106,7 @@ class GameEngineTest {
         g.settle("mars").state.capstoneDone = true
         assertFalse(g.gameComplete())
         val relay = MoonData.project("relay")
-        g.game.projectStages["relay"] = relay.stages.size
+        g.game.stagesBuilt += relay.stages.map { it.id }
         assertTrue(g.gameComplete())
         assertNull(g.currentProject()) // the rest are coming soon
         assertTrue(MoonData.systemProjects.filter { it.id != "relay" }.all { it.comingSoon })
@@ -909,7 +1117,7 @@ class GameEngineTest {
         val g = swarmReady()
         val m = g.moon
         g.settle("mars").state.capstoneDone = true
-        assertNull(g.startStage())
+        assertNull(g.startStage(MoonData.project("relay").stages.first()))
         Res.entries.forEach { m.state.resources[it] = 0.0 }
         repeat(60) { g.tick(1.0, now) }
         assertEquals(0, g.game.projectLaunches)
@@ -986,9 +1194,11 @@ class GameEngineTest {
 
     @Test fun unpaidUpkeepWearsBuildingsFaster() {
         val g = rich()
-        val a = g.settle("mars")
+        val a = g.settle("jupiter")
         allTechs(a)
-        assertNull(a.build("storage", 1, 1))
+        // More than the lander's spare parts cover.
+        for ((x, y) in listOf(2 to 2, -2 to 2, 2 to -2, -2 to -2, 3 to 0)) assertNull(a.build("storage", x, y))
+        assertTrue(a.upkeepPerHour() > 0)
         a.state.resources[Res.METAL] = 0.0
         repeat(360) { g.tick(10.0, now) }
         val unpaid = a.first("storage").condition
@@ -1045,7 +1255,7 @@ class GameEngineTest {
         g.addRoute("moon", "ceres", Res.WATER)
         g.game.flights += Flight(g.game.newId(), "moon", "mars", 40.0, mapOf(Res.METAL to 10.0))
         g.game.rewardedFacts += "fact1"
-        g.game.projectStages["relay"] = 3
+        g.game.stagesBuilt += listOf("comet_watch", "weather_relay")
         g.game.launchesTotal = 62
         g.game.active = "ceres"
         val copy = GameState.fromJson(g.game.toJson())
@@ -1062,7 +1272,7 @@ class GameEngineTest {
         assertEquals(g.game.flights, copy.flights)
         assertEquals(g.game.research, copy.research)
         assertEquals(setOf("fact1"), copy.rewardedFacts)
-        assertEquals(3, copy.stagesDone("relay"))
+        assertEquals(2, copy.stagesDone("relay"))
         assertEquals(62, copy.launchesTotal)
         assertEquals("ceres", copy.active)
     }

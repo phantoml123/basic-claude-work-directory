@@ -9,6 +9,7 @@ import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.scrollrevise.app.game.Beam
+import com.scrollrevise.app.game.Comet
 import com.scrollrevise.app.game.Flight
 import com.scrollrevise.app.game.GameEngine
 import com.scrollrevise.app.game.GameState
@@ -46,8 +47,9 @@ class SystemMapScreenshotTest {
         game.upgrades[SystemUpgrade.get("sys_cargo").id] = 3
         game.upgrades[SystemUpgrade.get("sys_power").id] = 2
         game.active = "venus"
-        game.projectStages["relay"] = 2
-        game.projectActive = true
+        game.stagesBuilt += listOf("comet_watch", "transfer_relay")
+        game.activeStage = "weather_relay"
+        game.comets += Comet(game.newId(), "Comet 2041 A1", 2800.0, 4500.0, ring = 1.6, angle = 2.2, ice = 250.0, carbon = 55.0)
         game.time = 3000.0
         game.beams += Beam(game.newId(), "mercury", 1, "venus", 2)
         game.routes += Route(game.newId(), "moon", "venus", Res.METAL, t = Worlds.travelSeconds("moon", "venus") * 0.4)

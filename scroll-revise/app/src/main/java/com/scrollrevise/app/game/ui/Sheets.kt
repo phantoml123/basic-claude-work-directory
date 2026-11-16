@@ -434,7 +434,7 @@ private fun RoutesSection(session: GameSession) {
 private fun RouteRow(session: GameSession, r: Route) {
     session.watch()
     val engine = session.engine
-    val travel = Worlds.travelSeconds(r.from, r.to)
+    val travel = session.engine.routeTravel(r)
     val status = when {
         r.t <= 0 -> engine.routeProblem(r) ?: "Loading"
         r.t < travel -> "Carrying ${fmt(r.carrying)}: arrives in ${clock(travel - r.t)}"
@@ -491,32 +491,34 @@ internal fun ProjectsSection(session: GameSession) {
                     }
                 }
                 Text(p.description, color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
-                val stage = if (current) engine.nextStage() else null
-                if (stage != null) when {
-                    !engine.projectOpen(p) -> Text(
-                        "Opens once the " + p.opensAfter.joinToString(" and ") { MoonData.building(it).name } + " are finished.",
-                        color = Palette.Partial, fontSize = 13.sp,
-                    )
-                    game.projectActive -> {
-                        Text("${stage.name}: launch ${game.projectLaunches} of ${stage.launches}", color = Palette.Text, fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold)
-                        Meter(game.projectLaunches.toDouble() / stage.launches, Palette.Accent, 200.dp)
-                        Text("Each launch takes from the Moon:", color = Palette.TextMuted, fontSize = 12.sp)
-                        CostRow(session, Cost(null, 0.0, stage.payload), engine.world("moon"))
-                        engine.launchProblem()?.let { Text(it, color = Palette.Partial, fontSize = 13.sp) }
-                    }
-                    else -> {
-                        Text("Next: ${stage.name}", color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                        Text(stage.description, color = Palette.TextMuted, fontSize = 12.sp)
-                        Text("${stage.launches} launches from the Moon's Mass Driver, each taking:", color = Palette.TextMuted, fontSize = 12.sp)
-                        CostRow(session, Cost(null, 0.0, stage.payload), engine.world("moon"))
-                        val imports = stage.payload.keys.mapNotNull { r -> Worlds.onlyMadeOn(r)?.let { "${r.label.lowercase()} from ${it.name}" } }
-                        if (imports.isNotEmpty()) Text("Needs " + imports.joinToString(", ") + ": send it to the Moon by cargo route " +
-                            "(the Trade tab on the map).", color = Palette.Info, fontSize = 12.sp, lineHeight = 16.sp)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.weight(1f)) { CostRow(session, engine.stageCost(stage), engine.world("moon")) }
-                            Button(onClick = { session.act(engine.startStage()) }, enabled = engine.world("moon").canAfford(engine.stageCost(stage)),
-                                shape = RoundedCornerShape(12.dp)) { Text("Start") }
+                if (current && !engine.projectOpen(p)) Text(
+                    "Opens once the " + p.opensAfter.joinToString(" and ") { MoonData.building(it).name } + " are finished.",
+                    color = Palette.Partial, fontSize = 13.sp,
+                )
+                if (current && engine.projectOpen(p)) for (stage in p.stages) {
+                    val built = stage.id in game.stagesBuilt
+                    val active = game.activeStage == stage.id
+                    Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stage.name + if (built) "  ✓" else "", color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stage.description, color = Palette.TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
+                        when {
+                            built -> {}
+                            active -> {
+                                Text("Launch ${game.projectLaunches} of ${stage.launches}", color = Palette.Text, fontSize = 13.sp)
+                                Meter(game.projectLaunches.toDouble() / stage.launches, Palette.Accent, 200.dp)
+                                CostRow(session, Cost(null, 0.0, stage.payload), engine.world("moon"))
+                                engine.launchProblem()?.let { Text(it, color = Palette.Partial, fontSize = 13.sp) }
+                            }
+                            else -> {
+                                Text("${stage.launches} launches from the Moon, each taking:", color = Palette.TextMuted, fontSize = 12.sp)
+                                CostRow(session, Cost(null, 0.0, stage.payload), engine.world("moon"))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.weight(1f)) { CostRow(session, engine.stageCost(stage), engine.world("moon")) }
+                                    Button(onClick = { session.act(engine.startStage(stage)) },
+                                        enabled = !game.projectActive && engine.world("moon").canAfford(engine.stageCost(stage)),
+                                        shape = RoundedCornerShape(12.dp)) { Text("Start") }
+                                }
+                            }
                         }
                     }
                 }

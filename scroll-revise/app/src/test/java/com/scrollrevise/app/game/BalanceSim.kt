@@ -142,7 +142,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     private fun neededSubject(): Research? {
         val f = frontier()
         val goals = mutableListOf<Cost>()
-        if (phase() == "relay") engine.nextStage()?.let { if (!game.projectActive) goals += engine.stageCost(it) }
+        if (phase() == "relay") relayNext()?.let { if (!game.projectActive) goals += engine.stageCost(it) }
         f.def.techs.filter { f.techAvailable(it) }.forEach { goals += f.techCost(it) }
         capstoneCost(f)?.let { goals += it }
         val short = goals.filter { it.research != null && game.research.getValue(it.research) < it.amount }
@@ -262,7 +262,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
      */
     private fun reserve(r: Research): Double {
         val f = frontier()
-        if (phase() == "relay") return engine.nextStage()?.let(engine::stageCost)?.takeIf { it.research == r && !game.projectActive }?.amount ?: 0.0
+        if (phase() == "relay") return relayNext()?.let(engine::stageCost)?.takeIf { it.research == r && !game.projectActive }?.amount ?: 0.0
         var need = 0.0
         f.def.techs.filter { f.techAvailable(it) }.map { f.techCost(it) }.filter { it.research == r }.minByOrNull { it.amount }?.let { need += it.amount }
         capstoneCost(f)?.takeIf { it.research == r }?.let { need = max(need, it.amount) }
@@ -448,16 +448,14 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     /** Power to spare in full sun, counting fuelled generators only if they have fuel. */
     private fun dayPowerSpare(w: WorldEngine): Double {
         // (Beamed power doesn't count: the transfer window shuts, so a base plans for its own power.)
-        val made = w.state.buildings.filter { fuelled(w, it) && !MoonData.building(it.type).receiver }.sumOf { w.output(it, w.def.sunlight) } +
-            (if (w.def.id == "moon") engine.projectSum { it.power } else 0.0)
+        val made = w.state.buildings.filter { fuelled(w, it) && !MoonData.building(it.type).receiver }.sumOf { w.output(it, w.def.sunlight) }
         return made - w.state.buildings.sumOf { w.demand(it) }
     }
 
     /** Power needed through the night (or a dust storm) beyond steady sources. */
     private fun nightNeed(w: WorldEngine): Double {
         val steady = w.state.buildings.filter { !MoonData.building(it.type).solar && !MoonData.building(it.type).receiver && fuelled(w, it) }
-            .sumOf { w.output(it, 0.0) } +
-            (if (w.def.id == "moon") engine.projectSum { it.power } else 0.0)
+            .sumOf { w.output(it, 0.0) }
         return max(0.0, w.state.buildings.sumOf { w.demand(it) } - steady) * nightSeconds(w)
     }
 
@@ -562,7 +560,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         // Rockets on routes from here need fuel.
         if (game.routes.any { it.from == w.def.id }) out += Cost(null, 0.0, mapOf(Res.FUEL to 2 * engine.tripFuel(w.def.id, "mars")))
         // The Moon launches the Relay Network.
-        if (w.def.id == "moon" && engine.projectOpen()) engine.nextStage()?.let { st ->
+        if (w.def.id == "moon" && engine.projectOpen()) relayNext()?.let { st ->
             out += Cost(null, 0.0, st.payload.mapValues { it.value * 8 })
         }
         // A world that makes something the next Relay stages need from it (carbon, silicon, argon) saves it up to ship.
@@ -575,7 +573,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         if (w.def.id == "moon" || !engine.projectOpen()) return null
         val p = engine.currentProject() ?: return null
         val need = HashMap<Res, Double>()
-        for (st in p.stages.drop(game.stagesDone(p.id)).take(2)) for ((r, n) in st.totalPayload) {
+        for (st in (listOfNotNull(engine.activeStage()) + engine.stagesLeft()).distinct().take(2)) for ((r, n) in st.totalPayload) {
             if (Worlds.onlyMadeOn(r)?.id == w.def.id) need[r] = (need[r] ?: 0.0) + n
         }
         if (need.isEmpty()) return null
@@ -798,11 +796,19 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         return false
     }
 
+    /**
+     * The relay being launched, or the one to start next: they can go in any order, so the one whose research
+     * is nearest to affordable.
+     */
+    private fun relayNext(): ProjectStage? = engine.activeStage() ?: engine.stagesLeft().minByOrNull { st ->
+        engine.stageCost(st).amount - game.research.getValue(st.cost.research!!)
+    }
+
     private fun relayStep(): Boolean {
-        if (!engine.canStartStage()) return false
-        val stage = engine.nextStage() ?: return false
+        if (game.projectActive || !engine.projectOpen()) return false
+        val stage = relayNext() ?: return false
         if (!m.canAfford(engine.stageCost(stage))) return false
-        return act("relay network stages") { engine.startStage() }
+        return act("relay network stages") { engine.startStage(stage) }
     }
 
     /** Network research on the finished worlds, cheapest first, from what isn't being saved for the newest world. */
@@ -871,7 +877,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
             " | Mass Driver waiting ${"%.0f".format(100 * launchWaitSeconds / max(1.0, launchSeconds))}% | – |")
         appendLine()
         if (doneMinute == null && engine.projectOpen()) {
-            val st = engine.nextStage()
+            val st = relayNext()
             appendLine("- Relay stuck: ${game.stagesDone("relay")} of ${MoonData.project("relay").stages.size} up, next ${st?.name}, " +
                 "under way ${game.projectActive} (launch ${game.projectLaunches}); ${engine.launchProblem() ?: "no launch problem"}")
             appendLine("- Routes: " + game.routes.joinToString { "${it.from}→${it.to} ${it.resource.label} (${engine.routeProblem(it) ?: "flying"})" }.ifEmpty { "none" })

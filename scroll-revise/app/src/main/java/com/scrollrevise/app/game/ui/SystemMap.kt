@@ -352,7 +352,7 @@ internal fun DrawScope.drawSystemMap(
         val a = at(r.from)
         val c = at(r.to)
         drawLine(resColor(r.resource).copy(alpha = 0.35f), a, c, 1f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * px, 4 * px)))
-        val travel = Worlds.travelSeconds(r.from, r.to)
+        val travel = engine.routeTravel(r)
         if (r.t > 0 && travel > 0) {
             val f = (if (r.t < travel) r.t / travel else 2 - r.t / travel).toFloat().coerceIn(0f, 1f)
             rocket(a + (c - a) * f, c - a, resColor(r.resource), px)

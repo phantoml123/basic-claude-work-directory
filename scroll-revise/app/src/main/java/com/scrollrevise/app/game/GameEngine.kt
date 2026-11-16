@@ -42,6 +42,12 @@ data class Rates(
 /** Where a drone is: tile coordinates, height above the ground, and whether it's carrying a load. */
 data class DronePose(val x: Double, val y: Double, val altitude: Double, val heading: Double, val loaded: Boolean)
 
+/** A storm front just hit: how many drones it caught out and arrays it scoured ([n] counts fronts, to show each once). */
+data class StormNews(val drones: Int, val arrays: Int, val n: Int)
+
+/** A warning from the Weather Relay: [what] reaches [world] in [inSeconds] and lasts about [lasts]. */
+data class Forecast(val world: String, val what: String, val inSeconds: Double, val lasts: Double)
+
 /**
  * The rules of one world's base: building, power, production and drones. Research comes from the
  * shared pool in [game]; everything physical belongs to this world ([state]).
@@ -287,7 +293,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     }
 
     fun droneCargo(): Double =
-        MoonData.DRONE_CARGO * (1 + techs().sumOf { it.droneCargoBonus } + sys.systemSum { it.droneCargo } + sys.projectSum { it.droneCargo }) *
+        MoonData.DRONE_CARGO * (1 + techs().sumOf { it.droneCargoBonus } + sys.systemSum { it.droneCargo }) *
             (1 + state.buildings.filter { isWorking(it) }.sumOf { MoonData.building(it.type).cargoBonus * it.level * effectOf(it) })
 
     fun droneSpeed(): Double = MoonData.DRONE_SPEED * (1 + techs().sumOf { it.droneSpeedBonus })
@@ -312,7 +318,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         val homeY = bay.centreY
         val site = d.target?.let(::deposit)
         val trip = trip(d)
-        if (site == null || trip == null) return DronePose(homeX, homeY, 0.32, 0.0, false)
+        if (site == null || trip == null || d.hurt > 0) return DronePose(homeX, homeY, 0.32, 0.0, false)
         val (leg, total) = trip
         val t = d.t.coerceIn(0.0, total)
         val headingOut = kotlin.math.atan2(site.y - homeY, site.x - homeX)
@@ -327,14 +333,70 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         }
     }
 
+    // ---- dust storms (Mars) ----
+
+    /** Does this world have dust storms (so arrays can be folded and drones called home)? */
+    fun hasStorms() = def.stormEvery > 0
+
+    /** Drones out working, and ones called home that can be sent back out. */
+    fun dronesOut() = state.drones.count { it.target != null }
+    fun dronesParked() = state.drones.count { it.target == null && it.home != null }
+
+    /** Call every drone home (they're safe from a storm at their bay), remembering where each was working. */
+    fun recallDrones() {
+        for (d in state.drones) if (d.target != null) {
+            d.home = d.target
+            d.target = null
+            d.t = 0.0
+        }
+    }
+
+    /** Send drones called home back to where they were working. */
+    fun sendDronesOut() {
+        for (d in state.drones) d.home?.let { h ->
+            setTarget(d, h)
+            d.home = null
+        }
+    }
+
+    /** Fold the Solar Arrays away for a storm (they make no power folded), or open them again. Takes [GameEngine.FOLD_SECONDS]. */
+    fun setFolded(folded: Boolean) {
+        state.foldArrays = folded
+    }
+
+    /**
+     * A dust storm's front reaches the base: drones caught out flying are damaged (grounded for repairs, their load
+     * lost), and Solar Arrays left open are scoured. Folded arrays and drones at their bays are safe.
+     */
+    private fun stormFront() {
+        var drones = 0
+        for (d in state.drones) if (d.target != null && d.hurt <= 0) {
+            d.hurt = GameEngine.DRONE_STORM_REPAIR
+            d.t = 0.0
+            drones++
+        }
+        var arrays = 0
+        for (p in state.buildings) if (p.type == "solar" && state.fold < 0.999) {
+            p.condition = max(0.0, p.condition - GameEngine.STORM_SCOUR * (1 - state.fold))
+            arrays++
+        }
+        stormNews = StormNews(drones, arrays, ++stormFronts)
+    }
+
+    /** What the last storm front did (the screen shows it once). */
+    var stormNews: StormNews? = null
+        private set
+    private var stormFronts = 0
+
     // ---- rockets ----
 
     /** Rockets this world's Launch Pads hold. */
     fun shipCapacity(): Int = state.buildings.filter { MoonData.building(it.type).padShips > 0 }
         .sumOf { MoonData.building(it.type).padShips + it.level - 1 + extraSlots(it) }
 
-    /** Rockets busy on cargo routes or colony flights from here. */
-    fun shipsInUse(): Int = game.routes.count { it.from == def.id } + game.flights.count { it.from == def.id }
+    /** Rockets busy on cargo routes, colony flights or comet catches from here. */
+    fun shipsInUse(): Int = game.routes.count { it.from == def.id } + game.flights.count { it.from == def.id } +
+        game.cometRuns.count { it.from == def.id }
 
     fun freeShips() = shipCapacity() - shipsInUse()
 
@@ -388,7 +450,8 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             p.type == "solar" && def.inStorm(state.age) && techOwned("ma_dust") -> sunNow / def.stormSolar * 0.4
             else -> sunNow
         }
-        return t.power * outputFactor(p) * sun * efficiency(p)
+        val open = if (p.type == "solar" && hasStorms()) 1 - state.fold else 1.0
+        return t.power * outputFactor(p) * sun * efficiency(p) * open
     }
 
     /** Priority buildings first, then each type's usual order, then oldest first. */
@@ -401,7 +464,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
      * (limited by their fuel); fusion is burned before fuel cells, since helium-3 goes further than water.
      */
     private fun powerSupply(dtFuel: Double, sun: Double): Supply {
-        var free = if (def.id == "moon") sys.projectSum { it.power } else 0.0
+        var free = 0.0
         val gens = ArrayList<Pair<Placed, Double>>()
         for (p in state.buildings) {
             val t = MoonData.building(p.type)
@@ -539,7 +602,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
      * times worse; on Venus, coatings cut the acid's wear and sinking into the heat adds to it.
      */
     fun environmentWear(): Double {
-        var w = def.wear * (1 - techs().sumOf { it.acidCut }).coerceAtLeast(0.2) * (1 - sys.systemSum { it.wearSaving } - sys.projectSum { it.wearSaving }).coerceAtLeast(0.4)
+        var w = def.wear * (1 - techs().sumOf { it.acidCut }).coerceAtLeast(0.2) * (1 - sys.systemSum { it.wearSaving }).coerceAtLeast(0.4)
         if (def.inStorm(state.age)) w *= 4
         if (def.heat != null && rates.speed < 0.999) w *= 4
         def.lift?.let { w *= 1 + (it.worstWear - 1) * state.sink }
@@ -578,8 +641,14 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         state.resources[Res.METAL] = metal - need * paid
         flow[Res.METAL] = flow.getValue(Res.METAL) - need * paid / dt
         val fragile = if (def.id == "moon") 0.25 else 1.0
-        val wear = environmentWear() + GameEngine.UPKEEP_WEAR * fragile * (1 - paid)
-        for (p in state.buildings) p.condition = max(0.0, p.condition - wear * h * wearOf(p))
+        val env = environmentWear()
+        val wear = env + GameEngine.UPKEEP_WEAR * fragile * (1 - paid)
+        // Folded Solar Arrays are out of the dust: a storm wears them no more than usual.
+        val folded = if (def.inStorm(state.age)) env * 0.75 * state.fold else 0.0
+        for (p in state.buildings) {
+            val wp = if (p.type == "solar") wear - folded else wear
+            p.condition = max(0.0, p.condition - wp * h * wearOf(p))
+        }
         // Working buildings with their upkeep paid mend most of the world's everyday wear themselves (not
         // storms, heat, acid or meteors: those need a Maintenance Hub or repairs by hand).
         if (paid >= 0.999) {
@@ -623,7 +692,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         state.resources[r] = min(storageCap(), state.resources.getValue(r) + n)
     }
 
-    fun globalBonus() = 1.0 + techs().sumOf { it.productionBonus } + sys.projectSum { it.productionBonus } + sys.systemSum { it.production } +
+    fun globalBonus() = 1.0 + techs().sumOf { it.productionBonus } + sys.systemSum { it.production } +
         state.buildings.filter { isWorking(it) }.sumOf { MoonData.building(it.type).productionBonus * it.level * effectOf(it) }
 
     fun typeBonus(type: String) = techs().filter { it.buildingBonus?.first == type }.sumOf { it.buildingBonus!!.second }
@@ -637,6 +706,15 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun tick(dt: Double, now: Long, speed: Double = 1.0) {
         state.dayTime = (state.dayTime + dt) % def.light.cycleSeconds
         state.age += dt
+        if (hasStorms()) {
+            // Solar Arrays fold away (or open up) over FOLD_SECONDS; a storm's front batters what's left out.
+            val target = if (state.foldArrays) 1.0 else 0.0
+            val step = dt * speed / GameEngine.FOLD_SECONDS
+            state.fold = if (state.fold < target) min(target, state.fold + step) else max(target, state.fold - step)
+            val storm = def.inStorm(state.age)
+            if (storm && !state.stormBlowing) stormFront()
+            state.stormBlowing = storm
+        }
         val sun = def.solarNow(state.dayTime, state.age)
         // Knocked-out buildings fix themselves over time.
         val repairRate = 1 + techs().sumOf { it.repairBonus }
@@ -744,6 +822,10 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             }
             val total = trip(d)?.second ?: continue
             val bay = bayOf(d) ?: continue
+            if (d.hurt > 0) {
+                d.hurt = max(0.0, d.hurt - dt * speed)
+                continue
+            }
             if (!running(bay)) continue
             d.t += dt * speed * overclock
             while (d.t >= total) {
@@ -806,6 +888,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         val out = HashMap<Res, Double>()
         for (d in state.drones) {
             val site = d.target?.let(::deposit) ?: continue
+            if (d.hurt > 0) continue
             val total = trip(d)?.second ?: continue
             out[site.resource] = (out[site.resource] ?: 0.0) + load(site) / total
         }
@@ -903,7 +986,7 @@ class GameEngine(val game: GameState) {
     fun cargoPerTrip() = Worlds.CARGO_PER_TRIP * (1 + systemSum { it.cargo })
 
     /** How much of the usual fuel rockets burn (Ion Drives cut it). */
-    fun fuelFactor() = (1 - systemSum { it.fuelSaving } - projectSum { it.fuelSaving }).coerceAtLeast(0.3)
+    fun fuelFactor() = (1 - systemSum { it.fuelSaving }).coerceAtLeast(0.3)
 
     /** Rocket fuel for an empty round trip between two worlds (a load burns more). */
     fun tripFuel(a: String, b: String) = Worlds.tripFuel(a, b) * fuelFactor()
@@ -967,62 +1050,94 @@ class GameEngine(val game: GameState) {
         game.routes.remove(r)
     }
 
-    /** What a rocket would load now, and the fuel the round trip with it takes. */
-    private fun loadFor(r: Route): Pair<Double, Double> {
+    // ---- the Transfer Relay ----
+
+    /** Is the Transfer Relay up (so cargo and beams can go by way of it when the Sun's in the way)? */
+    fun relayOpen() = game.hasRelay(RelayJob.TRANSFER)
+
+    /**
+     * How long (in steps) a trip from [a] to [b] would be now: direct while the window's open; by way of the
+     * Transfer Relay if [viaRelay] is chosen and it's up; otherwise it can't go (null).
+     */
+    fun pathSteps(a: String, b: String, viaRelay: Boolean): Double? = when {
+        windowOpen(a, b) -> Worlds.gap(a, b).toDouble()
+        viaRelay && relayOpen() -> Worlds.viaRelaySteps(a, b)
+        else -> null
+    }
+
+    /** The steps of the trip a route's rocket is on (or would go on now). */
+    private fun tripSteps(r: Route) = if (r.relayTrip) Worlds.viaRelaySteps(r.from, r.to) else Worlds.gap(r.from, r.to).toDouble()
+
+    /** One-way flight time of the trip a route's rocket is on. */
+    fun routeTravel(r: Route) = Worlds.travelFor(tripSteps(r))
+
+    /** What a rocket would load now, and the fuel the round trip with it takes, over [steps]. */
+    private fun loadFor(r: Route, steps: Double = tripSteps(r)): Pair<Double, Double> {
         val from = game.worlds.getValue(r.from)
-        val trip = tripFuel(r.from, r.to)
+        val trip = Worlds.tripFuelFor(steps) * fuelFactor()
         var amount = min(cargoPerTrip(), from.resources.getValue(r.resource))
         if (r.resource == Res.FUEL) {
             // Shipping fuel: what's carried and what's burned come out of the same tanks.
-            val perUnit = Worlds.cargoFuel(r.from, r.to, 1.0) * fuelFactor()
+            val perUnit = Worlds.cargoFuelFor(steps, 1.0) * fuelFactor()
             amount = min(amount, ((from.resources.getValue(Res.FUEL) - trip) / (1 + perUnit)).coerceAtLeast(0.0))
         }
-        return amount to trip + Worlds.cargoFuel(r.from, r.to, amount) * fuelFactor()
+        return amount to trip + Worlds.cargoFuelFor(steps, amount) * fuelFactor()
     }
 
     /** How much of a cargo arrives: ice, water, fuel and helium-3 partly boil off on long trips. */
     fun delivered(r: Route, amount: Double) =
-        if (Worlds.boilsInTransit(r.resource)) amount * (1 - transitLoss() * Worlds.gap(r.from, r.to)).coerceAtLeast(0.3) else amount
+        if (Worlds.boilsInTransit(r.resource)) amount * (1 - transitLoss() * tripSteps(r)).coerceAtLeast(0.3) else amount
 
-    /** The share boiling off per step of distance (the Relay Network cuts it). */
-    fun transitLoss() = Worlds.TRANSIT_LOSS * (1 - projectSum { it.transitCut } - systemSum { it.transitCut }).coerceAtLeast(0.2)
+    /** The share boiling off per step of distance (network research cuts it). */
+    fun transitLoss() = Worlds.TRANSIT_LOSS * (1 - systemSum { it.transitCut }).coerceAtLeast(0.2)
 
     /** Why a route's rocket is sitting on the pad, or null if it's flying. */
     fun routeProblem(r: Route): String? {
         if (r.t > 0) return null
         val from = world(r.from)
-        val (amount, fuel) = loadFor(r)
+        val steps = pathSteps(r.from, r.to, r.viaRelay)
+            ?: return "Waiting for the transfer window: it opens in ${clockText(windowChange(r.from, r.to))}." +
+                if (relayOpen()) " Or send it by the Transfer Relay." else ""
+        val (amount, fuel) = loadFor(r, steps)
         return when {
-            !windowOpen(r.from, r.to) -> "Waiting for the transfer window: it opens in ${clockText(windowChange(r.from, r.to))}."
             from.state.resources.getValue(r.resource) < 1 -> "Nothing to send yet."
             amount < 1 || from.state.resources.getValue(Res.FUEL) < fuel -> "Waiting for ${fuel.toInt()} rocket fuel on ${from.def.name}."
             else -> null
         }
     }
 
+    /** Let a route go by way of the Transfer Relay when the Sun's in the way (or not). */
+    fun setRouteRelay(r: Route, on: Boolean) {
+        r.viaRelay = on
+    }
+
     private fun tickRoutes(dt: Double) {
         for (r in game.routes) {
             val from = game.worlds[r.from] ?: continue
             val to = game.worlds[r.to] ?: continue
-            val travel = Worlds.travelSeconds(r.from, r.to)
             if (r.t <= 0) {
-                // Launch only while the transfer window is open, with fuel for the round trip (more with a
-                // heavier load) and something to carry.
-                if (!windowOpen(r.from, r.to)) continue
-                val (amount, fuel) = loadFor(r)
+                // Launch while the transfer window is open (or by way of the Transfer Relay, if chosen), with fuel
+                // for the round trip (more with a heavier load) and something to carry.
+                val steps = pathSteps(r.from, r.to, r.viaRelay) ?: continue
+                val (amount, fuel) = loadFor(r, steps)
                 if (amount < 1 || from.resources.getValue(Res.FUEL) < fuel) continue
                 from.resources[Res.FUEL] = from.resources.getValue(Res.FUEL) - fuel
                 from.resources[r.resource] = from.resources.getValue(r.resource) - amount
                 r.carrying = amount
+                r.relayTrip = !windowOpen(r.from, r.to)
                 r.t = 1e-6
             }
+            val travel = routeTravel(r)
             val before = r.t
             r.t += dt
             if (before < travel && r.t >= travel) {
                 world(to.id).add(r.resource, delivered(r, r.carrying))
                 r.carrying = 0.0
             }
-            if (r.t >= 2 * travel) r.t = 0.0
+            if (r.t >= 2 * travel) {
+                r.t = 0.0
+                r.relayTrip = false
+            }
         }
     }
 
@@ -1041,24 +1156,32 @@ class GameEngine(val game: GameState) {
     }
 
     /**
-     * How much of a beam arrives: less the further it goes; the Helios Array cuts Mercury's losses a
-     * little, and the Relay Network everyone's (never above 90%).
+     * How much of a beam arrives over [steps] (direct, unless it's bouncing off the Transfer Relay): less the further
+     * it goes; the Helios Array cuts Mercury's losses a little, and network research everyone's (never above 90%).
      */
-    fun beamEfficiency(fromWorld: String, toWorld: String) =
+    fun beamEfficiency(fromWorld: String, toWorld: String, steps: Double = Worlds.gap(fromWorld, toWorld).toDouble()) =
         if (fromWorld == toWorld) 1.0
-        else min(0.9, Worlds.beamEfficiency(fromWorld, toWorld) + (if (fromWorld == "mercury") 0.06 * heliosStages() else 0.0) +
-            projectSum { it.beamBonus } + systemSum { it.beamBonus })
+        else min(0.9, Worlds.beamEfficiencyFor(steps) + (if (fromWorld == "mercury") 0.06 * heliosStages() else 0.0) +
+            systemSum { it.beamBonus })
+
+    /** How far a beam goes right now: direct, by way of the Transfer Relay, or nowhere (null) while the Sun's in the way. */
+    fun beamSteps(b: Beam): Double? = pathSteps(b.fromWorld, b.toWorld, b.viaRelay)
+
+    /** Let a beam bounce off the Transfer Relay when the Sun's in the way (or not). */
+    fun setBeamRelay(b: Beam, on: Boolean) {
+        b.viaRelay = on
+    }
 
     fun heliosStages(): Int = game.worlds["mercury"]?.buildings?.firstOrNull { it.type == "helios" }?.level ?: 0
 
     /** How much a transmitter sends (its demand): limited by itself and by what its receiver can catch. */
     internal fun beamLoad(world: String, tx: Placed): Double {
         val b = game.beams.firstOrNull { it.fromWorld == world && it.transmitterId == tx.id } ?: return 0.0
-        if (!windowOpen(world, b.toWorld)) return 0.0
+        val steps = beamSteps(b) ?: return 0.0
         val rx = game.worlds[b.toWorld]?.buildings?.firstOrNull { it.id == b.receiverId } ?: return 0.0
         val send = world(world).beamCapacity(tx)
         val catch = world(b.toWorld).beamCapacity(rx)
-        return min(send, catch / beamEfficiency(world, b.toWorld))
+        return min(send, catch / beamEfficiency(world, b.toWorld, steps))
     }
 
     private fun updateBeams() {
@@ -1066,8 +1189,9 @@ class GameEngine(val game: GameState) {
         for (b in game.beams) {
             val from = game.worlds[b.fromWorld] ?: continue
             val tx = from.buildings.firstOrNull { it.id == b.transmitterId } ?: continue
-            if (!world(b.fromWorld).isWorking(tx) || !windowOpen(b.fromWorld, b.toWorld)) continue
-            incoming[b.receiverId] = (incoming[b.receiverId] ?: 0.0) + beamLoad(b.fromWorld, tx) * beamEfficiency(b.fromWorld, b.toWorld)
+            val steps = beamSteps(b) ?: continue
+            if (!world(b.fromWorld).isWorking(tx)) continue
+            incoming[b.receiverId] = (incoming[b.receiverId] ?: 0.0) + beamLoad(b.fromWorld, tx) * beamEfficiency(b.fromWorld, b.toWorld, steps)
         }
         beamIn = incoming
     }
@@ -1078,25 +1202,29 @@ class GameEngine(val game: GameState) {
     fun currentProject(): SystemProject? =
         MoonData.systemProjects.firstOrNull { !it.comingSoon && game.stagesDone(it.id) < it.stages.size }
 
-    fun nextStage(): ProjectStage? = currentProject()?.let { it.stages.getOrNull(game.stagesDone(it.id)) }
+    /** The stage the Mass Driver is launching now (paid for), if any. */
+    fun activeStage(): ProjectStage? = game.activeStage?.let { id -> MoonData.systemProjects.flatMap { it.stages }.firstOrNull { it.id == id } }
+
+    /** The current project's stages still to build: start them in any order. */
+    fun stagesLeft(): List<ProjectStage> = currentProject()?.stages?.filter { it.id !in game.stagesBuilt }.orEmpty()
 
     /** A project opens once its great projects are finished; it's launched from the Moon's Mass Driver. */
     fun projectOpen(p: SystemProject? = currentProject()) =
         p != null && !p.comingSoon && p.opensAfter.all(::capstoneDone) && game.moon.capstoneDone
 
-    fun canStartStage() = projectOpen() && !game.projectActive && nextStage() != null
+    fun canStartStage(stage: ProjectStage) = projectOpen() && !game.projectActive && stage in stagesLeft()
 
-    /** Pay to start the next stage; the Moon's Mass Driver then launches its payloads one by one. */
-    fun startStage(): String? {
+    /** Pay to start [stage]; the Moon's Mass Driver then launches its payloads one by one. */
+    fun startStage(stage: ProjectStage): String? {
         val project = currentProject() ?: return "Every project in this version is finished."
-        val stage = nextStage() ?: return "${project.name} is finished."
+        if (stage !in stagesLeft()) return "${stage.name} is already up."
         if (!projectOpen(project)) return "Finish the " + project.opensAfter.joinToString(" and ") { MoonData.building(it).name } + " first."
-        if (game.projectActive) return "This stage is already under way."
+        if (game.projectActive) return "${activeStage()?.name ?: "Another one"} is being launched: one at a time."
         val moon = world("moon")
         val cost = stageCost(stage)
         if (!moon.canAfford(cost)) return "Not enough yet."
         moon.pay(cost)
-        game.projectActive = true
+        game.activeStage = stage.id
         game.projectLaunches = 0
         game.launchTimer = 0.0
         return null
@@ -1104,8 +1232,7 @@ class GameEngine(val game: GameState) {
 
     /** Why the Mass Driver isn't launching right now (null if it is, or nothing's planned). */
     fun launchProblem(): String? {
-        val stage = nextStage() ?: return null
-        if (!game.projectActive) return null
+        val stage = activeStage() ?: return null
         val moon = world("moon")
         val short = stage.payload.filter { (r, n) -> moon.state.resources.getValue(r) < n - 1e-9 }.keys
         return when {
@@ -1121,8 +1248,7 @@ class GameEngine(val game: GameState) {
     }
 
     internal fun launchFrom(moon: WorldEngine, dt: Double, flow: MutableMap<Res, Double>, realDt: Double) {
-        val project = currentProject() ?: return
-        val stage = nextStage() ?: return
+        val stage = activeStage() ?: return
         game.launchTimer = min(game.launchTimer + dt, MoonData.LAUNCH_SECONDS)
         if (game.launchTimer < MoonData.LAUNCH_SECONDS) return
         if (!stage.payload.all { (r, n) -> moon.state.resources.getValue(r) >= n - 1e-9 }) return
@@ -1134,15 +1260,113 @@ class GameEngine(val game: GameState) {
         game.projectLaunches++
         game.launchesTotal++
         if (game.projectLaunches >= stage.launches) {
-            game.projectStages[project.id] = game.stagesDone(project.id) + 1
-            game.projectActive = false
+            game.stagesBuilt += stage.id
+            game.activeStage = null
             game.projectLaunches = 0
         }
     }
 
-    /** Sum of something over every finished stage of every system project. */
-    fun projectSum(f: (ProjectStage) -> Double): Double =
-        MoonData.systemProjects.sumOf { p -> p.stages.take(game.stagesDone(p.id)).sumOf(f) }
+    // ---- the Comet Watch ----
+
+    /** Comets passing now that haven't been caught. */
+    fun cometsNow(): List<Comet> = game.comets.filter { !it.caught && game.time >= it.appears && game.time < it.leaves }
+
+    /** How far a rocket from [worldId] has to fly to reach [c]: from its orbit out (or in) to where the comet passes. */
+    fun cometSteps(c: Comet, worldId: String): Double = max(0.5, abs(Worlds.ringOf(worldId) - c.ring))
+
+    fun cometTravel(c: Comet, worldId: String) = Worlds.travelFor(cometSteps(c, worldId))
+
+    /** What a catch from [worldId] brings home: some of the ice boils off on the long way back. */
+    fun cometHaul(c: Comet, worldId: String): Map<Res, Double> {
+        val ice = c.ice * (1 - transitLoss() * cometSteps(c, worldId)).coerceAtLeast(0.3)
+        return mapOf(Res.ICE to Math.round(ice).toDouble(), Res.CARBON to c.carbon)
+    }
+
+    /** Rocket fuel to go out to [c] and push its core home. */
+    fun cometFuel(c: Comet, worldId: String): Double {
+        val steps = cometSteps(c, worldId)
+        return Math.round((Worlds.tripFuelFor(steps) + Worlds.cargoFuelFor(steps, (c.ice + c.carbon) * 0.5)) * fuelFactor()).toDouble()
+    }
+
+    /** Why a rocket from [from] can't go after [c] now, or null if it can. */
+    fun catchProblem(c: Comet, from: WorldEngine): String? {
+        val fuel = cometFuel(c, from.def.id)
+        return when {
+            c.caught -> "A rocket's already gone after it."
+            game.time >= c.leaves -> "It's gone."
+            from.shipCapacity() == 0 -> "${from.def.name} needs a Launch Pad."
+            from.freeShips() <= 0 -> "Every rocket on ${from.def.name} is busy."
+            game.time + cometTravel(c, from.def.id) > c.leaves -> "Too far: it'll be gone before a rocket from ${from.def.name} gets there."
+            from.state.resources.getValue(Res.FUEL) < fuel -> "${from.def.name} needs ${fuel.toInt()} rocket fuel."
+            else -> null
+        }
+    }
+
+    /** Send a rocket from [from] to catch [c]: it flies out, latches on, and brings the core home. */
+    fun catchComet(c: Comet, from: WorldEngine): String? {
+        catchProblem(c, from)?.let { return it }
+        val fuel = cometFuel(c, from.def.id)
+        from.state.resources[Res.FUEL] = from.state.resources.getValue(Res.FUEL) - fuel
+        c.caught = true
+        val haul = cometHaul(c, from.def.id)
+        game.cometRuns += CometRun(game.newId(), c.id, from.def.id, 2 * cometTravel(c, from.def.id) + CATCH_SECONDS,
+            ice = haul.getValue(Res.ICE), carbon = haul.getValue(Res.CARBON))
+        return null
+    }
+
+    /** A rocket on its way to (or back from) [c], if one is. */
+    fun runFor(c: Comet) = game.cometRuns.firstOrNull { it.cometId == c.id }
+
+    private fun spotComet() {
+        val n = game.cometsSpotted++
+        val rnd = java.util.Random(n * 7919L + 104_729L)
+        val size = 0.7 + 0.9 * rnd.nextDouble()
+        val appears = game.nextCometAt
+        val letters = "ABCDEFGHJKLMNOPQRSTUVWXY"
+        game.comets += Comet(
+            game.newId(), "Comet ${2041 + n / 6} ${letters[n % letters.length]}${1 + n / letters.length}",
+            appears = appears, leaves = appears + 1500 + 900 * rnd.nextDouble(),
+            ring = 0.3 + 3.2 * rnd.nextDouble(), angle = rnd.nextDouble() * 2 * PI,
+            ice = Math.round(220 * size).toDouble(), carbon = Math.round(50 * size).toDouble(),
+        )
+        game.nextCometAt = appears + 2400 + 1800 * rnd.nextDouble()
+    }
+
+    private fun tickComets(dt: Double) {
+        if (game.hasRelay(RelayJob.COMETS)) {
+            if (game.nextCometAt < 0) game.nextCometAt = game.time + FIRST_COMET_SECONDS
+            while (game.time >= game.nextCometAt) spotComet()
+        }
+        val home = ArrayList<CometRun>()
+        for (r in game.cometRuns) {
+            r.t += dt
+            if (r.t >= r.total) home += r
+        }
+        for (r in home) {
+            game.cometRuns.remove(r)
+            game.worlds[r.from]?.let {
+                world(r.from).add(Res.ICE, r.ice)
+                world(r.from).add(Res.CARBON, r.carbon)
+            }
+        }
+        game.comets.removeAll { c -> game.time > c.leaves + 60 && game.cometRuns.none { it.cometId == c.id } }
+    }
+
+    // ---- the Weather Relay ----
+
+    /** Warnings from the Weather Relay (none without it): the next dust storm (or meteor shower) on each of your worlds. */
+    fun forecasts(): List<Forecast> {
+        if (!game.hasRelay(RelayJob.WEATHER)) return emptyList()
+        val out = ArrayList<Forecast>()
+        for (w in worlds) {
+            val age = w.state.age
+            if (w.hasStorms()) out += Forecast(w.def.id, "Dust storm", w.def.nextStormIn(age),
+                if (w.def.inStorm(age)) Storms.leftIn(w.def, age) else Storms.nextLength(w.def, age))
+            w.def.impacts?.let { im -> out += Forecast(w.def.id, "Meteor shower", if (im.inShower(age)) 0.0 else im.untilShower(age),
+                if (im.inShower(age)) im.showerLeft(age) else im.showerSeconds) }
+        }
+        return out.sortedBy { it.inSeconds }
+    }
 
     // ---- the Sky Foundry (Venus) and the Olympus AI (Mars): help for the whole network ----
 
@@ -1176,14 +1400,14 @@ class GameEngine(val game: GameState) {
         })
     }
 
-    /** What a Relay Network stage costs now. */
+    /** What a system project stage costs now. */
     fun stageCost(s: ProjectStage): Cost = lighter(s.cost)
 
     /** How much the Olympus Data Core's AI helps while you're away: its finished stages, 0 to 3. */
     fun aiLevel(): Int = stagesBuilt("mars", "data_core")
 
     /** Bases run at this speed while you're away: half speed, a little more with each AI stage. */
-    fun offlineSpeed() = min(1.0, OFFLINE_SPEED + 0.1 * aiLevel() + systemSum { it.offlineBoost } + projectSum { it.offlineBoost })
+    fun offlineSpeed() = min(1.0, OFFLINE_SPEED + 0.1 * aiLevel() + systemSum { it.offlineBoost })
 
     /** The longest one catch-up runs for: two hours, three once the AI is complete. */
     fun offlineMax() = if (aiLevel() >= 3) 3 * 3600.0 else OFFLINE_MAX_SECONDS
@@ -1195,6 +1419,7 @@ class GameEngine(val game: GameState) {
         for (w in worlds) w.tick(dt, now, speed)
         updateBeams()
         tickRoutes(dt * speed)
+        tickComets(dt * speed)
         // Colony rockets land and set up their bases.
         val landed = game.flights.filter { f -> f.secondsLeft - dt * speed <= 0 }
         game.flights.forEach { it.secondsLeft -= dt * speed }
@@ -1284,6 +1509,17 @@ class GameEngine(val game: GameState) {
         /** How many level-1 buildings' upkeep the lander's spare parts cover on every world. */
         const val LANDER_COVERS = 3.0
         const val SELF_REPAIR = 0.75
+
+        /** Seconds for Solar Arrays to fold away (or open up) for a dust storm. */
+        const val FOLD_SECONDS = 45.0
+        /** Seconds of repairs a drone needs after being caught out by a storm front. */
+        const val DRONE_STORM_REPAIR = 180.0
+        /** Condition a storm front scours off an open Solar Array. */
+        const val STORM_SCOUR = 0.03
+        /** Seconds a rocket takes to latch on to a comet. */
+        const val CATCH_SECONDS = 60.0
+        /** The Comet Watch spots its first comet this soon after it's up. */
+        const val FIRST_COMET_SECONDS = 240.0
 
         fun clockText(seconds: Double): String {
             val s = seconds.coerceAtLeast(0.0).toInt()

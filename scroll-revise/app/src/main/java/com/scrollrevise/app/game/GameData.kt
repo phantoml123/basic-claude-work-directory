@@ -190,37 +190,30 @@ data class Deposit(
     val total: Double? = null,
 )
 
-/**
- * One stage of the Dyson swarm: collectors launched by the Mass Driver into orbit round the Sun.
- * Starting it costs [cost] (research); then it needs [launches] launches, each carrying [payload].
- * When it's finished, the swarm beams [power] down to the base and everything works [productionBonus] faster.
- */
+/** What a Relay Network satellite does once it's up: each of the three has its own job. */
+enum class RelayJob {
+    /** Spots comets swinging in past the Sun, for rockets from any world to catch. */
+    COMETS,
+    /** Cargo and power beams can go by way of it when the Sun's in the way (paying for the longer trip). */
+    TRANSFER,
+    /** Warns you before a dust storm (and, later, other worlds' weather) arrives. */
+    WEATHER,
+}
+
 /**
  * One stage of a system project: paid for in research, then launched as [launches] payloads from the
- * Moon's Mass Driver. Once finished it helps every world.
+ * Moon's Mass Driver. A Relay Network stage is a satellite with its own [job]; a Dyson Swarm stage
+ * (coming soon) adds [power] to what the swarm can beam to the world you aim it at.
  */
 data class ProjectStage(
+    val id: String,
     val name: String,
     val description: String,
     val cost: Cost,
     val launches: Int,
     val payload: Map<Res, Double>,
-    /** Power beamed down to the Moon. */
+    val job: RelayJob? = null,
     val power: Double = 0.0,
-    /** Every building on every world makes this much more. */
-    val productionBonus: Double = 0.0,
-    /** Power beams keep this much more of what they send (added to the share that arrives). */
-    val beamBonus: Double = 0.0,
-    /** Cargo loses this share less to boiling off on the way (0.1 = a tenth less). */
-    val transitCut: Double = 0.0,
-    /** Rockets burn this share less fuel. */
-    val fuelSaving: Double = 0.0,
-    /** Buildings everywhere wear out this share slower. */
-    val wearSaving: Double = 0.0,
-    /** Bases run this much faster while you're away (0.05 = 5 points more of full speed). */
-    val offlineBoost: Double = 0.0,
-    /** Drones everywhere carry this share more. */
-    val droneCargo: Double = 0.0,
 ) {
     val totalPayload get() = payload.mapValues { it.value * launches }
 }
@@ -630,12 +623,8 @@ object MoonData {
             14.0, 1.5, 0.15, observatory = 1),
     )
 
-    private fun stage(name: String, description: String, cost: Cost, launches: Int, payload: Map<Res, Double>,
-                      power: Double = 0.0, productionBonus: Double = 0.0,
-                      beamBonus: Double = 0.0, transitCut: Double = 0.0, fuelSaving: Double = 0.0,
-                      wearSaving: Double = 0.0, offlineBoost: Double = 0.0, droneCargo: Double = 0.0) =
-        ProjectStage(name, description, cost, launches, payload, power, productionBonus, beamBonus, transitCut,
-            fuelSaving, wearSaving, offlineBoost, droneCargo)
+    private fun stage(id: String, name: String, description: String, cost: Cost, launches: Int, payload: Map<Res, Double>,
+                      job: RelayJob? = null, power: Double = 0.0) = ProjectStage(id, name, description, cost, launches, payload, job, power)
 
     /**
      * The great projects for the whole Solar System, launched stage by stage from the Moon's Mass Driver
@@ -644,56 +633,45 @@ object MoonData {
     val systemProjects: List<SystemProject> = listOf(
         SystemProject(
             "relay", "Relay Network",
-            "Relay satellites at the Lagrange points of the inner Solar System, launched by the Moon's Mass Driver. Each " +
-                "relay does its own job for the whole network; some need materials only Venus, Mercury or Mars make, " +
-                "shipped to the Moon by cargo route.",
+            "Three relay satellites, launched one at a time from the Moon's Mass Driver, in any order you like. Each " +
+                "does its own job, and each needs something only one other world makes, shipped to the Moon by cargo route.",
             opensAfter = listOf("mass_driver", "data_core"),
             stages = listOf(
-                // Seven relays, each with its own job, a little dearer each time, the subjects taking turns. All are
-                // launched from the Moon, but four need something only another world makes, shipped to the Moon.
-                stage("Earth–Moon L1 Relay", "A steady line to mission control on Earth: every base runs 5% faster while " +
-                    "you're away.",
-                    c(Research.BITS, 700), 20, mapOf(Res.METAL to 40.0, Res.REGOLITH to 30.0), offlineBoost = 0.05),
-                stage("Venus Relay", "Sits at Venus's L1 point, on the line to the Sun, and aims every power beam: beams " +
-                    "deliver 6% more. Its big dish is carbon fibre, so it needs carbon from Venus.",
-                    c(Research.PROOFS, 760), 21, mapOf(Res.METAL to 30.0, Res.CARBON to 10.0), beamBonus = 0.06),
-                stage("Leading Trojan Relay", "Tracks every rocket from 60° ahead of the Earth (its L4 point): rockets " +
-                    "burn 8% less fuel. Water tanks shield its electronics.",
-                    c(Research.SPARKS, 800), 22, mapOf(Res.METAL to 44.0, Res.WATER to 18.0), fuelSaving = 0.08),
-                stage("Mars Relay", "At Mars's L1 point, linking the Olympus Data Core to every base: drones everywhere carry " +
-                    "10% more. Its ion thrusters run on argon from Mars.",
-                    c(Research.BITS, 820), 23, mapOf(Res.METAL to 32.0, Res.ARGON to 10.0), droneCargo = 0.1),
-                stage("Trailing Trojan Relay", "Watches the Sun from 60° behind the Earth (its L5 point), where solar storms " +
-                    "can be seen days before they arrive: buildings everywhere wear out 8% slower.",
-                    c(Research.PROOFS, 840), 24, mapOf(Res.METAL to 48.0, Res.REGOLITH to 38.0, Res.FUEL to 8.0), wearSaving = 0.08),
-                stage("Mercury Relay", "At Mercury's L2 point, guiding cargo through the inner system: cargo boils off a " +
-                    "quarter less on the way. Its huge solar wings need silicon from Mercury.",
-                    c(Research.SPARKS, 880), 24, mapOf(Res.METAL to 34.0, Res.SILICON to 10.0), transitCut = 0.25),
-                stage("Deep Space Backbone", "Big dishes linking every relay into one network: every building on every world " +
-                    "works 5% faster. Built from all three: carbon from Venus, silicon from Mercury and argon from Mars.",
-                    c(Research.BITS, 900), 25, mapOf(Res.METAL to 40.0, Res.CARBON to 4.0, Res.SILICON to 4.0, Res.ARGON to 4.0),
-                    productionBonus = 0.05, beamBonus = 0.02, transitCut = 0.1),
+                stage("comet_watch", "Comet Watch", "A telescope out on the Earth's orbit, watching the inner sky. It spots " +
+                    "comets as they swing in past the Sun, and any world with a free rocket can go and catch one for a big " +
+                    "load of ice and carbon. Its solar wings need silicon from Mercury.",
+                    c(Research.SPARKS, 1500), 36, mapOf(Res.METAL to 34.0, Res.SILICON to 10.0), job = RelayJob.COMETS),
+                stage("transfer_relay", "Transfer Relay", "Sits far above the Sun, out of the plane of the planets, where it " +
+                    "can always see every world. Cargo and power beams can go by way of it when the Sun's in the way: any " +
+                    "time, but they pay for the trip there and on (fuel, flight time, boil-off and beam losses). Its big dish " +
+                    "is carbon fibre, so it needs carbon from Venus.",
+                    c(Research.PROOFS, 1500), 36, mapOf(Res.METAL to 30.0, Res.CARBON to 10.0), job = RelayJob.TRANSFER),
+                stage("weather_relay", "Weather Relay", "Watches Mars from its L1 point and warns you before a dust storm " +
+                    "arrives, in time to fold the solar arrays and bring the drones home. (Later worlds' weather too.) Its " +
+                    "ion thrusters run on argon from Mars.",
+                    c(Research.BITS, 1500), 36, mapOf(Res.METAL to 32.0, Res.ARGON to 10.0), job = RelayJob.WEATHER),
             ),
         ),
         SystemProject(
-            "dyson", "Dyson Swarm", "A swarm of solar collectors circling the Sun: every base makes more.",
+            "dyson", "Dyson Swarm", "A swarm of solar collectors circling the Sun that beams its power to whichever world " +
+                "you aim it at. Re-aim it whenever you like; every stage makes the beam stronger.",
             opensAfter = listOf("ring_station"), comingSoon = true,
             stages = listOf(
-                stage("Pathfinder Collectors", "The first handful of mirrored collectors, to test the orbit.",
-                    c(Research.BITS, 250), 30, mapOf(Res.METAL to 120.0, Res.REGOLITH to 160.0), power = 20.0, productionBonus = 0.03),
-                stage("First Ring", "A thin ring of collectors circling the Sun.",
-                    c(Research.SPARKS, 325), 37, mapOf(Res.METAL to 140.0, Res.WATER to 40.0), power = 25.0, productionBonus = 0.03),
-                stage("Full Swarm", "Thousands of collectors in many rings: a true Dyson swarm.",
-                    c(Research.PROOFS, 850), 67, mapOf(Res.METAL to 280.0, Res.HELIUM3 to 14.0), power = 120.0, productionBonus = 0.12,
-                    ),
+                stage("dyson_1", "Pathfinder Collectors", "The first handful of mirrored collectors, to test the orbit.",
+                    c(Research.BITS, 250), 30, mapOf(Res.METAL to 120.0, Res.REGOLITH to 160.0), power = 20.0),
+                stage("dyson_2", "First Ring", "A thin ring of collectors circling the Sun.",
+                    c(Research.SPARKS, 325), 37, mapOf(Res.METAL to 140.0, Res.WATER to 40.0), power = 25.0),
+                stage("dyson_3", "Full Swarm", "Thousands of collectors in many rings: a true Dyson swarm.",
+                    c(Research.PROOFS, 850), 67, mapOf(Res.METAL to 280.0, Res.HELIUM3 to 14.0), power = 120.0),
             ),
         ),
         SystemProject("fusion_torch", "Fusion Torch Fleet",
-            "Fast fusion ships running on Europa's deuterium and Titan's methane: shorter trips and longer transfer windows.",
+            "Fast fusion ships running on Europa's deuterium and Titan's methane. Send one on an express run: it carries a " +
+                "load between any two worlds in a fraction of the time, straight across the system.",
             comingSoon = true),
         SystemProject("starship", "Interstellar Starship",
             "A ship for another star, with a part from every world: the Moon's hull, Mercury's sail lasers, Venus's carbon " +
-                "frame, the Mars AI and more.", comingSoon = true),
+                "frame, the Mars AI and more. Launching it ends the story.", comingSoon = true),
     )
 
     fun project(id: String) = systemProjects.first { it.id == id }

@@ -75,11 +75,13 @@ class GameSession(context: Context, private val graph: AppGraph) {
         val hits = game.worlds.mapValues { it.value.hits }
         val stopped = game.worlds.mapValues { it.value.stopped }
         val lost = game.worlds.mapValues { it.value.lost }
-        val stages = game.projectStages.values.sum()
+        val stages = game.stagesBuilt.toSet()
         val complete = game.systemComplete
         val capstones = game.worlds.filterValues { it.capstoneDone }.keys
-        private val doneBefore = game.projectStages.toMap()
-        fun stagesBefore(id: String) = doneBefore[id] ?: 0
+        val comets = game.comets.map { it.id }.toSet()
+        val runs = game.cometRuns.associate { it.id to it }
+        val warnings = engine.forecasts().associate { it.world + it.what to it.inSeconds }
+        val fronts = game.worlds.keys.associateWith { engine.world(it).stormNews?.n ?: 0 }
 
         fun news(): List<String> {
             val out = mutableListOf<String>()
@@ -95,10 +97,25 @@ class GameSession(context: Context, private val graph: AppGraph) {
                     " on ${Worlds.get(id).name} wore right down and collapsed."
                 if (w.capstoneDone && id !in capstones) out += "${MoonData.building(w.def.capstone).name} finished!"
             }
-            for (p in MoonData.systemProjects) {
-                val done = game.stagesDone(p.id)
-                if (done > 0 && game.projectStages.values.sum() > stages && p.stages.getOrNull(done - 1) != null &&
-                    stagesBefore(p.id) < done) out += "${p.name}: ${p.stages[done - 1].name} is finished."
+            for (p in MoonData.systemProjects) for (st in p.stages) {
+                if (st.id in game.stagesBuilt && st.id !in stages) out += "${st.name} is up and working."
+            }
+            for (c in game.comets) if (c.id !in comets) out += "Comet Watch: ${c.name} is swinging in past the Sun. Catch it from the map."
+            for ((id, r) in runs) if (game.cometRuns.none { it.id == id }) out += "Comet caught! ${fmtHaul(r.ice)} ice and " +
+                "${fmtHaul(r.carbon)} carbon landed on ${Worlds.get(r.from).name}."
+            for (f in engine.forecasts()) {
+                val was = warnings[f.world + f.what] ?: continue
+                if (was > WARN_SECONDS && f.inSeconds <= WARN_SECONDS && f.inSeconds > 0) out +=
+                    "Weather Relay: ${f.what.lowercase()} on ${Worlds.get(f.world).name} in ${GameEngine.clockText(f.inSeconds)}."
+            }
+            for (id in game.worlds.keys) {
+                val news = engine.world(id).stormNews ?: continue
+                if (news.n == (fronts[id] ?: 0)) continue
+                val hit = listOfNotNull(
+                    news.drones.takeIf { it > 0 }?.let { "$it drone${if (it > 1) "s" else ""} caught out and damaged" },
+                    news.arrays.takeIf { it > 0 }?.let { "$it solar array${if (it > 1) "s" else ""} scoured" },
+                )
+                out += "Dust storm on ${Worlds.get(id).name}!" + if (hit.isNotEmpty()) " " + hit.joinToString(", ") + "." else ""
             }
             if (game.systemComplete && !complete) out += "The Relay Network is complete: every world is linked. " +
                 "Keep building as you like; more worlds are coming soon."
@@ -110,7 +127,7 @@ class GameSession(context: Context, private val graph: AppGraph) {
         val before = Snapshot()
         engine.tick(dt, System.currentTimeMillis())
         before.news().forEach { toast(it) }
-        if (game.worlds.size != before.worlds.size || game.projectStages.values.sum() != before.stages) save()
+        if (game.worlds.size != before.worlds.size || game.stagesBuilt.size != before.stages.size || game.cometRuns.size != before.runs.size) save()
         version++
     }
 
@@ -187,5 +204,12 @@ class GameSession(context: Context, private val graph: AppGraph) {
             if (marks >= card.marks && paid < total) answeredRight()
         }
         return maxOf(total, paid)
+    }
+
+    private fun fmtHaul(n: Double) = n.roundToInt().toString()
+
+    companion object {
+        /** The Weather Relay pops up a warning this long before a storm reaches a base. */
+        const val WARN_SECONDS = 120.0
     }
 }
