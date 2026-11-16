@@ -65,7 +65,7 @@ RESULTS
 2. **Ignoring the network was the fastest way to play** (145 h against 177 h), because each world only waits on research in its own subject. A bonus for mixing subjects was tried and dropped (it punished players who only go for what the game needs). Instead a world's great project opens the next world before the world is finished, the network research is finite (6 levels a line, so a world reaches 100%), and finishing earlier worlds is what the other subjects go on. Ignoring it is now less revision in all and only a little faster.
 3. **Trade was required** (the Relay Network needed Venus carbon on the Moon). Its payloads are now things the Moon makes.
 4. **Some ways of playing never finished**: spamming cheap buildings spent every bit of regolith, so the 9 × 9 survey (300 regolith) never came; a base that never repaired fell apart. The simulated player now saves materials for its next goal (when they fit in storage), and working buildings with their upkeep paid mend most everyday wear themselves (not storms, heat, acid or meteors).
-5. **Venus took too long** next to the others; its research prices are 10% lower.
+5. **Venus took too long** next to the others; its research prices are 20% lower (it also has three more techs than at first, so the world is no smaller).
 
 ## Things to watch
 
