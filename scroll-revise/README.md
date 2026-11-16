@@ -206,9 +206,9 @@ On calculation questions, tap **Calculator**. It has the usual scientific keys: 
 
 ## The space base game
 
-Tap **Play** on the home screen. You start with one lander by Shackleton crater near the Moon's south pole and spread across the inner Solar System: the **Moon**, then **Mercury**, **Venus** and **Mars**, and finally the **Relay Network**, a chain of relay satellites linking them all. After that it's free play: keep building, finish every world and carry on revising. Later worlds (Ceres, the moons of Jupiter, Saturn and Neptune, and Pluto) and bigger system projects (a Dyson swarm, a fusion torch fleet and an interstellar starship) are shown as **Coming soon**: the whole game is planned to be long enough to see every card in all three A Levels (about 600 hours of revision), and this version is the first part of it, about 180 hours for a typical player (two 25-minute sessions a day: around seven months).
+Tap **Play** on the home screen. You start with one lander by Shackleton crater near the Moon's south pole and spread across the inner Solar System: the **Moon**, then **Mercury**, **Venus** and **Mars**, and finally the **Relay Network**, three relay satellites that each give you something new to do. After that it's free play: keep building, finish every world and carry on revising. Later worlds (Ceres, the moons of Jupiter, Saturn and Neptune, and Pluto) and bigger system projects (a Dyson swarm, a fusion torch fleet and an interstellar starship) are shown as **Coming soon** (the full plan for every one is in [docs/roadmap.md](docs/roadmap.md)): the whole game is planned to be long enough to see every card in all three A Levels (about 600 hours of revision), and this version is the first part of it, about 180 hours for a typical player (two 25-minute sessions a day: around seven months).
 
-**Revision is what builds the base.** The **Study** terminal in the game opens an endless run of cards for the subject you pick (or a mix), with the same spaced repetition, question versions, AI marking and calculator as Shorts. It's styled like the rest of the game so it doesn't feel like leaving it. Every answer earns research:
+**Revision is what builds the base.** The **Study** terminal in the game opens an endless run of cards: pick the research you want to earn (Bits, Sparks or Proofs) and you get that subject's next cards, with the same spaced repetition, question versions, AI marking and calculator as Shorts. On a one-subject world it starts on that world's own research. It's styled like the rest of the game so it doesn't feel like leaving it. Every answer earns research:
 - **Bits** (cyan data cubes) from Computer Science
 - **Sparks** (golden energy orbs) from Physics
 - **Proofs** (violet crystals) from Maths
@@ -230,8 +230,16 @@ The game doesn't choose how hard the cards are: it gives you the next card for t
   None of them touches research. The simulated player takes the power saver when power is short, the lighter one when Venus is sinking, and otherwise whichever does more.
 - **Power:** solar panels follow the Sun and stop at night; batteries, fuel cells, fission and fusion keep things going. Without enough power the lowest-priority buildings switch off until there's enough again (mark the important ones as priority).
 - **While you're away** every base keeps working at half speed, for up to 2 hours at a time (more with the Mars AI), and catch-up is shared out across the day, so opening the game many times doesn't beat coming back twice.
+- **The screen** is a mission-control console over the base (dark glass, cut corners, thin cyan lines, Chakra Petch lettering):
+  - along the top: your world (tap for the map) and your Bits, Sparks and Proofs;
+  - a status strip: power to spare, the batteries, time until dusk or dawn, and the weather on Mars;
+  - a materials bar: every material with its amount and how fast it's changing (amber when storage is full);
+  - alerts only when something needs you;
+  - along the bottom: **Study**, **Build** and **Research**.
+
+  **Build** opens a tray of every building with its picture and price: drag one up onto the base and it's built where you let go (green where it fits, red where it doesn't). **Research** is a tech tree of round nodes growing from your lander, branching up and down; tap one to see what it does and research it. Tap a reading on the HUD for a short explanation. Buildings come alive while they work: status lamps blink, pumps pump, moving parts turn, and solar panels follow the Sun.
 - **Controls:** drag with one finger to orbit round the base (side to side to turn, up and down to tilt from the horizon to nearly overhead), and pinch to zoom. Tilt down and zoom in close to see the horizon and the sky.
-- **The map:** tap the world's name at the top (**Map ▾**) for the Solar System map: every world on its orbit (the ones you've founded, with how complete they are; the next one to found; locked ones; and the ones still to come), the Relay Network's satellites lighting up as each stage goes up, the system projects still to come, power beams and rockets in flight. Each planet and moon is drawn as a globe in the game's style, turned so its sunlit side faces the Sun. Pinch and drag to look around, and tap anything for its card: **Go** to a base, launch a colony rocket, or start the next Relay stage. Its **Trade** tab has the transfer windows, cargo routes and beams.
+- **The map:** tap the world's name at the top for the Solar System map: every world on its orbit (the ones you've founded, with how complete they are; the next one to found; locked ones; and the ones still to come), the relays where they work once they're up, comets the Comet Watch has spotted, power beams and rockets in flight. Each planet and moon is drawn as a globe in the game's style, turned so its sunlit side faces the Sun. Pinch to zoom (about the middle of the screen) and drag to look around, and tap anything for its card: **Go** to a base, launch a colony rocket, start a relay, or send a rocket after a comet. Its **Trade** tab has the transfer windows, cargo routes and beams.
 - Time spent playing doesn't count as revision time. Only time on cards does.
 
 ### The worlds
@@ -241,9 +249,9 @@ Each world has its own subject, its own scenery, its own buildings and its own p
 | World | Subject | The catch | Great project, and what it gives the network |
 |---|---|---|---|
 | The Moon | all three | The lunar night. Gentle: buildings barely wear out here. | **Mass Driver**: an electromagnetic rail that will launch the Relay Network. Opens Mercury. |
-| Mercury | Physics | **Heat.** Everything the base uses turns into heat and the Sun bakes it by day. Radiator Fins and Molten Salt Stores shed and soak it up; an overheated base slows down and wears out fast. | **Helios Array**: Mercury's power beams reach further. Opens Venus. Later, its **Silicon Works** make the silicon for the Relay Network's solar wings. |
+| Mercury | Physics | **Heat.** Everything the base uses turns into heat and the Sun bakes it by day. Radiator Fins and Molten Salt Stores shed and soak it up; an overheated base slows down and wears out fast. | **Helios Array**: Mercury's power beams reach further. Opens Venus. Later, its **Silicon Works** make the silicon for the Comet Watch's solar wings. |
 | Venus | Maths | **Lift and acid.** The base is a floating city 55 km up, above the clouds. Lift Cells hold it up; if the city gets heavier than they can lift, it sinks into the heat (everything slows down and wears faster) until you add lift. The sulphuric acid clouds wear buildings out (Surface Dredges, down at 460 °C, five times as fast). | **Sky Foundry**: carbon composites, so buildings on every world need less metal. Opens Mars. |
-| Mars | Computer Science | **Power.** Weak sunlight and dust storms that black out the panels. Fuel cells, fission, efficient code, or power beamed from Mercury or Venus. | **Olympus Data Core**: an AI that looks after the whole network while you're away (bases run faster and longer while you're gone, and it sends idle drones out and makes emergency repairs). With the Mass Driver, opens the Relay Network. Its Sabatier Reactors also keep the argon from the air, for the relays' ion thrusters. |
+| Mars | Computer Science | **Power.** Weak sunlight and dust storms that black out the panels. Fuel cells, fission, efficient code, or power beamed from Mercury or Venus. The storms come at irregular times, and when one arrives it damages drones caught out flying and scours open solar arrays: fold the arrays and call the drones home in time (the controls appear on the HUD, and in the arrays' and Drone Bays' cards). | **Olympus Data Core**: an AI that looks after the whole network while you're away (bases run faster and longer while you're gone, and it sends idle drones out and makes emergency repairs; once the Weather Relay is up, it also shelters the bases from dust storms; it never does anything while you're playing). With the Mass Driver, opens the Relay Network. Its Sabatier Reactors also keep the argon from the air, for the Weather Relay's ion thrusters. |
 
 ### Finishing a world
 
@@ -260,26 +268,22 @@ While you build up a one-subject world, finishing off the earlier worlds is what
 
 ### The Relay Network
 
-Once the Mass Driver and the Olympus Data Core are both finished, the Moon's Mass Driver launches the **Relay Network**, one relay at a time. Each relay costs research, then the Mass Driver throws its payloads into orbit one by one. Every relay does its own job for the whole network, and four of them need something only another world makes, shipped to the Moon by cargo route (the stage's card says what and from where):
+Once the Mass Driver and the Olympus Data Core are both finished, the Moon's Mass Driver can launch the **Relay Network**: three relay satellites, one at a time, **in any order**. Each costs research in one subject, then the Mass Driver throws its payloads into orbit one by one. Each needs something only another world makes, shipped to the Moon by cargo route (the relay's card says what and from where), and each gives you something new to do:
 
-| Relay | What it does | Its payloads |
-|---|---|---|
-| Earth–Moon L1 | A steady line to Earth: bases run 5% faster while you're away | Metal and regolith |
-| Venus L1 | Aims every power beam: beams deliver 6% more | Metal and **carbon from Venus** |
-| Leading Trojan (L4) | Tracks every rocket: 8% less fuel | Metal and water |
-| Mars L1 | Links the Olympus Data Core to every base: drones carry 10% more | Metal and **argon from Mars** |
-| Trailing Trojan (L5) | Sees solar storms coming: buildings wear out 8% slower | Metal, regolith and fuel |
-| Mercury L2 | Guides cargo: a quarter less boils off on the way | Metal and **silicon from Mercury** |
-| Deep Space Backbone | Links every relay into one network: every building works 5% faster | Metal, and **carbon, silicon and argon** |
+| Relay | Research | Payloads | What it does |
+|---|---|---|---|
+| **Comet Watch** | Sparks | metal and **silicon from Mercury** | Spots comets as they swing in past the Sun. Each one is on the map for a while; send a rocket from **any** world with a free one to catch it, and it brings back a big load of ice and carbon. A world whose orbit is further from the comet's path has a longer, dearer trip (and too far, it'll be gone before the rocket gets there). |
+| **Transfer Relay** | Proofs | metal and **carbon from Venus** | Sits high above the Sun, where it can see every world. Switch it on for a cargo route or a power beam and, when the Sun's in the way, it goes by way of the relay instead of waiting. It pays for both legs: fuel, flight time, boil-off and beam losses. Inner worlds are nearer the relay; going by it is always at least a step longer than going direct. |
+| **Weather Relay** | Bits | metal and **argon from Mars** | Warns you before each dust storm on Mars (and, later, other worlds' weather): a countdown on the HUD, and a warning two minutes before, wherever you are, in time to fold the arrays and call the drones home. While you're away (and only then), the Mars AI acts on its warnings for you: it folds the arrays and calls the drones home before each storm, and opens up and sends them back out once it's passed. If you come back mid-storm it leaves things as they are and tells you. |
 
-When the last relay is up, this version is complete.
+When all three are up, this version is complete.
 
 ### Moving things between worlds
 
 Launch pads send rockets of supplies along routes, transmitters beam power to receivers on other worlds, and colony rockets found new bases. Each world can stand on its own, so trade is never needed to build a world, though it's often worth it. The one place it's needed is the Relay Network, whose later relays are built from carbon, silicon and argon shipped to the Moon from Venus, Mercury and Mars. Plan around:
-- **Transfer windows.** The worlds go round the Sun at different speeds, so each pair is only lined up some of the time (about 58%). Beams and rockets only work while the window is open; the map's **Trade** tab shows when each one opens and closes.
-- **Distance.** A beam loses more the further it goes: 58% of the power arrives at the next world out, down to about a third three worlds away (the Helios Array, the Relay Network and Phased Arrays improve this). Rockets burn fuel for every load, more for longer trips.
-- **Transit loss.** Ice, water, fuel and helium-3 partly boil away on the way: 10% for each step between worlds (less with the Relay Network and Composite Tanks).
+- **Transfer windows.** The worlds go round the Sun at different speeds, so each pair is only lined up some of the time (about 58%). Beams and rockets only work while the window is open (or by way of the Transfer Relay, at a price); the map's **Trade** tab shows when each one opens and closes.
+- **Distance.** A beam loses more the further it goes: 58% of the power arrives at the next world out, down to about a third three worlds away (the Helios Array and Phased Arrays improve this). Rockets burn fuel for every load, more for longer trips.
+- **Transit loss.** Ice, water, fuel and helium-3 partly boil away on the way: 10% for each step between worlds (less with Composite Tanks).
 
 ### Keeping a base running
 
@@ -293,7 +297,9 @@ Buildings slowly wear out, and on the harder worlds a base can fall apart if it'
 
 Every building and the scenery are built by Python scripts in `tools/models/`, using Blender's Python module (`bpy`). There are no hand-made model files. The style is cosy and toy-like: chunky rounded shapes, off-white hulls with accent colours, rivets, vents, ladders, hazard stripes and glowing lights. Each world's ground (craters, dunes, cliffs, salt spots, ice) and sky are generated by `scenery.py`, Venus's floating city by `venus.py`; Earth and Jupiter use NASA's real maps (public domain, see `tools/models/nasa/SOURCE.txt`). The game draws them with [Filament](https://github.com/google/filament).
 
-The Solar System map's planets and moons are made by `map_sprites.py` from real maps of each one, simplified into a few bold colours and lit in the same cartoon style (map credits in `tools/models/maps/SOURCE.txt`: Solar System Scope under CC BY 4.0, NASA, Steve Albers and Björn Jónsson), and its project icons (Relay satellite, Dyson collectors, fusion torch ship, starship) by `map_icons.py`.
+The Solar System map's planets and moons are made by `map_sprites.py` from real maps of each one, simplified into a few bold colours and lit in the same cartoon style (map credits in `tools/models/maps/SOURCE.txt`: Solar System Scope under CC BY 4.0, NASA, Steve Albers and Björn Jónsson), and its project icons (Relay satellite, Dyson collectors, fusion torch ship, starship) by `map_icons.py`. The little 3D icons on the game's screens (materials, research, power and so on) and the building pictures in the Build tray are rendered by `ui_icons.py` in the same style.
+
+The game's lettering is [Chakra Petch](https://github.com/m4rc1e/Chakra-Petch) (SIL Open Font License; the licence is in `app/src/main/assets/licenses/`).
 
 Venus's clouds aren't models: they're a real volume, drawn by a shader (`VenusClouds.kt`) that marches each pixel's view ray through a block of 3D cloud noise below the city and lights it with the Sun and the sky. The phone compiles the shader the first time you visit Venus (in the background) and keeps it. `venus_clouds.py` makes the noise and runs the same steps for the scene previews.
 
@@ -488,6 +494,7 @@ Save the reply as a `.json` file and import it. If the format is wrong, the app 
 - Turn on **Count any swipe in YouTube** (lenient mode). It counts any big up/down swipe in the YouTube app, not only ones it can confirm are Shorts. Leave it off if normal mode works, since lenient mode can also count scrolling in YouTube's home feed.
 - Scrolling comments, the description or any other pop-up panel never counts, in either mode.
 - Turn on **Pop-up when a Short is counted** to see each count happen while you scroll.
+- If the home screen says **Android stopped the Shorts counter**, Android has switched the accessibility service off (it does this after an app crash, an update, or to save battery). Tap the button to go to Accessibility settings and turn ScrollRevise off and on again. The counter runs in its own process, so a crash elsewhere in the app no longer takes it down; if the app did crash, the home screen shows what happened, with a **Copy** button.
 - Still stuck? Open **Detection log**, tap **Copy** and send it to whoever is helping you. It lists each swipe the counter saw and why it did or didn't count it. It only contains layout names and numbers, never text from YouTube.
 
 **Cards are counted but don't pop up**
@@ -514,7 +521,8 @@ ScrollRevise only listens to the YouTube app (`com.google.android.youtube`, plus
 
 - `ShortsWatcherService` is an accessibility service. When YouTube's full-screen Shorts pager scrolls, `SwipeCounter` works out whether you actually landed on a new video (using item positions, or scroll distance as a fallback). A half-swipe that snaps back doesn't count. `ShortsViewRules` decides which scrolling views are the Shorts pager and which are panels like comments.
 - After the randomised number of videos, it opens `RevisionCardActivity`. That's a black full-screen activity in its own task, which pauses YouTube. Finishing it returns you to the Short.
-- `Scheduler` picks the card. In order: a question you dodged; the fact for a question you just got wrong; the rest of a topic you've started; then due reviews mixed with the next new topic. Spacing uses Leitner boxes (`Leitner`).
+- `ShortsWatcherService` runs in its own process (`:watcher`), with its counters and status in their own files (`WatcherBridge`), so the rest of the app can crash or be closed without Android switching the service off. `App` keeps the last crash in a file for the home screen to show.
+- `Scheduler` picks the card. In order: a question or fact you left without finishing; the fact for a question you just got wrong; the rest of a topic you've started; then due reviews mixed with the next new topic. A fact only counts as seen once you've moved on from it (or had it on screen for a few seconds), so its questions never come up before it. Spacing uses Leitner boxes (`Leitner`).
 - `AnswerMarker` marks typed and written answers. `Calculator` is the calculator's expression evaluator. Packs are parsed by `PackParser`.
 - AI marking: `ModelStore` downloads the model with Android's `DownloadManager` into the app's own storage (left out of backups). The file only counts as ready once the download manager reports success and its SHA-256 matches; `ModelDownloadReceiver` runs that check as soon as the download finishes. `AiMarker` runs it with [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM), asking one yes/no question per mark scheme point you missed (`MarkingPrompt`). Thinking is on (up to about 1,000 tokens of reasoning per point) and sampling is off, so the same answer always gets the same marks.
 
@@ -534,7 +542,7 @@ app/src/main/
     ai/                              on-device AI marking: model download, prompt, LiteRT-LM engine
     game/                            the game: rules (GameEngine), worlds (Worlds), buildings and research (GameData), rewards, save
     game/render/                     the 3D view (Filament), including Venus's volumetric clouds
-    game/ui/                         the game's screens: HUD, build and research menus, Study panel
+    game/ui/                         the game's screens: HUD, build tray, tech tree, building cards, map, Study panel
     ui/                              Compose screens (cards, calculator, home) and theme
 app/src/test/                        unit tests (including checks on every built-in card)
 tools/content/                       the built-in subjects, in the easy-to-edit text format

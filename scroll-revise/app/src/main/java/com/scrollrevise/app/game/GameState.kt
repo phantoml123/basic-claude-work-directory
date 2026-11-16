@@ -111,6 +111,8 @@ class WorldState(val id: String) {
     var fold = 0.0
     /** A storm was blowing last tick (so the front's arrival can be spotted). */
     var stormBlowing = false
+    /** The Mars AI sheltered this base from a storm while you were away (and will undo it once it's passed). */
+    var aiSheltered = false
 
     val def get() = Worlds.get(id)
 
@@ -148,6 +150,7 @@ class WorldState(val id: String) {
             .put("foldArrays", foldArrays)
             .put("fold", fold)
             .put("storm", stormBlowing)
+            .put("aiShelter", aiSheltered)
     }
 
     companion object {
@@ -186,6 +189,7 @@ class WorldState(val id: String) {
             foldArrays = o.optBoolean("foldArrays", false)
             fold = o.optDouble("fold", 0.0)
             stormBlowing = o.optBoolean("storm", false)
+            aiSheltered = o.optBoolean("aiShelter", false)
             drones.removeAll { dr -> buildings.none { it.id == dr.bayId } }
         }
 

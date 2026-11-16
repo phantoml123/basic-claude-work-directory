@@ -164,7 +164,7 @@ world's subject:
 |---|---|---|---|
 | **Comet Watch** | Physics | silicon (Mercury) | Comets pass through for a while. Any world with a free rocket can catch one for a big haul of ice and carbon. Worlds further from the comet's path have a longer, dearer trip. |
 | **Transfer Relay** | Maths | carbon (Venus) | Sits high above the Sun, where it can see every world. A route or beam can go by way of it when the Sun is in the way. It pays for both legs: fuel, flight time, boil-off and beam losses. Each world's distance to it depends on its orbit, and going by the relay is always at least a step longer than going direct. |
-| **Weather Relay** | Computer Science | argon (Mars) | Warns before each Mars dust storm, which now comes at irregular times, and later worlds' events too. A storm front damages drones caught out and scours open Solar Arrays, so fold the arrays and call the drones home in time. |
+| **Weather Relay** | Computer Science | argon (Mars) | Warns before each Mars dust storm, which now comes at irregular times, and later worlds' events too. A storm front damages drones caught out and scours open Solar Arrays, so fold the arrays and call the drones home in time. While you're away (only then, and only with this relay), the Mars AI does it for you and undoes it after. Later worlds' events should get the same treatment: the AI carries out the countermeasure while you're away. |
 
 ### Dyson Swarm (planned, after Callisto)
 

@@ -698,6 +698,76 @@ class GameEngineTest {
         assertTrue(mars.state.buildings.filter { it.type == "solar" }.all { it.condition < 1 - GameEngine.STORM_SCOUR * 0.9 })
     }
 
+    /** Mars with a finished Data Core (so its AI is running), two Solar Arrays and two drones out working. */
+    private fun marsWithAi(g: GameEngine): WorldEngine {
+        val mars = g.settle("mars")
+        allTechs(mars)
+        assertNull(mars.build("data_core", 2, 2))
+        val core = mars.first("data_core")
+        core.level = 3
+        mars.state.projectCompute = 1e9
+        mars.state.capstoneDone = true
+        assertEquals(3, g.aiLevel())
+        assertNull(mars.build("solar", 1, 1))
+        assertNull(mars.build("solar", -1, 1))
+        assertNull(mars.build("drone_bay", 1, -1))
+        val bay = mars.first("drone_bay")
+        while (mars.state.drones.size < 2) assertNull(mars.buyDrone(bay))
+        for (d in mars.state.drones) mars.setTarget(d, Worlds.MARS.deposits.first().id)
+        return mars
+    }
+
+    @Test fun whileYouAreAwayTheMarsAiSheltersFromStormsTheWeatherRelaySees() {
+        val g = rich()
+        val mars = marsWithAi(g)
+        g.game.stagesBuilt += relay(RelayJob.WEATHER).id
+        mars.state.age = firstStorm() - 300
+        g.game.savedAt = 0
+        val before = g.aiShelters
+        // Away through the storm and out the other side.
+        g.catchUp(400.0 / GameEngine.OFFLINE_SPEED, now)
+        assertTrue(g.aiShelters > before)
+        assertEquals(0, mars.stormNews!!.drones) // nothing caught out
+        assertEquals(0, mars.stormNews!!.arrays)
+        // Then it opened up again and sent the drones back.
+        mars.state.age = firstStorm() - 300
+        val m2 = g.world("mars")
+        assertTrue(m2.state.drones.all { it.hurt == 0.0 })
+    }
+
+    @Test fun theMarsAiOnlyActsWhileYouAreAwayAndOnlyWithTheWeatherRelay() {
+        // No Weather Relay: it can't see storms coming, so the front catches the drones.
+        val g = rich()
+        val mars = marsWithAi(g)
+        mars.state.age = firstStorm() - 300
+        g.catchUp(400.0 / GameEngine.OFFLINE_SPEED, now)
+        assertEquals(0, g.aiShelters)
+        assertTrue(mars.stormNews!!.drones > 0)
+
+        // With it, but while you're playing: it does nothing.
+        val h = rich()
+        val m = marsWithAi(h)
+        h.game.stagesBuilt += relay(RelayJob.WEATHER).id
+        m.state.age = firstStorm() - 300
+        repeat(400) { h.tick(1.0, now) }
+        assertEquals(0, h.aiShelters)
+        assertFalse(m.state.foldArrays)
+        assertTrue(m.stormNews!!.drones > 0)
+    }
+
+    @Test fun theAiUndoesItsShelterOnceTheStormHasPassed() {
+        val g = rich()
+        val mars = marsWithAi(g)
+        g.game.stagesBuilt += relay(RelayJob.WEATHER).id
+        val start = firstStorm()
+        mars.state.age = start - 200
+        // Away long enough to see the storm through.
+        g.catchUp(2 * (200 + Storms.leftIn(Worlds.MARS, start + 1) + 120) / GameEngine.OFFLINE_SPEED, now)
+        assertFalse(mars.state.aiSheltered)
+        assertFalse(mars.state.foldArrays)
+        assertEquals(2, mars.dronesOut())
+    }
+
     @Test fun marsDustStormsCutSolar() {
         val g = rich()
         val mars = g.settle("mars")

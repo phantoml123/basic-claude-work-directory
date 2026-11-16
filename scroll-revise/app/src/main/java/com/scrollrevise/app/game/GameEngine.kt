@@ -1460,15 +1460,39 @@ class GameEngine(val game: GameState) {
         }.filterValues { it.isNotEmpty() }
     }
 
+    /** Storms the Mars AI has sheltered a base from while you were away (the welcome-back message counts them). */
+    var aiShelters = 0
+        private set
+
     /**
-     * The Olympus AI's help while you're away (it never researches, builds or upgrades): from stage 1 it
+     * The Olympus AI's help while you're away, and only then (it's run during the catch-up, never while you're playing;
+     * it never researches, builds or upgrades): from stage 1 it
      * sends idle drones to whatever's scarcest; from stage 2 it repairs, for metal, any building about to collapse.
+     * With the Weather Relay up, it also acts on its warnings: before a dust storm it folds the arrays and calls the
+     * drones home, and once the storm has passed it opens the arrays and sends the drones back out. Without the
+     * Weather Relay it can't see storms coming, so it does nothing about them.
      */
     private fun aiChores() {
         val level = aiLevel()
         if (level <= 0) return
+        val forecasts = game.hasRelay(RelayJob.WEATHER)
         for (w in worlds) {
-            for (d in w.state.drones.filter { it.target == null }) {
+            if (forecasts && w.hasStorms()) {
+                val st = w.state
+                val coming = w.def.inStorm(st.age) || w.def.nextStormIn(st.age) <= FOLD_SECONDS + AI_LEAD_SECONDS
+                if (coming && !st.aiSheltered && (!st.foldArrays || w.dronesOut() > 0)) {
+                    w.setFolded(true)
+                    w.recallDrones()
+                    st.aiSheltered = true
+                    aiShelters++
+                } else if (!coming && st.aiSheltered) {
+                    w.setFolded(false)
+                    w.sendDronesOut()
+                    st.aiSheltered = false
+                }
+            }
+            // Idle drones go to work (not ones you, or the AI, called home to shelter).
+            for (d in w.state.drones.filter { it.target == null && it.home == null }) {
                 w.visibleDeposits().filter { !w.exhausted(it) }.minByOrNull { w.state.resources.getValue(it.resource) }
                     ?.let { d.target = it.id }
             }
@@ -1518,6 +1542,8 @@ class GameEngine(val game: GameState) {
         const val STORM_SCOUR = 0.03
         /** Seconds a rocket takes to latch on to a comet. */
         const val CATCH_SECONDS = 60.0
+        /** The Mars AI starts sheltering a base this long (on top of the time the arrays take to fold) before a storm. */
+        const val AI_LEAD_SECONDS = 20.0
         /** The Comet Watch spots its first comet this soon after it's up. */
         const val FIRST_COMET_SECONDS = 240.0
 

@@ -227,6 +227,13 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
                 t.beam > 0 && !t.receiver -> TransmitterSection(session, p)
                 t.receiver -> ReceiverSection(session, p)
                 t.isProject -> ProjectSection(session, p, onWorlds)
+                p.type == "solar" && w.hasStorms() -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    GameText(
+                        if (w.state.fold > 0.999) "Folded away from the dust (no power)" else if (w.state.foldArrays) "Folding…"
+                        else "Fold every array away before a dust storm", Modifier.weight(1f), size = 14.sp,
+                    )
+                    TechToggle(w.state.foldArrays) { w.setFolded(it); session.changed() }
+                }
             }
             val cost = w.upgradeCost(p)
             if (cost != null && !t.isProject && Specs.choices(p.type, p.level + 1).isEmpty()) Changes(w, p, p.upgraded())
@@ -338,8 +345,11 @@ private fun DroneSection(session: GameSession, bay: Placed) {
         GameCard(Modifier.fillMaxWidth().clickable { picking = d }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon3D(buildingThumb("drone_bay") ?: R.drawable.icon_build, 30.dp)
-                if (site == null) {
-                    GameText("Parked: tap to send it out", Modifier.weight(1f), size = 14.sp, color = Ui.Warn)
+                if (d.hurt > 0) {
+                    GameText("Storm damage: repaired in ${clock(d.hurt)}", Modifier.weight(1f), size = 14.sp, color = Ui.Bad)
+                } else if (site == null) {
+                    GameText(if (d.home != null) "Sheltering: send it back out after the storm" else "Parked: tap to send it out",
+                        Modifier.weight(1f), size = 14.sp, color = Ui.Warn)
                 } else {
                     Icon3D(resIcon(site.resource), 26.dp)
                     val trip = w.trip(d)?.second ?: 1.0
@@ -347,6 +357,16 @@ private fun DroneSection(session: GameSession, bay: Placed) {
                 }
                 GameText("Change", size = 13.sp, color = Ui.Good, weight = FontWeight.SemiBold)
             }
+        }
+    }
+    if (w.hasStorms() && drones.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val out = w.dronesOut()
+        val parked = w.dronesParked()
+        if (out > 0) TechButton("Call drones home", Modifier.weight(1f), colour = Ui.Line, height = 40.dp, textSize = 13.sp) {
+            w.recallDrones(); session.changed()
+        }
+        if (parked > 0) TechButton("Send them back out", Modifier.weight(1f), colour = Ui.Good, height = 40.dp, textSize = 13.sp) {
+            w.sendDronesOut(); session.changed()
         }
     }
     if (drones.size < w.droneSlots(bay)) {
@@ -380,7 +400,7 @@ private fun DroneSection(session: GameSession, bay: Placed) {
                     }
                 }
                 if (w.def.deposits.any { it.observatory > w.observatoryLevel() }) {
-                    GameText("An Observatory would find more sites.", size = 12.sp, color = Ui.Blue.lighten(0.3f))
+                    GameText("An Observatory would find more sites.", size = 12.sp, color = Ui.Line)
                 }
             }
             Spacer(Modifier.height(10.dp))

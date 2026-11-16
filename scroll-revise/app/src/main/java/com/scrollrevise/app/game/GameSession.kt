@@ -44,8 +44,12 @@ class GameSession(context: Context, private val graph: AppGraph) {
         val now = System.currentTimeMillis()
         val away = if (game.savedAt > 0) (now - game.savedAt) / 1000.0 else 0.0
         val before = Snapshot()
+        val sheltered = engine.aiShelters
         val gained = if (away > 30) engine.catchUp(away, now) else emptyMap()
         val lines = mutableListOf<String>()
+        val storms = engine.aiShelters - sheltered
+        if (storms > 0) lines += "The Weather Relay saw ${if (storms > 1) "$storms dust storms" else "a dust storm"} coming, and the Mars AI " +
+            "folded the arrays and brought the drones home in time."
         if (gained.isNotEmpty()) {
             val capped = away > GameEngine.OFFLINE_MAX_SECONDS
             lines += "While you were away, your bases kept working at half speed" + (if (capped) " (for up to 2 hours)" else "") + "."
@@ -54,6 +58,9 @@ class GameSession(context: Context, private val graph: AppGraph) {
             }
         }
         lines += before.news()
+        // The AI only looks after things while you're away: anything it's still sheltering is yours to undo now.
+        for (w in engine.worlds) if (w.state.aiSheltered) lines += "${w.def.name} is still sheltered from a dust storm: open the " +
+            "arrays and send the drones back out once it's passed (or leave it to the Mars AI next time you're away)."
         if (lines.isNotEmpty()) welcome = lines.joinToString("\n\n")
         engine.tick(0.01, now)
         game.savedAt = now
