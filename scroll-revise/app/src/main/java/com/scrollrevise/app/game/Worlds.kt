@@ -165,7 +165,7 @@ data class WorldDef(
     }
 
     /** Storms run on the world's own clock ([age], seconds it has been running), not the time of day. */
-    fun inStorm(age: Double): Boolean = Storms.at(this, age) != null
+    fun inStorm(age: Double): Boolean = Storms.blowing(this, age)
 
     /** Seconds until the next dust storm reaches the base (0 while one's blowing; infinite on a world without them). */
     fun nextStormIn(age: Double): Double = Storms.nextIn(this, age)
@@ -180,7 +180,9 @@ data class WorldDef(
  * the storm's number), so you can't set your watch by them: the Weather Relay can warn you.
  */
 object Storms {
-    private val cache = HashMap<String, ArrayList<DoubleArray>>()
+    /** Every world's storms so far worked out: their starts and ends (world age), in order. Read without locking. */
+    private class Table(val starts: DoubleArray, val ends: DoubleArray)
+    private val tables = java.util.concurrent.ConcurrentHashMap<String, Table>()
 
     /** Storm [n] on [def]: when it starts and ends (world age). */
     private fun storm(def: WorldDef, prevEnd: Double, n: Int): DoubleArray {
@@ -190,40 +192,74 @@ object Storms {
         return doubleArrayOf(start, start + def.stormLength * (0.75 + 0.5 * r.nextDouble()))
     }
 
-    /** The storms on [def] up to a little after [age]. */
+    /** The storms on [def] up to well past [age] (worked out once, in a big batch, then only read). */
+    private fun table(def: WorldDef, age: Double): Table {
+        tables[def.id]?.let { if (it.starts.last() > age) return it }
+        return grow(def, age)
+    }
+
     @Synchronized
-    private fun upTo(def: WorldDef, age: Double): List<DoubleArray> {
-        val list = cache.getOrPut(def.id) { ArrayList() }
-        while (list.isEmpty() || list.last()[0] <= age) list += storm(def, list.lastOrNull()?.get(1) ?: 0.0, list.size)
-        return list
+    private fun grow(def: WorldDef, age: Double): Table {
+        tables[def.id]?.let { if (it.starts.last() > age) return it }
+        val starts = ArrayList<Double>()
+        val ends = ArrayList<Double>()
+        tables[def.id]?.let { t -> starts += t.starts.toList(); ends += t.ends.toList() }
+        val until = age + 500 * def.stormEvery
+        while (starts.isEmpty() || starts.last() <= until) {
+            val s = storm(def, ends.lastOrNull() ?: 0.0, starts.size)
+            starts += s[0]
+            ends += s[1]
+        }
+        return Table(starts.toDoubleArray(), ends.toDoubleArray()).also { tables[def.id] = it }
+    }
+
+    /** The index of the last storm to start at or before [age] (-1 if none has yet). */
+    private fun last(t: Table, age: Double): Int {
+        var lo = 0
+        var hi = t.starts.size - 1
+        if (t.starts[0] > age) return -1
+        while (lo < hi) {
+            val mid = (lo + hi + 1) / 2
+            if (t.starts[mid] <= age) lo = mid else hi = mid - 1
+        }
+        return lo
     }
 
     /** The storm blowing at [age] (start, end), or null. */
     fun at(def: WorldDef, age: Double): DoubleArray? {
         if (def.stormEvery <= 0) return null
-        val list = upTo(def, age)
-        var lo = 0
-        var hi = list.size - 1
-        while (lo < hi) {
-            val mid = (lo + hi + 1) / 2
-            if (list[mid][0] <= age) lo = mid else hi = mid - 1
-        }
-        return list[lo].takeIf { age >= it[0] && age < it[1] }
+        val t = table(def, age)
+        val i = last(t, age)
+        return if (i >= 0 && age < t.ends[i]) doubleArrayOf(t.starts[i], t.ends[i]) else null
+    }
+
+    /** Is a storm blowing at [age]? */
+    fun blowing(def: WorldDef, age: Double): Boolean {
+        if (def.stormEvery <= 0) return false
+        val t = table(def, age)
+        val i = last(t, age)
+        return i >= 0 && age < t.ends[i]
     }
 
     /** Seconds until the next storm starts (0 while one is blowing). */
     fun nextIn(def: WorldDef, age: Double): Double {
         if (def.stormEvery <= 0) return Double.POSITIVE_INFINITY
-        if (at(def, age) != null) return 0.0
-        return upTo(def, age).first { it[0] > age }[0] - age
+        val t = table(def, age)
+        val i = last(t, age)
+        if (i >= 0 && age < t.ends[i]) return 0.0
+        return t.starts[i + 1] - age
     }
 
     /** How long the storm blowing at [age] has left (0 if none). */
     fun leftIn(def: WorldDef, age: Double): Double = at(def, age)?.let { it[1] - age } ?: 0.0
 
     /** How long the next storm after [age] will last. */
-    fun nextLength(def: WorldDef, age: Double): Double =
-        if (def.stormEvery <= 0) 0.0 else upTo(def, age).first { it[0] > age }.let { it[1] - it[0] }
+    fun nextLength(def: WorldDef, age: Double): Double {
+        if (def.stormEvery <= 0) return 0.0
+        val t = table(def, age)
+        val i = last(t, age) + 1
+        return t.ends[i] - t.starts[i]
+    }
 }
 
 object Worlds {
@@ -615,7 +651,8 @@ object Worlds {
     )
 
     val all = listOf(MOON, MERCURY, VENUS, MARS, CERES, JUPITER)
-    fun get(id: String) = all.first { it.id == id }
+    private val byId by lazy { all.associateBy { it.id } }
+    fun get(id: String) = byId[id] ?: throw NoSuchElementException("No world $id")
 
     /** The worlds you can found in this version, in the order they open. */
     val playable get() = all.filter { !it.comingSoon }

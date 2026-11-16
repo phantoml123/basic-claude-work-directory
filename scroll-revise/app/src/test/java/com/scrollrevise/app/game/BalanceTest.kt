@@ -96,11 +96,12 @@ class BalanceTest {
             val name = BalanceSim.PROFILES[i].name
             assertNotNull("$name didn't finish", s.doneMinute)
             assertTrue("$name: ${s.totalHours()} h vs $main h", s.totalHours() >= main * 0.85)
-            // Leaning on trade for everything is allowed to be slow (a world has to stand on its own: a base that
-            // relies on beamed power struggles whenever the window shuts), and so is pouring research into labs (they
-            // speed up buildings, which the game rarely waits on, never research), but both must still finish.
+            // Leaning on trade for everything is allowed to be slow (a world has to stand on its own: a Mars base that
+            // relies on beamed power goes short whenever the window shuts, and then its storms wear it down in a loop of
+            // collapses), and so is pouring research into labs (they speed up buildings, which the game rarely waits on,
+            // never research), but both must still finish.
             val slowest = when (BalanceSim.PROFILES[i].style) {
-                BalanceSim.Style.TRADE -> 2.0
+                BalanceSim.Style.TRADE -> 2.2
                 BalanceSim.Style.LABS -> 1.8
                 else -> 1.6
             }

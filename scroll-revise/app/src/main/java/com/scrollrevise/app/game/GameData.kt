@@ -298,7 +298,8 @@ data class SystemUpgrade(
                 world = "mars", offlineBoost = 0.03),
         )
 
-        fun get(id: String) = all.first { it.id == id }
+        private val byId by lazy { all.associateBy { it.id } }
+        fun get(id: String) = byId[id] ?: throw NoSuchElementException("No upgrade $id")
     }
 }
 
@@ -681,8 +682,11 @@ object MoonData {
     /** Power the Mass Driver needs while launching (instead of its idle 2). */
     const val LAUNCH_POWER = 12.0
 
-    fun building(id: String) = buildings.first { it.id == id }
-    fun tech(id: String) = techs.first { it.id == id }
+    // Looked up by id many times a tick: indexed, not searched.
+    private val buildingsById by lazy { buildings.associateBy { it.id } }
+    private val techsById by lazy { techs.associateBy { it.id } }
+    fun building(id: String) = buildingsById[id] ?: throw NoSuchElementException("No building $id")
+    fun tech(id: String) = techsById[id] ?: throw NoSuchElementException("No tech $id")
     fun deposit(id: String) = deposits.first { it.id == id }
 
     /** Base storage for each resource before depots and lander upgrades. */

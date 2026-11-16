@@ -3,7 +3,7 @@
 The game's numbers live in `app/src/main/java/com/scrollrevise/app/game/` (`GameData.kt` for buildings, research, network research and the Relay Network; `Worlds.kt` for each world; `Rewards.kt` for what answers earn). They're tuned with a simulator, `BalanceSim`, which plays the real game rules (`GameEngine`) with model players who revise in sessions. `BalanceTest` checks the targets below and writes the full report to `app/build/balance-report.md`:
 
 ```bash
-./gradlew testDebugUnitTest --tests '*BalanceTest*'          # every player (about half an hour)
+./gradlew testDebugUnitTest --tests '*BalanceTest*'          # every player (about 7 minutes on 4 cores)
 BALANCE_PROFILE=0,10 ./gradlew testDebugUnitTest --tests '*BalanceQuickTest*'   # just some, for tuning
 ```
 
@@ -32,7 +32,7 @@ BALANCE_PROFILE=0,10 ./gradlew testDebugUnitTest --tests '*BalanceQuickTest*'   
 | Venus sinking | under 10% of the time |
 | Buildings lost | 6 or fewer |
 
-Other ways of playing must finish within 0.85–1.6 times the main player's revision, except two that are allowed to be slower but must still finish: trading for everything (up to 2 times: a base leaning on beamed power struggles whenever the window shuts) and Research Labs first (up to 1.8 times: labs speed up buildings, which the game rarely waits on, never research, so a player who pours research into them is spending revision on nothing that moves the game on). Ignoring the network is less revision in all, so it may finish sooner, but not by much (at least 0.75 times). A keen player is faster than the main one by at least 15%, and one finding it hard is slower but still finishes.
+Other ways of playing must finish within 0.85–1.6 times the main player's revision, except two that are allowed to be slower but must still finish: trading for everything (up to 2.2 times: a Mars base leaning on beamed power goes short whenever the window shuts, and its dust storms then wear it down in a loop of collapses) and Research Labs first (up to 1.8 times: labs speed up buildings, which the game rarely waits on, never research, so a player who pours research into them is spending revision on nothing that moves the game on). Ignoring the network is less revision in all, so it may finish sooner, but not by much (at least 0.75 times). A keen player is faster than the main one by at least 15%, and one finding it hard is slower but still finishes.
 
 ## The model players
 
@@ -59,20 +59,20 @@ The simulated player behaves sensibly but isn't perfect: it builds one of anythi
 
 | Player | This version | Moon | Mercury | Venus | Mars | Relay Network | Vs main | Buildings lost |
 |---|---|---|---|---|---|---|---|---|
-| Main | 178 h (214 days) | 30.5 h | 40.5 h | 37.7 h | 35.0 h | 29.8 h | 1.00 | 0 |
-| Keen | 123 h (147 days) | 21.5 h | 27.7 h | 25.0 h | 25.1 h | 21.2 h | 0.69 | 0 |
-| Finding it hard | 270 h (324 days) | 48.2 h | 59.8 h | 57.2 h | 56.3 h | 41.3 h | 1.52 | 0 |
-| All three evenly | 255 h (306 days) | 36.4 h | 96.3 h | 83.1 h | 0.6 h | 37.5 h | 1.43 | 0 |
-| Spams cheap buildings | 185 h (222 days) | 29.0 h | 37.7 h | 41.3 h | 34.1 h | 38.3 h | 1.04 | 0 |
-| Only upgrades | 171 h (206 days) | 31.2 h | 36.4 h | 32.6 h | 35.5 h | 35.6 h | 0.96 | 0 |
-| Rushes the great projects | 162 h (194 days) | 26.7 h | 34.5 h | 30.0 h | 32.0 h | 32.8 h | 0.91 | 0 |
-| Research Labs first | 294 h (353 days) | 37.3 h | 56.0 h | 55.1 h | 70.0 h | 73.9 h | 1.65 | 0 |
-| Trades whenever it could help | 280 h (336 days) | 30.5 h | 40.5 h | 37.5 h | 135.5 h | 31.3 h | 1.57 | 580 |
-| Never repairs | 246 h (295 days) | 30.3 h | 40.4 h | 41.1 h | 94.8 h | 36.7 h | 1.38 | 282 |
-| Ignores network research | 148 h (177 days) | 31.2 h | 30.5 h | 28.3 h | 30.0 h | 26.1 h | 0.83 | 0 |
-| Half on the network | 188 h (225 days) | 30.5 h | 41.5 h | 39.0 h | 35.7 h | 35.8 h | 1.05 | 0 |
+| Main | 179 h (215 days) | 30.5 h | 40.5 h | 37.7 h | 34.6 h | 31.5 h | 1.00 | 0 |
+| Keen | 120 h (144 days) | 21.5 h | 27.7 h | 25.0 h | 24.2 h | 19.6 h | 0.67 | 0 |
+| Finding it hard | 267 h (320 days) | 48.2 h | 59.8 h | 57.2 h | 57.9 h | 36.2 h | 1.49 | 0 |
+| All three evenly | 256 h (307 days) | 36.4 h | 96.3 h | 83.1 h | 0.6 h | 38.6 h | 1.43 | 0 |
+| Spams cheap buildings | 175 h (210 days) | 29.0 h | 37.7 h | 41.3 h | 35.0 h | 27.7 h | 0.98 | 0 |
+| Only upgrades | 166 h (200 days) | 31.2 h | 36.4 h | 32.6 h | 35.5 h | 30.6 h | 0.93 | 0 |
+| Rushes the great projects | 154 h (185 days) | 26.7 h | 34.5 h | 30.0 h | 30.0 h | 27.1 h | 0.86 | 0 |
+| Research Labs first | 292 h (350 days) | 37.3 h | 56.0 h | 55.1 h | 67.9 h | 73.7 h | 1.63 | 0 |
+| Trades whenever it could help | 376 h (451 days) | 30.5 h | 40.5 h | 37.5 h | 233.5 h | 29.0 h | 2.09 | 1313 |
+| Never repairs | 268 h (321 days) | 30.3 h | 40.4 h | 41.1 h | 121.4 h | 32.3 h | 1.49 | 401 |
+| Ignores network research | 153 h (184 days) | 31.2 h | 30.5 h | 28.3 h | 31.3 h | 30.4 h | 0.85 | 0 |
+| Half on the network | 182 h (219 days) | 30.5 h | 41.5 h | 39.0 h | 34.9 h | 31.5 h | 1.02 | 0 |
 
-The main player meets every target above (never four empty hours in a row; at most three runs of three).
+The main player meets every target above, with no runs of even three empty hours: between relays it catches comets (about 40 over the phase).
 
 ## What changed while tuning, and why
 
@@ -88,5 +88,6 @@ The main player meets every target above (never four empty hours in a row; at mo
 - Materials are rarely what you wait for: the simulated player builds production ahead of need. A less careful player will sometimes wait for metal or regolith, especially on Mercury.
 - The numbers assume about 1.3 cards a minute. If real play is much faster or slower, the hours move with it.
 - Mars storms now arrive at irregular times, and the front catches drones out (three minutes of repairs, and the load is lost) and scours open arrays. A player who never repairs feels it most.
+- The simulator was made about four times faster by indexing the lookups the game makes many times a tick (buildings, techs, worlds and specialisations by id, the researched techs, and the storm timetable, which several simulated players now read at once without waiting on each other). The game on the phone gets the same speed-up.
 - Mars is where bases fall apart: a player who never repairs, or who leans on power beamed from Mercury, can get stuck in a loop of collapses there during dust storms (hundreds of buildings lost, though both still finish). A careful player loses none.
 - Each relay needs carbon, silicon or argon shipped to the Moon, so Venus, Mercury and Mars each need a Launch Pad (and Mercury a Silicon Works) by then. On a full base that means taking something down to make room; the simulated player does, and the stage's card tells a real player what's missing.

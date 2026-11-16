@@ -800,9 +800,17 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
      * The relay being launched, or the one to start next: they can go in any order, so the one whose research
      * is nearest to affordable.
      */
-    private fun relayNext(): ProjectStage? = engine.activeStage() ?: engine.stagesLeft().minByOrNull { st ->
-        engine.stageCost(st).amount - game.research.getValue(st.cost.research!!)
+    private fun relayNext(): ProjectStage? {
+        engine.activeStage()?.let { return it }
+        val left = engine.stagesLeft()
+        // Once it's picked one, it saves for that one (not whichever is nearest that minute).
+        left.firstOrNull { it.id == relayTarget }?.let { return it }
+        return left.minByOrNull { st -> engine.stageCost(st).amount - game.research.getValue(st.cost.research!!) }
+            ?.also { relayTarget = it.id }
     }
+
+    /** The relay the player is saving up for. */
+    private var relayTarget: String? = null
 
     /**
      * Once the Comet Watch is up, send a rocket after any comet passing, from whichever world can reach it most cheaply
@@ -822,7 +830,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         if (game.projectActive || !engine.projectOpen()) return false
         val stage = relayNext() ?: return false
         if (!m.canAfford(engine.stageCost(stage))) return false
-        return act("relay network stages") { engine.startStage(stage) }
+        return act("relay network stages") { engine.startStage(stage) }.also { if (it) relayTarget = null }
     }
 
     /** Network research on the finished worlds, cheapest first, from what isn't being saved for the newest world. */
@@ -905,6 +913,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         appendLine("- Network research: " + SystemUpgrade.all.joinToString { "${it.name} ${engine.upgradeLevel(it)}" })
         appendLine("- Worlds complete at the end: $completion")
         game.worlds["venus"]?.let { appendLine("- Venus: sinking ${"%.0f".format(100 * sinkShare())}% of the time") }
+        appendLine("- Relays started at: " + events.filter { it.what == "relay network stages" }.joinToString { "%.1f h".format(it.studyMinutes / 60) } +
+            "; comets spotted ${game.cometsSpotted}, caught ${events.count { it.what == "catch comets" }}")
         appendLine("- Buildings lost (worn down and collapsed): " + game.worlds.entries.joinToString { "${Worlds.get(it.key).name} ${it.value.lost}" } +
             "; hand repairs: $repairs")
         for (w in engine.worlds) {

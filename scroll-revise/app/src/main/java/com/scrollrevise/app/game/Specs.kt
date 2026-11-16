@@ -236,7 +236,8 @@ object Specs {
     /** The next level that comes with a choice, after [level] (null if none is left). */
     fun nextChoiceLevel(type: String, level: Int): Int? = LEVELS.firstOrNull { it > level && choices(type, it).isNotEmpty() }
 
-    fun get(type: String, id: String): Spec? = table[type]?.flatten()?.firstOrNull { it.id == id }
+    private val byId by lazy { table.mapValues { (_, levels) -> levels.flatten().associateBy { it.id } } }
+    fun get(type: String, id: String): Spec? = byId[type]?.get(id)
 
     /** Every kind of building with choices (for the tests). */
     val types get() = table.keys

@@ -239,7 +239,16 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     // ---- drones ----
 
-    internal fun techs() = def.techs.filter { it.id in state.techs }
+    /** The techs researched here (kept until another is researched: asked for many times a tick). */
+    internal fun techs(): List<Tech> {
+        if (techsSeen != state.techs.size) {
+            techsCache = def.techs.filter { it.id in state.techs }
+            techsSeen = state.techs.size
+        }
+        return techsCache
+    }
+    private var techsCache: List<Tech> = emptyList()
+    private var techsSeen = -1
 
     /**
      * How much of this world is done (0 to 1): its techs and its network research. The great project
