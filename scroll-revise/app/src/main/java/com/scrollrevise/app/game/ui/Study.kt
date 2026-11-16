@@ -68,6 +68,7 @@ import kotlin.math.roundToInt
  */
 @Composable
 internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Unit) {
+    session.watch()
     @Suppress("UNUSED_VARIABLE") val version = session.version
     val context = LocalContext.current
     val subjects = remember { graph.activePacks().map { it.subject }.distinct() }
@@ -234,6 +235,7 @@ private fun ResearchCounter(r: Research, value: Double) {
 /** What right answers are doing for your bases: the overclock, and the next supply crate. */
 @Composable
 private fun BoostRow(session: GameSession, graph: AppGraph) {
+    session.watch()
     val game = session.game
     val now = System.currentTimeMillis()
     Row(

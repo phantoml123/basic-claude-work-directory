@@ -49,6 +49,7 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun BuildSheet(session: GameSession, at: Pair<Int, Int>?, onClose: () -> Unit, onPick: (BuildingType) -> Unit) {
+    session.watch()
     val w = session.world
     val types = w.def.buildings.filter { it != "lander" }.map(MoonData::building)
         .sortedBy { if (w.isUnlocked(it)) 0 else 1 }
@@ -93,6 +94,7 @@ internal fun BuildSheet(session: GameSession, at: Pair<Int, Int>?, onClose: () -
 
 @Composable
 internal fun ResearchSheet(session: GameSession, onClose: () -> Unit) {
+    session.watch()
     val w = session.world
     val techs = w.def.techs.sortedWith(
         compareBy<Tech>({ if (it.id in w.state.techs) 2 else if (w.techAvailable(it)) 0 else 1 }, { w.techCost(it).amount }),
@@ -153,6 +155,7 @@ internal fun ResearchSheet(session: GameSession, onClose: () -> Unit) {
 
 @Composable
 private fun SystemUpgradeRow(session: GameSession, u: SystemUpgrade) {
+    session.watch()
     val engine = session.engine
     val level = engine.upgradeLevel(u)
     val cost = engine.systemCost(u)
@@ -201,6 +204,7 @@ internal fun Pill(text: String, on: Boolean, colour: Color = Palette.Accent, onC
  */
 @Composable
 internal fun TradeList(session: GameSession) {
+    session.watch()
     val engine = session.engine
     val game = session.game
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -244,6 +248,7 @@ internal fun TradeList(session: GameSession) {
  */
 @Composable
 private fun OrbitsSection(session: GameSession) {
+    session.watch()
     val engine = session.engine
     val game = session.game
     val ids = listOf("mercury", "venus", "moon", "mars")
@@ -286,6 +291,7 @@ private fun OrbitsSection(session: GameSession) {
 
 @Composable
 internal fun WorldCard(session: GameSession, def: WorldDef, onClose: () -> Unit) {
+    session.watch()
     val engine = session.engine
     val game = session.game
     val founded = def.id in game.worlds
@@ -349,6 +355,7 @@ internal fun WorldCard(session: GameSession, def: WorldDef, onClose: () -> Unit)
 
 @Composable
 private fun FoundSection(session: GameSession, def: WorldDef) {
+    session.watch()
     val engine = session.engine
     val sources = engine.worlds.filter { it.shipCapacity() > 0 }
     var fromId by remember(def.id) { mutableStateOf(sources.firstOrNull { engine.foundProblem(def, it) == null }?.def?.id ?: sources.firstOrNull()?.def?.id) }
@@ -380,6 +387,7 @@ private fun FoundSection(session: GameSession, def: WorldDef) {
 
 @Composable
 private fun RoutesSection(session: GameSession) {
+    session.watch()
     val engine = session.engine
     val game = session.game
     if (game.worlds.size < 2) {
@@ -424,6 +432,7 @@ private fun RoutesSection(session: GameSession) {
 
 @Composable
 private fun RouteRow(session: GameSession, r: Route) {
+    session.watch()
     val engine = session.engine
     val travel = Worlds.travelSeconds(r.from, r.to)
     val status = when {
@@ -460,6 +469,7 @@ private fun ComingSoonCard(name: String, tagline: String) {
  */
 @Composable
 internal fun ProjectsSection(session: GameSession) {
+    session.watch()
     val engine = session.engine
     val game = session.game
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

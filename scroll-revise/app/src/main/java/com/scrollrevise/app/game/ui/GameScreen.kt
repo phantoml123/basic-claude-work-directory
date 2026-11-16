@@ -186,6 +186,14 @@ internal fun Meter(frac: Double, color: Color, width: Dp = 26.dp) {
     }
 }
 
+/**
+ * Redraw the calling composable whenever the game changes. The game lives in plain objects that change in place; with
+ * strong skipping (always on in Kotlin 2.4), a composable handed the same session or world as last time is skipped, so
+ * it would keep showing old numbers unless it reads the session's version itself.
+ */
+@Composable
+internal fun GameSession.watch(): Int = version
+
 // ---- state ----
 
 internal sealed class Mode {
@@ -413,7 +421,8 @@ internal fun GlassButton(text: String, modifier: Modifier = Modifier, onClick: (
 // ---- top of the screen ----
 
 @Composable
-private fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> Unit) {
+internal fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> Unit) {
+    session.watch()
     val game = session.game
     val engine = session.engine
     val w = session.world
@@ -487,6 +496,7 @@ private fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> Un
 }
 
 /** This world's own troubles: Mercury's heat, Venus's lift, Mars's storms, Ceres's boil-off and meteors, and worn buildings. */
+@androidx.compose.runtime.NonSkippableComposable
 @Composable
 private fun LimitChips(w: WorldEngine) {
     val st = w.state
@@ -575,6 +585,7 @@ private fun LimitChips(w: WorldEngine) {
 
 @Composable
 internal fun Toasts(session: GameSession, modifier: Modifier) {
+    session.watch()
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (t in session.toasts.toList()) {
             key(t.id) {
@@ -632,6 +643,7 @@ private fun PlaceBanner(text: String, ok: Boolean, okLabel: String, canTurn: Boo
 /** A price, in red where you're short. Resources are counted on [world] (where you'd pay). */
 @Composable
 internal fun CostRow(session: GameSession, cost: Cost, world: WorldEngine = session.world) {
+    session.watch()
     Row(
         Modifier.horizontalScroll(rememberScrollState()),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),

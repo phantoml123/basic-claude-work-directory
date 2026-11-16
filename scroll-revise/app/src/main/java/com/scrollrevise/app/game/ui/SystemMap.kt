@@ -87,6 +87,7 @@ internal sealed interface MapItem {
  */
 @Composable
 internal fun SystemMapSheet(session: GameSession, onClose: () -> Unit, startTab: Int = 0) {
+    session.watch()
     var selected by remember { mutableStateOf<MapItem?>(MapItem.World(session.game.active)) }
     var tab by remember { mutableStateOf(startTab) }
     Box(Modifier.fillMaxSize().background(Color(0xFF05060C))) {
@@ -122,6 +123,7 @@ internal fun SystemMapSheet(session: GameSession, onClose: () -> Unit, startTab:
 /** What you've tapped on the map. */
 @Composable
 private fun MapCard(session: GameSession, item: MapItem, onClose: () -> Unit, onDismiss: () -> Unit) {
+    session.watch()
     Box {
         when (item) {
             is MapItem.World -> WorldCard(session, Worlds.get(item.id), onClose)

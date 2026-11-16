@@ -120,6 +120,7 @@ private fun Stat.text(v: Double) = when {
 }
 
 /** What changes between [before] and [after], one line each, green for better and amber for worse. */
+@androidx.compose.runtime.NonSkippableComposable
 @Composable
 private fun Changes(w: WorldEngine, before: Placed, after: Placed) {
     val a = stats(w, before)
@@ -151,6 +152,7 @@ private fun status(w: WorldEngine, p: Placed): Pair<String, androidx.compose.ui.
 
 @Composable
 internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, onClose: () -> Unit, onWorlds: () -> Unit) {
+    session.watch()
     val w = session.world
     val t = MoonData.building(p.type)
     var confirmRemove by remember { mutableStateOf(false) }
@@ -260,6 +262,7 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
 }
 
 /** How worn a building is, and why it's wearing. */
+@androidx.compose.runtime.NonSkippableComposable
 @Composable
 private fun ConditionLine(w: WorldEngine, p: Placed) {
     val c = p.condition
@@ -292,6 +295,7 @@ private fun ConditionLine(w: WorldEngine, p: Placed) {
 
 @Composable
 private fun DroneSection(session: GameSession, bay: Placed) {
+    session.watch()
     val w = session.world
     var picking by remember { mutableStateOf<Drone?>(null) }
     val drones = w.dronesOf(bay)
@@ -369,6 +373,7 @@ private fun DroneSection(session: GameSession, bay: Placed) {
 
 @Composable
 private fun PadSection(session: GameSession, pad: Placed, onWorlds: () -> Unit) {
+    session.watch()
     val w = session.world
     val routes = session.game.routes.filter { it.from == w.def.id }
     Spacer(Modifier.height(6.dp))
@@ -387,6 +392,7 @@ private fun PadSection(session: GameSession, pad: Placed, onWorlds: () -> Unit) 
 
 @Composable
 private fun TransmitterSection(session: GameSession, tx: Placed) {
+    session.watch()
     val engine = session.engine
     val w = session.world
     val beam = session.game.beams.firstOrNull { it.fromWorld == w.def.id && it.transmitterId == tx.id }
@@ -429,6 +435,7 @@ private fun TransmitterSection(session: GameSession, tx: Placed) {
 
 @Composable
 private fun ReceiverSection(session: GameSession, rx: Placed) {
+    session.watch()
     val w = session.world
     val beam = session.game.beams.firstOrNull { it.toWorld == w.def.id && it.receiverId == rx.id }
     Spacer(Modifier.height(6.dp))
@@ -443,6 +450,7 @@ private fun ReceiverSection(session: GameSession, rx: Placed) {
 
 @Composable
 private fun ProjectSection(session: GameSession, p: Placed, onWorlds: () -> Unit) {
+    session.watch()
     val w = session.world
     val t = MoonData.building(p.type)
     Spacer(Modifier.height(6.dp))
@@ -465,6 +473,7 @@ private fun nextWorldText(capstone: String): String =
 /** The two specialisations on offer at this upgrade: what each does, side by side, to pick one. */
 @Composable
 private fun SpecDialog(session: GameSession, p: Placed, onClose: () -> Unit) {
+    session.watch()
     val w = session.world
     val t = MoonData.building(p.type)
     val choices = Specs.choices(p.type, p.level + 1)
