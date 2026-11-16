@@ -382,12 +382,10 @@ private fun FoundSection(session: GameSession, def: WorldDef) {
 private fun RoutesSection(session: GameSession) {
     val engine = session.engine
     val game = session.game
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (game.worlds.size < 2) {
-            Text("Once you have a second world, rockets can carry materials between them: each one takes ${engine.cargoPerTrip().toInt()} " +
-                "a trip and burns rocket fuel from the world it starts on.", color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
-            return@Column
-        }
+    if (game.worlds.size < 2) {
+        Text("Once you have a second world, rockets can carry materials between them: each one takes ${engine.cargoPerTrip().toInt()} " +
+            "a trip and burns rocket fuel from the world it starts on.", color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
+    } else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (r in game.routes.toList()) RouteRow(session, r)
         // A new route.
         var from by remember { mutableStateOf(game.active) }
@@ -483,9 +481,8 @@ internal fun ProjectsSection(session: GameSession) {
                     }
                 }
                 Text(p.description, color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
-                if (!current) continue
-                val stage = engine.nextStage() ?: continue
-                when {
+                val stage = if (current) engine.nextStage() else null
+                if (stage != null) when {
                     !engine.projectOpen(p) -> Text(
                         "Opens once the " + p.opensAfter.joinToString(" and ") { MoonData.building(it).name } + " are finished.",
                         color = Palette.Partial, fontSize = 13.sp,

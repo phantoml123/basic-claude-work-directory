@@ -86,9 +86,9 @@ internal sealed interface MapItem {
  * Starship to come), power beams and rockets. Pinch to zoom, drag to look around, tap anything.
  */
 @Composable
-internal fun SystemMapSheet(session: GameSession, onClose: () -> Unit) {
+internal fun SystemMapSheet(session: GameSession, onClose: () -> Unit, startTab: Int = 0) {
     var selected by remember { mutableStateOf<MapItem?>(MapItem.World(session.game.active)) }
-    var tab by remember { mutableStateOf(0) }
+    var tab by remember { mutableStateOf(startTab) }
     Box(Modifier.fillMaxSize().background(Color(0xFF05060C))) {
         if (tab == 0) {
             SystemMap(session.engine, selected, onSelect = { selected = it }, modifier = Modifier.fillMaxSize())
