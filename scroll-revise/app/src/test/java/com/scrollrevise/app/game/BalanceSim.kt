@@ -268,6 +268,14 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         return need
     }
 
+    /** All the research in [r] the newest world still has to do, and its great project's next stage (not once the Relay is open). */
+    private fun stillNeeded(r: Research): Double {
+        if (phase() == "relay" || phase() == "done") return 0.0
+        val f = frontier()
+        return f.def.techs.filter { it.id !in f.state.techs }.map { f.techCost(it) }.filter { it.research == r }.sumOf { it.amount } +
+            (capstoneCost(f)?.takeIf { it.research == r }?.amount ?: 0.0)
+    }
+
     /** While true, even the newest world only spends what's left over beyond its next research. */
     private var thrifty = false
 
@@ -279,7 +287,9 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         val have = game.research.getValue(r)
         if (have < amount - 1e-9) return false
         if (frontierSpend && !thrifty) return true
-        val goal = reserve(r)
+        // Someone revising every subject evenly keeps the newest world's subject for the newest world (the whole of
+        // its research tree, not just the next tech), and spends the rest on the network and the older worlds.
+        val goal = if (!frontierSpend && !profile.needsDriven) max(reserve(r), stillNeeded(r)) else reserve(r)
         return have - amount >= goal - 1e-9 || amount <= 0.1 * goal
     }
 

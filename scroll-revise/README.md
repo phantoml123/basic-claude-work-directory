@@ -253,7 +253,7 @@ While you build up a one-subject world, finishing off the earlier worlds is what
 
 ### The Relay Network
 
-Once the Mass Driver and the Olympus Data Core are both finished, the Moon's Mass Driver launches the **Relay Network** stage by stage: relays between the Earth and the Moon, at the Earth's Trojan points, at Venus, then Mercury and Mars, and finally a deep-space backbone linking them all. Each stage costs research, then the Mass Driver throws its payloads (metal, regolith, water and fuel, all of which the Moon can make) into orbit one by one. Each finished stage makes power beams lose less, cargo boil off less, and every base work a little faster. When the last stage is up, this version is complete.
+Once the Mass Driver and the Olympus Data Core are both finished, the Moon's Mass Driver launches the **Relay Network** in seven stages, one relay at a time: between the Earth and the Moon, at each of the Earth's two Trojan points, at Venus, Mercury and Mars, and finally a deep-space backbone linking them all. Each stage costs research, then the Mass Driver throws its payloads (metal, regolith, water and fuel, all of which the Moon can make) into orbit one by one. Each finished stage makes power beams lose less, cargo boil off less, and every base work a little faster. When the last stage is up, this version is complete.
 
 ### Moving things between worlds
 
