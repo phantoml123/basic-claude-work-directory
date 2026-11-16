@@ -41,7 +41,8 @@ enum class Res(val label: String) {
  * still build something within minutes of starting. (Materials aren't scaled; how fast they come in is GameEngine.MATERIAL_RATES.)
  */
 object Pace {
-    const val LENGTH = 1.9
+    // TUNING: PACE_LENGTH overrides it for the balance runs (to be fixed before release).
+    val LENGTH = System.getenv("PACE_LENGTH")?.toDoubleOrNull() ?: 1.9
 
     fun scale(n: Double): Double {
         if (n <= 0) return n
