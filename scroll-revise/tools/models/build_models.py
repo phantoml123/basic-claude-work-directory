@@ -96,6 +96,7 @@ def export_env(only=None):
         ("earth", lambda: env.earth(TEX, NASA)),
         ("jupiter", lambda: scenery.jupiter(TEX, NASA)),
         ("sun", env.sun),
+        ("sun_halo", lambda: env.sun_halo(TEX)),
         ("tile", lambda: env.tile_marker("tile", "tile_line")),
         ("select", env.selection_marker),
     ):

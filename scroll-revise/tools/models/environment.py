@@ -53,6 +53,43 @@ def sun():
     return kit.sphere("sun", 1.0, (0, 0, 0), mat="sun_disc", segments=32)
 
 
+def sun_halo(texdir):
+    """The Sun's glow: a square the game turns to face the camera, bright in the middle and fading out, with faint rays.
+    See-through and glowing; the game tints and fades it with the time of day."""
+    import numpy as np
+    size = 256
+    y, x = np.mgrid[0:size, 0:size].astype(np.float64)
+    c = (size - 1) / 2
+    r = np.hypot(x - c, y - c) / c
+    a = np.arctan2(y - c, x - c)
+    glow = 0.95 * np.exp(-r * 5.5) + 0.35 * np.exp(-r * 2.2)
+    rays = (0.5 + 0.5 * np.cos(a * 10)) ** 10 * np.exp(-r * 3.2) * 0.22 + (0.5 + 0.5 * np.cos(a * 6 + 0.4)) ** 14 * np.exp(-r * 2.4) * 0.12
+    alpha = np.clip(glow + rays, 0, 1) * np.clip((1 - r) * 4, 0, 1)
+    warm = np.clip(r * 1.4, 0, 1)
+    rgb = np.stack([np.ones_like(r), 0.95 - 0.25 * warm, 0.85 - 0.5 * warm], axis=-1)
+    img = np.concatenate([rgb, alpha[..., None]], axis=-1)
+    path = os.path.join(texdir, "sun_halo.png")
+    Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8), "RGBA").save(path)
+    m = bpy.data.materials.new("sun_halo")
+    m.use_nodes = True
+    nodes = m.node_tree.nodes
+    bsdf = nodes["Principled BSDF"]
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(path)
+    m.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    m.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
+    m.node_tree.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
+    # About as strong as the buildings' brightest glows (the disc itself is far brighter): with bloom, a soft corona.
+    bsdf.inputs["Emission Strength"].default_value = 30.0
+    m.surface_render_method = "BLENDED"
+    kit._materials["sun_halo"] = m
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0))
+    plane = bpy.context.active_object
+    plane.name = "sun_halo"
+    plane.data.materials.append(m)
+    return plane
+
+
 def tile_marker(name, mat):
     """A rounded square outline the size of a tile, lying flat."""
     outer = kit.box(f"{name}_o", (0.94, 0.94, 0.01), (0, 0, 0.006), mat=mat, bevel=0.12, segments=4)

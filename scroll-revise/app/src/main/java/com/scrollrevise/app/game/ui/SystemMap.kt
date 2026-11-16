@@ -278,14 +278,9 @@ internal fun DrawScope.drawSystemMap(
     val pulse = (0.5 + 0.5 * sin(nowMs / 400.0)).toFloat()
     targets.clear()
 
-    // The Sun, and the Dyson Swarm still to come round it.
+    // The Sun. (System projects appear only once you've started building them: none of the ones still to come do.)
     drawCircle(Brush.radialGradient(listOf(Color(0x66FFC864), Color(0x00FFC864)), sun, 70 * k), 70 * k, sun)
     drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF6D8), Color(0xFFFFC85A), Color(0xFFFF9A3C)), sun, 13 * k), 13 * k, sun)
-    val dyson = 27 * k
-    drawCircle(Color(0x40FFD27A), dyson, sun, style = Stroke(1.2f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2 * px, 5 * px))))
-    val dysonAt = sun + Offset(dyson * 0.71f, -dyson * 0.71f)
-    icon(pictures["icon_dyson"], dysonAt, 22 * px, 0.6f)
-    targets += MapItem.Project("dyson") to dysonAt
 
     // Orbits, and the asteroid belt.
     for ((i, r) in RINGS.withIndex()) {
@@ -331,12 +326,10 @@ internal fun DrawScope.drawSystemMap(
     for (i in lit.indices) for (j in i + 1 until lit.size) {
         if ((lit[i] - lit[j]).getDistance() < 150 * k) drawLine(RELAY.copy(alpha = 0.18f), lit[i], lit[j], 1f * px)
     }
-    for ((s, points) in sites.withIndex()) for (p in points) {
-        val state = when {
-            s < built -> 1f
-            s == built && game.projectActive -> 0.4f + 0.6f * pulse
-            else -> 0f
-        }
+    // Only the relays that are up, and the one being launched now.
+    val shown = built + if (game.projectActive) 1 else 0
+    for ((s, points) in sites.take(shown).withIndex()) for (p in points) {
+        val state = if (s < built) 1f else 0.4f + 0.6f * pulse
         if (s < built) drawCircle(RELAY.copy(alpha = 0.16f), 10 * px, p)
         val pic = pictures["icon_relay"]
         if (pic != null) icon(pic, p, 17 * px, if (state > 0) state else 0.32f)
@@ -433,20 +426,6 @@ internal fun DrawScope.drawSystemMap(
         }
     }
 
-    // Projects still to come, out at the edge: the fusion fleet by Jupiter, the starship heading out.
-    val fleet = onRing(RINGS[5] + 30, 3.6)
-    if (pictures["icon_torch"] != null) {
-        icon(pictures["icon_torch"], fleet + Offset(-8 * px, 6 * px), 30 * px, 0.6f)
-        icon(pictures["icon_torch"], fleet + Offset(10 * px, -8 * px), 24 * px, 0.45f)
-    } else {
-        for (i in 0 until 3) rocket(fleet + Offset(i * 7 * px, i * 5 * px), Offset(1f, -0.4f), Color(0x66FFB070), px)
-    }
-    targets += MapItem.Project("fusion_torch") to fleet
-    val ship = onRing(RINGS[8] + 30, -0.55)
-    drawLine(Color(0x33FFFFFF), ship, ship + Offset(60 * k, -38 * k), 1f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2 * px, 5 * px)))
-    if (pictures["icon_starship"] != null) icon(pictures["icon_starship"], ship, 38 * px, 0.7f)
-    else rocket(ship, Offset(1f, -0.63f), Color(0x88B99BFF), px * 1.6f)
-    targets += MapItem.Project("starship") to ship
     if (selected is MapItem.Project) {
         val p = targets.firstOrNull { it.first == selected }?.second
         if (p != null) drawCircle(Palette.Accent, 14 * px, p, style = Stroke(1.6f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * px, 3 * px))))

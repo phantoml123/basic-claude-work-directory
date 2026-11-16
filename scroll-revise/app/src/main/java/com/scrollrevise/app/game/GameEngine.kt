@@ -559,7 +559,10 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun sinking() = def.lift != null && state.sink > 0.01
 
     /** Metal per hour for every building's upkeep (more for higher levels; a Maintenance Hub takes four times as much). */
-    fun upkeepPerHour(): Double = state.buildings.sumOf { upkeepOf(it) }
+    fun upkeepPerHour(): Double = max(0.0, state.buildings.sumOf { upkeepOf(it) } - landerUpkeep())
+
+    /** The lander's own spare parts cover the upkeep of a base's first few buildings (before it can make any metal). */
+    fun landerUpkeep(): Double = GameEngine.LANDER_COVERS * def.upkeep
 
     /** Buildings worn below a third (working badly, and at risk of collapsing). */
     fun failing() = state.buildings.filter { it.condition < 0.34 }
@@ -1278,6 +1281,8 @@ class GameEngine(val game: GameState) {
         /** Network research can cut material prices by at most this share. */
         const val MAX_MATERIAL_SAVING = 0.4
         /** Working buildings with upkeep paid mend this share of the world's everyday wear by themselves. */
+        /** How many level-1 buildings' upkeep the lander's spare parts cover on every world. */
+        const val LANDER_COVERS = 3.0
         const val SELF_REPAIR = 0.75
 
         fun clockText(seconds: Double): String {

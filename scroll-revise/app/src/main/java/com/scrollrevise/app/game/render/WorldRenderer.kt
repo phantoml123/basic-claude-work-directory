@@ -59,6 +59,14 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         fun modelFor(type: String, level: Int) = "${type}_${if (level >= 4) 3 else if (level >= 2) 2 else 1}"
 
         private const val FOV = 34.0
+        /** Dusk and dawn take the Sun this many degrees either side of the horizon. */
+        private const val TWILIGHT = 6.0
+        /** The ambient light's strength by night and by day (one light, faded between the two). */
+        private const val AMBIENT_NIGHT = 13_000.0
+        private const val AMBIENT_DAY = 34_000.0
+        /** How bright glowing parts stay at night: most buildings, and the lander (whose big ring would blaze). */
+        private const val NIGHT_GLOW = 0.6f
+        private const val LANDER_NIGHT_GLOW = 0.3f
         /** The camera's exposure (f/16, 1/125 s, ISO 100) as a multiplier: what unlit light has to be scaled by. */
         private const val EXPOSURE = 1.0 / (1.2 * 256 * 125)
         const val MIN_DISTANCE = 4.0
@@ -142,6 +150,14 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     private var sky: FilamentAsset? = null
     private var skyBody: FilamentAsset? = null
     private var sunDisc: FilamentAsset? = null
+    /** A soft glow round the Sun, turned to face the camera every frame. */
+    private var sunHalo: FilamentAsset? = null
+    /** How lit the world is now, 0 (night) to 1 (day), eased through dusk and dawn. */
+    private var daylightNow = 1.0
+    /** The night dimming last applied to the buildings' glowing parts (-1: not yet). */
+    private var glowLevel = -1f
+    /** Each model's glowing materials and their colours as exported, so they can be dimmed at night. */
+    private val emissives = HashMap<String, Map<String, FloatArray>>()
     private var selection: FilamentAsset? = null
     private var selected: DoubleArray? = null
     private var world: WorldEngine? = null
@@ -287,6 +303,80 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         )
     }
 
+    /** Place a flat square (its local X–Z plane) at (x, y, z), [size] across, turned to face the camera. */
+    private fun billboard(asset: FilamentAsset, x: Double, y: Double, z: Double, size: Double) {
+        val e = eye()
+        val n = normalize(doubleArrayOf(e[0] - x, e[1] - y, e[2] - z))
+        val right = normalize(cross(doubleArrayOf(0.0, 1.0, 0.0), n))
+        val up = cross(n, right)
+        val k = size.toFloat()
+        tm.setTransform(
+            tm.getInstance(asset.root),
+            floatArrayOf(
+                (right[0] * k).toFloat(), (right[1] * k).toFloat(), (right[2] * k).toFloat(), 0f,
+                (n[0] * k).toFloat(), (n[1] * k).toFloat(), (n[2] * k).toFloat(), 0f,
+                (up[0] * k).toFloat(), (up[1] * k).toFloat(), (up[2] * k).toFloat(), 0f,
+                x.toFloat(), y.toFloat(), z.toFloat(), 1f,
+            ),
+        )
+    }
+
+    /**
+     * Glowing windows and lights are dimmed at night, so they don't blaze against the dark (the lander's big ring most
+     * of all). Only redone when the light has changed enough, or a new building has appeared.
+     */
+    private fun dimGlows(daylight: Double) {
+        val level = daylight.toFloat()
+        if (glowLevel >= 0 && abs(level - glowLevel) < 0.02f) return
+        glowLevel = level
+        for (s in shown.values) {
+            val glows = emissives.getOrPut(s.model) { readEmissives(s.model) }
+            if (glows.isEmpty()) continue
+            val f = if (s.model.startsWith("lander")) LANDER_NIGHT_GLOW + (1 - LANDER_NIGHT_GLOW) * level
+            else NIGHT_GLOW + (1 - NIGHT_GLOW) * level
+            for (e in s.asset.renderableEntities) {
+                val ri = rm.getInstance(e)
+                for (i in 0 until rm.getPrimitiveCount(ri)) {
+                    val mi = rm.getMaterialInstanceAt(ri, i)
+                    val c = glows[mi.name] ?: continue
+                    mi.setParameter("emissiveFactor", c[0] * f, c[1] * f, c[2] * f)
+                }
+            }
+        }
+    }
+
+    /** A model's materials that glow, and their glow colours, from the glTF inside its .glb file. */
+    private fun readEmissives(model: String): Map<String, FloatArray> = runCatching {
+        val b = buffer(model).duplicate().order(ByteOrder.LITTLE_ENDIAN)
+        val jsonLength = b.getInt(12)
+        val bytes = ByteArray(jsonLength)
+        b.position(20)
+        b.get(bytes)
+        val mats = org.json.JSONObject(String(bytes, Charsets.UTF_8)).optJSONArray("materials") ?: return@runCatching emptyMap()
+        buildMap {
+            for (i in 0 until mats.length()) {
+                val m = mats.getJSONObject(i)
+                val f = m.optJSONArray("emissiveFactor") ?: continue
+                val c = FloatArray(3) { f.getDouble(it).toFloat() }
+                if (c.any { it > 0.001f }) put(m.optString("name"), c)
+            }
+        }
+    }.getOrDefault(emptyMap())
+
+    /** Colour the footprint marker: blue-green where the building can go, red where it can't. */
+    fun selectionOk(ok: Boolean) {
+        val asset = selection ?: return
+        val (r, g, b) = if (ok) Triple(0.35f, 0.95f, 1f) else Triple(1f, 0.28f, 0.28f)
+        for (e in asset.renderableEntities) {
+            val ri = rm.getInstance(e)
+            for (i in 0 until rm.getPrimitiveCount(ri)) {
+                val mi = rm.getMaterialInstanceAt(ri, i)
+                mi.setParameter("baseColorFactor", r, g, b, 1f)
+                mi.setParameter("emissiveFactor", r * 3f, g * 3f, b * 3f)
+            }
+        }
+    }
+
     private fun pivots(asset: FilamentAsset, prefix: String): List<Pivot> =
         asset.getEntitiesByPrefix(prefix).map { e -> Pivot(e, tm.getTransform(tm.getInstance(e), FloatArray(16))) }
 
@@ -320,7 +410,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         tiles.values.forEach(::destroy)
         tiles.clear()
         clearEffects()
-        listOf(terrain, sky, skyBody, sunDisc).forEach(::destroy)
+        listOf(terrain, sky, skyBody, sunDisc, sunHalo).forEach(::destroy)
         clouds?.destroy()
         clouds = null
         if (def.id == "venus") VenusClouds.prepare(context, engine)
@@ -330,6 +420,10 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         skyLevel = -1f
         skyBody = look.skyBody?.let { if (has(it)) loadStatic(it, castShadows = false, receiveShadows = false) else null }
         sunDisc = loadStatic("sun", castShadows = false, receiveShadows = false)
+        sunHalo = loadStatic("sun_halo", castShadows = false, receiveShadows = false)?.also { halo ->
+            for (e in halo.renderableEntities) rm.setPriority(rm.getInstance(e), 6)
+        }
+        glowLevel = -1f
         listOfNotNull(dayLight, nightLight, stormLight).forEach(engine::destroyIndirectLight)
         dayLight = buildAmbient(look.ambientUp, look.ambientDown, 1f, 34_000f)
         nightLight = buildAmbient(look.ambientUp, look.ambientDown, 0.5f, 26_000f)
@@ -361,6 +455,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             val footprint = if (scale < 1.0) min(MoonData.building(p.type).w, MoonData.building(p.type).h) * scale else 1.0
             shown[p.id] = Shown(asset, model, p.centreX, p.centreY, p.rotated, footprint, System.nanoTime(),
                 pivots(asset, "spin_"), pivots(asset, "sun_"))
+            glowLevel = -1f
         }
         shown.keys.filter { it !in alive }.forEach { id -> shown.remove(id)?.let { destroy(it.asset) } }
 
@@ -497,16 +592,35 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         val sz = cos(elevation) * sin(azimuth)
         val li = lm.getInstance(sun)
         lm.setDirection(li, (-sx).toFloat(), (-sy).toFloat(), (-sz).toFloat())
-        val daylight = ((gameElevation + 3.0) / 6.0).coerceIn(0.0, 1.0)
+        // Dusk and dawn are eased over the Sun's last few degrees, so the light fades rather than switching.
+        val tw = ((gameElevation + TWILIGHT) / (2 * TWILIGHT)).coerceIn(0.0, 1.0)
+        val daylight = tw * tw * (3 - 2 * tw)
+        daylightNow = daylight
         val storm = def.inStorm(w.state.age)
         val strength = 0.5 + 0.5 * def.sunlight.pow(0.35)
         lm.setIntensity(li, (110_000 * strength * daylight * (if (storm) 0.35 else 1.0)).toFloat())
-        scene.indirectLight = when {
-            storm -> stormLight ?: dayLight
-            daylight > 0.3 -> dayLight
-            else -> nightLight
-        }
+        // Low sun is warmer.
+        val warm = (1 - ((daylight - 0.15) / 0.55).coerceIn(0.0, 1.0)).toFloat()
+        val sc = def.look.sunColour
+        lm.setColor(li, sc[0], sc[1] * (1 - 0.3f * warm), sc[2] * (1 - 0.55f * warm))
+        // One ambient light, faded between its night and day strength (no sudden switch).
+        val ambient = if (storm) stormLight ?: dayLight else dayLight
+        ambient?.intensity = (AMBIENT_NIGHT + (AMBIENT_DAY - AMBIENT_NIGHT) * daylight).toFloat() * (if (storm) 0.9f else 1f)
+        if (scene.indirectLight !== ambient) scene.indirectLight = ambient
         sunDisc?.let { setRoot(it, sx * 80, sy * 80, sz * 80, scale = def.look.sunScale) }
+        sunHalo?.let { halo ->
+            val fade = ((gameElevation + 4.0) / 8.0).coerceIn(0.0, 1.0).toFloat() * (if (storm) 0.35f else 1f)
+            billboard(halo, sx * 78, sy * 78, sz * 78, def.look.sunScale * 9.0)
+            for (ent in halo.renderableEntities) {
+                val ri = rm.getInstance(ent)
+                for (i in 0 until rm.getPrimitiveCount(ri)) {
+                    val mi = rm.getMaterialInstanceAt(ri, i)
+                    mi.setParameter("baseColorFactor", sc[0], sc[1] * (1 - 0.25f * warm), sc[2] * (1 - 0.5f * warm), fade)
+                    mi.setParameter("emissiveFactor", sc[0] * fade, sc[1] * fade * (1 - 0.25f * warm), sc[2] * fade * (1 - 0.5f * warm))
+                }
+            }
+        }
+        dimGlows(daylight)
         if (def.id == "venus") {
             if (clouds == null) clouds = VenusClouds.create(context, engine, scene)
             clouds?.let { c ->
