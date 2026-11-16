@@ -134,6 +134,7 @@ class GameSession(context: Context, private val graph: AppGraph) {
         val before = Snapshot()
         engine.tick(dt, System.currentTimeMillis())
         before.news().forEach { toast(it) }
+        pruneWishes()
         if (game.worlds.size != before.worlds.size || game.stagesBuilt.size != before.stages.size || game.cometRuns.size != before.runs.size) save()
         version++
     }
@@ -157,7 +158,23 @@ class GameSession(context: Context, private val graph: AppGraph) {
 
     /** Do something; say why not if it can't be done. */
     fun act(result: String?) {
-        if (result != null) toast(result) else changed()
+        if (result != null) toast(result) else {
+            pruneWishes()
+            changed()
+        }
+    }
+
+    /** Take what's been done off your saving list. */
+    private fun pruneWishes() {
+        if (game.wishes.isEmpty()) return
+        val done = Wishlist.prune(engine)
+        if (done.isNotEmpty()) save()
+    }
+
+    /** Put something on your saving list, or take it off. */
+    fun toggleWish(wish: Wish) {
+        toast(if (Wishlist.toggle(game, wish)) "Added to your saving list (shown in Study)" else "Taken off your saving list")
+        changed()
     }
 
     // ---- research from revision ----

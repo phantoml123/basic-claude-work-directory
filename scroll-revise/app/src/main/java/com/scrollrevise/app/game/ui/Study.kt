@@ -4,6 +4,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -121,7 +123,7 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
 
     Box(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(0f to Color(0x66000000), 0.35f to Color(0xC005080D), 1f to Color(0xEE05080D)))
+            .background(Brush.verticalGradient(listOf(Color(0xFF0B111B), Color(0xFF05080D))))
             .clickable(enabled = false) {},
     ) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 10.dp)) {
@@ -139,6 +141,7 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
             Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for ((r, s) in materials) MaterialTile(r, subjectShortName(s), r == material, Modifier.weight(1f)) { material = r }
             }
+            SavingList(session)
             Box(Modifier.weight(1f).fillMaxWidth().padding(bottom = 8.dp)) {
                 val c = card
                 if (material == null && materials.isNotEmpty()) {
@@ -297,5 +300,73 @@ private fun MaterialTile(r: Research, subject: String, on: Boolean, modifier: Mo
             GameText(r.label, size = 13.sp, weight = FontWeight.Bold, caps = true, color = if (on) c.lighten(0.4f) else Ui.InkSoft, maxLines = 1)
             GameText(subject, size = 10.sp, color = if (on) Ui.Ink else Ui.InkFaint, maxLines = 1)
         }
+    }
+}
+
+/**
+ * What you're saving up for (★ in the tech tree, the build tray or a building's card): each with its picture, and every
+ * price as what you have against what it costs, so you can see when it's ready. Folds away to one line.
+ */
+@Composable
+private fun SavingList(session: GameSession) {
+    session.watch()
+    val views = session.game.wishes.mapNotNull { com.scrollrevise.app.game.Wishlist.view(session.engine, it) }
+    if (views.isEmpty()) return
+    var open by remember { mutableStateOf(true) }
+    val ready = views.count { it.ready }
+    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).consoleFrame(8.dp).padding(horizontal = 8.dp, vertical = 6.dp)) {
+        Row(Modifier.fillMaxWidth().clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
+            GameText("★ Saving for", size = 12.sp, weight = FontWeight.Bold, color = Ui.Warn, caps = true)
+            GameText("  ${views.size}" + if (ready > 0) " · $ready ready" else "", Modifier.weight(1f), size = 12.sp,
+                color = if (ready > 0) Ui.Good else Ui.InkSoft)
+            GameText(if (open) "▴" else "▾", size = 14.sp, color = Ui.InkSoft)
+        }
+        if (open) Column(Modifier.heightIn(max = 168.dp).verticalScroll(rememberScrollState()).padding(top = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (v in views) WishRow(session, v)
+        }
+    }
+}
+
+@Composable
+private fun WishRow(session: GameSession, v: com.scrollrevise.app.game.WishView) {
+    val engine = session.engine
+    val w = engine.world(v.wish.world)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        val pic = v.thumbType?.let(::buildingThumb) ?: v.cost?.research?.let(::researchIcon)
+        if (pic != null) Icon3D(pic, 32.dp)
+        Spacer(Modifier.width(6.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                GameText(v.name, size = 13.sp, weight = FontWeight.SemiBold, maxLines = 1)
+                if (v.wish.world != session.game.active) GameText("  · ${w.def.name.removePrefix("The ")}", size = 11.sp, color = Ui.InkFaint, maxLines = 1)
+                if (v.ready) GameText("  READY", size = 11.sp, weight = FontWeight.Bold, color = Ui.Good)
+            }
+            // Every price as what you have / what it costs, green once there's enough.
+            Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                v.cost?.research?.let { r ->
+                    val have = session.game.research.getValue(r)
+                    Have(researchIcon(r), have, v.cost.amount)
+                }
+                v.cost?.resources?.forEach { (r, n) -> Have(resIcon(r), w.state.resources.getValue(r), n) }
+                if (v.cost == null) GameText("Can't be done any more", size = 11.sp, color = Ui.InkFaint)
+            }
+        }
+        Text("✕", color = Ui.InkFaint, fontSize = 14.sp, modifier = Modifier.clickable {
+            session.game.wishes.remove(v.wish)
+            session.changed()
+        }.padding(6.dp))
+    }
+}
+
+/** What you have against what's needed, by its icon: "34/50", green once there's enough. */
+@Composable
+private fun Have(icon: Int, have: Double, need: Double) {
+    val enough = have >= need - 1e-9
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon3D(icon, 16.dp)
+        GameText("${fmt(have)}/${fmt(need)}", size = 11.sp, weight = FontWeight.SemiBold,
+            color = if (enough) Ui.Good else Ui.InkSoft, maxLines = 1)
     }
 }

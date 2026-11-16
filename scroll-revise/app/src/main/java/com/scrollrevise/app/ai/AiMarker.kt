@@ -127,8 +127,11 @@ class AiMarker(private val context: Context) {
     }
 
     private companion object {
-        /** Enough for its usual reasoning (a few hundred tokens) with room to spare. */
-        const val THINKING_BUDGET = 1024
+        /**
+         * A short think before each verdict: a sentence or two. (1024 let it reason at length, which on a phone could
+         * take most of a minute for each mark point.)
+         */
+        const val THINKING_BUDGET = 160
 
         /** The engine's errors are long stack-like traces: keep the first and last lines. */
         fun shortError(t: Throwable): String {

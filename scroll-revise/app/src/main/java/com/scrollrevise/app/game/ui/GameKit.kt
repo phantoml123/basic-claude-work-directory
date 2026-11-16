@@ -290,17 +290,18 @@ fun HudPill(
     )
 }
 
-/** A segmented bar, [frac] full. */
+/** A segmented bar, [frac] full: [colour] for the filled part, [empty] for the rest. */
 @Composable
-fun GameBar(frac: Double, colour: Color, modifier: Modifier = Modifier.width(44.dp), segments: Int = 8) {
+fun GameBar(frac: Double, colour: Color, modifier: Modifier = Modifier.width(44.dp), segments: Int = 8,
+            empty: Color = Color(0x33FFFFFF), height: Dp = 7.dp) {
     val f = frac.toFloat().coerceIn(0f, 1f)
-    androidx.compose.foundation.Canvas(modifier.height(7.dp)) {
+    androidx.compose.foundation.Canvas(modifier.height(height)) {
         val gap = 1.5.dp.toPx()
         val w = (size.width - gap * (segments - 1)) / segments
         for (i in 0 until segments) {
             val x = i * (w + gap)
             val lit = ((f * segments) - i).coerceIn(0f, 1f)
-            drawRect(Color(0x33FFFFFF), Offset(x, 0f), Size(w, size.height))
+            drawRect(empty, Offset(x, 0f), Size(w, size.height))
             if (lit > 0) drawRect(colour, Offset(x, 0f), Size(w * lit, size.height))
         }
     }
@@ -323,6 +324,12 @@ fun TechToggle(on: Boolean, onChange: (Boolean) -> Unit) {
             }
         }
     }
+}
+
+/** The ★ that puts something on your saving list (lit when it's on it). */
+@Composable
+fun WishButton(on: Boolean, onClick: () -> Unit) {
+    RoundButton(if (on) "★" else "☆", size = 36.dp, colour = if (on) Ui.Warn else Ui.Grey, onClick = onClick)
 }
 
 /** A thin upright divider between readouts in a strip. */

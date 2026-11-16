@@ -16,7 +16,7 @@ object MarkingPrompt {
             "answer makes that point. The answer may also make other points or mention other things: ignore " +
             "those and judge only this point. Give the mark if the answer clearly expresses the same idea, even " +
             "in everyday words. A slash (/) separates alternatives: any one of them is enough. Do not give it if " +
-            "the idea is missing, too vague, or wrong."
+            "the idea is missing, too vague, or wrong. Think briefly, in one or two sentences, then answer."
 
     fun build(card: QuestionCard, point: MarkPoint, answer: String): String {
         val clean = answer.trim().replace("<<", "«").replace(">>", "»")

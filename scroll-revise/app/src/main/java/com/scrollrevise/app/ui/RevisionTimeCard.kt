@@ -21,6 +21,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -126,6 +127,8 @@ internal fun RevisionTimeCard(graph: AppGraph) {
  */
 @Composable
 private fun GoalSection(graph: AppGraph, todayMillis: Long) {
+    // Redraw when the goal or the reminder changes (otherwise the buttons seem to do nothing).
+    graph.settings.version.collectAsState().value
     val settings = graph.settings
     val context = androidx.compose.ui.platform.LocalContext.current
     val goal = settings.dailyGoalMinutes

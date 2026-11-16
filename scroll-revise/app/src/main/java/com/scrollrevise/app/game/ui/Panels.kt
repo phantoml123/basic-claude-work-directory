@@ -63,19 +63,19 @@ private fun stats(w: WorldEngine, q: Placed): List<Stat> {
     t.consumes.keys.forEach { r -> out += Stat(resIcon(r), "${r.label} used", w.uses(q, r), "/s", lowerIsBetter = true, sign = "−") }
     if (t.isGenerator) {
         val made = t.power * w.outputFactor(q) * (if (t.solar) w.def.sunlight else 1.0)
-        out += Stat(R.drawable.icon_power, "Power made", made, sign = "+", caption = if (t.solar) "in sun" else "")
+        out += Stat(R.drawable.icon_power, "Power made", made, "/s", sign = "+", caption = if (t.solar) "in sun" else "")
         t.fuelPerPower.forEach { (r, n) ->
             out += Stat(resIcon(r), "${r.label} burned at full power", n * 60 * made * w.fuelUseOf(q), "/min", lowerIsBetter = true, sign = "−")
         }
     }
-    if (t.isConsumer && !t.isProject && t.beam == 0.0) out += Stat(R.drawable.icon_power, "Power used", w.powerUseOf(q), lowerIsBetter = true, sign = "−")
+    if (t.isConsumer && !t.isProject && t.beam == 0.0) out += Stat(R.drawable.icon_power, "Power used", w.powerUseOf(q), "/s", lowerIsBetter = true, sign = "−")
     if (t.batteryCapacity > 0) out += Stat(R.drawable.icon_battery, "Power stored", w.batteryOf(q), caption = "stored")
     if (t.storage > 0) out += Stat(buildingThumb("storage"), "Storage", w.storageOf(q), sign = "+", caption = "storage")
     if (t.cooling > 0) out += Stat(R.drawable.icon_heat, "Heat shed", w.coolingOf(q), "/s", sign = "−", caption = "heat")
     if (t.heatBuffer > 0 && w.def.heat != null) out += Stat(R.drawable.icon_heat, "Heat soaked up", w.heatBufferOf(q), caption = "soaks")
     if (t.vault > 0) out += Stat(R.drawable.icon_ice, "Kept from boiling off", w.vaultOf(q), caption = "kept safe")
     if (t.lift > 0) out += Stat(R.drawable.icon_lift, "Lift", w.liftOf(q), sign = "+", caption = "lift")
-    if (t.beam > 0) out += Stat(R.drawable.icon_power, if (t.receiver) "Catches up to" else "Beams up to", w.beamCapacity(q),
+    if (t.beam > 0) out += Stat(R.drawable.icon_power, if (t.receiver) "Catches up to" else "Beams up to", w.beamCapacity(q), "/s",
         caption = if (t.receiver) "catches" else "beams")
     if (t.repairRate > 0) out += Stat(R.drawable.icon_upkeep, "Repairs", w.repairOf(q), "/h", caption = "repairs")
     if (t.productionBonus > 0) out += Stat(R.drawable.icon_upkeep, "Speed-up for every building here", t.productionBonus * q.level * w.effectOf(q),
@@ -151,7 +151,8 @@ private fun status(w: WorldEngine, p: Placed): Pair<String, Color>? {
     val t = MoonData.building(p.type)
     return when {
         p.damaged > 0 -> "Knocked out by a meteor: back in ${clock(p.damaged / (1 + w.techs().sumOf { it.repairBonus }))}" to Ui.Bad
-        !w.isPowered(p) -> "Off: not enough power" to Ui.Bad
+        w.mostlyUnpowered(p) -> "Off: not enough power" to Ui.Bad
+        w.partlyUnpowered(p) -> "Short of power: it only runs part of the time" to Ui.Warn
         w.rates.speed < 0.999 && t.produces.isNotEmpty() -> "Slowed to ${(w.rates.speed * 100).roundToInt()}% by the heat" to Ui.Warn
         t.consumes.any { (r, _) -> w.state.resources.getValue(r) < 0.05 } -> "Waiting for " +
             t.consumes.keys.filter { w.state.resources.getValue(it) < 0.05 }.joinToString(" and ") { it.label } to Ui.Warn
@@ -240,6 +241,9 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
         if (cost != null) {
             val choices = Specs.choices(p.type, p.level + 1)
             Row(verticalAlignment = Alignment.CenterVertically) {
+                val wish = com.scrollrevise.app.game.Wishlist.upgradeWish(w, p)
+                WishButton(com.scrollrevise.app.game.Wishlist.has(session.game, wish)) { session.toggleWish(wish) }
+                Spacer(Modifier.width(6.dp))
                 Box(Modifier.weight(1f)) { CostRow(session, cost) }
                 TechButton(
                     when {
@@ -298,6 +302,7 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
 /** The less-used things, behind the ⋯ button: move it, remove it, and give it power first when there isn't enough. */
 @Composable
 private fun MoreRow(session: GameSession, w: WorldEngine, p: Placed, onMove: () -> Unit, onRemove: () -> Unit) {
+    session.watch()
     val t = MoonData.building(p.type)
     GameCard(Modifier.fillMaxWidth()) {
         if (t.isConsumer && !t.isProject) Row(verticalAlignment = Alignment.CenterVertically) {

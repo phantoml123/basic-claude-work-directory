@@ -189,7 +189,7 @@ private fun InfoBody(card: InfoCard) {
         Text(card.title, color = Palette.Text, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
     }
-    Text(card.text, color = Palette.Text.copy(alpha = 0.92f), fontSize = 20.sp, lineHeight = 30.sp)
+    MathText(card.text, color = Palette.Text.copy(alpha = 0.92f), fontSize = 20.sp, lineHeight = 30.sp)
 }
 
 @Composable
@@ -280,8 +280,9 @@ private fun MultipleChoice(card: QuestionCard, outcome: Outcome?, armed: Boolean
                     disabledContentColor = if (outcome == null) Palette.Text.copy(alpha = 0.7f) else text,
                 ),
             ) {
-                Text(
+                MathText(
                     card.choices[i],
+                    color = androidx.compose.material3.LocalContentColor.current,
                     fontSize = 18.sp,
                     textAlign = TextAlign.Start,
                     modifier = Modifier.fillMaxWidth(),
@@ -383,7 +384,7 @@ private fun Feedback(card: QuestionCard, o: Outcome, relatedInfo: InfoCard?, don
         }
         if (card.explanation != null) {
             Spacer(Modifier.height(10.dp))
-            Text(card.explanation, color = Palette.Text.copy(alpha = 0.85f), fontSize = 17.sp, lineHeight = 25.sp)
+            MathText(card.explanation, color = Palette.Text.copy(alpha = 0.85f), fontSize = 17.sp, lineHeight = 25.sp)
         }
         WrongFooter(!o.correct, relatedInfo)
         DoneButton(doneLabel, onDone)
@@ -393,7 +394,7 @@ private fun Feedback(card: QuestionCard, o: Outcome, relatedInfo: InfoCard?, don
 @Composable
 private fun Prompt(text: String) {
     val long = text.length > 90
-    Text(
+    MathText(
         text,
         color = Palette.Text,
         fontSize = if (long) 21.sp else 26.sp,
@@ -418,7 +419,7 @@ private fun WrongFooter(wrong: Boolean, relatedInfo: InfoCard?) {
             if (relatedInfo.title != null) {
                 Text(relatedInfo.title, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
-            Text(relatedInfo.text, color = Palette.Text.copy(alpha = 0.85f), fontSize = 15.sp, lineHeight = 22.sp)
+            MathText(relatedInfo.text, color = Palette.Text.copy(alpha = 0.85f), fontSize = 15.sp, lineHeight = 22.sp)
         }
     }
     Spacer(Modifier.height(8.dp))
@@ -613,7 +614,7 @@ private fun WrittenBody(
                 modifier = Modifier.width(26.dp),
             )
             Column(Modifier.weight(1f)) {
-                Text(point.text, color = if (hit) Palette.Text else Palette.Text.copy(alpha = 0.8f), fontSize = 16.sp, lineHeight = 22.sp)
+                MathText(point.text, color = if (hit) Palette.Text else Palette.Text.copy(alpha = 0.8f), fontSize = 16.sp, lineHeight = 22.sp)
                 if (i in aiAdded) {
                     Text("Given by the on-device AI", color = Palette.Info, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
                 }
@@ -645,12 +646,12 @@ private fun WrittenBody(
                 .padding(14.dp)
         ) {
             Text("Model answer", color = LocalCardLook.current.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text(card.modelAnswer, color = Palette.Text.copy(alpha = 0.9f), fontSize = 15.sp, lineHeight = 22.sp)
+            MathText(card.modelAnswer, color = Palette.Text.copy(alpha = 0.9f), fontSize = 15.sp, lineHeight = 22.sp)
         }
     }
     if (card.explanation != null) {
         Spacer(Modifier.height(10.dp))
-        Text(card.explanation, color = Palette.Text.copy(alpha = 0.85f), fontSize = 16.sp, lineHeight = 23.sp)
+        MathText(card.explanation, color = Palette.Text.copy(alpha = 0.85f), fontSize = 16.sp, lineHeight = 23.sp)
     }
     WrongFooter(!full, relatedInfo)
     DoneButton(doneLabel, onDone)

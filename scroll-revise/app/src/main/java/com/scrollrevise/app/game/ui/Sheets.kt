@@ -380,6 +380,7 @@ internal fun ProjectsSection(session: GameSession, only: String? = null) {
 /** One relay: what it does, and whether it's up, being launched, or ready to start. */
 @Composable
 private fun RelayRow(session: GameSession, stage: ProjectStage) {
+    session.watch()
     val engine = session.engine
     val game = session.game
     val built = stage.id in game.stagesBuilt

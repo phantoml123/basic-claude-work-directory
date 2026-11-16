@@ -103,6 +103,7 @@ private fun BuildCard(
     onCancel: () -> Unit,
     onTap: (String) -> Unit,
 ) {
+    session.watch()
     val w = session.world
     val unlocked = w.isUnlocked(t)
     val count = w.state.buildings.count { it.type == t.id }
@@ -195,5 +196,34 @@ internal fun Badge(text: String, colour: Color) {
     Box(Modifier.background(colour.copy(alpha = 0.25f), cut(4.dp)).border(1.dp, colour.copy(alpha = 0.8f), cut(4.dp))
         .padding(horizontal = 6.dp, vertical = 1.dp)) {
         GameText(text, size = 11.sp, weight = FontWeight.Bold, color = colour.lighten(0.5f))
+    }
+}
+
+/** A building tapped in the build tray: what it is, what it costs, and the ★ to save up for it. */
+@Composable
+internal fun BuildInfoDialog(session: GameSession, type: String, onClose: () -> Unit) {
+    session.watch()
+    val w = session.world
+    val t = MoonData.building(type)
+    val unlocked = w.isUnlocked(t)
+    val wish = com.scrollrevise.app.game.Wishlist.buildWish(w, t)
+    val listed = com.scrollrevise.app.game.Wishlist.has(session.game, wish)
+    GameDialog(onDismiss = onClose) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            buildingThumb(t.id)?.let { Icon3D(it, 56.dp, grey = !unlocked) }
+            Spacer(Modifier.width(8.dp))
+            GameText(t.name, Modifier.weight(1f), size = 18.sp, weight = FontWeight.Bold)
+            RoundButton("✕", size = 34.dp, onClick = onClose)
+        }
+        GameText(t.description, Modifier.padding(top = 6.dp), size = 14.sp, color = Ui.InkSoft, lineHeight = 19.sp)
+        Spacer(Modifier.height(8.dp))
+        if (!unlocked) w.def.techs.firstOrNull { it.unlocksBuilding == t.id }?.let {
+            GameText("Research ${it.name} to build it", size = 13.sp, color = Ui.Warn)
+        }
+        CostRow(session, w.buildCost(t))
+        Spacer(Modifier.height(10.dp))
+        TechButton(if (listed) "On your saving list ★" else "Save up for it ☆", Modifier.fillMaxWidth(), colour = if (listed) Ui.Warn else Ui.Line,
+            height = 44.dp) { session.toggleWish(wish) }
+        GameText("Drag it out of the tray onto your base to build it.", Modifier.padding(top = 6.dp), size = 12.sp, color = Ui.InkFaint)
     }
 }

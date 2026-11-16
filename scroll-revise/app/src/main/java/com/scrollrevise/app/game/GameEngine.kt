@@ -411,6 +411,21 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     var poweredIds: Set<Int> = emptySet()
         private set
 
+    /**
+     * How much of the last second or so each building has spent switched off for lack of power, 0..1. When there's only
+     * just enough, a building can flick on and off from one moment to the next; this is what the screen goes by.
+     */
+    private val offShare = HashMap<Int, Double>()
+
+    /** Off for lack of power most of the time lately (not just for a moment). */
+    fun mostlyUnpowered(p: Placed) = (offShare[p.id] ?: 0.0) > 0.6
+
+    /** Buildings that have been off for lack of power most of the time lately (steady, unlike a single tick's count). */
+    fun offCount() = state.buildings.count { mostlyUnpowered(it) }
+
+    /** Short of power some of the time: it runs, but not all the time. */
+    fun partlyUnpowered(p: Placed) = (offShare[p.id] ?: 0.0) in 0.15..0.6
+
     /** Does this building have the power it needs? (Buildings that don't need power always do.) */
     fun isPowered(p: Placed) = demand(p) == 0.0 || p.id in poweredIds
 
@@ -744,6 +759,9 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         }
         state.battery = (state.battery - need * dt + (supply.free - fromFree) * dt).coerceIn(0.0, batteryCap())
         poweredIds = on
+        val k = min(1.0, dt / 1.5)
+        for (p in consumers) offShare[p.id] = (offShare[p.id] ?: 0.0) * (1 - k) + (if (p.id in on) 0.0 else k)
+        if (offShare.size > consumers.size) offShare.keys.retainAll(consumers.map { it.id }.toSet())
         val wanted = consumers.sumOf { demand(it) }
         fun running(p: Placed) = p.damaged <= 0 && (demand(p) == 0.0 || p.id in on)
 

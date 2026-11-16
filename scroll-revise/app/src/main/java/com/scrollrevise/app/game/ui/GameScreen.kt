@@ -191,6 +191,8 @@ fun GameScreen(
     var studying by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var tip by remember { mutableStateOf<String?>(null) }
+    /** A building tapped (not dragged) in the build tray: its details, and saving up for it. */
+    var info by remember { mutableStateOf<String?>(null) }
     val density = LocalDensity.current
     val aimAbove = with(density) { 46.dp.toPx() }
 
@@ -267,7 +269,9 @@ fun GameScreen(
         if (h == null) renderer()?.select(null, null) else renderer()?.select(h[0], h[1], h[2], h[3])
     }
     LaunchedEffect(mode, tray, d != null) { renderer()?.placing = mode !is Mode.Idle || tray || d != null }
-    LaunchedEffect(studying) { renderer()?.orbiting = studying }
+    // Studying covers the whole screen: the 3D view stops drawing meanwhile (nothing moving behind your cards, and
+    // less battery), and picks up again when you go back to the base.
+    LaunchedEffect(studying) { renderer()?.let { if (studying) it.pause() else it.resume() } }
 
     val onTap = rememberUpdatedState { tile: Pair<Int, Int>? ->
         val w = session.world
@@ -394,7 +398,7 @@ fun GameScreen(
                                 tray = false
                                 buildAt = null
                             } else {
-                                session.toast("Drag it onto your base")
+                                info = type
                             }
                         },
                     )
@@ -415,6 +419,8 @@ fun GameScreen(
                 buildingThumb(dr.type)?.let { Icon3D(it, 84.dp) }
             }
         }
+
+        info?.let { type -> BuildInfoDialog(session, type) { info = null } }
 
         when (sheet) {
             Sheet.RESEARCH -> TechTreeSheet(session, onClose = { sheet = null })
@@ -486,6 +492,7 @@ internal fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> U
             }
         }
         StatusStrip(session, w, onTip, onWeather = { stormControls = !stormControls }, onEnergy = { energy = true })
+        EnergyBar(w, onClick = { energy = true })
         MaterialsBar(w, onTip)
         val forecast = engine.forecasts().firstOrNull { it.world == w.def.id }
         val stormy = w.hasStorms() && (w.def.inStorm(w.state.age) || (forecast != null && forecast.inSeconds < 300) ||
@@ -518,6 +525,7 @@ internal fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> U
 /** Power, the batteries, how long until dusk or dawn, and (on Mars) the weather: one console strip. */
 @Composable
 private fun StatusStrip(session: GameSession, w: WorldEngine, onTip: (String) -> Unit, onWeather: () -> Unit, onEnergy: () -> Unit) {
+    session.watch()
     val st = w.state
     val rates = w.rates
     Row(
@@ -527,17 +535,12 @@ private fun StatusStrip(session: GameSession, w: WorldEngine, onTip: (String) ->
         // Power: plainly how much is spare (or how many buildings are off for lack of it), and the batteries' direction.
         // Either one opens the full breakdown.
         val spare = rates.powerMade - rates.powerUsed
-        val short = rates.switchedOff > 0
+        val off = w.offCount()
+        val short = off > 0
         Row(Modifier.clickable(onClick = onEnergy), verticalAlignment = Alignment.CenterVertically) {
             Icon3D(R.drawable.icon_power, 26.dp)
-            GameText(if (short) "${rates.switchedOff} off" else "+${fmt(spare.coerceAtLeast(0.0))} spare", size = 13.sp,
+            GameText(if (short) "$off off" else "+${fmt(spare.coerceAtLeast(0.0))}/s spare", size = 13.sp,
                 weight = FontWeight.Bold, color = if (short) Ui.Bad else if (spare < 0.5) Ui.Warn else Ui.Good)
-        }
-        StripDivider()
-        val trend = batteryTrend(w)
-        Row(Modifier.clickable(onClick = onEnergy), verticalAlignment = Alignment.CenterVertically) {
-            Icon3D(R.drawable.icon_battery, 24.dp)
-            GameText(batteryText(w), size = 13.sp, weight = FontWeight.SemiBold, color = if (trend.draining) Ui.Warn else Ui.Ink)
         }
         StripDivider()
         val night = w.def.light.isNight(st.dayTime)
@@ -575,7 +578,42 @@ private fun StatusStrip(session: GameSession, w: WorldEngine, onTip: (String) ->
     }
 }
 
+/**
+ * The energy stored in the batteries, as its own bar: yellow for what you have against grey for the room left (red when
+ * it's running low), an arrow while it's charging or draining, and the numbers.
+ */
+@androidx.compose.runtime.NonSkippableComposable
+@Composable
+private fun EnergyBar(w: WorldEngine, onClick: () -> Unit) {
+    val cap = w.batteryCap()
+    val stored = w.state.battery.coerceIn(0.0, cap)
+    val frac = if (cap > 0) stored / cap else 0.0
+    val trend = batteryTrend(w)
+    val low = frac < 0.2
+    Row(
+        Modifier.fillMaxWidth().consoleFrame(8.dp).clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon3D(R.drawable.icon_battery, 24.dp)
+        Spacer(Modifier.width(6.dp))
+        GameBar(frac, if (low) Ui.Bad else Color(0xFFFFD23F), Modifier.weight(1f), segments = 20, empty = Color(0x40B8C2CC),
+            height = 10.dp)
+        Spacer(Modifier.width(6.dp))
+        GameText(
+            when {
+                trend.charging -> "▲"
+                trend.draining -> "▼"
+                else -> " "
+            },
+            size = 13.sp, weight = FontWeight.Bold, color = if (trend.charging) Ui.Good else Ui.Warn,
+        )
+        Spacer(Modifier.width(4.dp))
+        GameText("${fmt(stored)}/${fmt(cap)}", size = 13.sp, weight = FontWeight.Bold, color = if (low) Ui.Bad else Ui.Ink, maxLines = 1)
+    }
+}
+
 /** Every material this world has: amount, how fast it's changing, and a warning when storage is full. */
+@androidx.compose.runtime.NonSkippableComposable
 @Composable
 private fun MaterialsBar(w: WorldEngine, onTip: (String) -> Unit) {
     val st = w.state
@@ -615,6 +653,7 @@ private fun MaterialsBar(w: WorldEngine, onTip: (String) -> Unit) {
 /** Mars: fold the Solar Arrays away and call the drones home before a dust storm, and undo it after. */
 @Composable
 private fun StormControls(session: GameSession, w: WorldEngine) {
+    session.watch()
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         val folding = w.state.foldArrays
         val pct = (w.state.fold * 100).roundToInt()
@@ -764,6 +803,7 @@ private fun PlaceBanner(thumb: Int?, text: String, ok: Boolean, okLabel: String,
 /** A price as 3D icons and numbers, in red where you're short. Resources are counted on [world] (where you'd pay). */
 @Composable
 internal fun CostRow(session: GameSession, cost: Cost, world: WorldEngine = session.world) {
+    session.watch()
     Row(
         Modifier.horizontalScroll(rememberScrollState()),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),

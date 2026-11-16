@@ -59,10 +59,11 @@ internal fun EnergyDialog(session: GameSession, onClose: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         // The headline: making, using, and what's left over.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Figure("Making", fmt(made), Ui.Good)
-            Figure("Using", fmt(used), Ui.Ink)
-            Figure(if (rates.switchedOff > 0) "Short" else "Spare", if (rates.switchedOff > 0) "${rates.switchedOff} off" else fmt(spare.coerceAtLeast(0.0)),
-                if (rates.switchedOff > 0) Ui.Bad else Ui.Good)
+            Figure("Making", "${fmt(made)}/s", Ui.Good)
+            Figure("Using", "${fmt(used)}/s", Ui.Ink)
+            val off = w.offCount()
+            Figure(if (off > 0) "Short" else "Spare", if (off > 0) "$off off" else "${fmt(spare.coerceAtLeast(0.0))}/s",
+                if (off > 0) Ui.Bad else Ui.Good)
         }
         Spacer(Modifier.height(10.dp))
         // The batteries.
@@ -70,13 +71,14 @@ internal fun EnergyDialog(session: GameSession, onClose: () -> Unit) {
         val trend = batteryTrend(w)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon3D(R.drawable.icon_battery, 26.dp)
-            GameBar(w.state.battery / cap, Ui.Line, Modifier.width(90.dp), segments = 10)
+            GameBar(w.state.battery / cap, if (w.state.battery / cap < 0.2) Ui.Bad else Color(0xFFFFD23F), Modifier.width(90.dp), segments = 10,
+                empty = Color(0x40B8C2CC))
             GameText("  ${fmt(w.state.battery)} of ${fmt(cap)}", size = 13.sp, color = Ui.InkSoft)
         }
         GameText(
             when {
-                trend.charging -> "Charging: full in ${clock(trend.seconds)}"
-                trend.draining -> "Draining: empty in ${clock(trend.seconds)}"
+                trend.charging -> "▲ Charging"
+                trend.draining -> "▼ Draining"
                 w.state.battery >= cap - 0.5 -> "Full"
                 else -> "Holding steady"
             },
@@ -91,7 +93,7 @@ internal fun EnergyDialog(session: GameSession, onClose: () -> Unit) {
             GameText(
                 when {
                     gap <= 0.01 -> "At night: your steady power covers everything."
-                    else -> "At night: ${fmt(gap)} short without solar, so the batteries last about ${clock(w.state.battery / gap)}" +
+                    else -> "At night: ${fmt(gap)}/s short without solar, so the batteries last about ${clock(w.state.battery / gap)}" +
                         (if (night) "." else " (night falls in ${clock(w.def.light.untilChange(w.state.dayTime))}).")
                 },
                 Modifier.padding(top = 6.dp), size = 13.sp, color = if (gap > 0.01) Ui.Warn else Ui.InkSoft, lineHeight = 17.sp,
@@ -107,8 +109,8 @@ internal fun EnergyDialog(session: GameSession, onClose: () -> Unit) {
                 val now = list.sumOf { w.output(it) }
                 Line(type, "${t.name}${if (list.size > 1) " ×${list.size}" else ""}",
                     when {
-                        t.dispatchable -> "up to ${fmt(now)}"
-                        else -> "+${fmt(now)}"
+                        t.dispatchable -> "up to ${fmt(now)}/s"
+                        else -> "+${fmt(now)}/s"
                     },
                     when {
                         t.dispatchable -> "backup: burns " + t.fuelPerPower.keys.joinToString(" and ") { it.label.lowercase() } + " only when needed"
@@ -121,14 +123,15 @@ internal fun EnergyDialog(session: GameSession, onClose: () -> Unit) {
             if (users.isNotEmpty()) GameHeading("Using")
             for ((type, list) in users.entries.sortedByDescending { e -> e.value.sumOf { w.demand(it) } }) {
                 val t = MoonData.building(type)
-                val off = list.count { !w.isPowered(it) }
-                Line(type, "${t.name}${if (list.size > 1) " ×${list.size}" else ""}", "−${fmt(list.sumOf { w.demand(it) })}",
+                val off = list.count { w.mostlyUnpowered(it) }
+                Line(type, "${t.name}${if (list.size > 1) " ×${list.size}" else ""}", "−${fmt(list.sumOf { w.demand(it) })}/s",
                     if (off > 0) "$off switched off" else null, if (off > 0) Ui.Bad else Ui.Ink)
             }
         }
         Spacer(Modifier.height(8.dp))
-        GameText("When there isn't enough, the least important buildings switch off until there is. To keep one running, " +
-            "give it power first (its ⋯ menu).", size = 12.sp, color = Ui.InkFaint, lineHeight = 16.sp)
+        GameText("Power is made and used every second, all the time. Spare power fills the batteries; when you use more " +
+            "than you make, they cover the gap, and when they're empty the least important buildings switch off. To keep one " +
+            "running, give it power first (its ⋯ menu).", size = 12.sp, color = Ui.InkFaint, lineHeight = 16.sp)
     }
 }
 
@@ -150,16 +153,5 @@ private fun Line(type: String, name: String, amount: String, note: String?, colo
             if (note != null) GameText(note, size = 11.sp, color = if (colour == Ui.Bad) Ui.Bad else Ui.InkFaint, maxLines = 1)
         }
         GameText(amount, size = 14.sp, weight = FontWeight.Bold, color = colour)
-    }
-}
-
-/** Battery reading for the HUD: percentage, with an arrow and how long until it's full or empty. */
-internal fun batteryText(w: WorldEngine): String {
-    val pct = (w.state.battery / w.batteryCap() * 100).roundToInt()
-    val t = batteryTrend(w)
-    return when {
-        t.charging -> "$pct% ▲ ${clock(t.seconds)}"
-        t.draining -> "$pct% ▼ ${clock(t.seconds)}"
-        else -> "$pct%"
     }
 }

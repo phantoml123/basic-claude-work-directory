@@ -43,10 +43,16 @@ class GameActivity : ComponentActivity() {
                     graph = graph,
                     createRenderer = ::createRenderer,
                     renderer = { renderer },
-                    onClose = ::finish,
+                    onClose = ::backToMenu,
                 )
             }
         }
+    }
+
+    /** Back to the home screen: there may be none under the game (opened on its own), so start it if not. */
+    private fun backToMenu() {
+        if (isTaskRoot) startActivity(android.content.Intent(this, com.scrollrevise.app.MainActivity::class.java))
+        finish()
     }
 
     /** Called once the 3D view exists. Taps on the ground go to [onTap]. */

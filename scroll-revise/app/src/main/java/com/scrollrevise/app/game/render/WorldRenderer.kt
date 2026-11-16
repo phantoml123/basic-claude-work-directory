@@ -120,7 +120,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     private val pitch: Double get() = pitchDegrees * PI / 180
 
     // ---- what's drawn ----
-    private class Pivot(val entity: Int, val base: FloatArray)
+    /** A moving part: its entity, where it rests, and its name (which says how fast and how far it moves). */
+    private class Pivot(val entity: Int, val base: FloatArray, val name: String = "")
     private class Shown(
         val asset: FilamentAsset, val model: String, var x: Double, var y: Double, var rotated: Boolean, val scale: Double,
         val born: Long, val spins: List<Pivot>, val suns: List<Pivot>,
@@ -380,7 +381,26 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     }
 
     private fun pivots(asset: FilamentAsset, prefix: String): List<Pivot> =
-        asset.getEntitiesByPrefix(prefix).map { e -> Pivot(e, tm.getTransform(tm.getInstance(e), FloatArray(16))) }
+        asset.getEntitiesByPrefix(prefix).map { e -> Pivot(e, tm.getTransform(tm.getInstance(e), FloatArray(16)), asset.getName(e) ?: "") }
+
+    /** Turns per second (in radians) for a spinning or rolling part, by what it is. */
+    private fun spinSpeed(name: String): Double = when {
+        "bit" in name -> 9.0
+        "fan" in name || "rotor" in name || "vent" in name -> 7.0
+        "beacon" in name -> 4.0
+        "loom" in name || "pulley" in name -> 3.0
+        "drum" in name -> 1.5
+        "radar" in name || "scope" in name || "dome" in name || "dish" in name -> 0.9
+        else -> 2.0
+    }
+
+    /** How far (in tiles) and how fast a part going up and down moves. */
+    private fun bobStroke(name: String): Pair<Double, Double> = when {
+        "bit" in name -> 0.07 to 1.6
+        "crane" in name -> 0.12 to 0.8
+        "piston" in name -> 0.05 to 3.0
+        else -> 0.04 to 2.0
+    }
 
 
     /**
@@ -427,6 +447,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             for (e in halo.renderableEntities) rm.setPriority(rm.getInstance(e), 6)
         }
         glowLevel = -1f
+        scene.indirectLight = null
         listOfNotNull(dayLight, nightLight, stormLight).forEach(engine::destroyIndirectLight)
         dayLight = buildAmbient(look.ambientUp, look.ambientDown, 1f, 34_000f)
         nightLight = buildAmbient(look.ambientUp, look.ambientDown, 0.5f, 26_000f)
@@ -662,14 +683,19 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             val pop = if (age >= 0.45) 1.0 else popCurve(age / 0.45)
             val knocked = p != null && p.damaged > 0
             val tilt = if (knocked) 0.06 * sin(t * 9) else 0.0
-            val working = p != null && w.isWorking(p)
+            // Working: not knocked out, and not off for lack of power most of the time (a building that's only now and
+            // then short keeps moving rather than juddering).
+            val working = p != null && p.damaged <= 0 && !w.mostlyUnpowered(p)
             setRoot(s.asset, s.x, tilt.coerceAtLeast(0.0), s.y, scale = pop * s.scale, rotY = if (s.rotated) PI / 2 else 0.0)
             if (working) {
-                for ((i, pv) in s.spins.withIndex()) applyRotation(pv, t * (1.6 + 0.3 * i))
-                for ((i, pv) in s.rolls.withIndex()) rollPart(pv, t * (2.2 + 0.2 * i))
+                for ((i, pv) in s.spins.withIndex()) applyRotation(pv, t * spinSpeed(pv.name) + i)
+                for ((i, pv) in s.rolls.withIndex()) rollPart(pv, t * spinSpeed(pv.name) + i)
                 // A steady stroke, each part a little out of step with the next.
-                for ((i, pv) in s.bobs.withIndex()) movePart(pv, (-0.035 * (0.5 - 0.5 * cos(t * 2.4 + i * 1.3))).toFloat())
-                for ((i, pv) in s.swings.withIndex()) rollPart(pv, 0.28 * sin(t * 0.9 + i))
+                for ((i, pv) in s.bobs.withIndex()) {
+                    val (depth, speed) = bobStroke(pv.name)
+                    movePart(pv, (-depth * (0.5 - 0.5 * cos(t * speed + i * 1.3))).toFloat())
+                }
+                for ((i, pv) in s.swings.withIndex()) rollPart(pv, 0.35 * sin(t * 0.9 + i))
             }
             val fold = if (p?.type == "solar") w.state.fold else 0.0
             for (pv in s.suns) applyRotation(pv, sunAngle - (if (s.rotated) PI / 2 else 0.0), squash = (1 - 0.85 * fold).toFloat())
@@ -907,6 +933,11 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         }
     }
 
+    /**
+     * Free everything, in an order Filament accepts: every asset (and so every material instance) before the materials
+     * they use, and the lights off the scene before they're destroyed. Anything left using a material when it's
+     * destroyed makes Filament abort, closing the whole app.
+     */
     fun destroy() {
         pause()
         uiHelper.detach()
@@ -917,15 +948,22 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         tiles.values.forEach(::destroy)
         tiles.clear()
         clearEffects()
-        listOf(terrain, sky, skyBody, sunDisc, selection).forEach(::destroy)
+        listOf(terrain, sky, skyBody, sunDisc, sunHalo, selection).forEach(::destroy)
+        terrain = null; sky = null; skyBody = null; sunDisc = null; sunHalo = null; selection = null
         clouds?.destroy()
         clouds = null
+        scene.indirectLight = null
+        val skybox = scene.skybox
+        scene.skybox = null
+        skybox?.let(engine::destroySkybox)
+        engine.flushAndWait()
         materials.destroyMaterials()
         materials.destroy()
         assetLoader.destroy()
         resourceLoader.destroy()
         engine.destroyEntity(sun)
         listOfNotNull(dayLight, nightLight, stormLight).forEach(engine::destroyIndirectLight)
+        dayLight = null; nightLight = null; stormLight = null
         engine.destroyRenderer(renderer)
         engine.destroyView(view)
         engine.destroyScene(scene)

@@ -223,6 +223,8 @@ class GameState {
     val rewardedFacts = mutableSetOf<String>()
     /** Solar System upgrades: id to level. */
     val upgrades = mutableMapOf<String, Int>()
+    /** What you're saving up for (see [Wishlist]). */
+    val wishes = mutableListOf<Wish>()
     /** System project stages that are finished (by stage id), the one being launched now (paid for), and its launches so far. */
     val stagesBuilt = mutableSetOf<String>()
     var activeStage: String? = null
@@ -366,6 +368,12 @@ class GameState {
                 launchesTotal = o.optInt("launchesTotal", 0)
                 time = o.optDouble("time", 0.0)
                 o.optJSONObject("upgrades")?.let { m -> m.keys().forEach { k -> if (SystemUpgrade.all.any { it.id == k }) upgrades[k] = m.getInt(k) } }
+                o.optJSONArray("wishes")?.let { a ->
+                    for (i in 0 until a.length()) {
+                        val x = a.getJSONObject(i)
+                        wishes += Wish(x.getString("kind"), x.getString("world"), x.getString("id"), x.optInt("level"), x.optInt("have"))
+                    }
+                }
                 val f = o.optJSONArray("facts") ?: JSONArray()
                 for (i in 0 until f.length()) rewardedFacts += f.getString(i)
                 worlds.values.forEach { w -> if (w.buildings.none { it.type == "lander" }) w.buildings += Placed(nextId++, "lander", 0, 0) }
@@ -427,6 +435,9 @@ class GameState {
             .put("time", time)
             .put("facts", JSONArray(rewardedFacts.toList()))
             .put("upgrades", JSONObject().apply { upgrades.forEach { (k, v) -> put(k, v) } })
+            .put("wishes", JSONArray().apply {
+                wishes.forEach { put(JSONObject().put("kind", it.kind).put("world", it.world).put("id", it.id).put("level", it.level).put("have", it.have)) }
+            })
             .toString()
     }
 }

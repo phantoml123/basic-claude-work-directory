@@ -213,6 +213,7 @@ private fun TabPill(text: String, on: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun TreeView(session: GameSession, picked: String?, onPick: (String) -> Unit) {
+    session.watch()
     val w = session.world
     val techs = w.def.techs
     val tree = remember(w.def.id) { layout(techs) }
@@ -325,6 +326,7 @@ private fun TreeView(session: GameSession, picked: String?, onPick: (String) -> 
 /** A tech as a round node: its picture in a ring of its research's colour, its name and price underneath. */
 @Composable
 private fun TechNode(session: GameSession, t: Tech, picked: Boolean, glow: Float, modifier: Modifier, onClick: () -> Unit) {
+    session.watch()
     val w = session.world
     val done = t.id in w.state.techs
     val available = w.techAvailable(t)
@@ -367,6 +369,7 @@ private fun TechNode(session: GameSession, t: Tech, picked: Boolean, glow: Float
 /** The tech you've tapped: what it does, what it costs, and the button to research it. */
 @Composable
 private fun TechDetail(session: GameSession, t: Tech, onClose: () -> Unit) {
+    session.watch()
     val w = session.world
     val done = t.id in w.state.techs
     val available = w.techAvailable(t)
@@ -378,6 +381,11 @@ private fun TechDetail(session: GameSession, t: Tech, onClose: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 GameText(t.name, size = 17.sp, weight = FontWeight.Bold)
                 GameText(t.description, size = 14.sp, color = Ui.InkSoft, lineHeight = 19.sp)
+            }
+            if (!done) {
+                val wish = com.scrollrevise.app.game.Wishlist.techWish(w, t)
+                WishButton(com.scrollrevise.app.game.Wishlist.has(session.game, wish)) { session.toggleWish(wish) }
+                Spacer(Modifier.width(6.dp))
             }
             RoundButton("✕", size = 36.dp, onClick = onClose)
         }
@@ -400,6 +408,7 @@ private fun TechDetail(session: GameSession, t: Tech, onClose: () -> Unit) {
 /** A finished world's network research: each line, its level, and the next level's price. */
 @Composable
 private fun NetworkView(session: GameSession, lines: List<SystemUpgrade>) {
+    session.watch()
     val engine = session.engine
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         GameText("These help every world, and finish this one off.", size = 14.sp, color = Ui.InkSoft)
