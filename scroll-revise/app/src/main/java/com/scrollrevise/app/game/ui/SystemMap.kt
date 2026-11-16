@@ -77,6 +77,8 @@ internal sealed interface MapItem {
     data object Earth : MapItem
     /** A system project: the Relay Network, or one still to come. */
     data class Project(val id: String) : MapItem
+    /** A comet the Comet Watch has spotted. */
+    data class CometItem(val id: Int) : MapItem
 }
 
 /**
@@ -90,7 +92,7 @@ internal fun SystemMapSheet(session: GameSession, onClose: () -> Unit, startTab:
     session.watch()
     var selected by remember { mutableStateOf<MapItem?>(MapItem.World(session.game.active)) }
     var tab by remember { mutableStateOf(startTab) }
-    Box(Modifier.fillMaxSize().background(Color(0xFF05060C))) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF04070C))) {
         if (tab == 0) {
             SystemMap(session.engine, selected, onSelect = { selected = it }, modifier = Modifier.fillMaxSize())
         } else {
@@ -102,11 +104,11 @@ internal fun SystemMapSheet(session: GameSession, onClose: () -> Unit, startTab:
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text("Solar System", color = Palette.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 6.dp))
-            Pill("Map", tab == 0, Palette.Accent) { tab = 0 }
-            Pill("Trade", tab == 1, Palette.Accent) { tab = 1 }
+            GameText("Solar System", Modifier.padding(end = 6.dp), size = 18.sp, weight = FontWeight.Bold, caps = true)
+            Pill("Map", tab == 0) { tab = 0 }
+            Pill("Trade", tab == 1) { tab = 1 }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onClose) { Text("Close") }
+            RoundButton("✕", onClick = onClose)
         }
         val item = selected
         if (tab == 0 && item != null) {
@@ -127,31 +129,39 @@ private fun MapCard(session: GameSession, item: MapItem, onClose: () -> Unit, on
     Box {
         when (item) {
             is MapItem.World -> WorldCard(session, Worlds.get(item.id), onClose)
-            is MapItem.Project -> {
-                val p = MoonData.project(item.id)
-                if (p.comingSoon) {
-                    InfoCard(p.name, p.description, "Coming soon")
-                } else {
-                    Column(Modifier.background(CardBg, RoundedCornerShape(16.dp)).padding(4.dp)) { ProjectsSection(session) }
-                }
+            is MapItem.Project -> GamePanel(Modifier.fillMaxWidth(), padding = androidx.compose.foundation.layout.PaddingValues(6.dp)) {
+                ProjectsSection(session, only = item.id)
             }
             is MapItem.Future -> {
                 val tagline = Worlds.future.firstOrNull { it.first == item.name }?.second.orEmpty()
-                InfoCard(item.name, tagline, "Coming soon")
+                InfoCard(item.name, tagline, "Coming soon", sprite = futureSprite(item.name))
             }
-            MapItem.Earth -> InfoCard("Earth", "Home. Your first base is on its Moon, by Shackleton crater near the south pole.", null)
+            MapItem.Earth -> InfoCard("Earth", "Home. Your first base is on its Moon, by Shackleton crater near the south pole.", null,
+                sprite = "earth")
+            is MapItem.CometItem -> session.game.comets.firstOrNull { it.id == item.id }?.let { CometCard(session, it) }
+                ?: InfoCard("Comet", "It's gone back out into the dark.", null)
         }
-        Text("✕", color = Palette.TextMuted, fontSize = 16.sp,
-            modifier = Modifier.align(Alignment.TopEnd).clickable(onClick = onDismiss).padding(horizontal = 12.dp, vertical = 8.dp))
+        Box(Modifier.align(Alignment.TopEnd).padding(6.dp)) { RoundButton("✕", size = 30.dp, onClick = onDismiss) }
     }
 }
 
+/** The map picture for a world still to come, by its name in [Worlds.future]. */
+private fun futureSprite(name: String) = name.substringBefore(",").lowercase()
+
 @Composable
-private fun InfoCard(title: String, text: String, badge: String?) {
-    Column(Modifier.fillMaxWidth().background(CardBg, RoundedCornerShape(16.dp)).padding(14.dp)) {
-        Text(title, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-        if (badge != null) Text(badge, color = Palette.Info, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-        Text(text, color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 4.dp))
+private fun InfoCard(title: String, text: String, badge: String?, sprite: String? = null) {
+    GamePanel(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (sprite != null) {
+                WorldIcon(sprite, 52.dp)
+                Spacer(Modifier.width(10.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                GameText(title, size = 17.sp, weight = FontWeight.Bold, caps = true)
+                if (badge != null) GameText(badge, size = 11.sp, color = Ui.Line, caps = true)
+            }
+        }
+        GameText(text, Modifier.padding(top = 6.dp), size = 13.sp, color = Ui.InkSoft, lineHeight = 18.sp)
     }
 }
 
@@ -238,7 +248,14 @@ internal fun SystemMap(
         modifier
             .pointerInput(Unit) {
                 detectTransformGestures { _, p, z, _ ->
-                    zoom = (zoom * z).coerceIn(0.45f, 3.5f)
+                    // Zoom about the middle of the screen: whatever's there stays there.
+                    val now = zoom
+                    val next = (now * z).coerceIn(0.45f, 3.5f)
+                    if (now > 0f) {
+                        val o = Offset(0f, -40.dp.toPx())
+                        pan = (pan + o) * (next / now) - o
+                    }
+                    zoom = next
                     pan += p
                 }
             }
@@ -306,56 +323,111 @@ internal fun DrawScope.drawSystemMap(
     }
     fun at(id: String) = pos.getValue(BODIES.first { (it.item as? MapItem.World)?.id == id }.label)
 
-    // The Relay Network: its satellites at their Lagrange points, lit once their stage is up.
+    // The Relay Network: each satellite where it works, lit once it's up (and pulsing while it's being launched).
     val relay = MoonData.project("relay")
-    val built = game.stagesDone("relay")
-    val earth = pos.getValue("Earth")
     val earthAngle = Worlds.orbitAngle("moon", time)
     fun onRing(r: Float, a: Double) = sun + Offset((cos(a) * r * k).toFloat(), (sin(a) * r * k).toFloat())
-    val sites: List<List<Offset>> = listOf(
-        // In the order they're launched: Earth–Moon L1, Venus, the leading Trojan, Mars, the trailing Trojan, Mercury.
-        listOf(earth + (at("moon") - earth) * 0.55f),
-        listOf(onRing(RINGS[1] - 9, Worlds.orbitAngle("venus", time))),
-        listOf(onRing(RINGS[2], earthAngle + PI / 3)),
-        listOf(onRing(RINGS[3] - 10, Worlds.orbitAngle("mars", time))),
-        listOf(onRing(RINGS[2], earthAngle - PI / 3)),
-        listOf(onRing(RINGS[0] + 9, Worlds.orbitAngle("mercury", time))),
-        List(3) { onRing((RINGS[3] + RINGS[4]) / 2, it * 2 * PI / 3 + time / 60_000.0) },
+    val relayAt = sun + Offset(0f, -30 * k)
+    val sites = mapOf(
+        // The Comet Watch trails the Earth (its L5 point); the Transfer Relay sits high above the Sun; the Weather Relay
+        // at Mars's L1 point, between Mars and the Sun.
+        "comet_watch" to onRing(RINGS[2], earthAngle - PI / 3),
+        "transfer_relay" to relayAt,
+        "weather_relay" to onRing(RINGS[3] - 12, Worlds.orbitAngle("mars", time)),
     )
-    val lit = sites.take(built).flatten()
-    for (i in lit.indices) for (j in i + 1 until lit.size) {
-        if ((lit[i] - lit[j]).getDistance() < 150 * k) drawLine(RELAY.copy(alpha = 0.18f), lit[i], lit[j], 1f * px)
-    }
-    // Only the relays that are up, and the one being launched now.
-    val shown = built + if (game.projectActive) 1 else 0
-    for ((s, points) in sites.take(shown).withIndex()) for (p in points) {
-        val state = if (s < built) 1f else 0.4f + 0.6f * pulse
-        if (s < built) drawCircle(RELAY.copy(alpha = 0.16f), 10 * px, p)
+    for (stage in relay.stages) {
+        val built = stage.id in game.stagesBuilt
+        val launching = game.activeStage == stage.id
+        if (!built && !launching) continue
+        val p = sites[stage.id] ?: continue
+        if (stage.id == "transfer_relay") {
+            // A tether down to the Sun shows it's above it, not beside it.
+            drawLine(RELAY.copy(alpha = 0.35f), p, sun, 1f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2 * px, 3 * px)))
+        }
+        val alpha = if (built) 1f else 0.4f + 0.6f * pulse
+        if (built) drawCircle(RELAY.copy(alpha = 0.16f), 10 * px, p)
         val pic = pictures["icon_relay"]
-        if (pic != null) icon(pic, p, 17 * px, if (state > 0) state else 0.32f)
-        else diamond(p, 4.2f * px, if (state > 0) RELAY.copy(alpha = state) else RELAY.copy(alpha = 0.32f), filled = state > 0)
+        if (pic != null) icon(pic, p, 17 * px, alpha) else diamond(p, 4.2f * px, RELAY.copy(alpha = alpha), filled = true)
         targets += MapItem.Project(relay.id) to p
+    }
+
+    // Comets the Comet Watch has spotted: a bright head with a tail pointing away from the Sun.
+    for (c in game.comets) {
+        if (game.time < c.appears || (game.time > c.leaves && engine.runFor(c) == null)) continue
+        val f = ((game.time - c.appears) / (c.leaves - c.appears)).coerceIn(0.0, 1.0)
+        // It swings in, past its closest point halfway through its pass, and back out.
+        val ringF = c.ring + 1.6 * (2 * f - 1) * (2 * f - 1)
+        val i = ringF.toInt().coerceIn(0, RINGS.size - 2)
+        val r = RINGS[i] + (RINGS[i + 1] - RINGS[i]) * (ringF - i).toFloat().coerceIn(0f, 1f)
+        val a = c.angle + 0.9 * (f - 0.5)
+        val p = onRing(r, a)
+        val away = (p - sun) / (p - sun).getDistance().coerceAtLeast(1f)
+        val caught = c.caught
+        val tail = Path().apply {
+            val n = Offset(-away.y, away.x)
+            moveTo(p.x + n.x * 3 * px, p.y + n.y * 3 * px)
+            val end = p + away * (34 * px)
+            lineTo(end.x + n.x * 7 * px, end.y + n.y * 7 * px)
+            lineTo(end.x - n.x * 7 * px, end.y - n.y * 7 * px)
+            lineTo(p.x - n.x * 3 * px, p.y - n.y * 3 * px)
+            close()
+        }
+        drawPath(tail, Brush.linearGradient(listOf(Color(0x99BFF1FF), Color(0x00BFF1FF)), p, p + away * (34 * px)))
+        drawCircle(Color(0x55BFF1FF), 7 * px, p)
+        drawCircle(if (caught) Color(0xFF7FE3B8) else Color(0xFFEFFBFF), 3 * px, p)
+        targets += MapItem.CometItem(c.id) to p
+        // A rocket on its way out to it.
+        engine.runFor(c)?.let { run ->
+            val home = at(run.from)
+            val leg = (run.total - GameEngine.CATCH_SECONDS) / 2
+            val t = when {
+                run.t < leg -> run.t / leg
+                run.t < leg + GameEngine.CATCH_SECONDS -> 1.0
+                else -> 1 - (run.t - leg - GameEngine.CATCH_SECONDS) / leg
+            }.toFloat().coerceIn(0f, 1f)
+            drawLine(Color(0x447FE3B8), home, p, 1f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3 * px, 4 * px)))
+            rocket(home + (p - home) * t, p - home, Color(0xFF7FE3B8), px)
+        }
     }
 
     // Power beams and rockets between your worlds.
     for (b in game.beams) {
         val a = at(b.fromWorld)
         val c = at(b.toWorld)
-        if (engine.windowOpen(b.fromWorld, b.toWorld)) {
-            drawLine(Color(0x55FFD27A), a, c, 5 * px, cap = StrokeCap.Round)
-            drawLine(Color(0xDDFFE8A8), a, c, 1.6f * px, cap = StrokeCap.Round)
-        } else {
-            drawLine(Color(0x33FFFFFF), a, c, 1f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3 * px, 6 * px)))
+        val steps = engine.beamSteps(b)
+        when {
+            engine.windowOpen(b.fromWorld, b.toWorld) -> {
+                drawLine(Color(0x55FFD27A), a, c, 5 * px, cap = StrokeCap.Round)
+                drawLine(Color(0xDDFFE8A8), a, c, 1.6f * px, cap = StrokeCap.Round)
+            }
+            steps != null -> for ((x, y) in listOf(a to relayAt, relayAt to c)) {
+                // Bounced off the Transfer Relay.
+                drawLine(Color(0x33FFD27A), x, y, 4 * px, cap = StrokeCap.Round)
+                drawLine(Color(0xAAFFE8A8), x, y, 1.2f * px, cap = StrokeCap.Round)
+            }
+            else -> drawLine(Color(0x33FFFFFF), a, c, 1f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3 * px, 6 * px)))
         }
     }
     for (r in game.routes) {
         val a = at(r.from)
         val c = at(r.to)
-        drawLine(resColor(r.resource).copy(alpha = 0.35f), a, c, 1f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * px, 4 * px)))
         val travel = engine.routeTravel(r)
-        if (r.t > 0 && travel > 0) {
-            val f = (if (r.t < travel) r.t / travel else 2 - r.t / travel).toFloat().coerceIn(0f, 1f)
-            rocket(a + (c - a) * f, c - a, resColor(r.resource), px)
+        val f = if (r.t > 0 && travel > 0) (if (r.t < travel) r.t / travel else 2 - r.t / travel).toFloat().coerceIn(0f, 1f) else -1f
+        if (r.relayTrip && r.t > 0) {
+            // By way of the Transfer Relay: out to it, then on.
+            for ((x, y) in listOf(a to relayAt, relayAt to c)) {
+                drawLine(resColor(r.resource).copy(alpha = 0.35f), x, y, 1f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * px, 4 * px)))
+            }
+            if (f >= 0) {
+                val la = (relayAt - a).getDistance()
+                val lc = (c - relayAt).getDistance()
+                val d = f * (la + lc)
+                val pos = if (d < la) a + (relayAt - a) * (d / la) else relayAt + (c - relayAt) * ((d - la) / lc.coerceAtLeast(1f))
+                rocket(pos, if (d < la) relayAt - a else c - relayAt, resColor(r.resource), px)
+            }
+        } else {
+            drawLine(resColor(r.resource).copy(alpha = 0.35f), a, c, 1f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * px, 4 * px)))
+            if (f >= 0) rocket(a + (c - a) * f, c - a, resColor(r.resource), px)
         }
     }
     for (f in game.flights) {
@@ -400,7 +472,7 @@ internal fun DrawScope.drawSystemMap(
             if (game.active == world.id) drawCircle(Color.White.copy(alpha = 0.85f), ring + 4 * px, p, style = Stroke(1.2f * px))
         }
         if (selected == b.item || (selected is MapItem.Future && b.item == selected)) {
-            drawCircle(Palette.Accent, r + 11 * px, p, style = Stroke(1.6f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * px, 3 * px))))
+            drawCircle(Ui.Line, r + 11 * px, p, style = Stroke(1.6f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * px, 3 * px))))
         }
         targets += b.item to p
         // Labels (moons only when zoomed in enough to read them).
@@ -426,9 +498,9 @@ internal fun DrawScope.drawSystemMap(
         }
     }
 
-    if (selected is MapItem.Project) {
+    if (selected is MapItem.Project || selected is MapItem.CometItem) {
         val p = targets.firstOrNull { it.first == selected }?.second
-        if (p != null) drawCircle(Palette.Accent, 14 * px, p, style = Stroke(1.6f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * px, 3 * px))))
+        if (p != null) drawCircle(Ui.Line, 14 * px, p, style = Stroke(1.6f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * px, 3 * px))))
     }
     return zoom
 }

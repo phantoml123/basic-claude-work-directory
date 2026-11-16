@@ -70,10 +70,18 @@ class AppGraph private constructor(context: Context) {
         val card = scheduler.pick(packs, progress.all(), now, settings.lastShownId, settings.pendingId)
             ?: return null
         settings.lastShownId = card.id
-        settings.pendingId = if (card is QuestionCard) card.id else null
-        if (card is InfoCard) progress.update(card.id) { Leitner.infoSeen(it, now) }
+        // Both wait until you've dealt with them: a question until it's answered, a fact until you've moved on from it
+        // (so a fact picked but never read, because you switched subject or left straight away, isn't counted as seen
+        // and its questions don't come up before it).
+        settings.pendingId = card.id
         // A question shows its next version (the same one again if it was left unanswered).
         return if (card is QuestionCard) card.withVariant(progress[card.id].variant) else card
+    }
+
+    /** You've read a fact and moved on from it: now its questions can come up. */
+    fun factRead(card: InfoCard, now: Long = System.currentTimeMillis()) {
+        progress.update(card.id) { Leitner.infoSeen(it, now) }
+        if (settings.pendingId == card.id) settings.pendingId = null
     }
 
     fun findCard(id: String): Card? = content.allPacks().asSequence().flatMap { it.cards }.firstOrNull { it.id == id }

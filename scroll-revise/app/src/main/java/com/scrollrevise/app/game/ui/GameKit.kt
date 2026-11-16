@@ -26,13 +26,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -61,39 +67,48 @@ import com.scrollrevise.app.game.Res
 import com.scrollrevise.app.game.Research
 
 /*
- * The game's look: rounded Fredoka lettering, chunky glossy panels and "candy" buttons that squash when pressed, and
- * little 3D icons rendered in the same toy style as the buildings (tools/models/ui_icons.py). Text is kept short:
- * numbers and icons first, and a tap brings up an explanation where one is needed.
+ * The game's look: a mission-control console laid over the base. Chakra Petch lettering, dark slate glass panels
+ * with cut corners and thin cyan edge lines, outlined buttons that light up when pressed, and segmented bars. Colour is
+ * kept for meaning (cyan for the console, green for good, amber for warnings, red for trouble, each research its own
+ * tint); the little 3D icons (tools/models/ui_icons.py) carry the rest. Text is kept short: numbers and icons first,
+ * and a tap brings up an explanation where one is needed.
  */
 
 val GameFont = FontFamily(
-    Font(R.font.fredoka_regular, FontWeight.Normal),
-    Font(R.font.fredoka_medium, FontWeight.Medium),
-    Font(R.font.fredoka_semibold, FontWeight.SemiBold),
-    Font(R.font.fredoka_bold, FontWeight.Bold),
+    Font(R.font.chakra_regular, FontWeight.Normal),
+    Font(R.font.chakra_medium, FontWeight.Medium),
+    Font(R.font.chakra_semibold, FontWeight.SemiBold),
+    Font(R.font.chakra_bold, FontWeight.Bold),
 )
 
 object Ui {
-    val PanelTop = Color(0xF22B3354)
-    val PanelBottom = Color(0xF2181D33)
-    val Card = Color(0xFF232A47)
-    val CardDeep = Color(0xFF1A2038)
-    val Shine = Color(0x55FFFFFF)
-    val Edge = Color(0x22FFFFFF)
-    val Ink = Color(0xFFF5F3FF)
-    val InkSoft = Color(0xFFAAB2D4)
-    val InkFaint = Color(0xFF6E779C)
-    val Good = Color(0xFF6BE39A)
-    val Bad = Color(0xFFFF6B6B)
-    val Warn = Color(0xFFFFC857)
-    val Green = Color(0xFF39C877)
-    val Orange = Color(0xFFFF8A3D)
-    val Violet = Color(0xFF8E6BFF)
-    val Blue = Color(0xFF4C8DFF)
-    val Grey = Color(0xFF59607A)
+    /** Panel glass, top to bottom. */
+    val PanelTop = Color(0xEB111A28)
+    val PanelBottom = Color(0xEB090E17)
+    val Card = Color(0xD9142030)
+    val CardDeep = Color(0xD90C1420)
+    /** The console's lines: cyan. */
+    val Line = Color(0xFF4FD8FF)
+    val Shine = Color(0x804FD8FF)
+    val Edge = Color(0x2E8FD8FF)
+    val Ink = Color(0xFFE3ECF5)
+    val InkSoft = Color(0xFF8DA2B8)
+    val InkFaint = Color(0xFF56687C)
+    val Good = Color(0xFF4FE3A8)
+    val Bad = Color(0xFFFF5F6D)
+    val Warn = Color(0xFFFFB84D)
+    // Button tints: the main action, the second one, and a quiet one.
+    val Green = Color(0xFF3FD8B0)
+    val Orange = Color(0xFFE8A04C)
+    val Violet = Color(0xFF9F95FF)
+    val Blue = Color(0xFF4FB4FF)
+    val Grey = Color(0xFF6A7C90)
 }
 
-/** Game lettering. */
+/** The console's cut-corner shape: top-left and bottom-right corners clipped. */
+fun cut(c: Dp) = CutCornerShape(topStart = c, topEnd = 0.dp, bottomEnd = c, bottomStart = 0.dp)
+
+/** Game lettering. [caps] spaces capitals out, for labels and buttons. */
 @Composable
 fun GameText(
     text: String,
@@ -104,49 +119,130 @@ fun GameText(
     align: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
     lineHeight: TextUnit = TextUnit.Unspecified,
+    caps: Boolean = false,
 ) {
     androidx.compose.material3.Text(
-        text, modifier,
-        style = TextStyle(fontFamily = GameFont, fontSize = size, fontWeight = weight, color = color, lineHeight = lineHeight),
+        if (caps) text.uppercase() else text, modifier,
+        style = TextStyle(fontFamily = GameFont, fontSize = size, fontWeight = weight, color = color, lineHeight = lineHeight,
+            letterSpacing = if (caps) 1.2.sp else 0.2.sp),
         textAlign = align, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
     )
 }
 
-/** A rounded, glossy panel: a navy gradient with a light top edge, like a plastic toy console. */
+/**
+ * Glass with a cut-corner frame: a thin line all round and short bright ticks beside the cut corners, like a console
+ * readout. [accent] tints the frame.
+ */
+fun Modifier.consoleFrame(corner: Dp, accent: Color? = null, fill: Brush = Brush.verticalGradient(listOf(Ui.PanelTop, Ui.PanelBottom))): Modifier {
+    val shape = cut(corner)
+    val line = accent ?: Ui.Line
+    return this
+        .background(fill, shape)
+        .border(1.dp, line.copy(alpha = if (accent != null) 0.75f else 0.28f), shape)
+        .drawBehind {
+            val c = corner.toPx()
+            val t = 2.dp.toPx()
+            val len = 22.dp.toPx()
+            // Ticks along the top and left edges beside the top-left cut, and the bottom and right beside the other.
+            drawRect(line.copy(alpha = 0.9f), Offset(c + 3.dp.toPx(), 0f), Size(len, t))
+            drawRect(line.copy(alpha = 0.9f), Offset(0f, c + 3.dp.toPx()), Size(t, len * 0.6f))
+            drawRect(line.copy(alpha = 0.9f), Offset(size.width - c - 3.dp.toPx() - len, size.height - t), Size(len, t))
+            drawRect(line.copy(alpha = 0.9f), Offset(size.width - t, size.height - c - 3.dp.toPx() - len * 0.6f), Size(t, len * 0.6f))
+        }
+}
+
+/** A console panel. */
 @Composable
 fun GamePanel(
     modifier: Modifier = Modifier,
-    corner: Dp = 22.dp,
+    corner: Dp = 14.dp,
     accent: Color? = null,
     padding: PaddingValues = PaddingValues(14.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(corner)
-    Column(
-        modifier
-            .shadow(12.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
-            .background(Brush.verticalGradient(listOf(Ui.PanelTop, Ui.PanelBottom)), shape)
-            .border(1.5.dp, Brush.verticalGradient(listOf(accent?.copy(alpha = 0.9f) ?: Ui.Shine, Ui.Edge)), shape)
-            .padding(padding),
-        content = content,
-    )
+    Column(modifier.consoleFrame(corner, accent).padding(padding), content = content)
 }
 
-/** A smaller rounded card inside a panel. */
+/** A smaller readout inside a panel. */
 @Composable
 fun GameCard(modifier: Modifier = Modifier, accent: Color? = null, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = cut(8.dp)
     Column(
         modifier.background(Brush.verticalGradient(listOf(Ui.Card, Ui.CardDeep)), shape)
-            .border(1.dp, accent?.copy(alpha = 0.7f) ?: Ui.Edge, shape).padding(12.dp),
+            .border(1.dp, accent?.copy(alpha = 0.6f) ?: Ui.Edge, shape).padding(12.dp),
         content = content,
     )
 }
 
 /**
- * A chunky "candy" button: glossy colour with a darker lip under it, that squashes down when pressed. [icon] is one of
- * the 3D icons.
+ * A console button: dark glass outlined in [colour], lit from inside, brighter when pressed. [icon] is one of the 3D
+ * icons. The label is never cut short: it shrinks to fit instead.
  */
+@Composable
+fun TechButton(
+    text: String?,
+    modifier: Modifier = Modifier,
+    colour: Color = Ui.Green,
+    icon: Int? = null,
+    enabled: Boolean = true,
+    height: Dp = 50.dp,
+    textSize: TextUnit = 15.sp,
+    onClick: () -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val c = if (enabled) colour else Ui.Grey
+    val shape = cut(10.dp)
+    val glow = if (pressed && enabled) 0.42f else 0.2f
+    Row(
+        modifier.heightIn(min = height)
+            .background(Brush.verticalGradient(listOf(c.copy(alpha = glow), c.copy(alpha = glow * 0.35f))), shape)
+            .background(Color(0x99080D15), shape)
+            .border(1.dp, c.copy(alpha = if (enabled) 0.95f else 0.4f), shape)
+            .clickable(source, null, enabled = enabled, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        if (icon != null) {
+            Icon3D(icon, (height * 0.62f).coerceAtMost(34.dp), Modifier.alpha(if (enabled) 1f else 0.5f), grey = !enabled)
+            if (text != null) Spacer(Modifier.width(6.dp))
+        }
+        if (text != null) FitText(text, textSize, if (enabled) c.lighten(0.55f) else Ui.InkFaint)
+    }
+}
+
+/** One line of capitals that shrinks (rather than being cut off) when there isn't room. */
+@Composable
+private fun FitText(text: String, size: TextUnit, colour: Color) {
+    var scale by remember(text) { mutableFloatStateOf(1f) }
+    androidx.compose.material3.Text(
+        text.uppercase(),
+        style = TextStyle(fontFamily = GameFont, fontSize = size * scale, fontWeight = FontWeight.Bold, color = colour, letterSpacing = 1.sp),
+        maxLines = 1, softWrap = false,
+        onTextLayout = { if (it.hasVisualOverflow && scale > 0.6f) scale *= 0.9f },
+    )
+}
+
+/** A big icon-over-label button for the bar along the bottom. */
+@Composable
+fun NavButton(text: String, icon: Int, modifier: Modifier = Modifier, colour: Color = Ui.Line, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val shape = cut(10.dp)
+    Column(
+        modifier.background(Brush.verticalGradient(listOf(colour.copy(alpha = if (pressed) 0.38f else 0.16f), Color(0xCC080D15))), shape)
+            .border(1.dp, colour.copy(alpha = 0.85f), shape)
+            .clickable(source, null, onClick = onClick)
+            .padding(top = 6.dp, bottom = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon3D(icon, 34.dp)
+        FitText(text, 13.sp, colour.lighten(0.55f))
+    }
+}
+
+/** For screens not yet moved over: the same as [TechButton]. */
 @Composable
 fun CandyButton(
     text: String?,
@@ -154,51 +250,27 @@ fun CandyButton(
     colour: Color = Ui.Green,
     icon: Int? = null,
     enabled: Boolean = true,
-    height: Dp = 54.dp,
-    textSize: TextUnit = 17.sp,
+    height: Dp = 50.dp,
+    textSize: TextUnit = 15.sp,
     onClick: () -> Unit,
-) {
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val c = if (enabled) colour else Ui.Grey
-    val lip = if (pressed && enabled) 1.dp else 4.dp
-    val shape = RoundedCornerShape(16.dp)
-    Box(modifier.heightIn(min = height + 4.dp).clickable(source, null, enabled = enabled, onClick = onClick)) {
-        Box(Modifier.fillMaxWidth().height(height).offset(y = 4.dp).background(c.darken(0.45f), shape))
-        Row(
-            Modifier.fillMaxWidth().height(height).offset(y = 4.dp - lip)
-                .background(Brush.verticalGradient(listOf(c.lighten(0.22f), c, c.darken(0.12f))), shape)
-                .border(1.5.dp, Brush.verticalGradient(listOf(Color(0x88FFFFFF), Color.Transparent)), shape)
-                .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            if (icon != null) {
-                Icon3D(icon, height * 0.72f, Modifier.alpha(if (enabled) 1f else 0.6f))
-                if (text != null) Spacer(Modifier.width(6.dp))
-            }
-            if (text != null) GameText(text, size = textSize, weight = FontWeight.Bold, color = if (enabled) Color.White else Color(0xFFD0D3E0),
-                maxLines = 1)
-        }
-    }
-}
+) = TechButton(text, modifier, colour, icon, enabled, height, textSize, onClick)
 
-/** A small round button (close, back, turn). */
+/** A small square console button (close, back, turn). */
 @Composable
-fun RoundButton(label: String, modifier: Modifier = Modifier, size: Dp = 40.dp, colour: Color = Ui.Card, onClick: () -> Unit) {
+fun RoundButton(label: String, modifier: Modifier = Modifier, size: Dp = 38.dp, colour: Color = Ui.Line, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
+    val shape = cut(7.dp)
     Box(
-        modifier.size(size).scale(if (pressed) 0.92f else 1f)
-            .shadow(6.dp, CircleShape)
-            .background(Brush.verticalGradient(listOf(colour.lighten(0.15f), colour.darken(0.2f))), CircleShape)
-            .border(1.5.dp, Brush.verticalGradient(listOf(Ui.Shine, Color.Transparent)), CircleShape)
+        modifier.size(size)
+            .background(if (pressed) colour.copy(alpha = 0.35f) else Color(0xCC0A111B), shape)
+            .border(1.dp, colour.copy(alpha = 0.7f), shape)
             .clickable(source, null, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { GameText(label, size = (size.value * 0.45f).sp, weight = FontWeight.Bold) }
+    ) { GameText(label, size = (size.value * 0.42f).sp, weight = FontWeight.Bold, color = colour.lighten(0.5f)) }
 }
 
-/** A pill on the HUD: an icon and a number (and maybe a little rate or a bar), tappable for an explanation. */
+/** A readout on the HUD: an icon and a number (and maybe a little rate or a bar), tappable for an explanation. */
 @Composable
 fun HudPill(
     modifier: Modifier = Modifier,
@@ -206,27 +278,56 @@ fun HudPill(
     onClick: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(50)
+    val shape = cut(6.dp)
     Row(
         modifier
-            .shadow(6.dp, shape)
             .background(Brush.verticalGradient(listOf(Ui.PanelTop, Ui.PanelBottom)), shape)
-            .border(1.5.dp, border ?: Ui.Edge, shape)
+            .border(1.dp, border ?: Ui.Edge, shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(start = 4.dp, end = 11.dp, top = 3.dp, bottom = 3.dp),
+            .padding(start = 4.dp, end = 9.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
 }
 
-/** A bar, [frac] full. */
+/** A segmented bar, [frac] full. */
 @Composable
-fun GameBar(frac: Double, colour: Color, modifier: Modifier = Modifier.width(44.dp)) {
-    Box(modifier.height(8.dp).background(Color(0x40000000), RoundedCornerShape(4.dp))) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(frac.toFloat().coerceIn(0f, 1f))
-            .background(Brush.verticalGradient(listOf(colour.lighten(0.3f), colour)), RoundedCornerShape(4.dp)))
+fun GameBar(frac: Double, colour: Color, modifier: Modifier = Modifier.width(44.dp), segments: Int = 8) {
+    val f = frac.toFloat().coerceIn(0f, 1f)
+    androidx.compose.foundation.Canvas(modifier.height(7.dp)) {
+        val gap = 1.5.dp.toPx()
+        val w = (size.width - gap * (segments - 1)) / segments
+        for (i in 0 until segments) {
+            val x = i * (w + gap)
+            val lit = ((f * segments) - i).coerceIn(0f, 1f)
+            drawRect(Color(0x33FFFFFF), Offset(x, 0f), Size(w, size.height))
+            if (lit > 0) drawRect(colour, Offset(x, 0f), Size(w * lit, size.height))
+        }
     }
 }
+
+/** An on/off switch in the console style. */
+@Composable
+fun TechToggle(on: Boolean, onChange: (Boolean) -> Unit) {
+    val shape = cut(5.dp)
+    Row(
+        Modifier.background(Color(0xCC080D15), shape).border(1.dp, if (on) Ui.Good else Ui.Grey, shape).clickable { onChange(!on) }
+            .padding(2.dp),
+    ) {
+        for (side in listOf(false, true)) {
+            val lit = side == on
+            Box(Modifier.width(30.dp).height(22.dp).background(if (lit) (if (on) Ui.Good else Ui.Grey).copy(alpha = 0.35f) else Color.Transparent, shape),
+                contentAlignment = Alignment.Center) {
+                GameText(if (side) "On" else "Off", size = 10.sp, weight = FontWeight.Bold, caps = true,
+                    color = if (lit) Ui.Ink else Ui.InkFaint)
+            }
+        }
+    }
+}
+
+/** A thin upright divider between readouts in a strip. */
+@Composable
+fun StripDivider() = Box(Modifier.padding(horizontal = 6.dp).width(1.dp).height(22.dp).background(Ui.Edge))
 
 // ---- 3D icons ----
 
@@ -297,7 +398,11 @@ fun IconAmount(icon: Int, text: String, enough: Boolean = true, size: Dp = 22.dp
 /** A section heading inside a panel. */
 @Composable
 fun GameHeading(text: String, modifier: Modifier = Modifier) {
-    GameText(text, modifier.padding(top = 6.dp, bottom = 4.dp), size = 18.sp, weight = FontWeight.Bold)
+    Row(modifier.padding(top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(6.dp).background(Ui.Line, cut(2.dp)))
+        Spacer(Modifier.width(6.dp))
+        GameText(text, size = 14.sp, weight = FontWeight.Bold, color = Ui.Line.lighten(0.4f), caps = true)
+    }
 }
 
 /** A sheet's title bar: an icon, a title, and a round close button. */
@@ -309,8 +414,8 @@ fun SheetTitle(title: String, icon: Int?, onClose: () -> Unit, sub: String? = nu
             Spacer(Modifier.width(8.dp))
         }
         Column(Modifier.weight(1f)) {
-            GameText(title, size = 22.sp, weight = FontWeight.Bold, maxLines = 1)
-            if (sub != null) GameText(sub, size = 13.sp, color = Ui.InkSoft, maxLines = 1)
+            GameText(title, size = 20.sp, weight = FontWeight.Bold, maxLines = 1, caps = true)
+            if (sub != null) GameText(sub, size = 13.sp, color = Ui.InkSoft, maxLines = 2)
         }
         RoundButton("✕", onClick = onClose)
     }

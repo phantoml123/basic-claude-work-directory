@@ -43,7 +43,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -57,41 +59,81 @@ import com.scrollrevise.app.game.GameSession
 import com.scrollrevise.app.game.SystemUpgrade
 import com.scrollrevise.app.game.Tech
 import com.scrollrevise.app.game.WorldEngine
-import kotlin.math.max
-import kotlin.math.roundToInt
 
-private val NODE_W = 160.dp
-private val NODE_H = 88.dp
-private val COL = 206.dp
-private val ROW = 102.dp
-private val MARGIN = 24.dp
-
-/** Where each tech sits: its column (how deep in the tree) and row. */
-private class TreeLayout(val at: Map<String, Pair<Int, Int>>, val cols: Int, val rows: Int)
+private val NODE = 60.dp
+private val ROOT = 74.dp
+private val COL = 126.dp
+private val ROW = 112.dp
+private val MARGIN = 28.dp
 
 /**
- * Lay the tree out left to right: a tech's column is one more than its deepest prerequisite's, and in each column techs
- * sit as close to the middle of their prerequisites as they can, so the lines run mostly straight.
+ * Where each tech sits: its column (how many steps from the lander) and row (in rows above or below the lander's line,
+ * which is row 0), and how many rows the tree spans each way.
+ */
+private class TreeLayout(val at: Map<String, Pair<Int, Float>>, val cols: Int, val half: Float, val parent: Map<String, String?>)
+
+/**
+ * The tree grows from the lander on the left. A tech's column is one more than its deepest prerequisite's (a tech with
+ * none hangs off the lander), and it sits centred beside the techs that grow from it. Branches are packed as close as
+ * they'll go without overlapping in any column (so a short branch can tuck in beside a long one), with the biggest
+ * branches nearest the middle: so it fans out both up and down from the lander.
  */
 private fun layout(techs: List<Tech>): TreeLayout {
     val byId = techs.associateBy { it.id }
     val depth = HashMap<String, Int>()
-    fun d(t: Tech): Int = depth.getOrPut(t.id) { t.requires.mapNotNull { byId[it] }.maxOfOrNull { d(it) + 1 } ?: 0 }
+    fun d(t: Tech): Int = depth.getOrPut(t.id) { t.requires.mapNotNull { byId[it] }.maxOfOrNull { d(it) + 1 } ?: 1 }
     techs.forEach { d(it) }
-    val row = HashMap<String, Int>()
-    val columns = techs.groupBy { depth.getValue(it.id) }.toSortedMap()
-    for ((c, list) in columns) {
-        fun target(t: Tech) = t.requires.mapNotNull { row[it] }.takeIf { it.isNotEmpty() }?.average()
-        val ordered = if (c == 0) list else list.sortedBy { target(it) ?: 0.0 }
-        var next = 0
-        for (t in ordered) {
-            val r = max(next, (target(t) ?: next.toDouble()).roundToInt())
-            row[t.id] = r
-            next = r + 1
-        }
+    // Each tech hangs off its deepest prerequisite (the first listed if there's a tie), or the lander.
+    val parent = techs.associate { t -> t.id to t.requires.mapNotNull { byId[it] }.maxByOrNull { depth.getValue(it.id) }?.id }
+    val children = techs.groupBy { parent[it.id] }
+    val count = HashMap<String, Int>()
+    fun size(id: String): Int = count.getOrPut(id) { 1 + children[id].orEmpty().sumOf { size(it.id) } }
+    fun middleOut(list: List<Tech>): List<Tech> {
+        val above = ArrayList<Tech>()
+        val below = ArrayList<Tech>()
+        for ((i, t) in list.sortedByDescending { size(it.id) }.withIndex()) if (i % 2 == 0) below += t else above += t
+        return above.reversed() + below
     }
-    return TreeLayout(techs.associate { it.id to (depth.getValue(it.id) to row.getValue(it.id)) },
-        (depth.values.maxOrNull() ?: 0) + 1, (row.values.maxOrNull() ?: 0) + 1)
+
+    /** A branch laid out with its own tech on row 0: every tech's row, and its top and bottom row in each column. */
+    class Branch(val rows: HashMap<String, Float>, val top: HashMap<Int, Float>, val bottom: HashMap<Int, Float>)
+
+    fun shift(b: Branch, by: Float) {
+        for (k in b.rows.keys) b.rows[k] = b.rows.getValue(k) + by
+        for (k in b.top.keys) b.top[k] = b.top.getValue(k) + by
+        for (k in b.bottom.keys) b.bottom[k] = b.bottom.getValue(k) + by
+    }
+
+    fun branch(id: String?, col: Int): Branch {
+        val out = Branch(HashMap(), HashMap(), HashMap())
+        val kids = middleOut(children[id].orEmpty())
+        val placed = ArrayList<Float>()
+        for (k in kids) {
+            val sub = branch(k.id, col + 1)
+            // As high as it'll go without overlapping what's already placed in any column.
+            var offset = Float.NEGATIVE_INFINITY
+            for ((c, t) in sub.top) out.bottom[c]?.let { offset = maxOf(offset, it + 1 - t) }
+            if (offset == Float.NEGATIVE_INFINITY) offset = 0f
+            if (placed.isNotEmpty()) offset = maxOf(offset, placed.last() + 1)
+            shift(sub, offset)
+            placed += sub.rows.getValue(k.id)
+            out.rows.putAll(sub.rows)
+            for ((c, t) in sub.top) out.top[c] = minOf(out.top[c] ?: t, t)
+            for ((c, b) in sub.bottom) out.bottom[c] = maxOf(out.bottom[c] ?: b, b)
+        }
+        // This tech sits halfway between its first and last branch.
+        val mid = if (placed.isEmpty()) 0f else (placed.first() + placed.last()) / 2
+        shift(out, -mid)
+        if (id != null) out.rows[id] = 0f
+        out.top[col] = minOf(out.top[col] ?: 0f, 0f)
+        out.bottom[col] = maxOf(out.bottom[col] ?: 0f, 0f)
+        return out
+    }
+
+    val all = branch(null, 0)
+    val half = maxOf(-(all.top.values.minOrNull() ?: 0f), all.bottom.values.maxOrNull() ?: 0f)
+    return TreeLayout(techs.associate { it.id to (depth.getValue(it.id) to all.rows.getValue(it.id)) },
+        (depth.values.maxOrNull() ?: 1) + 1, half + 0.5f, parent)
 }
 
 /** The picture for a tech: the building it unlocks, or what it improves. */
@@ -117,16 +159,17 @@ internal fun TechTreeSheet(session: GameSession, onClose: () -> Unit) {
     val network = session.engine.networkResearch(w.def.id)
     var tab by remember { mutableStateOf(0) }
     var picked by remember { mutableStateOf<String?>(null) }
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF151A30), Color(0xFF0B0E1C))))) {
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0D1520), Color(0xFF05080D))))) {
+        GridBackdrop()
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                WorldIcon(w.def.id, 40.dp)
+                WorldIcon(w.def.id, 38.dp)
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
-                    GameText("Research · ${w.def.name}", size = 21.sp, weight = FontWeight.Bold, maxLines = 1)
+                    GameText("Research · ${w.def.name.removePrefix("The ")}", size = 18.sp, weight = FontWeight.Bold, maxLines = 1, caps = true)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        GameBar(w.completion(), worldColor(w.def.id), Modifier.width(90.dp))
-                        GameText("  ${(w.completion() * 100).toInt()}% complete", size = 13.sp, color = Ui.InkSoft)
+                        GameBar(w.completion(), Ui.Line, Modifier.width(90.dp), segments = 10)
+                        GameText("  ${(w.completion() * 100).toInt()}% complete", size = 12.sp, color = Ui.InkSoft)
                     }
                 }
                 RoundButton("✕", onClick = onClose)
@@ -147,13 +190,25 @@ internal fun TechTreeSheet(session: GameSession, onClose: () -> Unit) {
     }
 }
 
+/** A faint console grid behind the tree. */
+@Composable
+private fun GridBackdrop() {
+    Canvas(Modifier.fillMaxSize()) {
+        val step = 32.dp.toPx()
+        var x = 0f
+        while (x < size.width) { drawLine(Color(0x0F4FD8FF), Offset(x, 0f), Offset(x, size.height)); x += step }
+        var y = 0f
+        while (y < size.height) { drawLine(Color(0x0F4FD8FF), Offset(0f, y), Offset(size.width, y)); y += step }
+    }
+}
+
 @Composable
 private fun TabPill(text: String, on: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(50)
+    val shape = cut(6.dp)
     Box(
-        Modifier.background(if (on) Ui.Violet else Ui.Card, shape).border(1.5.dp, if (on) Ui.Shine else Ui.Edge, shape)
+        Modifier.background(if (on) Ui.Line.copy(alpha = 0.22f) else Color(0xCC0A111B), shape).border(1.dp, if (on) Ui.Line else Ui.Edge, shape)
             .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 7.dp),
-    ) { GameText(text, size = 15.sp, weight = FontWeight.SemiBold, color = if (on) Color.White else Ui.InkSoft) }
+    ) { GameText(text, size = 13.sp, weight = FontWeight.SemiBold, color = if (on) Ui.Ink else Ui.InkSoft, caps = true) }
 }
 
 @Composable
@@ -164,28 +219,39 @@ private fun TreeView(session: GameSession, picked: String?, onPick: (String) -> 
     val density = LocalDensity.current
     val colPx = with(density) { COL.toPx() }
     val rowPx = with(density) { ROW.toPx() }
-    val nodeW = with(density) { NODE_W.toPx() }
-    val nodeH = with(density) { NODE_H.toPx() }
+    val node = with(density) { NODE.toPx() }
+    val root = with(density) { ROOT.toPx() }
     val margin = with(density) { MARGIN.toPx() }
-    val contentW = margin * 2 + (tree.cols - 1) * colPx + nodeW
-    val contentH = margin * 2 + (tree.rows - 1) * rowPx + nodeH
-    var scale by remember { mutableFloatStateOf(1f) }
-    var pan by remember(w.def.id) { mutableStateOf(Offset.Zero) }
+    val labelW = with(density) { 108.dp.toPx() }
+    val contentW = margin * 2 + (tree.cols - 1) * colPx + labelW
+    val contentH = margin * 2 + tree.half * 2 * rowPx
+    val midY = margin + tree.half * rowPx
+    fun centre(id: String): Offset {
+        val (c, r) = tree.at.getValue(id)
+        return Offset(margin + labelW / 2 + c * colPx, midY + r * rowPx)
+    }
+    val rootAt = Offset(margin + labelW / 2, midY)
+    var scale by remember { mutableFloatStateOf(0.72f) }
+    var pan by remember(w.def.id) { mutableStateOf<Offset?>(null) }
     var view by remember { mutableStateOf(IntSize.Zero) }
-    val glow by rememberInfiniteTransition(label = "glow").animateFloat(0.45f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "g")
+    val glow by rememberInfiniteTransition(label = "glow").animateFloat(0.35f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "g")
 
     fun clamp(p: Offset, s: Float): Offset {
-        val minX = (view.width - contentW * s).coerceAtMost(0f)
-        val minY = (view.height - contentH * s).coerceAtMost(0f)
-        return Offset(p.x.coerceIn(minX, 0f), p.y.coerceIn(minY, 0f))
+        val freeX = view.width - contentW * s
+        val freeY = view.height - contentH * s
+        return Offset(p.x.coerceIn(minOf(0f, freeX), maxOf(0f, freeX)), p.y.coerceIn(minOf(0f, freeY), maxOf(0f, freeY)))
     }
+    // Start with the lander at the left, halfway down.
+    if (pan == null && view.height > 0) pan = clamp(Offset(0f, view.height / 2f - midY * scale), scale)
+    val at = pan ?: Offset.Zero
     Box(
         Modifier.fillMaxSize().clipToBounds().onSizeChanged { view = it }
             .pointerInput(w.def.id) {
                 detectTransformGestures { centroid, delta, zoom, _ ->
-                    val s = (scale * zoom).coerceIn(0.45f, 1.6f)
+                    val s = (scale * zoom).coerceIn(0.4f, 1.6f)
                     // Zoom about the fingers.
-                    val p = centroid - (centroid - pan) * (s / scale) + delta
+                    val now = pan ?: Offset.Zero
+                    val p = centroid - (centroid - now) * (s / scale) + delta
                     scale = s
                     pan = clamp(p, s)
                 }
@@ -193,43 +259,70 @@ private fun TreeView(session: GameSession, picked: String?, onPick: (String) -> 
     ) {
         Box(
             Modifier.graphicsLayer {
-                translationX = pan.x
-                translationY = pan.y
+                translationX = at.x
+                translationY = at.y
                 scaleX = scale
                 scaleY = scale
                 transformOrigin = TransformOrigin(0f, 0f)
             }.size(with(density) { contentW.toDp() }, with(density) { contentH.toDp() }),
         ) {
-            // The lines: from each prerequisite to what it leads to, lit once the prerequisite is done.
+            // Circuit-board traces from each prerequisite (or the lander) to what it leads to, lit once that's done.
             Canvas(Modifier.fillMaxSize()) {
+                val corner = 10.dp.toPx()
+                fun trace(from: Offset, fromR: Float, to: Offset, lit: Boolean, colour: Color, extra: Boolean, focus: Boolean = false) {
+                    val a = Offset(from.x + fromR, from.y)
+                    val b = Offset(to.x - node / 2, to.y)
+                    val mx = a.x + (b.x - a.x) * (if (extra) 0.7f else 0.45f)
+                    val dy = b.y - a.y
+                    val k = minOf(corner, kotlin.math.abs(dy) / 2, (b.x - a.x) / 4).coerceAtLeast(0f) * kotlin.math.sign(dy)
+                    val path = Path().apply {
+                        moveTo(a.x, a.y)
+                        lineTo(mx - kotlin.math.abs(k), a.y)
+                        lineTo(mx, a.y + k)
+                        lineTo(mx, b.y - k)
+                        lineTo(mx + kotlin.math.abs(k), b.y)
+                        lineTo(b.x, b.y)
+                    }
+                    val c = when {
+                        extra && !focus -> Color(0x1F8FD8FF)
+                        lit -> colour.copy(alpha = if (extra) 0.7f else 0.85f)
+                        else -> Color(0x334FD8FF)
+                    }
+                    drawPath(path, c, style = Stroke(width = (if (lit && !extra) 2.5.dp else 1.5.dp).toPx(),
+                        pathEffect = if (extra) PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 4.dp.toPx())) else null))
+                }
                 for (t in techs) {
-                    val (c, r) = tree.at.getValue(t.id)
-                    val end = Offset(margin + c * colPx, margin + r * rowPx + nodeH / 2)
+                    val to = centre(t.id)
+                    val colour = researchColor(w.techCost(t).research ?: com.scrollrevise.app.game.Research.BITS)
+                    val main = tree.parent[t.id]
+                    if (main == null) trace(rootAt, root / 2, to, true, Ui.Line, false)
                     for (req in t.requires) {
-                        val (pc, pr) = tree.at[req] ?: continue
-                        val start = Offset(margin + pc * colPx + nodeW, margin + pr * rowPx + nodeH / 2)
-                        val mid = (start.x + end.x) / 2
-                        val path = Path().apply {
-                            moveTo(start.x, start.y)
-                            cubicTo(mid, start.y, mid, end.y, end.x, end.y)
-                        }
-                        val done = req in w.state.techs
-                        val colour = if (done) researchColor(w.techCost(t).research ?: com.scrollrevise.app.game.Research.BITS).copy(alpha = 0.85f)
-                        else Color(0x40FFFFFF)
-                        drawPath(path, colour, style = Stroke(width = if (done) 5f else 3f))
+                        if (tree.at[req] == null) continue
+                        trace(centre(req), node / 2, to, req in w.state.techs, colour, extra = req != main, focus = picked == t.id || picked == req)
                     }
                 }
             }
+            // The lander you started with.
+            val rootDp = with(density) { Offset(rootAt.x - labelW / 2, rootAt.y - root / 2) }
+            Column(Modifier.offset(with(density) { rootDp.x.toDp() }, with(density) { rootDp.y.toDp() }).width(with(density) { labelW.toDp() }),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(ROOT).background(Brush.radialGradient(listOf(Color(0xFF1C2C40), Color(0xFF0A111B))), CircleShape)
+                    .border(2.dp, Ui.Line, CircleShape), contentAlignment = Alignment.Center) {
+                    buildingThumb("lander")?.let { Icon3D(it, 56.dp) }
+                }
+                GameText("Lander", size = 11.sp, weight = FontWeight.Bold, color = Ui.Line.lighten(0.4f), caps = true)
+            }
             for (t in techs) {
-                val (c, r) = tree.at.getValue(t.id)
+                val c = centre(t.id)
                 TechNode(session, t, picked == t.id, glow, Modifier.offset(
-                    with(density) { (margin + c * colPx).toDp() }, with(density) { (margin + r * rowPx).toDp() },
-                )) { onPick(t.id) }
+                    with(density) { (c.x - labelW / 2).toDp() }, with(density) { (c.y - node / 2).toDp() },
+                ).width(with(density) { labelW.toDp() })) { onPick(t.id) }
             }
         }
     }
 }
 
+/** A tech as a round node: its picture in a ring of its research's colour, its name and price underneath. */
 @Composable
 private fun TechNode(session: GameSession, t: Tech, picked: Boolean, glow: Float, modifier: Modifier, onClick: () -> Unit) {
     val w = session.world
@@ -239,39 +332,34 @@ private fun TechNode(session: GameSession, t: Tech, picked: Boolean, glow: Float
     val affordable = available && w.canAfford(cost)
     val colour = researchColor(cost.research ?: com.scrollrevise.app.game.Research.BITS)
     val great = t.unlocksBuilding == w.def.capstone
-    val shape = RoundedCornerShape(18.dp)
-    val bg = when {
-        done -> Brush.verticalGradient(listOf(colour.copy(alpha = 0.42f), colour.copy(alpha = 0.18f)))
-        available -> Brush.verticalGradient(listOf(Ui.Card.lighten(0.08f), Ui.CardDeep))
-        else -> Brush.verticalGradient(listOf(Ui.CardDeep, Color(0xFF12162A)))
-    }
-    val border = when {
+    val ring = when {
         picked -> Color.White
+        done -> colour
         affordable -> colour.copy(alpha = glow)
-        great -> Color(0xFFFFC857)
-        available -> colour.copy(alpha = 0.55f)
-        done -> colour.copy(alpha = 0.7f)
-        else -> Ui.Edge
+        great -> Ui.Warn
+        available -> colour.copy(alpha = 0.6f)
+        else -> Color(0x334FD8FF)
     }
-    Row(
-        modifier.size(NODE_W, NODE_H).background(bg, shape).border(if (affordable || picked) 2.5.dp else 1.5.dp, border, shape)
-            .clickable(onClick = onClick).padding(8.dp).alpha(if (available || done) 1f else 0.55f),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(contentAlignment = Alignment.BottomEnd) {
-            Icon3D(techIcon(w, t), 50.dp, grey = !available && !done)
-            if (done) Box(Modifier.size(20.dp).background(Ui.Good, CircleShape), contentAlignment = Alignment.Center) {
-                GameText("✓", size = 13.sp, weight = FontWeight.Bold, color = Color(0xFF0B2A17))
+    Column(modifier.clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(contentAlignment = Alignment.Center) {
+            if (affordable) Box(Modifier.size(NODE + 10.dp).border(1.dp, colour.copy(alpha = glow * 0.6f), CircleShape))
+            Box(
+                Modifier.size(NODE)
+                    .background(Brush.radialGradient(listOf(if (done) colour.copy(alpha = 0.35f) else Color(0xFF16222F), Color(0xFF080D15))), CircleShape)
+                    .border(if (done || affordable || picked) 2.5.dp else 1.5.dp, ring, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon3D(techIcon(w, t), 40.dp, Modifier.alpha(if (available || done) 1f else 0.45f), grey = !available && !done)
+            }
+            if (done) Box(Modifier.align(Alignment.BottomEnd).size(18.dp).background(Ui.Good, CircleShape), contentAlignment = Alignment.Center) {
+                GameText("✓", size = 11.sp, weight = FontWeight.Bold, color = Color(0xFF06261A))
             }
         }
-        Spacer(Modifier.width(6.dp))
-        Column(Modifier.weight(1f)) {
-            GameText(t.name, size = 13.sp, weight = FontWeight.SemiBold, maxLines = 2, lineHeight = 15.sp)
-            Spacer(Modifier.height(3.dp))
-            if (!done) cost.research?.let { r ->
-                IconAmount(researchIcon(r), fmt(cost.amount), session.game.research.getValue(r) >= cost.amount - 1e-9, size = 18.dp,
-                    textSize = 13.sp, colour = researchColor(r))
-            }
+        GameText(t.name, Modifier.fillMaxWidth().padding(top = 3.dp), size = 11.sp, weight = FontWeight.SemiBold, maxLines = 2,
+            lineHeight = 13.sp, align = TextAlign.Center, color = if (available || done) Ui.Ink else Ui.InkFaint)
+        if (!done) cost.research?.let { r ->
+            IconAmount(researchIcon(r), fmt(cost.amount), session.game.research.getValue(r) >= cost.amount - 1e-9, size = 15.dp,
+                textSize = 11.sp, colour = researchColor(r))
         }
     }
 }
@@ -285,11 +373,11 @@ private fun TechDetail(session: GameSession, t: Tech, onClose: () -> Unit) {
     val cost = w.techCost(t)
     GamePanel(Modifier.fillMaxWidth().padding(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon3D(techIcon(w, t), 60.dp, grey = !available && !done)
+            Icon3D(techIcon(w, t), 56.dp, grey = !available && !done)
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                GameText(t.name, size = 19.sp, weight = FontWeight.Bold, maxLines = 2)
-                GameText(t.description, size = 14.sp, color = Ui.InkSoft, lineHeight = 19.sp, maxLines = 4)
+                GameText(t.name, size = 17.sp, weight = FontWeight.Bold)
+                GameText(t.description, size = 14.sp, color = Ui.InkSoft, lineHeight = 19.sp)
             }
             RoundButton("✕", size = 36.dp, onClick = onClose)
         }
@@ -302,7 +390,7 @@ private fun TechDetail(session: GameSession, t: Tech, onClose: () -> Unit) {
             )
             else -> Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { CostRow(session, cost) }
-                CandyButton("Research", Modifier.width(170.dp), colour = Ui.Violet, icon = R.drawable.icon_research, height = 50.dp,
+                TechButton("Research", Modifier.weight(1f), colour = Ui.Violet, icon = R.drawable.icon_research, height = 48.dp,
                     enabled = w.canAfford(cost)) { session.act(w.research(t)) }
             }
         }
@@ -330,14 +418,14 @@ private fun NetworkView(session: GameSession, lines: List<SystemUpgrade>) {
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        for (i in 1..u.maxLevel) Box(Modifier.size(14.dp).background(
-                            if (i <= level) researchColor(u.research) else Color(0x33FFFFFF), CircleShape))
+                        for (i in 1..u.maxLevel) Box(Modifier.size(width = 14.dp, height = 8.dp).background(
+                            if (i <= level) researchColor(u.research) else Color(0x22FFFFFF), cut(2.dp)))
                     }
                     if (cost != null) {
                         IconAmount(researchIcon(u.research), fmt(cost.amount), session.game.research.getValue(u.research) >= cost.amount, size = 22.dp,
                             colour = researchColor(u.research))
                         Spacer(Modifier.width(8.dp))
-                        CandyButton(if (level == 0) "Buy" else "Up", Modifier.width(92.dp), colour = Ui.Violet, height = 42.dp,
+                        TechButton(if (level == 0) "Buy" else "Upgrade", Modifier.width(110.dp), colour = Ui.Violet, height = 42.dp,
                             enabled = session.game.research.getValue(u.research) >= cost.amount) { session.act(engine.buySystem(u)) }
                     } else {
                         GameText("Complete ✓", size = 14.sp, color = Ui.Good, weight = FontWeight.SemiBold)

@@ -108,7 +108,7 @@ private fun StatChips(w: WorldEngine, p: Placed) {
             if (s.label == "Wear" && kotlin.math.abs(s.value - 1) < 1e-6) continue
             if (s.label == "Upkeep" && s.value <= 0) continue
             Row(
-                Modifier.background(Ui.CardDeep, RoundedCornerShape(50)).border(1.dp, Ui.Edge, RoundedCornerShape(50))
+                Modifier.background(Ui.CardDeep, cut(5.dp)).border(1.dp, Ui.Edge, cut(5.dp))
                     .padding(start = 3.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -134,7 +134,7 @@ private fun Changes(w: WorldEngine, before: Placed, after: Placed) {
             val better = (y.value > x.value) != x.lowerIsBetter
             val c = if (better) Ui.Good else Ui.Warn
             Row(
-                Modifier.background(c.copy(alpha = 0.12f), RoundedCornerShape(50)).border(1.dp, c.copy(alpha = 0.5f), RoundedCornerShape(50))
+                Modifier.background(c.copy(alpha = 0.12f), cut(5.dp)).border(1.dp, c.copy(alpha = 0.5f), cut(5.dp))
                     .padding(start = 3.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -171,8 +171,9 @@ private fun LevelPips(level: Int, max: Int, project: Boolean) {
         for (i in 1..max) {
             val on = i <= level
             val choice = !project && i in Specs.LEVELS
-            Box(Modifier.padding(end = 3.dp).size(if (choice) 11.dp else 9.dp)
-                .background(if (on) (if (choice) Ui.Violet else Ui.Good) else Color(0x33FFFFFF), if (choice) RoundedCornerShape(3.dp) else CircleShape))
+            val c = if (choice) Ui.Violet else Ui.Good
+            Box(Modifier.padding(end = 3.dp).size(width = 12.dp, height = if (choice) 10.dp else 6.dp)
+                .background(if (on) c else Color(0x22FFFFFF), cut(2.dp)).border(1.dp, if (choice) c.copy(alpha = 0.8f) else Color.Transparent, cut(2.dp)))
         }
     }
 }
@@ -198,7 +199,7 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
                     for (sp in chosen) Badge(sp.name, Ui.Violet)
                 }
             }
-            RoundButton("?", size = 34.dp, colour = if (about) Ui.Blue else Ui.Card) { about = !about }
+            RoundButton("?", size = 34.dp, colour = if (about) Ui.Line else Ui.Grey) { about = !about }
             Spacer(Modifier.width(6.dp))
             RoundButton("✕", onClick = onClose)
         }
@@ -206,7 +207,7 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (about) GameText(t.description, size = 14.sp, color = Ui.InkSoft, lineHeight = 19.sp)
             status(w, p)?.let { (text, colour) ->
-                Row(Modifier.fillMaxWidth().background(colour.copy(alpha = 0.14f), RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+                Row(Modifier.fillMaxWidth().background(colour.copy(alpha = 0.14f), cut(6.dp)).border(1.dp, colour.copy(alpha = 0.4f), cut(6.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     GameText("⚠ $text", size = 14.sp, weight = FontWeight.SemiBold, color = colour)
                 }
@@ -217,8 +218,7 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon3D(R.drawable.icon_power, 26.dp)
                     GameText("Power first when it's short", Modifier.weight(1f), size = 14.sp)
-                    Switch(checked = p.priority, onCheckedChange = { p.priority = it; session.changed() },
-                        colors = SwitchDefaults.colors(checkedTrackColor = Ui.Green))
+                    TechToggle(p.priority) { p.priority = it; session.changed() }
                 }
             }
             when {
@@ -261,7 +261,7 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
         if (p.type != "lander") {
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CandyButton("Move", Modifier.weight(1f), colour = Ui.Blue, height = 40.dp, textSize = 15.sp, onClick = onMove)
-                if (!t.isProject) CandyButton("Remove", Modifier.weight(1f), colour = Color(0xFFB0414A), height = 40.dp, textSize = 15.sp) {
+                if (!t.isProject) CandyButton("Remove", Modifier.weight(1f), colour = Ui.Bad, height = 40.dp, textSize = 15.sp) {
                     confirmRemove = true
                 }
             }
@@ -274,7 +274,7 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CandyButton("Keep it", Modifier.weight(1f), colour = Ui.Grey, height = 46.dp) { confirmRemove = false }
-                CandyButton("Remove", Modifier.weight(1f), colour = Color(0xFFB0414A), height = 46.dp) {
+                CandyButton("Remove", Modifier.weight(1f), colour = Ui.Bad, height = 46.dp) {
                     session.act(w.demolish(p)); confirmRemove = false; onClose()
                 }
             }
@@ -433,7 +433,7 @@ private fun TransmitterSection(session: GameSession, tx: Placed) {
                 Modifier.weight(1f), size = 14.sp, color = if (engine.windowOpen(w.def.id, beam.toWorld)) Ui.Ink else Ui.Warn,
             )
         }
-        CandyButton("Stop beaming", Modifier.fillMaxWidth(), colour = Color(0xFFB0414A), height = 40.dp, textSize = 15.sp) {
+        CandyButton("Stop beaming", Modifier.fillMaxWidth(), colour = Ui.Bad, height = 40.dp, textSize = 15.sp) {
             engine.removeBeam(beam); session.changed()
         }
     } else {

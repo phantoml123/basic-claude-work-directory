@@ -86,7 +86,10 @@ class RevisionCardActivity : ComponentActivity() {
                             onWritten = { q, answer, marks -> graph.recordWritten(q, answer, marks) },
                             aiMark = ai?.let { it::mark },
                             aiWarmUp = ai?.let { it::warmUp },
-                            onDone = ::finish,
+                            onDone = {
+                                (current as? InfoCard)?.let { graph.factRead(it) }
+                                finish()
+                            },
                         )
                     }
                 }
@@ -106,8 +109,12 @@ class RevisionCardActivity : ComponentActivity() {
         card = c
         answered = c !is QuestionCard
         backPresses = 0
+        shownAt = System.currentTimeMillis()
         if (resumed) timeCard()
     }
+
+    /** When the card went up: a fact left after a few seconds on screen counts as read (you saw it). */
+    private var shownAt = 0L
 
     // Revision time: counted while a card is on screen and you're using it (see RevisionClock).
     private var resumed = false
@@ -124,6 +131,7 @@ class RevisionCardActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        (card as? InfoCard)?.let { if (System.currentTimeMillis() - shownAt >= FACT_READ_MS) graph.factRead(it) }
         resumed = false
         graph.clock.stop()
         super.onPause()
@@ -150,6 +158,8 @@ class RevisionCardActivity : ComponentActivity() {
         const val EXTRA_PREVIEW = "preview"
         private const val KEY_CARD = "cardId"
         private const val KEY_ANSWERED = "answered"
+        /** A fact on screen at least this long (milliseconds) counts as read even if you leave without tapping on. */
+        private const val FACT_READ_MS = 3000L
     }
 
     override fun onDestroy() {

@@ -73,11 +73,11 @@ internal fun BuildTray(
     GamePanel(Modifier.fillMaxWidth(), padding = PaddingValues(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                GameText("Build", size = 20.sp, weight = FontWeight.Bold)
+                GameText("Build", size = 18.sp, weight = FontWeight.Bold, caps = true)
                 GameText("Drag a building onto your base", size = 13.sp, color = Ui.InkSoft)
             }
             if (types.any { it.w != it.h }) {
-                RoundButton(if (turned) "⤾" else "⟳", colour = if (turned) Ui.Blue else Ui.Card, onClick = onTurn)
+                RoundButton(if (turned) "⤾" else "⟳", colour = if (turned) Ui.Line else Ui.Grey, onClick = onTurn)
                 Spacer(Modifier.width(8.dp))
             }
             RoundButton("✕", onClick = onClose)
@@ -112,10 +112,10 @@ private fun BuildCard(
     val great = t.id == w.def.capstone
     val tech = w.def.techs.firstOrNull { it.unlocksBuilding == t.id }
     val where = remember { arrayOfNulls<LayoutCoordinates>(1) }
-    val shape = RoundedCornerShape(18.dp)
+    val shape = cut(10.dp)
     val border = when {
         highlighted -> Ui.Good
-        great -> Color(0xFFFFC857)
+        great -> Ui.Warn
         canDrag && w.canAfford(cost) -> Ui.Shine
         else -> Ui.Edge
     }
@@ -192,7 +192,8 @@ private fun BuildCard(
 
 @Composable
 internal fun Badge(text: String, colour: Color) {
-    Box(Modifier.background(colour, RoundedCornerShape(10.dp)).padding(horizontal = 6.dp, vertical = 1.dp)) {
-        GameText(text, size = 11.sp, weight = FontWeight.Bold)
+    Box(Modifier.background(colour.copy(alpha = 0.25f), cut(4.dp)).border(1.dp, colour.copy(alpha = 0.8f), cut(4.dp))
+        .padding(horizontal = 6.dp, vertical = 1.dp)) {
+        GameText(text, size = 11.sp, weight = FontWeight.Bold, color = colour.lighten(0.5f))
     }
 }

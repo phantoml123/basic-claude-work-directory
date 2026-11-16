@@ -8,6 +8,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,14 +69,15 @@ import kotlin.math.roundToInt
 
 // ---- look (shared by the game's screens) ----
 
-internal val Glass = Color(0xE6181D33)
-internal val GlassLine = Color(0x33FFFFFF)
-internal val CardBg = Color(0xFF232A47)
+internal val Glass = Color(0xEB0D1520)
+internal val GlassLine = Color(0x334FD8FF)
+internal val CardBg = Color(0xD9142030)
 
+/** Each research's tint: Bits cyan-blue, Sparks amber, Proofs lavender. */
 fun researchColor(r: Research) = when (r) {
-    Research.BITS -> Color(0xFF5CE1F0)
-    Research.SPARKS -> Color(0xFFFFC15C)
-    Research.PROOFS -> Color(0xFFB79CFF)
+    Research.BITS -> Color(0xFF5CC8F0)
+    Research.SPARKS -> Color(0xFFF2B85C)
+    Research.PROOFS -> Color(0xFFAE9CF5)
 }
 
 internal fun resColor(r: Res) = when (r) {
@@ -440,10 +442,9 @@ fun GameScreen(
 @Composable
 internal fun BottomBar(onStudy: () -> Unit, onBuild: () -> Unit, onResearch: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CandyButton("Study", Modifier.weight(1.2f), colour = Ui.Green, icon = R.drawable.icon_study, height = 60.dp, onClick = onStudy)
-        CandyButton("Build", Modifier.weight(1f), colour = Ui.Orange, icon = R.drawable.icon_build, height = 60.dp, onClick = onBuild)
-        CandyButton("Research", Modifier.weight(1.25f), colour = Ui.Violet, icon = R.drawable.icon_research, height = 60.dp, textSize = 16.sp,
-            onClick = onResearch)
+        NavButton("Study", R.drawable.icon_study, Modifier.weight(1f), colour = Ui.Green, onClick = onStudy)
+        NavButton("Build", R.drawable.icon_build, Modifier.weight(1f), onClick = onBuild)
+        NavButton("Research", R.drawable.icon_research, Modifier.weight(1f), colour = Ui.Violet, onClick = onResearch)
     }
 }
 
@@ -455,93 +456,194 @@ internal fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> U
     val game = session.game
     val engine = session.engine
     val w = session.world
-    val st = w.state
-    val rates = w.rates
     val now = System.currentTimeMillis()
-    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        // Research, and the world you're on.
+    var stormControls by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        // Back, the world you're on, and your research.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            RoundButton("‹", size = 38.dp, onClick = onClose)
-            for (r in Research.entries) {
-                HudPill(onClick = {
-                    onTip("${r.label}: earned by revising ${r.subjectName}. You spend them on research and buildings, on every world.")
-                }) {
-                    Icon3D(researchIcon(r), 30.dp)
-                    GameText(fmt(game.research.getValue(r)), size = 16.sp, weight = FontWeight.Bold, maxLines = 1)
-                }
+            RoundButton("‹", size = 36.dp, onClick = onClose)
+            val alerts = engine.worlds.count { it !== w && (it.rates.switchedOff > 0 || it.state.buildings.any { b -> b.damaged > 0 }) }
+            HudPill(border = if (alerts > 0) Ui.Warn else Ui.Shine, onClick = onWorlds) {
+                WorldIcon(w.def.id, 26.dp)
+                Spacer(Modifier.width(4.dp))
+                GameText(w.def.name.removePrefix("The "), size = 13.sp, weight = FontWeight.Bold, caps = true, maxLines = 1)
+                GameText(" ▾", size = 12.sp, color = if (alerts > 0) Ui.Warn else Ui.Line)
             }
             Spacer(Modifier.weight(1f))
-            val alerts = engine.worlds.count { it !== w && (it.rates.switchedOff > 0 || it.state.buildings.any { b -> b.damaged > 0 }) }
-            HudPill(border = if (alerts > 0) Ui.Warn else worldColor(w.def.id).copy(alpha = 0.7f), onClick = onWorlds) {
-                WorldIcon(w.def.id, 30.dp)
-                GameText(" ▾", size = 14.sp, color = if (alerts > 0) Ui.Warn else Ui.InkSoft)
-            }
-        }
-        // Power, the batteries, the time of day, and every material this world has.
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            val made = rates.powerMade
-            val used = rates.powerUsed
-            val spare = made - used
-            val short = rates.switchedOff > 0
-            HudPill(border = if (short) Ui.Bad else null, onClick = {
-                onTip(
-                    "Power: making ${fmt(made)}, using ${fmt(used)}. " +
-                        (if (short) "${rates.switchedOff} building${if (rates.switchedOff > 1) "s are" else " is"} switched off: build more power. "
-                        else "") + "When you use more than you make, the batteries cover the gap; when they're empty, buildings switch off.",
-                )
-            }) {
-                Icon3D(R.drawable.icon_power, 28.dp)
-                GameBar(if (made <= 0) (if (used > 0) 1.0 else 0.0) else used / made, if (short) Ui.Bad else if (spare < 1) Ui.Warn else Ui.Good,
-                    Modifier.width(34.dp))
-                Spacer(Modifier.width(5.dp))
-                GameText(if (short) "short" else "+${fmt(spare.coerceAtLeast(0.0))}", size = 14.sp, weight = FontWeight.Bold,
-                    color = if (short) Ui.Bad else Ui.Good)
-            }
-            val battery = st.battery / w.batteryCap()
-            HudPill(onClick = { onTip("Batteries: ${(battery * 100).roundToInt()}% full. They store spare power for the night and dust storms.") }) {
-                Icon3D(R.drawable.icon_battery, 26.dp)
-                GameText("${(battery * 100).roundToInt()}%", size = 14.sp, weight = FontWeight.SemiBold)
-            }
-            val night = w.def.light.isNight(st.dayTime)
-            HudPill(onClick = { onTip(if (night) "Night: solar panels make nothing until the Sun is back up." else "Day: solar panels are working.") }) {
-                Icon3D(if (night) R.drawable.icon_night else R.drawable.icon_day, 26.dp)
-                GameText(if (night) "Night" else "Day", size = 14.sp, weight = FontWeight.SemiBold, color = if (night) Color(0xFFB9C8FF) else Ui.Warn)
-            }
-            val cap = w.storageCap()
-            for (r in Res.entries) {
-                val amount = st.resources.getValue(r)
-                val rate = rates.perSecond[r] ?: 0.0
-                if (r != Res.REGOLITH && amount < 0.5 && rate == 0.0) continue
-                val full = amount >= cap - 0.5
-                HudPill(border = if (full) Ui.Warn else null, onClick = {
-                    onTip(
-                        "${r.label}: ${fmt(amount)} of ${fmt(cap)} storage" +
-                            (if (rate > 0.005) ", +${fmt(rate)} a second." else if (rate < -0.005) ", −${fmt(-rate)} a second." else ".") +
-                            if (full) " Storage is full: build or upgrade a Storage Depot." else "",
-                    )
-                }) {
-                    Icon3D(resIcon(r), 28.dp)
-                    GameText(fmt(amount), size = 15.sp, weight = FontWeight.Bold, color = if (full) Ui.Warn else Ui.Ink)
-                    if (rate > 0.01) GameText(" +${fmt(rate)}", size = 11.sp, color = Ui.Good)
-                    if (rate < -0.01) GameText(" −${fmt(-rate)}", size = 11.sp, color = Ui.Bad)
+            Row(Modifier.consoleFrame(6.dp).padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+                for ((i, r) in Research.entries.withIndex()) {
+                    if (i > 0) Box(Modifier.padding(horizontal = 3.dp).width(1.dp).height(18.dp).background(Ui.Edge))
+                    Row(Modifier.clickable {
+                        onTip("${r.label}: earned by revising ${r.subjectName}. You spend them on research and buildings, on every world.")
+                    }, verticalAlignment = Alignment.CenterVertically) {
+                        Icon3D(researchIcon(r), 24.dp)
+                        GameText(fmt(game.research.getValue(r)), size = 14.sp, weight = FontWeight.Bold, color = researchColor(r).lighten(0.35f),
+                            maxLines = 1)
+                    }
                 }
             }
         }
+        StatusStrip(session, w, onTip, onWeather = { stormControls = !stormControls })
+        MaterialsBar(w, onTip)
+        val forecast = engine.forecasts().firstOrNull { it.world == w.def.id }
+        val stormy = w.hasStorms() && (w.def.inStorm(w.state.age) || (forecast != null && forecast.inSeconds < 300) ||
+            w.state.foldArrays || w.dronesParked() > 0)
+        if (w.hasStorms() && (stormControls || stormy)) StormControls(session, w)
         // Only when something needs you.
         Row(
             Modifier.horizontalScroll(rememberScrollState()),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             AlertPills(w, onTip)
+            // Weather coming to your other worlds.
+            for (f in engine.forecasts()) if (f.world != w.def.id && f.inSeconds in 0.5..300.0) {
+                HudPill(border = Ui.Warn, onClick = { session.switchTo(f.world) }) {
+                    WorldIcon(f.world, 22.dp)
+                    Spacer(Modifier.width(4.dp))
+                    GameText("${f.what} in ${clock(f.inSeconds)}", size = 12.sp, weight = FontWeight.SemiBold, color = Ui.Warn, caps = true)
+                }
+            }
             if (engine.overclocked(now)) {
                 HudPill(border = Ui.Good, onClick = { onTip("Overclock: right answers make every base work 50% faster for a while.") }) {
-                    Icon3D(R.drawable.icon_sparks, 24.dp)
+                    Icon3D(R.drawable.icon_sparks, 22.dp)
                     GameText("×1.5  ${clock((game.overclockUntil - now) / 1000.0)}", size = 13.sp, weight = FontWeight.SemiBold, color = Ui.Good)
                 }
             }
+        }
+    }
+}
+
+/** Power, the batteries, how long until dusk or dawn, and (on Mars) the weather: one console strip. */
+@Composable
+private fun StatusStrip(session: GameSession, w: WorldEngine, onTip: (String) -> Unit, onWeather: () -> Unit) {
+    val st = w.state
+    val rates = w.rates
+    Row(
+        Modifier.fillMaxWidth().consoleFrame(8.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val made = rates.powerMade
+        val used = rates.powerUsed
+        val spare = made - used
+        val short = rates.switchedOff > 0
+        Row(Modifier.clickable {
+            onTip("Power: making ${fmt(made)}, using ${fmt(used)}. " +
+                (if (short) "${rates.switchedOff} building${if (rates.switchedOff > 1) "s are" else " is"} switched off: build more power. " else "") +
+                "When you use more than you make, the batteries cover the gap; when they're empty, buildings switch off.")
+        }, verticalAlignment = Alignment.CenterVertically) {
+            Icon3D(R.drawable.icon_power, 26.dp)
+            GameBar(if (made <= 0) (if (used > 0) 1.0 else 0.0) else used / made, if (short) Ui.Bad else if (spare < 1) Ui.Warn else Ui.Good,
+                Modifier.width(38.dp))
+            Spacer(Modifier.width(5.dp))
+            GameText(if (short) "Short" else "+${fmt(spare.coerceAtLeast(0.0))}", size = 13.sp, weight = FontWeight.Bold,
+                color = if (short) Ui.Bad else Ui.Good, caps = short)
+        }
+        StripDivider()
+        val battery = st.battery / w.batteryCap()
+        Row(Modifier.clickable { onTip("Batteries: ${(battery * 100).roundToInt()}% full. They store spare power for the night and dust storms.") },
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon3D(R.drawable.icon_battery, 24.dp)
+            GameText("${(battery * 100).roundToInt()}%", size = 13.sp, weight = FontWeight.SemiBold)
+        }
+        StripDivider()
+        val night = w.def.light.isNight(st.dayTime)
+        val change = w.def.light.untilChange(st.dayTime)
+        Row(Modifier.clickable {
+            onTip(if (night) "Night: solar panels make nothing. The Sun rises in ${clock(change)}." else "Day: solar panels are working. Night falls in ${clock(change)}.")
+        }, verticalAlignment = Alignment.CenterVertically) {
+            Icon3D(if (night) R.drawable.icon_night else R.drawable.icon_day, 24.dp)
+            GameText(clock(change), size = 13.sp, weight = FontWeight.SemiBold, color = if (night) Color(0xFFAFC2F0) else Ui.Warn)
+        }
+        if (w.hasStorms()) {
+            StripDivider()
+            val storm = w.def.inStorm(st.age)
+            val forecast = session.engine.forecasts().firstOrNull { it.world == w.def.id }
+            val text = when {
+                storm && forecast != null -> "Storm ${clock(forecast.lasts)}"
+                storm -> "Storm"
+                forecast != null -> "Storm in ${clock(forecast.inSeconds)}"
+                else -> "No forecast"
+            }
+            Row(Modifier.clickable {
+                onTip(
+                    "Dust storms black out the solar arrays, and when one arrives it damages drones caught out flying and scours " +
+                        "open arrays. Fold the arrays and call the drones home in time. " +
+                        if (forecast == null) "The Weather Relay would warn you before each one." else "The Weather Relay is watching.",
+                )
+                onWeather()
+            }, verticalAlignment = Alignment.CenterVertically) {
+                GameText("☁", size = 16.sp, color = if (storm) Ui.Warn else Ui.InkSoft)
+                Spacer(Modifier.width(4.dp))
+                GameText(text, size = 12.sp, weight = FontWeight.SemiBold, caps = true,
+                    color = if (storm || (forecast != null && forecast.inSeconds < 120)) Ui.Warn else Ui.InkSoft)
+            }
+        }
+    }
+}
+
+/** Every material this world has: amount, how fast it's changing, and a warning when storage is full. */
+@Composable
+private fun MaterialsBar(w: WorldEngine, onTip: (String) -> Unit) {
+    val st = w.state
+    val rates = w.rates
+    val cap = w.storageCap()
+    val shown = Res.entries.filter { r -> r == Res.REGOLITH || st.resources.getValue(r) >= 0.5 || (rates.perSecond[r] ?: 0.0) != 0.0 }
+    Row(
+        Modifier.fillMaxWidth().consoleFrame(8.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        for (r in shown) {
+            val amount = st.resources.getValue(r)
+            val rate = rates.perSecond[r] ?: 0.0
+            val full = amount >= cap - 0.5
+            Row(Modifier.clickable {
+                onTip("${r.label}: ${fmt(amount)} of ${fmt(cap)} storage" +
+                    (if (rate > 0.005) ", +${fmt(rate)} a second." else if (rate < -0.005) ", −${fmt(-rate)} a second." else ".") +
+                    if (full) " Storage is full: build or upgrade a Storage Depot." else "")
+            }, verticalAlignment = Alignment.CenterVertically) {
+                Icon3D(resIcon(r), 26.dp)
+                Column {
+                    GameText(fmt(amount), size = 13.sp, weight = FontWeight.Bold, color = if (full) Ui.Warn else Ui.Ink, maxLines = 1)
+                    when {
+                        full -> GameText("Full", size = 9.sp, color = Ui.Warn, caps = true)
+                        rate > 0.01 -> GameText("+${fmt(rate)}/s", size = 9.sp, color = Ui.Good)
+                        rate < -0.01 -> GameText("−${fmt(-rate)}/s", size = 9.sp, color = Ui.Bad)
+                        else -> GameText("–", size = 9.sp, color = Ui.InkFaint)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f, fill = false))
+        GameText("Store ${fmt(cap)}", size = 10.sp, color = Ui.InkFaint, caps = true)
+    }
+}
+
+/** Mars: fold the Solar Arrays away and call the drones home before a dust storm, and undo it after. */
+@Composable
+private fun StormControls(session: GameSession, w: WorldEngine) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        val folding = w.state.foldArrays
+        val pct = (w.state.fold * 100).roundToInt()
+        TechButton(
+            when {
+                folding && pct < 100 -> "Folding $pct%"
+                folding -> "Open arrays"
+                pct > 0 -> "Opening ${100 - pct}%"
+                else -> "Fold arrays"
+            },
+            Modifier.weight(1f), colour = if (folding) Ui.Warn else Ui.Line, height = 36.dp, textSize = 12.sp,
+        ) {
+            w.setFolded(!folding)
+            session.changed()
+        }
+        val out = w.dronesOut()
+        val parked = w.dronesParked()
+        if (out > 0 || parked > 0) TechButton(
+            if (out > 0) "Recall $out drone${if (out > 1) "s" else ""}" else "Send drones out",
+            Modifier.weight(1f), colour = if (out > 0) Ui.Line else Ui.Good, height = 36.dp, textSize = 12.sp,
+        ) {
+            if (out > 0) w.recallDrones() else w.sendDronesOut()
+            session.changed()
         }
     }
 }
@@ -595,18 +697,6 @@ private fun AlertPills(w: WorldEngine, onTip: (String) -> Unit) {
             Icon3D(R.drawable.icon_lift, 24.dp)
             GameText(if (sinking) "Sinking ${(100 * st.sink).roundToInt()}%" else "${fmt(lift)} / ${fmt(weight)}", size = 13.sp,
                 weight = FontWeight.SemiBold, color = if (sinking || lift < weight) Ui.Bad else Ui.InkSoft)
-        }
-    }
-    if (w.def.stormEvery > 0) {
-        val storm = w.def.inStorm(st.age)
-        val cycle = st.age % w.def.stormEvery
-        val until = w.def.stormEvery - w.def.stormLength - cycle
-        HudPill(border = if (storm) Ui.Warn else null, onClick = {
-            onTip("Dust storms black out the solar panels for a while. Batteries, fuel cells or fission keep the base going.")
-        }) {
-            Icon3D(R.drawable.icon_day, 22.dp, grey = true)
-            GameText(if (storm) "Storm ${clock(w.def.stormEvery - cycle)}" else "Storm in ${clock(until)}", size = 13.sp,
-                weight = FontWeight.SemiBold, color = if (storm) Ui.Warn else Ui.InkSoft)
         }
     }
     if (w.def.sublimation != null) {

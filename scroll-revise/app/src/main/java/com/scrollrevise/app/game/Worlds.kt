@@ -12,6 +12,15 @@ data class Light(val cycleSeconds: Double, val base: Double, val swing: Double) 
     fun azimuth(t: Double): Double = 360.0 * t / cycleSeconds
     fun solarFactor(t: Double): Double = (elevation(t) / 6.0).coerceIn(0.0, 1.0)
     fun isNight(t: Double) = elevation(t) < 0
+
+    /** Seconds from [t] until night falls (by day) or the Sun rises (at night). */
+    fun untilChange(t: Double): Double {
+        val night = isNight(t)
+        val step = cycleSeconds / 720
+        var dt = step
+        while (dt < cycleSeconds && isNight(t + dt) == night) dt += step
+        return dt
+    }
 }
 
 /** How a world looks in 3D: its ground model, sky, and what hangs in its sky. */

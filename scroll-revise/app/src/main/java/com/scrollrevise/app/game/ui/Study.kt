@@ -71,22 +71,30 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
     session.watch()
     @Suppress("UNUSED_VARIABLE") val version = session.version
     val context = LocalContext.current
+    // Pick the research you want to earn, and you get that subject's next card (the card system picks which card and how
+    // hard). On a one-subject world you start on its own (Mercury: Sparks, Venus: Proofs, Mars: Bits); on the Moon, on
+    // whichever you have least of. Only subjects with topics ticked on the home screen are offered.
     val subjects = remember { graph.activePacks().map { it.subject }.distinct() }
-    // On a one-subject world you start on that subject's next card (Mercury: Physics, Venus: Maths,
-    // Mars: Computer Science); the card system picks which card and how hard. Switch any time (some
-    // research there comes from the other worlds, in the other subjects).
-    var subject by remember {
-        val only = session.world.def.subjects.singleOrNull()
-        mutableStateOf(only?.let { r -> subjects.firstOrNull { Research.forSubject(it) == r } })
+    val materials = remember(subjects) {
+        Research.entries.mapNotNull { r -> subjects.firstOrNull { Research.forSubject(it) == r }?.let { r to it } }
     }
+    var material by remember {
+        val own = session.world.def.subjects.singleOrNull()
+        mutableStateOf(materials.firstOrNull { it.first == own }?.first
+            ?: materials.minByOrNull { session.game.research.getValue(it.first) }?.first)
+    }
+    val subject = materials.firstOrNull { it.first == material }?.second
     var card by remember { mutableStateOf<Card?>(null) }
     var before by remember { mutableStateOf(CardProgress()) }
     var paid by remember { mutableIntStateOf(0) }
     var serial by remember { mutableIntStateOf(0) }
 
     fun next() {
-        // A fact pays as you move on from it.
-        (card as? InfoCard)?.let { session.rewardFact(it) }
+        // A fact counts as read, and pays, as you move on from it.
+        (card as? InfoCard)?.let {
+            graph.factRead(it)
+            session.rewardFact(it)
+        }
         val c = graph.pickCard(subject = subject)
         before = c?.let { graph.progress[it.id] } ?: CardProgress()
         paid = 0
@@ -104,7 +112,7 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
 
     Box(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(0f to Color(0x55000000), 0.35f to Color(0xAA05060A), 1f to Color(0xE605060A)))
+            .background(Brush.verticalGradient(0f to Color(0x66000000), 0.35f to Color(0xC005080D), 1f to Color(0xEE05080D)))
             .clickable(enabled = false) {},
     ) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 10.dp)) {
@@ -115,17 +123,12 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
             ) {
                 for (r in Research.entries) ResearchCounter(r, session.game.research.getValue(r))
                 Spacer(Modifier.weight(1f))
-                Chip(Modifier.clickable(onClick = onClose), border = Palette.Accent.copy(alpha = 0.6f)) {
-                    Text("Back to base", color = Palette.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                }
+                TechButton("Base", colour = Ui.Line, height = 36.dp, textSize = 12.sp, onClick = onClose)
             }
             BoostRow(session, graph)
-            Row(
-                Modifier.padding(vertical = 8.dp).horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                SubjectPill("Mixed", null, subject == null) { subject = null }
-                for (s in subjects) SubjectPill(subjectShortName(s), Research.forSubject(s), subject == s) { subject = s }
+            GameText("Earn", Modifier.padding(top = 8.dp), size = 11.sp, color = Ui.InkSoft, caps = true)
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for ((r, s) in materials) MaterialTile(r, subjectShortName(s), r == material, Modifier.weight(1f)) { material = r }
             }
             Box(Modifier.weight(1f).fillMaxWidth().padding(bottom = 8.dp)) {
                 val c = card
@@ -182,11 +185,7 @@ private fun TerminalCard(
             }
         },
     )
-    Box(
-        Modifier.fillMaxSize()
-            .background(Glass, RoundedCornerShape(22.dp))
-            .border(1.dp, colour.copy(alpha = 0.45f), RoundedCornerShape(22.dp)),
-    ) {
+    Box(Modifier.fillMaxSize().consoleFrame(14.dp, colour.copy(alpha = 0.6f), Brush.verticalGradient(listOf(Color(0xE60D1520), Color(0xF0070B12))))) {
         CompositionLocalProvider(LocalCardLook provides look) {
             MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = colour, onPrimary = Color(0xFF0B0D12))) {
                 CardScreen(
@@ -225,14 +224,13 @@ private fun ResearchCounter(r: Research, value: Double) {
         }
         last = value
     }
-    Chip(Modifier.scale(pop.value), border = if (pop.value > 1.02f) researchColor(r) else GlassLine) {
-        ResearchIcon(r, 15.dp)
-        Spacer(Modifier.width(4.dp))
-        Text(fmt(value), color = if (pop.value > 1.02f) researchColor(r) else Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    HudPill(Modifier.scale(pop.value), border = if (pop.value > 1.02f) researchColor(r) else null) {
+        Icon3D(researchIcon(r), 24.dp)
+        GameText(fmt(value), size = 14.sp, weight = FontWeight.Bold, color = if (pop.value > 1.02f) researchColor(r) else Ui.Ink)
     }
 }
 
-/** What right answers are doing for your bases: the overclock, and the next supply crate. */
+/** What right answers are doing for your bases: the overclock, today's revision, and the next supply crate. */
 @Composable
 private fun BoostRow(session: GameSession, graph: AppGraph) {
     session.watch()
@@ -242,50 +240,50 @@ private fun BoostRow(session: GameSession, graph: AppGraph) {
         Modifier.horizontalScroll(rememberScrollState()),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Chip(border = if (session.engine.overclocked(now)) Palette.Accent.copy(alpha = 0.6f) else GlassLine) {
-            if (session.engine.overclocked(now)) {
-                Text("Overclock ×1.5", color = Palette.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text("  ${clock((game.overclockUntil - now) / 1000.0)}", color = Palette.TextMuted, fontSize = 12.sp)
+        val over = session.engine.overclocked(now)
+        HudPill(border = if (over) Ui.Good else null) {
+            Spacer(Modifier.width(5.dp))
+            if (over) {
+                GameText("Overclock ×1.5", size = 12.sp, weight = FontWeight.Bold, color = Ui.Good, caps = true)
+                GameText("  ${clock((game.overclockUntil - now) / 1000.0)}", size = 12.sp, color = Ui.InkSoft)
             } else {
-                Text("Right answers overclock every base", color = Palette.TextMuted, fontSize = 12.sp)
+                GameText("Right answers overclock every base", size = 12.sp, color = Ui.InkSoft)
             }
         }
         // Today's revision against your daily goal.
         val today = graph.revision.today().millis
         val goal = graph.settings.dailyGoalMinutes * 60_000L
-        Chip(border = if (today >= goal) Palette.Accent.copy(alpha = 0.6f) else GlassLine) {
-            Text("Today", color = Palette.TextMuted, fontSize = 12.sp)
-            Spacer(Modifier.width(6.dp))
-            Meter((today.toDouble() / goal).coerceIn(0.0, 1.0), Palette.Accent, 40.dp)
-            Text("  ${com.scrollrevise.app.ui.formatDuration(today)} / ${com.scrollrevise.app.ui.formatDuration(goal)}" +
-                if (today >= goal) " ✓" else "", color = if (today >= goal) Palette.Accent else Palette.TextMuted, fontSize = 12.sp)
-        }
-        Chip {
-            Text("Supply crate", color = Palette.TextMuted, fontSize = 12.sp)
-            Spacer(Modifier.width(6.dp))
-            Meter(game.correctSinceCrate.toDouble() / GameEngine.CRATE_EVERY, Color(0xFFFFC15C), 40.dp)
-            Text("  ${game.correctSinceCrate}/${GameEngine.CRATE_EVERY}", color = Palette.TextMuted, fontSize = 12.sp)
-        }
-        Chip {
-            WorldGlobe(session.world.def.id, 14.dp)
+        HudPill(border = if (today >= goal) Ui.Good else null) {
             Spacer(Modifier.width(5.dp))
-            Text(session.world.def.name.substringBefore(","), color = Palette.TextMuted, fontSize = 12.sp)
+            GameText("Today ", size = 12.sp, color = Ui.InkSoft, caps = true)
+            GameBar((today.toDouble() / goal).coerceIn(0.0, 1.0), Ui.Good, Modifier.width(40.dp))
+            GameText("  ${com.scrollrevise.app.ui.formatDuration(today)} / ${com.scrollrevise.app.ui.formatDuration(goal)}" +
+                if (today >= goal) " ✓" else "", size = 12.sp, color = if (today >= goal) Ui.Good else Ui.InkSoft)
+        }
+        HudPill {
+            Spacer(Modifier.width(5.dp))
+            GameText("Crate ", size = 12.sp, color = Ui.InkSoft, caps = true)
+            GameBar(game.correctSinceCrate.toDouble() / GameEngine.CRATE_EVERY, Ui.Warn, Modifier.width(40.dp))
+            GameText("  ${game.correctSinceCrate}/${GameEngine.CRATE_EVERY}", size = 12.sp, color = Ui.InkSoft)
         }
     }
 }
 
+/** One of the research you can earn: its icon, name and subject. */
 @Composable
-private fun SubjectPill(label: String, r: Research?, on: Boolean, onClick: () -> Unit) {
-    val accent = r?.let(::researchColor) ?: Palette.Accent
+private fun MaterialTile(r: Research, subject: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = researchColor(r)
+    val shape = cut(8.dp)
     Row(
-        Modifier
-            .background(if (on) accent.copy(alpha = 0.22f) else Glass, RoundedCornerShape(20.dp))
-            .border(1.dp, if (on) accent else GlassLine, RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
+        modifier.background(if (on) c.copy(alpha = 0.2f) else Color(0xCC0A111B), shape).border(1.dp, if (on) c else Ui.Edge, shape)
+            .clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        r?.let { ResearchIcon(it, 13.dp); Spacer(Modifier.width(5.dp)) }
-        Text(label, color = if (on) Palette.Text else Palette.TextMuted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Icon3D(researchIcon(r), 32.dp)
+        Spacer(Modifier.width(3.dp))
+        Column {
+            GameText(r.label, size = 13.sp, weight = FontWeight.Bold, caps = true, color = if (on) c.lighten(0.4f) else Ui.InkSoft, maxLines = 1)
+            GameText(subject, size = 10.sp, color = if (on) Ui.Ink else Ui.InkFaint, maxLines = 1)
+        }
     }
 }
