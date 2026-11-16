@@ -832,7 +832,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         // even with research the goal needs, as a sensible player would.
         if (front) goals(w).firstOrNull()?.let { g ->
             materialsWait(w, g)?.let { (r, s) ->
-                if (s > max(LONG_MATERIALS_WAIT, researchWait(g))) {
+                // (Not while short of power: more machines would only make that worse.)
+                if (s > max(LONG_MATERIALS_WAIT, researchWait(g)) && dayPowerSpare(w) >= 3 && w.rates.switchedOff == 0) {
                     investing = true
                     investTried[r] = (investTried[r] ?: 0) + 1
                     try {
@@ -977,6 +978,14 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
      * Once the Comet Watch is up, send a rocket after any comet passing, from whichever world can reach it most cheaply
      * and still keep some fuel back for its cargo routes.
      */
+    /** The Olympus AI fully charged: fabricate whatever the newest world is shortest of (metal if nothing). */
+    private fun fabricateStep(): Boolean {
+        if (!engine.aiReady()) return false
+        val f = frontier()
+        val r = bottleneck(f)?.takeIf { it in GameEngine.FABRICATE_LOAD } ?: Res.METAL
+        return act("fabricate") { engine.fabricate(f.def.id, r) }
+    }
+
     private fun cometStep(): Boolean {
         for (c in engine.cometsNow()) {
             val from = engine.worlds.filter { w -> engine.catchProblem(c, w) == null &&
@@ -1010,7 +1019,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         recordWaiting()
         repeat(16) {
             val f = frontier()
-            val did = tryFound() || worldStep(f) || relayStep() || cometStep() ||
+            val did = tryFound() || worldStep(f) || relayStep() || cometStep() || fabricateStep() ||
                 engine.worlds.filter { it !== f }.any { worldStep(it) } || logistics() || systemStep()
             if (!did) return
         }

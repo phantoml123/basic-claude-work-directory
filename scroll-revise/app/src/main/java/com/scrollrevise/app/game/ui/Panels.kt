@@ -525,6 +525,7 @@ private fun ProjectSection(session: GameSession, p: Placed, onWorlds: () -> Unit
         w.state.capstoneDone -> GameText("Finished! " + nextWorldText(p.type), size = 14.sp, color = Ui.Good, lineHeight = 19.sp)
         else -> GameText("${t.maxLevel - p.level} more stage${if (t.maxLevel - p.level > 1) "s" else ""} to finish it", size = 14.sp, color = Ui.InkSoft)
     }
+    if (p.type == "data_core") AiSection(session, p)
     if (p.type == "mass_driver" && w.state.capstoneDone) {
         CandyButton("Worlds and projects", Modifier.fillMaxWidth(), colour = Ui.Blue, icon = R.drawable.icon_map, height = 42.dp, textSize = 15.sp,
             onClick = onWorlds)

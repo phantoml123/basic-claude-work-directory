@@ -215,6 +215,8 @@ class GameState {
     var correctSinceCrate = 0
     var nextId = 1
     var savedAt = 0L
+    /** The Olympus Data Core's charge (Mars's spare power): full, its AI can fabricate one load of a material. */
+    var aiCharge = 0.0
     /** Facts that have already paid their first-read reward. */
     val rewardedFacts = mutableSetOf<String>()
     /** Solar System upgrades: id to level. */
@@ -331,6 +333,7 @@ class GameState {
                 val maxId = worlds.values.flatMap { w -> w.buildings.map { it.id } + w.drones.map { it.id } }.maxOrNull() ?: 0
                 nextId = maxOf(o.optInt("nextId", 1), maxId + 1)
                 savedAt = o.optLong("savedAt", 0L)
+                aiCharge = o.optDouble("aiCharge", 0.0)
                 o.optJSONArray("built")?.let { a -> for (i in 0 until a.length()) stagesBuilt += a.getString(i) }
                 activeStage = o.optString("activeStage").ifEmpty { null }
                 projectLaunches = o.optInt("projectLaunches", 0)
@@ -398,6 +401,7 @@ class GameState {
             .put("correctSinceCrate", correctSinceCrate)
             .put("nextId", nextId)
             .put("savedAt", savedAt)
+            .put("aiCharge", aiCharge)
             .put("built", JSONArray(stagesBuilt.toList()))
             .put("activeStage", activeStage ?: "")
             .put("projectLaunches", projectLaunches)

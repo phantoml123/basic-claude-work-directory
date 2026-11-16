@@ -137,6 +137,16 @@ class GameSession(context: Context, private val graph: AppGraph) {
         if (toasts.size > 4) toasts.removeAt(0)
     }
 
+    /** Spend the Olympus AI's full charge on a load of [r] at the base on [worldId]. */
+    fun fabricate(worldId: String, r: Res) {
+        val amount = engine.fabricateLoad(r)
+        val w = engine.world(worldId)
+        val fits = minOf(amount, (w.storageCap() - w.state.resources.getValue(r)).coerceAtLeast(0.0))
+        val why = engine.fabricate(worldId, r)
+        if (why == null) toast("The Olympus AI fabricated ${fits.roundToInt()} ${r.label.lowercase()} on ${w.def.name}.")
+        act(why)
+    }
+
     /** Do something; say why not if it can't be done. */
     fun act(result: String?) {
         if (result != null) toast(result) else {

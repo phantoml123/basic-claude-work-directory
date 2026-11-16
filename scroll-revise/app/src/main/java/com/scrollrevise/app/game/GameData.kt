@@ -53,6 +53,8 @@ object Pace {
 /** A price: one research currency plus some physical resources. */
 data class Cost(val research: Research?, val amount: Double, val resources: Map<Res, Double> = emptyMap()) {
     fun times(f: Double) = Cost(research, amount * f, resources.mapValues { it.value * f })
+    /** Research times [researchF], materials times [materialF]. */
+    fun grown(researchF: Double, materialF: Double) = Cost(research, amount * researchF, resources.mapValues { it.value * materialF })
 }
 
 /**
@@ -123,11 +125,12 @@ data class BuildingType(
 
     val isProject get() = stages.isNotEmpty()
 
+    /** Each upgrade costs more than the last: its materials a little faster than its research ([MATERIAL_STEP]). */
     fun upgradeCost(toLevel: Int): Cost =
-        if (isProject) stages[toLevel - 1] else cost.times(UPGRADE_GROWTH.pow(toLevel - 1))
+        if (isProject) stages[toLevel - 1] else cost.grown(UPGRADE_GROWTH.pow(toLevel - 1), (UPGRADE_GROWTH * MATERIAL_STEP).pow(toLevel - 1))
 
-    /** Each extra copy of the same building costs more, so upgrading is worth it too. */
-    fun buildCost(owned: Int): Cost = cost.times(BUILD_ESCALATION.pow(owned))
+    /** Each extra copy of the same building costs more, so upgrading is worth it too (materials faster, [MATERIAL_COPY]). */
+    fun buildCost(owned: Int): Cost = cost.grown(BUILD_ESCALATION.pow(owned), (BUILD_ESCALATION * MATERIAL_COPY).pow(owned))
 
     companion object {
         /** Each level multiplies output by this... */
@@ -135,6 +138,12 @@ data class BuildingType(
         /** ...and each upgrade costs this much more than the last. */
         const val UPGRADE_GROWTH = 1.85
         const val BUILD_ESCALATION = 1.3
+        /**
+         * The materials in an upgrade or another copy grow this much faster than its research, so a bigger base keeps
+         * needing more materials, not only more research. (Mutable only so the balance tests can try others.)
+         */
+        @Volatile @JvmStatic var MATERIAL_STEP = 1.0
+        @Volatile @JvmStatic var MATERIAL_COPY = 1.0
         /** Power a building needs grows more slowly than what it makes, so upgrading saves power. */
         const val POWER_GROWTH = 1.35
         fun levelFactor(level: Int) = LEVEL_GROWTH.pow(level - 1)
@@ -507,7 +516,9 @@ object MoonData {
         ),
         BuildingType(
             "data_core", "Olympus Data Core", "Mars's great project: a planet-scale computer, the brain of the Relay Network. " +
-                "After each stage it must run (using lots of power) to compile before the next can start. Takes up 2 × 2 tiles.",
+                "After each stage it must run (using lots of power) to compile before the next can start. Once a stage has " +
+                "compiled, its AI soaks up Mars's spare power; fully charged, it can fabricate a load of any basic material at " +
+                "any of your bases (more with each stage). Takes up 2 × 2 tiles.",
             c(Research.BITS, 300, Res.METAL to 1260, Res.REGOLITH to 900), power = -15.0, w = 2, h = 2, unique = true, maxLevel = 3,
             powerOrder = 9,
             stages = listOf(

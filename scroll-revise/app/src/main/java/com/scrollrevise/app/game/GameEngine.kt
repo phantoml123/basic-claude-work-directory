@@ -62,6 +62,10 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     var rates = Rates()
         private set
 
+    /** Power going into the Olympus Data Core's charge, per second (Mars only). */
+    var aiIntake = 0.0
+        private set
+
     // ---- what's allowed ----
 
     fun techOwned(id: String) = id in state.techs
@@ -178,8 +182,15 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun powerUseOf(p: Placed): Double {
         val t = MoonData.building(p.type)
         if (!t.isConsumer || t.isProject) return 0.0
-        return -t.power * BuildingType.powerFactor(p.level) * powerUseFactor() * spec(p) { it.power }
+        return -t.power * BuildingType.powerFactor(p.level) * powerUseFactor() * spec(p) { it.power } * workPace(t)
     }
+
+    /**
+     * A building that makes materials works at the pace they flow here ([rateOf]), so it draws less power than its
+     * listed number: the square root of that pace (a drill making a twentieth draws about a fifth). Making materials
+     * still costs power, more of it for each unit than the listed numbers.
+     */
+    private fun workPace(t: BuildingType): Double = t.produces.keys.firstOrNull()?.let { kotlin.math.sqrt(rateOf(it)) } ?: 1.0
 
     /** Extra drones or rockets its specialisations make room for. */
     fun extraSlots(p: Placed) = specsOf(p).sumOf { it.extra }
@@ -476,9 +487,11 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         val t = MoonData.building(p.type)
         if (t.beam > 0 && !t.receiver) return sys.beamLoad(def.id, p) // a transmitter uses what it sends
         if (!t.isConsumer) return 0.0
+        // The Data Core draws its power while a stage compiles; after that it only takes spare power, into its charge.
+        if (t.computeSeconds.isNotEmpty() && computeLeft(p) <= 0) return 0.0
         val base = if (p.type == "mass_driver" && launching()) MoonData.LAUNCH_POWER else -t.power
         val stage = if (t.computeSeconds.isNotEmpty()) p.level.toDouble() else BuildingType.powerFactor(p.level)
-        return base * stage * powerUseFactor() * (if (t.isProject) 1.0 else spec(p) { it.power })
+        return base * stage * powerUseFactor() * (if (t.isProject) 1.0 else spec(p) { it.power } * workPace(t))
     }
 
     /** What a generator can make at full output now. */
@@ -782,7 +795,19 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
                 flow[r] = flow.getValue(r) - fuel / dt
             }
         }
-        state.battery = (state.battery - need * dt + (supply.free - fromFree) * dt).coerceIn(0.0, batteryCap())
+        // What's left of the free power goes into the batteries. On Mars a working Data Core takes the rest into its
+        // charge (or takes it first, before the batteries, if it has power first).
+        var spare = (supply.free - fromFree) * dt
+        val core = if (def.id == "mars") state.buildings.firstOrNull { it.type == "data_core" && sys.aiCanCharge(this, it) } else null
+        var intake = 0.0
+        if (core != null && core.priority) {
+            intake = sys.chargeAi(spare)
+            spare -= intake
+        }
+        val battery = state.battery - need * dt + spare
+        state.battery = battery.coerceIn(0.0, batteryCap())
+        if (core != null && !core.priority && battery > state.battery) intake += sys.chargeAi(battery - state.battery)
+        aiIntake = intake / dt
         poweredIds = on
         val k = min(1.0, dt / 1.5)
         for (p in consumers) offShare[p.id] = (offShare[p.id] ?: 0.0) * (1 - k) + (if (p.id in on) 0.0 else k)
@@ -1458,6 +1483,42 @@ class GameEngine(val game: GameState) {
         }
     }
 
+    // ---- the Olympus Data Core's AI (Mars) ----
+
+    /** Stages of the Olympus Data Core that have finished compiling, 0 to 3: its AI works from the first. */
+    fun aiStages(): Int = stagesBuilt("mars", "data_core")
+
+    /** Whether [core] is taking spare power into its charge now: compiled, working and not yet full. */
+    internal fun aiCanCharge(w: WorldEngine, core: Placed): Boolean =
+        aiStages() > 0 && w.computeLeft(core) <= 0 && core.damaged <= 0 && game.aiCharge < AI_CHARGE - 1e-9
+
+    /** Puts up to [energy] into the charge; returns what it took. */
+    internal fun chargeAi(energy: Double): Double {
+        val take = min(energy, AI_CHARGE - game.aiCharge).coerceAtLeast(0.0)
+        game.aiCharge += take
+        return take
+    }
+
+    /** Fully charged: ready to fabricate. */
+    fun aiReady() = aiStages() > 0 && game.aiCharge >= AI_CHARGE - 1e-6
+
+    /** What one fabrication makes of [r]: half as much again with each stage after the first. */
+    fun fabricateLoad(r: Res): Double = (FABRICATE_LOAD[r] ?: 0.0) * (1 + 0.5 * (aiStages() - 1).coerceAtLeast(0))
+
+    /**
+     * Spend a full charge: the AI fabricates one load of [r] (a basic material) at the base on [worldId] (as much as
+     * fits). Returns why it can't, or null.
+     */
+    fun fabricate(worldId: String, r: Res): String? {
+        if (aiStages() == 0) return "The Olympus Data Core has to finish compiling its first stage."
+        if (r !in FABRICATE_LOAD) return "The AI can only make basic materials."
+        if (!aiReady()) return "It's still charging."
+        if (worldId !in game.worlds) return "You have no base there."
+        world(worldId).add(r, fabricateLoad(r))
+        game.aiCharge = 0.0
+        return null
+    }
+
     /** Everything in this version is finished: free play from here. */
     fun gameComplete() = game.systemComplete
 
@@ -1489,6 +1550,10 @@ class GameEngine(val game: GameState) {
         const val OVERCLOCK_MAX_MS = 10 * 60_000L
         const val CRATE_EVERY = 10
         const val CRATE_SECONDS = 180.0
+        /** Power a full charge of the Olympus Data Core takes. */
+        const val AI_CHARGE = 20_000.0
+        /** What one fabrication makes with the first stage (more with each stage after). */
+        val FABRICATE_LOAD = mapOf(Res.REGOLITH to 300.0, Res.METAL to 120.0, Res.ICE to 150.0, Res.WATER to 150.0, Res.FUEL to 120.0)
         /** The least a supply crate brings of each basic material. */
         val CRATE_MINIMUM = mapOf(Res.REGOLITH to 15.0, Res.METAL to 4.0, Res.ICE to 4.0, Res.WATER to 4.0)
 

@@ -452,6 +452,8 @@ internal fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> U
     val w = session.world
     val now = System.currentTimeMillis()
     var stormControls by remember { mutableStateOf(false) }
+    var fabricating by remember { mutableStateOf(false) }
+    if (fabricating) FabricateDialog(session) { fabricating = false }
     var energy by remember { mutableStateOf(false) }
     if (energy) EnergyDialog(session) { energy = false }
     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -492,6 +494,12 @@ internal fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> U
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             AlertPills(w, onTip)
+            // The Olympus AI is fully charged (whichever world you're on).
+            if (engine.aiReady()) HudPill(border = Ui.Violet, onClick = { fabricating = true }) {
+                Icon3D(R.drawable.icon_power, 22.dp)
+                Spacer(Modifier.width(4.dp))
+                GameText("AI charged: fabricate", size = 12.sp, weight = FontWeight.SemiBold, color = Ui.Violet.lighten(0.3f), caps = true)
+            }
             // Weather coming to your other worlds.
             for (f in engine.forecasts()) if (f.world != w.def.id && f.inSeconds in 0.5..300.0) {
                 HudPill(border = Ui.Warn, onClick = { session.switchTo(f.world) }) {
