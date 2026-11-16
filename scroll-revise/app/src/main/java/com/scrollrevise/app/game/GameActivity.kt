@@ -16,7 +16,6 @@ import com.scrollrevise.app.AppGraph
 import com.scrollrevise.app.game.render.WorldRenderer
 import com.scrollrevise.app.game.ui.GameScreen
 import com.scrollrevise.app.ui.ScrollReviseTheme
-import kotlin.math.atan2
 import kotlin.math.hypot
 
 /**
@@ -61,7 +60,7 @@ class GameActivity : ComponentActivity() {
         return r
     }
 
-    /** Drag to move around, pinch to zoom, twist with two fingers to turn, tap to pick a tile. */
+    /** Drag with one finger to orbit round the base, pinch to zoom, tap to pick a tile. */
     private inner class Touch(private val r: WorldRenderer, private val onTap: (Pair<Int, Int>?) -> Unit) {
         private val slop = ViewConfiguration.get(this@GameActivity).scaledTouchSlop
         private var lastX = 0f
@@ -70,7 +69,6 @@ class GameActivity : ComponentActivity() {
         private var downY = 0f
         private var moved = false
         private var multi = false
-        private var lastAngle = 0.0
         private val scale = ScaleGestureDetector(this@GameActivity, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScale(detector: ScaleGestureDetector): Boolean {
                 r.zoom(detector.scaleFactor)
@@ -85,31 +83,15 @@ class GameActivity : ComponentActivity() {
                     downX = ev.x; downY = ev.y; lastX = ev.x; lastY = ev.y
                     moved = false; multi = false
                 }
-                MotionEvent.ACTION_POINTER_DOWN -> {
-                    multi = true
-                    if (ev.pointerCount >= 2) lastAngle = angle(ev)
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    if (ev.pointerCount >= 2) {
-                        val a = angle(ev)
-                        var d = a - lastAngle
-                        if (d > Math.PI) d -= 2 * Math.PI
-                        if (d < -Math.PI) d += 2 * Math.PI
-                        r.rotate(-d.toFloat())
-                        lastAngle = a
-                        lastX = ev.getX(0); lastY = ev.getY(0)
-                    } else if (!multi) {
-                        if (hypot(ev.x - downX, ev.y - downY) > slop) moved = true
-                        if (moved) r.pan(ev.x - lastX, ev.y - lastY, limit())
-                        lastX = ev.x; lastY = ev.y
-                    }
+                MotionEvent.ACTION_POINTER_DOWN -> multi = true
+                MotionEvent.ACTION_MOVE -> if (!multi && ev.pointerCount == 1) {
+                    if (hypot(ev.x - downX, ev.y - downY) > slop) moved = true
+                    if (moved) r.orbit(ev.x - lastX, ev.y - lastY)
+                    lastX = ev.x; lastY = ev.y
                 }
                 MotionEvent.ACTION_UP -> if (!moved && !multi) onTap(r.tileAt(ev.x, ev.y))
             }
         }
-
-        private fun angle(ev: MotionEvent) = atan2((ev.getY(1) - ev.getY(0)).toDouble(), (ev.getX(1) - ev.getX(0)).toDouble())
-        private fun limit() = session.world.state.gridSize / 2 + 2.5
     }
 
     private var paused = false

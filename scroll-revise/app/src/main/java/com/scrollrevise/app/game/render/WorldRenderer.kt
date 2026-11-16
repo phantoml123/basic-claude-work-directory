@@ -63,10 +63,10 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         private const val EXPOSURE = 1.0 / (1.2 * 256 * 125)
         const val MIN_DISTANCE = 4.0
         const val MAX_DISTANCE = 30.0
-        /** Looking down steeply when zoomed out (to see the whole base), and lower when zoomed in, so you
-         *  can see the horizon and the sky. */
+        /** How far the orbit tilts, in degrees above the ground: from just above the horizon (to see the
+         *  sky) to nearly straight down. */
         private const val PITCH_NEAR = 9.0
-        private const val PITCH_FAR = 56.0
+        private const val PITCH_FAR = 80.0
 
         private const val METEOR_SCALE = 0.6
         private const val FLASH_SECONDS = 0.7
@@ -107,11 +107,9 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     var targetZ = 0.0
     var distance = 10.0
     var yaw = PI / 4
-    private val pitch: Double
-        get() {
-            val f = ((distance - MIN_DISTANCE) / (MAX_DISTANCE - MIN_DISTANCE)).coerceIn(0.0, 1.0)
-            return (PITCH_NEAR + (PITCH_FAR - PITCH_NEAR) * sqrt(f)) * PI / 180
-        }
+    /** How far above the ground the camera looks down, in degrees (dragged up and down). */
+    var pitchDegrees = 38.0
+    private val pitch: Double get() = pitchDegrees * PI / 180
 
     // ---- what's drawn ----
     private class Pivot(val entity: Int, val base: FloatArray)
@@ -437,23 +435,18 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         return (e[0] + dir[0] * t).roundToInt() to (e[2] + dir[2] * t).roundToInt()
     }
 
-    /** Drag the view by a number of pixels. */
-    fun pan(dx: Float, dy: Float, limit: Double) {
-        val worldPerPixel = 2 * distance * tan(FOV / 2 * PI / 180) / height
-        val fx = -sin(yaw)
-        val fz = -cos(yaw)
-        val rx = cos(yaw)
-        val rz = -sin(yaw)
-        targetX = (targetX - (dx * rx - dy * fx / sin(pitch)) * worldPerPixel).coerceIn(-limit, limit)
-        targetZ = (targetZ - (dx * rz - dy * fz / sin(pitch)) * worldPerPixel).coerceIn(-limit, limit)
+    /**
+     * Orbit round the base by a drag of [dx], [dy] pixels: across the screen turns half way round,
+     * up tilts down towards the horizon and down looks from higher up. The camera always looks at
+     * the middle of the base.
+     */
+    fun orbit(dx: Float, dy: Float) {
+        yaw -= dx * PI / width.coerceAtLeast(1)
+        pitchDegrees = (pitchDegrees + dy * 90.0 / height.coerceAtLeast(1)).coerceIn(PITCH_NEAR, PITCH_FAR)
     }
 
     fun zoom(factor: Float) {
         distance = (distance / factor).coerceIn(MIN_DISTANCE, MAX_DISTANCE)
-    }
-
-    fun rotate(radians: Float) {
-        yaw += radians
     }
 
     /** Aim a little above the ground when zoomed in, so the horizon comes into view. */
