@@ -408,7 +408,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     private fun growth(w: WorldEngine, id: String): Boolean {
         val type = MoonData.building(id)
         if (!w.allowed(type) || !w.isUnlocked(type)) return false
-        val canBuild = freeSpot(w, type) != null && !(type.unique && count(w, id) > 0)
+        // (The first of something the Relay's imports need can always go up: a full base makes room for it.)
+        val canBuild = (freeSpot(w, type) != null || (id in makeRoomFor && count(w, id) == 0)) && !(type.unique && count(w, id) > 0)
         val up = w.state.buildings.filter { it.type == id && w.upgradeCost(it) != null }.minByOrNull { it.level }
         val newValue = if (canBuild) 1.0 / max(1.0, w.buildCost(type).amount) else 0.0
         val upValue = up?.let { p ->
