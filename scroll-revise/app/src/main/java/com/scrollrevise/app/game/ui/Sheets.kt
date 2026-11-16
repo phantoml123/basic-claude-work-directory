@@ -291,7 +291,7 @@ private fun RoutesSection(session: GameSession) {
             if (from != to) {
                 GameText(
                     "${engine.cargoPerTrip().toInt()} ${res.label.lowercase()} a trip · round trip ${clock(2 * Worlds.travelSeconds(from, to))} · " +
-                        "${(engine.tripFuel(from, to) + Worlds.cargoFuel(from, to, engine.cargoPerTrip()) * engine.fuelFactor()).roundToInt()} " +
+                        "${(engine.tripFuel(from, to) + Worlds.cargoFuel(from, to, engine.cargoPerTrip()) * engine.fuelFactor(from)).roundToInt()} " +
                         "fuel a full load" +
                         (if (Worlds.boilsInTransit(res)) " · ${(Worlds.TRANSIT_LOSS * Worlds.gap(from, to) * 100).roundToInt()}% boils off" else "") +
                         " · rockets free: ${engine.world(from).freeShips().coerceAtLeast(0)}",

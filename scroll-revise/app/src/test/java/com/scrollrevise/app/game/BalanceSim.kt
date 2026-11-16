@@ -154,7 +154,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         cardsAnswered++
         val r = pickSubject()
         if (rng.nextDouble() < profile.factShare) {
-            engine.earn(r, Rewards.FIRST_FACT.toDouble())
+            earned[r] = (earned[r] ?: 0.0) + engine.earn(r, Rewards.FIRST_FACT.toDouble())
             return
         }
         val correct = rng.nextDouble() < profile.accuracy
@@ -162,7 +162,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         // A wrong multiple choice answer (about half the questions) earns nothing; a wrong typed or written one a little.
         val base = if (!correct) (if (rng.nextDouble() < 0.45) 0.0 else Rewards.WRONG.toDouble())
             else Rewards.base(com.scrollrevise.app.data.Tier.CORE) * (if (practice) Rewards.PRACTICE_FACTOR else 1.0)
-        engine.earn(r, base)
+        earned[r] = (earned[r] ?: 0.0) + engine.earn(r, base)
         if (correct) {
             engine.addOverclock(now)
             engine.countCorrect()
@@ -511,6 +511,15 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     }
 
     var repairs = 0
+    /** Research earned so far, by subject (for how long the next goal's research will take). */
+    private val earned = HashMap<Research, Double>()
+    /**
+     * Waiting for materials alone (the next goal's research was in hand but not its materials): the stretch going on
+     * now, every stretch so far (seconds) and the time spent so, by phase.
+     */
+    private var materialsAloneNow = 0.0
+    private var materialsAlonePhase = ""
+    private val materialsAloneWaits = HashMap<String, MutableList<Double>>()
     private val matTicks = HashMap<String, Int>()
     private val matShort = HashMap<String, Int>()
     private val fullTicks = HashMap<String, Int>()
@@ -518,6 +527,46 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     /** Share of the time the newest world's next goal was short of materials, and its regolith or metal storage was full. */
     fun materialsShort(id: String) = (matShort[id] ?: 0).toDouble() / (matTicks[id] ?: 1).coerceAtLeast(1)
     fun storageFull(id: String) = (fullTicks[id] ?: 0).toDouble() / (matTicks[id] ?: 1).coerceAtLeast(1)
+
+    /** The [q] quantile (0..1) of the waits for materials alone on [id], in minutes (0 if there were none). */
+    fun materialsWaitQuantile(id: String, q: Double): Double =
+        materialsAloneWaits[id]?.sorted()?.let { if (it.isEmpty()) 0.0 else it[((it.size - 1) * q).toInt()] / 60 } ?: 0.0
+
+    /** The longest wait for materials alone on [id], in minutes. */
+    fun longestMaterialsWait(id: String) = (materialsAloneWaits[id]?.maxOrNull() ?: 0.0) / 60
+
+    /** Share of the time on [id] spent waiting for materials alone. */
+    fun materialsAloneShare(id: String) = (materialsAloneWaits[id]?.sum() ?: 0.0) / 10 / (matTicks[id] ?: 1).coerceAtLeast(1)
+
+    private fun endMaterialsWait() {
+        if (materialsAloneNow > 0) materialsAloneWaits.getOrPut(materialsAlonePhase) { mutableListOf() } += materialsAloneNow
+        materialsAloneNow = 0.0
+    }
+
+    /** What [w] makes of each material a second now (buildings and drones). */
+    private fun incomes(w: WorldEngine): Map<Res, Double> {
+        val rates = w.rates.perSecond.toMutableMap()
+        w.droneRates().forEach { (r, n) -> rates[r] = (rates[r] ?: 0.0) + n }
+        return rates
+    }
+
+    /** The material [goal] is most short of on [w], and seconds of production to make it up (capped at ten hours). */
+    private fun materialsWait(w: WorldEngine, goal: Cost): Pair<Res, Double>? {
+        val rates = incomes(w)
+        return goal.resources.mapNotNull { (r, n) ->
+            val short = n - w.state.resources.getValue(r)
+            if (short <= 1e-9) null else r to min(36_000.0, short / max(1e-4, rates[r] ?: 0.0))
+        }.maxByOrNull { it.second }
+    }
+
+    /** Seconds of revision until [goal]'s research is in hand, at the rate this player has been earning it. */
+    private fun researchWait(goal: Cost): Double {
+        val r = goal.research ?: return 0.0
+        val short = goal.amount - game.research.getValue(r)
+        if (short <= 0) return 0.0
+        val perSecond = (earned[r] ?: 0.0) / studySeconds.coerceAtLeast(60.0)
+        return short / max(1e-4, perSecond)
+    }
 
     private fun keepRunning(w: WorldEngine): Boolean {
         // Venus: lift ahead of weight (sinking slows everything and wears it out).
@@ -603,11 +652,17 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         }
         val cap = f.storageCap()
         fullTicks[phase()] = (fullTicks[phase()] ?: 0) + if (listOf(Res.REGOLITH, Res.METAL).any { f.state.resources.getValue(it) >= cap - 1 }) 1 else 0
-        val g = goals(f).firstOrNull() ?: return
+        val g = goals(f).firstOrNull()
+        if (g == null || f.canAfford(g) || (g.research != null && game.research.getValue(g.research) < g.amount)) endMaterialsWait()
+        if (g == null) return
         val reason = when {
             f.canAfford(g) -> return
             g.research != null && game.research.getValue(g.research) < g.amount -> "research (${g.research.label})"
             else -> "materials (" + g.resources.filter { (r, n) -> f.state.resources.getValue(r) < n }.keys.joinToString { it.label } + ")"
+        }
+        if (reason.startsWith("materials")) {
+            if (materialsAloneNow == 0.0) materialsAlonePhase = phase()
+            materialsAloneNow += 10
         }
         val b = blocked.getOrPut(phase()) { HashMap() }
         b[reason] = (b[reason] ?: 0.0) + 10
@@ -698,6 +753,11 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         if (needRoom > w.storageCap() * 0.95) {
             if (growth(w, "storage")) return true
             w.state.buildings.firstOrNull { it.type == "lander" }?.let { if (tryUpgrade(w, it)) return true }
+        }
+        // A long wait for materials (longer than the research will take, and over ten minutes): more production now,
+        // even with research the goal needs, as a sensible player would.
+        if (front) goals(w).firstOrNull()?.let { g ->
+            materialsWait(w, g)?.let { (r, s) -> if (s > max(LONG_MATERIALS_WAIT, researchWait(g)) && produce(w, r)) return true }
         }
         // More of whatever's holding things up, and otherwise steady growth: with spare research only.
         thrifty = true
@@ -856,6 +916,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     }
 
     private fun decide() {
+        // A player looks at the newest world (so that's where supply crates land).
+        game.active = frontier().def.id
         recordWaiting()
         repeat(16) {
             val f = frontier()
@@ -927,6 +989,13 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         game.worlds["venus"]?.let { appendLine("- Venus: sinking ${"%.0f".format(100 * sinkShare())}% of the time") }
         appendLine("- Materials: " + Worlds.playable.joinToString { w -> "${w.name} short ${"%.0f".format(100 * materialsShort(w.id))}%, " +
             "storage full ${"%.0f".format(100 * storageFull(w.id))}%" })
+        endMaterialsWait()
+        appendLine("- Waiting for materials alone (the research in hand): share of the time; each wait median / 90% / longest: " +
+            Worlds.playable.filter { matTicks.containsKey(it.id) }.joinToString { w ->
+                "${w.name} ${"%.0f".format(100 * materialsAloneShare(w.id))}%; " +
+                    "${"%.0f".format(materialsWaitQuantile(w.id, 0.5))} / ${"%.0f".format(materialsWaitQuantile(w.id, 0.9))} / " +
+                    "${"%.0f".format(longestMaterialsWait(w.id))} min"
+            })
         appendLine("- Relays started at: " + events.filter { it.what == "relay network stages" }.joinToString { "%.1f h".format(it.studyMinutes / 60) } +
             "; comets spotted ${game.cometsSpotted}, caught ${events.count { it.what == "catch comets" }}")
         appendLine("- Buildings lost (worn down and collapsed): " + game.worlds.entries.joinToString { "${Worlds.get(it.key).name} ${it.value.lost}" } +
@@ -977,6 +1046,9 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     }
 
     companion object {
+        /** Seconds of waiting for materials that's worth more production even at the goal's expense. */
+        const val LONG_MATERIALS_WAIT = 600.0
+
         val PROFILES = listOf(
             Profile("Main: revises what the next thing needs, about a third of it for the network", needsDriven = true),
             Profile("Keen: quick and accurate", cardsPerMinute = 1.6, accuracy = 0.9, needsDriven = true),

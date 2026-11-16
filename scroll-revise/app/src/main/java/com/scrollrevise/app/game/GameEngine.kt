@@ -53,13 +53,11 @@ data class Forecast(val world: String, val what: String, val inSeconds: Double, 
 class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: GameEngine) {
     private val game get() = sys.game
 
-    /** How fast materials flow here ([GameEngine.MATERIAL_RATES]): production, use, drone loads and fuel burned. */
-    val materialRate: Double = GameEngine.materialRate(def.id)
     private val flowRates = java.util.EnumMap<Res, Double>(Res::class.java).apply {
-        for (r in Res.entries) put(r, materialRate * GameEngine.resourceRate(r))
+        for (r in Res.entries) put(r, GameEngine.flowRate(def.id, r))
     }
 
-    /** How fast [r] flows here: this world's rate times the material's own ([GameEngine.RESOURCE_RATES]). */
+    /** How fast [r] flows here ([GameEngine.FLOW_RATES]): what's made and used, drone loads and fuel burned. */
     fun rateOf(r: Res): Double = flowRates.getValue(r)
     var rates = Rates()
         private set
@@ -151,7 +149,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun uses(p: Placed, r: Res): Double {
         val t = MoonData.building(p.type)
         // A converter's inputs keep pace with what it makes.
-        val pace = t.produces.keys.firstOrNull()?.let(::rateOf) ?: materialRate
+        val pace = t.produces.keys.firstOrNull()?.let(::rateOf) ?: 1.0
         return (t.consumes[r] ?: 0.0) * outputFactor(p) * pace * spec(p) { it.inputs }
     }
 
@@ -309,7 +307,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     }
 
     fun droneCargo(): Double =
-        MoonData.DRONE_CARGO * materialRate * (1 + techs().sumOf { it.droneCargoBonus } + sys.systemSum { it.droneCargo }) *
+        MoonData.DRONE_CARGO * (1 + techs().sumOf { it.droneCargoBonus } + sys.systemSum { it.droneCargo }) *
             (1 + state.buildings.filter { isWorking(it) }.sumOf { MoonData.building(it.type).cargoBonus * it.level * effectOf(it) })
 
     fun droneSpeed(): Double = MoonData.DRONE_SPEED * (1 + techs().sumOf { it.droneSpeedBonus })
@@ -325,7 +323,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     }
 
     /** What one load from [site] brings back. */
-    fun load(site: Deposit): Double = droneCargo() * site.richness * GameEngine.resourceRate(site.resource)
+    fun load(site: Deposit): Double = droneCargo() * site.richness * rateOf(site.resource)
 
     /** Where a drone is right now, for drawing it. */
     /**
@@ -971,19 +969,17 @@ class GameEngine(val game: GameState) {
     }
 
     /**
-     * Every [CRATE_EVERY] right answers, a supply crate lands on the world you're looking at: about
-     * [CRATE_SECONDS] of what the base makes, and always some of each basic resource. Returns what was in it, or null.
+     * Every [CRATE_EVERY] right answers, a supply crate lands on the world you're looking at: a set amount of each basic
+     * material, or [CRATE_SECONDS] of what the base makes if that's more. Early on (on each new world) that's a big share
+     * of what you get, so revising brings materials as well as research; later the base's own production takes over.
+     * Returns what was in it, or null.
      */
     fun countCorrect(): Map<Res, Double>? {
         game.correctSinceCrate++
         if (game.correctSinceCrate < CRATE_EVERY) return null
         game.correctSinceCrate = 0
         val w = active
-        val scale = 1.0 + w.state.techs.size / 4.0
-        val minimum = mapOf(Res.REGOLITH to 40.0, Res.ICE to 10.0, Res.WATER to 10.0, Res.METAL to 12.0)
-        val contents = minimum.mapValues { (r, n) ->
-            max(n * scale * w.rateOf(r), (w.rates.perSecond[r] ?: 0.0).coerceAtLeast(0.0) * CRATE_SECONDS)
-        }
+        val contents = CRATE_MINIMUM.mapValues { (r, n) -> max(n, (w.rates.perSecond[r] ?: 0.0).coerceAtLeast(0.0) * CRATE_SECONDS) }
         contents.forEach { (r, n) -> w.add(r, n) }
         return contents
     }
@@ -1021,8 +1017,14 @@ class GameEngine(val game: GameState) {
     /** How much of the usual fuel rockets burn (Ion Drives cut it). */
     fun fuelFactor() = (1 - systemSum { it.fuelSaving }).coerceAtLeast(0.3)
 
+    /**
+     * The same for a rocket leaving [from]: it also keeps pace with how fast fuel is made there, so a trip costs the
+     * same share of a world's fuel however slowly fuel comes in.
+     */
+    fun fuelFactor(from: String) = fuelFactor() * world(from).rateOf(Res.FUEL)
+
     /** Rocket fuel for an empty round trip between two worlds (a load burns more). */
-    fun tripFuel(a: String, b: String) = Worlds.tripFuel(a, b) * fuelFactor()
+    fun tripFuel(a: String, b: String) = Worlds.tripFuel(a, b) * fuelFactor(a)
 
     // ---- founding new worlds ----
 
@@ -1107,14 +1109,15 @@ class GameEngine(val game: GameState) {
     /** What a rocket would load now, and the fuel the round trip with it takes, over [steps]. */
     private fun loadFor(r: Route, steps: Double = tripSteps(r)): Pair<Double, Double> {
         val from = game.worlds.getValue(r.from)
-        val trip = Worlds.tripFuelFor(steps) * fuelFactor()
+        val burn = fuelFactor(r.from)
+        val trip = Worlds.tripFuelFor(steps) * burn
         var amount = min(cargoPerTrip(), from.resources.getValue(r.resource))
         if (r.resource == Res.FUEL) {
             // Shipping fuel: what's carried and what's burned come out of the same tanks.
-            val perUnit = Worlds.cargoFuelFor(steps, 1.0) * fuelFactor()
+            val perUnit = Worlds.cargoFuelFor(steps, 1.0) * burn
             amount = min(amount, ((from.resources.getValue(Res.FUEL) - trip) / (1 + perUnit)).coerceAtLeast(0.0))
         }
-        return amount to trip + Worlds.cargoFuelFor(steps, amount) * fuelFactor()
+        return amount to trip + Worlds.cargoFuelFor(steps, amount) * burn
     }
 
     /** How much of a cargo arrives: ice, water, fuel and helium-3 partly boil off on long trips. */
@@ -1318,7 +1321,7 @@ class GameEngine(val game: GameState) {
     /** Rocket fuel to go out to [c] and push its core home. */
     fun cometFuel(c: Comet, worldId: String): Double {
         val steps = cometSteps(c, worldId)
-        return Math.round((Worlds.tripFuelFor(steps) + Worlds.cargoFuelFor(steps, (c.ice + c.carbon) * 0.5)) * fuelFactor()).toDouble()
+        return Math.round((Worlds.tripFuelFor(steps) + Worlds.cargoFuelFor(steps, (c.ice + c.carbon) * 0.5)) * fuelFactor(worldId)).toDouble()
     }
 
     /** Why a rocket from [from] can't go after [c] now, or null if it can. */
@@ -1460,23 +1463,15 @@ class GameEngine(val game: GameState) {
 
     companion object {
         /**
-         * How fast materials flow on each world against the base numbers in [MoonData] and [Worlds]: what buildings make
-         * and use, what drones bring back, and the fuel generators burn. Prices stay as they are, so this is what makes
-         * materials something you wait for too, not only research. (Mutable only so the balance tests can try others.)
+         * How fast each material flows on each world against the base numbers in [MoonData] and [Worlds]: what buildings
+         * make and use (a converter's inputs keep pace with what it makes), drone loads, the fuel generators and rockets
+         * burn, and the least a supply crate brings. Prices stay as they are, so this is what makes materials something
+         * you plan for as well as research. Keys are "world.MATERIAL" (like "moon.REGOLITH") or "MATERIAL" for every
+         * world; tuned with the balance simulator (see docs/balance.md). Mutable only so the balance tests can try others.
          */
-        val MATERIAL_RATES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf(
-            "moon" to 1.0, "mercury" to 1.0, "venus" to 1.0, "mars" to 1.0,
-        ))
+        val FLOW_RATES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf<String, Double>())
 
-        fun materialRate(world: String): Double = MATERIAL_RATES[world] ?: 1.0
-
-        /**
-         * How fast each material flows on every world, on top of [MATERIAL_RATES]: regolith comes in bulk, so it's cut
-         * the most. (Mutable only so the balance tests can try others.)
-         */
-        val RESOURCE_RATES: MutableMap<Res, Double> = java.util.concurrent.ConcurrentHashMap(Res.entries.associateWith { 1.0 })
-
-        fun resourceRate(r: Res): Double = RESOURCE_RATES[r] ?: 1.0
+        fun flowRate(world: String, r: Res): Double = FLOW_RATES["$world.${r.name}"] ?: FLOW_RATES[r.name] ?: 1.0
         /** Every building draws this many times its listed power: enough that power has to be planned. */
         var POWER_USE = 1.0
 
@@ -1485,6 +1480,8 @@ class GameEngine(val game: GameState) {
         const val OVERCLOCK_MAX_MS = 10 * 60_000L
         const val CRATE_EVERY = 10
         const val CRATE_SECONDS = 300.0
+        /** The least a supply crate brings of each basic material. */
+        val CRATE_MINIMUM = mapOf(Res.REGOLITH to 40.0, Res.METAL to 12.0, Res.ICE to 10.0, Res.WATER to 10.0)
 
         /** Metal to repair one whole building's worth of wear, per level (a Maintenance Hub's price). */
         const val REPAIR_METAL = 30.0
