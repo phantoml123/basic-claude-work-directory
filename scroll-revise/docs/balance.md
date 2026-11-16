@@ -13,7 +13,7 @@ BALANCE_PROFILE=0,10 ./gradlew testDebugUnitTest --tests '*BalanceQuickTest*'   
 - **Guessing earns nothing** (see `Rewards.kt`): a wrong multiple choice answer, and multiple choice while recent answers are at about chance level, pay nothing. There is no timer: an answer counts however quickly it comes.
 - **One subject per world, never twice in a row**: the Moon takes all three, then Mercury (Physics), Venus (Maths), Mars (Computer Science).
 - **The other subjects finish earlier worlds.** A world's great project opens the next world before the world is complete; its leftover techs and its network research (in its own subject) are what the other subjects go on. It's a small edge (the bases run better), never a requirement.
-- **Trade helps but is never needed.** Every world can stand on its own, and the Relay Network's payloads are all things the Moon makes.
+- **Every world stands on its own; the Relay Network brings them together.** No world needs trade to be built. The Relay is the one place it's needed: each relay has its own job, and four are built from carbon, silicon and argon that only Venus, Mercury and Mars make, shipped to the Moon by cargo route.
 - **No way of playing is far better than the rest**, but they all work.
 
 ## Targets (the main player)
@@ -38,7 +38,7 @@ Other ways of playing must finish within 0.85–1.6 times the main player's revi
 
 Each answers cards at a steady pace with a set accuracy, in two 25-minute sessions a day (the bases run at half speed while they're away, up to the daily catch-up allowance). 20% of cards are new facts (3 research); 15% of questions are practice that isn't due yet (40% reward); a wrong typed or written answer earns 2 and a wrong multiple choice answer nothing.
 
-The simulated player behaves sensibly but isn't perfect: it builds one of anything new, researches what it can afford cheapest first (saving for the newest world's next goal, research and materials), keeps power ahead of demand and batteries big enough for the night (or a dust storm), builds or upgrades whichever gives more per research, keeps Venus afloat, repairs (by hand, then with a Maintenance Hub), and uses cargo routes and beams when it would otherwise be stuck.
+The simulated player behaves sensibly but isn't perfect: it builds one of anything new, researches what it can afford cheapest first (saving for the newest world's next goal, research and materials), keeps power ahead of demand and batteries big enough for the night (or a dust storm), builds or upgrades whichever gives more per research, keeps Venus afloat, repairs (by hand, then with a Maintenance Hub), uses cargo routes and beams when it would otherwise be stuck, and ships the Relay's carbon, silicon and argon to the Moon (building a Silicon Works or a Launch Pad first if it has to). A player revising every subject evenly keeps the newest world's subject for the newest world's research.
 
 | Player | Cards/min | Right | How it plays |
 |---|---|---|---|
@@ -63,7 +63,7 @@ RESULTS
 
 1. **Later worlds went faster and faster**, because research multipliers (labs, techs) piled up. All research multipliers and discounts are gone (they let the game ask for less revision); each world is priced to be a full chapter instead.
 2. **Ignoring the network was the fastest way to play** (145 h against 177 h), because each world only waits on research in its own subject. A bonus for mixing subjects was tried and dropped (it punished players who only go for what the game needs). Instead a world's great project opens the next world before the world is finished, the network research is finite (6 levels a line, so a world reaches 100%), and finishing earlier worlds is what the other subjects go on. Ignoring it is now less revision in all and only a little faster.
-3. **Trade was required** (the Relay Network needed Venus carbon on the Moon). Its payloads are now things the Moon makes.
+3. **The Relay Network was one long job at the end.** It's now seven smaller relays, each with its own effect and payload (so there's never long to wait for the next), and the later ones use the other worlds: carbon from Venus, argon from Mars and silicon from Mercury, shipped to the Moon.
 4. **Some ways of playing never finished**: spamming cheap buildings spent every bit of regolith, so the 9 × 9 survey (300 regolith) never came; a base that never repaired fell apart. The simulated player now saves materials for its next goal (when they fit in storage), and working buildings with their upkeep paid mend most everyday wear themselves (not storms, heat, acid or meteors).
 5. **Venus took too long** next to the others; its research prices are 20% lower (it also has three more techs than at first, so the world is no smaller).
 

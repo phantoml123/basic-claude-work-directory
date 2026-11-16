@@ -234,9 +234,9 @@ Each world has its own subject, its own scenery, its own buildings and its own p
 | World | Subject | The catch | Great project, and what it gives the network |
 |---|---|---|---|
 | The Moon | all three | The lunar night. Gentle: buildings barely wear out here. | **Mass Driver**: an electromagnetic rail that will launch the Relay Network. Opens Mercury. |
-| Mercury | Physics | **Heat.** Everything the base uses turns into heat and the Sun bakes it by day. Radiator Fins and Molten Salt Stores shed and soak it up; an overheated base slows down and wears out fast. | **Helios Array**: Mercury's power beams reach further. Opens Venus. |
+| Mercury | Physics | **Heat.** Everything the base uses turns into heat and the Sun bakes it by day. Radiator Fins and Molten Salt Stores shed and soak it up; an overheated base slows down and wears out fast. | **Helios Array**: Mercury's power beams reach further. Opens Venus. Later, its **Silicon Works** make the silicon for the Relay Network's solar wings. |
 | Venus | Maths | **Lift and acid.** The base is a floating city 55 km up, above the clouds. Lift Cells hold it up; if the city gets heavier than they can lift, it sinks into the heat (everything slows down and wears faster) until you add lift. The sulphuric acid clouds wear buildings out (Surface Dredges, down at 460 °C, five times as fast). | **Sky Foundry**: carbon composites, so buildings on every world need less metal. Opens Mars. |
-| Mars | Computer Science | **Power.** Weak sunlight and dust storms that black out the panels. Fuel cells, fission, efficient code, or power beamed from Mercury or Venus. | **Olympus Data Core**: an AI that looks after the whole network while you're away (bases run faster and longer while you're gone, and it sends idle drones out and makes emergency repairs). With the Mass Driver, opens the Relay Network. |
+| Mars | Computer Science | **Power.** Weak sunlight and dust storms that black out the panels. Fuel cells, fission, efficient code, or power beamed from Mercury or Venus. | **Olympus Data Core**: an AI that looks after the whole network while you're away (bases run faster and longer while you're gone, and it sends idle drones out and makes emergency repairs). With the Mass Driver, opens the Relay Network. Its Sabatier Reactors also keep the argon from the air, for the relays' ion thrusters. |
 
 ### Finishing a world
 
@@ -253,12 +253,24 @@ While you build up a one-subject world, finishing off the earlier worlds is what
 
 ### The Relay Network
 
-Once the Mass Driver and the Olympus Data Core are both finished, the Moon's Mass Driver launches the **Relay Network** in seven stages, one relay at a time: between the Earth and the Moon, at each of the Earth's two Trojan points, at Venus, Mercury and Mars, and finally a deep-space backbone linking them all. Each stage costs research, then the Mass Driver throws its payloads (metal, regolith, water and fuel, all of which the Moon can make) into orbit one by one. Each finished stage makes power beams lose less, cargo boil off less, and every base work a little faster. When the last stage is up, this version is complete.
+Once the Mass Driver and the Olympus Data Core are both finished, the Moon's Mass Driver launches the **Relay Network**, one relay at a time. Each relay costs research, then the Mass Driver throws its payloads into orbit one by one. Every relay does its own job for the whole network, and four of them need something only another world makes, shipped to the Moon by cargo route (the stage's card says what and from where):
+
+| Relay | What it does | Its payloads |
+|---|---|---|
+| Earth–Moon L1 | A steady line to Earth: bases run 5% faster while you're away | Metal and regolith |
+| Venus L1 | Aims every power beam: beams deliver 6% more | Metal and **carbon from Venus** |
+| Leading Trojan (L4) | Tracks every rocket: 8% less fuel | Metal and water |
+| Mars L1 | Links the Olympus Data Core to every base: drones carry 10% more | Metal and **argon from Mars** |
+| Trailing Trojan (L5) | Sees solar storms coming: buildings wear out 8% slower | Metal, regolith and fuel |
+| Mercury L2 | Guides cargo: a quarter less boils off on the way | Metal and **silicon from Mercury** |
+| Deep Space Backbone | Links every relay into one network: every building works 5% faster | Metal, and **carbon, silicon and argon** |
+
+When the last relay is up, this version is complete.
 
 ### Moving things between worlds
 
-Launch pads send rockets of supplies along routes, transmitters beam power to receivers on other worlds, and colony rockets found new bases. Trade is never required (every world can stand on its own), but it's often worth it, as long as you plan around:
-- **Transfer windows.** The worlds go round the Sun at different speeds, so each pair is only lined up some of the time (about 58%). Beams and rockets only work while the window is open; the Worlds sheet shows when each one opens and closes.
+Launch pads send rockets of supplies along routes, transmitters beam power to receivers on other worlds, and colony rockets found new bases. Each world can stand on its own, so trade is never needed to build a world, though it's often worth it. The one place it's needed is the Relay Network, whose later relays are built from carbon, silicon and argon shipped to the Moon from Venus, Mercury and Mars. Plan around:
+- **Transfer windows.** The worlds go round the Sun at different speeds, so each pair is only lined up some of the time (about 58%). Beams and rockets only work while the window is open; the map's **Trade** tab shows when each one opens and closes.
 - **Distance.** A beam loses more the further it goes: 58% of the power arrives at the next world out, down to about a third three worlds away (the Helios Array, the Relay Network and Phased Arrays improve this). Rockets burn fuel for every load, more for longer trips.
 - **Transit loss.** Ice, water, fuel and helium-3 partly boil away on the way: 10% for each step between worlds (less with the Relay Network and Composite Tanks).
 
