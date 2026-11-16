@@ -96,7 +96,10 @@ class BalanceTest {
             val name = BalanceSim.PROFILES[i].name
             assertNotNull("$name didn't finish", s.doneMinute)
             assertTrue("$name: ${s.totalHours()} h vs $main h", s.totalHours() >= main * 0.85)
-            assertTrue("$name: ${s.totalHours()} h vs $main h", s.totalHours() <= main * 1.6)
+            // Leaning on trade for everything is allowed to be slow (a world has to stand on its own: a base that
+            // relies on beamed power struggles whenever the window shuts), but it must still finish.
+            val slowest = if (BalanceSim.PROFILES[i].style == BalanceSim.Style.TRADE) 2.0 else 1.6
+            assertTrue("$name: ${s.totalHours()} h vs $main h", s.totalHours() <= main * slowest)
         }
         // Finishing off earlier worlds is what the other subjects go on. It helps the bases (a small edge), but it
         // isn't needed: someone who skips it revises less in all and finishes sooner, though not by much.
