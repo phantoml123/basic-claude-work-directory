@@ -830,6 +830,16 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
             (spentInPhase["relay"]?.let { ph -> val tot = ph.values.sum(); Research.entries.joinToString(" / ") { r -> "%.0f%%".format(100 * ph.getValue(r) / max(1.0, tot)) } } ?: "–") +
             " | Mass Driver waiting ${"%.0f".format(100 * launchWaitSeconds / max(1.0, launchSeconds))}% | – |")
         appendLine()
+        if (doneMinute == null && engine.projectOpen()) {
+            val st = engine.nextStage()
+            appendLine("- Relay stuck: ${game.stagesDone("relay")} of ${MoonData.project("relay").stages.size} up, next ${st?.name}, " +
+                "under way ${game.projectActive} (launch ${game.projectLaunches}); ${engine.launchProblem() ?: "no launch problem"}")
+            appendLine("- Routes: " + game.routes.joinToString { "${it.from}→${it.to} ${it.resource.label} (${engine.routeProblem(it) ?: "flying"})" }.ifEmpty { "none" })
+            for (w in engine.worlds) appendLine("  - ${w.def.name}: " + Res.entries.joinToString { "${it.label} ${w.state.resources.getValue(it).toInt()}" } +
+                "; pads ${w.shipCapacity()} (free ${w.freeShips()}), store ${w.storageCap().toInt()}, " +
+                "silicon works ${w.state.buildings.count { it.type == "silicon_works" }}, sabatier ${w.state.buildings.count { it.type == "sabatier" }}, " +
+                "crackers ${w.state.buildings.count { it.type == "carbon_cracker" }}")
+        }
         appendLine("- Research spent overall: " + spent.entries.joinToString { "${it.key.label} ${it.value.toInt()}" } +
             " (" + spent.values.sum().let { tot -> spent.entries.joinToString(" / ") { "%.0f%%".format(100 * it.value / max(1.0, tot)) } } + ")")
         appendLine("- Network research: " + SystemUpgrade.all.joinToString { "${it.name} ${engine.upgradeLevel(it)}" })
