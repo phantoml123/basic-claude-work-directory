@@ -560,6 +560,15 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     private val shopGap = HashMap<String, MutableList<Double>>()
     /** Of the things not yet affordable, how many need more than storage holds. */
     private val shopTooBig = HashMap<String, Long>()
+    /** Which materials held purchases up (a count per material short, by phase). */
+    private val shopShortOf = HashMap<String, HashMap<Res, Long>>()
+
+    /** The phase, split into the first and second half of a world's chapter (by the hours it's expected to take). */
+    private fun half(): String {
+        val ph = phase()
+        val start = founded[ph] ?: return ph
+        return ph + if (studyMinutes - start < 20 * 60) " early" else " late"
+    }
 
     private fun recordShop(f: WorldEngine) {
         val costs = ArrayList<Cost>()
@@ -572,13 +581,18 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         for (p in f.state.buildings) if (!MoonData.building(p.type).isProject) f.upgradeCost(p)?.let { costs += it }
         capstoneCost(f)?.let { costs += it }
         val counts = shop.getOrPut(phase()) { LongArray(4) }
+        val halves = shop.getOrPut(half()) { LongArray(4) }
+        val shortOf = shopShortOf.getOrPut(phase()) { HashMap() }
         val income = incomes(f)
         val cap = f.storageCap()
         for (c in costs) {
             if (c.resources.values.any { it > cap + 1e-9 }) shopTooBig[phase()] = (shopTooBig[phase()] ?: 0) + 1
             val research = c.research == null || game.research.getValue(c.research) >= c.amount - 1e-9
             val materials = c.resources.all { (r, n) -> f.state.resources.getValue(r) >= n - 1e-9 }
-            counts[if (research && materials) 0 else if (materials) 1 else if (research) 2 else 3]++
+            val k = if (research && materials) 0 else if (materials) 1 else if (research) 2 else 3
+            counts[k]++
+            halves[k]++
+            if (!materials) for ((r, n) in c.resources) if (f.state.resources.getValue(r) < n - 1e-9) shortOf[r] = (shortOf[r] ?: 0) + 1
             if (research && !materials) {
                 val s = c.resources.maxOf { (r, n) -> max(0.0, n - f.state.resources.getValue(r)) / max(1e-4, income[r] ?: 0.0) }
                 shopGap.getOrPut(phase()) { mutableListOf() } += min(600.0, s / 60)
@@ -950,6 +964,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         val left = engine.stagesLeft()
         // Once it's picked one, it saves for that one (not whichever is nearest that minute).
         left.firstOrNull { it.id == relayTarget }?.let { return it }
+        // The Comet Watch first: catching comets is something to do while saving up for the other two.
+        left.firstOrNull { it.job == RelayJob.COMETS }?.let { relayTarget = it.id; return it }
         return left.minByOrNull { st -> engine.stageCost(st).amount - game.research.getValue(st.cost.research!!) }
             ?.also { relayTarget = it.id }
     }
@@ -1074,6 +1090,14 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
                 val gaps = shopGap[w.id]?.sorted()
                 "${w.name} ${"%.0f".format(100 * r)}% / ${"%.0f".format(100 * m)}%, " +
                     "${"%.0f".format(gaps?.let { if (it.isEmpty()) 0.0 else it[it.size / 2] } ?: 0.0)} min"
+            })
+        appendLine("- What stops a purchase, early (first 20 h) and late in each world (research / materials): " +
+            shop.keys.filter { it.contains(' ') }.sorted().joinToString { k ->
+                val (r, m) = shopShares(k)
+                "$k ${"%.0f".format(100 * r)}% / ${"%.0f".format(100 * m)}%"
+            } + "; materials short most: " + shopShortOf.entries.joinToString("; ") { (ph, m) ->
+                val tot = m.values.sum().coerceAtLeast(1)
+                "$ph " + m.entries.sortedByDescending { it.value }.take(4).joinToString(" ") { "${it.key.label} ${"%.0f".format(100.0 * it.value / tot)}%" }
             })
         appendLine("- Storage (full, and things to buy that need more than it holds): " +
             Worlds.playable.filter { shop.containsKey(it.id) }.joinToString { w ->
