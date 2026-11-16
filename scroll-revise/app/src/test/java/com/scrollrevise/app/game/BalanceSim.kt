@@ -990,6 +990,10 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         appendLine("- Materials: " + Worlds.playable.joinToString { w -> "${w.name} short ${"%.0f".format(100 * materialsShort(w.id))}%, " +
             "storage full ${"%.0f".format(100 * storageFull(w.id))}%" })
         endMaterialsWait()
+        val hourly = perHour().dropLast(1)
+        appendLine("- Pacing: first building after ${"%.1f".format(firstBuildMinutes() ?: -1.0)} min; " +
+            "${"%.1f".format(hourly.average())} new things an hour; three empty hours in a row ${hourly.windowed(3).count { w -> w.all { it == 0 } }} " +
+            "times, four ${hourly.windowed(4).count { w -> w.all { it == 0 } }}")
         appendLine("- Waiting for materials alone (the research in hand): share of the time; each wait median / 90% / longest: " +
             Worlds.playable.filter { matTicks.containsKey(it.id) }.joinToString { w ->
                 "${w.name} ${"%.0f".format(100 * materialsAloneShare(w.id))}%; " +
