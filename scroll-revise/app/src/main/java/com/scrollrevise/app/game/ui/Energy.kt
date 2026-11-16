@@ -99,6 +99,10 @@ internal fun EnergyDialog(session: GameSession, onClose: () -> Unit) {
                 Modifier.padding(top = 6.dp), size = 13.sp, color = if (gap > 0.01) Ui.Warn else Ui.InkSoft, lineHeight = 17.sp,
             )
         }
+        // Mars: spare power filling the Olympus AI's charge.
+        if (w.aiIntake > 0.01) GameText("Olympus AI: charging from spare power, +${fmt(w.aiIntake)}/s " +
+            "(${(100 * session.game.aiCharge / com.scrollrevise.app.game.GameEngine.AI_CHARGE).roundToInt()}% charged).",
+            Modifier.padding(top = 6.dp), size = 13.sp, color = Ui.Violet.lighten(0.3f), lineHeight = 17.sp)
         Spacer(Modifier.height(10.dp))
         Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // What makes power, by kind of building.

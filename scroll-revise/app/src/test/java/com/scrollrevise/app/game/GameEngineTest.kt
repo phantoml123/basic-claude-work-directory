@@ -1299,4 +1299,100 @@ class GameEngineTest {
         assertEquals(setOf("f1"), s.rewardedFacts)
         assertEquals(3, s.nextId)
     }
+
+    // ---- the Olympus Data Core's AI: charge from spare power, then fabricate ----
+
+    /** Mars with an Olympus Data Core whose first [stages] stages have compiled. */
+    private fun marsWithCore(g: GameEngine, stages: Int = 1): Pair<WorldEngine, Placed> {
+        val mars = g.settle("mars")
+        allTechs(mars)
+        assertNull(mars.build("data_core", 2, 2))
+        val core = mars.first("data_core")
+        core.level = stages
+        mars.state.projectCompute = 1e9
+        if (stages >= 3) mars.state.capstoneDone = true
+        Res.entries.forEach { mars.state.resources[it] = 0.0 }
+        return mars to core
+    }
+
+    @Test fun aCompiledDataCoreDrawsNoPowerButACompilingOneDoes() {
+        val g = rich()
+        val (mars, core) = marsWithCore(g)
+        assertEquals(0.0, mars.demand(core), 1e-9)
+        core.level = 2
+        mars.state.projectCompute = 0.0
+        assertTrue(mars.demand(core) > 0)
+        assertEquals(1, g.aiStages())
+    }
+
+    @Test fun theAiChargesFromSparePowerOnceTheBatteriesAreFull() {
+        val g = rich()
+        val (mars, _) = marsWithCore(g)
+        mars.state.battery = 0.0
+        g.tick(1.0, now)
+        assertTrue("the batteries come first", mars.state.battery > 0)
+        assertEquals(0.0, g.game.aiCharge, 1e-9)
+        mars.state.battery = mars.batteryCap()
+        g.tick(1.0, now)
+        assertTrue("then the AI", g.game.aiCharge > 0)
+        assertEquals(g.game.aiCharge, mars.aiIntake, 1e-6)
+    }
+
+    @Test fun withPowerFirstTheAiChargesBeforeTheBatteries() {
+        val g = rich()
+        val (mars, core) = marsWithCore(g)
+        core.priority = true
+        mars.state.battery = 0.0
+        g.tick(1.0, now)
+        assertTrue(g.game.aiCharge > 0)
+        assertEquals(0.0, mars.state.battery, 1e-9)
+    }
+
+    @Test fun theAiDoesNotChargeWhileAStageCompiles() {
+        val g = rich()
+        val (mars, core) = marsWithCore(g)
+        core.level = 2
+        mars.state.projectCompute = 0.0
+        mars.state.battery = mars.batteryCap()
+        g.tick(1.0, now)
+        assertEquals(0.0, g.game.aiCharge, 1e-9)
+    }
+
+    @Test fun aFullChargeFabricatesOneLoadAtAnyBase() {
+        val g = rich()
+        marsWithCore(g)
+        val moon = g.moon
+        moon.state.resources[Res.METAL] = 0.0
+        assertNotNull("still charging", g.fabricate("moon", Res.METAL))
+        g.game.aiCharge = GameEngine.AI_CHARGE
+        assertTrue(g.aiReady())
+        assertNull(g.fabricate("moon", Res.METAL))
+        assertEquals(minOf(g.fabricateLoad(Res.METAL), moon.storageCap()), moon.state.resources.getValue(Res.METAL), 1e-6)
+        assertEquals(0.0, g.game.aiCharge, 1e-9)
+        assertNotNull("one load a charge", g.fabricate("moon", Res.METAL))
+    }
+
+    @Test fun onlyBasicMaterialsAndOnlyOnceTheFirstStageHasCompiled() {
+        val g = rich()
+        g.game.aiCharge = GameEngine.AI_CHARGE
+        assertNotNull("no Data Core yet", g.fabricate("moon", Res.METAL))
+        marsWithCore(g)
+        for (r in listOf(Res.CARBON, Res.SILICON, Res.ARGON, Res.HELIUM3)) assertNotNull("$r is trade-only", g.fabricate("moon", r))
+        assertNotNull("no base there", g.fabricate("venus", Res.METAL))
+    }
+
+    @Test fun loadsGrowWithEachStage() {
+        val one = rich().also { marsWithCore(it, 1) }
+        val three = rich().also { marsWithCore(it, 3) }
+        assertEquals(2 * one.fabricateLoad(Res.METAL), three.fabricateLoad(Res.METAL), 1e-9)
+    }
+
+    @Test fun aMachineDrawsPowerAtTheSquareRootOfItsPace() {
+        val g = rich()
+        val moon = g.moon
+        assertNull(moon.build("drill", 1, 0))
+        val drill = moon.state.buildings.last()
+        val listed = -MoonData.building("drill").power * moon.powerUseFactor()
+        assertEquals(listed * kotlin.math.sqrt(moon.rateOf(Res.REGOLITH)), moon.demand(drill), 1e-9)
+    }
 }
