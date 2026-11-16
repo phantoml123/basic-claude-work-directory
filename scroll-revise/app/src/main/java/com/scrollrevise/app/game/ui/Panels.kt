@@ -1,23 +1,28 @@
 package com.scrollrevise.app.game.ui
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,10 +30,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.scrollrevise.app.game.BuildingType
+import androidx.compose.ui.window.Dialog
+import com.scrollrevise.app.R
 import com.scrollrevise.app.game.Drone
 import com.scrollrevise.app.game.GameEngine
 import com.scrollrevise.app.game.GameSession
@@ -38,78 +45,50 @@ import com.scrollrevise.app.game.Spec
 import com.scrollrevise.app.game.Specs
 import com.scrollrevise.app.game.WorldEngine
 import com.scrollrevise.app.game.Worlds
-import com.scrollrevise.app.ui.Palette
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
-@Composable
-internal fun EmptyTilePanel(onBuild: () -> Unit, onClose: () -> Unit) {
-    PanelBox {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Empty tile", color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            TextButton(onClick = onClose) { Text("Close", color = Palette.TextMuted) }
-            Button(onClick = onBuild, shape = RoundedCornerShape(12.dp)) { Text("Build here") }
-        }
-    }
-}
+/**
+ * One number about a building, with its icon: what it makes or uses, its power, storage and so on. Shown as chips on
+ * the building's card, and compared before and after an upgrade.
+ */
+private class Stat(val icon: Int?, val label: String, val value: Double, val unit: String = "", val lowerIsBetter: Boolean = false,
+                   val percent: Boolean = false, val whole: Boolean = false, val sign: String = "", val caption: String = "")
 
-/** What a building does at its level, here. */
-private fun describe(w: WorldEngine, p: Placed): String {
-    val t = MoonData.building(p.type)
-    val f = BuildingType.levelFactor(p.level) * (1 + w.typeBonus(p.type))
-    val parts = mutableListOf<String>()
-    t.produces.forEach { (r, n) -> parts += "+${fmt(n * f)} ${r.label}/s" }
-    t.consumes.forEach { (r, n) -> parts += "−${fmt(n * f)} ${r.label}/s" }
-    if (t.isGenerator) parts += "+${fmt(w.output(p, if (t.solar) w.def.sunlight else 1.0))} power" + if (t.solar) " in full sun" else ""
-    t.fuelPerPower.forEach { (r, n) -> parts += "burns ${fmt(n * 60 * w.output(p))} ${r.label}/min at full power" }
-    val use = w.demand(p)
-    if (use > 0) parts += "uses ${fmt(use)} power"
-    if (t.batteryCapacity > 0) parts += "stores ${fmt(t.batteryCapacity * f)} power"
-    if (t.storage > 0) parts += "+${fmt(t.storage * f)} storage"
-    if (t.productionBonus > 0) parts += "+${(t.productionBonus * p.level * 100).roundToInt()}% speed for every building here"
-    if (t.cargoBonus > 0) parts += "+${(t.cargoBonus * p.level * 100).roundToInt()}% drone loads"
-    if (t.cooling > 0) parts += "sheds ${fmt(t.cooling * f)} heat/s (${fmt(t.cooling * f * (w.def.heat?.darkBoost ?: 1.0))} at night)"
-    if (t.heatBuffer > 0 && w.def.heat != null) parts += "soaks up ${fmt(t.heatBuffer * BuildingType.levelFactor(p.level))} heat"
-    if (t.vault > 0) parts += "keeps ${fmt(t.vault * f)} of each safe from boiling off"
-    if (t.defence > 0) parts += "${(w.turretChance(p) * 100).roundToInt()}% chance to stop each rock"
-    if (t.beam > 0 && !t.receiver) parts += "beams up to ${fmt(w.beamCapacity(p))} power"
-    if (t.receiver) parts += "catches up to ${fmt(w.beamCapacity(p))} power"
-    if (t.padShips > 0) parts += "${t.padShips + p.level - 1} rocket" + if (t.padShips + p.level - 1 > 1) "s" else ""
-    return parts.joinToString(" · ")
-}
-
-/** One number about a building, for comparing it before and after an upgrade. */
-private class Stat(val label: String, val value: Double, val unit: String = "", val lowerIsBetter: Boolean = false,
-                   val percent: Boolean = false, val whole: Boolean = false)
-
-/** Everything an upgrade or a specialisation can change about [q] (a building as it is, or as it would be). */
+/** Everything about [q] (a building as it is, or as it would be after an upgrade) that an upgrade can change. */
 private fun stats(w: WorldEngine, q: Placed): List<Stat> {
     val t = MoonData.building(q.type)
     val out = mutableListOf<Stat>()
-    t.produces.keys.forEach { r -> out += Stat("${r.label} made", w.makes(q, r), "/s") }
-    t.consumes.keys.forEach { r -> out += Stat("${r.label} used", w.uses(q, r), "/s", lowerIsBetter = true) }
+    t.produces.keys.forEach { r -> out += Stat(resIcon(r), "${r.label} made", w.makes(q, r), "/s", sign = "+") }
+    t.consumes.keys.forEach { r -> out += Stat(resIcon(r), "${r.label} used", w.uses(q, r), "/s", lowerIsBetter = true, sign = "−") }
     if (t.isGenerator) {
         val made = t.power * w.outputFactor(q) * (if (t.solar) w.def.sunlight else 1.0)
-        out += Stat("Power made" + if (t.solar) " in full sun" else "", made)
-        t.fuelPerPower.forEach { (r, n) -> out += Stat("${r.label} burned at full power", n * 60 * made * w.fuelUseOf(q), "/min", lowerIsBetter = true) }
+        out += Stat(R.drawable.icon_power, "Power made", made, sign = "+", caption = if (t.solar) "in sun" else "")
+        t.fuelPerPower.forEach { (r, n) ->
+            out += Stat(resIcon(r), "${r.label} burned at full power", n * 60 * made * w.fuelUseOf(q), "/min", lowerIsBetter = true, sign = "−")
+        }
     }
-    if (t.isConsumer && !t.isProject && t.beam == 0.0) out += Stat("Power used", w.powerUseOf(q), lowerIsBetter = true)
-    if (t.batteryCapacity > 0) out += Stat("Power stored", w.batteryOf(q))
-    if (t.storage > 0) out += Stat("Storage", w.storageOf(q))
-    if (t.cooling > 0) out += Stat("Heat shed", w.coolingOf(q), "/s")
-    if (t.heatBuffer > 0 && w.def.heat != null) out += Stat("Heat soaked up", w.heatBufferOf(q))
-    if (t.vault > 0) out += Stat("Kept from boiling off", w.vaultOf(q))
-    if (t.lift > 0) out += Stat("Lift", w.liftOf(q))
-    if (t.beam > 0) out += Stat(if (t.receiver) "Catches up to" else "Beams up to", w.beamCapacity(q), " power")
-    if (t.repairRate > 0) out += Stat("Repairs", w.repairOf(q), " buildings/h")
-    if (t.productionBonus > 0) out += Stat("Speed-up for every building here", t.productionBonus * q.level * w.effectOf(q), percent = true)
-    if (t.cargoBonus > 0) out += Stat("Bigger drone loads", t.cargoBonus * q.level * w.effectOf(q), percent = true)
-    if (t.defence > 0) out += Stat("Chance to stop each rock", w.turretChance(q), percent = true)
-    if (t.droneSlots > 0) out += Stat("Drones", w.droneSlots(q).toDouble(), whole = true)
-    if (t.padShips > 0) out += Stat("Rockets", (t.padShips + q.level - 1 + w.extraSlots(q)).toDouble(), whole = true)
-    out += Stat("Upkeep", w.upkeepOf(q), " metal/h", lowerIsBetter = true)
-    out += Stat("Wears out", w.wearOf(q) / t.wearFactor, "× as fast", lowerIsBetter = true)
-    if (w.def.lift != null) out += Stat("Weight", w.weightOf(q), lowerIsBetter = true)
+    if (t.isConsumer && !t.isProject && t.beam == 0.0) out += Stat(R.drawable.icon_power, "Power used", w.powerUseOf(q), lowerIsBetter = true, sign = "−")
+    if (t.batteryCapacity > 0) out += Stat(R.drawable.icon_battery, "Power stored", w.batteryOf(q), caption = "stored")
+    if (t.storage > 0) out += Stat(buildingThumb("storage"), "Storage", w.storageOf(q), sign = "+", caption = "storage")
+    if (t.cooling > 0) out += Stat(R.drawable.icon_heat, "Heat shed", w.coolingOf(q), "/s", sign = "−", caption = "heat")
+    if (t.heatBuffer > 0 && w.def.heat != null) out += Stat(R.drawable.icon_heat, "Heat soaked up", w.heatBufferOf(q), caption = "soaks")
+    if (t.vault > 0) out += Stat(R.drawable.icon_ice, "Kept from boiling off", w.vaultOf(q), caption = "kept safe")
+    if (t.lift > 0) out += Stat(R.drawable.icon_lift, "Lift", w.liftOf(q), sign = "+", caption = "lift")
+    if (t.beam > 0) out += Stat(R.drawable.icon_power, if (t.receiver) "Catches up to" else "Beams up to", w.beamCapacity(q),
+        caption = if (t.receiver) "catches" else "beams")
+    if (t.repairRate > 0) out += Stat(R.drawable.icon_upkeep, "Repairs", w.repairOf(q), "/h", caption = "repairs")
+    if (t.productionBonus > 0) out += Stat(R.drawable.icon_upkeep, "Speed-up for every building here", t.productionBonus * q.level * w.effectOf(q),
+        percent = true, sign = "+", caption = "speed here")
+    if (t.cargoBonus > 0) out += Stat(buildingThumb("drone_bay"), "Bigger drone loads", t.cargoBonus * q.level * w.effectOf(q), percent = true,
+        sign = "+", caption = "drone loads")
+    if (t.defence > 0) out += Stat(buildingThumb("defence"), "Chance to stop each rock", w.turretChance(q), percent = true, caption = "aim")
+    if (t.droneSlots > 0) out += Stat(buildingThumb("drone_bay"), "Drones", w.droneSlots(q).toDouble(), whole = true, caption = "drones")
+    if (t.padShips > 0) out += Stat(buildingThumb("launch_pad"), "Rockets", (t.padShips + q.level - 1 + w.extraSlots(q)).toDouble(), whole = true,
+        caption = "rockets")
+    out += Stat(R.drawable.icon_metal, "Upkeep", w.upkeepOf(q), "/h", lowerIsBetter = true, caption = "upkeep")
+    out += Stat(R.drawable.icon_upkeep, "Wear", w.wearOf(q) / MoonData.building(q.type).wearFactor, "×", lowerIsBetter = true, caption = "wear")
+    if (w.def.lift != null) out += Stat(R.drawable.icon_lift, "Weight", w.weightOf(q), lowerIsBetter = true, caption = "weight")
     return out
 }
 
@@ -119,34 +98,82 @@ private fun Stat.text(v: Double) = when {
     else -> fmt(v) + unit
 }
 
-/** What changes between [before] and [after], one line each, green for better and amber for worse. */
+/** A building's numbers as chips: an icon and a value each. Wear is left out unless a specialisation changed it. */
+@OptIn(ExperimentalLayoutApi::class)
+@androidx.compose.runtime.NonSkippableComposable
+@Composable
+private fun StatChips(w: WorldEngine, p: Placed) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (s in stats(w, p)) {
+            if (s.label == "Wear" && kotlin.math.abs(s.value - 1) < 1e-6) continue
+            if (s.label == "Upkeep" && s.value <= 0) continue
+            Row(
+                Modifier.background(Ui.CardDeep, RoundedCornerShape(50)).border(1.dp, Ui.Edge, RoundedCornerShape(50))
+                    .padding(start = 3.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                s.icon?.let { Icon3D(it, 26.dp) }
+                GameText(s.sign + s.text(s.value), size = 14.sp, weight = FontWeight.Bold,
+                    color = if (s.sign == "−" || s.lowerIsBetter) Ui.InkSoft else Ui.Ink)
+                if (s.caption.isNotEmpty()) GameText(" ${s.caption}", size = 12.sp, color = Ui.InkFaint)
+            }
+        }
+    }
+}
+
+/** What an upgrade changes: chips going from the old number to the new, green where it's better and amber where it's worse. */
+@OptIn(ExperimentalLayoutApi::class)
 @androidx.compose.runtime.NonSkippableComposable
 @Composable
 private fun Changes(w: WorldEngine, before: Placed, after: Placed) {
     val a = stats(w, before)
     val b = stats(w, after)
-    for ((x, y) in a.zip(b)) {
-        if (kotlin.math.abs(x.value - y.value) < 1e-6 * maxOf(1.0, kotlin.math.abs(x.value))) continue
-        val better = (y.value > x.value) != x.lowerIsBetter
-        Text("${x.label}: ${x.text(x.value)} → ${y.text(y.value)}", color = if (better) Palette.Accent else Palette.Partial,
-            fontSize = 12.sp, lineHeight = 16.sp)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for ((x, y) in a.zip(b)) {
+            if (kotlin.math.abs(x.value - y.value) < 1e-6 * maxOf(1.0, kotlin.math.abs(x.value))) continue
+            val better = (y.value > x.value) != x.lowerIsBetter
+            val c = if (better) Ui.Good else Ui.Warn
+            Row(
+                Modifier.background(c.copy(alpha = 0.12f), RoundedCornerShape(50)).border(1.dp, c.copy(alpha = 0.5f), RoundedCornerShape(50))
+                    .padding(start = 3.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                x.icon?.let { Icon3D(it, 22.dp) }
+                GameText("${x.text(x.value)} → ${y.text(y.value)}", size = 13.sp, weight = FontWeight.SemiBold, color = c)
+            }
+        }
     }
 }
 
 private fun Placed.upgraded(spec: Spec? = null) = copy(level = level + 1, specs = (specs + listOfNotNull(spec?.id)).toMutableList())
 
 /** Is it working, and if not, why not. */
-private fun status(w: WorldEngine, p: Placed): Pair<String, androidx.compose.ui.graphics.Color>? {
+private fun status(w: WorldEngine, p: Placed): Pair<String, Color>? {
     val t = MoonData.building(p.type)
     return when {
-        p.damaged > 0 -> "Knocked out by a meteor: working again in ${clock(p.damaged / (1 + w.techs().sumOf { it.repairBonus }))}" to Palette.Wrong
-        !w.isPowered(p) -> "Off: not enough power. Turn on Priority to give it power first." to Palette.Wrong
-        w.rates.speed < 0.999 && t.produces.isNotEmpty() -> "Slowed to ${(w.rates.speed * 100).roundToInt()}% by the heat" to Palette.Partial
+        p.damaged > 0 -> "Knocked out by a meteor: back in ${clock(p.damaged / (1 + w.techs().sumOf { it.repairBonus }))}" to Ui.Bad
+        !w.isPowered(p) -> "Off: not enough power" to Ui.Bad
+        w.rates.speed < 0.999 && t.produces.isNotEmpty() -> "Slowed to ${(w.rates.speed * 100).roundToInt()}% by the heat" to Ui.Warn
         t.consumes.any { (r, _) -> w.state.resources.getValue(r) < 0.05 } -> "Waiting for " +
-            t.consumes.keys.filter { w.state.resources.getValue(it) < 0.05 }.joinToString(" and ") { it.label } to Palette.Partial
+            t.consumes.keys.filter { w.state.resources.getValue(it) < 0.05 }.joinToString(" and ") { it.label } to Ui.Warn
         t.produces.isNotEmpty() && t.produces.keys.all { w.state.resources.getValue(it) >= w.storageCap() - 0.5 } ->
-            "Storage full: build a Storage Depot" to Palette.Partial
+            "Storage full: build a Storage Depot" to Ui.Warn
         else -> null
+    }
+}
+
+/** Level pips: filled up to the building's level (or its stages, for a great project). */
+@Composable
+private fun LevelPips(level: Int, max: Int, project: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        GameText(if (project) "Stage $level/$max" else "Lv $level", size = 13.sp, weight = FontWeight.SemiBold, color = Ui.InkSoft)
+        Spacer(Modifier.width(6.dp))
+        for (i in 1..max) {
+            val on = i <= level
+            val choice = !project && i in Specs.LEVELS
+            Box(Modifier.padding(end = 3.dp).size(if (choice) 11.dp else 9.dp)
+                .background(if (on) (if (choice) Ui.Violet else Ui.Good) else Color(0x33FFFFFF), if (choice) RoundedCornerShape(3.dp) else CircleShape))
+        }
     }
 }
 
@@ -157,44 +184,41 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
     val t = MoonData.building(p.type)
     var confirmRemove by remember { mutableStateOf(false) }
     var choosing by remember { mutableStateOf(false) }
+    var about by remember { mutableStateOf(false) }
     if (choosing) SpecDialog(session, p) { choosing = false }
-    PanelBox {
+    GamePanel(Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(t.name, color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.width(8.dp))
-            val levelText = if (t.isProject) "Stage ${p.level} of ${t.maxLevel}" else "Level ${p.level}" + if (p.level >= t.maxLevel) " (max)" else ""
-            Text(levelText, color = Palette.TextMuted, fontSize = 13.sp, modifier = Modifier.weight(1f))
-            TextButton(onClick = onClose) { Text("Close", color = Palette.TextMuted) }
-        }
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            Text(t.description, color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
-            Spacer(Modifier.height(4.dp))
-            Text(describe(w, p), color = Palette.Text, fontSize = 13.sp, lineHeight = 18.sp)
-            val chosen = w.specsOf(p)
-            if (chosen.isNotEmpty()) Text("Specialised: " + chosen.joinToString(" · ") { it.name }, color = Palette.Info,
-                fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 2.dp))
-            status(w, p)?.let { (text, colour) ->
-                Spacer(Modifier.height(4.dp))
-                Text(text, color = colour, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            }
-            ConditionLine(w, p)
-            if (w.needsRepair(p)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Repair it by hand", color = Palette.TextMuted, fontSize = 12.sp)
-                        CostRow(session, w.repairCost(p))
-                    }
-                    Button(onClick = { session.act(w.repairNow(p)) }, enabled = w.canAfford(w.repairCost(p)),
-                        shape = RoundedCornerShape(12.dp)) { Text("Repair") }
+            buildingThumb(t.id)?.let { Icon3D(it, 64.dp) }
+            Spacer(Modifier.width(6.dp))
+            Column(Modifier.weight(1f)) {
+                GameText(t.name, size = 19.sp, weight = FontWeight.Bold, maxLines = 1)
+                LevelPips(p.level, t.maxLevel, t.isProject)
+                val chosen = w.specsOf(p)
+                if (chosen.isNotEmpty()) Row(Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    for (sp in chosen) Badge(sp.name, Ui.Violet)
                 }
             }
+            RoundButton("?", size = 34.dp, colour = if (about) Ui.Blue else Ui.Card) { about = !about }
+            Spacer(Modifier.width(6.dp))
+            RoundButton("✕", onClick = onClose)
+        }
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (about) GameText(t.description, size = 14.sp, color = Ui.InkSoft, lineHeight = 19.sp)
+            status(w, p)?.let { (text, colour) ->
+                Row(Modifier.fillMaxWidth().background(colour.copy(alpha = 0.14f), RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    GameText("⚠ $text", size = 14.sp, weight = FontWeight.SemiBold, color = colour)
+                }
+            }
+            StatChips(w, p)
+            ConditionRow(session, w, p)
             if (w.demand(p) > 0 || (p.priority && t.isConsumer)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Priority power", color = Palette.Text, fontSize = 14.sp)
-                        Text("When there isn't enough to go round, this gets power first.", color = Palette.TextMuted, fontSize = 12.sp)
-                    }
-                    Switch(checked = p.priority, onCheckedChange = { p.priority = it; session.changed() })
+                    Icon3D(R.drawable.icon_power, 26.dp)
+                    GameText("Power first when it's short", Modifier.weight(1f), size = 14.sp)
+                    Switch(checked = p.priority, onCheckedChange = { p.priority = it; session.changed() },
+                        colors = SwitchDefaults.colors(checkedTrackColor = Ui.Green))
                 }
             }
             when {
@@ -203,92 +227,101 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
                 t.beam > 0 && !t.receiver -> TransmitterSection(session, p)
                 t.receiver -> ReceiverSection(session, p)
                 t.isProject -> ProjectSection(session, p, onWorlds)
-                t.defence > 0 -> Text(
-                    "All your turrets together stop ${(w.defenceChance() * 100).roundToInt()}% of rocks: each one misses " +
-                        "on its own, so the chance they all miss is multiplied.",
-                    color = Palette.TextMuted, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 4.dp),
-                )
             }
+            val cost = w.upgradeCost(p)
+            if (cost != null && !t.isProject && Specs.choices(p.type, p.level + 1).isEmpty()) Changes(w, p, p.upgraded())
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
         val cost = w.upgradeCost(p)
         if (cost != null) {
             val choices = Specs.choices(p.type, p.level + 1)
-            if (!t.isProject && choices.isEmpty()) {
-                Text("Upgrade to level ${p.level + 1}:", color = Palette.TextMuted, fontSize = 12.sp)
-                Changes(w, p, p.upgraded())
-            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        when {
-                            t.isProject -> "Build stage ${p.level + 1}"
-                            choices.isNotEmpty() -> "Level ${p.level + 1}: choose how to specialise it"
-                            else -> "Cost"
-                        },
-                        color = if (choices.isNotEmpty()) Palette.Info else Palette.TextMuted, fontSize = 12.sp,
-                    )
+                    if (choices.isNotEmpty()) GameText("Level ${p.level + 1}: pick a specialisation", size = 13.sp, color = Ui.Violet.lighten(0.3f),
+                        weight = FontWeight.SemiBold)
                     CostRow(session, cost)
                 }
-                Button(
-                    onClick = { if (choices.isNotEmpty()) choosing = true else session.act(w.upgrade(p)) },
+                CandyButton(
+                    when {
+                        t.isProject -> "Build"
+                        choices.isNotEmpty() -> "Choose"
+                        else -> "Upgrade"
+                    },
+                    Modifier.width(150.dp), colour = if (choices.isNotEmpty()) Ui.Violet else Ui.Green, height = 50.dp,
                     enabled = w.canAfford(cost) && w.computeLeft(p) <= 0,
-                    shape = RoundedCornerShape(12.dp),
-                ) { Text(if (t.isProject) "Build" else if (choices.isNotEmpty()) "Choose…" else "Upgrade") }
+                ) { if (choices.isNotEmpty()) choosing = true else session.act(w.upgrade(p)) }
             }
             if (!t.isProject && choices.isEmpty()) Specs.nextChoiceLevel(p.type, p.level + 1)?.let { lvl ->
-                val next = Specs.choices(p.type, lvl)
-                Text("At level $lvl you choose: ${next.joinToString(" or ") { it.name }}.", color = Palette.TextMuted, fontSize = 12.sp)
+                GameText("Level $lvl: ${Specs.choices(p.type, lvl).joinToString(" or ") { it.name }}", Modifier.padding(top = 4.dp), size = 12.sp,
+                    color = Ui.InkFaint, maxLines = 1)
             }
+        } else if (!t.isProject) {
+            GameText("Fully upgraded", size = 14.sp, color = Ui.Good, weight = FontWeight.SemiBold)
         }
         if (p.type != "lander") {
-            Row {
-                TextButton(onClick = onMove) { Text("Move") }
-                if (!t.isProject) TextButton(onClick = { confirmRemove = true }) { Text("Remove", color = Palette.Wrong) }
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CandyButton("Move", Modifier.weight(1f), colour = Ui.Blue, height = 40.dp, textSize = 15.sp, onClick = onMove)
+                if (!t.isProject) CandyButton("Remove", Modifier.weight(1f), colour = Color(0xFFB0414A), height = 40.dp, textSize = 15.sp) {
+                    confirmRemove = true
+                }
             }
         }
     }
     if (confirmRemove) {
-        AlertDialog(
-            onDismissRequest = { confirmRemove = false },
-            title = { Text("Remove the ${t.name}?") },
-            text = { Text("You get half its resources back, but not the research.") },
-            confirmButton = {
-                TextButton(onClick = { session.act(w.demolish(p)); confirmRemove = false; onClose() }) { Text("Remove", color = Palette.Wrong) }
-            },
-            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text("Cancel") } },
-        )
+        GameDialog(onDismiss = { confirmRemove = false }) {
+            GameText("Remove the ${t.name}?", size = 20.sp, weight = FontWeight.Bold)
+            GameText("You get half its materials back, but not the research.", size = 15.sp, color = Ui.InkSoft, lineHeight = 20.sp)
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CandyButton("Keep it", Modifier.weight(1f), colour = Ui.Grey, height = 46.dp) { confirmRemove = false }
+                CandyButton("Remove", Modifier.weight(1f), colour = Color(0xFFB0414A), height = 46.dp) {
+                    session.act(w.demolish(p)); confirmRemove = false; onClose()
+                }
+            }
+        }
     }
 }
 
-/** How worn a building is, and why it's wearing. */
+/** A dialog in the game's style. */
+@Composable
+internal fun GameDialog(onDismiss: () -> Unit, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    Dialog(onDismissRequest = onDismiss) {
+        GamePanel(Modifier.fillMaxWidth(), content = content)
+    }
+}
+
+/** How worn a building is: a bar, why it's wearing faster, and the repair button when it needs one. */
 @androidx.compose.runtime.NonSkippableComposable
 @Composable
-private fun ConditionLine(w: WorldEngine, p: Placed) {
+private fun ConditionRow(session: GameSession, w: WorldEngine, p: Placed) {
     val c = p.condition
     val colour = when {
-        c >= 0.67 -> Palette.Accent
-        c >= 0.34 -> Palette.Partial
-        else -> Palette.Wrong
+        c >= 0.67 -> Ui.Good
+        c >= 0.34 -> Ui.Warn
+        else -> Ui.Bad
     }
-    Spacer(Modifier.height(6.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Condition ${(c * 100).roundToInt()}%", color = colour, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.width(8.dp))
-        Meter(c, colour, 80.dp)
+        Icon3D(R.drawable.icon_upkeep, 26.dp)
+        GameBar(c, colour, Modifier.width(90.dp))
+        GameText("  ${(c * 100).roundToInt()}%", size = 14.sp, weight = FontWeight.SemiBold, color = colour)
+        Spacer(Modifier.weight(1f))
+        if (w.needsRepair(p)) {
+            val cost = w.repairCost(p)
+            CandyButton("Repair", Modifier.width(118.dp), colour = Ui.Orange, height = 38.dp, textSize = 15.sp, enabled = w.canAfford(cost)) {
+                session.act(w.repairNow(p))
+            }
+        }
     }
     val why = buildList {
-        if (w.def.inStorm(w.state.age)) add("the dust storm is wearing it four times as fast")
-        if (w.def.heat != null && w.rates.speed < 0.999) add("overheating wears it four times as fast")
-        if (w.rates.upkeepPaid < 0.999) add("there isn't enough metal for upkeep")
+        if (w.def.inStorm(w.state.age)) add("dust storm")
+        if (w.def.heat != null && w.rates.speed < 0.999) add("overheating")
+        if (w.rates.upkeepPaid < 0.999) add("no metal for upkeep")
     }
-    val repairing = w.repairCapacity() > 0
-    Text(
-        (if (why.isNotEmpty()) "Wearing faster: " + why.joinToString("; ") + ". " else "") +
-            (if (repairing) "The Maintenance Hub repairs it." else if (c < 0.34 && MoonData.building(p.type).isProject.not() && p.type != "lander")
-                "If it wears right down it collapses." else ""),
-        color = Palette.TextMuted, fontSize = 12.sp, lineHeight = 17.sp,
-    )
+    if (why.isNotEmpty()) GameText("Wearing faster: " + why.joinToString(", "), size = 13.sp, color = Ui.Warn)
+    if (w.needsRepair(p)) Row(verticalAlignment = Alignment.CenterVertically) {
+        GameText("Repair costs ", size = 12.sp, color = Ui.InkFaint)
+        CostRow(session, w.repairCost(p))
+    }
 }
 
 // ---- drones ----
@@ -299,73 +332,63 @@ private fun DroneSection(session: GameSession, bay: Placed) {
     val w = session.world
     var picking by remember { mutableStateOf<Drone?>(null) }
     val drones = w.dronesOf(bay)
-    Spacer(Modifier.height(6.dp))
-    Text("Drones (${drones.size} of ${w.droneSlots(bay)})", color = Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-    for ((i, d) in drones.withIndex()) {
+    GameText("Drones ${drones.size}/${w.droneSlots(bay)}", size = 15.sp, weight = FontWeight.Bold)
+    for (d in drones) {
         val site = d.target?.let(w::deposit)
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 3.dp).background(CardBg, RoundedCornerShape(10.dp))
-                .clickable { picking = d }.padding(horizontal = 10.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("Drone ${i + 1}", color = Palette.Text, fontSize = 13.sp, modifier = Modifier.width(64.dp))
-            if (site == null) {
-                Text("Parked: tap to send it out", color = Palette.Partial, fontSize = 13.sp, modifier = Modifier.weight(1f))
-            } else {
-                Dot(resColor(site.resource), 9.dp)
-                Spacer(Modifier.width(5.dp))
-                val trip = w.trip(d)?.second ?: 1.0
-                Text("${site.name}: +${fmt(w.load(site) / trip * 60)} ${site.resource.label}/min", color = Palette.Text, fontSize = 13.sp,
-                    modifier = Modifier.weight(1f))
+        GameCard(Modifier.fillMaxWidth().clickable { picking = d }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon3D(buildingThumb("drone_bay") ?: R.drawable.icon_build, 30.dp)
+                if (site == null) {
+                    GameText("Parked: tap to send it out", Modifier.weight(1f), size = 14.sp, color = Ui.Warn)
+                } else {
+                    Icon3D(resIcon(site.resource), 26.dp)
+                    val trip = w.trip(d)?.second ?: 1.0
+                    GameText("${site.name}  +${fmt(w.load(site) / trip * 60)}/min", Modifier.weight(1f), size = 14.sp)
+                }
+                GameText("Change", size = 13.sp, color = Ui.Good, weight = FontWeight.SemiBold)
             }
-            Text("Change", color = Palette.Accent, fontSize = 12.sp)
         }
     }
     if (drones.size < w.droneSlots(bay)) {
         val cost = w.nextDroneCost()
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-            Column(Modifier.weight(1f)) {
-                Text("Another drone", color = Palette.TextMuted, fontSize = 12.sp)
-                CostRow(session, cost)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { CostRow(session, cost) }
+            CandyButton("Buy drone", Modifier.width(140.dp), colour = Ui.Green, height = 42.dp, textSize = 15.sp, enabled = w.canAfford(cost)) {
+                session.act(w.buyDrone(bay))
             }
-            Button(onClick = { session.act(w.buyDrone(bay)) }, enabled = w.canAfford(cost), shape = RoundedCornerShape(12.dp)) { Text("Buy") }
         }
     }
     picking?.let { d ->
-        AlertDialog(
-            onDismissRequest = { picking = null },
-            title = { Text("Send the drone to…") },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for (site in w.visibleDeposits()) {
-                        val gone = w.exhausted(site)
-                        val dist = hypot(site.x - bay.centreX, site.y - bay.centreY)
-                        Column(
-                            Modifier.fillMaxWidth().background(if (d.target == site.id) Palette.Accent.copy(alpha = 0.15f) else CardBg, RoundedCornerShape(10.dp))
-                                .clickable(enabled = !gone) { w.setTarget(d, site.id); session.changed(); picking = null }
-                                .padding(10.dp),
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Dot(resColor(site.resource), 9.dp)
-                                Spacer(Modifier.width(6.dp))
-                                Text(site.name, color = if (gone) Palette.TextMuted else Palette.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        GameDialog(onDismiss = { picking = null }) {
+            GameText("Send the drone to…", size = 20.sp, weight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (site in w.visibleDeposits()) {
+                    val gone = w.exhausted(site)
+                    val dist = hypot(site.x - bay.centreX, site.y - bay.centreY)
+                    GameCard(Modifier.fillMaxWidth().clickable(enabled = !gone) { w.setTarget(d, site.id); session.changed(); picking = null },
+                        accent = if (d.target == site.id) Ui.Good else null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon3D(resIcon(site.resource), 32.dp, grey = gone)
+                            Spacer(Modifier.width(6.dp))
+                            Column(Modifier.weight(1f)) {
+                                GameText(site.name, size = 15.sp, weight = FontWeight.SemiBold, color = if (gone) Ui.InkFaint else Ui.Ink)
+                                GameText(if (gone) "Used up" else "${fmt(w.load(site))} a load · ${fmt(dist)} tiles" +
+                                    (w.remaining(site)?.let { " · ${fmt(it)} left" } ?: ""), size = 12.sp, color = Ui.InkSoft)
                             }
-                            val left = w.remaining(site)?.let { " · ${fmt(it)} left" } ?: ""
-                            Text(
-                                if (gone) "Used up" else "${site.resource.label} · ${fmt(dist)} tiles away · " +
-                                    "${fmt(w.load(site))} a load$left",
-                                color = Palette.TextMuted, fontSize = 12.sp,
-                            )
                         }
                     }
-                    if (w.def.deposits.any { it.observatory > w.observatoryLevel() }) {
-                        Text("An Observatory would find more sites.", color = Palette.Info, fontSize = 12.sp)
-                    }
                 }
-            },
-            confirmButton = { TextButton(onClick = { w.setTarget(d, null); session.changed(); picking = null }) { Text("Park it") } },
-            dismissButton = { TextButton(onClick = { picking = null }) { Text("Cancel") } },
-        )
+                if (w.def.deposits.any { it.observatory > w.observatoryLevel() }) {
+                    GameText("An Observatory would find more sites.", size = 12.sp, color = Ui.Blue.lighten(0.3f))
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CandyButton("Park it", Modifier.weight(1f), colour = Ui.Grey, height = 44.dp) { w.setTarget(d, null); session.changed(); picking = null }
+                CandyButton("Cancel", Modifier.weight(1f), colour = Ui.Grey, height = 44.dp) { picking = null }
+            }
+        }
     }
 }
 
@@ -376,16 +399,18 @@ private fun PadSection(session: GameSession, pad: Placed, onWorlds: () -> Unit) 
     session.watch()
     val w = session.world
     val routes = session.game.routes.filter { it.from == w.def.id }
-    Spacer(Modifier.height(6.dp))
-    Text(
-        "Rockets here: ${w.shipsInUse()} busy of ${w.shipCapacity()}. Every trip burns rocket fuel from this world.",
-        color = Palette.Text, fontSize = 13.sp,
-    )
-    for (r in routes) {
-        Text("→ ${Worlds.get(r.to).name}: ${r.resource.label}" + (session.engine.routeProblem(r)?.let { " ($it)" } ?: ""),
-            color = Palette.TextMuted, fontSize = 12.sp)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon3D(buildingThumb("launch_pad") ?: R.drawable.icon_build, 30.dp)
+        GameText("Rockets: ${w.shipsInUse()} busy of ${w.shipCapacity()}", Modifier.weight(1f), size = 14.sp)
     }
-    TextButton(onClick = onWorlds) { Text("Found bases and plan cargo routes ›") }
+    for (r in routes) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon3D(resIcon(r.resource), 24.dp)
+            GameText("→ ${Worlds.get(r.to).name}" + (session.engine.routeProblem(r)?.let { "  ($it)" } ?: ""), size = 13.sp, color = Ui.InkSoft)
+        }
+    }
+    CandyButton("Worlds and cargo", Modifier.fillMaxWidth(), colour = Ui.Blue, icon = R.drawable.icon_map, height = 42.dp, textSize = 15.sp,
+        onClick = onWorlds)
 }
 
 // ---- power beams ----
@@ -396,37 +421,32 @@ private fun TransmitterSection(session: GameSession, tx: Placed) {
     val engine = session.engine
     val w = session.world
     val beam = session.game.beams.firstOrNull { it.fromWorld == w.def.id && it.transmitterId == tx.id }
-    Spacer(Modifier.height(6.dp))
     if (beam != null) {
-        val to = engine.world(beam.toWorld)
         val sent = w.demand(tx)
         val eff = engine.beamEfficiency(w.def.id, beam.toWorld)
-        if (engine.windowOpen(w.def.id, beam.toWorld)) {
-            Text(
-                "Beaming ${fmt(sent)} power to ${to.def.name}: ${(eff * 100).roundToInt()}% arrives (${fmt(sent * eff)}). " +
-                    "The window closes in ${GameEngine.clockText(engine.windowChange(w.def.id, beam.toWorld))}.",
-                color = Palette.Text, fontSize = 13.sp,
-            )
-        } else {
-            Text(
-                "Linked to ${to.def.name}, but the Sun's in the way: the transfer window opens in " +
-                    "${GameEngine.clockText(engine.windowChange(w.def.id, beam.toWorld))}. ${to.def.name} is on its own until then.",
-                color = Palette.Partial, fontSize = 13.sp,
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            WorldIcon(beam.toWorld, 28.dp)
+            Spacer(Modifier.width(6.dp))
+            GameText(
+                if (engine.windowOpen(w.def.id, beam.toWorld)) "${fmt(sent)} → ${fmt(sent * eff)} arrives (${(eff * 100).roundToInt()}%)"
+                else "Sun in the way: opens in ${GameEngine.clockText(engine.windowChange(w.def.id, beam.toWorld))}",
+                Modifier.weight(1f), size = 14.sp, color = if (engine.windowOpen(w.def.id, beam.toWorld)) Ui.Ink else Ui.Warn,
             )
         }
-        TextButton(onClick = { engine.removeBeam(beam); session.changed() }) { Text("Stop beaming", color = Palette.Wrong) }
+        CandyButton("Stop beaming", Modifier.fillMaxWidth(), colour = Color(0xFFB0414A), height = 40.dp, textSize = 15.sp) {
+            engine.removeBeam(beam); session.changed()
+        }
     } else {
         val receivers = engine.worlds.filter { it !== w }.flatMap { o ->
             o.state.buildings.filter { MoonData.building(it.type).receiver && session.game.beams.none { b -> b.toWorld == o.def.id && b.receiverId == it.id } }
                 .map { o to it }
         }
         if (receivers.isEmpty()) {
-            Text("Not beaming. Build a Power Receiver on another world to send power to it.", color = Palette.Partial, fontSize = 13.sp)
+            GameText("Build a Power Receiver on another world to beam power to it.", size = 13.sp, color = Ui.Warn)
         } else {
-            Text("Beam this world's power to:", color = Palette.Text, fontSize = 13.sp)
             for ((o, rx) in receivers) {
-                TextButton(onClick = { session.act(engine.addBeam(w.def.id, tx, o.def.id, rx)) }) {
-                    Text("${o.def.name}'s Power Receiver (catches ${fmt(o.beamCapacity(rx))})")
+                CandyButton("Beam to ${o.def.name}", Modifier.fillMaxWidth(), colour = Ui.Blue, height = 42.dp, textSize = 15.sp) {
+                    session.act(engine.addBeam(w.def.id, tx, o.def.id, rx))
                 }
             }
         }
@@ -438,11 +458,14 @@ private fun ReceiverSection(session: GameSession, rx: Placed) {
     session.watch()
     val w = session.world
     val beam = session.game.beams.firstOrNull { it.toWorld == w.def.id && it.receiverId == rx.id }
-    Spacer(Modifier.height(6.dp))
     if (beam == null) {
-        Text("Nothing beaming here yet. Link it from a Power Transmitter on another world.", color = Palette.Partial, fontSize = 13.sp)
+        GameText("Nothing beaming here yet: link it from a Power Transmitter on another world.", size = 13.sp, color = Ui.Warn)
     } else {
-        Text("Catching ${fmt(w.output(rx))} power from ${Worlds.get(beam.fromWorld).name}.", color = Palette.Text, fontSize = 13.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            WorldIcon(beam.fromWorld, 28.dp)
+            Spacer(Modifier.width(6.dp))
+            GameText("Catching ${fmt(w.output(rx))} power from ${Worlds.get(beam.fromWorld).name}", size = 14.sp)
+        }
     }
 }
 
@@ -453,24 +476,24 @@ private fun ProjectSection(session: GameSession, p: Placed, onWorlds: () -> Unit
     session.watch()
     val w = session.world
     val t = MoonData.building(p.type)
-    Spacer(Modifier.height(6.dp))
     val left = w.computeLeft(p)
     when {
-        left > 0 && w.isWorking(p) -> Text("Compiling stage ${p.level}: ${clock(left)} left (it needs its power the whole time).",
-            color = Palette.Info, fontSize = 13.sp)
-        left > 0 -> Text("Compiling has stopped: it needs ${fmt(w.demand(p).coerceAtLeast(-t.power * p.level))} power to run. " +
-            "${clock(left)} left.", color = Palette.Wrong, fontSize = 13.sp)
-        w.state.capstoneDone -> Text("Finished! " + nextWorldText(p.type), color = Palette.Accent, fontSize = 13.sp)
-        else -> Text("${t.maxLevel - p.level} more stage${if (t.maxLevel - p.level > 1) "s" else ""} to finish it.", color = Palette.TextMuted, fontSize = 13.sp)
+        left > 0 && w.isWorking(p) -> GameText("Compiling stage ${p.level}: ${clock(left)} left", size = 14.sp, color = Ui.Blue.lighten(0.3f))
+        left > 0 -> GameText("Compiling stopped: it needs power. ${clock(left)} left.", size = 14.sp, color = Ui.Bad)
+        w.state.capstoneDone -> GameText("Finished! " + nextWorldText(p.type), size = 14.sp, color = Ui.Good, lineHeight = 19.sp)
+        else -> GameText("${t.maxLevel - p.level} more stage${if (t.maxLevel - p.level > 1) "s" else ""} to finish it", size = 14.sp, color = Ui.InkSoft)
     }
-    if (p.type == "mass_driver" && w.state.capstoneDone) TextButton(onClick = onWorlds) { Text("Rockets, worlds and system projects ›") }
+    if (p.type == "mass_driver" && w.state.capstoneDone) {
+        CandyButton("Worlds and projects", Modifier.fillMaxWidth(), colour = Ui.Blue, icon = R.drawable.icon_map, height = 42.dp, textSize = 15.sp,
+            onClick = onWorlds)
+    }
 }
 
 private fun nextWorldText(capstone: String): String =
     Worlds.playable.firstOrNull { capstone in it.foundNeeds }?.let { "${it.name} is open: send a colony rocket from a Launch Pad." }
-        ?: "The Relay Network is open: launch it from the Moon's Mass Driver (see Worlds)."
+        ?: "The Relay Network is open: start it from the map."
 
-/** The two specialisations on offer at this upgrade: what each does, side by side, to pick one. */
+/** The two specialisations on offer at this upgrade, side by side, to pick one. */
 @Composable
 private fun SpecDialog(session: GameSession, p: Placed, onClose: () -> Unit) {
     session.watch()
@@ -478,31 +501,32 @@ private fun SpecDialog(session: GameSession, p: Placed, onClose: () -> Unit) {
     val t = MoonData.building(p.type)
     val choices = Specs.choices(p.type, p.level + 1)
     val cost = w.upgradeCost(p)
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text("${t.name}: level ${p.level + 1}") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Pick one. It's for good: this ${t.name} keeps it.", color = Palette.TextMuted, fontSize = 13.sp)
-                for (sp in choices) {
-                    Column(
-                        Modifier.fillMaxWidth().background(Palette.Surface, RoundedCornerShape(14.dp)).padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
-                    ) {
-                        Text(sp.name, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text(sp.description, color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 17.sp)
-                        Changes(w, p, p.upgraded(sp))
-                        Button(
-                            onClick = { session.act(w.upgrade(p, sp.id)); onClose() },
-                            enabled = cost != null && w.canAfford(cost),
-                            shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(top = 4.dp),
-                        ) { Text("Choose ${sp.name}") }
-                    }
-                }
-                cost?.let { CostRow(session, it) }
+    GameDialog(onDismiss = onClose) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            buildingThumb(t.id)?.let { Icon3D(it, 52.dp) }
+            Column(Modifier.weight(1f)) {
+                GameText("${t.name}: level ${p.level + 1}", size = 19.sp, weight = FontWeight.Bold)
+                GameText("Pick one. It's for good.", size = 13.sp, color = Ui.InkSoft)
             }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onClose) { Text("Not now") } },
-    )
+        }
+        Spacer(Modifier.height(10.dp))
+        Column(Modifier.heightIn(max = 470.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (sp in choices) {
+                GameCard(Modifier.fillMaxWidth(), accent = Ui.Violet) {
+                    GameText(sp.name, size = 18.sp, weight = FontWeight.Bold)
+                    GameText(sp.description, size = 13.sp, color = Ui.InkSoft, lineHeight = 17.sp)
+                    Spacer(Modifier.height(6.dp))
+                    Changes(w, p, p.upgraded(sp))
+                    Spacer(Modifier.height(8.dp))
+                    CandyButton("Choose", Modifier.fillMaxWidth(), colour = Ui.Violet, height = 44.dp, textSize = 16.sp,
+                        enabled = cost != null && w.canAfford(cost)) { session.act(w.upgrade(p, sp.id)); onClose() }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        cost?.let { CostRow(session, it) }
+        Spacer(Modifier.height(8.dp))
+        CandyButton("Not now", Modifier.fillMaxWidth(), colour = Ui.Grey, height = 42.dp, textSize = 15.sp, onClick = onClose)
+    }
 }
+
