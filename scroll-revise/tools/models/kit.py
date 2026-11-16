@@ -62,6 +62,8 @@ PALETTE = {
     "acid": ("#d9ec5c", 0.0, 0.2, 2.5),
     "carbon": ("#25262c", 0.3, 0.25, 0),
     "carbon_sheet": ("#1c1d22", 0.6, 0.15, 0),
+    "silicon": ("#7d8db0", 0.85, 0.16, 0),       # a polished silicon ingot
+    "wafer": ("#3552b8", 0.6, 0.1, 0.15),        # blue solar wafers
     "deck": ("#ddd6c6", 0.0, 0.55, 0),
 }
 

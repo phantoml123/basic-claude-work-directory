@@ -316,12 +316,13 @@ internal fun DrawScope.drawSystemMap(
     val earthAngle = Worlds.orbitAngle("moon", time)
     fun onRing(r: Float, a: Double) = sun + Offset((cos(a) * r * k).toFloat(), (sin(a) * r * k).toFloat())
     val sites: List<List<Offset>> = listOf(
+        // In the order they're launched: Earth–Moon L1, Venus, the leading Trojan, Mars, the trailing Trojan, Mercury.
         listOf(earth + (at("moon") - earth) * 0.55f),
-        listOf(onRing(RINGS[2], earthAngle + PI / 3)),
-        listOf(onRing(RINGS[2], earthAngle - PI / 3)),
         listOf(onRing(RINGS[1] - 9, Worlds.orbitAngle("venus", time))),
-        listOf(onRing(RINGS[0] + 9, Worlds.orbitAngle("mercury", time))),
+        listOf(onRing(RINGS[2], earthAngle + PI / 3)),
         listOf(onRing(RINGS[3] - 10, Worlds.orbitAngle("mars", time))),
+        listOf(onRing(RINGS[2], earthAngle - PI / 3)),
+        listOf(onRing(RINGS[0] + 9, Worlds.orbitAngle("mercury", time))),
         List(3) { onRing((RINGS[3] + RINGS[4]) / 2, it * 2 * PI / 3 + time / 60_000.0) },
     )
     val lit = sites.take(built).flatten()

@@ -1803,6 +1803,63 @@ def carbon_cracker(root, t):
 
 
 @building
+def silicon_works(root, t):
+    """Mercury's Silicon Works: a mirror dish throwing focused sunlight into a furnace, a crystal puller on top
+    drawing a shining silicon ingot out of the glowing melt, and a rack of blue wafers ready to go. A second puller
+    at tier 2; a bigger dish and taller pullers at tier 3."""
+    detailed_pad(parent=root)
+    zb = 0.07
+    # The furnace: a squat insulated block with a glowing port on the side facing the dish.
+    fx, fy = 0.1, 0.1
+    box("furnace", (0.34, 0.3, 0.2), (fx, fy, zb + 0.1), mat="hull_warm", bevel=0.04, parent=root)
+    box("furnace_band", (0.35, 0.31, 0.03), (fx, fy, zb + 0.15), mat="orange", bevel=0.01, parent=root)
+    for k in range(3):
+        box(f"furnace_fin{k}", (0.02, 0.3, 0.12), (fx + 0.06 + k * 0.035, fy, zb + 0.07), mat="dark", bevel=0.004, parent=root)
+    port = (fx - 0.17, fy, zb + 0.12)
+    cyl("port_rim", 0.06, 0.03, port, mat="dark", bevel=0.008, rot=(0, R(90), 0), parent=root)
+    cyl("port", 0.042, 0.036, port, mat="hot", bevel=0.004, rot=(0, R(90), 0), parent=root)
+    # The mirror dish, fixed and aimed into the port.
+    r = 0.17 if t < 3 else 0.21
+    dc = (-0.25, -0.2, zb + 0.3)
+    aim = (port[0] - dc[0], port[1] - dc[1], port[2] - dc[2])
+    yaw = math.atan2(aim[1], aim[0])
+    tilt = R(90) - math.atan2(aim[2], math.hypot(aim[0], aim[1]))
+    cyl("dish_post", 0.03, 0.26, (dc[0], dc[1], zb + 0.13), mat="metal", bevel=0.008, parent=root)
+    cyl("dish_foot", 0.08, 0.03, (dc[0], dc[1], zb + 0.015), mat="dark", bevel=0.008, parent=root)
+    rot = (0, tilt, yaw)
+    dish("mirror", r, 0.07, dc, mat="hull", rot=rot, parent=root)
+    dish("mirror_inner", r * 0.95, 0.07, (dc[0] + 0.006 * math.cos(yaw), dc[1] + 0.006 * math.sin(yaw), dc[2] + 0.003),
+         mat="ice", rot=rot, parent=root)
+    pipe("beam_light", (dc[0], dc[1], dc[2]), port, r=0.012, mat="glow_sparks", parent=root)
+    # The crystal pullers: a frame of rods round a silicon ingot rising out of the melt.
+    pullers = {1: [(fx, fy)], 2: [(fx - 0.07, fy), (fx + 0.08, fy)], 3: [(fx - 0.07, fy), (fx + 0.08, fy)]}[t]
+    h = 0.32 if t < 3 else 0.42
+    top = zb + 0.2
+    for i, (x, y) in enumerate(pullers):
+        torus(f"melt{i}", 0.05, 0.012, (x, y, top + 0.01), mat="hot", parent=root)
+        for k in range(3):
+            a = R(120 * k + 30)
+            pipe(f"rod{i}{k}", (x + 0.055 * math.cos(a), y + 0.055 * math.sin(a), top),
+                 (x + 0.055 * math.cos(a), y + 0.055 * math.sin(a), top + h), r=0.008, mat="metal", parent=root)
+        cyl(f"cap{i}", 0.065, 0.05, (x, y, top + h + 0.02), mat="dark", bevel=0.012, parent=root)
+        lamp(f"cap_lamp{i}", (x, y, top + h + 0.055), mat="glow_sparks", r=0.012, parent=root)
+        il = h * 0.55
+        cyl(f"ingot{i}", 0.032, il, (x, y, top + 0.05 + il / 2 + 0.03), mat="silicon", bevel=0.01, verts=24, parent=root)
+        cyl(f"ingot_tip{i}", 0.032, 0.05, (x, y, top + 0.055), mat="silicon", bevel=0.0, verts=24, r2=0.008, rot=(R(180), 0, 0),
+            parent=root)
+        pipe(f"pull_wire{i}", (x, y, top + 0.08 + il), (x, y, top + h), r=0.004, mat="dark", parent=root)
+    # A rack of finished wafers, and a finished ingot on a cradle.
+    box("rack", (0.16, 0.14, 0.03), (0.27, -0.27, zb + 0.015), mat="dark", bevel=0.008, parent=root)
+    n = {1: 3, 2: 4, 3: 6}[t]
+    for k in range(n):
+        cyl(f"wafer{k}", 0.055, 0.008, (0.27, -0.27, zb + 0.035 + k * 0.014), mat="wafer", bevel=0.002, verts=24, parent=root)
+    box("cradle", (0.16, 0.07, 0.03), (0.0, -0.33, zb + 0.015), mat="hull", bevel=0.008, parent=root)
+    cyl("spare_ingot", 0.03, 0.15, (0.0, -0.33, zb + 0.06), mat="silicon", bevel=0.01, verts=24, rot=(0, R(90), 0), parent=root)
+    pipe("power_line", (0.42, 0.36, zb + 0.02), (fx + 0.17, fy + 0.1, zb + 0.08), r=0.012, mat="dark", parent=root)
+    label("si_label", "Si", (fx + 0.06, fy - 0.155, zb + 0.06), size=0.05, mat="sparks", parent=root)
+
+
+@building
 def dredge(root, t):
     """Lowers a heat-proof bucket 50 km on a cable to the 460 °C surface: a winch drum on an A-frame over a
     hatch in the deck, the cable running down into a glowing shaft, and a scorched spare bucket. A bigger

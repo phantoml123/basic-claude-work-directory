@@ -28,6 +28,10 @@ enum class Res(val label: String) {
     FUEL("Rocket fuel"),
     /** Venus: split from the carbon dioxide air. */
     CARBON("Carbon"),
+    /** Mercury: drawn out of its regolith in a Silicon Works. */
+    SILICON("Silicon"),
+    /** Mars: left over from the air the Sabatier Reactors breathe in. */
+    ARGON("Argon"),
 }
 
 /**
@@ -209,6 +213,14 @@ data class ProjectStage(
     val beamBonus: Double = 0.0,
     /** Cargo loses this share less to boiling off on the way (0.1 = a tenth less). */
     val transitCut: Double = 0.0,
+    /** Rockets burn this share less fuel. */
+    val fuelSaving: Double = 0.0,
+    /** Buildings everywhere wear out this share slower. */
+    val wearSaving: Double = 0.0,
+    /** Bases run this much faster while you're away (0.05 = 5 points more of full speed). */
+    val offlineBoost: Double = 0.0,
+    /** Drones everywhere carry this share more. */
+    val droneCargo: Double = 0.0,
 ) {
     val totalPayload get() = payload.mapValues { it.value * launches }
 }
@@ -399,9 +411,10 @@ object MoonData {
             produces = mapOf(Res.FUEL to 0.2), consumes = mapOf(Res.WATER to 0.4), power = -4.0, powerOrder = 6,
         ),
         BuildingType(
-            "sabatier", "Sabatier Reactor", "Turns Martian ice and the carbon dioxide air into methane rocket fuel.",
+            "sabatier", "Sabatier Reactor", "Turns Martian ice and the carbon dioxide air into methane rocket fuel, and keeps " +
+                "the argon left over from the air (ion thrusters for the Relay Network run on it).",
             c(Research.BITS, 70, Res.REGOLITH to 60, Res.METAL to 40),
-            produces = mapOf(Res.FUEL to 0.25), consumes = mapOf(Res.ICE to 0.4), power = -3.0, powerOrder = 6,
+            produces = mapOf(Res.FUEL to 0.25, Res.ARGON to 0.04), consumes = mapOf(Res.ICE to 0.4), power = -3.0, powerOrder = 6,
         ),
         BuildingType(
             "launch_pad", "Launch Pad", "Rockets for founding bases on other worlds and running cargo between them. " +
@@ -464,6 +477,12 @@ object MoonData {
             "carbon_cracker", "Carbon Cracker", "Splits carbon dioxide (the air outside is 96% CO₂) into carbon and oxygen. " +
                 "Power hungry.",
             c(Research.PROOFS, 45, Res.METAL to 50, Res.REGOLITH to 30), produces = mapOf(Res.CARBON to 0.2), power = -8.0,
+        ),
+        BuildingType(
+            "silicon_works", "Silicon Works", "Melts regolith in a furnace lit by focused sunlight and draws out pure silicon, " +
+                "for the Relay Network's solar wings and electronics. Power hungry, so it makes a lot of heat.",
+            c(Research.SPARKS, 60, Res.METAL to 50, Res.REGOLITH to 40),
+            produces = mapOf(Res.SILICON to 0.12), consumes = mapOf(Res.REGOLITH to 0.6), power = -10.0, powerOrder = 7,
         ),
         BuildingType(
             "dredge", "Surface Dredge", "Lowers a heat-proof bucket 50 km on a cable to the 460 °C surface and hauls up rock " +
@@ -613,8 +632,10 @@ object MoonData {
 
     private fun stage(name: String, description: String, cost: Cost, launches: Int, payload: Map<Res, Double>,
                       power: Double = 0.0, productionBonus: Double = 0.0,
-                      beamBonus: Double = 0.0, transitCut: Double = 0.0) =
-        ProjectStage(name, description, cost, launches, payload, power, productionBonus, beamBonus, transitCut)
+                      beamBonus: Double = 0.0, transitCut: Double = 0.0, fuelSaving: Double = 0.0,
+                      wearSaving: Double = 0.0, offlineBoost: Double = 0.0, droneCargo: Double = 0.0) =
+        ProjectStage(name, description, cost, launches, payload, power, productionBonus, beamBonus, transitCut,
+            fuelSaving, wearSaving, offlineBoost, droneCargo)
 
     /**
      * The great projects for the whole Solar System, launched stage by stage from the Moon's Mass Driver
@@ -624,33 +645,34 @@ object MoonData {
         SystemProject(
             "relay", "Relay Network",
             "Relay satellites at the Lagrange points of the inner Solar System, launched by the Moon's Mass Driver. Each " +
-                "stage makes power beams lose a little less and cargo boil off a little less on the way, and every base work " +
-                "a little faster.",
+                "relay does its own job for the whole network; some need materials only Venus, Mercury or Mars make, " +
+                "shipped to the Moon by cargo route.",
             opensAfter = listOf("mass_driver", "data_core"),
             stages = listOf(
-                // Seven relays, a little dearer each time, the subjects taking turns. (Each is small enough
-                // that there's never long to wait for the next.)
-                stage("Earth–Moon L1 Relay", "The first relay, hanging between the Earth and the Moon.",
-                    c(Research.BITS, 700), 20, mapOf(Res.METAL to 40.0, Res.REGOLITH to 30.0),
-                    productionBonus = 0.015, beamBonus = 0.015, transitCut = 0.07),
-                stage("Leading Trojan Relay", "A relay 60° ahead of the Earth on its orbit (its L4 point).",
-                    c(Research.SPARKS, 760), 21, mapOf(Res.METAL to 43.0, Res.REGOLITH to 33.0),
-                    productionBonus = 0.015, beamBonus = 0.015, transitCut = 0.07),
-                stage("Trailing Trojan Relay", "A relay 60° behind the Earth on its orbit (its L5 point).",
-                    c(Research.PROOFS, 800), 22, mapOf(Res.METAL to 46.0, Res.REGOLITH to 36.0),
-                    productionBonus = 0.015, beamBonus = 0.015, transitCut = 0.07),
-                stage("Venus Relay", "A relay at Venus's L1 point, on the line to the Sun.",
-                    c(Research.BITS, 820), 23, mapOf(Res.METAL to 49.0, Res.REGOLITH to 39.0, Res.WATER to 14.0),
-                    productionBonus = 0.015, beamBonus = 0.015, transitCut = 0.07),
-                stage("Mercury Relay", "A relay at Mercury's L2 point: the inner edge of the network.",
-                    c(Research.PROOFS, 840), 24, mapOf(Res.METAL to 52.0, Res.REGOLITH to 42.0, Res.FUEL to 10.0),
-                    productionBonus = 0.015, beamBonus = 0.015, transitCut = 0.07),
-                stage("Mars Relay", "A relay at Mars's L1 point: the outer edge of the network.",
-                    c(Research.SPARKS, 880), 25, mapOf(Res.METAL to 55.0, Res.REGOLITH to 45.0, Res.FUEL to 12.0),
-                    productionBonus = 0.015, beamBonus = 0.015, transitCut = 0.07),
-                stage("Deep Space Backbone", "Big dishes linking every relay into one network for the whole inner system.",
-                    c(Research.BITS, 900), 25, mapOf(Res.METAL to 58.0, Res.REGOLITH to 48.0, Res.FUEL to 16.0),
-                    productionBonus = 0.015, beamBonus = 0.015, transitCut = 0.07),
+                // Seven relays, each with its own job, a little dearer each time, the subjects taking turns. All are
+                // launched from the Moon, but four need something only another world makes, shipped to the Moon.
+                stage("Earth–Moon L1 Relay", "A steady line to mission control on Earth: every base runs 5% faster while " +
+                    "you're away.",
+                    c(Research.BITS, 700), 20, mapOf(Res.METAL to 40.0, Res.REGOLITH to 30.0), offlineBoost = 0.05),
+                stage("Venus Relay", "Sits at Venus's L1 point, on the line to the Sun, and aims every power beam: beams " +
+                    "deliver 6% more. Its big dish is carbon fibre, so it needs carbon from Venus.",
+                    c(Research.PROOFS, 760), 21, mapOf(Res.METAL to 30.0, Res.CARBON to 10.0), beamBonus = 0.06),
+                stage("Leading Trojan Relay", "Tracks every rocket from 60° ahead of the Earth (its L4 point): rockets " +
+                    "burn 8% less fuel. Water tanks shield its electronics.",
+                    c(Research.SPARKS, 800), 22, mapOf(Res.METAL to 44.0, Res.WATER to 18.0), fuelSaving = 0.08),
+                stage("Mars Relay", "At Mars's L1 point, linking the Olympus Data Core to every base: drones everywhere carry " +
+                    "10% more. Its ion thrusters run on argon from Mars.",
+                    c(Research.BITS, 820), 23, mapOf(Res.METAL to 32.0, Res.ARGON to 10.0), droneCargo = 0.1),
+                stage("Trailing Trojan Relay", "Watches the Sun from 60° behind the Earth (its L5 point), where solar storms " +
+                    "can be seen days before they arrive: buildings everywhere wear out 8% slower.",
+                    c(Research.PROOFS, 840), 24, mapOf(Res.METAL to 48.0, Res.REGOLITH to 38.0, Res.FUEL to 8.0), wearSaving = 0.08),
+                stage("Mercury Relay", "At Mercury's L2 point, guiding cargo through the inner system: cargo boils off a " +
+                    "quarter less on the way. Its huge solar wings need silicon from Mercury.",
+                    c(Research.SPARKS, 880), 24, mapOf(Res.METAL to 34.0, Res.SILICON to 10.0), transitCut = 0.25),
+                stage("Deep Space Backbone", "Big dishes linking every relay into one network: every building on every world " +
+                    "works 5% faster. Built from all three: carbon from Venus, silicon from Mercury and argon from Mars.",
+                    c(Research.BITS, 900), 25, mapOf(Res.METAL to 40.0, Res.CARBON to 4.0, Res.SILICON to 4.0, Res.ARGON to 4.0),
+                    productionBonus = 0.05, beamBonus = 0.02, transitCut = 0.1),
             ),
         ),
         SystemProject(

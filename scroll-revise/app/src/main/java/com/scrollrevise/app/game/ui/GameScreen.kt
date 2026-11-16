@@ -85,6 +85,8 @@ internal fun resColor(r: Res) = when (r) {
     Res.HELIUM3 -> Color(0xFFFF9EDB)
     Res.FUEL -> Color(0xFFFF8A4C)
     Res.CARBON -> Color(0xFF8E97A8)
+    Res.SILICON -> Color(0xFF6F8FD6)
+    Res.ARGON -> Color(0xFFC8B6FF)
 }
 
 /** Each world's colour, for its chips and globe. */

@@ -2,6 +2,7 @@ package com.scrollrevise.app.game
 
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.random.Random
 
 /**
@@ -287,10 +288,11 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         val have = game.research.getValue(r)
         if (have < amount - 1e-9) return false
         if (frontierSpend && !thrifty) return true
-        // Someone revising every subject evenly keeps the newest world's subject for the newest world (the whole of
-        // its research tree, not just the next tech), and spends the rest on the network and the older worlds.
-        val goal = if (!frontierSpend && !profile.needsDriven) max(reserve(r), stillNeeded(r)) else reserve(r)
-        return have - amount >= goal - 1e-9 || amount <= 0.1 * goal
+        val goal = reserve(r)
+        // Someone revising every subject evenly keeps the newest world's subject for the newest world's research (the
+        // whole of its tree, not just the next tech) rather than steady growth there or anything on the older worlds.
+        val keep = if (!profile.needsDriven) max(goal, stillNeeded(r)) else goal
+        return have - amount >= keep - 1e-9 || amount <= 0.1 * goal
     }
 
     private fun affordable(w: WorldEngine, cost: Cost, frontierSpend: Boolean) =
@@ -507,7 +509,30 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         if (w.def.id == "moon" && engine.projectOpen()) engine.nextStage()?.let { st ->
             out += Cost(null, 0.0, st.payload.mapValues { it.value * 8 })
         }
+        // A world that makes something the next Relay stages need from it (carbon, silicon, argon) saves it up to ship.
+        relayImports(w)?.let { out += it }
         return out
+    }
+
+    /** What the next two Relay stages need that only [w] makes (up to what it can store), or null. */
+    private fun relayImports(w: WorldEngine): Cost? {
+        if (w.def.id == "moon" || !engine.projectOpen()) return null
+        val p = engine.currentProject() ?: return null
+        val need = HashMap<Res, Double>()
+        for (st in p.stages.drop(game.stagesDone(p.id)).take(2)) for ((r, n) in st.totalPayload) {
+            if (Worlds.onlyMadeOn(r)?.id == w.def.id) need[r] = (need[r] ?: 0.0) + n
+        }
+        if (need.isEmpty()) return null
+        return Cost(null, 0.0, need.mapValues { min(it.value, 0.8 * w.storageCap()) })
+    }
+
+    /** Research towards unlocking [building] on [w]: the tech that unlocks it, or the first missing tech before it. */
+    private fun unlockTowards(w: WorldEngine, building: String): Boolean {
+        val tech = w.def.techs.firstOrNull { it.unlocksBuilding == building } ?: return false
+        fun next(t: Tech): Tech? = if (t.id in w.state.techs) null
+            else t.requires.mapNotNull { id -> w.def.techs.firstOrNull { it.id == id } }.firstNotNullOfOrNull { next(it) } ?: t
+        val t = next(tech) ?: return false
+        return w.techAvailable(t) && affordable(w, w.techCost(t), frontierSpend = true) && act("research") { w.research(t) }
     }
 
     private fun recordWaiting() {
@@ -551,6 +576,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         // Salvage is worth fetching first.
         sites.firstOrNull { it.total != null }?.let { if (droneTo(w, it.id)) return true }
         val makers = w.def.buildings.map(MoonData::building).filter { (it.produces[r] ?: 0.0) > 0 && w.isUnlocked(it) }
+        if (makers.isEmpty() && depth == 0) w.def.buildings.firstOrNull { (MoonData.building(it).produces[r] ?: 0.0) > 0 }
+            ?.let { if (unlockTowards(w, it)) return true }
         for (t in makers) {
             // Its inputs first, if they're short.
             for ((input, _) in t.consumes) {
@@ -578,7 +605,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         // Just unlocked something? Put one up (logistics buildings are placed when they're needed).
         for (t in w.def.techs) {
             val b = t.unlocksBuilding ?: continue
-            if (b == w.def.capstone || b in setOf("transmitter", "receiver", "launch_pad", "defence", "cryo_vault", "radiator", "repair_hub")) continue
+            if (b == w.def.capstone || b in setOf("transmitter", "receiver", "launch_pad", "defence", "cryo_vault", "radiator", "repair_hub",
+                    "silicon_works")) continue
             if (t.id in w.state.techs && count(w, b) == 0 && tryBuild(w, b)) return true
         }
         // Research whatever's affordable, cheapest first (other worlds only with what's left over).
@@ -686,10 +714,10 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
             val ownRate = (f.rates.perSecond[r] ?: 0.0) + (f.droneRates()[r] ?: 0.0)
             if (profile.style != Style.TRADE && ownRate * 1800 >= n - f.state.resources.getValue(r)) continue // it'll make enough itself soon
             if (game.routes.any { it.to == f.def.id && it.resource == r }) continue
-            val supplier = engine.worlds.filter { it !== f && it.state.resources.getValue(r) >= 200 }
+            val supplier = engine.worlds.filter { it !== f && it.state.resources.getValue(r) >= min(200.0, n) }
                 .maxByOrNull { it.state.resources.getValue(r) } ?: continue
             if (supplier.shipCapacity() == 0) {
-                if (tryBuild(supplier, "launch_pad", frontierSpend = true)) return true
+                if (tryBuild(supplier, "launch_pad", frontierSpend = true) || unlockTowards(supplier, "launch_pad")) return true
                 continue
             }
             if (supplier.freeShips() <= 0) {

@@ -503,6 +503,9 @@ internal fun ProjectsSection(session: GameSession) {
                         Text(stage.description, color = Palette.TextMuted, fontSize = 12.sp)
                         Text("${stage.launches} launches from the Moon's Mass Driver, each taking:", color = Palette.TextMuted, fontSize = 12.sp)
                         CostRow(session, Cost(null, 0.0, stage.payload), engine.world("moon"))
+                        val imports = stage.payload.keys.mapNotNull { r -> Worlds.onlyMadeOn(r)?.let { "${r.label.lowercase()} from ${it.name}" } }
+                        if (imports.isNotEmpty()) Text("Needs " + imports.joinToString(", ") + ": send it to the Moon by cargo route " +
+                            "(the Trade tab on the map).", color = Palette.Info, fontSize = 12.sp, lineHeight = 16.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f)) { CostRow(session, engine.stageCost(stage), engine.world("moon")) }
                             Button(onClick = { session.act(engine.startStage()) }, enabled = engine.world("moon").canAfford(engine.stageCost(stage)),

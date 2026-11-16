@@ -762,9 +762,7 @@ class GameEngineTest {
         assertNotNull(g.startStage()) // needs the Olympus Data Core
         g.settle("mars").state.capstoneDone = true
         val stage = g.nextStage()!!
-        val beamBefore = g.beamEfficiency("moon", "mars")
-        val lossBefore = g.transitLoss()
-        val productionBefore = m.globalBonus()
+        val offlineBefore = g.offlineSpeed()
         assertNull(g.startStage())
         assertNotNull(g.startStage()) // already under way
         var seconds = 0
@@ -777,10 +775,67 @@ class GameEngineTest {
         assertEquals(1, g.game.stagesDone("relay"))
         assertEquals(stage.launches, g.game.launchesTotal)
         assertTrue(seconds <= stage.launches * MoonData.LAUNCH_SECONDS + 5)
-        // The finished stage makes beams and cargo lose less, and every base work a little faster.
-        assertEquals(beamBefore + stage.beamBonus, g.beamEfficiency("moon", "mars"), 1e-9)
-        assertTrue(g.transitLoss() < lossBefore)
-        assertEquals(productionBefore + stage.productionBonus, m.globalBonus(), 1e-9)
+        // The first relay is the line to Earth: bases run faster while you're away.
+        assertTrue(stage.offlineBoost > 0)
+        assertEquals(offlineBefore + stage.offlineBoost, g.offlineSpeed(), 1e-9)
+    }
+
+    @Test fun eachRelayDoesItsOwnJobAndSomeNeedTheOtherWorlds() {
+        val stages = MoonData.project("relay").stages
+        fun job(s: ProjectStage) = listOf(s.productionBonus, s.beamBonus, s.transitCut, s.fuelSaving, s.wearSaving, s.offlineBoost,
+            s.droneCargo, s.power).map { it > 0 }
+        assertEquals("no two relays do the same thing", stages.size, stages.map(::job).toSet().size)
+        // Carbon, silicon and argon each come from just one world, and the Relay needs all three.
+        assertEquals("venus", Worlds.onlyMadeOn(Res.CARBON)?.id)
+        assertEquals("mercury", Worlds.onlyMadeOn(Res.SILICON)?.id)
+        assertEquals("mars", Worlds.onlyMadeOn(Res.ARGON)?.id)
+        assertEquals(setOf("venus", "mercury", "mars"), stages.flatMap { it.payload.keys }.mapNotNull { Worlds.onlyMadeOn(it)?.id }.toSet())
+        // The first relay needs only what the Moon makes; the Moon can't make what the others ship in.
+        assertTrue(stages.first().payload.keys.all { Worlds.onlyMadeOn(it) == null })
+        assertTrue(Worlds.MOON.buildings.none { (MoonData.building(it).produces[Res.SILICON] ?: 0.0) > 0 })
+    }
+
+    @Test fun aRelayWaitsOnTheMoonForWhatAnotherWorldMakes() {
+        val g = swarmReady()
+        val m = g.moon
+        g.settle("mars").state.capstoneDone = true
+        g.game.projectStages["relay"] = 1 // the Venus Relay is next: it needs carbon
+        val stage = g.nextStage()!!
+        assertTrue(Res.CARBON in stage.payload)
+        assertNull(g.startStage())
+        Res.entries.forEach { m.state.resources[it] = 5000.0 }
+        m.state.resources[Res.CARBON] = 0.0
+        repeat(120) {
+            m.state.battery = m.batteryCap()
+            g.tick(1.0, now)
+        }
+        assertEquals(0, g.game.projectLaunches)
+        assertTrue(g.launchProblem()!!.contains("Venus makes carbon"))
+        // Shipped in from Venus, it goes up.
+        m.state.resources[Res.CARBON] = 500.0
+        repeat(120) {
+            m.state.battery = m.batteryCap()
+            g.tick(1.0, now)
+        }
+        assertTrue(g.game.projectLaunches > 0)
+    }
+
+    @Test fun aFullConverterStandsIdle() {
+        val g = rich()
+        val m = g.moon
+        allTechs(m)
+        m.build("smelter", 1, 0)
+        m.build("fission", -1, 0)
+        m.state.resources[Res.METAL] = m.storageCap()
+        m.state.resources[Res.REGOLITH] = 100.0
+        g.tick(1.0, now)
+        // No regolith burned for metal it can't keep (the lander's trickle still comes in)...
+        assertTrue(m.state.resources.getValue(Res.REGOLITH) >= 100.0)
+        // ...but with room for the metal, the smelter eats regolith faster than the lander makes it.
+        m.state.resources[Res.METAL] = 0.0
+        m.state.resources[Res.REGOLITH] = 100.0
+        g.tick(1.0, now)
+        assertTrue(m.state.resources.getValue(Res.REGOLITH) < 100.0)
     }
 
     @Test fun theRelayNetworkIsTheWholeOfThisVersion() {

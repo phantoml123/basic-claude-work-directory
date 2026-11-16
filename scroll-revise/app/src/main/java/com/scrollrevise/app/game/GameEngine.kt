@@ -232,7 +232,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     }
 
     fun droneCargo(): Double =
-        MoonData.DRONE_CARGO * (1 + techs().sumOf { it.droneCargoBonus } + sys.systemSum { it.droneCargo }) *
+        MoonData.DRONE_CARGO * (1 + techs().sumOf { it.droneCargoBonus } + sys.systemSum { it.droneCargo } + sys.projectSum { it.droneCargo }) *
             (1 + state.buildings.filter { isWorking(it) }.sumOf { MoonData.building(it.type).cargoBonus * it.level })
 
     fun droneSpeed(): Double = MoonData.DRONE_SPEED * (1 + techs().sumOf { it.droneSpeedBonus })
@@ -488,7 +488,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
      * times worse; on Venus, coatings cut the acid's wear and sinking into the heat adds to it.
      */
     fun environmentWear(): Double {
-        var w = def.wear * (1 - techs().sumOf { it.acidCut }).coerceAtLeast(0.2) * (1 - sys.systemSum { it.wearSaving }).coerceAtLeast(0.4)
+        var w = def.wear * (1 - techs().sumOf { it.acidCut }).coerceAtLeast(0.2) * (1 - sys.systemSum { it.wearSaving } - sys.projectSum { it.wearSaving }).coerceAtLeast(0.4)
         if (def.inStorm(state.age)) w *= 4
         if (def.heat != null && rates.speed < 0.999) w *= 4
         def.lift?.let { w *= 1 + (it.worstWear - 1) * state.sink }
@@ -673,6 +673,8 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         for (p in state.buildings.sortedBy { MoonData.building(it.type).consumes.size }) {
             val t = MoonData.building(p.type)
             if (t.produces.isEmpty() || !running(p)) continue
+            // A converter with nowhere to put what it makes stands idle rather than burning its inputs.
+            if (t.consumes.isNotEmpty() && t.produces.keys.all { state.resources.getValue(it) >= storage - 1e-9 }) continue
             var rate = BuildingType.levelFactor(p.level) * boost * working * (1 + typeBonus(p.type)) * efficiency(p)
             for ((r, n) in t.consumes) {
                 val need2 = n * rate * dt
@@ -858,7 +860,7 @@ class GameEngine(val game: GameState) {
     fun cargoPerTrip() = Worlds.CARGO_PER_TRIP * (1 + systemSum { it.cargo })
 
     /** How much of the usual fuel rockets burn (Ion Drives cut it). */
-    fun fuelFactor() = (1 - systemSum { it.fuelSaving }).coerceAtLeast(0.3)
+    fun fuelFactor() = (1 - systemSum { it.fuelSaving } - projectSum { it.fuelSaving }).coerceAtLeast(0.3)
 
     /** Rocket fuel for an empty round trip between two worlds (a load burns more). */
     fun tripFuel(a: String, b: String) = Worlds.tripFuel(a, b) * fuelFactor()
@@ -1064,7 +1066,9 @@ class GameEngine(val game: GameState) {
         val moon = world("moon")
         val short = stage.payload.filter { (r, n) -> moon.state.resources.getValue(r) < n - 1e-9 }.keys
         return when {
-            short.isNotEmpty() -> "Waiting on the Moon for " + short.joinToString(" and ") { it.label } + " for the next payload."
+            short.isNotEmpty() -> "Waiting on the Moon for " + short.joinToString(" and ") { it.label } + " for the next payload." +
+                short.mapNotNull { r -> Worlds.onlyMadeOn(r)?.let { "${it.name} makes ${r.label.lowercase()}" } }
+                    .takeIf { it.isNotEmpty() }?.joinToString("; ", prefix = " (", postfix = ": send it to the Moon by cargo route.)").orEmpty()
             moon.state.buildings.firstOrNull { it.type == "mass_driver" }?.let { !moon.isWorking(it) } == true ->
                 "Not enough power on the Moon to launch."
             else -> null
@@ -1134,7 +1138,7 @@ class GameEngine(val game: GameState) {
     fun aiLevel(): Int = stagesBuilt("mars", "data_core")
 
     /** Bases run at this speed while you're away: half speed, a little more with each AI stage. */
-    fun offlineSpeed() = min(1.0, OFFLINE_SPEED + 0.1 * aiLevel() + systemSum { it.offlineBoost })
+    fun offlineSpeed() = min(1.0, OFFLINE_SPEED + 0.1 * aiLevel() + systemSum { it.offlineBoost } + projectSum { it.offlineBoost })
 
     /** The longest one catch-up runs for: two hours, three once the AI is complete. */
     fun offlineMax() = if (aiLevel() >= 3) 3 * 3600.0 else OFFLINE_MAX_SECONDS

@@ -199,7 +199,8 @@ object Worlds {
         subjects = setOf(S),
         sunlight = 4.5, light = Light(960.0, 0.0, 30.0),
         buildings = listOf("lander", "drill", "solar", "smelter", "battery", "thermal_storage", "radiator", "fission",
-            "water_plant", "storage", "drone_bay", "fuel_refinery", "launch_pad", "transmitter", "repair_hub", "lab", "helios"),
+            "water_plant", "storage", "drone_bay", "fuel_refinery", "launch_pad", "transmitter", "repair_hub", "lab", "silicon_works",
+            "helios"),
         techs = listOf(
             Tech("me_solar", "Furnace Light", "Build Solar Arrays: they're four and a half times as strong here.", c(S, 10), unlocksBuilding = "solar"),
             Tech("me_drill", "Drilling", "Build Regolith Drills.", c(S, 10), unlocksBuilding = "drill"),
@@ -237,6 +238,8 @@ object Worlds {
             Tech("me_furnace", "Solar Furnaces", "Smelters make 50% more metal.",
                 c(S, 120), listOf("me_smelt"),
                 buildingBonus = "smelter" to 0.5),
+            Tech("me_silicon", "Silicon Works", "Build Silicon Works: pure silicon from Mercury's regolith, for the Relay " +
+                "Network's satellites.", c(S, 140), listOf("me_furnace"), unlocksBuilding = "silicon_works"),
             Tech("me_survey9", "Survey: 9 × 9", "Grow the base to a 9 × 9 grid.", c(S, 180, Res.REGOLITH to 300), listOf("me_survey7"),
                 gridSize = 9),
             Tech("me_helios", "Helios Array", "Build the Helios Array, Mercury's great project.", c(S, 210),
@@ -549,6 +552,10 @@ object Worlds {
 
     /** The worlds you can found in this version, in the order they open. */
     val playable get() = all.filter { !it.comingSoon }
+
+    /** The one world in this version that makes [r], when only one does (carbon on Venus, silicon on Mercury, argon on Mars). */
+    fun onlyMadeOn(r: Res): WorldDef? =
+        playable.filter { w -> w.buildings.any { (MoonData.building(it).produces[r] ?: 0.0) > 0 } }.singleOrNull()
 
     /** Worlds still to come, shown in the Worlds list as "Coming soon". */
     val future = listOf(
