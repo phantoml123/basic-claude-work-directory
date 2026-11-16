@@ -16,6 +16,33 @@ BALANCE_PROFILE=0,10 ./gradlew testDebugUnitTest --tests '*BalanceQuickTest*'   
 - **Every world stands on its own; the Relay Network brings them together.** No world needs trade to be built. The Relay is the one place it's needed: its three relays (one per subject, built in any order) each need carbon, silicon or argon, which only Venus, Mercury or Mars makes, shipped to the Moon by cargo route.
 - **No way of playing is far better than the rest**, but they all work.
 
+## Materials, energy and each world's character
+
+Research isn't the only thing that holds you back. Materials and energy are slow enough that you plan for them too:
+the bases only run while the game is open (there's no catching up on time away), production is slowed per world and per
+material (`GameEngine.FLOW_RATES`), every building draws power to run (a machine that makes materials draws it at the
+square root of its slowed pace), and an upgrade's or another copy's materials grow faster than its research, so a bigger
+base keeps needing more materials too. Supply crates (every ten right answers) bring a set amount, so revising brings
+materials as well; later the base's own production takes over. Research prices are untouched.
+
+Difficulty goes up after the Moon, but not just by having less of everything: each world presses in its own way, and
+some are richer than the Moon in materials or power.
+
+| World | Materials | Energy | Its own challenge | Where your effort goes |
+|---|---|---|---|---|
+| **Moon** (easiest) | moderate: regolith easy, metal moderate | moderate: the long night needs some batteries | none really; gentle wear | mostly progress, a little of everything (it teaches the loops) |
+| **Mercury** | rich: metal and regolith | rich: strong sun, fission | heat: everything makes heat, and overheating slows the whole base | heat (radiators, molten salt), not mining |
+| **Venus** | carbon plentiful (from the air), regolith scarce (dredge only), metal moderate | good by day, long nights | weight and lift: every building weighs, so growth costs lift | lift, and regolith |
+| **Mars** (hardest) | moderate | poor: weak sun, dust storms cut solar to a tenth | storms: wear, blackouts, preparing in time | power (fuel cells, batteries, beams in), repairs, storm planning |
+| **Relay Network** | needs every world's materials | – | logistics: shipping and comets | trade and planning across worlds |
+
+How hard a world is shows in where its research goes (the simulator splits it into progress: techs, the great project
+and network research; the material economy: producers, drones, storage, labs; energy: generators and batteries; the
+world's own challenge: radiators, lift, repairs; and logistics), in how much production a purchase's materials take
+against the revision its research takes, and in each world's own pressure (heat, sinking, power cuts, storm damage).
+How often you're short of something isn't a good measure on its own: you can always be short if you never invest in
+making it.
+
 ## Targets (the main player)
 
 | What | Target |
@@ -27,9 +54,15 @@ BALANCE_PROFILE=0,10 ./gradlew testDebugUnitTest --tests '*BalanceQuickTest*'   
 | Research spent per subject | 28–39% each |
 | Other subjects while on a one-subject world | 18–40% of research |
 | Something new | never four empty hours in a row, at most three runs of three, 2.5 or more an hour on average |
-| Short of power | under 12% of the time on every world |
-| Mercury overheated | under 15% of the time |
-| Venus sinking | under 10% of the time |
+| Short of power | Moon, Mercury under 5%; Venus under 10%; Mars 15–25% (its power is the hard part) |
+| Mercury overheated | 5–15% of the time (heat is Mercury's challenge) |
+| Venus sinking | 2–10% of the time |
+| Research on progress (techs, great project, network) | Moon ~70%, Mercury ~60%, Venus ~55%, Mars ~50% |
+| Research on the material economy | Moon ~15%, Mercury ~8%, Venus ~20%, Mars ~12% |
+| Research on energy | Moon ~10%, Mercury ~5%, Venus ~10%, Mars ~25% |
+| Research on the world's own challenge | Moon ~5%, Mercury ~25% (heat), Venus ~15% (lift), Mars ~13% (storms, repairs) |
+| Production for a purchase's materials, per revision for its research | Moon ~0.5×, Mercury ~0.6× (rich), Venus ~1×, Mars ~1× |
+| Waiting for materials with the research in hand | usually under 10 minutes; never stuck (no 10 hours without progress) |
 | Buildings lost | 6 or fewer |
 
 Other ways of playing must finish within 0.85–1.6 times the main player's revision, except two that are allowed to be slower but must still finish: trading for everything (up to 2 times: a base leaning on beamed power struggles whenever the window shuts) and Research Labs first (up to 1.8 times: labs speed up buildings, which the game rarely waits on, never research, so a player who pours research into them is spending revision on nothing that moves the game on). Ignoring the network is less revision in all, so it may finish sooner, but not by much (at least 0.75 times). Never repairing is meant to fail: nothing mends itself, so that player has to lose buildings (more than 20) and fall far behind (over 1.3 times) or get stuck. A keen player is faster than the main one by at least 15%, and one finding it hard is slower but still finishes.
