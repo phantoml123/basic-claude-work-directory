@@ -156,7 +156,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     /** Fuel a generator burns for each unit of power, after its specialisations. */
     fun fuelUseOf(p: Placed, r: Res) = rateOf(r) * spec(p) { it.inputs }
 
-    fun storageOf(p: Placed) = MoonData.building(p.type).storage * outputFactor(p)
+    fun storageOf(p: Placed) = MoonData.building(p.type).storage * outputFactor(p) * GameEngine.STORAGE_SCALE
     fun batteryOf(p: Placed) = MoonData.building(p.type).batteryCapacity * outputFactor(p)
     fun coolingOf(p: Placed) = MoonData.building(p.type).cooling * outputFactor(p)
     fun heatBufferOf(p: Placed) = MoonData.building(p.type).heatBuffer * BuildingType.levelFactor(p.level) * spec(p) { it.output }
@@ -711,7 +711,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     // ---- storage and bonuses ----
 
-    fun storageCap(): Double = MoonData.BASE_STORAGE + state.buildings.sumOf { storageOf(it) }
+    fun storageCap(): Double = MoonData.BASE_STORAGE * GameEngine.STORAGE_SCALE + state.buildings.sumOf { storageOf(it) }
 
     fun batteryCap(): Double = 20.0 + state.buildings.sumOf { batteryOf(it) }
 
@@ -1480,6 +1480,9 @@ class GameEngine(val game: GameState) {
         val POWER_USES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf<String, Double>())
 
         fun powerUse(world: String): Double = POWER_USES[world] ?: POWER_USES["all"] ?: 1.0
+
+        /** Storage (the base's own, the lander's and the depots') is this many times the numbers in [MoonData]. */
+        @Volatile var STORAGE_SCALE = 1.0
 
         const val OVERCLOCK_FACTOR = 1.5
         const val OVERCLOCK_PER_ANSWER_MS = 30_000L

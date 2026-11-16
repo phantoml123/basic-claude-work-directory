@@ -526,6 +526,10 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
      */
     private var materialsAloneNow = 0.0
     private var materialsAlonePhase = ""
+    /** What each wait for materials alone was for (phase and material, seconds). */
+    private val materialsAloneFor = HashMap<String, Double>()
+    private val investTried = HashMap<Res, Int>()
+    private val investDone = HashMap<Res, Int>()
     private val materialsAloneWaits = HashMap<String, MutableList<Double>>()
     private val matTicks = HashMap<String, Int>()
     private val matShort = HashMap<String, Int>()
@@ -713,6 +717,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         if (reason.startsWith("materials")) {
             if (materialsAloneNow == 0.0) materialsAlonePhase = phase()
             materialsAloneNow += 10
+            val key = phase() + " " + reason.removePrefix("materials ")
+            materialsAloneFor[key] = (materialsAloneFor[key] ?: 0.0) + 10
         }
         val b = blocked.getOrPut(phase()) { HashMap() }
         b[reason] = (b[reason] ?: 0.0) + 10
@@ -810,8 +816,12 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
             materialsWait(w, g)?.let { (r, s) ->
                 if (s > max(LONG_MATERIALS_WAIT, researchWait(g))) {
                     investing = true
+                    investTried[r] = (investTried[r] ?: 0) + 1
                     try {
-                        if (produce(w, r)) return true
+                        if (produce(w, r)) {
+                            investDone[r] = (investDone[r] ?: 0) + 1
+                            return true
+                        }
                     } finally {
                         investing = false
                     }
@@ -1067,6 +1077,9 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
                 val stuck = (c[1] + c[2] + c[3]).coerceAtLeast(1)
                 "${w.name} full ${"%.0f".format(100 * storageFull(w.id))}%, too big ${"%.0f".format(100.0 * (shopTooBig[w.id] ?: 0) / stuck)}%"
             })
+        appendLine("- Waits for materials alone were for: " + materialsAloneFor.entries.sortedByDescending { it.value }.take(8)
+            .joinToString { "${it.key} ${"%.0f".format(it.value / 60)} min" } +
+            "; production bought to cut a long wait (tried / done): " + investTried.entries.joinToString { "${it.key.label} ${it.value} / ${investDone[it.key] ?: 0}" })
         appendLine("- Research by world (what it went on, biggest first): " + spentOnInPhase.entries.joinToString("; ") { (ph, m) ->
             val tot = m.values.sum().coerceAtLeast(1.0)
             "$ph " + m.entries.sortedByDescending { it.value }.take(6).joinToString { "${it.key} ${"%.0f".format(100 * it.value / tot)}%" }

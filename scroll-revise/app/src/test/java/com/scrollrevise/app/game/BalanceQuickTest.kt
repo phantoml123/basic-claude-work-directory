@@ -24,6 +24,7 @@ class BalanceQuickTest {
             val (k, v) = kv.split("=").map { it.trim() }
             GameEngine.POWER_USES[k] = v.toDouble()
         }
+        System.getenv("STORAGE_SCALE")?.toDoubleOrNull()?.let { GameEngine.STORAGE_SCALE = it }
         val hours = System.getenv("BALANCE_HOURS")?.toDoubleOrNull() ?: 400.0
         val pool = Executors.newFixedThreadPool(ids.size.coerceIn(1, 5))
         val runs = ids.map { i -> pool.submit<String> { BalanceSim(BalanceSim.PROFILES[i]).run(hours).report() } }
