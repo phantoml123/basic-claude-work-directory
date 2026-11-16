@@ -144,11 +144,12 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     /** Fuel a generator burns for each unit of power, after its specialisations. */
     fun fuelUseOf(p: Placed) = spec(p) { it.inputs }
 
-    fun storageOf(p: Placed) = MoonData.building(p.type).storage * outputFactor(p)
+    /** Storage grows with prices ([GameEngine.MATERIAL_COST]), so anything you can buy still fits. */
+    fun storageOf(p: Placed) = MoonData.building(p.type).storage * outputFactor(p) * GameEngine.MATERIAL_COST
     fun batteryOf(p: Placed) = MoonData.building(p.type).batteryCapacity * outputFactor(p)
     fun coolingOf(p: Placed) = MoonData.building(p.type).cooling * outputFactor(p)
     fun heatBufferOf(p: Placed) = MoonData.building(p.type).heatBuffer * BuildingType.levelFactor(p.level) * spec(p) { it.output }
-    fun vaultOf(p: Placed) = MoonData.building(p.type).vault * outputFactor(p)
+    fun vaultOf(p: Placed) = MoonData.building(p.type).vault * outputFactor(p) * GameEngine.MATERIAL_COST
     fun liftOf(p: Placed) = MoonData.building(p.type).lift * outputFactor(p)
     fun repairOf(p: Placed) = MoonData.building(p.type).repairRate * BuildingType.levelFactor(p.level) * spec(p) { it.output }
 
@@ -699,7 +700,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     // ---- storage and bonuses ----
 
-    fun storageCap(): Double = MoonData.BASE_STORAGE + state.buildings.sumOf { storageOf(it) }
+    fun storageCap(): Double = MoonData.BASE_STORAGE * GameEngine.MATERIAL_COST + state.buildings.sumOf { storageOf(it) }
 
     fun batteryCap(): Double = 20.0 + state.buildings.sumOf { batteryOf(it) }
 
