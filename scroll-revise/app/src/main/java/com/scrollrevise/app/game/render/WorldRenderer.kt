@@ -121,6 +121,9 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
 
     // ---- what's drawn ----
     /** A moving part: its entity, where it rests, and its name (which says how fast and how far it moves). */
+    /** When the game last ticked (and handed over the world), for moving drones on smoothly between ticks. */
+    private var lastShow = System.nanoTime()
+
     private class Pivot(val entity: Int, val base: FloatArray, val name: String = "")
     private class Shown(
         val asset: FilamentAsset, val model: String, var x: Double, var y: Double, var rotated: Boolean, val scale: Double,
@@ -420,6 +423,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     /** Show [w] (switching the ground, sky and light if it's a different world) and match its buildings. */
     fun show(w: WorldEngine) {
         world = w
+        lastShow = System.nanoTime()
         if (w.def.id != worldId) loadWorld(w.def)
         syncBuildings(w)
     }
@@ -701,10 +705,12 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             for (pv in s.suns) applyRotation(pv, sunAngle - (if (s.rotated) PI / 2 else 0.0), squash = (1 - 0.85 * fold).toFloat())
         }
 
-        // Drones fly their rounds.
+        // Drones fly their rounds: moved on by the time since the game last ticked, so they glide rather than jump.
+        val ahead = ((System.nanoTime() - lastShow) / 1e9).coerceIn(0.0, 0.25) *
+            (if (w.overclocked(System.currentTimeMillis())) com.scrollrevise.app.game.GameEngine.OVERCLOCK_FACTOR else 1.0)
         for (d in w.state.drones) {
             val asset = drones[d.id] ?: continue
-            val pose = w.pose(d) ?: continue
+            val pose = w.pose(d, ahead) ?: continue
             setRoot(asset, pose.x, pose.altitude + 0.03 * sin(t * 3 + d.id), pose.y, rotY = -pose.heading)
         }
 

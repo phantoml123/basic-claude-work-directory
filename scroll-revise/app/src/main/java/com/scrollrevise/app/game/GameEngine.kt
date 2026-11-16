@@ -314,7 +314,18 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun load(site: Deposit): Double = droneCargo() * site.richness
 
     /** Where a drone is right now, for drawing it. */
-    fun pose(d: Drone): DronePose? {
+    /**
+     * Where a drone is: [ahead] seconds on from the last tick (the screen draws many frames between ticks, so it moves the
+     * drone on smoothly rather than in jumps).
+     */
+    fun pose(d: Drone, ahead: Double = 0.0): DronePose? {
+        return poseAt(d, ahead)
+    }
+
+    /** Is production boosted by right answers right now (drones fly faster too)? */
+    fun overclocked(now: Long) = sys.overclocked(now)
+
+    private fun poseAt(d: Drone, ahead: Double): DronePose? {
         val bay = bayOf(d) ?: return null
         val homeX = bay.centreX
         val homeY = bay.centreY
@@ -322,7 +333,9 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         val trip = trip(d)
         if (site == null || trip == null || d.hurt > 0) return DronePose(homeX, homeY, 0.32, 0.0, false)
         val (leg, total) = trip
-        val t = d.t.coerceIn(0.0, total)
+        // Only a drone that's actually flying moves on between ticks.
+        val flying = d.hurt <= 0 && bayOf(d)?.let { isWorking(it) } == true
+        val t = ((d.t + if (flying) ahead else 0.0) % total).coerceIn(0.0, total)
         val headingOut = kotlin.math.atan2(site.y - homeY, site.x - homeX)
         fun along(u: Double, fromX: Double, fromY: Double, toX: Double, toY: Double, loaded: Boolean, heading: Double): DronePose {
             val e = u * u * (3 - 2 * u)
@@ -435,7 +448,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     private fun launching() = def.id == "moon" && game.projectActive && state.capstoneDone
 
     /** How much of its power a building actually draws (Smart Grid, Efficient Code save some). */
-    fun powerUseFactor(): Double = (1 - techs().sumOf { it.powerSaving } - sys.systemSum { it.powerSaving }).coerceAtLeast(0.2)
+    fun powerUseFactor(): Double = GameEngine.POWER_USE * (1 - techs().sumOf { it.powerSaving } - sys.systemSum { it.powerSaving }).coerceAtLeast(0.2)
 
     /** A transmitter's sending power, or a receiver's catching power (both grow with level; Helios boosts Mercury's). */
     fun beamCapacity(p: Placed): Double {
@@ -1392,14 +1405,13 @@ class GameEngine(val game: GameState) {
      * on regolith and metal. Research prices never change.
      */
     fun lighter(c: Cost): Cost {
-        val metal = 1 - min(0.7, metalSaving() + materialSaving())
-        val regolith = 1 - materialSaving()
-        if (metal >= 1 && regolith >= 1) return c
+        val metal = MATERIAL_COST * (1 - min(0.7, metalSaving() + materialSaving()))
+        val regolith = MATERIAL_COST * (1 - materialSaving())
         return c.copy(resources = c.resources.mapValues { (r, n) ->
             when (r) {
                 Res.METAL -> Math.round(n * metal).toDouble()
                 Res.REGOLITH -> Math.round(n * regolith).toDouble()
-                else -> n
+                else -> Math.round(n * MATERIAL_COST).toDouble()
             }
         })
     }
@@ -1516,6 +1528,14 @@ class GameEngine(val game: GameState) {
     fun gameComplete() = game.systemComplete
 
     companion object {
+        /**
+         * Material prices (buildings, upgrades, techs and drones) are this many times the base numbers in [MoonData] and
+         * [Worlds]: enough that materials hold you up too, not only research.
+         */
+        var MATERIAL_COST = 1.0
+        /** Every building draws this many times its listed power: enough that power has to be planned. */
+        var POWER_USE = 1.0
+
         const val OVERCLOCK_FACTOR = 1.5
         const val OVERCLOCK_PER_ANSWER_MS = 30_000L
         const val OVERCLOCK_MAX_MS = 10 * 60_000L

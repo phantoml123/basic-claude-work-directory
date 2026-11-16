@@ -512,6 +512,13 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     }
 
     var repairs = 0
+    private val matTicks = HashMap<String, Int>()
+    private val matShort = HashMap<String, Int>()
+    private val fullTicks = HashMap<String, Int>()
+
+    /** Share of the time the newest world's next goal was short of materials, and its regolith or metal storage was full. */
+    fun materialsShort(id: String) = (matShort[id] ?: 0).toDouble() / (matTicks[id] ?: 1).coerceAtLeast(1)
+    fun storageFull(id: String) = (fullTicks[id] ?: 0).toDouble() / (matTicks[id] ?: 1).coerceAtLeast(1)
 
     private fun keepRunning(w: WorldEngine): Boolean {
         // Venus: lift ahead of weight (sinking slows everything and wears it out).
@@ -590,6 +597,13 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
 
     private fun recordWaiting() {
         val f = frontier()
+        // Materials, measured on their own: how often the next goal is short of them, and how often storage is full.
+        goals(f).firstOrNull()?.let { g ->
+            matTicks[phase()] = (matTicks[phase()] ?: 0) + 1
+            if (g.resources.any { (r, n) -> f.state.resources.getValue(r) < n - 1e-9 }) matShort[phase()] = (matShort[phase()] ?: 0) + 1
+        }
+        val cap = f.storageCap()
+        fullTicks[phase()] = (fullTicks[phase()] ?: 0) + if (listOf(Res.REGOLITH, Res.METAL).any { f.state.resources.getValue(it) >= cap - 1 }) 1 else 0
         val g = goals(f).firstOrNull() ?: return
         val reason = when {
             f.canAfford(g) -> return
@@ -912,6 +926,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         appendLine("- Network research: " + SystemUpgrade.all.joinToString { "${it.name} ${engine.upgradeLevel(it)}" })
         appendLine("- Worlds complete at the end: $completion")
         game.worlds["venus"]?.let { appendLine("- Venus: sinking ${"%.0f".format(100 * sinkShare())}% of the time") }
+        appendLine("- Materials: " + Worlds.playable.joinToString { w -> "${w.name} short ${"%.0f".format(100 * materialsShort(w.id))}%, " +
+            "storage full ${"%.0f".format(100 * storageFull(w.id))}%" })
         appendLine("- Relays started at: " + events.filter { it.what == "relay network stages" }.joinToString { "%.1f h".format(it.studyMinutes / 60) } +
             "; comets spotted ${game.cometsSpotted}, caught ${events.count { it.what == "catch comets" }}")
         appendLine("- Buildings lost (worn down and collapsed): " + game.worlds.entries.joinToString { "${Worlds.get(it.key).name} ${it.value.lost}" } +
