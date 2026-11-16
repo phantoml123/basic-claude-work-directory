@@ -1107,8 +1107,10 @@ class GameEngine(val game: GameState) {
         val short = stage.payload.filter { (r, n) -> moon.state.resources.getValue(r) < n - 1e-9 }.keys
         return when {
             short.isNotEmpty() -> "Waiting on the Moon for " + short.joinToString(" and ") { it.label } + " for the next payload." +
-                short.mapNotNull { r -> Worlds.onlyMadeOn(r)?.let { "${it.name} makes ${r.label.lowercase()}" } }
-                    .takeIf { it.isNotEmpty() }?.joinToString("; ", prefix = " (", postfix = ": send it to the Moon by cargo route.)").orEmpty()
+                short.mapNotNull { r -> Worlds.onlyMadeOn(r)?.let { maker ->
+                    "${maker.name} makes ${r.label.lowercase()}" +
+                        if (founded(maker.id) && world(maker.id).shipCapacity() == 0) " (it needs a Launch Pad to send it)" else ""
+                } }.takeIf { it.isNotEmpty() }?.joinToString("; ", prefix = " ", postfix = ": send it to the Moon by cargo route.").orEmpty()
             moon.state.buildings.firstOrNull { it.type == "mass_driver" }?.let { !moon.isWorking(it) } == true ->
                 "Not enough power on the Moon to launch."
             else -> null

@@ -335,8 +335,47 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         if (!w.allowed(type) || !w.isUnlocked(type)) return false
         if (type.unique && count(w, id) > 0) return false
         if (!affordable(w, w.buildCost(type), frontierSpend)) return false
-        val spot = freeSpot(w, type) ?: return false
+        // A full base makes room for what the Relay's imports need, as a player would.
+        val spot = freeSpot(w, type) ?: if (id in makeRoomFor && makeRoom(w, type)) freeSpot(w, type) else null
+        if (spot == null) return false
         return act("build $id") { w.build(id, spot.first, spot.second, spot.third) }
+    }
+
+    private val makeRoomFor = setOf("launch_pad", "silicon_works", "sabatier", "carbon_cracker")
+
+    /** Kinds a player would take down a spare of to make room: easy to replace, and there are others like it. */
+    private val expendable = setOf("storage", "solar", "battery", "lab", "drill")
+
+    /**
+     * Clear a spot for [type] on a full base by taking down the fewest, lowest-level spare buildings (never the last of
+     * a kind), and get half their materials back.
+     */
+    private fun makeRoom(w: WorldEngine, type: BuildingType): Boolean {
+        val k = w.state.gridSize / 2
+        var best: Collection<Placed>? = null
+        var bestCost = Double.MAX_VALUE
+        for (x in -k..k) for (y in -k..k) for (rot in listOf(false, true)) {
+            if (rot && type.w == type.h) continue
+            val ww = if (rot) type.h else type.w
+            val hh = if (rot) type.w else type.h
+            if (x + ww - 1 > k || y + hh - 1 > k) continue
+            val hit = LinkedHashSet<Placed>()
+            var ok = true
+            for (tx in x until x + ww) for (ty in y until y + hh) {
+                val b = w.state.buildings.firstOrNull { it.covers(tx, ty) } ?: continue
+                if (b.type !in expendable) ok = false else hit += b
+            }
+            if (!ok || hit.isEmpty()) continue
+            if (hit.groupBy { it.type }.any { (t, l) -> count(w, t) - l.size < 1 }) continue
+            val cost = hit.sumOf { it.level.toDouble() + 1 }
+            if (cost < bestCost) {
+                bestCost = cost
+                best = hit
+            }
+        }
+        val gone = best ?: return false
+        gone.forEach { w.demolish(it) }
+        return freeSpot(w, type) != null
     }
 
     private fun tryUpgrade(w: WorldEngine, p: Placed, frontierSpend: Boolean = w === frontier()): Boolean {
