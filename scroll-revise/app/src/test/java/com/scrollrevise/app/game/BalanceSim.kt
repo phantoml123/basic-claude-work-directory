@@ -647,7 +647,9 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         if (mercury != null && mercury.isUnlocked(MoonData.building("transmitter"))) {
             for (w in engine.worlds.filter { it.def.id != "mercury" && it.allowed(MoonData.building("receiver")) }) {
                 if (!w.isUnlocked(MoonData.building("receiver"))) continue
-                val short = profile.style == Style.TRADE || w.rates.switchedOff > 0 || dayPowerSpare(w) < 3 || w.batteryCap() < nightNeed(w)
+                // (A trader beams whenever it could help, but not out of Mercury while Mercury is what it's building.)
+                val keen = profile.style == Style.TRADE && mercury !== frontier()
+                val short = keen || w.rates.switchedOff > 0 || dayPowerSpare(w) < 3 || w.batteryCap() < nightNeed(w)
                 if (!short) continue
                 val free = w.state.buildings.firstOrNull { rx -> MoonData.building(rx.type).receiver && game.beams.none { it.toWorld == w.def.id && it.receiverId == rx.id } }
                 val tx = mercury.state.buildings.firstOrNull { t -> t.type == "transmitter" && game.beams.none { it.fromWorld == "mercury" && it.transmitterId == t.id } }

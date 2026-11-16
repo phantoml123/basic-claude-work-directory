@@ -24,8 +24,6 @@ DECK_CUT = 10.4          # ...with its corners cut off: |x| + |y| <= DECK_CUT
 DECK_THICK = 0.45
 ENV_R, ENV_H, ENV_Z = 8.6, 3.1, -3.75   # the lift envelope under the deck: radius, half-height, centre
 GORES = 16                               # lobes round the envelope
-# The sister cities: angle (degrees), distance, deck height and size (VenusClouds.kt keeps their envelopes out of the clouds).
-SISTERS = [(28, 44, -0.4, 0.45), (115, 52, 0.3, 0.55), (205, 38, -0.9, 0.32), (300, 48, -0.2, 0.4)]
 
 CLOUD = dict(
     hollow="#dcb0ae", low="#efc4a6", mid="#fbdcb8", top="#fff4e4", haze="#ffe4b8",
@@ -232,36 +230,13 @@ def propeller_pods():
     return out
 
 
-def sister_city(i, x, y, z, s, rng):
-    """A smaller floating city far away: a deck on a big lobed envelope, with towers and lights."""
-    out = envelope(f"far_env{i}", (x, y, z - (ENV_H + 0.35) * s), r=ENV_R * s, hh=ENV_H * s, lat_n=28, lon_n=96)
-    out.append(kit.cyl(f"far_deck{i}", ENV_R * 0.72 * s, 0.45 * s, loc=(x, y, z - 0.22 * s), mat="hull_warm", verts=8))
-    out.append(kit.cyl(f"far_lights{i}", ENV_R * 0.725 * s, 0.08 * s, loc=(x, y, z - 0.25 * s), mat="window", verts=8))
-    for k in range(rng.integers(7, 11)):
-        a, d = rng.uniform(0, 2 * math.pi), rng.uniform(0, ENV_R * 0.5 * s)
-        h = rng.uniform(0.8, 3.6) * s
-        w = rng.uniform(0.7, 1.3) * s
-        tx, ty = x + d * math.cos(a), y + d * math.sin(a)
-        out.append(kit.box(f"far_tower{i}_{k}", (w, w, h), loc=(tx, ty, z + h / 2), mat="hull" if k % 2 else "panel"))
-        for j in range(int(h / s / 0.6)):
-            out.append(kit.box(f"far_lit{i}_{k}_{j}", (w * 1.02, w * 1.02, 0.1 * s),
-                               loc=(tx, ty, z + (0.4 + 0.6 * j) * s), mat="window"))
-    out.append(kit.cyl(f"far_mast{i}", 0.08 * s, 3.4 * s, loc=(x, y, z + 1.7 * s), mat="metal"))
-    out.append(kit.sphere(f"far_beacon{i}", 0.18 * s, loc=(x, y, z + 3.45 * s), mat="glow_sparks"))
-    return out
-
-
 def terrain(texdir):
-    """The city and its neighbours. The clouds aren't meshes: the game draws them as a volume with a
-    shader (see venus_clouds.py), and nothing else is under the city but the sky."""
+    """The city. The clouds aren't meshes: the game draws them as a volume with a shader (see
+    venus_clouds.py), and nothing else is under the city but the sky."""
     out = deck(texdir)
     out += envelope()
     out += struts()
     out += propeller_pods()
-    rng = np.random.default_rng(SEED + 40)
-    for i, (ang, dist, z, s) in enumerate(SISTERS):
-        a = math.radians(ang)
-        out += sister_city(i, dist * math.cos(a), dist * math.sin(a), z, s, rng)
     return out
 
 

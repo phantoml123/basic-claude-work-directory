@@ -38,6 +38,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -50,6 +53,8 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.scrollrevise.app.game.GameEngine
@@ -162,37 +167,45 @@ private class Body(
     val phase: Double,
     val parent: String? = null,
     val around: Float = 0f,
-)
+) {
+    /** Its globe picture (assets/game/map/<sprite>.png). */
+    val sprite: String get() = label.lowercase().removePrefix("the ")
+}
 
 /** Orbit radii in dp: squeezed (the real ones span 100 times), inner worlds a little more spread out. */
 private val RINGS = floatArrayOf(46f, 70f, 98f, 128f, 160f, 208f, 258f, 302f, 340f)
 
 private val BODIES = listOf(
-    Body(MapItem.World("mercury"), "Mercury", 0, 5f, Color(0xFFC9A27E), 0.0, 0.0),
-    Body(MapItem.World("venus"), "Venus", 1, 7f, Color(0xFFF0CF84), 0.0, 0.0),
-    Body(MapItem.Earth, "Earth", 2, 7.5f, Color(0xFF4F8EE6), 0.0, 0.0),
-    Body(MapItem.World("moon"), "The Moon", 2, 3.6f, Color(0xFFC9CCD3), 700.0, 0.0, parent = "Earth", around = 15f),
-    Body(MapItem.World("mars"), "Mars", 3, 6f, Color(0xFFE0703F), 0.0, 0.0),
-    Body(MapItem.Future("Ceres"), "Ceres", 4, 3f, Color(0xFF9FB4D9), 15_000.0, 4.1),
-    Body(MapItem.Future("Jupiter"), "Jupiter", 5, 15f, Color(0xFFE2B48A), 30_000.0, 2.6),
-    Body(MapItem.Future("Io"), "Io", 5, 2.4f, Color(0xFFF2D36B), 520.0, 0.3, parent = "Jupiter", around = 21f),
-    Body(MapItem.Future("Europa"), "Europa", 5, 2.4f, Color(0xFFE9DCC6), 900.0, 2.2, parent = "Jupiter", around = 27f),
-    Body(MapItem.Future("Callisto, by Jupiter"), "Callisto", 5, 2.8f, Color(0xFF9C8C9C), 1500.0, 4.4, parent = "Jupiter", around = 34f),
-    Body(MapItem.Future("Saturn"), "Saturn", 6, 12f, Color(0xFFE8D29A), 50_000.0, 5.3),
-    Body(MapItem.Future("Titan"), "Titan", 6, 3f, Color(0xFFE0A050), 1300.0, 1.0, parent = "Saturn", around = 28f),
-    Body(MapItem.Future("Enceladus"), "Enceladus", 6, 2.2f, Color(0xFFF2F6FF), 700.0, 3.5, parent = "Saturn", around = 21f),
-    Body(MapItem.Future("Neptune"), "Neptune", 7, 10f, Color(0xFF4F6FE8), 80_000.0, 0.9),
-    Body(MapItem.Future("Triton"), "Triton", 7, 2.4f, Color(0xFFD9C8C8), 1100.0, 5.0, parent = "Neptune", around = 18f),
-    Body(MapItem.Future("Pluto"), "Pluto", 8, 3f, Color(0xFFD8BFA4), 110_000.0, 3.7),
+    Body(MapItem.World("mercury"), "Mercury", 0, 6f, Color(0xFFC9A27E), 0.0, 0.0),
+    Body(MapItem.World("venus"), "Venus", 1, 8f, Color(0xFFF0CF84), 0.0, 0.0),
+    Body(MapItem.Earth, "Earth", 2, 8.5f, Color(0xFF4F8EE6), 0.0, 0.0),
+    Body(MapItem.World("moon"), "The Moon", 2, 4f, Color(0xFFC9CCD3), 700.0, 0.0, parent = "Earth", around = 17f),
+    Body(MapItem.World("mars"), "Mars", 3, 7f, Color(0xFFE0703F), 0.0, 0.0),
+    Body(MapItem.Future("Ceres"), "Ceres", 4, 3.6f, Color(0xFF9FB4D9), 15_000.0, 4.1),
+    Body(MapItem.Future("Jupiter"), "Jupiter", 5, 17f, Color(0xFFE2B48A), 30_000.0, 2.6),
+    Body(MapItem.Future("Io"), "Io", 5, 3f, Color(0xFFF2D36B), 520.0, 0.3, parent = "Jupiter", around = 25f),
+    Body(MapItem.Future("Europa"), "Europa", 5, 3f, Color(0xFFE9DCC6), 900.0, 2.2, parent = "Jupiter", around = 32f),
+    Body(MapItem.Future("Callisto, by Jupiter"), "Callisto", 5, 3.4f, Color(0xFF9C8C9C), 1500.0, 4.4, parent = "Jupiter", around = 40f),
+    Body(MapItem.Future("Saturn"), "Saturn", 6, 13f, Color(0xFFE8D29A), 50_000.0, 5.3),
+    Body(MapItem.Future("Titan"), "Titan", 6, 3.6f, Color(0xFFE0A050), 1300.0, 1.0, parent = "Saturn", around = 40f),
+    Body(MapItem.Future("Enceladus"), "Enceladus", 6, 2.8f, Color(0xFFF2F6FF), 700.0, 3.5, parent = "Saturn", around = 33f),
+    Body(MapItem.Future("Neptune"), "Neptune", 7, 11f, Color(0xFF4F6FE8), 80_000.0, 0.9),
+    Body(MapItem.Future("Triton"), "Triton", 7, 3f, Color(0xFFD9C8C8), 1100.0, 5.0, parent = "Neptune", around = 21f),
+    Body(MapItem.Future("Pluto"), "Pluto", 8, 3.6f, Color(0xFFD8BFA4), 110_000.0, 3.7),
 )
 
 private val RELAY = Color(0xFF59E6FF)
 
-/** The background stars: where (0..1 across and down) and how bright. */
-internal fun mapStars(): List<Triple<Float, Float, Float>> {
-    val r = java.util.Random(7)
-    return List(260) { Triple(r.nextFloat(), r.nextFloat(), r.nextFloat()) }
+/** The globe pictures and project icons the map draws, by name (assets/game/map/<name>.png). */
+internal fun loadMapPictures(open: (String) -> java.io.InputStream): Map<String, ImageBitmap> {
+    val names = BODIES.map { it.sprite } + listOf("icon_relay", "icon_dyson", "icon_torch", "icon_starship")
+    return names.mapNotNull { n ->
+        runCatching { open("game/map/$n.png").use { android.graphics.BitmapFactory.decodeStream(it).asImageBitmap() } }.getOrNull()?.let { n to it }
+    }.toMap()
 }
+
+/** How far the picture reaches beyond the planet itself (halo, Saturn's rings), as a multiple of its radius. */
+private fun pictureReach(sprite: String) = if (sprite == "saturn") 2.5f else 1.25f
 
 /** Where a ring body is (dp from the Sun) at game time [time]. */
 private fun ringAngle(b: Body, time: Double): Double = when (b.item) {
@@ -217,7 +230,8 @@ internal fun SystemMap(
     val frame = remember { mutableLongStateOf(0L) }
     if (animate) LaunchedEffect(Unit) { while (true) withFrameNanos { frame.longValue = it } }
     val targets = remember { ArrayList<Pair<MapItem, Offset>>() }
-    val stars = remember { mapStars() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val pictures = remember { loadMapPictures { context.assets.open(it) } }
     Canvas(
         modifier
             .pointerInput(Unit) {
@@ -234,7 +248,7 @@ internal fun SystemMap(
             },
     ) {
         frame.longValue // redraw every frame
-        val used = drawSystemMap(engine, selected, zoom, pan, measurer, targets, stars)
+        val used = drawSystemMap(engine, selected, zoom, pan, measurer, targets, pictures)
         if (zoom == 0f) zoom = used
     }
 }
@@ -250,7 +264,7 @@ internal fun DrawScope.drawSystemMap(
     pan: Offset,
     measurer: TextMeasurer,
     targets: MutableList<Pair<MapItem, Offset>>,
-    stars: List<Triple<Float, Float, Float>>,
+    pictures: Map<String, ImageBitmap>,
 ): Float {
     val game = engine.game
     val px = 1.dp.toPx()
@@ -262,18 +276,14 @@ internal fun DrawScope.drawSystemMap(
     val pulse = (0.5 + 0.5 * sin(nowMs / 400.0)).toFloat()
     targets.clear()
 
-    // Stars (a little parallax as you pan).
-    for ((x, y, b) in stars) {
-        val p = Offset(((x * size.width + pan.x * 0.08f) % size.width + size.width) % size.width,
-            ((y * size.height + pan.y * 0.08f) % size.height + size.height) % size.height)
-        drawCircle(Color.White.copy(alpha = 0.15f + 0.5f * b * b), (0.6f + 1.1f * b * b) * px, p)
-    }
     // The Sun, and the Dyson Swarm still to come round it.
     drawCircle(Brush.radialGradient(listOf(Color(0x66FFC864), Color(0x00FFC864)), sun, 70 * k), 70 * k, sun)
     drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF6D8), Color(0xFFFFC85A), Color(0xFFFF9A3C)), sun, 13 * k), 13 * k, sun)
-    val dyson = 25 * k
+    val dyson = 27 * k
     drawCircle(Color(0x40FFD27A), dyson, sun, style = Stroke(1.2f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2 * px, 5 * px))))
-    targets += MapItem.Project("dyson") to (sun + Offset(dyson, 0f))
+    val dysonAt = sun + Offset(dyson * 0.71f, -dyson * 0.71f)
+    icon(pictures["icon_dyson"], dysonAt, 22 * px, 0.6f)
+    targets += MapItem.Project("dyson") to dysonAt
 
     // Orbits, and the asteroid belt.
     for ((i, r) in RINGS.withIndex()) {
@@ -322,8 +332,10 @@ internal fun DrawScope.drawSystemMap(
             s == built && game.projectActive -> 0.4f + 0.6f * pulse
             else -> 0f
         }
-        diamond(p, 4.2f * px, if (state > 0) RELAY.copy(alpha = state) else RELAY.copy(alpha = 0.32f), filled = state > 0)
-        if (s < built) drawCircle(RELAY.copy(alpha = 0.18f), 9 * px, p)
+        if (s < built) drawCircle(RELAY.copy(alpha = 0.16f), 10 * px, p)
+        val pic = pictures["icon_relay"]
+        if (pic != null) icon(pic, p, 17 * px, if (state > 0) state else 0.32f)
+        else diamond(p, 4.2f * px, if (state > 0) RELAY.copy(alpha = state) else RELAY.copy(alpha = 0.32f), filled = state > 0)
         targets += MapItem.Project(relay.id) to p
     }
 
@@ -371,7 +383,17 @@ internal fun DrawScope.drawSystemMap(
             else -> 0.42f
         }
         if (open) drawCircle(b.colour.copy(alpha = 0.25f + 0.35f * pulse), r + (6 + 3 * pulse) * px, p, style = Stroke(1.5f * px))
-        globe(b, p, r, alpha)
+        val pic = pictures[b.sprite]
+        if (pic != null) {
+            val half = r * pictureReach(b.sprite)
+            val toSun = Math.toDegrees(kotlin.math.atan2((sun.y - p.y).toDouble(), (sun.x - p.x).toDouble())).toFloat()
+            rotate(toSun, p) {
+                drawImage(pic, dstOffset = IntOffset((p.x - half).toInt(), (p.y - half).toInt()),
+                    dstSize = IntSize((2 * half).toInt(), (2 * half).toInt()), alpha = alpha, filterQuality = FilterQuality.High)
+            }
+        } else {
+            globe(b, p, r, alpha)
+        }
         if (founded) {
             val done = engine.world(world!!.id).completion().toFloat()
             val ring = r + 4.5f * px
@@ -407,12 +429,18 @@ internal fun DrawScope.drawSystemMap(
     }
 
     // Projects still to come, out at the edge: the fusion fleet by Jupiter, the starship heading out.
-    val fleet = onRing(RINGS[5] + 22, 3.6)
-    for (i in 0 until 3) rocket(fleet + Offset(i * 7 * px, i * 5 * px), Offset(1f, -0.4f), Color(0x66FFB070), px)
+    val fleet = onRing(RINGS[5] + 30, 3.6)
+    if (pictures["icon_torch"] != null) {
+        icon(pictures["icon_torch"], fleet + Offset(-8 * px, 6 * px), 30 * px, 0.6f)
+        icon(pictures["icon_torch"], fleet + Offset(10 * px, -8 * px), 24 * px, 0.45f)
+    } else {
+        for (i in 0 until 3) rocket(fleet + Offset(i * 7 * px, i * 5 * px), Offset(1f, -0.4f), Color(0x66FFB070), px)
+    }
     targets += MapItem.Project("fusion_torch") to fleet
-    val ship = onRing(RINGS[8] + 26, -0.55)
+    val ship = onRing(RINGS[8] + 30, -0.55)
     drawLine(Color(0x33FFFFFF), ship, ship + Offset(60 * k, -38 * k), 1f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2 * px, 5 * px)))
-    rocket(ship, Offset(1f, -0.63f), Color(0x88B99BFF), px * 1.6f)
+    if (pictures["icon_starship"] != null) icon(pictures["icon_starship"], ship, 38 * px, 0.7f)
+    else rocket(ship, Offset(1f, -0.63f), Color(0x88B99BFF), px * 1.6f)
     targets += MapItem.Project("starship") to ship
     if (selected is MapItem.Project) {
         val p = targets.firstOrNull { it.first == selected }?.second
@@ -421,7 +449,14 @@ internal fun DrawScope.drawSystemMap(
     return zoom
 }
 
-/** A shaded globe, with Jupiter's bands, Saturn's rings and Earth's blue and green. */
+/** A project's icon, [size] across, centred on [p]. */
+private fun DrawScope.icon(pic: ImageBitmap?, p: Offset, size: Float, alpha: Float) {
+    pic ?: return
+    drawImage(pic, dstOffset = IntOffset((p.x - size / 2).toInt(), (p.y - size / 2).toInt()), dstSize = IntSize(size.toInt(), size.toInt()),
+        alpha = alpha, filterQuality = FilterQuality.High)
+}
+
+/** A shaded globe (only if its picture is missing). */
 private fun DrawScope.globe(b: Body, p: Offset, r: Float, alpha: Float) {
     val c = b.colour
     if (b.label == "Saturn") {

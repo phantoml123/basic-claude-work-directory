@@ -24,7 +24,7 @@ import kotlin.concurrent.thread
  * drawn with a shader that marches each pixel's view ray through it, reading a block of tileable 3D
  * noise (assets/game/venus_noise.bin), and lights the cloud with the Sun and the sky. Wispy near the
  * top, thickening into a solid floor below; it drifts slowly with the wind. The city's lift envelope
- * and the sister cities' are solid, so the cloud wraps round them.
+ * is solid, so the cloud wraps round it.
  *
  * The same march, with the same numbers, is in tools/models/venus_clouds.py (for the scene previews):
  * keep the two in step. The material is compiled on the phone the first time (in the background) and
@@ -68,7 +68,7 @@ class VenusClouds private constructor(
         instance.setParameter("cloudNoise", noise,
             TextureSampler(TextureSampler.MinFilter.LINEAR, TextureSampler.MagFilter.LINEAR, TextureSampler.WrapMode.REPEAT))
         instance.setParameter("band", BOTTOM, TOP, 0f, 0f)
-        instance.setParameter("envelopes", MaterialInstance.FloatElement.FLOAT4, ENVELOPES, 0, ENVELOPES.size / 4)
+        instance.setParameter("envelope", ENVELOPES[0], ENVELOPES[1], ENVELOPES[2], ENVELOPES[3])
         RenderableManager.Builder(1)
             .boundingBox(Box(0f, (BOTTOM + TOP) / 2, 0f, HALF, (TOP - BOTTOM) / 2, HALF))
             .geometry(0, RenderableManager.PrimitiveType.TRIANGLES, vertices, indices)
@@ -115,22 +115,8 @@ class VenusClouds private constructor(
         val SKY_TOP = floatArrayOf(1.0f, 0.93f, 0.82f)
         val SKY_BOTTOM = floatArrayOf(1.0f, 0.86f, 0.68f)
 
-        /**
-         * The solid envelopes the cloud wraps round (x, y, z, radius; each is 0.36 times as tall as it is
-         * wide): the city's own, then the four sister cities' (positions from tools/models/venus.py).
-         */
-        private val ENVELOPES: FloatArray = run {
-            val out = mutableListOf(0f, -3.75f, 0f, 8.6f)
-            for ((ang, dist, z, s) in listOf(
-                floatArrayOf(28f, 44f, -0.4f, 0.45f), floatArrayOf(115f, 52f, 0.3f, 0.55f),
-                floatArrayOf(205f, 38f, -0.9f, 0.32f), floatArrayOf(300f, 48f, -0.2f, 0.4f),
-            )) {
-                val a = Math.toRadians(ang.toDouble())
-                // Blender (x, y, z) is the game's (x, z, -y).
-                out += listOf((dist * Math.cos(a)).toFloat(), z - (3.1f + 0.35f) * s, (-dist * Math.sin(a)).toFloat(), 8.6f * s)
-            }
-            out.toFloatArray()
-        }
+        /** The city's lift envelope, which the cloud wraps round (x, y, z, radius; 0.36 times as tall as it is wide). */
+        private val ENVELOPES = floatArrayOf(0f, -3.75f, 0f, 8.6f)
 
         private val SHADER = """
             // Venus's clouds (keep in step with tools/models/venus_clouds.py).
@@ -184,9 +170,7 @@ class VenusClouds private constructor(
                 highp float tb = (materialParams.band.x - eye.y) / dy;
                 highp float t0 = max(min(ta, tb), 0.0);
                 highp float tEnd = max(ta, tb);
-                for (int k = 0; k < 5; k++) {
-                    tEnd = min(tEnd, hitEnvelope(eye, dir, materialParams.envelopes[k]));
-                }
+                tEnd = min(tEnd, hitEnvelope(eye, dir, materialParams.envelope));
                 // Beyond 70 units into the cloud a ray just sees the far haze.
                 bool capped = t0 + 70.0 < tEnd;
                 highp float t1 = min(tEnd, t0 + 70.0);
@@ -253,7 +237,7 @@ class VenusClouds private constructor(
                         .uniformParameter(MaterialBuilder.UniformType.FLOAT3, "sunColor")
                         .uniformParameter(MaterialBuilder.UniformType.FLOAT3, "ambTop")
                         .uniformParameter(MaterialBuilder.UniformType.FLOAT3, "ambBottom")
-                        .uniformParameterArray(MaterialBuilder.UniformType.FLOAT4, 5, "envelopes")
+                        .uniformParameter(MaterialBuilder.UniformType.FLOAT4, "envelope")
                         .samplerParameter(MaterialBuilder.SamplerType.SAMPLER_3D, MaterialBuilder.SamplerFormat.FLOAT,
                             MaterialBuilder.ParameterPrecision.DEFAULT, "cloudNoise")
                         .shading(MaterialBuilder.Shading.UNLIT)

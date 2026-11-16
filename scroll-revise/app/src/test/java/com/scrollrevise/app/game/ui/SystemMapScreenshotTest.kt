@@ -66,7 +66,8 @@ class SystemMapScreenshotTest {
         val context = RuntimeEnvironment.getApplication()
         val measurer = TextMeasurer(createFontFamilyResolver(context), Density(density), LayoutDirection.Ltr)
         CanvasDrawScope().draw(Density(density), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(canvas), Size(w.toFloat(), h.toFloat())) {
-            drawSystemMap(g, MapItem.World("venus"), 0f, Offset.Zero, measurer, ArrayList(), mapStars())
+            drawSystemMap(g, MapItem.World("venus"), 0f, Offset.Zero, measurer, ArrayList(),
+                loadMapPictures { File("src/main/assets/$it").inputStream() })
         }
         File("build").mkdirs()
         File("build/system-map.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
