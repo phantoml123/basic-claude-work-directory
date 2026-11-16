@@ -11,7 +11,7 @@ import kotlin.random.Random
  * world takes, what you end up waiting for, and whether each subject is needed equally. It uses the
  * real [GameEngine]; only the player is simulated. The player is sensible, not perfect.
  */
-class BalanceSim(val profile: Profile, seed: Int = 1) {
+class BalanceSim(val profile: Profile, val seed: Int = 1) {
 
     /** How a player revises. */
     data class Profile(
@@ -176,7 +176,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         val sessionSeconds = profile.sessionMinutes * 60
         val gap = (24.0 * 3600 / profile.sessionsPerDay - sessionSeconds)
         var cardClock = 0.0
-        while (studyMinutes < maxStudyHours * 60 && !game.systemComplete) {
+        while (studyMinutes < maxStudyHours * 60 && !game.systemComplete &&
+            !(stallNote != null && studyMinutes - lastProgress > GIVE_UP_HOURS * 60)) {
             for (s in 0 until sessionSeconds step 2) {
                 engine.tick(2.0, now)
                 now += 2000
@@ -242,7 +243,9 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     /** Do [action] (null = done), counting the research it spent under [what]. */
     private fun act(what: String, action: () -> String?): Boolean {
         val before = game.research.toMap()
+        val stockBefore = game.worlds.mapValues { it.value.resources.toMap() }
         if (action() != null) return false
+        recordEffort(what, before, stockBefore)
         val ph = spentInPhase.getOrPut(phase()) { Research.entries.associateWith { 0.0 }.toMutableMap() }
         val on = spentOn.getOrPut(what) { Research.entries.associateWith { 0.0 }.toMutableMap() }
         val kind = what.substringBefore(' ').let { w -> if (w == "build" || w == "upgrade") what else w }
@@ -259,6 +262,135 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         log(what)
         return true
     }
+
+    // ---- effort: where each world's research goes, what materials cost, and effort per purchase ----
+
+    /** Research spent on each world while it was newest, by kind of effort (see [category]). */
+    private val effort = HashMap<String, HashMap<String, Double>>()
+    /** Per world: minutes of production that purchases' materials took, and minutes of revision their research took. */
+    private val materialMinutes = HashMap<String, Double>()
+    private val researchMinutes = HashMap<String, Double>()
+    /** Per world and material: research spent on what makes it, and how much was made. */
+    private val spentMaking = HashMap<String, HashMap<Res, Double>>()
+    private val made = HashMap<String, HashMap<Res, Double>>()
+    /** When the newest world (or the Relay) last moved on: a tech, a great project stage, a relay stage, a new world. */
+    private var lastProgress = 0.0
+    /** Stretches with no progress for [STALL_HOURS] or more: phase, when it began and how long (hours). */
+    val stalls = mutableListOf<Triple<String, Double, Double>>()
+    private var stallNote: String? = null
+
+    private val techById by lazy { Worlds.all.flatMap { it.techs }.associateBy { it.id } }
+
+    private val producers = setOf("drill", "smelter", "ice_miner", "water_plant", "fuel_refinery", "sabatier", "silicon_works",
+        "acid_condenser", "carbon_cracker", "dredge", "drone_bay", "storage", "lander", "observatory", "lab")
+    private val energy = setOf("solar", "battery", "fusion", "fission", "concentrator", "fuel_cell", "receiver", "transmitter", "flux_tap")
+    private val challenge = setOf("radiator", "thermal_storage", "lift_cell", "repair_hub", "defence", "cryo_vault")
+    private val logistics = setOf("launch_pad")
+
+    private fun buildingCategory(id: String): String {
+        val t = MoonData.building(id)
+        return when {
+            t.isProject -> "progress"
+            id in producers -> "materials"
+            id in energy -> "energy"
+            id in challenge -> "challenge"
+            id in logistics -> "logistics"
+            else -> "progress"
+        }
+    }
+
+    /** The kind of effort an action is: progress, materials, energy, the world's own challenge, or logistics. */
+    private fun category(what: String): String {
+        val word = what.substringBefore(' ')
+        val rest = what.substringAfter(' ', "")
+        return when (word) {
+            "build", "upgrade" -> buildingCategory(rest)
+            "tech" -> techById[rest]?.let { t ->
+                when {
+                    t.gridSize != null -> "progress"
+                    t.unlocksBuilding != null -> buildingCategory(t.unlocksBuilding)
+                    t.productionBonus > 0 || t.buildingBonus != null || t.droneCargoBonus > 0 || t.droneSpeedBonus > 0 ||
+                        t.extraDroneSlots > 0 -> "materials"
+                    t.powerSaving > 0 -> "energy"
+                    t.sunShade > 0 || t.defenceBonus > 0 || t.repairBonus > 0 || t.acidCut > 0 || t.sublimationCut > 0 -> "challenge"
+                    else -> "progress"
+                }
+            } ?: "progress"
+            "drones" -> "materials"
+            "great", "network", "relay", "colony" -> "progress"
+            else -> "logistics"
+        }
+    }
+
+    private fun recordEffort(what: String, research: Map<Research, Double>, stock: Map<String, Map<Res, Double>>) {
+        val ph = phase()
+        val cat = category(what)
+        val word = what.substringBefore(' ')
+        if (word in setOf("tech", "great", "relay", "colony", "network") || (word == "build" && MoonData.building(what.substringAfter(' ')).isProject)) {
+            lastProgress = studyMinutes
+        }
+        val spentNow = Research.entries.associateWith { r -> (research.getValue(r) - game.research.getValue(r)).coerceAtLeast(0.0) }
+        val total = spentNow.values.sum()
+        if (total > 0) effort.getOrPut(ph) { HashMap() }.let { it[cat] = (it[cat] ?: 0.0) + total }
+        if (word !in setOf("build", "upgrade", "tech", "great")) return
+        // Minutes of revision the research took, at the rate this player earns each subject.
+        val resMin = spentNow.entries.sumOf { (r, n) -> n / max(1e-4, (earned[r] ?: 0.0) / studySeconds.coerceAtLeast(60.0)) } / 60
+        // Minutes of production the materials took, on the world that paid (its slowest material).
+        var matMin = 0.0
+        for ((id, before) in stock) {
+            val w = engine.world(id)
+            val income = incomes(w)
+            for ((r, n) in before) {
+                val paid = n - w.state.resources.getValue(r)
+                if (paid > 1e-9) matMin = max(matMin, min(600.0, paid / max(1e-4, income[r] ?: 0.0) / 60))
+            }
+            // Research on what makes a material counts towards that material's cost.
+            if (word == "build" || word == "upgrade") {
+                val t = MoonData.building(what.substringAfter(' '))
+                if (t.produces.isNotEmpty() && total > 0 && stock.size >= 1 && id == frontier().def.id) {
+                    val m = spentMaking.getOrPut(ph) { HashMap() }
+                    for (r in t.produces.keys) m[r] = (m[r] ?: 0.0) + total / t.produces.size
+                }
+            }
+        }
+        materialMinutes[ph] = (materialMinutes[ph] ?: 0.0) + matMin
+        researchMinutes[ph] = (researchMinutes[ph] ?: 0.0) + resMin
+    }
+
+    /** Count what the newest world made (every ten seconds of play), and watch for stalls. */
+    private fun recordMade() {
+        val f = frontier()
+        val m = made.getOrPut(phase()) { HashMap() }
+        for ((r, n) in incomes(f)) if (n > 0) m[r] = (m[r] ?: 0.0) + n * 10
+        val idle = studyMinutes - lastProgress
+        if (idle >= STALL_HOURS * 60 && stallNote == null) {
+            stallNote = phase()
+            stalls += Triple(phase(), lastProgress / 60, 0.0)
+        }
+        if (stallNote != null && idle < STALL_HOURS * 60) {
+            val (p, at, _) = stalls.removeAt(stalls.size - 1)
+            stalls += Triple(p, at, studyMinutes / 60 - at)
+            stallNote = null
+        }
+    }
+
+    /** Minutes of revision invested in making 100 of each material on [id] (only materials it made over 50 of). */
+    fun materialCost(id: String): Map<Res, Double> {
+        val perMinute = earned.values.sum() / (studySeconds / 60).coerceAtLeast(1.0)
+        val m = made[id] ?: return emptyMap()
+        return (spentMaking[id] ?: emptyMap()).filter { (r, _) -> (m[r] ?: 0.0) > 50 }
+            .mapValues { (r, n) -> n / max(1e-4, perMinute) / (m.getValue(r) / 100) }
+    }
+
+    /** Shares of [id]'s research by kind of effort. */
+    fun effortShares(id: String): Map<String, Double> {
+        val e = effort[id] ?: return emptyMap()
+        val tot = e.values.sum().coerceAtLeast(1.0)
+        return e.mapValues { it.value / tot }
+    }
+
+    /** Minutes of production for purchases' materials over minutes of revision for their research, on [id]. */
+    fun effortRatio(id: String) = (materialMinutes[id] ?: 0.0) / (researchMinutes[id] ?: 1.0).coerceAtLeast(1.0)
 
     /**
      * Research the newest world is saving for: its cheapest techs and its great project's next stage.
@@ -709,7 +841,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         fun next(t: Tech): Tech? = if (t.id in w.state.techs) null
             else t.requires.mapNotNull { id -> w.def.techs.firstOrNull { it.id == id } }.firstNotNullOfOrNull { next(it) } ?: t
         val t = next(tech) ?: return false
-        return w.techAvailable(t) && affordable(w, w.techCost(t), frontierSpend = true) && act("research") { w.research(t) }
+        return w.techAvailable(t) && affordable(w, w.techCost(t), frontierSpend = true) && act("tech ${t.id}") { w.research(t) }
     }
 
     private fun recordWaiting() {
@@ -806,7 +938,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         }
         // Research whatever's affordable, cheapest first (other worlds only with what's left over).
         for (t in w.def.techs.filter { w.techAvailable(it) }.sortedBy { w.techCost(it).amount }) {
-            if (affordable(w, w.techCost(t), front) && act("research") { w.research(t) }) return true
+            if (affordable(w, w.techCost(t), front) && act("tech ${t.id}") { w.research(t) }) return true
         }
         // The great project, stage by stage.
         if (front) {
@@ -1017,6 +1149,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         // A player looks at the newest world (so that's where supply crates land).
         game.active = frontier().def.id
         recordWaiting()
+        recordMade()
         repeat(16) {
             val f = frontier()
             val did = tryFound() || worldStep(f) || relayStep() || cometStep() || fabricateStep() ||
@@ -1040,7 +1173,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     fun report(): String = buildString {
         val completion = engine.worlds.joinToString { "${it.def.name} ${(it.completion() * 100).toInt()}%" }
         val p = profile
-        appendLine("### ${p.name}")
+        appendLine("### ${p.name}" + if (seed != 1) " (seed $seed)" else "")
         appendLine()
         appendLine("${p.cardsPerMinute} cards a minute, ${(p.accuracy * 100).toInt()}% right, ${p.sessionsPerDay} sessions of " +
             "${p.sessionMinutes} min a day.")
@@ -1108,6 +1241,19 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
                 val tot = m.values.sum().coerceAtLeast(1)
                 "$ph " + m.entries.sortedByDescending { it.value }.take(4).joinToString(" ") { "${it.key.label} ${"%.0f".format(100.0 * it.value / tot)}%" }
             })
+        appendLine("- Effort (share of each world's research: progress / materials / energy / its challenge / logistics; " +
+            "then minutes of production for purchases' materials per minute of revision for their research): " +
+            effort.keys.filter { it != "done" }.joinToString("; ") { id ->
+                val s = effortShares(id)
+                fun pc(k: String) = "%.0f".format(100 * (s[k] ?: 0.0))
+                "$id ${pc("progress")} / ${pc("materials")} / ${pc("energy")} / ${pc("challenge")} / ${pc("logistics")}%, " +
+                    "${"%.2f".format(effortRatio(id))}×"
+            })
+        appendLine("- What materials cost (minutes of revision invested in making 100): " + made.keys.filter { it != "done" }.joinToString("; ") { id ->
+            "$id " + materialCost(id).entries.sortedByDescending { it.value }.joinToString(" ") { "${it.key.label} ${"%.1f".format(it.value)}" }
+        })
+        appendLine("- Stalls (no progress for $STALL_HOURS h or more): " + (if (stalls.isEmpty()) "none" else
+            stalls.joinToString { (p, at, h) -> "$p at ${"%.0f".format(at)} h for ${if (h > 0) "%.0f h".format(h) else "the rest of the run"}" }))
         appendLine("- Storage (full, and things to buy that need more than it holds): " +
             Worlds.playable.filter { shop.containsKey(it.id) }.joinToString { w ->
                 val c = shop.getValue(w.id)
@@ -1183,6 +1329,10 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     companion object {
         /** Seconds of waiting for materials that's worth more production even at the goal's expense. */
         const val LONG_MATERIALS_WAIT = 600.0
+        /** Hours of revision with no progress (no tech, great project stage, relay stage or new world) that count as stuck. */
+        const val STALL_HOURS = 10.0
+        /** Hours stuck after which the run gives up. */
+        const val GIVE_UP_HOURS = 30.0
 
         val PROFILES = listOf(
             Profile("Main: revises what the next thing needs, about a third of it for the network", needsDriven = true),

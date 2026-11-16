@@ -28,8 +28,11 @@ class BalanceQuickTest {
         System.getenv("MATERIAL_STEP")?.toDoubleOrNull()?.let { BuildingType.MATERIAL_STEP = it }
         System.getenv("MATERIAL_COPY")?.toDoubleOrNull()?.let { BuildingType.MATERIAL_COPY = it }
         val hours = System.getenv("BALANCE_HOURS")?.toDoubleOrNull() ?: 400.0
-        val pool = Executors.newFixedThreadPool(ids.size.coerceIn(1, 5))
-        val runs = ids.map { i -> pool.submit<String> { BalanceSim(BalanceSim.PROFILES[i]).run(hours).report() } }
+        // SEEDS=1,2,3: each profile with each seed (the simulated player's dice).
+        val seeds = (System.getenv("SEEDS") ?: "1").split(",").mapNotNull { it.trim().toIntOrNull() }
+        val jobs = ids.flatMap { i -> seeds.map { i to it } }
+        val pool = Executors.newFixedThreadPool(jobs.size.coerceIn(1, 4))
+        val runs = jobs.map { (i, seed) -> pool.submit<String> { BalanceSim(BalanceSim.PROFILES[i], seed).run(hours).report() } }
         pool.shutdown()
         pool.awaitTermination(2, TimeUnit.HOURS)
         File("build").mkdirs()
