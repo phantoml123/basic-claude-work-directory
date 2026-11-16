@@ -379,14 +379,16 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
 
     /** Power to spare in full sun, counting fuelled generators only if they have fuel. */
     private fun dayPowerSpare(w: WorldEngine): Double {
-        val made = w.state.buildings.filter { fuelled(w, it) }.sumOf { w.output(it, w.def.sunlight) } +
+        // (Beamed power doesn't count: the transfer window shuts, so a base plans for its own power.)
+        val made = w.state.buildings.filter { fuelled(w, it) && !MoonData.building(it.type).receiver }.sumOf { w.output(it, w.def.sunlight) } +
             (if (w.def.id == "moon") engine.projectSum { it.power } else 0.0)
         return made - w.state.buildings.sumOf { w.demand(it) }
     }
 
     /** Power needed through the night (or a dust storm) beyond steady sources. */
     private fun nightNeed(w: WorldEngine): Double {
-        val steady = w.state.buildings.filter { !MoonData.building(it.type).solar && fuelled(w, it) }.sumOf { w.output(it, 0.0) } +
+        val steady = w.state.buildings.filter { !MoonData.building(it.type).solar && !MoonData.building(it.type).receiver && fuelled(w, it) }
+            .sumOf { w.output(it, 0.0) } +
             (if (w.def.id == "moon") engine.projectSum { it.power } else 0.0)
         return max(0.0, w.state.buildings.sumOf { w.demand(it) } - steady) * nightSeconds(w)
     }
