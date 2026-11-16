@@ -79,6 +79,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     val spent = Research.entries.associateWith { 0.0 }.toMutableMap()
     val spentInPhase = LinkedHashMap<String, MutableMap<Research, Double>>()
     val spentOn = HashMap<String, MutableMap<Research, Double>>()
+    /** Research spent in each phase, by what on (all subjects together). */
+    val spentOnInPhase = HashMap<String, HashMap<String, Double>>()
     /** Research saved up (unspent) when each world was founded. */
     val bankedAt = LinkedHashMap<String, Map<Research, Double>>()
     /** What the newest world's next goal was waiting for, per phase: reason -> seconds. */
@@ -243,12 +245,15 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         if (action() != null) return false
         val ph = spentInPhase.getOrPut(phase()) { Research.entries.associateWith { 0.0 }.toMutableMap() }
         val on = spentOn.getOrPut(what) { Research.entries.associateWith { 0.0 }.toMutableMap() }
+        val kind = what.substringBefore(' ').let { w -> if (w == "build" || w == "upgrade") what else w }
+        val byKind = spentOnInPhase.getOrPut(phase()) { HashMap() }
         for (r in Research.entries) {
             val d = before.getValue(r) - game.research.getValue(r)
             if (d > 0) {
                 spent[r] = spent.getValue(r) + d
                 ph[r] = ph.getValue(r) + d
                 on[r] = on.getValue(r) + d
+                byKind[kind] = (byKind[kind] ?: 0.0) + d
             }
         }
         log(what)
@@ -278,6 +283,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
 
     /** While true, even the newest world only spends what's left over beyond its next research. */
     private var thrifty = false
+    /** Spending savings on more production, to cut a long wait for materials short (so they aren't held back). */
+    private var investing = false
 
     /**
      * Spend only what's left over beyond the newest world's next research, except for small things
@@ -302,7 +309,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
      * bigger survey): once it has half of what that needs, it stops spending them on anything else.
      */
     private fun materialsHeld(w: WorldEngine, cost: Cost): Boolean {
-        if (w !== frontier() || cost.resources.isEmpty()) return false
+        if (investing || w !== frontier() || cost.resources.isEmpty()) return false
         val goals = w.def.techs.filter { w.techAvailable(it) }.map { w.techCost(it) } + listOfNotNull(capstoneCost(w))
         if (cost in goals) return false
         // (Only for goals that fit in storage: otherwise saving up would block the depots it needs.)
@@ -545,6 +552,8 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
      */
     private val shop = HashMap<String, LongArray>()
     private val shopGap = HashMap<String, MutableList<Double>>()
+    /** Of the things not yet affordable, how many need more than storage holds. */
+    private val shopTooBig = HashMap<String, Long>()
 
     private fun recordShop(f: WorldEngine) {
         val costs = ArrayList<Cost>()
@@ -558,7 +567,9 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         capstoneCost(f)?.let { costs += it }
         val counts = shop.getOrPut(phase()) { LongArray(4) }
         val income = incomes(f)
+        val cap = f.storageCap()
         for (c in costs) {
+            if (c.resources.values.any { it > cap + 1e-9 }) shopTooBig[phase()] = (shopTooBig[phase()] ?: 0) + 1
             val research = c.research == null || game.research.getValue(c.research) >= c.amount - 1e-9
             val materials = c.resources.all { (r, n) -> f.state.resources.getValue(r) >= n - 1e-9 }
             counts[if (research && materials) 0 else if (materials) 1 else if (research) 2 else 3]++
@@ -796,7 +807,16 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         // A long wait for materials (longer than the research will take, and over ten minutes): more production now,
         // even with research the goal needs, as a sensible player would.
         if (front) goals(w).firstOrNull()?.let { g ->
-            materialsWait(w, g)?.let { (r, s) -> if (s > max(LONG_MATERIALS_WAIT, researchWait(g)) && produce(w, r)) return true }
+            materialsWait(w, g)?.let { (r, s) ->
+                if (s > max(LONG_MATERIALS_WAIT, researchWait(g))) {
+                    investing = true
+                    try {
+                        if (produce(w, r)) return true
+                    } finally {
+                        investing = false
+                    }
+                }
+            }
         }
         // More of whatever's holding things up, and otherwise steady growth: with spare research only.
         thrifty = true
@@ -1041,6 +1061,16 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
                 "${w.name} ${"%.0f".format(100 * r)}% / ${"%.0f".format(100 * m)}%, " +
                     "${"%.0f".format(gaps?.let { if (it.isEmpty()) 0.0 else it[it.size / 2] } ?: 0.0)} min"
             })
+        appendLine("- Storage (full, and things to buy that need more than it holds): " +
+            Worlds.playable.filter { shop.containsKey(it.id) }.joinToString { w ->
+                val c = shop.getValue(w.id)
+                val stuck = (c[1] + c[2] + c[3]).coerceAtLeast(1)
+                "${w.name} full ${"%.0f".format(100 * storageFull(w.id))}%, too big ${"%.0f".format(100.0 * (shopTooBig[w.id] ?: 0) / stuck)}%"
+            })
+        appendLine("- Research by world (what it went on, biggest first): " + spentOnInPhase.entries.joinToString("; ") { (ph, m) ->
+            val tot = m.values.sum().coerceAtLeast(1.0)
+            "$ph " + m.entries.sortedByDescending { it.value }.take(6).joinToString { "${it.key} ${"%.0f".format(100 * it.value / tot)}%" }
+        })
         appendLine("- Waiting for materials alone (the research in hand): share of the time; each wait median / 90% / longest: " +
             Worlds.playable.filter { matTicks.containsKey(it.id) }.joinToString { w ->
                 "${w.name} ${"%.0f".format(100 * materialsAloneShare(w.id))}%; " +
