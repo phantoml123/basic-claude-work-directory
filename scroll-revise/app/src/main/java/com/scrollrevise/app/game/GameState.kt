@@ -111,8 +111,6 @@ class WorldState(val id: String) {
     var fold = 0.0
     /** A storm was blowing last tick (so the front's arrival can be spotted). */
     var stormBlowing = false
-    /** The Mars AI sheltered this base from a storm while you were away (and will undo it once it's passed). */
-    var aiSheltered = false
 
     val def get() = Worlds.get(id)
 
@@ -150,7 +148,6 @@ class WorldState(val id: String) {
             .put("foldArrays", foldArrays)
             .put("fold", fold)
             .put("storm", stormBlowing)
-            .put("aiShelter", aiSheltered)
     }
 
     companion object {
@@ -189,7 +186,6 @@ class WorldState(val id: String) {
             foldArrays = o.optBoolean("foldArrays", false)
             fold = o.optDouble("fold", 0.0)
             stormBlowing = o.optBoolean("storm", false)
-            aiSheltered = o.optBoolean("aiShelter", false)
             drones.removeAll { dr -> buildings.none { it.id == dr.bayId } }
         }
 
@@ -242,12 +238,6 @@ class GameState {
     var nextCometAt = -1.0
     var cometsSpotted = 0
 
-    /**
-     * Time away the bases have already caught up on today (catch-up is shared out across the day, so
-     * opening the game many times doesn't beat coming back twice): which day, and seconds used.
-     */
-    var offlineDay = 0L
-    var offlineUsed = 0.0
     /** Recent multiple choice answers, right or wrong (newest last), for spotting guessing. */
     val recentChoices = mutableListOf<Boolean>()
 
@@ -361,8 +351,6 @@ class GameState {
                 }
                 nextCometAt = o.optDouble("nextCometAt", -1.0)
                 cometsSpotted = o.optInt("cometsSpotted", 0)
-                offlineDay = o.optLong("offlineDay", 0L)
-                offlineUsed = o.optDouble("offlineUsed", 0.0)
                 o.optJSONArray("recentChoices")?.let { a -> for (i in 0 until a.length()) recentChoices += a.getBoolean(i) }
                 launchTimer = o.optDouble("launchTimer", 0.0)
                 launchesTotal = o.optInt("launchesTotal", 0)
@@ -427,8 +415,6 @@ class GameState {
             })
             .put("nextCometAt", nextCometAt)
             .put("cometsSpotted", cometsSpotted)
-            .put("offlineDay", offlineDay)
-            .put("offlineUsed", offlineUsed)
             .put("recentChoices", JSONArray(recentChoices))
             .put("launchTimer", launchTimer)
             .put("launchesTotal", launchesTotal)

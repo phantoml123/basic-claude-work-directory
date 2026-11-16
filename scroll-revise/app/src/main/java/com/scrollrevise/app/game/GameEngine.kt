@@ -718,7 +718,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     // ---- running the world ----
 
     /**
-     * Run this world for [dt] seconds. [speed] scales everything (0.5 while you're away), and
+     * Run this world for [dt] seconds (time only passes while the game is open). [speed] scales everything, and
      * [now] is the wall clock, for the overclock boost.
      */
     fun tick(dt: Double, now: Long, speed: Double = 1.0) {
@@ -1424,15 +1424,6 @@ class GameEngine(val game: GameState) {
     /** What a system project stage costs now. */
     fun stageCost(s: ProjectStage): Cost = lighter(s.cost)
 
-    /** How much the Olympus Data Core's AI helps while you're away: its finished stages, 0 to 3. */
-    fun aiLevel(): Int = stagesBuilt("mars", "data_core")
-
-    /** Bases run at this speed while you're away: half speed, a little more with each AI stage. */
-    fun offlineSpeed() = min(1.0, OFFLINE_SPEED + 0.1 * aiLevel() + systemSum { it.offlineBoost })
-
-    /** The longest one catch-up runs for: two hours, three once the AI is complete. */
-    fun offlineMax() = if (aiLevel() >= 3) 3 * 3600.0 else OFFLINE_MAX_SECONDS
-
     // ---- running everything ----
 
     fun tick(dt: Double, now: Long, speed: Double = 1.0) {
@@ -1450,82 +1441,6 @@ class GameEngine(val game: GameState) {
             val ws = WorldState.founded(f.to, game::newId)
             f.cargo.forEach { (r, n) -> ws.resources[r] = ws.resources.getValue(r) + n }
             game.worlds[f.to] = ws
-        }
-    }
-
-    /**
-     * Catch up on time away, at [offlineSpeed], for at most [offlineMax] at a time and at most
-     * twice that in a day, so coming back many times a day doesn't beat coming back
-     * twice. The Olympus AI (if built) looks after the bases a little meanwhile. Returns what each world gained.
-     */
-    fun catchUp(secondsAway: Double, now: Long): Map<String, Map<Res, Double>> {
-        val before = game.worlds.mapValues { it.value.resources.toMap() }
-        val day = now / 86_400_000L
-        if (day != game.offlineDay) {
-            game.offlineDay = day
-            game.offlineUsed = 0.0
-        }
-        val perDay = 2 * offlineMax()
-        var left = minOf(secondsAway, offlineMax(), max(0.0, perDay - game.offlineUsed))
-        game.offlineUsed += left
-        val speed = offlineSpeed()
-        while (left > 0) {
-            val step = min(5.0, left)
-            tick(step, now, speed = speed)
-            aiChores()
-            left -= step
-        }
-        return game.worlds.mapValues { (id, w) ->
-            val b = before[id] ?: emptyMap()
-            Res.entries.associateWith { w.resources.getValue(it) - (b[it] ?: 0.0) }.filterValues { it > 0.5 }
-        }.filterValues { it.isNotEmpty() }
-    }
-
-    /** Storms the Mars AI has sheltered a base from while you were away (the welcome-back message counts them). */
-    var aiShelters = 0
-        private set
-
-    /**
-     * The Olympus AI's help while you're away, and only then (it's run during the catch-up, never while you're playing;
-     * it never researches, builds or upgrades): from stage 1 it
-     * sends idle drones to whatever's scarcest; from stage 2 it repairs, for metal, any building about to collapse.
-     * With the Weather Relay up, it also acts on its warnings: before a dust storm it folds the arrays and calls the
-     * drones home, and once the storm has passed it opens the arrays and sends the drones back out. Without the
-     * Weather Relay it can't see storms coming, so it does nothing about them.
-     */
-    private fun aiChores() {
-        val level = aiLevel()
-        if (level <= 0) return
-        val forecasts = game.hasRelay(RelayJob.WEATHER)
-        for (w in worlds) {
-            if (forecasts && w.hasStorms()) {
-                val st = w.state
-                val coming = w.def.inStorm(st.age) || w.def.nextStormIn(st.age) <= FOLD_SECONDS + AI_LEAD_SECONDS
-                if (coming && !st.aiSheltered && (!st.foldArrays || w.dronesOut() > 0)) {
-                    w.setFolded(true)
-                    w.recallDrones()
-                    st.aiSheltered = true
-                    aiShelters++
-                } else if (!coming && st.aiSheltered) {
-                    w.setFolded(false)
-                    w.sendDronesOut()
-                    st.aiSheltered = false
-                }
-            }
-            // Idle drones go to work (not ones you, or the AI, called home to shelter).
-            for (d in w.state.drones.filter { it.target == null && it.home == null }) {
-                w.visibleDeposits().filter { !w.exhausted(it) }.minByOrNull { w.state.resources.getValue(it.resource) }
-                    ?.let { d.target = it.id }
-            }
-            if (level >= 2) {
-                for (p in w.state.buildings.filter { it.condition < 0.12 && w.canCollapse(it) }) {
-                    val cost = (0.5 - p.condition) * REPAIR_METAL * p.level
-                    if (w.state.resources.getValue(Res.METAL) >= cost) {
-                        w.state.resources[Res.METAL] = w.state.resources.getValue(Res.METAL) - cost
-                        p.condition = 0.5
-                    }
-                }
-            }
         }
     }
 
@@ -1551,8 +1466,6 @@ class GameEngine(val game: GameState) {
         const val OVERCLOCK_MAX_MS = 10 * 60_000L
         const val CRATE_EVERY = 10
         const val CRATE_SECONDS = 300.0
-        const val OFFLINE_SPEED = 0.5
-        const val OFFLINE_MAX_SECONDS = 2 * 3600.0
 
         /** Metal to repair one whole building's worth of wear, per level (a Maintenance Hub's price). */
         const val REPAIR_METAL = 30.0
@@ -1573,8 +1486,6 @@ class GameEngine(val game: GameState) {
         const val STORM_SCOUR = 0.012
         /** Seconds a rocket takes to latch on to a comet. */
         const val CATCH_SECONDS = 60.0
-        /** The Mars AI starts sheltering a base this long (on top of the time the arrays take to fold) before a storm. */
-        const val AI_LEAD_SECONDS = 20.0
         /** The Comet Watch spots its first comet this soon after it's up. */
         const val FIRST_COMET_SECONDS = 240.0
 

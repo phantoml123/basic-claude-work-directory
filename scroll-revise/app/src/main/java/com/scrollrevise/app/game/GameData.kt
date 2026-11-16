@@ -251,8 +251,6 @@ data class SystemUpgrade(
     val droneCargo: Double = 0.0,
     /** Buildings on every world wear this much more slowly. */
     val wearSaving: Double = 0.0,
-    /** Bases run this much faster while you're away. */
-    val offlineBoost: Double = 0.0,
     /** Buildings, upgrades and techs on every world need this much less regolith and metal. */
     val materialSaving: Double = 0.0,
     /** Power beams deliver this much more of what they send (added to the share that arrives). */
@@ -294,8 +292,8 @@ data class SystemUpgrade(
                 world = "venus", wearSaving = 0.06),
             SystemUpgrade("sys_auto", "Interplanetary Automation", "Every building on every world works 5% faster.",
                 Research.BITS, 110.0, LEVELS, world = "mars", production = 0.05),
-            SystemUpgrade("sys_netai", "Network AI", "Bases run 3% faster while you're away.", Research.BITS, 110.0, LEVELS,
-                world = "mars", offlineBoost = 0.03),
+            SystemUpgrade("sys_netai", "Network AI", "Smarter routes: drones on every world bring back 5% more each trip.",
+                Research.BITS, 110.0, LEVELS, world = "mars", droneCargo = 0.05),
         )
 
         private val byId by lazy { all.associateBy { it.id } }
@@ -508,9 +506,8 @@ object MoonData {
             ),
         ),
         BuildingType(
-            "data_core", "Olympus Data Core", "Mars's great project: a planet-scale computer whose AI looks after every base " +
-                "while you're away (it never plays for you). After each stage it must run (using lots of power) to compile " +
-                "before the next can start. Takes up 2 × 2 tiles.",
+            "data_core", "Olympus Data Core", "Mars's great project: a planet-scale computer, the brain of the Relay Network. " +
+                "After each stage it must run (using lots of power) to compile before the next can start. Takes up 2 × 2 tiles.",
             c(Research.BITS, 300, Res.METAL to 1260, Res.REGOLITH to 900), power = -15.0, w = 2, h = 2, unique = true, maxLevel = 3,
             powerOrder = 9,
             stages = listOf(

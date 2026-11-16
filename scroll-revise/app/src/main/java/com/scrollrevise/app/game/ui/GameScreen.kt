@@ -429,18 +429,6 @@ fun GameScreen(
         }
 
         if (studying) StudyPanel(session, graph, onClose = { studying = false })
-
-        session.welcome?.let { text ->
-            Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable { session.welcome = null }, contentAlignment = Alignment.Center) {
-                GamePanel(Modifier.padding(24.dp).fillMaxWidth()) {
-                    GameText("Welcome back", size = 22.sp, weight = FontWeight.Bold)
-                    Spacer(Modifier.size(8.dp))
-                    GameText(text, size = 15.sp, color = Ui.InkSoft, lineHeight = 21.sp)
-                    Spacer(Modifier.size(12.dp))
-                    CandyButton("OK", Modifier.fillMaxWidth()) { session.welcome = null }
-                }
-            }
-        }
     }
 }
 

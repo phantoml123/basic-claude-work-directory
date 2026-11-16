@@ -189,8 +189,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
                 if (game.systemComplete) break
             }
             if (game.systemComplete) break
-            // Away until the next session: the bases run at half speed for up to 2 hours.
-            engine.catchUp(gap, now)
+            // Away until the next session: nothing happens on the bases meanwhile (time only passes while the game is open).
             now += (gap * 1000).toLong()
             checkMilestones()
             decide()

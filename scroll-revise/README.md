@@ -230,7 +230,7 @@ The game doesn't choose how hard the cards are: it gives you the next card for t
 
   None of them touches research. The simulated player takes the power saver when power is short, the lighter one when Venus is sinking, and otherwise whichever does more.
 - **Power:** solar panels follow the Sun and stop at night; batteries, fuel cells, fission and fusion keep things going. Without enough power the lowest-priority buildings switch off until there's enough again (mark the important ones as priority).
-- **While you're away** every base keeps working at half speed, for up to 2 hours at a time (more with the Mars AI), and catch-up is shared out across the day, so opening the game many times doesn't beat coming back twice.
+- **Only while you play.** Time on your bases only passes while the game is open (Study included): close it and everything waits, exactly as you left it. Nothing is made while you're away, so everything you build comes from time spent in the game.
 - **The screen** is a mission-control console over the base (dark glass, cut corners, thin cyan lines, Chakra Petch lettering):
   - along the top: your world (tap for the map) and your Bits, Sparks and Proofs;
   - a status strip: power to spare each second (or how many buildings are off for lack of it), time until dusk or dawn, and the weather on Mars;
@@ -253,7 +253,7 @@ Each world has its own subject, its own scenery, its own buildings and its own p
 | The Moon | all three | The lunar night. Gentle: buildings barely wear out here. | **Mass Driver**: an electromagnetic rail that will launch the Relay Network. Opens Mercury. |
 | Mercury | Physics | **Heat.** Everything the base uses turns into heat and the Sun bakes it by day. Radiator Fins and Molten Salt Stores shed and soak it up; an overheated base slows down and wears out fast. | **Helios Array**: Mercury's power beams reach further. Opens Venus. Later, its **Silicon Works** make the silicon for the Comet Watch's solar wings. |
 | Venus | Maths | **Lift and acid.** The base is a floating city 55 km up, above the clouds. Lift Cells hold it up; if the city gets heavier than they can lift, it sinks into the heat (everything slows down and wears faster) until you add lift. The sulphuric acid clouds wear buildings out (Surface Dredges, down at 460 °C, five times as fast). | **Sky Foundry**: carbon composites, so buildings on every world need less metal. Opens Mars. |
-| Mars | Computer Science | **Power.** Weak sunlight and dust storms that black out the panels. Fuel cells, fission, efficient code, or power beamed from Mercury or Venus. The storms come at irregular times, and when one arrives it damages drones caught out flying and scours open solar arrays: fold the arrays and call the drones home in time (the controls appear on the HUD, and in the arrays' and Drone Bays' cards). | **Olympus Data Core**: an AI that looks after the whole network while you're away (bases run faster and longer while you're gone, and it sends idle drones out and makes emergency repairs; once the Weather Relay is up, it also shelters the bases from dust storms; it never does anything while you're playing). With the Mass Driver, opens the Relay Network. Its Sabatier Reactors also keep the argon from the air, for the Weather Relay's ion thrusters. |
+| Mars | Computer Science | **Power.** Weak sunlight and dust storms that black out the panels. Fuel cells, fission, efficient code, or power beamed from Mercury or Venus. The storms come at irregular times, and when one arrives it damages drones caught out flying and scours open solar arrays: fold the arrays and call the drones home in time (the controls appear on the HUD, and in the arrays' and Drone Bays' cards). | **Olympus Data Core**: a planet-scale computer, the brain of the Relay Network (what its AI will do is still to be decided). With the Mass Driver, opens the Relay Network. Its Sabatier Reactors also keep the argon from the air, for the Weather Relay's ion thrusters. |
 
 ### Finishing a world
 
@@ -264,7 +264,7 @@ A world's great project opens the next one **before the world itself is finished
 | The Moon | Logistics Network (rockets carry more), Optimal Paths (drones bring back more), Prefabricated Parts (less metal and regolith) |
 | Mercury | Superconductors (less power), Ion Drives (rockets use less fuel), Phased Arrays (beams deliver more) |
 | Venus | Composite Tanks (less boils off between worlds), Composite Hulls (buildings wear out more slowly) |
-| Mars | Interplanetary Automation (every building works faster), Network AI (bases run faster while you're away) |
+| Mars | Interplanetary Automation (every building works faster), Network AI (drones bring back more each trip) |
 
 While you build up a one-subject world, finishing off the earlier worlds is what your other subjects go on: about a quarter to a third of your revision for a typical player, so no subject is left for long. None of it is needed to go on, and none of it changes what revision is worth: it makes the bases run better.
 
@@ -276,7 +276,7 @@ Once the Mass Driver and the Olympus Data Core are both finished, the Moon's Mas
 |---|---|---|---|
 | **Comet Watch** | Sparks | metal and **silicon from Mercury** | Spots comets as they swing in past the Sun. Each one is on the map for a while; send a rocket from **any** world with a free one to catch it, and it brings back a big load of ice and carbon. A world whose orbit is further from the comet's path has a longer, dearer trip (and too far, it'll be gone before the rocket gets there). |
 | **Transfer Relay** | Proofs | metal and **carbon from Venus** | Sits high above the Sun, where it can see every world. Switch it on for a cargo route or a power beam and, when the Sun's in the way, it goes by way of the relay instead of waiting. It pays for both legs: fuel, flight time, boil-off and beam losses. Inner worlds are nearer the relay; going by it is always at least a step longer than going direct. |
-| **Weather Relay** | Bits | metal and **argon from Mars** | Warns you before each dust storm on Mars (and, later, other worlds' weather): a countdown on the HUD, and a warning two minutes before, wherever you are, in time to fold the arrays and call the drones home. While you're away (and only then), the Mars AI acts on its warnings for you: it folds the arrays and calls the drones home before each storm, and opens up and sends them back out once it's passed. If you come back mid-storm it leaves things as they are and tells you. |
+| **Weather Relay** | Bits | metal and **argon from Mars** | Warns you before each dust storm on Mars (and, later, other worlds' weather): a countdown on the HUD, and a warning two minutes before, wherever you are, in time to fold the arrays and call the drones home. |
 
 When all three are up, this version is complete.
 

@@ -19,8 +19,8 @@ These came from the player and hold for every world and project:
 - **Trade is optional.** It's often worth using but never required, and it keeps a passive difficulty. Transfer
   windows shut while the Sun is between two worlds, and distance costs fuel, flight time, boil-off and beam
   losses. A world still has to stand on its own.
-- **No automation that plays for you.** The Olympus Data Core's AI (Mars) only looks after the bases while you're
-  away. Relays and projects give you new things to do, not things done for you.
+- **No automation that plays for you,** and no idle play: time on the bases only passes while the game is open, so
+  nothing is made while you're away. Relays and projects give you new things to do, not things done for you.
 - **System megastructures do something.** Each one is an action or ability, not just a percentage. A planet's own
   great project can stay a plain bonus.
 - **Weather and events give you something to do.** Each later world brings its own event, and that event has a

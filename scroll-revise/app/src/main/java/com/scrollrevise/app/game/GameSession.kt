@@ -31,37 +31,18 @@ class GameSession(context: Context, private val graph: AppGraph) {
     var version by mutableIntStateOf(0)
         private set
     val toasts = mutableStateListOf<Toast>()
-    /** What happened while you were away, shown once when the game opens. */
-    var welcome by mutableStateOf<String?>(null)
     private var toastId = 0L
 
     init {
-        catchUp()
+        resume()
     }
 
-    /** Run every base for the time since it was last saved (at half speed), and say what happened. */
-    fun catchUp() {
+    /**
+     * Pick up where you left off. Time only passes on your bases while the game is open (nothing happens while you're
+     * away), so there's nothing to catch up on.
+     */
+    fun resume() {
         val now = System.currentTimeMillis()
-        val away = if (game.savedAt > 0) (now - game.savedAt) / 1000.0 else 0.0
-        val before = Snapshot()
-        val sheltered = engine.aiShelters
-        val gained = if (away > 30) engine.catchUp(away, now) else emptyMap()
-        val lines = mutableListOf<String>()
-        val storms = engine.aiShelters - sheltered
-        if (storms > 0) lines += "The Weather Relay saw ${if (storms > 1) "$storms dust storms" else "a dust storm"} coming, and the Mars AI " +
-            "folded the arrays and brought the drones home in time."
-        if (gained.isNotEmpty()) {
-            val capped = away > GameEngine.OFFLINE_MAX_SECONDS
-            lines += "While you were away, your bases kept working at half speed" + (if (capped) " (for up to 2 hours)" else "") + "."
-            for ((id, g) in gained) {
-                lines += Worlds.get(id).name + ": " + g.entries.joinToString(", ") { "+${it.value.roundToInt()} ${it.key.label}" } + "."
-            }
-        }
-        lines += before.news()
-        // The AI only looks after things while you're away: anything it's still sheltering is yours to undo now.
-        for (w in engine.worlds) if (w.state.aiSheltered) lines += "${w.def.name} is still sheltered from a dust storm: open the " +
-            "arrays and send the drones back out once it's passed (or leave it to the Mars AI next time you're away)."
-        if (lines.isNotEmpty()) welcome = lines.joinToString("\n\n")
         engine.tick(0.01, now)
         game.savedAt = now
     }

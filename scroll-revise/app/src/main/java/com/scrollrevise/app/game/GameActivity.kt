@@ -106,8 +106,8 @@ class GameActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         renderer?.resume()
-        // Back from another app: the base ran at half speed meanwhile.
-        if (paused) session.catchUp()
+        // Back from another app: nothing happened meanwhile (time only passes while the game is open).
+        if (paused) session.resume()
         paused = false
     }
 
