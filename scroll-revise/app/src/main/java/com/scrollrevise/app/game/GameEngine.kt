@@ -460,7 +460,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     private fun launching() = def.id == "moon" && game.projectActive && state.capstoneDone
 
     /** How much of its power a building actually draws (Smart Grid, Efficient Code save some). */
-    fun powerUseFactor(): Double = GameEngine.POWER_USE * (1 - techs().sumOf { it.powerSaving } - sys.systemSum { it.powerSaving }).coerceAtLeast(0.2)
+    fun powerUseFactor(): Double = GameEngine.powerUse(def.id) * (1 - techs().sumOf { it.powerSaving } - sys.systemSum { it.powerSaving }).coerceAtLeast(0.2)
 
     /** A transmitter's sending power, or a receiver's catching power (both grow with level; Helios boosts Mercury's). */
     fun beamCapacity(p: Placed): Double {
@@ -1472,16 +1472,22 @@ class GameEngine(val game: GameState) {
         val FLOW_RATES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf<String, Double>())
 
         fun flowRate(world: String, r: Res): Double = FLOW_RATES["$world.${r.name}"] ?: FLOW_RATES[r.name] ?: 1.0
-        /** Every building draws this many times its listed power: enough that power has to be planned. */
-        var POWER_USE = 1.0
+        /**
+         * Every building draws this many times its listed power, so power has to be planned: keys are world ids, and
+         * "all" for the rest. (Venus has to lift every panel and battery it adds, so it's left as it was.) Mutable only so
+         * the balance tests can try others.
+         */
+        val POWER_USES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf<String, Double>())
+
+        fun powerUse(world: String): Double = POWER_USES[world] ?: POWER_USES["all"] ?: 1.0
 
         const val OVERCLOCK_FACTOR = 1.5
         const val OVERCLOCK_PER_ANSWER_MS = 30_000L
         const val OVERCLOCK_MAX_MS = 10 * 60_000L
         const val CRATE_EVERY = 10
-        const val CRATE_SECONDS = 300.0
+        const val CRATE_SECONDS = 180.0
         /** The least a supply crate brings of each basic material. */
-        val CRATE_MINIMUM = mapOf(Res.REGOLITH to 40.0, Res.METAL to 12.0, Res.ICE to 10.0, Res.WATER to 10.0)
+        val CRATE_MINIMUM = mapOf(Res.REGOLITH to 15.0, Res.METAL to 4.0, Res.ICE to 4.0, Res.WATER to 4.0)
 
         /** Metal to repair one whole building's worth of wear, per level (a Maintenance Hub's price). */
         const val REPAIR_METAL = 30.0
