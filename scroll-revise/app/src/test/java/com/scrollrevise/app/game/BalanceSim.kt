@@ -538,6 +538,44 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
     /** Share of the time on [id] spent waiting for materials alone. */
     fun materialsAloneShare(id: String) = (materialsAloneWaits[id]?.sum() ?: 0.0) / 10 / (matTicks[id] ?: 1).coerceAtLeast(1)
 
+    /**
+     * Everything on the newest world you could buy (techs, new buildings, upgrades, the great project's next stage), and
+     * what's stopping each one, counted every ten seconds by phase: [affordable, research only, materials only, both].
+     * And for the ones held up by materials alone, how many minutes of production away they are.
+     */
+    private val shop = HashMap<String, LongArray>()
+    private val shopGap = HashMap<String, MutableList<Double>>()
+
+    private fun recordShop(f: WorldEngine) {
+        val costs = ArrayList<Cost>()
+        for (t in f.def.techs) if (f.techAvailable(t)) costs += f.techCost(t)
+        for (id in f.def.buildings) {
+            val t = MoonData.building(id)
+            if (t.isProject || !f.isUnlocked(t) || (t.unique && count(f, id) > 0)) continue
+            costs += f.buildCost(t)
+        }
+        for (p in f.state.buildings) if (!MoonData.building(p.type).isProject) f.upgradeCost(p)?.let { costs += it }
+        capstoneCost(f)?.let { costs += it }
+        val counts = shop.getOrPut(phase()) { LongArray(4) }
+        val income = incomes(f)
+        for (c in costs) {
+            val research = c.research == null || game.research.getValue(c.research) >= c.amount - 1e-9
+            val materials = c.resources.all { (r, n) -> f.state.resources.getValue(r) >= n - 1e-9 }
+            counts[if (research && materials) 0 else if (materials) 1 else if (research) 2 else 3]++
+            if (research && !materials) {
+                val s = c.resources.maxOf { (r, n) -> max(0.0, n - f.state.resources.getValue(r)) / max(1e-4, income[r] ?: 0.0) }
+                shopGap.getOrPut(phase()) { mutableListOf() } += min(600.0, s / 60)
+            }
+        }
+    }
+
+    /** Of the things on [id] you couldn't buy yet: the share short of research, and the share short of materials. */
+    fun shopShares(id: String): Pair<Double, Double> {
+        val c = shop[id] ?: return 0.0 to 0.0
+        val stuck = (c[1] + c[2] + c[3]).coerceAtLeast(1).toDouble()
+        return (c[1] + c[3]) / stuck to (c[2] + c[3]) / stuck
+    }
+
     private fun endMaterialsWait() {
         if (materialsAloneNow > 0) materialsAloneWaits.getOrPut(materialsAlonePhase) { mutableListOf() } += materialsAloneNow
         materialsAloneNow = 0.0
@@ -650,6 +688,7 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
             matTicks[phase()] = (matTicks[phase()] ?: 0) + 1
             if (g.resources.any { (r, n) -> f.state.resources.getValue(r) < n - 1e-9 }) matShort[phase()] = (matShort[phase()] ?: 0) + 1
         }
+        recordShop(f)
         val cap = f.storageCap()
         fullTicks[phase()] = (fullTicks[phase()] ?: 0) + if (listOf(Res.REGOLITH, Res.METAL).any { f.state.resources.getValue(it) >= cap - 1 }) 1 else 0
         val g = goals(f).firstOrNull()
@@ -994,6 +1033,14 @@ class BalanceSim(val profile: Profile, seed: Int = 1) {
         appendLine("- Pacing: first building after ${"%.1f".format(firstBuildMinutes() ?: -1.0)} min; " +
             "${"%.1f".format(hourly.average())} new things an hour; three empty hours in a row ${hourly.windowed(3).count { w -> w.all { it == 0 } }} " +
             "times, four ${hourly.windowed(4).count { w -> w.all { it == 0 } }}")
+        appendLine("- What stops a purchase (of the things on the newest world not yet affordable: short of research / short of " +
+            "materials; and those short of materials alone, median minutes of production away): " +
+            Worlds.playable.filter { shop.containsKey(it.id) }.joinToString { w ->
+                val (r, m) = shopShares(w.id)
+                val gaps = shopGap[w.id]?.sorted()
+                "${w.name} ${"%.0f".format(100 * r)}% / ${"%.0f".format(100 * m)}%, " +
+                    "${"%.0f".format(gaps?.let { if (it.isEmpty()) 0.0 else it[it.size / 2] } ?: 0.0)} min"
+            })
         appendLine("- Waiting for materials alone (the research in hand): share of the time; each wait median / 90% / longest: " +
             Worlds.playable.filter { matTicks.containsKey(it.id) }.joinToString { w ->
                 "${w.name} ${"%.0f".format(100 * materialsAloneShare(w.id))}%; " +
