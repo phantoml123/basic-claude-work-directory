@@ -94,6 +94,8 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
     var sinkSeconds = 0.0
     var launchSeconds = 0.0
     var launchWaitSeconds = 0.0
+    /** While the Mass Driver waits: seconds each material was short on the Moon for the next payload. */
+    private val launchShort = HashMap<Res, Double>()
     private var lastLaunchLogged = 0
 
     private val studyMinutes get() = studySeconds / 60
@@ -213,7 +215,12 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         }
         if (game.projectActive) {
             launchSeconds += dt
-            if (engine.launchProblem() != null) launchWaitSeconds += dt
+            if (engine.launchProblem() != null) {
+                launchWaitSeconds += dt
+                engine.activeStage()?.payload?.forEach { (r, n) ->
+                    if (m.state.resources.getValue(r) < n - 1e-9) launchShort[r] = (launchShort[r] ?: 0.0) + dt
+                }
+            }
         }
         if (game.launchesTotal / 10 > lastLaunchLogged / 10) {
             lastLaunchLogged = game.launchesTotal
@@ -1204,7 +1211,9 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         appendLine("| Relay Network | ${hours(marsDone)} | ${hours(doneMinute)} | " +
             "${if (doneMinute != null && marsDone != null) "%.1f h".format((doneMinute!! - marsDone) / 60) else "–"} | – | " +
             (spentInPhase["relay"]?.let { ph -> val tot = ph.values.sum(); Research.entries.joinToString(" / ") { r -> "%.0f%%".format(100 * ph.getValue(r) / max(1.0, tot)) } } ?: "–") +
-            " | Mass Driver waiting ${"%.0f".format(100 * launchWaitSeconds / max(1.0, launchSeconds))}% | – |")
+            " | Mass Driver waiting ${"%.0f".format(100 * launchWaitSeconds / max(1.0, launchSeconds))}%" +
+            launchShort.entries.sortedByDescending { it.value }.joinToString(prefix = " (", postfix = ")") {
+                "${it.key.label} ${"%.0f".format(100 * it.value / max(1.0, launchSeconds))}%" } + " | – |")
         appendLine()
         if (doneMinute == null && engine.projectOpen()) {
             val st = relayNext()
