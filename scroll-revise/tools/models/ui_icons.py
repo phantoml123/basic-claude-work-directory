@@ -254,6 +254,12 @@ def make_materials():
     glowing("m_quantium", "#ff6a00", "#fff3b0", 4.5, 3.5)
     plain("m_logicite", "#14b8d6", rough=0.04, coat=1.0, emit=0.6)
     plain("m_logicite_dark", "#0b4f6b", rough=0.08, coat=1.0, emit=0.3)
+    # The newer materials: components (brass and steel), titanium, lithium and platinum.
+    brushed("m_brass", "#d9a95c", 0.25)
+    brushed("m_titanium", "#9fb6cf", 0.2)
+    brushed("m_platinum", "#ecebe6", 0.12)
+    plain("m_lithium", "#eef3d2", rough=0.35, coat=0.5)
+    plain("m_lithium_cut", "#cfd8a8", rough=0.2, coat=0.8)
     weave("m_carbon")
     wafer("m_wafer")
     cratered("m_moon", "#e7ecff", "#9ea8c8")
@@ -494,6 +500,56 @@ def argon():
     gauge("gauge", (0.12, -0.08, 0.86), r=0.065)
     label("ar", "Ar", tuple(Vector((0, 0, 0.6)) + FRONT * 0.2), size=0.1, rot=(R(90), 0, math.atan2(FRONT.y, FRONT.x) + R(90)),
           mat="m_white")
+
+
+def components():
+    """A crate of machined parts: a gear, a bearing and a little circuit board, in brass and steel."""
+    box("tray", (0.62, 0.46, 0.12), (0, 0, 0.06), mat="m_dark", bevel=0.03)
+    box("tray_in", (0.56, 0.4, 0.1), (0, 0, 0.1), mat="m_navy", bevel=0.02)
+    # A gear standing up at the back.
+    face = (TOWARD_CAMERA + Vector((0, 0, 0.2))).normalized()
+    gc = (-0.1, 0.06, 0.36)
+    point_along(cyl("gear", 0.22, 0.07, gc, mat="m_brass", verts=48, bevel=0.01), face)
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        tooth = box(f"tooth{k}", (0.06, 0.05, 0.07), gc, mat="m_brass", bevel=0.008)
+        point_along(tooth, face)
+        off = (rotated((math.cos(a), 0, math.sin(a)), (0, 0, math.atan2(face.y, face.x) + R(90))) * 0.24)
+        tooth.location = (gc[0] + off.x, gc[1] + off.y, gc[2] + off.z)
+    point_along(cyl("hub", 0.07, 0.09, gc, mat="m_steel", verts=32, bevel=0.01), face)
+    # A bearing lying in front, and a circuit board leaning on the gear.
+    torus("bearing", 0.11, 0.035, (0.2, -0.1, 0.17), mat="m_steel")
+    torus("bearing_in", 0.06, 0.02, (0.2, -0.1, 0.17), mat="m_silver")
+    box("board", (0.22, 0.02, 0.16), (0.16, 0.12, 0.24), mat="m_teal", bevel=0.006, rot=(R(-15), 0, R(20)))
+    for k in range(3):
+        box(f"chip{k}", (0.05, 0.022, 0.035), (0.11 + 0.05 * k, 0.11, 0.25), mat="m_black", bevel=0.004, rot=(R(-15), 0, R(20)))
+
+
+def titanium():
+    """Two blue-grey titanium bars and a polished sphere, stamped Ti."""
+    for i, (x, z) in enumerate([(-0.15, 0.0), (0.15, 0.0)]):
+        frustum_bar(f"bar{i}", 0.15, 0.36, 0.12, 0.32, 0.17, (x, 0.0, z), "m_titanium")
+    sphere("ball", 0.15, (0.0, -0.05, 0.32), mat="m_titanium", segments=48)
+    label("stamp", "Ti", (-0.15, 0.0, 0.18), size=0.11, rot=(0, 0, R(AZIM)), mat="m_steel")
+
+
+def lithium():
+    """A pale, soft lithium block with a freshly cut corner, beside a battery cell."""
+    box("block", (0.42, 0.34, 0.26), (-0.08, 0.04, 0.13), mat="m_lithium", bevel=0.05)
+    box("cut", (0.16, 0.34, 0.12), (0.06, 0.04, 0.27), mat="m_lithium_cut", bevel=0.01, rot=(0, R(35), 0))
+    cyl("cell", 0.1, 0.36, (0.26, -0.16, 0.18), mat="m_teal", verts=40, bevel=0.02)
+    cyl("cell_cap", 0.05, 0.04, (0.26, -0.16, 0.38), mat="m_silver", verts=24, bevel=0.01)
+    torus("cell_band", 0.102, 0.012, (0.26, -0.16, 0.12), mat="m_white")
+    label("li", "Li", tuple(Vector((-0.08, 0.04, 0.16)) + FRONT * 0.18), size=0.1,
+          rot=(R(90), 0, math.atan2(FRONT.y, FRONT.x) + R(90)), mat="m_navy")
+
+
+def platinum():
+    """Bright platinum nuggets and a small stamped ingot."""
+    frustum_bar("ingot", 0.18, 0.34, 0.14, 0.3, 0.13, (0.05, 0.08, 0.0), "m_platinum")
+    label("stamp", "Pt", (0.05, 0.08, 0.135), size=0.1, rot=(0, 0, R(AZIM)), mat="m_steel")
+    for i, (p, s) in enumerate([((-0.22, -0.12, 0.08), 0.11), ((0.2, -0.2, 0.06), 0.08), ((-0.05, -0.25, 0.05), 0.065)]):
+        ico(f"nugget{i}", s, p, mat="m_platinum", scale=(1.2, 1.0, 0.8), subdiv=2, rot=(i * 0.7, i * 0.3, i * 1.1))
 
 
 def bits():
@@ -767,6 +823,7 @@ def logicite():
 ICONS = {
     "regolith": regolith, "ice": ice, "water": water, "metal": metal, "helium3": helium3, "fuel": fuel, "carbon": carbon,
     "silicon": silicon, "argon": argon, "axiomite": axiomite, "quantium": quantium, "logicite": logicite,
+    "components": components, "titanium": titanium, "lithium": lithium, "platinum": platinum,
     "bits": bits, "sparks": sparks, "proofs": proofs,
     "power": power, "battery": battery, "upkeep": upkeep, "heat": heat, "lift": lift, "day": day, "night": night,
     "build": build, "research": research, "map": worldmap, "study": study,

@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +23,10 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -36,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.scrollrevise.app.game.BuildingType
+import com.scrollrevise.app.game.Category
 import com.scrollrevise.app.game.GameSession
 import com.scrollrevise.app.game.MoonData
 import kotlin.math.abs
@@ -48,7 +55,7 @@ import kotlin.math.abs
 @Composable
 internal fun BuildTray(
     session: GameSession,
-    turned: Boolean,
+    angle: Double,
     onTurn: () -> Unit,
     onClose: () -> Unit,
     dragging: String?,
@@ -60,9 +67,12 @@ internal fun BuildTray(
 ) {
     session.watch()
     val w = session.world
-    val all = w.def.buildings.filter { it != "lander" }.map(MoonData::building)
-    // What you can build now first, then what you can't afford yet, then what's still locked.
-    val types = all.sortedBy { t ->
+    val all = w.def.buildings.map(MoonData::building)
+    // Sections, like a build menu: power, extraction, refining and storage, logistics, and special buildings.
+    val sections = Category.entries.filter { c -> all.any { it.category == c } }
+    var section by remember { mutableStateOf(sections.firstOrNull { c -> all.any { it.category == c && w.isUnlocked(it) } } ?: sections.first()) }
+    // In each: what you can build now first, then what you can't afford yet, then what's still locked.
+    val types = all.filter { it.category == section }.sortedBy { t ->
         when {
             !w.isUnlocked(t) -> 3
             t.unique && w.state.buildings.any { it.type == t.id } -> 4
@@ -76,11 +86,31 @@ internal fun BuildTray(
                 GameText("Build", size = 18.sp, weight = FontWeight.Bold, caps = true)
                 GameText("Drag a building onto your base", size = 13.sp, color = Ui.InkSoft)
             }
-            if (types.any { it.w != it.h }) {
-                RoundButton(if (turned) "⤾" else "⟳", colour = if (turned) Ui.Line else Ui.Grey, onClick = onTurn)
-                Spacer(Modifier.width(8.dp))
-            }
+            // Turn what you drag out (in 45° steps; round buildings look the same any way round).
+            RoundButton("⟳", colour = if (angle % (2 * Math.PI) != 0.0) Ui.Line else Ui.Grey, onClick = onTurn)
+            Spacer(Modifier.width(8.dp))
             RoundButton("✕", onClick = onClose)
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (c in sections) {
+                val on = c == section
+                val ready = all.count { it.category == c && w.isUnlocked(it) && w.canAfford(w.buildCost(it)) &&
+                    !(it.unique && w.state.buildings.any { b -> b.type == it.id }) }
+                Row(
+                    Modifier.background(if (on) Ui.Line.copy(alpha = 0.22f) else Ui.CardDeep, cut(6.dp))
+                        .border(1.dp, if (on) Ui.Line else Ui.Edge, cut(6.dp)).clickable { section = c }
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    GameText(c.label, size = 12.sp, weight = FontWeight.SemiBold, caps = true, color = if (on) Ui.Ink else Ui.InkSoft,
+                        maxLines = 1)
+                    if (ready > 0) {
+                        Spacer(Modifier.width(5.dp))
+                        Badge("$ready", Ui.Good)
+                    }
+                }
+            }
         }
         Spacer(Modifier.height(8.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -187,7 +217,6 @@ private fun BuildCard(
                 }
             }
         }
-        if (t.w * t.h > 1) GameText("${t.w}×${t.h}", size = 11.sp, color = Ui.InkFaint)
     }
 }
 

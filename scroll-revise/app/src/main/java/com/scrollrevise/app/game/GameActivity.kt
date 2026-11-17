@@ -57,7 +57,7 @@ class GameActivity : ComponentActivity() {
 
     /** Called once the 3D view exists. Taps on the ground go to [onTap]. */
     @SuppressLint("ClickableViewAccessibility")
-    private fun createRenderer(view: SurfaceView, onTap: (Pair<Int, Int>?) -> Unit): WorldRenderer {
+    private fun createRenderer(view: SurfaceView, onTap: (Pair<Double, Double>?) -> Unit): WorldRenderer {
         val r = WorldRenderer(this, view)
         renderer = r
         r.show(session.world)
@@ -67,8 +67,8 @@ class GameActivity : ComponentActivity() {
         return r
     }
 
-    /** Drag with one finger to orbit round the base, pinch to zoom, tap to pick a tile. */
-    private inner class Touch(private val r: WorldRenderer, private val onTap: (Pair<Int, Int>?) -> Unit) {
+    /** Drag with one finger to orbit round the base, pinch to zoom, tap to pick a building or a spot on the ground. */
+    private inner class Touch(private val r: WorldRenderer, private val onTap: (Pair<Double, Double>?) -> Unit) {
         private val slop = ViewConfiguration.get(this@GameActivity).scaledTouchSlop
         private var lastX = 0f
         private var lastY = 0f
@@ -96,7 +96,7 @@ class GameActivity : ComponentActivity() {
                     if (moved) r.orbit(ev.x - lastX, ev.y - lastY)
                     lastX = ev.x; lastY = ev.y
                 }
-                MotionEvent.ACTION_UP -> if (!moved && !multi) onTap(r.tileAt(ev.x, ev.y))
+                MotionEvent.ACTION_UP -> if (!moved && !multi) onTap(r.groundAt(ev.x, ev.y))
             }
         }
     }

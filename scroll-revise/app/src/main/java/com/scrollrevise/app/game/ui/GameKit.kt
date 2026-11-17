@@ -383,6 +383,10 @@ fun resIcon(r: Res): Int = when (r) {
     Res.METAL -> R.drawable.icon_metal
     Res.HELIUM3 -> R.drawable.icon_helium3
     Res.FUEL -> R.drawable.icon_fuel
+    Res.COMPONENTS -> R.drawable.icon_components
+    Res.TITANIUM -> R.drawable.icon_titanium
+    Res.LITHIUM -> R.drawable.icon_lithium
+    Res.PLATINUM -> R.drawable.icon_platinum
     Res.CARBON -> R.drawable.icon_carbon
     Res.SILICON -> R.drawable.icon_silicon
     Res.ARGON -> R.drawable.icon_argon

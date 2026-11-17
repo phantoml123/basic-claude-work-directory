@@ -140,8 +140,8 @@ private fun layout(techs: List<Tech>): TreeLayout {
 private fun techIcon(w: WorldEngine, t: Tech): Int = when {
     t.unlocksBuilding != null -> buildingThumb(t.unlocksBuilding)
     t.buildingBonus != null -> buildingThumb(t.buildingBonus.first)
-    t.gridSize != null -> buildingThumb("lander")
-    t.extraDroneSlots > 0 || t.droneCargoBonus > 0 || t.droneSpeedBonus > 0 -> buildingThumb("drone_bay")
+    t.radius != null -> R.drawable.icon_build
+    t.extraDroneSlots > 0 || t.droneSpeedBonus > 0 -> buildingThumb("drone_bay")
     t.defenceBonus > 0 -> buildingThumb("defence")
     t.sublimationCut > 0 -> R.drawable.icon_ice
     t.powerSaving > 0 -> R.drawable.icon_power
@@ -303,15 +303,15 @@ private fun TreeView(session: GameSession, picked: String?, onPick: (String) -> 
                     }
                 }
             }
-            // The lander you started with.
+            // Your base, where the tree grows from.
             val rootDp = with(density) { Offset(rootAt.x - labelW / 2, rootAt.y - root / 2) }
             Column(Modifier.offset(with(density) { rootDp.x.toDp() }, with(density) { rootDp.y.toDp() }).width(with(density) { labelW.toDp() }),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.size(ROOT).background(Brush.radialGradient(listOf(Color(0xFF1C2C40), Color(0xFF0A111B))), CircleShape)
                     .border(2.dp, Ui.Line, CircleShape), contentAlignment = Alignment.Center) {
-                    buildingThumb("lander")?.let { Icon3D(it, 56.dp) }
+                    Icon3D(R.drawable.icon_build, 52.dp)
                 }
-                GameText("Lander", size = 11.sp, weight = FontWeight.Bold, color = Ui.Line.lighten(0.4f), caps = true)
+                GameText("Base", size = 11.sp, weight = FontWeight.Bold, color = Ui.Line.lighten(0.4f), caps = true)
             }
             for (t in techs) {
                 val c = centre(t.id)

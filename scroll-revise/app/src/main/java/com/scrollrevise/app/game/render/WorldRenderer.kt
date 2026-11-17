@@ -43,8 +43,9 @@ import kotlin.math.tan
 /**
  * Draws the world you're looking at in 3D with Filament: its ground and sky, the Sun moving through
  * its day, whatever hangs in its sky (Earth from the Moon, Jupiter from Callisto), every building
- * (with spinning drills and dishes, and solar panels that follow the Sun), the cargo drones, meteors
- * and Mass Driver launches. The gameplay is a flat grid; tile (x, y) sits at world (x, 0, y).
+ * (with spinning bores and dishes, and solar panels that follow the Sun), the maintenance drones, meteors
+ * and Mass Driver launches. The base is a circle of open ground; a building at (x, y) sits at world (x, 0, y), turned
+ * by its angle (anticlockwise seen from above, so -angle about the vertical).
  *
  * Everything runs on the main thread, as the game does, so it reads the game directly each frame.
  */
@@ -55,8 +56,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             Utils.init()
         }
 
-        /** Which model a building uses at each level: it changes look at levels 2 and 4. */
-        fun modelFor(type: String, level: Int) = "${type}_${if (level >= 4) 3 else if (level >= 2) 2 else 1}"
+        /** Which model a building uses at each level: each of its four levels looks different. */
+        fun modelFor(type: String, level: Int) = "${type}_$level"
 
         private const val FOV = 34.0
         /** Dusk and dawn take the Sun this many degrees either side of the horizon. */
@@ -126,7 +127,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
 
     private class Pivot(val entity: Int, val base: FloatArray, val name: String = "")
     private class Shown(
-        val asset: FilamentAsset, val model: String, var x: Double, var y: Double, var rotated: Boolean, val scale: Double,
+        val asset: FilamentAsset, val model: String, var x: Double, var y: Double, var angle: Double, val scale: Double,
         val born: Long, val spins: List<Pivot>, val suns: List<Pivot>,
         /** Moving parts: rollers, drums and pulleys (roll), pistons and plunging bits (bob), and arms (swing). */
         val rolls: List<Pivot> = emptyList(), val bobs: List<Pivot> = emptyList(), val swings: List<Pivot> = emptyList(),
@@ -147,7 +148,13 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     private val buffers = HashMap<String, ByteBuffer>()
     private val shown = HashMap<Int, Shown>()
     private val drones = HashMap<Int, FilamentAsset>()
-    private val tiles = HashMap<Pair<Int, Int>, FilamentAsset>()
+    /** The edge of the base's circle (scaled to its radius), and Venus's floating platform (likewise). */
+    private var boundary: FilamentAsset? = null
+    private var platform: FilamentAsset? = null
+    private var shownRadius = -1.0
+    /** Rings that puff out where a building has just levelled up: the asset and when it started. */
+    private val levelUps = ArrayList<Pair<FilamentAsset, Double>>()
+    private val levelSeen = HashMap<Int, Int>()
     private val effects = ArrayList<Effect>()
     private val flashes = ArrayList<Flash>()
     private var terrain: FilamentAsset? = null
@@ -165,6 +172,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     /** Each model's glowing materials and their colours as exported, so they can be dimmed at night. */
     private val emissives = HashMap<String, Map<String, FloatArray>>()
     private var selection: FilamentAsset? = null
+    private var selectionRound: FilamentAsset? = null
     private var selected: DoubleArray? = null
     private var world: WorldEngine? = null
     private var worldId: String? = null
@@ -177,7 +185,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     var placing = false
         set(v) {
             field = v
-            tintTiles()
+            tintBoundary()
         }
 
     init {
@@ -187,6 +195,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         setupLights()
         selection = loadStatic("select", castShadows = false, receiveShadows = false)
         selection?.let { scene.removeEntities(it.entities) }
+        selectionRound = loadStatic("select_round", castShadows = false, receiveShadows = false)
+        selectionRound?.let { scene.removeEntities(it.entities) }
     }
 
     // ------------------------------------------------------------------------------------------
@@ -371,9 +381,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
 
     /** Colour the footprint marker: blue-green where the building can go, red where it can't. */
     fun selectionOk(ok: Boolean) {
-        val asset = selection ?: return
         val (r, g, b) = if (ok) Triple(0.35f, 0.95f, 1f) else Triple(1f, 0.28f, 0.28f)
-        for (e in asset.renderableEntities) {
+        for (e in listOfNotNull(selection, selectionRound).flatMap { it.renderableEntities.toList() }) {
             val ri = rm.getInstance(e)
             for (i in 0 until rm.getPrimitiveCount(ri)) {
                 val mi = rm.getMaterialInstanceAt(ri, i)
@@ -434,16 +443,18 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         shown.clear()
         drones.values.forEach(::destroy)
         drones.clear()
-        tiles.values.forEach(::destroy)
-        tiles.clear()
         clearEffects()
-        listOf(terrain, sky, skyBody, sunDisc, sunHalo).forEach(::destroy)
+        listOf(terrain, sky, skyBody, sunDisc, sunHalo, boundary, platform).forEach(::destroy)
+        boundary = null; platform = null; shownRadius = -1.0
+        levelSeen.clear()
         clouds?.destroy()
         clouds = null
         if (def.id == "venus") VenusClouds.prepare(context, engine)
         val look = def.look
         terrain = loadStatic(if (has(look.terrain)) look.terrain else "terrain", castShadows = false, receiveShadows = true)
         sky = loadStatic(if (has(look.sky)) look.sky else "sky", castShadows = false, receiveShadows = false)
+        boundary = loadStatic("boundary", castShadows = false, receiveShadows = false)
+        if (def.id == "venus") platform = loadStatic("venus_platform", castShadows = false, receiveShadows = true)
         skyLevel = -1f
         skyBody = look.skyBody?.let { if (has(it)) loadStatic(it, castShadows = false, receiveShadows = false) else null }
         sunDisc = loadStatic("sun", castShadows = false, receiveShadows = false)
@@ -472,16 +483,20 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             val (model, scale) = modelName(p.type, p.level)
             val current = shown[p.id]
             if (current != null && current.model == model) {
-                current.x = p.centreX
-                current.y = p.centreY
-                current.rotated = p.rotated
+                current.x = p.x
+                current.y = p.y
+                current.angle = p.angle
                 continue
             }
             current?.let { destroy(it.asset) }
             val asset = load(model) ?: continue
             shadows(asset, cast = true, receive = true)
-            val footprint = if (scale < 1.0) min(MoonData.building(p.type).w, MoonData.building(p.type).h) * scale else 1.0
-            shown[p.id] = Shown(asset, model, p.centreX, p.centreY, p.rotated, footprint, System.nanoTime(),
+            // A building that has just gone up a level gets a puff of dust round it as its new look springs up.
+            val was = levelSeen[p.id]
+            if (was != null && p.level > was) levelUp(p)
+            levelSeen[p.id] = p.level
+            val footprint = if (scale < 1.0) MoonData.building(p.type).shape.reach * scale else 1.0
+            shown[p.id] = Shown(asset, model, p.x, p.y, p.angle, footprint, System.nanoTime(),
                 pivots(asset, "spin_"), pivots(asset, "sun_"),
                 rolls = pivots(asset, "roll_"), bobs = pivots(asset, "bob_"), swings = pivots(asset, "swing_"))
             glowLevel = -1f
@@ -493,46 +508,71 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         drones.keys.filter { it !in flying }.forEach { id -> drones.remove(id)?.let(::destroy) }
         for (d in w.state.drones) if (d.id !in drones) loadStatic("drone", castShadows = true, receiveShadows = false)?.let { drones[d.id] = it }
 
-        // Outlines on the empty tiles of the grid.
-        val k = w.state.gridSize / 2
-        val occupied = w.state.buildings.flatMap { it.tiles() }.toSet()
-        val wanted = HashSet<Pair<Int, Int>>()
-        for (x in -k..k) for (y in -k..k) if ((x to y) !in occupied) wanted += x to y
-        tiles.keys.filter { it !in wanted }.forEach { key -> tiles.remove(key)?.let(::destroy) }
-        var added = false
-        for (key in wanted) {
-            if (key in tiles) continue
-            val asset = loadStatic("tile", castShadows = false, receiveShadows = false) ?: continue
-            setRoot(asset, key.first.toDouble(), 0.004, key.second.toDouble())
-            tiles[key] = asset
-            added = true
+        levelSeen.keys.retainAll(alive)
+        if (w.state.radius != shownRadius) {
+            shownRadius = w.state.radius
+            val r = shownRadius
+            boundary?.let { setRoot(it, 0.0, 0.006, 0.0, sx = r, sz = r, sy = 1.0) }
+            platform?.let { setRoot(it, 0.0, 0.0, 0.0, scale = r) }
         }
-        if (added) tintTiles()
     }
 
-    private fun tintTiles() {
-        val (r, g, b, a) = if (placing) listOf(0.35f, 0.95f, 0.65f, 0.8f) else listOf(0.85f, 0.9f, 1f, 0.22f)
-        val glow = if (placing) 2.5f else 0.6f
-        for (asset in tiles.values) {
+    /** The edge of the base's circle shows up more strongly while you're placing something. */
+    private fun tintBoundary() {
+        val asset = boundary ?: return
+        val (r, g, b, a) = if (placing) listOf(0.55f, 0.95f, 0.85f, 0.9f) else listOf(0.85f, 0.9f, 1f, 0.35f)
+        for (e in asset.renderableEntities) {
+            val ri = rm.getInstance(e)
+            for (i in 0 until rm.getPrimitiveCount(ri)) rm.getMaterialInstanceAt(ri, i).setParameter("baseColorFactor", r, g, b, a)
+        }
+    }
+
+    /** A soft ring of dust that puffs out from a building that's just levelled up. */
+    private fun levelUp(p: com.scrollrevise.app.game.Placed) {
+        val asset = loadStatic("levelup_ring", castShadows = false, receiveShadows = false) ?: return
+        setRoot(asset, p.x, 0.05, p.y, scale = 0.01)
+        levelUps += asset to lastFrame
+        levelUpReach[asset] = MoonData.building(p.type).shape.reach to (p.x to p.y)
+    }
+    private val levelUpReach = HashMap<FilamentAsset, Pair<Double, Pair<Double, Double>>>()
+
+    private fun updateLevelUps(t: Double) {
+        val done = ArrayList<Pair<FilamentAsset, Double>>()
+        for (lu in levelUps) {
+            val (asset, born) = lu
+            val u = (t - born) / 0.9
+            val (reach, at) = levelUpReach[asset] ?: (1.0 to (0.0 to 0.0))
+            if (u >= 1) {
+                done += lu
+                continue
+            }
+            val grow = 1 - (1 - u) * (1 - u)
+            setRoot(asset, at.first, 0.05 + 0.25 * u, at.second, scale = reach * (0.6 + 1.2 * grow))
+            val a = (0.8 * (1 - u)).toFloat()
             for (e in asset.renderableEntities) {
                 val ri = rm.getInstance(e)
-                for (i in 0 until rm.getPrimitiveCount(ri)) {
-                    val mi = rm.getMaterialInstanceAt(ri, i)
-                    mi.setParameter("baseColorFactor", r, g, b, a)
-                    mi.setParameter("emissiveFactor", r * glow, g * glow, b * glow)
-                }
+                for (i in 0 until rm.getPrimitiveCount(ri)) rm.getMaterialInstanceAt(ri, i).setParameter("baseColorFactor", 1f, 0.97f, 0.92f, a)
             }
         }
+        done.forEach { destroy(it.first); levelUpReach.remove(it.first); levelUps.remove(it) }
     }
 
-    /** Highlight a footprint: corner tile (x, y), [w] × [h] tiles; null to clear. */
-    fun select(x: Int?, y: Int?, w: Int = 1, h: Int = 1) {
-        val sel = selection ?: return
-        val next = if (x == null || y == null) null else doubleArrayOf(x + (w - 1) / 2.0, y + (h - 1) / 2.0, w.toDouble(), h.toDouble())
-        if (next == null && selected != null) scene.removeEntities(sel.entities)
-        if (next != null && selected == null) scene.addEntities(sel.entities)
+    /** Highlight a footprint: [shape] centred at (x, y), turned by [angle]; null to clear. */
+    fun select(x: Double?, y: Double?, angle: Double = 0.0, shape: com.scrollrevise.app.game.Footprint? = null) {
+        val next = if (x == null || y == null || shape == null) null
+            else doubleArrayOf(x, y, angle, shape.a, shape.b, if (shape.round) 1.0 else 0.0)
+        val wantRound = next?.get(5) == 1.0
+        val sel = if (wantRound) selectionRound else selection
+        val other = if (wantRound) selection else selectionRound
+        if (selected != null) other?.let { if (selectedRound != wantRound) scene.removeEntities(it.entities) }
+        if (next == null) {
+            selection?.let { if (selected != null && !selectedRound) scene.removeEntities(it.entities) }
+            selectionRound?.let { if (selected != null && selectedRound) scene.removeEntities(it.entities) }
+        } else if (selected == null || selectedRound != wantRound) sel?.let { scene.addEntities(it.entities) }
         selected = next
+        selectedRound = wantRound
     }
+    private var selectedRound = false
 
     // ------------------------------------------------------------------------------------------
     // Camera and picking
@@ -542,8 +582,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         return doubleArrayOf(targetX + d * cos(pitch) * sin(yaw), d * sin(pitch), targetZ + d * cos(pitch) * cos(yaw))
     }
 
-    /** The grid tile under a point on the screen, or null if it's off the ground. */
-    fun tileAt(sx: Float, sy: Float): Pair<Int, Int>? {
+    /** The point on the ground under a point on the screen (metres from the middle), or null if it's off the ground. */
+    fun groundAt(sx: Float, sy: Float): Pair<Double, Double>? {
         val e = eye()
         val lift = lift()
         val f = normalize(doubleArrayOf(targetX - e[0], lift - e[1], targetZ - e[2]))
@@ -556,7 +596,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         val dir = DoubleArray(3) { i -> f[i] + right[i] * ndcX * th * aspect + up[i] * ndcY * th }
         if (dir[1] >= -1e-6) return null
         val t = -e[1] / dir[1]
-        return (e[0] + dir[0] * t).roundToInt() to (e[2] + dir[2] * t).roundToInt()
+        return (e[0] + dir[0] * t) to (e[2] + dir[2] * t)
     }
 
     /**
@@ -690,7 +730,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             // Working: not knocked out, and not off for lack of power most of the time (a building that's only now and
             // then short keeps moving rather than juddering).
             val working = p != null && p.damaged <= 0 && !w.mostlyUnpowered(p)
-            setRoot(s.asset, s.x, tilt.coerceAtLeast(0.0), s.y, scale = pop * s.scale, rotY = if (s.rotated) PI / 2 else 0.0)
+            setRoot(s.asset, s.x, tilt.coerceAtLeast(0.0), s.y, scale = pop * s.scale, rotY = -s.angle)
             if (working) {
                 for ((i, pv) in s.spins.withIndex()) applyRotation(pv, t * spinSpeed(pv.name) + i)
                 for ((i, pv) in s.rolls.withIndex()) rollPart(pv, t * spinSpeed(pv.name) + i)
@@ -702,7 +742,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
                 for ((i, pv) in s.swings.withIndex()) rollPart(pv, 0.35 * sin(t * 0.9 + i))
             }
             val fold = if (p?.type == "solar") w.state.fold else 0.0
-            for (pv in s.suns) applyRotation(pv, sunAngle - (if (s.rotated) PI / 2 else 0.0), squash = (1 - 0.85 * fold).toFloat())
+            for (pv in s.suns) applyRotation(pv, sunAngle + s.angle, squash = (1 - 0.85 * fold).toFloat())
         }
 
         // Drones fly their rounds: moved on by the time since the game last ticked, so they glide rather than jump.
@@ -714,25 +754,29 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             setRoot(asset, pose.x, pose.altitude + 0.03 * sin(t * 3 + d.id), pose.y, rotY = -pose.heading)
         }
 
-        selected?.let { (x, y, sw, sh) ->
+        selected?.let { sel ->
+            val (x, y, angle) = Triple(sel[0], sel[1], sel[2])
             val wobble = 1.0 + 0.03 * sin(t * 4)
-            selection?.let { setRoot(it, x, 0.02 + 0.03 * sin(t * 4), y, scale = wobble, sx = sw * wobble, sz = sh * wobble) }
+            val lift = 0.02 + 0.03 * sin(t * 4)
+            if (sel[5] == 1.0) selectionRound?.let { setRoot(it, x, lift, y, scale = sel[3] * wobble) }
+            else selection?.let { setRoot(it, x, lift, y, rotY = -angle, sx = sel[3] * wobble, sz = sel[4] * wobble, sy = wobble) }
         }
 
+        updateLevelUps(t)
         updateEffects(w, t)
     }
 
     /** Meteors (Ceres) and Mass Driver payloads (the Moon, once the swarm is under way). */
     private fun updateEffects(w: WorldEngine, t: Double) {
         val st = w.state
-        val k = st.gridSize / 2.0
+        val k = st.radius * 0.7
         var n = 0
         while (st.hits > seenHits || st.stopped > seenStops) {
             val stoppedOne = st.stopped > seenStops
             if (stoppedOne) seenStops++ else seenHits++
             val target = if (stoppedOne) null else st.buildings.filter { it.damaged > 0 }.randomOrNull()
-            val x = target?.centreX ?: ((n * 2.3 + t) % (2 * k) - k)
-            val y = target?.centreY ?: ((n * 3.7 + t * 1.3) % (2 * k) - k)
+            val x = target?.x ?: ((n * 2.3 + t) % (2 * k) - k)
+            val y = target?.y ?: ((n * 3.7 + t * 1.3) % (2 * k) - k)
             loadStatic("meteor", castShadows = false, receiveShadows = false)?.let {
                 val trail = loadStatic("meteor_trail", castShadows = false, receiveShadows = false)?.also(::layerFire)
                 effects += Effect(it, if (stoppedOne) 1 else 0, t, x, y, n * 1.3 + t, trail)
@@ -744,7 +788,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             if (seenLaunches > 0 || launches - seenLaunches < 3) {
                 val driver = st.buildings.firstOrNull { it.type == "mass_driver" }
                 if (driver != null) loadStatic("payload", castShadows = false, receiveShadows = false)?.let {
-                    effects += Effect(it, 2, t, driver.centreX, driver.centreY, if (driver.rotated) PI / 2 else 0.0)
+                    effects += Effect(it, 2, t, driver.x, driver.y, -driver.angle)
                 }
             }
             seenLaunches = launches
@@ -951,11 +995,12 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         shown.clear()
         drones.values.forEach(::destroy)
         drones.clear()
-        tiles.values.forEach(::destroy)
-        tiles.clear()
         clearEffects()
-        listOf(terrain, sky, skyBody, sunDisc, sunHalo, selection).forEach(::destroy)
-        terrain = null; sky = null; skyBody = null; sunDisc = null; sunHalo = null; selection = null
+        levelUps.forEach { destroy(it.first) }
+        levelUps.clear()
+        listOf(terrain, sky, skyBody, sunDisc, sunHalo, selection, selectionRound, boundary, platform).forEach(::destroy)
+        terrain = null; sky = null; skyBody = null; sunDisc = null; sunHalo = null; selection = null; selectionRound = null
+        boundary = null; platform = null
         clouds?.destroy()
         clouds = null
         scene.indirectLight = null

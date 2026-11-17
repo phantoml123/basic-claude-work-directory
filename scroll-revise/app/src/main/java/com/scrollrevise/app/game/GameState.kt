@@ -4,39 +4,36 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * One building on a world's grid. (x, y) is its corner tile (lowest x and y) with the lander at (0, 0);
- * a [rotated] building swaps its width and height.
+ * One building on a world's ground. (x, y) is its centre, in metres from the middle of the base, and [angle] how far
+ * it's turned (radians, anticlockwise seen from above); its shape is its type's [Footprint].
  */
 data class Placed(
-    val id: Int, val type: String, val x: Int, val y: Int, var level: Int = 1, val rotated: Boolean = false,
+    val id: Int, val type: String, val x: Double, val y: Double, var level: Int = 1, val angle: Double = 0.0,
     /** Gets power before everything else when there isn't enough to go round. */
     var priority: Boolean = false,
     /** Seconds until a building knocked out by a meteor is working again (0 = fine). */
     var damaged: Double = 0.0,
-    /** How sound it is, 0..1: it wears down until you repair it (or a Maintenance Hub does); at 0 it collapses. */
+    /** How sound it is, 0..1: it wears down until you repair it (or a maintenance drone does); at 0 it collapses. */
     var condition: Double = 1.0,
-    /** The specialisations picked at levels 3 and 6 (see [Specs]). */
+    /** The specialisation picked at level 3 (see [Specs]), and the final level's ability once it has one. */
     val specs: MutableList<String> = mutableListOf(),
 ) {
-    val w get() = if (rotated) MoonData.building(type).h else MoonData.building(type).w
-    val h get() = if (rotated) MoonData.building(type).w else MoonData.building(type).h
-    fun covers(tx: Int, ty: Int) = tx in x until x + w && ty in y until y + h
-    fun tiles(): List<Pair<Int, Int>> = (x until x + w).flatMap { tx -> (y until y + h).map { ty -> tx to ty } }
-    /** The middle of the footprint, in tiles. */
-    val centreX get() = x + (w - 1) / 2.0
-    val centreY get() = y + (h - 1) / 2.0
+    val shape: Footprint get() = MoonData.building(type).shape
+
+    /** Is the point (px, py) on this building's footprint? */
+    fun covers(px: Double, py: Double): Boolean = Placement.contains(shape, x, y, angle, px, py)
 }
 
 /**
- * A cargo drone. It lives on a Drone Bay ([bayId]) and, when given a [target] site, keeps flying
- * there and back; [t] is how far through the current round trip it is, in seconds.
+ * A maintenance drone. It lives in a Drone Bay ([bayId]) and flies out to repair the most worn buildings ([target] is
+ * the one it's working on, if any; [t] is seconds since it set off). Called home ([recalled]) for a storm, it stays in.
  */
 data class Drone(
-    val id: Int, val bayId: Int, var target: String? = null, var t: Double = 0.0,
+    val id: Int, val bayId: Int, var target: Int? = null, var t: Double = 0.0,
     /** Seconds of repairs left after being caught out in a dust storm (0 = fine). */
     var hurt: Double = 0.0,
-    /** Where it was working before it was called home (so it can be sent back out). */
-    var home: String? = null,
+    /** Called home (for a dust storm): it stays in until sent back out. */
+    var recalled: Boolean = false,
 )
 
 /**
@@ -97,9 +94,8 @@ class WorldState(val id: String) {
     val buildings = mutableListOf<Placed>()
     val drones = mutableListOf<Drone>()
     val techs = mutableSetOf<String>()
-    /** How much has been taken from sites that can run out. */
-    val mined = mutableMapOf<String, Double>()
-    var gridSize = MoonData.START_GRID
+    /** How far out the base's circle reaches (metres from the middle). */
+    var radius = MoonData.START_RADIUS
     var battery = 0.0
     /** Seconds into the world's day. */
     var dayTime = 0.0
@@ -135,19 +131,18 @@ class WorldState(val id: String) {
             .put("buildings", JSONArray().apply {
                 buildings.forEach {
                     put(JSONObject().put("id", it.id).put("type", it.type).put("x", it.x).put("y", it.y).put("level", it.level)
-                        .put("rot", it.rotated).put("pri", it.priority).put("dmg", it.damaged).put("cond", it.condition)
+                        .put("angle", it.angle).put("pri", it.priority).put("dmg", it.damaged).put("cond", it.condition)
                         .put("specs", JSONArray(it.specs)))
                 }
             })
             .put("drones", JSONArray().apply {
                 drones.forEach {
-                    put(JSONObject().put("id", it.id).put("bay", it.bayId).put("target", it.target ?: "").put("t", it.t)
-                        .put("hurt", it.hurt).put("home", it.home ?: ""))
+                    put(JSONObject().put("id", it.id).put("bay", it.bayId).put("target", it.target ?: -1).put("t", it.t)
+                        .put("hurt", it.hurt).put("recalled", it.recalled))
                 }
             })
             .put("techs", JSONArray(techs.toList()))
-            .put("mined", JSONObject().apply { mined.forEach { (k, v) -> put(k, v) } })
-            .put("grid", gridSize)
+            .put("radius", radius)
             .put("battery", battery)
             .put("dayTime", dayTime)
             .put("compute", projectCompute)
@@ -172,20 +167,19 @@ class WorldState(val id: String) {
                 val p = b.getJSONObject(i)
                 val type = p.getString("type")
                 if (MoonData.buildings.none { it.id == type }) continue
-                buildings += Placed(p.getInt("id"), type, p.getInt("x"), p.getInt("y"), p.getInt("level"), p.optBoolean("rot"),
+                buildings += Placed(p.getInt("id"), type, p.getDouble("x"), p.getDouble("y"), p.getInt("level"), p.optDouble("angle", 0.0),
                     p.optBoolean("pri"), p.optDouble("dmg", 0.0), p.optDouble("cond", 1.0),
                     p.optJSONArray("specs")?.let { a -> MutableList(a.length()) { a.getString(it) } } ?: mutableListOf())
             }
             val d = o.optJSONArray("drones") ?: JSONArray()
             for (i in 0 until d.length()) {
                 val p = d.getJSONObject(i)
-                drones += Drone(p.getInt("id"), p.getInt("bay"), p.optString("target").ifEmpty { null }, p.optDouble("t", 0.0),
-                    p.optDouble("hurt", 0.0), p.optString("home").ifEmpty { null })
+                drones += Drone(p.getInt("id"), p.getInt("bay"), p.optInt("target", -1).takeIf { it >= 0 }, p.optDouble("t", 0.0),
+                    p.optDouble("hurt", 0.0), p.optBoolean("recalled", false))
             }
             val t = o.optJSONArray("techs") ?: JSONArray()
             for (i in 0 until t.length()) techs += t.getString(i)
-            o.optJSONObject("mined")?.let { m -> m.keys().forEach { mined[it] = m.getDouble(it) } }
-            gridSize = o.optInt("grid", MoonData.START_GRID)
+            radius = o.optDouble("radius", MoonData.START_RADIUS)
             battery = o.optDouble("battery", 0.0)
             dayTime = o.optDouble("dayTime", 0.0)
             projectCompute = o.optDouble("compute", 0.0)
@@ -203,9 +197,9 @@ class WorldState(val id: String) {
             drones.removeAll { dr -> buildings.none { it.id == dr.bayId } }
         }
 
-        /** A new base: a lander and the world's starting supplies. */
+        /** A new base: an empty plot of ground and the supplies the colony ship brought. */
+        @Suppress("UNUSED_PARAMETER")
         fun founded(id: String, nextId: () -> Int): WorldState = WorldState(id).apply {
-            buildings += Placed(nextId(), "lander", 0, 0)
             def.startResources.forEach { (r, n) -> resources[r] = n }
             dayTime = def.light.cycleSeconds * 0.15
         }
@@ -294,7 +288,8 @@ class GameState {
     }
 
     companion object {
-        const val VERSION = 3
+        /** Saves from before free placement (version 3 and older) start a new game: the bases were built on a grid. */
+        const val VERSION = 4
         /** A little research of each kind to start with, so you can unlock and build something straight away. */
         const val START_RESEARCH = 30.0
 
@@ -305,6 +300,7 @@ class GameState {
 
         fun fromJson(text: String): GameState {
             val o = JSONObject(text)
+            if (o.optInt("v", 0) < VERSION) return newGame()
             return GameState().apply {
                 fun readMap(key: String, into: MutableMap<Research, Double>) {
                     val m = o.optJSONObject(key) ?: return
@@ -394,7 +390,6 @@ class GameState {
                 }
                 val f = o.optJSONArray("facts") ?: JSONArray()
                 for (i in 0 until f.length()) rewardedFacts += f.getString(i)
-                worlds.values.forEach { w -> if (w.buildings.none { it.type == "lander" }) w.buildings += Placed(nextId++, "lander", 0, 0) }
                 beams.removeAll { b -> worlds[b.fromWorld]?.buildings?.none { it.id == b.transmitterId } != false ||
                     worlds[b.toWorld]?.buildings?.none { it.id == b.receiverId } != false }
             }

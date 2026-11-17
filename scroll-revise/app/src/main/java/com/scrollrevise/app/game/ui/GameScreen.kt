@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,6 +59,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.scrollrevise.app.AppGraph
 import com.scrollrevise.app.R
 import com.scrollrevise.app.game.Cost
+import com.scrollrevise.app.game.Footprint
 import com.scrollrevise.app.game.GameSession
 import com.scrollrevise.app.game.MoonData
 import com.scrollrevise.app.game.Res
@@ -87,6 +89,10 @@ internal fun resColor(r: Res) = when (r) {
     Res.METAL -> Color(0xFFC9D1DC)
     Res.HELIUM3 -> Color(0xFFFF9EDB)
     Res.FUEL -> Color(0xFFFF8A4C)
+    Res.COMPONENTS -> Color(0xFFD9B47C)
+    Res.TITANIUM -> Color(0xFFA9C4DE)
+    Res.LITHIUM -> Color(0xFFE9F0B8)
+    Res.PLATINUM -> Color(0xFFE8E6E1)
     Res.CARBON -> Color(0xFF8E97A8)
     Res.SILICON -> Color(0xFF6F8FD6)
     Res.ARGON -> Color(0xFFC8B6FF)
@@ -163,10 +169,16 @@ internal fun GameSession.watch(): Int = version
 
 internal sealed class Mode {
     data object Idle : Mode()
-    /** Choosing where to put a new building; [at] is the corner tile being tried. */
-    data class Placing(val type: String, val at: Pair<Int, Int>? = null, val rotated: Boolean = false) : Mode()
-    data class Moving(val id: Int, val at: Pair<Int, Int>? = null, val rotated: Boolean = false) : Mode()
+    /** Choosing where to put a new building; [at] is where its centre would go (metres from the middle). */
+    data class Placing(val type: String, val at: Pair<Double, Double>? = null, val angle: Double = 0.0) : Mode()
+    data class Moving(val id: Int, val at: Pair<Double, Double>? = null, val angle: Double = 0.0) : Mode()
 }
+
+/** A footprint to outline on the ground: [shape] centred at (x, y), turned by [angle]. */
+internal data class Mark(val x: Double, val y: Double, val angle: Double, val shape: Footprint)
+
+/** Each tap of Turn turns a building this far. */
+internal const val TURN_STEP = Math.PI / 4
 
 internal enum class Sheet { RESEARCH, WORLDS }
 
@@ -178,7 +190,7 @@ internal data class Drag(val type: String, val at: Offset)
 fun GameScreen(
     session: GameSession,
     graph: AppGraph,
-    createRenderer: (SurfaceView, (Pair<Int, Int>?) -> Unit) -> WorldRenderer,
+    createRenderer: (SurfaceView, (Pair<Double, Double>?) -> Unit) -> WorldRenderer,
     renderer: () -> WorldRenderer?,
     onClose: () -> Unit,
 ) {
@@ -187,14 +199,16 @@ fun GameScreen(
     var mode by remember { mutableStateOf<Mode>(Mode.Idle) }
     var sheet by remember { mutableStateOf<Sheet?>(null) }
     var tray by remember { mutableStateOf(false) }
-    var buildAt by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-    var turned by remember { mutableStateOf(false) }
+    var buildAt by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    /** How far a building being dragged out of the tray is turned (Turn adds [TURN_STEP]). */
+    var angle by remember { mutableDoubleStateOf(0.0) }
     var drag by remember { mutableStateOf<Drag?>(null) }
     var trayTop by remember { mutableFloatStateOf(Float.MAX_VALUE) }
     var studying by remember { mutableStateOf(false) }
     /** The asteroid run being mined (its rocket waiting there), if any. */
     var mining by remember { mutableStateOf<Int?>(null) }
-    var selected by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    /** The point on the ground last tapped: a building there is selected, or empty ground offers to build. */
+    var selected by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var tip by remember { mutableStateOf<String?>(null) }
     /** A building tapped (not dragged) in the build tray: its details, and saving up for it. */
     var info by remember { mutableStateOf<String?>(null) }
@@ -235,62 +249,59 @@ fun GameScreen(
         }
     }
 
-    /** Where a dragged building would go: the tile under (a little above) the finger, as its footprint's corner. */
-    fun dragSpot(d: Drag): Pair<Int, Int>? {
-        val tile = renderer()?.tileAt(d.at.x, d.at.y - aimAbove) ?: return null
-        val t = MoonData.building(d.type)
-        val w = if (turned) t.h else t.w
-        val h = if (turned) t.w else t.h
-        return (tile.first - (w - 1) / 2) to (tile.second - (h - 1) / 2)
-    }
+    /** Where a dragged building's centre would go: the ground under (a little above) the finger. */
+    fun dragSpot(d: Drag): Pair<Double, Double>? = renderer()?.groundAt(d.at.x, d.at.y - aimAbove)
 
-    // What the marker outlines: a building's footprint, a tile, or where a building would go (red where it can't).
+    // What the marker outlines: a building's footprint, or where a building would go (red where it can't).
     val d = drag
     val dragAt = d?.let { if (it.at.y < trayTop) dragSpot(it) else null }
-    val highlight: List<Int>? = when {
-        d != null -> dragAt?.let { at ->
-            val t = MoonData.building(d.type)
-            listOf(at.first, at.second, if (turned) t.h else t.w, if (turned) t.w else t.h)
-        }
+    val highlight: Mark? = when {
+        d != null -> dragAt?.let { at -> Mark(at.first, at.second, angle, MoonData.building(d.type).shape) }
         else -> when (val m = mode) {
-            is Mode.Placing -> m.at?.let { at ->
-                val t = MoonData.building(m.type)
-                listOf(at.first, at.second, if (m.rotated) t.h else t.w, if (m.rotated) t.w else t.h)
-            }
+            is Mode.Placing -> m.at?.let { at -> Mark(at.first, at.second, m.angle, MoonData.building(m.type).shape) }
             is Mode.Moving -> m.at?.let { at ->
-                val t = world.state.buildings.firstOrNull { it.id == m.id }?.let { MoonData.building(it.type) }
-                if (t == null) null else listOf(at.first, at.second, if (m.rotated) t.h else t.w, if (m.rotated) t.w else t.h)
+                world.state.buildings.firstOrNull { it.id == m.id }?.let { p -> Mark(at.first, at.second, m.angle, p.shape) }
             }
-            Mode.Idle -> selected?.let { tile ->
-                world.buildingAt(tile.first, tile.second)?.let { listOf(it.x, it.y, it.w, it.h) } ?: listOf(tile.first, tile.second, 1, 1)
+            Mode.Idle -> selected?.let { pt ->
+                world.buildingAt(pt.first, pt.second)?.let { Mark(it.x, it.y, it.angle, it.shape) }
+                    ?: Mark(pt.first, pt.second, 0.0, Footprint.circle(0.3))
             }
         }
     }
-    val placementOk = d == null || dragAt == null ||
-        world.placementProblem(MoonData.building(d.type), dragAt.first, dragAt.second, turned) == null
+    val placementOk = when {
+        d != null -> dragAt == null || world.placementProblem(MoonData.building(d.type), dragAt.first, dragAt.second, angle) == null
+        else -> when (val m = mode) {
+            is Mode.Placing -> m.at == null || world.placementProblem(MoonData.building(m.type), m.at.first, m.at.second, m.angle) == null
+            is Mode.Moving -> {
+                val p = world.state.buildings.firstOrNull { it.id == m.id }
+                m.at == null || p == null || world.placementProblem(MoonData.building(p.type), m.at.first, m.at.second, m.angle, ignore = p) == null
+            }
+            Mode.Idle -> true
+        }
+    }
     LaunchedEffect(highlight, placementOk) {
         val h = highlight
         renderer()?.selectionOk(placementOk)
-        if (h == null) renderer()?.select(null, null) else renderer()?.select(h[0], h[1], h[2], h[3])
+        if (h == null) renderer()?.select(null, null) else renderer()?.select(h.x, h.y, h.angle, h.shape)
     }
     LaunchedEffect(mode, tray, d != null) { renderer()?.placing = mode !is Mode.Idle || tray || d != null }
     // Studying covers the whole screen: the 3D view stops drawing meanwhile (nothing moving behind your cards, and
     // less battery), and picks up again when you go back to the base.
     LaunchedEffect(studying, mining) { renderer()?.let { if (studying || mining != null) it.pause() else it.resume() } }
 
-    val onTap = rememberUpdatedState { tile: Pair<Int, Int>? ->
+    val onTap = rememberUpdatedState { point: Pair<Double, Double>? ->
         val w = session.world
-        val inside = tile != null && w.inGrid(tile.first, tile.second)
+        val inside = point != null && w.inBase(point.first, point.second)
         when (val m = mode) {
-            is Mode.Placing -> if (inside) mode = m.copy(at = tile) else session.toast("Tap a tile inside your base.")
-            is Mode.Moving -> if (inside) mode = m.copy(at = tile) else session.toast("Tap a tile inside your base.")
-            Mode.Idle -> selected = if (inside) tile else null
+            is Mode.Placing -> if (inside) mode = m.copy(at = point) else session.toast("Tap somewhere inside your base's circle.")
+            is Mode.Moving -> if (inside) mode = m.copy(at = point) else session.toast("Tap somewhere inside your base's circle.")
+            Mode.Idle -> selected = if (inside) point else null
         }
     }
 
     fun place(m: Mode.Placing) {
         val at = m.at ?: return
-        val result = session.world.build(m.type, at.first, at.second, m.rotated)
+        val result = session.world.build(m.type, at.first, at.second, m.angle)
         session.act(result)
         if (result == null) {
             mode = Mode.Idle
@@ -302,7 +313,7 @@ fun GameScreen(
     fun moveTo(m: Mode.Moving) {
         val at = m.at ?: return
         val p = session.world.state.buildings.firstOrNull { it.id == m.id } ?: return
-        val result = session.world.move(p, at.first, at.second, m.rotated)
+        val result = session.world.move(p, at.first, at.second, m.angle)
         session.act(result)
         if (result == null) {
             mode = Mode.Idle
@@ -314,9 +325,9 @@ fun GameScreen(
         drag = null
         if (dr.at.y >= trayTop) return // dropped back on the tray: never mind
         val at = dragSpot(dr) ?: return session.toast("Drop it on your base.")
-        val problem = session.world.placementProblem(MoonData.building(dr.type), at.first, at.second, turned)
+        val problem = session.world.placementProblem(MoonData.building(dr.type), at.first, at.second, angle)
         if (problem != null) return session.toast(problem)
-        val result = session.world.build(dr.type, at.first, at.second, turned)
+        val result = session.world.build(dr.type, at.first, at.second, angle)
         session.act(result)
         if (result == null) renderer()?.show(session.world)
     }
@@ -346,7 +357,7 @@ fun GameScreen(
             when (val m = mode) {
                 is Mode.Placing -> {
                     val t = MoonData.building(m.type)
-                    val problem = m.at?.let { session.world.placementProblem(t, it.first, it.second, m.rotated) }
+                    val problem = m.at?.let { session.world.placementProblem(t, it.first, it.second, m.angle) }
                     PlaceBanner(
                         thumb = buildingThumb(t.id),
                         text = when {
@@ -355,7 +366,7 @@ fun GameScreen(
                             else -> "Build the ${t.name} here?"
                         },
                         ok = m.at != null && problem == null, okLabel = "Build",
-                        canTurn = t.w != t.h, onTurn = { mode = m.copy(rotated = !m.rotated) },
+                        canTurn = !t.shape.round, onTurn = { mode = m.copy(angle = m.angle + TURN_STEP) },
                         onOk = { place(m) }, onCancel = { mode = Mode.Idle },
                     )
                 }
@@ -363,7 +374,7 @@ fun GameScreen(
                     val p = session.world.state.buildings.firstOrNull { it.id == m.id }
                     val t = p?.let { MoonData.building(it.type) }
                     val problem = if (p == null || t == null || m.at == null) null
-                    else session.world.placementProblem(t, m.at.first, m.at.second, m.rotated, ignore = p)
+                    else session.world.placementProblem(t, m.at.first, m.at.second, m.angle, ignore = p)
                     PlaceBanner(
                         thumb = t?.let { buildingThumb(it.id) },
                         text = when {
@@ -372,24 +383,24 @@ fun GameScreen(
                             else -> "Move it here?"
                         },
                         ok = m.at != null && problem == null, okLabel = "Move",
-                        canTurn = t != null && t.w != t.h, onTurn = { mode = m.copy(rotated = !m.rotated) },
+                        canTurn = t != null && !t.shape.round, onTurn = { mode = m.copy(angle = m.angle + TURN_STEP) },
                         onOk = { moveTo(m) }, onCancel = { mode = Mode.Idle },
                     )
                 }
-                Mode.Idle -> if (!tray) selected?.let { tile ->
-                    val p = world.buildingAt(tile.first, tile.second)
+                Mode.Idle -> if (!tray) selected?.let { pt ->
+                    val p = world.buildingAt(pt.first, pt.second)
                     if (p != null) {
-                        BuildingPanel(session, p, onMove = { mode = Mode.Moving(p.id, null, p.rotated) }, onClose = { selected = null },
+                        BuildingPanel(session, p, onMove = { mode = Mode.Moving(p.id, null, p.angle) }, onClose = { selected = null },
                             onWorlds = { sheet = Sheet.WORLDS })
                     } else {
-                        EmptyTilePanel(onBuild = { buildAt = tile; tray = true; selected = null }, onClose = { selected = null })
+                        EmptyTilePanel(onBuild = { buildAt = pt; tray = true; selected = null }, onClose = { selected = null })
                     }
                 }
             }
             if (tray && mode is Mode.Idle) {
                 Box(Modifier.onGloballyPositioned { trayTop = it.positionInRoot().y }) {
                     BuildTray(
-                        session, turned = turned, onTurn = { turned = !turned }, onClose = { tray = false; buildAt = null },
+                        session, angle = angle, onTurn = { angle += TURN_STEP }, onClose = { tray = false; buildAt = null },
                         dragging = d?.type,
                         onDragStart = { type, at -> drag = Drag(type, at) },
                         onDrag = { at -> drag = drag?.copy(at = at) },
@@ -398,8 +409,12 @@ fun GameScreen(
                         onTap = { type ->
                             val t = MoonData.building(type)
                             val at = buildAt
-                            if (at != null && t.w == 1 && t.h == 1) {
-                                place(Mode.Placing(type, at))
+                            // Tapped some open ground first: put it there (or as near as it fits).
+                            val spot = at?.let { (x, y) ->
+                                if (world.placementProblem(t, x, y, angle) == null) x to y else world.freeSpot(t, angle, x, y)
+                            }
+                            if (at != null && spot != null && world.isUnlocked(t)) {
+                                place(Mode.Placing(type, spot, angle))
                                 tray = false
                                 buildAt = null
                             } else {
@@ -645,7 +660,7 @@ private fun MaterialsBar(w: WorldEngine, onTip: (String) -> Unit) {
             Row(Modifier.clickable {
                 onTip("${r.label}: ${fmt(amount)} of ${fmt(cap)} storage" +
                     (if (rate > 0.05) ", +${fmt(rate)} a minute." else if (rate < -0.05) ", −${fmt(-rate)} a minute." else ".") +
-                    if (full) " Storage is full: build or upgrade a Storage Depot." else "")
+                    if (full) " Storage is full: build or upgrade a Storage Silo." else "")
             }, verticalAlignment = Alignment.CenterVertically) {
                 MaterialIcon(r, 26.dp)
                 Column {
@@ -707,7 +722,7 @@ private fun AlertPills(w: WorldEngine, onTip: (String) -> Unit) {
     if (worn > 0) {
         HudPill(border = if (failing > 0) Ui.Bad else Ui.Warn, onClick = {
             onTip("$worn building${if (worn > 1) "s are" else " is"} getting worn. Nothing repairs itself: tap one and Repair it " +
-                "(it costs metal). One that wears right down collapses. A Maintenance Hub can do the repairs for you.")
+                "(it costs metal). One that wears right down collapses. A Drone Bay's maintenance drones can do the repairs for you.")
         }) {
             Icon3D(R.drawable.icon_upkeep, 24.dp)
             GameText("$worn to repair", size = 13.sp, weight = FontWeight.SemiBold, color = if (failing > 0) Ui.Bad else Ui.Warn)
@@ -783,7 +798,7 @@ private fun hint(session: GameSession): String? {
     return when {
         g.earned.values.sum() == 0.0 -> "Tap Study and answer questions to earn research to build with."
         w.def.id == "moon" && w.state.techs.isEmpty() -> "Open Research and unlock your first building."
-        w.state.buildings.size == 1 && w.state.techs.isNotEmpty() -> "Tap Build and drag a building onto your base."
+        w.state.buildings.isEmpty() && w.state.techs.isNotEmpty() -> "Tap Build and drag a building anywhere inside your base's circle."
         else -> null
     }
 }
@@ -850,12 +865,12 @@ internal fun SheetFrame(title: String, onClose: () -> Unit, icon: Int? = null, c
     }
 }
 
-/** An empty tile: build something on it. */
+/** Open ground inside the base: build something there. */
 @Composable
 internal fun EmptyTilePanel(onBuild: () -> Unit, onClose: () -> Unit) {
     GamePanel(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GameText("Empty tile", Modifier.weight(1f), size = 18.sp, weight = FontWeight.Bold)
+            GameText("Open ground", Modifier.weight(1f), size = 18.sp, weight = FontWeight.Bold)
             CandyButton("Build here", Modifier.width(170.dp), colour = Ui.Orange, icon = R.drawable.icon_build, height = 46.dp, onClick = onBuild)
             RoundButton("✕", onClick = onClose)
         }

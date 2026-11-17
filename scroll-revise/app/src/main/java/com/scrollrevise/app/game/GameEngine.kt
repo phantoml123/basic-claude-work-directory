@@ -2,6 +2,7 @@ package com.scrollrevise.app.game
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.hypot
@@ -36,8 +37,8 @@ data class Rates(
     val boilOff: Map<Res, Double> = emptyMap(),
 )
 
-/** Where a drone is: tile coordinates, height above the ground, and whether it's carrying a load. */
-data class DronePose(val x: Double, val y: Double, val altitude: Double, val heading: Double, val loaded: Boolean)
+/** Where a drone is: ground position (metres), height above the ground, which way it faces, and whether it's at work. */
+data class DronePose(val x: Double, val y: Double, val altitude: Double, val heading: Double, val working: Boolean)
 
 /** A storm front just hit: how many drones it caught out and arrays it scoured ([n] counts fronts, to show each once). */
 data class StormNews(val drones: Int, val arrays: Int, val n: Int)
@@ -73,7 +74,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun allowed(type: BuildingType) = type.id in def.buildings
 
     fun isUnlocked(type: BuildingType): Boolean =
-        allowed(type) && (type.id == "lander" || def.techs.any { it.unlocksBuilding == type.id && it.id in state.techs })
+        allowed(type) && def.techs.any { it.unlocksBuilding == type.id && it.id in state.techs }
 
     fun techAvailable(t: Tech) = t.id !in state.techs && t.requires.all { it in state.techs }
 
@@ -86,24 +87,24 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         cost.resources.forEach { (r, n) -> state.resources[r] = state.resources.getValue(r) - n }
     }
 
-    fun inGrid(x: Int, y: Int): Boolean {
-        val k = state.gridSize / 2
-        return abs(x) <= k && abs(y) <= k
-    }
+    /** Is the point (x, y) inside the base's circle? */
+    fun inBase(x: Double, y: Double) = hypot(x, y) <= state.radius
 
-    fun buildingAt(x: Int, y: Int) = state.buildings.firstOrNull { it.covers(x, y) }
+    /** The building whose footprint is at (x, y), if any. */
+    fun buildingAt(x: Double, y: Double) = state.buildings.lastOrNull { it.covers(x, y) }
 
-    /** Can a [type] (turned if [rotated]) go with its corner at (x, y)? Null if so, else why not. */
-    fun placementProblem(type: BuildingType, x: Int, y: Int, rotated: Boolean, ignore: Placed? = null): String? {
-        val w = if (rotated) type.h else type.w
-        val h = if (rotated) type.w else type.h
-        for (tx in x until x + w) for (ty in y until y + h) {
-            if (!inGrid(tx, ty)) return "It doesn't fit inside your base there."
-            val other = buildingAt(tx, ty)
-            if (other != null && other !== ignore) return "Something's in the way."
+    /** Can a [type] go with its centre at (x, y), turned by [angle]? Null if so, else why not. */
+    fun placementProblem(type: BuildingType, x: Double, y: Double, angle: Double, ignore: Placed? = null): String? {
+        if (!Placement.inside(type.shape, x, y, angle, state.radius)) return "It doesn't fit inside your base there."
+        if (state.buildings.any { it !== ignore && Placement.overlaps(type.shape, x, y, angle, it.shape, it.x, it.y, it.angle) }) {
+            return "Something's in the way."
         }
         return null
     }
+
+    /** The nearest free spot for a [type] (turned by [angle]) to (nearX, nearY), or null if there's no room anywhere. */
+    fun freeSpot(type: BuildingType, angle: Double = 0.0, nearX: Double = 0.0, nearY: Double = 0.0): Pair<Double, Double>? =
+        Placement.freeSpot(type.shape, state.radius, state.buildings, angle, nearX, nearY)
 
     // ---- actions (each returns null on success, or why it can't be done) ----
 
@@ -111,10 +112,10 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun buildCost(type: BuildingType): Cost =
         sys.lighter(def.costHere(type.buildCost(state.buildings.count { it.type == type.id })))
 
-    fun build(typeId: String, x: Int, y: Int, rotated: Boolean = false): String? {
+    fun build(typeId: String, x: Double, y: Double, angle: Double = 0.0): String? {
         val type = MoonData.building(typeId)
         if (!allowed(type)) return "You can't build that on ${def.name}."
-        placementProblem(type, x, y, rotated)?.let { return it }
+        placementProblem(type, x, y, angle)?.let { return it }
         val cost = buildCost(type)
         return when {
             !isUnlocked(type) -> "Research it first."
@@ -122,10 +123,10 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             !canAfford(cost) -> "Not enough yet."
             else -> {
                 pay(cost)
-                val p = Placed(game.newId(), typeId, x, y, rotated = rotated)
+                val p = Placed(game.newId(), typeId, x, y, angle = angle)
                 state.buildings += p
                 // A new Drone Bay comes with its first drone.
-                if (type.droneSlots > 0) state.drones += Drone(game.newId(), p.id, defaultTarget())
+                if (type.droneSlots > 0) state.drones += Drone(game.newId(), p.id)
                 null
             }
         }
@@ -176,16 +177,14 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun heatBufferOf(p: Placed) = MoonData.building(p.type).heatBuffer * BuildingType.levelFactor(p.level) * spec(p) { it.output }
     fun vaultOf(p: Placed) = MoonData.building(p.type).vault * outputFactor(p)
     fun liftOf(p: Placed) = MoonData.building(p.type).lift * outputFactor(p)
-    fun repairOf(p: Placed) = MoonData.building(p.type).repairRate * BuildingType.levelFactor(p.level) * spec(p) { it.output }
-
-    /** What it weighs (Venus): bigger and upgraded buildings weigh more; the lander and Lift Cells don't count. */
-    fun weightOf(p: Placed): Double = if (p.type == "lander" || MoonData.building(p.type).lift > 0) 0.0 else
-        p.w * p.h * (1 + 0.5 * (p.level - 1)) * spec(p) { it.weight }
+    /** What it weighs (Venus): bigger and upgraded buildings weigh more; Lift Cells don't count. */
+    fun weightOf(p: Placed): Double = if (MoonData.building(p.type).lift > 0) 0.0 else
+        p.shape.area * (1 + 0.8 * (p.level - 1)) * spec(p) { it.weight }
 
     /** How fast it wears, against the usual. */
     fun wearOf(p: Placed) = MoonData.building(p.type).wearFactor * spec(p) { it.wear }
 
-    /** Its special effect, against the usual (a lab's speed-up, an observatory's bonus, a turret's aim). */
+    /** Its special effect, against the usual (a lab's speed-up, a turret's aim). */
     fun effectOf(p: Placed) = spec(p) { it.effect }
 
     /** The power it draws when it's running normally (not a project, a transmitter, or the Mass Driver mid-launch). */
@@ -212,7 +211,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         return max(0.0, need - state.projectCompute)
     }
 
-    /** Upgrade [p]; at level 3 and 6 that needs [spec], one of the two specialisations on offer (see [Specs]). */
+    /** Upgrade [p]; at level 3 that needs [spec], one of the two specialisations on offer (see [Specs]). */
     fun upgrade(p: Placed, spec: String? = null): String? {
         val cost = upgradeCost(p) ?: return "It's fully upgraded."
         if (computeLeft(p) > 0) return "It's still compiling the last stage."
@@ -235,7 +234,6 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     /** Remove a building, getting half its resources back (research isn't refunded). */
     fun demolish(p: Placed): String? {
         val type = MoonData.building(p.type)
-        if (p.type == "lander") return "You can't remove the lander."
         if (type.isProject) return "The ${type.name} is too important to take down."
         type.cost.resources.forEach { (r, n) -> add(r, n * 0.5) }
         state.buildings.remove(p)
@@ -244,11 +242,11 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         return null
     }
 
-    /** Move (and maybe turn) a building to free tiles (free of charge). */
-    fun move(p: Placed, x: Int, y: Int, rotated: Boolean = p.rotated): String? {
-        placementProblem(MoonData.building(p.type), x, y, rotated, ignore = p)?.let { return it }
+    /** Move (and maybe turn) a building somewhere free (free of charge). */
+    fun move(p: Placed, x: Double, y: Double, angle: Double = p.angle): String? {
+        placementProblem(MoonData.building(p.type), x, y, angle, ignore = p)?.let { return it }
         val i = state.buildings.indexOf(p)
-        state.buildings[i] = p.copy(x = x, y = y, rotated = rotated)
+        state.buildings[i] = p.copy(x = x, y = y, angle = angle)
         return null
     }
 
@@ -261,7 +259,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         if (!canAfford(cost)) return "Not enough yet."
         pay(cost)
         state.techs += t.id
-        t.gridSize?.let { state.gridSize = max(state.gridSize, it) }
+        t.radius?.let { state.radius = max(state.radius, it) }
         return null
     }
 
@@ -303,85 +301,86 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         val cost = nextDroneCost()
         if (!canAfford(cost)) return "Not enough yet."
         pay(cost)
-        state.drones += Drone(game.newId(), bay.id, defaultTarget())
+        state.drones += Drone(game.newId(), bay.id)
         return null
     }
-
-    fun deposit(id: String) = def.deposits.first { it.id == id }
-
-    /** Send a drone to a site (or null to park it). */
-    fun setTarget(d: Drone, depositId: String?) {
-        d.target = depositId?.takeIf { id -> visibleDeposits().any { it.id == id } && !exhausted(deposit(id)) }
-        d.t = 0.0
-    }
-
-    fun observatoryLevel() = state.buildings.filter { it.type == "observatory" }.maxOfOrNull { it.level } ?: 0
-
-    fun visibleDeposits() = def.deposits.filter { it.observatory <= observatoryLevel() }
-
-    fun exhausted(d: Deposit) = d.total != null && (state.mined[d.id] ?: 0.0) >= d.total - 1e-6
-
-    fun remaining(d: Deposit): Double? = d.total?.let { max(0.0, it - (state.mined[d.id] ?: 0.0)) }
-
-    private fun defaultTarget(): String? {
-        // Go where the base is shortest of something.
-        val sites = visibleDeposits().filter { !exhausted(it) }
-        return sites.minByOrNull { state.resources.getValue(it.resource) / it.richness }?.id
-    }
-
-    fun droneCargo(): Double =
-        MoonData.DRONE_CARGO * (1 + techs().sumOf { it.droneCargoBonus } + sys.systemSum { it.droneCargo }) *
-            (1 + state.buildings.filter { isWorking(it) }.sumOf { MoonData.building(it.type).cargoBonus * it.level * effectOf(it) })
 
     fun droneSpeed(): Double = MoonData.DRONE_SPEED * (1 + techs().sumOf { it.droneSpeedBonus })
 
     internal fun bayOf(d: Drone) = state.buildings.firstOrNull { it.id == d.bayId }
 
-    /** Seconds for one leg of the flight, and for the whole round trip. */
-    fun trip(d: Drone): Pair<Double, Double>? {
-        val bay = bayOf(d) ?: return null
-        val site = d.target?.let(::deposit) ?: return null
-        val leg = hypot(site.x - bay.centreX, site.y - bay.centreY) / droneSpeed()
-        return leg to (2 * leg + MoonData.DRONE_LOAD_SECONDS)
+    /** Can this drone work: not hurt, not called home, and its bay is working (it charges there)? */
+    private fun droneReady(d: Drone) = d.hurt <= 0 && !d.recalled && bayOf(d)?.let { isWorking(it) } == true
+
+    /** Condition per hour one drone from [bay] restores (its techs, network research and the bay's specialisation). */
+    fun droneRepair(bay: Placed): Double =
+        MoonData.DRONE_REPAIR * (1 + techs().sumOf { it.droneSpeedBonus } + sys.systemSum { it.droneRepair }) * spec(bay) { it.output }
+
+    /** Condition per hour the drones out repairing restore (only those at their building, not still flying there). */
+    fun repairCapacity(): Double = state.drones.filter { droneReady(it) && it.target != null && arrived(it) }
+        .sumOf { d -> bayOf(d)?.let(::droneRepair) ?: 0.0 }
+
+    /** Seconds for a drone to fly from its bay to its target. */
+    private fun flight(d: Drone): Double {
+        val bay = bayOf(d) ?: return 0.0
+        val target = d.target?.let { id -> state.buildings.firstOrNull { it.id == id } } ?: return 0.0
+        return hypot(target.x - bay.x, target.y - bay.y) / droneSpeed()
     }
 
-    /** What one load from [site] brings back. */
-    fun load(site: Deposit): Double = droneCargo() * site.richness * rateOf(site.resource)
+    private fun arrived(d: Drone) = d.t >= flight(d)
 
-    /** Where a drone is right now, for drawing it. */
+    /** Send idle drones to the most worn buildings (one drone to each), and bring home those whose work is done. */
+    private fun dispatchDrones(dt: Double) {
+        val busy = HashSet<Int>()
+        for (d in state.drones) {
+            val target = d.target?.let { id -> state.buildings.firstOrNull { it.id == id } }
+            if (target == null || !droneReady(d) || target.condition >= 0.999) {
+                d.target = null
+                d.t = 0.0
+            } else busy += target.id
+        }
+        val needy = state.buildings.filter { it.condition < GameEngine.REPAIR_BELOW && it.id !in busy && canRepair(it) }
+            .sortedBy { it.condition }.toMutableList()
+        for (d in state.drones) {
+            if (d.hurt > 0) d.hurt = max(0.0, d.hurt - dt)
+            if (!droneReady(d)) continue
+            if (d.target == null) {
+                val next = needy.removeFirstOrNull() ?: continue
+                d.target = next.id
+                d.t = 0.0
+            } else d.t += dt
+        }
+    }
+
+    /** Drones only fix what the base can pay for: one metal for each point of a building's level. */
+    private fun canRepair(p: Placed) = state.resources.getValue(Res.METAL) >= GameEngine.REPAIR_METAL * p.level * 0.05
+
     /**
-     * Where a drone is: [ahead] seconds on from the last tick (the screen draws many frames between ticks, so it moves the
-     * drone on smoothly rather than in jumps).
+     * Where a drone is, [ahead] seconds on from the last tick (the screen draws many frames between ticks, so it moves
+     * the drone on smoothly rather than in jumps): resting on its bay, flying out, or hovering over a building it's fixing.
      */
     fun pose(d: Drone, ahead: Double = 0.0): DronePose? {
-        return poseAt(d, ahead)
-    }
-
-    /** Is production boosted by right answers right now (drones fly faster too)? */
-    fun overclocked(now: Long) = sys.overclocked(now)
-
-    private fun poseAt(d: Drone, ahead: Double): DronePose? {
         val bay = bayOf(d) ?: return null
-        val homeX = bay.centreX
-        val homeY = bay.centreY
-        val site = d.target?.let(::deposit)
-        val trip = trip(d)
-        if (site == null || trip == null || d.hurt > 0) return DronePose(homeX, homeY, 0.32, 0.0, false)
-        val (leg, total) = trip
-        // Only a drone that's actually flying moves on between ticks.
-        val flying = d.hurt <= 0 && bayOf(d)?.let { isWorking(it) } == true
-        val t = ((d.t + if (flying) ahead else 0.0) % total).coerceIn(0.0, total)
-        val headingOut = kotlin.math.atan2(site.y - homeY, site.x - homeX)
-        fun along(u: Double, fromX: Double, fromY: Double, toX: Double, toY: Double, loaded: Boolean, heading: Double): DronePose {
+        val target = d.target?.let { id -> state.buildings.firstOrNull { it.id == id } }
+        val restX = bay.x
+        val restY = bay.y
+        if (target == null || !droneReady(d)) return DronePose(restX, restY, 0.36, bay.angle, false)
+        val leg = max(0.01, flight(d))
+        val t = d.t + ahead
+        val heading = kotlin.math.atan2(target.y - restY, target.x - restX)
+        if (t < leg) {
+            val u = (t / leg).coerceIn(0.0, 1.0)
             val e = u * u * (3 - 2 * u)
-            return DronePose(fromX + (toX - fromX) * e, fromY + (toY - fromY) * e, 0.32 + 1.9 * sin(PI * u), heading, loaded)
+            return DronePose(restX + (target.x - restX) * e, restY + (target.y - restY) * e, 0.36 + 1.6 * sin(PI * u * 0.5 + PI * 0.25), heading, false)
         }
-        return when {
-            t < leg -> along(t / leg, homeX, homeY, site.x, site.y, false, headingOut)
-            t < leg + MoonData.DRONE_LOAD_SECONDS -> DronePose(site.x, site.y, 0.5 + 0.08 * sin(t * 5), headingOut, true)
-            else -> along((t - leg - MoonData.DRONE_LOAD_SECONDS) / leg, site.x, site.y, homeX, homeY, true, headingOut + PI)
-        }
+        // Circling slowly over the building it's fixing.
+        val a = (t - leg) * 0.8 + d.id
+        val r = 0.25 + 0.1 * target.shape.reach
+        return DronePose(target.x + r * cos(a), target.y + r * sin(a), 1.1 + 0.06 * sin(t * 3), a + PI / 2, true)
     }
+
+    /** Is production boosted by right answers right now? */
+    fun overclocked(now: Long) = sys.overclocked(now)
 
     // ---- dust storms (Mars) ----
 
@@ -390,23 +389,20 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     /** Drones out working, and ones called home that can be sent back out. */
     fun dronesOut() = state.drones.count { it.target != null }
-    fun dronesParked() = state.drones.count { it.target == null && it.home != null }
+    fun dronesParked() = state.drones.count { it.recalled }
 
-    /** Call every drone home (they're safe from a storm at their bay), remembering where each was working. */
+    /** Call every drone home (they're safe from a storm at their bay); they stay in until sent back out. */
     fun recallDrones() {
-        for (d in state.drones) if (d.target != null) {
-            d.home = d.target
+        for (d in state.drones) {
+            d.recalled = true
             d.target = null
             d.t = 0.0
         }
     }
 
-    /** Send drones called home back to where they were working. */
+    /** Let the drones called home go back to work. */
     fun sendDronesOut() {
-        for (d in state.drones) d.home?.let { h ->
-            setTarget(d, h)
-            d.home = null
-        }
+        for (d in state.drones) d.recalled = false
     }
 
     /** Fold the Solar Arrays away for a storm (they make no power folded), or open them again. Takes [GameEngine.FOLD_SECONDS]. */
@@ -415,8 +411,8 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     }
 
     /**
-     * A dust storm's front reaches the base: drones caught out flying are damaged (grounded for repairs, their load
-     * lost), and Solar Arrays left open are scoured. Folded arrays and drones at their bays are safe.
+     * A dust storm's front reaches the base: drones caught out flying are damaged (grounded for repairs), and Solar
+     * Arrays left open are scoured. Folded arrays and drones at their bays are safe.
      */
     private fun stormFront() {
         var drones = 0
@@ -443,6 +439,9 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     /** Rockets this world's Launch Pads hold. */
     fun shipCapacity(): Int = state.buildings.filter { MoonData.building(it.type).padShips > 0 }
         .sumOf { MoonData.building(it.type).padShips + it.level - 1 + extraSlots(it) }
+
+    /** Can rockets from other worlds come down here (a Landing Pad, or a Launch Pad)? */
+    fun canReceiveRockets() = state.buildings.any { val t = MoonData.building(it.type); t.landing || t.padShips > 0 }
 
     /** Rockets busy on cargo routes, colony flights or asteroid runs from here. */
     fun shipsInUse(): Int = game.routes.count { it.from == def.id } + game.flights.count { it.from == def.id } +
@@ -527,7 +526,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     private class Supply(val free: Double, val dispatchable: Double, val generators: List<Pair<Placed, Double>>)
 
     /**
-     * Free power (lander, solar, fission, beams, finished system projects) and what fuelled generators could add
+     * Free power (solar, fission, beams, finished system projects) and what fuelled generators could add
      * (limited by their fuel); fusion is burned before fuel cells, since helium-3 goes further than water.
      */
     private fun powerSupply(dtFuel: Double, sun: Double): Supply {
@@ -566,8 +565,8 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     /** Heat the Sun pours into the buildings per second. */
     fun sunHeat(dayTime: Double = state.dayTime): Double {
         val h = def.heat ?: return 0.0
-        val tiles = state.buildings.sumOf { it.w * it.h }
-        return h.sunPerTile * GameEngine.SUN_HEAT * def.light.solarFactor(dayTime) * tiles * (1 - techs().sumOf { it.sunShade }).coerceAtLeast(0.0)
+        val area = state.buildings.sumOf { it.shape.area }
+        return h.sunPerTile * GameEngine.SUN_HEAT * def.light.solarFactor(dayTime) * area * (1 - techs().sumOf { it.sunShade }).coerceAtLeast(0.0)
     }
 
     /** Heat from the power the base uses at full speed (power beamed to another world doesn't count). */
@@ -600,7 +599,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun defenceChance(): Double = 1 - state.buildings.filter { isWorking(it) }.fold(1.0) { miss, p -> miss * (1 - turretChance(p)) }
 
     /**
-     * What it costs to repair a building by hand: its wear (twice what a Maintenance Hub pays for the
+     * What it costs to repair a building by hand: its wear (twice what the maintenance drones pay for the
      * same repair) plus, if a meteor knocked it out, getting it going again.
      */
     fun repairCost(p: Placed): Cost {
@@ -640,7 +639,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             val chance = min(1.0, expected)
             expected -= 1.0
             if (random() >= chance) continue
-            val targets = state.buildings.filter { it.type != "lander" }
+            val targets = state.buildings
             if (targets.isEmpty()) continue
             if (random() < defenceChance()) {
                 state.stopped++
@@ -649,8 +648,8 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
                 flow[Res.METAL] = flow.getValue(Res.METAL) + (state.resources.getValue(Res.METAL) - before) / realDt
             } else {
                 // Bigger buildings are bigger targets.
-                var pick = random() * targets.sumOf { it.w * it.h }
-                val hit = targets.firstOrNull { pick -= it.w * it.h; pick < 0 } ?: targets.last()
+                var pick = random() * targets.sumOf { it.shape.area }
+                val hit = targets.firstOrNull { pick -= it.shape.area; pick < 0 } ?: targets.last()
                 hit.damaged = im.repairSeconds
                 hit.condition = max(0.0, hit.condition - GameEngine.METEOR_WEAR)
                 state.hits++
@@ -663,8 +662,8 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     /** A worn building works less well: full strength down to half condition, then less and less. */
     fun efficiency(p: Placed) = min(1.0, 0.4 + 1.2 * p.condition)
 
-    /** The lander and the great projects never collapse; they just stop until they're repaired. */
-    fun canCollapse(p: Placed) = p.type != "lander" && !MoonData.building(p.type).isProject
+    /** The great projects never collapse; they just stop until they're repaired. */
+    fun canCollapse(p: Placed) = !MoonData.building(p.type).isProject
 
     /**
      * Wear from the world itself, per hour: dust storms on Mars and overheating on Mercury make it four
@@ -680,7 +679,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     // ---- Venus: lift ----
 
-    /** What the city weighs: every building but the Lift Cells and the colony ship, more for big and upgraded ones. */
+    /** What the city weighs: every building but the Lift Cells, more for big and upgraded ones. */
     fun weight(): Double = state.buildings.sumOf { weightOf(it) } * GameEngine.WEIGHT
 
     /** What the Lift Cells (and the colony ship's own envelope) hold up. A worn or knocked-out cell holds less. */
@@ -693,12 +692,9 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     /** Buildings worn below a third (working badly, and at risk of collapsing). */
     fun failing() = state.buildings.filter { it.condition < 0.34 }
 
-    /** Condition per hour the working Maintenance Hubs restore. */
-    fun repairCapacity(): Double = state.buildings.filter { isWorking(it) }.sumOf { repairOf(it) }
-
     /**
      * Buildings wear down with the world's wear (nothing mends them by itself, and nothing is paid for them
-     * automatically): you repair them, for metal, when you choose, or build a Maintenance Hub to do it for you.
+     * automatically): you repair them, for metal, when you choose, or build a Drone Bay whose drones do it for you.
      */
     private fun wearAndRepairs(h: Double, flow: MutableMap<Res, Double>, dt: Double) {
         val wear = environmentWear()
@@ -709,10 +705,11 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             p.condition = max(0.0, p.condition - wp * h * wearOf(p))
         }
 
-        // Maintenance Hubs fix the most worn buildings first, paying metal for each repair.
+        // Maintenance drones fix the buildings they're at (the most worn first), paying metal for each repair.
         var capacity = repairCapacity() * h
         if (capacity > 0) {
-            for (p in state.buildings.filter { it.condition < 0.999 }.sortedBy { it.condition }) {
+            val beingFixed = state.drones.mapNotNull { it.target }.toSet()
+            for (p in state.buildings.filter { it.condition < 0.999 && it.id in beingFixed }.sortedBy { it.condition }) {
                 if (capacity <= 0) break
                 val perPoint = GameEngine.REPAIR_METAL * p.level
                 val affordable = state.resources.getValue(Res.METAL) / perPoint
@@ -736,7 +733,8 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     // ---- storage and bonuses ----
 
-    fun storageCap(): Double = MoonData.BASE_STORAGE * GameEngine.STORAGE_SCALE + state.buildings.sumOf { storageOf(it) }
+    fun storageCap(): Double = (MoonData.BASE_STORAGE * GameEngine.STORAGE_SCALE + state.buildings.sumOf { storageOf(it) }) *
+        (1 + sys.systemSum { it.storageBonus })
 
     fun batteryCap(): Double = 20.0 + state.buildings.sumOf { batteryOf(it) }
 
@@ -882,35 +880,8 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             }
         }
 
-        // Drones fly their rounds while their bay has power to charge them, and unload at the bay.
-        for (d in state.drones) {
-            val site = d.target?.let(::deposit) ?: continue
-            if (exhausted(site)) {
-                d.target = null
-                continue
-            }
-            val total = trip(d)?.second ?: continue
-            val bay = bayOf(d) ?: continue
-            if (d.hurt > 0) {
-                d.hurt = max(0.0, d.hurt - dt * speed)
-                continue
-            }
-            if (!running(bay)) continue
-            d.t += dt * speed * overclock
-            while (d.t >= total) {
-                d.t -= total
-                var amount = load(site)
-                remaining(site)?.let { amount = min(amount, it) }
-                if (site.total != null) state.mined[site.id] = (state.mined[site.id] ?: 0.0) + amount
-                val before = state.resources.getValue(site.resource)
-                add(site.resource, amount)
-                flow[site.resource] = flow.getValue(site.resource) + (state.resources.getValue(site.resource) - before) / max(dt, total)
-                if (exhausted(site)) {
-                    d.target = null
-                    break
-                }
-            }
-        }
+        // Maintenance drones go out to the most worn buildings while their bay has power to charge them.
+        dispatchDrones(dt * speed)
 
         // A great project that has to compile (Mars) counts the time it runs with power.
         state.buildings.firstOrNull { it.type == def.capstone }?.let { cap ->
@@ -951,17 +922,6 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             heatIn, heatOut, working, boiled)
     }
 
-    /** Average resources per second the drones bring in (for the screen). */
-    fun droneRates(): Map<Res, Double> {
-        val out = HashMap<Res, Double>()
-        for (d in state.drones) {
-            val site = d.target?.let(::deposit) ?: continue
-            if (d.hurt > 0) continue
-            val total = trip(d)?.second ?: continue
-            out[site.resource] = (out[site.resource] ?: 0.0) + load(site) / total
-        }
-        return out
-    }
 }
 
 /**
@@ -1115,6 +1075,7 @@ class GameEngine(val game: GameState) {
         if (from == to) return "Pick two different worlds."
         if (!founded(from) || !founded(to)) return "You need a base at both ends."
         if (world(from).freeShips() <= 0) return "${world(from).def.name} has no free rocket: build or upgrade a Launch Pad."
+        if (!world(to).canReceiveRockets()) return "${world(to).def.name} needs a Landing Pad (or a Launch Pad) for rockets to land on."
         game.routes += Route(game.newId(), from, to, res)
         return null
     }
@@ -1179,6 +1140,7 @@ class GameEngine(val game: GameState) {
                 if (relayOpen()) " Or send it by the Transfer Relay." else ""
         val (amount, fuel) = loadFor(r, steps)
         return when {
+            !world(r.to).canReceiveRockets() -> "${world(r.to).def.name} needs a Landing Pad for the rocket to land on."
             from.state.resources.getValue(r.resource) < 1 -> "Nothing to send yet."
             amount < 1 || from.state.resources.getValue(Res.FUEL) < fuel -> "Waiting for ${fuel.toInt()} rocket fuel on ${from.def.name}."
             else -> null
@@ -1198,6 +1160,7 @@ class GameEngine(val game: GameState) {
                 // Launch while the transfer window is open (or by way of the Transfer Relay, if chosen), with fuel
                 // for the round trip (more with a heavier load) and something to carry.
                 val steps = pathSteps(r.from, r.to, r.viaRelay) ?: continue
+                if (!world(to.id).canReceiveRockets()) continue
                 val (amount, fuel) = loadFor(r, steps)
                 if (amount < 1 || from.resources.getValue(Res.FUEL) < fuel) continue
                 from.resources[Res.FUEL] = from.resources.getValue(Res.FUEL) - fuel
@@ -1651,7 +1614,7 @@ class GameEngine(val game: GameState) {
 
         fun powerUse(world: String): Double = POWER_USES[world] ?: POWER_USES["all"] ?: 1.0
 
-        /** Storage (the base's own, the lander's and the depots') is this many times the numbers in [MoonData]. */
+        /** Storage (the base's own and the silos') is this many times the numbers in [MoonData]. */
         @Volatile var STORAGE_SCALE = 1.0
         /**
          * Mercury's sun heat on each tile, and Venus's weight of each building, against [Worlds]: turned up so that even
@@ -1672,9 +1635,9 @@ class GameEngine(val game: GameState) {
         /** The least a supply crate brings of each basic material. */
         val CRATE_MINIMUM = mapOf(Res.REGOLITH to 15.0, Res.METAL to 4.0, Res.ICE to 4.0, Res.WATER to 4.0)
 
-        /** Metal to repair one whole building's worth of wear, per level (a Maintenance Hub's price). */
+        /** Metal to repair one whole building's worth of wear, per level (what the maintenance drones pay). */
         const val REPAIR_METAL = 30.0
-        /** Repairing by hand costs this many times as much as a Maintenance Hub does. */
+        /** Repairing by hand costs this many times as much as the maintenance drones do. */
         const val HAND_REPAIR = 2.0
         /** Wear from a meteor that gets through. */
         const val METEOR_WEAR = 0.1

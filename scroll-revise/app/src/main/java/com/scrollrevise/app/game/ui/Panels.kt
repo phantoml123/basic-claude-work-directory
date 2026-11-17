@@ -78,11 +78,9 @@ private fun stats(w: WorldEngine, q: Placed): List<Stat> {
     if (t.lift > 0) out += Stat(R.drawable.icon_lift, "Lift", w.liftOf(q), sign = "+", caption = "lift")
     if (t.beam > 0) out += Stat(R.drawable.icon_power, if (t.receiver) "Catches up to" else "Beams up to", w.beamCapacity(q), "/s",
         caption = if (t.receiver) "catches" else "beams")
-    if (t.repairRate > 0) out += Stat(R.drawable.icon_upkeep, "Repairs", w.repairOf(q), "/h", caption = "repairs")
+    if (t.droneSlots > 0) out += Stat(R.drawable.icon_upkeep, "Repairs per drone", w.droneRepair(q), "/h", caption = "repairs")
     if (t.productionBonus > 0) out += Stat(R.drawable.icon_upkeep, "Speed-up for every building here", t.productionBonus * q.level * w.effectOf(q),
         percent = true, sign = "+", caption = "speed here")
-    if (t.cargoBonus > 0) out += Stat(buildingThumb("drone_bay"), "Bigger drone loads", t.cargoBonus * q.level * w.effectOf(q), percent = true,
-        sign = "+", caption = "drone loads")
     if (t.defence > 0) out += Stat(buildingThumb("defence"), "Chance to stop each rock", w.turretChance(q), percent = true, caption = "aim")
     if (t.droneSlots > 0) out += Stat(buildingThumb("drone_bay"), "Drones", w.droneSlots(q).toDouble(), whole = true, caption = "drones")
     if (t.padShips > 0) out += Stat(buildingThumb("launch_pad"), "Rockets", (t.padShips + q.level - 1 + w.extraSlots(q)).toDouble(), whole = true,
@@ -161,7 +159,7 @@ private fun status(w: WorldEngine, p: Placed): Pair<String, Color>? {
         t.consumes.any { (r, _) -> w.state.resources.getValue(r) < 0.05 } -> "Waiting for " +
             t.consumes.keys.filter { w.state.resources.getValue(it) < 0.05 }.joinToString(" and ") { it.label } to Ui.Warn
         t.produces.isNotEmpty() && t.produces.keys.all { w.state.resources.getValue(it) >= w.storageCap() - 0.5 } ->
-            "Storage full: build a Storage Depot" to Ui.Warn
+            "Storage full: build a Storage Silo" to Ui.Warn
         else -> null
     }
 }
@@ -205,10 +203,8 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
                     for (sp in chosen) Badge(sp.name, Ui.Violet)
                 }
             }
-            if (p.type != "lander") {
-                RoundButton("⋯", size = 34.dp, colour = if (more) Ui.Line else Ui.Grey) { more = !more }
-                Spacer(Modifier.width(6.dp))
-            }
+            RoundButton("⋯", size = 34.dp, colour = if (more) Ui.Line else Ui.Grey) { more = !more }
+            Spacer(Modifier.width(6.dp))
             RoundButton("?", size = 34.dp, colour = if (about) Ui.Line else Ui.Grey) { about = !about }
             Spacer(Modifier.width(6.dp))
             RoundButton("✕", size = 34.dp, onClick = onClose)
@@ -378,35 +374,31 @@ private fun ConditionRow(session: GameSession, w: WorldEngine, p: Placed) {
 private fun DroneSection(session: GameSession, bay: Placed) {
     session.watch()
     val w = session.world
-    var picking by remember { mutableStateOf<Drone?>(null) }
     val drones = w.dronesOf(bay)
-    GameText("Drones ${drones.size}/${w.droneSlots(bay)}", size = 15.sp, weight = FontWeight.Bold)
+    GameText("Maintenance drones ${drones.size}/${w.droneSlots(bay)}", size = 15.sp, weight = FontWeight.Bold)
+    GameText("They fly out to the most worn buildings and repair them, paying metal as they go.", size = 12.sp, color = Ui.InkSoft,
+        lineHeight = 16.sp)
     for (d in drones) {
-        val site = d.target?.let(w::deposit)
-        GameCard(Modifier.fillMaxWidth().clickable { picking = d }) {
+        val target = d.target?.let { id -> w.state.buildings.firstOrNull { it.id == id } }
+        GameCard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon3D(buildingThumb("drone_bay") ?: R.drawable.icon_build, 30.dp)
-                if (d.hurt > 0) {
-                    GameText("Storm damage: repaired in ${clock(d.hurt)}", Modifier.weight(1f), size = 14.sp, color = Ui.Bad)
-                } else if (site == null) {
-                    GameText(if (d.home != null) "Sheltering: send it back out after the storm" else "Parked: tap to send it out",
-                        Modifier.weight(1f), size = 14.sp, color = Ui.Warn)
-                } else {
-                    MaterialIcon(site.resource, 26.dp)
-                    val trip = w.trip(d)?.second ?: 1.0
-                    GameText("${site.name}  +${fmt(w.load(site) / trip * 60)}/min", Modifier.weight(1f), size = 14.sp)
+                Spacer(Modifier.width(6.dp))
+                when {
+                    d.hurt > 0 -> GameText("Storm damage: repaired in ${clock(d.hurt)}", Modifier.weight(1f), size = 14.sp, color = Ui.Bad)
+                    d.recalled -> GameText("Sheltering in the bay: send them back out after the storm", Modifier.weight(1f), size = 14.sp,
+                        color = Ui.Warn)
+                    target != null -> GameText("Repairing the ${MoonData.building(target.type).name} " +
+                        "(${(target.condition * 100).roundToInt()}%)", Modifier.weight(1f), size = 14.sp)
+                    else -> GameText("Waiting in the bay: nothing needs repairing", Modifier.weight(1f), size = 14.sp, color = Ui.InkSoft)
                 }
-                GameText("Change", size = 13.sp, color = Ui.Good, weight = FontWeight.SemiBold)
             }
         }
     }
     if (w.hasStorms() && drones.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val out = w.dronesOut()
-        val parked = w.dronesParked()
-        if (out > 0) TechButton("Call drones home", Modifier.weight(1f), colour = Ui.Line, height = 40.dp, textSize = 13.sp) {
+        if (w.dronesParked() == 0) TechButton("Call drones home", Modifier.weight(1f), colour = Ui.Line, height = 40.dp, textSize = 13.sp) {
             w.recallDrones(); session.changed()
-        }
-        if (parked > 0) TechButton("Send them back out", Modifier.weight(1f), colour = Ui.Good, height = 40.dp, textSize = 13.sp) {
+        } else TechButton("Send them back out", Modifier.weight(1f), colour = Ui.Good, height = 40.dp, textSize = 13.sp) {
             w.sendDronesOut(); session.changed()
         }
     }
@@ -416,38 +408,6 @@ private fun DroneSection(session: GameSession, bay: Placed) {
             Box(Modifier.weight(1f)) { CostRow(session, cost) }
             CandyButton("Buy drone", Modifier.width(140.dp), colour = Ui.Green, height = 42.dp, textSize = 15.sp, enabled = w.canAfford(cost)) {
                 session.act(w.buyDrone(bay))
-            }
-        }
-    }
-    picking?.let { d ->
-        GameDialog(onDismiss = { picking = null }) {
-            GameText("Send the drone to…", size = 20.sp, weight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (site in w.visibleDeposits()) {
-                    val gone = w.exhausted(site)
-                    val dist = hypot(site.x - bay.centreX, site.y - bay.centreY)
-                    GameCard(Modifier.fillMaxWidth().clickable(enabled = !gone) { w.setTarget(d, site.id); session.changed(); picking = null },
-                        accent = if (d.target == site.id) Ui.Good else null) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            MaterialIcon(site.resource, 32.dp, grey = gone)
-                            Spacer(Modifier.width(6.dp))
-                            Column(Modifier.weight(1f)) {
-                                GameText(site.name, size = 15.sp, weight = FontWeight.SemiBold, color = if (gone) Ui.InkFaint else Ui.Ink)
-                                GameText(if (gone) "Used up" else "${fmt(w.load(site))} a load · ${fmt(dist)} tiles" +
-                                    (w.remaining(site)?.let { " · ${fmt(it)} left" } ?: ""), size = 12.sp, color = Ui.InkSoft)
-                            }
-                        }
-                    }
-                }
-                if (w.def.deposits.any { it.observatory > w.observatoryLevel() }) {
-                    GameText("An Observatory would find more sites.", size = 12.sp, color = Ui.Line)
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CandyButton("Park it", Modifier.weight(1f), colour = Ui.Grey, height = 44.dp) { w.setTarget(d, null); session.changed(); picking = null }
-                CandyButton("Cancel", Modifier.weight(1f), colour = Ui.Grey, height = 44.dp) { picking = null }
             }
         }
     }

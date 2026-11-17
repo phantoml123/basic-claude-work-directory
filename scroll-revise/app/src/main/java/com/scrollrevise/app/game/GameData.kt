@@ -1,5 +1,8 @@
 package com.scrollrevise.app.game
 
+import kotlin.math.PI
+import kotlin.math.max
+import kotlin.math.hypot
 import kotlin.math.pow
 
 /**
@@ -27,8 +30,8 @@ enum class Research(val label: String, val subjectPrefix: String, val subjectNam
 
 /**
  * How rare a material is (shown as its icon's background: grey, yellow, purple). Commons are the everyday ones you make
- * everywhere; rares are the three subject worlds' own (made only there, and slowly); epics come only from asteroids, a
- * few at a time.
+ * everywhere; rares are slow to make (titanium, lithium and platinum anywhere, and each subject world's own silicon,
+ * carbon or argon); epics come only from asteroids, a few at a time.
  */
 enum class Rarity { COMMON, RARE, EPIC }
 
@@ -40,12 +43,20 @@ enum class Res(val label: String, val rarity: Rarity = Rarity.COMMON) {
     METAL("Metal"),
     HELIUM3("Helium-3"),
     FUEL("Rocket fuel"),
+    /** Machined from metal in an Assembler: every level 2 upgrade and the more advanced buildings need them. */
+    COMPONENTS("Components"),
     /** Venus: split from the carbon dioxide air. */
     CARBON("Carbon", Rarity.RARE),
     /** Mercury: drawn out of its regolith in a Silicon Works. */
     SILICON("Silicon", Rarity.RARE),
     /** Mars: left over from the air the Sabatier Reactors breathe in. */
     ARGON("Argon", Rarity.RARE),
+    /** Refined slowly from regolith anywhere: level 3 of extraction, storage and logistics buildings. */
+    TITANIUM("Titanium", Rarity.RARE),
+    /** From the brine left when water's evaporated, anywhere: level 3 of power and energy storage. */
+    LITHIUM("Lithium", Rarity.RARE),
+    /** From a Deep Core Bore, very slowly, anywhere (and in asteroids): level 3 of refineries and special buildings. */
+    PLATINUM("Platinum", Rarity.RARE),
     /** From Mathsteroids: crystals grown in perfect lattices. Final building levels (Maths) and the Transfer Relay's upgrade. */
     AXIOMITE("Axiomite", Rarity.EPIC),
     /** From Physicoids: matter in a strange, energetic state. Final building levels (Physics) and the Asteroid Tracker's upgrade. */
@@ -77,10 +88,35 @@ data class Cost(val research: Research?, val amount: Double, val resources: Map<
     fun grown(researchF: Double, materialF: Double) = Cost(research, amount * researchF, resources.mapValues { it.value * materialF })
 }
 
+/** Where a building sits in the build tray, and which rare material its level 3 needs (see [BuildingType.rare]). */
+enum class Category(val label: String, val rare: Res) {
+    POWER("Power", Res.LITHIUM),
+    EXTRACTION("Extraction", Res.TITANIUM),
+    REFINING("Refining & Storage", Res.PLATINUM),
+    LOGISTICS("Logistics", Res.TITANIUM),
+    SPECIAL("Special", Res.PLATINUM),
+}
+
 /**
- * A kind of building. Rates are per second at level 1; each level multiplies them by [LEVEL_GROWTH].
- * [power] is generated (positive) or used (negative) while working. [w] x [h] is how many tiles it
- * covers (long ones can be turned round).
+ * A building's shape on the ground, the same at every level: a circle [a] across in radius, or a rectangle [a] wide
+ * (along its own x) and [b] deep. Buildings can go anywhere inside the base's circle, at any angle, as long as their
+ * shapes don't overlap.
+ */
+data class Footprint(val round: Boolean, val a: Double, val b: Double = a) {
+    val area: Double get() = if (round) PI * a * a else a * b
+
+    /** The radius of the smallest circle round it. */
+    val reach: Double get() = if (round) a else hypot(a / 2, b / 2)
+
+    companion object {
+        fun circle(r: Double) = Footprint(true, r)
+        fun rect(w: Double, d: Double) = Footprint(false, w, d)
+    }
+}
+
+/**
+ * A kind of building. Rates are per second at level 1; each level multiplies them ([levelFactor]).
+ * [power] is generated (positive) or used (negative) while working. [shape] is its footprint on the ground.
  */
 data class BuildingType(
     val id: String,
@@ -96,14 +132,14 @@ data class BuildingType(
     val storage: Double = 0.0,
     /** Every building on its world works this much faster per level, e.g. 0.05 = +5% (Research Labs). */
     val productionBonus: Double = 0.0,
-    /** Extra drone cargo per level, e.g. 0.15 = +15%. */
-    val cargoBonus: Double = 0.0,
-    val maxLevel: Int = 8,
+    val maxLevel: Int = 4,
     /** Only one allowed. */
     val unique: Boolean = false,
-    val w: Int = 1,
-    val h: Int = 1,
-    /** Drone Bay: drones it can hold at level 1 (one more per level). */
+    val shape: Footprint = Footprint.circle(0.5),
+    val category: Category = Category.SPECIAL,
+    /** The rare material its level 3 needs, if not its category's. */
+    val rareMaterial: Res? = null,
+    /** Drone Bay: maintenance drones it can hold at level 1 (one more per level). */
     val droneSlots: Int = 0,
     /** A project built in stages, each with its own price (the Mass Driver). */
     val stages: List<Cost> = emptyList(),
@@ -119,6 +155,8 @@ data class BuildingType(
     val receiver: Boolean = false,
     /** Launch Pad: rockets it can hold at level 1 (one more per level). */
     val padShips: Int = 0,
+    /** Landing Pad: rockets from other worlds can come down on it to unload (a Launch Pad can too). */
+    val landing: Boolean = false,
     /**
      * Projects that have to run (with power) for a while after each stage before the next one can
      * start: the Mars Data Core "compiles" for this many seconds per stage.
@@ -132,8 +170,7 @@ data class BuildingType(
     val vault: Double = 0.0,
     /** Point Defence: its chance of shooting down each meteor at level 1 (+10 points a level). */
     val defence: Double = 0.0,
-    /** Maintenance Hub: condition it restores across the base per hour at level 1 (1.0 = one whole building). */
-    val repairRate: Double = 0.0,
+
     /** Venus: weight a Lift Cell holds up at level 1 (every other building is weight; see WorldEngine.weight). */
     val lift: Double = 0.0,
     /** Wears out this many times as fast as other buildings (Venus's Surface Dredges, down at 460 °C). */
@@ -145,29 +182,49 @@ data class BuildingType(
 
     val isProject get() = stages.isNotEmpty()
 
-    /** Each upgrade costs more than the last: its materials a little faster than its research ([MATERIAL_STEP]). */
-    fun upgradeCost(toLevel: Int): Cost =
-        if (isProject) stages[toLevel - 1] else cost.grown(UPGRADE_GROWTH.pow(toLevel - 1), (UPGRADE_GROWTH * MATERIAL_STEP).pow(toLevel - 1))
+    /** The rare material its level 3 (and final level) needs. */
+    val rare: Res get() = rareMaterial ?: category.rare
+
+    /**
+     * Upgrading to [toLevel]: each costs much more research than the last, and more materials still ([MATERIAL_STEP]).
+     * Level 2 also needs components; level 3 more components and its rare material; level 4 (the final level) more of
+     * both (and epic material, added by the engine).
+     */
+    fun upgradeCost(toLevel: Int): Cost {
+        if (isProject) return stages[toLevel - 1]
+        val base = cost.grown(RESEARCH_STEPS[toLevel], MATERIAL_STEPS[toLevel] * MATERIAL_STEP.pow(toLevel - 1))
+        val bulk = cost.resources.values.sum()
+        val extra = LinkedHashMap<Res, Double>()
+        val parts = Math.round(COMPONENTS_PER[toLevel] * max(20.0, bulk)).toDouble()
+        if (parts > 0) extra[Res.COMPONENTS] = parts
+        val rares = Math.round(RARE_PER[toLevel] * max(40.0, bulk)).toDouble()
+        if (rares > 0) extra[rare] = rares
+        return base.copy(resources = base.resources + extra)
+    }
 
     /** Each extra copy of the same building costs more, so upgrading is worth it too (materials faster, [MATERIAL_COPY]). */
     fun buildCost(owned: Int): Cost = cost.grown(BUILD_ESCALATION.pow(owned), (BUILD_ESCALATION * MATERIAL_COPY).pow(owned))
 
     companion object {
-        /** Each level multiplies output by this... */
-        const val LEVEL_GROWTH = 1.6
-        /** ...and each upgrade costs this much more than the last. */
-        const val UPGRADE_GROWTH = 1.85
+        /** Four levels, each a big step: what a building does at each level, against level 1... */
+        private val OUTPUT = doubleArrayOf(0.0, 1.0, 2.4, 5.0, 9.0)
+        /** ...the power it draws (more slowly, so upgrading saves power)... */
+        private val POWER = doubleArrayOf(0.0, 1.0, 1.8, 3.0, 4.6)
+        /** ...and what each upgrade costs against the building itself: research, and materials. */
+        private val RESEARCH_STEPS = doubleArrayOf(0.0, 1.0, 3.0, 8.0, 20.0)
+        private val MATERIAL_STEPS = doubleArrayOf(0.0, 1.0, 3.0, 8.0, 18.0)
+        /** Components and the rare material each upgrade adds, per unit of the building's own materials. */
+        private val COMPONENTS_PER = doubleArrayOf(0.0, 0.0, 0.5, 1.2, 2.5)
+        private val RARE_PER = doubleArrayOf(0.0, 0.0, 0.0, 0.25, 0.5)
         const val BUILD_ESCALATION = 1.3
         /**
-         * The materials in an upgrade or another copy grow this much faster than its research, so a bigger base keeps
-         * needing more materials, not only more research. (Mutable only so the balance tests can try others.)
+         * The materials in an upgrade or another copy grow this much faster again than its research, so a bigger base
+         * keeps needing more materials, not only more research. (Mutable only so the balance tests can try others.)
          */
-        @Volatile @JvmStatic var MATERIAL_STEP = 1.3
+        @Volatile @JvmStatic var MATERIAL_STEP = 1.0
         @Volatile @JvmStatic var MATERIAL_COPY = 1.2
-        /** Power a building needs grows more slowly than what it makes, so upgrading saves power. */
-        const val POWER_GROWTH = 1.35
-        fun levelFactor(level: Int) = LEVEL_GROWTH.pow(level - 1)
-        fun powerFactor(level: Int) = POWER_GROWTH.pow(level - 1)
+        fun levelFactor(level: Int) = OUTPUT[level.coerceIn(1, 4)]
+        fun powerFactor(level: Int) = POWER[level.coerceIn(1, 4)]
     }
 }
 
@@ -179,13 +236,13 @@ data class Tech(
     val cost: Cost,
     val requires: List<String> = emptyList(),
     val unlocksBuilding: String? = null,
-    /** Grows the build grid to this size (always odd: the lander stays in the middle). */
-    val gridSize: Int? = null,
+    /** Pushes the base's circle out to this radius. */
+    val radius: Double? = null,
     /** Multiplies every building's output. */
     val productionBonus: Double = 0.0,
     /** Multiplies one building type's output. */
     val buildingBonus: Pair<String, Double>? = null,
-    val droneCargoBonus: Double = 0.0,
+    /** Maintenance drones fly and repair this much faster, e.g. 0.3 = 30% faster. */
     val droneSpeedBonus: Double = 0.0,
     val extraDroneSlots: Int = 0,
     /** Every building uses this much less power, e.g. 0.2 = 20% less. */
@@ -200,23 +257,6 @@ data class Tech(
     val repairBonus: Double = 0.0,
     /** Venus: the acid wears buildings this much less, e.g. 0.5 = half as fast. */
     val acidCut: Double = 0.0,
-)
-
-/**
- * A place outside the base where drones fetch resources. [x], [y] are in tiles from the lander.
- * [richness] scales a drone load; [total] limits a one-off find (the crashed probe). Some only show
- * up once the Observatory reaches [observatory].
- */
-data class Deposit(
-    val id: String,
-    val name: String,
-    val description: String,
-    val resource: Res,
-    val x: Double,
-    val y: Double,
-    val richness: Double,
-    val observatory: Int = 0,
-    val total: Double? = null,
 )
 
 /** What a Relay Network satellite does once it's up: each of the three has its own job. */
@@ -277,7 +317,10 @@ data class SystemUpgrade(
     val cargo: Double = 0.0,
     val fuelSaving: Double = 0.0,
     val powerSaving: Double = 0.0,
-    val droneCargo: Double = 0.0,
+    /** Maintenance drones on every world repair this much faster. */
+    val droneRepair: Double = 0.0,
+    /** Storage on every world holds this much more. */
+    val storageBonus: Double = 0.0,
     /** Buildings on every world wear this much more slowly. */
     val wearSaving: Double = 0.0,
     /** Buildings, upgrades and techs on every world need this much less regolith and metal. */
@@ -303,8 +346,8 @@ data class SystemUpgrade(
         val all = listOf(
             SystemUpgrade("sys_cargo", "Logistics Network", "Rockets carry 25% more on every trip.", Research.BITS, 90.0, LEVELS,
                 world = "moon", cargo = 0.25),
-            SystemUpgrade("sys_drones", "Optimal Paths", "Drones on every world bring back 12% more.", Research.PROOFS, 90.0, LEVELS,
-                world = "moon", droneCargo = 0.12),
+            SystemUpgrade("sys_drones", "Fleet Maintenance", "Maintenance drones on every world repair 15% faster.", Research.PROOFS,
+                90.0, LEVELS, world = "moon", droneRepair = 0.15),
             SystemUpgrade("sys_prefab", "Prefabricated Parts",
                 "The Moon's factories turn out standard parts: buildings, upgrades and techs on every world need 5% less " +
                     "regolith and metal.",
@@ -321,8 +364,8 @@ data class SystemUpgrade(
                 world = "venus", wearSaving = 0.06),
             SystemUpgrade("sys_auto", "Interplanetary Automation", "Every building on every world works 5% faster.",
                 Research.BITS, 110.0, LEVELS, world = "mars", production = 0.05),
-            SystemUpgrade("sys_netai", "Network AI", "Smarter routes: drones on every world bring back 5% more each trip.",
-                Research.BITS, 110.0, LEVELS, world = "mars", droneCargo = 0.05),
+            SystemUpgrade("sys_netai", "Network AI", "Smarter stock-keeping: storage on every world holds 8% more.",
+                Research.BITS, 110.0, LEVELS, world = "mars", storageBonus = 0.08),
         )
 
         private val byId by lazy { all.associateBy { it.id } }
@@ -339,317 +382,344 @@ object MoonData {
     private fun c(r: Research?, n: Int, vararg res: Pair<Res, Int>) =
         Cost(r, Pace.scale(n.toDouble()), res.associate { it.first to it.second.toDouble() })
 
+    private val S = Research.SPARKS
+    private val B = Research.BITS
+    private val P = Research.PROOFS
+    private fun round(r: Double) = Footprint.circle(r)
+    private fun rect(w: Double, d: Double) = Footprint.rect(w, d)
+
     val buildings: List<BuildingType> = listOf(
+        // ---- power ----
         BuildingType(
-            "lander", "Lander", "Where you touched down: your base's HQ. Trickles out a little regolith and power, " +
-                "and each upgrade adds storage.",
-            c(Research.PROOFS, 40, Res.METAL to 20), produces = mapOf(Res.REGOLITH to 0.3), power = 4.0, storage = 80.0,
-            unique = true,
-        ),
-        // ---- Sparks (Physics): power, digging and heat ----
-        BuildingType(
-            "drill", "Regolith Drill", "Drills the grey lunar soil, regolith, which almost everything is built from.",
-            c(Research.SPARKS, 10, Res.REGOLITH to 15), produces = mapOf(Res.REGOLITH to 0.6), power = -1.5, powerOrder = 8,
+            "solar", "Solar Array", "Panels on swivelling yokes that follow the Sun. They stop at night.",
+            c(S, 12, Res.REGOLITH to 20), power = 5.0, solar = true, shape = rect(1.4, 0.7), category = Category.POWER,
         ),
         BuildingType(
-            "solar", "Solar Array", "Panels that follow the sun. Near the pole the sun barely sets, but they still stop at night.",
-            c(Research.SPARKS, 12, Res.REGOLITH to 20), power = 5.0, solar = true,
+            "battery", "Battery Bank", "Stores spare power for the night.",
+            c(S, 35, Res.METAL to 20), batteryCapacity = 600.0, shape = round(0.5), category = Category.POWER,
         ),
         BuildingType(
-            "smelter", "Smelter", "Bakes regolith in a furnace to pull out metal.",
-            c(Research.SPARKS, 30, Res.REGOLITH to 50),
-            produces = mapOf(Res.METAL to 0.25), consumes = mapOf(Res.REGOLITH to 1.0), power = -4.0, powerOrder = 7,
+            "fission", "Fission Reactor", "A small, sealed reactor: steady power day and night, no fuel needed.",
+            c(S, 90, Res.METAL to 80, Res.REGOLITH to 60), power = 12.0, shape = round(0.6), category = Category.POWER,
         ),
         BuildingType(
-            "battery", "Battery Bank", "Stores spare solar power for the lunar night.",
-            c(Research.SPARKS, 35, Res.METAL to 20), batteryCapacity = 600.0,
-        ),
-        BuildingType(
-            "fusion", "Fusion Reactor", "Fuses helium-3 for huge amounts of power, day and night. Takes up 2 × 2 tiles.",
-            c(Research.SPARKS, 260, Res.METAL to 300, Res.REGOLITH to 300),
-            power = 40.0, fuelPerPower = mapOf(Res.HELIUM3 to 0.0008), w = 2, h = 2,
-        ),
-        BuildingType(
-            "fission", "Fission Reactor", "A small, sealed uranium reactor: steady power day and night, no fuel needed.",
-            c(Research.SPARKS, 90, Res.METAL to 80, Res.REGOLITH to 60), power = 12.0,
-        ),
-        // ---- Bits (Computer Science): robots, automation and logistics ----
-        BuildingType(
-            "ice_miner", "Ice Miner", "A robot pump that digs water ice out of the permanently shadowed crater floor.",
-            c(Research.BITS, 15, Res.REGOLITH to 25), produces = mapOf(Res.ICE to 0.4), power = -2.0, powerOrder = 6,
-        ),
-        BuildingType(
-            "water_plant", "Water Plant", "Melts and filters ice into clean water.",
-            c(Research.BITS, 35, Res.REGOLITH to 40, Res.ICE to 20),
-            produces = mapOf(Res.WATER to 0.35), consumes = mapOf(Res.ICE to 0.4), power = -2.5, powerOrder = 5,
-        ),
-        BuildingType(
-            "storage", "Storage Depot", "Crates and a silo, tracked by an inventory database: more room for every resource.",
-            c(Research.BITS, 20, Res.REGOLITH to 40), storage = 150.0,
-        ),
-        BuildingType(
-            "drone_bay", "Drone Bay", "Home to cargo drones that fly out to resource sites around the base and bring back " +
-                "loads. Holds 2 drones, plus 1 per upgrade. Takes up 2 × 1 tiles.",
-            c(Research.BITS, 70, Res.REGOLITH to 80, Res.METAL to 25), power = -2.0, w = 2, h = 1, droneSlots = 2, powerOrder = 4,
+            "fusion", "Fusion Reactor", "Fuses helium-3 for huge amounts of power, day and night.",
+            c(S, 260, Res.METAL to 300, Res.REGOLITH to 300), power = 40.0, fuelPerPower = mapOf(Res.HELIUM3 to 0.0008),
+            shape = round(1.0), category = Category.POWER,
         ),
         BuildingType(
             "fuel_cell", "Fuel Cell Plant", "Splits water and recombines it for power, but only when the base needs it " +
                 "(at night, say). Burns water as it goes.",
-            c(Research.BITS, 60, Res.METAL to 40, Res.REGOLITH to 40), power = 10.0, fuelPerPower = mapOf(Res.WATER to 0.04),
-        ),
-        // ---- Proofs (Maths): surveying, measuring and big plans ----
-        BuildingType(
-            "concentrator", "Solar Concentrator", "Curved mirrors, shaped by geometry, focus sunlight onto a boiler: lots of " +
-                "power in daylight. Takes up 2 × 2 tiles.",
-            c(Research.PROOFS, 120, Res.METAL to 90, Res.REGOLITH to 120), power = 24.0, solar = true, w = 2, h = 2,
+            c(B, 60, Res.METAL to 40, Res.REGOLITH to 40), power = 10.0, fuelPerPower = mapOf(Res.WATER to 0.04),
+            shape = round(0.55), category = Category.POWER,
         ),
         BuildingType(
-            "lab", "Research Lab", "Scientists keep improving the base's machines: each level makes every building on this " +
-                "world work 5% faster.",
-            c(Research.PROOFS, 70, Res.REGOLITH to 60, Res.METAL to 40), power = -3.0, productionBonus = 0.05, powerOrder = 2,
-        ),
-        BuildingType(
-            "observatory", "Observatory", "Maps the surroundings: reveals the crashed probe and the helium-3 hotspot, and adds " +
-                "15% to every drone load per level. Takes up 2 × 2 tiles.",
-            c(Research.PROOFS, 110, Res.REGOLITH to 120, Res.METAL to 60), power = -3.0, cargoBonus = 0.15, w = 2, h = 2, powerOrder = 3,
-            unique = true,
-        ),
-        BuildingType(
-            "mass_driver", "Mass Driver", "The Moon's great project: an electromagnetic rail that throws cargo into orbit. " +
-                "Built in three stages; later it launches the Relay Network's satellites. Takes up 3 × 1 tiles.",
-            c(Research.PROOFS, 260, Res.REGOLITH to 1440, Res.METAL to 720), power = -2.0, w = 3, h = 1, unique = true, powerOrder = 9,
-            maxLevel = 3,
-            stages = listOf(
-                c(Research.PROOFS, 260, Res.REGOLITH to 1440, Res.METAL to 720),
-                c(Research.SPARKS, 300, Res.METAL to 1260, Res.WATER to 540),
-                c(Research.BITS, 300, Res.METAL to 1260, Res.HELIUM3 to 140),
-            ),
-        ),
-        // ---- getting around the Solar System ----
-        BuildingType(
-            "fuel_refinery", "Fuel Refinery", "Splits water into hydrogen and oxygen and chills them into rocket fuel.",
-            c(Research.PROOFS, 70, Res.REGOLITH to 60, Res.METAL to 40),
-            produces = mapOf(Res.FUEL to 0.2), consumes = mapOf(Res.WATER to 0.4), power = -4.0, powerOrder = 6,
-        ),
-        BuildingType(
-            "sabatier", "Sabatier Reactor", "Turns Martian ice and the carbon dioxide air into methane rocket fuel, and keeps " +
-                "the argon left over from the air (ion thrusters for the Relay Network run on it).",
-            c(Research.BITS, 70, Res.REGOLITH to 60, Res.METAL to 40),
-            produces = mapOf(Res.FUEL to 0.25, Res.ARGON to 0.04), consumes = mapOf(Res.ICE to 0.4), power = -3.0, powerOrder = 6,
-        ),
-        BuildingType(
-            "launch_pad", "Launch Pad", "Rockets for founding bases on other worlds and running cargo between them. " +
-                "Holds 1 rocket, plus 1 per upgrade. Takes up 2 × 2 tiles.",
-            c(Research.PROOFS, 120, Res.REGOLITH to 150, Res.METAL to 100), power = -2.0, w = 2, h = 2, padShips = 1,
-            maxLevel = 3, powerOrder = 4,
-        ),
-        BuildingType(
-            "transmitter", "Power Transmitter", "Beams spare power by microwave to a Power Receiver on another world. " +
-                "Uses the power it sends. Takes up 2 × 1 tiles.",
-            c(Research.SPARKS, 110, Res.METAL to 120, Res.REGOLITH to 80), w = 2, h = 1, beam = 20.0, powerOrder = 3,
-        ),
-        BuildingType(
-            "receiver", "Power Receiver", "A field of antennas that catches power beamed from a Transmitter on another world " +
-                "(some is lost on the way). Takes up 2 × 1 tiles.",
-            c(Research.BITS, 90, Res.METAL to 80, Res.REGOLITH to 60), w = 2, h = 1, beam = 20.0, receiver = true,
+            "concentrator", "Solar Concentrator", "A big dish of mirrors, shaped by geometry, focuses sunlight onto a boiler: " +
+                "lots of power in daylight.",
+            c(P, 120, Res.METAL to 90, Res.REGOLITH to 120), power = 24.0, solar = true, shape = round(1.0), category = Category.POWER,
         ),
         BuildingType(
             "thermal_storage", "Molten Salt Store", "A tank of salt melted by the day's heat: a huge store of power for long nights.",
-            c(Research.SPARKS, 60, Res.METAL to 60, Res.REGOLITH to 80), batteryCapacity = 2500.0, heatBuffer = 400.0,
+            c(S, 60, Res.METAL to 60, Res.REGOLITH to 80), batteryCapacity = 2500.0, heatBuffer = 400.0, shape = round(0.6),
+            category = Category.POWER,
         ),
         BuildingType(
-            "radiator", "Radiator Fins", "Tall fins that shed the base's heat into space, twice as fast in the dark. Takes up " +
-                "2 × 1 tiles.",
-            c(Research.SPARKS, 25, Res.METAL to 30, Res.REGOLITH to 20), cooling = 8.0, w = 2, h = 1,
+            "flux_tap", "Flux Tube Tap", "Taps the huge electric current that flows between Io and Jupiter: steady, enormous power.",
+            c(S, 300, Res.METAL to 400, Res.REGOLITH to 300), power = 60.0, shape = round(1.0), unique = true, category = Category.POWER,
+        ),
+        // ---- extraction ----
+        BuildingType(
+            "drill", "Regolith Bore", "Bores into the ground anywhere and lifts out regolith, which almost everything is built from.",
+            c(S, 10, Res.REGOLITH to 15), produces = mapOf(Res.REGOLITH to 0.6), power = -1.5, powerOrder = 8, shape = round(0.55),
+            category = Category.EXTRACTION,
         ),
         BuildingType(
-            "defence", "Point Defence", "A radar-guided turret that shoots down meteors heading for the base (anywhere in " +
-                "it). Each turret has its own chance of stopping a rock, and they add up.",
-            c(Research.PROOFS, 40, Res.METAL to 40, Res.REGOLITH to 30), power = -2.0, defence = 0.5, powerOrder = 2,
+            "ice_miner", "Ice Miner", "A heated bore that melts its way down to buried ice and pumps it up.",
+            c(B, 15, Res.REGOLITH to 25), produces = mapOf(Res.ICE to 0.4), power = -2.0, powerOrder = 6, shape = round(0.55),
+            category = Category.EXTRACTION,
         ),
         BuildingType(
-            "repair_hub", "Maintenance Hub", "A hangar of repair drones that keeps the base in good condition by itself, " +
-                "fixing the most worn buildings first. Expensive to run: lots of power, and metal for every repair. " +
-                "Takes up 2 × 1 tiles.",
-            c(Research.BITS, 170, Res.METAL to 300, Res.REGOLITH to 200), power = -10.0, repairRate = 1.2, w = 2, h = 1,
-            powerOrder = 3,
-        ),
-        BuildingType(
-            "cryo_vault", "Cryo Vault", "A shaded, sealed cold store dug into the crust. Ice, water and fuel inside it don't " +
-                "boil away, and it adds a little storage.",
-            c(Research.PROOFS, 30, Res.REGOLITH to 50, Res.METAL to 20), vault = 150.0, storage = 60.0,
-        ),
-        BuildingType(
-            "flux_tap", "Flux Tube Tap", "Taps the huge electric current that flows between Io and Jupiter: steady, enormous " +
-                "power. Takes up 2 × 2 tiles.",
-            c(Research.SPARKS, 300, Res.METAL to 400, Res.REGOLITH to 300), power = 60.0, w = 2, h = 2, unique = true,
-        ),
-        // ---- Venus: a city floating in the clouds ----
-        BuildingType(
-            "lift_cell", "Lift Cell", "A giant envelope of breathable air (on Venus, ordinary air floats in the heavy " +
-                "carbon dioxide). Each holds up part of the city: every other building is weight.",
-            c(Research.PROOFS, 20, Res.METAL to 20, Res.REGOLITH to 20), lift = 12.0,
+            "deep_bore", "Deep Core Bore", "Bores kilometres down to the dense rock where platinum settled: very slow, very " +
+                "power hungry.",
+            c(P, 140, Res.METAL to 140, Res.REGOLITH to 100), produces = mapOf(Res.PLATINUM to 0.04), power = -9.0, powerOrder = 8,
+            shape = round(0.65), category = Category.EXTRACTION,
         ),
         BuildingType(
             "acid_condenser", "Acid Condenser", "Scoops droplets of sulphuric acid out of the clouds and splits water from them.",
-            c(Research.PROOFS, 25, Res.METAL to 30, Res.REGOLITH to 20), produces = mapOf(Res.WATER to 0.25), power = -3.0,
+            c(P, 25, Res.METAL to 30, Res.REGOLITH to 20), produces = mapOf(Res.WATER to 0.25), power = -3.0, shape = round(0.55),
+            category = Category.EXTRACTION,
         ),
         BuildingType(
             "carbon_cracker", "Carbon Cracker", "Splits carbon dioxide (the air outside is 96% CO₂) into carbon and oxygen. " +
                 "Power hungry.",
-            c(Research.PROOFS, 45, Res.METAL to 50, Res.REGOLITH to 30), produces = mapOf(Res.CARBON to 0.2), power = -8.0,
-        ),
-        BuildingType(
-            "silicon_works", "Silicon Works", "Melts regolith in a furnace lit by focused sunlight and draws out pure silicon, " +
-                "for the Relay Network's solar wings and electronics. Power hungry, so it makes a lot of heat.",
-            c(Research.SPARKS, 60, Res.METAL to 50, Res.REGOLITH to 40),
-            produces = mapOf(Res.SILICON to 0.12), consumes = mapOf(Res.REGOLITH to 0.6), power = -10.0, powerOrder = 7,
+            c(P, 45, Res.METAL to 50, Res.REGOLITH to 30), produces = mapOf(Res.CARBON to 0.2), power = -8.0, shape = round(0.6),
+            category = Category.EXTRACTION,
         ),
         BuildingType(
             "dredge", "Surface Dredge", "Lowers a heat-proof bucket 50 km on a cable to the 460 °C surface and hauls up rock " +
                 "and metal. The heat wears it out five times as fast as anything else.",
-            c(Research.PROOFS, 30, Res.METAL to 25, Res.REGOLITH to 10), produces = mapOf(Res.REGOLITH to 0.5, Res.METAL to 0.12),
-            power = -4.0, wearFactor = 5.0,
+            c(P, 30, Res.METAL to 25, Res.REGOLITH to 10), produces = mapOf(Res.REGOLITH to 0.5, Res.METAL to 0.12),
+            power = -4.0, wearFactor = 5.0, shape = round(0.6), category = Category.EXTRACTION,
+        ),
+        // ---- refining and storage ----
+        BuildingType(
+            "smelter", "Smelter", "Bakes regolith in a furnace to pull out metal. Baking it also lets out a trickle of the " +
+                "helium-3 the solar wind left in it.",
+            c(S, 30, Res.REGOLITH to 50), produces = mapOf(Res.METAL to 0.25, Res.HELIUM3 to 0.02), consumes = mapOf(Res.REGOLITH to 1.0),
+            power = -4.0,
+            powerOrder = 7, shape = round(0.6), category = Category.REFINING,
+        ),
+        BuildingType(
+            "assembler", "Assembler", "Robot arms machine metal into standard components: the parts every upgrade needs.",
+            c(B, 40, Res.METAL to 40, Res.REGOLITH to 30), produces = mapOf(Res.COMPONENTS to 0.25), consumes = mapOf(Res.METAL to 0.5),
+            power = -4.0, powerOrder = 6, shape = round(0.55), category = Category.REFINING,
+        ),
+        BuildingType(
+            "water_plant", "Water Plant", "Melts and filters ice into clean water.",
+            c(B, 35, Res.REGOLITH to 40, Res.ICE to 20), produces = mapOf(Res.WATER to 0.35), consumes = mapOf(Res.ICE to 0.4),
+            power = -2.5, powerOrder = 5, shape = round(0.55), category = Category.REFINING,
+        ),
+        BuildingType(
+            "fuel_refinery", "Fuel Refinery", "Splits water into hydrogen and oxygen and chills them into rocket fuel.",
+            c(P, 70, Res.REGOLITH to 60, Res.METAL to 40), produces = mapOf(Res.FUEL to 0.2), consumes = mapOf(Res.WATER to 0.4),
+            power = -4.0, powerOrder = 6, shape = round(0.6), category = Category.REFINING,
+        ),
+        BuildingType(
+            "ti_refinery", "Titanium Refinery", "Separates titanium from the iron-titanium grains in regolith: slow, " +
+                "power-hungry work.",
+            c(S, 90, Res.METAL to 80, Res.REGOLITH to 60), produces = mapOf(Res.TITANIUM to 0.06), consumes = mapOf(Res.REGOLITH to 0.8),
+            power = -6.0, powerOrder = 7, shape = round(0.6), category = Category.REFINING,
+        ),
+        BuildingType(
+            "brine_well", "Brine Extractor", "Evaporates water down to a salty brine and draws the lithium out of it.",
+            c(B, 90, Res.METAL to 70, Res.REGOLITH to 50), produces = mapOf(Res.LITHIUM to 0.06), consumes = mapOf(Res.WATER to 0.4),
+            power = -5.0, powerOrder = 7, shape = round(0.55), category = Category.REFINING,
+        ),
+        BuildingType(
+            "sabatier", "Sabatier Reactor", "Turns Martian ice and the carbon dioxide air into methane rocket fuel, and keeps " +
+                "the argon left over from the air (ion thrusters for the Relay Network run on it).",
+            c(B, 70, Res.REGOLITH to 60, Res.METAL to 40), produces = mapOf(Res.FUEL to 0.25, Res.ARGON to 0.04),
+            consumes = mapOf(Res.ICE to 0.4), power = -3.0, powerOrder = 6, shape = round(0.6), category = Category.REFINING,
+        ),
+        BuildingType(
+            "silicon_works", "Silicon Works", "Melts regolith in a furnace lit by focused sunlight and draws out pure silicon, " +
+                "for the Relay Network's solar wings and electronics. Power hungry, so it makes a lot of heat.",
+            c(S, 60, Res.METAL to 50, Res.REGOLITH to 40), produces = mapOf(Res.SILICON to 0.12), consumes = mapOf(Res.REGOLITH to 0.6),
+            power = -10.0, powerOrder = 7, shape = round(0.6), category = Category.REFINING,
+        ),
+        BuildingType(
+            "storage", "Storage Silo", "Big tanks and bins: more room in the base's store for every material.",
+            c(B, 20, Res.REGOLITH to 40), storage = 150.0, shape = round(0.6), category = Category.REFINING,
+            rareMaterial = Res.TITANIUM,
+        ),
+        BuildingType(
+            "cryo_vault", "Cryo Vault", "A shaded, sealed cold store dug into the crust. Ice, water and fuel inside it don't " +
+                "boil away, and it adds a little storage.",
+            c(P, 30, Res.REGOLITH to 50, Res.METAL to 20), vault = 150.0, storage = 60.0, shape = round(0.6),
+            category = Category.REFINING, rareMaterial = Res.TITANIUM,
+        ),
+        // ---- logistics ----
+        BuildingType(
+            "drone_bay", "Drone Bay", "A hangar of maintenance drones: they fly out and repair the most worn buildings first, " +
+                "paying metal for each repair. Holds 2 drones, plus 1 per upgrade.",
+            c(B, 70, Res.REGOLITH to 80, Res.METAL to 25), power = -3.0, droneSlots = 2, powerOrder = 3, shape = rect(1.4, 0.8),
+            category = Category.LOGISTICS,
+        ),
+        BuildingType(
+            "launch_pad", "Launch Pad", "Rockets for founding bases on other worlds and running cargo between them. " +
+                "Holds 1 rocket, plus 1 per upgrade.",
+            c(P, 120, Res.REGOLITH to 150, Res.METAL to 100), power = -2.0, padShips = 1, powerOrder = 4,
+            shape = round(0.95), category = Category.LOGISTICS,
+        ),
+        BuildingType(
+            "landing_pad", "Landing Pad", "Where cargo rockets from your other worlds come down: its doors open, the rocket sinks " +
+                "inside to unload, and it takes off again for home. A world needs one (or a Launch Pad) to receive cargo.",
+            c(P, 40, Res.REGOLITH to 80, Res.METAL to 40), power = -1.0, landing = true, powerOrder = 4, shape = round(0.8),
+            category = Category.LOGISTICS,
+        ),
+        BuildingType(
+            "transmitter", "Power Transmitter", "Beams spare power by microwave to a Power Receiver on another world. " +
+                "Uses the power it sends.",
+            c(S, 110, Res.METAL to 120, Res.REGOLITH to 80), beam = 20.0, powerOrder = 3, shape = rect(1.4, 0.8),
+            category = Category.LOGISTICS,
+        ),
+        BuildingType(
+            "receiver", "Power Receiver", "A field of antennas that catches power beamed from a Transmitter on another world " +
+                "(some is lost on the way).",
+            c(B, 90, Res.METAL to 80, Res.REGOLITH to 60), beam = 20.0, receiver = true, shape = rect(1.4, 0.8),
+            category = Category.LOGISTICS,
+        ),
+        // ---- special: labs, each world's own challenge, defences ----
+        BuildingType(
+            "lab", "Research Lab", "Engineers keep improving the base's machines: each level makes every building on this " +
+                "world work 5% faster.",
+            c(P, 70, Res.REGOLITH to 60, Res.METAL to 40), power = -3.0, productionBonus = 0.05, powerOrder = 2, shape = round(0.6),
+            category = Category.SPECIAL,
+        ),
+        BuildingType(
+            "radiator", "Radiator Fins", "Tall fins that shed the base's heat into space, twice as fast in the dark.",
+            c(S, 25, Res.METAL to 30, Res.REGOLITH to 20), cooling = 8.0, shape = rect(1.4, 0.6), category = Category.SPECIAL,
+            rareMaterial = Res.TITANIUM,
+        ),
+        BuildingType(
+            "lift_cell", "Lift Cell", "A giant envelope of breathable air (on Venus, ordinary air floats in the heavy " +
+                "carbon dioxide). Each holds up part of the city: every other building is weight.",
+            c(P, 20, Res.METAL to 20, Res.REGOLITH to 20), lift = 12.0, shape = round(0.6), category = Category.SPECIAL,
+            rareMaterial = Res.LITHIUM,
+        ),
+        BuildingType(
+            "defence", "Point Defence", "A radar-guided turret that shoots down meteors heading for the base (anywhere in " +
+                "it). Each turret has its own chance of stopping a rock, and they add up.",
+            c(P, 40, Res.METAL to 40, Res.REGOLITH to 30), power = -2.0, defence = 0.5, powerOrder = 2, shape = round(0.5),
+            category = Category.SPECIAL,
         ),
         // ---- each world's great project ----
         BuildingType(
-            "helios", "Helios Array", "Mercury's great project: a vast field of mirrors and transmitters. Each stage makes " +
-                "Mercury's power beams stronger and lose less on the way. Takes up 3 × 2 tiles.",
-            c(Research.SPARKS, 260, Res.METAL to 1620, Res.REGOLITH to 1080), power = -3.0, w = 3, h = 2, unique = true, maxLevel = 3,
-            powerOrder = 9,
+            "mass_driver", "Mass Driver", "The Moon's great project: an electromagnetic rail that throws cargo into orbit. " +
+                "Built in three stages; then it launches the Relay Network's satellites.",
+            c(P, 260, Res.REGOLITH to 1440, Res.METAL to 720), power = -2.0, shape = rect(2.8, 0.9), unique = true, powerOrder = 9,
+            maxLevel = 3, category = Category.SPECIAL,
             stages = listOf(
-                c(Research.SPARKS, 260, Res.METAL to 1620, Res.REGOLITH to 1080),
-                c(Research.SPARKS, 320, Res.METAL to 2340, Res.WATER to 540),
-                c(Research.SPARKS, 380, Res.METAL to 3060, Res.FUEL to 540),
+                c(P, 260, Res.REGOLITH to 1440, Res.METAL to 720),
+                c(S, 300, Res.METAL to 1260, Res.WATER to 540, Res.TITANIUM to 60),
+                c(B, 300, Res.METAL to 1260, Res.HELIUM3 to 140, Res.COMPONENTS to 200),
+            ),
+        ),
+        BuildingType(
+            "helios", "Helios Array", "Mercury's great project: a vast field of mirrors and transmitters. Each stage makes " +
+                "Mercury's power beams stronger and lose less on the way.",
+            c(S, 260, Res.METAL to 1620, Res.REGOLITH to 1080), power = -3.0, shape = rect(2.8, 1.8), unique = true, maxLevel = 3,
+            powerOrder = 9, category = Category.SPECIAL,
+            stages = listOf(
+                c(S, 260, Res.METAL to 1620, Res.REGOLITH to 1080),
+                c(S, 320, Res.METAL to 2340, Res.WATER to 540, Res.PLATINUM to 40),
+                c(S, 380, Res.METAL to 3060, Res.FUEL to 540, Res.COMPONENTS to 300),
             ),
         ),
         BuildingType(
             "sky_foundry", "Sky Foundry", "Venus's great project: weaves carbon from the air into composites lighter and " +
-                "stronger than steel. Each stage makes every building on every world cost 8% less metal. Takes up 3 × 2 tiles.",
-            c(Research.PROOFS, 260, Res.METAL to 1080, Res.CARBON to 1080), power = -6.0, w = 3, h = 2, unique = true, maxLevel = 3,
-            powerOrder = 9,
+                "stronger than steel. Each stage makes every building on every world cost 8% less metal.",
+            c(P, 260, Res.METAL to 1080, Res.CARBON to 1080), power = -6.0, shape = rect(2.8, 1.8), unique = true, maxLevel = 3,
+            powerOrder = 9, category = Category.SPECIAL,
             stages = listOf(
-                c(Research.PROOFS, 260, Res.METAL to 1080, Res.CARBON to 1080),
-                c(Research.PROOFS, 320, Res.METAL to 1620, Res.CARBON to 1620),
-                c(Research.PROOFS, 380, Res.CARBON to 2160, Res.FUEL to 540),
+                c(P, 260, Res.METAL to 1080, Res.CARBON to 1080),
+                c(P, 320, Res.METAL to 1620, Res.CARBON to 1620, Res.LITHIUM to 40),
+                c(P, 380, Res.CARBON to 2160, Res.FUEL to 540, Res.COMPONENTS to 300),
             ),
         ),
         BuildingType(
             "data_core", "Olympus Data Core", "Mars's great project: a planet-scale computer, the brain of the Relay Network. " +
                 "After each stage it must run (using lots of power) to compile before the next can start. Once a stage has " +
                 "compiled, its AI soaks up Mars's spare power; fully charged, it can fabricate a load of any basic material at " +
-                "any of your bases (more with each stage). Takes up 2 × 2 tiles.",
-            c(Research.BITS, 300, Res.METAL to 1260, Res.REGOLITH to 900), power = -15.0, w = 2, h = 2, unique = true, maxLevel = 3,
-            powerOrder = 9,
+                "any of your bases (more with each stage).",
+            c(B, 300, Res.METAL to 1260, Res.REGOLITH to 900), power = -15.0, shape = round(1.0), unique = true, maxLevel = 3,
+            powerOrder = 9, category = Category.SPECIAL,
             stages = listOf(
-                c(Research.BITS, 300, Res.METAL to 1260, Res.REGOLITH to 900),
-                c(Research.BITS, 380, Res.METAL to 1800, Res.WATER to 540),
-                c(Research.BITS, 460, Res.METAL to 2340, Res.FUEL to 540),
+                c(B, 300, Res.METAL to 1260, Res.REGOLITH to 900),
+                c(B, 380, Res.METAL to 1800, Res.WATER to 540, Res.PLATINUM to 60),
+                c(B, 460, Res.METAL to 2340, Res.FUEL to 540, Res.COMPONENTS to 400),
             ),
             computeSeconds = listOf(900.0, 1200.0, 1500.0),
         ),
         BuildingType(
             "shipyard", "Orbital Shipyard", "Ceres's great project: in its low gravity, a shipyard big enough to build the " +
-                "ship for Jupiter. Takes up 3 × 2 tiles.",
-            c(Research.PROOFS, 300, Res.METAL to 800, Res.REGOLITH to 500), power = -4.0, w = 3, h = 2, unique = true, maxLevel = 3,
-            powerOrder = 9,
+                "ship for Jupiter.",
+            c(P, 300, Res.METAL to 800, Res.REGOLITH to 500), power = -4.0, shape = rect(2.8, 1.8), unique = true, maxLevel = 3,
+            powerOrder = 9, category = Category.SPECIAL,
             stages = listOf(
-                c(Research.PROOFS, 300, Res.METAL to 800, Res.REGOLITH to 500),
-                c(Research.PROOFS, 380, Res.METAL to 1200, Res.FUEL to 300),
-                c(Research.PROOFS, 460, Res.METAL to 1600, Res.FUEL to 600),
+                c(P, 300, Res.METAL to 800, Res.REGOLITH to 500),
+                c(P, 380, Res.METAL to 1200, Res.FUEL to 300),
+                c(P, 460, Res.METAL to 1600, Res.FUEL to 600),
             ),
         ),
         BuildingType(
             "ring_station", "Jovian Ring Station", "The last great project before the swarm: a ring of habitats and docks in " +
-                "orbit round Jupiter. Takes up 3 × 2 tiles.",
-            c(Research.BITS, 900, Res.METAL to 2000, Res.REGOLITH to 1200), power = -6.0, w = 3, h = 2, unique = true, maxLevel = 3,
-            powerOrder = 9,
+                "orbit round Jupiter.",
+            c(B, 900, Res.METAL to 2000, Res.REGOLITH to 1200), power = -6.0, shape = rect(2.8, 1.8), unique = true, maxLevel = 3,
+            powerOrder = 9, category = Category.SPECIAL,
             stages = listOf(
-                c(Research.BITS, 900, Res.METAL to 2000, Res.REGOLITH to 1200),
-                c(Research.SPARKS, 1100, Res.METAL to 2500, Res.HELIUM3 to 300),
-                c(Research.PROOFS, 1300, Res.METAL to 3000, Res.FUEL to 800),
+                c(B, 900, Res.METAL to 2000, Res.REGOLITH to 1200),
+                c(S, 1100, Res.METAL to 2500, Res.HELIUM3 to 300),
+                c(P, 1300, Res.METAL to 3000, Res.FUEL to 800),
             ),
         ),
     )
 
     val techs: List<Tech> = listOf(
         // Sparks
-        Tech("drill", "Drilling", "Build Regolith Drills.", c(Research.SPARKS, 8), unlocksBuilding = "drill"),
-        Tech("solar", "Solar Power", "Build Solar Arrays.", c(Research.SPARKS, 12), unlocksBuilding = "solar"),
-        Tech("smelt", "Smelting", "Build Smelters.", c(Research.SPARKS, 30), listOf("drill", "solar"), unlocksBuilding = "smelter"),
-        Tech("battery", "Energy Storage", "Build Battery Banks.", c(Research.SPARKS, 45), listOf("smelt"), unlocksBuilding = "battery"),
-        Tech("fission", "Fission Power", "Build Fission Reactors: steady power, day and night.", c(Research.SPARKS, 90), listOf("battery"),
+        Tech("drill", "Boring", "Build Regolith Bores.", c(S, 8), unlocksBuilding = "drill"),
+        Tech("solar", "Solar Power", "Build Solar Arrays.", c(S, 12), unlocksBuilding = "solar"),
+        Tech("smelt", "Smelting", "Build Smelters.", c(S, 30), listOf("drill", "solar"), unlocksBuilding = "smelter"),
+        Tech("battery", "Energy Storage", "Build Battery Banks.", c(S, 45), listOf("smelt"), unlocksBuilding = "battery"),
+        Tech("titanium", "Titanium Refining", "Build Titanium Refineries: titanium for level 3 of bores, silos and pads.",
+            c(S, 70), listOf("smelt"), unlocksBuilding = "ti_refinery"),
+        Tech("fission", "Fission Power", "Build Fission Reactors: steady power, day and night.", c(S, 90), listOf("battery"),
             unlocksBuilding = "fission"),
-        Tech("grid", "Smart Grid", "Every building uses 20% less power.", c(Research.SPARKS, 130), listOf("battery"), powerSaving = 0.2),
-        Tech("nightshift", "Night Shift", "Battery Banks hold 50% more.", c(Research.SPARKS, 120), listOf("battery"),
+        Tech("grid", "Smart Grid", "Every building uses 20% less power.", c(S, 130), listOf("battery"), powerSaving = 0.2),
+        Tech("nightshift", "Night Shift", "Battery Banks hold 50% more.", c(S, 120), listOf("battery"),
             buildingBonus = "battery" to 0.5),
-        Tech("thermal", "Hot Furnaces", "Smelters make 40% more metal.", c(Research.SPARKS, 100), listOf("battery"),
+        Tech("thermal", "Hot Furnaces", "Smelters make 40% more metal.", c(S, 100), listOf("battery"),
             buildingBonus = "smelter" to 0.4),
-        Tech("drills2", "Diamond Bits", "Drills dig 50% more regolith.", c(Research.SPARKS, 160), listOf("thermal"),
+        Tech("drills2", "Diamond Bits", "Regolith Bores dig 50% more.", c(S, 160), listOf("thermal"),
             buildingBonus = "drill" to 0.5),
-        Tech("panels2", "Better Cells", "Solar Arrays make 40% more power.", c(Research.SPARKS, 200), listOf("drills2"),
+        Tech("panels2", "Better Cells", "Solar Arrays make 40% more power.", c(S, 200), listOf("drills2"),
             buildingBonus = "solar" to 0.4),
-        Tech("fusion", "Fusion Power", "Build Fusion Reactors (they need helium-3, which drones can fetch once the " +
-            "Observatory has found it).", c(Research.SPARKS, 260), listOf("panels2"), unlocksBuilding = "fusion"),
+        Tech("fusion", "Fusion Power", "Build Fusion Reactors (they burn helium-3, which Smelters let out of regolith).", c(S, 260),
+            listOf("panels2"), unlocksBuilding = "fusion"),
         // Bits
-        Tech("ice", "Ice Prospecting", "Build Ice Miners.", c(Research.BITS, 10), unlocksBuilding = "ice_miner"),
-        Tech("depot", "Logistics", "Build Storage Depots.", c(Research.BITS, 20), unlocksBuilding = "storage"),
-        Tech("water", "Water Processing", "Build Water Plants.", c(Research.BITS, 30), listOf("ice"), unlocksBuilding = "water_plant"),
-        Tech("drones", "Cargo Drones", "Build Drone Bays: drones fetch regolith, ice and metal from sites around the base.",
-            c(Research.BITS, 60), listOf("depot"), unlocksBuilding = "drone_bay"),
-        Tech("fuelcells", "Fuel Cells", "Build Fuel Cell Plants: power on demand from water.", c(Research.BITS, 50), listOf("water"),
+        Tech("ice", "Ice Prospecting", "Build Ice Miners.", c(B, 10), unlocksBuilding = "ice_miner"),
+        Tech("depot", "Storage", "Build Storage Silos.", c(B, 20), unlocksBuilding = "storage"),
+        Tech("assembly", "Fabrication", "Build Assemblers: they make the components every level 2 upgrade needs.", c(B, 30),
+            listOf("depot"), unlocksBuilding = "assembler"),
+        Tech("water", "Water Processing", "Build Water Plants.", c(B, 30), listOf("ice"), unlocksBuilding = "water_plant"),
+        Tech("drones", "Maintenance Drones", "Build Drone Bays: drones fly out and repair worn buildings by themselves, paying " +
+            "metal for each repair.", c(B, 90), listOf("depot", "survey7"), unlocksBuilding = "drone_bay"),
+        Tech("fuelcells", "Fuel Cells", "Build Fuel Cell Plants: power on demand from water.", c(B, 50), listOf("water"),
             unlocksBuilding = "fuel_cell"),
-        Tech("icedrills", "Ice Drills", "Ice Miners dig 50% more ice.", c(Research.BITS, 110), listOf("water"),
+        Tech("brine", "Brine Extraction", "Build Brine Extractors: lithium for level 3 of power buildings.", c(B, 80),
+            listOf("water"), unlocksBuilding = "brine_well"),
+        Tech("icedrills", "Ice Drills", "Ice Miners dig 50% more ice.", c(B, 110), listOf("water"),
             buildingBonus = "ice_miner" to 0.5),
-        Tech("auto1", "Automation I", "Every building works 15% faster.", c(Research.BITS, 100), listOf("water"),
+        Tech("auto1", "Automation I", "Every building works 15% faster.", c(B, 100), listOf("water"),
             productionBonus = 0.15),
-        Tech("cargo", "Bigger Pods", "Drones carry 50% more.", c(Research.BITS, 140), listOf("drones"), droneCargoBonus = 0.5),
-        Tech("filters", "Better Filters", "Water Plants make 40% more water.", c(Research.BITS, 130), listOf("auto1"),
+        Tech("filters", "Better Filters", "Water Plants make 40% more water.", c(B, 130), listOf("auto1"),
             buildingBonus = "water_plant" to 0.4),
-        Tech("maintenance", "Maintenance Drones", "Build a Maintenance Hub: repair drones that keep worn buildings going by " +
-            "themselves. Costly to run.", c(Research.BITS, 180), listOf("drones", "survey7"), unlocksBuilding = "repair_hub"),
-        Tech("swarm", "Drone Swarms", "Every Drone Bay holds one more drone.", c(Research.BITS, 220), listOf("cargo"),
+        Tech("tooling", "Better Tooling", "Assemblers make 50% more components.", c(B, 140), listOf("assembly", "auto1"),
+            buildingBonus = "assembler" to 0.5),
+        Tech("swarm", "Drone Swarms", "Every Drone Bay holds one more drone.", c(B, 220), listOf("drones"),
             extraDroneSlots = 1),
-        Tech("auto2", "Automation II", "Every building works another 25% faster.", c(Research.BITS, 260), listOf("filters", "swarm"),
+        Tech("auto2", "Automation II", "Every building works another 25% faster.", c(B, 260), listOf("filters", "swarm"),
             productionBonus = 0.25),
         // Proofs
-        Tech("survey5", "Survey: 5 × 5", "Grow the base to a 5 × 5 grid.", c(Research.PROOFS, 15), gridSize = 5),
-        Tech("mirrors", "Parabolic Mirrors", "Build Solar Concentrators: big power in daylight.", c(Research.PROOFS, 90),
+        Tech("survey5", "Expansion I", "Push the base's circle out to a radius of 3.5.", c(P, 15), radius = 3.5),
+        Tech("mirrors", "Parabolic Mirrors", "Build Solar Concentrators: big power in daylight.", c(P, 90),
             listOf("survey5"), unlocksBuilding = "concentrator"),
-        Tech("sinter", "Sintering", "The lander makes twice as much regolith.", c(Research.PROOFS, 60), listOf("survey5"),
-            buildingBonus = "lander" to 1.0),
-        Tech("survey7", "Survey: 7 × 7", "Grow the base to a 7 × 7 grid.", c(Research.PROOFS, 60), listOf("survey5"), gridSize = 7),
-        Tech("lab", "Research Lab", "Build Research Labs.", c(Research.PROOFS, 80), listOf("survey7"), unlocksBuilding = "lab"),
-        Tech("observatory", "Astronomy", "Build an Observatory to find new resource sites.", c(Research.PROOFS, 100),
-            listOf("survey7"), unlocksBuilding = "observatory"),
-        Tech("learning", "Process Optimisation", "Every building here works 10% faster.", c(Research.PROOFS, 150), listOf("lab"),
+        Tech("survey7", "Expansion II", "Push the base's circle out to a radius of 4.5.", c(P, 60), listOf("survey5"), radius = 4.5),
+        Tech("lab", "Research Lab", "Build Research Labs.", c(P, 80), listOf("survey7"), unlocksBuilding = "lab"),
+        Tech("deepbore", "Deep Boring", "Build Deep Core Bores: platinum for level 3 of refineries and labs.", c(P, 100),
+            listOf("survey7"), unlocksBuilding = "deep_bore"),
+        Tech("learning", "Process Optimisation", "Every building here works 10% faster.", c(P, 150), listOf("lab"),
             productionBonus = 0.1),
-        Tech("survey9", "Survey: 9 × 9", "Grow the base to a 9 × 9 grid.", c(Research.PROOFS, 160, Res.REGOLITH to 300), listOf("lab"), gridSize = 9),
-        Tech("orbits", "Flight Dynamics", "Drones fly 30% faster.", c(Research.SPARKS, 180), listOf("observatory"), droneSpeedBonus = 0.3),
-        Tech("optimise", "Optimised Geometry", "Storage Depots hold 50% more.", c(Research.PROOFS, 200), listOf("survey9"),
+        Tech("survey9", "Expansion III", "Push the base's circle out to a radius of 5.5.", c(P, 160, Res.REGOLITH to 300),
+            listOf("lab"), radius = 5.5),
+        Tech("orbits", "Flight Dynamics", "Maintenance drones fly and repair 30% faster.", c(S, 180), listOf("drones"),
+            droneSpeedBonus = 0.3),
+        Tech("optimise", "Optimised Geometry", "Storage Silos hold 50% more.", c(P, 200), listOf("survey9"),
             buildingBonus = "storage" to 0.5),
-        Tech("survey11", "Survey: 11 × 11", "Grow the base to an 11 × 11 grid.", c(Research.PROOFS, 220, Res.REGOLITH to 600, Res.METAL to 150), listOf("survey9"),
-            gridSize = 11),
-        Tech("refining", "Rocket Fuel", "Build Fuel Refineries: water into rocket fuel.", c(Research.PROOFS, 70), listOf("survey5"),
+        Tech("survey11", "Expansion IV", "Push the base's circle out to a radius of 6.5.",
+            c(P, 220, Res.REGOLITH to 600, Res.METAL to 150), listOf("survey9"), radius = 6.5),
+        Tech("landing", "Landing Pads", "Build Landing Pads: cargo rockets from your other worlds come down on them.", c(P, 40),
+            listOf("survey5"), unlocksBuilding = "landing_pad"),
+        Tech("refining", "Rocket Fuel", "Build Fuel Refineries: water into rocket fuel.", c(P, 70), listOf("survey5"),
             unlocksBuilding = "fuel_refinery"),
-        Tech("rocketry", "Rocketry", "Build Launch Pads: rockets to found bases on Mercury, Mars and Ceres, and to carry " +
-            "cargo between worlds.", c(Research.PROOFS, 140), listOf("refining", "survey7"), unlocksBuilding = "launch_pad"),
-        Tech("beams", "Power Beaming", "Build Power Transmitters, to send spare power to other worlds.", c(Research.SPARKS, 150),
+        Tech("rocketry", "Rocketry", "Build Launch Pads: rockets to found bases on other worlds, and to carry cargo between " +
+            "them.", c(P, 140), listOf("refining", "survey7"), unlocksBuilding = "launch_pad"),
+        Tech("beams", "Power Beaming", "Build Power Transmitters, to send spare power to other worlds.", c(S, 150),
             listOf("fission"), unlocksBuilding = "transmitter"),
-        Tech("receivers", "Rectennas", "Build Power Receivers, to catch power beamed from other worlds.", c(Research.BITS, 110),
+        Tech("receivers", "Rectennas", "Build Power Receivers, to catch power beamed from other worlds.", c(B, 110),
             listOf("water"), unlocksBuilding = "receiver"),
-        Tech("massdriver", "Mass Driver", "Build the Mass Driver: finish all three stages to complete the Moon. Later it launches the Dyson swarm.",
-            c(Research.PROOFS, 250), listOf("optimise", "orbits"), unlocksBuilding = "mass_driver"),
-    )
-
-    val deposits: List<Deposit> = listOf(
-        Deposit("flats", "Regolith Flats", "Loose, fine regolith that's easy to scoop.", Res.REGOLITH, 8.5, 7.5, 1.0),
-        Deposit("ice_field", "Crater Ice Field", "Water ice frozen in the crater's permanent shadow.", Res.ICE, -10.5, 2.5, 1.0),
-        Deposit("ilmenite", "Ilmenite Outcrop", "Iron-titanium ore: drones bring back refined metal.", Res.METAL, 9.5, -8.0, 0.45),
-        Deposit("probe", "Crashed Probe", "An old lander's wreck, full of salvageable metal (until it's used up).", Res.METAL,
-            -6.5, -11.0, 2.5, observatory = 1, total = 500.0),
-        Deposit("he3", "Helium-3 Hotspot", "Regolith soaked in helium-3 from the solar wind: fuel for fusion.", Res.HELIUM3,
-            14.0, 1.5, 0.15, observatory = 1),
+        Tech("massdriver", "Mass Driver", "Build the Mass Driver: finish all three stages to complete the Moon. Then it " +
+            "launches the Relay Network.", c(P, 250), listOf("optimise", "orbits"), unlocksBuilding = "mass_driver"),
     )
 
     private fun stage(id: String, name: String, description: String, cost: Cost, launches: Int, payload: Map<Res, Double>,
@@ -718,15 +788,16 @@ object MoonData {
     private val techsById by lazy { techs.associateBy { it.id } }
     fun building(id: String) = buildingsById[id] ?: throw NoSuchElementException("No building $id")
     fun tech(id: String) = techsById[id] ?: throw NoSuchElementException("No tech $id")
-    fun deposit(id: String) = deposits.first { it.id == id }
 
-    /** Base storage for each resource before depots and lander upgrades. */
-    const val BASE_STORAGE = 120.0
-    const val START_GRID = 3
+    /** Storage for each material before any Storage Silos. */
+    const val BASE_STORAGE = 200.0
+    /** The base's circle on a new world, before any expansion. */
+    const val START_RADIUS = 2.5
 
-    // Drones
-    const val DRONE_CARGO = 12.0
-    const val DRONE_SPEED = 1.6           // tiles per second
-    const val DRONE_LOAD_SECONDS = 5.0
+    // Maintenance drones
+    /** Condition one drone restores per hour (1.0 = one whole building), at full speed. */
+    const val DRONE_REPAIR = 0.6
+    /** How fast a drone flies, in metres (units) per second. */
+    const val DRONE_SPEED = 1.6
     fun droneCost(owned: Int): Cost = Cost(Research.BITS, Pace.scale(25.0 * 1.25.pow(owned)), mapOf(Res.METAL to 15.0 + 5.0 * owned))
 }
