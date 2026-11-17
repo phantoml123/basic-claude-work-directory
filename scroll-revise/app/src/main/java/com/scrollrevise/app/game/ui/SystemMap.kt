@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import com.scrollrevise.app.game.GameEngine
 import com.scrollrevise.app.game.GameSession
 import com.scrollrevise.app.game.MoonData
+import com.scrollrevise.app.game.RunState
 import com.scrollrevise.app.game.Worlds
 import com.scrollrevise.app.ui.Palette
 import kotlin.math.PI
@@ -77,8 +78,8 @@ internal sealed interface MapItem {
     data object Earth : MapItem
     /** A system project: the Relay Network, or one still to come. */
     data class Project(val id: String) : MapItem
-    /** A comet the Comet Watch has spotted. */
-    data class CometItem(val id: Int) : MapItem
+    /** An asteroid the Asteroid Tracker has spotted. */
+    data class AsteroidItem(val id: Int) : MapItem
 }
 
 /**
@@ -88,7 +89,7 @@ internal sealed interface MapItem {
  * Starship to come), power beams and rockets. Pinch to zoom, drag to look around, tap anything.
  */
 @Composable
-internal fun SystemMapSheet(session: GameSession, onClose: () -> Unit, startTab: Int = 0) {
+internal fun SystemMapSheet(session: GameSession, onClose: () -> Unit, startTab: Int = 0, onMine: (Int) -> Unit = {}) {
     session.watch()
     var selected by remember { mutableStateOf<MapItem?>(MapItem.World(session.game.active)) }
     var tab by remember { mutableStateOf(startTab) }
@@ -116,7 +117,7 @@ internal fun SystemMapSheet(session: GameSession, onClose: () -> Unit, startTab:
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(10.dp)
                     .heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
             ) {
-                MapCard(session, item, onClose = onClose, onDismiss = { selected = null })
+                MapCard(session, item, onClose = onClose, onDismiss = { selected = null }, onMine = onMine)
             }
         }
     }
@@ -124,7 +125,7 @@ internal fun SystemMapSheet(session: GameSession, onClose: () -> Unit, startTab:
 
 /** What you've tapped on the map. */
 @Composable
-private fun MapCard(session: GameSession, item: MapItem, onClose: () -> Unit, onDismiss: () -> Unit) {
+private fun MapCard(session: GameSession, item: MapItem, onClose: () -> Unit, onDismiss: () -> Unit, onMine: (Int) -> Unit) {
     session.watch()
     Box {
         when (item) {
@@ -138,8 +139,8 @@ private fun MapCard(session: GameSession, item: MapItem, onClose: () -> Unit, on
             }
             MapItem.Earth -> InfoCard("Earth", "Home. Your first base is on its Moon, by Shackleton crater near the south pole.", null,
                 sprite = "earth")
-            is MapItem.CometItem -> session.game.comets.firstOrNull { it.id == item.id }?.let { CometCard(session, it) }
-                ?: InfoCard("Comet", "It's gone back out into the dark.", null)
+            is MapItem.AsteroidItem -> session.game.asteroids.firstOrNull { it.id == item.id }?.let { AsteroidCard(session, it, onMine) }
+                ?: InfoCard("Asteroid", "It's gone back out into the dark.", null)
         }
         Box(Modifier.align(Alignment.TopEnd).padding(6.dp)) { RoundButton("✕", size = 30.dp, onClick = onDismiss) }
     }
@@ -329,9 +330,9 @@ internal fun DrawScope.drawSystemMap(
     fun onRing(r: Float, a: Double) = sun + Offset((cos(a) * r * k).toFloat(), (sin(a) * r * k).toFloat())
     val relayAt = sun + Offset(0f, -30 * k)
     val sites = mapOf(
-        // The Comet Watch trails the Earth (its L5 point); the Transfer Relay sits high above the Sun; the Weather Relay
+        // The Asteroid Tracker trails the Earth (its L5 point); the Transfer Relay sits high above the Sun; the Weather Relay
         // at Mars's L1 point, between Mars and the Sun.
-        "comet_watch" to onRing(RINGS[2], earthAngle - PI / 3),
+        "asteroid_tracker" to onRing(RINGS[2], earthAngle - PI / 3),
         "transfer_relay" to relayAt,
         "weather_relay" to onRing(RINGS[3] - 12, Worlds.orbitAngle("mars", time)),
     )
@@ -351,9 +352,10 @@ internal fun DrawScope.drawSystemMap(
         targets += MapItem.Project(relay.id) to p
     }
 
-    // Comets the Comet Watch has spotted: a bright head with a tail pointing away from the Sun.
-    for (c in game.comets) {
-        if (game.time < c.appears || (game.time > c.leaves && engine.runFor(c) == null)) continue
+    // Asteroids the Asteroid Tracker has spotted: a lumpy rock (in its subject's colour once you know its kind).
+    for (c in game.asteroids) {
+        val run = game.asteroidRuns.firstOrNull { it.asteroidId == c.id }
+        if (game.time < c.appears || (game.time > c.leaves && run == null)) continue
         val f = ((game.time - c.appears) / (c.leaves - c.appears)).coerceIn(0.0, 1.0)
         // It swings in, past its closest point halfway through its pass, and back out.
         val ringF = c.ring + 1.6 * (2 * f - 1) * (2 * f - 1)
@@ -361,32 +363,31 @@ internal fun DrawScope.drawSystemMap(
         val r = RINGS[i] + (RINGS[i + 1] - RINGS[i]) * (ringF - i).toFloat().coerceIn(0f, 1f)
         val a = c.angle + 0.9 * (f - 0.5)
         val p = onRing(r, a)
-        val away = (p - sun) / (p - sun).getDistance().coerceAtLeast(1f)
-        val caught = c.caught
-        val tail = Path().apply {
-            val n = Offset(-away.y, away.x)
-            moveTo(p.x + n.x * 3 * px, p.y + n.y * 3 * px)
-            val end = p + away * (34 * px)
-            lineTo(end.x + n.x * 7 * px, end.y + n.y * 7 * px)
-            lineTo(end.x - n.x * 7 * px, end.y - n.y * 7 * px)
-            lineTo(p.x - n.x * 3 * px, p.y - n.y * 3 * px)
+        val known = engine.kindKnown(c) || (run != null && run.state != RunState.OUT)
+        val tint = if (known) researchColor(c.kind.research).lighten(0.25f) else Color(0xFFB8A894)
+        drawCircle(tint.copy(alpha = 0.25f), 8 * px, p)
+        val rock = Path().apply {
+            val n = 7
+            for (j in 0 until n) {
+                val ang = 2 * PI * j / n + c.id
+                val rr = (3.2 + 1.1 * kotlin.math.sin(c.id * 3.7 + j * 2.3)) * px
+                val q = p + Offset((cos(ang) * rr).toFloat(), (sin(ang) * rr).toFloat())
+                if (j == 0) moveTo(q.x, q.y) else lineTo(q.x, q.y)
+            }
             close()
         }
-        drawPath(tail, Brush.linearGradient(listOf(Color(0x99BFF1FF), Color(0x00BFF1FF)), p, p + away * (34 * px)))
-        drawCircle(Color(0x55BFF1FF), 7 * px, p)
-        drawCircle(if (caught) Color(0xFF7FE3B8) else Color(0xFFEFFBFF), 3 * px, p)
-        targets += MapItem.CometItem(c.id) to p
-        // A rocket on its way out to it.
-        engine.runFor(c)?.let { run ->
-            val home = at(run.from)
-            val leg = (run.total - GameEngine.CATCH_SECONDS) / 2
-            val t = when {
-                run.t < leg -> run.t / leg
-                run.t < leg + GameEngine.CATCH_SECONDS -> 1.0
-                else -> 1 - (run.t - leg - GameEngine.CATCH_SECONDS) / leg
+        drawPath(rock, tint)
+        targets += MapItem.AsteroidItem(c.id) to p
+        // A rocket on its way out to it, waiting there, or coming home.
+        run?.let {
+            val home = at(it.from)
+            val t = when (it.state) {
+                RunState.OUT -> it.t / it.travel
+                RunState.WAITING -> 1.0
+                RunState.HOME -> 1 - it.t / it.travel
             }.toFloat().coerceIn(0f, 1f)
             drawLine(Color(0x447FE3B8), home, p, 1f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3 * px, 4 * px)))
-            rocket(home + (p - home) * t, p - home, Color(0xFF7FE3B8), px)
+            rocket(home + (p - home) * t, p - home, if (it.state == RunState.WAITING) Color(0xFFFFD23F) else Color(0xFF7FE3B8), px)
         }
     }
 
@@ -498,7 +499,7 @@ internal fun DrawScope.drawSystemMap(
         }
     }
 
-    if (selected is MapItem.Project || selected is MapItem.CometItem) {
+    if (selected is MapItem.Project || selected is MapItem.AsteroidItem) {
         val p = targets.firstOrNull { it.first == selected }?.second
         if (p != null) drawCircle(Ui.Line, 14 * px, p, style = Stroke(1.6f * px, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4 * px, 3 * px))))
     }

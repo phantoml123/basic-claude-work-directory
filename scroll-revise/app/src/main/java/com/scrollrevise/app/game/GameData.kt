@@ -13,13 +13,27 @@ enum class Research(val label: String, val subjectPrefix: String, val subjectNam
     SPARKS("Sparks", "Physics", "Physics", "golden energy orbs"),
     PROOFS("Proofs", "Maths", "Maths", "violet crystals");
 
+    /** The epic material that goes with this subject (from its kind of asteroid). */
+    val epic: Res get() = when (this) {
+        BITS -> Res.LOGICITE
+        SPARKS -> Res.QUANTIUM
+        PROOFS -> Res.AXIOMITE
+    }
+
     companion object {
         fun forSubject(subject: String): Research? = entries.firstOrNull { subject.startsWith(it.subjectPrefix) }
     }
 }
 
+/**
+ * How rare a material is (shown as its icon's background: grey, yellow, purple). Commons are the everyday ones you make
+ * everywhere; rares are the three subject worlds' own (made only there, and slowly); epics come only from asteroids, a
+ * few at a time.
+ */
+enum class Rarity { COMMON, RARE, EPIC }
+
 /** Physical resources, made by buildings and brought in by drones. */
-enum class Res(val label: String) {
+enum class Res(val label: String, val rarity: Rarity = Rarity.COMMON) {
     REGOLITH("Regolith"),
     ICE("Ice"),
     WATER("Water"),
@@ -27,11 +41,17 @@ enum class Res(val label: String) {
     HELIUM3("Helium-3"),
     FUEL("Rocket fuel"),
     /** Venus: split from the carbon dioxide air. */
-    CARBON("Carbon"),
+    CARBON("Carbon", Rarity.RARE),
     /** Mercury: drawn out of its regolith in a Silicon Works. */
-    SILICON("Silicon"),
+    SILICON("Silicon", Rarity.RARE),
     /** Mars: left over from the air the Sabatier Reactors breathe in. */
-    ARGON("Argon"),
+    ARGON("Argon", Rarity.RARE),
+    /** From Mathsteroids: crystals grown in perfect lattices. Final building levels (Maths) and the Transfer Relay's upgrade. */
+    AXIOMITE("Axiomite", Rarity.EPIC),
+    /** From Physicoids: matter in a strange, energetic state. Final building levels (Physics) and the Asteroid Tracker's upgrade. */
+    QUANTIUM("Quantium", Rarity.EPIC),
+    /** From Computoids: naturally formed logic, like a crystal circuit. Final building levels (Computer Science) and the Weather Relay's upgrade. */
+    LOGICITE("Logicite", Rarity.EPIC),
 }
 
 /**
@@ -202,7 +222,7 @@ data class Deposit(
 /** What a Relay Network satellite does once it's up: each of the three has its own job. */
 enum class RelayJob {
     /** Spots comets swinging in past the Sun, for rockets from any world to catch. */
-    COMETS,
+    ASTEROIDS,
     /** Cargo and power beams can go by way of it when the Sun's in the way (paying for the longer trip). */
     TRANSFER,
     /** Warns you before a dust storm (and, later, other worlds' weather) arrives. */
@@ -642,14 +662,17 @@ object MoonData {
     val systemProjects: List<SystemProject> = listOf(
         SystemProject(
             "relay", "Relay Network",
-            "Three relay satellites, launched one at a time from the Moon's Mass Driver, in any order you like. Each " +
-                "does its own job, and each needs something only one other world makes, shipped to the Moon by cargo route.",
-            opensAfter = listOf("mass_driver", "data_core"),
+            "Three relay satellites, launched one after another from the Moon's Mass Driver as soon as it's finished: the " +
+                "Asteroid Tracker, then the Transfer Relay, then the Weather Relay. Each does its own job, and each needs a lot " +
+                "of metal and the rare material only one other world makes (silicon, carbon, argon), shipped to the Moon by " +
+                "cargo route, so you build them as you reach those worlds.",
+            opensAfter = listOf("mass_driver"),
             stages = listOf(
-                stage("comet_watch", "Comet Watch", "A telescope out on the Earth's orbit, watching the inner sky. It spots " +
-                    "comets as they swing in past the Sun, and any world with a free rocket can go and catch one for a big " +
-                    "load of ice and carbon. Its solar wings need silicon from Mercury.",
-                    c(Research.SPARKS, 1500), 36, mapOf(Res.METAL to 34.0, Res.SILICON to 10.0), job = RelayJob.COMETS),
+                stage("asteroid_tracker", "Asteroid Tracker", "A telescope out on the Earth's orbit, watching the inner sky. It " +
+                    "spots asteroids passing through, and any world with a free rocket can go and mine one: you won't know what " +
+                    "kind until the rocket gets there, and it takes three right answers to break it open. Its solar wings need " +
+                    "silicon from Mercury.",
+                    c(Research.SPARKS, 1500), 36, mapOf(Res.METAL to 34.0, Res.SILICON to 10.0), job = RelayJob.ASTEROIDS),
                 stage("transfer_relay", "Transfer Relay", "Sits far above the Sun, out of the plane of the planets, where it " +
                     "can always see every world. Cargo and power beams can go by way of it when the Sun's in the way: any " +
                     "time, but they pay for the trip there and on (fuel, flight time, boil-off and beam losses). Its big dish " +

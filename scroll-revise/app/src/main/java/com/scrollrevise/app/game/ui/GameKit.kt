@@ -357,6 +357,9 @@ fun resIcon(r: Res): Int = when (r) {
     Res.CARBON -> R.drawable.icon_carbon
     Res.SILICON -> R.drawable.icon_silicon
     Res.ARGON -> R.drawable.icon_argon
+    Res.AXIOMITE -> R.drawable.icon_axiomite
+    Res.QUANTIUM -> R.drawable.icon_quantium
+    Res.LOGICITE -> R.drawable.icon_logicite
 }
 
 fun researchIcon(r: Research): Int = when (r) {

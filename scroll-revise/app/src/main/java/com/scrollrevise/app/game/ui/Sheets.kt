@@ -29,7 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.scrollrevise.app.R
-import com.scrollrevise.app.game.Comet
+import com.scrollrevise.app.game.Asteroid
+import com.scrollrevise.app.game.RunState
 import com.scrollrevise.app.game.Cost
 import com.scrollrevise.app.game.GameEngine
 import com.scrollrevise.app.game.GameSession
@@ -334,9 +335,17 @@ private fun RouteRow(session: GameSession, r: Route) {
 
 // ---- system projects ----
 
+/** What each relay's epic upgrade does. */
+private fun relayUpgradeText(id: String) = when (id) {
+    "asteroid_tracker" -> "it shows what kind each asteroid is before you send a rocket, and spots them twice as often."
+    "transfer_relay" -> "going by way of it costs no more than going direct (fuel, time, boil-off and beam losses)."
+    "weather_relay" -> "its warnings come twice as early."
+    else -> ""
+}
+
 /** Each relay's job, in a few words, and the icon for what it needs from another world. */
 private fun jobLine(job: RelayJob?) = when (job) {
-    RelayJob.COMETS -> "Spots comets to catch"
+    RelayJob.ASTEROIDS -> "Spots asteroids to mine"
     RelayJob.TRANSFER -> "Sends cargo and beams round the Sun"
     RelayJob.WEATHER -> "Warns before dust storms"
     null -> ""
@@ -402,9 +411,9 @@ private fun RelayRow(session: GameSession, stage: ProjectStage) {
         Spacer(Modifier.height(4.dp))
         when {
             built -> when (stage.job) {
-                RelayJob.COMETS -> Note(engine.cometsNow().size.let { n ->
-                    if (n == 0) "Watching. The next comet turns up in ${clock(maxOf(0.0, game.nextCometAt - game.time))}."
-                    else "$n comet${if (n > 1) "s" else ""} passing now: catch ${if (n > 1) "them" else "it"} on the map."
+                RelayJob.ASTEROIDS -> Note(engine.asteroidsNow().size.let { n ->
+                    if (n == 0) "Watching. The next asteroid turns up in ${clock(maxOf(0.0, game.nextAsteroidAt - game.time))}."
+                    else "$n asteroid${if (n > 1) "s" else ""} passing now: send a rocket from the map."
                 })
                 RelayJob.TRANSFER -> Note("Switch it on for a route or beam below (Trade).")
                 RelayJob.WEATHER -> Note(engine.forecasts().firstOrNull()?.let { f ->
@@ -425,6 +434,10 @@ private fun RelayRow(session: GameSession, stage: ProjectStage) {
                 }
                 engine.launchProblem()?.let { GameText(it, size = 12.sp, color = Ui.Warn, lineHeight = 16.sp) }
             }
+            engine.nextStage() != stage -> {
+                Note(stage.description)
+                Note("Comes after the ${engine.nextStage()?.name ?: "one before"}.", Ui.Warn)
+            }
             else -> {
                 Note(stage.description)
                 Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -440,51 +453,80 @@ private fun RelayRow(session: GameSession, stage: ProjectStage) {
                 }
             }
         }
+        // Built: upgrade it once with its own epic material.
+        if (built) {
+            val epic = engine.relayUpgradeEpic(stage.id)
+            if (stage.id in game.relayUpgrades) GameText("Upgraded: " + relayUpgradeText(stage.id), Modifier.padding(top = 6.dp), size = 12.sp,
+                color = Ui.Violet.lighten(0.3f), lineHeight = 16.sp)
+            else if (epic != null) engine.relayUpgradeCost(stage.id)?.let { cost ->
+                Note("Upgrade with ${epic.label}: " + relayUpgradeText(stage.id))
+                Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { CostRow(session, cost, moon) }
+                    TechButton("Upgrade", Modifier.width(110.dp), colour = Ui.Violet, height = 40.dp, enabled = moon.canAfford(cost)) {
+                        session.act(engine.upgradeRelay(stage.id))
+                    }
+                }
+            }
+        }
     }
 }
 
-/** A comet you've tapped on the map: what it carries, and a rocket from any of your worlds to go and catch it. */
+/**
+ * An asteroid you've tapped on the map: when it leaves, what kind it is (once you know), and a rocket from any of your
+ * worlds to go and mine it, or the rocket already on its way, waiting there ([onMine] opens the mining), or coming home.
+ */
 @Composable
-internal fun CometCard(session: GameSession, c: Comet) {
+internal fun AsteroidCard(session: GameSession, a: Asteroid, onMine: (Int) -> Unit) {
     session.watch()
     val engine = session.engine
     val game = session.game
-    GamePanel(Modifier.fillMaxWidth(), accent = Ui.Line) {
+    val run = engine.runFor(a)
+    val known = engine.kindKnown(a) || (run != null && run.state != RunState.OUT)
+    GamePanel(Modifier.fillMaxWidth(), accent = if (known) researchColor(a.kind.research) else Ui.Line) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GameText("☄", size = 30.sp, color = Color(0xFFBFF1FF))
+            if (known) Icon3D(resIcon(a.kind.epic), 34.dp) else GameText("☄", size = 30.sp, color = Color(0xFFB8A894))
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                GameText(c.name, size = 16.sp, weight = FontWeight.Bold, caps = true)
-                GameText(if (game.time < c.leaves) "Leaves in ${clock(c.leaves - game.time)}" else "Gone", size = 12.sp, color = Ui.InkSoft)
+                GameText("Asteroid ${a.name}", size = 16.sp, weight = FontWeight.Bold, caps = true)
+                GameText((if (known) a.kind.label + " (" + a.kind.research.subjectName + ")" else "Unknown kind until a rocket gets there") +
+                    " · " + (if (a.size > 1.2) "large" else if (a.size < 0.9) "small" else "medium"),
+                    size = 12.sp, color = if (known) researchColor(a.kind.research).lighten(0.35f) else Ui.InkSoft)
             }
-            Icon3D(resIcon(Res.ICE), 26.dp)
-            GameText(fmt(c.ice) + "  ", size = 13.sp, weight = FontWeight.Bold)
-            Icon3D(resIcon(Res.CARBON), 26.dp)
-            GameText(fmt(c.carbon), size = 13.sp, weight = FontWeight.Bold)
+            if (run == null) GameText(if (game.time < a.leaves) "Leaves in ${clock(a.leaves - game.time)}" else "Gone", size = 12.sp,
+                color = Ui.InkSoft)
         }
-        val run = engine.runFor(c)
-        if (run != null) {
-            val back = run.total - run.t
-            GameText("Caught by a rocket from ${Worlds.get(run.from).name}: home in ${clock(back)} with ${fmt(run.ice)} ice and " +
-                "${fmt(run.carbon)} carbon.", Modifier.padding(top = 8.dp), size = 13.sp, color = Ui.Good)
-            return@GamePanel
-        }
-        Note("Send a rocket from any world with a free one. The further its orbit from the comet's path, the longer and dearer the trip.")
-        for (w in engine.worlds) {
-            val problem = engine.catchProblem(c, w)
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                WorldIcon(w.def.id, 28.dp)
-                Spacer(Modifier.width(6.dp))
-                Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        GameText("${clock(engine.cometTravel(c, w.def.id))} out · ", size = 12.sp, color = Ui.InkSoft)
-                        IconAmount(resIcon(Res.FUEL), fmt(engine.cometFuel(c, w.def.id)),
-                            w.state.resources.getValue(Res.FUEL) >= engine.cometFuel(c, w.def.id), size = 18.dp, textSize = 12.sp)
-                    }
-                    if (problem != null) GameText(problem, size = 11.sp, color = Ui.Warn, lineHeight = 14.sp)
+        when (run?.state) {
+            RunState.OUT -> GameText("A rocket from ${Worlds.get(run.from).name} gets there in ${clock(run.travel - run.t)}.",
+                Modifier.padding(top = 8.dp), size = 13.sp, color = Ui.Good)
+            RunState.WAITING -> {
+                GameText("Your rocket's waiting at it. Three right ${a.kind.research.subjectName} answers break it open; " +
+                    "one wrong and it gets away.", Modifier.padding(top = 8.dp), size = 13.sp, color = Ui.InkSoft, lineHeight = 17.sp)
+                TechButton("Mine it", Modifier.fillMaxWidth().padding(top = 6.dp), colour = researchColor(a.kind.research), height = 44.dp) {
+                    onMine(run.id)
                 }
-                TechButton("Catch", Modifier.width(92.dp), colour = Ui.Green, height = 38.dp, enabled = problem == null) {
-                    session.act(engine.catchComet(c, w))
+            }
+            RunState.HOME -> GameText("The rocket's on its way home to ${Worlds.get(run.from).name}: back in ${clock(run.travel - run.t)}.",
+                Modifier.padding(top = 8.dp), size = 13.sp, color = Ui.InkSoft)
+            null -> {
+                Note("Send a rocket from any world with a free one: the further its orbit from the asteroid's path, the longer and " +
+                    "dearer the trip. What it mines goes to that world.")
+                for (w in engine.worlds) {
+                    val problem = engine.sendProblem(a, w)
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        WorldIcon(w.def.id, 28.dp)
+                        Spacer(Modifier.width(6.dp))
+                        Column(Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                GameText("${clock(engine.asteroidTravel(a, w.def.id))} out · ", size = 12.sp, color = Ui.InkSoft)
+                                IconAmount(resIcon(Res.FUEL), fmt(engine.asteroidFuel(a, w.def.id)),
+                                    w.state.resources.getValue(Res.FUEL) >= engine.asteroidFuel(a, w.def.id), size = 18.dp, textSize = 12.sp)
+                            }
+                            if (problem != null) GameText(problem, size = 11.sp, color = Ui.Warn, lineHeight = 14.sp)
+                        }
+                        TechButton("Send", Modifier.width(92.dp), colour = Ui.Green, height = 38.dp, enabled = problem == null) {
+                            session.act(engine.sendRocket(a, w))
+                        }
+                    }
                 }
             }
         }

@@ -247,6 +247,13 @@ def make_materials():
     plain("m_wood_dark", "#8a5a30", rough=0.65)
     plain("m_rubber", "#22252b", rough=0.75)
     plain("m_star", "#fff3c4", rough=0.3, emit=6.0)
+    # The three epic materials (from asteroids).
+    plain("m_axiomite", "#c45cff", rough=0.04, coat=1.0, emit=1.1)
+    plain("m_axiomite_dark", "#7a2fd6", rough=0.05, coat=1.0, emit=0.7)
+    plain("m_magenta_glow", "#ff8af2", rough=0.3, emit=5.0)
+    glowing("m_quantium", "#ff6a00", "#fff3b0", 4.5, 3.5)
+    plain("m_logicite", "#14b8d6", rough=0.04, coat=1.0, emit=0.6)
+    plain("m_logicite_dark", "#0b4f6b", rough=0.08, coat=1.0, emit=0.3)
     weave("m_carbon")
     wafer("m_wafer")
     cratered("m_moon", "#e7ecff", "#9ea8c8")
@@ -700,9 +707,66 @@ def study():
         pipe(f"idea_ray{i}", tuple(c + d * 0.1), tuple(c + d * 0.15), r=0.012, mat="m_gold")
 
 
+def bipyramid(name, r, h_top, h_bot, centre, rot, mat, sides=6):
+    """A crystal: a pointed prism both ways from its middle, faceted."""
+    axis = rotated((0, 0, 1), rot)
+    flat(point_along(cyl(name + "_top", r, h_top, tuple(Vector(centre) + axis * h_top / 2), mat=mat, verts=sides, bevel=0.0, r2=0.0), axis))
+    flat(point_along(cyl(name + "_bot", r, h_bot, tuple(Vector(centre) - axis * h_bot / 2), mat=mat, verts=sides, bevel=0.0, r2=0.0), -axis))
+
+
+def axiomite():
+    """Axiomite (from Mathsteroids): magenta crystals grown on a perfect lattice of glowing nodes."""
+    c = Vector((0, 0, 0.42))
+    pts = [c + Vector((x, y, z)) * 0.3 for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+    for i, p in enumerate(pts):
+        sphere(f"node{i}", 0.04, tuple(p), mat="m_magenta_glow", segments=14)
+    for i, a in enumerate(pts):
+        for j, b in enumerate(pts):
+            if j > i and sum(1 for k in range(3) if abs(a[k] - b[k]) > 1e-6) == 1:
+                pipe(f"edge{i}_{j}", tuple(a), tuple(b), r=0.01, mat="m_axiomite_dark")
+    bipyramid("main", 0.2, 0.36, 0.26, tuple(c), (0, 0, R(15)), "m_axiomite", sides=4)
+    bipyramid("side1", 0.09, 0.18, 0.1, tuple(c + Vector((-0.22, -0.1, -0.14))), (R(-20), R(-35), 0), "m_axiomite_dark", sides=4)
+    bipyramid("side2", 0.08, 0.16, 0.09, tuple(c + Vector((0.22, -0.14, -0.16))), (R(18), R(32), 0), "m_axiomite", sides=4)
+    sphere("glint", 0.022, tuple(c + Vector((-0.08, -0.16, 0.24))), mat="m_star", segments=10)
+
+
+def quantium():
+    """Quantium (from Physicoids): a seething orb of strange matter, held in three orbital rings."""
+    sphere("core", 0.26, (0, 0, 0.5), mat="m_quantium", segments=64)
+    sphere("halo", 0.31, (0, 0, 0.5), mat="m_gold_glow", segments=32, scale=(1, 1, 1)).hide_render = True
+    for i, rot in enumerate([(R(75), 0, R(10)), (R(75), 0, R(130)), (R(75), 0, R(250))]):
+        torus(f"orbit{i}", 0.44, 0.014, (0, 0, 0.5), mat="m_gold", rot=rot)
+        p = rotated((0.44, 0, 0), rot)
+        sphere(f"particle{i}", 0.045, tuple(p + Vector((0, 0, 0.5))), mat="m_white_glint", segments=14)
+    cyl("cradle", 0.2, 0.06, (0, 0, 0.05), mat="m_dark", verts=6, bevel=0.015)
+
+
+def logicite():
+    """Logicite (from Computoids): a teal crystal with glowing circuit traces grown right through it."""
+    cyl("body", 0.2, 0.5, (0, 0, 0.3), mat="m_logicite", verts=6, bevel=0.0)
+    flat(point_along(cyl("tip", 0.2, 0.22, (0, 0, 0.66), mat="m_logicite", verts=6, bevel=0.0, r2=0.0), Vector((0, 0, 1))))
+    rnd = random.Random(7)
+    for f in range(3):
+        ang = R(30 + 60 * f) - math.atan2(-FRONT.y, -FRONT.x) * 0
+        n = Vector((math.cos(ang + R(-90)), math.sin(ang + R(-90)), 0))
+        u = Vector((-n.y, n.x, 0))
+        base = n * 0.175
+        for t in range(3):
+            z0 = rnd.uniform(0.12, 0.45)
+            u0 = rnd.uniform(-0.06, 0.06)
+            a = base + u * u0 + Vector((0, 0, z0))
+            b = base + u * (u0 + rnd.choice([-1, 1]) * 0.05) + Vector((0, 0, z0))
+            c = Vector((b.x, b.y, z0 + rnd.uniform(0.06, 0.12)))
+            pipe(f"tr{f}{t}a", tuple(a), tuple(b), r=0.008, mat="m_cyan_glow")
+            pipe(f"tr{f}{t}b", tuple(b), tuple(c), r=0.008, mat="m_cyan_glow")
+            sphere(f"pad{f}{t}", 0.018, tuple(c), mat="m_cyan_glow", segments=10)
+    for i, (p, s) in enumerate([((0.3, -0.2, 0.12), 0.08), ((-0.28, -0.16, 0.08), 0.06)]):
+        box(f"shard{i}", (s, s, s), p, mat="m_logicite_dark", bevel=s * 0.2, rot=(i * 0.6, i * 0.4, i * 0.9))
+
+
 ICONS = {
     "regolith": regolith, "ice": ice, "water": water, "metal": metal, "helium3": helium3, "fuel": fuel, "carbon": carbon,
-    "silicon": silicon, "argon": argon,
+    "silicon": silicon, "argon": argon, "axiomite": axiomite, "quantium": quantium, "logicite": logicite,
     "bits": bits, "sparks": sparks, "proofs": proofs,
     "power": power, "battery": battery, "upkeep": upkeep, "heat": heat, "lift": lift, "day": day, "night": night,
     "build": build, "research": research, "map": worldmap, "study": study,

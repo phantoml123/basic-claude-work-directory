@@ -432,9 +432,9 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun shipCapacity(): Int = state.buildings.filter { MoonData.building(it.type).padShips > 0 }
         .sumOf { MoonData.building(it.type).padShips + it.level - 1 + extraSlots(it) }
 
-    /** Rockets busy on cargo routes, colony flights or comet catches from here. */
+    /** Rockets busy on cargo routes, colony flights or asteroid runs from here. */
     fun shipsInUse(): Int = game.routes.count { it.from == def.id } + game.flights.count { it.from == def.id } +
-        game.cometRuns.count { it.from == def.id }
+        game.asteroidRuns.count { it.from == def.id }
 
     fun freeShips() = shipCapacity() - shipsInUse()
 
@@ -1121,12 +1121,16 @@ class GameEngine(val game: GameState) {
      */
     fun pathSteps(a: String, b: String, viaRelay: Boolean): Double? = when {
         windowOpen(a, b) -> Worlds.gap(a, b).toDouble()
-        viaRelay && relayOpen() -> Worlds.viaRelaySteps(a, b)
+        viaRelay && relayOpen() -> relaySteps(a, b)
         else -> null
     }
 
     /** The steps of the trip a route's rocket is on (or would go on now). */
-    private fun tripSteps(r: Route) = if (r.relayTrip) Worlds.viaRelaySteps(r.from, r.to) else Worlds.gap(r.from, r.to).toDouble()
+    private fun tripSteps(r: Route) = if (r.relayTrip) relaySteps(r.from, r.to) else Worlds.gap(r.from, r.to).toDouble()
+
+    /** Steps by way of the Transfer Relay: the longer trip there and on, or (upgraded with Axiomite) no more than direct. */
+    fun relaySteps(a: String, b: String): Double =
+        if ("transfer_relay" in game.relayUpgrades) Worlds.gap(a, b).toDouble() else Worlds.viaRelaySteps(a, b)
 
     /** One-way flight time of the trip a route's rocket is on. */
     fun routeTravel(r: Route) = Worlds.travelFor(tripSteps(r))
@@ -1266,20 +1270,24 @@ class GameEngine(val game: GameState) {
     /** The stage the Mass Driver is launching now (paid for), if any. */
     fun activeStage(): ProjectStage? = game.activeStage?.let { id -> MoonData.systemProjects.flatMap { it.stages }.firstOrNull { it.id == id } }
 
-    /** The current project's stages still to build: start them in any order. */
+    /** The current project's stages still to build, in the order they're built. */
     fun stagesLeft(): List<ProjectStage> = currentProject()?.stages?.filter { it.id !in game.stagesBuilt }.orEmpty()
+
+    /** The stage to build next: they go up one after another (the Asteroid Tracker, the Transfer Relay, the Weather Relay). */
+    fun nextStage(): ProjectStage? = stagesLeft().firstOrNull()
 
     /** A project opens once its great projects are finished; it's launched from the Moon's Mass Driver. */
     fun projectOpen(p: SystemProject? = currentProject()) =
         p != null && !p.comingSoon && p.opensAfter.all(::capstoneDone) && game.moon.capstoneDone
 
-    fun canStartStage(stage: ProjectStage) = projectOpen() && !game.projectActive && stage in stagesLeft()
+    fun canStartStage(stage: ProjectStage) = projectOpen() && !game.projectActive && stage == nextStage()
 
     /** Pay to start [stage]; the Moon's Mass Driver then launches its payloads one by one. */
     fun startStage(stage: ProjectStage): String? {
         val project = currentProject() ?: return "Every project in this version is finished."
         if (stage !in stagesLeft()) return "${stage.name} is already up."
         if (!projectOpen(project)) return "Finish the " + project.opensAfter.joinToString(" and ") { MoonData.building(it).name } + " first."
+        nextStage()?.takeIf { it != stage }?.let { return "The ${it.name} comes first." }
         if (game.projectActive) return "${activeStage()?.name ?: "Another one"} is being launched: one at a time."
         val moon = world("moon")
         val cost = stageCost(stage)
@@ -1327,91 +1335,160 @@ class GameEngine(val game: GameState) {
         }
     }
 
-    // ---- the Comet Watch ----
+    // ---- the Asteroid Tracker: asteroids to mine ----
 
-    /** Comets passing now that haven't been caught. */
-    fun cometsNow(): List<Comet> = game.comets.filter { !it.caught && game.time >= it.appears && game.time < it.leaves }
+    /** Asteroids passing now that no rocket has gone after yet. */
+    fun asteroidsNow(): List<Asteroid> = game.asteroids.filter { !it.claimed && game.time >= it.appears && game.time < it.leaves }
 
-    /** How far a rocket from [worldId] has to fly to reach [c]: from its orbit out (or in) to where the comet passes. */
-    fun cometSteps(c: Comet, worldId: String): Double = max(0.5, abs(Worlds.ringOf(worldId) - c.ring))
+    /** With the Tracker upgraded (Quantium), you can see what kind an asteroid is before a rocket gets there. */
+    fun kindKnown(a: Asteroid) = "asteroid_tracker" in game.relayUpgrades
 
-    fun cometTravel(c: Comet, worldId: String) = Worlds.travelFor(cometSteps(c, worldId))
+    /** How far a rocket from [worldId] flies to reach [a]: from its orbit out (or in) to where the asteroid passes. */
+    fun asteroidSteps(a: Asteroid, worldId: String): Double = max(0.5, abs(Worlds.ringOf(worldId) - a.ring))
 
-    /** What a catch from [worldId] brings home: some of the ice boils off on the long way back. */
-    fun cometHaul(c: Comet, worldId: String): Map<Res, Double> {
-        val ice = c.ice * (1 - transitLoss() * cometSteps(c, worldId)).coerceAtLeast(0.3)
-        return mapOf(Res.ICE to Math.round(ice).toDouble(), Res.CARBON to c.carbon)
+    fun asteroidTravel(a: Asteroid, worldId: String) = Worlds.travelFor(asteroidSteps(a, worldId))
+
+    /** Rocket fuel to fly out to [a] and bring its pieces home. */
+    fun asteroidFuel(a: Asteroid, worldId: String): Double {
+        val steps = asteroidSteps(a, worldId)
+        return Math.round((Worlds.tripFuelFor(steps) + Worlds.cargoFuelFor(steps, 120 * a.size)) * fuelFactor(worldId)).toDouble()
     }
 
-    /** Rocket fuel to go out to [c] and push its core home. */
-    fun cometFuel(c: Comet, worldId: String): Double {
-        val steps = cometSteps(c, worldId)
-        return Math.round((Worlds.tripFuelFor(steps) + Worlds.cargoFuelFor(steps, (c.ice + c.carbon) * 0.5)) * fuelFactor(worldId)).toDouble()
-    }
-
-    /** Why a rocket from [from] can't go after [c] now, or null if it can. */
-    fun catchProblem(c: Comet, from: WorldEngine): String? {
-        val fuel = cometFuel(c, from.def.id)
+    /** Why a rocket from [from] can't go after [a] now, or null if it can. */
+    fun sendProblem(a: Asteroid, from: WorldEngine): String? {
+        val fuel = asteroidFuel(a, from.def.id)
         return when {
-            c.caught -> "A rocket's already gone after it."
-            game.time >= c.leaves -> "It's gone."
+            a.claimed -> "A rocket's already gone after it."
+            game.time >= a.leaves -> "It's gone."
             from.shipCapacity() == 0 -> "${from.def.name} needs a Launch Pad."
             from.freeShips() <= 0 -> "Every rocket on ${from.def.name} is busy."
-            game.time + cometTravel(c, from.def.id) > c.leaves -> "Too far: it'll be gone before a rocket from ${from.def.name} gets there."
+            game.time + asteroidTravel(a, from.def.id) > a.leaves -> "Too far: it'll be gone before a rocket from ${from.def.name} gets there."
             from.state.resources.getValue(Res.FUEL) < fuel -> "${from.def.name} needs ${fuel.toInt()} rocket fuel."
             else -> null
         }
     }
 
-    /** Send a rocket from [from] to catch [c]: it flies out, latches on, and brings the core home. */
-    fun catchComet(c: Comet, from: WorldEngine): String? {
-        catchProblem(c, from)?.let { return it }
-        val fuel = cometFuel(c, from.def.id)
-        from.state.resources[Res.FUEL] = from.state.resources.getValue(Res.FUEL) - fuel
-        c.caught = true
-        val haul = cometHaul(c, from.def.id)
-        game.cometRuns += CometRun(game.newId(), c.id, from.def.id, 2 * cometTravel(c, from.def.id) + CATCH_SECONDS,
-            ice = haul.getValue(Res.ICE), carbon = haul.getValue(Res.CARBON))
+    /** Send a rocket from [from] to [a]: it flies out and waits there for you to mine it. */
+    fun sendRocket(a: Asteroid, from: WorldEngine): String? {
+        sendProblem(a, from)?.let { return it }
+        from.state.resources[Res.FUEL] = from.state.resources.getValue(Res.FUEL) - asteroidFuel(a, from.def.id)
+        a.claimed = true
+        game.asteroidRuns += AsteroidRun(game.newId(), a.id, a.name, a.kind, a.size, from.def.id, asteroidTravel(a, from.def.id))
         return null
     }
 
-    /** A rocket on its way to (or back from) [c], if one is. */
-    fun runFor(c: Comet) = game.cometRuns.firstOrNull { it.cometId == c.id }
+    /** The rocket going after [a], if one is. */
+    fun runFor(a: Asteroid) = game.asteroidRuns.firstOrNull { it.asteroidId == a.id }
 
-    private fun spotComet() {
-        val n = game.cometsSpotted++
+    /** Rockets waiting at their asteroids to be mined. */
+    fun waitingRuns() = game.asteroidRuns.filter { it.state == RunState.WAITING }
+
+    /**
+     * What's inside the asteroid [run] is at: plenty of commons, sometimes a rare material, and a little of its kind's
+     * epic (the same every time for the same asteroid).
+     */
+    fun asteroidLoot(run: AsteroidRun): Map<Res, Double> {
+        val rnd = java.util.Random(run.asteroidId * 31L + run.kind.ordinal)
+        val out = LinkedHashMap<Res, Double>()
+        for ((r, n) in ASTEROID_COMMONS) out[r] = Math.round(n * run.size * (0.7 + 0.6 * rnd.nextDouble())).toDouble()
+        if (rnd.nextDouble() < RARE_CHANCE) {
+            val rare = listOf(Res.SILICON, Res.CARBON, Res.ARGON)[rnd.nextInt(3)]
+            out[rare] = Math.round(RARE_AMOUNT * run.size * (0.6 + 0.8 * rnd.nextDouble())).toDouble()
+        }
+        out[run.kind.epic] = (1 + (if (run.size > 1.2) 1 else 0) + (if (rnd.nextDouble() < 0.25) 1 else 0)).toDouble()
+        return out
+    }
+
+    /**
+     * The rocket at [runId]'s asteroid is done: with all three answers right ([allRight]) the charges break it open and
+     * what's inside goes to the base the rocket came from (returned, as much as fitted); with any wrong it escapes and the
+     * rocket comes home empty (null). Either way the rocket then flies home.
+     */
+    fun mine(runId: Int, allRight: Boolean): Map<Res, Double>? {
+        val run = game.asteroidRuns.firstOrNull { it.id == runId && it.state == RunState.WAITING } ?: return null
+        run.state = RunState.HOME
+        run.t = 0.0
+        if (!allRight) {
+            game.asteroidsEscaped++
+            return null
+        }
+        game.asteroidsMined++
+        val w = game.worlds[run.from]?.let { world(run.from) } ?: return emptyMap()
+        val loot = asteroidLoot(run)
+        return loot.mapValues { (r, n) ->
+            val before = w.state.resources.getValue(r)
+            w.add(r, n)
+            w.state.resources.getValue(r) - before
+        }
+    }
+
+    private fun spotAsteroid() {
+        val n = game.asteroidsSpotted++
         val rnd = java.util.Random(n * 7919L + 104_729L)
         val size = 0.7 + 0.9 * rnd.nextDouble()
-        val appears = game.nextCometAt
+        val appears = game.nextAsteroidAt
+        val kind = AsteroidKind.entries[rnd.nextInt(AsteroidKind.entries.size)]
         val letters = "ABCDEFGHJKLMNOPQRSTUVWXY"
-        game.comets += Comet(
-            game.newId(), "Comet ${2041 + n / 6} ${letters[n % letters.length]}${1 + n / letters.length}",
+        game.asteroids += Asteroid(
+            game.newId(), "${2041 + n / 6} ${letters[n % letters.length]}${1 + n / letters.length}",
             appears = appears, leaves = appears + 1500 + 900 * rnd.nextDouble(),
-            ring = 0.3 + 3.2 * rnd.nextDouble(), angle = rnd.nextDouble() * 2 * PI,
-            ice = Math.round(220 * size).toDouble(), carbon = Math.round(50 * size).toDouble(),
+            ring = 0.3 + 3.2 * rnd.nextDouble(), angle = rnd.nextDouble() * 2 * PI, kind = kind, size = size,
         )
-        game.nextCometAt = appears + 2400 + 1800 * rnd.nextDouble()
+        val gap = 2400 + 1800 * rnd.nextDouble()
+        game.nextAsteroidAt = appears + if ("asteroid_tracker" in game.relayUpgrades) gap / 2 else gap
     }
 
-    private fun tickComets(dt: Double) {
-        if (game.hasRelay(RelayJob.COMETS)) {
-            if (game.nextCometAt < 0) game.nextCometAt = game.time + FIRST_COMET_SECONDS
-            while (game.time >= game.nextCometAt) spotComet()
+    private fun tickAsteroids(dt: Double) {
+        if (game.hasRelay(RelayJob.ASTEROIDS)) {
+            if (game.nextAsteroidAt < 0) game.nextAsteroidAt = game.time + FIRST_ASTEROID_SECONDS
+            while (game.time >= game.nextAsteroidAt) spotAsteroid()
         }
-        val home = ArrayList<CometRun>()
-        for (r in game.cometRuns) {
-            r.t += dt
-            if (r.t >= r.total) home += r
-        }
-        for (r in home) {
-            game.cometRuns.remove(r)
-            game.worlds[r.from]?.let {
-                world(r.from).add(Res.ICE, r.ice)
-                world(r.from).add(Res.CARBON, r.carbon)
+        val home = ArrayList<AsteroidRun>()
+        for (r in game.asteroidRuns) {
+            when (r.state) {
+                RunState.OUT -> {
+                    r.t += dt
+                    if (r.t >= r.travel) {
+                        r.state = RunState.WAITING
+                        r.t = 0.0
+                    }
+                }
+                RunState.WAITING -> {}
+                RunState.HOME -> {
+                    r.t += dt
+                    if (r.t >= r.travel) home += r
+                }
             }
         }
-        game.comets.removeAll { c -> game.time > c.leaves + 60 && game.cometRuns.none { it.cometId == c.id } }
+        game.asteroidRuns.removeAll(home)
+        game.asteroids.removeAll { c -> game.time > c.leaves + 60 && game.asteroidRuns.none { it.asteroidId == c.id } }
     }
+
+    // ---- relay upgrades (each with its own epic material) ----
+
+    /** The epic that upgrades each relay. */
+    fun relayUpgradeEpic(stageId: String): Res? = RELAY_UPGRADES[stageId]
+
+    /** What upgrading the relay [stageId] costs (paid on the Moon, where the Mass Driver launches it): null if it can't be. */
+    fun relayUpgradeCost(stageId: String): Cost? {
+        val epic = RELAY_UPGRADES[stageId] ?: return null
+        if (stageId !in game.stagesBuilt || stageId in game.relayUpgrades) return null
+        return Cost(null, 0.0, mapOf(epic to RELAY_UPGRADE_EPIC, Res.METAL to RELAY_UPGRADE_METAL))
+    }
+
+    fun upgradeRelay(stageId: String): String? {
+        if (stageId in game.relayUpgrades) return "It's already upgraded."
+        if (stageId !in game.stagesBuilt) return "Launch it first."
+        val cost = relayUpgradeCost(stageId) ?: return "That can't be upgraded."
+        val moon = world("moon")
+        if (!moon.canAfford(cost)) return "Not enough on the Moon yet."
+        moon.pay(cost)
+        game.relayUpgrades += stageId
+        return null
+    }
+
+    /** Seconds of warning the Weather Relay gives (twice as long upgraded). */
+    fun warnSeconds() = WARN_SECONDS * (if ("weather_relay" in game.relayUpgrades) 2 else 1)
 
     // ---- the Weather Relay ----
 
@@ -1470,7 +1547,7 @@ class GameEngine(val game: GameState) {
         for (w in worlds) w.tick(dt, now, speed)
         updateBeams()
         tickRoutes(dt * speed)
-        tickComets(dt * speed)
+        tickAsteroids(dt * speed)
         // Colony rockets land and set up their bases.
         val landed = game.flights.filter { f -> f.secondsLeft - dt * speed <= 0 }
         game.flights.forEach { it.secondsLeft -= dt * speed }
@@ -1577,10 +1654,21 @@ class GameEngine(val game: GameState) {
         const val DRONE_STORM_REPAIR = 180.0
         /** Condition a storm front scours off an open Solar Array. */
         const val STORM_SCOUR = 0.012
-        /** Seconds a rocket takes to latch on to a comet. */
-        const val CATCH_SECONDS = 60.0
-        /** The Comet Watch spots its first comet this soon after it's up. */
-        const val FIRST_COMET_SECONDS = 240.0
+        /** What an asteroid holds of each common material (times its size). */
+        val ASTEROID_COMMONS = mapOf(Res.REGOLITH to 240.0, Res.METAL to 90.0, Res.ICE to 120.0)
+        /** The chance an asteroid holds a rare material, and how much (times its size). */
+        const val RARE_CHANCE = 0.35
+        const val RARE_AMOUNT = 30.0
+        /** The epic a building's final level takes. */
+        const val FINAL_EPIC = 3.0
+        /** Each relay's upgrade: its epic and what it costs. */
+        val RELAY_UPGRADES = mapOf("asteroid_tracker" to Res.QUANTIUM, "transfer_relay" to Res.AXIOMITE, "weather_relay" to Res.LOGICITE)
+        const val RELAY_UPGRADE_EPIC = 6.0
+        const val RELAY_UPGRADE_METAL = 400.0
+        /** Seconds of warning before a storm (the Weather Relay). */
+        const val WARN_SECONDS = 120.0
+        /** The Asteroid Tracker spots its first asteroid this soon after it's up. */
+        const val FIRST_ASTEROID_SECONDS = 240.0
 
         fun clockText(seconds: Double): String {
             val s = seconds.coerceAtLeast(0.0).toInt()

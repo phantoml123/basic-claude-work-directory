@@ -66,15 +66,34 @@ data class Flight(val id: Int, val from: String, val to: String, var secondsLeft
  * how far out it passes, in the same steps as the worlds (0 = Mercury's orbit, 2 = the Earth's), and [angle]
  * where round the Sun. A catch brings back [ice] and [carbon].
  */
-data class Comet(
+/** The three kinds of asteroid: its three questions are in its subject, and it holds that subject's epic material. */
+enum class AsteroidKind(val label: String, val research: Research) {
+    MATHSTEROID("Mathsteroid", Research.PROOFS),
+    PHYSICOID("Physicoid", Research.SPARKS),
+    COMPUTOID("Computoid", Research.BITS);
+
+    val epic: Res get() = research.epic
+}
+
+/**
+ * An asteroid the Asteroid Tracker has spotted, passing through between [appears] and [leaves] (at [ring], out from the
+ * Sun). Its [kind] is only known once a rocket gets there (or with the Tracker upgraded). [size] scales what's inside.
+ */
+data class Asteroid(
     val id: Int, val name: String, val appears: Double, val leaves: Double, val ring: Double, val angle: Double,
-    val ice: Double, val carbon: Double, var caught: Boolean = false,
+    val kind: AsteroidKind, val size: Double, var claimed: Boolean = false,
 )
 
-/** A rocket from [from] out to catch a comet and bring it home: [t] seconds into a round trip of [total]. */
-data class CometRun(
-    val id: Int, val cometId: Int, val from: String, val total: Double, var t: Double = 0.0,
-    val ice: Double, val carbon: Double,
+/** Where a mining rocket is: flying out, waiting at the asteroid for you to mine it, or on its way home. */
+enum class RunState { OUT, WAITING, HOME }
+
+/**
+ * A rocket from [from] out to mine an asteroid: [t] seconds into the [travel]-second flight out, then waiting there until
+ * it's mined (three right answers) or escapes, then [travel] seconds home.
+ */
+data class AsteroidRun(
+    val id: Int, val asteroidId: Int, val name: String, val kind: AsteroidKind, val size: Double, val from: String,
+    val travel: Double, var t: Double = 0.0, var state: RunState = RunState.OUT,
 )
 
 /** Everything on one world. */
@@ -229,16 +248,20 @@ class GameState {
     val projectActive get() = activeStage != null
     var projectLaunches = 0
     var launchTimer = 0.0
+    /** Relays upgraded with their epic material (by stage id). */
+    val relayUpgrades = mutableSetOf<String>()
     /** Every launch ever (the 3D view watches this to show each one). */
     var launchesTotal = 0
     /** Seconds the Solar System has been running: the planets' orbits, and so the transfer windows, follow it. */
     var time = 0.0
-    /** Comets the Comet Watch has spotted (passing now, or caught and on their way home), and rockets out catching them. */
-    val comets = mutableListOf<Comet>()
-    val cometRuns = mutableListOf<CometRun>()
-    /** When the Comet Watch spots the next one (game time; below 0 until it's up), and how many it has spotted. */
-    var nextCometAt = -1.0
-    var cometsSpotted = 0
+    /** Asteroids the Asteroid Tracker has spotted (passing now), and rockets out mining them. */
+    val asteroids = mutableListOf<Asteroid>()
+    val asteroidRuns = mutableListOf<AsteroidRun>()
+    /** When the Tracker spots the next one (game time; below 0 until it's up); how many it has spotted, mined and lost. */
+    var nextAsteroidAt = -1.0
+    var asteroidsSpotted = 0
+    var asteroidsMined = 0
+    var asteroidsEscaped = 0
 
     /** Recent multiple choice answers, right or wrong (newest last), for spotting guessing. */
     val recentChoices = mutableListOf<Boolean>()
@@ -248,8 +271,9 @@ class GameState {
     /** Is the relay with this job up? */
     fun hasRelay(job: RelayJob) = MoonData.project("relay").stages.any { it.job == job && it.id in stagesBuilt }
 
-    /** Every system project in this version is finished: free play from here. */
-    val systemComplete get() = MoonData.systemProjects.filter { !it.comingSoon }.all { stagesDone(it.id) >= it.stages.size }
+    /** Everything in this version is finished (every system project, and Mars's great project): free play from here. */
+    val systemComplete get() = MoonData.systemProjects.filter { !it.comingSoon }.all { stagesDone(it.id) >= it.stages.size } &&
+        worlds["mars"]?.capstoneDone == true
     val moon get() = worlds.getValue("moon")
     fun newId() = nextId++
 
@@ -259,7 +283,7 @@ class GameState {
      * refunded (its research comes back).
      */
     internal fun oldRelays(done: Int, active: Boolean) {
-        val now = mapOf(1 to "transfer_relay", 3 to "weather_relay", 5 to "comet_watch")
+        val now = mapOf(1 to "transfer_relay", 3 to "weather_relay", 5 to "asteroid_tracker")
         for (i in 0 until done) now[i]?.let { stagesBuilt += it }
         if (!active) return
         val id = now[done]
@@ -334,26 +358,34 @@ class GameState {
                 nextId = maxOf(o.optInt("nextId", 1), maxId + 1)
                 savedAt = o.optLong("savedAt", 0L)
                 aiCharge = o.optDouble("aiCharge", 0.0)
-                o.optJSONArray("built")?.let { a -> for (i in 0 until a.length()) stagesBuilt += a.getString(i) }
-                activeStage = o.optString("activeStage").ifEmpty { null }
+                // (The Comet Watch became the Asteroid Tracker.)
+                fun renamed(id: String) = if (id == "comet_watch") "asteroid_tracker" else id
+                o.optJSONArray("built")?.let { a -> for (i in 0 until a.length()) stagesBuilt += renamed(a.getString(i)) }
+                o.optJSONArray("relayUpgrades")?.let { a -> for (i in 0 until a.length()) relayUpgrades += a.getString(i) }
+                activeStage = o.optString("activeStage").ifEmpty { null }?.let(::renamed)
                 projectLaunches = o.optInt("projectLaunches", 0)
                 o.optJSONObject("projects")?.let { m -> if (!o.has("built")) oldRelays(m.optInt("relay", 0), o.optBoolean("projectActive")) }
-                o.optJSONArray("comets")?.let { a ->
+                o.optJSONArray("asteroids")?.let { a ->
                     for (i in 0 until a.length()) {
                         val c = a.getJSONObject(i)
-                        comets += Comet(c.getInt("id"), c.getString("name"), c.getDouble("appears"), c.getDouble("leaves"),
-                            c.getDouble("ring"), c.getDouble("angle"), c.getDouble("ice"), c.getDouble("carbon"), c.optBoolean("caught"))
+                        asteroids += Asteroid(c.getInt("id"), c.getString("name"), c.getDouble("appears"), c.getDouble("leaves"),
+                            c.getDouble("ring"), c.getDouble("angle"), AsteroidKind.valueOf(c.getString("kind")), c.getDouble("size"),
+                            c.optBoolean("claimed"))
                     }
                 }
-                o.optJSONArray("cometRuns")?.let { a ->
+                o.optJSONArray("asteroidRuns")?.let { a ->
                     for (i in 0 until a.length()) {
                         val c = a.getJSONObject(i)
-                        cometRuns += CometRun(c.getInt("id"), c.getInt("comet"), c.getString("from"), c.getDouble("total"), c.getDouble("t"),
-                            c.getDouble("ice"), c.getDouble("carbon"))
+                        asteroidRuns += AsteroidRun(c.getInt("id"), c.getInt("asteroid"), c.getString("name"),
+                            AsteroidKind.valueOf(c.getString("kind")), c.getDouble("size"), c.getString("from"), c.getDouble("travel"),
+                            c.getDouble("t"), RunState.valueOf(c.getString("state")))
                     }
                 }
-                nextCometAt = o.optDouble("nextCometAt", -1.0)
-                cometsSpotted = o.optInt("cometsSpotted", 0)
+                // (A save from the comet days: the Tracker starts spotting asteroids from now.)
+                nextAsteroidAt = o.optDouble("nextAsteroidAt", if (o.has("nextCometAt")) o.optDouble("nextCometAt", -1.0) else -1.0)
+                asteroidsSpotted = o.optInt("asteroidsSpotted", o.optInt("cometsSpotted", 0))
+                asteroidsMined = o.optInt("asteroidsMined", 0)
+                asteroidsEscaped = o.optInt("asteroidsEscaped", 0)
                 o.optJSONArray("recentChoices")?.let { a -> for (i in 0 until a.length()) recentChoices += a.getBoolean(i) }
                 launchTimer = o.optDouble("launchTimer", 0.0)
                 launchesTotal = o.optInt("launchesTotal", 0)
@@ -403,22 +435,25 @@ class GameState {
             .put("savedAt", savedAt)
             .put("aiCharge", aiCharge)
             .put("built", JSONArray(stagesBuilt.toList()))
+            .put("relayUpgrades", JSONArray(relayUpgrades.toList()))
             .put("activeStage", activeStage ?: "")
             .put("projectLaunches", projectLaunches)
-            .put("comets", JSONArray().apply {
-                comets.forEach { c ->
+            .put("asteroids", JSONArray().apply {
+                asteroids.forEach { c ->
                     put(JSONObject().put("id", c.id).put("name", c.name).put("appears", c.appears).put("leaves", c.leaves)
-                        .put("ring", c.ring).put("angle", c.angle).put("ice", c.ice).put("carbon", c.carbon).put("caught", c.caught))
+                        .put("ring", c.ring).put("angle", c.angle).put("kind", c.kind.name).put("size", c.size).put("claimed", c.claimed))
                 }
             })
-            .put("cometRuns", JSONArray().apply {
-                cometRuns.forEach { c ->
-                    put(JSONObject().put("id", c.id).put("comet", c.cometId).put("from", c.from).put("total", c.total).put("t", c.t)
-                        .put("ice", c.ice).put("carbon", c.carbon))
+            .put("asteroidRuns", JSONArray().apply {
+                asteroidRuns.forEach { c ->
+                    put(JSONObject().put("id", c.id).put("asteroid", c.asteroidId).put("name", c.name).put("kind", c.kind.name)
+                        .put("size", c.size).put("from", c.from).put("travel", c.travel).put("t", c.t).put("state", c.state.name))
                 }
             })
-            .put("nextCometAt", nextCometAt)
-            .put("cometsSpotted", cometsSpotted)
+            .put("nextAsteroidAt", nextAsteroidAt)
+            .put("asteroidsSpotted", asteroidsSpotted)
+            .put("asteroidsMined", asteroidsMined)
+            .put("asteroidsEscaped", asteroidsEscaped)
             .put("recentChoices", JSONArray(recentChoices))
             .put("launchTimer", launchTimer)
             .put("launchesTotal", launchesTotal)

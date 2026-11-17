@@ -66,8 +66,8 @@ class GameSession(context: Context, private val graph: AppGraph) {
         val stages = game.stagesBuilt.toSet()
         val complete = game.systemComplete
         val capstones = game.worlds.filterValues { it.capstoneDone }.keys
-        val comets = game.comets.map { it.id }.toSet()
-        val runs = game.cometRuns.associate { it.id to it }
+        val asteroids = game.asteroids.map { it.id }.toSet()
+        val runStates = game.asteroidRuns.associate { it.id to it.state }
         val warnings = engine.forecasts().associate { it.world + it.what to it.inSeconds }
         val fronts = game.worlds.keys.associateWith { engine.world(it).stormNews?.n ?: 0 }
 
@@ -88,12 +88,14 @@ class GameSession(context: Context, private val graph: AppGraph) {
             for (p in MoonData.systemProjects) for (st in p.stages) {
                 if (st.id in game.stagesBuilt && st.id !in stages) out += "${st.name} is up and working."
             }
-            for (c in game.comets) if (c.id !in comets) out += "Comet Watch: ${c.name} is swinging in past the Sun. Catch it from the map."
-            for ((id, r) in runs) if (game.cometRuns.none { it.id == id }) out += "Comet caught! ${fmtHaul(r.ice)} ice and " +
-                "${fmtHaul(r.carbon)} carbon landed on ${Worlds.get(r.from).name}."
+            for (a in game.asteroids) if (a.id !in asteroids) out += "Asteroid Tracker: asteroid ${a.name}" +
+                (if (engine.kindKnown(a)) " (a ${a.kind.label})" else "") + " is passing through. Send a rocket from the map."
+            for (r in game.asteroidRuns) if (r.state == RunState.WAITING && runStates[r.id] == RunState.OUT) out +=
+                "Your rocket reached asteroid ${r.name}: it's a ${r.kind.label}! Mine it with three right ${r.kind.research.subjectName} answers."
+            val warn = engine.warnSeconds()
             for (f in engine.forecasts()) {
                 val was = warnings[f.world + f.what] ?: continue
-                if (was > WARN_SECONDS && f.inSeconds <= WARN_SECONDS && f.inSeconds > 0) out +=
+                if (was > warn && f.inSeconds <= warn && f.inSeconds > 0) out +=
                     "Weather Relay: ${f.what.lowercase()} on ${Worlds.get(f.world).name} in ${GameEngine.clockText(f.inSeconds)}."
             }
             for (id in game.worlds.keys) {
@@ -116,7 +118,7 @@ class GameSession(context: Context, private val graph: AppGraph) {
         engine.tick(dt, System.currentTimeMillis())
         before.news().forEach { toast(it) }
         pruneWishes()
-        if (game.worlds.size != before.worlds.size || game.stagesBuilt.size != before.stages.size || game.cometRuns.size != before.runs.size) save()
+        if (game.worlds.size != before.worlds.size || game.stagesBuilt.size != before.stages.size || game.asteroidRuns.size != before.runStates.size) save()
         version++
     }
 
@@ -221,10 +223,13 @@ class GameSession(context: Context, private val graph: AppGraph) {
         return maxOf(total, paid)
     }
 
-    private fun fmtHaul(n: Double) = n.roundToInt().toString()
-
-    companion object {
-        /** The Weather Relay pops up a warning this long before a storm reaches a base. */
-        const val WARN_SECONDS = 120.0
+    /**
+     * Mine the asteroid a rocket is waiting at: [allRight] when all three answers were right. Returns what was inside
+     * (null if it escaped).
+     */
+    fun mineAsteroid(runId: Int, allRight: Boolean): Map<Res, Double>? {
+        val loot = engine.mine(runId, allRight)
+        changed()
+        return loot
     }
 }
