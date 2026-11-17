@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw  # noqa: E402
 import kit  # noqa: E402
 from buildings import BUILDINGS  # noqa: E402
 from buildings2 import SINGLES, FOOTPRINTS, MORE  # noqa: E402
+import asteroids  # noqa: E402,F401  (registers the asteroids, the mining charge and their pieces)
 import environment as env  # noqa: E402
 import scenery  # noqa: E402
 
