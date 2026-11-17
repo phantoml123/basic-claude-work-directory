@@ -819,7 +819,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
 
     // ---- what each world is working towards ----
 
-    private fun goals(w: WorldEngine): List<Cost> {
+    internal fun goals(w: WorldEngine): List<Cost> {
         val out = mutableListOf<Cost>()
         val front = w === frontier()
         if (front) {
