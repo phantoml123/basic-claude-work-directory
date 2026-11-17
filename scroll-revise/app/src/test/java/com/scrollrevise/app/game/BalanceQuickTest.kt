@@ -25,6 +25,8 @@ class BalanceQuickTest {
             GameEngine.POWER_USES[k] = v.toDouble()
         }
         System.getenv("STORAGE_SCALE")?.toDoubleOrNull()?.let { GameEngine.STORAGE_SCALE = it }
+        System.getenv("SUN_HEAT")?.toDoubleOrNull()?.let { GameEngine.SUN_HEAT = it }
+        System.getenv("WEIGHT")?.toDoubleOrNull()?.let { GameEngine.WEIGHT = it }
         System.getenv("MATERIAL_STEP")?.toDoubleOrNull()?.let { BuildingType.MATERIAL_STEP = it }
         System.getenv("MATERIAL_COPY")?.toDoubleOrNull()?.let { BuildingType.MATERIAL_COPY = it }
         val hours = System.getenv("BALANCE_HOURS")?.toDoubleOrNull() ?: 400.0

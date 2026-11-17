@@ -555,7 +555,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun sunHeat(dayTime: Double = state.dayTime): Double {
         val h = def.heat ?: return 0.0
         val tiles = state.buildings.sumOf { it.w * it.h }
-        return h.sunPerTile * def.light.solarFactor(dayTime) * tiles * (1 - techs().sumOf { it.sunShade }).coerceAtLeast(0.0)
+        return h.sunPerTile * GameEngine.SUN_HEAT * def.light.solarFactor(dayTime) * tiles * (1 - techs().sumOf { it.sunShade }).coerceAtLeast(0.0)
     }
 
     /** Heat from the power the base uses at full speed (power beamed to another world doesn't count). */
@@ -669,7 +669,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     // ---- Venus: lift ----
 
     /** What the city weighs: every building but the Lift Cells and the colony ship, more for big and upgraded ones. */
-    fun weight(): Double = state.buildings.sumOf { weightOf(it) }
+    fun weight(): Double = state.buildings.sumOf { weightOf(it) } * GameEngine.WEIGHT
 
     /** What the Lift Cells (and the colony ship's own envelope) hold up. A worn or knocked-out cell holds less. */
     fun liftTotal(): Double = (def.lift?.baseLift ?: 0.0) + state.buildings.sumOf {
@@ -1544,6 +1544,9 @@ class GameEngine(val game: GameState) {
 
         /** Storage (the base's own, the lander's and the depots') is this many times the numbers in [MoonData]. */
         @Volatile var STORAGE_SCALE = 1.0
+        /** Mercury's sun heat on each tile, and Venus's weight of each building, against [Worlds] (tuning). */
+        @Volatile var SUN_HEAT = 1.0
+        @Volatile var WEIGHT = 1.0
 
         const val OVERCLOCK_FACTOR = 1.5
         const val OVERCLOCK_PER_ANSWER_MS = 30_000L
