@@ -98,6 +98,8 @@ internal fun MiningScreen(session: GameSession, graph: AppGraph, runId: Int, onC
     var settled by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
     var renderer by remember { mutableStateOf<AsteroidRenderer?>(null) }
+    /** The renderer as soon as it's made (the screen's [renderer] gets it a moment later), so it's always freed. */
+    val made = remember { arrayOfNulls<AsteroidRenderer>(1) }
 
     /** Done with it, one way or the other (straight away, so leaving now can't undo it). */
     fun settle(allRight: Boolean) {
@@ -172,7 +174,8 @@ internal fun MiningScreen(session: GameSession, graph: AppGraph, runId: Int, onC
     DisposableEffect(Unit) {
         onDispose {
             graph.clock.stop()
-            renderer?.destroy()
+            made[0]?.destroy()
+            made[0] = null
             renderer = null
         }
     }
@@ -183,9 +186,11 @@ internal fun MiningScreen(session: GameSession, graph: AppGraph, runId: Int, onC
                 TextureView(ctx).also { tv ->
                     // Without 3D (it couldn't start), the mining still works: just no rock to watch.
                     runCatching { AsteroidRenderer(ctx, tv, kind.model(), run.size) }.getOrNull()?.let { r ->
-                        renderer = r
                         tv.setOnTouchListener { _, ev -> r.touch(ev) }
                         r.resume()
+                        // Handed to the screen just after this pass (not in the middle of it).
+                        made[0] = r
+                        tv.post { if (made[0] === r) renderer = r }
                     }
                 }
             },
