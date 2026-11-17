@@ -1,5 +1,6 @@
 package com.scrollrevise.app.game
 
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -291,10 +292,10 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
     private val techById by lazy { Worlds.all.flatMap { it.techs }.associateBy { it.id } }
 
     private val producers = setOf("drill", "smelter", "ice_miner", "water_plant", "fuel_refinery", "sabatier", "silicon_works",
-        "acid_condenser", "carbon_cracker", "dredge", "drone_bay", "storage", "lander", "observatory", "lab")
+        "acid_condenser", "carbon_cracker", "dredge", "storage", "lab", "assembler", "ti_refinery", "brine_well", "deep_bore")
     private val energy = setOf("solar", "battery", "fusion", "fission", "concentrator", "fuel_cell", "receiver", "transmitter", "flux_tap")
-    private val challenge = setOf("radiator", "thermal_storage", "lift_cell", "repair_hub", "defence", "cryo_vault")
-    private val logistics = setOf("launch_pad")
+    private val challenge = setOf("radiator", "thermal_storage", "lift_cell", "drone_bay", "defence", "cryo_vault")
+    private val logistics = setOf("launch_pad", "landing_pad")
 
     private fun buildingCategory(id: String): String {
         val t = MoonData.building(id)
@@ -316,16 +317,15 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
             "build", "upgrade" -> buildingCategory(rest)
             "tech" -> techById[rest]?.let { t ->
                 when {
-                    t.gridSize != null -> "progress"
+                    t.radius != null -> "progress"
                     t.unlocksBuilding != null -> buildingCategory(t.unlocksBuilding)
-                    t.productionBonus > 0 || t.buildingBonus != null || t.droneCargoBonus > 0 || t.droneSpeedBonus > 0 ||
-                        t.extraDroneSlots > 0 -> "materials"
+                    t.productionBonus > 0 || t.buildingBonus != null -> "materials"
                     t.powerSaving > 0 -> "energy"
-                    t.sunShade > 0 || t.defenceBonus > 0 || t.repairBonus > 0 || t.acidCut > 0 || t.sublimationCut > 0 -> "challenge"
+                    t.sunShade > 0 || t.defenceBonus > 0 || t.repairBonus > 0 || t.droneSpeedBonus > 0 || t.extraDroneSlots > 0 || t.acidCut > 0 || t.sublimationCut > 0 -> "challenge"
                     else -> "progress"
                 }
             } ?: "progress"
-            "drones" -> "materials"
+            "drones" -> "challenge"
             "great", "network", "relay", "colony" -> "progress"
             else -> "logistics"
         }
@@ -465,12 +465,10 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
 
     // ---- building ----
 
-    private fun freeSpot(w: WorldEngine, type: BuildingType): Triple<Int, Int, Boolean>? {
-        val k = w.state.gridSize / 2
-        val spots = (-k..k).flatMap { x -> (-k..k).map { y -> x to y } }.sortedBy { (x, y) -> abs(x) + abs(y) }
-        for ((x, y) in spots) for (rot in listOf(false, true)) {
-            if (rot && type.w == type.h) continue
-            if (w.placementProblem(type, x, y, rot) == null) return Triple(x, y, rot)
+    /** A free spot for [type]: the nearest to the middle, trying it straight and turned a quarter (for long ones). */
+    private fun freeSpot(w: WorldEngine, type: BuildingType, others: List<Placed> = w.state.buildings): Triple<Double, Double, Double>? {
+        for (angle in if (type.shape.round) listOf(0.0) else listOf(0.0, PI / 2)) {
+            Placement.freeSpot(type.shape, w.state.radius, others, angle)?.let { return Triple(it.first, it.second, angle) }
         }
         return null
     }
@@ -498,26 +496,25 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
      * a kind), and get half their materials back.
      */
     private fun makeRoom(w: WorldEngine, type: BuildingType): Boolean {
-        val k = w.state.gridSize / 2
-        var best: Collection<Placed>? = null
+        // One spare first, then two (the cheapest to lose: lowest levels).
+        val spares = w.state.buildings.filter { it.type in expendable && count(w, it.type) > 1 }.sortedBy { it.level }
+        var best: List<Placed>? = null
         var bestCost = Double.MAX_VALUE
-        for (x in -k..k) for (y in -k..k) for (rot in listOf(false, true)) {
-            if (rot && type.w == type.h) continue
-            val ww = if (rot) type.h else type.w
-            val hh = if (rot) type.w else type.h
-            if (x + ww - 1 > k || y + hh - 1 > k) continue
-            val hit = LinkedHashSet<Placed>()
-            var ok = true
-            for (tx in x until x + ww) for (ty in y until y + hh) {
-                val b = w.state.buildings.firstOrNull { it.covers(tx, ty) } ?: continue
-                if (b.type !in expendable) ok = false else hit += b
-            }
-            if (!ok || hit.isEmpty()) continue
-            if (hit.groupBy { it.type }.any { (t, l) -> count(w, t) - l.size < 1 }) continue
-            val cost = hit.sumOf { it.level.toDouble() + 1 }
-            if (cost < bestCost) {
+        for (a in spares.indices) {
+            val cost = spares[a].level + 1.0
+            if (cost < bestCost && freeSpot(w, type, w.state.buildings - setOf(spares[a])) != null) {
                 bestCost = cost
-                best = hit
+                best = listOf(spares[a])
+            }
+        }
+        if (best == null) for (a in spares.indices) for (b in a + 1 until spares.size) {
+            if (spares[a].type == spares[b].type && count(w, spares[a].type) < 3) continue
+            val two = listOf(spares[a], spares[b])
+            val cost = two.sumOf { it.level + 1.0 }
+            if (cost >= bestCost) continue
+            if (freeSpot(w, type, w.state.buildings - two.toSet()) != null) {
+                bestCost = cost
+                best = two
             }
         }
         val gone = best ?: return false
@@ -552,7 +549,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
      * More of a building's output: build another or upgrade the lowest-level one, whichever gives more
      * per research spent (waiting if it isn't affordable yet, as a careful player would).
      */
-    private fun growth(w: WorldEngine, id: String): Boolean {
+    private fun growth(w: WorldEngine, id: String, depth: Int = 0): Boolean {
         val type = MoonData.building(id)
         if (!w.allowed(type) || !w.isUnlocked(type)) return false
         // (The first of something the Relay's imports need can always go up: a full base makes room for it.)
@@ -568,8 +565,16 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
             profile.style == Style.SPAM -> if (canBuild) tryBuild(w, id) else up?.let { tryUpgrade(w, it) } ?: false
             profile.style == Style.UPGRADE && count(w, id) > 0 -> up?.let { tryUpgrade(w, it) } ?: false
             newValue >= upValue -> tryBuild(w, id)
-            else -> tryUpgrade(w, up!!)
+            else -> tryUpgrade(w, up!!) || partsFor(w, w.upgradeCost(up)!!, depth)
         }
+    }
+
+    /** Upgrades past level 1 take components, and later a rare material: when that's all that's short, make some. */
+    private fun partsFor(w: WorldEngine, cost: Cost, depth: Int): Boolean {
+        if (depth >= 2) return false
+        val short = cost.resources.entries.firstOrNull { (r, n) -> r in PARTS && w.state.resources.getValue(r) < n } ?: return false
+        if ((w.rates.perSecond[short.key] ?: 0.0) * 1200 >= short.value - w.state.resources.getValue(short.key)) return false
+        return produce(w, short.key, depth + 1)
     }
 
     private fun capstoneCost(w: WorldEngine): Cost? {
@@ -589,7 +594,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
 
     /** Can a fuelled generator run (it has fuel, or fuel coming in)? */
     private fun fuelled(w: WorldEngine, p: Placed): Boolean = MoonData.building(p.type).fuelPerPower.keys.all { r ->
-        w.state.resources.getValue(r) > 30 || (w.rates.perSecond[r] ?: 0.0) + (w.droneRates()[r] ?: 0.0) > 0.02
+        w.state.resources.getValue(r) > 30 || (w.rates.perSecond[r] ?: 0.0) > 0.02
     }
 
     /** Power to spare in full sun, counting fuelled generators only if they have fuel. */
@@ -627,7 +632,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         val fissionHere = w.allowed(MoonData.building("fission")) && w.isUnlocked(MoonData.building("fission"))
         // Fuel cells burn water: only worth it with water to spare (or no steady alternative).
         if (waterOk && (!fissionHere || w.state.resources.getValue(Res.WATER) > 200 || waterMade > 0.5)) consider("fuel_cell", 10.0)
-        val heliumOk = w.state.resources.getValue(Res.HELIUM3) > 20 || w.droneRates().containsKey(Res.HELIUM3)
+        val heliumOk = w.state.resources.getValue(Res.HELIUM3) > 20 || (w.rates.perSecond[Res.HELIUM3] ?: 0.0) > 0.01
         if (heliumOk) consider("fusion", 40.0)
         // Fusion with no helium-3 coming in: fetch some.
         if (!heliumOk && count(w, "fusion") > 0 && produce(w, Res.HELIUM3)) return true
@@ -639,14 +644,20 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         return false
     }
 
-    /** Keep the base in repair: hand repairs, then a Maintenance Hub once it's established (nothing mends itself). */
+    /** Keep the base in repair: a Drone Bay of maintenance drones once it's established, and hand repairs when they fall behind. */
     private fun keepRepaired(w: WorldEngine): Boolean {
         if (profile.style == Style.NEGLECT) return false
-        val hub = MoonData.building("repair_hub")
-        val hubs = count(w, "repair_hub")
-        if (w.allowed(hub) && w.isUnlocked(hub)) {
-            if (hubs == 0 && w.state.buildings.size >= 12 && tryBuild(w, "repair_hub")) return true
-            if (hubs > 0 && w.failing().any { w.canCollapse(it) } && growth(w, "repair_hub")) return true
+        val bay = MoonData.building("drone_bay")
+        if (w.allowed(bay) && w.isUnlocked(bay)) {
+            val bays = w.state.buildings.filter { it.type == "drone_bay" }
+            if (bays.isEmpty() && w.state.buildings.size >= 10 && tryBuild(w, "drone_bay")) return true
+            if (bays.isNotEmpty() && w.failing().any { w.canCollapse(it) }) {
+                // Another drone if a bay has room, else a bigger bay.
+                val room = bays.firstOrNull { w.dronesOf(it).size < w.droneSlots(it) }
+                if (room != null) {
+                    if (affordable(w, w.nextDroneCost(), w === frontier()) && act("drones") { w.buyDrone(room) }) return true
+                } else if (growth(w, "drone_bay")) return true
+            }
         }
         // By hand: the most valuable badly worn building first.
         val worst = w.state.buildings.filter { it.condition < 0.4 && w.canCollapse(it) }.maxByOrNull { it.level }
@@ -753,12 +764,8 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         materialsAloneNow = 0.0
     }
 
-    /** What [w] makes of each material a second now (buildings and drones). */
-    private fun incomes(w: WorldEngine): Map<Res, Double> {
-        val rates = w.rates.perSecond.toMutableMap()
-        w.droneRates().forEach { (r, n) -> rates[r] = (rates[r] ?: 0.0) + n }
-        return rates
-    }
+    /** What [w] makes of each material a second now. */
+    private fun incomes(w: WorldEngine): Map<Res, Double> = w.rates.perSecond
 
     /** The material [goal] is most short of on [w], and seconds of production to make it up (capped at ten hours). */
     private fun materialsWait(w: WorldEngine, goal: Cost): Pair<Res, Double>? {
@@ -887,8 +894,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
     private fun bottleneck(w: WorldEngine): Res? {
         var worst: Res? = null
         var worstTime = 0.0
-        val rates = w.rates.perSecond.toMutableMap()
-        w.droneRates().forEach { (r, n) -> rates[r] = (rates[r] ?: 0.0) + n }
+        val rates = w.rates.perSecond
         for (g in goals(w)) for ((r, n) in g.resources) {
             val short = n - w.state.resources.getValue(r)
             if (short <= 0) continue
@@ -901,38 +907,20 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         return worst
     }
 
-    /** Make more of [r] on [w]: send a drone, or build or upgrade something that makes it. */
+    /** Make more of [r] on [w]: build or upgrade something that makes it (unlocking it first if need be). */
     private fun produce(w: WorldEngine, r: Res, depth: Int = 0): Boolean {
         if (depth > 2) return false
-        val sites = w.visibleDeposits().filter { it.resource == r && !w.exhausted(it) }.sortedByDescending { it.richness }
-        // An idle drone goes straight out.
-        w.state.drones.firstOrNull { it.target == null }?.let { d ->
-            sites.firstOrNull()?.let { w.setTarget(d, it.id); return true }
-        }
-        // Salvage is worth fetching first.
-        sites.firstOrNull { it.total != null }?.let { if (droneTo(w, it.id)) return true }
         val makers = w.def.buildings.map(MoonData::building).filter { (it.produces[r] ?: 0.0) > 0 && w.isUnlocked(it) }
-        if (makers.isEmpty() && depth == 0) w.def.buildings.firstOrNull { (MoonData.building(it).produces[r] ?: 0.0) > 0 }
+        if (makers.isEmpty() && depth <= 1) w.def.buildings.firstOrNull { (MoonData.building(it).produces[r] ?: 0.0) > 0 }
             ?.let { if (unlockTowards(w, it)) return true }
         for (t in makers) {
             // Its inputs first, if they're short.
             for ((input, _) in t.consumes) {
                 if (w.state.resources.getValue(input) < 20 && (w.rates.perSecond[input] ?: 0.0) <= 0.05 && produce(w, input, depth + 1)) return true
             }
-            if (growth(w, t.id)) return true
+            if (growth(w, t.id, depth + 1)) return true
         }
-        sites.firstOrNull()?.let { if (droneTo(w, it.id)) return true }
         return false
-    }
-
-    private fun droneTo(w: WorldEngine, site: String): Boolean {
-        w.state.drones.firstOrNull { it.target == null }?.let { w.setTarget(it, site); return true }
-        val bay = w.state.buildings.filter { it.type == "drone_bay" }.firstOrNull { w.dronesOf(it).size < w.droneSlots(it) }
-        if (bay != null) {
-            if (!affordable(w, w.nextDroneCost(), w === frontier())) return false
-            return act("drones") { w.buyDrone(bay) }.also { if (it) w.setTarget(w.state.drones.last(), site) }
-        }
-        return growth(w, "drone_bay")
     }
 
     /** One step for one world: research, its great project, keeping it running, growing it. */
@@ -941,8 +929,8 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         // Just unlocked something? Put one up (logistics buildings are placed when they're needed).
         for (t in w.def.techs) {
             val b = t.unlocksBuilding ?: continue
-            if (b == w.def.capstone || b in setOf("transmitter", "receiver", "launch_pad", "defence", "cryo_vault", "radiator", "repair_hub",
-                    "silicon_works")) continue
+            if (b == w.def.capstone || b in setOf("transmitter", "receiver", "launch_pad", "defence", "cryo_vault", "radiator", "landing_pad",
+                    "silicon_works", "drone_bay", "deep_bore", "ti_refinery", "brine_well")) continue
             if (t.id in w.state.techs && count(w, b) == 0 && tryBuild(w, b)) return true
         }
         // Research whatever's affordable, cheapest first (other worlds only with what's left over).
@@ -967,7 +955,6 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         val needRoom = goals(w).flatMap { it.resources.values }.maxOrNull() ?: 0.0
         if (needRoom > w.storageCap() * 0.95) {
             if (growth(w, "storage")) return true
-            w.state.buildings.firstOrNull { it.type == "lander" }?.let { if (tryUpgrade(w, it)) return true }
         }
         // A long wait for materials (longer than the research will take, and over ten minutes): more production now,
         // even with research the goal needs, as a sensible player would.
@@ -999,10 +986,6 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
             }
         } finally {
             thrifty = false
-        }
-        w.state.drones.firstOrNull { it.target == null }?.let { d ->
-            w.visibleDeposits().filter { !w.exhausted(it) }.minByOrNull { w.state.resources.getValue(it.resource) }
-                ?.let { w.setTarget(d, it.id); return true }
         }
         return false
     }
@@ -1067,7 +1050,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         val targets = listOfNotNull(front, m.takeIf { it !== front && engine.projectOpen() && relayNext() != null })
         for (f in targets) for (g in goals(f)) for ((r, n) in g.resources) {
             if (f.state.resources.getValue(r) >= n) continue
-            val ownRate = (f.rates.perSecond[r] ?: 0.0) + (f.droneRates()[r] ?: 0.0)
+            val ownRate = f.rates.perSecond[r] ?: 0.0
             if (profile.style != Style.TRADE && ownRate * 1800 >= n - f.state.resources.getValue(r)) continue // it'll make enough itself soon
             if (game.routes.any { it.to == f.def.id && it.resource == r }) continue
             val supplier = engine.worlds.filter { it !== f && it.state.resources.getValue(r) >= min(200.0, n) }
@@ -1297,7 +1280,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         for (w in engine.worlds) {
             appendLine("- ${w.def.name}: " + w.state.buildings.groupBy { it.type }.entries.joinToString { (t, l) ->
                 "${l.size} ${MoonData.building(t).name} (lv ${l.joinToString("/") { it.level.toString() }})" } +
-                ", ${w.state.drones.size} drones, grid ${w.state.gridSize}")
+                ", ${w.state.drones.size} drones, radius ${w.state.radius}")
         }
         appendLine()
         appendLine("Research spent on (Bits / Sparks / Proofs):")
@@ -1342,6 +1325,8 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
     companion object {
         /** Seconds of waiting for materials that's worth more production even at the goal's expense. */
         const val LONG_MATERIALS_WAIT = 600.0
+        /** What upgrades take besides the usual: components, then a rare material. */
+        val PARTS = setOf(Res.COMPONENTS, Res.TITANIUM, Res.LITHIUM, Res.PLATINUM)
         /** Hours of revision with no progress (no tech, great project stage, relay stage or new world) that count as stuck. */
         const val STALL_HOURS = 10.0
         /** Hours stuck after which the run gives up. */

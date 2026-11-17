@@ -534,7 +534,7 @@ object MoonData {
         BuildingType(
             "landing_pad", "Landing Pad", "Where cargo rockets from your other worlds come down: its doors open, the rocket sinks " +
                 "inside to unload, and it takes off again for home. A world needs one (or a Launch Pad) to receive cargo.",
-            c(P, 40, Res.REGOLITH to 80, Res.METAL to 40), power = -1.0, landing = true, powerOrder = 4, shape = round(0.8),
+            c(P, 40, Res.REGOLITH to 80, Res.METAL to 40), power = -1.0, landing = true, powerOrder = 4, shape = round(0.8), maxLevel = 1,
             category = Category.LOGISTICS,
         ),
         BuildingType(

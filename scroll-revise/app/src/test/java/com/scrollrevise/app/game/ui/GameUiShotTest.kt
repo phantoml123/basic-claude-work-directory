@@ -22,6 +22,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import com.scrollrevise.app.AppGraph
 import com.scrollrevise.app.game.GameSession
+import com.scrollrevise.app.game.MoonData
 import com.scrollrevise.app.game.Res
 import com.scrollrevise.app.game.Research
 import com.scrollrevise.app.ui.shot
@@ -58,8 +59,8 @@ class GameUiShotTest {
             more = false
             for (t in m.def.techs) if (n < 14 && m.techAvailable(t) && m.research(t) == null) { n++; more = true }
         }
-        for ((type, x, y) in listOf(Triple("drill", 1, 0), Triple("solar", 0, 1), Triple("solar", -1, 1), Triple("smelter", -1, 0),
-            Triple("battery", 1, 1), Triple("lab", 0, -1))) {
+        for (type in listOf("drill", "solar", "solar", "smelter", "battery", "lab")) {
+            val (x, y) = m.freeSpot(MoonData.building(type))!!
             m.build(type, x, y)
         }
         m.upgrade(m.state.buildings.first { it.type == "drill" })
@@ -103,7 +104,7 @@ class GameUiShotTest {
             Backdrop {
                 Column(Modifier.statusBarsPadding()) { TopHud(s, onClose = {}, onWorlds = {}) }
                 Box(Modifier.fillMaxSize().navigationBarsPadding().padding(10.dp), contentAlignment = Alignment.BottomCenter) {
-                    BuildTray(s, turned = false, onTurn = {}, onClose = {}, dragging = null, onDragStart = { _, _ -> }, onDrag = {}, onDrop = {},
+                    BuildTray(s, angle = 0.0, onTurn = {}, onClose = {}, dragging = null, onDragStart = { _, _ -> }, onDrag = {}, onDrop = {},
                         onCancel = {}, onTap = {})
                 }
             }
