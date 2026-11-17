@@ -20,7 +20,8 @@ import kit  # noqa: E402
 from buildings import BUILDINGS  # noqa: E402
 from buildings2 import SINGLES, FOOTPRINTS, MORE  # noqa: E402
 import asteroids  # noqa: E402,F401  (registers the asteroids, the mining charge and their pieces)
-from futuristic import BUILDINGS4, SHAPES  # noqa: E402
+from futuristic import BUILDINGS4, SHAPES, LEVELS  # noqa: E402
+import fut_power, fut_extract, fut_refine, fut_logi, fut_special  # noqa: E402,F401  (register the new-style buildings)
 import environment as env  # noqa: E402
 import scenery  # noqa: E402
 
@@ -117,7 +118,7 @@ def export_env(only=None):
 
 def tiers_of(name):
     if name in BUILDINGS4:
-        return (1, 2, 3, 4)
+        return tuple(range(1, LEVELS[name] + 1))
     return (1,) if name in SINGLES else TIERS
 
 
@@ -461,7 +462,7 @@ def main():
             scene_preview(w, os.path.join(os.path.abspath(args.scene_dir or "."), f"scene_{w}.png"), args.samples)
             print("scene:", w, flush=True)
         return
-    names = args.only or list(BUILDINGS)
+    names = args.only or list(BUILDINGS4)
     if args.env or args.env_only:
         for p in export_env(args.only if args.env_only else None):
             print(f"{os.path.relpath(p, ROOT)}  {os.path.getsize(p) // 1024} KB")

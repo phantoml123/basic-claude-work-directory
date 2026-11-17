@@ -733,6 +733,9 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     // ---- storage and bonuses ----
 
+    /** What refineries leave of each of their inputs in store: a quarter of the room, and at least [GameEngine.INPUT_RESERVE]. */
+    fun inputReserve(): Double = max(GameEngine.INPUT_RESERVE, 0.25 * storageCap())
+
     fun storageCap(): Double = (MoonData.BASE_STORAGE * GameEngine.STORAGE_SCALE + state.buildings.sumOf { storageOf(it) }) *
         (1 + sys.systemSum { it.storageBonus })
 
@@ -857,17 +860,18 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
         // Production: simple producers first, then converters, which need their inputs.
         val storage = storageCap()
+        val reserve = inputReserve()
         for (p in state.buildings.sortedBy { MoonData.building(it.type).consumes.size }) {
             val t = MoonData.building(p.type)
             if (t.produces.isEmpty() || !running(p)) continue
             // A converter with nowhere to put what it makes stands idle rather than burning its inputs.
             if (t.consumes.isNotEmpty() && t.produces.keys.all { state.resources.getValue(it) >= storage - 1e-9 }) continue
             // The share of its full rate it runs at (bonuses, heat or sinking, condition, then short inputs). It leaves
-            // INPUT_RESERVE of each input in store, so there's always some to build with (more of what makes it, say).
+            // a reserve of each input in store, so there's always some to build with (more of what makes it, say).
             var rate = boost * working * efficiency(p)
             for (r in t.consumes.keys) {
                 val need2 = uses(p, r) * rate * dt
-                if (need2 > 0) rate *= min(1.0, max(0.0, state.resources.getValue(r) - GameEngine.INPUT_RESERVE) / need2)
+                if (need2 > 0) rate *= min(1.0, max(0.0, state.resources.getValue(r) - reserve) / need2)
             }
             for (r in t.consumes.keys) {
                 val usedR = uses(p, r) * rate * dt
@@ -1646,7 +1650,7 @@ class GameEngine(val game: GameState) {
         const val MAX_MATERIAL_SAVING = 0.4
         /** A building is worth repairing once it's worn below this. */
         const val REPAIR_BELOW = 0.95
-        /** Refineries leave this much of each of their inputs in store (so you can still build with it). */
+        /** Refineries leave at least this much of each of their inputs in store (so you can still build with it). */
         const val INPUT_RESERVE = 50.0
 
         /** Seconds for Solar Arrays to fold away (or open up) for a dust storm. */

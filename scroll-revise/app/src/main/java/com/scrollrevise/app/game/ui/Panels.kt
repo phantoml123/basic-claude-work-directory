@@ -157,9 +157,9 @@ private fun status(w: WorldEngine, p: Placed): Pair<String, Color>? {
         w.mostlyUnpowered(p) -> "Off: not enough power" to Ui.Bad
         w.partlyUnpowered(p) -> "Short of power: it only runs part of the time" to Ui.Warn
         w.rates.speed < 0.999 && t.produces.isNotEmpty() -> "Slowed to ${(w.rates.speed * 100).roundToInt()}% by the heat" to Ui.Warn
-        t.consumes.any { (r, _) -> w.state.resources.getValue(r) < GameEngine.INPUT_RESERVE + 0.05 } -> "Waiting for " +
-            t.consumes.keys.filter { w.state.resources.getValue(it) < GameEngine.INPUT_RESERVE + 0.05 }.joinToString(" and ") { it.label } +
-            " (it leaves ${GameEngine.INPUT_RESERVE.toInt()} in store: pause it to save up more)" to Ui.Warn
+        t.consumes.any { (r, _) -> w.state.resources.getValue(r) < w.inputReserve() + 0.05 } -> "Waiting for " +
+            t.consumes.keys.filter { w.state.resources.getValue(it) < w.inputReserve() + 0.05 }.joinToString(" and ") { it.label } +
+            " (it leaves a quarter of the store, ${w.inputReserve().toInt()}, for building: pause it to save up more)" to Ui.Warn
         t.produces.isNotEmpty() && t.produces.keys.all { w.state.resources.getValue(it) >= w.storageCap() - 0.5 } ->
             "Storage full: build a Storage Silo" to Ui.Warn
         else -> null

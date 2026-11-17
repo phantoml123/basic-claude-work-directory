@@ -916,7 +916,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         for (t in makers) {
             // Its inputs first, if they're short.
             for ((input, _) in t.consumes) {
-                if (w.state.resources.getValue(input) < GameEngine.INPUT_RESERVE + 20 && (w.rates.perSecond[input] ?: 0.0) <= 0.05 &&
+                if (w.state.resources.getValue(input) < w.inputReserve() + 20 && (w.rates.perSecond[input] ?: 0.0) <= 0.05 &&
                     produce(w, input, depth + 1)) return true
             }
             if (growth(w, t.id, depth + 1)) return true
@@ -929,7 +929,10 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
      * start them again once it isn't: as a player saving up regolith switches the Smelters off.
      */
     private fun managePauses(w: WorldEngine) {
-        val short = goals(w).flatMap { g -> g.resources.filter { (r, n) -> w.state.resources.getValue(r) < n }.keys }.toSet()
+        // (Counting the next of whatever makes the material most holding things up: saving to build more of it.)
+        val makers = bottleneck(w)?.let { r -> w.def.buildings.map(MoonData::building).filter { (it.produces[r] ?: 0.0) > 0 && w.isUnlocked(it) } }
+        val costs = goals(w) + makers.orEmpty().map { w.buildCost(it) }
+        val short = costs.flatMap { g -> g.resources.filter { (r, n) -> w.state.resources.getValue(r) < n }.keys }.toSet()
         for (p in w.state.buildings) {
             val t = MoonData.building(p.type)
             if (t.consumes.isEmpty()) continue

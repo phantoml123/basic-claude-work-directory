@@ -36,13 +36,16 @@ kit.PALETTE.update({
 
 SHAPES = {}
 BUILDINGS4 = {}
+LEVELS = {}
 
 
-def building(shape):
-    """Register a builder (root, level) with its footprint shape."""
+def building(game_id, shape, levels=4):
+    """Register a builder (root, level) under the building's id in the game, with its footprint shape and how many
+    levels (or stages) it has."""
     def wrap(fn):
-        BUILDINGS4[fn.__name__] = fn
-        SHAPES[fn.__name__] = shape
+        BUILDINGS4[game_id] = fn
+        SHAPES[game_id] = shape
+        LEVELS[game_id] = levels
         return fn
     return wrap
 
@@ -149,7 +152,7 @@ def struts(name, n, r0, r1, z0, z1, root, mat="shell", joint="acc_extract", a0=0
 # ---------------------------------------------------------------------------------------------
 # Regolith Bore (extraction): a domed housing over a glowing bore head, with an emitter coil and ore hoppers
 
-@building(("circle", 0.55))
+@building("drill", ("circle", 0.55))
 def bore(root, lv):
     pr = (0, 0.43, 0.47, 0.52, 0.54)[lv]
     octa_pad("f_", pr, "acc_extract", lv, root)
@@ -268,7 +271,7 @@ def _inverter(name, x, y, z0, root, w=0.2):
     cyl(f"{name}_cap", 0.03, 0.02, (x + w * 0.25, y + 0.02, z0 + 0.155), mat="navy", bevel=0.005, verts=16, parent=root)
 
 
-@building(("rect", 1.4, 0.7))
+@building("solar", ("rect", 1.4, 0.7))
 def solar(root, lv):
     rect_pad("f_", 1.36, 0.66, "acc_power", lv, root)
     z0 = 0.105
@@ -386,7 +389,7 @@ def _flanged_pipe(name, a, b, root, r=0.016):
         sphere(f"{name}_flange{k}", r * 1.6, p, mat="acc_store", parent=root)
 
 
-@building(("circle", 0.6))
+@building("storage", ("circle", 0.6))
 def silo(root, lv):
     pr = (0, 0.48, 0.52, 0.56, 0.58)[lv]
     octa_pad("f_", pr, "acc_store", lv, root)
