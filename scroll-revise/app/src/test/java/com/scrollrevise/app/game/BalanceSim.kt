@@ -962,7 +962,10 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         for (p in w.state.buildings) {
             val t = MoonData.building(p.type)
             if (t.consumes.isEmpty()) continue
-            p.paused = t.consumes.keys.any { it in short } && t.produces.keys.none { it in short }
+            // (Never before there's a little of what it makes in store: upgrades need components, say.)
+            val buffer = max(40.0, 0.05 * w.storageCap())
+            p.paused = t.consumes.keys.any { it in short } && t.produces.keys.none { it in short } &&
+                t.produces.keys.all { w.state.resources.getValue(it) >= buffer }
         }
     }
 
