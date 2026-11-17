@@ -392,15 +392,15 @@ object MoonData {
         // ---- power ----
         BuildingType(
             "solar", "Solar Array", "Panels on swivelling yokes that follow the Sun. They stop at night.",
-            c(S, 12, Res.REGOLITH to 20), power = 5.0, solar = true, shape = rect(1.4, 0.7), category = Category.POWER,
+            c(S, 12, Res.REGOLITH to 20), power = 5.0, solar = true, shape = round(0.5), category = Category.POWER,
         ),
         BuildingType(
             "battery", "Battery Bank", "Stores spare power for the night.",
-            c(S, 35, Res.METAL to 20), batteryCapacity = 600.0, shape = round(0.5), category = Category.POWER,
+            c(S, 35, Res.METAL to 20), batteryCapacity = 600.0, shape = round(0.35), category = Category.POWER,
         ),
         BuildingType(
             "fission", "Fission Reactor", "A small, sealed reactor: steady power day and night, no fuel needed.",
-            c(S, 90, Res.METAL to 80, Res.REGOLITH to 60), power = 12.0, shape = round(0.6), category = Category.POWER,
+            c(S, 90, Res.METAL to 80, Res.REGOLITH to 60), power = 12.0, shape = round(0.62), category = Category.POWER,
         ),
         BuildingType(
             "fusion", "Fusion Reactor", "Fuses helium-3 for huge amounts of power, day and night.",
@@ -411,12 +411,12 @@ object MoonData {
             "fuel_cell", "Fuel Cell Plant", "Splits water and recombines it for power, but only when the base needs it " +
                 "(at night, say). Burns water as it goes.",
             c(B, 60, Res.METAL to 40, Res.REGOLITH to 40), power = 10.0, fuelPerPower = mapOf(Res.WATER to 0.04),
-            shape = round(0.55), category = Category.POWER,
+            shape = round(0.45), category = Category.POWER,
         ),
         BuildingType(
             "concentrator", "Solar Concentrator", "A big dish of mirrors, shaped by geometry, focuses sunlight onto a boiler: " +
                 "lots of power in daylight.",
-            c(P, 120, Res.METAL to 90, Res.REGOLITH to 120), power = 24.0, solar = true, shape = round(1.0), category = Category.POWER,
+            c(P, 120, Res.METAL to 90, Res.REGOLITH to 120), power = 24.0, solar = true, shape = round(0.9), category = Category.POWER,
         ),
         BuildingType(
             "thermal_storage", "Molten Salt Store", "A tank of salt melted by the day's heat: a huge store of power for long nights.",
@@ -430,23 +430,23 @@ object MoonData {
         // ---- extraction ----
         BuildingType(
             "drill", "Regolith Bore", "Bores into the ground anywhere and lifts out regolith, which almost everything is built from.",
-            c(S, 10, Res.REGOLITH to 15), produces = mapOf(Res.REGOLITH to 0.6), power = -1.5, powerOrder = 8, shape = round(0.55),
+            c(S, 10, Res.REGOLITH to 15), produces = mapOf(Res.REGOLITH to 0.6), power = -1.5, powerOrder = 8, shape = round(0.45),
             category = Category.EXTRACTION,
         ),
         BuildingType(
             "ice_miner", "Ice Miner", "A heated bore that melts its way down to buried ice and pumps it up.",
-            c(B, 15, Res.REGOLITH to 25), produces = mapOf(Res.ICE to 0.4), power = -2.0, powerOrder = 6, shape = round(0.55),
+            c(B, 15, Res.REGOLITH to 25), produces = mapOf(Res.ICE to 0.4), power = -2.0, powerOrder = 6, shape = round(0.45),
             category = Category.EXTRACTION,
         ),
         BuildingType(
             "deep_bore", "Deep Core Bore", "Bores kilometres down to the dense rock where platinum settled: very slow, very " +
                 "power hungry.",
             c(P, 140, Res.METAL to 140, Res.REGOLITH to 100), produces = mapOf(Res.PLATINUM to 0.04), power = -9.0, powerOrder = 8,
-            shape = round(0.65), category = Category.EXTRACTION,
+            shape = round(0.7), category = Category.EXTRACTION,
         ),
         BuildingType(
             "acid_condenser", "Acid Condenser", "Scoops droplets of sulphuric acid out of the clouds and splits water from them.",
-            c(P, 25, Res.METAL to 30, Res.REGOLITH to 20), produces = mapOf(Res.WATER to 0.25), power = -3.0, shape = round(0.55),
+            c(P, 25, Res.METAL to 30, Res.REGOLITH to 20), produces = mapOf(Res.WATER to 0.25), power = -3.0, shape = round(0.5),
             category = Category.EXTRACTION,
         ),
         BuildingType(
@@ -459,7 +459,7 @@ object MoonData {
             "dredge", "Surface Dredge", "Lowers a heat-proof bucket 50 km on a cable to the 460 °C surface and hauls up rock " +
                 "and metal. The heat wears it out five times as fast as anything else.",
             c(P, 30, Res.METAL to 25, Res.REGOLITH to 10), produces = mapOf(Res.REGOLITH to 0.5, Res.METAL to 0.12),
-            power = -4.0, wearFactor = 5.0, shape = round(0.6), category = Category.EXTRACTION,
+            power = -4.0, wearFactor = 5.0, shape = round(0.55), category = Category.EXTRACTION,
         ),
         // ---- refining and storage ----
         BuildingType(
@@ -477,7 +477,7 @@ object MoonData {
         BuildingType(
             "water_plant", "Water Plant", "Melts and filters ice into clean water.",
             c(B, 35, Res.REGOLITH to 40, Res.ICE to 20), produces = mapOf(Res.WATER to 0.35), consumes = mapOf(Res.ICE to 0.4),
-            power = -2.5, powerOrder = 5, shape = round(0.55), category = Category.REFINING,
+            power = -2.5, powerOrder = 5, shape = round(0.5), category = Category.REFINING,
         ),
         BuildingType(
             "fuel_refinery", "Fuel Refinery", "Splits water into hydrogen and oxygen and chills them into rocket fuel.",
@@ -488,7 +488,7 @@ object MoonData {
             "ti_refinery", "Titanium Refinery", "Separates titanium from the iron-titanium grains in regolith: slow, " +
                 "power-hungry work.",
             c(S, 90, Res.METAL to 80, Res.REGOLITH to 60), produces = mapOf(Res.TITANIUM to 0.06), consumes = mapOf(Res.REGOLITH to 0.8),
-            power = -6.0, powerOrder = 7, shape = round(0.6), category = Category.REFINING,
+            power = -6.0, powerOrder = 7, shape = round(0.65), category = Category.REFINING,
         ),
         BuildingType(
             "brine_well", "Brine Extractor", "Evaporates water down to a salty brine and draws the lithium out of it.",
@@ -509,7 +509,7 @@ object MoonData {
         ),
         BuildingType(
             "storage", "Storage Silo", "Big tanks and bins: more room in the base's store for every material.",
-            c(B, 20, Res.REGOLITH to 40), storage = 150.0, shape = round(0.6), category = Category.REFINING,
+            c(B, 20, Res.REGOLITH to 40), storage = 150.0, shape = round(0.55), category = Category.REFINING,
             rareMaterial = Res.TITANIUM,
         ),
         BuildingType(
@@ -522,14 +522,14 @@ object MoonData {
         BuildingType(
             "drone_bay", "Drone Bay", "A hangar of maintenance drones: they fly out and repair the most worn buildings first, " +
                 "paying metal for each repair. Holds 2 drones, plus 1 per upgrade.",
-            c(B, 70, Res.REGOLITH to 80, Res.METAL to 25), power = -3.0, droneSlots = 2, powerOrder = 3, shape = rect(1.4, 0.8),
+            c(B, 70, Res.REGOLITH to 80, Res.METAL to 25), power = -3.0, droneSlots = 2, powerOrder = 3, shape = round(0.65),
             category = Category.LOGISTICS,
         ),
         BuildingType(
             "launch_pad", "Launch Pad", "Rockets for founding bases on other worlds and running cargo between them. " +
                 "Holds 1 rocket, plus 1 per upgrade.",
             c(P, 120, Res.REGOLITH to 150, Res.METAL to 100), power = -2.0, padShips = 1, powerOrder = 4,
-            shape = round(0.95), category = Category.LOGISTICS,
+            shape = round(1.0), category = Category.LOGISTICS,
         ),
         BuildingType(
             "landing_pad", "Landing Pad", "Where cargo rockets from your other worlds come down: its doors open, the rocket sinks " +
@@ -540,13 +540,13 @@ object MoonData {
         BuildingType(
             "transmitter", "Power Transmitter", "Beams spare power by microwave to a Power Receiver on another world. " +
                 "Uses the power it sends.",
-            c(S, 110, Res.METAL to 120, Res.REGOLITH to 80), beam = 20.0, powerOrder = 3, shape = rect(1.4, 0.8),
+            c(S, 110, Res.METAL to 120, Res.REGOLITH to 80), beam = 20.0, powerOrder = 3, shape = round(0.6),
             category = Category.LOGISTICS,
         ),
         BuildingType(
             "receiver", "Power Receiver", "A field of antennas that catches power beamed from a Transmitter on another world " +
                 "(some is lost on the way).",
-            c(B, 90, Res.METAL to 80, Res.REGOLITH to 60), beam = 20.0, receiver = true, shape = rect(1.4, 0.8),
+            c(B, 90, Res.METAL to 80, Res.REGOLITH to 60), beam = 20.0, receiver = true, shape = round(0.75),
             category = Category.LOGISTICS,
         ),
         // ---- special: labs, each world's own challenge, defences ----
@@ -558,7 +558,7 @@ object MoonData {
         ),
         BuildingType(
             "radiator", "Radiator Fins", "Tall fins that shed the base's heat into space, twice as fast in the dark.",
-            c(S, 25, Res.METAL to 30, Res.REGOLITH to 20), cooling = 8.0, shape = rect(1.4, 0.6), category = Category.SPECIAL,
+            c(S, 25, Res.METAL to 30, Res.REGOLITH to 20), cooling = 8.0, shape = round(0.55), category = Category.SPECIAL,
             rareMaterial = Res.TITANIUM,
         ),
         BuildingType(
@@ -588,7 +588,7 @@ object MoonData {
         BuildingType(
             "helios", "Helios Array", "Mercury's great project: a vast field of mirrors and transmitters. Each stage makes " +
                 "Mercury's power beams stronger and lose less on the way.",
-            c(S, 260, Res.METAL to 1620, Res.REGOLITH to 1080), power = -3.0, shape = rect(2.8, 1.8), unique = true, maxLevel = 3,
+            c(S, 260, Res.METAL to 1620, Res.REGOLITH to 1080), power = -3.0, shape = round(1.3), unique = true, maxLevel = 3,
             powerOrder = 9, category = Category.SPECIAL,
             stages = listOf(
                 c(S, 260, Res.METAL to 1620, Res.REGOLITH to 1080),
@@ -599,7 +599,7 @@ object MoonData {
         BuildingType(
             "sky_foundry", "Sky Foundry", "Venus's great project: weaves carbon from the air into composites lighter and " +
                 "stronger than steel. Each stage makes every building on every world cost 8% less metal.",
-            c(P, 260, Res.METAL to 1080, Res.CARBON to 1080), power = -6.0, shape = rect(2.8, 1.8), unique = true, maxLevel = 3,
+            c(P, 260, Res.METAL to 1080, Res.CARBON to 1080), power = -6.0, shape = round(1.3), unique = true, maxLevel = 3,
             powerOrder = 9, category = Category.SPECIAL,
             stages = listOf(
                 c(P, 260, Res.METAL to 1080, Res.CARBON to 1080),

@@ -21,9 +21,8 @@ from buildings import BUILDINGS  # noqa: E402
 from buildings2 import SINGLES, FOOTPRINTS, MORE  # noqa: E402
 import asteroids  # noqa: E402,F401  (registers the asteroids, the mining charge and their pieces)
 from sb import BUILDINGS4, SHAPES, LEVELS  # noqa: E402
-import sb_batch1, sb_batch2  # noqa: E402,F401  (register the Star Birds style buildings)
-import fut_logi  # noqa: E402  (the cargo rocket)
-SINGLES.update(fut_logi.SINGLES4)
+import sb_batch1, sb_batch2, sb_batch3, sb_batch4, sb_projects  # noqa: E402,F401  (register the Star Birds style buildings)
+SINGLES.update(sb_batch4.SINGLES)  # the cargo rocket
 import environment as env  # noqa: E402
 import scenery  # noqa: E402
 

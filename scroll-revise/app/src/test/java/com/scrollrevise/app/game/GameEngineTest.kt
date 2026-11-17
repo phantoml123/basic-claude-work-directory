@@ -292,21 +292,24 @@ class GameEngineTest {
     @Test fun footprintsCantOverlapOrStickOut() {
         val m = rich().moon
         allTechs(m)
-        // A 1.4 x 0.7 Solar Array: lying east-west, or turned a quarter to lie north-south.
+        // Round footprints: a Solar Array is a circle of 0.5.
         assertNull(m.build("solar", 0.0, 0.0))
         val solar = m.first("solar")
-        assertEquals(solar, m.buildingAt(0.65, 0.3))
-        assertNull(m.buildingAt(0.0, 0.5))
-        assertNotNull(m.build("drill", 0.6, 0.6)) // overlaps its corner
-        assertNull(m.build("drill", 0.0, 1.0))
-        assertNotNull(m.build("solar", 0.9, 0.0, kotlin.math.PI / 2)) // turned, it still hits the first
-        assertNull(m.build("solar", 1.2, 0.0, kotlin.math.PI / 2))
-        assertNotNull(m.build("solar", 0.0, -m.state.radius + 0.2)) // sticks out of the circle
+        assertEquals(solar, m.buildingAt(0.3, 0.3))
+        assertNull(m.buildingAt(0.4, 0.4))
+        assertNotNull(m.build("drill", 0.8, 0.0)) // overlaps it (0.5 + 0.45 > 0.8)
+        assertNull(m.build("drill", 1.0, 0.0))
+        assertNotNull(m.build("solar", 0.0, -m.state.radius + 0.3)) // sticks out of the circle
+        // A long building (the Mass Driver, 2.8 x 0.9) can be turned a quarter to fit.
+        assertNotNull(m.build("mass_driver", 0.0, m.state.radius - 0.2)) // sticks out lying east-west
+        assertNull(m.build("mass_driver", -3.0, 0.0, kotlin.math.PI / 2))
+        val md = m.first("mass_driver")
+        assertEquals(md, m.buildingAt(-3.0, 1.3))
+        assertNull(m.buildingAt(-2.3, 0.0))
         // Moving it somewhere taken fails; somewhere free (and turned) works.
-        assertNotNull(m.move(solar, 0.0, 1.0))
-        assertNull(m.move(solar, -2.0, -2.0, kotlin.math.PI / 2))
-        assertEquals(-2.0, m.first("solar").x, 1e-9)
-        assertEquals(kotlin.math.PI / 2, m.first("solar").angle, 1e-9)
+        assertNotNull(m.move(solar, 1.0, 0.0))
+        assertNull(m.move(solar, 2.0, -2.0))
+        assertEquals(2.0, m.first("solar").x, 1e-9)
     }
 
     @Test fun productionAndPower() {
@@ -468,7 +471,7 @@ class GameEngineTest {
         var n = 0
         while (m.place("drill") == null) n++
         // A 2.5 circle holds a handful of bores, no more.
-        assertTrue("$n bores", n in 4..9)
+        assertTrue("$n bores", n in 6..18)
         assertNull(m.freeSpot(MoonData.building("drill")))
         val drills = m.state.buildings
         for (a in drills) for (b in drills) if (a !== b) {

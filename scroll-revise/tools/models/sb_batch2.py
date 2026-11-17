@@ -1,143 +1,193 @@
 """Star Birds style buildings, second batch: power (Fission and Fusion Reactors, Fuel Cell Plant, Solar Concentrator,
 Molten Salt Store) and extraction (Ice Miner, Deep Core Bore, and Venus's Acid Condenser, Carbon Cracker and Surface
-Dredge)."""
+Dredge). What each does shows in its working parts."""
 import math
 
 import kit
 from kit import box, cyl, sphere, dome, torus, pipe, empty
-from sb import (R, TAU, building, Colours, group, place, drum, cap_dome, band, clamps, dashes, slots, studs, coil_stack, lens,
-                hex_panel, bulb, arm, ring_of)
+from sb import (R, TAU, building, Colours, group, place, drum, cap_dome, band, clamps, dashes, slots, studs, coil_stack,
+                hex_panel, arm, ring_of, seam, panel_lines, rivets, grilles, window_strip, manifold, fins_round)
+from sb_batch1 import rocks, cut_above
 
 
-def cooling_tower(name, r, h, z0, c, root, x=0.0, y=0.0, puff=True):
-    """A waisted cooling tower: narrowing to a waist, flaring a little to its lip, with bands and a puff of steam."""
-    drum(f"{name}_low", r, h * 0.58, z0, c.body, root, x=x, y=y, r2=r * 0.7, bevel=0.01)
-    drum(f"{name}_high", r * 0.7, h * 0.42, z0 + h * 0.58, c.body, root, x=x, y=y, r2=r * 0.82, bevel=0.01)
-    band(f"{name}_band", r * 0.86, z0 + h * 0.3, c.accent, root, t=max(0.012, r * 0.08), x=x, y=y)
-    band(f"{name}_lip", r * 0.82, z0 + h, c.dark, root, t=max(0.012, r * 0.08), x=x, y=y)
-    drum(f"{name}_mouth", r * 0.74, 0.01, z0 + h - 0.012, c.dark, root, x=x, y=y, bevel=0.0)
-
-
-def reactor_dome(name, r, z0, c, root, x=0.0, y=0.0):
-    """A small containment dome on a drum, ringed with slots."""
-    drum(f"{name}_drum", r, r * 0.55, z0, c.dark, root, x=x, y=y)
-    slots(f"{name}_slot", r * 1.01, z0 + r * 0.28, 6, c.trim, root, w=r * 0.3, h=r * 0.14, x=x, y=y)
-    cap_dome(f"{name}_dome", r * 0.96, z0 + r * 0.55, c.body, root, height=0.85, x=x, y=y)
-    band(f"{name}_band", r * 0.97, z0 + r * 0.55, c.accent, root, t=max(0.01, r * 0.08), x=x, y=y)
+def liquid_window(name, r, z, h, root, liquid, frame, x=0.0, y=0.0, n=8, fill=0.6):
+    """A window band round a tank showing the liquid inside up to its level."""
+    drum(f"{name}_empty", r * 0.96, h, z, "water_plant_air", root, x=x, y=y, bevel=0.0)
+    drum(f"{name}_liquid", r * 0.97, h * fill, z, liquid, root, x=x, y=y, bevel=0.0)
+    band(f"{name}_sill", r, z, frame, root, t=max(0.007, r * 0.05), x=x, y=y)
+    band(f"{name}_lintel", r, z + h, frame, root, t=max(0.007, r * 0.05), x=x, y=y)
+    for i in range(n):
+        a = TAU * i / n
+        box(f"{name}_mullion{i}", (0.012, max(0.01, r * 0.07), h), (x + math.cos(a) * r * 0.98, y + math.sin(a) * r * 0.98, z + h / 2),
+            mat=frame, bevel=0.003, rot=(0, 0, a), parent=root)
 
 
 # ---------------------------------------------------------------------------------------------
-# Fission Reactor: a big waisted cooling tower, puffing steam, over the reactor; containment domes round it
+# Fission Reactor: a containment dome with control-rod drives on top, ringed by ribbed cooling towers
 
-FISS = Colours("fission", body="#d7f5e6", accent="#ffcf3a", dark="#1d5e4a", trim="#ff8a3d", glass="#9cf0c8")
+FISS = Colours("fission", body="#d4efe3", accent="#f2c14e", dark="#1d5a48", trim="#e8762c", glass="#9cf0c8")
+
+
+def cooling_tower(name, r, h, z0, c, root, x=0.0, y=0.0):
+    """A waisted cooling tower with horizontal ribs, an accent band and a dark mouth."""
+    drum(f"{name}_low", r, h * 0.58, z0, c.body, root, x=x, y=y, r2=r * 0.72, bevel=0.006)
+    drum(f"{name}_high", r * 0.72, h * 0.42, z0 + h * 0.58, c.body, root, x=x, y=y, r2=r * 0.82, bevel=0.006)
+    for k in range(5):
+        u = (k + 1) / 6
+        rr = r + (r * 0.72 - r) * min(1.0, u / 0.58) if u <= 0.58 else r * 0.72 + (r * 0.82 - r * 0.72) * (u - 0.58) / 0.42
+        seam(f"{name}_rib{k}", rr * 1.005, z0 + h * u, root, x=x, y=y)
+    band(f"{name}_band", r * 0.9, z0 + h * 0.22, c.accent, root, t=max(0.008, r * 0.05), x=x, y=y)
+    band(f"{name}_lip", r * 0.82, z0 + h, c.dark, root, t=max(0.008, r * 0.05), x=x, y=y)
+    drum(f"{name}_mouth", r * 0.76, 0.01, z0 + h - 0.012, "sb_gunmetal", root, x=x, y=y, bevel=0.0)
+    for i, (a, bx, by) in enumerate(ring_of(6, r * 0.98)):
+        box(f"{name}_leg{i}", (0.02, 0.014, 0.05), (x + bx, y + by, z0 + 0.025), mat=c.dark, bevel=0.004, rot=(0, R(-12), a), parent=root)
 
 
 @building("fission", 0.62)
 def fission(root, lv):
     c = FISS
-    drum("foot", 0.36, 0.06, 0.0, c.dark, root)
-    drum("hall", 0.32, 0.1, 0.06, c.accent, root)
-    slots("hall_slot", 0.322, 0.11, 10, c.dark, root, w=0.05, h=0.03)
-    clamps("hall_clamp", 0.34, 0.1, 4, c.trim, root, size=0.05, a0=R(45))
-    th = (0, 0.42, 0.5, 0.56, 0.66)[lv]
-    cooling_tower("tower", 0.26, th, 0.16, c, root)
-    domes = {1: 0, 2: 2, 3: 3, 4: 4}[lv]
-    for i, (a, x, y) in enumerate(ring_of(domes, 0.47, a0=R(90) if domes == 3 else 0)):
-        reactor_dome(f"core{i}", 0.12, 0.0, c, root, x=x, y=y)
-        arm(f"loop{i}", a, 0.32, 0.37, 0.07, c.accent, root, t=0.03)
+    dr = (0, 0.18, 0.2, 0.22, 0.24)[lv]
+    drum("foot", dr + 0.08, 0.05, 0.0, c.dark, root)
+    drum("hall", dr + 0.05, 0.12, 0.05, c.body, root)
+    window_strip("hall_win", dr + 0.052, 0.12, 0.03, 10, root, "sb_gunmetal", c.dark)
+    grilles("hall_vent", dr + 0.054, 0.08, 4, root, c.accent, w=0.06, h=0.04, k=3, a0=R(45))
+    drum("drum", dr, 0.1, 0.17, c.accent, root)
+    panel_lines("drum_panel", dr * 1.003, 0.18, 0.26, 12, root)
+    cap_dome("dome", dr, 0.27, c.body, root, height=0.8)
+    rivets("dome_rivet", dr * 1.0, 0.275, 24, root)
+    # Control-rod drives: a ring of little cylinders on the dome's crown, round a hatch.
+    cz = 0.27 + dr * 0.8
+    drum("crown_hatch", dr * 0.3, 0.03, cz - 0.02, c.dark, root, verts=32)
+    for i, (a, x, y) in enumerate(ring_of(8, dr * 0.42)):
+        z = 0.27 + dr * 0.8 * math.sqrt(max(0.0, 1 - 0.42 ** 2)) - 0.01
+        drum(f"rod{i}", 0.016, 0.07, z, "sb_metal", root, x=x, y=y, verts=12)
+        sphere(f"rod_cap{i}", 0.017, (x, y, z + 0.07), mat=c.accent, parent=root, segments=10)
+    # Cooling towers round the reactor, coolant loops out to each.
+    n = (0, 2, 3, 4, 4)[lv]
+    th = (0, 0.36, 0.42, 0.46, 0.54)[lv]
+    tr = (0, 0.12, 0.12, 0.11, 0.12)[lv]
+    d = 0.62 - tr - 0.04
+    for i, (a, x, y) in enumerate(ring_of(n, d, a0=R(90) if n == 3 else 0)):
+        cooling_tower(f"tower{i}", tr, th, 0.0, c, root, x=x, y=y)
+        for k in (-1, 1):
+            b = a + k * 0.09
+            pipe(f"loop{i}_{k}", (math.cos(b) * (dr + 0.05), math.sin(b) * (dr + 0.05), 0.08), (x - math.cos(a) * tr * 0.9 + math.cos(b) * 0.0,
+                 y - math.sin(a) * tr * 0.9, 0.08), r=0.012, mat=c.trim if k < 0 else "sb_metal", parent=root)
     if lv >= 3:
-        # A ring of glowing coolant lights round the hall roof.
-        dashes("hall_dash", 0.28, 0.165, 14, c.glass, root, h=0.014)
+        manifold("coolant", dr + 0.06, 0.16, 8, root, c.trim, t=0.01)
     if lv == 4:
-        # The final level: a crown ring round the tower's waist, with clamps.
-        band("crown", 0.21, 0.16 + th * 0.62, c.trim, root, t=0.024)
-        clamps("crown_clamp", 0.21, 0.16 + th * 0.62, 6, c.accent, root, size=0.035)
+        band("crown", dr * 0.55, cz + 0.06, c.trim, root, t=0.014)
+        clamps("crown_clamp", dr * 0.55, cz + 0.06, 4, c.accent, root, size=0.026, a0=R(45))
 
 
 # ---------------------------------------------------------------------------------------------
-# Fusion Reactor: a tokamak ring wrapped in magnet coils, round a central column with a plasma core
+# Fusion Reactor: a slim tokamak ring threaded through D-shaped magnet coils on pylons, round a central solenoid
 
-FUS = Colours("fusion", body="#e6dcff", accent="#ff4fa3", dark="#3b2470", trim="#5ef0ff", glass="#c7a8ff")
+FUS = Colours("fusion", body="#e8e2f7", accent="#e8459a", dark="#3a2a6a", trim="#58d8f0", glass="#c9b6ff")
+
+
+def d_coil(name, a, rr, cz, tube, root, mat):
+    """A magnet coil: a slim hoop round the ring's tube, with a clamp block on its outside."""
+    x, y = math.cos(a) * rr, math.sin(a) * rr
+    torus(f"{name}", tube * 1.45, 0.014, (x, y, cz), mat=mat, rot=(R(90), 0, a + R(90)), parent=root)
+    torus(f"{name}_b", tube * 1.45, 0.014, (x + math.cos(a + R(90)) * 0.03, y + math.sin(a + R(90)) * 0.03, cz), mat=mat,
+          rot=(R(90), 0, a + R(90)), parent=root)
+    box(f"{name}_block", (0.04, 0.05, 0.05), (math.cos(a) * (rr + tube * 1.45), math.sin(a) * (rr + tube * 1.45), cz), mat="sb_gunmetal",
+        bevel=0.01, rot=(0, 0, a), parent=root)
 
 
 @building("fusion", 1.0)
 def fusion(root, lv):
     c = FUS
     rr = (0, 0.5, 0.56, 0.62, 0.66)[lv]
-    tube = (0, 0.12, 0.13, 0.14, 0.15)[lv]
-    cz = 0.08 + tube
-    n = (0, 8, 10, 12, 16)[lv]
-    # Feet under the ring, the ring, and the magnet coils round it.
-    for i, (a, x, y) in enumerate(ring_of(n // 2, rr, a0=TAU / n)):
-        drum(f"foot{i}", tube * 0.7, cz - tube * 0.5, 0.0, c.dark, root, x=x, y=y, verts=24)
+    tube = (0, 0.075, 0.08, 0.085, 0.09)[lv]
+    cz = 0.12 + tube * 1.5
+    n = (0, 12, 14, 16, 18)[lv]
     torus("ring", rr, tube, (0, 0, cz), mat=c.body, parent=root)
+    seam("ring_seam_top", rr, cz + tube * 0.98, root)
     for i, (a, x, y) in enumerate(ring_of(n, rr)):
-        torus(f"coil{i}", tube * 1.32, tube * 0.28, (x, y, cz), mat=c.accent if i % 2 == 0 else c.dark, rot=(R(90), 0, a + R(90)),
-              parent=root)
-    # The central column, spokes out to the ring, and the plasma core on top.
-    ch = (0, 0.34, 0.4, 0.46, 0.52)[lv]
-    drum("column_foot", 0.2, 0.06, 0.0, c.dark, root)
-    drum("column", 0.13, ch, 0.06, c.body, root)
-    band("column_band", 0.132, 0.06 + ch * 0.5, c.accent, root, t=0.018)
-    slots("column_slot", 0.133, 0.06 + ch * 0.75, 6, c.dark, root, w=0.04, h=0.03)
+        d_coil(f"coil{i}", a, rr, cz, tube, root, c.accent if i % 2 == 0 else c.dark)
+        if i % 2 == 0:
+            drum(f"pylon{i}", 0.03, cz - tube * 1.5 - 0.0, 0.0, c.dark, root, x=x, y=y, verts=16)
+    # The central solenoid: a tall coil stack, with the control room at its foot.
+    sh = (0, 0.34, 0.4, 0.46, 0.52)[lv]
+    drum("hub", 0.2, 0.08, 0.0, c.dark, root)
+    window_strip("hub_win", 0.202, 0.05, 0.024, 8, root, "sb_gunmetal", c.dark)
+    coil_stack("solenoid", 0.11, 0.08, 0.08 + sh, 8, c.accent, c.body, root)
+    drum("solenoid_cap", 0.12, 0.04, 0.08 + sh, c.dark, root)
+    sphere("plasma", 0.05, (0, 0, 0.08 + sh + 0.08), mat=c.trim, parent=root)
     for i, (a, x, y) in enumerate(ring_of(4, 0.0, a0=R(45))):
-        arm(f"spoke{i}", a, 0.12, rr - tube * 0.9, cz, c.dark, root, t=0.035)
-    sphere("plasma", 0.09, (0, 0, 0.06 + ch + 0.09), mat=c.trim, parent=root)
-    band("plasma_ring", 0.1, 0.06 + ch + 0.09, c.dark, root, t=0.016)
+        arm(f"feed{i}", a, 0.12, rr - tube * 1.6, 0.06, c.trim, root, t=0.022)
     if lv >= 2:
-        clamps("column_clamp", 0.14, 0.06 + ch * 0.3, 4, c.trim, root, size=0.035)
+        # Neutral-beam injectors: long barrels on the ground, aimed in at the ring.
+        for i, (a, x, y) in enumerate(ring_of(2 if lv == 2 else 4, rr + tube + 0.16, a0=0)):
+            g = group(f"injector{i}_g", root)
+            cyl(f"injector{i}", 0.04, 0.22, (0, 0, 0), mat=c.body, bevel=0.01, verts=24, rot=(0, R(90), 0), parent=g)
+            for k in range(3):
+                torus(f"injector_band{i}_{k}", 0.042, 0.007, (-0.08 + 0.08 * k, 0, 0), mat=c.accent, rot=(0, R(90), 0), parent=g)
+            box(f"injector_box{i}", (0.1, 0.1, 0.09), (0.13, 0, -0.01), mat=c.dark, bevel=0.015, parent=g)
+            place(g, (x, y, cz), (0, 0, a + math.pi))
     if lv >= 3:
-        # A field ring of light round the whole machine, lying on the ground.
-        dashes("field", rr + tube + 0.14, 0.01, 24, c.trim, root, h=0.014, w=0.024)
+        dashes("field", rr + tube + 0.04, 0.008, 28, c.trim, root)
     if lv == 4:
-        # The final level: the plasma core under a glass dome, and a second, tilted coil ring round it.
-        cap_dome("core_glass", 0.15, 0.06 + ch, c.glass, root, height=1.0)
-        band("halo", 0.2, 0.06 + ch + 0.1, c.accent, root, t=0.02)
-        clamps("halo_clamp", 0.2, 0.06 + ch + 0.1, 4, c.trim, root, size=0.03, a0=R(45))
+        cap_dome("core_glass", 0.1, 0.08 + sh + 0.02, c.glass, root, height=1.1)
+        band("halo", 0.16, 0.08 + sh + 0.08, c.accent, root, t=0.012)
+        clamps("halo_clamp", 0.16, 0.08 + sh + 0.08, 4, c.trim, root, size=0.026, a0=R(45))
 
 
 # ---------------------------------------------------------------------------------------------
-# Fuel Cell Plant: a stack of cell plates (alternating colours, like a stack of discs) under a water bulb
+# Fuel Cell Plant: a stack of plates clamped by tie rods, fed from hydrogen and oxygen spheres, water out of the top
 
-FUEL_CELL = Colours("fuel_cell", body="#f3f8ff", accent="#27d3c3", dark="#22355e", trim="#ff7aa8", glass="#59b9ff")
+FUEL_CELL = Colours("fuel_cell", body="#f1f6fb", accent="#1fb9a9", dark="#22365c", trim="#e86b9a", glass="#59b9ff")
+kit.PALETTE["fuel_cell_o2"] = ("#bfe3ff", 0.0, 0.3, 0)
 
 
-def cell_stack(name, r, n, z0, root, c, x=0.0, y=0.0):
-    """Plates stacked up: thin discs, alternating colours, with a dark spine of slots."""
-    h = 0.032
+def plate_stack(name, r, n, z0, root, c, x=0.0, y=0.0):
+    """Cell plates stacked between two end plates, clamped by tie rods."""
+    drum(f"{name}_end0", r * 1.08, 0.03, z0, c.dark, root, x=x, y=y)
+    z = z0 + 0.03
     for k in range(n):
-        drum(f"{name}{k}", r if k % 2 == 0 else r * 0.92, h, z0 + k * h, c.body if k % 2 == 0 else c.accent, root, x=x, y=y,
-             bevel=0.008, verts=40)
-    return z0 + n * h
+        drum(f"{name}{k}", r if k % 2 == 0 else r * 0.94, 0.02, z, c.body if k % 2 == 0 else c.accent, root, x=x, y=y, bevel=0.004, verts=40)
+        z += 0.02
+    drum(f"{name}_end1", r * 1.08, 0.03, z, c.dark, root, x=x, y=y)
+    for i, (a, rx, ry) in enumerate(ring_of(4, r * 1.03, a0=R(45))):
+        pipe(f"{name}_rod{i}", (x + rx, y + ry, z0), (x + rx, y + ry, z + 0.04), r=0.007, mat="sb_metal", parent=root)
+        sphere(f"{name}_nut{i}", 0.011, (x + rx, y + ry, z + 0.042), mat="sb_metal", parent=root, segments=8)
+    return z + 0.03
+
+
+def gas_sphere(name, x, y, r, mat, root, c):
+    drum(f"{name}_collar", r * 0.5, r * 0.4, 0.0, c.dark, root, x=x, y=y, verts=24)
+    sphere(name, r, (x, y, r * 1.25), mat=mat, parent=root)
+    band(f"{name}_belt", r, r * 1.25, c.dark, root, t=max(0.006, r * 0.06), x=x, y=y)
+    drum(f"{name}_valve", r * 0.2, r * 0.3, r * 2.2, "sb_metal", root, x=x, y=y, verts=16)
 
 
 @building("fuel_cell", 0.45)
 def fuel_cell(root, lv):
     c = FUEL_CELL
-    drum("foot", 0.3, 0.05, 0.0, c.dark, root)
-    n = (0, 7, 9, 9, 11)[lv]
-    top = cell_stack("plate", 0.22, n, 0.05, root, c)
-    clamps("stack_clamp", 0.23, 0.05 + (top - 0.05) * 0.5, 4, c.trim, root, size=0.045, a0=R(45))
-    drum("lid", 0.2, 0.04, top, c.dark, root)
-    bulb("water", 0.1 if lv < 4 else 0.12, top + 0.04, c, root)
+    drum("foot", 0.24, 0.04, 0.0, c.dark, root)
+    n = (0, 8, 11, 11, 14)[lv]
+    top = plate_stack("stack", 0.17, n, 0.04, root, c)
+    # Water comes out of the top into a little bulb (the waterline shows).
+    from sb_batch1 import water_bulb
+    water_bulb("water", 0.07 if lv < 4 else 0.085, top, root, fill=0.55)
+    # Hydrogen (white) and oxygen (pale blue) spheres in pairs, piped into the stack.
+    pairs = 1 if lv <= 2 else 2
+    for i, (a, x, y) in enumerate(ring_of(2 * pairs, 0.33, a0=0 if pairs == 1 else R(45))):
+        mat = c.body if i % 2 == 0 else "fuel_cell_o2"
+        gas_sphere(f"gas{i}", x, y, 0.075, mat, root, c)
+        arm(f"gas_pipe{i}", a, 0.18, 0.27, 0.06, c.accent, root, t=0.018)
     if lv >= 2:
-        band("stack_band", 0.225, 0.05 + (top - 0.05) * 0.25, c.dark, root, t=0.014)
-    if lv >= 3:
-        # Three small stacks round the big one, piped in.
-        for i, (a, x, y) in enumerate(ring_of(3, 0.33, a0=R(90))):
-            t2 = cell_stack(f"small{i}", 0.08, 6, 0.0, root, c, x=x, y=y)
-            cap_dome(f"small_cap{i}", 0.075, t2, c.dark, root, height=0.5, x=x, y=y)
-            arm(f"pipe{i}", a, 0.2, 0.27, 0.12, c.glass, root, t=0.026)
+        clamps("stack_clamp", 0.18, 0.04 + (top - 0.04) * 0.5, 4, c.trim, root, size=0.03, a0=R(45) if pairs == 1 else 0)
     if lv == 4:
-        # The final level: a ring of steam vents round the lid.
-        for i, (a, x, y) in enumerate(ring_of(4, 0.15, a0=R(45))):
-            drum(f"vent{i}", 0.025, 0.05, top + 0.02, c.accent, root, x=x, y=y, verts=16)
+        manifold("feed", 0.2, 0.06, 4, root, c.accent, t=0.01)
 
 
 # ---------------------------------------------------------------------------------------------
-# Solar Concentrator: a big mirror dish following the Sun; later a receiver tower ringed by hexagonal mirrors
+# Solar Concentrator: a mirror dish of petals following the Sun, its receiver at the focus; later a tower of heliostats
 
-CONC = Colours("concentrator", body="#fff3dc", accent="#ffc12e", dark="#164e5c", trim="#ff6b5b", glass="#bfe9ff")
+CONC = Colours("concentrator", body="#fbf1df", accent="#f0b429", dark="#164e5c", trim="#e8594b", glass="#cfefff")
 
 
 @building("concentrator", 0.9)
@@ -145,262 +195,316 @@ def concentrator(root, lv):
     c = CONC
     if lv <= 2:
         dr = 0.6 if lv == 1 else 0.72
-        drum("foot", 0.3, 0.06, 0.0, c.dark, root)
-        drum("pedestal", 0.2, 0.22, 0.06, c.body, root)
-        band("pedestal_band", 0.202, 0.18, c.accent, root, t=0.018)
-        clamps("pedestal_clamp", 0.24, 0.07, 4, c.trim, root, size=0.04, a0=R(45))
+        drum("foot", 0.28, 0.05, 0.0, c.dark, root)
+        drum("pedestal", 0.18, 0.2, 0.05, c.body, root)
+        grilles("pedestal_vent", 0.182, 0.13, 4, root, c.accent, w=0.06, h=0.05, k=4, a0=R(45))
+        drum("drive_ring", 0.2, 0.04, 0.25, c.accent, root)
+        studs("drive_teeth", 0.2, 0.27, 24, c.dark, root, s=0.01)
         sun = empty("sun_dish", (0, 0, 0.3), parent=root)
         g = group("dish_g", sun)
         kit.dish("dish", dr, 0.2, (0, 0, 0.1), mat=c.glass, parent=g)
-        torus("dish_rim", dr, 0.03, (0, 0, 0.2), mat=c.body, parent=g)
-        clamps("dish_clamp", dr, 0.2, 6, c.accent, g, size=0.05)
-        drum("mast", 0.03, 0.42, 0.04, c.dark, g, verts=20)
-        sphere("receiver", 0.07, (0, 0, 0.5), mat=c.accent, parent=g)
-        band("receiver_ring", 0.075, 0.5, c.dark, g, t=0.014)
+        for i in range(12):
+            a = TAU * i / 12
+            box(f"petal{i}", (dr * 0.88, 0.008, 0.008), (math.cos(a) * dr * 0.5, math.sin(a) * dr * 0.5, 0.06 + 0.13 * 0.5), mat=c.dark,
+                bevel=0.0, rot=(0, -math.atan2(0.14, dr * 0.88), a), parent=g)
+        torus("dish_rim", dr, 0.018, (0, 0, 0.2), mat=c.body, parent=g)
+        clamps("dish_clamp", dr, 0.2, 6, c.accent, g)
+        for i, (a, x, y) in enumerate(ring_of(3, dr * 0.95, a0=R(90))):
+            pipe(f"focus_arm{i}", (x, y, 0.2), (0, 0, 0.5), r=0.008, mat="sb_metal", parent=g)
+        drum("receiver", 0.06, 0.08, 0.46, c.dark, g, verts=24)
+        drum("receiver_hot", 0.062, 0.03, 0.46, "sb_molten", g, verts=24, bevel=0.003)
         place(g, (0, 0, 0.3), (R(28), 0, 0))
         return
-    # Levels 3 and 4: a receiver tower ringed by hexagonal mirrors, each tilted in towards it.
+    # Levels 3 and 4: a receiver tower (its hot window glowing) ringed by hexagonal mirrors tilted in towards it.
     th = 0.62 if lv == 3 else 0.78
-    drum("foot", 0.24, 0.06, 0.0, c.dark, root)
-    drum("tower", 0.11, th, 0.06, c.body, root, r2=0.08)
-    band("tower_band", 0.1, 0.06 + th * 0.4, c.accent, root, t=0.018)
-    drum("receiver", 0.15, 0.12, 0.06 + th, c.accent, root)
-    slots("receiver_slot", 0.152, 0.06 + th + 0.06, 8, c.dark, root, w=0.04, h=0.04)
-    cap_dome("receiver_cap", 0.14, 0.06 + th + 0.12, c.body, root, height=0.6)
+    drum("foot", 0.22, 0.05, 0.0, c.dark, root)
+    drum("tower", 0.1, th, 0.05, c.body, root, r2=0.075)
+    for k in range(4):
+        seam(f"tower_seam{k}", 0.1 - 0.025 * (k + 1) / 5, 0.05 + th * (k + 1) / 5, root)
+    drum("receiver", 0.13, 0.14, 0.05 + th, c.dark, root)
+    drum("receiver_hot", 0.132, 0.06, 0.05 + th + 0.04, "sb_molten", root, bevel=0.003)
+    cap_dome("receiver_cap", 0.12, 0.05 + th + 0.14, c.body, root, height=0.5)
     rings = [(0.45, 6, 0.13)] if lv == 3 else [(0.4, 6, 0.12), (0.7, 12, 0.11)]
     for ri, (d, n, hr) in enumerate(rings):
         for i, (a, x, y) in enumerate(ring_of(n, d, a0=R(30) * ri)):
-            drum(f"h_post{ri}_{i}", 0.03, 0.12, 0.0, c.dark, root, x=x, y=y, verts=16)
+            drum(f"h_post{ri}_{i}", 0.025, 0.12, 0.0, c.dark, root, x=x, y=y, verts=16)
             g = group(f"h{ri}_{i}_g", root)
             hex_panel(f"h{ri}_{i}", hr, c, g, rim=c.body, spokes="sb_white")
-            place(g, (x, y, 0.14), (R(30), 0, a + R(90)))
+            place(g, (x, y, 0.14), (0, -R(30), a))
     if lv == 4:
-        band("crown", 0.18, 0.06 + th + 0.2, c.trim, root, t=0.022)
-        clamps("crown_clamp", 0.18, 0.06 + th + 0.2, 4, c.accent, root, size=0.035, a0=R(45))
+        band("crown", 0.16, 0.05 + th + 0.2, c.trim, root, t=0.016)
+        clamps("crown_clamp", 0.16, 0.05 + th + 0.2, 4, c.accent, root, size=0.028, a0=R(45))
 
 
 # ---------------------------------------------------------------------------------------------
-# Molten Salt Store: a squat insulated tank of hot salt, with a ring of heat fins and a hot window band
+# Molten Salt Store: an insulated tank with a window onto the hot salt, heat fins, and heat exchangers round it
 
-SALT = Colours("thermal_storage", body="#fff0e2", accent="#ff6a3d", dark="#5a1f2e", trim="#ffc93c", glass="#ff9b4a")
+SALT = Colours("thermal_storage", body="#f6ece2", accent="#e8592f", dark="#5a1f2e", trim="#f2c14e", glass="#ff9b4a")
 
 
 @building("thermal_storage", 0.6)
 def thermal_storage(root, lv):
     c = SALT
-    h = (0, 0.24, 0.3, 0.32, 0.38)[lv]
-    drum("foot", 0.44, 0.05, 0.0, c.dark, root)
-    drum("tank", 0.4, h, 0.05, c.body, root)
-    drum("window", 0.405, h * 0.2, 0.05 + h * 0.45, c.glass, root, bevel=0.01)
-    band("window_rim0", 0.41, 0.05 + h * 0.45, c.dark, root, t=0.012)
-    band("window_rim1", 0.41, 0.05 + h * 0.65, c.dark, root, t=0.012)
-    cap_dome("roof", 0.39, 0.05 + h, c.body, root, height=0.32)
-    # Heat fins round the tank, evenly.
+    h = (0, 0.26, 0.32, 0.34, 0.4)[lv]
+    drum("foot", 0.43, 0.04, 0.0, c.dark, root)
+    drum("tank_low", 0.4, h * 0.45, 0.04, c.body, root)
+    liquid_window("salt", 0.4, 0.04 + h * 0.45, h * 0.22, root, "sb_molten", c.dark, n=12, fill=0.7)
+    drum("tank_high", 0.4, h * 0.33, 0.04 + h * 0.67, c.body, root)
+    panel_lines("tank_panel", 0.401, 0.05, 0.04 + h * 0.44, 16, root)
+    cap_dome("roof", 0.39, 0.04 + h, c.body, root, height=0.3)
+    rivets("roof_rivet", 0.39, 0.04 + h + 0.01, 32, root)
     nf = (0, 12, 16, 16, 20)[lv]
-    for i, (a, x, y) in enumerate(ring_of(nf, 0.42)):
-        box(f"fin{i}", (0.06, 0.016, h * 0.4), (x, y, 0.05 + h * 0.22), mat=c.accent, bevel=0.007, rot=(0, 0, a), parent=root)
-    # The hot pipe up into the roof.
-    rz = 0.05 + h + 0.39 * 0.32
-    drum("inlet", 0.08, 0.08, rz - 0.02, c.accent, root, verts=32)
-    band("inlet_ring", 0.082, rz + 0.04, c.dark, root, t=0.014)
+    fins_round("fin", 0.4, 0.06, 0.04 + h * 0.4, nf, root, c.accent, depth=0.035, t=0.01)
+    rz = 0.04 + h + 0.39 * 0.3
+    # Insulated hot pipes running down the roof from the inlet to the window onto the salt.
+    for i, (a, x, y) in enumerate(ring_of(4, 0.0, a0=R(45))):
+        pts = []
+        for k in range(9):
+            phi = R(14) + (R(88) - R(14)) * k / 8
+            rad = 0.39 * math.sin(phi) * 1.03
+            pts.append((math.cos(a) * rad, math.sin(a) * rad, 0.04 + h + 0.39 * 0.3 * math.cos(phi) * 1.06))
+        pts.append((math.cos(a) * 0.415, math.sin(a) * 0.415, 0.04 + h * 0.67))
+        for k in range(len(pts) - 1):
+            pipe(f"hot_line{i}_{k}", pts[k], pts[k + 1], r=0.018, mat=c.accent, parent=root)
+        for k in (2, 5):
+            torus(f"hot_line_clip{i}_{k}", 0.022, 0.006, pts[k], mat=c.dark, rot=(R(90), 0, a + R(90)), parent=root)
+    drum("inlet", 0.07, 0.07, rz - 0.02, c.accent, root, verts=32)
+    band("inlet_ring", 0.072, rz + 0.04, c.dark, root, t=0.01)
+    for i, (a, x, y) in enumerate(ring_of(2, 0.06)):
+        pipe(f"hot_pipe{i}", (x, y, rz + 0.05), (x, y, rz + 0.13), r=0.014, mat="sb_metal", parent=root)
     if lv >= 2:
-        clamps("roof_clamp", 0.38, 0.05 + h, 6, c.trim, root, size=0.04)
+        clamps("roof_clamp", 0.38, 0.04 + h, 6, c.trim, root)
     if lv >= 3:
-        # Heat exchanger pods round the tank.
-        for i, (a, x, y) in enumerate(ring_of(4, 0.53, a0=R(45))):
-            drum(f"pod{i}", 0.06, 0.16, 0.0, c.accent, root, x=x, y=y, verts=24)
-            cap_dome(f"pod_cap{i}", 0.058, 0.16, c.body, root, height=0.6, x=x, y=y)
-            arm(f"pod_arm{i}", a, 0.42, 0.48, 0.1, c.dark, root, t=0.026)
+        for i, (a, x, y) in enumerate(ring_of(4, 0.52, a0=R(45))):
+            g = group(f"hx{i}_g", root)
+            cyl(f"hx{i}", 0.04, 0.16, (0, 0, 0), mat=c.body, bevel=0.01, verts=24, rot=(R(90), 0, 0), parent=g)
+            for k in (-1, 1):
+                torus(f"hx_flange{i}_{k}", 0.042, 0.008, (0, k * 0.07, 0), mat=c.accent, rot=(R(90), 0, 0), parent=g)
+            place(g, (x, y, 0.07), (0, 0, a))
+            arm(f"hx_pipe{i}", a, 0.42, 0.49, 0.07, c.dark, root, t=0.02)
     if lv == 4:
-        # The final level: a coil crown over the inlet.
-        coil_stack("crown", 0.1, rz + 0.06, rz + 0.24, 4, c.trim, c.dark, root)
-        sphere("crown_orb", 0.05, (0, 0, rz + 0.3), mat=c.glass, parent=root)
+        coil_stack("crown", 0.08, rz + 0.06, rz + 0.22, 4, c.trim, c.dark, root)
+        sphere("crown_orb", 0.045, (0, 0, rz + 0.27), mat=c.glass, parent=root)
 
 
 # ---------------------------------------------------------------------------------------------
-# Ice Miner: a housing crowned with ice crystals round a glass melt dome
+# Ice Miner: a heated drill in a frosted bore hole, ice crystals heaped round it, a melt tank's water level showing
 
-ICE = Colours("ice_miner", body="#f1fbff", accent="#4fb9ff", dark="#1e3a6e", trim="#ffd25a", glass="#bfe9ff")
+ICE = Colours("ice_miner", body="#eef8fd", accent="#3aa7ef", dark="#1e3a6e", trim="#f2c14e", glass="#bfe9ff")
 
 
 def crystal(name, r, h, root, mat):
     """A hexagonal ice crystal with a pointed tip, standing on the origin (put it in a group to tilt and place it)."""
-    cyl(f"{name}_prism", r, h, (0, 0, h / 2), mat=mat, bevel=0.006, verts=6, parent=root)
+    cyl(f"{name}_prism", r, h, (0, 0, h / 2), mat=mat, bevel=0.004, verts=6, parent=root)
     cyl(f"{name}_tip", r, r * 1.5, (0, 0, h + r * 0.75), mat=mat, bevel=0.0, verts=6, parent=root, r2=0.0)
 
 
 @building("ice_miner", 0.45)
 def ice_miner(root, lv):
     c = ICE
-    drum("foot", 0.38, 0.05, 0.0, c.dark, root)
+    drum("foot", 0.38, 0.04, 0.0, c.dark, root)
     hh = (0, 0.14, 0.16, 0.18, 0.2)[lv]
-    drum("housing", 0.34, hh, 0.05, c.body, root)
-    band("housing_band", 0.342, 0.05 + hh * 0.45, c.accent, root, t=0.016)
-    clamps("housing_clamp", 0.36, 0.09, 4, c.accent, root, size=0.05, a0=R(45))
-    top = 0.05 + hh
-    # The melt dome in the middle: glass, with water inside.
-    cap_dome("melt", 0.13, top, c.glass, root, height=0.9)
-    drum("melt_rim", 0.15, 0.03, top - 0.01, c.dark, root)
-    # The crown of ice crystals round it, leaning out.
-    n = (0, 6, 8, 8, 10)[lv]
-    ch = (0, 0.16, 0.2, 0.22, 0.24)[lv]
-    for i, (a, x, y) in enumerate(ring_of(n, 0.24)):
+    drum("housing", 0.35, hh, 0.04, c.body, root)
+    seam("housing_seam", 0.351, 0.04 + hh * 0.7, root)
+    panel_lines("housing_panel", 0.351, 0.05, 0.04 + hh * 0.68, 12, root)
+    grilles("housing_vent", 0.352, 0.04 + hh * 0.38, 4, root, c.accent, w=0.06, h=0.045, a0=R(45))
+    top = 0.04 + hh
+    drum("deck", 0.33, 0.015, top, c.dark, root)
+    # The frosted bore hole, and the heated drill coming up out of it.
+    drum("hole", 0.1, 0.01, top + 0.012, "sb_gunmetal", root, verts=32)
+    for i, (a, x, y) in enumerate(ring_of(10, 0.12)):
+        kit.ico(f"frost{i}", 0.014, (x, y, top + 0.02), mat="sb_ice", subdiv=1, rot=(i, i, i), parent=root)
+    th = (0, 0.3, 0.36, 0.42, 0.48)[lv]
+    bob = empty("bob_drill", (0, 0, top), parent=root)
+    coil_stack("heater", 0.055, top + 0.02, top + th * 0.55, 5, c.trim, "sb_metal", bob)
+    drum("drill_motor", 0.08, 0.08, top + th * 0.55, c.accent, bob, verts=32)
+    fins_round("motor_fin", 0.08, top + th * 0.55 + 0.01, top + th * 0.55 + 0.07, 12, bob, c.dark, depth=0.012, t=0.006)
+    cap_dome("motor_cap", 0.07, top + th * 0.55 + 0.08, c.body, bob, height=0.6)
+    # Ice crystals in a tray ring round it.
+    n = (0, 6, 8, 10, 12)[lv]
+    drum("tray", 0.3, 0.025, top + 0.012, c.accent, root)
+    drum("tray_in", 0.27, 0.01, top + 0.03, c.dark, root)
+    for i, (a, x, y) in enumerate(ring_of(n, 0.23)):
         g = group(f"ice{i}_g", root)
-        crystal(f"ice{i}", 0.035, ch * (1.0 if i % 2 == 0 else 0.78), g, c.glass if i % 2 else "sb_white")
-        place(g, (x, y, top - 0.01), (0, R(18), a))
-    if lv >= 3:
-        # A second, inner ring of crystals, and dashed lights on the housing.
-        for i, (a, x, y) in enumerate(ring_of(6, 0.13, a0=R(30))):
-            g = group(f"inner{i}_g", root)
-            crystal(f"inner{i}", 0.025, ch * 0.6, g, c.glass)
-            place(g, (x, y, top + 0.06), (0, R(10), a))
-        dashes("housing_dash", 0.31, 0.05 + hh * 0.8, 12, c.trim, root, h=0.012)
+        crystal(f"ice{i}", 0.026, 0.09 + 0.02 * lv * (1.0 if i % 2 == 0 else 0.7), g, c.glass if i % 2 else "sb_ice")
+        place(g, (x, y, top + 0.03), (0, R(14), a))
+    if lv >= 2:
+        # Melt tanks with the water level showing.
+        for i, (a, x, y) in enumerate(ring_of(2 if lv == 2 else 4, 0.42, a0=R(90) if lv == 2 else R(45))):
+            drum(f"melt{i}", 0.055, 0.04, 0.0, c.body, root, x=x, y=y, verts=24)
+            liquid_window(f"melt_win{i}", 0.055, 0.04, 0.08, root, c.accent, c.dark, x=x, y=y, n=6, fill=0.6)
+            cap_dome(f"melt_cap{i}", 0.054, 0.12, c.body, root, height=0.5, x=x, y=y)
+            arm(f"melt_pipe{i}", a, 0.34, 0.37, 0.08, c.accent, root, t=0.018)
     if lv == 4:
-        # The final level: one giant crystal rising out of the dome.
         g = group("king_g", root)
-        crystal("king", 0.06, 0.34, g, c.accent)
-        place(g, (0, 0, top + 0.05))
+        crystal("king", 0.045, 0.28, g, c.accent)
+        place(g, (0, 0, top + th * 0.55 + 0.12))
 
 
 # ---------------------------------------------------------------------------------------------
-# Deep Core Bore: a tall tower of stacked rings driving a bore kilometres down, over a heavy drive drum
+# Deep Core Bore: a tiered tower driving a drill string kilometres down, drill pipe racked round its foot
 
-DEEP = Colours("deep_bore", body="#e3e0f5", accent="#ffb83d", dark="#2e2654", trim="#2ec4b6", glass="#bba8ff")
+DEEP = Colours("deep_bore", body="#e4e1f2", accent="#e9a23b", dark="#2e2654", trim="#2ec4b6", glass="#bba8ff")
 
 
 @building("deep_bore", 0.7)
 def deep_bore(root, lv):
     c = DEEP
-    drum("foot", 0.5, 0.06, 0.0, c.dark, root)
-    drum("drive", 0.44, 0.14, 0.06, c.body, root)
-    slots("drive_slot", 0.442, 0.13, 12, c.dark, root, w=0.05, h=0.03)
-    dashes("drive_dash", 0.34, 0.205, 16, c.accent, root, h=0.012)
-    clamps("drive_clamp", 0.46, 0.12, 6, c.accent, root, size=0.05)
-    # The tower: drums stacked smaller as they go up, each with a gold ring, and the bore spinning in its middle.
+    drum("foot", 0.5, 0.05, 0.0, c.dark, root)
+    drum("drive", 0.44, 0.14, 0.05, c.body, root)
+    window_strip("drive_win", 0.442, 0.13, 0.03, 12, root, "sb_gunmetal", c.dark)
+    panel_lines("drive_panel", 0.441, 0.06, 0.1, 24, root)
+    clamps("drive_clamp", 0.455, 0.1, 6, c.accent, root)
+    # Drill pipe racked upright in a ring round the tower's foot.
+    for i, (a, x, y) in enumerate(ring_of(16, 0.36)):
+        drum(f"pipe{i}", 0.018, 0.18, 0.19, "sb_metal", root, x=x, y=y, verts=12)
+        band(f"pipe_joint{i}", 0.02, 0.19 + 0.14, c.accent, root, t=0.005, x=x, y=y)
+    band("rack_ring", 0.36, 0.3, c.dark, root, t=0.01)
+    # The tower: tiers stepping in as they rise, each with a ring.
     tiers = (0, 3, 4, 5, 6)[lv]
-    z = 0.2
+    z = 0.19
     r = 0.24
     for k in range(tiers):
-        h = 0.12
-        drum(f"tier{k}", r, h, z, c.body if k % 2 == 0 else c.dark, root, verts=48)
-        band(f"tier_ring{k}", r * 1.02, z + h, c.accent, root, t=0.016)
-        z += h
+        drum(f"tier{k}", r, 0.12, z, c.body if k % 2 == 0 else c.dark, root, verts=48)
+        band(f"tier_ring{k}", r * 1.01, z + 0.12, c.accent, root, t=0.01)
+        if k % 2 == 0:
+            slots(f"tier_slot{k}", r * 1.005, z + 0.06, 8, c.trim, root, w=0.03, h=0.02)
+        z += 0.12
         r *= 0.86
-    spin = empty("spin_bore", (0, 0, z), parent=root)
-    drum("bore_head", r * 0.9, 0.08, z, c.trim, spin, verts=32)
+    # The drill string turning at the top, with its swivel.
+    spin = empty("spin_string", (0, 0, z), parent=root)
+    drum("swivel", r * 0.9, 0.06, z, c.trim, spin, verts=32)
     for i, (a, x, y) in enumerate(ring_of(3, r * 0.7)):
-        box(f"bore_tooth{i}", (0.05, 0.03, 0.05), (x, y, z + 0.1), mat=c.accent, bevel=0.012, rot=(0, 0, a), parent=spin)
-    cap_dome("bore_cap", r * 0.6, z + 0.08, c.glass, root, height=0.8)
+        box(f"swivel_lug{i}", (0.04, 0.025, 0.04), (x, y, z + 0.08), mat=c.accent, bevel=0.01, rot=(0, 0, a), parent=spin)
+    drum("kelly", 0.03, 0.18, z + 0.06, "sb_metal", spin, verts=16)
+    drum("kelly_cap", 0.045, 0.03, z + 0.24, c.dark, spin, verts=24)
     if lv >= 3:
-        # Buttress fins round the tower's foot.
         for i, (a, x, y) in enumerate(ring_of(4, 0.26, a0=R(45))):
-            box(f"buttress{i}", (0.18, 0.04, 0.26), (x, y, 0.2 + 0.13), mat=c.dark, bevel=0.015, rot=(0, 0, a), parent=root)
+            box(f"buttress{i}", (0.14, 0.03, 0.22), (x, y, 0.19 + 0.11), mat=c.dark, bevel=0.01, rot=(0, 0, a), parent=root)
     if lv == 4:
-        # The final level: a platinum ring orbiting the top on four arms.
-        band("crown", r + 0.14, z + 0.04, c.accent, root, t=0.024)
+        band("crown", r + 0.12, z + 0.03, c.accent, root, t=0.016)
         for i, (a, x, y) in enumerate(ring_of(4, 0.0, a0=R(45))):
-            arm(f"crown_arm{i}", a, r * 0.8, r + 0.13, z + 0.04, c.body, root, t=0.022)
+            arm(f"crown_arm{i}", a, r * 0.8, r + 0.11, z + 0.03, c.body, root, t=0.018)
+        cap_dome("crown_eye", 0.05, z + 0.27, c.glass, root, height=1.0)
 
 
 # ---------------------------------------------------------------------------------------------
-# Acid Condenser (Venus): collector vanes catching acid droplets from the clouds, round a condenser column
+# Acid Condenser (Venus): mesh vanes catching acid droplets, drip gutters at their feet, the acid level showing
 
-ACID = Colours("acid_condenser", body="#effbd0", accent="#a6e22e", dark="#1f4d2b", trim="#ffd23f", glass="#d8ff5a")
+ACID = Colours("acid_condenser", body="#eef7d6", accent="#9ccc2c", dark="#1f4d2b", trim="#ffd23f", glass="#d8ff5a")
 
 
 @building("acid_condenser", 0.5)
 def acid_condenser(root, lv):
     c = ACID
-    drum("foot", 0.3, 0.05, 0.0, c.dark, root)
-    ch = (0, 0.4, 0.46, 0.52, 0.6)[lv]
-    drum("column", 0.1, ch, 0.05, c.body, root)
-    for k in range(3):
-        band(f"column_band{k}", 0.102, 0.05 + ch * (0.25 + 0.25 * k), c.accent, root, t=0.014)
-    bulb("drip", 0.07, 0.05 + ch, c, root)
-    # Vanes: tall thin collector sails standing out from the column like a turbine's.
+    drum("foot", 0.3, 0.04, 0.0, c.dark, root)
+    ch = (0, 0.42, 0.48, 0.54, 0.62)[lv]
+    drum("column_low", 0.1, ch * 0.3, 0.04, c.body, root)
+    liquid_window("acid", 0.1, 0.04 + ch * 0.3, ch * 0.25, root, c.glass, c.dark, n=6, fill=0.55)
+    drum("column_high", 0.1, ch * 0.45, 0.04 + ch * 0.55, c.body, root)
+    seam("column_seam", 0.101, 0.04 + ch * 0.8, root)
+    cap_dome("column_cap", 0.1, 0.04 + ch, c.accent, root, height=0.6)
     n = (0, 4, 6, 8, 8)[lv]
-    vh = ch * 0.8
-    for i, (a, x, y) in enumerate(ring_of(n, 0.24)):
-        box(f"vane{i}", (0.26, 0.022, vh), (x, y, 0.05 + vh / 2), mat=c.glass, bevel=0.009, rot=(0, 0, a), parent=root)
-        box(f"vane_edge{i}", (0.03, 0.03, vh + 0.02), (math.cos(a) * 0.37, math.sin(a) * 0.37, 0.05 + vh / 2), mat=c.body,
-            bevel=0.012, rot=(0, 0, a), parent=root)
-        sphere(f"vane_tip{i}", 0.02, (math.cos(a) * 0.37, math.sin(a) * 0.37, 0.06 + vh), mat=c.trim, parent=root, segments=12)
+    vh = ch * 0.78
+    for i, (a, x, y) in enumerate(ring_of(n, 0.235)):
+        g = group(f"vane{i}_g", root)
+        box(f"vane{i}", (0.24, 0.01, vh), (0, 0, vh / 2), mat="sb_gunmetal", bevel=0.003, parent=g)
+        for k in range(5):
+            box(f"vane{i}_wire{k}", (0.24, 0.014, 0.004), (0, 0, vh * (k + 0.5) / 5), mat=c.body, bevel=0.0, parent=g)
+        for k in range(3):
+            box(f"vane{i}_strut{k}", (0.004, 0.014, vh), (-0.08 + 0.08 * k, 0, vh / 2), mat=c.body, bevel=0.0, parent=g)
+        box(f"vane{i}_edge", (0.02, 0.022, vh + 0.02), (0.125, 0, vh / 2), mat=c.body, bevel=0.006, parent=g)
+        box(f"vane{i}_gutter", (0.26, 0.04, 0.025), (0, 0, 0.012), mat=c.accent, bevel=0.006, parent=g)
+        place(g, (x, y, 0.04), (0, 0, a))
     if lv >= 3:
-        band("vane_ring", 0.37, 0.05 + vh * 0.55, c.dark, root, t=0.016)
+        band("vane_ring", 0.36, 0.04 + vh * 0.6, c.dark, root, t=0.012)
     if lv == 4:
-        clamps("crown_clamp", 0.11, 0.05 + ch * 0.85, 4, c.trim, root, size=0.035, a0=R(45))
+        clamps("crown_clamp", 0.105, 0.04 + ch * 0.9, 4, c.trim, root, size=0.026, a0=R(45))
+        cap_dome("crown_eye", 0.04, 0.04 + ch + 0.06, c.glass, root, height=1.0)
 
 
 # ---------------------------------------------------------------------------------------------
-# Carbon Cracker (Venus): a big ducted fan drawing in the air over a reactor drum, carbon blocks stacked round it
+# Carbon Cracker (Venus): a grilled intake fan drawing in the air over an electric reactor; carbon blocks in bins
 
-CARB = Colours("carbon_cracker", body="#efe7da", accent="#ff7b2e", dark="#2b2f38", trim="#ffd25a", glass="#ffb066")
+CARB = Colours("carbon_cracker", body="#ece6dc", accent="#ef7a2b", dark="#2b2f38", trim="#f2c14e", glass="#ffb066")
 
 
-def ducted_fan(name, r, z, c, root, x=0.0, y=0.0):
-    """A ducted fan facing up: a thick ring with its blades turning inside."""
-    torus(f"{name}_duct", r, r * 0.17, (x, y, z), mat=c.accent, parent=root)
-    drum(f"{name}_bowl", r * 0.95, 0.04, z - 0.06, c.dark, root, x=x, y=y, verts=40)
-    spin = empty(f"spin_{name}", (x, y, z), parent=root)
-    for i, (a, bx, by) in enumerate(ring_of(6, r * 0.45)):
-        box(f"{name}_blade{i}", (r * 0.85, r * 0.25, 0.012), (x + bx, y + by, z - 0.01), mat=c.body, bevel=0.005, rot=(R(16), 0, a),
-            parent=spin)
-    sphere(f"{name}_hub", r * 0.18, (x, y, z), mat=c.trim, scale=(1, 1, 0.6), parent=spin, segments=16)
+def ducted_fan(name, r, z, c, root):
+    """A ducted fan facing up, its blades turning under a grille."""
+    torus(f"{name}_duct", r, r * 0.12, (0, 0, z), mat=c.accent, parent=root)
+    drum(f"{name}_bowl", r * 0.96, 0.05, z - 0.06, "sb_gunmetal", root, verts=40)
+    spin = empty(f"spin_{name}", (0, 0, z), parent=root)
+    for i, (a, bx, by) in enumerate(ring_of(7, r * 0.45)):
+        box(f"{name}_blade{i}", (r * 0.85, r * 0.22, 0.008), (bx, by, z - 0.02), mat=c.body, bevel=0.003, rot=(R(18), 0, a), parent=spin)
+    sphere(f"{name}_hub", r * 0.16, (0, 0, z - 0.01), mat=c.trim, scale=(1, 1, 0.6), parent=spin, segments=16)
+    for k in range(5):
+        u = (k - 2) / 2.5
+        box(f"{name}_grille{k}", (2 * r * math.sqrt(max(0.0, 1 - u * u)) * 0.95, 0.008, 0.008), (0, u * r, z + 0.01), mat=c.dark, bevel=0.0,
+            parent=root)
 
 
 @building("carbon_cracker", 0.6)
 def carbon_cracker(root, lv):
     c = CARB
-    drum("foot", 0.42, 0.05, 0.0, c.dark, root)
+    drum("foot", 0.42, 0.04, 0.0, c.dark, root)
     rh = (0, 0.2, 0.24, 0.26, 0.3)[lv]
-    drum("reactor", 0.36, rh, 0.05, c.body, root)
-    slots("reactor_slot", 0.362, 0.05 + rh * 0.5, 10, c.glass, root, w=0.05, h=0.04)
-    clamps("reactor_clamp", 0.38, 0.09, 4, c.accent, root, size=0.05, a0=R(45))
+    drum("reactor", 0.36, rh, 0.04, c.body, root)
+    window_strip("reactor_win", 0.362, 0.04 + rh * 0.55, rh * 0.18, 12, root, c.glass, c.dark)
+    panel_lines("reactor_panel", 0.361, 0.05, 0.04 + rh * 0.42, 16, root)
+    clamps("reactor_clamp", 0.37, 0.08, 4, c.accent, root, a0=R(45))
     fr = (0, 0.24, 0.26, 0.28, 0.3)[lv]
-    drum("fan_mount", 0.3, 0.06, 0.05 + rh, c.dark, root)
-    ducted_fan("fan", fr, 0.05 + rh + 0.1, c, root)
-    # Carbon: black blocks stacked in four piles round the reactor.
+    drum("fan_mount", 0.3, 0.05, 0.04 + rh, c.dark, root)
+    ducted_fan("fan", fr, 0.04 + rh + 0.1, c, root)
+    # Carbon blocks in four bins built against the reactor.
     pile = (0, 2, 3, 3, 4)[lv]
-    for i, (a, x, y) in enumerate(ring_of(4, 0.46, a0=R(45))):
+    for i, (a, x, y) in enumerate(ring_of(4, 0.42, a0=R(45))):
+        g = group(f"bin{i}_g", root)
+        box(f"bin{i}", (0.12, 0.16, 0.06), (0, 0, 0.03), mat=c.accent, bevel=0.01, parent=g)
         for k in range(pile):
-            box(f"carbon{i}_{k}", (0.07, 0.07, 0.055), (x, y, 0.03 + k * 0.058), mat=c.dark, bevel=0.012, rot=(0, 0, a + k * 0.3),
-                parent=root)
+            box(f"carbon{i}_{k}", (0.05, 0.05, 0.045), (((k % 2) - 0.5) * 0.05, ((k // 2) % 2 - 0.5) * 0.06, 0.07 + (k // 4) * 0.045),
+                mat=c.dark, bevel=0.01, parent=g)
+        place(g, (x, y, 0.0), (0, 0, a))
     if lv >= 3:
-        dashes("reactor_dash", 0.3, 0.06 + rh + 0.06, 12, c.trim, root, h=0.012)
+        # Electrode coils round the fan mount: the arcs that crack the gas.
+        for i, (a, x, y) in enumerate(ring_of(4, 0.3, a0=0)):
+            coil_stack(f"electrode{i}", 0.035, 0.04 + rh + 0.05, 0.04 + rh + 0.2, 4, c.trim, "sb_metal", root, x=x, y=y)
     if lv == 4:
-        # The final level: a cracking coil standing up through the fan's hub.
-        coil_stack("coil", 0.06, 0.05 + rh + 0.12, 0.05 + rh + 0.38, 5, c.trim, c.dark, root)
-        sphere("coil_orb", 0.05, (0, 0, 0.05 + rh + 0.44), mat=c.glass, parent=root)
+        coil_stack("coil", 0.05, 0.04 + rh + 0.13, 0.04 + rh + 0.36, 5, c.trim, c.dark, root)
+        sphere("coil_orb", 0.04, (0, 0, 0.04 + rh + 0.41), mat=c.glass, parent=root)
 
 
 # ---------------------------------------------------------------------------------------------
-# Surface Dredge (Venus): booms from a winch tower lowering heat-proof buckets to the surface far below
+# Surface Dredge (Venus): winches and booms lowering buckets on cables to the surface, buckets coming up full of rock
 
-DREDGE = Colours("dredge", body="#ffd84a", accent="#27407a", dark="#1b2440", trim="#ffffff", glass="#9fe3ff")
+DREDGE = Colours("dredge", body="#ffd451", accent="#2d4a86", dark="#1b2440", trim="#ffffff", glass="#9fe3ff")
 
 
 @building("dredge", 0.55)
 def dredge(root, lv):
     c = DREDGE
-    drum("foot", 0.3, 0.05, 0.0, c.dark, root)
+    drum("foot", 0.28, 0.04, 0.0, c.dark, root)
     th = (0, 0.36, 0.42, 0.48, 0.54)[lv]
-    drum("tower", 0.17, th, 0.05, c.body, root)
-    band("tower_band", 0.172, 0.05 + th * 0.4, c.accent, root, t=0.018)
-    slots("tower_slot", 0.172, 0.05 + th * 0.7, 6, c.accent, root, w=0.04, h=0.03)
-    cap_dome("tower_cap", 0.17, 0.05 + th, c.accent, root, height=0.5)
+    drum("tower", 0.16, th, 0.04, c.body, root)
+    window_strip("tower_win", 0.162, 0.04 + th * 0.78, 0.03, 8, root, "sb_gunmetal", c.dark)
+    panel_lines("tower_panel", 0.161, 0.05, 0.04 + th * 0.7, 12, root)
+    cap_dome("tower_cap", 0.16, 0.04 + th, c.accent, root, height=0.45)
     n = (0, 2, 3, 4, 4)[lv]
-    reach = 0.44
-    spin = empty("spin_booms", (0, 0, 0.05 + th), parent=root)
+    reach = 0.46
+    bz = 0.04 + th * 0.88
     for i, (a, x, y) in enumerate(ring_of(n, reach)):
-        # The boom, the drum at its root, and the bucket hanging off its end.
-        arm(f"boom{i}", a, 0.12, reach, 0.05 + th * 0.92, c.body, spin, t=0.035)
-        cyl(f"winch{i}", 0.05, 0.08, (math.cos(a) * 0.18, math.sin(a) * 0.18, 0.05 + th * 0.92), mat=c.accent, bevel=0.012, verts=24,
-            rot=(R(90), 0, a + R(90)), parent=spin)
-        bob = empty(f"bob_bucket{i}", (x, y, 0.05 + th * 0.5), parent=spin)
-        pipe(f"cable{i}", (x, y, 0.05 + th * 0.92), (x, y, 0.05 + th * 0.4), r=0.006, mat=c.dark, parent=bob)
-        drum(f"bucket{i}", 0.055, 0.08, 0.05 + th * 0.3, c.accent, bob, x=x, y=y, verts=24, r2=0.04)
-        band(f"bucket_rim{i}", 0.056, 0.05 + th * 0.3 + 0.08, c.body, bob, t=0.01, x=x, y=y)
+        # The winch drum against the tower, the boom out to a sheave, and a bucket of rock on the cable.
+        g = group(f"winch{i}_g", root)
+        cyl(f"winch{i}", 0.045, 0.08, (0, 0, 0), mat=c.accent, bevel=0.01, verts=24, rot=(R(90), 0, 0), parent=g)
+        for k in (-1, 1):
+            cyl(f"winch_flange{i}_{k}", 0.055, 0.008, (0, k * 0.04, 0), mat=c.dark, bevel=0.002, verts=24, rot=(R(90), 0, 0), parent=g)
+        place(g, (math.cos(a) * 0.2, math.sin(a) * 0.2, bz - 0.12), (0, 0, a + R(90)))
+        arm(f"boom{i}", a, 0.14, reach, bz, c.body, root, t=0.03)
+        sphere(f"sheave{i}", 0.026, (x, y, bz), mat=c.dark, parent=root, segments=16)
+        bob = empty(f"bob_bucket{i}", (x, y, bz - 0.2), parent=root)
+        pipe(f"cable{i}", (x, y, bz), (x, y, bz - 0.22), r=0.004, mat=c.dark, parent=bob)
+        drum(f"bucket{i}", 0.05, 0.07, bz - 0.3, c.accent, bob, x=x, y=y, verts=24, r2=0.036)
+        rocks(f"bucket_ore{i}", x, y, bz - 0.225, 0.04, 3, bob)
     if lv >= 3:
-        clamps("tower_clamp", 0.18, 0.1, 4, c.accent, root, size=0.04, a0=R(45))
+        clamps("tower_clamp", 0.17, 0.1, 4, c.accent, root, a0=R(45))
     if lv == 4:
-        cap_dome("lookout", 0.08, 0.05 + th + 0.08, c.glass, root, height=1.0)
+        cap_dome("lookout", 0.07, 0.04 + th + 0.07, c.glass, root, height=1.0)
