@@ -916,7 +916,8 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         for (t in makers) {
             // Its inputs first, if they're short.
             for ((input, _) in t.consumes) {
-                if (w.state.resources.getValue(input) < 20 && (w.rates.perSecond[input] ?: 0.0) <= 0.05 && produce(w, input, depth + 1)) return true
+                if (w.state.resources.getValue(input) < GameEngine.INPUT_RESERVE + 20 && (w.rates.perSecond[input] ?: 0.0) <= 0.05 &&
+                    produce(w, input, depth + 1)) return true
             }
             if (growth(w, t.id, depth + 1)) return true
         }
