@@ -1088,28 +1088,9 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         return false
     }
 
-    /**
-     * The relay being launched, or the one to start next: they can go in any order, so the one whose research
-     * is nearest to affordable.
-     */
-    private fun relayNext(): ProjectStage? {
-        engine.activeStage()?.let { return it }
-        val left = engine.stagesLeft()
-        // Once it's picked one, it saves for that one (not whichever is nearest that minute).
-        left.firstOrNull { it.id == relayTarget }?.let { return it }
-        // The Comet Watch first: catching comets is something to do while saving up for the other two.
-        left.firstOrNull { it.job == RelayJob.COMETS }?.let { relayTarget = it.id; return it }
-        return left.minByOrNull { st -> engine.stageCost(st).amount - game.research.getValue(st.cost.research!!) }
-            ?.also { relayTarget = it.id }
-    }
+    /** The relay being launched, or the one to start next (they go up in order: Tracker, Transfer, Weather). */
+    private fun relayNext(): ProjectStage? = engine.activeStage() ?: engine.nextStage()
 
-    /** The relay the player is saving up for. */
-    private var relayTarget: String? = null
-
-    /**
-     * Once the Comet Watch is up, send a rocket after any comet passing, from whichever world can reach it most cheaply
-     * and still keep some fuel back for its cargo routes.
-     */
     /** The Olympus AI fully charged: fabricate whatever the newest world is shortest of (metal if nothing). */
     private fun fabricateStep(): Boolean {
         if (!engine.aiReady()) return false
@@ -1118,12 +1099,21 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         return act("fabricate") { engine.fabricate(f.def.id, r) }
     }
 
-    private fun cometStep(): Boolean {
-        for (c in engine.cometsNow()) {
-            val from = engine.worlds.filter { w -> engine.catchProblem(c, w) == null &&
-                w.state.resources.getValue(Res.FUEL) >= engine.cometFuel(c, w.def.id) + 100 }
-                .minByOrNull { engine.cometFuel(c, it.def.id) } ?: continue
-            if (act("catch comets") { engine.catchComet(c, from) }) return true
+    /**
+     * Once the Asteroid Tracker is up: send a rocket after any asteroid passing, from whichever world can reach it most
+     * cheaply and still keep some fuel back for its cargo routes; and mine any a rocket is waiting at (three answers,
+     * each right as often as this player gets things right).
+     */
+    private fun asteroidStep(): Boolean {
+        engine.waitingRuns().firstOrNull()?.let { run ->
+            val allRight = (0 until 3).all { rng.nextDouble() < profile.accuracy }
+            if (act(if (allRight) "mine asteroids" else "asteroids escaped") { engine.mine(run.id, allRight); null }) return true
+        }
+        for (a in engine.asteroidsNow()) {
+            val from = engine.worlds.filter { w -> engine.sendProblem(a, w) == null &&
+                w.state.resources.getValue(Res.FUEL) >= engine.asteroidFuel(a, w.def.id) + 100 }
+                .minByOrNull { engine.asteroidFuel(a, it.def.id) } ?: continue
+            if (act("send rockets to asteroids") { engine.sendRocket(a, from) }) return true
         }
         return false
     }
@@ -1132,7 +1122,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         if (game.projectActive || !engine.projectOpen()) return false
         val stage = relayNext() ?: return false
         if (!m.canAfford(engine.stageCost(stage))) return false
-        return act("relay network stages") { engine.startStage(stage) }.also { if (it) relayTarget = null }
+        return act("relay network stages") { engine.startStage(stage) }
     }
 
     /** Network research on the finished worlds, cheapest first, from what isn't being saved for the newest world. */
@@ -1152,7 +1142,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         recordMade()
         repeat(16) {
             val f = frontier()
-            val did = tryFound() || worldStep(f) || relayStep() || cometStep() || fabricateStep() ||
+            val did = tryFound() || worldStep(f) || relayStep() || asteroidStep() || fabricateStep() ||
                 engine.worlds.filter { it !== f }.any { worldStep(it) } || logistics() || systemStep()
             if (!did) return
         }
@@ -1278,7 +1268,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
                     "${"%.0f".format(longestMaterialsWait(w.id))} min"
             })
         appendLine("- Relays started at: " + events.filter { it.what == "relay network stages" }.joinToString { "%.1f h".format(it.studyMinutes / 60) } +
-            "; comets spotted ${game.cometsSpotted}, caught ${events.count { it.what == "catch comets" }}")
+            "; asteroids spotted ${game.asteroidsSpotted}, mined ${game.asteroidsMined}, escaped ${game.asteroidsEscaped}")
         appendLine("- Buildings lost (worn down and collapsed): " + game.worlds.entries.joinToString { "${Worlds.get(it.key).name} ${it.value.lost}" } +
             "; hand repairs: $repairs")
         for (w in engine.worlds) {

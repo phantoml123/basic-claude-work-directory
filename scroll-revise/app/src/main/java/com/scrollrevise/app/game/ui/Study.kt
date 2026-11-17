@@ -159,11 +159,15 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
     }
 }
 
-/** One card, in the game's style and its subject's colour. */
+/**
+ * One card, in the game's style and its subject's colour. [onResult] hears whether a question was answered right;
+ * [doneLabel] is the button that moves on.
+ */
 @Composable
-private fun TerminalCard(
+internal fun TerminalCard(
     session: GameSession, graph: AppGraph, c: Card, before: CardProgress, context: android.content.Context,
     paidNow: () -> Int, setPaid: (Int) -> Unit, onNext: () -> Unit,
+    doneLabel: String = "Next", onResult: (Boolean) -> Unit = {},
 ) {
     val pack = graph.packFor(c)
     val r = Research.forSubject(graph.subjectOf(c))
@@ -209,10 +213,11 @@ private fun TerminalCard(
                     section = pack?.name.orEmpty(),
                     relatedInfo = (c as? QuestionCard)?.infoId?.let(graph::findCard) as? InfoCard,
                     backPresses = 0,
-                    doneLabel = "Next",
+                    doneLabel = doneLabel,
                     onAnswered = { q, correct ->
                         if (!q.isWritten) session.rewardAnswer(q, before, correct)
                         graph.recordAnswer(q, correct)
+                        onResult(correct)
                     },
                     onRegrade = { q, correct -> graph.regrade(q, correct) },
                     onMarks = { q, marks -> setPaid(session.rewardMarks(q, before, marks, paidNow())) },

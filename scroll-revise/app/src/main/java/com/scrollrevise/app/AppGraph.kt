@@ -79,6 +79,19 @@ class AppGraph private constructor(context: Context) {
     }
 
     /**
+     * Up to [n] quick questions (multiple choice or typed) on [subject], for mining an asteroid: from the topics ticked on
+     * the home screen, or all of the subject's if none are ticked. They aren't left pending: an unanswered one just
+     * comes up again some other time.
+     */
+    fun quickQuestions(subject: String, n: Int = 3, now: Long = System.currentTimeMillis()): List<QuestionCard> {
+        val packs = activePacks().filter { it.subject == subject }.ifEmpty { content.allPacks().filter { it.subject == subject } }
+        return Scheduler.quickQuestions(packs, progress.all(), now, n)
+    }
+
+    /** Every subject there are cards for. */
+    fun subjects(): List<String> = content.allPacks().map { it.subject }.distinct()
+
+    /**
      * You've passed a card up without dealing with it (switched subject, or left the game's Study panel): it isn't left
      * waiting to come back first.
      */

@@ -192,6 +192,8 @@ fun GameScreen(
     var drag by remember { mutableStateOf<Drag?>(null) }
     var trayTop by remember { mutableFloatStateOf(Float.MAX_VALUE) }
     var studying by remember { mutableStateOf(false) }
+    /** The asteroid run being mined (its rocket waiting there), if any. */
+    var mining by remember { mutableStateOf<Int?>(null) }
     var selected by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var tip by remember { mutableStateOf<String?>(null) }
     /** A building tapped (not dragged) in the build tray: its details, and saving up for it. */
@@ -274,7 +276,7 @@ fun GameScreen(
     LaunchedEffect(mode, tray, d != null) { renderer()?.placing = mode !is Mode.Idle || tray || d != null }
     // Studying covers the whole screen: the 3D view stops drawing meanwhile (nothing moving behind your cards, and
     // less battery), and picks up again when you go back to the base.
-    LaunchedEffect(studying) { renderer()?.let { if (studying) it.pause() else it.resume() } }
+    LaunchedEffect(studying, mining) { renderer()?.let { if (studying || mining != null) it.pause() else it.resume() } }
 
     val onTap = rememberUpdatedState { tile: Pair<Int, Int>? ->
         val w = session.world
@@ -326,7 +328,7 @@ fun GameScreen(
         )
 
         Column(Modifier.fillMaxWidth().statusBarsPadding()) {
-            TopHud(session, onClose, onWorlds = { sheet = Sheet.WORLDS }, onTip = { tip = it })
+            TopHud(session, onClose, onWorlds = { sheet = Sheet.WORLDS }, onTip = { tip = it }, onMine = { mining = it })
             AnimatedVisibility(tip != null, enter = fadeIn(), exit = fadeOut()) {
                 GamePanel(Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().clickable { tip = null }, corner = 16.dp,
                     padding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
@@ -427,11 +429,12 @@ fun GameScreen(
 
         when (sheet) {
             Sheet.RESEARCH -> TechTreeSheet(session, onClose = { sheet = null })
-            Sheet.WORLDS -> SystemMapSheet(session, onClose = { sheet = null })
+            Sheet.WORLDS -> SystemMapSheet(session, onClose = { sheet = null }, onMine = { sheet = null; mining = it })
             null -> {}
         }
 
         if (studying) StudyPanel(session, graph, onClose = { studying = false })
+        mining?.let { id -> key(id) { MiningScreen(session, graph, id, onClose = { mining = null }) } }
     }
 }
 
@@ -448,7 +451,9 @@ internal fun BottomBar(onStudy: () -> Unit, onBuild: () -> Unit, onResearch: () 
 // ---- top of the screen ----
 
 @Composable
-internal fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> Unit, onTip: (String) -> Unit = {}) {
+internal fun TopHud(
+    session: GameSession, onClose: () -> Unit, onWorlds: () -> Unit, onTip: (String) -> Unit = {}, onMine: (Int) -> Unit = {},
+) {
     session.watch()
     val game = session.game
     val engine = session.engine
@@ -497,6 +502,15 @@ internal fun TopHud(session: GameSession, onClose: () -> Unit, onWorlds: () -> U
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             AlertPills(w, onTip)
+            // A rocket waiting at an asteroid to be mined.
+            engine.waitingRuns().firstOrNull()?.let { run ->
+                HudPill(border = researchColor(run.kind.research), onClick = { onMine(run.id) }) {
+                    MaterialIcon(run.kind.epic, 22.dp)
+                    Spacer(Modifier.width(4.dp))
+                    GameText("${run.kind.label}: mine it", size = 12.sp, weight = FontWeight.SemiBold,
+                        color = researchColor(run.kind.research).lighten(0.3f), caps = true)
+                }
+            }
             // The Olympus AI is fully charged (whichever world you're on).
             if (engine.aiReady()) HudPill(border = Ui.Violet, onClick = { fabricating = true }) {
                 Icon3D(R.drawable.icon_power, 22.dp)

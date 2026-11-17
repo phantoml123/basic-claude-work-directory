@@ -867,16 +867,18 @@ class GameEngineTest {
 
     private fun relay(job: RelayJob) = MoonData.project("relay").stages.first { it.job == job }
 
-    @Test fun theRelayNetworkOpensAfterMarsAndLaunchesFromTheMoon() {
+    @Test fun theRelaysOpenOnceTheMassDriverIsUpAndGoUpInOrder() {
         val g = swarmReady()
         val m = g.moon
         assertEquals("relay", g.currentProject()!!.id)
-        val watch = relay(RelayJob.COMETS)
-        assertNotNull(g.startStage(watch)) // needs the Olympus Data Core
-        g.settle("mars").state.capstoneDone = true
-        assertNull(g.startStage(watch))
-        assertNotNull(g.startStage(watch)) // already under way
-        assertNotNull(g.startStage(relay(RelayJob.WEATHER))) // one at a time
+        val tracker = relay(RelayJob.ASTEROIDS)
+        // The Asteroid Tracker first, then the Transfer Relay, then the Weather Relay.
+        assertEquals(listOf(RelayJob.ASTEROIDS, RelayJob.TRANSFER, RelayJob.WEATHER), g.stagesLeft().map { it.job })
+        assertEquals(tracker, g.nextStage())
+        Res.entries.forEach { m.state.resources[it] = 5000.0 }
+        assertTrue(g.startStage(relay(RelayJob.TRANSFER))!!.contains("comes first"))
+        assertNull(g.startStage(tracker)) // no other world's great project needed: just the Mass Driver
+        assertNotNull(g.startStage(tracker)) // already under way
         var seconds = 0
         while (g.game.stagesDone("relay") == 0 && seconds < 10_000) {
             Res.entries.forEach { m.state.resources[it] = 5000.0 }
@@ -885,12 +887,22 @@ class GameEngineTest {
             seconds++
         }
         assertEquals(1, g.game.stagesDone("relay"))
-        assertTrue(g.game.hasRelay(RelayJob.COMETS))
-        assertEquals(watch.launches, g.game.launchesTotal)
-        assertTrue(seconds <= watch.launches * MoonData.LAUNCH_SECONDS + 5)
-        // Any of the others next.
-        assertEquals(2, g.stagesLeft().size)
-        assertNull(g.startStage(relay(RelayJob.WEATHER)))
+        assertTrue(g.game.hasRelay(RelayJob.ASTEROIDS))
+        assertEquals(tracker.launches, g.game.launchesTotal)
+        assertTrue(seconds <= tracker.launches * MoonData.LAUNCH_SECONDS + 5)
+        assertEquals(relay(RelayJob.TRANSFER), g.nextStage())
+        assertTrue(g.startStage(relay(RelayJob.WEATHER))!!.contains("comes first"))
+        assertNull(g.startStage(relay(RelayJob.TRANSFER)))
+    }
+
+    @Test fun theRelaysStayShutUntilTheMassDriverIsFinished() {
+        val g = rich()
+        val m = g.moon
+        allTechs(m)
+        assertNull(m.build("mass_driver", 1, 1))
+        Res.entries.forEach { m.state.resources[it] = 5000.0 }
+        assertFalse(g.projectOpen())
+        assertTrue(g.startStage(relay(RelayJob.ASTEROIDS))!!.contains("Mass Driver"))
     }
 
     @Test fun eachRelayDoesItsOwnJobAndNeedsAnotherWorld() {
@@ -910,9 +922,10 @@ class GameEngineTest {
     @Test fun aRelayWaitsOnTheMoonForWhatAnotherWorldMakes() {
         val g = swarmReady()
         val m = g.moon
-        g.settle("mars").state.capstoneDone = true
+        g.game.stagesBuilt += relay(RelayJob.ASTEROIDS).id // the Tracker's up: the Transfer Relay is next
         val stage = relay(RelayJob.TRANSFER)
         assertTrue(Res.CARBON in stage.payload)
+        Res.entries.forEach { m.state.resources[it] = 5000.0 }
         assertNull(g.startStage(stage))
         Res.entries.forEach { m.state.resources[it] = 5000.0 }
         m.state.resources[Res.CARBON] = 0.0
@@ -931,54 +944,191 @@ class GameEngineTest {
         assertTrue(g.game.projectLaunches > 0)
     }
 
-    // ---- the Comet Watch ----
+    // ---- the Asteroid Tracker and mining ----
 
-    @Test fun cometsAppearOnceTheCometWatchIsUpAndAnyWorldCanCatchOne() {
+    /** A rich game with the Tracker up, its first asteroid passing, and a Launch Pad (and fuel) on the Moon. */
+    private fun withAsteroid(): Pair<GameEngine, Asteroid> {
+        val g = rich()
+        g.game.stagesBuilt += relay(RelayJob.ASTEROIDS).id
+        var t = 0
+        while (g.asteroidsNow().isEmpty() && t < 3600) { g.tick(1.0, now); t++ }
+        val m = g.moon
+        allTechs(m)
+        assertNull(m.build("launch_pad", 1, 1))
+        m.state.resources[Res.FUEL] = 5000.0
+        return g to g.asteroidsNow().single()
+    }
+
+    /** Send a rocket from the Moon to [a] and wait until it's there. */
+    private fun GameEngine.reach(a: Asteroid): AsteroidRun {
+        assertNull(sendRocket(a, moon))
+        val run = runFor(a)!!
+        repeat(run.travel.toInt() + 2) { tick(1.0, now) }
+        assertEquals(RunState.WAITING, run.state)
+        return run
+    }
+
+    @Test fun asteroidsAppearOnceTheTrackerIsUpAndAnyWorldCanSendARocket() {
         val g = rich()
         repeat(4 * 3600) { g.tick(1.0, now) }
-        assertTrue(g.game.comets.isEmpty()) // nobody watching
-        g.game.stagesBuilt += relay(RelayJob.COMETS).id
+        assertTrue(g.game.asteroids.isEmpty()) // nobody watching
+        g.game.stagesBuilt += relay(RelayJob.ASTEROIDS).id
         var t = 0
-        while (g.cometsNow().isEmpty() && t < 3600) { g.tick(1.0, now); t++ }
-        assertEquals(GameEngine.FIRST_COMET_SECONDS, t.toDouble(), 2.0)
-        val c = g.cometsNow().single()
+        while (g.asteroidsNow().isEmpty() && t < 3600) { g.tick(1.0, now); t++ }
+        assertEquals(GameEngine.FIRST_ASTEROID_SECONDS, t.toDouble(), 2.0)
+        val a = g.asteroidsNow().single()
+        assertFalse(g.kindKnown(a)) // only once a rocket gets there
         val m = g.moon
-        assertNotNull(g.catchProblem(c, m)) // no Launch Pad
+        assertNotNull(g.sendProblem(a, m)) // no Launch Pad
         allTechs(m)
         assertNull(m.build("launch_pad", 1, 1))
         m.state.resources[Res.FUEL] = 0.0
-        assertTrue(g.catchProblem(c, m)!!.contains("fuel"))
+        assertTrue(g.sendProblem(a, m)!!.contains("fuel"))
         m.state.resources[Res.FUEL] = 5000.0
         // A world further from where it passes takes longer (and burns more) to get there.
         val mars = g.settle("mars")
-        val near = if (abs(Worlds.ringOf("moon") - c.ring) < abs(Worlds.ringOf("mars") - c.ring)) "moon" else "mars"
+        val near = if (abs(Worlds.ringOf("moon") - a.ring) < abs(Worlds.ringOf("mars") - a.ring)) "moon" else "mars"
         val far = if (near == "moon") "mars" else "moon"
-        assertTrue(g.cometTravel(c, near) <= g.cometTravel(c, far))
-        assertTrue(g.cometFuel(c, near) <= g.cometFuel(c, far))
+        assertTrue(g.asteroidTravel(a, near) <= g.asteroidTravel(a, far))
+        assertTrue(g.asteroidFuel(a, near) <= g.asteroidFuel(a, far))
         val free = m.freeShips()
-        assertNull(g.catchComet(c, m))
+        assertNull(g.sendRocket(a, m))
         assertEquals(free - 1, m.freeShips())
-        assertTrue(g.cometsNow().isEmpty()) // it's taken
-        assertNotNull(g.catchComet(c, mars))
-        // The rocket brings the core home: ice and carbon on the Moon.
-        m.state.resources[Res.ICE] = 0.0
-        m.state.resources[Res.CARBON] = 0.0
-        val run = g.runFor(c)!!
-        repeat(run.total.toInt() + 2) { g.tick(1.0, now) }
-        assertEquals(run.ice, m.state.resources.getValue(Res.ICE), 1.0)
-        assertTrue(m.state.resources.getValue(Res.CARBON) > 30)
-        assertEquals(free, m.freeShips())
+        assertTrue(g.asteroidsNow().isEmpty()) // it's taken
+        assertNotNull(g.sendRocket(a, mars))
+        // The rocket gets there and waits, however long you take.
+        val run = g.runFor(a)!!
+        assertEquals(RunState.OUT, run.state)
+        repeat(run.travel.toInt() + 2) { g.tick(1.0, now) }
+        assertEquals(RunState.WAITING, run.state)
+        repeat(3 * 3600) { g.tick(1.0, now) }
+        assertEquals(listOf(run), g.waitingRuns())
     }
 
-    @Test fun aCometTooFarAwayIsGoneBeforeARocketGetsThere() {
+    @Test fun anAsteroidTooFarAwayIsGoneBeforeARocketGetsThere() {
         val g = rich()
-        g.game.stagesBuilt += relay(RelayJob.COMETS).id
+        g.game.stagesBuilt += relay(RelayJob.ASTEROIDS).id
         val m = g.moon
         allTechs(m)
         assertNull(m.build("launch_pad", 1, 1))
-        val c = Comet(g.game.newId(), "Test", g.game.time, g.game.time + 100, ring = 3.5, angle = 0.0, ice = 200.0, carbon = 40.0)
-        g.game.comets += c
-        assertTrue(g.catchProblem(c, m)!!.contains("gone before"))
+        val a = Asteroid(g.game.newId(), "Test", g.game.time, g.game.time + 100, ring = 3.5, angle = 0.0,
+            kind = AsteroidKind.PHYSICOID, size = 1.0)
+        g.game.asteroids += a
+        assertTrue(g.sendProblem(a, m)!!.contains("gone before"))
+    }
+
+    @Test fun threeRightAnswersBreakItOpenAndItsLootGoesHome() {
+        val (g, a) = withAsteroid()
+        val m = g.moon
+        val run = g.reach(a)
+        val inside = g.asteroidLoot(run)
+        // Plenty of the basics, maybe a rare, and a little of its kind's epic (only from asteroids).
+        assertTrue(inside.getValue(Res.REGOLITH) > 100)
+        assertTrue(inside.getValue(run.kind.epic) in 1.0..3.0)
+        assertTrue(inside.keys.filter { it.rarity == Rarity.EPIC } == listOf(run.kind.epic))
+        assertTrue(inside.keys.count { it.rarity == Rarity.RARE } <= 1)
+        assertEquals(inside, g.asteroidLoot(run)) // the same every time
+        Res.entries.forEach { m.state.resources[it] = 0.0 }
+        val before = m.state.resources.toMap()
+        val got = g.mine(run.id, allRight = true)!!
+        for ((r, n) in got) assertEquals(n, m.state.resources.getValue(r) - before.getValue(r), 1e-6)
+        assertEquals(inside.getValue(run.kind.epic), got.getValue(run.kind.epic), 1e-9)
+        assertEquals(1, g.game.asteroidsMined)
+        assertEquals(RunState.HOME, run.state)
+        assertNull(g.mine(run.id, allRight = true)) // once only
+        // The rocket flies home and is free again.
+        val free = m.freeShips()
+        repeat(run.travel.toInt() + 2) { g.tick(1.0, now) }
+        assertTrue(g.game.asteroidRuns.isEmpty())
+        assertEquals(free + 1, m.freeShips())
+    }
+
+    @Test fun oneWrongAnswerAndItGetsAwayWithNothing() {
+        val (g, a) = withAsteroid()
+        val m = g.moon
+        val run = g.reach(a)
+        val before = m.state.resources.toMap()
+        assertNull(g.mine(run.id, allRight = false))
+        assertEquals(before, m.state.resources.toMap())
+        assertEquals(1, g.game.asteroidsEscaped)
+        assertEquals(0, g.game.asteroidsMined)
+        assertEquals(RunState.HOME, run.state)
+    }
+
+    @Test fun eachKindOfAsteroidIsInItsOwnSubjectAndHoldsItsOwnEpic() {
+        assertEquals(Research.PROOFS, AsteroidKind.MATHSTEROID.research)
+        assertEquals(Research.SPARKS, AsteroidKind.PHYSICOID.research)
+        assertEquals(Research.BITS, AsteroidKind.COMPUTOID.research)
+        assertEquals(setOf(Res.AXIOMITE, Res.QUANTIUM, Res.LOGICITE), AsteroidKind.entries.map { it.epic }.toSet())
+        assertTrue(AsteroidKind.entries.all { it.epic.rarity == Rarity.EPIC })
+        // Rares are each world's own material; epics are only ever found in asteroids, never made.
+        assertEquals(setOf(Res.CARBON, Res.SILICON, Res.ARGON), Res.entries.filter { it.rarity == Rarity.RARE }.toSet())
+        for (e in Res.entries.filter { it.rarity == Rarity.EPIC }) {
+            assertTrue(MoonData.buildings.none { (it.produces[e] ?: 0.0) > 0 })
+        }
+    }
+
+    @Test fun theUpgradedTrackerShowsKindsAndSpotsMoreOften() {
+        val (g, a) = withAsteroid()
+        val m = g.moon
+        assertFalse(g.kindKnown(a))
+        val epic = GameEngine.RELAY_UPGRADES.getValue("asteroid_tracker")
+        m.state.resources[epic] = 0.0
+        assertNotNull(g.upgradeRelay("asteroid_tracker")) // no epic yet
+        m.state.resources[epic] = GameEngine.RELAY_UPGRADE_EPIC
+        assertNull(g.upgradeRelay("asteroid_tracker"))
+        assertEquals(0.0, m.state.resources.getValue(epic), 1e-9)
+        assertTrue(g.kindKnown(a))
+        assertNotNull(g.upgradeRelay("asteroid_tracker")) // once
+        assertNotNull(g.upgradeRelay("weather_relay")) // not launched yet
+        // Every relay is upgraded with a different epic.
+        assertEquals(3, GameEngine.RELAY_UPGRADES.values.toSet().size)
+        // Twice as many asteroids, give or take.
+        val spotted = g.game.asteroidsSpotted
+        repeat(12 * 3600) { g.tick(1.0, now) }
+        assertTrue(g.game.asteroidsSpotted - spotted >= 12 * 3600 / 2100)
+    }
+
+    @Test fun theUpgradedWeatherRelayWarnsTwiceAsEarly() {
+        val g = rich()
+        assertEquals(GameEngine.WARN_SECONDS, g.warnSeconds(), 1e-9)
+        g.game.stagesBuilt += "weather_relay"
+        g.game.relayUpgrades += "weather_relay"
+        assertEquals(2 * GameEngine.WARN_SECONDS, g.warnSeconds(), 1e-9)
+    }
+
+    // ---- epic materials: every building's final level ----
+
+    @Test fun aBuildingsFinalLevelTakesEpicMaterialAndBringsItsAbility() {
+        val g = rich()
+        val m = g.moon
+        allTechs(m)
+        assertNull(m.build("drill", 3, 3))
+        val drill = m.state.buildings.first { it.type == "drill" && it.x == 3 }
+        val type = MoonData.building("drill")
+        while (drill.level + 1 < type.maxLevel) {
+            assertFalse(m.isFinalStep(drill))
+            Res.entries.forEach { m.state.resources[it] = 5000.0 }
+            assertTrue(m.upgradeCost(drill)!!.resources.keys.none { it.rarity == Rarity.EPIC })
+            assertNull(m.upgrade(drill, Specs.choices("drill", drill.level + 1).firstOrNull()?.id))
+        }
+        assertTrue(m.isFinalStep(drill))
+        val cost = m.upgradeCost(drill)!!
+        val epic = cost.research!!.epic
+        assertEquals(GameEngine.FINAL_EPIC, cost.resources.getValue(epic), 1e-9)
+        Res.entries.forEach { m.state.resources[it] = 5000.0 }
+        m.state.resources[epic] = 0.0
+        val pick = Specs.choices("drill", drill.level + 1).firstOrNull()?.id
+        assertNotNull(m.upgrade(drill, pick)) // no epic
+        m.state.resources[epic] = GameEngine.FINAL_EPIC
+        assertNull(m.upgrade(drill, pick))
+        assertEquals(type.maxLevel, drill.level)
+        assertTrue(Specs.FINAL in drill.specs)
+        assertNotNull(Specs.final("drill"))
+    }
+
+    @Test fun everyBuildingThatLevelsUpHasAFinalAbility() {
+        for (t in MoonData.buildings) if (!t.isProject && t.maxLevel > 1) assertNotNull(t.id, Specs.final(t.id))
     }
 
     // ---- the Transfer Relay ----
@@ -1247,7 +1397,7 @@ class GameEngineTest {
         g.addRoute("moon", "ceres", Res.WATER)
         g.game.flights += Flight(g.game.newId(), "moon", "mars", 40.0, mapOf(Res.METAL to 10.0))
         g.game.rewardedFacts += "fact1"
-        g.game.stagesBuilt += listOf("comet_watch", "weather_relay")
+        g.game.stagesBuilt += listOf("asteroid_tracker", "weather_relay")
         g.game.launchesTotal = 62
         g.game.active = "ceres"
         val copy = GameState.fromJson(g.game.toJson())
@@ -1390,7 +1540,8 @@ class GameEngineTest {
     @Test fun aMachineDrawsPowerAtTheSquareRootOfItsPace() {
         val g = rich()
         val moon = g.moon
-        assertNull(moon.build("drill", 1, 0))
+        allTechs(moon)
+        assertNull(moon.build("drill", 3, 3))
         val drill = moon.state.buildings.last()
         val listed = -MoonData.building("drill").power * moon.powerUseFactor()
         assertEquals(listed * kotlin.math.sqrt(moon.rateOf(Res.REGOLITH)), moon.demand(drill), 1e-9)

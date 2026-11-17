@@ -7,7 +7,8 @@ fine grain on top. Each kind has its own rock:
     asteroid_math  Mathsteroid: violet-grey rock with geometric crystal shards growing out of it
     asteroid_phys  Physicoid:   rusty iron rock with glowing seams of hot, strange matter
     asteroid_comp  Computoid:   dark basalt with glowing cyan circuit traces and chips grown across it
-They're about 2 across, centred on the origin (the game spins them about their centre).
+They're about 2 across, centred on the origin (the game spins them about their centre). Empties spot_0, spot_1... sit
+on the surface, each pointing out of the rock along its +Z: where the mining charges land.
 mining_charge: a small charge about 0.3 tall, standing on +Z from its feet at the origin (the game points +Z out of the
 rock where it lands), with a ring that glows (and flashes before it goes off).
 asteroid_chunks_*: the rock broken into pieces, each under its own empty (chunk_0, chunk_1...) so the game can throw
@@ -300,11 +301,33 @@ def _features(rock, parent):
                 _point_out(chip, d)
 
 
+def _spots(rock, parent, n=18):
+    """Where mining charges can land: empties spread evenly over the surface, each turned so its +Z points straight out
+    of the ground there (the surface's own slope, not just away from the centre)."""
+    for i in range(n):
+        y = 1 - 2 * (i + 0.5) / n
+        rr = math.sqrt(1 - y * y)
+        phi = i * math.pi * (3 - math.sqrt(5))
+        d = Vector((math.cos(phi) * rr, math.sin(phi) * rr, y))
+        t1 = d.cross(Vector((0.31, 0.53, 0.79))).normalized()
+        t2 = d.cross(t1)
+        eps = 0.06
+        a = _surface(rock, d + t1 * eps) - _surface(rock, d - t1 * eps)
+        b = _surface(rock, d + t2 * eps) - _surface(rock, d - t2 * eps)
+        p = _surface(rock, d, -0.01)
+        normal = a.cross(b).normalized()
+        if normal.dot(p) < 0:
+            normal = -normal
+        e = kit.empty(f"spot_{i}", tuple(p), parent=parent)
+        _point_out(e, normal)
+
+
 def _asteroid(root, kind):
     _register(kind)
     rock = Rock(kind)
     _rock_mesh("rock", rock, root)
     _features(rock, root)
+    _spots(rock, root)
 
 
 @single

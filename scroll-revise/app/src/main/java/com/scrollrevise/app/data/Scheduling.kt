@@ -157,6 +157,29 @@ class Scheduler(
 
     companion object {
         /**
+         * Up to [n] quick questions from [packs] for a short challenge (mining an asteroid): ones you can answer straight
+         * off, so multiple choice or a typed answer, never a written one. Questions you've met before come first (those
+         * due for review, then the rest, in a random order), then new ones whose fact you've read, and only then any
+         * others. Harder tiers only once they've opened up, as usual. Each comes as its next version.
+         */
+        fun quickQuestions(
+            packs: List<Pack>, progress: Map<String, CardProgress>, now: Long, n: Int = 3, random: Random = Random.Default,
+        ): List<QuestionCard> {
+            val all = packs.flatMap { it.cards }
+            val byId = all.associateBy { it.id }
+            fun p(c: Card) = progress[c.id] ?: CardProgress()
+            val unlocked = packs.associate { pack -> pack.id to unlockedTiers(pack, ::p) }
+            val questions = all.filterIsInstance<QuestionCard>().filter { !it.isWritten && it.tier in unlocked[it.packId].orEmpty() }
+            fun taught(q: QuestionCard) = q.infoId?.let { byId[it] }?.let { p(it).seen } ?: true
+            val met = questions.filter { p(it).seen }
+            val due = met.filter { p(it).dueAt <= now }.shuffled(random)
+            val later = met.filter { p(it).dueAt > now }.shuffled(random)
+            val fresh = questions.filter { !p(it).seen && taught(it) }.shuffled(random)
+            val rest = questions.filter { !p(it).seen && !taught(it) }
+            return (due + later + fresh + rest).distinctBy { it.id }.take(n).map { it.withVariant(p(it).variant) }
+        }
+
+        /**
          * Which track of its subject a pack is in: Computer Science (H446) has one per component (paper 1,
          * computer systems, and paper 2, algorithms and programming), learnt side by side; every other
          * subject is one track, in specification order.

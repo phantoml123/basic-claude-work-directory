@@ -740,8 +740,10 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     fun batteryCap(): Double = 20.0 + state.buildings.sumOf { batteryOf(it) }
 
+    /** Put [n] of [r] into storage, as much as fits (never taking any away if it's already over full). */
     internal fun add(r: Res, n: Double) {
-        state.resources[r] = min(storageCap(), state.resources.getValue(r) + n)
+        val have = state.resources.getValue(r)
+        state.resources[r] = max(have, min(storageCap(), have + n))
     }
 
     fun globalBonus() = 1.0 + techs().sumOf { it.productionBonus } + sys.systemSum { it.production } +

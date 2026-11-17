@@ -244,4 +244,28 @@ class SchedulerTest {
         assertEquals(Tier.STRETCH, Tier.parse("stretch"))
         assertEquals(null, Tier.parse("hard"))
     }
+
+    @Test fun quickQuestionsAreAnswerableStraightOffAndThoseYouveMetComeFirst() {
+        val written = QuestionCard("p/w1", "p", "Explain.", emptyList(), -1, emptyList(), null, false, infoId = "p/i1",
+            points = listOf(MarkPoint("a point", listOf("point"))))
+        val cards = listOf(info(1), q(1), written, info(2), q(2), info(3), q(3), info(4), q(4))
+        val p = Pack("p", "P", "", cards, builtIn = true)
+        val met = mapOf(
+            "p/i1" to CardProgress(box = 1), "p/i2" to CardProgress(box = 1), "p/i3" to CardProgress(box = 1),
+            "p/q2" to CardProgress(box = 2, dueAt = now + 99_999, variant = 1),
+            "p/q3" to CardProgress(box = 1, dueAt = now - 1),
+            "p/w1" to CardProgress(box = 2, dueAt = now - 1),
+        )
+        repeat(20) { seed ->
+            val picked = Scheduler.quickQuestions(listOf(p), met, now, 3, Random(seed))
+            assertEquals(3, picked.size)
+            assertTrue(picked.none { it.isWritten }) // never one you'd have to write out
+            assertEquals(3, picked.map { it.id }.toSet().size)
+            // The due one, then the other one you've met, then a new one whose fact you've read (not q4: its fact is unread).
+            assertEquals(listOf("p/q3", "p/q2", "p/q1"), picked.map { it.id })
+        }
+        // Fewer than three to ask: as many as there are.
+        val small = Pack("s", "S", "", listOf(info(1, "s"), q(1, "s")), builtIn = true)
+        assertEquals(1, Scheduler.quickQuestions(listOf(small), emptyMap(), now, 3).size)
+    }
 }

@@ -61,11 +61,6 @@ data class Beam(
 /** A colony rocket on its way to found a base on [to]. */
 data class Flight(val id: Int, val from: String, val to: String, var secondsLeft: Double, val cargo: Map<Res, Double>)
 
-/**
- * A comet the Comet Watch has spotted. It can be caught from [appears] until [leaves] (game time); [ring] is
- * how far out it passes, in the same steps as the worlds (0 = Mercury's orbit, 2 = the Earth's), and [angle]
- * where round the Sun. A catch brings back [ice] and [carbon].
- */
 /** The three kinds of asteroid: its three questions are in its subject, and it holds that subject's epic material. */
 enum class AsteroidKind(val label: String, val research: Research) {
     MATHSTEROID("Mathsteroid", Research.PROOFS),
