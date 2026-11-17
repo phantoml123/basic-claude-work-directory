@@ -66,9 +66,10 @@ class BalanceTest {
         // Each subject pays for about a third of everything...
         val shares = s.spentShares()
         assertTrue("research shares $shares", shares.values.all { it in 0.28..0.39 })
-        // ...and on a one-subject world, the other subjects still get a quarter to a third (the network).
+        // ...and on a one-subject world, the other subjects still get a quarter to two fifths (the network, and saving
+        // for the next relay).
         for (id in listOf("mercury", "venus", "mars")) {
-            assertTrue("other subjects while on $id: ${s.otherShare(id)}", s.otherShare(id) in 0.18..0.4)
+            assertTrue("other subjects while on $id: ${s.otherShare(id)}", s.otherShare(id) in 0.18..0.45)
         }
         // Something new keeps happening: never four hours in a row with nothing (three only rarely, while
         // saving up for a great project), and a few things an hour on average.
