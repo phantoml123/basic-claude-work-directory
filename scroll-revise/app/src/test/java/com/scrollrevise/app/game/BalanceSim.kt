@@ -924,8 +924,22 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         return false
     }
 
+    /**
+     * Pause refineries that use up something a goal is saving for (unless the goal's short of what they make too), and
+     * start them again once it isn't: as a player saving up regolith switches the Smelters off.
+     */
+    private fun managePauses(w: WorldEngine) {
+        val short = goals(w).flatMap { g -> g.resources.filter { (r, n) -> w.state.resources.getValue(r) < n }.keys }.toSet()
+        for (p in w.state.buildings) {
+            val t = MoonData.building(p.type)
+            if (t.consumes.isEmpty()) continue
+            p.paused = t.consumes.keys.any { it in short } && t.produces.keys.none { it in short }
+        }
+    }
+
     /** One step for one world: research, its great project, keeping it running, growing it. */
     private fun worldStep(w: WorldEngine): Boolean {
+        managePauses(w)
         val front = w === frontier()
         // Just unlocked something? Put one up (logistics buildings are placed when they're needed).
         for (t in w.def.techs) {

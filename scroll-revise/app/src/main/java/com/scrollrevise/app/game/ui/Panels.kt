@@ -152,13 +152,14 @@ private fun Placed.upgraded(spec: Spec? = null): Placed {
 private fun status(w: WorldEngine, p: Placed): Pair<String, Color>? {
     val t = MoonData.building(p.type)
     return when {
+        p.paused -> "Paused: it uses no power and makes nothing" to Ui.InkFaint
         p.damaged > 0 -> "Knocked out by a meteor: back in ${clock(p.damaged / (1 + w.techs().sumOf { it.repairBonus }))}" to Ui.Bad
         w.mostlyUnpowered(p) -> "Off: not enough power" to Ui.Bad
         w.partlyUnpowered(p) -> "Short of power: it only runs part of the time" to Ui.Warn
         w.rates.speed < 0.999 && t.produces.isNotEmpty() -> "Slowed to ${(w.rates.speed * 100).roundToInt()}% by the heat" to Ui.Warn
         t.consumes.any { (r, _) -> w.state.resources.getValue(r) < GameEngine.INPUT_RESERVE + 0.05 } -> "Waiting for " +
             t.consumes.keys.filter { w.state.resources.getValue(it) < GameEngine.INPUT_RESERVE + 0.05 }.joinToString(" and ") { it.label } +
-            " (it leaves ${GameEngine.INPUT_RESERVE.toInt()} in store for building)" to Ui.Warn
+            " (it leaves ${GameEngine.INPUT_RESERVE.toInt()} in store: pause it to save up more)" to Ui.Warn
         t.produces.isNotEmpty() && t.produces.keys.all { w.state.resources.getValue(it) >= w.storageCap() - 0.5 } ->
             "Storage full: build a Storage Silo" to Ui.Warn
         else -> null
@@ -322,7 +323,13 @@ private fun MoreRow(session: GameSession, w: WorldEngine, p: Placed, onMove: () 
     session.watch()
     val t = MoonData.building(p.type)
     GameCard(Modifier.fillMaxWidth()) {
-        if (t.isConsumer && !t.isProject) Row(verticalAlignment = Alignment.CenterVertically) {
+        if (!t.isProject && (t.isConsumer || t.produces.isNotEmpty() || t.isGenerator)) Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon3D(R.drawable.icon_build, 24.dp)
+            GameText(if (t.consumes.isNotEmpty()) "Paused (to save up its ${t.consumes.keys.joinToString(" and ") { it.label.lowercase() }})"
+                else "Paused", Modifier.weight(1f), size = 13.sp)
+            TechToggle(p.paused) { p.paused = it; session.changed() }
+        }
+        if (t.isConsumer && !t.isProject) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon3D(R.drawable.icon_power, 24.dp)
             GameText("Power first when it's short", Modifier.weight(1f), size = 13.sp)
             TechToggle(p.priority) { p.priority = it; session.changed() }

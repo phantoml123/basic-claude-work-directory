@@ -477,7 +477,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun isPowered(p: Placed) = demand(p) == 0.0 || p.id in poweredIds
 
     /** Is it working: powered, and not knocked out by a meteor? */
-    fun isWorking(p: Placed) = p.damaged <= 0 && isPowered(p)
+    fun isWorking(p: Placed) = p.damaged <= 0 && !p.paused && isPowered(p)
 
     private fun launching() = def.id == "moon" && game.projectActive && state.capstoneDone
 
@@ -494,7 +494,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     /** Power a building needs to run right now (0 for ones that don't use any). */
     fun demand(p: Placed): Double {
-        if (p.damaged > 0) return 0.0
+        if (p.damaged > 0 || p.paused) return 0.0
         val t = MoonData.building(p.type)
         if (t.beam > 0 && !t.receiver) return sys.beamLoad(def.id, p) // a transmitter uses what it sends
         if (!t.isConsumer) return 0.0
@@ -507,7 +507,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     /** What a generator can make at full output now. */
     fun output(p: Placed, sunNow: Double = def.solarNow(state.dayTime, state.age)): Double {
-        if (p.damaged > 0) return 0.0
+        if (p.damaged > 0 || p.paused) return 0.0
         val t = MoonData.building(p.type)
         if (t.receiver) return sys.beamIn[p.id] ?: 0.0
         if (!t.isGenerator) return 0.0
@@ -825,7 +825,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         for (p in consumers) offShare[p.id] = (offShare[p.id] ?: 0.0) * (1 - k) + (if (p.id in on) 0.0 else k)
         if (offShare.size > consumers.size) offShare.keys.retainAll(consumers.map { it.id }.toSet())
         val wanted = consumers.sumOf { demand(it) }
-        fun running(p: Placed) = p.damaged <= 0 && (demand(p) == 0.0 || p.id in on)
+        fun running(p: Placed) = p.damaged <= 0 && !p.paused && (demand(p) == 0.0 || p.id in on)
 
         // Mercury: once the base's heat store is full, everything slows to what the radiators can shed.
         var working = 1.0
