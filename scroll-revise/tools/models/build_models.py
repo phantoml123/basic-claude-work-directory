@@ -20,6 +20,7 @@ import kit  # noqa: E402
 from buildings import BUILDINGS  # noqa: E402
 from buildings2 import SINGLES, FOOTPRINTS, MORE  # noqa: E402
 import asteroids  # noqa: E402,F401  (registers the asteroids, the mining charge and their pieces)
+from futuristic import BUILDINGS4, SHAPES  # noqa: E402
 import environment as env  # noqa: E402
 import scenery  # noqa: E402
 
@@ -53,7 +54,9 @@ def make_textures():
 def build(name, tier, offset=(0, 0, 0)):
     kit.lod(name in MORE or name in SINGLES)
     root = kit.empty(f"{name}_{tier}", offset)
-    if name in SINGLES:
+    if name in BUILDINGS4:
+        BUILDINGS4[name](root, tier)
+    elif name in SINGLES:
         SINGLES[name](root)
     else:
         BUILDINGS[name](root, tier)
@@ -113,6 +116,8 @@ def export_env(only=None):
 
 
 def tiers_of(name):
+    if name in BUILDINGS4:
+        return (1, 2, 3, 4)
     return (1,) if name in SINGLES else TIERS
 
 
@@ -127,6 +132,9 @@ def export(name, tier):
 
 
 def footprint(name):
+    if name in SHAPES:
+        s = SHAPES[name]
+        return (2 * s[1], 2 * s[1]) if s[0] == "circle" else (s[1], s[2])
     return FOOTPRINTS.get(name, (1, 1))
 
 
