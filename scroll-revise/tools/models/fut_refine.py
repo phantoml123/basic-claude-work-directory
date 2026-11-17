@@ -98,20 +98,32 @@ def smelter(root, lv):
 # ---------------------------------------------------------------------------------------------
 # Assembler: robot arms working over a turntable, crates of components beside
 
-def robot_arm(name, x, y, root, z0=Z0, reach=0.18, face=0.0, accent=ACC):
-    """A jointed robot arm on a turning base."""
+def robot_arm(name, x, y, root, z0=Z0, reach=0.18, face=0.0, accent=ACC, k=1.0):
+    """A jointed industrial robot arm on a turning base ([k] scales it), its gripper holding a gear."""
     spin = empty(f"spin_{name}", (x, y, z0), parent=root)
-    cyl(f"{name}_base", 0.05, 0.04, (x, y, z0 + 0.02), mat="navy", bevel=0.01, verts=24, parent=spin)
+    cyl(f"{name}_base", 0.07 * k, 0.05 * k, (x, y, z0 + 0.025 * k), mat="navy", bevel=0.012, verts=24, parent=spin)
+    cyl(f"{name}_turn", 0.055 * k, 0.04 * k, (x, y, z0 + 0.07 * k), mat=accent, bevel=0.01, verts=24, parent=spin)
     c, s = math.cos(face), math.sin(face)
-    j1 = (x, y, z0 + 0.14)
-    j2 = (x + c * reach * 0.6, y + s * reach * 0.6, z0 + 0.22)
-    j3 = (x + c * reach, y + s * reach, z0 + 0.12)
-    pipe(f"{name}_upper", (x, y, z0 + 0.04), j1, r=0.022, mat="shell", parent=spin)
-    pipe(f"{name}_fore", j1, j2, r=0.018, mat=accent, parent=spin)
-    pipe(f"{name}_wrist", j2, j3, r=0.014, mat="shell", parent=spin)
-    for k, j in enumerate((j1, j2)):
-        sphere(f"{name}_joint{k}", 0.026, j, mat="shell_shade", parent=spin)
-    box(f"{name}_tool", (0.03, 0.04, 0.03), j3, mat="navy", bevel=0.008, parent=spin)
+    j1 = (x - c * 0.03 * k, y - s * 0.03 * k, z0 + 0.24 * k)
+    j2 = (x + c * reach * 0.7, y + s * reach * 0.7, z0 + 0.3 * k)
+    j3 = (x + c * reach, y + s * reach, z0 + 0.16 * k)
+    pipe(f"{name}_upper", (x, y, z0 + 0.08 * k), j1, r=0.03 * k, mat="shell", parent=spin)
+    pipe(f"{name}_fore", j1, j2, r=0.024 * k, mat=accent, parent=spin)
+    pipe(f"{name}_wrist", j2, j3, r=0.016 * k, mat="shell", parent=spin)
+    for i, j in enumerate((j1, j2)):
+        sphere(f"{name}_joint{i}", 0.034 * k, j, mat="shell_shade", parent=spin)
+    box(f"{name}_tool", (0.04 * k, 0.05 * k, 0.03 * k), j3, mat="navy", bevel=0.008, parent=spin)
+    gear(f"{name}_held", j3[0], j3[1], j3[2] - 0.035 * k, 0.03 * k, 0.012, spin)
+
+
+def gear(name, x, y, z, r, t, root, mat="steel", teeth=10):
+    """A cog lying flat: a disc with teeth round it and a dark hub."""
+    cyl(f"{name}_disc", r, t, (x, y, z), mat=mat, bevel=t * 0.3, verts=32, parent=root)
+    for i in range(teeth):
+        a = 2 * math.pi * i / teeth
+        box(f"{name}_tooth{i}", (r * 0.32, r * 0.24, t), (x + math.cos(a) * r * 1.08, y + math.sin(a) * r * 1.08, z), mat=mat,
+            bevel=t * 0.2, rot=(0, 0, a), parent=root)
+    cyl(f"{name}_hub", r * 0.35, t * 1.3, (x, y, z), mat="navy", bevel=t * 0.3, verts=16, parent=root)
 
 
 @building("assembler", ("circle", 0.55))
@@ -123,26 +135,28 @@ def assembler(root, lv):
     cyl("table_base", tr * 1.05, 0.05, (0, 0, Z0 + 0.025), mat=ACC, bevel=0.015, verts=40, parent=root)
     spin = empty("spin_table", (0, 0, Z0 + 0.05), parent=root)
     cyl("table", tr, 0.02, (0, 0, Z0 + 0.06), mat="shell_shade", bevel=0.006, verts=40, parent=spin)
-    for k in range(4):
-        a = 2 * math.pi * k / 4
-        box(f"part{k}", (0.04, 0.03, 0.02), (math.cos(a) * tr * 0.6, math.sin(a) * tr * 0.6, Z0 + 0.08), mat="steel", bevel=0.006,
-            rot=(0, 0, a), parent=spin)
+    gear("table_gear", 0, 0, Z0 + 0.085, tr * 0.55, 0.02, spin, teeth=12)
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + R(30)
+        gear(f"part{k}", math.cos(a) * tr * 0.78, math.sin(a) * tr * 0.78, Z0 + 0.08, 0.025, 0.012, spin, mat=ACC, teeth=8)
     n = (0, 1, 2, 3, 4)[lv]
     for i in range(n):
         a = R(200) + 2 * math.pi * i / max(n, 1) if lv > 1 else R(200)
         d = tr + 0.15
-        robot_arm(f"arm{i}", math.cos(a) * d, math.sin(a) * d, root, face=a + math.pi, reach=d * 0.95)
+        robot_arm(f"arm{i}", math.cos(a) * d, math.sin(a) * d, root, face=a + math.pi, reach=d * 0.95, k=1.15 if lv < 3 else 1.0)
     # A metal feed and crates of finished components.
     crate_stack("crates", pr * 0.55, -pr * 0.45, 2 + lv, root, rot=R(30))
     if lv <= 2:
         capsule("feed", 0.06, 0.2, (-pr * 0.55, -pr * 0.42, Z0), mat="shell", cap="steel", root=root)
     if lv >= 3:
-        # A glass enclosure frame round the cell, and a parts hopper.
-        for k in range(6):
-            a = 2 * math.pi * k / 6
-            pipe(f"cage{k}", (math.cos(a) * (pr * 0.8), math.sin(a) * (pr * 0.8), Z0), (math.cos(a) * (pr * 0.8), math.sin(a) * (pr * 0.8), Z0 + 0.34),
-                 r=0.01, mat="shell", parent=root)
-        torus("cage_top", pr * 0.8, 0.014, (0, 0, Z0 + 0.34), mat=ACC, parent=root)
+        # A conveyor carrying finished parts out to the crates, and a parts hopper.
+        box("belt", (0.34, 0.08, 0.025), (pr * 0.3, -pr * 0.18, Z0 + 0.05), mat="navy", bevel=0.008, rot=(0, 0, R(-40)), parent=root)
+        for k in range(3):
+            gear(f"belt_gear{k}", pr * 0.3 + math.cos(R(-40)) * (k - 1) * 0.1, -pr * 0.18 + math.sin(R(-40)) * (k - 1) * 0.1, Z0 + 0.072,
+                 0.022, 0.012, root, mat=ACC, teeth=8)
+        for sx in (-1, 1):
+            pipe(f"belt_leg{sx}", (pr * 0.3 + sx * 0.12, -pr * 0.18 - sx * 0.1, Z0), (pr * 0.3 + sx * 0.12, -pr * 0.18 - sx * 0.1, Z0 + 0.04),
+                 r=0.01, mat="steel", parent=root)
         hopper("hopper", -pr * 0.5, pr * 0.3, 0.06, Z0 + 0.3, root)
     if lv == 4:
         # The final level: an overhead gantry with a fifth arm hanging from it.
@@ -176,13 +190,20 @@ def water_sphere(name, x, y, r, root, z0=Z0):
 def water_plant(root, lv):
     pr = (0, 0.43, 0.47, 0.51, 0.53)[lv]
     octa_pad("f_", pr, ACC, lv, root)
+    # An open settling pool of clear water.
+    px, py = (-0.06, -0.26) if lv <= 2 else (0.3, -0.3)
+    pool_r = 0.11 + 0.01 * lv
+    cyl("pool_rim", pool_r + 0.025, 0.05, (px, py, Z0 + 0.025), mat="shell", bevel=0.012, verts=40, parent=root)
+    cyl("pool_water", pool_r, 0.012, (px, py, Z0 + 0.045), mat="visor", bevel=0.0, verts=40, parent=root)
+    spin = empty("spin_skimmer", (px, py, Z0 + 0.06), parent=root)
+    box("skimmer", (pool_r * 2, 0.02, 0.02), (px, py, Z0 + 0.065), mat=ACC, bevel=0.005, parent=spin)
     if lv <= 2:
         water_sphere("clean", 0.14, 0.08, 0.12 if lv == 1 else 0.13, root)
         for i in range(lv):
             filter_column(f"filter{i}", -0.18, 0.14 - 0.2 * i, 0.07, 0.3 + 0.04 * i, root)
             _flanged_pipe(f"to_clean{i}", (-0.12, 0.14 - 0.2 * i, Z0 + 0.14), (0.04, 0.08, Z0 + 0.14), root, r=0.012)
-        _pump("pump", 0.16, -0.26, Z0, root)
-        capsule("ice_bin", 0.06, 0.16, (-0.04, -0.28, Z0), mat="shell", cap=ACC, root=root)
+        _pump("pump", 0.24, -0.22, Z0, root)
+        capsule("ice_bin", 0.06, 0.16, (-0.32, 0.0, Z0), mat="shell", cap=ACC, root=root)
         return
     # Levels 3 and 4: a big clean-water sphere in the middle with filter columns round it.
     water_sphere("clean", 0, 0, 0.15 if lv == 3 else 0.17, root)
@@ -199,6 +220,21 @@ def water_plant(root, lv):
             pipe(f"ro{k}", (-0.12, -0.06 + 0.04 * k, Z0 + 0.4), (0.12, -0.06 + 0.04 * k, Z0 + 0.4), r=0.018, mat="shell", parent=root)
             torus(f"ro_cap{k}", 0.018, 0.006, (0.12, -0.06 + 0.04 * k, Z0 + 0.4), mat=ACC, rot=(0, R(90), 0), parent=root)
         box("ro_frame", (0.28, 0.2, 0.02), (0, 0, Z0 + 0.38), mat="navy", bevel=0.005, parent=root)
+
+
+def bullet_tank(name, x, y, r, length, root, face=0.0, z0=Z0):
+    """A cryogenic tank lying on its side on two saddles: a white bullet with teal hoops and a frosty end cap."""
+    c, s = math.cos(face), math.sin(face)
+    cz = z0 + r + 0.05
+    cyl(name, r, length, (x, y, cz), mat="shell", bevel=0.0, verts=32, rot=(0, R(90), face), parent=root)
+    for sx in (-1, 1):
+        sphere(f"{name}_end{sx}", r, (x + c * sx * length / 2, y + s * sx * length / 2, cz), mat="shell" if sx < 0 else "visor",
+               scale=(1, 1, 1), parent=root)
+        box(f"{name}_saddle{sx}", (0.04, r * 1.6, 0.06), (x + c * sx * length * 0.3, y + s * sx * length * 0.3, z0 + 0.03), mat="navy",
+            bevel=0.01, rot=(0, 0, face), parent=root)
+    for k in (-1, 0, 1):
+        torus(f"{name}_hoop{k}", r * 1.02, 0.009, (x + c * k * length * 0.25, y + s * k * length * 0.25, cz), mat=ACC,
+              rot=(0, R(90), face), parent=root)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -221,7 +257,7 @@ def fuel_refinery(root, lv):
         else:
             a = R(-30) + 2 * math.pi * i / n
             x, y = math.cos(a) * 0.36, math.sin(a) * 0.36
-        water_sphere(f"cryo{i}", x, y, 0.1, root)
+        bullet_tank(f"cryo{i}", x, y, 0.065, 0.26, root, face=math.atan2(y - cy, x - cx) + R(90))
         _flanged_pipe(f"line{i}", (x + (cx - x) * 0.4, y + (cy - y) * 0.4, Z0 + 0.12), (cx + (x - cx) * 0.25, cy + (y - cy) * 0.25, Z0 + 0.16), root,
                       r=0.012)
     if lv >= 2:
