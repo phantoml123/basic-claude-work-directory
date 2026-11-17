@@ -931,7 +931,9 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
     private fun managePauses(w: WorldEngine) {
         // (Counting the next of whatever makes the material most holding things up: saving to build more of it.)
         val makers = bottleneck(w)?.let { r -> w.def.buildings.map(MoonData::building).filter { (it.produces[r] ?: 0.0) > 0 && w.isUnlocked(it) } }
-        val costs = goals(w) + makers.orEmpty().map { w.buildCost(it) }
+        // One goal at a time: the first the base can't yet afford.
+        val goal = goals(w).firstOrNull { g -> g.resources.any { (r, n) -> w.state.resources.getValue(r) < n } }
+        val costs = listOfNotNull(goal) + makers.orEmpty().map { w.buildCost(it) }
         val short = costs.flatMap { g -> g.resources.filter { (r, n) -> w.state.resources.getValue(r) < n }.keys }.toSet()
         for (p in w.state.buildings) {
             val t = MoonData.building(p.type)
