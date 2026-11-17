@@ -57,8 +57,12 @@ class BalanceTest {
             val h = s.worldHours(id)
             assertTrue("$id took $h h", h != null && h in 28.0..55.0)
         }
+        // The relays go up alongside the worlds (each once its world's rare material comes), so what's left after Mars is
+        // the last relay or two.
         val relay = (s.doneMinute!! - s.finished.getValue("mars")) / 60
-        assertTrue("the Relay Network took $relay h", relay in 10.0..40.0)
+        assertTrue("the Relay Network took $relay h after Mars", relay in 3.0..40.0)
+        val starts = s.events.filter { it.what == "relay network stages" }.map { it.studyMinutes / 60 }
+        assertTrue("the first relay started at $starts h, after Mars", starts.isNotEmpty() && starts.first() < s.finished.getValue("mars") / 60)
         // Each subject pays for about a third of everything...
         val shares = s.spentShares()
         assertTrue("research shares $shares", shares.values.all { it in 0.28..0.39 })
@@ -74,10 +78,11 @@ class BalanceTest {
         assertTrue("four empty hours in a row $dry4 times: $perHour", dry4 == 0)
         assertTrue("three empty hours in a row $dry3 times: $perHour", dry3 <= 3)
         assertTrue("new things per hour ${perHour.average()}", perHour.average() >= 2.5)
-        // Power, heat and lift are limits to plan for, not constant problems.
-        for (id in listOf("moon", "mercury", "venus", "mars")) {
+        // Power, heat and lift are limits to plan for, not constant problems (Mars, the power-poor world, more often).
+        for (id in listOf("moon", "mercury", "venus")) {
             assertTrue("$id short of power ${s.offShare(id)}", s.offShare(id) < 0.12)
         }
+        assertTrue("mars short of power ${s.offShare("mars")}", s.offShare("mars") < 0.3)
         assertTrue("Mercury overheated ${s.hotShare("mercury")}", s.hotShare("mercury") < 0.15)
         assertTrue("Venus sinking ${s.sinkShare()}", s.sinkShare() < 0.1)
         // Buildings can be lost on the harsh worlds, but a careful player rarely loses any.

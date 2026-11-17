@@ -8,11 +8,52 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import kotlin.math.abs
 
+/**
+ * The game's rules, on their base numbers: the tuning knobs (how fast materials flow on each world, how much power
+ * buildings draw, how fast materials grow with each level and copy) are set to 1 here, so each test's numbers follow
+ * from the rules alone. Whether the tuned game plays well is the balance tests' job.
+ */
 class GameEngineTest {
     private val now = 1_000_000_000L
+
+    private val tunedFlows = HashMap(GameEngine.FLOW_RATES)
+    private val tunedPower = HashMap(GameEngine.POWER_USES)
+    private val tunedStep = BuildingType.MATERIAL_STEP
+    private val tunedCopy = BuildingType.MATERIAL_COPY
+
+    @Before fun baseNumbers() {
+        GameEngine.FLOW_RATES.clear()
+        GameEngine.POWER_USES.clear()
+        BuildingType.MATERIAL_STEP = 1.0
+        BuildingType.MATERIAL_COPY = 1.0
+    }
+
+    @After fun tunedNumbers() {
+        GameEngine.FLOW_RATES.clear()
+        GameEngine.FLOW_RATES.putAll(tunedFlows)
+        GameEngine.POWER_USES.clear()
+        GameEngine.POWER_USES.putAll(tunedPower)
+        BuildingType.MATERIAL_STEP = tunedStep
+        BuildingType.MATERIAL_COPY = tunedCopy
+    }
+
+    @Test fun theTunedNumbersAreTheGamesOwn() {
+        tunedNumbers()
+        // The Moon is gentle on materials but long nights make it plan for power; Venus has to lift everything it adds.
+        assertEquals(3.0, GameEngine.powerUse("moon"), 1e-9)
+        assertEquals(0.8, GameEngine.powerUse("venus"), 1e-9)
+        assertEquals(2.0, GameEngine.powerUse("mars"), 1e-9)
+        // Mercury's metal flows faster than the Moon's; Mars's ice slower; Venus makes the most carbon.
+        assertTrue(GameEngine.flowRate("mercury", Res.METAL) > GameEngine.flowRate("moon", Res.METAL))
+        assertTrue(GameEngine.flowRate("mars", Res.ICE) < GameEngine.flowRate("moon", Res.ICE))
+        assertEquals("venus", Worlds.playable.maxBy { GameEngine.flowRate(it.id, Res.CARBON) }.id)
+        assertTrue(BuildingType.MATERIAL_STEP > 1 && BuildingType.MATERIAL_COPY > 1)
+    }
 
     private fun rich(): GameEngine {
         val g = GameEngine(GameState.newGame())

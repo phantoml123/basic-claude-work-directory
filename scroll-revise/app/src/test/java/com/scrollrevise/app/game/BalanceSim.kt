@@ -1062,9 +1062,10 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
                 } else if (tryBuild(mercury, "transmitter", frontierSpend = mercury === frontier())) return true
             }
         }
-        // Cargo routes to the newest world.
-        val f = frontier()
-        for (g in goals(f)) for ((r, n) in g.resources) {
+        // Cargo routes to the newest world, and to the Moon for the relay it's launching (or launches next).
+        val front = frontier()
+        val targets = listOfNotNull(front, m.takeIf { it !== front && engine.projectOpen() && relayNext() != null })
+        for (f in targets) for (g in goals(f)) for ((r, n) in g.resources) {
             if (f.state.resources.getValue(r) >= n) continue
             val ownRate = (f.rates.perSecond[r] ?: 0.0) + (f.droneRates()[r] ?: 0.0)
             if (profile.style != Style.TRADE && ownRate * 1800 >= n - f.state.resources.getValue(r)) continue // it'll make enough itself soon

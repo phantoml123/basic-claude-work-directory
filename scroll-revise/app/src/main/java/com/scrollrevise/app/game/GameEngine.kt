@@ -1621,15 +1621,32 @@ class GameEngine(val game: GameState) {
          * you plan for as well as research. Keys are "world.MATERIAL" (like "moon.REGOLITH") or "MATERIAL" for every
          * world; tuned with the balance simulator (see docs/balance.md). Mutable only so the balance tests can try others.
          */
-        val FLOW_RATES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf<String, Double>())
+        val FLOW_RATES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(defaultFlowRates())
+
+        /**
+         * Each world's own flows. The Moon is the gentle one to learn on; Mercury is rich in metal (and power) but its
+         * challenge is heat; Venus makes carbon from its air but has to lift everything it builds; Mars is short of power
+         * and slow on ice. Each world's rare material (silicon, carbon, argon) only comes from its own buildings.
+         */
+        private fun defaultFlowRates(): Map<String, Double> = buildMap {
+            fun world(id: String, vararg flows: Pair<Res, Double>) = flows.forEach { (r, v) -> put("$id.${r.name}", v) }
+            world("moon", Res.REGOLITH to 0.014, Res.METAL to 0.042, Res.ICE to 0.035, Res.WATER to 0.021, Res.FUEL to 0.035,
+                Res.HELIUM3 to 0.028, Res.CARBON to 0.044, Res.SILICON to 0.07, Res.ARGON to 0.07)
+            world("mercury", Res.REGOLITH to 0.021, Res.METAL to 0.0504, Res.ICE to 0.042, Res.WATER to 0.042, Res.FUEL to 0.03,
+                Res.HELIUM3 to 0.0336, Res.CARBON to 0.0528, Res.SILICON to 0.084, Res.ARGON to 0.084)
+            world("venus", Res.REGOLITH to 0.07, Res.METAL to 0.06, Res.ICE to 0.07, Res.WATER to 0.07, Res.FUEL to 0.07,
+                Res.HELIUM3 to 0.056, Res.CARBON to 0.12, Res.SILICON to 0.14, Res.ARGON to 0.14)
+            world("mars", Res.REGOLITH to 0.0265, Res.METAL to 0.0385, Res.ICE to 0.02, Res.WATER to 0.035, Res.FUEL to 0.025,
+                Res.HELIUM3 to 0.028, Res.CARBON to 0.044, Res.SILICON to 0.07, Res.ARGON to 0.07)
+        }
 
         fun flowRate(world: String, r: Res): Double = FLOW_RATES["$world.${r.name}"] ?: FLOW_RATES[r.name] ?: 1.0
         /**
          * Every building draws this many times its listed power, so power has to be planned: keys are world ids, and
-         * "all" for the rest. (Venus has to lift every panel and battery it adds, so it's left as it was.) Mutable only so
-         * the balance tests can try others.
+         * "all" for the rest. The Moon's long night makes it plan most for power; Venus has to lift every panel and
+         * battery it adds, so it draws less. Mutable only so the balance tests can try others.
          */
-        val POWER_USES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf<String, Double>())
+        val POWER_USES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf("all" to 2.0, "moon" to 3.0, "venus" to 0.8))
 
         fun powerUse(world: String): Double = POWER_USES[world] ?: POWER_USES["all"] ?: 1.0
 

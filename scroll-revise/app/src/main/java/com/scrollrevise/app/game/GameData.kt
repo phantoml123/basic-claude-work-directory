@@ -162,8 +162,8 @@ data class BuildingType(
          * The materials in an upgrade or another copy grow this much faster than its research, so a bigger base keeps
          * needing more materials, not only more research. (Mutable only so the balance tests can try others.)
          */
-        @Volatile @JvmStatic var MATERIAL_STEP = 1.0
-        @Volatile @JvmStatic var MATERIAL_COPY = 1.0
+        @Volatile @JvmStatic var MATERIAL_STEP = 1.3
+        @Volatile @JvmStatic var MATERIAL_COPY = 1.2
         /** Power a building needs grows more slowly than what it makes, so upgrading saves power. */
         const val POWER_GROWTH = 1.35
         fun levelFactor(level: Int) = LEVEL_GROWTH.pow(level - 1)
