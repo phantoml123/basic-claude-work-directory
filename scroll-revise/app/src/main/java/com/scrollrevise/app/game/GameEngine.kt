@@ -1630,31 +1630,35 @@ class GameEngine(val game: GameState) {
          */
         private fun defaultFlowRates(): Map<String, Double> = buildMap {
             fun world(id: String, vararg flows: Pair<Res, Double>) = flows.forEach { (r, v) -> put("$id.${r.name}", v) }
-            world("moon", Res.REGOLITH to 0.014, Res.METAL to 0.042, Res.ICE to 0.035, Res.WATER to 0.021, Res.FUEL to 0.035,
-                Res.HELIUM3 to 0.028, Res.CARBON to 0.044, Res.SILICON to 0.07, Res.ARGON to 0.07)
-            world("mercury", Res.REGOLITH to 0.021, Res.METAL to 0.0504, Res.ICE to 0.042, Res.WATER to 0.042, Res.FUEL to 0.03,
-                Res.HELIUM3 to 0.0336, Res.CARBON to 0.0528, Res.SILICON to 0.084, Res.ARGON to 0.084)
-            world("venus", Res.REGOLITH to 0.07, Res.METAL to 0.06, Res.ICE to 0.07, Res.WATER to 0.07, Res.FUEL to 0.07,
-                Res.HELIUM3 to 0.056, Res.CARBON to 0.12, Res.SILICON to 0.14, Res.ARGON to 0.14)
-            world("mars", Res.REGOLITH to 0.0265, Res.METAL to 0.0385, Res.ICE to 0.02, Res.WATER to 0.035, Res.FUEL to 0.025,
-                Res.HELIUM3 to 0.028, Res.CARBON to 0.044, Res.SILICON to 0.07, Res.ARGON to 0.07)
+            world("moon", Res.REGOLITH to 0.0119, Res.METAL to 0.0357, Res.ICE to 0.0298, Res.WATER to 0.0179, Res.FUEL to 0.0298,
+                Res.HELIUM3 to 0.0238, Res.CARBON to 0.0374, Res.SILICON to 0.0595, Res.ARGON to 0.0595)
+            world("mercury", Res.REGOLITH to 0.0179, Res.METAL to 0.0428, Res.ICE to 0.0357, Res.WATER to 0.0357, Res.FUEL to 0.0255,
+                Res.HELIUM3 to 0.0286, Res.CARBON to 0.0449, Res.SILICON to 0.0714, Res.ARGON to 0.0714)
+            world("venus", Res.REGOLITH to 0.0595, Res.METAL to 0.051, Res.ICE to 0.0595, Res.WATER to 0.0595, Res.FUEL to 0.0595,
+                Res.HELIUM3 to 0.0476, Res.CARBON to 0.102, Res.SILICON to 0.119, Res.ARGON to 0.119)
+            world("mars", Res.REGOLITH to 0.0225, Res.METAL to 0.0327, Res.ICE to 0.017, Res.WATER to 0.0298, Res.FUEL to 0.0213,
+                Res.HELIUM3 to 0.0238, Res.CARBON to 0.0374, Res.SILICON to 0.0595, Res.ARGON to 0.0595)
         }
 
         fun flowRate(world: String, r: Res): Double = FLOW_RATES["$world.${r.name}"] ?: FLOW_RATES[r.name] ?: 1.0
         /**
          * Every building draws this many times its listed power, so power has to be planned: keys are world ids, and
          * "all" for the rest. The Moon's long night makes it plan most for power; Venus has to lift every panel and
-         * battery it adds, so it draws less. Mutable only so the balance tests can try others.
+         * battery it adds, so it draws less; Mars, the power-poor world, draws most for its weak sun. Mutable only so the
+         * balance tests can try others.
          */
-        val POWER_USES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf("all" to 2.0, "moon" to 3.0, "venus" to 0.8))
+        val POWER_USES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf("all" to 2.0, "moon" to 3.0, "venus" to 0.8, "mars" to 2.6))
 
         fun powerUse(world: String): Double = POWER_USES[world] ?: POWER_USES["all"] ?: 1.0
 
         /** Storage (the base's own, the lander's and the depots') is this many times the numbers in [MoonData]. */
         @Volatile var STORAGE_SCALE = 1.0
-        /** Mercury's sun heat on each tile, and Venus's weight of each building, against [Worlds] (tuning). */
-        @Volatile var SUN_HEAT = 1.0
-        @Volatile var WEIGHT = 1.0
+        /**
+         * Mercury's sun heat on each tile, and Venus's weight of each building, against [Worlds]: turned up so that even
+         * a player who plays well has to keep building radiators and lift as the base grows (tuned with the simulator).
+         */
+        @Volatile var SUN_HEAT = 2.5
+        @Volatile var WEIGHT = 2.0
 
         const val OVERCLOCK_FACTOR = 1.5
         const val OVERCLOCK_PER_ANSWER_MS = 30_000L

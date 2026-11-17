@@ -25,12 +25,16 @@ class GameEngineTest {
     private val tunedPower = HashMap(GameEngine.POWER_USES)
     private val tunedStep = BuildingType.MATERIAL_STEP
     private val tunedCopy = BuildingType.MATERIAL_COPY
+    private val tunedHeat = GameEngine.SUN_HEAT
+    private val tunedWeight = GameEngine.WEIGHT
 
     @Before fun baseNumbers() {
         GameEngine.FLOW_RATES.clear()
         GameEngine.POWER_USES.clear()
         BuildingType.MATERIAL_STEP = 1.0
         BuildingType.MATERIAL_COPY = 1.0
+        GameEngine.SUN_HEAT = 1.0
+        GameEngine.WEIGHT = 1.0
     }
 
     @After fun tunedNumbers() {
@@ -40,6 +44,8 @@ class GameEngineTest {
         GameEngine.POWER_USES.putAll(tunedPower)
         BuildingType.MATERIAL_STEP = tunedStep
         BuildingType.MATERIAL_COPY = tunedCopy
+        GameEngine.SUN_HEAT = tunedHeat
+        GameEngine.WEIGHT = tunedWeight
     }
 
     @Test fun theTunedNumbersAreTheGamesOwn() {
@@ -47,7 +53,8 @@ class GameEngineTest {
         // The Moon is gentle on materials but long nights make it plan for power; Venus has to lift everything it adds.
         assertEquals(3.0, GameEngine.powerUse("moon"), 1e-9)
         assertEquals(0.8, GameEngine.powerUse("venus"), 1e-9)
-        assertEquals(2.0, GameEngine.powerUse("mars"), 1e-9)
+        assertEquals(2.6, GameEngine.powerUse("mars"), 1e-9)
+        assertTrue(GameEngine.SUN_HEAT > 1 && GameEngine.WEIGHT > 1)
         // Mercury's metal flows faster than the Moon's; Mars's ice slower; Venus makes the most carbon.
         assertTrue(GameEngine.flowRate("mercury", Res.METAL) > GameEngine.flowRate("moon", Res.METAL))
         assertTrue(GameEngine.flowRate("mars", Res.ICE) < GameEngine.flowRate("moon", Res.ICE))
