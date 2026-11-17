@@ -904,7 +904,9 @@ def main():
         return
     import build_models  # noqa: E402  (the building builders and their textures)
     from buildings import BUILDINGS  # noqa: E402
-    for name in BUILDINGS:
+    from sb import BUILDINGS4  # noqa: E402
+    # The new buildings, and the old ones only for buildings that haven't a new look yet.
+    for name in list(BUILDINGS4) + [n for n in BUILDINGS if n not in BUILDINGS4 and n not in ("lander", "observatory", "repair_hub")]:
         if args and "thumbs" not in args and f"thumb_{name}" not in args:
             continue
         kit.reset()

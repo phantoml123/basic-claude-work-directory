@@ -131,6 +131,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         val born: Long, val spins: List<Pivot>, val suns: List<Pivot>,
         /** Moving parts: rollers, drums and pulleys (roll), pistons and plunging bits (bob), and arms (swing). */
         val rolls: List<Pivot> = emptyList(), val bobs: List<Pivot> = emptyList(), val swings: List<Pivot> = emptyList(),
+        /** A rocket pad's bay doors and lifts, and its bays: bay number to (x, height, z, how far a door slides). */
+        val doors: List<Pivot> = emptyList(), val lifts: List<Pivot> = emptyList(), val bays: Map<Int, DoubleArray> = emptyMap(),
     )
 
     /** A short-lived effect: a fireball falling (and maybe being shot down), or a payload launched. */
@@ -148,6 +150,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     private val buffers = HashMap<String, ByteBuffer>()
     private val shown = HashMap<Int, Shown>()
     private val drones = HashMap<Int, FilamentAsset>()
+    /** Rockets rising out of pads or coming down onto them: the asset and its exhaust, by what each is doing. */
+    private val rockets = HashMap<String, Pair<FilamentAsset, List<Pivot>>>()
     /** The edge of the base's circle (scaled to its radius), and Venus's floating platform (likewise). */
     private var boundary: FilamentAsset? = null
     private var platform: FilamentAsset? = null
@@ -443,6 +447,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         shown.clear()
         drones.values.forEach(::destroy)
         drones.clear()
+        rockets.values.forEach { destroy(it.first) }
+        rockets.clear()
         clearEffects()
         listOf(terrain, sky, skyBody, sunDisc, sunHalo, boundary, platform).forEach(::destroy)
         boundary = null; platform = null; shownRadius = -1.0
@@ -498,7 +504,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             val footprint = if (scale < 1.0) MoonData.building(p.type).shape.reach * scale else 1.0
             shown[p.id] = Shown(asset, model, p.x, p.y, p.angle, footprint, System.nanoTime(),
                 pivots(asset, "spin_"), pivots(asset, "sun_"),
-                rolls = pivots(asset, "roll_"), bobs = pivots(asset, "bob_"), swings = pivots(asset, "swing_"))
+                rolls = pivots(asset, "roll_"), bobs = pivots(asset, "bob_"), swings = pivots(asset, "swing_"),
+                doors = pivots(asset, "door_"), lifts = pivots(asset, "lift_"), bays = bays(asset))
             glowLevel = -1f
         }
         shown.keys.filter { it !in alive }.forEach { id -> shown.remove(id)?.let { destroy(it.asset) } }
@@ -753,6 +760,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             val pose = w.pose(d, ahead) ?: continue
             setRoot(asset, pose.x, pose.altitude + 0.03 * sin(t * 3 + d.id), pose.y, rotY = -pose.heading)
         }
+        updatePads(w)
 
         selected?.let { sel ->
             val (x, y, angle) = Triple(sel[0], sel[1], sel[2])
@@ -951,6 +959,70 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         tm.setTransform(tm.getInstance(p.entity), multiply(p.base, floatArrayOf(c, s, 0f, 0f, -s, c, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)))
     }
 
+    /** A pad's bays from its model: empties named bay_<k>_r<NN> at each shaft's middle (NN: how far a door slides, in hundredths). */
+    private fun bays(asset: FilamentAsset): Map<Int, DoubleArray> = pivots(asset, "bay_").mapNotNull { p ->
+        val parts = p.name.split('_')
+        val k = parts.getOrNull(1)?.toIntOrNull() ?: return@mapNotNull null
+        val r = parts.getOrNull(2)?.removePrefix("r")?.toIntOrNull()?.div(100.0) ?: 0.2
+        k to doubleArrayOf(p.base[12].toDouble(), p.base[13].toDouble(), p.base[14].toDouble(), r)
+    }.toMap()
+
+    /**
+     * The rocket pads: bay doors sliding open and shut, and rockets rising out of their shafts and firing off, or
+     * coming down, settling and sinking in, all worked out from the game ([com.scrollrevise.app.game.PadShow]).
+     */
+    private fun updatePads(w: WorldEngine) {
+        val busy = com.scrollrevise.app.game.PadShow.busy(w.engine, w)
+        val byPad = busy.groupBy { it.padId }
+        for ((id, s) in shown) {
+            if (s.doors.isEmpty()) continue
+            val mine = byPad[id].orEmpty()
+            for (pv in s.doors) {
+                val parts = pv.name.split('_')
+                val k = parts.getOrNull(1)?.toIntOrNull() ?: continue
+                val side = if (parts.getOrNull(2) == "a") -1.0 else 1.0
+                val open = mine.firstOrNull { it.bay == k }?.frame?.doors ?: 0.0
+                slidePart(pv, (side * open * (s.bays[k]?.get(3) ?: 0.2)).toFloat())
+            }
+            // The lift in the shaft: carrying a rocket up or down, or waiting just under the doors.
+            for (pv in s.lifts) {
+                val k = pv.name.split('_').getOrNull(1)?.toIntOrNull() ?: continue
+                val rest = com.scrollrevise.app.game.PadShow.LIFT_REST
+                movePart(pv, ((mine.firstOrNull { it.bay == k }?.frame?.lift ?: rest) - rest).toFloat())
+            }
+        }
+        val keep = HashSet<String>()
+        for (b in busy) {
+            val s = shown[b.padId] ?: continue
+            val bay = s.bays[b.bay] ?: continue
+            val f = b.frame
+            if (f.rocketZ <= com.scrollrevise.app.game.PadShow.STOWED + 0.02) continue // still down the shaft
+            val rocket = rockets[b.key] ?: loadStatic("rocket", castShadows = true, receiveShadows = false)?.let { a ->
+                (a to pivots(a, "plume")).also { rockets[b.key] = it }
+            } ?: continue
+            keep += b.key
+            // The bay in the world: the building's place and turn applied to where the bay is in its model.
+            val rot = -s.angle
+            val c = cos(rot)
+            val sn = sin(rot)
+            val wx = s.x + c * bay[0] + sn * bay[2]
+            val wz = s.y - sn * bay[0] + c * bay[2]
+            setRoot(rocket.first, wx, bay[1] + f.rocketZ, wz, rotY = rot)
+            for (p in rocket.second) scalePart(p, if (f.thrust) 1f else 0.001f)
+        }
+        rockets.keys.filter { it !in keep }.forEach { k -> rockets.remove(k)?.let { destroy(it.first) } }
+    }
+
+    /** Slide a part along its own x (a pad's door opening). */
+    private fun slidePart(p: Pivot, dx: Float) {
+        tm.setTransform(tm.getInstance(p.entity), multiply(p.base, floatArrayOf(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f, dx, 0f, 0f, 1f)))
+    }
+
+    /** Grow or shrink a part about its own origin (a rocket's exhaust coming on or off). */
+    private fun scalePart(p: Pivot, k: Float) {
+        tm.setTransform(tm.getInstance(p.entity), multiply(p.base, floatArrayOf(k, 0f, 0f, 0f, 0f, k, 0f, 0f, 0f, 0f, k, 0f, 0f, 0f, 0f, 1f)))
+    }
+
     /** Move a part up or down from where it rests (a piston working, a drill bit plunging). */
     private fun movePart(p: Pivot, dy: Float) {
         tm.setTransform(tm.getInstance(p.entity), multiply(p.base, floatArrayOf(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, dy, 0f, 1f)))
@@ -995,6 +1067,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         shown.clear()
         drones.values.forEach(::destroy)
         drones.clear()
+        rockets.values.forEach { destroy(it.first) }
+        rockets.clear()
         clearEffects()
         levelUps.forEach { destroy(it.first) }
         levelUps.clear()

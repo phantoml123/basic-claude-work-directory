@@ -113,14 +113,43 @@ def selection_marker():
     return parts
 
 
+def boundary():
+    """The edge of the base: a dashed ring of radius 1, lying flat (the game scales it to the base's radius)."""
+    parts = []
+    n = 120
+    for i in range(n):
+        a = 2 * math.pi * (i + 0.5) / n
+        parts.append(kit.box(f"edge{i}", (0.026, 0.006, 0.006), (math.cos(a), math.sin(a), 0.004), mat="boundary", bevel=0.0,
+                             rot=(0, 0, a + math.pi / 2)))
+    return parts
+
+
+def selection_round():
+    """Four glowing arcs round a circle of radius 1 (the game scales it to the building's footprint)."""
+    parts = []
+    for q in range(4):
+        for k in range(10):
+            a = q * math.pi / 2 + math.pi / 8 + k * (math.pi / 4) / 10
+            parts.append(kit.box(f"sel_arc{q}_{k}", (0.09, 0.05, 0.03), (math.cos(a) * 1.04, math.sin(a) * 1.04, 0.02), mat="select",
+                                 bevel=0.01, rot=(0, 0, a + math.pi / 2)))
+    return parts
+
+
+def levelup_ring():
+    """A soft ring that puffs out round a building as it levels up (radius 1; the game grows and fades it)."""
+    return [kit.torus("levelup", 1.0, 0.05, (0, 0, 0), mat="levelup")]
+
+
 EXTRA_PALETTE = {
     "air": ("#8fc8ff", 0.0, 0.5, 0.25),
     "sun_disc": ("#fff4dc", 0.0, 0.5, 30.0),
     "tile_line": ("#ffffff", 0.0, 0.5, 0.15),
     "select": ("#59e6ff", 0.0, 0.3, 3.0),
+    "boundary": ("#ffffff", 0.0, 0.5, 0.2),
+    "levelup": ("#fff6e6", 0.0, 0.6, 0.6),
 }
 kit.PALETTE.update(EXTRA_PALETTE)
-TRANSPARENT = {"air": 0.14, "tile_line": 0.35}
+TRANSPARENT = {"air": 0.14, "tile_line": 0.35, "boundary": 0.5, "levelup": 0.8}
 
 
 def make_transparent(name, alpha):

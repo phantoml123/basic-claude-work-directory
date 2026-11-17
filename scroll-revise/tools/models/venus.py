@@ -231,12 +231,50 @@ def propeller_pods():
 
 
 def terrain(texdir):
-    """The city. The clouds aren't meshes: the game draws them as a volume with a shader (see
-    venus_clouds.py), and nothing else is under the city but the sky."""
-    out = deck(texdir)
-    out += envelope()
-    out += struts()
-    out += propeller_pods()
+    """Nothing but the sky under the city: the clouds are drawn as a volume with a shader (see venus_clouds.py), and
+    the city's round deck is its own model (platform), sized to the base. A tiny speck far below keeps the file valid."""
+    return [kit.sphere("speck", 0.01, (0, 0, -80), mat="deck_rim")]
+
+
+kit.PALETTE.update({
+    "deck_cream": ("#fbf1e2", 0.0, 0.45, 0),
+    "deck_rim": ("#f2dcc4", 0.0, 0.4, 0),
+    "deck_gold": ("#f2c14e", 0.0, 0.35, 0),
+    "deck_dark": ("#5a3a44", 0.05, 0.5, 0),
+    "deck_coral": ("#ff7f6a", 0.0, 0.4, 0),
+    "envelope_cream": ("#fff4e8", 0.0, 0.55, 0),
+})
+
+
+def platform():
+    """The floating city's deck: a circle of radius 1 (the game scales it to the base's radius, so it grows as the
+    base expands), its top at height 0. A cream deck with a rim of slots, clamps and lights round it, and under it the
+    lobed lift envelope holding it up, in the Star Birds style."""
+    out = []
+    out.append(kit.cyl("deck_top", 1.0, 0.035, (0, 0, -0.0175), mat="deck_cream", bevel=0.01, verts=128))
+    out.append(kit.cyl("deck_rim", 1.02, 0.05, (0, 0, -0.06), mat="deck_rim", bevel=0.015, verts=128))
+    out.append(kit.torus("deck_band", 1.03, 0.012, (0, 0, -0.05), mat="deck_gold"))
+    for i in range(48):
+        a = 2 * math.pi * (i + 0.5) / 48
+        out.append(kit.box(f"rim_slot{i}", (0.01, 0.05, 0.016), (math.cos(a) * 1.022, math.sin(a) * 1.022, -0.07), mat="deck_dark",
+                           bevel=0.004, rot=(0, 0, a)))
+    for i in range(12):
+        a = 2 * math.pi * i / 12
+        out.append(kit.torus(f"rim_clamp{i}", 0.04, 0.012, (math.cos(a) * 1.03, math.sin(a) * 1.03, -0.05), mat="deck_coral",
+                             rot=(math.pi / 2, 0, a)))
+    for i in range(64):
+        a = 2 * math.pi * (i + 0.5) / 64
+        out.append(kit.box(f"deck_dash{i}", (0.05, 0.008, 0.004), (math.cos(a) * 0.95, math.sin(a) * 0.95, 0.001), mat="deck_gold",
+                           bevel=0.0, rot=(0, 0, a + math.pi / 2)))
+    # The underside, tapering in, and the lift envelope under it in lobes.
+    out.append(kit.cyl("underside", 1.0, 0.18, (0, 0, -0.17), mat="deck_dark", bevel=0.02, verts=96, r2=0.7))
+    env = kit.sphere("envelope_sb", 0.82, (0, 0, -0.62), mat="envelope_cream", scale=(1, 1, 0.48))
+    out.append(env)
+    for k in range(12):
+        g = kit.torus(f"gore{k}", 0.82, 0.008, (0, 0, -0.62), mat="deck_coral", rot=(math.pi / 2, 0, math.pi * k / 12))
+        g.scale = (1, 1, 0.48)
+        out.append(g)
+    out.append(kit.torus("envelope_belt", 0.82, 0.014, (0, 0, -0.62), mat="deck_gold"))
     return out
 
 

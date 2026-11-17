@@ -52,6 +52,9 @@ data class Forecast(val world: String, val what: String, val inSeconds: Double, 
  * Pure logic (no Android), so it can be tested and simulated quickly.
  */
 class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: GameEngine) {
+    /** The whole game this world is part of (for what's flying between worlds). */
+    internal val engine: GameEngine get() = sys
+
     private val game get() = sys.game
 
     private val flowRates = java.util.EnumMap<Res, Double>(Res::class.java).apply {

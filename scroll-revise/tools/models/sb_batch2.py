@@ -371,6 +371,15 @@ def deep_bore(root, lv):
             slots(f"tier_slot{k}", r * 1.005, z + 0.06, 8, c.trim, root, w=0.03, h=0.02)
         z += 0.12
         r *= 0.86
+    # A drilling mast on the top tier: four posts up to a crown block, the string hanging from it.
+    mh = (0, 0.24, 0.3, 0.34, 0.38)[lv]
+    for i, (a, x, y) in enumerate(ring_of(4, r * 0.8, a0=R(45))):
+        pipe(f"mast_post{i}", (x, y, z), (x * 0.35, y * 0.35, z + mh), r=0.012, mat=c.dark, parent=root)
+        sphere(f"mast_foot{i}", 0.018, (x, y, z), mat=c.accent, parent=root, segments=10)
+    drum("crown_block", r * 0.5, 0.05, z + mh, c.accent, root, verts=24)
+    band("crown_block_ring", r * 0.5, z + mh + 0.05, c.dark, root, t=0.008)
+    for i, (a, x, y) in enumerate(ring_of(2, 0.025)):
+        pipe(f"hoist{i}", (x, y, z + mh), (x, y, z + 0.27), r=0.004, mat="sb_metal", parent=root)
     # The drill string turning at the top, with its swivel.
     spin = empty("spin_string", (0, 0, z), parent=root)
     drum("swivel", r * 0.9, 0.06, z, c.trim, spin, verts=32)

@@ -216,9 +216,9 @@ def dome(name, r, loc=(0, 0, 0), mat="hull", height=1.0, parent=None):
     return obj
 
 
-def torus(name, r, thickness, loc=(0, 0, 0), mat="hull", rot=(0, 0, 0), parent=None):
+def torus(name, r, thickness, loc=(0, 0, 0), mat="hull", rot=(0, 0, 0), parent=None, segments=None):
     obj = _new(name, bpy.ops.mesh.primitive_torus_add, major_radius=r, minor_radius=thickness, location=loc,
-               rotation=rot, major_segments=LOD["torus"][0] if LOD["on"] else 36,
+               rotation=rot, major_segments=segments or (LOD["torus"][0] if LOD["on"] else 36),
                minor_segments=LOD["torus"][1] if LOD["on"] else 8)
     return _finish(obj, mat, 0, parent=parent)
 

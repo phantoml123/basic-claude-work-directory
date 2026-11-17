@@ -105,6 +105,10 @@ def export_env(only=None):
         ("sun_halo", lambda: env.sun_halo(TEX)),
         ("tile", lambda: env.tile_marker("tile", "tile_line")),
         ("select", env.selection_marker),
+        ("select_round", env.selection_round),
+        ("boundary", env.boundary),
+        ("levelup_ring", env.levelup_ring),
+        ("venus_platform", lambda: __import__("venus").platform()),
     ):
         if only and name not in only:
             continue

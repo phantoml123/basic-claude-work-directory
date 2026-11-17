@@ -26,50 +26,119 @@ def single(name):
     return wrap
 
 
-def half_disc(name, r, t, loc, side, mat, parent):
-    """Half of a disc: the side of a cylinder where x has the sign of [side]."""
-    obj = cyl(name, r, t, loc, mat=mat, bevel=0.0, verts=48, parent=parent)
-    bpy.context.view_layer.objects.active = obj
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="DESELECT")
-    bpy.ops.object.mode_set(mode="OBJECT")
-    for v in obj.data.vertices:
-        v.select = v.co.x * side < -1e-6
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.delete(type="VERT")
-    bpy.ops.object.mode_set(mode="OBJECT")
-    return obj
+# The rocket show's depths (keep in step with PadShow.kt): how deep the lift takes a rocket, and where it waits.
+STOWED = -0.9
+LIFT_REST = -0.025
+
+kit.PALETTE.update({
+    "pad_void": ("#05060a", 0.0, 1.0, 0),
+    "pad_shaft": ("#2a2f3a", 0.5, 0.45, 0),
+    "rocket_flame": ("#ff8a2a", 0.0, 0.5, 3.0),
+    "rocket_core": ("#fff2c2", 0.0, 0.5, 6.0),
+})
 
 
-def bay(k, x, y, r, z, root, c):
-    """A round hatch over a rocket shaft: a raised frame, the dark shaft, and two half-round doors that slide apart."""
-    torus(f"bay{k}_frame", r + 0.02, 0.022, (x, y, z + 0.012), mat=c.accent, parent=root)
-    drum(f"bay{k}_shaft", r + 0.005, 0.01, z, "sb_gunmetal", root, x=x, y=y, bevel=0.0)
-    studs(f"bay{k}_light", r + 0.045, z + 0.01, 8, c.trim, root, s=0.01, x=x, y=y)
-    empty(f"bay_{k}_r{int(round(r * 100)):02d}", (x, y, z), parent=root)
+def half_disc(name, r, t, loc, side, mat, parent, verts=24):
+    """Half of a disc [t] thick centred on loc: the side where x has the sign of [side] (a solid slab, top and bottom)."""
+    import bmesh
+    me = bpy.data.meshes.new(name)
+    bmo = bmesh.new()
+    pts = [(side * r * math.cos(a), r * math.sin(a)) for a in (math.pi * (i / verts - 0.5) for i in range(verts + 1))]
+    bot = [bmo.verts.new((loc[0] + x, loc[1] + y, loc[2] - t / 2)) for x, y in pts]
+    top = [bmo.verts.new((loc[0] + x, loc[1] + y, loc[2] + t / 2)) for x, y in pts]
+    bmo.faces.new(top)
+    bmo.faces.new(list(reversed(bot)))
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts)
+        bmo.faces.new((bot[i], bot[j], top[j], top[i]))
+    bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces)
+    bmo.to_mesh(me)
+    bmo.free()
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(obj)
+    return kit._finish(obj, mat, 0.0, smooth=False, parent=parent)
+
+
+def drill_hole(objs, x, y, r):
+    """Cut a round hole straight down through a pad's skirt, rim and deck (its walls in shaft metal)."""
+    cutter = cyl("hole_cutter", r, 1.0, (x, y, 0.3), mat="pad_shaft", bevel=0.0, verts=64)
+    for o in objs:
+        m = o.modifiers.new("hole", "BOOLEAN")
+        m.operation = "DIFFERENCE"
+        m.object = cutter
+        m.solver = "EXACT"
+        m.material_mode = "TRANSFER"
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.modifier_move_to_index(modifier="hole", index=0)
+        bpy.ops.object.modifier_apply(modifier="hole")
+    bpy.data.objects.remove(cutter, do_unlink=True)
+
+
+def bay(k, x, y, r, z, root, c, cut):
+    """A pad's bay: a shaft straight down through the pad (cut out of [cut]) with a dark floor, a lift in it that brings
+    the rocket up, and two flush half-round doors over it that slide apart under the deck; a raised frame and a ring of
+    lights round it. The empty bay_<k>_r<NN> marks the shaft's middle at deck height (NN: how far each door slides)."""
+    drill_hole(cut, x, y, r)
+    drum(f"bay{k}_floor", r + 0.01, 0.004, 0.002, "pad_void", root, x=x, y=y, bevel=0.0)
+    torus(f"bay{k}_frame", r + 0.022, 0.02, (x, y, z + 0.004), mat=c.accent, parent=root)
+    studs(f"bay{k}_light", r + 0.06, z + 0.006, 12, c.trim, root, s=0.009, a0=R(15), x=x, y=y)
+    slide = r + 0.016
+    empty(f"bay_{k}_r{int(round(slide * 100)):02d}", (x, y, z), parent=root)
     for side, sx in (("a", -1), ("b", 1)):
-        piv = empty(f"door_{k}_{side}", (x, y, z + 0.016), parent=root)
-        half_disc(f"bay{k}_door_{side}", r - 0.004, 0.022, (x, y, z + 0.016), sx, c.body, piv)
-        box(f"bay{k}_stripe_{side}", (0.025, r * 1.4, 0.024), (x + sx * r * 0.18, y, z + 0.017), mat=c.accent, bevel=0.004, parent=piv)
-        for j in (-1, 1):
-            box(f"bay{k}_rib_{side}{j}", (r * 0.5, 0.012, 0.026), (x + sx * r * 0.55, y + j * r * 0.45, z + 0.018), mat="sb_metal",
-                bevel=0.003, parent=piv)
+        g = empty(f"door_{k}_{side}", (0, 0, 0), parent=root)
+        half_disc(f"bay{k}_door_{side}", r + 0.012, 0.016, (0, 0, 0), sx, c.body, g)
+        box(f"bay{k}_door_{side}_seam", (0.008, r * 1.7, 0.002), (sx * 0.012, 0, 0.0075), mat=c.dark, bevel=0.0, parent=g)
+        for j, off in enumerate((0.05, 0.085)):
+            box(f"bay{k}_door_{side}_stripe{j}", (0.016, r * 1.3, 0.002), (sx * off, 0, 0.0075), mat=c.accent, bevel=0.0, parent=g)
+        place(g, (x, y, z - 0.01))
+    # The lift: a round platform on a ram, waiting just under the doors (its top is the empty's height).
+    lift = empty(f"lift_{k}", (0, 0, 0), parent=root)
+    drum(f"bay{k}_lift", r - 0.012, 0.03, -0.03, "pad_shaft", lift, bevel=0.006)
+    torus(f"bay{k}_lift_ring", (r - 0.012) * 0.62, 0.006, (0, 0, 0.0), mat=c.trim, parent=lift)
+    for i, (a, lx, ly) in enumerate(ring_of(4, (r - 0.012) * 0.62, a0=R(45))):
+        drum(f"bay{k}_lift_pad{i}", 0.026, 0.006, 0.0, c.dark, lift, x=lx, y=ly, verts=20, bevel=0.002)
+    drum(f"bay{k}_ram", 0.07, 0.11, -0.14, "sb_metal", lift, verts=32)
+    place(lift, (x, y, z + LIFT_REST))
 
 
-def platform(p, r, h, c, root, n_clamps=8):
-    """A round pad standing on the ground: a dark skirt, a deck with a rim wall of slots, clamps and lights round it."""
-    drum(f"{p}skirt", r, 0.04, 0.0, c.dark, root)
-    drum(f"{p}rim", r * 0.97, h, 0.04, c.body, root)
+def tube(name, r_out, r_in, h, z0, mat, root, verts=128, bevel=0.0):
+    """A hollow ring standing on z0: outer and inner walls with flat top and bottom."""
+    import bmesh
+    me = bpy.data.meshes.new(name)
+    bmo = bmesh.new()
+    rings = [[bmo.verts.new((rr * math.cos(TAU * i / verts), rr * math.sin(TAU * i / verts), zz)) for i in range(verts)]
+             for rr, zz in ((r_out, z0), (r_out, z0 + h), (r_in, z0 + h), (r_in, z0))]
+    for k in range(4):
+        a, b = rings[k], rings[(k + 1) % 4]
+        for i in range(verts):
+            j = (i + 1) % verts
+            bmo.faces.new((a[i], a[j], b[j], b[i]))
+    bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces)
+    bmo.to_mesh(me)
+    bmo.free()
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(obj)
+    return kit._finish(obj, mat, bevel, parent=root)
+
+
+def platform(p, r, h, c, root, n_clamps=8, parts=None):
+    """A round pad standing on the ground: a dark skirt, a deck with a rim wall of slots, clamps and lights round it.
+    The skirt, rim and deck go into [parts] (for cutting the bay's shaft through)."""
+    made = [drum(f"{p}skirt", r, 0.04, 0.0, c.dark, root), drum(f"{p}rim", r * 0.97, h, 0.04, c.body, root)]
     slots(f"{p}slot", r * 0.972, 0.04 + h * 0.5, 24, c.dark, root, w=0.05, h=0.022)
     seam(f"{p}seam", r * 0.971, 0.04 + h * 0.85, root)
     clamps(f"{p}clamp", r * 0.985, 0.04 + h * 0.5, n_clamps, c.accent, root, size=0.04, a0=TAU / (2 * n_clamps))
-    drum(f"{p}deck", r * 0.93, 0.012, 0.04 + h, c.dark, root, bevel=0.003)
+    made.append(drum(f"{p}deck", r * 0.93, 0.012, 0.04 + h, c.dark, root, bevel=0.003))
     dashes(f"{p}dash", r * 0.86, 0.04 + h + 0.013, 32, c.trim, root)
+    if parts is not None:
+        parts.extend(made)
     return 0.04 + h + 0.012
 
 
 # ---------------------------------------------------------------------------------------------
-# Launch Pad: a bay for each rocket it can have out at once (one at level 1, up to four), fuelled from a ring main
+# Launch Pad: one bay in the middle at every level (its rockets take turns in it), fuelled from a ring main.
+# Level 2 adds propellant spheres on the main, level 3 a blast collar and floodlight masts, and the final level makes the
+# masts tall lightning masts with wires strung between them.
 
 LAUNCH = Colours("launch_pad", body="#efe8f8", accent="#e5484d", dark="#2e2a55", trim="#f2c14e", glass="#9fe3ff")
 
@@ -77,43 +146,50 @@ LAUNCH = Colours("launch_pad", body="#efe8f8", accent="#e5484d", dark="#2e2a55",
 @building("launch_pad", 1.0)
 def launch_pad(root, lv):
     c = LAUNCH
-    z = platform("p_", 0.96, 0.08, c, root)
-    spots = {
-        1: [(0.0, 0.0, 0.26)],
-        2: [(-0.32, 0.0, 0.21), (0.32, 0.0, 0.21)],
-        3: [(math.cos(a) * 0.38, math.sin(a) * 0.38, 0.19) for a in (R(90), R(210), R(330))],
-        4: [(math.cos(a) * 0.46, math.sin(a) * 0.46, 0.17) for a in (R(45), R(135), R(225), R(315))],
-    }[lv]
-    for k, (x, y, r) in enumerate(spots):
-        bay(k, x, y, r, z, root, c)
-    # The fuel main: a ring round the bays, feeding each.
-    rr = 0.2 if lv == 1 else 0.62
-    torus("fuel_main", 0.72 if lv == 1 else 0.74, 0.014, (0, 0, z + 0.014), mat=c.trim, parent=root)
-    for k, (x, y, r) in enumerate(spots):
-        a = math.atan2(y, x) if (x or y) else R(90)
-        d = math.hypot(x, y)
-        p0 = (math.cos(a) * (d + r + 0.03), math.sin(a) * (d + r + 0.03), z + 0.014)
-        p1 = (math.cos(a) * (0.72 if lv == 1 else 0.74), math.sin(a) * (0.72 if lv == 1 else 0.74), z + 0.014)
-        if lv == 1:
-            for j, b in enumerate((R(0), R(90), R(180), R(270))):
-                pipe(f"fuel_feed{k}_{j}", (math.cos(b) * (r + 0.04), math.sin(b) * (r + 0.04), z + 0.014), (math.cos(b) * 0.72, math.sin(b) * 0.72,
-                     z + 0.014), r=0.012, mat=c.trim, parent=root)
-        else:
-            pipe(f"fuel_feed{k}", p0, p1, r=0.012, mat=c.trim, parent=root)
-    if lv == 4:
-        # The final level: a control tower in the middle, its radar turning.
-        drum("tower_base", 0.12, 0.05, z, c.dark, root)
-        drum("tower", 0.08, 0.36, z + 0.05, c.body, root, verts=40)
-        window_strip("tower_win", 0.082, z + 0.33, 0.04, 8, root, "sb_gunmetal", c.dark)
-        band("tower_band", 0.082, z + 0.15, c.accent, root, t=0.01)
-        cap_dome("tower_cap", 0.08, z + 0.41, c.body, root, height=0.5)
-        spin = empty("spin_radar", (0, 0, z + 0.47), parent=root)
-        box("radar", (0.2, 0.025, 0.05), (0, 0, z + 0.5), mat=c.accent, bevel=0.008, rot=(R(15), 0, 0), parent=spin)
-        drum("radar_mast", 0.012, 0.06, z + 0.44, "sb_metal", root, verts=12)
+    parts = []
+    z = platform("p_", 0.96, 0.08, c, root, parts=parts)
+    r = 0.3
+    bay(0, 0.0, 0.0, r, z, root, c, parts)
+    # The fuel main round the bay, fed into the bay from either side (the doors slide the other way).
+    torus("fuel_main", 0.72, 0.014, (0, 0, z + 0.014), mat=c.trim, parent=root)
+    for j, sy in enumerate((-1, 1)):
+        pipe(f"fuel_feed{j}", (0, sy * (r + 0.075), z + 0.014), (0, sy * 0.72, z + 0.014), r=0.012, mat=c.trim, parent=root)
+        drum(f"fuel_valve{j}", 0.03, 0.034, z, c.dark, root, x=0.0, y=sy * (r + 0.075), verts=24)
+        drum(f"fuel_valve{j}_cap", 0.018, 0.012, z + 0.034, c.trim, root, x=0.0, y=sy * (r + 0.075), verts=20)
+    if lv >= 2:
+        # Propellant spheres sitting on the main.
+        for i, (a, tx, ty) in enumerate(ring_of(4, 0.68, a0=R(45))):
+            drum(f"tank{i}_saddle", 0.07, 0.03, z, c.dark, root, x=tx, y=ty, verts=32)
+            sphere(f"tank{i}", 0.092, (tx, ty, z + 0.115), mat=c.body, parent=root, segments=32)
+            torus(f"tank{i}_belt", 0.092, 0.007, (tx, ty, z + 0.115), mat=c.accent, parent=root)
+            if lv >= 3:
+                drum(f"tank{i}_valve", 0.022, 0.03, z + 0.2, c.trim, root, x=tx, y=ty, verts=20)
+    if lv >= 3:
+        # A blast collar round the bay, vented.
+        torus("collar", r + 0.14, 0.03, (0, 0, z + 0.012), mat="sb_gunmetal", parent=root)
+        for i, (a, vx, vy) in enumerate(ring_of(8, r + 0.14, a0=R(22.5))):
+            box(f"collar_vent{i}", (0.02, 0.04, 0.012), (vx, vy, z + 0.04), mat="sb_metal", bevel=0.003, rot=(0, 0, a), parent=root)
+    if lv >= 3:
+        # Floodlight masts at the four quarters, their lamps turned on the bay; at the final level they're tall
+        # lightning masts with a second lamp and a warning beacon on top, and the collar gets deluge nozzles.
+        top = z + (1.0 if lv == 4 else 0.42)
+        for i, (a, mx, my) in enumerate(ring_of(4, 0.84)):
+            drum(f"mast{i}_base", 0.04, 0.03, z, c.dark, root, x=mx, y=my, verts=24)
+            drum(f"mast{i}", 0.017, top - z - 0.03, z + 0.03, "sb_metal", root, x=mx, y=my, verts=16, r2=0.011 if lv == 4 else None)
+            for j, lz in enumerate((0.4, 0.74) if lv == 4 else (0.4,)):
+                g = group(f"lamp{i}_{j}_g", root)
+                box(f"lamp{i}_{j}", (0.036, 0.09, 0.05), (0, 0, 0), mat=c.dark, bevel=0.01, parent=g)
+                box(f"lamp{i}_{j}_glass", (0.004, 0.076, 0.036), (-0.019, 0, 0), mat=c.light, bevel=0.0, parent=g)
+                place(g, (mx - math.cos(a) * 0.022, my - math.sin(a) * 0.022, z + lz), (0, R(-25), a))
+            if lv == 4:
+                band(f"mast{i}_band", 0.016, z + 0.58, c.accent, root, t=0.006, x=mx, y=my)
+                sphere(f"mast{i}_beacon", 0.018, (mx, my, top + 0.012), mat=c.accent, parent=root, segments=12)
+        if lv == 4:
+            studs("deluge", r + 0.14, z + 0.045, 16, "sb_metal", root, s=0.008, a0=R(11.25))
 
 
 # ---------------------------------------------------------------------------------------------
-# Landing Pad: one big bay inside a landing target, chevrons pointing in, approach lights round the rim
+# Landing Pad: one bay inside a landing target, chevrons pointing in, cargo hatches in the rim
 
 LAND = Colours("landing_pad", body="#2a9d96", accent="#f08a3a", dark="#173b45", trim="#f6efe4", glass="#9fe3ff")
 
@@ -121,7 +197,8 @@ LAND = Colours("landing_pad", body="#2a9d96", accent="#f08a3a", dark="#173b45", 
 @building("landing_pad", 0.8, levels=1)
 def landing_pad(root, lv):
     c = LAND
-    z = platform("p_", 0.78, 0.07, c, root, n_clamps=6)
+    parts = []
+    z = platform("p_", 0.78, 0.07, c, root, n_clamps=6, parts=parts)
     torus("target", 0.44, 0.012, (0, 0, z + 0.006), mat=c.trim, parent=root)
     torus("target2", 0.56, 0.008, (0, 0, z + 0.004), mat=c.accent, parent=root)
     for i, (a, x, y) in enumerate(ring_of(6, 0.5, a0=TAU / 12)):
@@ -129,7 +206,7 @@ def landing_pad(root, lv):
         cyl(f"chevron{i}", 0.04, 0.008, (0, 0, 0), mat=c.accent, bevel=0.0, verts=3, parent=g)
         place(g, (x, y, z + 0.006), (0, 0, a + math.pi))
     hatch_c = Colours("landing_pad_hatch", body="#f6efe4", accent="#f08a3a", dark="#173b45", trim="#f6efe4")
-    bay(0, 0.0, 0.0, 0.3, z, root, hatch_c)
+    bay(0, 0.0, 0.0, 0.3, z, root, hatch_c, parts)
     # Cargo hatches in the rim where what's unloaded goes, evenly round.
     for i, (a, x, y) in enumerate(ring_of(3, 0.66, a0=R(90))):
         g = group(f"cargo{i}_g", root)
@@ -140,40 +217,59 @@ def landing_pad(root, lv):
 
 
 # ---------------------------------------------------------------------------------------------
-# The cargo rocket: its origin is the bottom of its legs; an empty named plume holds its exhaust (hidden while the
-# engine's off).
+# The cargo rocket: a slim two-section booster on four deployed landing legs. Its origin is the bottom of its feet; an
+# empty named plume holds its exhaust (hidden while the engine's off).
 
-ROCKET = Colours("rocket", body="#f1ecfa", accent="#e5484d", dark="#2e2a55", trim="#f2c14e", glass="#7fd8ff")
+ROCKET = Colours("rocket", body="#eef0f3", accent="#d64545", dark="#2c313c", trim="#c9ced8", glass="#7fd8ff", rough=0.35)
 
 
 @single("rocket")
 def rocket(root):
     c = ROCKET
-    r = 0.08
-    z = 0.07
-    drum("engine", r * 0.85, 0.05, z - 0.02, c.dark, root, verts=32)
-    drum("body_low", r, 0.22, z + 0.03, c.body, root, verts=40)
-    drum("cargo", r * 1.02, 0.08, z + 0.25, c.trim, root, verts=40, bevel=0.006)
-    window_strip("cargo_win", r * 1.03, z + 0.29, 0.04, 8, root, "sb_gunmetal", c.dark)
-    drum("body_high", r, 0.14, z + 0.33, c.body, root, verts=40, r2=r * 0.86)
-    cyl("nose", r * 0.86, 0.14, (0, 0, z + 0.54), mat=c.accent, bevel=0.0, verts=40, parent=root, r2=0.015)
-    sphere("nose_tip", 0.016, (0, 0, z + 0.61), mat=c.accent, parent=root, segments=12)
-    g = group("port_g", root)
-    cyl("port", 0.026, 0.01, (0, 0, 0), mat=c.glass, bevel=0.0, verts=24, rot=(R(90), 0, 0), parent=g)
-    torus("port_rim", 0.026, 0.006, (0, 0, 0), mat=c.dark, rot=(R(90), 0, 0), parent=g)
-    place(g, (0, -r * 0.93, z + 0.42))
-    band("band0", r * 1.01, z + 0.1, c.accent, root, t=0.01)
+    r = 0.062
+    # The engine: a metal bell under a flared skirt.
+    cyl("bell", r * 0.6, 0.05, (0, 0, 0.055), mat="sb_metal", bevel=0.0, verts=32, parent=root, r2=r * 0.3)
+    drum("bell_exit", r * 0.56, 0.003, 0.0295, "pad_void", root, bevel=0.0, verts=32)
+    drum("skirt", r * 1.1, 0.06, 0.075, c.dark, root, verts=48, r2=r, bevel=0.004)
+    # The booster: white, with panel seams, the leg housings and a dark interstage.
+    drum("body_low", r, 0.33, 0.135, c.body, root, verts=48, bevel=0.004)
+    for j, zz in enumerate((0.25, 0.36)):
+        seam(f"seam{j}", r * 1.001, zz, root)
+    drum("interstage", r * 1.004, 0.04, 0.465, c.dark, root, verts=48, bevel=0.003)
+    band("stripe", r * 1.008, 0.512, c.accent, root, t=0.0045)
+    # The cargo section: a long fairing with its doors' seams, thrusters and grid fins, and a pointed nose.
+    drum("body_high", r, 0.17, 0.505, c.body, root, verts=48, bevel=0.004)
+    seam("seam2", r * 1.001, 0.6, root)
+    for i, (a, x, y) in enumerate(ring_of(4, r * 1.002)):
+        box(f"door_seam{i}", (0.003, 0.003, 0.15), (x, y, 0.59), mat="sb_gunmetal", bevel=0.0, rot=(0, 0, a), parent=root)
+    dome("nose", r, (0, 0, 0.675), mat=c.body, height=2.4, parent=root)
+    band("nose_band", r * 1.004, 0.678, c.accent, root, t=0.0045)
     for i, (a, x, y) in enumerate(ring_of(4, r, a0=R(45))):
-        g = group(f"fin{i}_g", root)
-        box(f"fin{i}", (0.09, 0.014, 0.14), (0.045, 0, 0), mat=c.accent, bevel=0.006, rot=(0, R(-12), 0), parent=g)
-        place(g, (x, y, z + 0.1), (0, 0, a))
-        pipe(f"leg{i}", (math.cos(a) * r * 0.9, math.sin(a) * r * 0.9, z + 0.04), (math.cos(a) * (r + 0.06), math.sin(a) * (r + 0.06), 0.008),
-             r=0.007, mat="sb_metal", parent=root)
-        sphere(f"foot{i}", 0.014, (math.cos(a) * (r + 0.06), math.sin(a) * (r + 0.06), 0.008), mat=c.dark, parent=root, segments=10)
-    plume = empty("plume", (0, 0, z - 0.03), parent=root)
-    cyl("plume_core", r * 0.55, 0.2, (0, 0, z - 0.13), mat="sb_molten", bevel=0.0, verts=24, parent=plume, r2=0.008)
-    for k, (dz, s) in enumerate(((-0.1, 0.9), (-0.22, 1.2), (-0.34, 1.4))):
-        sphere(f"plume_puff{k}", r * s, (0.0, 0.0, z + dz), mat="sb_steam", parent=plume, segments=16)
+        g = group(f"rcs{i}_g", root)
+        box(f"rcs{i}", (0.012, 0.016, 0.016), (0.004, 0, 0), mat=c.dark, bevel=0.003, parent=g)
+        place(g, (x, y, 0.655), (0, 0, a))
+    for i, (a, x, y) in enumerate(ring_of(4, r)):
+        g = group(f"gridfin{i}_g", root)
+        box(f"gridfin{i}", (0.03, 0.005, 0.028), (0.016, 0, 0), mat="sb_metal", bevel=0.001, parent=g)
+        box(f"gridfin{i}_root", (0.008, 0.012, 0.02), (0.002, 0, 0), mat=c.dark, bevel=0.002, parent=g)
+        place(g, (0, 0, 0.44), (0, 0, a))
+    # Four landing legs, splayed out from housings on the booster, with braces and round feet.
+    for i, (a, x, y) in enumerate(ring_of(4, r, a0=R(45))):
+        ca, sa = math.cos(a), math.sin(a)
+        g = group(f"housing{i}_g", root)
+        box(f"housing{i}", (0.008, 0.016, 0.14), (0.002, 0, 0), mat=c.dark, bevel=0.003, parent=g)
+        place(g, (x, y, 0.2), (0, 0, a))
+        top = (ca * r * 1.02, sa * r * 1.02, 0.25)
+        foot = (ca * (r + 0.085), sa * (r + 0.085), 0.012)
+        pipe(f"leg{i}", top, foot, r=0.0065, mat=c.dark, parent=root)
+        mid = ((top[0] + foot[0]) / 2, (top[1] + foot[1]) / 2, (top[2] + foot[2]) / 2)
+        pipe(f"brace{i}", (ca * r * 1.02, sa * r * 1.02, 0.11), mid, r=0.0042, mat="sb_metal", parent=root)
+        drum(f"foot{i}", 0.018, 0.01, 0.0, c.dark, root, x=foot[0], y=foot[1], verts=20, bevel=0.003)
+    # The exhaust: a glowing flame, widest at the nozzle and tapering away, with a hotter core inside it.
+    plume = empty("plume", (0, 0, 0.03), parent=root)
+    cyl("plume_flame", 0.012, 0.3, (0, 0, 0.03 - 0.15), mat="rocket_flame", bevel=0.0, verts=24, parent=plume, r2=r * 0.6)
+    cyl("plume_core", 0.006, 0.17, (0, 0, 0.03 - 0.085), mat="rocket_core", bevel=0.0, verts=20, parent=plume, r2=r * 0.4)
+    sphere("plume_glow", r * 0.5, (0, 0, 0.03), mat="rocket_core", scale=(1, 1, 0.4), parent=plume, segments=16)
 
 
 # ---------------------------------------------------------------------------------------------
