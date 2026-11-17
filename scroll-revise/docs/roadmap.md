@@ -36,7 +36,7 @@ These came from the player and hold for every world and project:
 | 2 | Mercury | Physics | Moon's Mass Driver | built |
 | 3 | Venus | Maths | Mercury's Helios Array | built |
 | 4 | Mars | Computer Science | Venus's Sky Foundry | built |
-| ★ | Relay Network (system) | one relay per subject | Mass Driver + Olympus Data Core | built |
+| ★ | Relay Network (system) | one relay per subject | Moon's Mass Driver (built alongside Mercury, Venus and Mars) | built |
 | 5 | Ceres | Maths | Olympus Data Core | planned (rules written) |
 | 6 | Callisto, by Jupiter | all | Ceres's Orbital Shipyard | planned (rules written) |
 | ★ | Dyson Swarm (system) | all | Callisto's Ring Station | planned |
@@ -66,8 +66,8 @@ each new world as it's built (see `docs/balance.md`).
   - put the Point Defence turrets on priority power;
   - call the drones home;
   - get ice and fuel into the vaults.
-- **Comets:** Ceres is close to the belt and its gravity is low, so it's a cheap place to launch comet catches
-  from.
+- **Asteroids:** Ceres is in the belt and its gravity is low, so it's the cheapest place to send mining rockets
+  from: most asteroids pass close by.
 - **Buildings:**
   - Solar Concentrators (mirrors for dim light)
   - Fission Reactors
@@ -157,20 +157,34 @@ Each one is built in stages from the Moon's Mass Driver, and each one *does* som
 
 ### Relay Network (built)
 
-The Relay Network is three relays, built in any order. Each needs one other world's material and is paid in that
-world's subject:
+The Relay Network is three relays, launched from the Moon's Mass Driver as soon as it's finished, one after another
+in a set order. Each needs a lot of materials, including one other world's rare material, and is paid in that world's
+subject, so each goes up some time after you reach that world:
 
 | Relay | Subject | Needs | Its job |
 |---|---|---|---|
-| **Comet Watch** | Physics | silicon (Mercury) | Comets pass through for a while. Any world with a free rocket can catch one for a big haul of ice and carbon. Worlds further from the comet's path have a longer, dearer trip. |
+| **Asteroid Tracker** | Physics | silicon (Mercury) | Spots asteroids passing through. Any world with a free rocket can send one; when it gets there you mine the asteroid with three right answers in its subject (each lands a charge; all three in blow it apart). One wrong and it escapes. Its kind (Mathsteroid, Physicoid, Computoid) is hidden until the rocket arrives. Inside: commons, sometimes a rare, and a little of its kind's epic. |
 | **Transfer Relay** | Maths | carbon (Venus) | Sits high above the Sun, where it can see every world. A route or beam can go by way of it when the Sun is in the way. It pays for both legs: fuel, flight time, boil-off and beam losses. Each world's distance to it depends on its orbit, and going by the relay is always at least a step longer than going direct. |
-| **Weather Relay** | Computer Science | argon (Mars) | Warns before each Mars dust storm, which now comes at irregular times, and later worlds' events too. A storm front damages drones caught out and scours open Solar Arrays, so fold the arrays and call the drones home in time. While you're away (only then, and only with this relay), the Mars AI does it for you and undoes it after. Later worlds' events should get the same treatment: the AI carries out the countermeasure while you're away. |
+| **Weather Relay** | Computer Science | argon (Mars) | Warns before each Mars dust storm, which comes at irregular times, and later worlds' events too. A storm front damages drones caught out and scours open Solar Arrays, so fold the arrays and call the drones home in time. |
+
+Each relay has one upgrade, each with a different epic: the Tracker (Quantium) shows asteroid kinds early and spots
+them twice as often; the Transfer Relay (Axiomite) removes the extra step; the Weather Relay (Logicite) warns twice
+as early.
+
+### Materials and rarity
+
+- **Common** (grey): regolith, metal, ice, water, rocket fuel, helium-3.
+- **Rare** (yellow): each subject world's own material: silicon (Mercury), carbon (Venus), argon (Mars).
+- **Epic** (purple): Axiomite (Maths), Quantium (Physics), Logicite (Computer Science). Only found in asteroids, a few
+  at a time, kept per base and shipped like anything else. They pay for every building's **final level** (each with
+  its own strong ability), the relay upgrades and, later, the Dyson Swarm's upgrade (all three). Later worlds'
+  megastructures should each have an epic upgrade too.
 
 ### Dyson Swarm (planned, after Callisto)
 
 The Dyson Swarm is a **beamer**: a swarm of collectors round the Sun that beams its power to the world you aim it
 at. You can re-aim it whenever you like, and each stage makes the beam stronger. A later stage might split the
-beam between two worlds.
+beam between two worlds. Its upgrade takes all three epics (Axiomite, Quantium and Logicite).
 
 ### Fusion Torch Fleet (planned, needs Europa's deuterium and Titan's methane)
 
@@ -198,4 +212,5 @@ It launches from Pluto, and launching it ends the story.
 - Callisto's, Europa's, Titan's and Pluto's events above are suggestions. Confirm each one when its world is built.
 - Whether the Dyson Swarm's last stage can split its beam.
 - How many ships the Fusion Torch Fleet has, and what an express run costs.
-- The Comet Watch might later spot rarer comets with other materials (helium-3, say) once the outer worlds exist.
+- The Asteroid Tracker might later spot rarer asteroids with other materials (helium-3, say) once the outer worlds
+  exist, and Ceres-launched rockets could get there faster.
