@@ -183,7 +183,7 @@ private fun BuildCard(
                         textSize = 12.sp, colour = researchColor(r))
                 }
                 for ((r, n) in cost.resources) {
-                    IconAmount(resIcon(r), fmt(n), w.state.resources.getValue(r) >= n - 1e-9, size = 18.dp, textSize = 12.sp)
+                    MaterialAmount(r, fmt(n), w.state.resources.getValue(r) >= n - 1e-9, size = 18.dp, textSize = 12.sp)
                 }
             }
         }

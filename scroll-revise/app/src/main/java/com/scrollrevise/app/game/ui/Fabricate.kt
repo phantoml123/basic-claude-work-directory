@@ -114,7 +114,7 @@ internal fun FabricateDialog(session: GameSession, onClose: () -> Unit) {
                         }.padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon3D(resIcon(r), 30.dp)
+                    MaterialIcon(r, 30.dp)
                     Spacer(Modifier.width(6.dp))
                     Column(Modifier.weight(1f)) {
                         GameText(r.label, size = 14.sp, weight = FontWeight.SemiBold)

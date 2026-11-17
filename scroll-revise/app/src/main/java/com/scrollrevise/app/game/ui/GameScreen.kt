@@ -633,7 +633,7 @@ private fun MaterialsBar(w: WorldEngine, onTip: (String) -> Unit) {
                     (if (rate > 0.05) ", +${fmt(rate)} a minute." else if (rate < -0.05) ", −${fmt(-rate)} a minute." else ".") +
                     if (full) " Storage is full: build or upgrade a Storage Depot." else "")
             }, verticalAlignment = Alignment.CenterVertically) {
-                Icon3D(resIcon(r), 26.dp)
+                MaterialIcon(r, 26.dp)
                 Column {
                     GameText(fmt(amount), size = 13.sp, weight = FontWeight.Bold, color = if (full) Ui.Warn else Ui.Ink, maxLines = 1)
                     when {
@@ -811,7 +811,7 @@ internal fun CostRow(session: GameSession, cost: Cost, world: WorldEngine = sess
         cost.research?.let { r ->
             IconAmount(researchIcon(r), fmt(cost.amount), session.game.research.getValue(r) >= cost.amount - 1e-9, colour = researchColor(r))
         }
-        for ((r, n) in cost.resources) IconAmount(resIcon(r), fmt(n), world.state.resources.getValue(r) >= n - 1e-9)
+        for ((r, n) in cost.resources) MaterialAmount(r, fmt(n), world.state.resources.getValue(r) >= n - 1e-9)
     }
 }
 

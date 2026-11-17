@@ -133,7 +133,17 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     fun upgradeCost(p: Placed): Cost? {
         val type = MoonData.building(p.type)
-        return if (p.level >= type.maxLevel) null else sys.lighter(def.costHere(type.upgradeCost(p.level + 1)))
+        if (p.level >= type.maxLevel) return null
+        val cost = sys.lighter(def.costHere(type.upgradeCost(p.level + 1)))
+        // The final level also takes epic material: the epic of the subject it's paid in.
+        val epic = cost.research?.epic
+        return if (isFinalStep(p) && epic != null) cost.copy(resources = cost.resources + (epic to GameEngine.FINAL_EPIC)) else cost
+    }
+
+    /** The next upgrade is [p]'s last: it takes epic material and brings its final ability ([Specs.final]). */
+    fun isFinalStep(p: Placed): Boolean {
+        val type = MoonData.building(p.type)
+        return !type.isProject && p.level + 1 == type.maxLevel && Specs.final(p.type) != null
     }
 
     // ---- one building's numbers (its level, the techs that help its kind, and its specialisations) ----
@@ -209,9 +219,11 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         val choices = Specs.choices(p.type, p.level + 1)
         val pick = if (choices.isEmpty()) null else choices.firstOrNull { it.id == spec } ?: return "Pick one of the two specialisations."
         if (!canAfford(cost)) return "Not enough yet."
+        val final = isFinalStep(p)
         pay(cost)
         p.level++
         pick?.let { p.specs += it.id }
+        if (final && Specs.FINAL !in p.specs) p.specs += Specs.FINAL
         val type = MoonData.building(p.type)
         if (type.isProject) {
             state.projectCompute = 0.0

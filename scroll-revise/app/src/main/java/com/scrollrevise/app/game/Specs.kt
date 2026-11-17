@@ -234,7 +234,58 @@ object Specs {
     /** The next level that comes with a choice, after [level] (null if none is left). */
     fun nextChoiceLevel(type: String, level: Int): Int? = LEVELS.firstOrNull { it > level && choices(type, it).isNotEmpty() }
 
-    private val byId by lazy { table.mapValues { (_, levels) -> levels.flatten().associateBy { it.id } } }
+    /**
+     * Each building's final level (it takes epic material, see [GameEngine.FINAL_EPIC]): its own strong ability, given
+     * with that level.
+     */
+    private fun f(name: String, description: String, output: Double = 1.0, boost: Pair<Res, Double>? = null, inputs: Double = 1.0,
+                  power: Double = 1.0, wear: Double = 1.0, effect: Double = 1.0, extra: Int = 0) =
+        Spec(FINAL, name, description, output, boost, inputs, power, wear, 1.0, effect, extra)
+
+    const val FINAL = "final"
+
+    private val finals: Map<String, Spec> = mapOf(
+        "lander" to f("Command Hub", "Twice the regolith, power and storage, and it never wears.", output = 2.0, wear = 0.0),
+        "drill" to f("Deep Core Drill", "Twice the regolith, and it never wears.", output = 2.0, wear = 0.0),
+        "solar" to f("Perfect Panels", "Twice the power, and they never wear.", output = 2.0, wear = 0.0),
+        "smelter" to f("Arc Furnace", "Twice the metal from the same regolith.", output = 2.0, inputs = 1.0),
+        "battery" to f("Supercapacitor", "Holds two and a half times as much.", output = 2.5),
+        "fusion" to f("Stellarator", "Twice the power from half the helium-3 for each unit.", output = 2.0, inputs = 0.5),
+        "fission" to f("Breeder Core", "Twice the power.", output = 2.0),
+        "ice_miner" to f("Cryo Bore", "Twice the ice, for half the power.", output = 2.0, power = 0.5),
+        "water_plant" to f("Perfect Filter", "Twice the water from the same ice.", output = 2.0, inputs = 1.0),
+        "storage" to f("Compression Vault", "Holds two and a half times as much.", output = 2.5),
+        "drone_bay" to f("Swarm Hangar", "Room for three more drones.", extra = 3),
+        "fuel_cell" to f("Solid-State Cells", "Twice the power, each unit from half the fuel.", output = 2.0, inputs = 0.5),
+        "concentrator" to f("Heliostat Field", "Twice the power.", output = 2.0),
+        "lab" to f("Think Tank", "Twice the speed-up for every building here.", effect = 2.0),
+        "observatory" to f("Deep Sky Array", "Twice its effect on drone loads.", effect = 2.0),
+        "fuel_refinery" to f("Catalytic Cracker", "Twice the fuel from the same water.", output = 2.0, inputs = 1.0),
+        "sabatier" to f("Twin Loop Reactor", "Twice as much, and half as much argon again.", output = 2.0, boost = Res.ARGON to 1.5),
+        "launch_pad" to f("Spaceport", "Room for two more rockets.", extra = 2),
+        "transmitter" to f("Phased Emitter", "Beams twice as much.", output = 2.0),
+        "receiver" to f("Wide Rectenna", "Catches twice as much.", output = 2.0),
+        "thermal_storage" to f("Deep Salt Tank", "Soaks up two and a half times as much heat.", output = 2.5),
+        "radiator" to f("Spike Radiators", "Sheds two and a half times as much heat.", output = 2.5),
+        "defence" to f("Smart Turret", "Twice as likely to stop a rock.", effect = 2.0),
+        "repair_hub" to f("Nanite Bay", "Three times the repairs.", output = 3.0),
+        "cryo_vault" to f("Zero-Loss Vault", "Keeps two and a half times as much safe.", output = 2.5),
+        "flux_tap" to f("Flux Conduit", "Twice the power.", output = 2.0),
+        "lift_cell" to f("Vacuum Cell", "Holds up more than twice as much.", output = 2.2),
+        "acid_condenser" to f("Acid Tower", "Twice the water.", output = 2.0),
+        "carbon_cracker" to f("Plasma Cracker", "Twice the carbon, for 40% less power.", output = 2.0, power = 0.6),
+        "silicon_works" to f("Zone Refiner", "Twice the silicon.", output = 2.0),
+        "dredge" to f("Titan Dredge", "Twice the rock and metal, and it barely wears.", output = 2.0, wear = 0.2),
+    )
+
+    /** What [type] gets at its final level (null for a great project). */
+    fun final(type: String): Spec? = finals[type]
+
+    private val byId by lazy {
+        (table.keys + finals.keys).associateWith { type ->
+            (table[type]?.flatten().orEmpty() + listOfNotNull(finals[type])).associateBy { it.id }
+        }
+    }
     fun get(type: String, id: String): Spec? = byId[type]?.get(id)
 
     /** Every kind of building with choices (for the tests). */

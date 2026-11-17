@@ -347,6 +347,35 @@ fun Icon3D(res: Int, size: Dp, modifier: Modifier = Modifier, grey: Boolean = fa
         colorFilter = if (grey) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.1f) }) else null)
 }
 
+/** A material's rarity colour: grey for common, yellow for rare, purple for epic (behind its icon everywhere). */
+fun rarityColor(r: com.scrollrevise.app.game.Rarity): Color = when (r) {
+    com.scrollrevise.app.game.Rarity.COMMON -> Color(0xFF8C95A3)
+    com.scrollrevise.app.game.Rarity.RARE -> Color(0xFFFFC83D)
+    com.scrollrevise.app.game.Rarity.EPIC -> Color(0xFFB45CFF)
+}
+
+/** A material's icon on its rarity's background (grey, yellow or purple). */
+@Composable
+fun MaterialIcon(r: Res, size: Dp, modifier: Modifier = Modifier, grey: Boolean = false) {
+    val c = rarityColor(r.rarity)
+    val shape = cut(size * 0.22f)
+    Box(
+        modifier.size(size).background(Brush.radialGradient(listOf(c.copy(alpha = 0.42f), c.copy(alpha = 0.14f))), shape)
+            .border(1.dp, c.copy(alpha = 0.75f), shape),
+        contentAlignment = Alignment.Center,
+    ) { Icon3D(resIcon(r), size * 0.92f, grey = grey) }
+}
+
+/** A material's icon (on its rarity's background) and an amount, red when there isn't [enough]. */
+@Composable
+fun MaterialAmount(r: Res, text: String, enough: Boolean = true, size: Dp = 22.dp, textSize: TextUnit = 15.sp, colour: Color = Ui.Ink) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        MaterialIcon(r, size)
+        Spacer(Modifier.width(3.dp))
+        GameText(text, size = textSize, weight = FontWeight.SemiBold, color = if (enough) colour else Ui.Bad, maxLines = 1)
+    }
+}
+
 fun resIcon(r: Res): Int = when (r) {
     Res.REGOLITH -> R.drawable.icon_regolith
     Res.ICE -> R.drawable.icon_ice

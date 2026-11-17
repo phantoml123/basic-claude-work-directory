@@ -349,7 +349,7 @@ private fun WishRow(session: GameSession, v: com.scrollrevise.app.game.WishView)
                     val have = session.game.research.getValue(r)
                     Have(researchIcon(r), have, v.cost.amount)
                 }
-                v.cost?.resources?.forEach { (r, n) -> Have(resIcon(r), w.state.resources.getValue(r), n) }
+                v.cost?.resources?.forEach { (r, n) -> Have(r, w.state.resources.getValue(r), n) }
                 if (v.cost == null) GameText("Can't be done any more", size = 11.sp, color = Ui.InkFaint)
             }
         }
@@ -361,6 +361,16 @@ private fun WishRow(session: GameSession, v: com.scrollrevise.app.game.WishView)
 }
 
 /** What you have against what's needed, by its icon: "34/50", green once there's enough. */
+@Composable
+private fun Have(r: com.scrollrevise.app.game.Res, have: Double, need: Double) {
+    val enough = have >= need - 1e-9
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        MaterialIcon(r, 16.dp)
+        GameText("${fmt(have)}/${fmt(need)}", size = 11.sp, weight = FontWeight.SemiBold,
+            color = if (enough) Ui.Good else Ui.InkSoft, maxLines = 1)
+    }
+}
+
 @Composable
 private fun Have(icon: Int, have: Double, need: Double) {
     val enough = have >= need - 1e-9

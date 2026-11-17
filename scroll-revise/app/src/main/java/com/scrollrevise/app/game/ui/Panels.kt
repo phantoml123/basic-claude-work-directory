@@ -145,7 +145,10 @@ private fun Changes(w: WorldEngine, before: Placed, after: Placed) {
     }
 }
 
-private fun Placed.upgraded(spec: Spec? = null) = copy(level = level + 1, specs = (specs + listOfNotNull(spec?.id)).toMutableList())
+private fun Placed.upgraded(spec: Spec? = null): Placed {
+    val last = !MoonData.building(type).isProject && level + 1 == MoonData.building(type).maxLevel && Specs.final(type) != null
+    return copy(level = level + 1, specs = (specs + listOfNotNull(spec?.id, if (last) Specs.FINAL else null)).toMutableList())
+}
 
 /** Is it working, and if not, why not. */
 private fun status(w: WorldEngine, p: Placed): Pair<String, Color>? {
@@ -250,9 +253,14 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
                     when {
                         t.isProject -> "Build stage"
                         choices.isNotEmpty() -> "Specialise"
+                        w.isFinalStep(p) -> "Final level"
                         else -> "Upgrade"
                     },
-                    Modifier.width(150.dp), colour = if (choices.isNotEmpty()) Ui.Violet else Ui.Green, height = 46.dp,
+                    Modifier.width(150.dp), colour = when {
+                        choices.isNotEmpty() -> Ui.Violet
+                        w.isFinalStep(p) -> rarityColor(com.scrollrevise.app.game.Rarity.EPIC)
+                        else -> Ui.Green
+                    }, height = 46.dp,
                     enabled = w.canAfford(cost) && w.computeLeft(p) <= 0,
                 ) {
                     when {
@@ -269,8 +277,19 @@ internal fun BuildingPanel(session: GameSession, p: Placed, onMove: () -> Unit, 
     if (previewing) {
         // What the upgrade changes, before you spend anything.
         GameDialog(onDismiss = { previewing = false }) {
-            GameText("Upgrade to level ${p.level + 1}", size = 19.sp, weight = FontWeight.Bold, caps = true)
+            GameText(if (w.isFinalStep(p)) "Final level" else "Upgrade to level ${p.level + 1}", size = 19.sp, weight = FontWeight.Bold,
+                caps = true)
             Spacer(Modifier.height(8.dp))
+            if (w.isFinalStep(p)) Specs.final(p.type)?.let { fin ->
+                val epic = rarityColor(com.scrollrevise.app.game.Rarity.EPIC)
+                Column(Modifier.fillMaxWidth().background(epic.copy(alpha = 0.16f), cut(6.dp)).border(1.dp, epic.copy(alpha = 0.6f), cut(6.dp))
+                    .padding(10.dp)) {
+                    GameText(fin.name, size = 16.sp, weight = FontWeight.Bold, color = epic.lighten(0.35f))
+                    GameText(fin.description + " Its last level takes epic material from asteroids.", size = 13.sp, color = Ui.InkSoft,
+                        lineHeight = 17.sp)
+                }
+                Spacer(Modifier.height(8.dp))
+            }
             Changes(w, p, p.upgraded())
             Spacer(Modifier.height(10.dp))
             w.upgradeCost(p)?.let { CostRow(session, it) }
@@ -373,7 +392,7 @@ private fun DroneSection(session: GameSession, bay: Placed) {
                     GameText(if (d.home != null) "Sheltering: send it back out after the storm" else "Parked: tap to send it out",
                         Modifier.weight(1f), size = 14.sp, color = Ui.Warn)
                 } else {
-                    Icon3D(resIcon(site.resource), 26.dp)
+                    MaterialIcon(site.resource, 26.dp)
                     val trip = w.trip(d)?.second ?: 1.0
                     GameText("${site.name}  +${fmt(w.load(site) / trip * 60)}/min", Modifier.weight(1f), size = 14.sp)
                 }
@@ -411,7 +430,7 @@ private fun DroneSection(session: GameSession, bay: Placed) {
                     GameCard(Modifier.fillMaxWidth().clickable(enabled = !gone) { w.setTarget(d, site.id); session.changed(); picking = null },
                         accent = if (d.target == site.id) Ui.Good else null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon3D(resIcon(site.resource), 32.dp, grey = gone)
+                            MaterialIcon(site.resource, 32.dp, grey = gone)
                             Spacer(Modifier.width(6.dp))
                             Column(Modifier.weight(1f)) {
                                 GameText(site.name, size = 15.sp, weight = FontWeight.SemiBold, color = if (gone) Ui.InkFaint else Ui.Ink)
@@ -447,7 +466,7 @@ private fun PadSection(session: GameSession, pad: Placed, onWorlds: () -> Unit) 
     }
     for (r in routes) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon3D(resIcon(r.resource), 24.dp)
+            MaterialIcon(r.resource, 24.dp)
             GameText("→ ${Worlds.get(r.to).name}" + (session.engine.routeProblem(r)?.let { "  ($it)" } ?: ""), size = 13.sp, color = Ui.InkSoft)
         }
     }

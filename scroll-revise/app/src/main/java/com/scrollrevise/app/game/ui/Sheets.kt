@@ -285,7 +285,7 @@ private fun RoutesSection(session: GameSession) {
                     val shape = cut(5.dp)
                     Box(Modifier.background(if (res == r) Ui.Line.copy(alpha = 0.22f) else Color(0xCC0A111B), shape)
                         .border(1.dp, if (res == r) Ui.Line else Ui.Edge, shape).clickable { res = r }.padding(3.dp)) {
-                        Icon3D(resIcon(r), 30.dp)
+                        MaterialIcon(r, 30.dp)
                     }
                 }
             }
@@ -319,7 +319,7 @@ private fun RouteRow(session: GameSession, r: Route) {
     }
     GameCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon3D(resIcon(r.resource), 30.dp)
+            MaterialIcon(r.resource, 30.dp)
             Spacer(Modifier.width(6.dp))
             WorldIcon(r.from, 20.dp)
             GameText(" → ", size = 13.sp, color = Ui.InkSoft)
@@ -400,7 +400,7 @@ private fun RelayRow(session: GameSession, stage: ProjectStage) {
         .padding(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon3D(researchIcon(stage.cost.research ?: Research.BITS), 30.dp)
-            import?.let { Icon3D(resIcon(it), 30.dp) }
+            import?.let { MaterialIcon(it, 30.dp) }
             Spacer(Modifier.width(6.dp))
             Column(Modifier.weight(1f)) {
                 GameText(stage.name, size = 14.sp, weight = FontWeight.Bold)
@@ -484,7 +484,7 @@ internal fun AsteroidCard(session: GameSession, a: Asteroid, onMine: (Int) -> Un
     val known = engine.kindKnown(a) || (run != null && run.state != RunState.OUT)
     GamePanel(Modifier.fillMaxWidth(), accent = if (known) researchColor(a.kind.research) else Ui.Line) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (known) Icon3D(resIcon(a.kind.epic), 34.dp) else GameText("☄", size = 30.sp, color = Color(0xFFB8A894))
+            if (known) MaterialIcon(a.kind.epic, 34.dp) else GameText("☄", size = 30.sp, color = Color(0xFFB8A894))
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 GameText("Asteroid ${a.name}", size = 16.sp, weight = FontWeight.Bold, caps = true)
@@ -518,7 +518,7 @@ internal fun AsteroidCard(session: GameSession, a: Asteroid, onMine: (Int) -> Un
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 GameText("${clock(engine.asteroidTravel(a, w.def.id))} out · ", size = 12.sp, color = Ui.InkSoft)
-                                IconAmount(resIcon(Res.FUEL), fmt(engine.asteroidFuel(a, w.def.id)),
+                                MaterialAmount(Res.FUEL, fmt(engine.asteroidFuel(a, w.def.id)),
                                     w.state.resources.getValue(Res.FUEL) >= engine.asteroidFuel(a, w.def.id), size = 18.dp, textSize = 12.sp)
                             }
                             if (problem != null) GameText(problem, size = 11.sp, color = Ui.Warn, lineHeight = 14.sp)
