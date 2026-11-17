@@ -181,10 +181,12 @@ internal fun MiningScreen(session: GameSession, graph: AppGraph, runId: Int, onC
         AndroidView(
             factory = { ctx ->
                 TextureView(ctx).also { tv ->
-                    val r = AsteroidRenderer(ctx, tv, kind.model(), run.size)
-                    renderer = r
-                    tv.setOnTouchListener { _, ev -> r.touch(ev) }
-                    r.resume()
+                    // Without 3D (it couldn't start), the mining still works: just no rock to watch.
+                    runCatching { AsteroidRenderer(ctx, tv, kind.model(), run.size) }.getOrNull()?.let { r ->
+                        renderer = r
+                        tv.setOnTouchListener { _, ev -> r.touch(ev) }
+                        r.resume()
+                    }
                 }
             },
             modifier = Modifier.fillMaxSize(),
@@ -221,12 +223,19 @@ internal fun MiningScreen(session: GameSession, graph: AppGraph, runId: Int, onC
                             "wrong and it gets away, with nothing.",
                         size = 14.sp, color = Ui.InkSoft, lineHeight = 19.sp,
                     )
-                    Spacer(Modifier.height(6.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        GameText("Inside: ", size = 13.sp, color = Ui.InkSoft)
-                        GameText("plenty of the basics, maybe something rare, and a little ", size = 13.sp, color = Ui.InkSoft,
-                            modifier = Modifier.weight(1f, fill = false))
-                        MaterialAmount(kind.epic, kind.epic.label, size = 20.dp, textSize = 13.sp, colour = rarityColor(Rarity.EPIC).lighten(0.3f))
+                    Spacer(Modifier.height(8.dp))
+                    // What's inside: lots of the basics, maybe a rare, and a little of its kind's epic.
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        GameText("Inside", size = 12.sp, color = Ui.InkSoft, caps = true)
+                        MaterialAmount(Res.METAL, "Basics", size = 22.dp, textSize = 13.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            val rare = rarityColor(Rarity.RARE)
+                            Box(Modifier.size(22.dp).background(rare.copy(alpha = 0.3f), cut(5.dp)).border(1.dp, rare.copy(alpha = 0.75f), cut(5.dp)),
+                                contentAlignment = Alignment.Center) { GameText("?", size = 13.sp, weight = FontWeight.Bold, color = rare) }
+                            Spacer(Modifier.width(3.dp))
+                            GameText("Rare?", size = 13.sp, weight = FontWeight.SemiBold, color = rare.lighten(0.2f))
+                        }
+                        MaterialAmount(kind.epic, kind.epic.label, size = 22.dp, textSize = 13.sp, colour = rarityColor(Rarity.EPIC).lighten(0.3f))
                     }
                     GameText("Drag the asteroid to spin it.", Modifier.padding(top = 4.dp), size = 12.sp, color = Ui.InkFaint)
                     Spacer(Modifier.height(10.dp))
@@ -295,7 +304,7 @@ private fun ChargeSlots(n: Int, landed: Int, colour: Color) {
             Box(
                 Modifier.size(16.dp)
                     .background(if (on) Brush.radialGradient(listOf(Color(0xFFFFE680), Color(0xFFFFB020))) else
-                        Brush.radialGradient(listOf(Color(0x33FFFFFF), Color(0x11FFFFFF))), cut(4.dp))
+                        Brush.radialGradient(listOf(Color(0xFF1A2230), Color(0xFF0C1118))), cut(4.dp))
                     .border(1.dp, if (on) Color(0xFFFFD23F) else colour.copy(alpha = 0.5f), cut(4.dp)),
             )
         }
@@ -308,7 +317,7 @@ private fun ChargeSlots(n: Int, landed: Int, colour: Color) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LootPanel(got: Map<Res, Double>, inside: Map<Res, Double>, home: String, colour: Color, onClose: () -> Unit) {
+internal fun LootPanel(got: Map<Res, Double>, inside: Map<Res, Double>, home: String, colour: Color, onClose: () -> Unit) {
     var shown by remember { mutableIntStateOf(0) }
     val items = remember(inside) { inside.keys.sortedBy { it.rarity.ordinal } }
     LaunchedEffect(Unit) {

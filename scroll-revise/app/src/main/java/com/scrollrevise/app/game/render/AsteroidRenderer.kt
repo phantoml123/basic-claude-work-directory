@@ -49,10 +49,6 @@ class AsteroidRenderer(
 ) : Choreographer.FrameCallback {
 
     companion object {
-        init {
-            Utils.init()
-        }
-
         private const val FOV = 34.0
         /** How much of the screen's width the rock spans (as half-widths of the view) at full size. */
         private const val HALF_WIDTH = 2.3
@@ -67,6 +63,11 @@ class AsteroidRenderer(
         private val FIRE_CORE = floatArrayOf(1f, 0.888f, 0.539f)
         private val FIRE_MID = floatArrayOf(1f, 0.352f, 0.051f)
         private val FIRE_OUTER = floatArrayOf(1f, 0.074f, 0.014f)
+    }
+
+    // Filament's native library, loaded here (not when the class is first touched) so a phone without it can carry on.
+    init {
+        Utils.init()
     }
 
     private val choreographer = Choreographer.getInstance()

@@ -134,6 +134,8 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
      * leftover techs), if there's anything left.
      */
     private fun networkSubject(): Research? {
+        // The next relay comes first, once it's worth saving for.
+        relayReady()?.let { st -> if (game.research.getValue(st.cost.research!!) < engine.stageCost(st).amount) return st.cost.research }
         val f = frontier()
         val options = SystemUpgrade.all.mapNotNull { u -> engine.systemCost(u) } +
             engine.worlds.filter { it !== f && it.state.capstoneDone }.flatMap { w -> w.def.techs.filter { w.techAvailable(it) }.map { w.techCost(it) } }
@@ -399,7 +401,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
     private fun reserve(r: Research): Double {
         val f = frontier()
         if (phase() == "relay") return relayNext()?.let(engine::stageCost)?.takeIf { it.research == r && !game.projectActive }?.amount ?: 0.0
-        var need = 0.0
+        var need = relayReady()?.let(engine::stageCost)?.takeIf { it.research == r }?.amount ?: 0.0
         f.def.techs.filter { f.techAvailable(it) }.map { f.techCost(it) }.filter { it.research == r }.minByOrNull { it.amount }?.let { need += it.amount }
         capstoneCost(f)?.takeIf { it.research == r }?.let { need = max(need, it.amount) }
         return need
@@ -1090,6 +1092,17 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
 
     /** The relay being launched, or the one to start next (they go up in order: Tracker, Transfer, Weather). */
     private fun relayNext(): ProjectStage? = engine.activeStage() ?: engine.nextStage()
+
+    /**
+     * The next relay, once a player would save for it while building up the newest world: the world that makes its rare
+     * material has finished its great project (so its subject is one the network share goes on).
+     */
+    private fun relayReady(): ProjectStage? {
+        if (!engine.projectOpen() || game.projectActive) return null
+        val st = engine.nextStage() ?: return null
+        val maker = st.payload.keys.firstNotNullOfOrNull { Worlds.onlyMadeOn(it)?.id } ?: return st
+        return st.takeIf { game.worlds[maker]?.capstoneDone == true }
+    }
 
     /** The Olympus AI fully charged: fabricate whatever the newest world is shortest of (metal if nothing). */
     private fun fabricateStep(): Boolean {
