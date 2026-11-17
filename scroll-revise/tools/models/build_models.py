@@ -22,7 +22,6 @@ from buildings2 import SINGLES, FOOTPRINTS, MORE  # noqa: E402
 import asteroids  # noqa: E402,F401  (registers the asteroids, the mining charge and their pieces)
 from futuristic import BUILDINGS4, SHAPES, LEVELS  # noqa: E402
 import fut_power, fut_extract, fut_refine, fut_logi, fut_special  # noqa: E402,F401  (register the new-style buildings)
-import fut_icon  # noqa: E402,F401  (signature-part versions: these win)
 import environment as env  # noqa: E402
 import scenery  # noqa: E402
 
