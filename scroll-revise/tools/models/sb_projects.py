@@ -102,6 +102,11 @@ def helios(root, lv):
     clamps("collector_clamp", 0.22, 0.05 + th + 0.07, 6, c.accent, root, size=0.04)
     cap_dome("collector_cap", 0.2, 0.05 + th + 0.14, c.body, root, height=0.5)
     rings = [(0.55, 8, 0.15), (0.85, 12, 0.15), (1.12, 16, 0.14)][:lv]
+    # The mirrors' posts stand on rails round the tower, tied to its foot by spokes.
+    for ri, (d, n, hr) in enumerate(rings):
+        torus(f"rail{ri}", d, 0.018, (0, 0, 0.018), mat=c.dark, parent=root, segments=96)
+    for i, (a, x, y) in enumerate(ring_of(6, 0.0, a0=R(30))):
+        arm(f"rail_spoke{i}", a, 0.29, rings[-1][0], 0.018, c.dark, root, t=0.024)
     for ri, (d, n, hr) in enumerate(rings):
         for i, (a, x, y) in enumerate(ring_of(n, d, a0=R(15) * ri)):
             drum(f"post{ri}_{i}", 0.03, 0.14, 0.0, c.dark, root, x=x, y=y, verts=16)

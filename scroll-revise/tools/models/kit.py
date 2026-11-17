@@ -269,14 +269,19 @@ def window_strip(name, length, loc, rot=(0, 0, 0), height=0.05, mat="window", pa
     return box(name, (length, 0.02, height), loc, mat=mat, bevel=0.01, rot=rot, parent=parent)
 
 
+# Empties the game moves (or reads): everything under them stays as it is when the static parts are joined.
+ANIMATED = ("spin_", "roll_", "bob_", "swing_", "sun_", "door_", "lift_", "plume", "bay_")
+
+
 def join_static(root):
     """Merge every plain mesh under root (not under animated pivots) into one object per material,
     which keeps draw calls low in the game."""
-    animated = [o for o in root.children_recursive if o.type == "EMPTY"]
+    animated = [o for o in root.children_recursive if o.type == "EMPTY" and o.name.startswith(ANIMATED)]
     skip = set()
     for e in animated:
         skip.update(e.children_recursive)
-    meshes = [o for o in root.children_recursive if o.type == "MESH" and o not in skip and o.parent == root]
+    # Parts built under a plain grouping empty are static too: join them along with the rest.
+    meshes = [o for o in root.children_recursive if o.type == "MESH" and o not in skip]
     if len(meshes) < 2:
         return
     # Apply modifiers first so bevels survive the join.

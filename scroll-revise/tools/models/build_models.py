@@ -467,7 +467,7 @@ def main():
             scene_preview(w, os.path.join(os.path.abspath(args.scene_dir or "."), f"scene_{w}.png"), args.samples)
             print("scene:", w, flush=True)
         return
-    names = args.only or list(BUILDINGS4)
+    names = args.only or list(BUILDINGS4) + list(sb_batch4.SINGLES)
     if args.env or args.env_only:
         for p in export_env(args.only if args.env_only else None):
             print(f"{os.path.relpath(p, ROOT)}  {os.path.getsize(p) // 1024} KB")

@@ -172,9 +172,11 @@ def ti_refinery(root, lv):
     n = 2 if lv <= 2 else 4
     for i, (a, x, y) in enumerate(ring_of(n, 0.0, a0=0 if n == 2 else R(45))):
         kiln(f"kiln{i}", a, 0.2, 0.3 if lv <= 2 else 0.28, 0.06, root, c)
-    # Bins of titanium sponge between the kilns.
+    # Bins of titanium sponge between the kilns, each filled by a chute from the reactor.
     for i, (a, x, y) in enumerate(ring_of(n, 0.38, a0=R(90) if n == 2 else 0)):
         drum(f"bin{i}", 0.07, 0.07, 0.0, c.dark, root, x=x, y=y, verts=24)
+        pipe(f"chute{i}", (math.cos(a) * 0.16, math.sin(a) * 0.16, 0.13), (math.cos(a) * 0.33, math.sin(a) * 0.33, 0.085), r=0.016,
+             mat=c.trim, parent=root)
         for k, (b, bx, by) in enumerate(ring_of(5, 0.035)):
             kit.ico(f"sponge{i}_{k}", 0.022, (x + bx, y + by, 0.075), mat="sb_ingot", subdiv=1, rot=(k, k, k), parent=root)
     if lv >= 3:
@@ -219,9 +221,12 @@ def brine_well(root, lv):
         pipe(f"feed{i}", (math.cos(a) * 0.1, math.sin(a) * 0.1, 0.08), (math.cos(a) * 0.22, math.sin(a) * 0.22, 0.05), r=0.01, mat=c.dark,
              parent=root)
     if lv >= 3:
-        # A ring of lithium hoppers on the outside, pink crystals heaped in them.
+        # A ring of lithium hoppers on the outside, each fed by a pipe from the well between the pans, pink crystals
+        # heaped in them.
         for i, (a, x, y) in enumerate(ring_of(4, 0.5, a0=R(22.5))):
             drum(f"hopper{i}", 0.045, 0.06, 0.0, c.dark, root, x=x, y=y, verts=20)
+            pipe(f"hopper_feed{i}", (math.cos(a) * 0.1, math.sin(a) * 0.1, 0.09), (math.cos(a) * 0.46, math.sin(a) * 0.46, 0.055), r=0.009,
+                 mat=c.accent, parent=root)
             rocks(f"lithium{i}", x, y, 0.065, 0.04, 3, root, mat=c.accent)
     if lv == 4:
         band("crown", 0.09, 0.14 + (wh - 0.1) * 0.6, c.trim, root, t=0.012)
@@ -253,7 +258,11 @@ def sabatier(root, lv):
         cap_dome(f"column_cap{i}", 0.059, ch, c.dark, root, height=0.5, x=x, y=y)
         pipe(f"to_sphere{i}", (x - math.cos(a) * 0.06, y - math.sin(a) * 0.06, ch * 0.75), (math.cos(a) * sr * 0.8, math.sin(a) * sr * 0.8,
              0.1 + sr * 1.3), r=0.01, mat=c.accent, parent=root)
-    # Argon bottles racked in rings between the columns.
+    # Argon bottles racked between the columns, on an argon main that runs round from the columns' feet.
+    torus("argon_main", 0.42, 0.012, (0, 0, 0.014), mat=c.trim, parent=root)
+    for i, (a, x, y) in enumerate(ring_of(n, 0.3, a0=R(90) if n == 3 else 0)):
+        pipe(f"argon_spoke{i}", (math.cos(a) * 0.35, math.sin(a) * 0.35, 0.014), (math.cos(a) * 0.42, math.sin(a) * 0.42, 0.014), r=0.012,
+             mat=c.trim, parent=root)
     for i, (a, x, y) in enumerate(ring_of(n, 0.42, a0=(R(90) if n == 3 else 0) + TAU / (2 * n))):
         drum(f"rack{i}", 0.07, 0.02, 0.0, c.dark, root, x=x, y=y, verts=24)
         for k, (b, bx, by) in enumerate(ring_of(4, 0.035, a0=R(45))):
@@ -293,6 +302,10 @@ def silicon_works(root, lv):
     drum("seed_rod", 0.008, 0.1, 0.04 + fh + 0.02 + ph, "sb_metal", bob, verts=12)
     drum("seed_head", 0.025, 0.03, 0.04 + fh + 0.02 + ph + 0.1, c.dark, bob, verts=16)
     # Mirror petals on posts round it, tilted in to focus the Sun on the hot window.
+    # The posts stand on a ring that's tied to the furnace's foot by four spokes.
+    torus("petal_ring", 0.43, 0.016, (0, 0, 0.016), mat=c.dark, parent=root)
+    for i, (a, x, y) in enumerate(ring_of(4, 0.0, a0=R(45))):
+        arm(f"petal_spoke{i}", a, 0.25, 0.43, 0.016, c.dark, root, t=0.022)
     n = (0, 6, 8, 10, 12)[lv]
     for i, (a, x, y) in enumerate(ring_of(n, 0.43)):
         drum(f"petal_post{i}", 0.018, 0.1, 0.0, c.dark, root, x=x, y=y, verts=12)
