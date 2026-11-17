@@ -836,7 +836,19 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         }
         // A world that makes something the next Relay stages need from it (carbon, silicon, argon) saves it up to ship.
         relayImports(w)?.let { out += it }
+        // A goal that won't fit in the store: more storage comes first (another silo or a bigger one, whichever's cheaper).
+        val room = 0.95 * w.storageCap()
+        if (out.any { g -> g.resources.values.any { it > room } }) moreStorage(w)?.let { out.add(0, it) }
         return out
+    }
+
+    /** What more room in the store costs on [w] next: another Storage Silo or the next level of the smallest. */
+    private fun moreStorage(w: WorldEngine): Cost? {
+        val t = MoonData.building("storage")
+        if (!w.allowed(t) || !w.isUnlocked(t)) return null
+        val build = if (freeSpot(w, t) != null) w.buildCost(t) else null
+        val up = w.state.buildings.filter { it.type == "storage" }.mapNotNull { w.upgradeCost(it) }.minByOrNull { it.amount }
+        return listOfNotNull(build, up).minByOrNull { it.amount }
     }
 
     /** What the next two Relay stages need that only [w] makes (up to what it can store), or null. */
