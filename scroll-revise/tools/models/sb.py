@@ -72,7 +72,7 @@ def place(g, loc=(0, 0, 0), rot=(0, 0, 0)):
 
 def drum(name, r, h, z0, mat, root, bevel=None, verts=64, r2=None, x=0.0, y=0.0):
     """A rounded cylinder standing on z0 (a cone frustum if r2 is given)."""
-    b = bevel if bevel is not None else min(0.05, r * 0.25, h * 0.4)
+    b = bevel if bevel is not None else min(0.022, r * 0.1, h * 0.25)
     return cyl(name, r, h, (x, y, z0 + h / 2), mat=mat, bevel=b, verts=verts, parent=root, r2=r2)
 
 
@@ -85,16 +85,16 @@ def band(name, r, z, mat, root, t=0.016, x=0.0, y=0.0):
     return torus(name, r, t, (x, y, z), mat=mat, parent=root)
 
 
-def clamps(name, r, z, n, mat, root, size=0.05, t=None, a0=0.0, x=0.0, y=0.0):
-    """Bumper clamps evenly round a rim: thick rounded hoops hugging the edge (half inside the body), Star Birds' most
+def clamps(name, r, z, n, mat, root, size=0.04, t=None, a0=0.0, x=0.0, y=0.0):
+    """Bumper clamps evenly round a rim: rounded hoops hugging the edge (half inside the body), Star Birds' most
     recognisable detail."""
-    t = t if t is not None else size * 0.42
+    t = t if t is not None else size * 0.3
     for i in range(n):
         a = a0 + TAU * i / n
         torus(f"{name}{i}", size, t, (x + math.cos(a) * r, y + math.sin(a) * r, z), mat=mat, rot=(R(90), 0, a), parent=root)
 
 
-def dashes(name, r, z, n, mat, root, length=None, w=0.018, h=0.012, a0=0.0, x=0.0, y=0.0):
+def dashes(name, r, z, n, mat, root, length=None, w=0.012, h=0.008, a0=0.0, x=0.0, y=0.0):
     """A dashed light ring lying on a flat top: short rounded bars round a circle."""
     length = length if length is not None else TAU * r / n * 0.55
     for i in range(n):
@@ -134,7 +134,7 @@ def lens(name, r, mats, root, depth=0.05):
     sphere(f"{name}_pupil", r * 0.32, (0, 0, -0.005), mat=mats.light, scale=(1, 1, 0.3), parent=root, segments=16)
 
 
-def steam(name, loc, size, root):
+def _unused_steam(name, loc, size, root):
     """A puff of steam leaving a stack: three soft balls."""
     x, y, z = loc
     puffs = [(0.0, 0.0, 0.0, 1.0)] + [(math.cos(a) * 0.75, math.sin(a) * 0.75, 0.45, 0.72) for a in (0.3, 0.3 + TAU / 3, 0.3 + 2 * TAU / 3)] + \
@@ -179,3 +179,74 @@ def arm(name, a, r0, r1, z, mat, root, t=0.03, x=0.0, y=0.0):
 def ring_of(n, r, a0=0.0):
     """Points evenly round a circle: (angle, x, y)."""
     return [(a0 + TAU * i / n, math.cos(a0 + TAU * i / n) * r, math.sin(a0 + TAU * i / n) * r) for i in range(n)]
+
+
+# ---------------------------------------------------------------------------------------------
+# Surface detail: what makes a body read as a machine (all of it part of the body, and even round it)
+
+kit.PALETTE.update({
+    "sb_metal": ("#8d97a8", 0.7, 0.32, 0),
+    "sb_gunmetal": ("#3c4250", 0.6, 0.4, 0),
+    "sb_rock": ("#9a9186", 0.0, 0.85, 0),
+    "sb_ice": ("#d8f3ff", 0.0, 0.15, 0),
+    "sb_molten": ("#ff8a1f", 0.0, 0.4, 0),
+    "sb_ingot": ("#c8d0dc", 0.8, 0.25, 0),
+})
+
+
+def seam(name, r, z, root, mat="sb_gunmetal", x=0.0, y=0.0):
+    """A thin groove round a body, where two panels meet."""
+    return torus(name, r, 0.0045, (x, y, z), mat=mat, parent=root)
+
+
+def panel_lines(name, r, z0, z1, n, root, mat="sb_gunmetal", a0=0.0, x=0.0, y=0.0):
+    """Thin upright seams evenly round a wall: the body's cladding panels."""
+    for i in range(n):
+        a = a0 + TAU * i / n
+        box(f"{name}{i}", (0.006, 0.006, z1 - z0), (x + math.cos(a) * r, y + math.sin(a) * r, (z0 + z1) / 2), mat=mat, bevel=0.0,
+            rot=(0, 0, a), parent=root)
+
+
+def rivets(name, r, z, n, root, mat="sb_metal", s=0.006, a0=0.0, x=0.0, y=0.0):
+    for i in range(n):
+        a = a0 + TAU * i / n
+        sphere(f"{name}{i}", s, (x + math.cos(a) * r, y + math.sin(a) * r, z), mat=mat, parent=root, segments=8)
+
+
+def grilles(name, r, z, n, root, frame, slat="sb_gunmetal", w=0.07, h=0.05, k=4, a0=0.0, x=0.0, y=0.0):
+    """Vent grilles evenly round a wall: a frame with slats across it."""
+    for i in range(n):
+        a = a0 + TAU * (i + 0.5) / n
+        cx, cy = x + math.cos(a) * r, y + math.sin(a) * r
+        box(f"{name}{i}", (0.01, w, h), (cx, cy, z), mat=frame, bevel=0.004, rot=(0, 0, a), parent=root)
+        for j in range(k):
+            box(f"{name}{i}_s{j}", (0.014, w * 0.84, h * 0.09), (cx, cy, z - h * 0.36 + j * h * 0.72 / max(1, k - 1)), mat=slat,
+                bevel=0.002, rot=(0, 0, a), parent=root)
+
+
+def window_strip(name, r, z, h, n, root, glass, mullion, x=0.0, y=0.0):
+    """A band of windows all round: dark glass with mullions between the panes."""
+    drum(f"{name}", r, h, z - h / 2, glass, root, bevel=0.003, x=x, y=y)
+    for i in range(n):
+        a = TAU * i / n
+        box(f"{name}_m{i}", (0.012, 0.014, h * 1.04), (x + math.cos(a) * (r + 0.002), y + math.sin(a) * (r + 0.002), z), mat=mullion,
+            bevel=0.002, rot=(0, 0, a), parent=root)
+
+
+def manifold(name, r, z, n, root, mat, t=0.012, stub=0.03, x=0.0, y=0.0):
+    """A pipe ring hugging a body, with short feeder stubs going into it evenly."""
+    torus(f"{name}", r, t, (x, y, z), mat=mat, parent=root)
+    for i in range(n):
+        a = TAU * (i + 0.5) / n
+        pipe(f"{name}_stub{i}", (x + math.cos(a) * r, y + math.sin(a) * r, z), (x + math.cos(a) * (r - stub), y + math.sin(a) * (r - stub), z),
+             r=t * 0.9, mat=mat, parent=root)
+        torus(f"{name}_flange{i}", t * 1.3, t * 0.45, (x + math.cos(a) * (r - stub * 0.5), y + math.sin(a) * (r - stub * 0.5), z), mat=mat,
+              rot=(R(90), 0, a + R(90)), parent=root)
+
+
+def fins_round(name, r, z0, z1, n, root, mat, depth=0.03, t=0.008, a0=0.0, x=0.0, y=0.0):
+    """Cooling fins standing out evenly round a body."""
+    for i in range(n):
+        a = a0 + TAU * i / n
+        box(f"{name}{i}", (depth, t, z1 - z0), (x + math.cos(a) * (r + depth / 2), y + math.sin(a) * (r + depth / 2), (z0 + z1) / 2), mat=mat,
+            bevel=0.002, rot=(0, 0, a), parent=root)
