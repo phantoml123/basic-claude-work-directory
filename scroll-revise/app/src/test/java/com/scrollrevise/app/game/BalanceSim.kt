@@ -564,8 +564,9 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
             newValue == 0.0 && upValue == 0.0 -> false
             profile.style == Style.SPAM -> if (canBuild) tryBuild(w, id) else up?.let { tryUpgrade(w, it) } ?: false
             profile.style == Style.UPGRADE && count(w, id) > 0 -> up?.let { tryUpgrade(w, it) } ?: false
-            newValue >= upValue -> tryBuild(w, id)
-            else -> tryUpgrade(w, up!!) || partsFor(w, w.upgradeCost(up)!!, depth)
+            // (The better buy first; if that's blocked, the other.)
+            newValue >= upValue -> tryBuild(w, id) || (up != null && tryUpgrade(w, up))
+            else -> tryUpgrade(w, up!!) || (canBuild && tryBuild(w, id)) || partsFor(w, w.upgradeCost(up)!!, depth)
         }
     }
 
