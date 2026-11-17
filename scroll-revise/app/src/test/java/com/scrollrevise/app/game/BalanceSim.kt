@@ -455,6 +455,14 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         if (cost in goals) return false
         // (Only for goals that fit in storage: otherwise saving up would block the depots it needs.)
         val room = 0.8 * w.storageCap()
+        // The next goal whose research is already in hand: everything it's short of is saved for it.
+        val next = goals.firstOrNull { g -> g.resources.any { (r, n) -> w.state.resources.getValue(r) < n } }
+        if (next != null && (next.research == null || game.research.getValue(next.research) >= next.amount) &&
+            next.resources.all { it.value <= room / 0.8 } && cost.resources.any { (r, _) -> w.state.resources.getValue(r) < (next.resources[r] ?: 0.0) }) {
+            // (Except more of what makes something it's short of: that's how it gets there.)
+            val type = MoonData.buildings.firstOrNull { w.buildCost(it) == cost || w.state.buildings.any { p -> p.type == it.id && w.upgradeCost(p) == cost } }
+            if (type == null || type.produces.keys.none { (next.resources[it] ?: 0.0) > w.state.resources.getValue(it) }) return true
+        }
         for ((r, n) in cost.resources) {
             val need = goals.mapNotNull { it.resources[r] }.filter { it > 0 && it <= room }.minOrNull() ?: continue
             val have = w.state.resources.getValue(r)
