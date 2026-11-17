@@ -639,6 +639,43 @@ class GameEngineTest {
         assertTrue(moonBefore >= 0.0)
     }
 
+    @Test fun padRocketsTakeTurnsInTheOneBay() {
+        val g = rich()
+        val m = g.moon
+        allTechs(m)
+        val mars = g.settle("mars")
+        allTechs(mars)
+        assertNull(m.place("launch_pad"))
+        assertNull(mars.place("landing_pad"))
+        val pad = m.state.buildings.first { it.type == "launch_pad" }
+        pad.level = 2
+        assertEquals(1, PadShow.baysOf(pad)) // one bay, whatever the level
+        assertNull(g.addRoute("moon", "mars", Res.METAL))
+        assertNull(g.addRoute("moon", "mars", Res.WATER))
+        // Both rockets set off together: the first rises out of the bay while the second waits its turn.
+        val (r1, r2) = g.game.routes.sortedBy { it.id }
+        r1.t = 2.0
+        r2.t = 2.0
+        var busy = PadShow.busy(g, m)
+        assertEquals(1, busy.size)
+        assertEquals("own${r1.id}", busy[0].key)
+        assertEquals(PadShow.departure(2.0), busy[0].frame)
+        // Once the first has gone, the second comes up.
+        r1.t += PadShow.DEPART
+        r2.t += PadShow.DEPART
+        busy = PadShow.busy(g, m)
+        assertEquals(1, busy.size)
+        assertEquals("own${r2.id}", busy[0].key)
+        assertEquals(PadShow.departure(2.0).rocketZ, busy[0].frame.rocketZ, 1e-9)
+        // The landing on Mars has the bay to itself, doors opening and the lift rising to meet it.
+        r1.t = g.routeTravel(r1) - 4.5
+        r2.t = 0.0
+        busy = PadShow.busy(g, mars)
+        assertEquals(1, busy.size)
+        assertEquals("visit${r1.id}", busy[0].key)
+        assertTrue(busy[0].frame.doors > 0.99 && busy[0].frame.lift > PadShow.STOWED)
+    }
+
     @Test fun cargoRoutesBurnFuelAndDeliver() {
         val g = rich()
         val m = g.moon
