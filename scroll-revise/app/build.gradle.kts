@@ -12,8 +12,8 @@ android {
         applicationId = "com.scrollrevise.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 21
-        versionName = "0.10.2"
+        versionCode = 22
+        versionName = "0.11.0"
         // The AI marking runtime is native code; phones are arm64 (this drops the emulator-only x86_64 copy).
         ndk { abiFilters += listOf("arm64-v8a") }
     }

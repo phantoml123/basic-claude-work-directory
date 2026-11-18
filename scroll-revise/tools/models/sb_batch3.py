@@ -76,13 +76,17 @@ def assembler(root, lv):
     if lv >= 3:
         manifold("power", 0.45, 0.06, 8, root, c.accent, t=0.009)
     if lv == 4:
-        # The final level: a gantry ring over the cell with a tool head hanging in the middle.
-        band("gantry", 0.3, 0.52, c.accent, root, t=0.016)
-        for i, (a, x, y) in enumerate(ring_of(4, 0.3, a0=R(45))):
-            drum(f"gantry_post{i}", 0.018, 0.4, 0.12, "sb_metal", root, x=x, y=y, verts=12)
-            arm(f"gantry_beam{i}", a, 0.03, 0.3, 0.52, c.body, root, t=0.02)
-        drum("tool", 0.05, 0.08, 0.38, c.dark, root, verts=24)
-        drum("tool_bit", 0.015, 0.1, 0.28, "sb_metal", root, verts=12, r2=0.004)
+        # The final level: a gantry bridge across the cell, riding round on a rail, its tool head over the work.
+        torus("gantry_rail", 0.4, 0.014, (0, 0, 0.128), mat="sb_metal", parent=root, segments=96)
+        gsp = empty("spin_gantry", (0, 0, 0.12), parent=root)
+        for sx in (-1, 1):
+            drum(f"gantry_foot{sx}", 0.036, 0.03, 0.12, c.dark, gsp, x=sx * 0.4, verts=24)
+            drum(f"gantry_post{sx}", 0.021, 0.37, 0.15, c.body, gsp, x=sx * 0.4, verts=24)
+            band(f"gantry_post_band{sx}", 0.022, 0.3, c.trim, gsp, t=0.006, x=sx * 0.4)
+        box("gantry_beam", (0.86, 0.05, 0.04), (0, 0, 0.54), mat=c.accent, bevel=0.012, parent=gsp)
+        box("gantry_carriage", (0.09, 0.08, 0.06), (0, 0, 0.5), mat=c.dark, bevel=0.012, parent=gsp)
+        drum("tool", 0.03, 0.08, 0.39, c.body, gsp, verts=24)
+        drum("tool_bit", 0.012, 0.08, 0.31, "sb_metal", gsp, verts=12, r2=0.003)
 
 
 # ---------------------------------------------------------------------------------------------
