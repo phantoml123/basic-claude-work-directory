@@ -660,6 +660,9 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
     private fun keepRepaired(w: WorldEngine): Boolean {
         if (profile.style == Style.NEGLECT) return false
         val bay = MoonData.building("drone_bay")
+        // Buildings wearing out with no drones to fix them: work towards a Drone Bay.
+        if (w.allowed(bay) && !w.isUnlocked(bay) && w.state.buildings.size >= 8 && w.failing().isNotEmpty() &&
+            unlockTowards(w, "drone_bay")) return true
         if (w.allowed(bay) && w.isUnlocked(bay)) {
             val bays = w.state.buildings.filter { it.type == "drone_bay" }
             if (bays.isEmpty() && w.state.buildings.size >= 10 && tryBuild(w, "drone_bay")) return true
@@ -813,7 +816,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         // Mercury: shed the heat.
         w.def.heat?.let {
             if (w.rates.speed < 0.999 || w.state.heat > 0.6 * w.heatBuffer()) {
-                if (growth(w, "radiator")) return true
+                if (growth(w, "radiator") || unlockTowards(w, "radiator")) return true
             }
         }
         // Ceres: turrets against meteors, vaults to save up ice, water and fuel.
