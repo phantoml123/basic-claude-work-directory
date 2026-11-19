@@ -234,7 +234,7 @@ private fun QuestionBody(
 
     val o = outcome
     if (o == null) {
-        if (card.calculator) {
+        if (card.wantsCalculator) {
             CalculatorSection(card.id, onUse = if (card.isMultipleChoice) null else { result -> typed = result })
         }
         if (!card.isMultipleChoice) {
@@ -305,7 +305,7 @@ private fun TypedAnswer(
     val focus = remember { FocusRequester() }
     LaunchedEffect(card.id) {
         // Pop the keyboard up straight away, except on calculation questions (calculator first).
-        if (card.calculator) return@LaunchedEffect
+        if (card.wantsCalculator) return@LaunchedEffect
         delay(750)
         runCatching { focus.requestFocus() }
     }
@@ -494,7 +494,7 @@ private fun WrittenBody(
     if (hits == null) {
         val focus = remember { FocusRequester() }
         LaunchedEffect(card.id) {
-            if (card.calculator) return@LaunchedEffect
+            if (card.wantsCalculator) return@LaunchedEffect
             delay(750)
             runCatching { focus.requestFocus() }
         }
@@ -514,7 +514,7 @@ private fun WrittenBody(
             ),
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
         )
-        if (card.calculator) {
+        if (card.wantsCalculator) {
             CalculatorSection(card.id, onUse = { result -> text = (text.trimEnd() + " " + result).trim() })
         }
         Spacer(Modifier.height(12.dp))
@@ -739,3 +739,7 @@ private fun AskAi(card: Card) {
     ) { Text(if (busy) "Thinking…" else "Ask") }
     reply?.let { Text(it.replace("$", ""), fontSize = 16.sp, color = Palette.Text, modifier = Modifier.padding(top = 10.dp)) }
 }
+
+/** A calculator for any question with numbers in it (not Computer Science), as well as ones marked as calculations. */
+private val QuestionCard.wantsCalculator: Boolean
+    get() = calculator || (!packId.contains("h446") && prompt.any { it.isDigit() })
