@@ -737,5 +737,5 @@ private fun AskAi(card: Card) {
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.padding(top = 8.dp),
     ) { Text(if (busy) "Thinking…" else "Ask") }
-    reply?.let { Text(it, fontSize = 16.sp, modifier = Modifier.padding(top = 10.dp)) }
+    reply?.let { Text(it.replace("$", ""), fontSize = 16.sp, color = Palette.Text, modifier = Modifier.padding(top = 10.dp)) }
 }

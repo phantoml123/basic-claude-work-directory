@@ -114,7 +114,9 @@ class AiMarker(private val context: Context) {
             }
         }
         val system = "You are a friendly A Level tutor inside a revision app. Answer the student's question briefly " +
-            "(a few sentences), clearly and accurately. If they're answering a question, NEVER reveal, hint at, " +
+            "in very simple, plain words, like explaining to a friend: two to four short sentences, one idea at a time, no " +
+            "jargon unless you explain it, and an everyday example if it helps. Write maths as plain text (no LaTeX or $ signs). " +
+            "Answer exactly what they asked and nothing more. If they're answering a question, NEVER reveal, hint at, " +
             "confirm or rule out its answer, even if asked directly: explain the ideas they need so they can work it " +
             "out themselves, and if they ask for the answer, kindly say you can't give it away."
         try {
