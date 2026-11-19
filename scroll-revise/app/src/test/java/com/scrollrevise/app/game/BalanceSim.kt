@@ -2,6 +2,7 @@ package com.scrollrevise.app.game
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.random.Random
@@ -478,11 +479,21 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
 
     /** A free spot for [type]: the nearest to the middle, trying it straight and turned a quarter (for long ones). */
     private fun freeSpot(w: WorldEngine, type: BuildingType, others: List<Placed> = w.state.buildings): Triple<Double, Double, Double>? {
+        // (The same base gives the same answer: remember it until something's built, moved or taken down, or the circle grows.
+        // A full base is searched many times a step otherwise.)
+        val mine = others === w.state.buildings
+        val sig = if (mine) baseSig(w) else null
+        if (mine) spots[w.def.id to type.shape]?.let { (k, v) -> if (k == sig) return v }
+        var found: Triple<Double, Double, Double>? = null
         for (angle in if (type.shape.round) listOf(0.0) else listOf(0.0, PI / 2)) {
-            Placement.freeSpot(type.shape, w.state.radius, others, angle)?.let { return Triple(it.first, it.second, angle) }
+            Placement.freeSpot(type.shape, w.state.radius, others, angle)?.let { found = Triple(it.first, it.second, angle) }
+            if (found != null) break
         }
-        return null
+        if (mine) spots[w.def.id to type.shape] = sig to found
+        return found
     }
+
+    private val spots = HashMap<Pair<String, Footprint>, Pair<Any?, Triple<Double, Double, Double>?>>()
 
     private fun count(w: WorldEngine, id: String) = w.state.buildings.count { it.type == id }
 
@@ -507,6 +518,9 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
      * a kind), and get half their materials back.
      */
     private fun makeRoom(w: WorldEngine, type: BuildingType): Boolean {
+        // (Once it's found there's no way, it doesn't look again until the base changes.)
+        val sig = baseSig(w)
+        if (noRoom[w.def.id to type.shape] == sig) return false
         // One spare first, then two (the cheapest to lose: lowest levels).
         val spares = w.state.buildings.filter { it.type in expendable && count(w, it.type) > 1 }.sortedBy { it.level }
         var best: List<Placed>? = null
@@ -518,20 +532,45 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
                 best = listOf(spares[a])
             }
         }
-        if (best == null) for (a in spares.indices) for (b in a + 1 until spares.size) {
-            if (spares[a].type == spares[b].type && count(w, spares[a].type) < 3) continue
-            val two = listOf(spares[a], spares[b])
-            val cost = two.sumOf { it.level + 1.0 }
-            if (cost >= bestCost) continue
-            if (freeSpot(w, type, w.state.buildings - two.toSet()) != null) {
-                bestCost = cost
-                best = two
+        // Otherwise clear a patch: try spots all over the base and take down whatever's in the way, as long as it's
+        // something there's more than one of (the cheap kinds count for less), and no kind is left with none.
+        if (best == null) {
+            val r = w.state.radius
+            val step = 0.35
+            var y = -r
+            while (y <= r) {
+                var x = -r
+                while (x <= r) {
+                    for (angle in if (type.shape.round) listOf(0.0) else listOf(0.0, PI / 2)) {
+                        if (!Placement.inside(type.shape, x, y, angle, r)) continue
+                        val hit = w.state.buildings.filter { Placement.overlaps(type.shape, x, y, angle, it.shape, it.x, it.y, it.angle) }
+                        if (hit.isEmpty()) continue
+                        if (hit.any { val t = MoonData.building(it.type); t.isProject || t.unique || it.type == "drone_bay" }) continue
+                        if (hit.groupBy { it.type }.any { (t, l) -> count(w, t) - l.size < 1 }) continue
+                        val cost = hit.sumOf { (it.level + 1.0) * (if (it.type in expendable) 1.0 else 3.0) }
+                        if (cost < bestCost) {
+                            bestCost = cost
+                            best = hit
+                        }
+                    }
+                    x += step
+                }
+                y += step
             }
         }
-        val gone = best ?: return false
+        val gone = best ?: run {
+            noRoom[w.def.id to type.shape] = sig
+            return false
+        }
         gone.forEach { w.demolish(it) }
         return freeSpot(w, type) != null
     }
+
+    private val noRoom = HashMap<Pair<String, Footprint>, Any>()
+
+    /** What a base looks like on the ground: its circle and where every building is (and what it is and its level). */
+    private fun baseSig(w: WorldEngine): Any = Triple(w.state.radius, w.state.buildings.size,
+        w.state.buildings.fold(17L) { h, p -> h * 31 + p.id * 7 + (p.x * 1000).toLong() + (p.y * 1000).toLong() * 3 + (p.angle * 1000).toLong() * 5 + p.level * 11 })
 
     private fun tryUpgrade(w: WorldEngine, p: Placed, frontierSpend: Boolean = w === frontier()): Boolean {
         val cost = w.upgradeCost(p) ?: return false
@@ -800,6 +839,15 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         return short / max(1e-4, perSecond)
     }
 
+    /** Would the base's radiators fall well short of the heat it makes at noon (the Sun's and its own work)? */
+    private fun coolingShort(w: WorldEngine): Boolean {
+        val h = w.def.heat ?: return false
+        val shade = w.def.techs.filter { it.id in w.state.techs }.sumOf { it.sunShade }
+        val sun = h.sunPerTile * GameEngine.SUN_HEAT * w.state.buildings.sumOf { it.shape.area } * (1 - shade).coerceAtLeast(0.0)
+        val dayShed = h.baseShed + w.state.buildings.sumOf { w.coolingOf(it) }
+        return dayShed < 0.8 * (sun + w.workHeat())
+    }
+
     private fun keepRunning(w: WorldEngine): Boolean {
         // Venus: lift ahead of weight (sinking slows everything and wears it out).
         if (w.def.lift != null && w.liftTotal() < w.weight() * 1.15 + 3 && growth(w, "lift_cell")) return true
@@ -813,11 +861,9 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
             if (growth(w, "battery")) return true
             if (morePower(w, night = true)) return true
         }
-        // Mercury: shed the heat.
-        w.def.heat?.let {
-            if (w.rates.speed < 0.999 || w.state.heat > 0.6 * w.heatBuffer()) {
-                if (growth(w, "radiator") || unlockTowards(w, "radiator")) return true
-            }
+        // Mercury: shed the heat, ahead of what the base will make at noon (a careful player cools before growing).
+        if (w.def.heat != null && (coolingShort(w) || w.rates.speed < 0.999 || w.state.heat > 0.6 * w.heatBuffer())) {
+            if (growth(w, "radiator") || unlockTowards(w, "radiator")) return true
         }
         // Ceres: turrets against meteors, vaults to save up ice, water and fuel.
         if (w.def.impacts != null && w.state.buildings.size > 4 && w.defenceChance() < 0.8) {
@@ -841,8 +887,20 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
             w.def.techs.filter { w.techAvailable(it) }.sortedBy { w.techCost(it).amount }.take(3).forEach { out += w.techCost(it) }
             capstoneCost(w)?.let { out += it }
         }
+        // Cooling first on a hot world: save for the next radiator before anything else.
+        if (w.def.heat != null && coolingShort(w)) {
+            val rad = MoonData.building("radiator")
+            if (w.isUnlocked(rad) && freeSpot(w, rad) != null) out.add(0, w.buildCost(rad))
+        }
         // A world that will launch the next colony rocket.
-        nextWorld()?.let { next -> if (sourceFor(next) === w) out += Cost(null, 0.0, next.foundCost) }
+        nextWorld()?.let { next ->
+            if (sourceFor(next) === w) {
+                // (And the Launch Pad it goes from, first, once the world's open: save its research too.)
+                val pad = MoonData.building("launch_pad")
+                if (engine.isOpen(next) && w.shipCapacity() == 0 && w.isUnlocked(pad)) out += w.buildCost(pad)
+                out += Cost(null, 0.0, next.foundCost)
+            }
+        }
         // Rockets on routes from here need fuel.
         if (game.routes.any { it.from == w.def.id }) out += Cost(null, 0.0, mapOf(Res.FUEL to 2 * engine.tripFuel(w.def.id, "mars")))
         // The Moon launches the Relay Network.

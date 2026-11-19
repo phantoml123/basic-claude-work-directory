@@ -37,9 +37,16 @@ object Placement {
     }
 
     /** Does the whole of [shape] (at x, y, turned by [angle]) lie within a circle of [radius] round the middle? */
-    fun inside(shape: Footprint, x: Double, y: Double, angle: Double, radius: Double): Boolean =
-        if (shape.round) hypot(x, y) + shape.a <= radius + 1e-9
-        else corners(shape, x, y, angle).all { (cx, cy) -> hypot(cx, cy) <= radius + 1e-9 }
+    fun inside(shape: Footprint, x: Double, y: Double, angle: Double, radius: Double): Boolean {
+        val d = hypot(x, y)
+        return when {
+            shape.round -> d + shape.a <= radius + 1e-9
+            // (Quick answers from its bounding circle before working out the corners.)
+            d + shape.reach <= radius + 1e-9 -> true
+            d - shape.reach > radius + 1e-9 -> false
+            else -> corners(shape, x, y, angle).all { (cx, cy) -> hypot(cx, cy) <= radius + 1e-9 }
+        }
+    }
 
     /** Do two footprints overlap (or come closer than [GAP])? */
     fun overlaps(a: Footprint, ax: Double, ay: Double, aAngle: Double, b: Footprint, bx: Double, by: Double, bAngle: Double): Boolean {
@@ -88,7 +95,8 @@ object Placement {
     ): Pair<Double, Double>? {
         val step = 0.25
         var ring = 0
-        val maxRing = (2 * radius / step).toInt() + 2
+        // (Rings further out than this from the start lie wholly outside the circle.)
+        val maxRing = ((radius + hypot(startX, startY)) / step).toInt() + 2
         while (ring <= maxRing) {
             val n = max(1, ring * 6)
             for (k in 0 until n) {
