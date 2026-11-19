@@ -19,6 +19,8 @@ data class Placed(
     val specs: MutableList<String> = mutableListOf(),
     /** Switched off by the player: it uses no power and makes (and uses up) nothing. */
     var paused: Boolean = false,
+    /** Forced on: it uses its inputs right down instead of leaving a reserve in store. */
+    var forced: Boolean = false,
 ) {
     val shape: Footprint get() = MoonData.building(type).shape
 
@@ -134,7 +136,7 @@ class WorldState(val id: String) {
                 buildings.forEach {
                     put(JSONObject().put("id", it.id).put("type", it.type).put("x", it.x).put("y", it.y).put("level", it.level)
                         .put("angle", it.angle).put("pri", it.priority).put("dmg", it.damaged).put("cond", it.condition)
-                        .put("specs", JSONArray(it.specs)).put("paused", it.paused))
+                        .put("specs", JSONArray(it.specs)).put("paused", it.paused).put("forced", it.forced))
                 }
             })
             .put("drones", JSONArray().apply {
@@ -172,7 +174,7 @@ class WorldState(val id: String) {
                 buildings += Placed(p.getInt("id"), type, p.getDouble("x"), p.getDouble("y"), p.getInt("level"), p.optDouble("angle", 0.0),
                     p.optBoolean("pri"), p.optDouble("dmg", 0.0), p.optDouble("cond", 1.0),
                     p.optJSONArray("specs")?.let { a -> MutableList(a.length()) { a.getString(it) } } ?: mutableListOf(),
-                    p.optBoolean("paused"))
+                    p.optBoolean("paused"), p.optBoolean("forced"))
             }
             val d = o.optJSONArray("drones") ?: JSONArray()
             for (i in 0 until d.length()) {

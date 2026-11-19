@@ -874,7 +874,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
             var rate = boost * working * efficiency(p)
             for (r in t.consumes.keys) {
                 val need2 = uses(p, r) * rate * dt
-                if (need2 > 0) rate *= min(1.0, max(0.0, state.resources.getValue(r) - reserve) / need2)
+                if (need2 > 0) rate *= min(1.0, max(0.0, state.resources.getValue(r) - (if (p.forced) 0.0 else reserve)) / need2)
             }
             for (r in t.consumes.keys) {
                 val usedR = uses(p, r) * rate * dt

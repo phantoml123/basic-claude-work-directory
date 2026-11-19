@@ -329,6 +329,12 @@ private fun MoreRow(session: GameSession, w: WorldEngine, p: Placed, onMove: () 
                 else "Paused", Modifier.weight(1f), size = 13.sp)
             TechToggle(p.paused) { p.paused = it; session.changed() }
         }
+        if (!t.isProject && t.consumes.isNotEmpty()) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon3D(R.drawable.icon_build, 24.dp)
+            GameText("Force on (uses its ${t.consumes.keys.joinToString(" and ") { it.label.lowercase() }} right down, leaving none in store)",
+                Modifier.weight(1f), size = 13.sp)
+            TechToggle(p.forced) { p.forced = it; session.changed() }
+        }
         if (t.isConsumer && !t.isProject) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon3D(R.drawable.icon_power, 24.dp)
             GameText("Power first when it's short", Modifier.weight(1f), size = 13.sp)
