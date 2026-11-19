@@ -152,7 +152,9 @@ class Scheduler(
         if (infos.isNotEmpty() && (questions.isEmpty() || random.nextDouble() < refresherChance)) {
             return infos.minBy { p(it).lastShownAt }
         }
-        return taught(questions.minBy { p(it).dueAt })
+        // (Not always the one nearest due, which brings the same question back again and again: one of the five
+        // seen longest ago, at random.)
+        return taught(questions.sortedBy { p(it).lastShownAt }.take(5).let { it[random.nextInt(it.size)] })
     }
 
     companion object {
