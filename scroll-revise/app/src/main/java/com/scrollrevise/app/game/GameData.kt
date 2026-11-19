@@ -396,7 +396,7 @@ object MoonData {
         ),
         BuildingType(
             "battery", "Battery Bank", "Stores spare power for the night.",
-            c(S, 35, Res.METAL to 20), batteryCapacity = 600.0, shape = round(0.35), category = Category.POWER,
+            c(S, 35, Res.METAL to 30), batteryCapacity = 250.0, shape = round(0.35), category = Category.POWER,
         ),
         BuildingType(
             "fission", "Fission Reactor", "A small, sealed reactor: steady power day and night, no fuel needed.",
