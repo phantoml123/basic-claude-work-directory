@@ -142,6 +142,7 @@ fun CardScreen(
                         if (card.isWritten) WrittenBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onRegrade, onDone, aiMark, aiWarmUp, onMarks, onWritten)
                         else QuestionBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onDone)
                 }
+                AskAi(card)
             }
         }
         if (card is InfoCard) {
@@ -696,4 +697,45 @@ fun EmptyCardScreen(onOpenApp: () -> Unit, onClose: () -> Unit) {
         Button(onClick = onOpenApp, modifier = Modifier.fillMaxWidth()) { Text("Open ScrollRevise") }
         TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("Close") }
     }
+}
+
+/** "Ask AI": ask the on-device model about this card (it won't give a question's answer away). */
+@Composable
+private fun AskAi(card: Card) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    if (!com.scrollrevise.app.ai.ModelStore.isReady(context)) return
+    val ai = remember { com.scrollrevise.app.AppGraph.get(context).ai }
+    var open by remember(card.id) { mutableStateOf(false) }
+    var question by remember(card.id) { mutableStateOf("") }
+    var reply by remember(card.id) { mutableStateOf<String?>(null) }
+    var busy by remember(card.id) { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    androidx.compose.material3.OutlinedButton(
+        onClick = { open = !open },
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.padding(top = 10.dp),
+    ) { Text(if (open) "Hide Ask AI" else "Ask AI", color = Palette.Accent) }
+    if (!open) return
+    androidx.compose.material3.OutlinedTextField(
+        value = question,
+        onValueChange = { question = it },
+        placeholder = { Text("Ask about this card") },
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    )
+    Button(
+        onClick = {
+            val q = question.trim()
+            if (q.isEmpty() || busy) return@Button
+            busy = true
+            reply = null
+            scope.launch {
+                reply = ai.ask(card, q) ?: "The AI model isn't ready."
+                busy = false
+            }
+        },
+        enabled = !busy && question.isNotBlank(),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.padding(top = 8.dp),
+    ) { Text(if (busy) "Thinking…" else "Ask") }
+    reply?.let { Text(it, fontSize = 16.sp, modifier = Modifier.padding(top = 10.dp)) }
 }

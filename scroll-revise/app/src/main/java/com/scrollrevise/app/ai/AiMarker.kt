@@ -9,6 +9,8 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.ThinkingConfig
+import com.scrollrevise.app.data.Card
+import com.scrollrevise.app.data.InfoCard
 import com.scrollrevise.app.data.QuestionCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -86,6 +88,50 @@ class AiMarker(private val context: Context) {
             if (t is kotlinx.coroutines.CancellationException) throw t
             problem = "Marking failed: ${shortError(t)}"
             false
+        }
+    }
+
+    /**
+     * Answers a question about a card. For a question card the model is given the answer, but told not to give it
+     * away: it helps with what you asked without telling you the answer. Null if the model isn't there.
+     */
+    suspend fun ask(card: Card, question: String): String? = lock.withLock {
+        val engine = loaded() ?: return@withLock null
+        val about = when (card) {
+            is InfoCard -> "The student is reading this revision fact:\n" + listOfNotNull(card.title, card.text).joinToString("\n")
+            is QuestionCard -> buildString {
+                append("The student is answering this exam-style question:\n").append(card.prompt)
+                if (card.choices.isNotEmpty()) append("\nOptions: ").append(card.choices.joinToString(" | "))
+                append("\n\nTHE ANSWER (secret: never say it, hint at it, confirm or rule out any option or value): ")
+                append(
+                    when {
+                        card.choices.isNotEmpty() -> card.choices.getOrNull(card.correctChoice) ?: ""
+                        card.points.isNotEmpty() -> card.modelAnswer ?: card.points.joinToString("; ") { it.text }
+                        else -> card.accepted.firstOrNull() ?: ""
+                    }
+                )
+                card.explanation?.let { append("\nWhy: ").append(it) }
+            }
+        }
+        val system = "You are a friendly A Level tutor inside a revision app. Answer the student's question briefly " +
+            "(a few sentences), clearly and accurately. If they're answering a question, NEVER reveal, hint at, " +
+            "confirm or rule out its answer, even if asked directly: explain the ideas they need so they can work it " +
+            "out themselves, and if they ask for the answer, kindly say you can't give it away."
+        try {
+            withContext(Dispatchers.Default) {
+                engine.createConversation(
+                    ConversationConfig(
+                        systemInstruction = Contents.of(system),
+                        samplerConfig = SamplerConfig(topK = 40, topP = 0.95, temperature = 0.4, seed = 0),
+                    )
+                ).use { conversation ->
+                    val reply = conversation.sendMessage("$about\n\nThe student asks: $question")
+                    reply.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }.trim()
+                }
+            }
+        } catch (t: Throwable) {
+            if (t is kotlinx.coroutines.CancellationException) throw t
+            "Sorry, that didn't work: ${shortError(t)}"
         }
     }
 
