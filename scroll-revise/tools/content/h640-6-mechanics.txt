@@ -236,6 +236,18 @@ x: Friction at the peg changes the tension between the two sides.
 
 i: Commenting on a model :: To evaluate a model, name an assumption, its effect and the direction of the error. Ignoring air resistance makes a predicted speed too high; treating a heavy rope as light makes a tension too small.
 d: flow Assumption | Real effect | Result too high or too low
+mc: A model ignores air resistance on a falling ball. Its predicted speed is
+* too high, because real resistance opposes the fall
+- too low, because real resistance adds to the fall
+- too high, because real resistance helps the fall
+- too low, because real resistance opposes the fall
+x: Air resistance acts upwards and reduces the real speed, so ignoring it overestimates the speed.
+alt: A model treats a heavy rope as light when finding the tension in it. The predicted tension is
+* too small, because the rope's own weight is ignored
+- too large, because the rope's own weight is ignored
+- too large, because the rope has no mass
+- too small, because the rope is too long
+x: A heavy rope's weight adds to the tension it must carry, so ignoring it underestimates the tension.
 w: A skydiver's fall is modelled with a constant acceleration of 9.8 m s⁻². State one limitation of this model and its effect on the predicted speed.
 marks: 2
 + Air resistance is ignored {air resistance | drag | resistance}
@@ -1030,6 +1042,20 @@ tier: stretch
 
 i: The formula s = vt − ½at² :: Substitute u = v − at into s = ut + ½at² to get s = vt − ½at². It uses the final velocity, so it is useful when u is unknown, such as for a particle decelerating to rest.
 d: flow s = ut + ½at² | u = v − at :: substitute | s = vt − ½at² :: expand and simplify
+tier: stretch
+mc: Which formula is best when u is unknown, and v, a and t are given?
+* s = vt − ½at²
+- s = ut + ½at²
+- v² = u² + 2as
+- v = u + at
+x: s = vt − ½at² uses v instead of u, and it contains s, v, a and t.
+tier: stretch
+alt: A car brakes to rest, with a and t known and u unknown. Which formula gives s directly?
+* s = vt − ½at² with v = 0
+- s = ut + ½at² with u = 0
+- v = u + at with s = 0
+- s = ½(u + v)t with v = u
+x: With v = 0, s = −½at², where a is negative, so s = ½|a|t².
 tier: stretch
 w: Show that s = vt − ½at² follows from s = ut + ½at² and v = u + at.
 marks: 2
@@ -1918,6 +1944,21 @@ alt: A projectile is launched at an angle above the horizontal from level ground
 - It depends on the launch speed
 x: By symmetry v_x is unchanged and v_y has the same size, so the angle has the same size.
 
+i: Changing speed and angle :: A greater launch speed increases the range, height and time of flight. A greater angle always gives a greater height and time, but the range peaks at 45°: θ and 90° − θ give equal ranges.
+d: list Larger U :: range, height, time all rise | Larger θ :: height and time rise | Range :: greatest at 45°
+mc: A ball is kicked at 30° and then, at the same speed, at 60°. Compared with the 30° kick, the 60° kick has
+* the same range but a greater maximum height
+- a greater range and the same height
+- a smaller range and a greater height
+- the same range and the same height
+x: Range ∝ sin 2θ, and sin 60° = sin 120°, so the ranges are equal; a steeper launch rises higher.
+alt: A ball is kicked at 20° and then, at the same speed, at 40°. For the 40° kick
+* both the range and the maximum height are greater
+- the range is greater but the height is smaller
+- the range is smaller but the height is greater
+- both the range and the height are smaller
+x: sin 80° > sin 40° so the range is greater, and a steeper launch rises higher.
+
 i: Deriving the range :: Level ground: y = 0 gives T = 2U sin θ / g. Range = U cos θ × T = 2U² sin θ cos θ / g = U² sin 2θ / g, using the double angle formula.
 d: flow y = 0 :: T = 2U sinθ / g | R = U cosθ × T | R = U² sin 2θ / g
 q: What is the maximum possible range (in m) of a projectile launched at 14 m s⁻¹ from level ground? Use g = 9.8 m s⁻².
@@ -2231,6 +2272,18 @@ x: u_y = 19.8, u_x = 14.85, so tan θ = 4/3 and θ = 53.1°.
 
 i: Projectile model assumptions :: The simple model treats the object as a particle (no size or spin), ignores air resistance and takes g as constant. Real air resistance makes the range and height smaller than predicted.
 d: list Particle :: no size or spin | No air resistance :: real range is shorter | g constant :: 9.8 m s⁻²
+mc: A ball is modelled as a projectile with no air resistance. Compared with the real flight, the model predicts a range that is
+* too large
+- too small
+- exactly right
+- too large only for a heavy ball
+x: Real air resistance slows the ball, so the real range and height are smaller than predicted.
+alt: A stone is thrown and modelled as a projectile with no air resistance. The model's predicted maximum height is
+* greater than the real height
+- smaller than the real height
+- the same as the real height
+- greater only if the stone is light
+x: Ignoring air resistance overestimates the height, as real resistance slows the stone.
 w: State two modelling assumptions in a simple projectile model and the effect of one of them.
 marks: 2
 + The object is a particle / no air resistance / g constant / no spin / flat ground {particle | air resistance | g is constant | constant g | no spin | flat}
@@ -2477,6 +2530,21 @@ x: F cos θ = 20 cos 60° = 20 × 0.5 = 10 N.
 alt: A force of 30 N acts at 30° above the horizontal. What is its vertical component, in N?
 = 15
 x: F sin θ = 30 sin 30° = 30 × 0.5 = 15 N.
+
+i: Angle and components :: As the angle θ from a direction increases from 0° to 90°, the component F cos θ along it falls from F to 0, while F sin θ perpendicular to it rises from 0 to F.
+d: vs F cos θ | along the direction | falls as θ increases || F sin θ | perpendicular | rises as θ increases
+mc: A rope pulls a sledge with the same tension at an angle θ above the horizontal. As θ increases, the horizontal pull
+* decreases and the vertical pull increases
+- increases and the vertical pull decreases
+- decreases and the vertical pull decreases
+- stays the same
+x: The horizontal part is T cos θ, which falls as θ rises; the vertical part T sin θ rises.
+alt: A force F is at angle θ above the horizontal. As θ increases from 20° to 60°, the vertical component of F
+* increases
+- decreases
+- stays the same
+- becomes zero
+x: F sin θ rises as θ increases from 0° to 90°.
 
 i: Resultants and resolving :: Resolve each force into components in two perpendicular directions, add them, then the resultant has size √(X² + Y²) and direction tan θ = Y/X. On a slope, resolve along and perpendicular to it.
 d: eq R = √(X² + Y²) | X :: sum of horizontal components | Y :: sum of vertical components | R :: resultant
@@ -3002,6 +3070,21 @@ alt: A box rests on a rough slope at 20°. Which μ means it slides?
 - μ = 0.7
 x: tan 20° = 0.364. It slides if μ is less than this.
 
+i: Angle, mass and sliding :: A bigger slope angle θ increases the pull mg sin θ down the slope and decreases the normal reaction mg cos θ, so sliding is more likely. Mass cancels: sliding depends on θ and μ, not m.
+d: vs Larger θ | more pull down | less normal reaction | slides sooner || Larger m | all forces scale up | sliding unchanged
+mc: A block rests on a rough slope. The angle of the slope is increased. Which change happens?
+* The component of weight down the slope increases
+- The normal reaction increases
+- The component of weight down the slope decreases
+- The maximum friction increases
+x: mg sin θ grows with θ, while R = mg cos θ falls, so the maximum friction μR falls too.
+alt: A particle is on the point of sliding down a rough slope. It is replaced by a heavier particle of the same material. It
+* is still on the point of sliding, as the mass cancels
+- slides down, as the weight down the slope is larger
+- stays at rest, as the friction is larger
+- moves up the slope, as R is larger
+x: Both mg sin θ and μmg cos θ are multiplied by the same factor, so tan θ = μ still holds.
+
 i: Pushing and pulling with friction :: A pull T at angle θ above horizontal gives R = mg − T sin θ and so reduces the maximum friction μR. A downward push increases R. Check whether the required friction exceeds μR.
 d: eq R = mg − T sinθ | R :: normal reaction | T :: pull | θ :: angle above horizontal
 q: A 10 kg box on rough ground (μ = 0.4) is pulled by 30 N at 20° above the horizontal. Find the normal reaction (in N, 3 s.f.).
@@ -3428,6 +3511,21 @@ alt: A lift is moving upwards at a constant speed. How does the reaction on a pa
 - It is zero
 x: Constant velocity means zero acceleration, so R = mg.
 
+i: Reading a lift's reaction :: When a lift accelerates upwards, the reaction R is greater than your weight and you feel heavier. When it accelerates downwards R is smaller; if R = 0 it is free fall.
+d: vs Acceleration up | R = m(g + a) | R > mg, feel heavier || Acceleration down | R = m(g − a) | R < mg, feel lighter
+mc: A lift moving upwards slows down as it stops at a floor. The reaction on a person inside is
+* less than their weight
+- greater than their weight
+- equal to their weight
+- zero
+x: Slowing while moving up means the acceleration is downwards, so R < mg.
+alt: A lift moving downwards slows down as it stops at a floor. The reaction on a person inside is
+* greater than their weight
+- less than their weight
+- equal to their weight
+- zero
+x: Slowing while moving down means the acceleration is upwards, so R > mg.
+
 i: A hanging load accelerating :: For a particle hanging from a light string: accelerating upwards, T − mg = ma so T = m(g + a); accelerating downwards, mg − T = ma. Tension exceeds the weight only if the acceleration is upwards.
 d: vs Accelerating up | T = m(g + a) | T > mg || Accelerating down | T = m(g − a) | T < mg
 q: A 4 kg load is raised by a light cable with an upward acceleration of 2 m s⁻². Find the tension (in N, 3 s.f.).
@@ -3657,6 +3755,21 @@ alt: A 5 kg particle on a table is joined by a light string over a smooth pulley
 tol: 0.5%
 calc
 x: 3g − 0.3 × 5g = 8a, so a = (29.4 − 14.7) / 8 = 1.8375. The table particle is sliding, so F = μR.
+
+i: Changing the masses :: Increasing the hanging mass m_B increases the acceleration a, towards g. Increasing the mass m_A on the table decreases a, because there is more mass to accelerate.
+d: vs Larger m_B | a increases | but stays below g || Larger m_A | a decreases | more mass to move
+mc: A on a smooth table is joined to B hanging over a pulley. m_A is increased and m_B is unchanged. The acceleration
+* decreases, as more mass is being driven
+- increases, as the tension is larger
+- stays the same, as only m_B matters
+- becomes g, as B falls freely
+x: a = m_B g/(m_A + m_B), and a larger m_A in the denominator makes a smaller.
+alt: A on a smooth table is joined to B hanging over a pulley. m_B is increased and m_A is unchanged. The acceleration
+* increases, but stays below g
+- increases without limit
+- decreases
+- stays the same
+x: a = m_B g/(m_A + m_B) rises with m_B but is always less than g.
 
 i: String going slack :: When a hanging particle hits the floor the string goes slack and the tension is zero. The other particle then has no string force: it moves at constant velocity on a smooth table, or under gravity alone if free.
 d: flow Find v at landing :: v² = u² + 2as | Tension = 0 :: string slack | Other particle :: new a, starting at v
@@ -4081,6 +4194,21 @@ alt: A uniform rod AB of length 5 m and weight 40 N hangs horizontally from vert
 calc
 x: About A: T_C × 4 = 40 × 2.5, so T_C = 25. Then T_A = 15.
 
+i: Moving a load along a rod :: Moving a load towards one support increases the reaction at that support and decreases the reaction at the other. The two reactions still add to the total weight.
+d: vs Load moves towards A | reaction at A rises | reaction at B falls || Load moves towards B | reaction at B rises | reaction at A falls
+mc: A uniform rod rests on supports at its two ends. A heavy load on it is moved towards the left support. The reaction at the left support
+* increases
+- decreases
+- stays the same
+- becomes zero
+x: The nearer the load is to a support, the more of its weight that support carries.
+alt: A person walks along a plank resting on supports at its ends, from the middle towards the right-hand end. The reaction at the left support
+* decreases
+- increases
+- stays the same
+- is always zero
+x: As the person moves towards the right support it carries more weight, so the left carries less.
+
 i: Taking moments :: Choose a pivot and take clockwise as positive. In equilibrium the moments sum to zero. Use the perpendicular distance from the pivot to each line of action, not a length measured along the rod.
 d: list Choose a pivot | Clockwise positive | Sum of moments = 0
 mc: A uniform rod AB rests on a pivot and a force acts at B at an angle to the rod. Which distance is used for its moment?
@@ -4306,3 +4434,18 @@ alt: A uniform block of width 0.3 m and height 0.9 m on rough ground has μ = 0.
 - It topples, since friction is greater than the force
 - Both happen at once
 x: Toppling needs P = Ww/(2h) = 0.167W, but friction cannot exceed 0.1W, so the block slides first.
+
+i: What makes toppling easier :: A block topples when P > Ww/(2h). A wider block (greater w) needs a larger force to topple; a taller block (greater h) needs a smaller force, so it topples more easily.
+d: vs Wider (w up) | P needed rises | harder to topple || Taller (h up) | P needed falls | easier to topple
+mc: A uniform block is pushed horizontally at its top. Which change makes it topple more easily?
+* Making it taller, with the same width and weight
+- Making it wider, with the same height and weight
+- Making it heavier, with the same size
+- Making it shorter, with the same width and weight
+x: The force needed is Ww/(2h), so a larger h makes it smaller.
+alt: A block topples when P > Ww/(2h). If its width w is doubled, the force needed to topple it
+* doubles
+- halves
+- is unchanged
+- quadruples
+x: P is proportional to w, so doubling w doubles the force needed.

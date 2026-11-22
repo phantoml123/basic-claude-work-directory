@@ -4571,6 +4571,18 @@ x: v = 20e^(−0.1t) = 20e^(−0.5) ≈ 12.1.
 
 i: Interpreting and limiting a model :: State what the solution predicts in context, then comment on its limits: dP/dt = kP gives unbounded growth, so real populations will be limited by resources. A model may also give impossible values, such as negative quantities.
 d: vs Prediction | P = P₀e^(kt) | grows forever || Limitation | resources run out | model fails for large t
+mc: The model dP/dt = kP (k > 0) predicts a population that
+* grows without limit, which is unrealistic for large t
+- levels off at a maximum value
+- falls to zero
+- oscillates up and down
+x: P = P₀e^(kt) increases forever, but real populations are limited by resources.
+alt: A model gives N = 30e^(0.4t) for bacteria in a dish. What is wrong with it for very large t?
+* It predicts unlimited growth, but food and space are limited
+- It predicts that the bacteria die out
+- It predicts a negative number of bacteria
+- It predicts that the number stays at 30
+x: Exponential growth never levels off, but real resources run out.
 w: A population model gives P = 200e^(0.05t). Give one limitation of this model for large t.
 marks: 1
 + Population grows without limit / reaches impossible values {without limit | unbounded | infinite | unlimited | too large | impossible}
@@ -4586,6 +4598,20 @@ model: It predicts the number of bacteria growing without limit, but in reality 
 
 i: Approaching a limit :: In θ = θ₀ + Ae^(−kt), e^(−kt) > 0 for every t, so θ never equals θ₀. The model approaches θ₀ as t → ∞ but never reaches it; in practice it is indistinguishable after a long time.
 d: graph 20 + 60*exp(-0.2*x) :: θ = 20 + 60e^(−0.2t) ; 20 :: never reached @ 0 15 0 85 @ t @ θ
+tier: stretch
+mc: In θ = 15 + 70e^(−0.3t), what happens to θ as t → ∞?
+* It gets closer and closer to 15 but never equals it
+- It reaches 15 at a large enough time
+- It grows without limit
+- It reaches 0
+x: e^(−0.3t) is always positive, so θ stays above 15 but tends to 15.
+tier: stretch
+alt: In P = 4 + 9e^(−2t), what happens to P as t → ∞?
+* It tends to 4 but never equals it
+- It becomes exactly 4 after a long time
+- It grows without limit
+- It tends to 9
+x: e^(−2t) is never zero, so P approaches 4 but never reaches it.
 tier: stretch
 w: A model predicts a cooling drink reaches exactly 20 °C only as t → ∞. Explain what this means in practice.
 marks: 2
@@ -4662,6 +4688,20 @@ alt: General solution of dy/dx = 3x²(y − 1), y > 1, is…
 
 i: Lost constant solutions :: Dividing by an expression in y, such as (y − 3), loses any solution where it is zero. Check y = c directly: if dy/dx = 0 and the equation holds, y = c is also a solution.
 d: flow dy/dx = 2x(y − 3) | Divide by (y − 3) :: assumes y ≠ 3 | Check y = 3 :: both sides 0 | y = 3 is an extra solution
+tier: stretch
+mc: In solving dy/dx = 2x(y − 3), dividing by (y − 3) assumes which of these?
+* y ≠ 3
+- y = 3
+- x ≠ 0
+- y > 3
+x: Dividing by (y − 3) is only allowed when it is not zero, so the solution y = 3 is lost.
+tier: stretch
+alt: In solving dy/dx = x(y + 2), dividing by (y + 2) assumes which of these?
+* y ≠ −2
+- y = −2
+- x ≠ 0
+- y > −2
+x: Dividing by (y + 2) needs it to be non-zero, so the solution y = −2 is lost.
 tier: stretch
 w: Show that y = 3 is a solution to dy/dx = 2x(y − 3) that is lost when dividing by (y − 3).
 marks: 2
@@ -5459,6 +5499,18 @@ x: x₁ = 0.1 − (0.01 − 9)/0.2 = 45.05.
 
 i: Numerical methods in context :: In context, give answers to the accuracy asked, with units, and check a root is sensible. Convergence can be checked by evaluating f at values either side of the answer.
 d: list Rearrange or choose method | Iterate to required accuracy | Confirm with a sign change | State with units and context
+mc: An iteration gives a root x = 4.27. To confirm it to 2 d.p. you evaluate f at
+* 4.265 and 4.275 and look for a change of sign
+- 4.2 and 4.3 and look for equal values
+- 4.26 and 4.28 and look for a change of sign
+- 4.27 only and check it is positive
+x: A sign change between 4.265 and 4.275 shows the root lies within them, so it is 4.27 to 2 d.p.
+alt: A root is found as x = 0.58. To confirm it to 2 d.p., which two values should f be evaluated at?
+* 0.575 and 0.585
+- 0.57 and 0.59
+- 0.5 and 0.6
+- 0.58 and 0.59
+x: The values half a unit of the last decimal place either side, 0.575 and 0.585, show the sign change that confirms 0.58.
 w: An equation modelling a population gives a root of 12.37 years. How would you confirm the root to 1 d.p. is correct?
 marks: 2
 + Evaluate f at 12.35 and 12.45 {12.35 | 12.45 | either side | both sides}
@@ -6587,6 +6639,21 @@ alt: A resultant force of (15i + 8j) N acts on a 2 kg mass. Find its acceleratio
 = 8.5
 tol: 0.5%
 x: |F| = 17 N, so a = 17/2 = 8.5.
+
+i: Force, mass and acceleration :: For the same resultant force, doubling the mass halves the acceleration. For the same mass, doubling the resultant force doubles the acceleration: a = F/m.
+d: vs Larger mass | same force | smaller acceleration || Larger force | same mass | larger acceleration
+mc: A resultant force of 12 N gives a trolley an acceleration of 3 m s⁻². The same force acts on a trolley of twice the mass. Its acceleration is
+* 1.5 m s⁻²
+- 6 m s⁻²
+- 3 m s⁻²
+- 24 m s⁻²
+x: a = F/m, so doubling m halves a to 1.5 m s⁻².
+alt: A 4 kg mass accelerates at 2 m s⁻². The resultant force on it is tripled. Its new acceleration is
+* 6 m s⁻²
+- 4 m s⁻²
+- 8 m s⁻²
+- 2 m s⁻²
+x: a = F/m, so tripling F triples a to 6 m s⁻².
 
 i: Velocity and speed :: A velocity is a vector. Its magnitude |v| is the speed, so 3i + 4j m s⁻¹ is a speed of 5 m s⁻¹. In time t the distance moved is |v|t.
 d: eq speed = ∣v∣ | v :: velocity vector | ∣v∣ :: its magnitude, never negative | distance :: ∣v∣ × t
