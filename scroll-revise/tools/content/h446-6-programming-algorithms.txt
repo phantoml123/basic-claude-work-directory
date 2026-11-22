@@ -6,6 +6,18 @@
 
 i: Sequence and selection :: Every algorithm uses three constructs. Sequence: instructions run one after another. Selection (branching): choosing a path with if/elseif/else or switch/case.
 d: list Sequence :: one after another | Selection :: if / switch | Iteration :: loops
+mc: A program always does "print A", then "print B", then "print C", in that order. Which construct is this?
+* Sequence
+- Selection
+- Iteration
+- Recursion
+x: Instructions that run one after another are sequence.
+alt: A program checks a password, then either lets the user in or shows an error. Which construct chooses between the two paths?
+* Selection
+- Sequence
+- Iteration
+- Recursion
+x: Choosing a path based on a condition is selection.
 
 i: if and switch in OCR pseudocode :: if…then…elseif…else…endif tests conditions in order and runs only the first branch whose condition is true. switch/case compares one value with each case; default runs when no case matches.
 d: code switch grade:\n    case "A":\n        print("Top")\n    case "B":\n        print("Good")\n    default:\n        print("Other")\nendswitch @ 1 2 3 4 5 6 7
@@ -481,27 +493,8 @@ alt: array scores[10] is declared. Which statement is valid?
 - scores[11] = 4
 - scores[0,1] = 4
 
-i: Totals, counters and averages :: A running total starts at 0 and adds each value in a loop; a counter starts at 0 and adds 1 each time a condition is true. The average is the total divided by the count, calculated after the loop.
-d: code total = 0\ncount = 0\nfor i = 0 to 2\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count
-q: marks holds 12, 15 and 9.\ntotal = 0\ncount = 0\nfor i = 0 to 2\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count\nWhat is average after the code runs?
-= 12
-x: total is 36 and count is 3, so 36 / 3 = 12.
-alt: marks holds 8, 14 and 11.\ntotal = 0\ncount = 0\nfor i = 0 to 2\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count\nWhat is average after the code runs?
-= 11
-x: total is 33 and count is 3, so 33 / 3 = 11.
-alt: marks holds 20, 7, 18 and 11.\ntotal = 0\ncount = 0\nfor i = 0 to 3\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count\nWhat is average after the code runs?
-= 14
-x: total is 56 and count is 4, so 56 / 4 = 14.
-q: How many numbers from 1 to 20 are divisible by 3 or by 5 (a loop counts them using MOD)?
-tier: stretch
-= 9
-x: 3, 5, 6, 9, 10, 12, 15, 18, 20.
-alt: How many numbers from 1 to 30 are divisible by 4 or by 6 (a loop counts them using MOD)?
-= 10
-x: 4, 6, 8, 12, 16, 18, 20, 24, 28, 30.
-alt: How many numbers from 1 to 30 are divisible by 3 or by 7 (a loop counts them using MOD)?
-= 13
-x: 3, 6, 7, 9, 12, 14, 15, 18, 21, 24, 27, 28, 30.
+i: Running totals and counters :: A running total starts at 0 and adds each value in a loop. A counter starts at 0 and adds 1 each time a condition is true. Set both to 0 before the loop.
+d: code total = 0\ncount = 0\nfor i = 0 to 2\n    total = total + marks[i]\n    count = count + 1\nnext i
 mc: Where must a running total be set to 0?
 tier: exam
 * Before the loop starts
@@ -518,8 +511,30 @@ alt: A running total is set to 0 at the start of each pass of the loop instead o
 - The total is correct
 - The total is twice as large as it should be
 - The loop never ends
+q: How many numbers from 1 to 20 are divisible by 3 or by 5 (a loop counts them using MOD)?
+tier: stretch
+= 9
+x: 3, 5, 6, 9, 10, 12, 15, 18, 20.
+alt: How many numbers from 1 to 30 are divisible by 4 or by 6 (a loop counts them using MOD)?
+= 10
+x: 4, 6, 8, 12, 16, 18, 20, 24, 28, 30.
+alt: How many numbers from 1 to 30 are divisible by 3 or by 7 (a loop counts them using MOD)?
+= 13
+x: 3, 6, 7, 9, 12, 14, 15, 18, 21, 24, 27, 28, 30.
 
-i: Flag variables and validation loops :: A Boolean flag records whether something has happened. Set it false before a loop and true when the event occurs; never reset it inside the loop. A do…until loop can repeat an input until it is valid.
+i: Averages :: The average is the total divided by the count. Work it out after the loop has finished, once every value has been added to the total.
+d: eq average = total / count | total :: the running total | count :: how many values | after the loop :: not inside it
+q: marks holds 12, 15 and 9.\ntotal = 0\ncount = 0\nfor i = 0 to 2\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count\nWhat is average after the code runs?
+= 12
+x: total is 36 and count is 3, so 36 / 3 = 12.
+alt: marks holds 8, 14 and 11.\ntotal = 0\ncount = 0\nfor i = 0 to 2\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count\nWhat is average after the code runs?
+= 11
+x: total is 33 and count is 3, so 33 / 3 = 11.
+alt: marks holds 20, 7, 18 and 11.\ntotal = 0\ncount = 0\nfor i = 0 to 3\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count\nWhat is average after the code runs?
+= 14
+x: total is 56 and count is 4, so 56 / 4 = 14.
+
+i: Validation loops :: A validation loop repeats an input until the value is valid. A do…until loop suits it, because the user must be asked at least once before the answer can be checked.
 d: code do\n    age = int(input("Age 0-120"))\nuntil age >= 0 AND age <= 120
 q: A user enters -5, then 200, then 30 into this loop. How many times is the input statement run?\ndo\n    age = int(input("Age 0-120"))\nuntil age >= 0 AND age <= 120
 = 3
@@ -529,6 +544,15 @@ x: Only 5 is valid; the first three entries fail the test.
 alt: A user enters -3, then 50 into this loop. How many times is the input statement run?\ndo\n    score = int(input("0-100"))\nuntil score >= 0 AND score <= 100
 = 2
 x: -3 is rejected; 50 is valid, so the loop stops after 2 inputs.
+
+i: Flag variables :: A Boolean flag records whether something has happened. Set it false before a loop and true when the event occurs. Never set it back to false inside the loop.
+d: code found = false\nfor i = 0 to 2\n    if a[i] == 9 then\n        found = true\n    endif\nnext i @ 1 2 3 4 5 6
+q: a holds 3, 9, 1.\nfound = false\nfor i = 0 to 2\n   if a[i] == 9 then\n      found = true\n   endif\nnext i\nWhat is found at the end? (true or false)
+= true
+x: found is set true when a[1] is 9, and nothing sets it back to false.
+alt: a holds 5, 2, 8.\nfound = false\nfor i = 0 to 2\n   if a[i] == 9 then\n      found = true\n   endif\nnext i\nWhat is found at the end? (true or false)
+= false
+x: No item equals 9, so found is never set true.
 q: What is found at the end? (true or false)\nfound = false\nfor i = 0 to 2\n   found = (a[i] == 9)\nnext i\nwhere a holds 4, 9, 2.
 tier: stretch
 = false
@@ -540,23 +564,8 @@ alt: What is found at the end? (true or false)\nfound = false\nfor i = 0 to 2\n 
 = false
 x: found is reset to false on later passes, losing the earlier match. It should never be reset inside the loop.
 
-i: Reading and writing files :: openRead(name) opens a file to read; readLine() returns the next line; endOfFile() is true at the end; close() releases the file. openWrite(name) opens a file for writing and writeLine() adds a line, overwriting old contents.
+i: Reading a file :: openRead(name) opens a file to read. readLine() returns the next line, endOfFile() is true when no lines are left, and close() releases the file when you have finished.
 d: code myFile = openRead("sample.txt")\nwhile NOT myFile.endOfFile()\n    print(myFile.readLine())\nendwhile\nmyFile.close() @ 1 2 3 2 3 4 5
-mc: What happens to existing contents of a file opened with openWrite?
-* They are overwritten
-- They are appended to
-- They are read first
-- They are deleted when close() is called
-alt: A file holding 20 lines is opened with openWrite and one writeLine("x") is performed before close(). What does the file then hold?
-* Just the one line x
-- 21 lines
-- The original 20 lines
-- An empty file
-alt: Which method opens a file so that new lines can be written to it?
-* openWrite
-- openRead
-- endOfFile
-- readLine
 q: Which method returns true when there are no more lines to read from a file?
 = endOfFile
 = endOfFile()
@@ -582,6 +591,24 @@ alt: Which sequence of calls correctly reads a whole file?
 - openWrite, then readLine repeatedly, then close
 - openRead, then close, then readLine repeatedly
 - openRead, then readLine once, then endOfFile
+
+i: Writing to a file :: openWrite(name) opens a file for writing. writeLine() adds a line to it. Any old contents are overwritten, so earlier data is lost. Call close() when finished.
+d: code myFile = openWrite("out.txt")\nmyFile.writeLine("Hello")\nmyFile.close() @ 1 2 3
+mc: What happens to existing contents of a file opened with openWrite?
+* They are overwritten
+- They are appended to
+- They are read first
+- They are deleted when close() is called
+alt: A file holding 20 lines is opened with openWrite and one writeLine("x") is performed before close(). What does the file then hold?
+* Just the one line x
+- 21 lines
+- The original 20 lines
+- An empty file
+alt: Which method opens a file so that new lines can be written to it?
+* openWrite
+- openRead
+- endOfFile
+- readLine
 
 i: Comments, output and input :: // starts a comment, ignored when the program runs. print(string) outputs to the screen. variable = input(prompt) displays the prompt and returns what the user typed, as a string.
 d: code name = input("Name?") //ask\nprint("Hi " + name) @ 1 2
@@ -900,8 +927,37 @@ alt: fib(5) calculates fib(2) three times. What does this show about naive recur
 - It gives wrong answers
 - It uses no stack frames
 
+i: Making Fibonacci faster :: Store each result the first time it is worked out (memoisation), or use a loop that keeps the last two values. Either way fib(n) takes only about n steps, O(n), not O(2ⁿ).
+d: vs Naive recursion | repeats the same calls | O(2ⁿ) || Store results or loop | each value found once | O(n)
+tier: stretch
+mc: How can the repeated calls in naive recursive Fibonacci be avoided?
+tier: stretch
+* Store each result when it is first found and reuse it
+- Remove the base cases
+- Call fib(n) twice as often
+- Use a global variable for n
+x: Saving results means each fib value is worked out once.
+alt: A loop calculates fib(n) by keeping the last two values. What is its time complexity?
+* O(n)
+- O(2ⁿ)
+- O(log n)
+- O(1)
+x: The loop makes about n steps, so it is O(n), not O(2ⁿ).
+
 i: Local and global variables :: A local variable is declared in a subroutine and only exists while it runs. A global variable is declared in the main program (global in OCR pseudocode) and can be used anywhere.
 d: vs Local | inside a subroutine | exists while it runs || Global | main program | usable anywhere
+mc: A variable is created inside a procedure and can only be used there. What kind of variable is it?
+* Local
+- Global
+- Constant
+- Static
+x: A variable declared inside a subroutine is local.
+alt: A variable is declared in the main program so that every subroutine can use it. What kind of variable is it?
+* Global
+- Local
+- Constant
+- Parameter
+x: A variable declared in the main program and usable anywhere is global.
 
 i: Scope and lifetime :: A local variable can only be used inside its subroutine, its scope. It is created when the subroutine is called, stored in its stack frame, and destroyed on return. Parameters are local too.
 d: code procedure calc()\n    total = 5\n    print(total)\nendprocedure\ntotal = 1\ncalc()\nprint(total) @ 1 2 3 4 5 6 7
@@ -1018,6 +1074,21 @@ marks: 2
 + Their memory is freed when the subroutine ends {memory | freed | free}
 + Names can be reused in different subroutines {reus* | name* | same name | clash*}
 model: Local variables cannot be changed accidentally by other parts of the program, and their memory is freed when the subroutine ends.
+
+i: When a global variable is useful :: A global suits a value many subroutines share, such as a game score or a fixed setting. The risk is that any subroutine can change it by accident, so bugs are hard to trace.
+d: vs Global helps | shared by every subroutine | not passed around || Global risks | changed by accident | hard-to-trace bugs
+mc: Why can a bug involving a global variable be hard to trace?
+* Any subroutine in the program might have changed it
+- Globals are stored on the call stack
+- Globals are deleted when a subroutine ends
+- Only the main program can change them
+x: A global can be changed from anywhere, so the cause could be in any subroutine.
+alt: Which value is a reasonable use of a global variable?
+* A score that many subroutines of a game need to read and update
+- A loop counter used inside one procedure
+- A temporary value used by one calculation
+- A parameter passed into a function
+x: A value shared by many subroutines may suit a global; temporary values should be local.
 
 i: Functions and procedures :: Modular programs are split into subroutines. A function returns a value; a procedure doesn't. Parameters pass data in.
 d: vs Function | returns a value | e.g. area(r) || Procedure | no return value | e.g. drawBoard()
@@ -1228,6 +1299,30 @@ alt: A procedure meant to double a variable's value has a byVal parameter. After
 - doubled
 - set to 0
 - deleted
+
+i: Why use byVal :: byVal is the safe choice: the subroutine works on a copy, so it cannot change the caller's variable by accident. The cost is that a large array is copied, using extra memory and time.
+d: vs Benefit | works on a copy | caller's variable safe || Cost | large structures copied | more memory and time
+mc: A subroutine must not be able to change the caller's variable. Which way of passing the parameter is best?
+* byVal
+- byRef
+- As a global variable
+- By recursion
+x: byVal passes a copy, so the original cannot be changed.
+alt: What is the main cost of passing a very large array byVal?
+* The whole array is copied, using extra memory and time
+- The subroutine changes the original array
+- The subroutine cannot read the array
+- The array becomes a global variable
+x: byVal makes a copy of the data passed in.
+
+i: Trying changes safely :: With byVal, a subroutine can change its copy freely and the caller's variable stays the same. With byRef, the same change alters the original, which the caller then sees.
+d: vs byVal | double(x) changes the copy | x still 5 || byRef | double(x) changes the original | x becomes 10
+q: What is printed?\nprocedure double(n:byVal)\n   n = n * 2\nendprocedure\nx = 5\ndouble(x)\nprint(x)
+= 5
+x: byVal passes a copy, so x is unchanged.
+alt: What is printed?\nprocedure double(n:byRef)\n   n = n * 2\nendprocedure\nx = 5\ndouble(x)\nprint(x)
+= 10
+x: byRef works on the original, so x becomes 10.
 i: Why use byRef :: byRef lets a subroutine change the caller's variable, so it can pass back more than one result, as swap does. It also avoids copying large structures such as arrays, saving memory and time.
 d: vs Changes the caller's variable | swap(a, b) | several results || No copy made | large arrays | saves memory and time
 tier: stretch
@@ -1703,6 +1798,66 @@ marks: 3
 + Objects model real-world things naturally {real world | model* | natural*}
 model: Code can be reused through inheritance and data is protected by encapsulation. The program is modular, so it is easier to test and maintain, and objects can model real-world things naturally.
 
+i: Why use inheritance :: Inheritance lets subclasses reuse the superclass's attributes and methods, so common code is written once and a fix to the superclass reaches every subclass. But a change to the superclass can also break its subclasses.
+d: vs Benefits | code written once | fix in one place || Drawback | superclass change may break subclasses
+mc: Dog and Cat both inherit from Pet, which holds name and eat(). Why is this useful?
+* The shared code is written once, in Pet
+- Dog and Cat cannot change anything
+- Pet's attributes become public
+- Each object needs its own copy of the code
+x: Both subclasses reuse Pet's code instead of repeating it.
+alt: A bug is fixed in the superclass Pet. What is the effect on its subclasses?
+* Every subclass that inherits the code gets the fix
+- Only Pet is fixed
+- Each subclass must be fixed separately
+- The subclasses are deleted
+x: Subclasses inherit the superclass's code, so one fix reaches them all.
+
+i: When to use object-oriented programming :: Object-oriented design suits large programs with many similar things: encapsulation protects data and classes are reused. For a very small, simple program, classes add extra planning and complexity.
+d: vs Good for | large programs | many similar objects | protected data || Poor for | tiny programs | extra planning
+mc: For which program would object-oriented design be a poor choice?
+* A very small one-off script
+- A game with many similar enemies
+- A large bank system with many account types
+- A team project that needs reusable code
+x: Classes add planning and complexity that a tiny script does not need.
+alt: A program models hundreds of similar objects, each with its own data and behaviour. Why do classes suit it?
+* Each object is made from one class, so code is reused and data is protected
+- Classes make every program run faster
+- Classes remove the need for testing
+- Classes stop variables being used
+x: A class is a template for many objects with the same attributes and methods.
+
+i: Chaining method calls :: A method can return another object. In board.getCell(2, 3).getValue(), getCell returns a Cell object, and getValue() is then called on that Cell.
+d: flow board :: a Board object | getCell(2, 3) :: returns a Cell object | getValue() :: called on that Cell | the value :: returned
+mc: In board.getCell(2, 3).getValue(), what does board.getCell(2, 3) return?
+* A Cell object, which getValue() is then called on
+- The number 2
+- The value stored in the cell
+- The whole board
+x: getValue() is applied to the result of getCell, so that result must be an object.
+alt: In team.getPlayer(1).getName(), which object has its getName() method called?
+* The Player object returned by getPlayer(1)
+- The team object
+- The string returned by getName
+- The number 1
+x: getName() is called on whatever getPlayer(1) returns, a Player object.
+
+i: A class holding other objects :: One class can hold objects of another class as attributes. A Board might hold an array of Cell objects, so the Board creates and uses its Cells through their methods.
+d: tree Board :: holds an array | Cell :: object | Cell :: object | Cell :: object
+mc: A Board class holds an array of Cell objects. What does this mean?
+* The Board's attribute is a collection of objects made from the Cell class
+- Board inherits from Cell
+- Cell is a method of Board
+- Board is stored inside every Cell
+x: Holding objects as attributes is not inheritance; the Board simply contains Cells.
+alt: A Library class has an attribute holding Book objects. Which statement is correct?
+* A Library object contains Book objects
+- Library inherits from Book
+- Book is a subroutine of Library
+- Each Book must be created by a Library method only
+x: Having objects as attributes is containment, not inheritance.
+
 == 2.2.2 Computational methods
 >> Problems solvable by computation, recognition, decomposition, divide and conquer, abstraction, backtracking, data mining, heuristics, performance modelling, pipelining, visualisation
 
@@ -1840,6 +1995,14 @@ alt: A programmer notices that finding a way through a maze is like trying a pat
 
 i: Problem decomposition :: Problem decomposition breaks a problem into smaller sub-problems, again and again, until each one is simple to solve. This helps teamwork, testing and reuse.
 d: tree Problem | Sub-problem :: split again | Sub-problem :: simple | Sub-problem :: simple
+q: A game is split into "draw the board", "take a turn" and "check for a win". What is this technique called?
+= decomposition
+= problem decomposition
+x: Breaking a problem into smaller sub-problems is decomposition.
+alt: Breaking a large task into smaller and smaller sub-problems until each is simple to solve is called what?
+= decomposition
+= problem decomposition
+x: That is decomposition.
 
 i: Benefits of decomposition :: Decomposition lets sub-problems be solved, tested and debugged separately, worked on by different people at once, and reused. Each can become a subroutine or module.
 d: list Solve separately | Test separately | Team working | Reuse as subroutines
@@ -2071,6 +2234,21 @@ alt: A solver rejects a partial grid as soon as a digit repeats in a row, withou
 - data mining
 - pipelining
 
+i: Backtracking: benefits and drawbacks :: Backtracking drops a partial solution as soon as it breaks a rule, so it skips many invalid options. But it may still try a huge number of options, and a deep search uses a lot of stack memory.
+d: vs Benefit | stops bad routes early | skips invalid options || Drawback | may still be very slow | deep search uses stack
+mc: Why is backtracking usually faster than trying every complete combination of choices?
+* It drops a partial solution as soon as it breaks a rule
+- It never has to undo a choice
+- It uses no memory
+- It always finds the best answer first
+x: Abandoning invalid partial solutions avoids exploring everything that follows them.
+alt: A sudoku solver puts a number in a square and finds it clashes with a row. What does backtracking do?
+* Undoes it and tries the next number, without exploring further
+- Carries on filling the grid anyway
+- Starts again from an empty grid
+- Stops and reports no solution
+x: Backtracking abandons the clashing choice at once, which saves effort.
+
 i: Data mining :: Data mining searches huge data sets for patterns that aren't obvious: products bought together, fraud, likely customer behaviour. It needs lots of processing power and raises privacy issues.
 d: flow Big data | Search for patterns | e.g. bought together | Targeted offers
 w: Explain how a supermarket could use data mining.
@@ -2212,6 +2390,18 @@ x: A to D (3), D to B (5), B to C (2), C to A (8): 3 + 5 + 2 + 8 = 18.
 
 i: Examples of heuristics :: A* uses a heuristic estimate of the distance to the goal to guide its search. Antivirus software uses heuristics to spot new viruses.
 d: list A* :: estimates distance to goal | Antivirus :: spots new viruses by behaviour
+mc: Antivirus software flags a program it has never seen before because it behaves like a virus. This uses what?
+* A heuristic
+- A base case
+- A checksum
+- Backtracking
+x: Spotting likely viruses by behaviour is a rule-of-thumb guess, a heuristic.
+alt: In A*, which part is the heuristic?
+* The estimated distance h to the goal
+- The actual distance g from the start
+- The list of visited nodes
+- The number of edges in the graph
+x: h is an estimate of the distance still to go, so it is the heuristic.
 
 i: Performance modelling :: Performance modelling uses maths or simulations to predict how a system behaves under load before it's used for real — e.g. a million users on a web server. Cheaper and safer than real tests.
 d: bars 1k users :: 1 | 10k :: 2 | 100k :: 5 | 1M :: 30 @ s
@@ -2270,6 +2460,18 @@ alt: Why might a performance model's predictions be wrong?
 
 i: Pipelining (problem solving) :: Pipelining splits a task into stages, each stage's output being the next one's input, so different items can be at different stages at once — like a production line.
 d: flow Stage 1 | Stage 2 | Stage 3 | Finished items
+mc: In a pipeline, what happens to the output of stage 1?
+* It becomes the input of stage 2
+- It is thrown away
+- It goes back into stage 1
+- It is only used by the last stage
+x: Each stage's output is the next stage's input.
+alt: A car wash soaps one car while the next is rinsed and a third is dried. Which technique is this like?
+* Pipelining
+- Backtracking
+- Abstraction
+- Visualisation
+x: Different items are at different stages at the same time: pipelining.
 
 i: Pipelining and throughput :: In a pipeline, while one item is in stage 2, the next is in stage 1. This raises throughput, but each item still passes through every stage. A stage waits if the one before it is not finished.
 d: grid Time ; 1 ; 2 ; 3 ; 4 | Item 1 ; S1 ; S2 ; S3 ; – | Item 2 ; – ; S1 ; S2 ; S3 | Item 3 ; – ; – ; S1 ; S2
@@ -2437,6 +2639,12 @@ alt: A designer draws a diagram of a network to see how its parts connect. Which
 
 i: Designing algorithms :: When designing an algorithm, think about its inputs, outputs, processing and the data structures to use. Test it by tracing with normal, boundary and erroneous data.
 d: grid Test data ; Example (valid 1–10) | Normal ; 5 | Boundary ; 1 and 10 | Erroneous ; 42 or "cat"
+q: A program accepts marks from 0 to 100. Is the test value 100 normal, boundary or erroneous data?
+= boundary
+x: 100 is at the edge of the valid range, so it is boundary data.
+alt: A program accepts ages from 1 to 10. Is the test value "cat" normal, boundary or erroneous data?
+= erroneous
+x: "cat" is not a valid age at all, so it is erroneous data.
 
 i: Trace tables :: A trace table records each variable's value, line by line, as an algorithm is dry-run by hand. It tests whether the algorithm is correct and helps find logic errors. A column is added for each variable and each output.
 d: grid i ; total ; output | 1 ; 1 ; – | 2 ; 3 ; – | 3 ; 6 ; 6
@@ -2535,8 +2743,35 @@ alt: Which kind of complexity measures how the number of steps grows as the inpu
 alt: An algorithm needs an extra array the same size as its input. Is this a time or a space complexity issue?
 = space
 
+i: Weighing time against space :: A lookup table stores ready-made answers, so each lookup is O(1) but the table takes memory. Working each answer out takes little memory but more steps. Choose by which resource is scarcer.
+d: vs Lookup table | fast, O(1) | uses more memory || Calculate each time | slower | little memory
+mc: A device has very little memory but plenty of time. Which approach suits it?
+* Calculate each answer when needed
+- Store a large lookup table
+- Copy the data into a second array
+- Store every result in a list
+x: Calculating on demand saves memory at the cost of more steps.
+alt: A program must answer millions of requests very quickly, and memory is plentiful. Which approach suits it?
+* A lookup table of stored answers
+- Calculate every answer again each time
+- Use recursion with no stored results
+- Avoid storing anything
+x: Stored answers give fast O(1) lookups, and spare memory pays for them.
+
 i: Big O notation :: Big O describes how an algorithm's time (or space) grows with input size n in the worst case, ignoring constants.
 img: big_o.gif
+mc: What does Big O notation describe?
+* How the time or memory needed grows as the input size grows
+- The exact number of seconds a program takes
+- The number of lines in the code
+- The amount of RAM in the computer
+x: Big O is about growth with input size, not exact times.
+alt: Which statement about Big O is correct?
+* It describes how an algorithm's steps grow with n, ignoring constants
+- It gives the exact run time on one computer
+- It counts the lines of code in the algorithm
+- It only applies to sorting algorithms
+x: Big O describes growth rate with n and ignores constants.
 
 i: Simplifying Big O :: Big O keeps only the fastest-growing term and drops constants, because only growth matters for large n. For 3n² + 5n + 2 the answer is O(n²); for 5n it is O(n); for 7 it is O(1).
 d: grid Steps ; Big O | 7 ; O(1) | 5n ; O(n) | 3n² + 5n + 2 ; O(n²) | n + log n ; O(n)
@@ -2939,6 +3174,12 @@ alt: Is pushing an item onto a stack O(1) or O(n)?
 
 i: Linear search :: Linear search checks each item in turn until it finds the target or reaches the end. It works on unsorted data and is O(n).
 d: grid 7 ; 2 ; 9 ; 4 ; 6 | ✗ ; ✗ ; ✗ ; ✓ ; –
+q: A linear search looks for 4 in the list 7, 2, 9, 4, 6. How many items are checked?
+= 4
+x: It checks 7, 2, 9 and then 4, where it stops.
+alt: A linear search looks for 9 in the list 3, 8, 9, 1. How many items are checked?
+= 3
+x: It checks 3, 8 and then 9, where it stops.
 
 i: Linear search in pseudocode :: Linear search compares each item in turn and returns its position, or -1 if it reaches the end. Best case O(1), average about n/2 comparisons, worst case n comparisons; O(n) overall.
 d: code function linSearch(a, n, target)\n    for i = 0 to n - 1\n        if a[i] == target then\n            return i\n        endif\n    next i\n    return -1\nendfunction
@@ -3121,6 +3362,36 @@ marks: 2
 + The middle item cannot be accessed directly by index {directly | index* | random access | middle}
 + The pointers must be followed from the start, which is O(n) {pointer* | traverse* | follow* | start | O(n) | slow*}
 model: A linked list does not allow direct access to the middle item. The pointers must be followed from the start to reach it, which takes O(n) time.
+
+i: Linear search: when to choose it :: Linear search works on unsorted data, is simple and needs no extra memory. But every item may be checked, so it is slow on big lists. Choose it for short or unsorted lists.
+d: vs Benefits | works unsorted | simple | no extra memory || Drawbacks | slow on big lists | O(n)
+mc: A list of 20 names is not sorted and will be searched once. Which is the best choice?
+* Linear search
+- Binary search
+- Sort it, then binary search
+- Merge sort
+x: Sorting costs more than one linear search, and binary search needs sorted data.
+alt: A short list of 10 prices is unsorted and is searched once. Which is the best choice?
+* Linear search
+- Binary search
+- Bubble sort then binary search
+- Dijkstra's algorithm
+x: For a short unsorted list one linear search is cheapest and needs no sorting.
+
+i: Binary search: when to choose it :: Binary search is far faster on big lists: 1,000,000 items need only about 20 checks. But the data must already be sorted and held in an array, where any item can be reached directly.
+d: vs Benefits | O(log n) | about 20 checks for 1,000,000 || Needs | sorted data | direct access, like an array
+mc: A sorted array of 1,000,000 records is searched thousands of times. Which is the best choice?
+* Binary search
+- Linear search
+- Bubble sort
+- Depth-first search
+x: Sorted data and many searches suit binary search, which needs about 20 checks each time.
+alt: A list is not sorted and is searched once. Why is binary search a poor choice here?
+* It only works if the data is already sorted
+- It is slower than linear search for big lists
+- It needs a linked list
+- It cannot find the first item
+x: Binary search relies on the data being sorted.
 i: Sort first or search once? :: Sorting an unsorted list costs at least O(n log n), more than one O(n) linear search. Sorting first only pays off when many searches follow, because each binary search is then only O(log n).
 d: vs One search | linear search O(n) | no sorting needed || Many searches | sort once, O(n log n) | then O(log n) each
 tier: stretch
@@ -3372,6 +3643,12 @@ alt: Insertion sort is used on a list of n items that is already sorted. Roughly
 
 i: Merge sort: splitting :: Merge sort is divide and conquer. First split the list in half again and again until every sublist has one item, which counts as sorted.
 img: merge_sort.gif
+q: A list of 8 items is split again and again until every sublist has one item. How many sublists are there at the end?
+= 8
+x: Each item ends up alone in its own sublist.
+alt: A list of 6 items is split until every sublist has one item. How many sublists are there at the end?
+= 6
+x: Each item ends up alone, so there are 6 sublists.
 
 i: Merge sort: tracing the splits :: Split the list at the middle until single items remain. For 5, 2, 8, 1: split to [5, 2] and [8, 1], then to [5], [2], [8], [1]. With n items there are about log₂ n levels of splitting.
 d: tree 5 2 8 1 | 5 2 :: split | 8 1 :: split
@@ -3598,6 +3875,36 @@ alt: Which sort has an O(n) best case and needs only O(1) extra space?
 - Merge sort
 - Quick sort with a poor pivot
 - Bubble sort with no flag
+
+i: Merge sort: benefits and drawbacks :: Merge sort always takes O(n log n), even on awkward data, so its time is guaranteed. But it needs O(n) extra memory for the merged lists, so it is a poor choice when memory is short.
+d: vs Benefit | always O(n log n) | time guaranteed || Drawback | O(n) extra memory | copies lists
+mc: A sort must be guaranteed O(n log n) on any data, and spare memory is available. Which is best?
+* Merge sort
+- Bubble sort
+- Quick sort with the first item as pivot
+- Insertion sort
+x: Merge sort is O(n log n) in every case, so its time is guaranteed.
+alt: Why would merge sort be a poor choice on a device with very little spare memory?
+* It needs extra memory about the size of the list
+- It is O(n²) in the worst case
+- It only works on sorted data
+- It cannot sort strings
+x: Merging builds new lists, so it needs O(n) extra space.
+
+i: Insertion and bubble sort: when to choose them :: Both are simple and sort in place, which is fine for short lists. Insertion sort is also fast on nearly sorted lists. On big jumbled lists both are O(n²), so they become far too slow.
+d: vs Good for | short lists | simple, in place | insertion: nearly sorted || Poor for | big jumbled lists | O(n²)
+mc: Which is a sensible choice for a short, nearly sorted list when memory is very limited?
+* Insertion sort
+- Merge sort
+- Quick sort with the first item as pivot
+- Bubble sort without an early exit
+x: Insertion sort is O(n) on nearly sorted data and needs no extra memory.
+alt: Why are bubble sort and insertion sort poor choices for sorting a million jumbled records?
+* They are O(n²), so they take far too many steps
+- They need O(n) extra memory
+- They only work on sorted data
+- They cannot sort in place
+x: O(n²) growth makes big jumbled lists impractically slow.
 i: Stable sorts :: A stable sort keeps items with equal keys in their original order. Merge sort, insertion sort and bubble sort are stable; a typical in-place quick sort is not. Stability matters when sorting records by one field after another.
 d: vs Stable | equal keys keep their order | merge, insertion, bubble || Unstable | equal keys may swap | typical quick sort
 tier: stretch
@@ -3877,6 +4184,18 @@ alt: Items are added to a queue in the order X, Y, Z and one item is removed. Wh
 
 i: Linked list and tree algorithms :: For a linked list, follow pointers from the start, update pointers to add or delete, and use the free list. For a binary tree, add, search and traverse by going left or right.
 d: flow Start at head or root | Follow pointers | Update pointers
+mc: To delete a node from a linked list, what is changed?
+* The previous node's pointer, to skip the deleted node
+- Every later node's data, shifted along
+- The size of the array
+- Nothing, nodes cannot be deleted
+x: Only a pointer changes, so nothing has to be shifted.
+alt: In a binary search tree, you are looking for a value smaller than the current node. What do you do?
+* Go to the left child
+- Go to the right child
+- Go back to the root
+- Stop, it is not there
+x: Smaller values are in the left subtree.
 
 i: Linked list structure :: A linked list is a set of nodes, each holding data and a pointer to the next node. A head pointer gives the first node; the last node's pointer is null. Items are not stored contiguously.
 d: flow head | Ali :: ptr | Ben :: ptr | Dev :: null
@@ -4041,6 +4360,21 @@ alt: Items 4, 2, 6, 1, 3, 5, 7 are added in that order to a binary search tree. 
 - A chain going down to the right
 - A chain going down to the left
 - Seven separate trees
+
+i: Binary search tree: benefits and drawbacks :: A balanced search tree finds and inserts items in O(log n), with nothing shifted along. But sorted input makes a chain with O(n) search, and every node needs pointers, using extra memory.
+d: vs Benefits | O(log n) if balanced | no shifting on insert || Drawbacks | chain if added sorted: O(n) | pointers use memory
+mc: Items are added to an empty binary search tree already in sorted order. What is the search time?
+* O(n), because the tree becomes a chain
+- O(log n), because the tree is balanced
+- O(1), because the items are sorted
+- O(n²), because every node is compared with every other
+x: Each item goes to the same side, making a line, so a search is like a linear search.
+alt: Which is an advantage of a balanced binary search tree over a sorted array?
+* Inserting an item does not mean shifting other items along
+- It uses less memory per item
+- Any item can be reached directly by index
+- It stays balanced however items are added
+x: Insertion only adds a node and sets pointers, whereas an array must shift items.
 
 i: Tree traversal orders :: Pre-order: root, left, right (copies a tree). In-order: left, root, right (a search tree gives sorted order). Post-order: left, right, root (used to delete a tree or to give a postfix expression).
 d: grid Order ; Visits ; Use | Pre-order ; root L R ; copy | In-order ; L root R ; sorted | Post-order ; L R root ; postfix
@@ -4224,6 +4558,21 @@ alt: What can go wrong if a traversal of a graph containing a cycle does not mar
 - It will visit the nodes in the wrong alphabetical order
 - It will find the shortest path every time
 - It will only visit the first node
+
+i: Choosing depth-first or breadth-first :: Breadth-first finds the path with the fewest edges, but its queue can grow huge on wide graphs. Depth-first uses a smaller stack and suits mazes and backtracking, but the first path it finds may be long.
+d: vs Breadth-first | fewest edges | big queue on wide graphs || Depth-first | smaller stack | first path may be long
+mc: Which traversal finds the path with the fewest edges between two nodes of an unweighted graph?
+* Breadth-first
+- Depth-first
+- Post-order
+- In-order
+x: Breadth-first reaches nodes 1 edge away, then 2 edges away, so the first arrival uses the fewest edges.
+alt: A maze solver goes down a route as far as it can and backs up at dead ends. Which traversal does this match?
+* Depth-first
+- Breadth-first
+- Level-order
+- Linear
+x: Going deep and backtracking is depth-first, using a stack.
 i: Breadth-first search and shortest paths :: Breadth-first search visits every node 1 edge from the start, then every node 2 edges away, and so on. The first path to reach a node therefore has the fewest edges. It ignores weights, so weighted graphs need Dijkstra's.
 d: flow Start | All nodes 1 edge away | All nodes 2 edges away | First arrival = fewest edges
 tier: stretch
@@ -4246,6 +4595,14 @@ alt: In an unweighted graph, A is joined directly to D, and there is also a rout
 
 i: Dijkstra's algorithm :: Dijkstra's algorithm finds the shortest path from a start node to every other node in a weighted graph with no negative weights. Start at distance 0; every other node is infinity.
 img: dijkstra.gif
+q: At the start of Dijkstra's algorithm, what distance does the start node have?
+= 0
+= zero
+x: The start is 0 away from itself.
+alt: At the start of Dijkstra's algorithm, what distance is given to every node other than the start?
+= infinity
+= infinite
+x: Their distances are not known yet, so they start at infinity.
 
 i: Dijkstra's: each step :: Pick the unvisited node with the smallest distance and mark it visited. For each neighbour, if current distance + edge weight beats its recorded distance, update it and note the previous node.
 d: flow Smallest unvisited node | Check each neighbour | Shorter? Update it | Mark visited
@@ -4415,6 +4772,18 @@ alt: Which of these is a use of Dijkstra's algorithm?
 
 i: Dijkstra's: the path :: When every node is visited, follow the recorded previous nodes back from the destination to read off the shortest path.
 d: flow Destination | Previous node | Previous node | Start
+q: The previous nodes are E←D, D←B, B←C and C←A. What is the shortest path from A to E?
+= A C B D E
+= ACBDE
+= A, C, B, D, E
+= A-C-B-D-E
+x: Follow the previous nodes back from E to A, then read them in reverse.
+alt: The previous nodes are F←E, E←C and C←A. What is the shortest path from A to F?
+= A C E F
+= ACEF
+= A, C, E, F
+= A-C-E-F
+x: Follow the previous nodes back from F to A, then read them in reverse.
 
 i: The A* algorithm :: A* finds the shortest path from a start node to one goal. Each node has f = g + h: g is the distance from the start, h a heuristic estimate to the goal. Lowest f goes first.
 d: eq f = g + h | g :: actual distance from the start | h :: estimated distance to the goal | f :: explore the lowest first
@@ -4452,6 +4821,21 @@ marks: 2
 + The heuristic, such as the straight-line distance to the goal, steers the search {heuristic* | estimat* | straight line | straight-line | steer* | guide*}
 + So it explores nodes heading towards the goal first, not nodes in the wrong direction {towards | goal | direction | promising | fewer | not explore* | ignor*}
 model: A* uses a heuristic, such as straight-line distance to the destination, to guide the search, so it explores nodes heading towards the goal first instead of spreading out in every direction like Dijkstra's.
+
+i: Choosing Dijkstra's or A* :: Choose Dijkstra's when shortest paths to every node are needed or no good estimate exists. Choose A* for one goal with a good heuristic: fewer nodes are explored. A poor heuristic slows A* down.
+d: vs Dijkstra's | all nodes | no heuristic needed || A* | one goal | needs a good heuristic
+mc: A game needs the shortest route to one target, and a straight-line distance estimate is easy to calculate. Which is best?
+* A*
+- Dijkstra's algorithm
+- Linear search
+- Bubble sort
+x: One goal and a good heuristic suit A*, which explores fewer nodes.
+alt: A depot needs the shortest distance from itself to every town. Which algorithm fits?
+* Dijkstra's algorithm
+- A*
+- Binary search
+- Insertion sort
+x: Dijkstra's finds the shortest path to every node, and needs no heuristic.
 
 i: A*: tracing f = g + h :: Pick the open node with the lowest f = g + h. Neighbours are updated like Dijkstra's. Stop when the goal is chosen. With h = 0 for every node, A* behaves like Dijkstra's.
 d: grid Node ; g ; h ; f | A ; 0 ; 7 ; 7 | C ; 2 ; 5 ; 7 | B ; 3 ; 6 ; 9 | D ; 8 ; 2 ; 10 | E ; 10 ; 0 ; 10
