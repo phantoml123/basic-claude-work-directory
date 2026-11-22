@@ -696,6 +696,21 @@ alt: Silicon has far fewer charge carriers per m³ than copper. For wires of equ
 - The carriers in silicon must have a greater charge
 x: v = I/(Ane): with a smaller n, v must be larger for the same I and A.
 
+i: Thinner wire, faster drift :: The same current passes every point of a wire. Through a thinner section (smaller A), v = I/(Ane) is larger, so the carriers drift faster there than in a thicker section.
+d: eq v = I / (Ane) | A smaller :: v larger | I larger :: v larger | n smaller :: v larger
+mc: A wire has a thick part and a thin part, carrying the same current. Where do the electrons drift faster?
+* In the thin part
+- In the thick part
+- Equally fast in both parts
+- Only at the join between them
+x: The same current needs a larger drift velocity through a smaller area, since I = Anev.
+alt: A wire is replaced by one of the same metal with half the cross-sectional area, carrying the same current. What happens to the drift velocity?
+* It doubles
+- It halves
+- It stays the same
+- It quadruples
+x: v = I/(Ane), so halving A doubles v.
+
 i: Conductors, semiconductors, insulators :: Metals have a huge number density of charge carriers, about 10²⁸–10²⁹ m⁻³. Semiconductors have far fewer (rising with temperature). Insulators have almost none.
 d: grid Material ; Carriers per m³ | Metal ; 10²⁸ – 10²⁹ | Semiconductor ; far fewer | Insulator ; ≈ 0
 mc: Conductors, semiconductors and insulators differ mainly in their…
@@ -1238,6 +1253,21 @@ alt: An electron beam is made by accelerating electrons through 8.0 kV. The beam
 = 4
 x: P = VI = 8000 × 0.50e-3 = 4.0 W.
 tier: exam
+
+i: Which way a charge accelerates :: A positive charge accelerates towards the negative plate, and an electron towards the positive plate. A larger p.d. gives a higher final speed: v is proportional to √V.
+d: eq v = √(2eV / m) | electron :: towards the + plate | proton :: towards the − plate | V × 4 :: v × 2
+mc: An electron is released from rest between two charged plates. Which way does it move?
+* Towards the positive plate
+- Towards the negative plate
+- Parallel to the plates
+- It stays at rest
+x: The electron is negatively charged, so it is pulled towards the positive plate.
+alt: A proton is released from rest between two charged plates. Which way does it move?
+* Towards the negative plate
+- Towards the positive plate
+- Parallel to the plates
+- It stays at rest
+x: The proton is positively charged, so it is pushed towards the negative plate.
 
 i: The electronvolt :: One electronvolt (eV) is the kinetic energy gained by an electron accelerated through a p.d. of 1 V: 1 eV = 1.60 × 10⁻¹⁹ J.
 d: eq 1 eV = 1.60 × 10⁻¹⁹ J | eV :: energy unit | e × 1 V :: work on an electron
@@ -2684,6 +2714,35 @@ alt: 60 kW is sent along cables of total resistance 0.20 Ω at 300 V. What power
 = 8
 x: I = P/V = 60 000 / 300 = 200 A. Loss = 200² × 0.20 = 8000 W = 8 kW.
 tier: stretch
+
+i: Higher voltage, smaller loss :: Doubling the transmission voltage halves the current (I = P/V), so the power lost in the cables, I²R, falls to a quarter. That is why power lines use very high voltages.
+d: eq P_loss = I²R | V × 2 :: I ÷ 2 | I ÷ 2 :: loss ÷ 4
+mc: Power is sent along cables at 20 kV. The voltage is raised to 40 kV for the same power. What happens to the power wasted in the cables?
+* It falls to a quarter
+- It halves
+- It stays the same
+- It doubles
+x: Doubling V halves I, and P = I²R means the loss falls to a quarter.
+alt: Power is sent along cables at 10 kV. The voltage is raised to 30 kV for the same power. What happens to the power wasted in the cables?
+* It falls to one ninth
+- It falls to one third
+- It stays the same
+- It rises to nine times
+x: Tripling V divides I by 3, and P = I²R means the loss falls to a ninth.
+i: Thicker cables or higher voltage? :: Cable loss I²R can also be cut with a thicker, lower-resistance cable, but that is heavier and costs more. Raising the voltage cuts the loss without changing the cable, but needs better insulation and safety clearance.
+d: vs Thicker cable | lower R, but heavier and dearer || Higher voltage | lower I, but needs insulation
+mc: Which is a drawback of cutting cable losses by using thicker cables?
+* They are heavier and cost more
+- They carry a larger current for the same power
+- They increase the cable's resistance
+- They need a higher voltage
+x: A thicker cable has less resistance, but it uses more metal, so it is heavier and more expensive.
+alt: Which is a drawback of cutting cable losses by raising the transmission voltage?
+* It needs better insulation and safety clearance
+- It increases the current in the cables
+- It increases the cable's resistance
+- It needs thicker cables
+x: At very high voltage the cables must be insulated and kept well clear of people and objects.
 
 i: Efficiency :: Efficiency = useful power output ÷ total power input (× 100% for a percentage). It can be calculated from energies or powers.
 d: eq efficiency = P_out / P_in | P_out :: useful output power | P_in :: total input power
@@ -4155,6 +4214,21 @@ alt: A variable resistor in series with a lamp cannot reduce the lamp's p.d. to 
 x: The slider selects a fraction of the resistance across which the output is taken, and this can be zero, giving 0 V.
 tier: exam
 
+i: Potentiometer or series resistor? :: A potentiometer varies the p.d. across a component smoothly from 0 V up to the full supply p.d. A variable resistor in series cannot reach 0 V, as some current always flows.
+d: vs Potentiometer | 0 V to full supply p.d. || Series variable resistor | cannot reach 0 V
+mc: An I–V experiment needs readings starting from 0 V. Which circuit suits it?
+* A potentiometer across the supply
+- A variable resistor in series with the component
+- A fixed resistor in series with the component
+- A second cell in series with the supply
+x: The slider can reduce the output to 0 V, but a series resistor always leaves some p.d. across the component.
+alt: Why can a variable resistor in series with a lamp not bring the p.d. across the lamp down to 0 V?
+* Some current always flows, so there is always some p.d.
+- The lamp's resistance becomes infinite
+- The variable resistor has no resistance
+- The supply p.d. drops to zero
+x: The lamp is always in series with the supply, so while current flows it has some p.d. across it.
+
 i: Sensor circuits :: A potentiometer gives a variable output. Swap a resistor for a thermistor or LDR to make a sensor: with an LDR as R₁, Vout across R₂ rises as it gets brighter.
 img: potential_divider.gif
 w: A potential divider has a fixed resistor and an LDR, with the output across the fixed resistor. Explain what happens to the output when it gets darker.
@@ -4233,6 +4307,21 @@ alt: The output of a divider is taken across an NTC thermistor, with a fixed res
 - Stays constant
 - Becomes zero at once
 x: Cooling raises the thermistor's resistance, so it takes a larger share of the supply p.d.
+
+i: LDR sensor circuit :: An LDR's resistance falls in bright light, so it takes a smaller share of the supply p.d. The p.d. across the LDR falls as it gets brighter, and the p.d. across the fixed resistor in series rises.
+d: vs p.d. across the LDR | falls as it gets brighter || p.d. across the fixed resistor | rises as it gets brighter
+mc: An LDR is in series with a fixed resistor. The light gets brighter. What happens to the p.d. across the LDR?
+* It falls
+- It rises
+- It stays the same
+- It rises, then falls
+x: The LDR's resistance drops, so it takes a smaller share of the supply p.d.
+alt: An LDR is in series with a fixed resistor. The light gets brighter. What happens to the p.d. across the fixed resistor?
+* It rises
+- It falls
+- It stays the same
+- It falls, then rises
+x: The LDR's resistance drops, so the fixed resistor takes a larger share of the supply p.d.
 
 i: Switching with a sensor divider :: The output of a sensor divider can feed a switching circuit, such as a relay or transistor. This turns a device on or off once the output p.d. passes a threshold value.
 d: flow Sensor divider | Output p.d. changes | Output passes threshold | Switching circuit turns the device on
