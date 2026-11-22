@@ -52,6 +52,18 @@ tier: stretch
 
 i: Population and sample values :: A mean shows where the middle of the data is; a variance shows how spread out it is. For a whole population we write mean μ and variance σ². For a sample we write x̄ and s².
 d: vs Population | mean μ | variance σ² || Sample | mean x̄ | variance s²
+mc: A school records the exam mark of every one of its students and finds the variance. Which symbol is used for it?
+* σ²
+- s²
+- μ
+- x̄
+x: The data cover the whole population, so its variance is σ² (s² is for a sample).
+alt: A researcher measures 40 randomly chosen trees from a forest and finds their mean. Which symbol is used for it?
+* x̄
+- μ
+- σ²
+- s²
+x: The trees are only a sample, so their mean is x̄ (μ is for the whole population).
 
 i: Sample statistics as estimates :: A sample mean x̄ is used as an estimate of the population mean μ, and a sample variance s² as an estimate of the population variance σ². Different samples give different estimates.
 d: eq x̄ estimates μ, s² estimates σ² | x̄ :: sample mean | μ :: population mean | s² :: sample variance | σ² :: population variance
@@ -2160,9 +2172,30 @@ x: The range is determined by the largest and smallest values, so an outlier cha
 
 i: Measures of spread :: The range is affected by extremes. The interquartile range IQR = Q₃ − Q₁ is the spread of the middle 50%, resistant to outliers. Standard deviation uses every value.
 d: grid Measure ; Uses ; Outliers? | Range ; largest − smallest ; affected | IQR ; Q₃ − Q₁ ; resistant | Standard deviation ; every value ; affected
+mc: A data set has one extreme outlier. Which measure of spread is affected least?
+* The IQR
+- The range
+- The standard deviation
+- The variance
+x: The IQR uses only the middle 50% of the data, so an extreme value hardly changes it.
+alt: One person in a company earns a huge salary. Which measure gives the fairest picture of how spread out the typical salaries are?
+* The IQR
+- The range
+- The variance
+- The standard deviation
+x: The IQR ignores extreme values at the ends, so the huge salary does not distort it.
 
 i: Deviations from the mean :: A deviation is how far a value is from the mean: x − x̄. Squaring each deviation and adding them gives a total that is bigger when the data are more spread out.
 d: grid x ; Deviation x − x̄ | 1 ; −2 | 3 ; 0 | 5 ; 2 | x̄ = 3 ; 
+q: A data set has mean 6. What is the deviation of the value 9?
+= 3
+= three
+x: Deviation = x − x̄ = 9 − 6 = 3.
+alt: A data set has mean 10. What is the deviation of the value 7?
+= -3
+= −3
+= minus 3
+x: Deviation = x − x̄ = 7 − 10 = −3.
 
 i: Sxx :: Sxx is the sum of the squared deviations from the mean of n values: Sxx = Σ(x − x̄)² = Σx² − nx̄². For grouped data, use midpoints with Σfx² and Σf.
 d: grid x ; x − x̄ ; (x − x̄)² | 1 ; −2 ; 4 | 3 ; 0 ; 0 | 5 ; 2 ; 4 | x̄ = 3 ; ; Sxx = 8
@@ -2822,6 +2855,18 @@ alt: P(A) + P(A′) =
 
 i: Organising outcomes :: Sample spaces, tree diagrams, two-way tables and Venn diagrams are different ways to organise outcomes. The next cards show each one.
 d: list Sample space | Tree diagram | Two-way table | Venn diagram
+mc: Which method shows two events happening one after the other, with probabilities written along branches?
+* A tree diagram
+- A Venn diagram
+- A two-way table
+- A sample space list
+x: A tree diagram follows outcomes step by step, with a probability on each branch.
+alt: Which method uses overlapping circles to show outcomes that are in both of two events?
+* A Venn diagram
+- A tree diagram
+- A two-way table
+- A sample space list
+x: The overlap of the circles in a Venn diagram holds the outcomes in both events.
 
 
 i: And, or, not :: A′ means "not A". A ∩ B means "A and B" (both happen). A ∪ B means "A or B or both" (at least one happens).
@@ -3549,12 +3594,42 @@ model: P(F) = 50/100 = 0.5 and P(T) = 40/100 = 0.4, so P(F)P(T) = 0.2. P(F ∩ T
 
 i: Random variables :: A random variable is a number whose value depends on chance, such as the number of heads in 3 tosses. It is written as a capital letter such as X, and a particular value as x or r.
 d: term Random variable X | heads in 3 tosses | score on a die | value decided by chance
+mc: Which of these is a random variable?
+* The number of red cards in a hand of 5 cards
+- The number of days in a week
+- The number of sides on a die
+- The number 4 written on a page
+x: Its value depends on chance (which cards are dealt); the other values are fixed.
+alt: A shop owner is counting things. Which one is a random variable?
+* The number of customers arriving at a shop in an hour
+- The number of legs on a spider
+- The number of months in a year
+- The number of players in a football team
+x: The number of customers changes by chance; the other values are fixed.
 
 i: Probability distributions :: A probability distribution lists each value a random variable can take, with its probability. P(X = 1) means "the probability that X is 1". The probabilities add up to 1.
 d: grid r ; 0 ; 1 ; 2 | P(X = r) ; 0.25 ; 0.5 ; 0.25 | ; ; ; total 1
+q: X takes the values 1, 2 and 3 with P(X = 1) = 0.2, P(X = 2) = 0.5 and P(X = 3) = k. What is k?
+= 0.3
+x: The probabilities add up to 1, so k = 1 − 0.2 − 0.5 = 0.3.
+alt: X takes the values 0, 1 and 2 with P(X = 0) = 0.15, P(X = 1) = 0.6 and P(X = 2) = k. What is k?
+= 0.25
+= 1/4
+x: The probabilities add up to 1, so k = 1 − 0.15 − 0.6 = 0.25.
 
 i: Counting successes :: Some random variables count how often something happens in a fixed number of repeated trials, such as the number of sixes in 10 rolls of a die. These can follow a binomial distribution.
 d: flow Repeat a trial n times | Count the successes | X = number of successes
+mc: A die is rolled 10 times and X is the number of sixes. Which values can X take?
+* 0, 1, 2, … , 10
+- 1, 2, … , 6
+- 1, 2, … , 10
+- 0, 1, 2, … , 6
+x: X counts successes in 10 trials, so it can be anything from 0 (no sixes) to 10 (all sixes).
+alt: A fair coin is tossed 8 times and X is the number of heads. Which values can X take?
+* 0, 1, 2, … , 8
+- 1, 2, … , 8
+- 0, 1, 2
+- 1, 2
 
 i: Binomial conditions :: X ~ B(n, p) means X is binomial: it counts successes when there is a fixed number n of trials, each with two outcomes, the same probability p of success each time, and independent trials.
 d: list Fixed number of trials, n | Two outcomes each time | Same probability p each time | Trials independent
@@ -3694,6 +3769,14 @@ alt: If X ~ B(7, 0.9), what is q?
 
 i: Building a binomial probability :: For exactly 2 heads in 3 tosses, the heads can come in ³C₂ = 3 orders (HHT, HTH, THH). Each order has probability 0.5 × 0.5 × 0.5 = 0.125, so the total is 3 × 0.125 = 0.375.
 d: grid Order ; Probability | HHT ; 0.125 | HTH ; 0.125 | THH ; 0.125 | Total ; 0.375
+q: In how many different orders can exactly 2 heads occur in 4 tosses?
+= 6
+= six
+x: There are ⁴C₂ = 6 orders (HHTT, HTHT, HTTH, THHT, THTH, TTHH).
+alt: In how many different orders can exactly 2 sixes occur in 5 rolls of a die?
+= 10
+= ten
+x: There are ⁵C₂ = 10 orders.
 
 i: Binomial probabilities :: For X ~ B(n, p), P(X = r) = ⁿCᵣ pʳ(1 − p)ⁿ⁻ʳ: ⁿCᵣ orders, each with r successes and n − r failures. Use your calculator's binomial functions for this and for P(X ≤ r).
 d: bars X = 0 :: 0.0625 | 1 :: 0.25 | 2 :: 0.375 | 3 :: 0.25 | 4 :: 0.0625 @ B(4, ½)
@@ -4339,6 +4422,18 @@ x: P(X = 1) = 3/8 but P(X = 0) = 1/8.
 
 i: Continuous random variables :: A continuous random variable is a measurement that can take any value in a range, such as a height. Its distribution is drawn as a curve, and probabilities are areas under the curve.
 d: vs Discrete | counts, like goals | each value has a probability || Continuous | measurements, like height | probability = area under curve
+mc: Which of these is a continuous random variable?
+* The time a runner takes to finish a race
+- The number of goals in a match
+- The number of students in a class
+- The number of heads in 5 tosses
+x: Time is measured and can take any value in a range; the others are counts.
+alt: Which of these quantities is continuous?
+* The mass of an apple
+- The number of apples in a bag
+- The number of pips in an apple
+- The number of apples sold in a day
+x: Mass is measured and can take any value in a range; the others are counts.
 
 i: The Normal distribution :: The Normal distribution is a symmetrical, bell-shaped curve: most values are close to the mean and few are far away. Heights and masses are often roughly Normal.
 img: normal_curve.gif
@@ -4723,6 +4818,18 @@ x: By symmetry the upper tail is also 0.2, so the middle is 1 − 0.2 − 0.2 = 
 
 i: Inverse Normal in words :: An ordinary Normal question gives a value and asks for a probability. An inverse Normal question works backwards: it gives a probability (an area) and asks for the value, such as the score the top 10% beat.
 d: vs Normal | value → probability | find P(X < x) || Inverse Normal | probability → value | find x
+mc: X ~ N(50, 4). Which of these is an inverse Normal question?
+* Find k such that P(X < k) = 0.9
+- Find P(X < 53)
+- Find P(X > 47)
+- Find P(48 < X < 52)
+x: Inverse Normal gives a probability (0.9) and asks for the value k; the others give values and ask for a probability.
+alt: Scores are Normally distributed. Which of these is an inverse Normal question?
+* Find the score that the top 20% of students beat
+- Find the probability that a score is above 60
+- Find the probability that a score is below 45
+- Find the probability that a score is between 50 and 70
+x: It gives a probability (an area of 20%) and asks for the score; the others give scores and ask for probabilities.
 
 i: Inverse Normal :: To find x with P(X < x) = p, use inverse Normal with μ and σ, or find z and use x = μ + zσ. For an upper tail P(X > x) = p, use 1 − p.
 d: flow Probability p | Inverse Normal gives z | x = μ + zσ
@@ -5194,6 +5301,18 @@ model: The observed frequency is very different from the expected frequency, whi
 
 i: The idea of a hypothesis test :: A hypothesis test asks: if a claim were true, how surprising is my data? A coin said to be fair gives 9 heads in 10 tosses. That is very unlikely for a fair coin, so we doubt the claim.
 d: flow Claim :: the coin is fair | Data :: 9 heads in 10 tosses | Very unlikely if fair? | Doubt the claim
+mc: A die is claimed to be fair, but it gives 10 sixes in 10 rolls. What is the sensible conclusion?
+* Very unlikely for a fair die, so doubt the claim
+- Possible for a fair die, so the die is proved biased
+- Just as likely as any result, so the claim stands
+- Dice are usually fair, so the claim must be true
+x: A test asks how surprising the data are if the claim were true; here very, so we doubt the claim.
+alt: A coin is claimed to be fair, and it gives 5 heads in 10 tosses. What is the sensible conclusion?
+* Quite likely for a fair coin, so no reason to doubt the claim
+- Very unlikely for a fair coin, so the claim is false
+- Exactly 5 heads proves the coin is perfectly fair
+- Only 10 tosses were made, so the coin must be biased
+x: 5 heads in 10 tosses is a very ordinary result for a fair coin, so the data are not surprising.
 
 i: Null hypothesis :: The null hypothesis H₀ is the default claim being tested, such as "the coin is fair", written H₀: p = 0.5 (p is the probability of success). We assume it is true unless the data are strong evidence against it.
 d: eq H₀: p = 0.5 | H₀ :: null hypothesis, the default claim | p :: probability of success
@@ -6024,6 +6143,18 @@ x: 15 is in the critical region, so H₀ is rejected.
 
 i: Sample means vary less :: Single values vary a lot, but the mean of a random sample varies less, because high and low values cancel out. X̄ is the mean of a sample; the bigger the sample, the less X̄ varies.
 d: vs One value X | varies a lot | can be far from μ || Sample mean X̄ | varies less | closer to μ
+mc: Compared with a single value X, the mean X̄ of a random sample of 25 values is…
+* likely to be closer to μ
+- equally likely to be far from μ
+- more variable than X
+- always equal to μ
+x: High and low values in a sample cancel out, so X̄ varies less than a single X.
+alt: Which of these varies least from one random sample to the next?
+* The mean of 100 values
+- The mean of 4 values
+- A single value
+- The mean of 10 values
+x: The bigger the sample, the less its mean X̄ varies.
 
 i: The sample mean :: If X ~ N(μ, σ²), the mean of a random sample of size n is X̄ ~ N(μ, σ²/n). It's less variable than single values, and its standard deviation σ/√n shrinks as n grows.
 d: graph exp(-x^2/2) :: individual values ; 2*exp(-2*x^2) :: sample means, n = 4 @ -3.5 3.5 0 2.2 @ x @ density
@@ -6683,6 +6814,18 @@ x: Combining distinct sections can create apparent correlation that is not prese
 
 i: Sample and population correlation :: Points can show correlation just by chance. A test asks whether the sample coefficient r is strong enough to suggest correlation in the whole population, whose coefficient is written ρ ("rho").
 d: eq r from the sample, ρ for the population | r :: sample coefficient | ρ :: population coefficient
+mc: Which symbol is the correlation coefficient of the whole population?
+* ρ
+- r
+- σ
+- x̄
+x: ρ ("rho") is the population coefficient; r is calculated from a sample.
+alt: The PMCC is calculated from 12 randomly chosen students. Which symbol is it written with?
+* r
+- ρ
+- μ
+- s
+x: A coefficient from a sample is written r; ρ is for the population.
 
 i: Testing correlation :: H₀: ρ = 0 (no correlation in the population) against H₁: ρ > 0, ρ < 0 or ρ ≠ 0. Compare the sample coefficient with the critical value. Outliers or separate groups can distort it.
 d: flow H₀: ρ = 0 | Sample coefficient | Bigger than critical value? | Evidence of correlation
