@@ -2202,6 +2202,7 @@ d: grid x ; x − x̄ ; (x − x̄)² | 1 ; −2 ; 4 | 3 ; 0 ; 0 | 5 ; 2 ; 4 | x
 q: For 2, 4, 6, 8, find Sxx.
 = 20
 x: x̄ = 5; deviations −3, −1, 1, 3; squares sum to 9 + 1 + 1 + 9 = 20.
+f: Sxx = Σ(xᵢ − x̄)² = Σxᵢ² − (Σxᵢ)²/n = Σxᵢ² − nx̄²
 alt: For 3, 5, 7, 9, 11, find Sxx.
 = 40
 x: x̄ = 7; deviations −4, −2, 0, 2, 4; squares sum to 16 + 4 + 0 + 4 + 16 = 40.
@@ -2212,6 +2213,7 @@ q: For the data 5, 7, 8, 10, 15, find Σx² and then Sxx.
 = 58
 x: Σx² = 463 and x̄ = 9, so Sxx = 463 − 5 × 9² = 58.
 tier: exam
+f: Sxx = Σ(xᵢ − x̄)² = Σxᵢ² − (Σxᵢ)²/n = Σxᵢ² − nx̄²
 alt: For the data 2, 3, 6, 8, 11, find Σx² and then Sxx.
 = 54
 x: Σx² = 234 and x̄ = 6, so Sxx = 234 − 5 × 6² = 54.
@@ -2242,6 +2244,7 @@ q: For 8 values, Σx = 40 and Σx² = 260. Find Sxx.
 = 60
 x: Sxx = 260 − 40²/8 = 260 − 200 = 60.
 tier: exam
+f: Sxx = Σ(xᵢ − x̄)² = Σxᵢ² − (Σxᵢ)²/n = Σxᵢ² − nx̄²
 alt: For 10 values, Σx = 50 and Σx² = 330. Find Sxx.
 = 80
 x: Sxx = 330 − 50²/10 = 330 − 250 = 80.
@@ -2258,6 +2261,7 @@ q: For x = 1, 2, 3, 4, 5 with frequencies 3, 5, 8, 6, 3 (Σfx = 76, Σfx² = 266
 = 34.96
 x: 266 − 76²/25 = 266 − 231.04 = 34.96.
 tier: exam
+f: Sxx = Σ(xᵢ − x̄)² = Σxᵢ² − (Σxᵢ)²/n = Σxᵢ² − nx̄²
 alt: For x = 0, 1, 2, 3, 4 with frequencies 2, 6, 9, 5, 3 (Σfx = 51, Σfx² = 135), find Sxx.
 = 30.96
 x: Σf = 25, so Sxx = 135 − 51²/25 = 135 − 104.04 = 30.96.
@@ -2272,6 +2276,8 @@ tol: 0.5%
 calc
 x: s² = 34.96/24 = 1.4567.
 tier: exam
+f: Sxx = Σ(xᵢ − x̄)² = Σxᵢ² − (Σxᵢ)²/n = Σxᵢ² − nx̄²
+f: s² = 1/(n − 1) Sxx
 alt: For x = 0, 1, 2, 3, 4 with frequencies 2, 6, 9, 5, 3 (Σf = 25, Σfx = 51, Σfx² = 135), find the sample variance s² to 3 s.f.
 = 1.29
 tol: 0.5%
@@ -2293,6 +2299,8 @@ q: The data 2, 4, 6, 8 have Sxx = 20 and n = 4. Find the sample standard deviati
 tol: 0.5%
 calc
 x: s² = 20/3, s ≈ 2.58.
+f: s² = 1/(n − 1) Sxx
+f: s = √variance
 alt: The data 3, 5, 7, 9, 11 have Sxx = 40 and n = 5. Find the sample standard deviation s to 3 s.f.
 = 3.16
 tol: 0.5%
@@ -2308,6 +2316,8 @@ q: For the data 5, 7, 8, 10, 15 (Sxx = 58), find the sample standard deviation s
 tol: 0.5%
 calc
 x: s² = 58/4 = 14.5, s = 3.808.
+f: s² = 1/(n − 1) Sxx
+f: s = √variance
 alt: For the data 2, 3, 6, 8, 11 (Sxx = 54), find the sample standard deviation s (3 s.f.).
 = 3.67
 tol: 0.5%
@@ -2404,6 +2414,8 @@ tol: 0.5%
 calc
 x: s² = 20/4 = 5, s = 2.236. Dividing by n − 1 = 4 rather than 3 reduces s.
 tier: stretch
+f: s² = 1/(n − 1) Sxx
+f: s = √variance
 alt: The data 3, 5, 7, 9, 11 have mean 7 and Sxx = 40. A value 7 is added, making 6 values. Find the new sample standard deviation s (3 s.f.).
 = 2.83
 tol: 0.5%
@@ -2493,6 +2505,9 @@ tol: 0.5%
 calc
 x: Syy = 250 − 35²/10 = 127.5, s² = 127.5/9 = 14.17, s = 3.764. Subtracting 200 doesn't change the spread.
 tier: stretch
+f: Sxx = Σ(xᵢ − x̄)² = Σxᵢ² − (Σxᵢ)²/n = Σxᵢ² − nx̄²
+f: s² = 1/(n − 1) Sxx
+f: s = √variance
 alt: With the coded data y = x − 50 (n = 8, Σy = 20, Σy² = 130), find the standard deviation of x (3 s.f.).
 = 3.38
 tol: 0.5%
@@ -2991,6 +3006,7 @@ i: Addition rule :: In general, P(A ∪ B) = P(A) + P(B) − P(A ∩ B). Subtrac
 d: eq P(A ∪ B) = P(A) + P(B) − P(A ∩ B) | P(A ∩ B) :: both happen (0 if mutually exclusive) | P(A ∪ B) :: A or B or both
 q: P(A) = 0.4, P(B) = 0.5, P(A ∩ B) = 0.2. Find P(A ∪ B).
 = 0.7
+f: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
 alt: P(A) = 0.6, P(B) = 0.3, P(A ∩ B) = 0.1. Find P(A ∪ B).
 = 0.8
 x: 0.6 + 0.3 − 0.1 = 0.8.
@@ -3001,6 +3017,7 @@ q: P(A) = 0.5, P(B) = 0.4 and P(A ∪ B) = 0.7. Find P(A ∩ B).
 = 0.2
 x: P(A ∩ B) = P(A) + P(B) − P(A ∪ B) = 0.5 + 0.4 − 0.7.
 tier: exam
+f: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
 alt: P(A) = 0.6, P(B) = 0.5 and P(A ∪ B) = 0.8. Find P(A ∩ B).
 = 0.3
 x: P(A ∩ B) = 0.6 + 0.5 − 0.8 = 0.3.
@@ -3026,6 +3043,7 @@ q: P(A) = 0.5, P(B) = 0.4, P(A ∩ B) = 0.2. Find P(A′ ∩ B′), the probabil
 = 0.3
 x: P(A ∪ B) = 0.7, so P(neither) = 1 − 0.7 = 0.3.
 tier: exam
+f: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
 alt: P(A) = 0.6, P(B) = 0.35, P(A ∩ B) = 0.15. Find P(A′ ∩ B′), the probability that neither occurs.
 = 0.2
 x: P(A ∪ B) = 0.8, so P(neither) = 1 − 0.8 = 0.2.
@@ -3223,6 +3241,7 @@ i: Venn diagrams and conditional probability :: Conditional probability from a V
 d: grid P(A) = 0.5 ; P(B) = 0.4 ; P(A ∩ B) = 0.1 | P(A ∣ B) ; 0.1 / 0.4 ; 0.25 | P(B ∣ A) ; 0.1 / 0.5 ; 0.2
 q: P(A) = 0.5, P(B) = 0.4, P(A ∩ B) = 0.1. Find P(A ∣ B).
 = 0.25
+f: P(A | B) = P(A ∩ B)/P(B)
 alt: P(A) = 0.6, P(B) = 0.5, P(A ∩ B) = 0.2. Find P(A ∣ B).
 = 0.4
 alt: P(A) = 0.7, P(B) = 0.2, P(A ∩ B) = 0.15. Find P(A ∣ B).
@@ -3231,6 +3250,7 @@ q: P(A) = 0.5, P(B) = 0.4, P(A ∩ B) = 0.1. Find P(B ∣ A).
 = 0.2
 x: 0.1 ÷ 0.5. Note P(A ∣ B) ≠ P(B ∣ A) because the denominators differ.
 tier: exam
+f: P(A | B) = P(A ∩ B)/P(B)
 alt: P(A) = 0.8, P(B) = 0.5, P(A ∩ B) = 0.2. Find P(B ∣ A).
 = 0.25
 x: 0.2 ÷ 0.8. Note P(A ∣ B) ≠ P(B ∣ A) because the denominators differ.
@@ -3245,6 +3265,7 @@ q: P(A) = 0.5, P(B) = 0.4, P(A ∩ B) = 0.1. Find P(A ∣ B′) (3 s.f.).
 tol: 0.5%
 x: P(A ∩ B′) = 0.5 − 0.1 = 0.4 and P(B′) = 0.6, so 0.4/0.6 = 2/3. It differs from P(A) = 0.5, so A and B are not independent.
 tier: stretch
+f: P(A | B) = P(A ∩ B)/P(B)
 alt: P(A) = 0.6, P(B) = 0.3, P(A ∩ B) = 0.2. Find P(A ∣ B′) (3 s.f.).
 = 0.571
 = 4/7
@@ -3412,6 +3433,7 @@ i: Conditional probability :: P(B ∣ A) is the probability of B given that A ha
 d: eq P(B ∣ A) = P(A ∩ B) / P(A) | P(B ∣ A) :: B, given A happened | P(A ∩ B) :: both | P(A) :: A
 q: P(A) = 0.5, P(A ∩ B) = 0.2. Find P(B | A).
 = 0.4
+f: P(A | B) = P(A ∩ B)/P(B)
 alt: P(A) = 0.8, P(A ∩ B) = 0.2. Find P(B | A).
 = 0.25
 alt: P(A) = 0.4, P(A ∩ B) = 0.3. Find P(B | A).
@@ -3430,6 +3452,7 @@ alt: In a club, 10 of 25 members play chess; 4 of those 10 also play draughts. F
 tol: 1%
 q: P(B) = 0.5 and P(A ∩ B) = 0.2. Find P(A ∣ B).
 = 0.4
+f: P(A | B) = P(A ∩ B)/P(B)
 alt: P(B) = 0.8 and P(A ∩ B) = 0.6. Find P(A ∣ B).
 = 0.75
 alt: P(B) = 0.25 and P(A ∩ B) = 0.2. Find P(A ∣ B).
@@ -3439,6 +3462,7 @@ q: Two fair dice are rolled. Given that the total is at least 8, find the probab
 = 0.6
 x: 15 outcomes have total ≥ 8; of these, 9 have an even first die (1 + 3 + 5): 9/15 = 3/5.
 tier: exam
+f: P(A | B) = P(A ∩ B)/P(B)
 alt: Two fair dice are rolled. Given that the total is at most 5, find the probability that the first die shows 1 (fraction or decimal).
 = 2/5
 = 0.4
@@ -3476,6 +3500,7 @@ mc: A tree diagram shows P(rain) = 0.3 and P(late ∣ rain) = 0.4. The probabili
 - 0.4 ÷ 0.3
 - 0.4
 x: Multiply along the branches: P(A ∩ B) = P(A) × P(B ∣ A).
+f: P(A ∩ B) = P(A)P(B | A) = P(B)P(A | B)
 alt: A tree diagram shows P(snow) = 0.2 and P(school closed ∣ snow) = 0.7. The probability of "snow and school closed" is...
 * 0.2 × 0.7 = 0.14
 - 0.2 + 0.7 = 0.9
@@ -3494,6 +3519,7 @@ i: Multiplication rule :: P(A ∩ B) = P(A) × P(B ∣ A) = P(B) × P(A ∣ B). 
 d: eq P(A ∩ B) = P(A) × P(B ∣ A) | P(A) :: first event | P(B ∣ A) :: second, given the first
 q: P(A) = 0.6 and P(B ∣ A) = 0.5. Find P(A ∩ B).
 = 0.3
+f: P(A ∩ B) = P(A)P(B | A) = P(B)P(A | B)
 alt: P(A) = 0.4 and P(B ∣ A) = 0.25. Find P(A ∩ B).
 = 0.1
 alt: P(A) = 0.8 and P(B ∣ A) = 0.35. Find P(A ∩ B).
@@ -3541,6 +3567,7 @@ q: P(A) = 0.3, P(B) = 0.5 and P(A ∪ B) = 0.65. Find P(A ∩ B).
 = 0.15
 x: P(A ∩ B) = 0.3 + 0.5 − 0.65 = 0.15. Since 0.3 × 0.5 = 0.15, A and B are independent.
 tier: exam
+f: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
 alt: P(A) = 0.4, P(B) = 0.5 and P(A ∪ B) = 0.7. Find P(A ∩ B).
 = 0.2
 x: P(A ∩ B) = 0.4 + 0.5 − 0.7 = 0.2. Since 0.4 × 0.5 = 0.2, A and B are independent.
@@ -3773,6 +3800,7 @@ q: In how many different orders can exactly 2 heads occur in 4 tosses?
 = 6
 = six
 x: There are ⁴C₂ = 6 orders (HHTT, HTHT, HTTH, THHT, THTH, TTHH).
+f: ⁿCᵣ = n!/(r!(n − r)!)
 alt: In how many different orders can exactly 2 sixes occur in 5 rolls of a die?
 = 10
 = ten
@@ -3785,6 +3813,7 @@ q: X ~ B(5, 0.3). Find P(X = 2) to 4 d.p.
 tol: 0.05%
 calc
 x: ⁵C₂ × 0.3² × 0.7³ = 10 × 0.09 × 0.343 = 0.3087.
+f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
 alt: X ~ B(6, 0.4). Find P(X = 2) to 4 d.p.
 = 0.3110
 tol: 0.05%
@@ -3799,6 +3828,7 @@ q: X ~ B(10, 0.5). Find P(X = 5) to 4 d.p.
 = 0.2461
 tol: 0.05%
 calc
+f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
 alt: X ~ B(8, 0.5). Find P(X = 4) to 4 d.p.
 = 0.2734
 tol: 0.05%
@@ -3814,6 +3844,7 @@ q: X ~ B(8, 0.4). Find P(X = 3) to 4 d.p.
 tol: 0.05%
 calc
 x: ⁸C₃ × 0.4³ × 0.6⁵ = 56 × 0.064 × 0.07776 = 0.2787.
+f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
 alt: X ~ B(9, 0.3). Find P(X = 4) to 4 d.p.
 = 0.1715
 tol: 0.05%
@@ -3829,6 +3860,7 @@ q: X ~ B(10, 0.2). Find P(X = 0) to 4 d.p.
 tol: 0.05%
 calc
 x: P(X = 0) = 0.8¹⁰ = 0.1074. With no successes, every trial is a failure, probability q = 0.8.
+f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
 alt: X ~ B(12, 0.1). Find P(X = 0) to 4 d.p.
 = 0.2824
 tol: 0.05%
@@ -3844,6 +3876,7 @@ q: X ~ B(15, 0.3). Find P(X = 6) to 4 d.p.
 tol: 0.05%
 calc
 tier: exam
+f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
 alt: X ~ B(18, 0.4). Find P(X = 8) to 4 d.p.
 = 0.1734
 tol: 0.05%
@@ -4057,6 +4090,7 @@ i: Mean of a binomial :: If X ~ B(n, p) then E(X) = np. This is the expected num
 d: eq E(X) = np | n :: number of trials | p :: probability of success
 q: X ~ B(20, 0.15). Find E(X).
 = 3
+f: Mean of X ~ B(n, p) is np
 alt: X ~ B(80, 0.15). Find E(X).
 = 12
 x: E(X) = np = 80 × 0.15 = 12.
@@ -4065,6 +4099,7 @@ alt: X ~ B(45, 0.2). Find E(X).
 x: E(X) = np = 45 × 0.2 = 9.
 q: X ~ B(50, 0.02). Find E(X).
 = 1
+f: Mean of X ~ B(n, p) is np
 alt: X ~ B(200, 0.03). Find E(X).
 = 6
 x: E(X) = 200 × 0.03 = 6.
@@ -4075,6 +4110,7 @@ q: Quality control: each batch has 12 items and each is faulty with probability 
 = 60
 x: Mean per batch 12 × 0.1 = 1.2, so 50 × 1.2 = 60.
 tier: exam
+f: Mean of X ~ B(n, p) is np
 alt: Each box has 8 eggs and each is cracked with probability 0.05. Out of 100 boxes, how many cracked eggs would you expect in total?
 = 40
 x: Mean per box 8 × 0.05 = 0.4, so 100 × 0.4 = 40.
@@ -4107,6 +4143,8 @@ tol: 0.5%
 calc
 x: np = 4 gives n = 20; P(X = 4) = ²⁰C₄ × 0.2⁴ × 0.8¹⁶ = 0.2182.
 tier: stretch
+f: Mean of X ~ B(n, p) is np
+f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
 alt: X ~ B(n, 0.1) has mean 3. Find n, then P(X = 3) (3 s.f.).
 = 0.236
 tol: 0.5%
@@ -6160,6 +6198,7 @@ i: The sample mean :: If X ~ N(μ, σ²), the mean of a random sample of size n 
 d: graph exp(-x^2/2) :: individual values ; 2*exp(-2*x^2) :: sample means, n = 4 @ -3.5 3.5 0 2.2 @ x @ density
 q: X ~ N(100, 36). Find the standard deviation of the mean of a random sample of size 9.
 = 2
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
 alt: X ~ N(20, 49). Find the standard deviation of the mean of a random sample of size 49.
 = 1
 x: σ/√n = 7/7 = 1.
@@ -6184,6 +6223,7 @@ alt: Compared with a single observation from a Normal population, the mean of a 
 q: X ~ N(100, 36). The mean X̄ of a random sample of 9 is found. What is the variance of X̄?
 = 4
 x: σ²/n = 36/9 = 4 (so the standard deviation is 2).
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
 alt: X ~ N(20, 49). The mean X̄ of a random sample of 7 is found. What is the variance of X̄?
 = 7
 x: σ²/n = 49/7 = 7.
@@ -6196,6 +6236,7 @@ tol: 0.5%
 calc
 x: X̄ ~ N(100, 4), z = 3/2 = 1.5, P(Z > 1.5) = 0.0668.
 tier: exam
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
 alt: X ~ N(50, 64). A random sample of 16 is taken. Find P(X̄ > 54) (3 s.f.).
 = 0.0228
 tol: 0.5%
@@ -6271,6 +6312,7 @@ i: Testing a Normal mean :: H₀: μ = μ₀ against H₁ (σ known). Under H₀
 d: eq z = (x̄ − μ₀) / (σ / √n) | x̄ :: sample mean | μ₀ :: mean under H₀ | σ :: known standard deviation | n :: sample size
 q: H₀: μ = 50, σ = 4, n = 16, sample mean 52. Find the test statistic z.
 = 2
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
 alt: H₀: μ = 80, σ = 6, n = 9, sample mean 83. Find the test statistic z.
 = 1.5
 x: z = (83 − 80)/(6/3) = 3/2 = 1.5.
@@ -6283,6 +6325,7 @@ tol: 0.2%
 calc
 x: z = (497 − 500)/(8/√25) = −3/1.6 = −1.875.
 tier: exam
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
 alt: H₀: μ = 60, σ = 5, n = 16, sample mean 58. Find the test statistic z (3 d.p.).
 = -1.6
 tol: 0.2%
@@ -6358,6 +6401,7 @@ d: vs One-tailed 5% | critical z = 1.645 | p-value vs 0.05 || Two-tailed 5% | cr
 q: H₀: μ = 120, σ = 15, n = 36 and the sample mean is 125. Find z.
 = 2
 x: z = 5/(15/6) = 5/2.5 = 2.
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
 alt: H₀: μ = 75, σ = 12, n = 36 and the sample mean is 72. Find z.
 = -1.5
 x: z = −3/(12/6) = −3/2 = −1.5.
@@ -6389,6 +6433,7 @@ mc: A two-tailed test at 5% has z = 1.8. What is the conclusion?
 - Not significant, since 1.8 > 1.645
 tier: exam
 x: A two-tailed test uses the critical value 1.96, not the one-tailed 1.645.
+vf: p = 5%: z = 1.960
 alt: A two-tailed test at 5% has z = 2.1. What is the conclusion?
 * Significant, since 2.1 > 1.96
 - Not significant, since 2.1 > 1.645
@@ -6396,6 +6441,7 @@ alt: A two-tailed test at 5% has z = 2.1. What is the conclusion?
 - Significant, since 2.1 < 2.576
 tier: exam
 x: A two-tailed test at 5% uses the critical value 1.96.
+vf: p = 5%: z = 1.960
 alt: A two-tailed test at 1% has z = −2.3. What is the conclusion?
 * Not significant, since 2.3 < 2.576
 - Significant, since 2.3 > 1.96
@@ -6403,6 +6449,7 @@ alt: A two-tailed test at 1% has z = −2.3. What is the conclusion?
 - Not significant, since 2.3 > 2.326
 tier: exam
 x: A two-tailed test at 1% uses the critical value 2.576, and |z| = 2.3 is smaller.
+vf: p = 1%: z = 2.576
 
 i: Critical values :: Compare z with the critical value: 1.645 for a 1-tailed 5% test, 1.96 for a 2-tailed 5% test. Find the critical region for x̄ and interpret the result in context.
 d: grid Test at 5% ; Critical z | 1-tailed ; 1.645 | 2-tailed ; 1.96
@@ -6457,6 +6504,8 @@ tol: 0.2%
 calc
 x: X̄ ~ N(50, 1); the critical value is 50 + 1.645 × 1 = 51.645, so the critical region is x̄ ≥ 51.6.
 tier: exam
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+f: p = 10%: z = 1.645
 alt: X ~ N(μ, 25) and H₀: μ = 80 with n = 25. Using H₁: μ > 80 at 5%, find the least sample mean in the critical region (3 s.f.).
 = 81.6
 tol: 0.2%
@@ -6499,6 +6548,8 @@ tol: 0.2%
 calc
 x: 120 + 1.96 × 15/6 = 124.9. The acceptance region is 115.1 ≤ x̄ ≤ 124.9; a sample mean of 125 is just in the critical region.
 tier: stretch
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+f: p = 5%: z = 1.960
 alt: H₀: μ = 75 with σ = 12 and n = 36. Find the upper end of the acceptance region for a two-tailed test at 5% (3 s.f.).
 = 78.9
 tol: 0.2%
@@ -6517,6 +6568,8 @@ tol: 0.2%
 calc
 x: 50 + 1.645 × 5/√10 = 50 + 2.60 = 52.6.
 tier: stretch
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+f: p = 10%: z = 1.645
 alt: H₀: μ = 200, σ = 12, n = 9 and H₁: μ > 200, at 5%. Find the least sample mean that lies in the critical region (3 s.f.).
 = 206.6
 tol: 0.2%
@@ -6537,6 +6590,7 @@ q: H₀: μ = 30; a sample of n = 64 has x̄ = 31.5 and s = 6. Find z.
 = 2
 x: z = 1.5/(6/8) = 2.
 tier: exam
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
 alt: H₀: μ = 100; a sample of n = 100 has x̄ = 103 and s = 20. Find z.
 = 1.5
 x: z = 3/(20/10) = 1.5.
