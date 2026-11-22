@@ -6,6 +6,18 @@
 
 i: Why compress? :: Compression reduces file size, so files take less storage and transfer faster.
 d: bars Original :: 100 | Lossless :: 60 | Lossy :: 10 @ %
+mc: A school emails a 20 MB presentation to parents. What is the main benefit of compressing it first?
+* It is smaller, so it takes less storage and sends faster
+- It becomes impossible for anyone to edit
+- It is automatically encrypted for safety
+- It loads into memory without being decoded
+x: Compression reduces file size, which saves storage and transfer time.
+alt: Why might a website compress its images before putting them online?
+* Smaller files download faster and take less storage
+- Compressed images can never lose any quality
+- It makes the images harder for people to copy
+- It increases the resolution of each image
+x: Smaller files mean quicker downloads and less storage.
 
 i: Lossless compression :: Lossless compression loses no data: the original can be rebuilt perfectly. It's needed for text, program files and some images.
 d: flow Original | Compressed | Rebuilt :: exactly the same
@@ -130,6 +142,21 @@ alt: Explain one problem with keeping the only copy of a family's wedding photog
 + The photos can't be printed/enlarged at good quality, or degrade if re-saved {quality | detail | degrad* | blurry | pixelat* | artefact* | enlarg*}
 marks: 2
 model: Heavily compressed lossy files have had detail permanently removed, which can't be restored, so the photos lose quality and look worse when enlarged, printed or re-saved.
+
+i: Lossy or lossless: which to choose? :: Lossless gives back the exact original but files stay bigger. Lossy makes much smaller, faster files but loses detail for ever. Choose lossy for photos, music and streaming; lossless when exact data matters.
+d: vs Lossless | exact original | bigger files || Lossy | much smaller | detail lost for ever
+mc: A video service must stream films over slow connections. Which compression suits it, and why?
+* Lossy, because much smaller files are worth losing some detail
+- Lossless, because the original must be rebuilt exactly
+- Lossy, because it lets the original be restored later
+- Lossless, because it makes the biggest saving in size
+x: Streaming needs small, fast files, and viewers barely notice the lost detail.
+alt: A hospital stores X-ray scans for later diagnosis. Which compression should it use, and why?
+* Lossless, because losing any detail could change a diagnosis
+- Lossy, because it gives the smallest possible files
+- Lossy, because the scans can be restored afterwards
+- Lossless, because it removes detail nobody notices
+x: Exact detail matters in scans, so no data may be thrown away.
 
 i: Compression ratio :: Compression ratio = original size ÷ compressed size. A 10 MB file compressed to 2 MB has a ratio of 5 : 1. A bigger ratio means more compression.
 d: eq ratio = original ÷ compressed | ratio :: bigger means smaller file | original :: size before | compressed :: size after
@@ -421,7 +448,33 @@ alt: What name is given to compression, such as run length and dictionary coding
 = lossless
 x: Lossless compression loses no data.
 
-i: Symmetric encryption :: Encryption scrambles data so it can't be understood if intercepted. Symmetric encryption uses the same key to encrypt and decrypt: fast, but the key must be shared securely.
+i: RLE or dictionary coding? :: Choose run length encoding for data with long runs of the same value, such as a simple bitmap. Choose dictionary coding for text with repeated words or phrases. Both are lossless.
+d: vs Run length encoding | long runs | simple bitmaps || Dictionary coding | repeated words | text files
+mc: Which data suits run length encoding better than dictionary coding?
+* A simple bitmap with long runs of the same colour
+- A letter that repeats the same long phrases
+- A list of different names with no repeats
+- A report where one word appears often
+x: RLE shrinks long runs of identical values; dictionary coding suits repeated words.
+alt: Which data suits dictionary coding better than run length encoding?
+* A report that repeats the same long phrases many times
+- A black and white image with big flat areas
+- A row of 500 identical pixels
+- A sequence of 1000 zeros
+x: Repeated words or phrases can be replaced by short dictionary references.
+
+i: Encryption and keys :: Encryption scrambles a message so only someone with the right key can read it. A key is the secret value the method uses: in a shift cipher with key 3, A becomes D and CAT becomes FDW.
+d: flow Message :: CAT | Encrypt with key 3 | Scrambled :: FDW
+q: A shift cipher uses the key 1, moving each letter one place on in the alphabet. What does CAT become?
+= DBU
+strict
+x: Each letter moves one place on: C to D, A to B, T to U.
+alt: A shift cipher uses the key 2. What does DOG become?
+= FQI
+strict
+x: D to F, O to Q, G to I.
+
+i: Symmetric encryption :: Symmetric encryption uses the same key to encrypt and decrypt. It is fast, but the key must be shared securely first, which is risky because anyone who intercepts the key can read everything.
 d: flow Message | Encrypt :: key K | Ciphertext | Decrypt :: same key K
 mc: What is the main weakness of symmetric encryption?
 * The key has to be shared securely with the recipient
@@ -759,8 +812,44 @@ alt: Which feature does asymmetric encryption support that symmetric encryption 
 - Hashing
 x: Signing with a private key and verifying with a public key needs a key pair.
 
+i: Symmetric or asymmetric: which to choose? :: Symmetric: fast, so good for large data, but the shared key must reach the other person safely. Asymmetric: no secret to share, but slow. So use asymmetric to swap a key, then symmetric for the data.
+d: vs Symmetric | one shared key | fast | key must be shared safely || Asymmetric | public and private key | slow | no secret to send
+mc: A company must encrypt a 2 GB backup stored on its own server. Which suits, and why?
+* Symmetric, because it is fast on large data and the key stays inside
+- Asymmetric, because it is faster on large data
+- Symmetric, because anyone can use the public key
+- Asymmetric, because the key must be shared first
+x: Bulk data needs fast symmetric encryption, and the key never has to leave the company.
+alt: Two strangers must send secrets with no shared key. Which suits, and why?
+* Asymmetric, because the public key can be shared openly
+- Symmetric, because it never needs a key to be shared
+- Asymmetric, because it is faster than symmetric
+- Symmetric, because the private key is public
+x: Public keys can be sent in the open, so no secret key has to be exchanged.
+
 i: Digital signatures :: Encrypting with your own private key creates a digital signature. Anyone can check it with your public key, which proves the message came from you.
 d: flow Sign with your private key | Send | Check with your public key
+mc: Ali creates a digital signature for a message. Which key does he encrypt with?
+* His own private key
+- His own public key
+- The receiver's private key
+- The receiver's public key
+x: Signing uses the sender's private key; anyone can then check it with his public key.
+alt: Which key does a receiver use to check Ali's digital signature?
+* Ali's public key
+- Ali's private key
+- The receiver's private key
+- The receiver's public key
+x: The sender's public key verifies a signature made with their private key.
+
+i: What is a hash? :: A hash is a fingerprint-like value worked out from data by a formula. Toy example: add the digits, so 4521 gives 4 + 5 + 2 + 1 = 12. The same data always gives the same hash.
+d: flow Data :: 4521 | Add the digits | Hash :: 12
+q: A toy hash adds up the digits of a number. What is the hash of 3706?
+= 16
+x: 3 + 7 + 0 + 6 = 16.
+alt: A toy hash adds up the digits of a number. What is the hash of 2954?
+= 20
+x: 2 + 9 + 5 + 4 = 20.
 
 i: Digital signatures in practice :: The sender hashes the message and encrypts the hash with their private key. The receiver decrypts it with the sender's public key and compares it with their own hash of the message.
 d: flow Hash message | Encrypt hash :: private key | Send with message | Decrypt :: public key | Compare hashes
@@ -907,6 +996,18 @@ x: Both sides use the session key for fast symmetric encryption.
 
 i: Hashing :: A hash function turns data into a fixed-size value. It's one-way: you can't get the original data back from the hash.
 d: flow Data :: any length | Hash function | Hash :: fixed size
+mc: A system stores only the hash of each file. Why can't it rebuild a file from its hash?
+* A hash is one-way, so the original can't be worked out from it
+- The hash is encrypted with a key that has been lost
+- A hash is always longer than the file it came from
+- The hash is stored in a different format each time
+x: Hash functions are one-way, so the data can't be recovered from the hash.
+alt: Which describes a hash function?
+* It turns data of any size into a fixed-size value that can't be reversed
+- It turns data into a secret value that a key can reverse
+- It makes data smaller so it can be rebuilt later
+- It turns data into a different random value each time
+x: Hashing gives a fixed-size, one-way value, and the same data always gives the same hash.
 
 i: Properties of a good hash function :: A hash function is deterministic (same input, same hash), produces a fixed-size output, is quick to compute, spreads values evenly, and is one-way. A tiny input change gives a completely different hash.
 d: list Same input, same hash | Fixed-size output | One-way | Fast to compute | Few collisions
@@ -1247,8 +1348,65 @@ alt: Explain two problems that arise when a shop stores customers and their orde
 marks: 2
 model: Each customer's details are repeated on every order, wasting storage, and changing them means updating every copy or the data becomes inconsistent.
 
-i: Relational databases :: A relational database stores data in several linked tables, each about one entity, joined by keys. This reduces redundancy, keeps data consistent and makes updates easier.
+i: Benefits of flat files :: A flat file is simple: one table, no keys or links to design and no special software needed. It is quick to set up and easy to understand, so it suits small, simple data.
+d: list One table | No keys or links to design | Quick to set up | Easy to understand
+mc: Which is an advantage of a flat file over a relational database?
+* It is simple to set up because no linked tables are needed
+- It avoids storing repeated data
+- It stops copies of data becoming inconsistent
+- It handles large, shared data best
+x: A flat file needs no keys or links designed, so it is quick and easy for small data.
+alt: Why might one person keep a small recipe list as a flat file?
+* It is quick to set up and easy to understand for simple data
+- It prevents any data from being repeated
+- It lets many users edit it safely at once
+- It is faster than a relational database at any size
+x: For small, simple data a flat file's simplicity is a benefit.
+
+i: Relational databases :: A relational database stores data in several linked tables, each about one entity, joined by keys. Each fact is stored once, so a change is made in one place and the data stays consistent.
 d: flow Customer table | linked by CustomerID | Order table
+mc: A customer's address is stored once in a Customer table, linked to orders by a key. What does this achieve?
+* One change keeps the data consistent, as there are no other copies
+- Every query is guaranteed to run faster
+- Keys are no longer needed in any table
+- The address is stored again inside every order
+x: One stored copy means one update, so copies can't disagree.
+alt: What is the effect of splitting data into linked tables, each about one entity?
+* Less repeated data, so less storage and fewer inconsistencies
+- Every record is stored more than once
+- Updates must be made in several places
+- Linking keys are no longer needed
+x: Linked tables store each fact once, reducing redundancy.
+
+i: Drawbacks of relational databases :: Relational databases are more complex: tables and keys must be designed and SQL learned. Queries that join several tables can be slower than reading one flat file, and a DBMS is needed.
+d: list More complex to design | Needs SQL skills | Joins can be slower | Needs a DBMS
+mc: Which is a disadvantage of a relational database compared with a flat file?
+* It takes more design and skill, with keys, links and SQL
+- It repeats the same data in many records
+- It lets copies of data disagree
+- It can only hold a small amount of data
+x: Linked tables need designing and a DBMS, which is more work than one flat file.
+alt: A shop owner with 30 products wants the simplest possible system. Why might a relational database be a poor choice?
+* It needs table and key design, a DBMS and SQL, more than the job needs
+- It cannot store product names
+- It would repeat each product in every record
+- It cannot be used by only one person
+x: The extra design and software are not worth it for small, simple data.
+
+i: Flat file or relational? :: Choose a flat file for small, simple data with one user, e.g. a contact list. Choose relational for large, shared data about linked things, e.g. a school's students, classes and teachers.
+d: vs Flat file | small, simple data | one user | quick to set up || Relational | large, shared data | linked entities | consistent
+mc: A hospital holds patients, doctors, appointments and wards, edited by hundreds of staff. Which database type is better, and why?
+* Relational, because the data is large, linked and shared
+- Flat file, because it is simpler to set up
+- Flat file, because it avoids all repeated data
+- Relational, because it needs no keys
+x: Large, linked, shared data needs linked tables for consistency.
+alt: A teacher lists 25 pupils' names and test marks for her own use. Which is more suitable, and why?
+* A flat file, because the data is small, simple and single-user
+- A relational database, because it is always faster
+- A relational database, because the data is shared widely
+- A flat file, because it needs several linked tables
+x: Small, simple, single-user data doesn't need the extra work of a relational design.
 
 i: Database terms :: An entity is something data is held about. A table holds one entity. Each row is a record (one instance); each column is a field (attribute). A field holds one data item.
 d: grid StudentID ; Name ; Age | 1 ; Ali ; 16 | 2 ; Beth ; 17
@@ -1293,8 +1451,31 @@ alt: A table Car(Reg, Make, Colour, Year) has 50 rows. How many records does it 
 - 200
 x: Each row is a record.
 
+i: What is a key? :: A key is a field used to pick out records or link tables. Names can repeat, but a student number is different for every student, so it identifies exactly one record.
+d: grid StudentID ; Name | 101 ; Ali | 102 ; Ali | 103 ; Beth
+mc: In a table of students, two students are both called Ali. Which field can reliably tell them apart?
+* StudentID, because it is different for each student
+- Name, because it is easy to read
+- Form, because many students share it
+- Age, because it changes every year
+x: A key field such as StudentID is unique to each record.
+alt: In a table of cars, two cars have the same make and colour. Which field can reliably tell them apart?
+* Registration number, because it is different for each car
+- Make, because it names the manufacturer
+- Colour, because it is easy to see
+- Year, because it is a number
+x: A unique field such as registration number identifies exactly one record.
+
 i: Primary and composite keys :: A primary key uniquely identifies each record in a table. A composite key is a primary key made of two or more fields.
 d: grid StudentID ; CourseID ; Grade | 101 ; C5 ; A | 101 ; C7 ; B | 102 ; C5 ; C
+q: In an enrolment table, StudentID and CourseID together are unique for each row. What kind of key is this pair?
+= composite key
+= composite
+x: A primary key made of two or more fields is a composite key.
+alt: In a table of timetable slots, Room and Period together are unique for each row. What kind of key is this pair?
+= composite key
+= composite
+x: Two fields together forming the primary key make a composite key.
 
 i: Primary key rules :: A primary key must be unique for every record and never empty (not null). It should not change. A candidate key is any field that could serve as the primary key.
 d: list Unique | Never empty | Should not change | Candidate key: could be chosen
@@ -1452,6 +1633,18 @@ x: Only a primary key must be unique.
 
 i: Entities and relationships :: An entity is a thing data is stored about (Student, Course); each becomes a table. ER diagrams show relationships: one-to-one, one-to-many (crow's foot at the "many" end) and many-to-many.
 d: flow Customer | one-to-many | Order
+mc: A library database stores data about books, members and loans. Which of these is an entity?
+* Member
+- A member's surname
+- The date a book is due
+- A single row of a table
+x: An entity is a thing data is held about, and becomes a table; a surname or date is just a field.
+alt: In a school database, which of these is an entity?
+* Teacher
+- A teacher's phone number
+- A row in the Teacher table
+- A room number
+x: Teacher is something data is stored about, so it becomes a table.
 
 i: One-to-one and one-to-many :: One-to-one: each record in A links to at most one in B (Person and Passport). One-to-many: one record in A links to many in B, but each B to one A (Customer and Order).
 d: vs 1 : 1 | Person | Passport || 1 : M | Customer | Orders
@@ -1771,6 +1964,21 @@ alt: A developer splits one large table into several linked tables. State two be
 marks: 2
 model: There is less repeated data, saving storage, and each fact is stored once, so updates are easy and the data cannot become inconsistent.
 
+i: Normalisation: benefits and drawbacks :: Benefits: less repeated data, so fewer inconsistencies and less storage. Drawbacks: more tables, so queries need joins, which can be slower and harder to write.
+d: vs Benefits | less redundancy | consistent data | less storage || Drawbacks | more tables | joins needed | harder queries
+mc: What is a drawback of normalising a database to 3NF?
+* Data is spread across more tables, so queries need joins
+- The same data is stored in more places
+- Records can no longer be identified
+- Updates must be made in every copy
+x: Splitting data into more tables means joining them to answer queries.
+alt: Why does normalising a database make contradictory data less likely?
+* Each fact is stored in one place, so there is one copy to update
+- Every table is merged back into one
+- Joins are never needed again
+- Keys are removed from the tables
+x: One copy of each fact cannot disagree with itself.
+
 i: Indexing :: An index stores the values of a key field with where each record is, so records are found fast without searching the whole table. It speeds up searches but slows inserts and updates.
 d: vs Index helps | fast searching | like a book's index || Index costs | extra space | slower inserts and updates
 mc: What is a drawback of adding more indexes to a table?
@@ -1868,6 +2076,21 @@ alt: A supermarket till reads the stripes on a product to identify it. Which dat
 - OCR
 - EDI
 x: Barcodes identify products when scanned.
+
+i: What is a query? :: A query is a question you ask a database, such as "which students are aged 17?". The database returns only the records that match. SQL is a language for writing queries.
+d: flow Question :: Which students are 17? | Database | Answer :: only matching records
+mc: What does a database return when you run a query?
+* Only the records that match the question asked
+- Every record in every table
+- A copy of the whole database
+- The names of the tables
+x: A query picks out just the matching records.
+alt: A school database is asked "which pupils are in form 12B?" What is this request called?
+* A query
+- A foreign key
+- A table
+- An index
+x: A question asked of a database is a query.
 
 i: Selecting and managing data :: Selecting data means retrieving only what is needed, with queries (e.g. SQL or query by example). Managing data means storing, securing, backing up and controlling access with a database management system (DBMS).
 d: term DBMS | Query data | Control access | Back up | Keep integrity
@@ -2065,6 +2288,18 @@ model: Invoices pass directly between computer systems with no re-typing, so the
 
 i: SELECT :: SELECT fields FROM table WHERE condition. For example: SELECT Name, Age FROM Student WHERE Age > 16. SELECT * selects every field.
 d: code SELECT Name, Age\nFROM Student\nWHERE Age > 16\n  AND Form = '12B'
+mc: Which query lists the names of all students younger than 16 in the table Student?
+* SELECT Name FROM Student WHERE Age < 16
+- SELECT Student FROM Name WHERE Age < 16
+- SELECT * FROM Student WHERE Name < 16
+- FROM Student SELECT Name WHERE Age < 16
+x: SELECT the field, FROM the table, WHERE the condition holds.
+alt: Which query lists every field for products costing more than 5 in the table Product?
+* SELECT * FROM Product WHERE Price > 5
+- SELECT Price FROM Product WHERE * > 5
+- SELECT * WHERE Product FROM Price > 5
+- FROM Product SELECT * WHERE Price > 5
+x: * selects every field, FROM names the table and WHERE gives the condition.
 
 i: SELECT worked example :: Table Student: (1 Ali 16 12A), (2 Beth 17 12B), (3 Sam 17 12A), (4 Sara 18 13A), (5 Jo 16 12B). SELECT Name FROM Student WHERE Age = 17 returns Beth and Sam.
 d: grid ID ; Name ; Age ; Form | 1 ; Ali ; 16 ; 12A | 2 ; Beth ; 17 ; 12B | 3 ; Sam ; 17 ; 12A | 4 ; Sara ; 18 ; 13A | 5 ; Jo ; 16 ; 12B
@@ -2795,6 +3030,18 @@ x: Locking makes the second user wait.
 
 i: Redundancy :: Redundancy keeps copies of data on separate systems, so the data is still available if one system fails.
 d: tree Data | Copy on server 1 | Copy on server 2 | Copy on server 3
+mc: A bank keeps a second copy of its customer data on a server in another town. Why?
+* If the main system fails, the data is still available
+- It reduces the amount of storage used
+- It stops customers' details being repeated in tables
+- It makes queries run faster
+x: Redundancy keeps copies so a failure doesn't stop the service.
+alt: Why does a hospital run two servers holding the same records at once?
+* If one server fails, the other keeps the records available
+- It removes duplicate data inside the tables
+- It makes the database easier to normalise
+- It stops two users editing a record
+x: A duplicate system keeps working when the first one fails.
 
 i: Two meanings of redundancy :: Data redundancy is unwanted duplication of data within a database, which normalisation reduces. System redundancy is deliberate duplication of hardware or data so a failure does not stop service.
 d: vs Data redundancy | unwanted copies | causes inconsistency || System redundancy | deliberate copies | survives failure
@@ -2837,6 +3084,21 @@ x: Normalisation reduces repeated data.
 
 == 1.3.3 Networks
 >> Protocols and standards, TCP/IP stack, DNS, layering, LANs/WANs, switching, security, hardware, client-server/P2P
+
+i: What is a protocol? :: A protocol is an agreed set of rules for how devices communicate, like the rules of a phone call: greet, take turns, say goodbye. HTTP is the protocol a browser uses to ask for web pages.
+d: flow Browser :: asks for a page | HTTP :: the shared rules | Web server :: replies
+mc: Why can a Windows laptop and a Linux web server exchange web pages?
+* Both follow the same protocol (HTTP), so they understand each other
+- Both run the same operating system
+- Both are joined by the same cable
+- The laptop translates the server's files
+x: A shared protocol lets different devices understand each other's messages.
+alt: In a phone call you say hello, take turns and say goodbye. What does this match in networking?
+* A protocol, an agreed set of rules for communicating
+- A packet, a chunk of data
+- A router, a device that forwards data
+- A firewall, a filter for traffic
+x: Rules agreed in advance for communicating are a protocol.
 
 i: Protocols and standards :: A protocol is a set of rules for communicating: data format, error checking, how to start and end. Standards (Wi-Fi, Ethernet, HTML) let products from different manufacturers work together.
 d: vs Protocol | rules for communicating | e.g. TCP, HTTP || Standard | agreed specification | e.g. Wi-Fi, HTML
@@ -2973,6 +3235,21 @@ alt: State two differences between a website using HTTP and one using HTTPS.
 + HTTPS uses port 443 and HTTP uses port 80 {443 | 80 | port}
 marks: 2
 model: HTTPS encrypts the data whereas HTTP sends it as plain text, and HTTPS uses a digital certificate to verify the server's identity.
+
+i: What is a packet? :: A packet is a small chunk of a larger message, sent across a network separately, like one page of a long letter. Each has the destination address and a number, so the pages can be put back in order.
+d: flow Message | Split into packets 1 2 3 | Rebuilt in order
+mc: A file is split into packets that arrive in the order 3, 1, 2. How does the receiver rebuild the file?
+* It uses the packet numbers to put them back in order
+- It waits until the packets arrive in order
+- It asks the sender to send them in order
+- It uses the file's name to order them
+x: Each packet carries a number showing where it fits.
+alt: Why is each packet sent with a number as well as a destination address?
+* The address says where it is going and the number says where it fits
+- The number says where it is going and the address says where it fits
+- Both are only needed if the packet is lost
+- Neither is needed because packets always arrive in order
+x: The address gets it there; the number lets the receiver reassemble the message.
 
 i: The TCP/IP stack :: TCP/IP has four layers: application, transport, internet, link. Each layer adds its own header; the receiver works back up the layers.
 img: tcpip.gif
@@ -3434,8 +3711,8 @@ alt: Give two advantages of a library offering wireless access to visitors' lapt
 marks: 2
 model: Visitors can work anywhere in the building rather than at fixed points, and no cabling or sockets need to be installed, so it is cheaper and easier to add more devices.
 
-i: Network topologies :: In a star network every device connects to a central switch: one broken cable affects one device, but the switch is a single point of failure. In a mesh, devices link to several others, giving many routes.
-d: vs Star | central switch | cable fault affects one || Mesh | many links | very reliable | costly
+i: Star topology :: In a star network every device connects to a central switch. A broken cable affects only that device, but the switch is a single point of failure and every device needs its own cable.
+d: term Star | Central switch | One cable per device | Cable fault: one device lost | Switch fault: all lost
 mc: In a star network the central switch fails. What happens?
 * All devices lose their connection to the network
 - Only one device is affected
@@ -3454,6 +3731,9 @@ alt: Which is a disadvantage of a star network?
 - A broken cable stops every device
 - Devices can only be peers
 x: If the switch fails, every device is cut off.
+
+i: Mesh topology :: In a mesh, devices link to several others, so data has many routes and one broken link rarely matters. It is very reliable, but needs many links, so it is costly and complex.
+d: term Mesh | Many links | Many routes | Very reliable | Costly and complex
 mc: What is an advantage of a mesh topology?
 * Data can take another route if a link fails
 - It uses the least cable
@@ -3472,6 +3752,21 @@ alt: In a mesh network the link between two devices breaks. What happens?
 - Only the two devices are disconnected for ever
 - The network becomes a star
 x: A mesh has many links, so alternative routes exist.
+
+i: Star or mesh? :: Choose a star for homes, schools and offices: cheap and simple. Choose a mesh where downtime is costly, such as the core of the internet, and the extra cost is worth it.
+d: vs Star | central switch | cable fault affects one || Mesh | many links | very reliable | costly
+mc: A small office wants a cheap, simple network. Which topology suits best, and why?
+* Star, because it needs fewer links and is easy to set up
+- Mesh, because it is the cheapest to cable
+- Mesh, because it has a single central switch
+- Star, because data can take many routes
+x: A star is cheap and simple; a mesh costs more for reliability the office doesn't need.
+alt: An emergency-services network must keep working even if several links fail. Which topology suits, and why?
+* Mesh, because many routes let data avoid failed links
+- Star, because a switch failure only affects one device
+- Star, because it needs the most cabling
+- Mesh, because it has a central switch to manage traffic
+x: Many routes mean the network survives failures.
 
 i: Packet switching :: Data is split into packets, each with a header (source, destination, packet number). Packets travel independently by any route and are reassembled in order. Efficient and robust, but they may arrive out of order.
 d: flow Split into packets | Different routes | Reassemble in order
@@ -3647,8 +3942,31 @@ alt: A telecom company compares circuit switching and packet switching. Discuss 
 marks: 3
 model: Packet switching is more efficient because lines are shared, and more robust because packets can be re-routed if a link fails. Circuit switching guarantees bandwidth and in-order delivery but wastes capacity when the line is idle.
 
+i: Packet or circuit switching? :: Packet switching shares the lines: efficient and robust, best for bursty data like the web. Circuit switching reserves a line: steady, in-order delivery for live calls, but wasteful when idle.
+d: vs Packet | shared lines | robust | may arrive out of order || Circuit | reserved line | steady, in order | wasteful when idle
+mc: Many users share a network and send data in short bursts. Which switching suits, and why?
+* Packet switching, because shared lines are not left idle
+- Circuit switching, because each user gets a reserved line
+- Packet switching, because packets always arrive in order
+- Circuit switching, because it is best for bursts
+x: Packets share the lines, so capacity isn't wasted between bursts.
+alt: A call needs a steady, reserved connection with no reordering. Which switching suits, and why?
+* Circuit switching, because the path is reserved for the whole call
+- Packet switching, because packets share the line
+- Circuit switching, because the line is shared when idle
+- Packet switching, because it guarantees order
+x: A reserved circuit gives steady delivery in order.
+
 i: Network threats :: Threats include hacking (unauthorised access), malware (viruses, worms, trojans, ransomware), phishing, denial of service attacks and interception of data.
 d: term Threats | Hacking | Malware | Phishing | Denial of service | Interception
+q: What name is given to gaining unauthorised access to a computer system?
+= hacking
+= hack
+x: Unauthorised access to a system is hacking.
+alt: What general name covers viruses, worms, trojans and ransomware?
+= malware
+= malicious software
+x: These are all kinds of malicious software, or malware.
 
 i: Types of malware :: Virus: attaches to a file and spreads when it's run. Worm: self-replicates across networks without a host file. Trojan: pretends to be useful software. Ransomware: encrypts files and demands payment. Spyware: secretly records activity.
 d: grid Malware ; Key feature | Virus ; attaches to a file | Worm ; self-spreads | Trojan ; disguised | Ransomware ; encrypts, demands payment | Spyware ; records activity
@@ -4104,6 +4422,14 @@ x: A home router is several devices in one.
 
 i: WAPs, modems and cables :: A wireless access point lets wireless devices join a wired network. A modem converts between digital and analogue signals for phone lines. Copper, fibre optic or wireless links carry the data.
 d: term Network hardware | WAP :: wireless in | Modem :: digital ↔ analogue | Copper cable | Fibre optic
+q: Which device lets wireless laptops join a wired network?
+= wireless access point
+= WAP
+= access point
+x: A wireless access point connects wireless devices to the wired network.
+alt: Which device converts between digital data and the analogue signals of a phone line?
+= modem
+x: A modem modulates and demodulates between digital and analogue.
 
 i: Cable types :: Twisted pair copper is cheap and common in LANs but loses signal over long runs. Fibre optic sends light pulses: fast, long range and immune to electrical interference, but costlier.
 d: vs Copper | cheaper | shorter range | interference || Fibre | light | very fast | long range | costly
@@ -4327,11 +4653,36 @@ alt: Which is a weakness of peer-to-peer networks?
 - Every user has the same files
 x: Files are held on individual peers, with no central copy.
 
+i: Client-server or peer-to-peer? :: Choose client-server for many users needing central security, shared files and back-ups, accepting the server cost. Choose peer-to-peer for a few computers sharing cheaply, accepting weak security and no central back-up.
+d: vs Client-server | many users | central security and back-ups | costly server || Peer-to-peer | few computers | cheap | harder to secure
+mc: A company with 200 staff needs central log-ins and back-ups. Which network suits, and why?
+* Client-server, because a server manages security and back-ups centrally
+- Peer-to-peer, because each peer manages its own security
+- Peer-to-peer, because it needs no dedicated server
+- Client-server, because it has no single point of failure
+x: Central management of many users needs a server.
+alt: Three friends want to share files at home with no budget for a server. Which suits, and why?
+* Peer-to-peer, because no dedicated server is needed
+- Client-server, because it is the cheapest to set up
+- Peer-to-peer, because back-ups are centralised
+- Client-server, because each device manages itself
+x: A few computers can share directly without paying for a server.
+
 == 1.3.4 Web technologies
 >> HTML, CSS, JavaScript, search engine indexing, PageRank, server/client-side processing
 
 i: HTML page structure :: HTML structures pages with tags: <html>, <head>, <title>, <body>, headings <h1>–<h3>, paragraphs <p>, and <div> for sections.
 d: code <html>\n  <head><title>Hi</title></head>\n  <body>\n    <h1>Heading</h1>\n    <p>Paragraph</p>\n  </body>\n</html>
+q: Which HTML tag marks a paragraph?
+= <p>
+= p
+= <p></p>
+x: <p> and </p> wrap a paragraph of text.
+alt: Which HTML tag marks the top-level heading?
+= <h1>
+= h1
+= <h1></h1>
+x: <h1> is the main heading, with <h2> and <h3> for lower levels.
 
 i: Tags and attributes :: Most HTML elements have an opening tag and a closing tag with a slash: <p>text</p>. Attributes go inside the opening tag as name="value". Elements nest, and must close in the reverse order they open.
 d: code <p class="note">Hello</p>\n<!-- tag: p, attribute: class -->
@@ -4554,6 +4905,15 @@ x: The text between the tags is clickable.
 
 i: HTML forms and scripts :: <form> holds inputs such as <input type="text" name="…"> and <input type="submit">. <link> attaches a CSS file and <script> adds JavaScript.
 d: code <form>\n  <input type="text" name="user">\n  <input type="submit">\n</form>\n<link href="style.css" rel="stylesheet">\n<script src="app.js"></script>
+q: Which HTML tag adds JavaScript to a page?
+= <script>
+= script
+= <script></script>
+x: <script> holds or links JavaScript.
+alt: Which HTML tag attaches an external CSS file to a page?
+= <link>
+= link
+x: <link> attaches a style sheet to the page.
 
 i: Form inputs :: <input type="text" name="user"> is a textbox; the name identifies it when the data is read or sent. <input type="submit"> is a button that sends the form. <form> contains the inputs.
 d: code <form>\n  <input type="text" name="age">\n  <input type="submit">\n</form>
@@ -4767,6 +5127,12 @@ x: Hex colours are #RRGGBB: green is FF.
 
 i: CSS properties :: Properties to know: background-color, border-color, border-style, border-width, color (named or hex like #A2441B), font-family, font-size, height and width.
 d: code #menu {\n  background-color: #A2441B;\n  border-style: solid;\n  font-family: Arial;\n  font-size: 20px;\n  width: 200px;\n}
+q: Which CSS property sets the colour of an element's text?
+= color
+x: color sets the text colour; background-color sets the fill.
+alt: Which CSS property sets the fill colour behind an element's text?
+= background-color
+x: background-color fills the element's background.
 
 i: CSS property meanings :: color sets text colour; background-color the fill. border-style (solid, dashed), border-width and border-color style the border. font-family chooses the font; font-size its size. height and width set the element's size.
 d: grid Property ; Sets | color ; text colour | background-color ; fill | border-width ; border thickness | font-family ; typeface
@@ -4893,6 +5259,18 @@ model: The styles are stored in a separate .css file, and a <link> element in th
 
 i: JavaScript :: JavaScript runs in the browser to make pages interactive, e.g. validating form input before it's sent. It uses variables, if statements, loops and functions.
 d: flow User types | JavaScript checks it | Feedback straight away
+mc: Where does JavaScript on a web page normally run?
+* In the user's browser
+- On the web server
+- On the DNS server
+- Inside the database
+x: JavaScript runs in the browser, which is why it can react instantly.
+alt: Which is a typical use of JavaScript in a web page?
+* Checking form input before it is sent
+- Storing the page in the database
+- Finding the server's IP address
+- Encrypting the whole internet connection
+x: JavaScript makes pages interactive, such as validating a form.
 
 i: JavaScript syntax :: Variables are declared with var or let: let total = 0;. Statements end with semicolons. = assigns and == compares. Selection: if (x > 5) { } else { }. Comments start //.
 d: code let total = 0;\nif (total == 0) {\n  total = 5;\n}
@@ -5452,6 +5830,96 @@ alt: Why do search engines try to detect link farms?
 - They reduce a page's file size
 x: Link farms manipulate the ranking.
 
+i: Search engine optimisation :: SEO means designing a page so search engines rank it higher, bringing more visitors (and, for a shop, more sales). It makes the page's content, structure and links easy for crawlers to read and judge relevant.
+d: flow Optimise page | Crawlers index it | Ranks higher | More visitors
+mc: Why would an online shop use search engine optimisation?
+* To rank higher in results, so more people visit
+- To stop crawlers reading its pages
+- To remove the need for HTML
+- To lower its PageRank
+x: Higher ranking means more visitors and so more sales.
+alt: A company's page appears on page 10 of the search results. What would SEO aim to do?
+* Move it higher so more people find it
+- Remove it from the index
+- Encrypt the page for safety
+- Reduce the number of links to it
+x: SEO aims to raise a page's position in results.
+
+i: Keywords and meta tags :: Keywords are the words people search for. Using them in the title, headings and text, and in meta tags in the head such as <meta name="description" content="cheap bikes">, shows crawlers what the page is about.
+d: term Keywords | In the title | In headings | In page text | In meta tags
+mc: A bike shop wants to rank for "cheap bikes". Which change helps most?
+* Using "cheap bikes" in the title, headings and meta tags
+- Removing all text and keeping only pictures
+- Using the words "cheap bikes" only in the footer
+- Replacing the title with the word "Home"
+x: Keywords in the title, headings and meta tags show crawlers what the page is about.
+alt: In which part of an HTML page do meta tags go?
+* The head
+- The body
+- A link
+- A paragraph
+x: Meta tags describe the page and sit in the <head>.
+
+i: Headings, titles and structure :: Clear structure helps a page rank: a descriptive <title>, an <h1> and subheadings containing keywords, and alt text on images so crawlers know what pictures show. Original, useful content helps too.
+d: list Descriptive <title> | Headings with keywords | Alt text on images | Original content
+mc: Why add alt text to an image on a page you want to rank?
+* Crawlers can't see pictures, so the text says what it shows
+- It makes the image load faster
+- It increases the image's resolution
+- It hides the image from crawlers
+x: Alt text tells crawlers what an image shows.
+alt: Which page title is best for ranking a gardening shop?
+* Garden tools and plants | Green's Garden Shop
+- Welcome
+- Page 1
+- Untitled document
+x: A descriptive title containing keywords tells crawlers what the page is about.
+
+i: Links and ranking :: Links to a page help it rank: more links from important, relevant pages raise its PageRank. A page earns links by having useful content, and its own working links let crawlers find other pages.
+d: flow Useful content | Other sites link to it | PageRank rises | Ranks higher
+mc: Which gives a page the biggest boost to its PageRank?
+* A link from a highly ranked, relevant page
+- Fifty links from pages made only to link to it
+- A link from the page to itself
+- A link from the page to another site
+x: Links from important pages count for most.
+alt: Why does a website owner want well-known sites to link to their page?
+* Links from important pages raise its PageRank and position
+- Links make the page load faster
+- Links hide the page from competitors
+- Links remove the need for keywords
+x: Inbound links from important pages raise PageRank.
+
+i: Keyword stuffing :: Keyword stuffing repeats keywords unnaturally, or hides them, to trick crawlers. It makes pages unreadable, and search engines penalise or remove such pages. Honest SEO makes a page genuinely useful and relevant.
+d: vs Honest SEO | useful content | relevant keywords | ranks well || Stuffing | repeated or hidden keywords | spam | penalised
+mc: A page repeats "cheap bikes" hundreds of times in hidden text. What is likely to happen?
+* Search engines detect it and penalise or drop the page
+- It rises to the top for good
+- Its PageRank becomes 1
+- Visitors find it more readable
+x: Search engines penalise tricks like hidden keyword stuffing.
+alt: Which of these is keyword stuffing?
+* Repeating a keyword over and over in hidden text
+- Putting the keyword once in the title
+- Writing a useful, relevant page
+- Adding alt text to images
+x: Unnatural repetition to trick crawlers is stuffing.
+
+i: Browser and server :: When you visit a page, your browser (the client) asks a web server for it. The server sends back HTML, CSS and JavaScript. The browser renders (displays) the page and runs the JavaScript.
+d: flow Browser :: asks | Web server :: sends HTML, CSS, JS | Browser :: shows page, runs JS
+mc: Which part of a web system displays the page and runs JavaScript?
+* The browser on the user's device
+- The web server
+- The DNS server
+- The database
+x: The client side, the browser, renders HTML and runs JavaScript.
+alt: A browser requests a page. What does the web server send back?
+* HTML, CSS and JavaScript for the browser to display
+- A finished picture of the screen
+- The browser software itself
+- Only the IP address of the page
+x: The server sends the page's code and the browser renders it.
+
 i: Client-side processing :: Client-side processing (e.g. JavaScript) runs on the user's device: quick feedback and less load on the server. But the code is visible and can be changed or disabled.
 d: vs Client-side | user's device | quick feedback | can be bypassed || Server-side | web server | databases, security | can't be bypassed
 w: Give two reasons for carrying out validation with client-side processing.
@@ -5509,7 +5977,7 @@ alt: Which is a weakness of client-side processing?
 - It can't produce feedback
 x: Users control their own browser.
 
-i: Server-side processing :: Server-side processing (e.g. PHP) runs on the web server: needed for databases and secure tasks, as the code is hidden. So validate on the client for speed and again on the server for security.
+i: Server-side processing :: Server-side processing (e.g. PHP) runs on the web server, where it can reach databases and its hidden code can't be changed by users. So validate on the client for speed and again on the server for security.
 d: flow Browser checks form :: quick | Server checks again :: secure | Saved to database
 mc: Why should data validated by JavaScript also be checked on the server?
 * Client-side code can be disabled or changed by the user
@@ -5529,8 +5997,8 @@ alt: Which is a reason for server-side validation as well as client-side validat
 - Client-side code is hidden from users
 x: Client-side checks can be bypassed.
 
-i: Uses of server-side code :: Server-side code (PHP, Python) runs on the web server before the page is sent: it queries databases, checks logins, processes payments and builds pages. Users only see the output, so the code is hidden.
-d: flow Browser request | Server runs code | Queries database | HTML sent back
+i: Uses of server-side code :: Server-side code (PHP, Python) runs on the web server before anything is sent: it queries databases, checks logins, processes payments and generates the page's HTML. The browser then renders that HTML. Users never see the code.
+d: flow Browser request | Server runs code | Queries database | HTML sent back | Browser renders
 mc: Which task must be done server-side?
 * Checking a login against the stored password hashes in a database
 - Showing an alert box
@@ -5567,3 +6035,33 @@ alt: Explain two reasons an online shop processes orders on the server.
 + Doesn't depend on the customer's device or browser {power | device | browser | consisten* | depend*}
 marks: 2
 model: Order processing code stays hidden on the server so customers can't alter or bypass it, and it can access the database of stock and orders held there.
+
+i: Server-side drawbacks :: Server-side processing needs a round trip to the server, so it is slower than checking in the browser. Each request uses the server's processing power, so busy sites need powerful servers, and nothing works without a connection.
+d: list Round trip: slower response | Uses server processing power | Needs a connection | Busy sites need strong servers
+mc: Which is a disadvantage of validating a form on the server instead of in the browser?
+* The user waits for the data to travel to the server and back
+- The code can be altered by the user
+- The code can be disabled in the browser
+- It cannot access a database
+x: Server-side checks need a round trip over the network.
+alt: Why can heavy use of server-side processing be a problem for a popular website?
+* Every request uses the server's processing power, so it may slow down
+- Every visitor must download the server's code
+- Browsers refuse to show server-generated pages
+- The server's code becomes visible to users
+x: Many requests all share the server's processing power.
+
+i: Client-side or server-side? :: Use client-side for quick feedback and page effects, such as checking a field is filled in. Use server-side for databases, logins, payments and anything that must be trusted. Most sites use both.
+d: vs Client-side | quick feedback | page effects | can be bypassed || Server-side | databases | logins and payments | trusted
+mc: A site must check that a username is not already taken in its database. Where should this be done?
+* On the server, because only the server can access the database
+- In the browser, because it is quicker
+- In the browser, because the code is hidden there
+- On the server, because it gives instant feedback
+x: The database sits on the server, so the check must run there.
+alt: A form should show a message instantly when a box is left empty. Where is this best done?
+* In the browser, because it needs no round trip to the server
+- On the server, because it can access the database
+- On the server, because users cannot change the code
+- In the browser, because users cannot disable it
+x: A browser check gives instant feedback with no network delay.
