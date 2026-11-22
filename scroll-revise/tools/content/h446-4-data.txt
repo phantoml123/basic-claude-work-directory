@@ -4,6 +4,21 @@
 == 1.4.1 Data types
 >> Primitive types, binary, sign and magnitude, two's complement, hex, floating point, bitwise operations, character sets
 
+i: What a data type is :: A data type tells the computer what kind of value is stored, so it knows how to treat it. Numbers can be added; text can only be joined together.
+d: vs Number | 4 + 3 | gives 7 || Text | "4" + "3" | joins to "43"
+mc: In a program, the value "7" is written inside quotes. Which data type is it?
+* String
+- Integer
+- Real
+- Boolean
+x: Anything in quotes is text, so it is a string, not a number.
+alt: In a program, the value 7 is written with no quotes and no decimal point. Which data type is it?
+* Integer
+- String
+- Real
+- Boolean
+x: A whole number written without quotes is an integer.
+
 i: Primitive data types :: Integer: whole numbers (42, −7). Real/float: numbers with a fractional part (3.14). Character: one letter, digit or symbol ('A'). String: a sequence of characters. Boolean: True or False.
 d: grid Type ; Example | Integer ; 42 | Real ; 3.14 | Character ; 'A' | String ; "Hello" | Boolean ; True
 mc: Which data type is best for storing whether a user is logged in?
@@ -150,6 +165,29 @@ alt: In OCR pseudocode, what does "12" + "8" give?
 = 128
 x: Both are strings, so + concatenates them rather than adding.
 
+i: Bits and binary :: Computers store everything in binary, using only the digits 0 and 1, because a circuit is either off or on. Each 0 or 1 is a bit. Eight bits make one byte.
+d: list Bit :: one 0 or 1 | Byte :: 8 bits | Binary :: only 0s and 1s
+q: How many bits are there in 3 bytes?
+= 24
+= twenty four
+= twenty-four
+x: Each byte is 8 bits, and 3 × 8 = 24.
+alt: How many bits are there in 5 bytes?
+= 40
+= forty
+x: Each byte is 8 bits, and 5 × 8 = 40.
+
+i: Place value in denary :: In an ordinary (denary) number each column is worth ten times the one to its right. In 305 the 3 means 3 hundreds, the 0 means no tens and the 5 means 5 ones.
+d: eq 305 = 3×100 + 0×10 + 5×1 | 3 :: hundreds | 0 :: tens | 5 :: ones
+q: In the denary number 4072, what is the value of the digit 7?
+= 70
+= seventy
+x: The 7 is in the tens column, so it is worth 7 × 10 = 70.
+alt: In the denary number 6513, what is the value of the digit 5?
+= 500
+= five hundred
+x: The 5 is in the hundreds column, so it is worth 5 × 100 = 500.
+
 i: Binary place values :: Binary place values double each time: 128, 64, 32, 16, 8, 4, 2, 1 for 8 bits. To convert binary to denary, add the place values that have a 1.
 d: bits 128,64,32,16,8,4,2,1 = 0,1,1,0,1,0,0,1
 q: Convert 01101011 from binary to denary.
@@ -249,6 +287,21 @@ alt: Convert 900 to binary (10 bits).
 = 1110000100
 x: 512 + 256 + 128 + 4 = 900.
 
+i: Unsigned or signed? :: Unsigned binary has no sign, so all its bits add range: use it for values that are never negative, like counts and sizes. Use a signed format for values that can be negative, like temperatures.
+d: vs Unsigned 8 bits | 0 to 255 | counts, sizes || Signed 8 bits | −128 to 127 | temperatures
+mc: Which value should be stored in a signed format?
+* A temperature that can fall below zero
+- The number of people in a room
+- The size of a file in bytes
+- A person's age in years
+x: Only the temperature can be negative, so it needs a format that stores negative numbers.
+alt: A program stores one of these values. Which one needs a signed format?
+* A bank balance that can be overdrawn
+- The number of items in stock
+- A score out of 100
+- The number of pages in a book
+x: An overdrawn balance is negative, so it needs a signed format.
+
 i: Sign and magnitude :: The most significant bit is the sign (0 positive, 1 negative); the rest give the size. In 8 bits: +5 = 00000101 and −5 = 10000101. Range −127 to +127.
 d: vs +5 | 0 :: sign | 0000101 :: size 5 || −5 | 1 :: sign | 0000101 :: size 5
 q: Write −12 in 8-bit sign and magnitude.
@@ -296,6 +349,21 @@ x: There are 16 patterns, but 0000 and 1000 both mean 0, so only 15 different nu
 alt: How many distinct numbers can 6-bit sign and magnitude represent?
 = 63
 x: There are 64 patterns, but 000000 and 100000 both mean 0, so only 63 different numbers.
+
+i: Benefits of sign and magnitude :: Sign and magnitude is easy for a person to read: one sign bit, then the normal size. It also has the same number of positive and negative values (−127 to +127 in 8 bits).
+d: vs +5 | 00000101 | easy to read || −5 | 10000101 | same size, sign flipped
+mc: Which is an advantage of sign and magnitude?
+* It is easy to read: a sign bit followed by the ordinary size
+- It has only one representation of zero
+- Ordinary binary addition always works
+- It stores one more negative number than positive
+x: The sign bit and the size are separate, so people can read it easily. The other options are false.
+alt: Which is true of the 8-bit range of sign and magnitude?
+* It is symmetrical, from −127 to +127
+- It runs from −128 to +127
+- It runs from 0 to 255
+- It has one more positive value than negative
+x: One sign bit and 7 size bits give equal numbers of positive and negative values.
 
 i: Problems with sign and magnitude :: Sign and magnitude has two zeros (00000000 and 10000000), and normal binary addition doesn't work with it.
 d: list Two zeros :: 00000000 and 10000000 | Normal addition gives wrong answers
@@ -420,6 +488,21 @@ x: In 4 bits the sign bit is worth −8, so −8 is 1000.
 alt: Write −32 in 6-bit two's complement.
 = 100000
 x: In 6 bits the sign bit is worth −32, so −32 is 100000.
+
+i: Why two's complement is used :: Two's complement has only one zero and no wasted pattern. Addition works the same whatever the signs, so one adder circuit handles positive and negative numbers, which keeps the hardware simple and cheap.
+d: vs Sign and magnitude | two zeros | needs extra sign handling || Two's complement | one zero | one adder for all signs
+mc: Why do computers prefer two's complement to sign and magnitude for whole numbers?
+* The same addition circuit works whatever the signs, and there is only one zero
+- It can store larger numbers than any other format
+- It is easier for people to read
+- It needs fewer bits for every number
+x: Two's complement avoids special sign handling, so the hardware is simpler.
+alt: What is a hardware advantage of storing integers in two's complement?
+* Subtraction can be done by adding, using the same adder circuit
+- Subtraction needs a separate circuit for negative numbers
+- It stores the same number of bits as unsigned but no negatives
+- Zero has two patterns, so it is easy to test for
+x: A − B becomes A + (−B), so the adder is reused.
 
 i: Making a negative number :: To make a negative in two's complement: write the positive in binary, flip all the bits, then add 1. Or copy from the right up to the first 1, then flip the rest.
 d: flow +5 :: 00000101 | Flip bits :: 11111010 | Add 1 :: 11111011 = −5
@@ -723,6 +806,21 @@ alt: When A − B is worked out by adding the two's complement of B, what happen
 - It becomes the sign of the answer
 - It means the answer is invalid
 x: In two's complement addition the carry out of the top bit is simply ignored.
+i: Number bases :: A number base is how many different digits a counting system uses. Denary is base 10 (digits 0–9) and binary is base 2 (digits 0 and 1). Hexadecimal is base 16, so it needs 16 digits.
+d: grid Name ; Base ; Digits | Binary ; 2 ; 0–1 | Denary ; 10 ; 0–9 | Hexadecimal ; 16 ; 0–9, A–F
+mc: How many different digits does a base-16 number system use?
+* 16
+- 15
+- 10
+- 2
+x: Base 16 means 16 different digits, 0–9 and then A–F.
+alt: How many different digits does a base-8 number system use?
+* 8
+- 7
+- 10
+- 16
+x: The base is the number of different digits: base 8 uses 0–7, which is 8 digits.
+
 i: Hexadecimal :: Hexadecimal is base 16: digits 0–9, then A–F for 10–15. Each hex digit stands for exactly 4 bits (a nibble).
 d: grid Hex ; Denary ; Binary | 9 ; 9 ; 1001 | A ; 10 ; 1010 | C ; 12 ; 1100 | F ; 15 ; 1111
 q: Convert 3C from hexadecimal to denary.
@@ -889,6 +987,31 @@ x: 2¹⁶.
 alt: How many different colours can a 12-bit colour code represent?
 = 4096
 x: 2¹².
+
+i: Why floating point :: An integer can't hold a fraction, and a fixed number of bits limits its size. Floating point stores fractions and a huge range of sizes, from tiny to enormous, in the same number of bits.
+d: vs Integer | 0.5 | cannot be stored || Floating point | 0.5 | stored as 0.1 × 2⁰
+mc: A program must store the measurement 0.003. Which representation can hold it?
+* Floating point
+- Unsigned integer
+- Two's complement integer
+- Sign and magnitude integer
+x: All the integer formats store whole numbers only; floating point stores fractions.
+alt: A program must store the number 0.0075. Which representation can hold it?
+* Floating point
+- Two's complement integer
+- Unsigned integer
+- Sign and magnitude integer
+x: Integers can't hold a fractional part, so floating point is needed.
+
+i: Standard form first :: Standard form writes 32 000 as 3.2 × 10⁴: the digits times a power of ten that moves the point. Floating point does the same in binary, with a power of 2.
+d: eq 32 000 = 3.2 × 10⁴ | 3.2 :: the digits | 10⁴ :: moves the point 4 places
+q: What is 4.5 × 10² as an ordinary number?
+= 450
+x: Multiplying by 10² moves the point two places right: 450.
+alt: What is 2.5 × 10³ as an ordinary number?
+= 2500
+= 2 500
+x: Multiplying by 10³ moves the point three places right: 2500.
 
 i: Floating point :: A floating point number has a mantissa (the digits, with the binary point after the first bit) and an exponent (how far to move the point), both in two's complement. Value = mantissa × 2^exponent.
 d: flow Mantissa :: 0.1010000 | Exponent :: 0010 = 2 | Move point 2 right :: 010.1 | = 2.5
@@ -1265,6 +1388,21 @@ alt: Why can 0.1 not be stored exactly in binary floating point?
 - It is negative
 - It needs more than 8 bits for the integer part
 x: 0.1 = 0.000110011… recurring, so it must be rounded.
+i: Floating point or integer? :: Use an integer when values must be exact, such as counts or money in pence. Use floating point for measurements and very large or small numbers, accepting small rounding errors.
+d: vs Integer | exact | counts, pence || Floating point | approximate | measurements
+mc: A shop adds up prices as whole pence. Why use integers rather than floating point?
+* Integers are exact, but floating point can introduce rounding errors
+- Integers can store fractions of a penny
+- Floating point cannot store numbers above 100
+- Integers need more bits than floating point
+x: Floating point stores many values only approximately, which is risky for money.
+alt: A school stores the number of students in each class. Why are integers better than floating point?
+* Counts are whole numbers and stay exact, with no rounding errors
+- Floating point cannot store whole numbers
+- Integers are better because they store tiny fractions
+- Floating point always uses fewer bits
+x: Whole-number counts fit integers exactly, so no approximation is needed.
+
 i: Comparing floating point values :: Stored values are approximations, so results that should be equal can differ slightly (0.1 + 0.2 may not equal 0.3 exactly). Compare the difference with a small tolerance instead of testing equality.
 d: vs Risky | a = b | rounding error can make it False || Safer | |a − b| < tolerance | allows for tiny errors
 tier: stretch
@@ -1601,6 +1739,15 @@ x: 4 × 8 + 4 × 2 = 40, which is 4 × 10.
 alt: 00000110 (6) is shifted left 2 places and, separately, left 1 place and the results are added. What is the denary sum?
 = 36
 x: 6 × 4 + 6 × 2 = 36, which is 6 × 6.
+i: Bitwise operations :: A bitwise operation lines up two binary numbers and applies AND, OR or XOR to each pair of bits. AND gives 1 if both are 1, OR if either is, XOR if exactly one is.
+d: grid A ; B ; AND ; OR ; XOR | 0 ; 0 ; 0 ; 0 ; 0 | 0 ; 1 ; 0 ; 1 ; 1 | 1 ; 0 ; 0 ; 1 ; 1 | 1 ; 1 ; 1 ; 1 ; 0
+q: What is 1100 AND 1010, working bit by bit?
+= 1000
+x: Only the first bit pair is 1 and 1, so only the first bit is 1.
+alt: What is 0110 AND 0011, working bit by bit?
+= 0010
+x: Only the third bit pair is 1 and 1, so only that bit is 1.
+
 i: Masks :: Masks combine a value with a pattern. AND clears bits where the mask has 0 (and checks the 1s). OR sets bits to 1 where the mask has 1. XOR flips bits where the mask has 1.
 d: grid Value ; Mask ; Result | 11001010 AND ; 00001111 ; 00001010 | 11001010 OR ; 00000001 ; 11001011 | 11001010 XOR ; 00001111 ; 11000101
 mc: Which bitwise operation would you use to set the last bit of a byte to 1 without changing the other bits?
@@ -1855,7 +2002,37 @@ x: 600 × 4 bytes.
 alt: How many bytes does a 1500-character text need in UTF-32?
 = 6000
 x: 1500 × 4 bytes.
-i: Unicode :: Unicode uses up to 32 bits (UTF-8, UTF-16), covering over a million characters: all languages and emoji. Its first 128 codes match ASCII. Drawback: text can take more storage.
+i: Benefits of ASCII :: Each ASCII character needs only 7 or 8 bits, so English text is small to store and quick to send. Every character is the same size, which makes it simple to process.
+d: vs ASCII | 1 byte per character | compact || UTF-32 | 4 bytes per character | 4 times larger
+mc: Why does English text in ASCII take less storage than the same text in UTF-32?
+* ASCII uses 1 byte per character, UTF-32 uses 4
+- ASCII has more characters than UTF-32
+- ASCII compresses the text automatically
+- UTF-32 stores each word as one code
+x: Fewer bytes per character means smaller files.
+alt: A 1000-character English message is stored in ASCII and in UTF-32. Which is smaller, and why?
+* ASCII, because each character needs fewer bits
+- UTF-32, because it has a larger set of characters
+- They are the same size, because both store 1000 characters
+- UTF-32, because it uses variable width codes
+x: UTF-32 uses 4 bytes per character, so the ASCII version is about a quarter of the size.
+
+i: Limits of ASCII :: ASCII has only 128 codes (256 in extended ASCII). That is enough for English but not for Chinese, Arabic or emoji, so text in most languages could not be stored.
+d: vs Fits in ASCII | A, z, 7, ? || Needs more | é, ß, emoji
+mc: Which of these cannot be stored in 7-bit ASCII?
+* A smiley-face emoji
+- The letter a
+- The digit 7
+- The question mark ?
+x: 7-bit ASCII has only 128 codes: English letters, digits and common symbols, with no emoji.
+alt: Why can't 7-bit ASCII store the Chinese character 李?
+* It has only 128 codes, and none is for this character
+- Chinese characters are too small to store
+- ASCII can only store digits
+- It would need exactly 7 bits more
+x: With only 128 codes, ASCII has no room for characters of most languages.
+
+i: Unicode :: Unicode gives a code to every character in every language, plus emoji, with room for over a million. Its first 128 codes match ASCII. Characters can take up to 32 bits, so text can need more storage.
 d: vs ASCII | 7 bits | 128 characters | English only || Unicode | up to 32 bits | over a million | every language
 mc: Why was Unicode introduced?
 * ASCII couldn't represent the characters of all the world's languages
@@ -1916,6 +2093,21 @@ x: 42 in hex is 66, the ASCII code of 'B'.
 alt: Which character has the Unicode code point U+0066?
 = f
 x: 66 in hex is 102, the ASCII code of 'f'.
+
+i: Choosing a character set :: Choose ASCII when text is only basic English and storage is tight. Choose Unicode (usually UTF-8) when text may include other languages, accents or emoji, accepting larger files.
+d: vs ASCII | basic English only | smaller files || Unicode | any language, emoji | larger files
+mc: A website lets users post in any language and use emoji. Which character set should it use?
+* Unicode
+- ASCII
+- Extended ASCII
+- Binary coded decimal
+x: Only Unicode has codes for all languages and emoji.
+alt: A tiny device only ever stores short English status messages and has very little memory. Which character set suits it?
+* ASCII
+- UTF-32
+- A set with 1 000 000 characters
+- UTF-16 with all emoji
+x: Basic English fits in ASCII, which keeps storage small.
 w: Give one advantage and one disadvantage of Unicode compared with ASCII.
 marks: 2
 + Advantage: represents many more characters / all languages / emoji {more characters | languages | emoji | all | symbols | international}
@@ -1935,6 +2127,21 @@ model: Unicode has code points for characters from all languages and accents, wh
 
 == 1.4.2 Data structures
 >> Arrays, records, lists, tuples, linked lists, graphs, stacks, queues, trees, BSTs, hash tables
+
+i: What a data structure is :: A data structure is a way of organising data in a program so it can be stored, found and changed easily. Different structures suit different jobs, like a shelf, a queue and a filing cabinet.
+d: term Data structure | store items | find items | change items
+mc: Which of these is a data structure?
+* A stack
+- A bus
+- A router
+- A pixel
+x: A stack is a way of organising data in a program; the others are hardware or image terms.
+alt: Which of these is an example of a data structure?
+* A linked list
+- A compiler
+- A register
+- A firewall
+x: A linked list organises data in a program, so it is a data structure.
 
 i: Arrays :: An array is a fixed-size collection of items of the same type, accessed by index (from 0 in OCR pseudocode). Arrays can be 1D, 2D (board[x,y]) or 3D.
 d: grid Index ; 0 ; 1 ; 2 ; 3 ; 4 | names ; "Ali" ; "Bo" ; "Cy" ; "Di" ; "Ed"
@@ -2003,6 +2210,21 @@ alt: Which feature of an array makes direct access by index possible?
 - Each item holds a pointer to the next
 - Its size can change at any time
 x: Same-sized items in a block of memory let the address be calculated directly.
+i: Array drawbacks :: Inserting into or deleting from the middle of an array means shifting every later item along. The fixed size also wastes space if too big, and runs out if too small.
+d: flow [4, 7, 2] :: insert 9 at index 1 | Shift 7 and 2 right | [4, 9, 7, 2]
+mc: A new item is inserted at the start of an array that has spare room. What must happen to the existing items?
+* Every item moves along one place to make a gap
+- Nothing: the new item just takes the first free space
+- Only the last item moves
+- The array is sorted again
+x: Arrays are in fixed order, so items after the gap must all shift.
+alt: An item is deleted from the middle of an array and the gap is to be closed. What must happen?
+* Every item after it moves back one place
+- Nothing needs to move
+- The first item moves to the gap
+- The array doubles in size
+x: To keep the items together, all later items shift along.
+
 i: Two- and three-dimensional arrays :: A 2D array has two indexes (board[row, column]); a 3D array has three (temp[day, hour, sensor]). The element count is the product of the dimension sizes.
 d: code array grid[3,4]\ngrid[0,0] = "X"\ngrid[2,3] = "O"\n// 3 × 4 = 12 elements @ 1 2 3 4
 q: How many elements are in the array declared as array board[8,8]?
@@ -2115,6 +2337,21 @@ alt: A program stores items in an array declared with 50 elements. What happens 
 - The first item is overwritten
 - The array is sorted
 x: An array's size is fixed, so it cannot hold more than it was declared with.
+i: Static or dynamic? :: Choose a static structure when the size is known in advance: it is simple and quick. Choose a dynamic one when the amount of data varies: it grows as needed, but uses extra memory for pointers.
+d: vs Static | size known | simple, quick || Dynamic | size varies | flexible, more memory
+mc: A program stores the 12 month names. Which structure type suits it best?
+* Static, because the size never changes
+- Dynamic, because 12 is too many for a static structure
+- Dynamic, because static structures can't hold text
+- Static, because it can grow later
+x: The size is fixed and known, so a static structure is simple and quick.
+alt: A chat app keeps a list of messages that grows and shrinks all day. Which structure type suits it best?
+* Dynamic, because the amount of data varies
+- Static, because it never needs to change size
+- Static, because it uses extra memory for pointers
+- Dynamic, because it must never change size
+x: The amount of data varies, so a dynamic structure that can grow and shrink is better.
+
 i: Lists and tuples :: A list is ordered and can grow and shrink; its items can be added, inserted, removed or changed. A tuple is ordered but fixed once created, so a coordinate (3, 4) can't be altered.
 d: grid Operation ; List ; Tuple | Change an item ; yes ; no | Append ; yes ; no | Index access ; yes ; yes | Keeps order ; yes ; yes
 q: A list [3, 5, 8] has 9 appended and then 5 removed. How many items does it now hold?
@@ -2164,8 +2401,30 @@ alt: How are the items of an array accessed, compared with those of a record?
 - Both are accessed only by searching
 - Both are accessed by field name
 x: Arrays use an index; records use named fields such as student.age.
+i: Pointers :: A pointer is a value that says where another item is, such as its position in an array. Like a page number in a contents list, it points to the data rather than holding it.
+d: flow Pointer :: 2 | Position 2 :: "C"
+q: A pointer holds the value 2 and points into the array ["A", "B", "C", "D"], which starts at index 0. Which item does it point to?
+= C
+= "C"
+x: Index 0 is A, 1 is B and 2 is C.
+alt: A pointer holds the value 3 and points into the array [10, 20, 30, 40], which starts at index 0. Which item does it point to?
+= 40
+x: Index 0 is 10, 1 is 20, 2 is 30 and 3 is 40.
+
 i: Linked lists :: A linked list is a dynamic structure of nodes, each holding data and a pointer to the next node. A start pointer shows the first node; the last points to null. A free list tracks unused nodes.
 d: flow Start pointer | Ann | Ben | Cat | null
+mc: What does each node of a linked list hold?
+* Its data and a pointer to the next node
+- Only its data
+- Its data and its index in an array
+- A pointer to the first node only
+x: Each node holds an item and a pointer to the next node, so the nodes link into a chain.
+alt: In a linked list, how does one node lead to the next?
+* It holds a pointer to the next node
+- The next node is stored at the next index
+- It holds a copy of the next node's data
+- A pointer to the start is searched each time
+x: The pointer to the next node is what links the list together.
 
 i: Linked lists in arrays :: A linked list can be held in two parallel arrays: data and pointer (the index of the next node, −1 for null). A start pointer gives the first node. The pointers give the order, not the positions.
 d: grid Index ; Data ; Pointer | 0 ; Eve ; −1 | 1 ; Bob ; 4 | 2 ; Dan ; 0 | 3 ; Ann ; 1 | 4 ; Cat ; 2
@@ -2261,6 +2520,21 @@ alt: Why is finding the 100th item of a linked list slower than finding the 100t
 - The array is stored in a hash table
 - Linked lists cannot store 100 items
 x: A linked list has no index: every node before the item must be followed.
+
+i: Array or linked list? :: Choose an array when the size is known and items are read by position. Choose a linked list when items are often inserted or removed and the size varies, accepting slower searching and pointer memory.
+d: vs Array | read by position | size fixed || Linked list | insert and remove | size varies
+mc: A program often inserts items into the middle of a long list and rarely reads one by its position. Which structure suits it?
+* A linked list
+- An array
+- A tuple
+- A 2D array
+x: Inserting into a linked list only changes pointers, while an array would have to shift items.
+alt: A program stores 365 daily temperatures and often reads day 200 directly. Which structure suits it?
+* An array
+- A linked list
+- A tree
+- A queue
+x: An array gives direct access by index, so reading any day is quick.
 
 i: Adding to a linked list :: Take a node from the free list and store the data in it. Set its pointer to the node that follows, then set the previous node's pointer to it, in that order, or the rest is lost.
 d: flow Take free node | New node's pointer → next node | Previous pointer → new node | Update free pointer
@@ -2419,6 +2693,21 @@ x: n(n − 1) ÷ 2 = 8 × 7 ÷ 2.
 alt: How many edges does a complete undirected graph with 10 nodes have?
 = 45
 x: n(n − 1) ÷ 2 = 10 × 9 ÷ 2.
+i: Sparse and dense graphs :: A sparse graph has few edges compared with the most it could have. A dense graph has many. A road map is sparse: each town joins only a few others.
+d: vs Sparse | few edges | road map || Dense | many edges | all linked to all
+mc: A graph of 1000 users where each is friends with only 5 others is…
+* Sparse
+- Dense
+- Complete
+- Directed
+x: Each node has few edges compared with the 999 it could have, so the graph is sparse.
+alt: A graph has 10 nodes and every node is joined to every other. It is…
+* Dense
+- Sparse
+- A tree
+- Weighted
+x: It has as many edges as it possibly could, so it is dense.
+
 i: Storing graphs :: An adjacency matrix is a 2D grid: quick to check for an edge but wastes space if there are few edges. An adjacency list gives each node its neighbours: efficient for sparse graphs.
 d: vs Adjacency matrix | 2D grid | quick edge check | wastes space || Adjacency list | each node's neighbours | space-efficient | best for few edges
 mc: Which storage method is better for a graph with many nodes but few edges?
@@ -2501,6 +2790,21 @@ x: Each directed edge appears once.
 alt: A directed graph has 8 edges. How many entries are in its adjacency list altogether?
 = 8
 x: Each directed edge appears once.
+i: Matrix or list? :: Use an adjacency matrix for a dense graph, or to check one edge quickly (a single lookup). Use an adjacency list for a sparse graph: it saves memory, but finding one edge means scanning a list.
+d: vs Matrix | dense graph | one lookup per edge || List | sparse graph | saves memory
+mc: A program repeatedly checks whether a direct edge exists between two given nodes in a small dense graph. Which storage is quickest?
+* An adjacency matrix
+- An adjacency list
+- A queue
+- A linked list
+x: In a matrix, one cell shows at once whether the edge exists.
+alt: A map has 50 000 junctions, each joined to only 3 or 4 others. Which storage uses less memory?
+* An adjacency list
+- An adjacency matrix
+- A 2D array of every pair
+- A stack
+x: A matrix would need 2.5 billion cells, nearly all empty; a list stores only the real edges.
+
 i: Stacks :: A stack is LIFO: last in, first out. push adds to the top, pop removes the top, and peek looks at the top without removing it. A pointer tracks the top.
 img: stack_queue.gif
 q: Push 3, push 7, push 2, pop, push 9, pop, pop. What value is now on top of the stack?
@@ -2651,6 +2955,17 @@ alt: Which is a problem with a linear queue implemented in an array?
 - It can only hold one item
 - Items are removed from the rear
 x: Space before the front pointer is never reused.
+i: MOD :: MOD gives the remainder after division. 7 MOD 3 = 1 because 7 = 2 × 3 + 1. Counting with MOD wraps back to 0, like a clock going from 12 round to the start.
+d: eq 7 MOD 3 = 1 | 7 :: the number | 3 :: divide by this | 1 :: the remainder
+q: What is 17 MOD 5?
+= 2
+= two
+x: 17 = 3 × 5 + 2, so the remainder is 2.
+alt: What is 23 MOD 4?
+= 3
+= three
+x: 23 = 5 × 4 + 3, so the remainder is 3.
+
 i: Circular queues :: In a linear queue array, space at the front is wasted as items leave. A circular queue wraps the rear pointer back to the start (using MOD), so the space is reused.
 d: cycle Slot 0 | Slot 1 | Slot 2 | Slot 3 | Slot 4
 mc: Why is a circular queue used instead of a linear queue in an array?
@@ -2775,8 +3090,33 @@ alt: A programmer checks that count = size before enqueueing. Which error is bei
 - Collision
 - Clustering
 x: Enqueuing to a full queue would cause overflow.
+i: Stack or queue? :: Use a stack when the most recent item must be handled first, such as undo or return addresses. Use a queue when items must be handled in the order they arrived, such as print jobs.
+d: vs Stack (LIFO) | newest first | undo, return addresses || Queue (FIFO) | oldest first | print jobs
+mc: Documents sent to a printer must be printed in the order they were sent. Which structure suits it?
+* A queue
+- A stack
+- A tuple
+- A record
+x: First in, first out keeps the order of arrival.
+alt: A text editor's undo must reverse the most recent action first. Which structure suits it?
+* A stack
+- A queue
+- A tuple
+- A record
+x: Last in, first out gives the latest action back first.
+
 i: Trees :: A tree is a connected graph with no cycles: a root node, branches, and leaf nodes with no children. A binary tree has at most two children per node.
 d: tree Root | Child | Child :: leaf | Child :: leaf
+q: How many parents does the root of a tree have?
+= 0
+= none
+= zero
+x: The root is the top node, so it has no parent.
+alt: How many children does a leaf node have?
+= 0
+= none
+= zero
+x: A leaf is a node with no children.
 
 i: Tree terms :: The root has no parent. A node's children are the nodes directly below it; a leaf has none. A subtree is a node with all its descendants. The edges join parents to children. Height is the number of levels.
 d: tree 40 :: root | 20 :: parent of 10, 30 | 60 :: right child | 10 :: leaf
@@ -2885,6 +3225,21 @@ x: 40 > 30, so it goes to the right of 30.
 alt: In a BST built by adding 8, 4, 12, 2, 6, 10, 14, 5 in that order, what is the right child of 4?
 = 6
 x: 6 > 4, so it goes to the right of 4.
+i: Reading O(n) :: Big O says how the time for a task grows as the amount of data, n, grows. O(1): the same time however big n is. O(n): time grows in step with n. O(log n): grows very slowly.
+d: grid Big O ; Steps for 1 000 items | O(1) ; 1 | O(log n) ; about 10 | O(n) ; 1 000
+mc: A task is O(n). The amount of data doubles. What happens to the time?
+* It roughly doubles
+- It stays the same
+- It roughly halves
+- It goes up by 1
+x: O(n) means the time grows in step with the amount of data.
+alt: A task is O(1). The amount of data doubles. What happens to the time?
+* It stays the same
+- It roughly doubles
+- It roughly halves
+- It goes up by 1
+x: O(1) means the time does not depend on how much data there is.
+
 i: BST shape and efficiency :: A binary search tree's shape depends on the order items are added. Already-sorted data makes a line: one child per node, so a search takes O(n), like a linear search. Evenly spread data gives a balanced tree: O(log n).
 d: vs Added 10, 20, 30 | a line of right children | search O(n) || Added 20, 10, 30 | balanced tree | search O(log n)
 tier: stretch
@@ -2924,6 +3279,21 @@ alt: What is the time complexity of searching a balanced BST of n nodes?
 - O(1)
 - O(n²)
 x: Each comparison discards about half of the remaining nodes.
+i: Benefits of binary search trees :: In a balanced binary search tree, each comparison rules out about half of what is left, so search, add and delete take about O(log n). An in-order traversal gives sorted data.
+d: list Search :: O(log n) if balanced | Add and delete :: O(log n) if balanced | In-order :: gives sorted order
+mc: In a balanced binary search tree, what happens to the remaining items at each comparison?
+* About half of them are ruled out
+- Only one item is ruled out
+- Nothing is ruled out until the leaf
+- All the left side is always searched
+x: Going left or right discards a whole subtree, so the search is fast.
+alt: A balanced binary search tree holds 1 000 items. Roughly how many comparisons does a search need?
+* About 10
+- About 500
+- About 1000
+- Exactly 1
+x: Halving 1 000 items about 10 times leaves one item, so about 10 comparisons.
+
 i: Tree traversals :: In-order: left, root, right (gives a BST in ascending order). Pre-order: root, left, right (copies a tree; prefix form). Post-order: left, right, root (deletes a tree; postfix form).
 d: grid Order ; Sequence ; Use | In-order ; left root right ; sorted output | Pre-order ; root left right ; copy tree | Post-order ; left right root ; postfix, delete
 q: The BST built from 40, 20, 60, 10, 30, 50, 70, 25 is traversed in-order. What is the sixth value?
@@ -3233,6 +3603,21 @@ alt: What happens in a chained hash table when more items are added than there a
 - The table reports overflow
 - The hash function changes
 x: Each slot holds a linked list that can keep growing.
+i: Probing or chaining? :: Linear probing needs no extra memory, but it forms clusters and the table can fill up. Chaining never fills and deleting is easy, but each item needs a list pointer and long chains slow searches.
+d: vs Linear probing | no extra memory | clusters, can fill || Chaining | never full | pointer memory, long chains
+mc: Which is an advantage of chaining over linear probing?
+* The table can never become full
+- It needs no extra memory for pointers
+- It never has any collisions
+- Searches always take the same time
+x: Colliding items just join a list, so there is always room.
+alt: Which is an advantage of linear probing over chaining?
+* It needs no extra memory for linked-list pointers
+- The table can never become full
+- It never forms clusters
+- Items never collide
+x: Items are stored in the table itself, so no extra pointers are needed.
+
 i: Choosing hash tables :: A hash table gives an average lookup time of about O(1), however many items it holds. A good hash function spreads keys evenly, and a table that is too full gets more collisions, so it may be resized.
 d: vs Hash table | average O(1) | no order || Sorted array | O(log n) | items in order
 w: Explain why a good hash function should spread keys evenly.
@@ -3274,8 +3659,36 @@ alt: Why can't a hash table output its items in ascending key order directly?
 - Collisions delete items
 x: The hash function scatters keys, so the order is lost.
 
+i: Hash table or BST? :: Choose a hash table to look items up by an exact key, such as a username, when order does not matter. Choose a binary search tree when you also need the items in sorted order.
+d: vs Hash table | exact key lookup | no order || Binary search tree | sorted output | steady if balanced
+mc: A program only ever looks up product records by exact product code, never in order. Which structure suits it best?
+* A hash table
+- A binary search tree
+- A stack
+- A queue
+x: A hash table finds an exact key in about O(1) time, and order is not needed.
+alt: A program must search for customers and also print them in alphabetical order. Which structure suits it best?
+* A binary search tree
+- A hash table
+- A stack
+- A queue
+x: An in-order traversal of the tree gives sorted output, which a hash table cannot.
+
 == 1.4.3 Boolean algebra
 >> Boolean logic, Karnaugh maps, laws, logic gates and truth tables, flip-flops and adders
+
+i: What Boolean logic is :: Boolean logic works with values that are only true (1) or false (0). The three basic operations are AND, OR and NOT. Computers use it because a circuit is either on or off.
+d: list True or False :: 1 or 0 | AND :: both true | OR :: at least one true | NOT :: flips the value
+q: What is NOT 0?
+= 1
+= one
+= true
+x: NOT flips the value, so NOT 0 is 1.
+alt: What is NOT 1?
+= 0
+= zero
+= false
+x: NOT flips the value, so NOT 1 is 0.
 
 i: Boolean notation :: OCR notation: ∧ is AND (conjunction), ∨ is OR (disjunction), ¬ is NOT (negation), ⊻ is XOR (true when exactly one is true), and ≡ is equivalence. A.B, A+B and Ā are also accepted.
 d: grid Symbol ; Meaning | ∧ ; AND | ∨ ; OR | ¬ ; NOT | ⊻ ; XOR | ≡ ; equivalence
@@ -3435,6 +3848,21 @@ alt: The output of a NAND gate is passed through a NOT gate. The combination beh
 - NOT gate
 - XOR gate
 x: NOT(NAND) = NOT(NOT(A AND B)) = A AND B.
+i: Why universal gates matter :: Because NAND can build every other gate, a chip maker can make a whole circuit from one type of gate. That makes manufacturing simpler and cheaper.
+d: flow NAND :: one gate type | Build NOT, AND, OR | Any circuit
+mc: A designer has only NAND gates. Can they build a circuit for any Boolean expression?
+* Yes, because NAND can build every other gate
+- No, because NAND cannot build a NOT gate
+- No, because NAND only works with two inputs
+- Yes, but only for expressions with AND
+x: NAND is universal, so any circuit can be built from NAND gates alone.
+alt: A chip has only NOR gates. Can a circuit for any Boolean expression be built from it?
+* Yes, because NOR is also a universal gate
+- No, because NOR cannot build an AND gate
+- No, because only NAND is universal
+- Yes, but only for expressions with OR
+x: NOR is universal too, so any gate can be built from it.
+
 i: Reading circuit diagrams :: To write an expression from a logic circuit, work from the inputs to the output, naming the output of each gate. To draw a circuit from an expression, make each operator a gate, working from the innermost brackets outwards.
 d: flow A, ¬B :: NOT gate on B | A ∧ ¬B :: AND gate | (A ∧ ¬B) ∨ C :: OR gate with C | Output Q
 mc: An AND gate takes A and the output of a NOT gate on B. Its output goes into an OR gate with C. What is the output?
@@ -3523,6 +3951,21 @@ alt: To prove two expressions equivalent using truth tables, how many input rows
 - The first row only
 - Only the rows where the output is 1
 x: Every combination of inputs must give the same output.
+i: Why simplify expressions :: A simpler expression needs fewer gates, so the circuit is cheaper, faster and uses less power. For example (A ∧ B) ∨ (A ∧ ¬B) is just A.
+d: vs Before | (A ∧ B) ∨ (A ∧ ¬B) | 4 gates || After | A | no gates
+mc: Why is a Boolean expression simplified before the circuit is built?
+* The circuit needs fewer gates, so it is cheaper and faster
+- The circuit gives different outputs
+- The truth table gets more rows
+- The circuit needs more inputs
+x: The simplified expression gives the same outputs with fewer components.
+alt: What is a benefit of simplifying a Boolean expression before building a circuit?
+* It can be built with fewer components and uses less power
+- It makes the circuit work for more inputs
+- It changes which inputs give 1
+- It adds a gate to remove errors
+x: Fewer gates means a smaller, cheaper, lower-power circuit with the same behaviour.
+
 i: De Morgan's laws :: ¬(A ∧ B) ≡ ¬A ∨ ¬B and ¬(A ∨ B) ≡ ¬A ∧ ¬B. "Break the line, change the sign."
 d: grid Before ; After | ¬(A ∧ B) ; ¬A ∨ ¬B | ¬(A ∨ B) ; ¬A ∧ ¬B
 mc: Using De Morgan's law, ¬(A ∨ B) is equivalent to…
@@ -4024,6 +4467,36 @@ marks: 4
 + Groups may overlap or wrap round the edges {wrap* | overlap* | edge*}
 + For each group keep the variables that don't change, and OR the terms together {don't change | unchanged | same | OR the terms | or together}
 model: Put every 1 into at least one group. The groups are rectangles of 1, 2, 4 or 8 cells, as large as possible, and may overlap or wrap round the edges. For each group, keep the variables that do not change, and OR the terms of all the groups together.
+i: Karnaugh maps or algebra? :: Karnaugh maps are visual and quick for up to four variables, and can use don't-care cells. With more variables they become impractical. Algebra works for any number of variables but needs the right law at each step.
+d: vs Karnaugh map | up to 4 variables | visual || Algebra | any number | needs laws
+mc: A Karnaugh map becomes impractical when the expression has…
+* More than four variables
+- Exactly two variables
+- A NOT gate
+- A don't-care condition
+x: Maps for five or more variables are too large to draw and read easily.
+alt: Which is a limit of using a Karnaugh map to simplify an expression?
+* It is hard to use beyond four variables
+- It cannot show don't-care conditions
+- It only works with OR gates
+- It needs every law of Boolean algebra
+x: The grid grows too big to read once there are more than four variables.
+
+i: Clock signals :: A clock signal is a regular pulse that switches between 0 and 1 many times a second. Circuits use it to change in step. A rising edge is the moment the signal goes from 0 to 1.
+d: flow 0 :: low | 1 :: high | Rising edge :: 0 to 1 | back to 0
+mc: What is a rising edge of a clock signal?
+* The signal changing from 0 to 1
+- The signal changing from 1 to 0
+- The signal staying at 1
+- The signal staying at 0
+x: A rising edge is the moment the clock goes from low to high.
+alt: Which change is a rising edge?
+* 0 to 1
+- 1 to 0
+- 1 to 1
+- 0 to 0
+x: Rising means the signal goes up from 0 to 1.
+
 i: D-type flip-flops :: A D-type flip-flop stores one bit. On the rising edge of the clock (0 to 1), output Q takes the value of D, and holds it until the next rising edge whatever D does.
 d: grid Clock ; D ; Q | rising edge ; 1 ; becomes 1 | steady ; 0 ; stays 1 | rising edge ; 0 ; becomes 0
 mc: When does the output Q of a D-type flip-flop change?
@@ -4286,6 +4759,21 @@ alt: In a ripple-carry adder, what must the most significant full adder wait for
 - The sum of the first stage
 - A signal from memory
 x: The carry ripples through every stage, so the last stage must wait for all of them.
+i: Ripple-carry trade-off :: A ripple-carry adder is simple and cheap: just chained full adders. But each carry must wait for the one before, so a wider adder is slower. Faster adders work out carries sooner, using more gates.
+d: vs Ripple-carry | simple and cheap | slower as bits grow || Faster adders | more gates | carries worked out sooner
+mc: A 32-bit ripple-carry adder is slower than an 8-bit one. Why?
+* The carry has to pass through more full adders in turn
+- It has fewer gates to switch
+- Each full adder is slower in a bigger adder
+- It cannot use a half adder
+x: Each carry waits for the previous one, so more bits means more delay.
+alt: What is an advantage of a ripple-carry adder over a faster design?
+* It is simple and uses few gates
+- It is faster for wide numbers
+- It has no carry between columns
+- It works out every carry at once
+x: It is just full adders chained together, so it is cheap and simple.
+
 i: Carry out of an adder :: A carry out of the most significant full adder means the sum needs one more bit than the adder has: unsigned overflow. In two's complement a carry out alone does not mean overflow; the result's sign must be wrong.
 d: vs Unsigned | carry out = 1 | overflow || Two's complement | carry out alone | not overflow
 tier: stretch
