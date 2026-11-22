@@ -12,6 +12,24 @@
    "id": "00fc93abfc"
   },
   {
+   "type": "question",
+   "question": "A program accepts marks from 0 to 100. Is the test value 100 normal, boundary or erroneous data?",
+   "answer": [
+    "boundary"
+   ],
+   "explanation": "100 is at the edge of the valid range, so it is boundary data.",
+   "variants": [
+    {
+     "question": "A program accepts ages from 1 to 10. Is the test value \"cat\" normal, boundary or erroneous data?",
+     "answer": [
+      "erroneous"
+     ],
+     "explanation": "\"cat\" is not a valid age at all, so it is erroneous data."
+    }
+   ],
+   "id": "b6a2ef35c6"
+  },
+  {
    "type": "info",
    "text": "A trace table records each variable's value, line by line, as an algorithm is dry-run by hand. It tests whether the algorithm is correct and helps find logic errors. A column is added for each variable and each output.",
    "title": "Trace tables",
@@ -293,10 +311,69 @@
   },
   {
    "type": "info",
+   "text": "A lookup table stores ready-made answers, so each lookup is O(1) but the table takes memory. Working each answer out takes little memory but more steps. Choose by which resource is scarcer.",
+   "title": "Weighing time against space",
+   "image": "images/t/99dafc36e84b.gif",
+   "id": "52a13e5820"
+  },
+  {
+   "type": "question",
+   "question": "A device has very little memory but plenty of time. Which approach suits it?",
+   "choices": [
+    "Calculate each answer when needed",
+    "Store a large lookup table",
+    "Copy the data into a second array",
+    "Store every result in a list"
+   ],
+   "answer": "Calculate each answer when needed",
+   "explanation": "Calculating on demand saves memory at the cost of more steps.",
+   "variants": [
+    {
+     "question": "A program must answer millions of requests very quickly, and memory is plentiful. Which approach suits it?",
+     "choices": [
+      "A lookup table of stored answers",
+      "Calculate every answer again each time",
+      "Use recursion with no stored results",
+      "Avoid storing anything"
+     ],
+     "answer": "A lookup table of stored answers",
+     "explanation": "Stored answers give fast O(1) lookups, and spare memory pays for them."
+    }
+   ],
+   "id": "3dc7227f11"
+  },
+  {
+   "type": "info",
    "text": "Big O describes how an algorithm's time (or space) grows with input size n in the worst case, ignoring constants.",
    "title": "Big O notation",
    "image": "images/big_o.gif",
    "id": "20e24b8a62"
+  },
+  {
+   "type": "question",
+   "question": "What does Big O notation describe?",
+   "choices": [
+    "How the time or memory needed grows as the input size grows",
+    "The exact number of seconds a program takes",
+    "The number of lines in the code",
+    "The amount of RAM in the computer"
+   ],
+   "answer": "How the time or memory needed grows as the input size grows",
+   "explanation": "Big O is about growth with input size, not exact times.",
+   "variants": [
+    {
+     "question": "Which statement about Big O is correct?",
+     "choices": [
+      "It describes how an algorithm's steps grow with n, ignoring constants",
+      "It gives the exact run time on one computer",
+      "It counts the lines of code in the algorithm",
+      "It only applies to sorting algorithms"
+     ],
+     "answer": "It describes how an algorithm's steps grow with n, ignoring constants",
+     "explanation": "Big O describes growth rate with n and ignores constants."
+    }
+   ],
+   "id": "46ad20c111"
   },
   {
    "type": "info",
@@ -1228,6 +1305,24 @@
    "id": "e33fb775a1"
   },
   {
+   "type": "question",
+   "question": "A linear search looks for 4 in the list 7, 2, 9, 4, 6. How many items are checked?",
+   "answer": [
+    "4"
+   ],
+   "explanation": "It checks 7, 2, 9 and then 4, where it stops.",
+   "variants": [
+    {
+     "question": "A linear search looks for 9 in the list 3, 8, 9, 1. How many items are checked?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "It checks 3, 8 and then 9, where it stops."
+    }
+   ],
+   "id": "67d8e2cead"
+  },
+  {
    "type": "info",
    "text": "Linear search compares each item in turn and returns its position, or -1 if it reaches the end. Best case O(1), average about n/2 comparisons, worst case n comparisons; O(n) overall.",
    "title": "Linear search in pseudocode",
@@ -1820,11 +1915,104 @@
   },
   {
    "type": "info",
+   "text": "Linear search works on unsorted data, is simple and needs no extra memory. But every item may be checked, so it is slow on big lists. Choose it for short or unsorted lists.",
+   "title": "Linear search: when to choose it",
+   "image": "images/t/e2fb89c299ef.gif",
+   "id": "f9e6703541"
+  },
+  {
+   "type": "question",
+   "question": "A list of 20 names is not sorted and will be searched once. Which is the best choice?",
+   "choices": [
+    "Linear search",
+    "Binary search",
+    "Sort it, then binary search",
+    "Merge sort"
+   ],
+   "answer": "Linear search",
+   "explanation": "Sorting costs more than one linear search, and binary search needs sorted data.",
+   "variants": [
+    {
+     "question": "A short list of 10 prices is unsorted and is searched once. Which is the best choice?",
+     "choices": [
+      "Linear search",
+      "Binary search",
+      "Bubble sort then binary search",
+      "Dijkstra's algorithm"
+     ],
+     "answer": "Linear search",
+     "explanation": "For a short unsorted list one linear search is cheapest and needs no sorting."
+    }
+   ],
+   "id": "73844eb276"
+  },
+  {
+   "type": "info",
+   "text": "Binary search is far faster on big lists: 1,000,000 items need only about 20 checks. But the data must already be sorted and held in an array, where any item can be reached directly.",
+   "title": "Binary search: when to choose it",
+   "image": "images/t/2ee8fc118508.gif",
+   "id": "001a404241"
+  },
+  {
+   "type": "question",
+   "question": "A sorted array of 1,000,000 records is searched thousands of times. Which is the best choice?",
+   "choices": [
+    "Binary search",
+    "Linear search",
+    "Bubble sort",
+    "Depth-first search"
+   ],
+   "answer": "Binary search",
+   "explanation": "Sorted data and many searches suit binary search, which needs about 20 checks each time.",
+   "variants": [
+    {
+     "question": "A list is not sorted and is searched once. Why is binary search a poor choice here?",
+     "choices": [
+      "It only works if the data is already sorted",
+      "It is slower than linear search for big lists",
+      "It needs a linked list",
+      "It cannot find the first item"
+     ],
+     "answer": "It only works if the data is already sorted",
+     "explanation": "Binary search relies on the data being sorted."
+    }
+   ],
+   "id": "31614fbebd"
+  },
+  {
+   "type": "info",
    "text": "Sorting an unsorted list costs at least O(n log n), more than one O(n) linear search. Sorting first only pays off when many searches follow, because each binary search is then only O(log n).",
    "title": "Sort first or search once?",
    "image": "images/t/ca15e2bea039.gif",
    "tier": "stretch",
    "id": "0f2994da98"
+  },
+  {
+   "type": "question",
+   "question": "A list is searched just once. Which is quicker overall?",
+   "choices": [
+    "Linear search without sorting",
+    "Sorting first then binary search",
+    "Sorting first then linear search",
+    "They always take exactly the same time"
+   ],
+   "answer": "Linear search without sorting",
+   "tier": "stretch",
+   "explanation": "Sorting costs at least O(n log n), more than one O(n) linear search.",
+   "variants": [
+    {
+     "question": "When does sorting a list first become worthwhile?",
+     "choices": [
+      "When many searches will follow",
+      "When only one search is needed",
+      "When the list has fewer than two items",
+      "When the list is already unsorted"
+     ],
+     "answer": "When many searches will follow",
+     "explanation": "Each later binary search is only O(log n), so the sort cost is repaid over many searches."
+    }
+   ],
+   "id": "10a8e2c679"
   },
   {
    "type": "written",
@@ -2474,6 +2662,24 @@
    "id": "a4da60d629"
   },
   {
+   "type": "question",
+   "question": "A list of 8 items is split again and again until every sublist has one item. How many sublists are there at the end?",
+   "answer": [
+    "8"
+   ],
+   "explanation": "Each item ends up alone in its own sublist.",
+   "variants": [
+    {
+     "question": "A list of 6 items is split until every sublist has one item. How many sublists are there at the end?",
+     "answer": [
+      "6"
+     ],
+     "explanation": "Each item ends up alone, so there are 6 sublists."
+    }
+   ],
+   "id": "fb47c2f25c"
+  },
+  {
    "type": "info",
    "text": "Split the list at the middle until single items remain. For 5, 2, 8, 1: split to [5, 2] and [8, 1], then to [5], [2], [8], [1]. With n items there are about log₂ n levels of splitting.",
    "title": "Merge sort: tracing the splits",
@@ -2546,6 +2752,32 @@
    "title": "Merge sort: merging",
    "image": "images/t/fd3d256a2ccb.gif",
    "id": "8e35a68200"
+  },
+  {
+   "type": "question",
+   "question": "Merging [3, 8] and [1, 5]: which items are compared first?",
+   "choices": [
+    "3 and 1",
+    "8 and 5",
+    "3 and 5",
+    "8 and 1"
+   ],
+   "answer": "3 and 1",
+   "explanation": "Merging compares the front items of the two sublists.",
+   "variants": [
+    {
+     "question": "What is the time complexity of merge sort in every case?",
+     "choices": [
+      "O(n log n)",
+      "O(n)",
+      "O(n²)",
+      "O(log n)"
+     ],
+     "answer": "O(n log n)",
+     "explanation": "Merge sort is always O(n log n), but uses extra memory."
+    }
+   ],
+   "id": "d4d5a43a0e"
   },
   {
    "type": "written",
@@ -2845,6 +3077,32 @@
    "title": "Quick sort",
    "image": "images/t/d4a03e89ccf3.gif",
    "id": "afffeeba0a"
+  },
+  {
+   "type": "question",
+   "question": "After one quick sort partition with pivot 5 on [5, 9, 2, 7, 1], where does the pivot end up?",
+   "choices": [
+    "In its final sorted place, with smaller items before it and larger after",
+    "At the end of the list",
+    "At the start of the list, unsorted",
+    "It is removed from the list"
+   ],
+   "answer": "In its final sorted place, with smaller items before it and larger after",
+   "explanation": "After partitioning, the pivot is in its final position.",
+   "variants": [
+    {
+     "question": "After partitioning, how is quick sort continued?",
+     "choices": [
+      "It is repeated recursively on each side of the pivot",
+      "It is repeated on the pivot only",
+      "The list is merged",
+      "The whole list is partitioned again with the same pivot"
+     ],
+     "answer": "It is repeated recursively on each side of the pivot",
+     "explanation": "Quick sort recursively sorts the sublists either side of the pivot."
+    }
+   ],
+   "id": "8dca80e2c7"
   },
   {
    "type": "written",
@@ -3212,6 +3470,72 @@
     }
    ],
    "id": "c46f950275"
+  },
+  {
+   "type": "info",
+   "text": "Merge sort always takes O(n log n), even on awkward data, so its time is guaranteed. But it needs O(n) extra memory for the merged lists, so it is a poor choice when memory is short.",
+   "title": "Merge sort: benefits and drawbacks",
+   "image": "images/t/b9dab3b55296.gif",
+   "id": "c5c6aef257"
+  },
+  {
+   "type": "question",
+   "question": "A sort must be guaranteed O(n log n) on any data, and spare memory is available. Which is best?",
+   "choices": [
+    "Merge sort",
+    "Bubble sort",
+    "Quick sort with the first item as pivot",
+    "Insertion sort"
+   ],
+   "answer": "Merge sort",
+   "explanation": "Merge sort is O(n log n) in every case, so its time is guaranteed.",
+   "variants": [
+    {
+     "question": "Why would merge sort be a poor choice on a device with very little spare memory?",
+     "choices": [
+      "It needs extra memory about the size of the list",
+      "It is O(n²) in the worst case",
+      "It only works on sorted data",
+      "It cannot sort strings"
+     ],
+     "answer": "It needs extra memory about the size of the list",
+     "explanation": "Merging builds new lists, so it needs O(n) extra space."
+    }
+   ],
+   "id": "f12f3972bc"
+  },
+  {
+   "type": "info",
+   "text": "Both are simple and sort in place, which is fine for short lists. Insertion sort is also fast on nearly sorted lists. On big jumbled lists both are O(n²), so they become far too slow.",
+   "title": "Insertion and bubble sort: when to choose them",
+   "image": "images/t/6a7cc1b27180.gif",
+   "id": "0cde8c921c"
+  },
+  {
+   "type": "question",
+   "question": "Which is a sensible choice for a short, nearly sorted list when memory is very limited?",
+   "choices": [
+    "Insertion sort",
+    "Merge sort",
+    "Quick sort with the first item as pivot",
+    "Bubble sort without an early exit"
+   ],
+   "answer": "Insertion sort",
+   "explanation": "Insertion sort is O(n) on nearly sorted data and needs no extra memory.",
+   "variants": [
+    {
+     "question": "Why are bubble sort and insertion sort poor choices for sorting a million jumbled records?",
+     "choices": [
+      "They are O(n²), so they take far too many steps",
+      "They need O(n) extra memory",
+      "They only work on sorted data",
+      "They cannot sort in place"
+     ],
+     "answer": "They are O(n²), so they take far too many steps",
+     "explanation": "O(n²) growth makes big jumbled lists impractically slow."
+    }
+   ],
+   "id": "8b5ccdfd2d"
   },
   {
    "type": "info",
@@ -3972,6 +4296,32 @@
    "id": "faea2cc863"
   },
   {
+   "type": "question",
+   "question": "To delete a node from a linked list, what is changed?",
+   "choices": [
+    "The previous node's pointer, to skip the deleted node",
+    "Every later node's data, shifted along",
+    "The size of the array",
+    "Nothing, nodes cannot be deleted"
+   ],
+   "answer": "The previous node's pointer, to skip the deleted node",
+   "explanation": "Only a pointer changes, so nothing has to be shifted.",
+   "variants": [
+    {
+     "question": "In a binary search tree, you are looking for a value smaller than the current node. What do you do?",
+     "choices": [
+      "Go to the left child",
+      "Go to the right child",
+      "Go back to the root",
+      "Stop, it is not there"
+     ],
+     "answer": "Go to the left child",
+     "explanation": "Smaller values are in the left subtree."
+    }
+   ],
+   "id": "32206db1f0"
+  },
+  {
    "type": "info",
    "text": "A linked list is a set of nodes, each holding data and a pointer to the next node. A head pointer gives the first node; the last node's pointer is null. Items are not stored contiguously.",
    "title": "Linked list structure",
@@ -4163,6 +4513,33 @@
    "image": "images/t/e758861fa328.gif",
    "tier": "stretch",
    "id": "c64e119fa0"
+  },
+  {
+   "type": "question",
+   "question": "A list often has items inserted in the middle. Why might a linked list suit it better than an array?",
+   "choices": [
+    "Only pointers need changing, rather than shifting items",
+    "Index access is O(1)",
+    "It uses less memory per item",
+    "It has a fixed size"
+   ],
+   "answer": "Only pointers need changing, rather than shifting items",
+   "tier": "stretch",
+   "explanation": "Inserting into an array means shifting items, while a linked list just changes pointers.",
+   "variants": [
+    {
+     "question": "Which is an advantage of an array over a linked list?",
+     "choices": [
+      "Items can be accessed directly by index in O(1)",
+      "It grows as needed",
+      "Insertion only changes pointers",
+      "It needs extra pointer memory"
+     ],
+     "answer": "Items can be accessed directly by index in O(1)",
+     "explanation": "Arrays give O(1) index access; linked lists need O(n) traversal."
+    }
+   ],
+   "id": "d04c6f5eac"
   },
   {
    "type": "written",
@@ -4448,6 +4825,39 @@
     }
    ],
    "id": "7a0cf200cb"
+  },
+  {
+   "type": "info",
+   "text": "A balanced search tree finds and inserts items in O(log n), with nothing shifted along. But sorted input makes a chain with O(n) search, and every node needs pointers, using extra memory.",
+   "title": "Binary search tree: benefits and drawbacks",
+   "image": "images/t/9faf3a09c6a7.gif",
+   "id": "3c9f36e172"
+  },
+  {
+   "type": "question",
+   "question": "Items are added to an empty binary search tree already in sorted order. What is the search time?",
+   "choices": [
+    "O(n), because the tree becomes a chain",
+    "O(log n), because the tree is balanced",
+    "O(1), because the items are sorted",
+    "O(n²), because every node is compared with every other"
+   ],
+   "answer": "O(n), because the tree becomes a chain",
+   "explanation": "Each item goes to the same side, making a line, so a search is like a linear search.",
+   "variants": [
+    {
+     "question": "Which is an advantage of a balanced binary search tree over a sorted array?",
+     "choices": [
+      "Inserting an item does not mean shifting other items along",
+      "It uses less memory per item",
+      "Any item can be reached directly by index",
+      "It stays balanced however items are added"
+     ],
+     "answer": "Inserting an item does not mean shifting other items along",
+     "explanation": "Insertion only adds a node and sets pointers, whereas an array must shift items."
+    }
+   ],
+   "id": "5e472a4bc6"
   },
   {
    "type": "info",
@@ -4906,6 +5316,39 @@
   },
   {
    "type": "info",
+   "text": "Breadth-first finds the path with the fewest edges, but its queue can grow huge on wide graphs. Depth-first uses a smaller stack and suits mazes and backtracking, but the first path it finds may be long.",
+   "title": "Choosing depth-first or breadth-first",
+   "image": "images/t/76449bfd7b56.gif",
+   "id": "34d7db5106"
+  },
+  {
+   "type": "question",
+   "question": "Which traversal finds the path with the fewest edges between two nodes of an unweighted graph?",
+   "choices": [
+    "Breadth-first",
+    "Depth-first",
+    "Post-order",
+    "In-order"
+   ],
+   "answer": "Breadth-first",
+   "explanation": "Breadth-first reaches nodes 1 edge away, then 2 edges away, so the first arrival uses the fewest edges.",
+   "variants": [
+    {
+     "question": "A maze solver goes down a route as far as it can and backs up at dead ends. Which traversal does this match?",
+     "choices": [
+      "Depth-first",
+      "Breadth-first",
+      "Level-order",
+      "Linear"
+     ],
+     "answer": "Depth-first",
+     "explanation": "Going deep and backtracking is depth-first, using a stack."
+    }
+   ],
+   "id": "562c11b9c5"
+  },
+  {
+   "type": "info",
    "text": "Breadth-first search visits every node 1 edge from the start, then every node 2 edges away, and so on. The first path to reach a node therefore has the fewest edges. It ignores weights, so weighted graphs need Dijkstra's.",
    "title": "Breadth-first search and shortest paths",
    "image": "images/t/1b6ee853acaa.gif",
@@ -4953,6 +5396,26 @@
    "title": "Dijkstra's algorithm",
    "image": "images/dijkstra.gif",
    "id": "2ab6675799"
+  },
+  {
+   "type": "question",
+   "question": "At the start of Dijkstra's algorithm, what distance does the start node have?",
+   "answer": [
+    "0",
+    "zero"
+   ],
+   "explanation": "The start is 0 away from itself.",
+   "variants": [
+    {
+     "question": "At the start of Dijkstra's algorithm, what distance is given to every node other than the start?",
+     "answer": [
+      "infinity",
+      "infinite"
+     ],
+     "explanation": "Their distances are not known yet, so they start at infinity."
+    }
+   ],
+   "id": "5e9f9e5eee"
   },
   {
    "type": "info",
@@ -5421,6 +5884,30 @@
    "id": "e184d8e7ee"
   },
   {
+   "type": "question",
+   "question": "The previous nodes are E←D, D←B, B←C and C←A. What is the shortest path from A to E?",
+   "answer": [
+    "A C B D E",
+    "ACBDE",
+    "A, C, B, D, E",
+    "A-C-B-D-E"
+   ],
+   "explanation": "Follow the previous nodes back from E to A, then read them in reverse.",
+   "variants": [
+    {
+     "question": "The previous nodes are F←E, E←C and C←A. What is the shortest path from A to F?",
+     "answer": [
+      "A C E F",
+      "ACEF",
+      "A, C, E, F",
+      "A-C-E-F"
+     ],
+     "explanation": "Follow the previous nodes back from F to A, then read them in reverse."
+    }
+   ],
+   "id": "e9c4232054"
+  },
+  {
    "type": "info",
    "text": "A* finds the shortest path from a start node to one goal. Each node has f = g + h: g is the distance from the start, h a heuristic estimate to the goal. Lowest f goes first.",
    "title": "The A* algorithm",
@@ -5467,6 +5954,32 @@
    "title": "A* vs Dijkstra",
    "image": "images/t/541fd78a834f.gif",
    "id": "450517457a"
+  },
+  {
+   "type": "question",
+   "question": "Why does A* usually explore fewer nodes than Dijkstra's algorithm?",
+   "choices": [
+    "Its heuristic steers it towards the goal",
+    "It explores in every direction equally",
+    "It ignores edge weights",
+    "It visits all nodes first"
+   ],
+   "answer": "Its heuristic steers it towards the goal",
+   "explanation": "The heuristic guides the search towards the destination.",
+   "variants": [
+    {
+     "question": "What must the heuristic never do for A* to guarantee the shortest path?",
+     "choices": [
+      "Overestimate the remaining distance",
+      "Underestimate the remaining distance",
+      "Equal the remaining distance",
+      "Use edge weights"
+     ],
+     "answer": "Overestimate the remaining distance",
+     "explanation": "An admissible heuristic never overestimates."
+    }
+   ],
+   "id": "c22e6eeb70"
   },
   {
    "type": "written",
@@ -5569,6 +6082,39 @@
     }
    ],
    "id": "74016903fc"
+  },
+  {
+   "type": "info",
+   "text": "Choose Dijkstra's when shortest paths to every node are needed or no good estimate exists. Choose A* for one goal with a good heuristic: fewer nodes are explored. A poor heuristic slows A* down.",
+   "title": "Choosing Dijkstra's or A*",
+   "image": "images/t/3cc044884640.gif",
+   "id": "ca7f814fde"
+  },
+  {
+   "type": "question",
+   "question": "A game needs the shortest route to one target, and a straight-line distance estimate is easy to calculate. Which is best?",
+   "choices": [
+    "A*",
+    "Dijkstra's algorithm",
+    "Linear search",
+    "Bubble sort"
+   ],
+   "answer": "A*",
+   "explanation": "One goal and a good heuristic suit A*, which explores fewer nodes.",
+   "variants": [
+    {
+     "question": "A depot needs the shortest distance from itself to every town. Which algorithm fits?",
+     "choices": [
+      "Dijkstra's algorithm",
+      "A*",
+      "Binary search",
+      "Insertion sort"
+     ],
+     "answer": "Dijkstra's algorithm",
+     "explanation": "Dijkstra's finds the shortest path to every node, and needs no heuristic."
+    }
+   ],
+   "id": "72e353fa3f"
   },
   {
    "type": "info",

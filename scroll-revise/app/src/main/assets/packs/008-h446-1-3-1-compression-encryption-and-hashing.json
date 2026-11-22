@@ -12,6 +12,32 @@
    "id": "bba370148f"
   },
   {
+   "type": "question",
+   "question": "A school emails a 20 MB presentation to parents. What is the main benefit of compressing it first?",
+   "choices": [
+    "It is smaller, so it takes less storage and sends faster",
+    "It becomes impossible for anyone to edit",
+    "It is automatically encrypted for safety",
+    "It loads into memory without being decoded"
+   ],
+   "answer": "It is smaller, so it takes less storage and sends faster",
+   "explanation": "Compression reduces file size, which saves storage and transfer time.",
+   "variants": [
+    {
+     "question": "Why might a website compress its images before putting them online?",
+     "choices": [
+      "Smaller files download faster and take less storage",
+      "Compressed images can never lose any quality",
+      "It makes the images harder for people to copy",
+      "It increases the resolution of each image"
+     ],
+     "answer": "Smaller files download faster and take less storage",
+     "explanation": "Smaller files mean quicker downloads and less storage."
+    }
+   ],
+   "id": "bddb77da9f"
+  },
+  {
    "type": "info",
    "text": "Lossless compression loses no data: the original can be rebuilt perfectly. It's needed for text, program files and some images.",
    "title": "Lossless compression",
@@ -161,6 +187,32 @@
    "title": "Lossy compression",
    "image": "images/t/9376308984d2.gif",
    "id": "27a94c7396"
+  },
+  {
+   "type": "question",
+   "question": "Which file would be damaged by lossy compression?",
+   "choices": [
+    "A program's executable file",
+    "A holiday photo",
+    "A pop song",
+    "A video clip"
+   ],
+   "answer": "A program's executable file",
+   "explanation": "Every bit of a program matters, and lossy compression permanently removes data.",
+   "variants": [
+    {
+     "question": "Why can a lossy-compressed photo not be restored to the original?",
+     "choices": [
+      "Some detail was permanently removed",
+      "The dictionary was lost",
+      "The file was encrypted",
+      "The pixels were reordered"
+     ],
+     "answer": "Some detail was permanently removed",
+     "explanation": "Lossy compression discards detail for good to make much smaller files."
+    }
+   ],
+   "id": "6235e2a3cd"
   },
   {
    "type": "written",
@@ -416,6 +468,39 @@
     }
    ],
    "id": "73c614f91e"
+  },
+  {
+   "type": "info",
+   "text": "Lossless gives back the exact original but files stay bigger. Lossy makes much smaller, faster files but loses detail for ever. Choose lossy for photos, music and streaming; lossless when exact data matters.",
+   "title": "Lossy or lossless: which to choose?",
+   "image": "images/t/b29648fb4700.gif",
+   "id": "dbd5ed29c8"
+  },
+  {
+   "type": "question",
+   "question": "A video service must stream films over slow connections. Which compression suits it, and why?",
+   "choices": [
+    "Lossy, because much smaller files are worth losing some detail",
+    "Lossless, because the original must be rebuilt exactly",
+    "Lossy, because it lets the original be restored later",
+    "Lossless, because it makes the biggest saving in size"
+   ],
+   "answer": "Lossy, because much smaller files are worth losing some detail",
+   "explanation": "Streaming needs small, fast files, and viewers barely notice the lost detail.",
+   "variants": [
+    {
+     "question": "A hospital stores X-ray scans for later diagnosis. Which compression should it use, and why?",
+     "choices": [
+      "Lossless, because losing any detail could change a diagnosis",
+      "Lossy, because it gives the smallest possible files",
+      "Lossy, because the scans can be restored afterwards",
+      "Lossless, because it removes detail nobody notices"
+     ],
+     "answer": "Lossless, because losing any detail could change a diagnosis",
+     "explanation": "Exact detail matters in scans, so no data may be thrown away."
+    }
+   ],
+   "id": "5f8c9134b6"
   },
   {
    "type": "info",
@@ -940,6 +1025,32 @@
    "id": "a30edb0b8e"
   },
   {
+   "type": "question",
+   "question": "A text uses the word \"cat\" many times. How does dictionary coding save space?",
+   "choices": [
+    "Each \"cat\" is replaced by a short reference to a dictionary entry",
+    "Each \"cat\" is deleted from the file",
+    "The word is stored once and the rest are encrypted",
+    "Each \"cat\" is replaced by a longer code"
+   ],
+   "answer": "Each \"cat\" is replaced by a short reference to a dictionary entry",
+   "explanation": "Repeated patterns become short references, and the dictionary is stored with the file.",
+   "variants": [
+    {
+     "question": "Why must the dictionary be stored with the compressed file?",
+     "choices": [
+      "So the references can be turned back into the original text",
+      "So the file can be encrypted",
+      "So the file can be made lossy",
+      "So the file opens faster"
+     ],
+     "answer": "So the references can be turned back into the original text",
+     "explanation": "Without the dictionary the short references cannot be decoded."
+    }
+   ],
+   "id": "71b8670a38"
+  },
+  {
    "type": "written",
    "question": "Describe how dictionary coding compresses a text file.",
    "points": [
@@ -1309,10 +1420,69 @@
   },
   {
    "type": "info",
-   "text": "Encryption scrambles data so it can't be understood if intercepted. Symmetric encryption uses the same key to encrypt and decrypt: fast, but the key must be shared securely.",
+   "text": "Choose run length encoding for data with long runs of the same value, such as a simple bitmap. Choose dictionary coding for text with repeated words or phrases. Both are lossless.",
+   "title": "RLE or dictionary coding?",
+   "image": "images/t/f10557937c63.gif",
+   "id": "8976858883"
+  },
+  {
+   "type": "question",
+   "question": "Which data suits run length encoding better than dictionary coding?",
+   "choices": [
+    "A simple bitmap with long runs of the same colour",
+    "A letter that repeats the same long phrases",
+    "A list of different names with no repeats",
+    "A report where one word appears often"
+   ],
+   "answer": "A simple bitmap with long runs of the same colour",
+   "explanation": "RLE shrinks long runs of identical values; dictionary coding suits repeated words.",
+   "variants": [
+    {
+     "question": "Which data suits dictionary coding better than run length encoding?",
+     "choices": [
+      "A report that repeats the same long phrases many times",
+      "A black and white image with big flat areas",
+      "A row of 500 identical pixels",
+      "A sequence of 1000 zeros"
+     ],
+     "answer": "A report that repeats the same long phrases many times",
+     "explanation": "Repeated words or phrases can be replaced by short dictionary references."
+    }
+   ],
+   "id": "f6df11b056"
+  },
+  {
+   "type": "info",
+   "text": "Encryption scrambles a message so only someone with the right key can read it. A key is the secret value the method uses: in a shift cipher with key 3, A becomes D and CAT becomes FDW.",
+   "title": "Encryption and keys",
+   "image": "images/t/c12c27c1242e.gif",
+   "id": "66c1dbff85"
+  },
+  {
+   "type": "question",
+   "question": "A shift cipher uses the key 1, moving each letter one place on in the alphabet. What does CAT become?",
+   "answer": [
+    "DBU"
+   ],
+   "strict": true,
+   "explanation": "Each letter moves one place on: C to D, A to B, T to U.",
+   "variants": [
+    {
+     "question": "A shift cipher uses the key 2. What does DOG become?",
+     "answer": [
+      "FQI"
+     ],
+     "explanation": "D to F, O to Q, G to I."
+    }
+   ],
+   "id": "e5afa49dd2"
+  },
+  {
+   "type": "info",
+   "text": "Symmetric encryption uses the same key to encrypt and decrypt. It is fast, but the key must be shared securely first, which is risky because anyone who intercepts the key can read everything.",
    "title": "Symmetric encryption",
    "image": "images/t/f176b98175fa.gif",
-   "id": "29b576a7aa"
+   "id": "43b96593d4"
   },
   {
    "type": "question",
@@ -1597,6 +1767,33 @@
    "image": "images/t/8419d5bc209b.gif",
    "tier": "stretch",
    "id": "fc90db5ee3"
+  },
+  {
+   "type": "question",
+   "question": "Why does letter-frequency analysis help break a Caesar cipher?",
+   "choices": [
+    "Shifting does not change how often each letter appears, so the commonest ciphertext letter probably stands for E",
+    "Every shift gives a different pattern so the key is obvious",
+    "The cipher hides which letters are vowels",
+    "The cipher uses a different shift for each letter"
+   ],
+   "answer": "Shifting does not change how often each letter appears, so the commonest ciphertext letter probably stands for E",
+   "tier": "stretch",
+   "explanation": "A fixed shift keeps the frequencies, so the commonest letter reveals the shift.",
+   "variants": [
+    {
+     "question": "Why can a Caesar cipher be broken by brute force?",
+     "choices": [
+      "There are only 25 useful keys, so all can be tried",
+      "The key is the same length as the message",
+      "It uses a different key for every letter",
+      "The ciphertext contains the key"
+     ],
+     "answer": "There are only 25 useful keys, so all can be tried",
+     "explanation": "With only 25 shifts, an attacker can try every one quickly."
+    }
+   ],
+   "id": "81e4f8c4f6"
   },
   {
    "type": "written",
@@ -2254,10 +2451,94 @@
   },
   {
    "type": "info",
+   "text": "Symmetric: fast, so good for large data, but the shared key must reach the other person safely. Asymmetric: no secret to share, but slow. So use asymmetric to swap a key, then symmetric for the data.",
+   "title": "Symmetric or asymmetric: which to choose?",
+   "image": "images/t/7f9dc1d06b0f.gif",
+   "id": "33642ab6d2"
+  },
+  {
+   "type": "question",
+   "question": "A company must encrypt a 2 GB backup stored on its own server. Which suits, and why?",
+   "choices": [
+    "Symmetric, because it is fast on large data and the key stays inside",
+    "Asymmetric, because it is faster on large data",
+    "Symmetric, because anyone can use the public key",
+    "Asymmetric, because the key must be shared first"
+   ],
+   "answer": "Symmetric, because it is fast on large data and the key stays inside",
+   "explanation": "Bulk data needs fast symmetric encryption, and the key never has to leave the company.",
+   "variants": [
+    {
+     "question": "Two strangers must send secrets with no shared key. Which suits, and why?",
+     "choices": [
+      "Asymmetric, because the public key can be shared openly",
+      "Symmetric, because it never needs a key to be shared",
+      "Asymmetric, because it is faster than symmetric",
+      "Symmetric, because the private key is public"
+     ],
+     "answer": "Asymmetric, because the public key can be shared openly",
+     "explanation": "Public keys can be sent in the open, so no secret key has to be exchanged."
+    }
+   ],
+   "id": "30115c0d50"
+  },
+  {
+   "type": "info",
    "text": "Encrypting with your own private key creates a digital signature. Anyone can check it with your public key, which proves the message came from you.",
    "title": "Digital signatures",
    "image": "images/t/af7d5996c5f2.gif",
    "id": "fab05ba7c5"
+  },
+  {
+   "type": "question",
+   "question": "Ali creates a digital signature for a message. Which key does he encrypt with?",
+   "choices": [
+    "His own private key",
+    "His own public key",
+    "The receiver's private key",
+    "The receiver's public key"
+   ],
+   "answer": "His own private key",
+   "explanation": "Signing uses the sender's private key; anyone can then check it with his public key.",
+   "variants": [
+    {
+     "question": "Which key does a receiver use to check Ali's digital signature?",
+     "choices": [
+      "Ali's public key",
+      "Ali's private key",
+      "The receiver's private key",
+      "The receiver's public key"
+     ],
+     "answer": "Ali's public key",
+     "explanation": "The sender's public key verifies a signature made with their private key."
+    }
+   ],
+   "id": "2f7bfd8732"
+  },
+  {
+   "type": "info",
+   "text": "A hash is a fingerprint-like value worked out from data by a formula. Toy example: add the digits, so 4521 gives 4 + 5 + 2 + 1 = 12. The same data always gives the same hash.",
+   "title": "What is a hash?",
+   "image": "images/t/2bbee742f33d.gif",
+   "id": "65b5707f48"
+  },
+  {
+   "type": "question",
+   "question": "A toy hash adds up the digits of a number. What is the hash of 3706?",
+   "answer": [
+    "16"
+   ],
+   "explanation": "3 + 7 + 0 + 6 = 16.",
+   "variants": [
+    {
+     "question": "A toy hash adds up the digits of a number. What is the hash of 2954?",
+     "answer": [
+      "20"
+     ],
+     "explanation": "2 + 9 + 5 + 4 = 20."
+    }
+   ],
+   "id": "d703c17fb7"
   },
   {
    "type": "info",
@@ -2630,6 +2911,32 @@
    "id": "fde158dd08"
   },
   {
+   "type": "question",
+   "question": "In HTTPS, what is asymmetric encryption used for?",
+   "choices": [
+    "Securely agreeing the shared session key",
+    "Encrypting all the web page data",
+    "Compressing the web page",
+    "Storing the user's password"
+   ],
+   "answer": "Securely agreeing the shared session key",
+   "explanation": "Asymmetric encryption is slow so it is used only to share the key; symmetric encryption then does the rest.",
+   "variants": [
+    {
+     "question": "Why is symmetric encryption used for the data after the key is shared?",
+     "choices": [
+      "It is much faster than asymmetric encryption",
+      "It does not need a key",
+      "It proves the server's identity",
+      "It can be decrypted by anyone"
+     ],
+     "answer": "It is much faster than asymmetric encryption",
+     "explanation": "Symmetric encryption is fast, so it suits large amounts of data."
+    }
+   ],
+   "id": "f2c1c3f591"
+  },
+  {
    "type": "written",
    "question": "Explain why HTTPS uses both asymmetric and symmetric encryption.",
    "points": [
@@ -2767,6 +3074,32 @@
    "title": "Hashing",
    "image": "images/t/ab469042145a.gif",
    "id": "171f4038c0"
+  },
+  {
+   "type": "question",
+   "question": "A system stores only the hash of each file. Why can't it rebuild a file from its hash?",
+   "choices": [
+    "A hash is one-way, so the original can't be worked out from it",
+    "The hash is encrypted with a key that has been lost",
+    "A hash is always longer than the file it came from",
+    "The hash is stored in a different format each time"
+   ],
+   "answer": "A hash is one-way, so the original can't be worked out from it",
+   "explanation": "Hash functions are one-way, so the data can't be recovered from the hash.",
+   "variants": [
+    {
+     "question": "Which describes a hash function?",
+     "choices": [
+      "It turns data of any size into a fixed-size value that can't be reversed",
+      "It turns data into a secret value that a key can reverse",
+      "It makes data smaller so it can be rebuilt later",
+      "It turns data into a different random value each time"
+     ],
+     "answer": "It turns data of any size into a fixed-size value that can't be reversed",
+     "explanation": "Hashing gives a fixed-size, one-way value, and the same data always gives the same hash."
+    }
+   ],
+   "id": "b6f0cc8795"
   },
   {
    "type": "info",
@@ -3518,6 +3851,32 @@
    "title": "Hashing to check integrity",
    "image": "images/t/68529bdd9f9f.gif",
    "id": "57a6cc5c86"
+  },
+  {
+   "type": "question",
+   "question": "You hash a downloaded file and the result differs from the published hash. What does this show?",
+   "choices": [
+    "The file was changed or corrupted",
+    "The file is identical to the original",
+    "The hash was encrypted",
+    "The file was compressed"
+   ],
+   "answer": "The file was changed or corrupted",
+   "explanation": "Matching hashes mean it is almost certainly identical, so a mismatch means a change.",
+   "variants": [
+    {
+     "question": "A downloaded file's hash matches the published hash. What can you conclude?",
+     "choices": [
+      "The file is almost certainly unchanged",
+      "The file is definitely safe from viruses",
+      "The file has been encrypted",
+      "The file was downloaded faster"
+     ],
+     "answer": "The file is almost certainly unchanged",
+     "explanation": "Matching hashes show the file is almost certainly identical to the original."
+    }
+   ],
+   "id": "1578e0a1b0"
   },
   {
    "type": "written",

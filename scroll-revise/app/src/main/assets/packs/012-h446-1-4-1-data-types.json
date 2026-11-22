@@ -6,6 +6,39 @@
  "cards": [
   {
    "type": "info",
+   "text": "A data type tells the computer what kind of value is stored, so it knows how to treat it. Numbers can be added; text can only be joined together.",
+   "title": "What a data type is",
+   "image": "images/t/8fe99e864622.gif",
+   "id": "d80ab343da"
+  },
+  {
+   "type": "question",
+   "question": "In a program, the value \"7\" is written inside quotes. Which data type is it?",
+   "choices": [
+    "String",
+    "Integer",
+    "Real",
+    "Boolean"
+   ],
+   "answer": "String",
+   "explanation": "Anything in quotes is text, so it is a string, not a number.",
+   "variants": [
+    {
+     "question": "In a program, the value 7 is written with no quotes and no decimal point. Which data type is it?",
+     "choices": [
+      "Integer",
+      "String",
+      "Real",
+      "Boolean"
+     ],
+     "answer": "Integer",
+     "explanation": "A whole number written without quotes is an integer."
+    }
+   ],
+   "id": "3d69f5f9ea"
+  },
+  {
+   "type": "info",
    "text": "Integer: whole numbers (42, −7). Real/float: numbers with a fractional part (3.14). Character: one letter, digit or symbol ('A'). String: a sequence of characters. Boolean: True or False.",
    "title": "Primitive data types",
    "image": "images/t/07a9ba8f4446.gif",
@@ -326,6 +359,61 @@
   },
   {
    "type": "info",
+   "text": "Computers store everything in binary, using only the digits 0 and 1, because a circuit is either off or on. Each 0 or 1 is a bit. Eight bits make one byte.",
+   "title": "Bits and binary",
+   "image": "images/t/383f3b8f3233.gif",
+   "id": "73b273db2a"
+  },
+  {
+   "type": "question",
+   "question": "How many bits are there in 3 bytes?",
+   "answer": [
+    "24",
+    "twenty four",
+    "twenty-four"
+   ],
+   "explanation": "Each byte is 8 bits, and 3 × 8 = 24.",
+   "variants": [
+    {
+     "question": "How many bits are there in 5 bytes?",
+     "answer": [
+      "40",
+      "forty"
+     ],
+     "explanation": "Each byte is 8 bits, and 5 × 8 = 40."
+    }
+   ],
+   "id": "8758ddced1"
+  },
+  {
+   "type": "info",
+   "text": "In an ordinary (denary) number each column is worth ten times the one to its right. In 305 the 3 means 3 hundreds, the 0 means no tens and the 5 means 5 ones.",
+   "title": "Place value in denary",
+   "image": "images/t/9cad87ce5ebf.gif",
+   "id": "92b0d9545b"
+  },
+  {
+   "type": "question",
+   "question": "In the denary number 4072, what is the value of the digit 7?",
+   "answer": [
+    "70",
+    "seventy"
+   ],
+   "explanation": "The 7 is in the tens column, so it is worth 7 × 10 = 70.",
+   "variants": [
+    {
+     "question": "In the denary number 6513, what is the value of the digit 5?",
+     "answer": [
+      "500",
+      "five hundred"
+     ],
+     "explanation": "The 5 is in the hundreds column, so it is worth 5 × 100 = 500."
+    }
+   ],
+   "id": "abcd26942a"
+  },
+  {
+   "type": "info",
    "text": "Binary place values double each time: 128, 64, 32, 16, 8, 4, 2, 1 for 8 bits. To convert binary to denary, add the place values that have a 1.",
    "title": "Binary place values",
    "image": "images/t/e6482d26f254.gif",
@@ -602,6 +690,39 @@
   },
   {
    "type": "info",
+   "text": "Unsigned binary has no sign, so all its bits add range: use it for values that are never negative, like counts and sizes. Use a signed format for values that can be negative, like temperatures.",
+   "title": "Unsigned or signed?",
+   "image": "images/t/0db4a4cf04c5.gif",
+   "id": "c1b643b0cc"
+  },
+  {
+   "type": "question",
+   "question": "Which value should be stored in a signed format?",
+   "choices": [
+    "A temperature that can fall below zero",
+    "The number of people in a room",
+    "The size of a file in bytes",
+    "A person's age in years"
+   ],
+   "answer": "A temperature that can fall below zero",
+   "explanation": "Only the temperature can be negative, so it needs a format that stores negative numbers.",
+   "variants": [
+    {
+     "question": "A program stores one of these values. Which one needs a signed format?",
+     "choices": [
+      "A bank balance that can be overdrawn",
+      "The number of items in stock",
+      "A score out of 100",
+      "The number of pages in a book"
+     ],
+     "answer": "A bank balance that can be overdrawn",
+     "explanation": "An overdrawn balance is negative, so it needs a signed format."
+    }
+   ],
+   "id": "23e831ed43"
+  },
+  {
+   "type": "info",
    "text": "The most significant bit is the sign (0 positive, 1 negative); the rest give the size. In 8 bits: +5 = 00000101 and −5 = 10000101. Range −127 to +127.",
    "title": "Sign and magnitude",
    "image": "images/t/01252aa922f9.gif",
@@ -730,6 +851,39 @@
     }
    ],
    "id": "223118396a"
+  },
+  {
+   "type": "info",
+   "text": "Sign and magnitude is easy for a person to read: one sign bit, then the normal size. It also has the same number of positive and negative values (−127 to +127 in 8 bits).",
+   "title": "Benefits of sign and magnitude",
+   "image": "images/t/2e069ee2ee2b.gif",
+   "id": "8953a317dc"
+  },
+  {
+   "type": "question",
+   "question": "Which is an advantage of sign and magnitude?",
+   "choices": [
+    "It is easy to read: a sign bit followed by the ordinary size",
+    "It has only one representation of zero",
+    "Ordinary binary addition always works",
+    "It stores one more negative number than positive"
+   ],
+   "answer": "It is easy to read: a sign bit followed by the ordinary size",
+   "explanation": "The sign bit and the size are separate, so people can read it easily. The other options are false.",
+   "variants": [
+    {
+     "question": "Which is true of the 8-bit range of sign and magnitude?",
+     "choices": [
+      "It is symmetrical, from −127 to +127",
+      "It runs from −128 to +127",
+      "It runs from 0 to 255",
+      "It has one more positive value than negative"
+     ],
+     "answer": "It is symmetrical, from −127 to +127",
+     "explanation": "One sign bit and 7 size bits give equal numbers of positive and negative values."
+    }
+   ],
+   "id": "98afc7f569"
   },
   {
    "type": "info",
@@ -1035,6 +1189,39 @@
     }
    ],
    "id": "a7fbb801ac"
+  },
+  {
+   "type": "info",
+   "text": "Two's complement has only one zero and no wasted pattern. Addition works the same whatever the signs, so one adder circuit handles positive and negative numbers, which keeps the hardware simple and cheap.",
+   "title": "Why two's complement is used",
+   "image": "images/t/acdcf32560d1.gif",
+   "id": "4d676a03c3"
+  },
+  {
+   "type": "question",
+   "question": "Why do computers prefer two's complement to sign and magnitude for whole numbers?",
+   "choices": [
+    "The same addition circuit works whatever the signs, and there is only one zero",
+    "It can store larger numbers than any other format",
+    "It is easier for people to read",
+    "It needs fewer bits for every number"
+   ],
+   "answer": "The same addition circuit works whatever the signs, and there is only one zero",
+   "explanation": "Two's complement avoids special sign handling, so the hardware is simpler.",
+   "variants": [
+    {
+     "question": "What is a hardware advantage of storing integers in two's complement?",
+     "choices": [
+      "Subtraction can be done by adding, using the same adder circuit",
+      "Subtraction needs a separate circuit for negative numbers",
+      "It stores the same number of bits as unsigned but no negatives",
+      "Zero has two patterns, so it is easy to test for"
+     ],
+     "answer": "Subtraction can be done by adding, using the same adder circuit",
+     "explanation": "A − B becomes A + (−B), so the adder is reused."
+    }
+   ],
+   "id": "4ffa352ec7"
   },
   {
    "type": "info",
@@ -1850,6 +2037,39 @@
   },
   {
    "type": "info",
+   "text": "A number base is how many different digits a counting system uses. Denary is base 10 (digits 0–9) and binary is base 2 (digits 0 and 1). Hexadecimal is base 16, so it needs 16 digits.",
+   "title": "Number bases",
+   "image": "images/t/4e810a48ccd2.gif",
+   "id": "8d3bae734e"
+  },
+  {
+   "type": "question",
+   "question": "How many different digits does a base-16 number system use?",
+   "choices": [
+    "16",
+    "15",
+    "10",
+    "2"
+   ],
+   "answer": "16",
+   "explanation": "Base 16 means 16 different digits, 0–9 and then A–F.",
+   "variants": [
+    {
+     "question": "How many different digits does a base-8 number system use?",
+     "choices": [
+      "8",
+      "7",
+      "10",
+      "16"
+     ],
+     "answer": "8",
+     "explanation": "The base is the number of different digits: base 8 uses 0–7, which is 8 digits."
+    }
+   ],
+   "id": "91dad54b69"
+  },
+  {
+   "type": "info",
    "text": "Hexadecimal is base 16: digits 0–9, then A–F for 10–15. Each hex digit stands for exactly 4 bits (a nibble).",
    "title": "Hexadecimal",
    "image": "images/t/551c26b1a8a5.gif",
@@ -2033,6 +2253,32 @@
    "title": "Why hex is used",
    "image": "images/t/b34614925619.gif",
    "id": "2125df50d8"
+  },
+  {
+   "type": "question",
+   "question": "Why is hexadecimal used to show a memory address instead of binary?",
+   "choices": [
+    "It is shorter and easier to read, with less chance of mistakes",
+    "It is stored in less memory by the computer",
+    "The CPU can only process hex",
+    "It has more possible values per digit than binary"
+   ],
+   "answer": "It is shorter and easier to read, with less chance of mistakes",
+   "explanation": "Hex is a compact human-friendly way of writing binary; the computer still stores binary.",
+   "variants": [
+    {
+     "question": "What is the main advantage of writing a colour as #FF0000 rather than in binary?",
+     "choices": [
+      "It is short and clear for people to read",
+      "It uses fewer bits in memory",
+      "It can be processed faster by the CPU",
+      "It stores more colours"
+     ],
+     "answer": "It is short and clear for people to read",
+     "explanation": "Hex is just a shorter way for people to write the same binary value."
+    }
+   ],
+   "id": "aea7cbca9e"
   },
   {
    "type": "written",
@@ -2370,6 +2616,65 @@
     }
    ],
    "id": "12349760f0"
+  },
+  {
+   "type": "info",
+   "text": "An integer can't hold a fraction, and a fixed number of bits limits its size. Floating point stores fractions and a huge range of sizes, from tiny to enormous, in the same number of bits.",
+   "title": "Why floating point",
+   "image": "images/t/9954ee6ac29b.gif",
+   "id": "c61dbb869a"
+  },
+  {
+   "type": "question",
+   "question": "A program must store the measurement 0.003. Which representation can hold it?",
+   "choices": [
+    "Floating point",
+    "Unsigned integer",
+    "Two's complement integer",
+    "Sign and magnitude integer"
+   ],
+   "answer": "Floating point",
+   "explanation": "All the integer formats store whole numbers only; floating point stores fractions.",
+   "variants": [
+    {
+     "question": "A program must store the number 0.0075. Which representation can hold it?",
+     "choices": [
+      "Floating point",
+      "Two's complement integer",
+      "Unsigned integer",
+      "Sign and magnitude integer"
+     ],
+     "answer": "Floating point",
+     "explanation": "Integers can't hold a fractional part, so floating point is needed."
+    }
+   ],
+   "id": "0a602f43d5"
+  },
+  {
+   "type": "info",
+   "text": "Standard form writes 32 000 as 3.2 × 10⁴: the digits times a power of ten that moves the point. Floating point does the same in binary, with a power of 2.",
+   "title": "Standard form first",
+   "image": "images/t/6f48516ec65f.gif",
+   "id": "717a6ba97c"
+  },
+  {
+   "type": "question",
+   "question": "What is 4.5 × 10² as an ordinary number?",
+   "answer": [
+    "450"
+   ],
+   "explanation": "Multiplying by 10² moves the point two places right: 450.",
+   "variants": [
+    {
+     "question": "What is 2.5 × 10³ as an ordinary number?",
+     "answer": [
+      "2500",
+      "2 500"
+     ],
+     "explanation": "Multiplying by 10³ moves the point three places right: 2500."
+    }
+   ],
+   "id": "6895e0b73e"
   },
   {
    "type": "info",
@@ -3341,6 +3646,39 @@
   },
   {
    "type": "info",
+   "text": "Use an integer when values must be exact, such as counts or money in pence. Use floating point for measurements and very large or small numbers, accepting small rounding errors.",
+   "title": "Floating point or integer?",
+   "image": "images/t/cfd76eab8d58.gif",
+   "id": "a27753e0d4"
+  },
+  {
+   "type": "question",
+   "question": "A shop adds up prices as whole pence. Why use integers rather than floating point?",
+   "choices": [
+    "Integers are exact, but floating point can introduce rounding errors",
+    "Integers can store fractions of a penny",
+    "Floating point cannot store numbers above 100",
+    "Integers need more bits than floating point"
+   ],
+   "answer": "Integers are exact, but floating point can introduce rounding errors",
+   "explanation": "Floating point stores many values only approximately, which is risky for money.",
+   "variants": [
+    {
+     "question": "A school stores the number of students in each class. Why are integers better than floating point?",
+     "choices": [
+      "Counts are whole numbers and stay exact, with no rounding errors",
+      "Floating point cannot store whole numbers",
+      "Integers are better because they store tiny fractions",
+      "Floating point always uses fewer bits"
+     ],
+     "answer": "Counts are whole numbers and stay exact, with no rounding errors",
+     "explanation": "Whole-number counts fit integers exactly, so no approximation is needed."
+    }
+   ],
+   "id": "ce234668ca"
+  },
+  {
+   "type": "info",
    "text": "Stored values are approximations, so results that should be equal can differ slightly (0.1 + 0.2 may not equal 0.3 exactly). Compare the difference with a small tolerance instead of testing equality.",
    "title": "Comparing floating point values",
    "image": "images/t/7bca1223298f.gif",
@@ -4229,6 +4567,31 @@
   },
   {
    "type": "info",
+   "text": "A bitwise operation lines up two binary numbers and applies AND, OR or XOR to each pair of bits. AND gives 1 if both are 1, OR if either is, XOR if exactly one is.",
+   "title": "Bitwise operations",
+   "image": "images/t/3a83d3dbeca4.gif",
+   "id": "6140aa9a6a"
+  },
+  {
+   "type": "question",
+   "question": "What is 1100 AND 1010, working bit by bit?",
+   "answer": [
+    "1000"
+   ],
+   "explanation": "Only the first bit pair is 1 and 1, so only the first bit is 1.",
+   "variants": [
+    {
+     "question": "What is 0110 AND 0011, working bit by bit?",
+     "answer": [
+      "0010"
+     ],
+     "explanation": "Only the third bit pair is 1 and 1, so only that bit is 1."
+    }
+   ],
+   "id": "03a33b581d"
+  },
+  {
+   "type": "info",
    "text": "Masks combine a value with a pattern. AND clears bits where the mask has 0 (and checks the 1s). OR sets bits to 1 where the mask has 1. XOR flips bits where the mask has 1.",
    "title": "Masks",
    "image": "images/t/f6d296dbc3ff.gif",
@@ -4885,10 +5248,76 @@
   },
   {
    "type": "info",
-   "text": "Unicode uses up to 32 bits (UTF-8, UTF-16), covering over a million characters: all languages and emoji. Its first 128 codes match ASCII. Drawback: text can take more storage.",
+   "text": "Each ASCII character needs only 7 or 8 bits, so English text is small to store and quick to send. Every character is the same size, which makes it simple to process.",
+   "title": "Benefits of ASCII",
+   "image": "images/t/a2e3b4a0142f.gif",
+   "id": "9ce1050bc0"
+  },
+  {
+   "type": "question",
+   "question": "Why does English text in ASCII take less storage than the same text in UTF-32?",
+   "choices": [
+    "ASCII uses 1 byte per character, UTF-32 uses 4",
+    "ASCII has more characters than UTF-32",
+    "ASCII compresses the text automatically",
+    "UTF-32 stores each word as one code"
+   ],
+   "answer": "ASCII uses 1 byte per character, UTF-32 uses 4",
+   "explanation": "Fewer bytes per character means smaller files.",
+   "variants": [
+    {
+     "question": "A 1000-character English message is stored in ASCII and in UTF-32. Which is smaller, and why?",
+     "choices": [
+      "ASCII, because each character needs fewer bits",
+      "UTF-32, because it has a larger set of characters",
+      "They are the same size, because both store 1000 characters",
+      "UTF-32, because it uses variable width codes"
+     ],
+     "answer": "ASCII, because each character needs fewer bits",
+     "explanation": "UTF-32 uses 4 bytes per character, so the ASCII version is about a quarter of the size."
+    }
+   ],
+   "id": "f27662f5bd"
+  },
+  {
+   "type": "info",
+   "text": "ASCII has only 128 codes (256 in extended ASCII). That is enough for English but not for Chinese, Arabic or emoji, so text in most languages could not be stored.",
+   "title": "Limits of ASCII",
+   "image": "images/t/a379a7650fa2.gif",
+   "id": "d7fedd80e7"
+  },
+  {
+   "type": "question",
+   "question": "Which of these cannot be stored in 7-bit ASCII?",
+   "choices": [
+    "A smiley-face emoji",
+    "The letter a",
+    "The digit 7",
+    "The question mark ?"
+   ],
+   "answer": "A smiley-face emoji",
+   "explanation": "7-bit ASCII has only 128 codes: English letters, digits and common symbols, with no emoji.",
+   "variants": [
+    {
+     "question": "Why can't 7-bit ASCII store the Chinese character 李?",
+     "choices": [
+      "It has only 128 codes, and none is for this character",
+      "Chinese characters are too small to store",
+      "ASCII can only store digits",
+      "It would need exactly 7 bits more"
+     ],
+     "answer": "It has only 128 codes, and none is for this character",
+     "explanation": "With only 128 codes, ASCII has no room for characters of most languages."
+    }
+   ],
+   "id": "01ee2c5ff6"
+  },
+  {
+   "type": "info",
+   "text": "Unicode gives a code to every character in every language, plus emoji, with room for over a million. Its first 128 codes match ASCII. Characters can take up to 32 bits, so text can need more storage.",
    "title": "Unicode",
    "image": "images/t/ea04de863d1a.gif",
-   "id": "3494d7380d"
+   "id": "fbcbc7700e"
   },
   {
    "type": "question",
@@ -5027,6 +5456,39 @@
     }
    ],
    "id": "e228a72026"
+  },
+  {
+   "type": "info",
+   "text": "Choose ASCII when text is only basic English and storage is tight. Choose Unicode (usually UTF-8) when text may include other languages, accents or emoji, accepting larger files.",
+   "title": "Choosing a character set",
+   "image": "images/t/598483a9d4d9.gif",
+   "id": "d5f75ef0ca"
+  },
+  {
+   "type": "question",
+   "question": "A website lets users post in any language and use emoji. Which character set should it use?",
+   "choices": [
+    "Unicode",
+    "ASCII",
+    "Extended ASCII",
+    "Binary coded decimal"
+   ],
+   "answer": "Unicode",
+   "explanation": "Only Unicode has codes for all languages and emoji.",
+   "variants": [
+    {
+     "question": "A tiny device only ever stores short English status messages and has very little memory. Which character set suits it?",
+     "choices": [
+      "ASCII",
+      "UTF-32",
+      "A set with 1 000 000 characters",
+      "UTF-16 with all emoji"
+     ],
+     "answer": "ASCII",
+     "explanation": "Basic English fits in ASCII, which keeps storage small."
+    }
+   ],
+   "id": "5041900637"
   },
   {
    "type": "written",

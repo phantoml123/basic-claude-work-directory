@@ -12,6 +12,32 @@
    "id": "951d3e68b0"
   },
   {
+   "type": "question",
+   "question": "Which is an example of abstraction?",
+   "choices": [
+    "A map that leaves out houses and shows only main roads",
+    "A map showing every tree and brick",
+    "A map printed in colour",
+    "A map stored on disk"
+   ],
+   "answer": "A map that leaves out houses and shows only main roads",
+   "explanation": "Abstraction removes unnecessary detail.",
+   "variants": [
+    {
+     "question": "Which design uses abstraction?",
+     "choices": [
+      "A cooking app that shows only ingredients and steps, not the chemistry",
+      "An app showing every chemical reaction in cooking",
+      "An app with a red logo",
+      "An app that saves recipes"
+     ],
+     "answer": "A cooking app that shows only ingredients and steps, not the chemistry",
+     "explanation": "Hiding unneeded detail is abstraction."
+    }
+   ],
+   "id": "0f4b498381"
+  },
+  {
    "type": "info",
    "text": "A representational abstraction is a simplified version of something real. The London Underground map shows stations and connections, not real distances or streets.",
    "title": "Representational abstraction",
@@ -792,6 +818,72 @@
   },
   {
    "type": "info",
+   "text": "In a project, abstraction lets the team build a simple model first (a road map as a graph), reuse a known solution, and use others' parts without knowing how they work inside.",
+   "title": "Abstraction in a real project",
+   "image": "images/t/bffa97b36b2b.gif",
+   "id": "7be17fc615"
+  },
+  {
+   "type": "question",
+   "question": "A team models a delivery area as towns joined by roads with distances. What does this give them?",
+   "choices": [
+    "A simple model they can solve with a known route algorithm",
+    "A copy of every street",
+    "A faster internet link",
+    "Fewer users"
+   ],
+   "answer": "A simple model they can solve with a known route algorithm",
+   "explanation": "A simple model lets a known algorithm be reused.",
+   "variants": [
+    {
+     "question": "A developer uses a maths library without reading its code. What does abstraction give them?",
+     "choices": [
+      "They can use it without knowing how it works inside",
+      "They must understand every line first",
+      "It makes the library faster",
+      "It removes the need to test their own code"
+     ],
+     "answer": "They can use it without knowing how it works inside",
+     "explanation": "Hidden detail means parts can be used by name."
+    }
+   ],
+   "id": "aaf515965d"
+  },
+  {
+   "type": "info",
+   "text": "Leaving out detail can drop something that matters, so the model gives wrong results. Hiding detail can also make faults harder to find, because the user cannot see what is going on underneath.",
+   "title": "Drawbacks of abstraction",
+   "image": "images/t/f6ddf8352875.gif",
+   "id": "91799db83f"
+  },
+  {
+   "type": "question",
+   "question": "A traffic model ignores road works and its journey times are far too short. Which drawback is shown?",
+   "choices": [
+    "An important detail was left out, so results were wrong",
+    "Too much detail made it slow",
+    "It used too much memory",
+    "It could not be reused"
+   ],
+   "answer": "An important detail was left out, so results were wrong",
+   "explanation": "Ignoring a factor that matters spoils the results.",
+   "variants": [
+    {
+     "question": "A programmer cannot find why a library returns wrong values because its code is hidden. Which drawback is this?",
+     "choices": [
+      "Hidden detail makes faults harder to find",
+      "The model ran out of memory",
+      "The library had too many users",
+      "The abstraction showed too much detail"
+     ],
+     "answer": "Hidden detail makes faults harder to find",
+     "explanation": "Hiding the inside makes tracing faults harder."
+    }
+   ],
+   "id": "fdddaf17f9"
+  },
+  {
+   "type": "info",
    "text": "Layers of abstraction let people use systems without knowing how they work underneath: high-level languages hide machine code, and the OS hides the hardware.",
    "title": "Layers of abstraction",
    "image": "images/t/f1ef242db122.gif",
@@ -1357,11 +1449,63 @@
    "id": "801da02d57"
   },
   {
+   "type": "question",
+   "question": "A school library system tracks borrowed books. Which detail can the model leave out?",
+   "choices": [
+    "The colour of each book's cover",
+    "The due date of each loan",
+    "The member's ID",
+    "The book's ISBN"
+   ],
+   "answer": "The colour of each book's cover",
+   "explanation": "The cover colour affects no decision.",
+   "variants": [
+    {
+     "question": "A pizza-ordering model is built. Which detail can be left out?",
+     "choices": [
+      "The customer's favourite football team",
+      "The pizza size",
+      "The delivery address",
+      "The order time"
+     ],
+     "answer": "The customer's favourite football team",
+     "explanation": "It does not affect the order."
+    }
+   ],
+   "id": "9e203dd462"
+  },
+  {
    "type": "info",
    "text": "A model is checked by comparing its output with real results. If they differ, refine the abstraction by adding a factor that was wrongly ignored. Every model has assumptions that limit its accuracy.",
    "title": "Testing a model",
    "image": "images/t/8cac3adca338.gif",
    "id": "ac512ddaf4"
+  },
+  {
+   "type": "question",
+   "question": "A traffic model predicts 10-minute journeys but real journeys take 20. What should be done?",
+   "choices": [
+    "Refine the model by adding a factor it ignored, such as road works",
+    "Trust the model because it is simpler",
+    "Throw away the real data",
+    "Make it ignore even more detail"
+   ],
+   "answer": "Refine the model by adding a factor it ignored, such as road works",
+   "explanation": "Differences from reality show where the model needs improving.",
+   "variants": [
+    {
+     "question": "A weather model's rain forecasts are often wrong. What is a sensible response?",
+     "choices": [
+      "Compare with real results and add missing factors",
+      "Stop comparing with reality",
+      "Ignore wind and temperature too",
+      "Forecast once a year"
+     ],
+     "answer": "Compare with real results and add missing factors",
+     "explanation": "Testing against real results lets the model be refined."
+    }
+   ],
+   "id": "c94352c3b9"
   },
   {
    "type": "info",
@@ -1370,6 +1514,33 @@
    "image": "images/t/f2db09843d3a.gif",
    "tier": "stretch",
    "id": "d299d75d73"
+  },
+  {
+   "type": "question",
+   "question": "A model's grid squares are made much smaller. What is the likely effect?",
+   "choices": [
+    "More accuracy but much more data and processing is needed",
+    "Less accuracy and faster running",
+    "No change in accuracy",
+    "Less data is needed"
+   ],
+   "answer": "More accuracy but much more data and processing is needed",
+   "tier": "stretch",
+   "explanation": "Smaller squares capture more variation but cost more to compute.",
+   "variants": [
+    {
+     "question": "A climate model uses one value per large grid square. What does this ignore?",
+     "choices": [
+      "Variation within each square",
+      "Variation between squares",
+      "The time steps",
+      "The model's inputs"
+     ],
+     "answer": "Variation within each square",
+     "explanation": "One value per square hides differences inside it."
+    }
+   ],
+   "id": "ac39e71d41"
   },
   {
    "type": "written",

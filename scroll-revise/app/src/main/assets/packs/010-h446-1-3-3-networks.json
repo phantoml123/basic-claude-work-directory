@@ -6,6 +6,39 @@
  "cards": [
   {
    "type": "info",
+   "text": "A protocol is an agreed set of rules for how devices communicate, like the rules of a phone call: greet, take turns, say goodbye. HTTP is the protocol a browser uses to ask for web pages.",
+   "title": "What is a protocol?",
+   "image": "images/t/60e35d615157.gif",
+   "id": "e9ba55165c"
+  },
+  {
+   "type": "question",
+   "question": "Why can a Windows laptop and a Linux web server exchange web pages?",
+   "choices": [
+    "Both follow the same protocol (HTTP), so they understand each other",
+    "Both run the same operating system",
+    "Both are joined by the same cable",
+    "The laptop translates the server's files"
+   ],
+   "answer": "Both follow the same protocol (HTTP), so they understand each other",
+   "explanation": "A shared protocol lets different devices understand each other's messages.",
+   "variants": [
+    {
+     "question": "In a phone call you say hello, take turns and say goodbye. What does this match in networking?",
+     "choices": [
+      "A protocol, an agreed set of rules for communicating",
+      "A packet, a chunk of data",
+      "A router, a device that forwards data",
+      "A firewall, a filter for traffic"
+     ],
+     "answer": "A protocol, an agreed set of rules for communicating",
+     "explanation": "Rules agreed in advance for communicating are a protocol."
+    }
+   ],
+   "id": "3dff651aa7"
+  },
+  {
+   "type": "info",
    "text": "A protocol is a set of rules for communicating: data format, error checking, how to start and end. Standards (Wi-Fi, Ethernet, HTML) let products from different manufacturers work together.",
    "title": "Protocols and standards",
    "image": "images/t/c20dfba0fc90.gif",
@@ -366,6 +399,39 @@
     }
    ],
    "id": "df2a0392ef"
+  },
+  {
+   "type": "info",
+   "text": "A packet is a small chunk of a larger message, sent across a network separately, like one page of a long letter. Each has the destination address and a number, so the pages can be put back in order.",
+   "title": "What is a packet?",
+   "image": "images/t/92996f65e144.gif",
+   "id": "12dd5eae41"
+  },
+  {
+   "type": "question",
+   "question": "A file is split into packets that arrive in the order 3, 1, 2. How does the receiver rebuild the file?",
+   "choices": [
+    "It uses the packet numbers to put them back in order",
+    "It waits until the packets arrive in order",
+    "It asks the sender to send them in order",
+    "It uses the file's name to order them"
+   ],
+   "answer": "It uses the packet numbers to put them back in order",
+   "explanation": "Each packet carries a number showing where it fits.",
+   "variants": [
+    {
+     "question": "Why is each packet sent with a number as well as a destination address?",
+     "choices": [
+      "The address says where it is going and the number says where it fits",
+      "The number says where it is going and the address says where it fits",
+      "Both are only needed if the packet is lost",
+      "Neither is needed because packets always arrive in order"
+     ],
+     "answer": "The address says where it is going and the number says where it fits",
+     "explanation": "The address gets it there; the number lets the receiver reassemble the message."
+    }
+   ],
+   "id": "efa2d80be0"
   },
   {
    "type": "info",
@@ -893,6 +959,32 @@
    "id": "87406e0f88"
   },
   {
+   "type": "question",
+   "question": "Why is a fault easier to find in a layered protocol?",
+   "choices": [
+    "Each layer has its own job, so the problem can be isolated to one layer",
+    "All the layers do the same job",
+    "Layers must be changed together",
+    "The layers share one set of data"
+   ],
+   "answer": "Each layer has its own job, so the problem can be isolated to one layer",
+   "explanation": "Layers each do one job and talk only to their neighbours.",
+   "variants": [
+    {
+     "question": "A network layer is replaced with a better one. Why can the other layers still work?",
+     "choices": [
+      "Layers can be changed independently of each other",
+      "All layers share the same code",
+      "The other layers must be rewritten",
+      "Each layer controls every other layer"
+     ],
+     "answer": "Layers can be changed independently of each other",
+     "explanation": "Independence between layers lets one be changed without changing the rest."
+    }
+   ],
+   "id": "ce25db8cf3"
+  },
+  {
    "type": "written",
    "question": "Give two advantages of designing network protocols in layers.",
    "points": [
@@ -1240,6 +1332,33 @@
    "id": "edbdd8294d"
   },
   {
+   "type": "question",
+   "question": "Why is DNS not a single server holding every address?",
+   "choices": [
+    "One server could not store or answer every lookup and would be a single point of failure",
+    "Domain names are too short for one server",
+    "Servers cannot store IP addresses",
+    "A hierarchy makes lookups slower on purpose"
+   ],
+   "answer": "One server could not store or answer every lookup and would be a single point of failure",
+   "tier": "stretch",
+   "explanation": "The hierarchy spreads records and load and removes a single point of failure.",
+   "variants": [
+    {
+     "question": "Who updates the records of a domain in the DNS hierarchy?",
+     "choices": [
+      "The owner of the domain, using its own authoritative server",
+      "The root server operator for every domain",
+      "The user's browser",
+      "The ISP of each visitor"
+     ],
+     "answer": "The owner of the domain, using its own authoritative server",
+     "explanation": "Each domain's owner updates its own authoritative server."
+    }
+   ],
+   "id": "56464ba183"
+  },
+  {
    "type": "written",
    "question": "Explain why DNS is organised as a hierarchy of servers rather than one server holding every address.",
    "points": [
@@ -1405,6 +1524,32 @@
    "title": "How DNS finds an address",
    "image": "images/t/7672af6de4ce.gif",
    "id": "4b6f1895a3"
+  },
+  {
+   "type": "question",
+   "question": "In what order are DNS servers asked if the resolver doesn't know the address?",
+   "choices": [
+    "Root, then top-level domain, then authoritative server",
+    "Authoritative, then top-level domain, then root",
+    "Top-level domain, then root, then authoritative",
+    "Root, then authoritative, then top-level domain"
+   ],
+   "answer": "Root, then top-level domain, then authoritative server",
+   "explanation": "The request goes down the hierarchy from the root to the authoritative server.",
+   "variants": [
+    {
+     "question": "Which server finally holds the IP address of \"example.co.uk\"?",
+     "choices": [
+      "The authoritative server",
+      "The root server",
+      "The .uk server",
+      "The browser"
+     ],
+     "answer": "The authoritative server",
+     "explanation": "The authoritative server holds the IP; the root and TLD servers only point onwards."
+    }
+   ],
+   "id": "c5fa54677e"
   },
   {
    "type": "written",
@@ -1730,10 +1875,10 @@
   },
   {
    "type": "info",
-   "text": "In a star network every device connects to a central switch: one broken cable affects one device, but the switch is a single point of failure. In a mesh, devices link to several others, giving many routes.",
-   "title": "Network topologies",
-   "image": "images/t/ea2c7298df07.gif",
-   "id": "03513fefe8"
+   "text": "In a star network every device connects to a central switch. A broken cable affects only that device, but the switch is a single point of failure and every device needs its own cable.",
+   "title": "Star topology",
+   "image": "images/t/672b963943a7.gif",
+   "id": "db846836b4"
   },
   {
    "type": "question",
@@ -1773,6 +1918,13 @@
    "id": "3b943be2be"
   },
   {
+   "type": "info",
+   "text": "In a mesh, devices link to several others, so data has many routes and one broken link rarely matters. It is very reliable, but needs many links, so it is costly and complex.",
+   "title": "Mesh topology",
+   "image": "images/t/0541780e9c6e.gif",
+   "id": "43b7cb410b"
+  },
+  {
    "type": "question",
    "question": "What is an advantage of a mesh topology?",
    "choices": [
@@ -1808,6 +1960,39 @@
     }
    ],
    "id": "8e56ea2b83"
+  },
+  {
+   "type": "info",
+   "text": "Choose a star for homes, schools and offices: cheap and simple. Choose a mesh where downtime is costly, such as the core of the internet, and the extra cost is worth it.",
+   "title": "Star or mesh?",
+   "image": "images/t/ea2c7298df07.gif",
+   "id": "a9a2af55e6"
+  },
+  {
+   "type": "question",
+   "question": "A small office wants a cheap, simple network. Which topology suits best, and why?",
+   "choices": [
+    "Star, because it needs fewer links and is easy to set up",
+    "Mesh, because it is the cheapest to cable",
+    "Mesh, because it has a single central switch",
+    "Star, because data can take many routes"
+   ],
+   "answer": "Star, because it needs fewer links and is easy to set up",
+   "explanation": "A star is cheap and simple; a mesh costs more for reliability the office doesn't need.",
+   "variants": [
+    {
+     "question": "An emergency-services network must keep working even if several links fail. Which topology suits, and why?",
+     "choices": [
+      "Mesh, because many routes let data avoid failed links",
+      "Star, because a switch failure only affects one device",
+      "Star, because it needs the most cabling",
+      "Mesh, because it has a central switch to manage traffic"
+     ],
+     "answer": "Mesh, because many routes let data avoid failed links",
+     "explanation": "Many routes mean the network survives failures."
+    }
+   ],
+   "id": "953fc8de1e"
   },
   {
    "type": "info",
@@ -2142,6 +2327,32 @@
    "id": "e59f76cb57"
   },
   {
+   "type": "question",
+   "question": "Which is true of circuit switching?",
+   "choices": [
+    "A dedicated path is reserved, so data arrives in order but the line is unused by others when idle",
+    "Data is split into packets sent by different routes",
+    "Packets can arrive out of order",
+    "The line is shared by many users at once"
+   ],
+   "answer": "A dedicated path is reserved, so data arrives in order but the line is unused by others when idle",
+   "explanation": "Circuit switching reserves one path for the whole communication.",
+   "variants": [
+    {
+     "question": "Why is circuit switching wasteful of a line?",
+     "choices": [
+      "Nobody else can use the line even when it is idle",
+      "The data is sent more than once",
+      "Packets must be reassembled",
+      "It cannot send data in order"
+     ],
+     "answer": "Nobody else can use the line even when it is idle",
+     "explanation": "The reserved path cannot be shared during pauses."
+    }
+   ],
+   "id": "8ae065401f"
+  },
+  {
    "type": "written",
    "question": "Give one advantage of packet switching over circuit switching.",
    "points": [
@@ -2396,10 +2607,63 @@
   },
   {
    "type": "info",
+   "text": "Packet switching shares the lines: efficient and robust, best for bursty data like the web. Circuit switching reserves a line: steady, in-order delivery for live calls, but wasteful when idle.",
+   "title": "Packet or circuit switching?",
+   "image": "images/t/8f8df344bf92.gif",
+   "id": "3805afab39"
+  },
+  {
+   "type": "question",
+   "question": "Many users share a network and send data in short bursts. Which switching suits, and why?",
+   "choices": [
+    "Packet switching, because shared lines are not left idle",
+    "Circuit switching, because each user gets a reserved line",
+    "Packet switching, because packets always arrive in order",
+    "Circuit switching, because it is best for bursts"
+   ],
+   "answer": "Packet switching, because shared lines are not left idle",
+   "explanation": "Packets share the lines, so capacity isn't wasted between bursts.",
+   "variants": [
+    {
+     "question": "A call needs a steady, reserved connection with no reordering. Which switching suits, and why?",
+     "choices": [
+      "Circuit switching, because the path is reserved for the whole call",
+      "Packet switching, because packets share the line",
+      "Circuit switching, because the line is shared when idle",
+      "Packet switching, because it guarantees order"
+     ],
+     "answer": "Circuit switching, because the path is reserved for the whole call",
+     "explanation": "A reserved circuit gives steady delivery in order."
+    }
+   ],
+   "id": "a25c78424b"
+  },
+  {
+   "type": "info",
    "text": "Threats include hacking (unauthorised access), malware (viruses, worms, trojans, ransomware), phishing, denial of service attacks and interception of data.",
    "title": "Network threats",
    "image": "images/t/375d0c44e657.gif",
    "id": "fafce974ea"
+  },
+  {
+   "type": "question",
+   "question": "What name is given to gaining unauthorised access to a computer system?",
+   "answer": [
+    "hacking",
+    "hack"
+   ],
+   "explanation": "Unauthorised access to a system is hacking.",
+   "variants": [
+    {
+     "question": "What general name covers viruses, worms, trojans and ransomware?",
+     "answer": [
+      "malware",
+      "malicious software"
+     ],
+     "explanation": "These are all kinds of malicious software, or malware."
+    }
+   ],
+   "id": "63beea8861"
   },
   {
    "type": "info",
@@ -2990,6 +3254,32 @@
    "id": "7eae503d21"
   },
   {
+   "type": "question",
+   "question": "An attacker types SQL code into a login box to read a database. What is this attack?",
+   "choices": [
+    "SQL injection",
+    "Brute force",
+    "Phishing",
+    "A denial of service"
+   ],
+   "answer": "SQL injection",
+   "explanation": "SQL injection inserts SQL into an input to read or damage a database.",
+   "variants": [
+    {
+     "question": "An attacker tries every possible password. What is this attack?",
+     "choices": [
+      "Brute force",
+      "SQL injection",
+      "Phishing",
+      "Shoulder surfing"
+     ],
+     "answer": "Brute force",
+     "explanation": "Brute force tries every possible combination until one works."
+    }
+   ],
+   "id": "b59e925236"
+  },
+  {
    "type": "written",
    "question": "Describe how a brute-force attack works and one way to defend against it.",
    "points": [
@@ -3343,6 +3633,32 @@
    "title": "Proxy servers and encryption",
    "image": "images/t/44829edabe6d.gif",
    "id": "a24eb6235e"
+  },
+  {
+   "type": "question",
+   "question": "How does a proxy server protect a user's identity?",
+   "choices": [
+    "It makes requests for the user, so websites see the proxy's IP address",
+    "It encrypts the user's password",
+    "It deletes the user's cookies",
+    "It blocks all incoming packets"
+   ],
+   "answer": "It makes requests for the user, so websites see the proxy's IP address",
+   "explanation": "A proxy hides the user's IP address by making requests on their behalf.",
+   "variants": [
+    {
+     "question": "Why can't an attacker who intercepts encrypted data understand it?",
+     "choices": [
+      "Without the key the data cannot be read",
+      "Encrypted data is always deleted",
+      "The proxy changes the IP address",
+      "It is split into packets"
+     ],
+     "answer": "Without the key the data cannot be read",
+     "explanation": "Encryption makes intercepted data meaningless without the key."
+    }
+   ],
+   "id": "0900d899cf"
   },
   {
    "type": "written",
@@ -3789,6 +4105,26 @@
    "title": "WAPs, modems and cables",
    "image": "images/t/6c781a2329c9.gif",
    "id": "ff1d99b1fa"
+  },
+  {
+   "type": "question",
+   "question": "Which device lets wireless laptops join a wired network?",
+   "answer": [
+    "wireless access point",
+    "WAP",
+    "access point"
+   ],
+   "explanation": "A wireless access point connects wireless devices to the wired network.",
+   "variants": [
+    {
+     "question": "Which device converts between digital data and the analogue signals of a phone line?",
+     "answer": [
+      "modem"
+     ],
+     "explanation": "A modem modulates and demodulates between digital and analogue."
+    }
+   ],
+   "id": "a04bdd4904"
   },
   {
    "type": "info",
@@ -4293,6 +4629,32 @@
    "id": "00d05ebd6c"
   },
   {
+   "type": "question",
+   "question": "Which is an advantage of a peer-to-peer network over client-server?",
+   "choices": [
+    "No single point of failure",
+    "Easier to secure",
+    "Easier to manage centrally",
+    "Better for storing sensitive data"
+   ],
+   "answer": "No single point of failure",
+   "explanation": "All computers are equal so no one failure stops the network, though it is harder to secure.",
+   "variants": [
+    {
+     "question": "Which is a disadvantage of a peer-to-peer network?",
+     "choices": [
+      "It is harder to manage and secure",
+      "It has a single point of failure",
+      "It needs an expensive server",
+      "Computers cannot share files"
+     ],
+     "answer": "It is harder to manage and secure",
+     "explanation": "Without central control, management and security are harder."
+    }
+   ],
+   "id": "9aa0b3b95e"
+  },
+  {
    "type": "written",
    "question": "Give one advantage and one disadvantage of peer-to-peer networks.",
    "points": [
@@ -4472,6 +4834,39 @@
     }
    ],
    "id": "b74819729b"
+  },
+  {
+   "type": "info",
+   "text": "Choose client-server for many users needing central security, shared files and back-ups, accepting the server cost. Choose peer-to-peer for a few computers sharing cheaply, accepting weak security and no central back-up.",
+   "title": "Client-server or peer-to-peer?",
+   "image": "images/t/ecc471ef8254.gif",
+   "id": "6872e82edd"
+  },
+  {
+   "type": "question",
+   "question": "A company with 200 staff needs central log-ins and back-ups. Which network suits, and why?",
+   "choices": [
+    "Client-server, because a server manages security and back-ups centrally",
+    "Peer-to-peer, because each peer manages its own security",
+    "Peer-to-peer, because it needs no dedicated server",
+    "Client-server, because it has no single point of failure"
+   ],
+   "answer": "Client-server, because a server manages security and back-ups centrally",
+   "explanation": "Central management of many users needs a server.",
+   "variants": [
+    {
+     "question": "Three friends want to share files at home with no budget for a server. Which suits, and why?",
+     "choices": [
+      "Peer-to-peer, because no dedicated server is needed",
+      "Client-server, because it is the cheapest to set up",
+      "Peer-to-peer, because back-ups are centralised",
+      "Client-server, because each device manages itself"
+     ],
+     "answer": "Peer-to-peer, because no dedicated server is needed",
+     "explanation": "A few computers can share directly without paying for a server."
+    }
+   ],
+   "id": "a79427e7ae"
   }
  ]
 }

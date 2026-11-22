@@ -6,6 +6,39 @@
  "cards": [
   {
    "type": "info",
+   "text": "A data structure is a way of organising data in a program so it can be stored, found and changed easily. Different structures suit different jobs, like a shelf, a queue and a filing cabinet.",
+   "title": "What a data structure is",
+   "image": "images/t/3c35cff3ffef.gif",
+   "id": "4ebb5c21be"
+  },
+  {
+   "type": "question",
+   "question": "Which of these is a data structure?",
+   "choices": [
+    "A stack",
+    "A bus",
+    "A router",
+    "A pixel"
+   ],
+   "answer": "A stack",
+   "explanation": "A stack is a way of organising data in a program; the others are hardware or image terms.",
+   "variants": [
+    {
+     "question": "Which of these is an example of a data structure?",
+     "choices": [
+      "A linked list",
+      "A compiler",
+      "A register",
+      "A firewall"
+     ],
+     "answer": "A linked list",
+     "explanation": "A linked list organises data in a program, so it is a data structure."
+    }
+   ],
+   "id": "60ccd56973"
+  },
+  {
+   "type": "info",
    "text": "An array is a fixed-size collection of items of the same type, accessed by index (from 0 in OCR pseudocode). Arrays can be 1D, 2D (board[x,y]) or 3D.",
    "title": "Arrays",
    "image": "images/t/866127e265a8.gif",
@@ -165,6 +198,39 @@
     }
    ],
    "id": "3e4bbc7b5e"
+  },
+  {
+   "type": "info",
+   "text": "Inserting into or deleting from the middle of an array means shifting every later item along. The fixed size also wastes space if too big, and runs out if too small.",
+   "title": "Array drawbacks",
+   "image": "images/t/ae469f16b927.gif",
+   "id": "b35dac53e1"
+  },
+  {
+   "type": "question",
+   "question": "A new item is inserted at the start of an array that has spare room. What must happen to the existing items?",
+   "choices": [
+    "Every item moves along one place to make a gap",
+    "Nothing: the new item just takes the first free space",
+    "Only the last item moves",
+    "The array is sorted again"
+   ],
+   "answer": "Every item moves along one place to make a gap",
+   "explanation": "Arrays are in fixed order, so items after the gap must all shift.",
+   "variants": [
+    {
+     "question": "An item is deleted from the middle of an array and the gap is to be closed. What must happen?",
+     "choices": [
+      "Every item after it moves back one place",
+      "Nothing needs to move",
+      "The first item moves to the gap",
+      "The array doubles in size"
+     ],
+     "answer": "Every item after it moves back one place",
+     "explanation": "To keep the items together, all later items shift along."
+    }
+   ],
+   "id": "5c09db9ef8"
   },
   {
    "type": "info",
@@ -434,6 +500,39 @@
   },
   {
    "type": "info",
+   "text": "Choose a static structure when the size is known in advance: it is simple and quick. Choose a dynamic one when the amount of data varies: it grows as needed, but uses extra memory for pointers.",
+   "title": "Static or dynamic?",
+   "image": "images/t/43b743f4baa6.gif",
+   "id": "3e5942e3ac"
+  },
+  {
+   "type": "question",
+   "question": "A program stores the 12 month names. Which structure type suits it best?",
+   "choices": [
+    "Static, because the size never changes",
+    "Dynamic, because 12 is too many for a static structure",
+    "Dynamic, because static structures can't hold text",
+    "Static, because it can grow later"
+   ],
+   "answer": "Static, because the size never changes",
+   "explanation": "The size is fixed and known, so a static structure is simple and quick.",
+   "variants": [
+    {
+     "question": "A chat app keeps a list of messages that grows and shrinks all day. Which structure type suits it best?",
+     "choices": [
+      "Dynamic, because the amount of data varies",
+      "Static, because it never needs to change size",
+      "Static, because it uses extra memory for pointers",
+      "Dynamic, because it must never change size"
+     ],
+     "answer": "Dynamic, because the amount of data varies",
+     "explanation": "The amount of data varies, so a dynamic structure that can grow and shrink is better."
+    }
+   ],
+   "id": "c83d41a1cf"
+  },
+  {
+   "type": "info",
    "text": "A list is ordered and can grow and shrink; its items can be added, inserted, removed or changed. A tuple is ordered but fixed once created, so a coordinate (3, 4) can't be altered.",
    "title": "Lists and tuples",
    "image": "images/t/2ff8fd1fc88c.gif",
@@ -547,10 +646,62 @@
   },
   {
    "type": "info",
+   "text": "A pointer is a value that says where another item is, such as its position in an array. Like a page number in a contents list, it points to the data rather than holding it.",
+   "title": "Pointers",
+   "image": "images/t/6907803da8ed.gif",
+   "id": "0022b6cac4"
+  },
+  {
+   "type": "question",
+   "question": "A pointer holds the value 2 and points into the array [\"A\", \"B\", \"C\", \"D\"], which starts at index 0. Which item does it point to?",
+   "answer": [
+    "C",
+    "\"C\""
+   ],
+   "explanation": "Index 0 is A, 1 is B and 2 is C.",
+   "variants": [
+    {
+     "question": "A pointer holds the value 3 and points into the array [10, 20, 30, 40], which starts at index 0. Which item does it point to?",
+     "answer": [
+      "40"
+     ],
+     "explanation": "Index 0 is 10, 1 is 20, 2 is 30 and 3 is 40."
+    }
+   ],
+   "id": "4c1467438c"
+  },
+  {
+   "type": "info",
    "text": "A linked list is a dynamic structure of nodes, each holding data and a pointer to the next node. A start pointer shows the first node; the last points to null. A free list tracks unused nodes.",
    "title": "Linked lists",
    "image": "images/t/8d31c4bfda1a.gif",
    "id": "f8a18a3723"
+  },
+  {
+   "type": "question",
+   "question": "What does each node of a linked list hold?",
+   "choices": [
+    "Its data and a pointer to the next node",
+    "Only its data",
+    "Its data and its index in an array",
+    "A pointer to the first node only"
+   ],
+   "answer": "Its data and a pointer to the next node",
+   "explanation": "Each node holds an item and a pointer to the next node, so the nodes link into a chain.",
+   "variants": [
+    {
+     "question": "In a linked list, how does one node lead to the next?",
+     "choices": [
+      "It holds a pointer to the next node",
+      "The next node is stored at the next index",
+      "It holds a copy of the next node's data",
+      "A pointer to the start is searched each time"
+     ],
+     "answer": "It holds a pointer to the next node",
+     "explanation": "The pointer to the next node is what links the list together."
+    }
+   ],
+   "id": "1e86885be6"
   },
   {
    "type": "info",
@@ -825,6 +976,39 @@
     }
    ],
    "id": "afc58ca782"
+  },
+  {
+   "type": "info",
+   "text": "Choose an array when the size is known and items are read by position. Choose a linked list when items are often inserted or removed and the size varies, accepting slower searching and pointer memory.",
+   "title": "Array or linked list?",
+   "image": "images/t/b9ed647b03a6.gif",
+   "id": "53835ed885"
+  },
+  {
+   "type": "question",
+   "question": "A program often inserts items into the middle of a long list and rarely reads one by its position. Which structure suits it?",
+   "choices": [
+    "A linked list",
+    "An array",
+    "A tuple",
+    "A 2D array"
+   ],
+   "answer": "A linked list",
+   "explanation": "Inserting into a linked list only changes pointers, while an array would have to shift items.",
+   "variants": [
+    {
+     "question": "A program stores 365 daily temperatures and often reads day 200 directly. Which structure suits it?",
+     "choices": [
+      "An array",
+      "A linked list",
+      "A tree",
+      "A queue"
+     ],
+     "answer": "An array",
+     "explanation": "An array gives direct access by index, so reading any day is quick."
+    }
+   ],
+   "id": "e1c981898c"
   },
   {
    "type": "info",
@@ -1196,6 +1380,39 @@
   },
   {
    "type": "info",
+   "text": "A sparse graph has few edges compared with the most it could have. A dense graph has many. A road map is sparse: each town joins only a few others.",
+   "title": "Sparse and dense graphs",
+   "image": "images/t/641bcb1720ce.gif",
+   "id": "10dcdc766d"
+  },
+  {
+   "type": "question",
+   "question": "A graph of 1000 users where each is friends with only 5 others is…",
+   "choices": [
+    "Sparse",
+    "Dense",
+    "Complete",
+    "Directed"
+   ],
+   "answer": "Sparse",
+   "explanation": "Each node has few edges compared with the 999 it could have, so the graph is sparse.",
+   "variants": [
+    {
+     "question": "A graph has 10 nodes and every node is joined to every other. It is…",
+     "choices": [
+      "Dense",
+      "Sparse",
+      "A tree",
+      "Weighted"
+     ],
+     "answer": "Dense",
+     "explanation": "It has as many edges as it possibly could, so it is dense."
+    }
+   ],
+   "id": "2c59b327fa"
+  },
+  {
+   "type": "info",
    "text": "An adjacency matrix is a 2D grid: quick to check for an edge but wastes space if there are few edges. An adjacency list gives each node its neighbours: efficient for sparse graphs.",
    "title": "Storing graphs",
    "image": "images/t/5fe4bbbe0609.gif",
@@ -1396,6 +1613,39 @@
     }
    ],
    "id": "0d5e8c1673"
+  },
+  {
+   "type": "info",
+   "text": "Use an adjacency matrix for a dense graph, or to check one edge quickly (a single lookup). Use an adjacency list for a sparse graph: it saves memory, but finding one edge means scanning a list.",
+   "title": "Matrix or list?",
+   "image": "images/t/98efe863b672.gif",
+   "id": "3a0d8f235a"
+  },
+  {
+   "type": "question",
+   "question": "A program repeatedly checks whether a direct edge exists between two given nodes in a small dense graph. Which storage is quickest?",
+   "choices": [
+    "An adjacency matrix",
+    "An adjacency list",
+    "A queue",
+    "A linked list"
+   ],
+   "answer": "An adjacency matrix",
+   "explanation": "In a matrix, one cell shows at once whether the edge exists.",
+   "variants": [
+    {
+     "question": "A map has 50 000 junctions, each joined to only 3 or 4 others. Which storage uses less memory?",
+     "choices": [
+      "An adjacency list",
+      "An adjacency matrix",
+      "A 2D array of every pair",
+      "A stack"
+     ],
+     "answer": "An adjacency list",
+     "explanation": "A matrix would need 2.5 billion cells, nearly all empty; a list stores only the real edges."
+    }
+   ],
+   "id": "b8b8de69c4"
   },
   {
    "type": "info",
@@ -1836,6 +2086,33 @@
   },
   {
    "type": "info",
+   "text": "MOD gives the remainder after division. 7 MOD 3 = 1 because 7 = 2 × 3 + 1. Counting with MOD wraps back to 0, like a clock going from 12 round to the start.",
+   "title": "MOD",
+   "image": "images/t/dae9b94f582d.gif",
+   "id": "84c66b72b1"
+  },
+  {
+   "type": "question",
+   "question": "What is 17 MOD 5?",
+   "answer": [
+    "2",
+    "two"
+   ],
+   "explanation": "17 = 3 × 5 + 2, so the remainder is 2.",
+   "variants": [
+    {
+     "question": "What is 23 MOD 4?",
+     "answer": [
+      "3",
+      "three"
+     ],
+     "explanation": "23 = 5 × 4 + 3, so the remainder is 3."
+    }
+   ],
+   "id": "0c088f930c"
+  },
+  {
+   "type": "info",
    "text": "In a linear queue array, space at the front is wasted as items leave. A circular queue wraps the rear pointer back to the start (using MOD), so the space is reused.",
    "title": "Circular queues",
    "image": "images/t/7d731ff4e7ea.gif",
@@ -2132,10 +2409,65 @@
   },
   {
    "type": "info",
+   "text": "Use a stack when the most recent item must be handled first, such as undo or return addresses. Use a queue when items must be handled in the order they arrived, such as print jobs.",
+   "title": "Stack or queue?",
+   "image": "images/t/845a732991e9.gif",
+   "id": "283e3bc267"
+  },
+  {
+   "type": "question",
+   "question": "Documents sent to a printer must be printed in the order they were sent. Which structure suits it?",
+   "choices": [
+    "A queue",
+    "A stack",
+    "A tuple",
+    "A record"
+   ],
+   "answer": "A queue",
+   "explanation": "First in, first out keeps the order of arrival.",
+   "variants": [
+    {
+     "question": "A text editor's undo must reverse the most recent action first. Which structure suits it?",
+     "choices": [
+      "A stack",
+      "A queue",
+      "A tuple",
+      "A record"
+     ],
+     "answer": "A stack",
+     "explanation": "Last in, first out gives the latest action back first."
+    }
+   ],
+   "id": "6883622033"
+  },
+  {
+   "type": "info",
    "text": "A tree is a connected graph with no cycles: a root node, branches, and leaf nodes with no children. A binary tree has at most two children per node.",
    "title": "Trees",
    "image": "images/t/ee2293d77606.gif",
    "id": "eb5af4dd41"
+  },
+  {
+   "type": "question",
+   "question": "How many parents does the root of a tree have?",
+   "answer": [
+    "0",
+    "none",
+    "zero"
+   ],
+   "explanation": "The root is the top node, so it has no parent.",
+   "variants": [
+    {
+     "question": "How many children does a leaf node have?",
+     "answer": [
+      "0",
+      "none",
+      "zero"
+     ],
+     "explanation": "A leaf is a node with no children."
+    }
+   ],
+   "id": "792edadb2a"
   },
   {
    "type": "info",
@@ -2464,6 +2796,39 @@
   },
   {
    "type": "info",
+   "text": "Big O says how the time for a task grows as the amount of data, n, grows. O(1): the same time however big n is. O(n): time grows in step with n. O(log n): grows very slowly.",
+   "title": "Reading O(n)",
+   "image": "images/t/cc25f55bc045.gif",
+   "id": "b6f10d141e"
+  },
+  {
+   "type": "question",
+   "question": "A task is O(n). The amount of data doubles. What happens to the time?",
+   "choices": [
+    "It roughly doubles",
+    "It stays the same",
+    "It roughly halves",
+    "It goes up by 1"
+   ],
+   "answer": "It roughly doubles",
+   "explanation": "O(n) means the time grows in step with the amount of data.",
+   "variants": [
+    {
+     "question": "A task is O(1). The amount of data doubles. What happens to the time?",
+     "choices": [
+      "It stays the same",
+      "It roughly doubles",
+      "It roughly halves",
+      "It goes up by 1"
+     ],
+     "answer": "It stays the same",
+     "explanation": "O(1) means the time does not depend on how much data there is."
+    }
+   ],
+   "id": "06d35e3d2b"
+  },
+  {
+   "type": "info",
    "text": "A binary search tree's shape depends on the order items are added. Already-sorted data makes a line: one child per node, so a search takes O(n), like a linear search. Evenly spread data gives a balanced tree: O(log n).",
    "title": "BST shape and efficiency",
    "image": "images/t/22c08c2b4c1b.gif",
@@ -2543,6 +2908,39 @@
     }
    ],
    "id": "8c5602a5ba"
+  },
+  {
+   "type": "info",
+   "text": "In a balanced binary search tree, each comparison rules out about half of what is left, so search, add and delete take about O(log n). An in-order traversal gives sorted data.",
+   "title": "Benefits of binary search trees",
+   "image": "images/t/10b8bb49efa2.gif",
+   "id": "b1e489e0d6"
+  },
+  {
+   "type": "question",
+   "question": "In a balanced binary search tree, what happens to the remaining items at each comparison?",
+   "choices": [
+    "About half of them are ruled out",
+    "Only one item is ruled out",
+    "Nothing is ruled out until the leaf",
+    "All the left side is always searched"
+   ],
+   "answer": "About half of them are ruled out",
+   "explanation": "Going left or right discards a whole subtree, so the search is fast.",
+   "variants": [
+    {
+     "question": "A balanced binary search tree holds 1 000 items. Roughly how many comparisons does a search need?",
+     "choices": [
+      "About 10",
+      "About 500",
+      "About 1000",
+      "Exactly 1"
+     ],
+     "answer": "About 10",
+     "explanation": "Halving 1 000 items about 10 times leaves one item, so about 10 comparisons."
+    }
+   ],
+   "id": "6d375788ee"
   },
   {
    "type": "info",
@@ -3417,10 +3815,69 @@
   },
   {
    "type": "info",
+   "text": "Linear probing needs no extra memory, but it forms clusters and the table can fill up. Chaining never fills and deleting is easy, but each item needs a list pointer and long chains slow searches.",
+   "title": "Probing or chaining?",
+   "image": "images/t/fabb3d5bcd59.gif",
+   "id": "2416950145"
+  },
+  {
+   "type": "question",
+   "question": "Which is an advantage of chaining over linear probing?",
+   "choices": [
+    "The table can never become full",
+    "It needs no extra memory for pointers",
+    "It never has any collisions",
+    "Searches always take the same time"
+   ],
+   "answer": "The table can never become full",
+   "explanation": "Colliding items just join a list, so there is always room.",
+   "variants": [
+    {
+     "question": "Which is an advantage of linear probing over chaining?",
+     "choices": [
+      "It needs no extra memory for linked-list pointers",
+      "The table can never become full",
+      "It never forms clusters",
+      "Items never collide"
+     ],
+     "answer": "It needs no extra memory for linked-list pointers",
+     "explanation": "Items are stored in the table itself, so no extra pointers are needed."
+    }
+   ],
+   "id": "eaf6ea4b58"
+  },
+  {
+   "type": "info",
    "text": "A hash table gives an average lookup time of about O(1), however many items it holds. A good hash function spreads keys evenly, and a table that is too full gets more collisions, so it may be resized.",
    "title": "Choosing hash tables",
    "image": "images/t/9915a32d301a.gif",
    "id": "8d31359bd5"
+  },
+  {
+   "type": "question",
+   "question": "A hash table with a good hash function has what average lookup time?",
+   "choices": [
+    "O(1)",
+    "O(n)",
+    "O(log n)",
+    "O(n²)"
+   ],
+   "answer": "O(1)",
+   "explanation": "A good hash function spreads keys so a lookup takes about constant time.",
+   "variants": [
+    {
+     "question": "What happens to a hash table when it becomes too full?",
+     "choices": [
+      "More collisions occur, so it may need to be resized",
+      "Lookups become faster",
+      "Items are sorted automatically",
+      "The hash function is no longer needed"
+     ],
+     "answer": "More collisions occur, so it may need to be resized",
+     "explanation": "A fuller table has more collisions, which slows lookups, so it may be resized."
+    }
+   ],
+   "id": "b0f091ff54"
   },
   {
    "type": "written",
@@ -3556,6 +4013,39 @@
     }
    ],
    "id": "bf95011088"
+  },
+  {
+   "type": "info",
+   "text": "Choose a hash table to look items up by an exact key, such as a username, when order does not matter. Choose a binary search tree when you also need the items in sorted order.",
+   "title": "Hash table or BST?",
+   "image": "images/t/2154022e93a6.gif",
+   "id": "fce84455da"
+  },
+  {
+   "type": "question",
+   "question": "A program only ever looks up product records by exact product code, never in order. Which structure suits it best?",
+   "choices": [
+    "A hash table",
+    "A binary search tree",
+    "A stack",
+    "A queue"
+   ],
+   "answer": "A hash table",
+   "explanation": "A hash table finds an exact key in about O(1) time, and order is not needed.",
+   "variants": [
+    {
+     "question": "A program must search for customers and also print them in alphabetical order. Which structure suits it best?",
+     "choices": [
+      "A binary search tree",
+      "A hash table",
+      "A stack",
+      "A queue"
+     ],
+     "answer": "A binary search tree",
+     "explanation": "An in-order traversal of the tree gives sorted output, which a hash table cannot."
+    }
+   ],
+   "id": "437967bb59"
   }
  ]
 }

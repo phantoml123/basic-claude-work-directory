@@ -12,6 +12,32 @@
    "id": "91fd30858e"
   },
   {
+   "type": "question",
+   "question": "Which paradigm is SQL an example of?",
+   "choices": [
+    "Declarative",
+    "Procedural",
+    "Functional",
+    "Object-oriented"
+   ],
+   "answer": "Declarative",
+   "explanation": "SQL describes what is wanted rather than how.",
+   "variants": [
+    {
+     "question": "Which paradigm is Java an example of?",
+     "choices": [
+      "Object-oriented",
+      "Declarative",
+      "Functional",
+      "Assembly"
+     ],
+     "answer": "Object-oriented",
+     "explanation": "Java is built around classes and objects."
+    }
+   ],
+   "id": "2b053040d5"
+  },
+  {
    "type": "written",
    "question": "Explain why different programming paradigms are needed.",
    "points": [
@@ -101,10 +127,43 @@
   },
   {
    "type": "info",
-   "text": "High-level languages are portable, easier to read and write, and one statement becomes many instructions. Low-level languages (machine code, assembly) are tied to one processor, hard to write, but give direct hardware control and efficient code.",
-   "title": "High-level and low-level languages",
-   "image": "images/t/168de8b54fb4.gif",
-   "id": "cad1e56480"
+   "text": "High-level languages read like English and are portable: the same code can be translated for different processors. Programs are quicker to write and debug, but give less control of the hardware.",
+   "title": "High-level languages",
+   "image": "images/t/2442f0b404e0.gif",
+   "id": "5748038780"
+  },
+  {
+   "type": "question",
+   "question": "Why is a high-level language suited to an app that must run on both Windows and macOS?",
+   "choices": [
+    "It is portable: the same code can be translated for each system",
+    "It is written in machine code for each processor",
+    "It gives direct control of each processor",
+    "It never needs a translator"
+   ],
+   "answer": "It is portable: the same code can be translated for each system",
+   "explanation": "High-level code is not tied to one processor, so it can be translated for different systems.",
+   "variants": [
+    {
+     "question": "Which is a benefit of high-level languages over low-level languages?",
+     "choices": [
+      "Programs are quicker to write and easier to debug",
+      "They give direct control of the hardware",
+      "They always run faster",
+      "They are tied to one processor"
+     ],
+     "answer": "Programs are quicker to write and easier to debug",
+     "explanation": "High-level languages are easier to read, write and debug."
+    }
+   ],
+   "id": "a0e21f8afd"
+  },
+  {
+   "type": "info",
+   "text": "Low-level languages (machine code and assembly) are tied to one type of processor and hard to read and write. They give direct control of the hardware and can be very efficient.",
+   "title": "Low-level languages",
+   "image": "images/t/57a57a8a3588.gif",
+   "id": "7904b2b83a"
   },
   {
    "type": "question",
@@ -319,10 +378,10 @@
   },
   {
    "type": "info",
-   "text": "Functional programs are built from functions that return values without side effects. Functions can be passed to other functions as arguments, and recursion is used instead of loops. Example: Haskell.",
+   "text": "Functional programs are built from functions that return a value and have no side effects (they change nothing outside themselves). Functions can be passed as arguments, and recursion (a function calling itself) replaces loops. Example: Haskell.",
    "title": "Functional programming",
    "image": "images/t/20150aab7138.gif",
-   "id": "7abd921028"
+   "id": "0b40b377ba"
   },
   {
    "type": "question",
@@ -360,6 +419,39 @@
     }
    ],
    "id": "384c3a9788"
+  },
+  {
+   "type": "info",
+   "text": "A function with the same inputs always gives the same output, so it is easy to test. But recursion can use a lot of memory, and input, output and changing state are awkward.",
+   "title": "Functional programming: benefits and drawbacks",
+   "image": "images/t/d04965be4a56.gif",
+   "id": "19179132c1"
+  },
+  {
+   "type": "question",
+   "question": "Why is a function without side effects easy to test?",
+   "choices": [
+    "The same inputs always give the same output",
+    "It can change any variable in the program",
+    "It never returns a value",
+    "It only runs once"
+   ],
+   "answer": "The same inputs always give the same output",
+   "explanation": "Nothing outside the function changes the result, so tests are predictable.",
+   "variants": [
+    {
+     "question": "Which is a drawback of functional programming?",
+     "choices": [
+      "Input, output and changing state are awkward",
+      "Functions cannot be passed as arguments",
+      "It cannot use recursion",
+      "Programs are very hard to test"
+     ],
+     "answer": "Input, output and changing state are awkward",
+     "explanation": "Functional programs avoid changing state, which makes things like input and output awkward."
+    }
+   ],
+   "id": "6b9999abde"
   },
   {
    "type": "info",
@@ -450,6 +542,39 @@
   },
   {
    "type": "info",
+   "text": "You state what you want, not how, so programs can be short and the system works out the method. But you have less control over how it runs, and it suits fewer kinds of task.",
+   "title": "Declarative languages: benefits and drawbacks",
+   "image": "images/t/6d404f76f1ef.gif",
+   "id": "07872e5ae7"
+  },
+  {
+   "type": "question",
+   "question": "Why can a declarative program be shorter than a procedural one?",
+   "choices": [
+    "It states what result is wanted, and the system works out how",
+    "It lists every step in order",
+    "It avoids using any data",
+    "It is translated into machine code by hand"
+   ],
+   "answer": "It states what result is wanted, and the system works out how",
+   "explanation": "The programmer does not write the steps; the language does that.",
+   "variants": [
+    {
+     "question": "Which is a drawback of declarative languages?",
+     "choices": [
+      "The programmer has less control over how the task is carried out",
+      "Every program must be very long",
+      "They cannot be used for databases",
+      "They need the programmer to list every step"
+     ],
+     "answer": "The programmer has less control over how the task is carried out",
+     "explanation": "The language decides the method, so the programmer cannot control it closely."
+    }
+   ],
+   "id": "0648f338aa"
+  },
+  {
+   "type": "info",
    "text": "Procedural programs are a sequence of instructions using sequence, selection and iteration, organised into reusable procedures and functions that change data in variables. Examples: Python, C, Pascal.",
    "title": "Procedural languages",
    "image": "images/t/1e8e92763894.gif",
@@ -491,6 +616,39 @@
     }
    ],
    "id": "8b6ce11b5e"
+  },
+  {
+   "type": "info",
+   "text": "Procedural code is simple to follow, because it runs step by step, and it suits many tasks. But large programs get hard to manage, and any code can change global data.",
+   "title": "Procedural languages: benefits and drawbacks",
+   "image": "images/t/8d98c9bdae0f.gif",
+   "id": "9932bc4167"
+  },
+  {
+   "type": "question",
+   "question": "Why do large procedural programs become hard to manage?",
+   "choices": [
+    "Any part of the code can change shared data, so faults are hard to trace",
+    "Procedures cannot call other procedures",
+    "They can only use one variable",
+    "They cannot be written in pseudocode"
+   ],
+   "answer": "Any part of the code can change shared data, so faults are hard to trace",
+   "explanation": "Without objects to protect data, changes can come from anywhere in the program.",
+   "variants": [
+    {
+     "question": "Which is a benefit of the procedural paradigm?",
+     "choices": [
+      "Programs run step by step, so they are simple to follow",
+      "Data is always hidden inside objects",
+      "The language works out how to solve the task",
+      "Functions can have no inputs"
+     ],
+     "answer": "Programs run step by step, so they are simple to follow",
+     "explanation": "Sequence, selection and iteration are easy to follow."
+    }
+   ],
+   "id": "b055d13055"
   },
   {
    "type": "info",
@@ -693,6 +851,32 @@
    "title": "Assembly: uses and drawbacks",
    "image": "images/t/caa17bb8f5f3.gif",
    "id": "07bd379e0b"
+  },
+  {
+   "type": "question",
+   "question": "Which is a drawback of assembly language?",
+   "choices": [
+    "It is not portable between processors",
+    "It is slow to run",
+    "It cannot control hardware",
+    "It is easy to debug"
+   ],
+   "answer": "It is not portable between processors",
+   "explanation": "Assembly is hardware-specific and hard to write.",
+   "variants": [
+    {
+     "question": "Which is a use of assembly language?",
+     "choices": [
+      "Writing device drivers",
+      "Writing web pages",
+      "Writing spreadsheets",
+      "Writing reports"
+     ],
+     "answer": "Writing device drivers",
+     "explanation": "Direct hardware control suits drivers and embedded systems."
+    }
+   ],
+   "id": "a9c6ad2ed6"
   },
   {
    "type": "written",
@@ -947,6 +1131,117 @@
   },
   {
    "type": "info",
+   "text": "Little Man Computer: INP inputs a value into the ACC, OUT outputs the ACC, HLT stops, and DAT labels a memory location for data.",
+   "title": "LMC input, output and data",
+   "image": "images/t/32a64c1cc675.gif",
+   "id": "408d9ca960"
+  },
+  {
+   "type": "question",
+   "question": "This LMC program inputs two numbers. What does it output if the inputs are 7 then 4?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT",
+   "answer": [
+    "-3"
+   ],
+   "explanation": "It outputs second − first = 4 − 7 = −3.",
+   "variants": [
+    {
+     "question": "This LMC program inputs two numbers. What does it output if the inputs are 9 then 2?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT",
+     "answer": [
+      "-7"
+     ],
+     "explanation": "second − first = 2 − 9 = −7."
+    },
+    {
+     "question": "This LMC program inputs two numbers. What does it output if the inputs are 3 then 10?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT",
+     "answer": [
+      "7"
+     ],
+     "explanation": "second − first = 10 − 3 = 7."
+    }
+   ],
+   "id": "9d7576a1b3"
+  },
+  {
+   "type": "question",
+   "question": "Which LMC instruction labels a memory location used to hold data?",
+   "choices": [
+    "DAT",
+    "STA",
+    "HLT",
+    "BRA"
+   ],
+   "answer": "DAT",
+   "variants": [
+    {
+     "question": "Which LMC instruction stops the program?",
+     "choices": [
+      "HLT",
+      "DAT",
+      "OUT",
+      "BRA"
+     ],
+     "answer": "HLT",
+     "explanation": "HLT halts the program."
+    },
+    {
+     "question": "Which LMC instruction takes a number typed by the user and puts it in the accumulator?",
+     "choices": [
+      "INP",
+      "OUT",
+      "LDA",
+      "DAT"
+     ],
+     "answer": "INP",
+     "explanation": "INP inputs a value to the ACC."
+    }
+   ],
+   "id": "8482e06328"
+  },
+  {
+   "type": "info",
+   "text": "BRA always branches. BRZ branches only if the ACC is zero. BRP branches only if the ACC is zero or positive.",
+   "title": "LMC branches",
+   "image": "images/t/d0f0028174ca.gif",
+   "id": "016a89a8cd"
+  },
+  {
+   "type": "question",
+   "question": "BRZ loop will jump to the label \"loop\" only if…",
+   "choices": [
+    "The accumulator is zero",
+    "The accumulator is positive",
+    "The input was zero",
+    "Always"
+   ],
+   "answer": "The accumulator is zero",
+   "variants": [
+    {
+     "question": "BRP loop will jump to the label \"loop\" only if…",
+     "choices": [
+      "The accumulator is zero or positive",
+      "The accumulator is zero",
+      "The accumulator is negative",
+      "Always"
+     ],
+     "answer": "The accumulator is zero or positive",
+     "explanation": "BRP branches when the ACC is 0 or positive."
+    },
+    {
+     "question": "BRA loop will jump to the label \"loop\"…",
+     "choices": [
+      "Always",
+      "Only if the accumulator is zero",
+      "Only if the accumulator is positive",
+      "Never"
+     ],
+     "answer": "Always",
+     "explanation": "BRA is unconditional."
+    }
+   ],
+   "id": "105ef03066"
+  },
+  {
+   "type": "info",
    "text": "Exams give the standard LMC mnemonics but accept alternatives: STO for STA, LOAD for LDA, BR, BZ and BP for BRA, BRZ and BRP, IN or INPUT for INP, and COB or END for HLT.",
    "title": "Alternative LMC mnemonics",
    "image": "images/t/d68718cb6f14.gif",
@@ -992,10 +1287,10 @@
   },
   {
    "type": "info",
-   "text": "A label names an address, so branches and data can be referred to by name. DAT reserves a mailbox for data; it can give a starting value (count DAT 5), and with no value starts at 0.",
-   "title": "Labels and DAT",
-   "image": "images/t/e5e5e18c1d8f.gif",
-   "id": "6d8d089f0a"
+   "text": "A label is a name for a line's address, so branches and data can be referred to by name instead of by number.",
+   "title": "Labels",
+   "image": "images/t/217287080454.gif",
+   "id": "9e3e66589d"
   },
   {
    "type": "question",
@@ -1029,6 +1324,13 @@
     }
    ],
    "id": "b4dd5cdf68"
+  },
+  {
+   "type": "info",
+   "text": "DAT reserves a mailbox for data. It can give a starting value (count DAT 5), and with no value the mailbox starts at 0.",
+   "title": "DAT",
+   "image": "images/t/ee61442f0610.gif",
+   "id": "2ef7a7c71e"
   },
   {
    "type": "question",
@@ -1714,114 +2016,36 @@
   },
   {
    "type": "info",
-   "text": "Little Man Computer: INP inputs a value into the ACC, OUT outputs the ACC, HLT stops, and DAT labels a memory location for data.",
-   "title": "LMC input, output and data",
-   "image": "images/t/32a64c1cc675.gif",
-   "id": "408d9ca960"
+   "text": "The operand of an instruction can be used in different ways, called addressing modes. The mode says whether the operand is the data itself or tells the CPU where to find it.",
+   "title": "Addressing modes",
+   "image": "images/t/668d110df024.gif",
+   "id": "f6874d602c"
   },
   {
    "type": "question",
-   "question": "This LMC program inputs two numbers. What does it output if the inputs are 7 then 4?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT",
-   "answer": [
-    "-3"
-   ],
-   "explanation": "It outputs second − first = 4 − 7 = −3.",
-   "variants": [
-    {
-     "question": "This LMC program inputs two numbers. What does it output if the inputs are 9 then 2?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT",
-     "answer": [
-      "-7"
-     ],
-     "explanation": "second − first = 2 − 9 = −7."
-    },
-    {
-     "question": "This LMC program inputs two numbers. What does it output if the inputs are 3 then 10?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT",
-     "answer": [
-      "7"
-     ],
-     "explanation": "second − first = 10 − 3 = 7."
-    }
-   ],
-   "id": "9d7576a1b3"
-  },
-  {
-   "type": "question",
-   "question": "Which LMC instruction labels a memory location used to hold data?",
+   "question": "In ADD 5, whether 5 is the value itself or an address to look up is decided by the…",
    "choices": [
-    "DAT",
-    "STA",
-    "HLT",
-    "BRA"
+    "Addressing mode",
+    "Program counter",
+    "Operating system",
+    "Compiler"
    ],
-   "answer": "DAT",
+   "answer": "Addressing mode",
+   "explanation": "The addressing mode says how the operand is used.",
    "variants": [
     {
-     "question": "Which LMC instruction stops the program?",
+     "question": "What does an addressing mode tell the CPU?",
      "choices": [
-      "HLT",
-      "DAT",
-      "OUT",
-      "BRA"
+      "How to use the operand to find the data",
+      "Which processor made the program",
+      "How many mailboxes exist",
+      "When the next interrupt will occur"
      ],
-     "answer": "HLT",
-     "explanation": "HLT halts the program."
-    },
-    {
-     "question": "Which LMC instruction takes a number typed by the user and puts it in the accumulator?",
-     "choices": [
-      "INP",
-      "OUT",
-      "LDA",
-      "DAT"
-     ],
-     "answer": "INP",
-     "explanation": "INP inputs a value to the ACC."
+     "answer": "How to use the operand to find the data",
+     "explanation": "The mode says whether the operand is the data or where the data is."
     }
    ],
-   "id": "8482e06328"
-  },
-  {
-   "type": "info",
-   "text": "BRA always branches. BRZ branches only if the ACC is zero. BRP branches only if the ACC is zero or positive.",
-   "title": "LMC branches",
-   "image": "images/t/d0f0028174ca.gif",
-   "id": "016a89a8cd"
-  },
-  {
-   "type": "question",
-   "question": "BRZ loop will jump to the label \"loop\" only if…",
-   "choices": [
-    "The accumulator is zero",
-    "The accumulator is positive",
-    "The input was zero",
-    "Always"
-   ],
-   "answer": "The accumulator is zero",
-   "variants": [
-    {
-     "question": "BRP loop will jump to the label \"loop\" only if…",
-     "choices": [
-      "The accumulator is zero or positive",
-      "The accumulator is zero",
-      "The accumulator is negative",
-      "Always"
-     ],
-     "answer": "The accumulator is zero or positive",
-     "explanation": "BRP branches when the ACC is 0 or positive."
-    },
-    {
-     "question": "BRA loop will jump to the label \"loop\"…",
-     "choices": [
-      "Always",
-      "Only if the accumulator is zero",
-      "Only if the accumulator is positive",
-      "Never"
-     ],
-     "answer": "Always",
-     "explanation": "BRA is unconditional."
-    }
-   ],
-   "id": "105ef03066"
+   "id": "aa4ac7ee35"
   },
   {
    "type": "info",
@@ -1944,10 +2168,42 @@
   },
   {
    "type": "info",
-   "text": "Indirect: the operand is an address holding the address of the value. Indexed: the address is the operand plus the index register, useful for stepping through arrays.",
-   "title": "Indirect and indexed addressing",
+   "text": "In indirect addressing the operand is an address that holds the address of the value. The CPU follows two steps to reach the data.",
+   "title": "Indirect addressing",
    "image": "images/t/adecf8e199ec.gif",
-   "id": "885b560e77"
+   "id": "b15994b392"
+  },
+  {
+   "type": "question",
+   "question": "Address 20 holds 30, address 30 holds 40. Using indirect addressing, LDA 20 loads which value into the accumulator?",
+   "answer": [
+    "40"
+   ],
+   "explanation": "Indirect: address 20 holds the address (30) of the data, and address 30 holds 40.",
+   "variants": [
+    {
+     "question": "Address 15 holds 25 and address 25 holds 60. Using indirect addressing, LDA 15 loads which value into the accumulator?",
+     "answer": [
+      "60"
+     ],
+     "explanation": "Address 15 holds 25, the address of the data, and address 25 holds 60."
+    },
+    {
+     "question": "Address 5 holds 9 and address 9 holds 31. Using indirect addressing, LDA 5 loads which value into the accumulator?",
+     "answer": [
+      "31"
+     ],
+     "explanation": "Address 5 holds 9, and address 9 holds 31."
+    }
+   ],
+   "id": "a77757fa48"
+  },
+  {
+   "type": "info",
+   "text": "In indexed addressing the address used is the operand plus the number in the index register. Adding 1 to the register steps through an array.",
+   "title": "Indexed addressing",
+   "image": "images/t/644c85bb392e.gif",
+   "id": "5ef1b07ea2"
   },
   {
    "type": "question",
@@ -1984,31 +2240,6 @@
     }
    ],
    "id": "704b2ed4d5"
-  },
-  {
-   "type": "question",
-   "question": "Address 20 holds 30, address 30 holds 40. Using indirect addressing, LDA 20 loads which value into the accumulator?",
-   "answer": [
-    "40"
-   ],
-   "explanation": "Indirect: address 20 holds the address (30) of the data, and address 30 holds 40.",
-   "variants": [
-    {
-     "question": "Address 15 holds 25 and address 25 holds 60. Using indirect addressing, LDA 15 loads which value into the accumulator?",
-     "answer": [
-      "60"
-     ],
-     "explanation": "Address 15 holds 25, the address of the data, and address 25 holds 60."
-    },
-    {
-     "question": "Address 5 holds 9 and address 9 holds 31. Using indirect addressing, LDA 5 loads which value into the accumulator?",
-     "answer": [
-      "31"
-     ],
-     "explanation": "Address 5 holds 9, and address 9 holds 31."
-    }
-   ],
-   "id": "a77757fa48"
   },
   {
    "type": "info",
@@ -2321,10 +2552,10 @@
   },
   {
    "type": "info",
-   "text": "A class is a template defining attributes (data) and methods. An object is an instance of a class, made by a constructor: in OCR pseudocode, myDog = new Dog(\"Fido\").",
+   "text": "A class is a template defining attributes (data) and methods (subroutines). An object is an instance of a class, made by its constructor (a method that sets it up): myDog = new Dog(\"Fido\").",
    "title": "Classes and objects",
    "image": "images/t/d6e3e662d02d.gif",
-   "id": "5e1166c5be"
+   "id": "aefeebd3c0"
   },
   {
    "type": "question",
@@ -2469,6 +2700,39 @@
   },
   {
    "type": "info",
+   "text": "Public means code anywhere in the program can use it. Private means only code inside the same class can use it.",
+   "title": "Public and private",
+   "image": "images/t/97629dea7ff4.gif",
+   "id": "bc801054c6"
+  },
+  {
+   "type": "question",
+   "question": "A private attribute can be used by…",
+   "choices": [
+    "Code inside the same class only",
+    "Any code in the program",
+    "Only the operating system",
+    "Only code in subclasses and other classes"
+   ],
+   "answer": "Code inside the same class only",
+   "explanation": "Private means only the class itself can use it.",
+   "variants": [
+    {
+     "question": "Which keyword means code anywhere can use a method?",
+     "choices": [
+      "public",
+      "private",
+      "global",
+      "class"
+     ],
+     "answer": "public",
+     "explanation": "Public members can be used from anywhere."
+    }
+   ],
+   "id": "336a895c87"
+  },
+  {
+   "type": "info",
    "text": "A class is written between class and endclass. Attributes are declared with public or private. The constructor is a procedure called new. Objects are made with objectName = new ClassName(parameters).",
    "title": "A class in OCR pseudocode",
    "image": "images/t/ab6c91be9c0a.gif",
@@ -2537,10 +2801,10 @@
   },
   {
    "type": "info",
-   "text": "Encapsulation makes attributes private, so they can only be reached through public methods (getters and setters). This protects the data from being changed incorrectly.",
+   "text": "Encapsulation makes attributes private (usable only inside the class), so they can only be reached through public methods (getters and setters). This protects the data from being changed incorrectly.",
    "title": "Encapsulation",
    "image": "images/t/68d58b9e3ed3.gif",
-   "id": "aa7b3f4355"
+   "id": "a1932d596a"
   },
   {
    "type": "question",
@@ -2776,6 +3040,33 @@
    "id": "fc9bbc356e"
   },
   {
+   "type": "question",
+   "question": "Why can a class's internal storage change without affecting the rest of the program?",
+   "choices": [
+    "Other code only uses its public methods",
+    "Other code reads its private data",
+    "The class is never used",
+    "All attributes are public"
+   ],
+   "answer": "Other code only uses its public methods",
+   "tier": "stretch",
+   "explanation": "Hiding internals localises changes.",
+   "variants": [
+    {
+     "question": "Why does encapsulation localise faults?",
+     "choices": [
+      "Data is changed only through the class's own methods",
+      "Every part can change any data",
+      "Classes are not tested",
+      "Attributes are global"
+     ],
+     "answer": "Data is changed only through the class's own methods",
+     "explanation": "Faults can only come from the class's own code."
+    }
+   ],
+   "id": "fabb1a8cd0"
+  },
+  {
    "type": "written",
    "question": "Explain why encapsulation makes a large program easier to maintain.",
    "points": [
@@ -2867,6 +3158,32 @@
    "title": "Inheritance",
    "image": "images/t/69df7fa611c6.gif",
    "id": "a435a2b75c"
+  },
+  {
+   "type": "question",
+   "question": "Dog inherits from Pet. What does Dog get?",
+   "choices": [
+    "The attributes and methods of Pet",
+    "Nothing from Pet",
+    "Only the constructor",
+    "Only Pet's private data"
+   ],
+   "answer": "The attributes and methods of Pet",
+   "explanation": "A subclass inherits its superclass's attributes and methods.",
+   "variants": [
+    {
+     "question": "What does super.new() do in a subclass constructor?",
+     "choices": [
+      "Calls the parent class's constructor",
+      "Creates a new class",
+      "Deletes the parent",
+      "Overrides all methods"
+     ],
+     "answer": "Calls the parent class's constructor",
+     "explanation": "It runs the superclass constructor."
+    }
+   ],
+   "id": "53cff48997"
   },
   {
    "type": "written",
@@ -3322,10 +3639,36 @@
   },
   {
    "type": "info",
-   "text": "OOP models real-world things. Inheritance reuses code, encapsulation protects data, and classes can be tested separately and shared between team members. Drawbacks: more planning, and classes may use more memory.",
-   "title": "Why use object-oriented programming",
-   "image": "images/t/76cf3a135f4c.gif",
-   "id": "386d7edf46"
+   "text": "OOP models real-world things. Inheritance reuses code, encapsulation protects data, and classes can be tested separately and shared between team members.",
+   "title": "OOP: benefits",
+   "image": "images/t/ab0bd703338e.gif",
+   "id": "362637872b"
+  },
+  {
+   "type": "question",
+   "question": "How does inheritance help a large project?",
+   "choices": [
+    "Code is reused instead of rewritten",
+    "Classes can never be changed",
+    "All data is public",
+    "Only one class is needed"
+   ],
+   "answer": "Code is reused instead of rewritten",
+   "explanation": "Subclasses reuse the code in the superclass.",
+   "variants": [
+    {
+     "question": "Why can classes be developed by different team members?",
+     "choices": [
+      "Each class can be tested separately",
+      "They share one file",
+      "They need no interface",
+      "They cannot be reused"
+     ],
+     "answer": "Each class can be tested separately",
+     "explanation": "Classes are separate units."
+    }
+   ],
+   "id": "413f16cc41"
   },
   {
    "type": "written",
@@ -3424,6 +3767,39 @@
    "id": "3187fb0e1b"
   },
   {
+   "type": "info",
+   "text": "It needs more planning and design effort, is harder to learn, and objects may use more memory.",
+   "title": "OOP: drawbacks",
+   "image": "images/t/90fb608b5974.gif",
+   "id": "acd6ad6807"
+  },
+  {
+   "type": "question",
+   "question": "Which is a drawback of OOP?",
+   "choices": [
+    "It needs more planning and design effort",
+    "It cannot reuse code",
+    "It has no classes",
+    "It is simpler to learn"
+   ],
+   "answer": "It needs more planning and design effort",
+   "explanation": "OOP is harder to learn and needs design effort.",
+   "variants": [
+    {
+     "question": "Which is a possible drawback of objects?",
+     "choices": [
+      "They may use more memory",
+      "They use no memory",
+      "They cannot be tested",
+      "They are always faster"
+     ],
+     "answer": "They may use more memory",
+     "explanation": "Objects carry extra overhead."
+    }
+   ],
+   "id": "6b74afdb1a"
+  },
+  {
    "type": "written",
    "question": "Give one drawback of object-oriented programming.",
    "points": [
@@ -3489,6 +3865,39 @@
     }
    ],
    "id": "03c4498e6e"
+  },
+  {
+   "type": "info",
+   "text": "Procedural suits step-by-step tasks. OOP suits large programs with many real-world things. Declarative suits queries and rules. Functional suits calculations on data.",
+   "title": "Choosing a programming paradigm",
+   "image": "images/t/40d79a1029c0.gif",
+   "id": "68f8ee3500"
+  },
+  {
+   "type": "question",
+   "question": "A team is writing a large game with players, enemies and items, each with their own data and actions. Which paradigm suits best?",
+   "choices": [
+    "Object-oriented",
+    "Declarative",
+    "Functional",
+    "Machine code only"
+   ],
+   "answer": "Object-oriented",
+   "explanation": "OOP models real-world things as objects with their own data and methods.",
+   "variants": [
+    {
+     "question": "A user wants to search a database by stating what records they need, not how to find them. Which paradigm is this?",
+     "choices": [
+      "Declarative",
+      "Procedural",
+      "Object-oriented",
+      "Low-level"
+     ],
+     "answer": "Declarative",
+     "explanation": "SQL queries describe what is wanted, not how to get it."
+    }
+   ],
+   "id": "360c200af2"
   }
  ]
 }

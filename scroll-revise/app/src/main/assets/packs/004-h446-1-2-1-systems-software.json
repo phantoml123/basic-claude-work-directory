@@ -12,6 +12,32 @@
    "id": "f28fc1b90b"
   },
   {
+   "type": "question",
+   "question": "What does an operating system do for application programs?",
+   "choices": [
+    "It manages the hardware and hides its complexity",
+    "It translates their code into machine code",
+    "It checks their code for syntax errors",
+    "It stores their data permanently"
+   ],
+   "answer": "It manages the hardware and hides its complexity",
+   "explanation": "The OS provides a platform so programs need not deal with the hardware directly.",
+   "variants": [
+    {
+     "question": "Which layer sits between the applications and the hardware?",
+     "choices": [
+      "The operating system",
+      "The user",
+      "The compiler",
+      "The network"
+     ],
+     "answer": "The operating system",
+     "explanation": "The OS manages everything below the applications."
+    }
+   ],
+   "id": "d17394d4a6"
+  },
+  {
    "type": "written",
    "question": "Explain why a computer needs an operating system.",
    "points": [
@@ -351,6 +377,32 @@
    "id": "1638261ed5"
   },
   {
+   "type": "question",
+   "question": "A student account has read permission but no write permission on a file. What can the student do?",
+   "choices": [
+    "Open and read the file but not change it",
+    "Change the file but not read it",
+    "Delete the file but not read it",
+    "Do nothing with the file"
+   ],
+   "answer": "Open and read the file but not change it",
+   "explanation": "Access rights control what each user may open, change or run.",
+   "variants": [
+    {
+     "question": "Why does an OS require users to log in with a password?",
+     "choices": [
+      "So it can apply that user's access rights",
+      "So programs run faster",
+      "So files are compressed",
+      "So the hardware is protected from heat"
+     ],
+     "answer": "So it can apply that user's access rights",
+     "explanation": "Accounts let the OS limit users to what they are allowed to do."
+    }
+   ],
+   "id": "25e0c31af2"
+  },
+  {
    "type": "written",
    "question": "Explain how an operating system on a school network can stop one student reading another student's files.",
    "points": [
@@ -438,10 +490,43 @@
   },
   {
    "type": "info",
-   "text": "A GUI uses windows, icons, menus and pointers (WIMP) and is easy for beginners. A command-line interface uses typed commands: harder to learn, but quick and powerful for experts and light on resources.",
-   "title": "User interfaces",
-   "image": "images/t/bddaaee8b4b4.gif",
-   "id": "3de4e90944"
+   "text": "A GUI lets you use the computer by pointing and clicking on windows, icons and menus with a pointer (WIMP). It is easy for beginners, but needs more memory and processing power.",
+   "title": "Graphical user interface (GUI)",
+   "image": "images/t/a17047b38265.gif",
+   "id": "54e1d20b0e"
+  },
+  {
+   "type": "question",
+   "question": "A new user has never used a computer. Which interface is easiest for them, and why?",
+   "choices": [
+    "A GUI: actions are shown as pictures and menus, so no commands need learning",
+    "A command line: typed words are always easier to remember",
+    "A GUI: it uses less memory, so it is simpler to learn",
+    "A command line: every option is listed in menus"
+   ],
+   "answer": "A GUI: actions are shown as pictures and menus, so no commands need learning",
+   "explanation": "In a GUI you see and click what you want, so a beginner does not have to learn any commands.",
+   "variants": [
+    {
+     "question": "A shop till shows large picture buttons that staff tap. What type of interface is this?",
+     "choices": [
+      "A graphical user interface (GUI)",
+      "A command-line interface",
+      "A machine code interface",
+      "A speech-only interface"
+     ],
+     "answer": "A graphical user interface (GUI)",
+     "explanation": "Picture buttons and a pointer or touch are the features of a GUI."
+    }
+   ],
+   "id": "7a57b7e1c6"
+  },
+  {
+   "type": "info",
+   "text": "A command-line interface is used by typing commands. It takes time to learn, but experts can work quickly and automate tasks, and it needs very little memory or processing power.",
+   "title": "Command-line interface (CLI)",
+   "image": "images/t/7813ece6bf26.gif",
+   "id": "036b711d5d"
   },
   {
    "type": "question",
@@ -478,6 +563,39 @@
     }
    ],
    "id": "a83cc65d05"
+  },
+  {
+   "type": "info",
+   "text": "Choose a GUI for everyday users and beginners. Choose a command line for experts, for tasks repeated by script, or when the computer has little memory or processing power.",
+   "title": "Choosing a user interface",
+   "image": "images/t/bddaaee8b4b4.gif",
+   "id": "61213655c9"
+  },
+  {
+   "type": "question",
+   "question": "A technician must run the same maintenance commands every night on a server with no screen. Which interface suits best?",
+   "choices": [
+    "A command line, because commands can be typed or scripted and use few resources",
+    "A GUI, because windows and icons run themselves overnight",
+    "A GUI, because it needs less memory than typed commands",
+    "A command line, because it is easier for beginners to learn"
+   ],
+   "answer": "A command line, because commands can be typed or scripted and use few resources",
+   "explanation": "Repeated tasks can be scripted as typed commands, and a command line needs very few resources.",
+   "variants": [
+    {
+     "question": "A tiny device has very little memory and its engineers are all experts. Which interface suits best?",
+     "choices": [
+      "A command line, because it needs little memory and experts can use it",
+      "A GUI, because it needs the least memory",
+      "A GUI, because experts cannot type commands",
+      "A command line, because it has the most icons"
+     ],
+     "answer": "A command line, because it needs little memory and experts can use it",
+     "explanation": "A command-line interface uses very little memory and suits experts."
+    }
+   ],
+   "id": "b48471dade"
   },
   {
    "type": "info",
@@ -524,105 +642,100 @@
   },
   {
    "type": "info",
-   "text": "Paging splits memory into fixed-size physical blocks called pages. A program's pages can be stored anywhere in memory, tracked by a page table.",
-   "title": "Paging",
-   "image": "images/t/69653f754010.gif",
-   "id": "50ce65b9b8"
+   "text": "Contiguous allocation gives each program one unbroken block of RAM. As programs end, free RAM is left in gaps, so a new program may not fit even when enough memory is free in total.",
+   "title": "Contiguous memory",
+   "image": "images/t/ab436221da20.gif",
+   "id": "c745a23a5b"
+  },
+  {
+   "type": "question",
+   "question": "Free RAM is split into gaps of 2 KB and 3 KB. What is the largest program (in KB) that contiguous allocation can load?",
+   "answer": [
+    "3",
+    "3 KB",
+    "3KB",
+    "3kb"
+   ],
+   "explanation": "A contiguous program must fit in a single gap, and the biggest gap is 3 KB.",
+   "variants": [
+    {
+     "question": "Free RAM is split into gaps of 4 KB, 1 KB and 6 KB. What is the largest program (in KB) that contiguous allocation can load?",
+     "answer": [
+      "6",
+      "6 KB",
+      "6KB",
+      "6kb"
+     ],
+     "explanation": "The program needs one gap, so the largest gap, 6 KB, sets the limit."
+    }
+   ],
+   "id": "c54d4c3a82"
   },
   {
    "type": "info",
-   "text": "A page table records which memory frame holds each page, so pages need not be contiguous. Fixed-size pages leave no unusable gaps between them, but the last page of a program is rarely full (internal fragmentation).",
-   "title": "Page tables and fragmentation",
-   "image": "images/t/4d46ea5c6069.gif",
-   "id": "7980078194"
+   "text": "Paging splits memory into equal, fixed-size blocks, and cuts each program into pieces (pages) to fit them. Any page can go in any free block (frame), so a program need not be stored in one piece.",
+   "title": "Paging",
+   "image": "images/t/69653f754010.gif",
+   "id": "b440c269c7"
   },
   {
    "type": "question",
-   "question": "A program is divided into 4 KB pages. How many pages does an 18 KB program need?",
-   "answer": [
-    "5"
-   ],
-   "explanation": "18 ÷ 4 = 4.5, so 5 whole pages are needed.",
-   "variants": [
-    {
-     "question": "A program is divided into 8 KB pages. How many pages does a 30 KB program need?",
-     "answer": [
-      "4"
-     ],
-     "explanation": "30 ÷ 8 = 3.75, so 4 whole pages are needed."
-    },
-    {
-     "question": "A program is stored in 4 KB pages. How many pages does a 25 KB program need?",
-     "answer": [
-      "7"
-     ],
-     "explanation": "25 ÷ 4 = 6.25, so 7 pages are needed."
-    }
-   ],
-   "id": "41d70117f6"
-  },
-  {
-   "type": "question",
-   "question": "A program of 18 KB is stored in 4 KB pages. How much of the last page is wasted? (in KB)",
-   "answer": [
-    "2"
-   ],
-   "tier": "exam",
-   "explanation": "5 pages = 20 KB, so 20 − 18 = 2 KB is unused. This wasted space inside a page is internal fragmentation.",
-   "variants": [
-    {
-     "question": "A program of 50 KB is stored in 8 KB pages. How much of the last page is wasted? (in KB)",
-     "answer": [
-      "6"
-     ],
-     "explanation": "50 ÷ 8 = 6.25, so 7 pages = 56 KB. 56 − 50 = 6 KB is unused (internal fragmentation)."
-    },
-    {
-     "question": "A program of 27 KB is stored in 4 KB pages. How much of the last page is wasted? (in KB)",
-     "answer": [
-      "1"
-     ],
-     "explanation": "27 ÷ 4 = 6.75, so 7 pages = 28 KB. 28 − 27 = 1 KB is unused (internal fragmentation)."
-    }
-   ],
-   "id": "24ed33d760"
-  },
-  {
-   "type": "question",
-   "question": "Which type of fragmentation can occur with paging?",
+   "question": "Where can the pages of one program be placed in RAM?",
    "choices": [
-    "Internal: the last page is only partly filled",
-    "External: free gaps too small to hold any segment",
-    "Both are impossible with paging",
-    "Disk fragmentation of the page table only"
+    "In any free frames, not necessarily next to each other",
+    "Only in one unbroken block",
+    "Only in the first frames of RAM",
+    "Only on the hard disk"
    ],
-   "answer": "Internal: the last page is only partly filled",
-   "tier": "stretch",
+   "answer": "In any free frames, not necessarily next to each other",
+   "explanation": "Pages can use any free frames, so the program does not need one unbroken block.",
    "variants": [
     {
-     "question": "Which kind of wasted memory is caused by the last page of a program not being completely full?",
+     "question": "What does paging let the OS do that contiguous allocation cannot?",
      "choices": [
-      "Internal fragmentation",
-      "External fragmentation",
-      "Disk fragmentation",
-      "Cache fragmentation"
+      "Split one program across separate free frames in RAM",
+      "Give a program more RAM than the computer has",
+      "Stop programs from ever using disk space",
+      "Keep every program in a single block"
      ],
-     "answer": "Internal fragmentation",
-     "explanation": "Space unused inside a page is internal fragmentation."
-    },
-    {
-     "question": "Why does paging not suffer from external fragmentation?",
-     "choices": [
-      "All pages are the same size, so any free frame can hold any page",
-      "Pages are always stored next to each other",
-      "Pages are only ever stored on disk",
-      "The page table moves pages when they leave gaps"
-     ],
-     "answer": "All pages are the same size, so any free frame can hold any page",
-     "explanation": "Fixed-size pages fit any free frame, so no unusable gaps appear between them."
+     "answer": "Split one program across separate free frames in RAM",
+     "explanation": "Because pages fit any frame, scattered free memory can still be used."
     }
    ],
-   "id": "1c5d114ebe"
+   "id": "b490570475"
+  },
+  {
+   "type": "info",
+   "text": "A page table lists which frame of RAM holds each page. The OS looks up a page number to find where it is, so pages can be anywhere and the program still runs.",
+   "title": "Page tables",
+   "image": "images/t/4d46ea5c6069.gif",
+   "id": "e32f08cf2b"
+  },
+  {
+   "type": "question",
+   "question": "What does a page table store?",
+   "choices": [
+    "Which frame of RAM holds each page of a program",
+    "The order the pages were typed in the source code",
+    "The size in KB of each program on disk",
+    "The names of the files in each folder"
+   ],
+   "answer": "Which frame of RAM holds each page of a program",
+   "explanation": "The page table maps each page number to the frame that holds it.",
+   "variants": [
+    {
+     "question": "A program's page 3 is stored in frame 8. Where is that fact recorded?",
+     "choices": [
+      "In the page table",
+      "In the program counter",
+      "In the BIOS settings",
+      "In the file directory"
+     ],
+     "answer": "In the page table",
+     "explanation": "The page table is where the OS records which frame holds each page."
+    }
+   ],
+   "id": "5e62dc042f"
   },
   {
    "type": "written",
@@ -716,6 +829,101 @@
   },
   {
    "type": "info",
+   "text": "All pages are the same size, so the last page of a program is rarely full. The unused space inside it is wasted: internal fragmentation. There are no unusable gaps between pages.",
+   "title": "Internal fragmentation",
+   "image": "images/t/77f132c05e5e.gif",
+   "id": "90746e4e57"
+  },
+  {
+   "type": "question",
+   "question": "A program is divided into 4 KB pages. How many pages does an 18 KB program need?",
+   "answer": [
+    "5"
+   ],
+   "explanation": "18 ÷ 4 = 4.5, so 5 whole pages are needed.",
+   "variants": [
+    {
+     "question": "A program is divided into 8 KB pages. How many pages does a 30 KB program need?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "30 ÷ 8 = 3.75, so 4 whole pages are needed."
+    },
+    {
+     "question": "A program is stored in 4 KB pages. How many pages does a 25 KB program need?",
+     "answer": [
+      "7"
+     ],
+     "explanation": "25 ÷ 4 = 6.25, so 7 pages are needed."
+    }
+   ],
+   "id": "41d70117f6"
+  },
+  {
+   "type": "question",
+   "question": "A program of 18 KB is stored in 4 KB pages. How much of the last page is wasted? (in KB)",
+   "answer": [
+    "2"
+   ],
+   "tier": "exam",
+   "explanation": "5 pages = 20 KB, so 20 − 18 = 2 KB is unused. This wasted space inside a page is internal fragmentation.",
+   "variants": [
+    {
+     "question": "A program of 50 KB is stored in 8 KB pages. How much of the last page is wasted? (in KB)",
+     "answer": [
+      "6"
+     ],
+     "explanation": "50 ÷ 8 = 6.25, so 7 pages = 56 KB. 56 − 50 = 6 KB is unused (internal fragmentation)."
+    },
+    {
+     "question": "A program of 27 KB is stored in 4 KB pages. How much of the last page is wasted? (in KB)",
+     "answer": [
+      "1"
+     ],
+     "explanation": "27 ÷ 4 = 6.75, so 7 pages = 28 KB. 28 − 27 = 1 KB is unused (internal fragmentation)."
+    }
+   ],
+   "id": "24ed33d760"
+  },
+  {
+   "type": "question",
+   "question": "Which type of fragmentation can occur with paging?",
+   "choices": [
+    "Internal: the last page is only partly filled",
+    "External: free gaps too small to hold any segment",
+    "Both are impossible with paging",
+    "Disk fragmentation of the page table only"
+   ],
+   "answer": "Internal: the last page is only partly filled",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Which kind of wasted memory is caused by the last page of a program not being completely full?",
+     "choices": [
+      "Internal fragmentation",
+      "External fragmentation",
+      "Disk fragmentation",
+      "Cache fragmentation"
+     ],
+     "answer": "Internal fragmentation",
+     "explanation": "Space unused inside a page is internal fragmentation."
+    },
+    {
+     "question": "Why does paging not suffer from external fragmentation?",
+     "choices": [
+      "All pages are the same size, so any free frame can hold any page",
+      "Pages are always stored next to each other",
+      "Pages are only ever stored on disk",
+      "The page table moves pages when they leave gaps"
+     ],
+     "answer": "All pages are the same size, so any free frame can hold any page",
+     "explanation": "Fixed-size pages fit any free frame, so no unusable gaps appear between them."
+    }
+   ],
+   "id": "1c5d114ebe"
+  },
+  {
+   "type": "info",
    "text": "Segmentation splits memory into variable-size logical blocks (segments) that match parts of a program, such as a function or its data.",
    "title": "Segmentation",
    "image": "images/t/f2a6d9b5581b.gif",
@@ -759,10 +967,35 @@
   },
   {
    "type": "info",
-   "text": "A segment address is a segment number plus an offset within it. Because segments vary in size, free memory splits into awkward gaps (external fragmentation). Segments match program structure, so each can be protected or shared.",
+   "text": "A segment address is a segment number plus an offset (how far into the segment). The segment table gives the segment's start address (base), and base + offset is the memory location.",
    "title": "Segment addresses",
    "image": "images/t/afd7357ee627.gif",
-   "id": "40b0a66484"
+   "id": "ecfa9d86fe"
+  },
+  {
+   "type": "question",
+   "question": "A segment starts at address 1000 and an instruction is at offset 25 within it. What is its memory address?",
+   "answer": [
+    "1025"
+   ],
+   "explanation": "Address = base + offset = 1000 + 25 = 1025.",
+   "variants": [
+    {
+     "question": "A segment starts at address 2400 and a value is at offset 60 within it. What is its memory address?",
+     "answer": [
+      "2460"
+     ],
+     "explanation": "Address = base + offset = 2400 + 60 = 2460."
+    }
+   ],
+   "id": "5e21a0e629"
+  },
+  {
+   "type": "info",
+   "text": "Segments are different sizes, so as they are loaded and removed, free memory splits into awkward gaps. Gaps too small to use are called external fragmentation.",
+   "title": "Segmentation: external fragmentation",
+   "image": "images/t/7feb536c7f7e.gif",
+   "id": "ac14e13280"
   },
   {
    "type": "question",
@@ -800,6 +1033,39 @@
     }
    ],
    "id": "9c7c1ce4b6"
+  },
+  {
+   "type": "info",
+   "text": "Segments match the parts of a program (functions, data), so each segment can be protected or shared on its own. For example, one library segment can be shared by many programs.",
+   "title": "Segmentation: benefits",
+   "image": "images/t/9d5796c91a5b.gif",
+   "id": "0eb546458d"
+  },
+  {
+   "type": "question",
+   "question": "Why can a library segment be shared by many programs?",
+   "choices": [
+    "Segments match parts of a program, so one can be shared on its own",
+    "All segments are the same size",
+    "Segments are always stored on disk",
+    "Each program needs its own copy of every segment"
+   ],
+   "answer": "Segments match parts of a program, so one can be shared on its own",
+   "explanation": "Segments are logical parts, so each can be protected or shared separately.",
+   "variants": [
+    {
+     "question": "Segments in segmentation are based on what?",
+     "choices": [
+      "The logical parts of a program, such as functions and data",
+      "Equal-sized blocks of memory",
+      "The size of RAM",
+      "The speed of the disk"
+     ],
+     "answer": "The logical parts of a program, such as functions and data",
+     "explanation": "Segments match program structure, unlike fixed-size pages."
+    }
+   ],
+   "id": "3e94db5a87"
   },
   {
    "type": "written",
@@ -859,6 +1125,39 @@
     }
    ],
    "id": "34b6bc1214"
+  },
+  {
+   "type": "info",
+   "text": "Paging is simple and leaves no gaps between pages, but ignores the program's structure. Segmentation fits the program's parts and allows protection and sharing, but leaves awkward gaps.",
+   "title": "Paging or segmentation?",
+   "image": "images/t/1be4a4641aed.gif",
+   "id": "12d46c9286"
+  },
+  {
+   "type": "question",
+   "question": "A shared maths library inside a program must be protected and shared separately from the rest. Which method suits it best?",
+   "choices": [
+    "Segmentation, because a segment matches a logical part of the program",
+    "Paging, because every page holds exactly one function",
+    "Segmentation, because all segments are the same size",
+    "Paging, because pages can be shared but never protected"
+   ],
+   "answer": "Segmentation, because a segment matches a logical part of the program",
+   "explanation": "A segment matches a logical part such as a library, so it can be protected or shared on its own.",
+   "variants": [
+    {
+     "question": "Which method can leave awkward gaps between blocks, because its blocks vary in size?",
+     "choices": [
+      "Segmentation",
+      "Paging",
+      "Both, always",
+      "Neither method"
+     ],
+     "answer": "Segmentation",
+     "explanation": "Variable-size segments leave external fragmentation; fixed-size pages do not."
+    }
+   ],
+   "id": "55f5e194b0"
   },
   {
    "type": "info",
@@ -1304,10 +1603,10 @@
   },
   {
    "type": "info",
-   "text": "Virtual memory lets programs bigger than RAM run, and lets more programs run at once. But disk is far slower than RAM, so performance drops when pages are swapped.",
-   "title": "Virtual memory: benefits and costs",
-   "image": "images/t/4ad8156b850d.gif",
-   "id": "c1ea2d3ea9"
+   "text": "Only the pages being used need to be in RAM, so virtual memory lets a program bigger than RAM run and lets more programs be open at once.",
+   "title": "Virtual memory: benefits",
+   "image": "images/t/892a683f2ad0.gif",
+   "id": "9b241cfd3c"
   },
   {
    "type": "question",
@@ -1344,6 +1643,39 @@
     }
    ],
    "id": "50ff8c707e"
+  },
+  {
+   "type": "info",
+   "text": "Disk is far slower than RAM, so swapping pages in and out slows the computer, and heavy swapping causes thrashing. More RAM means less swapping.",
+   "title": "Virtual memory: drawbacks",
+   "image": "images/t/1ab5bbbb70a2.gif",
+   "id": "39a85764a0"
+  },
+  {
+   "type": "question",
+   "question": "A computer is constantly swapping pages between RAM and disk and runs very slowly. What is this called?",
+   "choices": [
+    "Thrashing",
+    "Pipelining",
+    "Paging",
+    "Caching"
+   ],
+   "answer": "Thrashing",
+   "explanation": "Heavy swapping is called thrashing, and disk is far slower than RAM.",
+   "variants": [
+    {
+     "question": "How can the amount of swapping be reduced?",
+     "choices": [
+      "Install more RAM",
+      "Use a slower disk",
+      "Run more programs at once",
+      "Increase the page size to zero"
+     ],
+     "answer": "Install more RAM",
+     "explanation": "More RAM holds more pages so less swapping is needed."
+    }
+   ],
+   "id": "1f3d3eaab8"
   },
   {
    "type": "written",
@@ -1660,6 +1992,32 @@
    "title": "Interrupts versus polling",
    "image": "images/t/6fe61a1bacf2.gif",
    "id": "dd618cd548"
+  },
+  {
+   "type": "question",
+   "question": "Which is a disadvantage of polling?",
+   "choices": [
+    "The CPU wastes time repeatedly checking devices",
+    "Devices cannot send data",
+    "It needs an interrupt service routine",
+    "It is too fast to be reliable"
+   ],
+   "answer": "The CPU wastes time repeatedly checking devices",
+   "explanation": "Polling keeps the CPU busy asking devices whether they need attention.",
+   "variants": [
+    {
+     "question": "Why do interrupts let the CPU get more work done?",
+     "choices": [
+      "A device signals only when it needs attention",
+      "The CPU checks every device more often",
+      "Devices never need attention",
+      "The CPU waits until the device finishes"
+     ],
+     "answer": "A device signals only when it needs attention",
+     "explanation": "With interrupts the CPU can carry on with other work until signalled."
+    }
+   ],
+   "id": "d2334ff888"
   },
   {
    "type": "written",
@@ -2034,6 +2392,32 @@
    "id": "59e03576bf"
   },
   {
+   "type": "question",
+   "question": "When does the CPU check for a pending interrupt?",
+   "choices": [
+    "After each instruction has been executed",
+    "Part-way through the decode stage",
+    "Before the fetch of every program",
+    "Only when the computer is switched on"
+   ],
+   "answer": "After each instruction has been executed",
+   "explanation": "The check happens at the end of each cycle, before the next fetch.",
+   "variants": [
+    {
+     "question": "No interrupt is pending at the end of an instruction. What happens next?",
+     "choices": [
+      "The next instruction is fetched",
+      "The CPU stops",
+      "The ISR runs",
+      "The registers are cleared"
+     ],
+     "answer": "The next instruction is fetched",
+     "explanation": "With no pending interrupt the cycle continues as normal."
+    }
+   ],
+   "id": "fa91a7145a"
+  },
+  {
    "type": "written",
    "question": "Explain why the processor checks for interrupts after an instruction has completed, not part-way through it.",
    "points": [
@@ -2218,6 +2602,33 @@
    "image": "images/t/71c66e1f4332.gif",
    "tier": "stretch",
    "id": "16cefe19f8"
+  },
+  {
+   "type": "question",
+   "question": "Why is a stack used to save registers when one interrupt interrupts another?",
+   "choices": [
+    "The most recent registers are restored first, so they unwind in reverse order",
+    "The oldest registers are restored first",
+    "A stack is faster than a queue at saving",
+    "A stack stores more data than a queue"
+   ],
+   "answer": "The most recent registers are restored first, so they unwind in reverse order",
+   "tier": "stretch",
+   "explanation": "Last in, first out restores the most recently interrupted task first, and the original program last.",
+   "variants": [
+    {
+     "question": "ISR B interrupts ISR A which interrupted program P. What resumes when B finishes?",
+     "choices": [
+      "ISR A",
+      "Program P",
+      "ISR B again",
+      "Nothing, the stack is empty"
+     ],
+     "answer": "ISR A",
+     "explanation": "The stack restores A's saved registers first, then P after A ends."
+    }
+   ],
+   "id": "55e3b2a701"
   },
   {
    "type": "written",
@@ -2561,10 +2972,10 @@
   },
   {
    "type": "info",
-   "text": "Round robin gives each job a fixed time slice in turn, then sends it to the back of the queue. First come first served runs jobs in arrival order, so one long job holds up all the rest.",
-   "title": "Round robin and FCFS",
+   "text": "Round robin gives each ready job a short, fixed time slice in turn. A job that is not finished goes to the back of the queue, so every job keeps getting turns.",
+   "title": "Round robin",
    "image": "images/t/c55931f0c3ae.gif",
-   "id": "3aac6bce03"
+   "id": "65e0edcdf0"
   },
   {
    "type": "question",
@@ -2601,6 +3012,46 @@
     }
    ],
    "id": "c2174490e4"
+  },
+  {
+   "type": "info",
+   "text": "Round robin is fair: every job gets turns, so none starves and interactive users get quick responses. But each switch between jobs costs time, and long jobs take longer to finish.",
+   "title": "Round robin: benefits and drawbacks",
+   "image": "images/t/84d2afd6c471.gif",
+   "id": "1b67bba07b"
+  },
+  {
+   "type": "question",
+   "question": "Why is round robin suited to a system with many interactive users?",
+   "choices": [
+    "Every user's job gets a turn quickly",
+    "It always runs the shortest job first",
+    "It finishes each job before starting the next",
+    "It never needs to switch between jobs"
+   ],
+   "answer": "Every user's job gets a turn quickly",
+   "explanation": "Short time slices in turn give every user a quick response.",
+   "variants": [
+    {
+     "question": "Which is a drawback of round robin?",
+     "choices": [
+      "Time is spent switching between jobs",
+      "A job can wait for ever",
+      "It needs run times known in advance",
+      "It cannot be used with more than two jobs"
+     ],
+     "answer": "Time is spent switching between jobs",
+     "explanation": "Each switch between jobs wastes some processing time."
+    }
+   ],
+   "id": "5d549ea475"
+  },
+  {
+   "type": "info",
+   "text": "FCFS runs jobs in the order they arrive, each to the end. It is simple, but one long job makes all the jobs behind it wait.",
+   "title": "First come first served (FCFS)",
+   "image": "images/t/c8c5c5b06fd1.gif",
+   "id": "e65f90a8ad"
   },
   {
    "type": "question",
@@ -3055,10 +3506,37 @@
   },
   {
    "type": "info",
-   "text": "Shortest job first runs the job with the shortest total time next, without pre-empting. Shortest remaining time runs the job with least time left, and a new shorter job can pre-empt.",
-   "title": "Shortest job first and shortest remaining time",
-   "image": "images/t/d8dc2aa1ce0a.gif",
-   "id": "6818a7a3dc"
+   "text": "SJF picks the waiting job with the shortest total run time and lets it run to the end. It gives a low average waiting time, but run times must be known or estimated.",
+   "title": "Shortest job first (SJF)",
+   "image": "images/t/9a833af96325.gif",
+   "id": "fd68517efa"
+  },
+  {
+   "type": "question",
+   "question": "Jobs of 7, 2 and 4 units are waiting. How many units long is the job that SJF runs first?",
+   "answer": [
+    "2",
+    "2 units"
+   ],
+   "explanation": "SJF always picks the shortest job, here the 2-unit one.",
+   "variants": [
+    {
+     "question": "Jobs of 9, 3 and 5 units are waiting. How many units long is the job that SJF runs first?",
+     "answer": [
+      "3",
+      "3 units"
+     ],
+     "explanation": "SJF picks the shortest job, here the 3-unit one."
+    }
+   ],
+   "id": "aee4a54614"
+  },
+  {
+   "type": "info",
+   "text": "SRT is a pre-emptive form of SJF. It always runs the job with the least time left, so a newly arrived shorter job can pre-empt (interrupt) the running one.",
+   "title": "Shortest remaining time (SRT)",
+   "image": "images/t/e0a706fa0e24.gif",
+   "id": "c2ed15036c"
   },
   {
    "type": "question",
@@ -3220,6 +3698,33 @@
    "image": "images/t/b35a941ae2a3.gif",
    "tier": "stretch",
    "id": "38320c7d7a"
+  },
+  {
+   "type": "question",
+   "question": "Why does shortest remaining time add overhead compared with shortest job first?",
+   "choices": [
+    "Jobs are pre-empted, so registers are saved and loaded each time",
+    "It needs more memory per job",
+    "It cannot use a queue",
+    "It runs every job twice"
+   ],
+   "answer": "Jobs are pre-empted, so registers are saved and loaded each time",
+   "tier": "stretch",
+   "explanation": "Pre-emption causes context switches.",
+   "variants": [
+    {
+     "question": "Which job can be starved by shortest remaining time?",
+     "choices": [
+      "A long job when short jobs keep arriving",
+      "A job with the shortest run time",
+      "A job that has just started",
+      "Every job equally"
+     ],
+     "answer": "A long job when short jobs keep arriving",
+     "explanation": "Short jobs always take priority so long jobs may never run."
+    }
+   ],
+   "id": "81ad32d675"
   },
   {
    "type": "written",
@@ -3402,6 +3907,32 @@
    "id": "c4f3bea265"
   },
   {
+   "type": "question",
+   "question": "Why is shortest job first difficult to use in practice?",
+   "choices": [
+    "Each job's run time must be known or estimated in advance",
+    "It cannot run more than one job",
+    "It always runs the longest job first",
+    "It needs more than one CPU"
+   ],
+   "answer": "Each job's run time must be known or estimated in advance",
+   "explanation": "The scheduler cannot pick the shortest job without knowing the run times.",
+   "variants": [
+    {
+     "question": "What is starvation in shortest job first?",
+     "choices": [
+      "A long job waits for ever because short jobs keep arriving",
+      "A job runs out of memory",
+      "A short job never gets the CPU",
+      "The CPU runs out of work"
+     ],
+     "answer": "A long job waits for ever because short jobs keep arriving",
+     "explanation": "Long jobs may never reach the front of the queue."
+    }
+   ],
+   "id": "c8f2e62d00"
+  },
+  {
    "type": "written",
    "question": "Give one disadvantage of the shortest job first algorithm.",
    "points": [
@@ -3473,6 +4004,32 @@
    "title": "Multi-level feedback queues",
    "image": "images/t/ae7d6bd01f90.gif",
    "id": "5e2a1b3bcf"
+  },
+  {
+   "type": "question",
+   "question": "In a multi-level feedback queue system, a job keeps using its whole time slice. What happens to it?",
+   "choices": [
+    "It is moved to a lower-priority queue",
+    "It is moved to a higher-priority queue",
+    "It is deleted from the system",
+    "It is moved to the front of the top queue"
+   ],
+   "answer": "It is moved to a lower-priority queue",
+   "explanation": "A job that uses lots of CPU time drops to a lower priority.",
+   "variants": [
+    {
+     "question": "Which kind of job tends to stay in the high-priority queues?",
+     "choices": [
+      "Short interactive jobs that quickly give up the CPU",
+      "Long jobs that use lots of CPU time",
+      "Jobs that have never run",
+      "Jobs that are blocked for ever"
+     ],
+     "answer": "Short interactive jobs that quickly give up the CPU",
+     "explanation": "Jobs that use little CPU time are not moved down, so they stay in high-priority queues."
+    }
+   ],
+   "id": "e599173224"
   },
   {
    "type": "info",
@@ -3584,6 +4141,32 @@
    "id": "aa761e734c"
   },
   {
+   "type": "question",
+   "question": "What does ageing do to a job that has waited a long time?",
+   "choices": [
+    "Raises its priority",
+    "Lowers its priority",
+    "Deletes it",
+    "Moves it to the back of the queue"
+   ],
+   "answer": "Raises its priority",
+   "explanation": "Ageing gradually increases the priority of waiting jobs.",
+   "variants": [
+    {
+     "question": "What problem does ageing prevent?",
+     "choices": [
+      "Starvation of jobs in low-priority queues",
+      "Memory leaks",
+      "Disk fragmentation",
+      "Interrupt overflow"
+     ],
+     "answer": "Starvation of jobs in low-priority queues",
+     "explanation": "Raising priority over time ensures long-waiting jobs eventually run."
+    }
+   ],
+   "id": "4a42e9c63c"
+  },
+  {
    "type": "written",
    "question": "Explain what ageing is and why a multi-level feedback queue system may use it.",
    "points": [
@@ -3669,10 +4252,36 @@
   },
   {
    "type": "info",
-   "text": "They favour short and interactive jobs, need no advance knowledge of run times, and adapt to how jobs behave. But they're complex to implement and can starve long jobs without ageing.",
-   "title": "Multi-level feedback queues: merits",
-   "image": "images/t/ce90857af319.gif",
-   "id": "c6ef0f85b6"
+   "text": "They favour short and interactive jobs, need no advance knowledge of run times, and adapt to how each job behaves.",
+   "title": "Multi-level feedback queues: benefits",
+   "image": "images/t/d9c5df3e592c.gif",
+   "id": "e46242a865"
+  },
+  {
+   "type": "question",
+   "question": "Why do multi-level feedback queues suit a mix of short interactive and long batch jobs?",
+   "choices": [
+    "They favour short jobs and need no advance knowledge of run times",
+    "They need each job's run time declared first",
+    "They always run long jobs first",
+    "They run jobs in strict arrival order"
+   ],
+   "answer": "They favour short jobs and need no advance knowledge of run times",
+   "explanation": "They adapt to how each job behaves.",
+   "variants": [
+    {
+     "question": "Which is an advantage of multi-level feedback queues over shortest job first?",
+     "choices": [
+      "Run times do not need to be known in advance",
+      "They never pre-empt jobs",
+      "They ignore priority",
+      "They only run one job"
+     ],
+     "answer": "Run times do not need to be known in advance",
+     "explanation": "They learn from job behaviour instead of needing estimates."
+    }
+   ],
+   "id": "5bace0748b"
   },
   {
    "type": "written",
@@ -3790,10 +4399,43 @@
   },
   {
    "type": "info",
-   "text": "A distributed OS runs across several computers so they act as one. An embedded OS is built into a device to do one specific job, like a washing machine, with limited resources.",
-   "title": "Distributed and embedded OSs",
-   "image": "images/t/f69c40a238df.gif",
-   "id": "4d033763ca"
+   "text": "Several queues with their own rules make the system complex to build and tune. Long jobs in low queues can starve unless ageing is used.",
+   "title": "Multi-level feedback queues: drawbacks",
+   "image": "images/t/107c7705f366.gif",
+   "id": "01a183d9fe"
+  },
+  {
+   "type": "question",
+   "question": "Why can a long CPU-heavy job starve in a multi-level feedback queue system?",
+   "choices": [
+    "It sinks to low queues that only run when all higher queues are empty",
+    "It is always run first so other jobs wait",
+    "It is deleted if it takes too long",
+    "Its run time must be known, and it is not"
+   ],
+   "answer": "It sinks to low queues that only run when all higher queues are empty",
+   "explanation": "Low queues only get the CPU when higher queues are empty, so a long job may wait a very long time.",
+   "variants": [
+    {
+     "question": "Which feature of a multi-level feedback queue system is a drawback?",
+     "choices": [
+      "It is complex to implement",
+      "It needs every run time known in advance",
+      "It cannot run short jobs quickly",
+      "It only works with one queue"
+     ],
+     "answer": "It is complex to implement",
+     "explanation": "Having several queues with different rules makes it complex to build."
+    }
+   ],
+   "id": "5a907e45b2"
+  },
+  {
+   "type": "info",
+   "text": "A distributed OS runs across several computers linked by a network, so they work together and act as one system.",
+   "title": "Distributed OS",
+   "image": "images/t/225a060a93b0.gif",
+   "id": "caa5380251"
   },
   {
    "type": "question",
@@ -3830,6 +4472,39 @@
     }
    ],
    "id": "f3f627b4b3"
+  },
+  {
+   "type": "info",
+   "text": "An embedded OS is built into a device to do one specific job, such as a washing machine, and works with limited resources.",
+   "title": "Embedded OS",
+   "image": "images/t/2513a55d6acf.gif",
+   "id": "adf0b033c3"
+  },
+  {
+   "type": "question",
+   "question": "Which device is most likely to use an embedded OS?",
+   "choices": [
+    "A washing machine",
+    "A university server",
+    "A laptop used for gaming",
+    "A desktop shared by many users"
+   ],
+   "answer": "A washing machine",
+   "explanation": "An embedded OS does one specific job with limited resources.",
+   "variants": [
+    {
+     "question": "Which describes an embedded OS?",
+     "choices": [
+      "Built into a device to do one specific job",
+      "Runs many different programs for many users",
+      "Spreads work across many networked computers",
+      "Runs inside another operating system"
+     ],
+     "answer": "Built into a device to do one specific job",
+     "explanation": "Embedded OSs are specialised and small."
+    }
+   ],
+   "id": "6be8dd82b3"
   },
   {
    "type": "written",
@@ -3925,10 +4600,10 @@
   },
   {
    "type": "info",
-   "text": "Benefits: it shares work and resources, grows by adding computers, and carries on if one machine fails. Drawbacks: it's complex to set up, depends on the network, and is harder to secure.",
-   "title": "Distributed OS: benefits and drawbacks",
-   "image": "images/t/aa4e713f11a2.gif",
-   "id": "0082a6f387"
+   "text": "It shares work between computers, can grow by adding more computers, and carries on if one machine fails (fault tolerance).",
+   "title": "Distributed OS: benefits",
+   "image": "images/t/831284ab8ec1.gif",
+   "id": "f5a260d90f"
   },
   {
    "type": "question",
@@ -3965,6 +4640,39 @@
     }
    ],
    "id": "0b3c92f8ea"
+  },
+  {
+   "type": "info",
+   "text": "It is complex to set up and manage, depends on the network working, and is harder to secure because there are more machines and connections.",
+   "title": "Distributed OS: drawbacks",
+   "image": "images/t/66bb1a84a220.gif",
+   "id": "69e066962c"
+  },
+  {
+   "type": "question",
+   "question": "What happens to a distributed OS if the network fails?",
+   "choices": [
+    "It may stop working properly because it depends on the network",
+    "It carries on as if nothing happened",
+    "Every computer runs faster",
+    "It becomes more secure"
+   ],
+   "answer": "It may stop working properly because it depends on the network",
+   "explanation": "A distributed OS relies on connections between machines.",
+   "variants": [
+    {
+     "question": "Why is a distributed OS harder to secure?",
+     "choices": [
+      "There are more machines and connections to protect",
+      "It has no user accounts",
+      "It uses only one computer",
+      "It cannot use passwords"
+     ],
+     "answer": "There are more machines and connections to protect",
+     "explanation": "More machines and connections mean more points of attack."
+    }
+   ],
+   "id": "cabbf1d104"
   },
   {
    "type": "written",
@@ -4119,10 +4827,43 @@
   },
   {
    "type": "info",
-   "text": "Multi-tasking appears to run several programs at once by switching quickly between them (time slicing). Multi-user lets several users share one computer's resources at once, needing scheduling and security.",
-   "title": "Multi-tasking and multi-user OSs",
-   "image": "images/t/ab8882facf66.gif",
-   "id": "1aaee5807c"
+   "text": "An embedded OS is cheap, small and reliable because it does only one job, and it starts at once. But it cannot run other software, has little spare memory and is hard to update.",
+   "title": "Embedded OS: benefits and drawbacks",
+   "image": "images/t/b52fd46986f0.gif",
+   "id": "a35512a2e2"
+  },
+  {
+   "type": "question",
+   "question": "Why cannot a new game be installed on a smart thermostat?",
+   "choices": [
+    "Its embedded OS is built for one job and has limited resources",
+    "Embedded systems cannot store any data",
+    "Thermostats have no processor",
+    "A GUI is needed to install games"
+   ],
+   "answer": "Its embedded OS is built for one job and has limited resources",
+   "explanation": "An embedded OS only does one fixed job on limited hardware.",
+   "variants": [
+    {
+     "question": "A designer needs a cheap controller for a microwave that starts instantly and does one job. Which OS type suits?",
+     "choices": [
+      "Embedded OS",
+      "Distributed OS",
+      "Multi-user OS",
+      "Desktop GUI OS"
+     ],
+     "answer": "Embedded OS",
+     "explanation": "Embedded systems are cheap, small and start at once for a single fixed job."
+    }
+   ],
+   "id": "59ae9571d1"
+  },
+  {
+   "type": "info",
+   "text": "A multi-tasking OS appears to run several programs at once by switching quickly between them (time slicing).",
+   "title": "Multi-tasking OS",
+   "image": "images/t/1bcacd90fb6b.gif",
+   "id": "74391ed35a"
   },
   {
    "type": "question",
@@ -4153,6 +4894,13 @@
     }
    ],
    "id": "ae4bb86c63"
+  },
+  {
+   "type": "info",
+   "text": "A multi-user OS lets several users share one computer's resources at once, so it needs scheduling and security.",
+   "title": "Multi-user OS",
+   "image": "images/t/8ae5a4842bcf.gif",
+   "id": "d21979b582"
   },
   {
    "type": "question",
@@ -4197,6 +4945,32 @@
    "title": "What a multi-user OS needs",
    "image": "images/t/54294467d7b8.gif",
    "id": "dbf7681e39"
+  },
+  {
+   "type": "question",
+   "question": "Which feature stops one user damaging another user's work in a multi-user OS?",
+   "choices": [
+    "File permissions",
+    "A bigger hard disk",
+    "A faster processor",
+    "A larger cache"
+   ],
+   "answer": "File permissions",
+   "explanation": "Permissions limit what each user can see or change.",
+   "variants": [
+    {
+     "question": "Which is needed in a multi-user OS to share the CPU between users?",
+     "choices": [
+      "Fair scheduling",
+      "A single account",
+      "Shared passwords",
+      "Disabling interrupts"
+     ],
+     "answer": "Fair scheduling",
+     "explanation": "Fair scheduling gives each user a share of processing time."
+    }
+   ],
+   "id": "6b8cb47151"
   },
   {
    "type": "written",
@@ -4284,6 +5058,39 @@
     }
    ],
    "id": "91cf7ceaf7"
+  },
+  {
+   "type": "info",
+   "text": "Sharing one computer between many programs or users uses the hardware well. But switching between jobs costs time, and more users need more RAM, careful scheduling and strong security.",
+   "title": "Multi-tasking and multi-user: trade-offs",
+   "image": "images/t/d10968767c01.gif",
+   "id": "6e71cc93bd"
+  },
+  {
+   "type": "question",
+   "question": "Which is a cost of letting many users share one multi-user computer?",
+   "choices": [
+    "It needs more RAM, careful scheduling and strong security",
+    "Only one user can log in at a time",
+    "Programs can never run at the same time",
+    "It cannot use file permissions"
+   ],
+   "answer": "It needs more RAM, careful scheduling and strong security",
+   "explanation": "Many users make the system need more resources, fair scheduling and security.",
+   "variants": [
+    {
+     "question": "Which is a benefit of a multi-tasking OS?",
+     "choices": [
+      "The user can have several programs running at the same time",
+      "It never has to switch between programs",
+      "It needs less RAM than running one program",
+      "It guarantees every response in a set time"
+     ],
+     "answer": "The user can have several programs running at the same time",
+     "explanation": "Time slicing lets one computer seem to run many programs at once."
+    }
+   ],
+   "id": "71c46a7ea6"
   },
   {
    "type": "info",
@@ -4472,6 +5279,33 @@
    "id": "a62149dcdf"
   },
   {
+   "type": "question",
+   "question": "Why does a real-time OS use priority-based pre-emptive scheduling?",
+   "choices": [
+    "So critical tasks can interrupt others and run first to meet deadlines",
+    "So every task gets exactly the same time",
+    "So the longest task runs first",
+    "So tasks run in the order they arrived"
+   ],
+   "answer": "So critical tasks can interrupt others and run first to meet deadlines",
+   "tier": "stretch",
+   "explanation": "Pre-emption lets urgent tasks run immediately, keeping worst-case response times known.",
+   "variants": [
+    {
+     "question": "Why must a real-time OS handle interrupts quickly and predictably?",
+     "choices": [
+      "So worst-case response times are known and deadlines are met",
+      "So more users can log in",
+      "So the screen updates faster",
+      "So files are stored safely"
+     ],
+     "answer": "So worst-case response times are known and deadlines are met",
+     "explanation": "Predictable response times are needed to guarantee deadlines."
+    }
+   ],
+   "id": "0ec23214a8"
+  },
+  {
    "type": "written",
    "question": "Describe two features of a real-time OS that help it meet deadlines.",
    "points": [
@@ -4553,6 +5387,39 @@
     }
    ],
    "id": "969ac3ce4d"
+  },
+  {
+   "type": "info",
+   "text": "A real-time OS guarantees response times, so it is safe for critical jobs. But it costs more to develop, offers fewer features, and low-priority tasks may be delayed.",
+   "title": "Real-time OS: benefits and drawbacks",
+   "image": "images/t/40f80850328f.gif",
+   "id": "402f68bdaf"
+  },
+  {
+   "type": "question",
+   "question": "Why is a real-time OS not normally chosen for a general home laptop?",
+   "choices": [
+    "Guaranteed deadlines are not needed, and it offers fewer features",
+    "It cannot run more than one program",
+    "It has no way of handling interrupts",
+    "It only works with embedded devices"
+   ],
+   "answer": "Guaranteed deadlines are not needed, and it offers fewer features",
+   "explanation": "A real-time OS suits time-critical jobs, but gives fewer features and costs more.",
+   "variants": [
+    {
+     "question": "Which is a benefit of a real-time OS?",
+     "choices": [
+      "Responses are guaranteed within a set time",
+      "It is the cheapest OS to develop",
+      "It runs the most programs at once",
+      "It never needs priorities"
+     ],
+     "answer": "Responses are guaranteed within a set time",
+     "explanation": "Guaranteed response times make it safe for critical tasks."
+    }
+   ],
+   "id": "2456033087"
   },
   {
    "type": "info",
@@ -4880,6 +5747,33 @@
    "id": "11762d8f4d"
   },
   {
+   "type": "question",
+   "question": "What does the POST do before the OS is loaded?",
+   "choices": [
+    "Checks the hardware, such as the RAM, for faults",
+    "Installs the device drivers",
+    "Loads applications into memory",
+    "Defragments the disk"
+   ],
+   "answer": "Checks the hardware, such as the RAM, for faults",
+   "tier": "stretch",
+   "explanation": "Faulty hardware is found early and reported, for example by beep codes.",
+   "variants": [
+    {
+     "question": "Why is a fault reported before the OS is loaded?",
+     "choices": [
+      "Loading an OS onto faulty hardware could fail or corrupt data",
+      "The OS cannot read error messages",
+      "The fault would be fixed by the OS",
+      "It makes the computer boot more quickly"
+     ],
+     "answer": "Loading an OS onto faulty hardware could fail or corrupt data",
+     "explanation": "Checking first avoids failures and corruption."
+    }
+   ],
+   "id": "9ba3b7230e"
+  },
+  {
    "type": "written",
    "question": "Explain why the POST runs before the bootstrap loader loads the operating system.",
    "points": [
@@ -5105,6 +5999,32 @@
    "id": "08355607fe"
   },
   {
+   "type": "question",
+   "question": "A user connects the same printer to a computer running a different OS. What may be needed?",
+   "choices": [
+    "A new driver for that OS",
+    "A new printer",
+    "A new keyboard",
+    "A larger hard disk"
+   ],
+   "answer": "A new driver for that OS",
+   "explanation": "Drivers are specific to both the device and the operating system.",
+   "variants": [
+    {
+     "question": "A user buys a new scanner. What may need installing?",
+     "choices": [
+      "A driver for the scanner",
+      "A new operating system",
+      "A new processor",
+      "A new monitor"
+     ],
+     "answer": "A driver for the scanner",
+     "explanation": "A new device usually needs its own driver."
+    }
+   ],
+   "id": "3088c3306a"
+  },
+  {
    "type": "written",
    "question": "Explain why a printer may need a different device driver for Windows and for macOS.",
    "points": [
@@ -5324,6 +6244,33 @@
    "id": "d2cc4b5f69"
   },
   {
+   "type": "question",
+   "question": "Why can a faulty driver crash the whole computer?",
+   "choices": [
+    "It has privileged access to hardware and memory so can corrupt the OS",
+    "It uses up all the user's files",
+    "It deletes the operating system's installer",
+    "It is run by many users at once"
+   ],
+   "answer": "It has privileged access to hardware and memory so can corrupt the OS",
+   "tier": "stretch",
+   "explanation": "The OS cannot protect itself from errors in privileged drivers.",
+   "variants": [
+    {
+     "question": "Why can the OS not protect itself from many driver errors?",
+     "choices": [
+      "Drivers run with privileged access to hardware and memory",
+      "Drivers run only when the PC is off",
+      "Drivers are not stored in memory",
+      "Drivers are written by the OS"
+     ],
+     "answer": "Drivers run with privileged access to hardware and memory",
+     "explanation": "Privileged access lets driver faults reach the OS and memory."
+    }
+   ],
+   "id": "ea33acfce0"
+  },
+  {
    "type": "written",
    "question": "Explain why a faulty device driver can crash the whole computer.",
    "points": [
@@ -5414,10 +6361,79 @@
   },
   {
    "type": "info",
+   "text": "Instead of machine code for one processor, a compiler can produce intermediate code (bytecode, e.g. Java bytecode). It is an in-between form that a virtual machine, not the processor, runs.",
+   "title": "Intermediate code",
+   "image": "images/t/9c91ec09e53f.gif",
+   "id": "5fa97e5ac5"
+  },
+  {
+   "type": "question",
+   "question": "What is intermediate code such as Java bytecode?",
+   "choices": [
+    "Code between source and machine code, run by a virtual machine",
+    "Machine code for a specific processor",
+    "Source code in a high-level language",
+    "A comment removed by the compiler"
+   ],
+   "answer": "Code between source and machine code, run by a virtual machine",
+   "variants": [
+    {
+     "question": "Which statement about Java bytecode is correct?",
+     "choices": [
+      "It is not machine code for any real processor, so it needs a virtual machine",
+      "The CPU runs it directly without any translation",
+      "It is the human-readable source code",
+      "It only runs on the computer it was written on"
+     ],
+     "answer": "It is not machine code for any real processor, so it needs a virtual machine",
+     "explanation": "Bytecode is run by a virtual machine, not directly by a processor."
+    },
+    {
+     "question": "How does just-in-time compilation help a virtual machine?",
+     "choices": [
+      "It turns bytecode into native machine code as the program runs, so it runs faster",
+      "It converts source code into bytecode",
+      "It deletes the bytecode after use",
+      "It stores the bytecode in the BIOS"
+     ],
+     "answer": "It turns bytecode into native machine code as the program runs, so it runs faster",
+     "explanation": "JIT compilation produces machine code while the program is running."
+    }
+   ],
+   "id": "f078fbf1e1"
+  },
+  {
+   "type": "info",
    "text": "A virtual machine is software taking on the function of a machine. Intermediate code (e.g. Java bytecode) runs on a virtual machine, so the same code runs on any platform.",
    "title": "Virtual machines",
    "image": "images/t/18517220f72b.gif",
    "id": "786f9acce3"
+  },
+  {
+   "type": "question",
+   "question": "How can the same Java bytecode run on Windows and macOS?",
+   "choices": [
+    "A virtual machine for each platform runs the bytecode",
+    "It is recompiled to bytecode each time",
+    "Windows and macOS share one processor",
+    "The bytecode contains both systems' machine code"
+   ],
+   "answer": "A virtual machine for each platform runs the bytecode",
+   "explanation": "The VM hides the platform's differences.",
+   "variants": [
+    {
+     "question": "What does a virtual machine do?",
+     "choices": [
+      "Software takes on the function of a machine",
+      "Hardware copies another computer",
+      "It compiles source into assembly",
+      "It stores files on a server"
+     ],
+     "answer": "Software takes on the function of a machine",
+     "explanation": "A virtual machine is software emulating a machine."
+    }
+   ],
+   "id": "ea02882ab9"
   },
   {
    "type": "written",
@@ -5544,42 +6560,6 @@
   },
   {
    "type": "question",
-   "question": "What is intermediate code such as Java bytecode?",
-   "choices": [
-    "Code between source and machine code, run by a virtual machine",
-    "Machine code for a specific processor",
-    "Source code in a high-level language",
-    "A comment removed by the compiler"
-   ],
-   "answer": "Code between source and machine code, run by a virtual machine",
-   "variants": [
-    {
-     "question": "Which statement about Java bytecode is correct?",
-     "choices": [
-      "It is not machine code for any real processor, so it needs a virtual machine",
-      "The CPU runs it directly without any translation",
-      "It is the human-readable source code",
-      "It only runs on the computer it was written on"
-     ],
-     "answer": "It is not machine code for any real processor, so it needs a virtual machine",
-     "explanation": "Bytecode is run by a virtual machine, not directly by a processor."
-    },
-    {
-     "question": "How does just-in-time compilation help a virtual machine?",
-     "choices": [
-      "It turns bytecode into native machine code as the program runs, so it runs faster",
-      "It converts source code into bytecode",
-      "It deletes the bytecode after use",
-      "It stores the bytecode in the BIOS"
-     ],
-     "answer": "It turns bytecode into native machine code as the program runs, so it runs faster",
-     "explanation": "JIT compilation produces machine code while the program is running."
-    }
-   ],
-   "id": "f078fbf1e1"
-  },
-  {
-   "type": "question",
    "question": "Why can the same bytecode run on Windows, macOS and Linux?",
    "choices": [
     "Each platform has its own virtual machine that can run the bytecode",
@@ -5697,46 +6677,36 @@
   },
   {
    "type": "info",
-   "text": "Benefits: portability, isolation (a crash or virus stays inside the VM), several OSs on one computer, easy snapshots. Drawbacks: slower than direct hardware, needs extra RAM and CPU, and if the host fails every guest fails.",
-   "title": "Virtual machines: benefits and drawbacks",
-   "image": "images/t/e7c2f68b71b0.gif",
-   "id": "826136faac"
+   "text": "A virtual machine is portable and isolated from the host (a crash or virus stays inside it). One computer can run several OSs, and snapshots make restoring easy.",
+   "title": "Virtual machines: benefits",
+   "image": "images/t/e3b48344ca95.gif",
+   "id": "52002192bb"
   },
   {
    "type": "question",
-   "question": "Which is a drawback of running software in a virtual machine?",
+   "question": "A virus infects a virtual machine. Why is the host computer usually safe?",
    "choices": [
-    "It runs more slowly than directly on the hardware",
-    "It cannot run a different operating system",
-    "The program must be recompiled for each platform",
-    "It needs no host operating system"
+    "The VM is isolated from the host",
+    "Viruses cannot infect virtual machines",
+    "The VM shares all the host's files",
+    "The VM runs on a different computer"
    ],
-   "answer": "It runs more slowly than directly on the hardware",
+   "answer": "The VM is isolated from the host",
+   "explanation": "A crash or virus stays inside the virtual machine.",
    "variants": [
     {
-     "question": "Which is a benefit of using virtual machines?",
+     "question": "What does a snapshot let you do with a virtual machine?",
      "choices": [
-      "A crash or virus in the guest is isolated from the host",
-      "Programs run faster than on real hardware",
-      "They need no host operating system",
-      "They use fewer resources"
+      "Restore it easily to an earlier state",
+      "Make it run faster",
+      "Remove the host operating system",
+      "Connect it to the internet"
      ],
-     "answer": "A crash or virus in the guest is isolated from the host",
-     "explanation": "Isolation is a key benefit; the other options are wrong."
-    },
-    {
-     "question": "Why does running a virtual machine need more resources than running a program directly?",
-     "choices": [
-      "The host has to run the guest OS and the VM software too, sharing RAM and CPU",
-      "Bytecode is longer than source code",
-      "The BIOS has to be loaded again",
-      "The hardware is duplicated"
-     ],
-     "answer": "The host has to run the guest OS and the VM software too, sharing RAM and CPU",
-     "explanation": "A VM adds a whole extra OS and VM layer on the same hardware."
+     "answer": "Restore it easily to an earlier state",
+     "explanation": "Snapshots store a state that can be restored."
     }
    ],
-   "id": "09aaa2a885"
+   "id": "07bedc1082"
   },
   {
    "type": "written",
@@ -5911,6 +6881,49 @@
     }
    ],
    "id": "0103f2f0db"
+  },
+  {
+   "type": "info",
+   "text": "A virtual machine is slower than running directly on the hardware and needs extra RAM and CPU. If the host fails, every guest on it fails too.",
+   "title": "Virtual machines: drawbacks",
+   "image": "images/t/9210312e9892.gif",
+   "id": "4ac3e93e05"
+  },
+  {
+   "type": "question",
+   "question": "Which is a drawback of running software in a virtual machine?",
+   "choices": [
+    "It runs more slowly than directly on the hardware",
+    "It cannot run a different operating system",
+    "The program must be recompiled for each platform",
+    "It needs no host operating system"
+   ],
+   "answer": "It runs more slowly than directly on the hardware",
+   "variants": [
+    {
+     "question": "Which is a benefit of using virtual machines?",
+     "choices": [
+      "A crash or virus in the guest is isolated from the host",
+      "Programs run faster than on real hardware",
+      "They need no host operating system",
+      "They use fewer resources"
+     ],
+     "answer": "A crash or virus in the guest is isolated from the host",
+     "explanation": "Isolation is a key benefit; the other options are wrong."
+    },
+    {
+     "question": "Why does running a virtual machine need more resources than running a program directly?",
+     "choices": [
+      "The host has to run the guest OS and the VM software too, sharing RAM and CPU",
+      "Bytecode is longer than source code",
+      "The BIOS has to be loaded again",
+      "The hardware is duplicated"
+     ],
+     "answer": "The host has to run the guest OS and the VM software too, sharing RAM and CPU",
+     "explanation": "A VM adds a whole extra OS and VM layer on the same hardware."
+    }
+   ],
+   "id": "09aaa2a885"
   },
   {
    "type": "info",

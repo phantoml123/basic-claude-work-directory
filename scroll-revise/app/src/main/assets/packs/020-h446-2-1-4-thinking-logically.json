@@ -116,6 +116,32 @@
    "id": "c398937246"
   },
   {
+   "type": "question",
+   "question": "Which of these is a decision point?",
+   "choices": [
+    "Checking whether the entered PIN is correct",
+    "Displaying a welcome message",
+    "Storing the card number",
+    "Printing a receipt"
+   ],
+   "answer": "Checking whether the entered PIN is correct",
+   "explanation": "A decision point depends on data, such as validation or comparison.",
+   "variants": [
+    {
+     "question": "Which of these would need a decision in a program?",
+     "choices": [
+      "Deciding whether a loop should continue",
+      "Declaring a constant",
+      "Importing a library",
+      "Naming a variable"
+     ],
+     "answer": "Deciding whether a loop should continue",
+     "explanation": "Whether a loop continues depends on data, so it is a decision point."
+    }
+   ],
+   "id": "6692c2677c"
+  },
+  {
    "type": "written",
    "question": "Identify two decision points in a program that lets users withdraw money from an ATM.",
    "points": [
@@ -225,10 +251,10 @@
   },
   {
    "type": "info",
-   "text": "Conditions combine with AND, OR and NOT. AND needs both true; OR needs at least one true; NOT reverses. NOT is evaluated first, then AND, then OR. Brackets override this order.",
+   "text": "Conditions combine with AND, OR and NOT. AND needs both true; OR needs at least one true; NOT reverses the result.",
    "title": "Boolean conditions",
    "image": "images/t/44ffd99b73fe.gif",
-   "id": "f25526fae5"
+   "id": "72556bcbab"
   },
   {
    "type": "question",
@@ -278,6 +304,31 @@
     }
    ],
    "id": "83e938e0b7"
+  },
+  {
+   "type": "info",
+   "text": "In a condition, brackets are worked out first, then NOT, then AND, then OR. So True OR False AND False is True, because the AND is done before the OR.",
+   "title": "Order of evaluation",
+   "image": "images/t/bd2dcbd38342.gif",
+   "id": "3904d243fc"
+  },
+  {
+   "type": "question",
+   "question": "What does NOT (True AND False) evaluate to? (True or False)",
+   "answer": [
+    "True"
+   ],
+   "explanation": "The bracket is True AND False = False, and NOT False is True.",
+   "variants": [
+    {
+     "question": "What does (True OR False) AND False evaluate to? (True or False)",
+     "answer": [
+      "False"
+     ],
+     "explanation": "The bracket gives True; True AND False is False."
+    }
+   ],
+   "id": "029517683e"
   },
   {
    "type": "question",
@@ -559,6 +610,39 @@
   },
   {
    "type": "info",
+   "text": "Working out the conditions first shows every case the program must handle, such as valid or invalid input, so none is missed. Test either side of each boundary to check every decision.",
+   "title": "Thinking logically in practice",
+   "image": "images/t/5bba1cacc3a9.gif",
+   "id": "87e90bed5e"
+  },
+  {
+   "type": "question",
+   "question": "Why work out all the decisions before coding a login screen?",
+   "choices": [
+    "So every case, such as wrong password or locked account, is handled",
+    "It makes the screen look better",
+    "It removes the need for testing",
+    "It makes the password stronger"
+   ],
+   "answer": "So every case, such as wrong password or locked account, is handled",
+   "explanation": "Listing decisions first stops cases being missed.",
+   "variants": [
+    {
+     "question": "A program accepts ages 18 and over. Which test values check the decision well?",
+     "choices": [
+      "17, 18 and 19",
+      "1, 2 and 3",
+      "50, 60 and 70",
+      "0, 100 and 1000"
+     ],
+     "answer": "17, 18 and 19",
+     "explanation": "Values either side of the boundary catch errors."
+    }
+   ],
+   "id": "a182bba83c"
+  },
+  {
+   "type": "info",
    "text": "A while loop tests its condition before each pass, so may run zero times. A do...until loop tests after each pass, so runs at least once. Each condition decides whether the flow repeats.",
    "title": "Pre-test and post-test loops",
    "image": "images/t/07f6101c0e3e.gif",
@@ -642,10 +726,69 @@
   },
   {
    "type": "info",
+   "text": "Use while when the body may not be needed at all, such as a file that could be empty. Use do...until when the body must run once first, such as showing a menu before reading the choice.",
+   "title": "Choosing a loop",
+   "image": "images/t/020ca706928d.gif",
+   "id": "5c2f91db19"
+  },
+  {
+   "type": "question",
+   "question": "A program must ask for a password at least once and repeat until it is right. Which loop suits?",
+   "choices": [
+    "do...until, because it always runs at least once",
+    "do...until, because it may run zero times",
+    "while, because it tests after each pass",
+    "while, because it always runs once"
+   ],
+   "answer": "do...until, because it always runs at least once",
+   "explanation": "A post-test loop runs the asking at least once.",
+   "variants": [
+    {
+     "question": "A program prints the items in a basket that may be empty. Which loop is safest?",
+     "choices": [
+      "while, because it can run zero times",
+      "do...until, because it can run zero times",
+      "while, because it always runs once",
+      "do...until, because it tests first"
+     ],
+     "answer": "while, because it can run zero times",
+     "explanation": "A pre-test loop does nothing when there is nothing to process."
+    }
+   ],
+   "id": "14ee5ea0e6"
+  },
+  {
+   "type": "info",
    "text": "NOT (A AND B) is the same as NOT A OR NOT B, and NOT (A OR B) is the same as NOT A AND NOT B. They help negate or simplify conditions.",
    "title": "De Morgan's laws",
    "image": "images/t/07b92841c9be.gif",
    "id": "0b2aa97896"
+  },
+  {
+   "type": "question",
+   "question": "Which condition is the same as NOT (A OR B)?",
+   "choices": [
+    "NOT A AND NOT B",
+    "NOT A OR NOT B",
+    "A AND B",
+    "A OR B"
+   ],
+   "answer": "NOT A AND NOT B",
+   "explanation": "De Morgan: negate each part and swap OR with AND.",
+   "variants": [
+    {
+     "question": "Which condition is the same as NOT (A AND B)?",
+     "choices": [
+      "NOT A OR NOT B",
+      "NOT A AND NOT B",
+      "A OR B",
+      "A AND NOT B"
+     ],
+     "answer": "NOT A OR NOT B",
+     "explanation": "De Morgan: negate each part and swap AND with OR."
+    }
+   ],
+   "id": "59437b98ff"
   },
   {
    "type": "info",

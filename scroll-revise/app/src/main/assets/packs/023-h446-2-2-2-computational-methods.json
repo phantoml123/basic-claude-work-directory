@@ -375,6 +375,26 @@
    "id": "40acb98e05"
   },
   {
+   "type": "question",
+   "question": "A game is split into \"draw the board\", \"take a turn\" and \"check for a win\". What is this technique called?",
+   "answer": [
+    "decomposition",
+    "problem decomposition"
+   ],
+   "explanation": "Breaking a problem into smaller sub-problems is decomposition.",
+   "variants": [
+    {
+     "question": "Breaking a large task into smaller and smaller sub-problems until each is simple to solve is called what?",
+     "answer": [
+      "decomposition",
+      "problem decomposition"
+     ],
+     "explanation": "That is decomposition."
+    }
+   ],
+   "id": "872bfdf5ae"
+  },
+  {
    "type": "info",
    "text": "Decomposition lets sub-problems be solved, tested and debugged separately, worked on by different people at once, and reused. Each can become a subroutine or module.",
    "title": "Benefits of decomposition",
@@ -1050,10 +1070,69 @@
   },
   {
    "type": "info",
+   "text": "Backtracking drops a partial solution as soon as it breaks a rule, so it skips many invalid options. But it may still try a huge number of options, and a deep search uses a lot of stack memory.",
+   "title": "Backtracking: benefits and drawbacks",
+   "image": "images/t/97f7c3d6ae8f.gif",
+   "id": "489818f425"
+  },
+  {
+   "type": "question",
+   "question": "Why is backtracking usually faster than trying every complete combination of choices?",
+   "choices": [
+    "It drops a partial solution as soon as it breaks a rule",
+    "It never has to undo a choice",
+    "It uses no memory",
+    "It always finds the best answer first"
+   ],
+   "answer": "It drops a partial solution as soon as it breaks a rule",
+   "explanation": "Abandoning invalid partial solutions avoids exploring everything that follows them.",
+   "variants": [
+    {
+     "question": "A sudoku solver puts a number in a square and finds it clashes with a row. What does backtracking do?",
+     "choices": [
+      "Undoes it and tries the next number, without exploring further",
+      "Carries on filling the grid anyway",
+      "Starts again from an empty grid",
+      "Stops and reports no solution"
+     ],
+     "answer": "Undoes it and tries the next number, without exploring further",
+     "explanation": "Backtracking abandons the clashing choice at once, which saves effort."
+    }
+   ],
+   "id": "2cd7051cd8"
+  },
+  {
+   "type": "info",
    "text": "Data mining searches huge data sets for patterns that aren't obvious: products bought together, fraud, likely customer behaviour. It needs lots of processing power and raises privacy issues.",
    "title": "Data mining",
    "image": "images/t/79abc6d24b42.gif",
    "id": "959a0b5496"
+  },
+  {
+   "type": "question",
+   "question": "A shop finds that customers who buy nappies often buy beer. What technique found this pattern?",
+   "choices": [
+    "Data mining",
+    "Data compression",
+    "Data validation",
+    "Data encryption"
+   ],
+   "answer": "Data mining",
+   "explanation": "Data mining searches large data sets for patterns that are not obvious.",
+   "variants": [
+    {
+     "question": "Which is a concern about data mining?",
+     "choices": [
+      "It raises privacy issues",
+      "It needs very little processing power",
+      "It only works on small data sets",
+      "It finds only obvious patterns"
+     ],
+     "answer": "It raises privacy issues",
+     "explanation": "Mining personal data can raise privacy concerns."
+    }
+   ],
+   "id": "d44b8bc79b"
   },
   {
    "type": "written",
@@ -1606,6 +1685,32 @@
    "id": "6af0c34f5f"
   },
   {
+   "type": "question",
+   "question": "Antivirus software flags a program it has never seen before because it behaves like a virus. This uses what?",
+   "choices": [
+    "A heuristic",
+    "A base case",
+    "A checksum",
+    "Backtracking"
+   ],
+   "answer": "A heuristic",
+   "explanation": "Spotting likely viruses by behaviour is a rule-of-thumb guess, a heuristic.",
+   "variants": [
+    {
+     "question": "In A*, which part is the heuristic?",
+     "choices": [
+      "The estimated distance h to the goal",
+      "The actual distance g from the start",
+      "The list of visited nodes",
+      "The number of edges in the graph"
+     ],
+     "answer": "The estimated distance h to the goal",
+     "explanation": "h is an estimate of the distance still to go, so it is the heuristic."
+    }
+   ],
+   "id": "9bb034b23a"
+  },
+  {
    "type": "info",
    "text": "Performance modelling uses maths or simulations to predict how a system behaves under load before it's used for real — e.g. a million users on a web server. Cheaper and safer than real tests.",
    "title": "Performance modelling",
@@ -1808,6 +1913,32 @@
    "title": "Pipelining (problem solving)",
    "image": "images/t/880b2d3d1e51.gif",
    "id": "cdb7b6c3c2"
+  },
+  {
+   "type": "question",
+   "question": "In a pipeline, what happens to the output of stage 1?",
+   "choices": [
+    "It becomes the input of stage 2",
+    "It is thrown away",
+    "It goes back into stage 1",
+    "It is only used by the last stage"
+   ],
+   "answer": "It becomes the input of stage 2",
+   "explanation": "Each stage's output is the next stage's input.",
+   "variants": [
+    {
+     "question": "A car wash soaps one car while the next is rinsed and a third is dried. Which technique is this like?",
+     "choices": [
+      "Pipelining",
+      "Backtracking",
+      "Abstraction",
+      "Visualisation"
+     ],
+     "answer": "Pipelining",
+     "explanation": "Different items are at different stages at the same time: pipelining."
+    }
+   ],
+   "id": "3eb5527e7b"
   },
   {
    "type": "info",

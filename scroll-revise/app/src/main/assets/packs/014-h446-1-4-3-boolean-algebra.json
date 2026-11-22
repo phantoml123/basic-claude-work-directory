@@ -6,6 +6,35 @@
  "cards": [
   {
    "type": "info",
+   "text": "Boolean logic works with values that are only true (1) or false (0). The three basic operations are AND, OR and NOT. Computers use it because a circuit is either on or off.",
+   "title": "What Boolean logic is",
+   "image": "images/t/a0b5edf7a899.gif",
+   "id": "6c87e0aaaa"
+  },
+  {
+   "type": "question",
+   "question": "What is NOT 0?",
+   "answer": [
+    "1",
+    "one",
+    "true"
+   ],
+   "explanation": "NOT flips the value, so NOT 0 is 1.",
+   "variants": [
+    {
+     "question": "What is NOT 1?",
+     "answer": [
+      "0",
+      "zero",
+      "false"
+     ],
+     "explanation": "NOT flips the value, so NOT 1 is 0."
+    }
+   ],
+   "id": "e0a71fd265"
+  },
+  {
+   "type": "info",
    "text": "OCR notation: ∧ is AND (conjunction), ∨ is OR (disjunction), ¬ is NOT (negation), ⊻ is XOR (true when exactly one is true), and ≡ is equivalence. A.B, A+B and Ā are also accepted.",
    "title": "Boolean notation",
    "image": "images/t/eb82e9a52312.gif",
@@ -367,6 +396,39 @@
   },
   {
    "type": "info",
+   "text": "Because NAND can build every other gate, a chip maker can make a whole circuit from one type of gate. That makes manufacturing simpler and cheaper.",
+   "title": "Why universal gates matter",
+   "image": "images/t/d671a21691b3.gif",
+   "id": "57d529a5f0"
+  },
+  {
+   "type": "question",
+   "question": "A designer has only NAND gates. Can they build a circuit for any Boolean expression?",
+   "choices": [
+    "Yes, because NAND can build every other gate",
+    "No, because NAND cannot build a NOT gate",
+    "No, because NAND only works with two inputs",
+    "Yes, but only for expressions with AND"
+   ],
+   "answer": "Yes, because NAND can build every other gate",
+   "explanation": "NAND is universal, so any circuit can be built from NAND gates alone.",
+   "variants": [
+    {
+     "question": "A chip has only NOR gates. Can a circuit for any Boolean expression be built from it?",
+     "choices": [
+      "Yes, because NOR is also a universal gate",
+      "No, because NOR cannot build an AND gate",
+      "No, because only NAND is universal",
+      "Yes, but only for expressions with OR"
+     ],
+     "answer": "Yes, because NOR is also a universal gate",
+     "explanation": "NOR is universal too, so any gate can be built from it."
+    }
+   ],
+   "id": "ab34204a52"
+  },
+  {
+   "type": "info",
    "text": "To write an expression from a logic circuit, work from the inputs to the output, naming the output of each gate. To draw a circuit from an expression, make each operator a gate, working from the innermost brackets outwards.",
    "title": "Reading circuit diagrams",
    "image": "images/t/13d70424a0e8.gif",
@@ -584,6 +646,39 @@
     }
    ],
    "id": "ef5410cbcf"
+  },
+  {
+   "type": "info",
+   "text": "A simpler expression needs fewer gates, so the circuit is cheaper, faster and uses less power. For example (A ∧ B) ∨ (A ∧ ¬B) is just A.",
+   "title": "Why simplify expressions",
+   "image": "images/t/0a5f8f719a87.gif",
+   "id": "9367db21b2"
+  },
+  {
+   "type": "question",
+   "question": "Why is a Boolean expression simplified before the circuit is built?",
+   "choices": [
+    "The circuit needs fewer gates, so it is cheaper and faster",
+    "The circuit gives different outputs",
+    "The truth table gets more rows",
+    "The circuit needs more inputs"
+   ],
+   "answer": "The circuit needs fewer gates, so it is cheaper and faster",
+   "explanation": "The simplified expression gives the same outputs with fewer components.",
+   "variants": [
+    {
+     "question": "What is a benefit of simplifying a Boolean expression before building a circuit?",
+     "choices": [
+      "It can be built with fewer components and uses less power",
+      "It makes the circuit work for more inputs",
+      "It changes which inputs give 1",
+      "It adds a gate to remove errors"
+     ],
+     "answer": "It can be built with fewer components and uses less power",
+     "explanation": "Fewer gates means a smaller, cheaper, lower-power circuit with the same behaviour."
+    }
+   ],
+   "id": "8d0c7e2908"
   },
   {
    "type": "info",
@@ -1906,6 +2001,72 @@
   },
   {
    "type": "info",
+   "text": "Karnaugh maps are visual and quick for up to four variables, and can use don't-care cells. With more variables they become impractical. Algebra works for any number of variables but needs the right law at each step.",
+   "title": "Karnaugh maps or algebra?",
+   "image": "images/t/8dddf7ac9b2e.gif",
+   "id": "aa591b2b4b"
+  },
+  {
+   "type": "question",
+   "question": "A Karnaugh map becomes impractical when the expression has…",
+   "choices": [
+    "More than four variables",
+    "Exactly two variables",
+    "A NOT gate",
+    "A don't-care condition"
+   ],
+   "answer": "More than four variables",
+   "explanation": "Maps for five or more variables are too large to draw and read easily.",
+   "variants": [
+    {
+     "question": "Which is a limit of using a Karnaugh map to simplify an expression?",
+     "choices": [
+      "It is hard to use beyond four variables",
+      "It cannot show don't-care conditions",
+      "It only works with OR gates",
+      "It needs every law of Boolean algebra"
+     ],
+     "answer": "It is hard to use beyond four variables",
+     "explanation": "The grid grows too big to read once there are more than four variables."
+    }
+   ],
+   "id": "9f33ed957b"
+  },
+  {
+   "type": "info",
+   "text": "A clock signal is a regular pulse that switches between 0 and 1 many times a second. Circuits use it to change in step. A rising edge is the moment the signal goes from 0 to 1.",
+   "title": "Clock signals",
+   "image": "images/t/09033953709c.gif",
+   "id": "90cc027b10"
+  },
+  {
+   "type": "question",
+   "question": "What is a rising edge of a clock signal?",
+   "choices": [
+    "The signal changing from 0 to 1",
+    "The signal changing from 1 to 0",
+    "The signal staying at 1",
+    "The signal staying at 0"
+   ],
+   "answer": "The signal changing from 0 to 1",
+   "explanation": "A rising edge is the moment the clock goes from low to high.",
+   "variants": [
+    {
+     "question": "Which change is a rising edge?",
+     "choices": [
+      "0 to 1",
+      "1 to 0",
+      "1 to 1",
+      "0 to 0"
+     ],
+     "answer": "0 to 1",
+     "explanation": "Rising means the signal goes up from 0 to 1."
+    }
+   ],
+   "id": "e50ad20b7b"
+  },
+  {
+   "type": "info",
    "text": "A D-type flip-flop stores one bit. On the rising edge of the clock (0 to 1), output Q takes the value of D, and holds it until the next rising edge whatever D does.",
    "title": "D-type flip-flops",
    "image": "images/t/7a6a655f3db2.gif",
@@ -2547,6 +2708,39 @@
     }
    ],
    "id": "7bcfe32dfe"
+  },
+  {
+   "type": "info",
+   "text": "A ripple-carry adder is simple and cheap: just chained full adders. But each carry must wait for the one before, so a wider adder is slower. Faster adders work out carries sooner, using more gates.",
+   "title": "Ripple-carry trade-off",
+   "image": "images/t/c410f1d2f2a3.gif",
+   "id": "0d83550690"
+  },
+  {
+   "type": "question",
+   "question": "A 32-bit ripple-carry adder is slower than an 8-bit one. Why?",
+   "choices": [
+    "The carry has to pass through more full adders in turn",
+    "It has fewer gates to switch",
+    "Each full adder is slower in a bigger adder",
+    "It cannot use a half adder"
+   ],
+   "answer": "The carry has to pass through more full adders in turn",
+   "explanation": "Each carry waits for the previous one, so more bits means more delay.",
+   "variants": [
+    {
+     "question": "What is an advantage of a ripple-carry adder over a faster design?",
+     "choices": [
+      "It is simple and uses few gates",
+      "It is faster for wide numbers",
+      "It has no carry between columns",
+      "It works out every carry at once"
+     ],
+     "answer": "It is simple and uses few gates",
+     "explanation": "It is just full adders chained together, so it is cheap and simple."
+    }
+   ],
+   "id": "83c0bf7022"
   },
   {
    "type": "info",

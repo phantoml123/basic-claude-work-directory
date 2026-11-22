@@ -6,10 +6,103 @@
  "cards": [
   {
    "type": "info",
-   "text": "The Arithmetic Logic Unit (ALU) does arithmetic (add, subtract), logical operations (AND, OR, NOT, XOR), shifts and comparisons.",
+   "text": "The processor (CPU) carries out instructions. An instruction is one tiny command, such as \"add these two numbers\". A program is a list of instructions that the CPU follows one after another, very fast.",
+   "title": "What a processor does",
+   "image": "images/t/a1cad95786b3.gif",
+   "id": "b70f60de70"
+  },
+  {
+   "type": "question",
+   "question": "A program is best described as…",
+   "choices": [
+    "A list of instructions that the CPU follows",
+    "One tiny command for the CPU",
+    "A fast storage area inside the CPU",
+    "The wires between the CPU and memory"
+   ],
+   "answer": "A list of instructions that the CPU follows",
+   "explanation": "A program is a list of instructions, and the CPU carries them out one after another.",
+   "variants": [
+    {
+     "question": "Which of these is a single instruction for a CPU?",
+     "choices": [
+      "Add two numbers together",
+      "Play a whole video game",
+      "Run an entire operating system",
+      "Show a complete web page"
+     ],
+     "answer": "Add two numbers together",
+     "explanation": "An instruction is one tiny command such as adding two numbers; programs are built from many of them."
+    }
+   ],
+   "id": "3c18abb1a6"
+  },
+  {
+   "type": "info",
+   "text": "Memory (RAM) holds the programs and data in use, like a long row of numbered boxes. Each box's number is its address: to read the box numbered 20, the CPU asks for address 20.",
+   "title": "Memory and addresses",
+   "image": "images/t/fc911415c479.gif",
+   "id": "0b163efd0a"
+  },
+  {
+   "type": "question",
+   "question": "The CPU asks memory for address 20. Location 20 holds 7 and location 21 holds 13. What value comes back?",
+   "answer": [
+    "7",
+    "seven"
+   ],
+   "explanation": "The address names the box, and the value in box 20 is 7.",
+   "variants": [
+    {
+     "question": "The CPU asks memory for address 6. Location 5 holds 9 and location 6 holds 4. What value comes back?",
+     "answer": [
+      "4",
+      "four"
+     ],
+     "explanation": "The address names the box, and the value in box 6 is 4."
+    }
+   ],
+   "id": "3ac2f1cb62"
+  },
+  {
+   "type": "info",
+   "text": "For every instruction the CPU does three steps. Fetch: get the instruction from memory. Decode: work out what it means. Execute: carry it out. Then it starts again with the next instruction.",
+   "title": "Fetch, decode, execute",
+   "image": "images/t/5271618230bf.gif",
+   "id": "b2794e1597"
+  },
+  {
+   "type": "question",
+   "question": "A CPU has just fetched an instruction. What does it do next?",
+   "choices": [
+    "Decode it, to work out what it means",
+    "Execute the instruction that follows it",
+    "Fetch a second copy of the same instruction",
+    "Write it back into memory"
+   ],
+   "answer": "Decode it, to work out what it means",
+   "explanation": "The order is fetch, then decode, then execute: an instruction must be understood before it can be carried out.",
+   "variants": [
+    {
+     "question": "Which step of the cycle works out what an instruction means?",
+     "choices": [
+      "Decode",
+      "Fetch",
+      "Execute",
+      "Store"
+     ],
+     "answer": "Decode",
+     "explanation": "Decode is the step where the CPU works out what the fetched instruction means."
+    }
+   ],
+   "id": "3d2aa0a5a8"
+  },
+  {
+   "type": "info",
+   "text": "The Arithmetic Logic Unit (ALU) does arithmetic (add, subtract), logical operations (AND, OR, NOT, XOR), shifts (moving bits left or right) and comparisons.",
    "title": "The ALU",
    "image": "images/t/7aa1bd90f84d.gif",
-   "id": "707d4baf55"
+   "id": "a0469fd34e"
   },
   {
    "type": "question",
@@ -47,10 +140,10 @@
   },
   {
    "type": "info",
-   "text": "The Control Unit (CU) decodes instructions and sends control signals to coordinate the other components. It manages the fetch-decode-execute cycle.",
+   "text": "The Control Unit (CU) decodes instructions and sends control signals, small electrical messages telling each part what to do and when. It manages the fetch-decode-execute cycle.",
    "title": "The Control Unit",
    "image": "images/t/25eaab803073.gif",
-   "id": "bce65eaa52"
+   "id": "a708621ec5"
   },
   {
    "type": "question",
@@ -85,6 +178,39 @@
     }
    ],
    "id": "c09656511e"
+  },
+  {
+   "type": "info",
+   "text": "A register is a tiny storage box inside the CPU. It holds one value the CPU is using right now, like a number you keep in your head while doing a sum.",
+   "title": "What a register is",
+   "image": "images/t/70ac857bdec6.gif",
+   "id": "53500217e4"
+  },
+  {
+   "type": "question",
+   "question": "The CPU is adding two numbers and must hold one of them for a moment. Where is it kept?",
+   "choices": [
+    "In a register",
+    "On the hard disk",
+    "On a DVD",
+    "In a ROM chip"
+   ],
+   "answer": "In a register",
+   "explanation": "A register is the CPU's tiny, quick scratchpad for the value it is using right now.",
+   "variants": [
+    {
+     "question": "What is a register used for?",
+     "choices": [
+      "Holding a value the CPU is using right now",
+      "Storing files for years",
+      "Joining the CPU to memory",
+      "Showing output to the user"
+     ],
+     "answer": "Holding a value the CPU is using right now",
+     "explanation": "Registers are tiny storage boxes inside the CPU for values in current use."
+    }
+   ],
+   "id": "82f0bdb2be"
   },
   {
    "type": "info",
@@ -381,6 +507,39 @@
     }
    ],
    "id": "9169acdd3d"
+  },
+  {
+   "type": "info",
+   "text": "In memory an instruction is binary, but we write it as a short code word (a mnemonic) plus a number. LDA 20 means: load the value held at address 20 into the ACC.",
+   "title": "Instructions as code words",
+   "image": "images/t/029df6e92768.gif",
+   "id": "bef27cbb0d"
+  },
+  {
+   "type": "question",
+   "question": "LDA 30 loads the value held at address 30. Where does the CPU read that value from?",
+   "choices": [
+    "The memory location with address 30",
+    "The number 30 itself",
+    "The 30th instruction of the program",
+    "A register called 30"
+   ],
+   "answer": "The memory location with address 30",
+   "explanation": "The number after the code word is an address, and LDA copies the value stored there.",
+   "variants": [
+    {
+     "question": "ADD 8 adds the value held at address 8 to the ACC. Where is the value that gets added?",
+     "choices": [
+      "In the memory location with address 8",
+      "It is the number 8 itself",
+      "In the 8th instruction of the program",
+      "In a register called 8"
+     ],
+     "answer": "In the memory location with address 8",
+     "explanation": "The 8 is an address, so the value to add is the one stored in memory location 8."
+    }
+   ],
+   "id": "23efb003d5"
   },
   {
    "type": "info",
@@ -685,10 +844,84 @@
   },
   {
    "type": "info",
+   "text": "A bus is a set of wires carrying signals between parts of the computer, like lanes on a road. Each wire carries one bit at a time, so an 8-wire bus moves 8 bits at once.",
+   "title": "What a bus is",
+   "image": "images/t/9e1aea752960.gif",
+   "id": "c2f32029c4"
+  },
+  {
+   "type": "question",
+   "question": "A bus has 16 wires. How many bits can it carry at once?",
+   "answer": [
+    "16",
+    "sixteen"
+   ],
+   "explanation": "Each wire carries one bit at a time, so 16 wires carry 16 bits.",
+   "variants": [
+    {
+     "question": "A bus has 32 wires. How many bits can it carry at once?",
+     "answer": [
+      "32",
+      "thirty-two",
+      "thirty two"
+     ],
+     "explanation": "Each wire carries one bit at a time, so 32 wires carry 32 bits."
+    }
+   ],
+   "id": "eba4a73e25"
+  },
+  {
+   "type": "info",
    "text": "The data bus carries data and instructions between the CPU and memory, both ways. The control bus carries signals such as read/write, clock and interrupts, both ways.",
    "title": "Data and control buses",
    "image": "images/t/256118bb8e7d.gif",
    "id": "3e66f4aaa8"
+  },
+  {
+   "type": "question",
+   "question": "A processor fetches an instruction from memory. Which bus carries the instruction itself? (name the bus)",
+   "answer": [
+    "data bus",
+    "data"
+   ],
+   "explanation": "Instructions travel along the data bus between memory and the CPU.",
+   "variants": [
+    {
+     "question": "A processor writes a calculated result to memory. Which bus carries the value being written? (name the bus)",
+     "answer": [
+      "data bus",
+      "data"
+     ],
+     "explanation": "Values being read or written travel along the data bus."
+    }
+   ],
+   "id": "be45899899"
+  },
+  {
+   "type": "question",
+   "question": "Which bus carries the clock signal that keeps the parts of the computer in step?",
+   "choices": [
+    "The control bus",
+    "The data bus",
+    "The address bus",
+    "The ALU"
+   ],
+   "answer": "The control bus",
+   "explanation": "The control bus carries timing and command signals such as the clock.",
+   "variants": [
+    {
+     "question": "Which bus carries interrupt requests?",
+     "choices": [
+      "The control bus",
+      "The data bus",
+      "The address bus",
+      "The ALU"
+     ],
+     "answer": "The control bus",
+     "explanation": "Interrupt requests are control signals, so they use the control bus."
+    }
+   ],
+   "id": "7390ff4640"
   },
   {
    "type": "info",
@@ -1856,6 +2089,32 @@
    "id": "e75a003412"
   },
   {
+   "type": "question",
+   "question": "A non-branching instruction is being executed. Where does the PC already point?",
+   "choices": [
+    "At the next instruction to fetch",
+    "At the instruction being executed",
+    "At the previous instruction",
+    "At the last instruction in the program"
+   ],
+   "answer": "At the next instruction to fetch",
+   "explanation": "The PC was incremented during fetch, so it already holds the address of the next instruction.",
+   "variants": [
+    {
+     "question": "When a branch instruction is executed, what happens to the PC value that was incremented during fetch?",
+     "choices": [
+      "It is overwritten with the branch target address",
+      "It is kept and the branch target is ignored",
+      "It is decremented back to its old value",
+      "It is added to the branch target address"
+     ],
+     "answer": "It is overwritten with the branch target address",
+     "explanation": "Execute simply overwrites the PC with the target address, so the incremented value is discarded."
+    }
+   ],
+   "id": "0ed034f315"
+  },
+  {
    "type": "written",
    "question": "Explain why the PC is incremented during the fetch stage rather than after execution.",
    "points": [
@@ -2662,10 +2921,37 @@
   },
   {
    "type": "info",
-   "text": "Clock speed is the number of fetch-decode-execute cycles per second, e.g. 3 GHz is 3 billion. A higher clock speed means more instructions per second.",
+   "text": "The CPU's clock ticks steadily. Each tick is one clock cycle, in which the CPU does one small step of work. A simple instruction may need one cycle; a complex one needs several.",
+   "title": "The clock and clock cycles",
+   "image": "images/t/5cbb27e2fd8c.gif",
+   "id": "a554ec4087"
+  },
+  {
+   "type": "question",
+   "question": "A CPU does one small step per clock cycle. An instruction made of 4 small steps needs how many clock cycles?",
+   "answer": [
+    "4",
+    "four"
+   ],
+   "explanation": "One step per cycle, so 4 steps take 4 clock cycles.",
+   "variants": [
+    {
+     "question": "A CPU does one small step per clock cycle. An instruction made of 6 small steps needs how many clock cycles?",
+     "answer": [
+      "6",
+      "six"
+     ],
+     "explanation": "One step per cycle, so 6 steps take 6 clock cycles."
+    }
+   ],
+   "id": "90a94c312e"
+  },
+  {
+   "type": "info",
+   "text": "Clock speed is the number of cycles the clock completes each second, e.g. 3 GHz is 3 billion. It paces the fetch-decode-execute cycle, so a higher clock speed means more instructions per second.",
    "title": "Clock speed",
    "image": "images/t/d9889f998c29.gif",
-   "id": "6842063c17"
+   "id": "ef35596244"
   },
   {
    "type": "question",
@@ -2851,6 +3137,39 @@
   },
   {
    "type": "info",
+   "text": "A core is a complete processing unit with its own ALU, control unit and registers. A quad-core chip is like four processors in one, each able to work on its own instructions at once.",
+   "title": "What a core is",
+   "image": "images/t/cf62c518a7e5.gif",
+   "id": "acd30e5641"
+  },
+  {
+   "type": "question",
+   "question": "A dual-core processor can…",
+   "choices": [
+    "Work on two sets of instructions at the same time",
+    "Run every program twice as fast",
+    "Hold twice as much data in memory",
+    "Run at twice the clock speed"
+   ],
+   "answer": "Work on two sets of instructions at the same time",
+   "explanation": "Each core can run its own instructions, but that does not make every program twice as fast.",
+   "variants": [
+    {
+     "question": "A quad-core CPU has…",
+     "choices": [
+      "Four sets of ALU, control unit and registers",
+      "One ALU shared by four programs",
+      "Four times the clock speed",
+      "Four times as much RAM"
+     ],
+     "answer": "Four sets of ALU, control unit and registers",
+     "explanation": "Each core is a complete processing unit, so a quad-core chip has four of them."
+    }
+   ],
+   "id": "7c8c8f32d9"
+  },
+  {
+   "type": "info",
    "text": "Each core can process instructions independently, so more can run at once. But this only helps if the software can be split into tasks that run in parallel.",
    "title": "Cores",
    "image": "images/t/76a3dde25bb2.gif",
@@ -3016,6 +3335,32 @@
    "title": "Cache",
    "image": "images/t/a4db141d631e.gif",
    "id": "ca5cd00df0"
+  },
+  {
+   "type": "question",
+   "question": "Why does adding a cache make a CPU run programs faster?",
+   "choices": [
+    "Frequently used data and instructions can be read without a slow fetch from RAM",
+    "Cache is larger than RAM so more programs can be stored",
+    "Cache permanently stores the programs when the computer is off",
+    "Cache increases the number of cores in the CPU"
+   ],
+   "answer": "Frequently used data and instructions can be read without a slow fetch from RAM",
+   "explanation": "Cache is small but very fast, so common data avoids slower RAM accesses.",
+   "variants": [
+    {
+     "question": "Which memory is the fastest to access?",
+     "choices": [
+      "L1 cache",
+      "L3 cache",
+      "RAM",
+      "Hard disk"
+     ],
+     "answer": "L1 cache",
+     "explanation": "L1 is the smallest and closest to the CPU, so it is the fastest of these."
+    }
+   ],
+   "id": "1a24d46e9b"
   },
   {
    "type": "written",
@@ -3601,10 +3946,102 @@
   },
   {
    "type": "info",
+   "text": "Many tasks at once, or a program split into parts, gain from more cores. One long sequential task gains from a higher clock speed. Re-using the same data gains from more cache.",
+   "title": "Which upgrade helps most?",
+   "image": "images/t/55b1cf68dada.gif",
+   "id": "4da0f3ed70"
+  },
+  {
+   "type": "question",
+   "question": "A program does one long calculation where each step needs the result of the last. Which upgrade helps most?",
+   "choices": [
+    "A higher clock speed",
+    "Twice as many cores",
+    "A faster optical drive",
+    "A wider address bus"
+   ],
+   "answer": "A higher clock speed",
+   "explanation": "Dependent steps cannot be split between cores, so doing each step faster is what helps.",
+   "variants": [
+    {
+     "question": "A video editor renders eight independent clips at the same time. Which upgrade helps most?",
+     "choices": [
+      "More cores",
+      "A larger ROM",
+      "A faster optical drive",
+      "A narrower data bus"
+     ],
+     "answer": "More cores",
+     "explanation": "Independent clips can be rendered on different cores at the same time."
+    }
+   ],
+   "id": "7b6ce32ec5"
+  },
+  {
+   "type": "info",
+   "text": "Like a laundry: while one load dries, the next is washing, so neither machine is idle. A pipelined CPU keeps fetch, decode and execute busy at once, each on a different instruction.",
+   "title": "Pipelining as a laundry",
+   "image": "images/t/f664811c617d.gif",
+   "id": "bc7d1cf95d"
+  },
+  {
+   "type": "question",
+   "question": "In a pipelined CPU, instruction 1 is being decoded. What is instruction 2 doing?",
+   "choices": [
+    "Being fetched",
+    "Being executed",
+    "Being decoded as well",
+    "Waiting until instruction 1 has finished"
+   ],
+   "answer": "Being fetched",
+   "explanation": "Instruction 2 is one stage behind instruction 1, so it is being fetched.",
+   "variants": [
+    {
+     "question": "A 3-stage pipeline is full and instruction 1 is being executed. What is instruction 3 doing?",
+     "choices": [
+      "Being fetched",
+      "Being decoded",
+      "Being executed as well",
+      "Waiting until instruction 1 has finished"
+     ],
+     "answer": "Being fetched",
+     "explanation": "Each instruction is one stage behind the one before, so instruction 3 is being fetched."
+    }
+   ],
+   "id": "22310e71ce"
+  },
+  {
+   "type": "info",
    "text": "Pipelining overlaps instructions: while one is executed, the next is decoded and the one after is fetched. The CPU is never idle, so more instructions are completed per second.",
    "title": "Pipelining",
    "image": "images/pipelining.gif",
    "id": "708e21707d"
+  },
+  {
+   "type": "question",
+   "question": "In a pipelined CPU, what is happening in the same clock cycle?",
+   "choices": [
+    "One instruction is executed while the next is decoded and another is fetched",
+    "Three instructions are all executed together",
+    "The same instruction is fetched, decoded and executed",
+    "The CPU waits until one instruction finishes before starting the next"
+   ],
+   "answer": "One instruction is executed while the next is decoded and another is fetched",
+   "explanation": "Pipelining overlaps the stages of different instructions so the CPU is never idle.",
+   "variants": [
+    {
+     "question": "What is the main benefit of pipelining?",
+     "choices": [
+      "More instructions are completed per second",
+      "Each individual instruction finishes in fewer stages",
+      "The program needs less memory",
+      "Branch instructions never cause delays"
+     ],
+     "answer": "More instructions are completed per second",
+     "explanation": "Overlapping stages keeps the CPU busy, raising instruction throughput."
+    }
+   ],
+   "id": "6753e180e8"
   },
   {
    "type": "written",
@@ -4046,6 +4483,33 @@
    "id": "8025f355f6"
   },
   {
+   "type": "question",
+   "question": "A pipeline is made longer. What happens to the cost of a wrong branch prediction?",
+   "choices": [
+    "It increases, because more instructions are discarded and refilling takes more cycles",
+    "It decreases, because there are more stages to recover",
+    "It stays the same, because only one instruction is wrong",
+    "It disappears, because the pipeline is no longer flushed"
+   ],
+   "answer": "It increases, because more instructions are discarded and refilling takes more cycles",
+   "tier": "stretch",
+   "explanation": "More partly completed instructions are thrown away and the longer pipeline takes more cycles to refill.",
+   "variants": [
+    {
+     "question": "Processor A has a 5-stage pipeline and processor B has a 20-stage pipeline. Which loses more cycles to a wrong prediction?",
+     "choices": [
+      "B, because it must discard and refill more stages",
+      "A, because it has fewer stages to share the work",
+      "Both lose the same, as one prediction is wrong",
+      "Neither, because prediction removes all penalties"
+     ],
+     "answer": "B, because it must discard and refill more stages",
+     "explanation": "The deeper the pipeline, the more instructions are flushed and the longer the refill."
+    }
+   ],
+   "id": "1d3b19c261"
+  },
+  {
    "type": "written",
    "question": "Explain why a longer pipeline makes a wrong branch prediction more costly.",
    "points": [
@@ -4126,6 +4590,72 @@
     }
    ],
    "id": "907222f71d"
+  },
+  {
+   "type": "info",
+   "text": "Pipelining completes more instructions per second without a faster clock. The costs are more complex hardware and wasted cycles after wrong branches and data hazards. It works best with simple, same-length instructions, as in RISC.",
+   "title": "Is pipelining worth it?",
+   "image": "images/t/882255b733a9.gif",
+   "id": "6adb3913d5"
+  },
+  {
+   "type": "question",
+   "question": "Which is a cost of adding a pipeline to a processor?",
+   "choices": [
+    "More complex hardware, and cycles lost after wrong branches",
+    "Every instruction takes longer to finish",
+    "The clock speed has to be reduced",
+    "Programs must be rewritten in assembly"
+   ],
+   "answer": "More complex hardware, and cycles lost after wrong branches",
+   "explanation": "A pipeline needs extra hardware, and a wrong branch means wasted cycles while it refills.",
+   "variants": [
+    {
+     "question": "Which kind of instructions keep a pipeline fullest?",
+     "choices": [
+      "Simple instructions that each take one cycle",
+      "Complex instructions of different lengths",
+      "Instructions that take several cycles each",
+      "A branch after every instruction"
+     ],
+     "answer": "Simple instructions that each take one cycle",
+     "explanation": "Simple, same-length instructions line up neatly, so there are fewer stalls and flushes."
+    }
+   ],
+   "id": "bd8269fbd0"
+  },
+  {
+   "type": "info",
+   "text": "A processor architecture is the plan for how the CPU, memory and buses are arranged and connected. A key choice is whether instructions and data share one memory or each have their own.",
+   "title": "What an architecture is",
+   "image": "images/t/eb5ba427bb42.gif",
+   "id": "adc9ed9611"
+  },
+  {
+   "type": "question",
+   "question": "What does a processor architecture describe?",
+   "choices": [
+    "How the CPU, memory and buses are arranged and connected",
+    "How fast the clock ticks",
+    "How many programs are installed",
+    "How much data fits on the disk"
+   ],
+   "answer": "How the CPU, memory and buses are arranged and connected",
+   "explanation": "The architecture is the overall plan for how the parts are laid out and joined up.",
+   "variants": [
+    {
+     "question": "Deciding whether instructions and data share one memory is a decision about the…",
+     "choices": [
+      "Architecture",
+      "Clock speed",
+      "Number of cores",
+      "Size of the cache"
+     ],
+     "answer": "Architecture",
+     "explanation": "How memory and buses are arranged is the processor's architecture."
+    }
+   ],
+   "id": "d24e5408ec"
   },
   {
    "type": "info",
@@ -4324,6 +4854,39 @@
   },
   {
    "type": "info",
+   "text": "One memory and one set of buses make Von Neumann simpler and cheaper to build. Spare memory can hold programs or data, so none is wasted, and programs are easy to load.",
+   "title": "Benefits of Von Neumann",
+   "image": "images/t/2d027e4ea754.gif",
+   "id": "14638e0417"
+  },
+  {
+   "type": "question",
+   "question": "A Von Neumann computer has spare memory free. What can it be used for?",
+   "choices": [
+    "Either programs or data",
+    "Only programs",
+    "Only data",
+    "Only the operating system"
+   ],
+   "answer": "Either programs or data",
+   "explanation": "In Von Neumann one memory holds both, so free space can be used for either.",
+   "variants": [
+    {
+     "question": "Which memory layout lets spare space hold either instructions or data?",
+     "choices": [
+      "One shared memory",
+      "Two separate memories",
+      "Registers only",
+      "ROM only"
+     ],
+     "answer": "One shared memory",
+     "explanation": "With one shared memory, any free space can hold instructions or data."
+    }
+   ],
+   "id": "cfd97996a8"
+  },
+  {
+   "type": "info",
    "text": "In Von Neumann machines instructions and data share one writable memory. A faulty or malicious program can overwrite instructions, or data can be run as code. Harvard's separate instruction memory avoids this.",
    "title": "Shared memory risk",
    "image": "images/t/54f0188b5b9f.gif",
@@ -4367,10 +4930,10 @@
   },
   {
    "type": "info",
-   "text": "Harvard uses separate memories and buses for instructions and data, so both can be fetched at once. The memories can be different sizes and types. Used in embedded systems and DSPs.",
+   "text": "Harvard uses separate memories and buses for instructions and data, so both can be fetched at once. The memories can differ in size and type. Used in embedded systems (e.g. washing machines) and DSPs (signal-processing chips).",
    "title": "Harvard architecture",
    "image": "images/t/2c649bba1009.gif",
-   "id": "a1395f944b"
+   "id": "0b0e3d8df3"
   },
   {
    "type": "question",
@@ -4600,6 +5163,32 @@
    "id": "957880cea2"
   },
   {
+   "type": "question",
+   "question": "Which is a disadvantage of Harvard architecture compared with Von Neumann?",
+   "choices": [
+    "It needs two memories and two sets of buses, so it costs more to build",
+    "It cannot fetch an instruction and data at the same time",
+    "It uses one memory, so programs and data compete for space",
+    "It is slower because it has fewer buses"
+   ],
+   "answer": "It needs two memories and two sets of buses, so it costs more to build",
+   "explanation": "Separate instruction and data memories and buses make the processor more complex and costly.",
+   "variants": [
+    {
+     "question": "A Harvard machine has spare space in its data memory but its instruction memory is full. What is the problem?",
+     "choices": [
+      "The spare data memory cannot be used to hold more instructions",
+      "The spare space is automatically shared with instruction memory",
+      "The program is loaded as data and runs anyway",
+      "The buses are too slow to reach the spare space"
+     ],
+     "answer": "The spare data memory cannot be used to hold more instructions",
+     "explanation": "In Harvard architecture free space in one memory cannot be used by the other."
+    }
+   ],
+   "id": "7b2fed58b7"
+  },
+  {
    "type": "written",
    "question": "Give two disadvantages of Harvard architecture compared with Von Neumann.",
    "points": [
@@ -4688,6 +5277,72 @@
   },
   {
    "type": "info",
+   "text": "Choose Von Neumann for general-purpose computers. The programs change all the time, so memory must be flexible and easy to load, and a lower cost matters more than the very last bit of speed.",
+   "title": "Choose Von Neumann when…",
+   "image": "images/t/3fe4da7a920a.gif",
+   "id": "3431d1d2d9"
+  },
+  {
+   "type": "question",
+   "question": "Which device suits a Von Neumann design best?",
+   "choices": [
+    "A laptop where users install new programs",
+    "A washing machine with one fixed program",
+    "A hearing aid's sound-processing chip",
+    "A microwave's timer controller"
+   ],
+   "answer": "A laptop where users install new programs",
+   "explanation": "A general-purpose laptop loads many different programs into one flexible memory.",
+   "variants": [
+    {
+     "question": "A computer will run many different programs that are installed and removed. Which architecture suits it?",
+     "choices": [
+      "Von Neumann, as one flexible memory holds any program or data",
+      "Harvard, as its program is fixed in ROM",
+      "Harvard, as it has the cheapest circuitry",
+      "Von Neumann, as it fetches both at once"
+     ],
+     "answer": "Von Neumann, as one flexible memory holds any program or data",
+     "explanation": "Changing programs need a flexible shared memory that is easy to load, which is Von Neumann."
+    }
+   ],
+   "id": "dac3a173d0"
+  },
+  {
+   "type": "info",
+   "text": "Choose Harvard for embedded systems and DSPs. The program is fixed (often in ROM), speed and steady timing matter, and the extra cost of two memories and buses is acceptable.",
+   "title": "Choose Harvard when…",
+   "image": "images/t/f1a8a74ca3bc.gif",
+   "id": "2766d0ba79"
+  },
+  {
+   "type": "question",
+   "question": "A hearing-aid chip must process sound with no delay, and its program never changes. Which architecture suits?",
+   "choices": [
+    "Harvard",
+    "Von Neumann",
+    "CISC",
+    "SIMD"
+   ],
+   "answer": "Harvard",
+   "explanation": "A fixed program, fast fetching and steady timing point to Harvard.",
+   "variants": [
+    {
+     "question": "An engine controller must fetch instructions and data at the same time, with a program that never changes. Which architecture suits?",
+     "choices": [
+      "Harvard",
+      "Von Neumann",
+      "RISC",
+      "MIMD"
+     ],
+     "answer": "Harvard",
+     "explanation": "Separate instruction and data memories let both be fetched at once, and the fixed program can sit in ROM."
+    }
+   ],
+   "id": "42ff88df79"
+  },
+  {
+   "type": "info",
    "text": "Modern processors mix the two: separate instruction and data caches (Harvard) with a single main memory (Von Neumann).",
    "title": "Contemporary architecture",
    "image": "images/t/40e860f53288.gif",
@@ -4760,6 +5415,32 @@
    "title": "Why contemporary designs mix them",
    "image": "images/t/7164e728d439.gif",
    "id": "7874fb30c7"
+  },
+  {
+   "type": "question",
+   "question": "Why do modern CPUs use split L1 caches for instructions and data?",
+   "choices": [
+    "So an instruction and data can be fetched at the same time",
+    "So programs and data are held in separate main memories",
+    "So the CPU needs only one bus",
+    "So programs cannot be loaded as data"
+   ],
+   "answer": "So an instruction and data can be fetched at the same time",
+   "explanation": "Split L1 caches give Harvard-style simultaneous access while main memory stays shared.",
+   "variants": [
+    {
+     "question": "Why is a single shared main memory kept in modern computers?",
+     "choices": [
+      "Programs and data stay flexible and easy to load",
+      "It lets instructions and data be fetched together",
+      "It removes the need for any cache",
+      "It needs two sets of buses"
+     ],
+     "answer": "Programs and data stay flexible and easy to load",
+     "explanation": "One shared memory gives Von Neumann simplicity and flexibility."
+    }
+   ],
+   "id": "8f0fdae3d7"
   },
   {
    "type": "written",

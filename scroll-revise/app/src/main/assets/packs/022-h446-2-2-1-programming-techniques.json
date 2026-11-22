@@ -12,6 +12,32 @@
    "id": "26589a4ad9"
   },
   {
+   "type": "question",
+   "question": "A program always does \"print A\", then \"print B\", then \"print C\", in that order. Which construct is this?",
+   "choices": [
+    "Sequence",
+    "Selection",
+    "Iteration",
+    "Recursion"
+   ],
+   "answer": "Sequence",
+   "explanation": "Instructions that run one after another are sequence.",
+   "variants": [
+    {
+     "question": "A program checks a password, then either lets the user in or shows an error. Which construct chooses between the two paths?",
+     "choices": [
+      "Selection",
+      "Sequence",
+      "Iteration",
+      "Recursion"
+     ],
+     "answer": "Selection",
+     "explanation": "Choosing a path based on a condition is selection."
+    }
+   ],
+   "id": "7972dde46e"
+  },
+  {
    "type": "info",
    "text": "if…then…elseif…else…endif tests conditions in order and runs only the first branch whose condition is true. switch/case compares one value with each case; default runs when no case matches.",
    "title": "if and switch in OCR pseudocode",
@@ -1214,61 +1240,10 @@
   },
   {
    "type": "info",
-   "text": "A running total starts at 0 and adds each value in a loop; a counter starts at 0 and adds 1 each time a condition is true. The average is the total divided by the count, calculated after the loop.",
-   "title": "Totals, counters and averages",
-   "image": "images/t/ae4b0e43c4e7.gif",
-   "id": "3256c2aec0"
-  },
-  {
-   "type": "question",
-   "question": "marks holds 12, 15 and 9.\ntotal = 0\ncount = 0\nfor i = 0 to 2\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count\nWhat is average after the code runs?",
-   "answer": [
-    "12"
-   ],
-   "explanation": "total is 36 and count is 3, so 36 / 3 = 12.",
-   "variants": [
-    {
-     "question": "marks holds 8, 14 and 11.\ntotal = 0\ncount = 0\nfor i = 0 to 2\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count\nWhat is average after the code runs?",
-     "answer": [
-      "11"
-     ],
-     "explanation": "total is 33 and count is 3, so 33 / 3 = 11."
-    },
-    {
-     "question": "marks holds 20, 7, 18 and 11.\ntotal = 0\ncount = 0\nfor i = 0 to 3\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count\nWhat is average after the code runs?",
-     "answer": [
-      "14"
-     ],
-     "explanation": "total is 56 and count is 4, so 56 / 4 = 14."
-    }
-   ],
-   "id": "aa79d2f274"
-  },
-  {
-   "type": "question",
-   "question": "How many numbers from 1 to 20 are divisible by 3 or by 5 (a loop counts them using MOD)?",
-   "answer": [
-    "9"
-   ],
-   "tier": "stretch",
-   "explanation": "3, 5, 6, 9, 10, 12, 15, 18, 20.",
-   "variants": [
-    {
-     "question": "How many numbers from 1 to 30 are divisible by 4 or by 6 (a loop counts them using MOD)?",
-     "answer": [
-      "10"
-     ],
-     "explanation": "4, 6, 8, 12, 16, 18, 20, 24, 28, 30."
-    },
-    {
-     "question": "How many numbers from 1 to 30 are divisible by 3 or by 7 (a loop counts them using MOD)?",
-     "answer": [
-      "13"
-     ],
-     "explanation": "3, 6, 7, 9, 12, 14, 15, 18, 21, 24, 27, 28, 30."
-    }
-   ],
-   "id": "0db1e6a961"
+   "text": "A running total starts at 0 and adds each value in a loop. A counter starts at 0 and adds 1 each time a condition is true. Set both to 0 before the loop.",
+   "title": "Running totals and counters",
+   "image": "images/t/3e993a730764.gif",
+   "id": "d02568cf07"
   },
   {
    "type": "question",
@@ -1306,11 +1281,69 @@
    "id": "e78d14a759"
   },
   {
+   "type": "question",
+   "question": "How many numbers from 1 to 20 are divisible by 3 or by 5 (a loop counts them using MOD)?",
+   "answer": [
+    "9"
+   ],
+   "tier": "stretch",
+   "explanation": "3, 5, 6, 9, 10, 12, 15, 18, 20.",
+   "variants": [
+    {
+     "question": "How many numbers from 1 to 30 are divisible by 4 or by 6 (a loop counts them using MOD)?",
+     "answer": [
+      "10"
+     ],
+     "explanation": "4, 6, 8, 12, 16, 18, 20, 24, 28, 30."
+    },
+    {
+     "question": "How many numbers from 1 to 30 are divisible by 3 or by 7 (a loop counts them using MOD)?",
+     "answer": [
+      "13"
+     ],
+     "explanation": "3, 6, 7, 9, 12, 14, 15, 18, 21, 24, 27, 28, 30."
+    }
+   ],
+   "id": "0db1e6a961"
+  },
+  {
    "type": "info",
-   "text": "A Boolean flag records whether something has happened. Set it false before a loop and true when the event occurs; never reset it inside the loop. A do…until loop can repeat an input until it is valid.",
-   "title": "Flag variables and validation loops",
+   "text": "The average is the total divided by the count. Work it out after the loop has finished, once every value has been added to the total.",
+   "title": "Averages",
+   "image": "images/t/c7ee9203c8a9.gif",
+   "id": "cf80aada38"
+  },
+  {
+   "type": "question",
+   "question": "marks holds 12, 15 and 9.\ntotal = 0\ncount = 0\nfor i = 0 to 2\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count\nWhat is average after the code runs?",
+   "answer": [
+    "12"
+   ],
+   "explanation": "total is 36 and count is 3, so 36 / 3 = 12.",
+   "variants": [
+    {
+     "question": "marks holds 8, 14 and 11.\ntotal = 0\ncount = 0\nfor i = 0 to 2\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count\nWhat is average after the code runs?",
+     "answer": [
+      "11"
+     ],
+     "explanation": "total is 33 and count is 3, so 33 / 3 = 11."
+    },
+    {
+     "question": "marks holds 20, 7, 18 and 11.\ntotal = 0\ncount = 0\nfor i = 0 to 3\n    total = total + marks[i]\n    count = count + 1\nnext i\naverage = total / count\nWhat is average after the code runs?",
+     "answer": [
+      "14"
+     ],
+     "explanation": "total is 56 and count is 4, so 56 / 4 = 14."
+    }
+   ],
+   "id": "aa79d2f274"
+  },
+  {
+   "type": "info",
+   "text": "A validation loop repeats an input until the value is valid. A do…until loop suits it, because the user must be asked at least once before the answer can be checked.",
+   "title": "Validation loops",
    "image": "images/t/883ffc9e34d1.gif",
-   "id": "cd43865694"
+   "id": "a363619914"
   },
   {
    "type": "question",
@@ -1335,6 +1368,31 @@
     }
    ],
    "id": "3b8b9f9f69"
+  },
+  {
+   "type": "info",
+   "text": "A Boolean flag records whether something has happened. Set it false before a loop and true when the event occurs. Never set it back to false inside the loop.",
+   "title": "Flag variables",
+   "image": "images/t/a5ec53967da1.gif",
+   "id": "49e170c026"
+  },
+  {
+   "type": "question",
+   "question": "a holds 3, 9, 1.\nfound = false\nfor i = 0 to 2\n   if a[i] == 9 then\n      found = true\n   endif\nnext i\nWhat is found at the end? (true or false)",
+   "answer": [
+    "true"
+   ],
+   "explanation": "found is set true when a[1] is 9, and nothing sets it back to false.",
+   "variants": [
+    {
+     "question": "a holds 5, 2, 8.\nfound = false\nfor i = 0 to 2\n   if a[i] == 9 then\n      found = true\n   endif\nnext i\nWhat is found at the end? (true or false)",
+     "answer": [
+      "false"
+     ],
+     "explanation": "No item equals 9, so found is never set true."
+    }
+   ],
+   "id": "27d60630f3"
   },
   {
    "type": "question",
@@ -1364,44 +1422,10 @@
   },
   {
    "type": "info",
-   "text": "openRead(name) opens a file to read; readLine() returns the next line; endOfFile() is true at the end; close() releases the file. openWrite(name) opens a file for writing and writeLine() adds a line, overwriting old contents.",
-   "title": "Reading and writing files",
+   "text": "openRead(name) opens a file to read. readLine() returns the next line, endOfFile() is true when no lines are left, and close() releases the file when you have finished.",
+   "title": "Reading a file",
    "image": "images/t/973eae48f63c.gif",
-   "id": "57b20e84f7"
-  },
-  {
-   "type": "question",
-   "question": "What happens to existing contents of a file opened with openWrite?",
-   "choices": [
-    "They are overwritten",
-    "They are appended to",
-    "They are read first",
-    "They are deleted when close() is called"
-   ],
-   "answer": "They are overwritten",
-   "variants": [
-    {
-     "question": "A file holding 20 lines is opened with openWrite and one writeLine(\"x\") is performed before close(). What does the file then hold?",
-     "choices": [
-      "Just the one line x",
-      "21 lines",
-      "The original 20 lines",
-      "An empty file"
-     ],
-     "answer": "Just the one line x"
-    },
-    {
-     "question": "Which method opens a file so that new lines can be written to it?",
-     "choices": [
-      "openWrite",
-      "openRead",
-      "endOfFile",
-      "readLine"
-     ],
-     "answer": "openWrite"
-    }
-   ],
-   "id": "51f01acee8"
+   "id": "a5f172c5a1"
   },
   {
    "type": "question",
@@ -1462,6 +1486,47 @@
     }
    ],
    "id": "0da426e98b"
+  },
+  {
+   "type": "info",
+   "text": "openWrite(name) opens a file for writing. writeLine() adds a line to it. Any old contents are overwritten, so earlier data is lost. Call close() when finished.",
+   "title": "Writing to a file",
+   "image": "images/t/b504e31001c2.gif",
+   "id": "bfdb5111c8"
+  },
+  {
+   "type": "question",
+   "question": "What happens to existing contents of a file opened with openWrite?",
+   "choices": [
+    "They are overwritten",
+    "They are appended to",
+    "They are read first",
+    "They are deleted when close() is called"
+   ],
+   "answer": "They are overwritten",
+   "variants": [
+    {
+     "question": "A file holding 20 lines is opened with openWrite and one writeLine(\"x\") is performed before close(). What does the file then hold?",
+     "choices": [
+      "Just the one line x",
+      "21 lines",
+      "The original 20 lines",
+      "An empty file"
+     ],
+     "answer": "Just the one line x"
+    },
+    {
+     "question": "Which method opens a file so that new lines can be written to it?",
+     "choices": [
+      "openWrite",
+      "openRead",
+      "endOfFile",
+      "readLine"
+     ],
+     "answer": "openWrite"
+    }
+   ],
+   "id": "51f01acee8"
   },
   {
    "type": "info",
@@ -2048,6 +2113,32 @@
    "id": "2b2383355b"
   },
   {
+   "type": "question",
+   "question": "Why is iteration usually more efficient than recursion?",
+   "choices": [
+    "Recursion uses more memory and risks stack overflow",
+    "Recursion always runs more loops",
+    "Iteration needs more memory for each repeat",
+    "Iteration cannot use variables"
+   ],
+   "answer": "Recursion uses more memory and risks stack overflow",
+   "explanation": "Each recursive call adds to the stack, whereas a loop reuses the same memory.",
+   "variants": [
+    {
+     "question": "Which is an advantage of recursion over iteration?",
+     "choices": [
+      "The code is often shorter and more natural, e.g. for tree traversal",
+      "It uses less memory",
+      "It can never overflow the stack",
+      "It always runs faster"
+     ],
+     "answer": "The code is often shorter and more natural, e.g. for tree traversal",
+     "explanation": "Recursion can express some problems very compactly, at the cost of memory."
+    }
+   ],
+   "id": "e763609640"
+  },
+  {
    "type": "written",
    "question": "Compare recursion with iteration.",
    "points": [
@@ -2348,10 +2439,71 @@
   },
   {
    "type": "info",
+   "text": "Store each result the first time it is worked out (memoisation), or use a loop that keeps the last two values. Either way fib(n) takes only about n steps, O(n), not O(2ⁿ).",
+   "title": "Making Fibonacci faster",
+   "image": "images/t/3b06868955d3.gif",
+   "tier": "stretch",
+   "id": "baae178592"
+  },
+  {
+   "type": "question",
+   "question": "How can the repeated calls in naive recursive Fibonacci be avoided?",
+   "choices": [
+    "Store each result when it is first found and reuse it",
+    "Remove the base cases",
+    "Call fib(n) twice as often",
+    "Use a global variable for n"
+   ],
+   "answer": "Store each result when it is first found and reuse it",
+   "tier": "stretch",
+   "explanation": "Saving results means each fib value is worked out once.",
+   "variants": [
+    {
+     "question": "A loop calculates fib(n) by keeping the last two values. What is its time complexity?",
+     "choices": [
+      "O(n)",
+      "O(2ⁿ)",
+      "O(log n)",
+      "O(1)"
+     ],
+     "answer": "O(n)",
+     "explanation": "The loop makes about n steps, so it is O(n), not O(2ⁿ)."
+    }
+   ],
+   "id": "3301d8782f"
+  },
+  {
+   "type": "info",
    "text": "A local variable is declared in a subroutine and only exists while it runs. A global variable is declared in the main program (global in OCR pseudocode) and can be used anywhere.",
    "title": "Local and global variables",
    "image": "images/t/dd48a8f397bc.gif",
    "id": "59f56c7840"
+  },
+  {
+   "type": "question",
+   "question": "A variable is created inside a procedure and can only be used there. What kind of variable is it?",
+   "choices": [
+    "Local",
+    "Global",
+    "Constant",
+    "Static"
+   ],
+   "answer": "Local",
+   "explanation": "A variable declared inside a subroutine is local.",
+   "variants": [
+    {
+     "question": "A variable is declared in the main program so that every subroutine can use it. What kind of variable is it?",
+     "choices": [
+      "Global",
+      "Local",
+      "Constant",
+      "Parameter"
+     ],
+     "answer": "Global",
+     "explanation": "A variable declared in the main program and usable anywhere is global."
+    }
+   ],
+   "id": "382bc568d0"
   },
   {
    "type": "info",
@@ -2677,10 +2829,69 @@
   },
   {
    "type": "info",
+   "text": "A global suits a value many subroutines share, such as a game score or a fixed setting. The risk is that any subroutine can change it by accident, so bugs are hard to trace.",
+   "title": "When a global variable is useful",
+   "image": "images/t/7b892b926804.gif",
+   "id": "baee8755f9"
+  },
+  {
+   "type": "question",
+   "question": "Why can a bug involving a global variable be hard to trace?",
+   "choices": [
+    "Any subroutine in the program might have changed it",
+    "Globals are stored on the call stack",
+    "Globals are deleted when a subroutine ends",
+    "Only the main program can change them"
+   ],
+   "answer": "Any subroutine in the program might have changed it",
+   "explanation": "A global can be changed from anywhere, so the cause could be in any subroutine.",
+   "variants": [
+    {
+     "question": "Which value is a reasonable use of a global variable?",
+     "choices": [
+      "A score that many subroutines of a game need to read and update",
+      "A loop counter used inside one procedure",
+      "A temporary value used by one calculation",
+      "A parameter passed into a function"
+     ],
+     "answer": "A score that many subroutines of a game need to read and update",
+     "explanation": "A value shared by many subroutines may suit a global; temporary values should be local."
+    }
+   ],
+   "id": "ef485c7cd9"
+  },
+  {
+   "type": "info",
    "text": "Modular programs are split into subroutines. A function returns a value; a procedure doesn't. Parameters pass data in.",
    "title": "Functions and procedures",
    "image": "images/t/ff02c9c471fb.gif",
    "id": "6d120a872e"
+  },
+  {
+   "type": "question",
+   "question": "A subroutine calculates the area of a circle and gives the answer back to the caller. What is it?",
+   "choices": [
+    "A function",
+    "A procedure",
+    "A parameter",
+    "A variable"
+   ],
+   "answer": "A function",
+   "explanation": "A function returns a value; a procedure does not.",
+   "variants": [
+    {
+     "question": "A subroutine drawBoard() draws a grid on screen and returns nothing. What is it?",
+     "choices": [
+      "A procedure",
+      "A function",
+      "A return value",
+      "An array"
+     ],
+     "answer": "A procedure",
+     "explanation": "A procedure does not return a value."
+    }
+   ],
+   "id": "0498b34e37"
   },
   {
    "type": "written",
@@ -3301,11 +3512,96 @@
   },
   {
    "type": "info",
+   "text": "byVal is the safe choice: the subroutine works on a copy, so it cannot change the caller's variable by accident. The cost is that a large array is copied, using extra memory and time.",
+   "title": "Why use byVal",
+   "image": "images/t/68479cb93432.gif",
+   "id": "a03a9228c7"
+  },
+  {
+   "type": "question",
+   "question": "A subroutine must not be able to change the caller's variable. Which way of passing the parameter is best?",
+   "choices": [
+    "byVal",
+    "byRef",
+    "As a global variable",
+    "By recursion"
+   ],
+   "answer": "byVal",
+   "explanation": "byVal passes a copy, so the original cannot be changed.",
+   "variants": [
+    {
+     "question": "What is the main cost of passing a very large array byVal?",
+     "choices": [
+      "The whole array is copied, using extra memory and time",
+      "The subroutine changes the original array",
+      "The subroutine cannot read the array",
+      "The array becomes a global variable"
+     ],
+     "answer": "The whole array is copied, using extra memory and time",
+     "explanation": "byVal makes a copy of the data passed in."
+    }
+   ],
+   "id": "0e5c144f7b"
+  },
+  {
+   "type": "info",
+   "text": "With byVal, a subroutine can change its copy freely and the caller's variable stays the same. With byRef, the same change alters the original, which the caller then sees.",
+   "title": "Trying changes safely",
+   "image": "images/t/bb6ce0815294.gif",
+   "id": "594f1a3257"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nprocedure double(n:byVal)\n   n = n * 2\nendprocedure\nx = 5\ndouble(x)\nprint(x)",
+   "answer": [
+    "5"
+   ],
+   "explanation": "byVal passes a copy, so x is unchanged.",
+   "variants": [
+    {
+     "question": "What is printed?\nprocedure double(n:byRef)\n   n = n * 2\nendprocedure\nx = 5\ndouble(x)\nprint(x)",
+     "answer": [
+      "10"
+     ],
+     "explanation": "byRef works on the original, so x becomes 10."
+    }
+   ],
+   "id": "993828aa6c"
+  },
+  {
+   "type": "info",
    "text": "byRef lets a subroutine change the caller's variable, so it can pass back more than one result, as swap does. It also avoids copying large structures such as arrays, saving memory and time.",
    "title": "Why use byRef",
    "image": "images/t/a9d8892007af.gif",
    "tier": "stretch",
    "id": "8f39662a9e"
+  },
+  {
+   "type": "question",
+   "question": "Why can swap(a, b) only work if the parameters are passed byRef?",
+   "choices": [
+    "It must change the caller's variables",
+    "It needs to copy large arrays",
+    "It must return no value",
+    "It has to run faster than byVal"
+   ],
+   "answer": "It must change the caller's variables",
+   "tier": "stretch",
+   "explanation": "byRef lets the subroutine change the caller's variables, giving back more than one result.",
+   "variants": [
+    {
+     "question": "A subroutine receives a very large array. Why might byRef be used?",
+     "choices": [
+      "No copy of the array is made, saving memory and time",
+      "The array is protected from change",
+      "The array is sorted automatically",
+      "The subroutine returns a value"
+     ],
+     "answer": "No copy of the array is made, saving memory and time",
+     "explanation": "byRef passes a reference rather than copying the whole structure."
+    }
+   ],
+   "id": "99bda40423"
   },
   {
    "type": "written",
@@ -4767,6 +5063,138 @@
     }
    ],
    "id": "8086ba01c0"
+  },
+  {
+   "type": "info",
+   "text": "Inheritance lets subclasses reuse the superclass's attributes and methods, so common code is written once and a fix to the superclass reaches every subclass. But a change to the superclass can also break its subclasses.",
+   "title": "Why use inheritance",
+   "image": "images/t/ecebaa57c2e6.gif",
+   "id": "4d702ecae5"
+  },
+  {
+   "type": "question",
+   "question": "Dog and Cat both inherit from Pet, which holds name and eat(). Why is this useful?",
+   "choices": [
+    "The shared code is written once, in Pet",
+    "Dog and Cat cannot change anything",
+    "Pet's attributes become public",
+    "Each object needs its own copy of the code"
+   ],
+   "answer": "The shared code is written once, in Pet",
+   "explanation": "Both subclasses reuse Pet's code instead of repeating it.",
+   "variants": [
+    {
+     "question": "A bug is fixed in the superclass Pet. What is the effect on its subclasses?",
+     "choices": [
+      "Every subclass that inherits the code gets the fix",
+      "Only Pet is fixed",
+      "Each subclass must be fixed separately",
+      "The subclasses are deleted"
+     ],
+     "answer": "Every subclass that inherits the code gets the fix",
+     "explanation": "Subclasses inherit the superclass's code, so one fix reaches them all."
+    }
+   ],
+   "id": "be377cda87"
+  },
+  {
+   "type": "info",
+   "text": "Object-oriented design suits large programs with many similar things: encapsulation protects data and classes are reused. For a very small, simple program, classes add extra planning and complexity.",
+   "title": "When to use object-oriented programming",
+   "image": "images/t/4d07c6cf0714.gif",
+   "id": "f27018325f"
+  },
+  {
+   "type": "question",
+   "question": "For which program would object-oriented design be a poor choice?",
+   "choices": [
+    "A very small one-off script",
+    "A game with many similar enemies",
+    "A large bank system with many account types",
+    "A team project that needs reusable code"
+   ],
+   "answer": "A very small one-off script",
+   "explanation": "Classes add planning and complexity that a tiny script does not need.",
+   "variants": [
+    {
+     "question": "A program models hundreds of similar objects, each with its own data and behaviour. Why do classes suit it?",
+     "choices": [
+      "Each object is made from one class, so code is reused and data is protected",
+      "Classes make every program run faster",
+      "Classes remove the need for testing",
+      "Classes stop variables being used"
+     ],
+     "answer": "Each object is made from one class, so code is reused and data is protected",
+     "explanation": "A class is a template for many objects with the same attributes and methods."
+    }
+   ],
+   "id": "67166434a6"
+  },
+  {
+   "type": "info",
+   "text": "A method can return another object. In board.getCell(2, 3).getValue(), getCell returns a Cell object, and getValue() is then called on that Cell.",
+   "title": "Chaining method calls",
+   "image": "images/t/418fe37ac4ac.gif",
+   "id": "4498880b67"
+  },
+  {
+   "type": "question",
+   "question": "In board.getCell(2, 3).getValue(), what does board.getCell(2, 3) return?",
+   "choices": [
+    "A Cell object, which getValue() is then called on",
+    "The number 2",
+    "The value stored in the cell",
+    "The whole board"
+   ],
+   "answer": "A Cell object, which getValue() is then called on",
+   "explanation": "getValue() is applied to the result of getCell, so that result must be an object.",
+   "variants": [
+    {
+     "question": "In team.getPlayer(1).getName(), which object has its getName() method called?",
+     "choices": [
+      "The Player object returned by getPlayer(1)",
+      "The team object",
+      "The string returned by getName",
+      "The number 1"
+     ],
+     "answer": "The Player object returned by getPlayer(1)",
+     "explanation": "getName() is called on whatever getPlayer(1) returns, a Player object."
+    }
+   ],
+   "id": "38945ed721"
+  },
+  {
+   "type": "info",
+   "text": "One class can hold objects of another class as attributes. A Board might hold an array of Cell objects, so the Board creates and uses its Cells through their methods.",
+   "title": "A class holding other objects",
+   "image": "images/t/f731372e07f3.gif",
+   "id": "ca669b8c35"
+  },
+  {
+   "type": "question",
+   "question": "A Board class holds an array of Cell objects. What does this mean?",
+   "choices": [
+    "The Board's attribute is a collection of objects made from the Cell class",
+    "Board inherits from Cell",
+    "Cell is a method of Board",
+    "Board is stored inside every Cell"
+   ],
+   "answer": "The Board's attribute is a collection of objects made from the Cell class",
+   "explanation": "Holding objects as attributes is not inheritance; the Board simply contains Cells.",
+   "variants": [
+    {
+     "question": "A Library class has an attribute holding Book objects. Which statement is correct?",
+     "choices": [
+      "A Library object contains Book objects",
+      "Library inherits from Book",
+      "Book is a subroutine of Library",
+      "Each Book must be created by a Library method only"
+     ],
+     "answer": "A Library object contains Book objects",
+     "explanation": "Having objects as attributes is containment, not inheritance."
+    }
+   ],
+   "id": "0e7a9e2007"
   }
  ]
 }

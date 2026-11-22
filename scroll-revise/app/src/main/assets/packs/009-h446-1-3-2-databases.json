@@ -208,10 +208,135 @@
   },
   {
    "type": "info",
-   "text": "A relational database stores data in several linked tables, each about one entity, joined by keys. This reduces redundancy, keeps data consistent and makes updates easier.",
+   "text": "A flat file is simple: one table, no keys or links to design and no special software needed. It is quick to set up and easy to understand, so it suits small, simple data.",
+   "title": "Benefits of flat files",
+   "image": "images/t/aac910c0d983.gif",
+   "id": "cb9179ef0e"
+  },
+  {
+   "type": "question",
+   "question": "Which is an advantage of a flat file over a relational database?",
+   "choices": [
+    "It is simple to set up because no linked tables are needed",
+    "It avoids storing repeated data",
+    "It stops copies of data becoming inconsistent",
+    "It handles large, shared data best"
+   ],
+   "answer": "It is simple to set up because no linked tables are needed",
+   "explanation": "A flat file needs no keys or links designed, so it is quick and easy for small data.",
+   "variants": [
+    {
+     "question": "Why might one person keep a small recipe list as a flat file?",
+     "choices": [
+      "It is quick to set up and easy to understand for simple data",
+      "It prevents any data from being repeated",
+      "It lets many users edit it safely at once",
+      "It is faster than a relational database at any size"
+     ],
+     "answer": "It is quick to set up and easy to understand for simple data",
+     "explanation": "For small, simple data a flat file's simplicity is a benefit."
+    }
+   ],
+   "id": "78e7e6ed19"
+  },
+  {
+   "type": "info",
+   "text": "A relational database stores data in several linked tables, each about one entity, joined by keys. Each fact is stored once, so a change is made in one place and the data stays consistent.",
    "title": "Relational databases",
    "image": "images/t/7279765c85b0.gif",
-   "id": "798b9a436d"
+   "id": "ac80d21e79"
+  },
+  {
+   "type": "question",
+   "question": "A customer's address is stored once in a Customer table, linked to orders by a key. What does this achieve?",
+   "choices": [
+    "One change keeps the data consistent, as there are no other copies",
+    "Every query is guaranteed to run faster",
+    "Keys are no longer needed in any table",
+    "The address is stored again inside every order"
+   ],
+   "answer": "One change keeps the data consistent, as there are no other copies",
+   "explanation": "One stored copy means one update, so copies can't disagree.",
+   "variants": [
+    {
+     "question": "What is the effect of splitting data into linked tables, each about one entity?",
+     "choices": [
+      "Less repeated data, so less storage and fewer inconsistencies",
+      "Every record is stored more than once",
+      "Updates must be made in several places",
+      "Linking keys are no longer needed"
+     ],
+     "answer": "Less repeated data, so less storage and fewer inconsistencies",
+     "explanation": "Linked tables store each fact once, reducing redundancy."
+    }
+   ],
+   "id": "6fa924887b"
+  },
+  {
+   "type": "info",
+   "text": "Relational databases are more complex: tables and keys must be designed and SQL learned. Queries that join several tables can be slower than reading one flat file, and a DBMS is needed.",
+   "title": "Drawbacks of relational databases",
+   "image": "images/t/2f3ae361d3ce.gif",
+   "id": "ea2b46a0c4"
+  },
+  {
+   "type": "question",
+   "question": "Which is a disadvantage of a relational database compared with a flat file?",
+   "choices": [
+    "It takes more design and skill, with keys, links and SQL",
+    "It repeats the same data in many records",
+    "It lets copies of data disagree",
+    "It can only hold a small amount of data"
+   ],
+   "answer": "It takes more design and skill, with keys, links and SQL",
+   "explanation": "Linked tables need designing and a DBMS, which is more work than one flat file.",
+   "variants": [
+    {
+     "question": "A shop owner with 30 products wants the simplest possible system. Why might a relational database be a poor choice?",
+     "choices": [
+      "It needs table and key design, a DBMS and SQL, more than the job needs",
+      "It cannot store product names",
+      "It would repeat each product in every record",
+      "It cannot be used by only one person"
+     ],
+     "answer": "It needs table and key design, a DBMS and SQL, more than the job needs",
+     "explanation": "The extra design and software are not worth it for small, simple data."
+    }
+   ],
+   "id": "eae7801dfe"
+  },
+  {
+   "type": "info",
+   "text": "Choose a flat file for small, simple data with one user, e.g. a contact list. Choose relational for large, shared data about linked things, e.g. a school's students, classes and teachers.",
+   "title": "Flat file or relational?",
+   "image": "images/t/aeebbeff7062.gif",
+   "id": "e082f870b8"
+  },
+  {
+   "type": "question",
+   "question": "A hospital holds patients, doctors, appointments and wards, edited by hundreds of staff. Which database type is better, and why?",
+   "choices": [
+    "Relational, because the data is large, linked and shared",
+    "Flat file, because it is simpler to set up",
+    "Flat file, because it avoids all repeated data",
+    "Relational, because it needs no keys"
+   ],
+   "answer": "Relational, because the data is large, linked and shared",
+   "explanation": "Large, linked, shared data needs linked tables for consistency.",
+   "variants": [
+    {
+     "question": "A teacher lists 25 pupils' names and test marks for her own use. Which is more suitable, and why?",
+     "choices": [
+      "A flat file, because the data is small, simple and single-user",
+      "A relational database, because it is always faster",
+      "A relational database, because the data is shared widely",
+      "A flat file, because it needs several linked tables"
+     ],
+     "answer": "A flat file, because the data is small, simple and single-user",
+     "explanation": "Small, simple, single-user data doesn't need the extra work of a relational design."
+    }
+   ],
+   "id": "c52a816032"
   },
   {
    "type": "info",
@@ -313,10 +438,63 @@
   },
   {
    "type": "info",
+   "text": "A key is a field used to pick out records or link tables. Names can repeat, but a student number is different for every student, so it identifies exactly one record.",
+   "title": "What is a key?",
+   "image": "images/t/35570a4aac52.gif",
+   "id": "453295576f"
+  },
+  {
+   "type": "question",
+   "question": "In a table of students, two students are both called Ali. Which field can reliably tell them apart?",
+   "choices": [
+    "StudentID, because it is different for each student",
+    "Name, because it is easy to read",
+    "Form, because many students share it",
+    "Age, because it changes every year"
+   ],
+   "answer": "StudentID, because it is different for each student",
+   "explanation": "A key field such as StudentID is unique to each record.",
+   "variants": [
+    {
+     "question": "In a table of cars, two cars have the same make and colour. Which field can reliably tell them apart?",
+     "choices": [
+      "Registration number, because it is different for each car",
+      "Make, because it names the manufacturer",
+      "Colour, because it is easy to see",
+      "Year, because it is a number"
+     ],
+     "answer": "Registration number, because it is different for each car",
+     "explanation": "A unique field such as registration number identifies exactly one record."
+    }
+   ],
+   "id": "c8199b9e26"
+  },
+  {
+   "type": "info",
    "text": "A primary key uniquely identifies each record in a table. A composite key is a primary key made of two or more fields.",
    "title": "Primary and composite keys",
    "image": "images/t/f948e9d44091.gif",
    "id": "4e012a95e1"
+  },
+  {
+   "type": "question",
+   "question": "In an enrolment table, StudentID and CourseID together are unique for each row. What kind of key is this pair?",
+   "answer": [
+    "composite key",
+    "composite"
+   ],
+   "explanation": "A primary key made of two or more fields is a composite key.",
+   "variants": [
+    {
+     "question": "In a table of timetable slots, Room and Period together are unique for each row. What kind of key is this pair?",
+     "answer": [
+      "composite key",
+      "composite"
+     ],
+     "explanation": "Two fields together forming the primary key make a composite key."
+    }
+   ],
+   "id": "b29c4dcc0e"
   },
   {
    "type": "info",
@@ -701,6 +879,32 @@
    "title": "Entities and relationships",
    "image": "images/t/75833c6161db.gif",
    "id": "6083c98974"
+  },
+  {
+   "type": "question",
+   "question": "A library database stores data about books, members and loans. Which of these is an entity?",
+   "choices": [
+    "Member",
+    "A member's surname",
+    "The date a book is due",
+    "A single row of a table"
+   ],
+   "answer": "Member",
+   "explanation": "An entity is a thing data is held about, and becomes a table; a surname or date is just a field.",
+   "variants": [
+    {
+     "question": "In a school database, which of these is an entity?",
+     "choices": [
+      "Teacher",
+      "A teacher's phone number",
+      "A row in the Teacher table",
+      "A room number"
+     ],
+     "answer": "Teacher",
+     "explanation": "Teacher is something data is stored about, so it becomes a table."
+    }
+   ],
+   "id": "4699b8722e"
   },
   {
    "type": "info",
@@ -1318,6 +1522,32 @@
    "id": "3e4c74be4d"
   },
   {
+   "type": "question",
+   "question": "A table has a non-key field that depends on another non-key field. What does this break?",
+   "choices": [
+    "Third normal form, due to a transitive dependency",
+    "First normal form, due to repeating groups",
+    "Second normal form, due to a partial key",
+    "Nothing, as it is allowed"
+   ],
+   "answer": "Third normal form, due to a transitive dependency",
+   "explanation": "3NF requires every non-key field to depend only on the key.",
+   "variants": [
+    {
+     "question": "Which statement describes a table in third normal form?",
+     "choices": [
+      "Every non-key field depends on the key, the whole key and nothing but the key",
+      "Every field is atomic and there are no repeating groups",
+      "It has no foreign keys",
+      "Every field depends on part of the key"
+     ],
+     "answer": "Every non-key field depends on the key, the whole key and nothing but the key",
+     "explanation": "3NF is 2NF with no transitive dependencies."
+    }
+   ],
+   "id": "3465341b45"
+  },
+  {
    "type": "written",
    "question": "State what is required for a table to be in third normal form.",
    "points": [
@@ -1624,6 +1854,39 @@
   },
   {
    "type": "info",
+   "text": "Benefits: less repeated data, so fewer inconsistencies and less storage. Drawbacks: more tables, so queries need joins, which can be slower and harder to write.",
+   "title": "Normalisation: benefits and drawbacks",
+   "image": "images/t/f6a5a615dbf6.gif",
+   "id": "d728efcf09"
+  },
+  {
+   "type": "question",
+   "question": "What is a drawback of normalising a database to 3NF?",
+   "choices": [
+    "Data is spread across more tables, so queries need joins",
+    "The same data is stored in more places",
+    "Records can no longer be identified",
+    "Updates must be made in every copy"
+   ],
+   "answer": "Data is spread across more tables, so queries need joins",
+   "explanation": "Splitting data into more tables means joining them to answer queries.",
+   "variants": [
+    {
+     "question": "Why does normalising a database make contradictory data less likely?",
+     "choices": [
+      "Each fact is stored in one place, so there is one copy to update",
+      "Every table is merged back into one",
+      "Joins are never needed again",
+      "Keys are removed from the tables"
+     ],
+     "answer": "Each fact is stored in one place, so there is one copy to update",
+     "explanation": "One copy of each fact cannot disagree with itself."
+    }
+   ],
+   "id": "57388a2460"
+  },
+  {
+   "type": "info",
    "text": "An index stores the values of a key field with where each record is, so records are found fast without searching the whole table. It speeds up searches but slows inserts and updates.",
    "title": "Indexing",
    "image": "images/t/60bf6da66418.gif",
@@ -1891,6 +2154,39 @@
     }
    ],
    "id": "15e76bfff6"
+  },
+  {
+   "type": "info",
+   "text": "A query is a question you ask a database, such as \"which students are aged 17?\". The database returns only the records that match. SQL is a language for writing queries.",
+   "title": "What is a query?",
+   "image": "images/t/c7d0f8aac75b.gif",
+   "id": "bdc8eeca01"
+  },
+  {
+   "type": "question",
+   "question": "What does a database return when you run a query?",
+   "choices": [
+    "Only the records that match the question asked",
+    "Every record in every table",
+    "A copy of the whole database",
+    "The names of the tables"
+   ],
+   "answer": "Only the records that match the question asked",
+   "explanation": "A query picks out just the matching records.",
+   "variants": [
+    {
+     "question": "A school database is asked \"which pupils are in form 12B?\" What is this request called?",
+     "choices": [
+      "A query",
+      "A foreign key",
+      "A table",
+      "An index"
+     ],
+     "answer": "A query",
+     "explanation": "A question asked of a database is a query."
+    }
+   ],
+   "id": "a0aceba90b"
   },
   {
    "type": "info",
@@ -2453,6 +2749,32 @@
    "title": "SELECT",
    "image": "images/t/9498e42e065d.gif",
    "id": "515dd4cad5"
+  },
+  {
+   "type": "question",
+   "question": "Which query lists the names of all students younger than 16 in the table Student?",
+   "choices": [
+    "SELECT Name FROM Student WHERE Age < 16",
+    "SELECT Student FROM Name WHERE Age < 16",
+    "SELECT * FROM Student WHERE Name < 16",
+    "FROM Student SELECT Name WHERE Age < 16"
+   ],
+   "answer": "SELECT Name FROM Student WHERE Age < 16",
+   "explanation": "SELECT the field, FROM the table, WHERE the condition holds.",
+   "variants": [
+    {
+     "question": "Which query lists every field for products costing more than 5 in the table Product?",
+     "choices": [
+      "SELECT * FROM Product WHERE Price > 5",
+      "SELECT Price FROM Product WHERE * > 5",
+      "SELECT * WHERE Product FROM Price > 5",
+      "FROM Product SELECT * WHERE Price > 5"
+     ],
+     "answer": "SELECT * FROM Product WHERE Price > 5",
+     "explanation": "* selects every field, FROM names the table and WHERE gives the condition."
+    }
+   ],
+   "id": "087b55f881"
   },
   {
    "type": "info",
@@ -4411,6 +4733,32 @@
    "title": "Redundancy",
    "image": "images/t/e00b709cf056.gif",
    "id": "ef6c5c66e9"
+  },
+  {
+   "type": "question",
+   "question": "A bank keeps a second copy of its customer data on a server in another town. Why?",
+   "choices": [
+    "If the main system fails, the data is still available",
+    "It reduces the amount of storage used",
+    "It stops customers' details being repeated in tables",
+    "It makes queries run faster"
+   ],
+   "answer": "If the main system fails, the data is still available",
+   "explanation": "Redundancy keeps copies so a failure doesn't stop the service.",
+   "variants": [
+    {
+     "question": "Why does a hospital run two servers holding the same records at once?",
+     "choices": [
+      "If one server fails, the other keeps the records available",
+      "It removes duplicate data inside the tables",
+      "It makes the database easier to normalise",
+      "It stops two users editing a record"
+     ],
+     "answer": "If one server fails, the other keeps the records available",
+     "explanation": "A duplicate system keeps working when the first one fails."
+    }
+   ],
+   "id": "fdb675554d"
   },
   {
    "type": "info",
