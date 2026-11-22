@@ -7,7 +7,7 @@
 i: The gradient of a curve :: A straight line has one gradient, rise ÷ run. A curve's steepness changes, so we measure its gradient at a point: the gradient of the tangent, the straight line that just touches the curve there.
 d: graph x^2 :: y = x² ; 2*x - 1 :: tangent at (1, 1) @ -0.5 2.5 -1 5 @ x @ y
 
-i: Gradients and tangents :: A chord is a line joining two points on a curve. As a nearby point P slides towards A (gap h → 0), the gradient of chord AP approaches a fixed value, its limit: the gradient of the tangent at A.
+i: Gradients and tangents :: A chord joins two points on a curve. As a nearby point P slides towards A (the gap h → 0), the gradient of chord AP approaches a fixed value, its limit: the gradient of the tangent at A.
 d: graph x^2 :: y = x² ; 2*x - 1 :: tangent at (1, 1) ; 3*x - 2 :: chord to (2, 4) @ -0.5 2.5 -1 5 @ x @ y
 q: Find the gradient of the chord joining (1, 1) and (2, 4) on the curve y = x².
 = 3
@@ -1246,7 +1246,7 @@ alt: A conical pile has height equal to its radius, so V = πh³/3. Its height i
 tol: 0.5%
 x: dV/dt = π × 100 × 0.2 = 20π ≈ 62.8.
 
-i: Standard formulae for rates problems :: Circle: A = πr², C = 2πr. Sphere: V = (4/3)πr³, S = 4πr². Cylinder: V = πr²h. Cone: V = ⅓πr²h. (A area, C circumference, V volume, S surface area, r radius, h height.) Differentiate with respect to what is changing.
+i: Standard formulae for rates problems :: Circle: A = πr², C = 2πr. Sphere: V = (4/3)πr³, S = 4πr². Cylinder: V = πr²h. Cone: V = ⅓πr²h. (A area, C circumference, V volume, S surface area, r radius, h height.) Differentiate with respect to r.
 d: grid Shape ; Formulae | circle ; A = πr², C = 2πr | sphere ; V = 4/3 πr³, S = 4πr² | cylinder ; V = πr²h | cone ; V = ⅓πr²h
 q: Find dV/dr for a sphere at r = 3 (3 s.f., in terms of the numerical value).
 = 113
@@ -2715,7 +2715,7 @@ alt: A particle's velocity is v = 3t² m s⁻¹ for 0 ≤ t ≤ 2. Find the area
 = 8
 x: ∫ from 0 to 2 of 3t² dt = [t³] = 8.
 
-i: Integration as a sum :: Slice the area under a curve into thin rectangles of width δx (a tiny step in x) and height y. Their total Σ y δx tends to ∫ y dx as δx → 0.
+i: Integration as a sum :: Slice the area under a curve into thin rectangles of width δx (a tiny step in x) and height y. Their total Σ y δx (Σ means “sum of”) tends to ∫ y dx as δx → 0.
 d: bars 0.5 :: 0.25 | 1.0 :: 1 | 1.5 :: 2.25 | 2.0 :: 4 | 2.5 :: 6.25 @ height
 mc: In the limit-of-a-sum definition, the area under y = f(x) from a to b is…
 * the limit as δx → 0 of Σ y δx
@@ -3958,7 +3958,7 @@ x: ∫ from 0 to 2 = 2. |∫ from 2 to 5| = 4.5. Total distance = 6.5; displacem
 i: What is a differential equation? :: A differential equation contains a derivative, such as dy/dx, so it describes how fast something changes. Solving it means finding y itself: dy/dx = 2x has solutions y = x² + c.
 d: flow dy/dx = 2x :: the equation | Integrate | y = x² + c :: the solution
 
-i: Forming differential equations :: A first-order differential equation links dy/dx with x and y. "Temperature falls at a rate proportional to its difference from room temperature" gives dθ/dt = −k(θ − θ₀).
+i: Forming differential equations :: A first-order differential equation links dy/dx with x and y. “Temperature θ falls at a rate proportional to its excess over room temperature θ₀” gives dθ/dt = −k(θ − θ₀), with k > 0.
 d: eq dθ/dt = −k(θ − θ₀) | dθ/dt :: rate of change of temperature | k :: positive constant | θ₀ :: room temperature
 mc: "The rate of growth of a population P is proportional to P" gives…
 * dP/dt = kP
@@ -4073,7 +4073,7 @@ x: dθ/dt = −0.2 × (60 − 20) = −8.
 i: Rates in kinematics :: In kinematics, velocity v = dx/dt and acceleration a = dv/dt are rates of change too, so they can appear in differential equations.
 d: flow x :: position | v = dx/dt :: velocity | a = dv/dt :: acceleration
 
-i: Rates with inflow and outflow :: Net rate of change = rate in − rate out. For a tank with inflow 5 and outflow proportional to the contents V, dV/dt = 5 − kV. The contents are steady when dV/dt = 0.
+i: Rates with inflow and outflow :: Net rate of change = rate in − rate out. For a tank with inflow 5 and outflow proportional to the contents V (k a constant), dV/dt = 5 − kV. The contents are steady when dV/dt = 0.
 d: eq dV/dt = rate in − rate out | rate in :: e.g. 5 | rate out :: e.g. kV | dV/dt = 0 :: steady state
 q: dV/dt = 5 − 0.5V. Find the value of V at which V is steady.
 = 10
@@ -4120,7 +4120,7 @@ alt: The rate at which light intensity I falls with depth d is proportional to I
 - dd/dI = −kI
 - I = −kd
 
-i: Equilibrium solutions :: If dP/dt = 0 at P = Pₑ, then P = Pₑ is constant. For dP/dt = k(Pₑ − P) with k > 0, P rises below Pₑ and falls above it, so P → Pₑ as t → ∞.
+i: Equilibrium solutions :: If dP/dt = 0 at P = Pₑ (an equilibrium value), P stays constant. For dP/dt = k(Pₑ − P) with k > 0, P rises below Pₑ and falls above it, so P → Pₑ as t → ∞.
 d: graph 1000 - 800*exp(-0.1*x) :: P rises towards Pₑ ; 1000 :: Pₑ = 1000 @ 0 40 0 1100 @ t @ P
 tier: stretch
 mc: A population satisfies dP/dt = 0.1(1000 − P). As t → ∞ the population tends to…
@@ -4309,7 +4309,7 @@ alt: A population obeys dP/dt = kP. It rises from 50 to 120 in 4 years. Find k (
 tol: 0.5%
 x: 120 = 50e^(4k), so k = ¼ ln 2.4 ≈ 0.219.
 
-i: Newton's law of cooling :: If dθ/dt = −k(θ − θ₀), then θ − θ₀ = Ae^(−kt), so θ = θ₀ + Ae^(−kt). The temperature tends to the surrounding temperature θ₀ as t → ∞.
+i: Newton's law of cooling :: If dθ/dt = −k(θ − θ₀) (k > 0, θ₀ the surroundings), then θ − θ₀ = Ae^(−kt), so θ = θ₀ + Ae^(−kt). The temperature tends to θ₀ as t → ∞.
 d: graph 20 + 60*exp(-0.2*x) :: θ = 20 + 60e^(−0.2t) ; 20 :: room temperature @ 0 15 0 85 @ t @ θ
 q: θ = 20 + 60e^(−0.1t). Find θ after 10 minutes (3 s.f.).
 = 42.1
@@ -4351,7 +4351,7 @@ alt: In θ = 5 + 70e^(−kt), what value does θ approach as t → ∞?
 - 75
 - 70
 
-i: Differential equations and kinematics :: Velocity v = dx/dt and acceleration a = dv/dt. If a depends on v, as in dv/dt = −kv, separate the variables. This gives v = v₀e^(−kt), and the distance travelled tends to v₀/k.
+i: Differential equations and kinematics :: Velocity v = dx/dt and acceleration a = dv/dt. If a depends on v, as in dv/dt = −kv, separate the variables. This gives v = v₀e^(−kt) (v₀ the initial velocity), and the distance travelled tends to v₀/k.
 d: flow dv/dt = −kv | ∫dv/v = −∫k dt | v = v₀e^(−kt) | x = (v₀/k)(1 − e^(−kt))
 q: dv/dt = −0.5v with v = 10 m s⁻¹ at t = 0. Find the total distance travelled as t → ∞ (m).
 = 20
@@ -5583,14 +5583,14 @@ alt: Which one of the following is a scalar quantity?
 - the displacement of a car
 x: Mass has magnitude only.
 
-i: Writing a vector as ai + bj :: ai + bj means a steps right and b steps up, where i is one step right and j is one step up. So 3i + 2j is 3 right, 2 up. A column vector lists the same numbers, 3 above 2.
+i: Writing a vector as ai + bj :: ai + bj means a steps right and b steps up (i is one step right, j one step up). So 3i + 2j is 3 right, 2 up. A column vector lists the same numbers, 3 above 2.
 d: eq v = ai + bj | a :: steps right | b :: steps up | i, j :: one-step vectors right and up
 
 i: The modulus of a vector :: The modulus |a| is the magnitude (length) of the vector a. For 3i + 4j it is √(3² + 4²) = 5, by Pythagoras.
 d: eq ∣3i + 4j∣ = √(3² + 4²) = 5 | ∣a∣ :: the length of a | 3, 4 :: the components
 
 i: Equal vectors :: Equal vectors have the same magnitude and direction, so the same components: if ai + bj = pi + qj then a = p and b = q.
-d: grid Term ; Meaning | scalar ; magnitude only | vector ; magnitude and direction | ∣a∣ ; modulus (magnitude) | equal vectors ; same components
+d: eq ai + bj = pi + qj ⇔ a = p and b = q | a, p :: the i-components | b, q :: the j-components | equal :: same components
 mc: Two vectors are equal when they have…
 * the same magnitude and direction
 - the same magnitude only
@@ -5705,7 +5705,7 @@ i: The vector AB :: AB means the vector from point A to point B, drawn as an arr
 d: flow A :: the start | AB :: arrow from A to B | B :: the end
 
 i: Adding vectors head to tail :: Vectors add head to tail (triangle law): AB + BC = AC. The resultant is the single vector with the same effect as the whole sum.
-d: flow A to B :: AB | B to C :: BC | A to C :: AC = AB + BC | BA = −AB
+d: flow A to B :: AB | B to C :: BC | A to C :: AC = AB + BC
 mc: In triangle ABC, AB + BC =…
 * AC
 - CA
@@ -6036,7 +6036,7 @@ alt: A(7, −4, 9) and B(−1, 6, −5). Find the x-coordinate of the midpoint o
 x: ½(7 + (−1)) = 3.
 
 i: Dividing a line in a ratio :: P on AB with AP : PB = m : n has position vector (na + mb)/(m + n), where a and b are the position vectors of A and B.
-d: eq OM = ½(a + b) | a, b :: position vectors of A, B | M :: midpoint of AB | ratio m : n :: p = (na + mb)/(m + n)
+d: eq OP = (na + mb)/(m + n) | AP : PB :: m : n | a, b :: position vectors of A, B | P :: the dividing point
 q: A(1, 2) and B(9, 10). P lies on AB with AP : PB = 1 : 3. Find the x-coordinate of P.
 = 3
 tier: exam
