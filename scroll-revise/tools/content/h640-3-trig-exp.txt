@@ -4,11 +4,59 @@
 == Pure: Trigonometry 1
 >> sin, cos, tan for any angle, graphs, exact values, area ½ab sin C, sine and cosine rules, tan = sin/cos, sin² + cos² = 1, equations (Mt1–t7)
 
-i: Trig functions of any angle :: For any angle θ, sin θ and cos θ are the y- and x-coordinates of a point on the unit circle, and tan θ = sin θ / cos θ.
+i: Right-angled triangles :: In a right-angled triangle the hypotenuse is the longest side. For an angle θ: sin θ = opposite/hypotenuse, cos θ = adjacent/hypotenuse, tan θ = opposite/adjacent. The opposite side faces θ.
+d: eq sin θ = O/H, cos θ = A/H, tan θ = O/A | O :: opposite | A :: adjacent | H :: hypotenuse
+q: A right-angled triangle has opposite side 7 cm and hypotenuse 25 cm. Find the angle θ (in degrees, 3 s.f.).
+= 16.3
+tol: 0.5%
+calc
+alt: A right-angled triangle has opposite side 9 cm and hypotenuse 15 cm. Find the angle θ (in degrees, 3 s.f.).
+= 36.9
+tol: 0.5%
+x: sin θ = 9/15 = 0.6, so θ = sin⁻¹ 0.6 ≈ 36.9°.
+alt: A right-angled triangle has adjacent side 8 cm and hypotenuse 17 cm. Find the angle θ (in degrees, 3 s.f.).
+= 61.9
+tol: 0.5%
+x: cos θ = 8/17, so θ = cos⁻¹(8/17) ≈ 61.9°.
+q: The angle of elevation of the top of a tree from a point 40 m from its base is 28°. How tall is the tree (in m, 3 s.f.)?
+= 21.3
+tol: 0.5%
+calc
+tier: exam
+x: height = 40 tan 28° ≈ 21.27 m.
+alt: The angle of elevation of the top of a pole from a point 25 m from its base is 35°. How tall is the pole (in m, 3 s.f.)?
+= 17.5
+tol: 0.5%
+x: height = 25 tan 35° ≈ 17.51 m.
+alt: A flagpole is 12 m tall. The angle of elevation of its top from a point on level ground is 25°. How far is the point from the base of the flagpole (in m, 3 s.f.)?
+= 25.7
+tol: 0.5%
+x: distance = 12/tan 25° ≈ 25.73 m.
+q: A ladder of length 6 m makes an angle of 70° with the ground. How far up the wall does it reach (in m, 3 s.f.)?
+= 5.64
+tol: 0.5%
+calc
+x: height = 6 sin 70° ≈ 5.638 m.
+alt: A ladder of length 5 m makes an angle of 65° with the ground. How far up the wall does it reach (in m, 3 s.f.)?
+= 4.53
+tol: 0.5%
+x: height = 5 sin 65° ≈ 4.532 m.
+alt: A ladder of length 8 m makes an angle of 55° with the ground. How far is its foot from the wall (in m, 3 s.f.)?
+= 4.59
+tol: 0.5%
+x: distance = 8 cos 55° ≈ 4.589 m.
+
+i: Angles beyond 90° :: A right-angled triangle only gives angles below 90°. For any angle, draw the unit circle (radius 1, centred on the origin) and turn θ anticlockwise from the positive x-axis.
+d: flow Triangle :: angle below 90° | Unit circle :: radius 1 | Any angle θ :: turn anticlockwise
+
+i: Trig functions of any angle :: The point on the unit circle at angle θ is (cos θ, sin θ): cos θ is its x-coordinate and sin θ is its y-coordinate. Also tan θ = sin θ / cos θ.
 d: graph sqrt(1 - x^2) :: unit circle ; -sqrt(1 - x^2) :: unit circle ; pt 0.6,0.8 :: (cos θ, sin θ) @ -1.6 1.6 -1.2 1.2 equal @ x @ y
 
-i: Trig graphs :: y = sin θ and y = cos θ have period 360° and range −1 to 1. y = tan θ has period 180°, with asymptotes at θ = 90°, 270°, ….
+i: Sine and cosine graphs :: As θ increases, y = sin θ and y = cos θ repeat the same wave. The period (length of one full cycle) is 360°, and the range (the y-values reached) is −1 to 1.
 img: trig_graphs.gif
+
+i: The tan graph :: y = tan θ repeats every 180°, so its period is 180°. It has vertical asymptotes (lines the graph never touches) at θ = 90°, 270°, …, where cos θ = 0.
+d: graph tan(x * pi / 180) :: y = tan θ @ 0 360 -4 4 @ θ / ° @ y
 mc: What is the period of y = tan θ?
 * 180°
 - 360°
@@ -47,7 +95,10 @@ alt: cos 300° is equal to…
 - −sin 60°
 x: cos(360° − θ) = cos θ, so cos 300° = cos 60°.
 
-i: Exact values :: sin 30° = ½, cos 30° = √3/2, tan 30° = 1/√3. sin 45° = cos 45° = 1/√2, tan 45° = 1. sin 60° = √3/2, cos 60° = ½, tan 60° = √3.
+i: Exact values for 45° :: Cut a square of side 1 along its diagonal: a right-angled triangle with two 45° angles. So sin 45° = cos 45° = 1/√2 and tan 45° = 1.
+d: list Half a square of side 1 | Hypotenuse = √2 | sin 45° = cos 45° = 1/√2 | tan 45° = 1
+
+i: Exact values for 30° and 60° :: Halve an equilateral triangle of side 2 to get 30° and 60°. sin 30° = ½, cos 30° = √3/2, tan 30° = 1/√3. sin 60° = √3/2, cos 60° = ½, tan 60° = √3.
 d: grid θ ; sin θ ; cos θ ; tan θ | 0° ; 0 ; 1 ; 0 | 30° ; ½ ; √3/2 ; 1/√3 | 45° ; 1/√2 ; 1/√2 ; 1 | 60° ; √3/2 ; ½ ; √3 | 90° ; 1 ; 0 ; –
 mc: What is the exact value of cos 30°?
 * √3/2
@@ -98,7 +149,7 @@ alt: Find the area of a triangle with sides 10 cm and 4 cm and included angle 65
 tol: 0.5%
 x: Area = ½ × 10 × 4 × sin 65° = 20 sin 65° ≈ 18.13 cm².
 
-i: The cosine rule :: a² = b² + c² − 2bc cos A. Use it when you know two sides and the angle between them, or all three sides.
+i: The cosine rule :: a² = b² + c² − 2bc cos A, where A is the angle opposite side a. Use it when you know two sides and the angle between them, or all three sides.
 d: eq a² = b² + c² − 2bc cos A | a :: side opposite angle A | b, c :: the other two sides | A :: angle between b and c
 q: A triangle has b = 7, c = 5 and A = 60°. Find a.
 = 6.24
@@ -114,7 +165,7 @@ alt: A triangle has b = 4, c = 9 and A = 50°. Find a (3 s.f.).
 tol: 0.5%
 x: a² = 16 + 81 − 72 cos 50° ≈ 50.72, a ≈ 7.12.
 
-i: The sine rule :: a/sin A = b/sin B = c/sin C: use it when you know a side and its opposite angle. Finding an angle can give two answers, θ and 180° − θ: the ambiguous case.
+i: The sine rule :: a/sin A = b/sin B = c/sin C, where each side is opposite the angle with the same letter. Use it when you know a side and its opposite angle.
 d: eq a / sin A = b / sin B = c / sin C | a :: a side | A :: the angle opposite it
 q: In triangle ABC, a = 10, A = 40°, B = 65°. Find b to 3 s.f.
 = 14.1
@@ -129,8 +180,11 @@ alt: In triangle ABC, b = 8, A = 30°, B = 50°. Find a to 3 s.f.
 tol: 0.5%
 x: a = 8 sin 30°/sin 50° ≈ 5.22.
 
-i: Two trig identities :: tan θ = sin θ / cos θ and sin² θ + cos² θ = 1. Replacing cos² θ with 1 − sin² θ gives an equation in sin θ only, which you can solve as a quadratic.
-d: grid Identity ; Rearranged | sin²θ + cos²θ = 1 ; cos²θ = 1 − sin²θ | tan θ = sin θ / cos θ ; sin θ = tan θ cos θ
+i: Sine rule: two answers :: Finding an angle with the sine rule can give two answers, θ and 180° − θ. This is the ambiguous case.
+d: flow sin B = 0.5 | B = 30° | or B = 180° − 30° = 150°
+
+i: The identity sin²θ + cos²θ = 1 :: sin²θ means (sin θ)². Since (cos θ, sin θ) lies on the unit circle, sin²θ + cos²θ = 1 for every θ. So cos²θ = 1 − sin²θ.
+d: eq sin²θ + cos²θ = 1 | sin²θ :: (sin θ)² | cos²θ :: (cos θ)²
 mc: Which is equivalent to 1 − cos² θ?
 * sin² θ
 - tan² θ
@@ -148,6 +202,12 @@ alt: Which is equivalent to cos² θ − 1?
 - −tan² θ
 - 1 − sin² θ
 x: cos² θ − 1 = −(1 − cos² θ) = −sin² θ.
+
+i: Using trig identities :: An identity is true for every θ, like tan θ = sin θ / cos θ. Replacing cos² θ with 1 − sin² θ gives an equation in sin θ only, which you can solve as a quadratic.
+d: grid Identity ; Rearranged | sin²θ + cos²θ = 1 ; cos²θ = 1 − sin²θ | tan θ = sin θ / cos θ ; sin θ = tan θ cos θ
+
+i: Principal values :: sin⁻¹ x means the angle whose sine is x. A calculator gives one answer, the principal value: sin⁻¹ gives −90° to 90°, cos⁻¹ gives 0° to 180°, tan⁻¹ gives −90° to 90°.
+d: grid Function ; Principal values | sin⁻¹ ; −90° to 90° | cos⁻¹ ; 0° to 180° | tan⁻¹ ; −90° to 90°
 
 i: Solving trig equations :: Find the principal value with sin⁻¹, cos⁻¹ or tan⁻¹, then use the graph's symmetry and period for every solution in the range. sin θ = 0.5 for 0° ≤ θ ≤ 360° gives 30° and 150°.
 d: graph sin(x * pi / 180) :: y = sin θ ; 0.5 :: y = 0.5 ; pt 30,0.5 :: 30° ; pt 150,0.5 :: 150° @ 0 360 -1.2 1.2 @ θ / ° @ y
@@ -203,51 +263,6 @@ marks: 3
 + sin θ = ½ gives θ = 30° or 150° {30 150}
 + sin θ = −1 gives θ = 270° {270}
 model: (2 sin θ − 1)(sin θ + 1) = 0, so sin θ = ½ or sin θ = −1. sin θ = ½ gives θ = 30° or 150°; sin θ = −1 gives θ = 270°.
-
-i: Principal values :: sin⁻¹ gives an angle from −90° to 90°, cos⁻¹ from 0° to 180°, and tan⁻¹ from −90° to 90°.
-d: grid Function ; Principal values | sin⁻¹ ; −90° to 90° | cos⁻¹ ; 0° to 180° | tan⁻¹ ; −90° to 90°
-
-i: Right-angled triangles :: In a right-angled triangle, sin θ = opposite/hypotenuse, cos θ = adjacent/hypotenuse and tan θ = opposite/adjacent. The opposite side faces the angle θ.
-d: eq sin θ = O/H, cos θ = A/H, tan θ = O/A | O :: opposite | A :: adjacent | H :: hypotenuse
-q: A right-angled triangle has opposite side 7 cm and hypotenuse 25 cm. Find the angle θ (in degrees, 3 s.f.).
-= 16.3
-tol: 0.5%
-calc
-alt: A right-angled triangle has opposite side 9 cm and hypotenuse 15 cm. Find the angle θ (in degrees, 3 s.f.).
-= 36.9
-tol: 0.5%
-x: sin θ = 9/15 = 0.6, so θ = sin⁻¹ 0.6 ≈ 36.9°.
-alt: A right-angled triangle has adjacent side 8 cm and hypotenuse 17 cm. Find the angle θ (in degrees, 3 s.f.).
-= 61.9
-tol: 0.5%
-x: cos θ = 8/17, so θ = cos⁻¹(8/17) ≈ 61.9°.
-q: The angle of elevation of the top of a tree from a point 40 m from its base is 28°. How tall is the tree (in m, 3 s.f.)?
-= 21.3
-tol: 0.5%
-calc
-tier: exam
-x: height = 40 tan 28° ≈ 21.27 m.
-alt: The angle of elevation of the top of a pole from a point 25 m from its base is 35°. How tall is the pole (in m, 3 s.f.)?
-= 17.5
-tol: 0.5%
-x: height = 25 tan 35° ≈ 17.51 m.
-alt: A flagpole is 12 m tall. The angle of elevation of its top from a point on level ground is 25°. How far is the point from the base of the flagpole (in m, 3 s.f.)?
-= 25.7
-tol: 0.5%
-x: distance = 12/tan 25° ≈ 25.73 m.
-q: A ladder of length 6 m makes an angle of 70° with the ground. How far up the wall does it reach (in m, 3 s.f.)?
-= 5.64
-tol: 0.5%
-calc
-x: height = 6 sin 70° ≈ 5.638 m.
-alt: A ladder of length 5 m makes an angle of 65° with the ground. How far up the wall does it reach (in m, 3 s.f.)?
-= 4.53
-tol: 0.5%
-x: height = 5 sin 65° ≈ 4.532 m.
-alt: A ladder of length 8 m makes an angle of 55° with the ground. How far is its foot from the wall (in m, 3 s.f.)?
-= 4.59
-tol: 0.5%
-x: distance = 8 cos 55° ≈ 4.589 m.
 
 i: Signs in the four quadrants :: For θ from 0° to 90°, all of sin, cos, tan are positive; 90° to 180°, only sin; 180° to 270°, only tan; 270° to 360°, only cos (All, Sin, Tan, Cos).
 d: grid Quadrant ; Positive | 1st (0°–90°) ; all | 2nd (90°–180°) ; sin | 3rd (180°–270°) ; tan | 4th (270°–360°) ; cos
@@ -314,8 +329,8 @@ alt: Find the exact value of cos 120° as a number.
 = −1/2
 x: cos 120° = −cos 60° = −0.5 (second quadrant, cos negative).
 
-i: More trig symmetries :: cos(180° − θ) = −cos θ, tan(180° − θ) = −tan θ, tan(180° + θ) = tan θ, sin(θ + 360°) = sin θ and sin(90° − θ) = cos θ.
-d: grid Identity ; Example | cos(180° − θ) = −cos θ ; cos 120° = −cos 60° | tan(180° + θ) = tan θ ; tan 225° = tan 45° | sin(90° − θ) = cos θ ; sin 70° = cos 20°
+i: More trig symmetries :: In the second quadrant cos and tan are negative: cos(180° − θ) = −cos θ and tan(180° − θ) = −tan θ.
+d: grid Identity ; Example | cos(180° − θ) = −cos θ ; cos 120° = −cos 60° | tan(180° − θ) = −tan θ ; tan 160° = −tan 20°
 mc: cos 120° is equal to…
 * −cos 60°
 - cos 60°
@@ -333,6 +348,24 @@ alt: tan 160° is equal to…
 - −tan 70°
 - 1/tan 20°
 x: tan(180° − θ) = −tan θ, so tan 160° = −tan 20°.
+q: Given cos 40° = 0.766, write down cos 140° (3 s.f.).
+= -0.766
+= −0.766
+tier: exam
+x: cos 140° = cos(180° − 40°) = −cos 40°.
+alt: Given sin 35° = 0.574, write down sin 145° (3 s.f.).
+= 0.574
+x: sin(180° − θ) = sin θ, so sin 145° = sin 35° = 0.574.
+alt: Given cos 25° = 0.906, write down cos 155° (3 s.f.).
+= -0.906
+= −0.906
+x: cos 155° = cos(180° − 25°) = −cos 25°.
+
+i: Adding 180° or 360° :: Adding 180° leaves tan unchanged: tan(180° + θ) = tan θ. Adding a full turn, 360°, leaves sin unchanged: sin(θ + 360°) = sin θ.
+d: grid Identity ; Example | tan(180° + θ) = tan θ ; tan 225° = tan 45° | sin(θ + 360°) = sin θ ; sin 400° = sin 40°
+
+i: Complementary angles :: Angles that add to 90° swap sin and cos: sin(90° − θ) = cos θ. So sin 70° = cos 20°.
+d: grid Identity ; Example | sin(90° − θ) = cos θ ; sin 70° = cos 20°
 mc: sin 70° is equal to…
 * cos 20°
 - cos 70°
@@ -350,18 +383,6 @@ alt: cos 65° is equal to…
 - −sin 25°
 - cos 25°
 x: cos θ = sin(90° − θ), so cos 65° = sin 25°.
-q: Given cos 40° = 0.766, write down cos 140° (3 s.f.).
-= -0.766
-= −0.766
-tier: exam
-x: cos 140° = cos(180° − 40°) = −cos 40°.
-alt: Given sin 35° = 0.574, write down sin 145° (3 s.f.).
-= 0.574
-x: sin(180° − θ) = sin θ, so sin 145° = sin 35° = 0.574.
-alt: Given cos 25° = 0.906, write down cos 155° (3 s.f.).
-= -0.906
-= −0.906
-x: cos 155° = cos(180° − 25°) = −cos 25°.
 
 i: Transformations of trig graphs :: y = a f(θ) is a vertical stretch by factor a. y = f(bθ) is a horizontal stretch by factor 1/b. y = f(θ − c) translates c to the right. y = f(θ) + d translates d up.
 d: grid Graph ; Effect on y = f(θ) | a f(θ) ; stretch ×a in y | f(bθ) ; stretch ×1/b in θ | f(θ − c) ; translate c right | f(θ) + d ; translate d up | −f(θ) ; reflect in x-axis
@@ -419,16 +440,8 @@ alt: The graph of y = tan θ is reflected in the y-axis. The new equation is…
 - y = −1/tan θ
 x: Reflection in the y-axis replaces θ with −θ. Because tan is odd, tan(−θ) = −tan θ.
 
-i: Period and amplitude :: For y = a sin(bθ) + d (or cos), the amplitude is |a| and the period is 360°/b (2π/b in radians). For y = tan(bθ) the period is 180°/b. Range is d − |a| to d + |a|.
+i: Amplitude and range :: For y = a sin(bθ) + d (or cos), the amplitude, the height of each peak above the middle line, is |a|. The range is d − |a| to d + |a|.
 d: graph 3*sin(2*x * pi / 180) + 1 :: y = 3 sin 2θ + 1 @ 0 360 -3 5 @ θ / ° @ y
-q: What is the period of y = 3 sin 2θ (in degrees)?
-= 180
-alt: What is the period of y = 5 cos 3θ (in degrees)?
-= 120
-x: Period = 360°/3 = 120°.
-alt: What is the period of y = sin(½θ) (in degrees)?
-= 720
-x: Period = 360°/½ = 720°.
 q: What is the maximum value of y = 4 cos θ − 1?
 = 3
 alt: What is the maximum value of y = 5 sin θ + 2?
@@ -437,16 +450,6 @@ x: The maximum of 5 sin θ is 5, so the maximum is 5 + 2 = 7.
 alt: What is the maximum value of y = 3 − 2 cos θ?
 = 5
 x: The greatest value comes when cos θ = −1, giving 3 + 2 = 5.
-q: What is the period of y = tan 3θ (in degrees)?
-= 60
-tier: exam
-x: tan has period 180°, so tan 3θ has period 180°/3 = 60°.
-alt: What is the period of y = tan 2θ (in degrees)?
-= 90
-x: tan has period 180°, so tan 2θ has period 180°/2 = 90°.
-alt: What is the period of y = tan(½θ) (in degrees)?
-= 360
-x: tan has period 180°, so tan(½θ) has period 180°/½ = 360°.
 mc: What is the range of y = 2 sin(θ − 30°) + 3?
 * 1 ≤ y ≤ 5
 - −2 ≤ y ≤ 2
@@ -465,6 +468,27 @@ alt: What is the range of y = 4 sin(2θ) + 1?
 - −7 ≤ y ≤ 9
 - 1 ≤ y ≤ 5
 x: The amplitude is 4 (the 2θ only changes the period), shifted 1 up: −4 + 1 = −3 to 4 + 1 = 5.
+
+i: Period and amplitude :: The period is the length of one full cycle. For y = a sin(bθ) + d (or cos) it is 360°/b (2π/b in radians). For y = tan(bθ) it is 180°/b.
+d: grid Function ; Period | sin(bθ), cos(bθ) ; 360°/b | tan(bθ) ; 180°/b
+q: What is the period of y = 3 sin 2θ (in degrees)?
+= 180
+alt: What is the period of y = 5 cos 3θ (in degrees)?
+= 120
+x: Period = 360°/3 = 120°.
+alt: What is the period of y = sin(½θ) (in degrees)?
+= 720
+x: Period = 360°/½ = 720°.
+q: What is the period of y = tan 3θ (in degrees)?
+= 60
+tier: exam
+x: tan has period 180°, so tan 3θ has period 180°/3 = 60°.
+alt: What is the period of y = tan 2θ (in degrees)?
+= 90
+x: tan has period 180°, so tan 2θ has period 180°/2 = 90°.
+alt: What is the period of y = tan(½θ) (in degrees)?
+= 360
+x: tan has period 180°, so tan(½θ) has period 180°/½ = 360°.
 mc: y = cos(3θ) has how many complete cycles for 0° ≤ θ ≤ 360°?
 * 3
 - 1
@@ -1055,11 +1079,13 @@ alt: Solve 6 cos²θ + cos θ − 1 = 0 for 0° ≤ θ ≤ 90°. What is θ (deg
 tol: 0.3%
 x: (3 cos θ − 1)(2 cos θ + 1) = 0, so cos θ = ⅓ or −½. The root −½ gives θ > 90°, so only θ = 70.5° lies in range.
 
-
 == Pure: Trigonometry 2
 >> Radians, exact values, inverse trig, arcs and sectors, small angles, sec/cosec/cot, compound and double angles, R form, proofs, problems (Mt8–t21)
 
-i: Radians :: A radian is the angle at the centre made by an arc as long as the radius. π rad = 180°, so 1 rad ≈ 57.3°. π/6 = 30°, π/4 = 45°, π/3 = 60°, π/2 = 90°.
+i: What a radian is :: Take a circle of radius r. An arc (a piece of its edge) of length r makes an angle of 1 radian at the centre. 1 rad ≈ 57.3°.
+d: flow Arc length = radius r | Angle at centre | 1 radian ≈ 57.3°
+
+i: Radians :: A full turn is 2π radians = 360°, so π rad = 180°. π/6 = 30°, π/4 = 45°, π/3 = 60°, π/2 = 90°.
 d: grid Degrees ; Radians | 30° ; π/6 | 45° ; π/4 | 60° ; π/3 | 90° ; π/2 | 180° ; π
 q: Convert 135° to radians (as a multiple of π, e.g. 3π/4 — or a decimal to 3 s.f.).
 = 3π/4
@@ -1078,17 +1104,11 @@ alt: Convert 240° to radians (as a multiple of π, e.g. 3π/4 — or a decimal 
 tol: 0.5%
 x: 240 × π/180 = 4π/3 ≈ 4.19.
 
-i: Arcs and sectors :: With θ in radians: arc length s = rθ, and sector area A = ½r²θ.
-d: grid ; Formula | Arc length ; s = rθ | Sector area ; A = ½r²θ
-q: A sector has radius 6 cm and angle 1.2 rad. What is its area (in cm²)?
-= 21.6
-calc
-alt: A sector has radius 8 cm and angle 0.9 rad. What is its area (in cm²)?
-= 28.8
-x: A = ½r²θ = ½ × 64 × 0.9 = 28.8 cm².
-alt: A sector has radius 5 cm and angle 1.6 rad. What is its area (in cm²)?
-= 20
-x: A = ½r²θ = ½ × 25 × 1.6 = 20 cm².
+i: Arcs and sectors :: An arc is part of a circle's edge. A sector is a slice of the circle between two radii, like a pizza slice. r is the radius and θ the angle at the centre.
+d: vs Arc | part of the edge | length s || Sector | slice of the circle | area A
+
+i: Arc length :: With θ in radians, the arc length is s = rθ. For r = 5 cm and θ = 2 rad, s = 10 cm.
+d: eq s = rθ | s :: arc length | r :: radius | θ :: angle in radians
 q: A sector has radius 6 cm and angle 1.2 rad. What is its arc length (in cm)?
 = 7.2
 calc
@@ -1098,6 +1118,18 @@ x: s = rθ = 10 × 0.7 = 7 cm.
 alt: A sector has radius 4 cm and angle 2.3 rad. What is its arc length (in cm)?
 = 9.2
 x: s = rθ = 4 × 2.3 = 9.2 cm.
+
+i: Sector area :: With θ in radians, the sector area is A = ½r²θ. For r = 4 cm and θ = 2 rad, A = ½ × 16 × 2 = 16 cm².
+d: eq A = ½r²θ | A :: sector area | r :: radius | θ :: angle in radians
+q: A sector has radius 6 cm and angle 1.2 rad. What is its area (in cm²)?
+= 21.6
+calc
+alt: A sector has radius 8 cm and angle 0.9 rad. What is its area (in cm²)?
+= 28.8
+x: A = ½r²θ = ½ × 64 × 0.9 = 28.8 cm².
+alt: A sector has radius 5 cm and angle 1.6 rad. What is its area (in cm²)?
+= 20
+x: A = ½r²θ = ½ × 25 × 1.6 = 20 cm².
 
 i: Inverse trig functions :: arcsin and arccos take −1 ≤ x ≤ 1: arcsin gives −π/2 to π/2, arccos gives 0 to π. arctan takes any x, giving −π/2 < y < π/2. Each graph is a reflection in y = x.
 d: grid Function ; Domain ; Range | arcsin x ; −1 ≤ x ≤ 1 ; −π/2 ≤ y ≤ π/2 | arccos x ; −1 ≤ x ≤ 1 ; 0 ≤ y ≤ π | arctan x ; any x ; −π/2 < y < π/2
@@ -1119,7 +1151,7 @@ alt: What is the range of arctan x?
 - All real numbers
 x: arctan x takes any x but gives y strictly between −π/2 and π/2.
 
-i: Small angle approximations :: For small θ in radians: sin θ ≈ θ, cos θ ≈ 1 − θ²/2, tan θ ≈ θ.
+i: Small angle approximations :: For small θ in radians: sin θ ≈ θ, cos θ ≈ 1 − θ²/2, tan θ ≈ θ. The symbol ≈ means "approximately equal to".
 d: graph sin(x) :: sin θ ; x :: θ @ 0 1.2 0 1.2 equal @ θ / rad @ y
 mc: Using small angle approximations, (1 − cos 2θ)/θ² is approximately…
 * 2
@@ -1179,8 +1211,11 @@ alt: Which is equivalent to sec² θ − 1?
 - sin² θ
 x: 1 + tan² θ = sec² θ, so sec² θ − 1 = tan² θ.
 
-i: Compound angle formulae :: sin(θ ± φ) = sin θ cos φ ± cos θ sin φ. cos(θ ± φ) = cos θ cos φ ∓ sin θ sin φ. tan(θ ± φ) = (tan θ ± tan φ)/(1 ∓ tan θ tan φ).
-d: grid Formula | sin(θ ± φ) = sin θ cos φ ± cos θ sin φ | cos(θ ± φ) = cos θ cos φ ∓ sin θ sin φ | tan(θ ± φ) = (tan θ ± tan φ) / (1 ∓ tan θ tan φ)
+i: Compound angle formula for sine :: sin(θ ± φ) = sin θ cos φ ± cos θ sin φ. θ and φ are any two angles, and ± takes the same sign (+ with +, − with −) on both sides.
+d: eq sin(θ ± φ) = sin θ cos φ ± cos θ sin φ | θ, φ :: any two angles | ± :: same sign on both sides
+
+i: Compound angle formula for cosine :: cos(θ ± φ) = cos θ cos φ ∓ sin θ sin φ. The sign between the terms is opposite to the one in the bracket: cos(θ + φ) has a minus.
+d: eq cos(θ ± φ) = cos θ cos φ ∓ sin θ sin φ | ∓ :: opposite sign to ±
 mc: sin(θ + 30°) expands to…
 * sin θ cos 30° + cos θ sin 30°
 - sin θ cos 30° − cos θ sin 30°
@@ -1214,8 +1249,14 @@ tol: 0.05%
 calc
 x: cos 60° cos 45° − sin 60° sin 45° = (√2 − √6)/4 ≈ −0.2588.
 
-i: Double angle formulae :: sin 2θ = 2 sin θ cos θ. cos 2θ = cos²θ − sin²θ = 2cos²θ − 1 = 1 − 2sin²θ. tan 2θ = 2 tan θ / (1 − tan²θ).
-d: grid Double angle ; Formula | sin 2θ ; 2 sin θ cos θ | cos 2θ ; cos²θ − sin²θ = 2cos²θ − 1 = 1 − 2sin²θ | tan 2θ ; 2 tan θ / (1 − tan²θ)
+i: Compound angle formula for tangent :: tan(θ ± φ) = (tan θ ± tan φ)/(1 ∓ tan θ tan φ). The sign on the bottom is opposite to the sign on top.
+d: grid Formula | tan(θ + φ) = (tan θ + tan φ) / (1 − tan θ tan φ) | tan(θ − φ) = (tan θ − tan φ) / (1 + tan θ tan φ)
+
+i: Double angle formula for sine :: Put φ = θ in the sine compound formula: sin 2θ = 2 sin θ cos θ. Here 2θ means double the angle θ.
+d: eq sin 2θ = 2 sin θ cos θ | 2θ :: double the angle
+
+i: Double angle formulae for cosine :: Putting φ = θ in the cosine formula gives cos 2θ = cos²θ − sin²θ. Using sin²θ + cos²θ = 1, this is also 2cos²θ − 1 and 1 − 2sin²θ.
+d: grid cos 2θ equals | cos²θ − sin²θ | 2cos²θ − 1 | 1 − 2sin²θ
 mc: Which expression equals cos 2θ?
 * 1 − 2sin² θ
 - 2 sin θ cos θ
@@ -1234,7 +1275,13 @@ alt: Which expression equals sin 2θ?
 - sin² θ
 x: sin 2θ = 2 sin θ cos θ.
 
-i: The R cos(θ − α) form :: a cos θ + b sin θ = R cos(θ − α), where R = √(a² + b²) and tan α = b/a. R sin(θ ± α) works similarly.
+i: Double angle formula for tangent :: tan 2θ = 2 tan θ / (1 − tan²θ), found by putting φ = θ in the tangent compound formula.
+d: eq tan 2θ = 2 tan θ / (1 − tan²θ) | tan²θ :: (tan θ)²
+
+i: Combining sin and cos into one wave :: a cos θ + b sin θ adds two waves. It can be rewritten as one single wave R cos(θ − α), which is easier to solve and shows the greatest and least values.
+d: flow 3 cos θ + 4 sin θ | two waves added | R cos(θ − α) | one wave
+
+i: The R cos(θ − α) form :: a cos θ + b sin θ = R cos(θ − α), where a and b are numbers, R = √(a² + b²) is the wave's height and tan α = b/a. R sin(θ ± α) works similarly.
 d: flow cos θ + √3 sin θ | R = √(1 + 3) = 2 :: tan α = √3, α = 60° | 2 cos(θ − 60°)
 q: Write 3 cos θ + 4 sin θ as R cos(θ − α). What is R?
 = 5
@@ -2459,7 +2506,7 @@ alt: A particle's displacement is x = 0.4 cos(5t) m. What is its maximum displac
 = 0.4
 x: cos(5t) has maximum 1, so the maximum displacement is 0.4 m.
 
-i: Radians in time models :: In x = A sin(ωt), the argument ωt is an angle in radians, so ω is in rad s⁻¹ and the period is 2π/ω. Set the calculator to radians when evaluating.
+i: Radians in time models :: In x = A sin(ωt), t is time and A the amplitude. The argument ωt is an angle in radians, so ω is in rad s⁻¹ and the period is 2π/ω. Set the calculator to radians when evaluating.
 d: eq x = A sin(ωt) | ω :: angular frequency in rad s⁻¹ | ωt :: argument in radians | 2π/ω :: the period
 tier: stretch
 mc: The argument of sin in x = A sin(ωt) is a…
@@ -2563,9 +2610,14 @@ alt: Which is a valid way to prove an identity LHS ≡ RHS?
 - Square both sides and compare
 x: Work on one side only, so no result is assumed.
 
-
 == Pure: Exponentials and logarithms
 >> aˣ, logs, laws of logs, solving aˣ = b, linearising y = axⁿ and y = kbˣ, eˣ, ln x, growth and decay models (ME1–E11)
+
+i: Powers recap :: A power says how many times to multiply a number by itself: 2³ = 2 × 2 × 2 = 8. The number 2 is the base and 3 is the power (or index).
+d: eq 2³ = 2 × 2 × 2 = 8 | 2 :: base | 3 :: power (index) | 8 :: result
+
+i: Exponential functions: the idea :: In an exponential function y = aˣ the base a stays fixed and the power x is the variable. For y = 2ˣ, each step of 1 in x doubles y.
+d: grid x ; y = 2ˣ | 0 ; 1 | 1 ; 2 | 2 ; 4 | 3 ; 8
 
 i: Exponential functions :: y = aˣ (a > 0) passes through (0, 1), is always positive and has the x-axis as an asymptote. It's increasing if a > 1.
 d: graph 2^x :: y = 2ˣ ; 0.5^x :: y = (½)ˣ ; pt 0,1 :: (0, 1) @ -3 3 0 8 @ x @ y
@@ -2587,8 +2639,14 @@ alt: y = 4ˣ passes through which of these points?
 - (4, 0)
 x: 4² = 16. It also passes through (0, 1), like every y = aˣ.
 
-i: Logarithms :: Logs undo exponentials: y = logₐ x ⇔ aʸ = x. So logₐ a = 1 and logₐ 1 = 0. y = logₐ x reflects y = aˣ in y = x.
-d: graph 2^x :: y = 2ˣ ; log(x)/log(2) :: y = log₂ x ; x :: y = x @ -3 5 -3 5 equal @ x @ y
+i: A reverse question about powers :: 2³ = 8 answers: what is 2 to the power 3? The reverse question is: 2 to the power what is 8? The answer, 3, is called a logarithm.
+d: flow 2³ = ? :: gives 8 | 2 to the power ? = 8 :: reverse question | ? = 3 :: the logarithm
+
+i: What a logarithm asks :: A logarithm asks: what power must I raise the base to, to get this number? log₂ 8 = 3 because 2³ = 8. Read log₂ 8 as "log to base 2 of 8".
+d: eq log₂ 8 = 3 ⇔ 2³ = 8 | log₂ 8 :: log to base 2 of 8 | 3 :: the power needed
+
+i: Working out simple logs :: log₁₀ 1000 = 3 because 10³ = 1000. log₂ 16 = 4 because 2⁴ = 16. log₃ 9 = 2 because 3² = 9. Ask: "base to what power gives this number?"
+d: grid Log ; Asks ; Answer | log₁₀ 1000 ; 10 to what power = 1000 ; 3 | log₂ 16 ; 2 to what power = 16 ; 4 | log₃ 9 ; 3 to what power = 9 ; 2
 q: Evaluate log₂ 32.
 = 5
 alt: Evaluate log₃ 81.
@@ -2597,6 +2655,9 @@ x: 3⁴ = 81, so log₃ 81 = 4.
 alt: Evaluate log₅ 125.
 = 3
 x: 5³ = 125, so log₅ 125 = 3.
+
+i: Log notation :: y = logₐ x means the same as aʸ = x. Here a is the base (a > 0, a ≠ 1), x is the number (x > 0) and y is the power. The two forms are equivalent (⇔).
+d: eq y = logₐ x ⇔ aʸ = x | a :: base | x :: the number | y :: the power
 q: Write 10³ = 1000 as a logarithm: log₁₀ 1000 = ?
 = 3
 alt: Write 2⁴ = 16 as a logarithm: log₂ 16 = ?
@@ -2606,7 +2667,22 @@ alt: Write 5² = 25 as a logarithm: log₅ 25 = ?
 = 2
 x: aʸ = x means y = logₐ x, so 5² = 25 gives log₅ 25 = 2.
 
-i: Laws of logarithms :: log a + log b = log(ab); log a − log b = log(a/b); k log a = log(aᵏ). All the logs must have the same base.
+i: Two special logs :: Since a¹ = a and a⁰ = 1, logₐ a = 1 and logₐ 1 = 0 for any base. For example log₇ 7 = 1 and log₅ 1 = 0.
+d: grid Result ; Because | logₐ a = 1 ; a¹ = a | logₐ 1 = 0 ; a⁰ = 1
+
+i: Graph of a logarithm :: Logs undo exponentials, so y = logₐ x is the reflection of y = aˣ in the line y = x. It exists only for x > 0.
+d: graph 2^x :: y = 2ˣ ; log(x)/log(2) :: y = log₂ x ; x :: y = x @ -3 5 -3 5 equal @ x @ y
+
+i: The log button :: With no base written, log usually means log₁₀: log 1000 = 3 (the log button on a calculator). In the laws below, log can be any base, if every log has the same base.
+d: eq log 1000 = log₁₀ 1000 = 3 | log :: base 10 on a calculator
+
+i: Adding logs :: log a + log b = log(ab). Check: log₂ 8 + log₂ 4 = 3 + 2 = 5 = log₂ 32. It works because multiplying powers adds their indices.
+d: eq log a + log b = log(ab) | log₂ 8 + log₂ 4 = log₂ 32 :: 3 + 2 = 5
+
+i: Subtracting logs :: log a − log b = log(a/b). Check: log₂ 32 − log₂ 4 = 5 − 2 = 3 = log₂ 8. It works because dividing powers subtracts their indices.
+d: eq log a − log b = log(a/b) | log₂ 32 − log₂ 4 = log₂ 8 :: 5 − 2 = 3
+
+i: The power law of logs :: k log a = log(aᵏ). Check: 3 log₂ 4 = 3 × 2 = 6 = log₂ 64, and 4³ = 64. It works because raising a power to a power multiplies the indices.
 d: grid Law ; Example | log a + log b = log ab ; log 4 + log 5 = log 20 | log a − log b = log (a/b) ; log 12 − log 3 = log 4 | k log a = log aᵏ ; 3 log 2 = log 8
 mc: Simplify log 18 − log 2 + 2 log 3.
 * log 81
@@ -2700,7 +2776,10 @@ tol: 1%
 calc
 x: log k = 0.477, so k = 10^0.477 ≈ 3.0.
 
-i: eˣ :: y = eˣ (e ≈ 2.718) is the exponential whose gradient equals its value: d/dx(eᵏˣ) = keᵏˣ. The rate of change is proportional to the size, so it models growth and decay well.
+i: The number e :: e ≈ 2.718 is a special irrational number, like π. y = eˣ is the exponential function with base e, so e⁰ = 1, e¹ ≈ 2.718 and e² ≈ 7.39.
+d: grid x ; y = eˣ | 0 ; 1 | 1 ; 2.718 | 2 ; 7.39
+
+i: eˣ :: The gradient of y = eˣ at every point equals its height y, and d/dx(eᵏˣ) = keᵏˣ (d/dx means "the gradient of"). Rate of change proportional to size models growth and decay.
 d: graph exp(x) :: y = eˣ ; exp(1)*(x - 1) + exp(1) :: gradient at x = 1 is e @ -2 2.2 0 8 @ x @ y
 mc: What is the gradient of y = e³ˣ at x = 0?
 * 3
@@ -2720,7 +2799,10 @@ alt: What is the gradient of y = e⁻²ˣ at x = 0?
 - 1
 x: d/dx(e⁻²ˣ) = −2e⁻²ˣ, which is −2 at x = 0.
 
-i: ln x :: ln x = logₑ x is the inverse of eˣ: e^(ln x) = x and ln(eˣ) = x. The graphs are reflections in y = x.
+i: What ln means :: ln x means logₑ x, the log to base e (the natural logarithm). It asks: e to what power gives x? So ln e = 1, ln 1 = 0 and ln(e³) = 3.
+d: flow ln x = logₑ x | e to what power gives x? | ln(e³) = 3
+
+i: ln x :: ln x is the inverse of eˣ: e^(ln x) = x and ln(eˣ) = x. The graphs are reflections in y = x.
 d: graph exp(x) :: y = eˣ ; log(x) :: y = ln x ; x :: y = x @ -3 4.5 -3 4.5 equal @ x @ y
 q: Solve eˣ = 5 to 3 s.f.
 = 1.61
@@ -2752,7 +2834,7 @@ tol: 0.5%
 calc
 x: x/2 = e, so x = 2e ≈ 5.437.
 
-i: Exponential models :: Growth: N = N₀e^(kt) with k > 0. Decay: N = N₀e^(−kt). Find the constants from data, often by taking logs.
+i: Exponential growth :: N = N₀e^(kt) models growth: N is the amount at time t, N₀ the starting amount and k > 0 the growth rate. Find the constants from data, often by taking logs.
 d: graph exp(0.3*x) :: growth ; 6*exp(-0.4*x) :: decay @ 0 8 0 11 @ t @ N
 q: A population is modelled by P = 200e^(0.05t), t in years. Find P when t = 10 (nearest whole number).
 = 330
@@ -2782,6 +2864,9 @@ alt: Using P = 500e^(0.03t), after how many years does the population double (3 
 tol: 0.5%
 calc
 x: e^(0.03t) = 2, so t = ln 2/0.03 ≈ 23.10.
+
+i: Exponential decay :: N = N₀e^(−kt) with k > 0 models decay: N shrinks towards 0 but never reaches it. The starting amount is N₀, as in growth.
+d: graph 6*exp(-0.4*x) :: decay N = N₀e^(−kt) @ 0 8 0 11 @ t @ N
 
 i: Limits of exponential models :: Exponential growth can't go on forever because resources run out, so a model may need refining, e.g. with a limiting value.
 d: graph exp(0.5*x) :: exponential ; 8/(1 + 7*exp(-0.7*x)) :: with a limit @ 0 8 0 9 @ t @ population
@@ -2844,7 +2929,7 @@ alt: 2^(x−1) is equal to…
 - 1/2ˣ
 x: 2^(x−1) = 2ˣ ÷ 2¹ = 2ˣ/2.
 
-i: Transformed exponential graphs :: y = aˣ + c has asymptote y = c. y = k aˣ passes through (0, k). y = a^(x − h) passes through (h, 1). y = a⁻ˣ is y = aˣ reflected in the y-axis.
+i: Transformed exponential graphs :: y = aˣ + c has asymptote y = c. y = k aˣ passes through (0, k).
 d: graph 2^x + 3 :: y = 2ˣ + 3 ; 3 :: asymptote y = 3 @ -3 3 0 12 @ x @ y
 q: What is the equation of the asymptote of y = 2ˣ + 3?
 = 3
@@ -2867,6 +2952,18 @@ x: At x = 0, 3⁰ = 1, so y = 7.
 alt: y = 4 × (½)ˣ crosses the y-axis at y = ?
 = 4
 x: At x = 0, (½)⁰ = 1, so y = 4.
+q: As x → −∞, what does y = 2ˣ approach?
+= 0
+tier: exam
+alt: As x → −∞, what does y = 3ˣ + 1 approach?
+= 1
+x: 3ˣ → 0 as x → −∞, so y → 1.
+alt: As x → −∞, what does y = 5 − 2ˣ approach?
+= 5
+x: 2ˣ → 0 as x → −∞, so y → 5.
+
+i: Shifting and reflecting exponentials :: y = a^(x − h) passes through (h, 1). y = a⁻ˣ is y = aˣ reflected in the y-axis.
+d: grid Graph ; Effect | y = a^(x − h) ; passes through (h, 1) | y = a⁻ˣ ; reflect in y-axis
 mc: y = 3^(x − 2) passes through which point?
 * (2, 1)
 - (0, 1)
@@ -2903,15 +3000,6 @@ alt: Which curve is the reflection of y = 3ˣ in the line y = x?
 - y = −3ˣ
 - y = 3ˣ⁻¹
 x: Reflecting in y = x gives the inverse function, log₃ x.
-q: As x → −∞, what does y = 2ˣ approach?
-= 0
-tier: exam
-alt: As x → −∞, what does y = 3ˣ + 1 approach?
-= 1
-x: 3ˣ → 0 as x → −∞, so y → 1.
-alt: As x → −∞, what does y = 5 − 2ˣ approach?
-= 5
-x: 2ˣ → 0 as x → −∞, so y → 5.
 
 i: Index and log form :: aˣ = b ⇔ x = logₐ b (a > 0, b > 0). So 2⁵ = 32 ⇔ log₂ 32 = 5, and 3⁻² = 1/9 ⇔ log₃(1/9) = −2.
 d: flow 2⁵ = 32 | ⇔ | log₂ 32 = 5
