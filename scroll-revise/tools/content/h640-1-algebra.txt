@@ -24,8 +24,14 @@ alt: Which one of these is written correctly using ⇐?
 - x > 5 ⇐ x > 2
 x: x = −5 gives x² = 25, so x² = 25 ⇐ x = −5. The others claim a conclusion that x² = 25 or x > 2 would not force.
 
-i: Further notation :: ∴ means "therefore" and x ∈ ℤ means "x is an element of the integers". Standard sets: ℕ natural numbers, ℤ integers, ℚ rational numbers, ℝ real numbers.
-d: grid Symbol ; Meaning | ∴ ; therefore | ∈ ; is an element of | ℤ ; integers | ℚ ; rational numbers
+i: Therefore :: ∴ means "therefore". It introduces a conclusion that follows from the line before: x + 3 = 5 ∴ x = 2.
+d: flow x + 3 = 5 | ∴ :: therefore | x = 2
+
+i: Sets of numbers :: ℕ is the natural (counting) numbers, ℤ the integers (whole numbers, including negatives and 0), ℚ the rational numbers (fractions a/b) and ℝ the real numbers (every point on the number line).
+d: grid Symbol ; Name ; Examples | ℕ ; natural numbers ; 1, 2, 3 | ℤ ; integers ; −2, 0, 5 | ℚ ; rational numbers ; 1/2, −3/4 | ℝ ; real numbers ; π, √2
+
+i: Is an element of :: x ∈ ℤ means "x is an element of the integers": x is a member of that set. So −4 ∈ ℤ is true, but 1/2 ∈ ℤ is false.
+d: eq x ∈ ℤ | x :: a number | ∈ :: is an element of | ℤ :: the set of integers
 mc: What does "n ∈ ℤ" mean?
 * n is an integer
 - n is a natural number
@@ -555,8 +561,8 @@ x: n = 10 gives 100 + 10 + 11 = 121 = 11², and all smaller n give primes.
 i: Proof by contradiction :: Assume the opposite of what you want to prove, then show this leads to something impossible. So the assumption must be false.
 d: flow Assume the opposite | Reason logically | Contradiction | So the original is true
 
-i: Classic contradiction proofs :: √2 is irrational: assume √2 = a/b in lowest terms, then a and b are both even — a contradiction. Infinitely many primes: multiply a supposedly complete list and add 1.
-d: vs √2 is irrational | assume √2 = a/b, lowest terms | a and b both even: contradiction || Infinitely many primes | assume a finite list | product + 1 has a new prime factor
+i: Proving √2 is irrational :: Assume √2 = a/b, with integers a and b having no common factor. Squaring shows a and b are both even, which contradicts "no common factor". So √2 is irrational.
+d: flow Assume √2 = a/b, lowest terms | a and b both even | Contradiction | √2 is irrational
 w: Outline how to prove by contradiction that √2 is irrational.
 marks: 4
 + Assume √2 is rational: √2 = a/b with a, b integers with no common factors {assume | a/b | rational | lowest terms | no common factor*}
@@ -578,6 +584,9 @@ marks: 4
 + Put a = 2m: 4m² = 2b², so b² = 2m² and b is even {b is even | b² = 2m² | b2 = 2m2 | 2m}
 + Both a and b are even, contradicting lowest terms, so √2 is not a ratio of integers {contradiction | contradict* | common factor | irrational | not a ratio}
 model: Suppose √2 = a/b in lowest terms. Then a² = 2b², so a² is even and a is even. Put a = 2m: 4m² = 2b², so b² = 2m² and b is even as well. Then a/b is not in lowest terms, a contradiction, so √2 cannot be written as a ratio of integers.
+
+i: Primes: the idea :: To show there are infinitely many primes, assume a finite list holds them all. Multiply them all together and add 1: this new number shows that the list was incomplete.
+d: flow Assume a finite list of primes | Multiply them, add 1 | New prime factor needed | Contradiction
 mc: In a proof by contradiction that there are infinitely many primes, what number do you consider?
 * The product of all the (assumed finite) primes, plus 1
 - The largest prime squared
@@ -596,7 +605,7 @@ alt: Which conclusion completes the proof by contradiction that there are infini
 - N is even, so it is not prime
 x: No listed prime divides N, so either N or one of its prime factors is a prime missing from the list.
 
-i: A lemma for irrationality :: If a² is even then a is even. If a were odd, a = 2k + 1 would give a² = 4k² + 4k + 1, which is odd. This lemma drives the proof that √2 is irrational.
+i: A lemma for irrationality :: A lemma is a helper result. If a² is even then a is even: if a were odd, a = 2k + 1 gives a² = 4k² + 4k + 1, which is odd. It drives the √2 proof.
 d: flow a odd | a = 2k + 1 | a² = 4k² + 4k + 1 :: odd | so a² even ⇒ a even
 mc: In the √2 proof, 2b² = a². What follows immediately?
 * a² is even, so a is even
@@ -878,8 +887,8 @@ x: 2¹¹ − 1 = 2047 = 23 × 89, which is not prime.
 == Pure: Algebra and equations
 >> Vocabulary, linear and quadratic equations, discriminant, simultaneous equations, intersections, inequalities (Ma1–a9)
 
-i: Algebraic vocabulary :: A term is a part of an expression added or subtracted; a coefficient multiplies a variable; a constant has a fixed value. An equation is true only for some values; an identity (≡) is true for all values.
-d: grid Word ; In 3x² − 5x + 2 | coefficient of x² ; 3 | coefficient of x ; −5 | constant term ; 2 | index of the first term ; 2
+i: Terms, coefficients and constants :: A term is a part of an expression that is added or subtracted. A coefficient is the number multiplying a variable; a constant term is a number on its own.
+d: grid Word ; In 3x² − 5x + 2 | terms ; 3x², −5x, 2 | coefficient of x² ; 3 | coefficient of x ; −5 | constant term ; 2
 q: In 4x³ − 7x + 2, what is the coefficient of x?
 = -7
 alt: In 6 − 2x + x⁴, what is the coefficient of x?
@@ -888,6 +897,9 @@ x: The term in x is −2x, so its coefficient is −2.
 alt: What is the coefficient of x² in 9x² + 4x − 11?
 = 9
 x: The x² term is 9x², so its coefficient is 9.
+
+i: Equations and identities :: An equation is true only for some values of x; solving it finds them. An identity, written ≡, is true for every value of x, e.g. (x + 1)² ≡ x² + 2x + 1.
+d: vs Equation | 2x + 1 = 7 | true only for x = 3 || Identity (≡) | (x + 1)² ≡ x² + 2x + 1 | true for all x
 mc: Which of these is an identity?
 * 2(x + 3) ≡ 2x + 6
 - 2x + 3 = 7
@@ -1103,8 +1115,8 @@ alt: Rearrange A = 2πr² + 2πrh to make h the subject.
 tier: stretch
 x: 2πrh = A − 2πr², then divide by 2πr.
 
-i: Squares and the difference of two squares :: (a + b)² = a² + 2ab + b², (a − b)² = a² − 2ab + b², and a² − b² = (a − b)(a + b). Note (a + b)² ≠ a² + b².
-d: grid Identity ; Example | (a + b)² = a² + 2ab + b² ; (x + 3)² = x² + 6x + 9 | (a − b)² = a² − 2ab + b² ; (x − 2)² = x² − 4x + 4 | a² − b² = (a − b)(a + b) ; x² − 25 = (x − 5)(x + 5)
+i: Squaring a bracket :: (a + b)² means (a + b)(a + b), which gives a² + 2ab + b². Likewise (a − b)² = a² − 2ab + b². Note (a + b)² ≠ a² + b²: don't forget the middle term.
+d: grid Identity ; Example | (a + b)² = a² + 2ab + b² ; (x + 3)² = x² + 6x + 9 | (a − b)² = a² − 2ab + b² ; (x − 2)² = x² − 4x + 4
 mc: Expand (2x − 3)².
 * 4x² − 12x + 9
 - 4x² − 9
@@ -1122,6 +1134,9 @@ alt: Multiply out (4x + 1)².
 - 4x² + 8x + 1
 - 16x² + 4x + 1
 x: (4x + 1)² = 16x² + 2(4x)(1) + 1.
+
+i: The difference of two squares :: One square minus another factorises as a² − b² = (a − b)(a + b). For example x² − 25 = (x − 5)(x + 5).
+d: flow x² − 25 | x² − 5² | (x − 5)(x + 5)
 mc: Factorise 9x² − 16.
 * (3x − 4)(3x + 4)
 - (3x − 4)²
@@ -1246,7 +1261,7 @@ alt: A student solves (x − 1)(x − 2) = 2(x − 1) by dividing both sides by 
 tier: exam
 x: Rearrange: (x − 1)(x − 2) − 2(x − 1) = 0, so (x − 1)(x − 4) = 0 and x = 1 or 4.
 
-i: Completing the square :: Completing the square: x² + bx + c = (x + b/2)² − b²/4 + c. It also shows the turning point.
+i: Completing the square :: Completing the square rewrites x² + bx + c as a squared bracket plus a number: (x + b/2)² − b²/4 + c. It also shows the turning point.
 d: flow x² + 8x + 5 | (x + 4)² − 16 + 5 | (x + 4)² − 11
 mc: Write x² + 6x + 2 in completed square form.
 * (x + 3)² − 7
@@ -1433,7 +1448,7 @@ alt: Solve x² − 2x − 7 = 0 exactly.
 tier: exam
 x: (x − 1)² = 1 + 7 = 8 and √8 = 2√2.
 
-i: The quadratic formula :: The quadratic formula solves any quadratic: x = (−b ± √(b² − 4ac)) / 2a. Quadratics in disguise like x⁴ − 5x² + 4 = 0 can be solved by substituting u = x².
+i: The quadratic formula :: The quadratic formula solves any quadratic ax² + bx + c = 0: x = (−b ± √(b² − 4ac)) / 2a.
 d: eq x = (−b ± √(b² − 4ac)) / 2a | a :: coefficient of x² | b :: coefficient of x | c :: constant term
 q: Use the quadratic formula to solve 2x² + 3x − 4 = 0. Give the positive root to 3 s.f.
 = 0.851
@@ -1450,7 +1465,10 @@ tol: 0.5%
 calc
 x: x = (5 + √(25 + 8))/4 = (5 + √33)/4 = 2.686.
 
-i: Quadratics in a function of x :: If an equation is quadratic in u = f(x), substitute, solve for u, then solve f(x) = each u. Reject any u that is impossible, such as a square equal to a negative number.
+i: Naming an expression f(x) :: f(x) is just a name for an expression in x. If f(x) = x² − 5x + 6, then f(2) means "replace x with 2": 4 − 10 + 6 = 0.
+d: flow f(x) = x² − 5x + 6 | f(2) :: replace x with 2 | 4 − 10 + 6 | = 0
+
+i: Quadratics in a function of x :: A quadratic in disguise, like x⁴ − 5x² + 4 = 0, is quadratic in u = x². Substitute u = f(x), solve for u, then solve f(x) = each u. Reject impossible u, e.g. a negative square.
 d: flow x⁴ − 13x² + 36 = 0 | u = x²: u² − 13u + 36 = 0 | u = 4 or u = 9 | x = ±2 or ±3
 q: How many real solutions does x⁴ − 13x² + 36 = 0 have?
 = 4
@@ -1509,7 +1527,18 @@ alt: Solve (x² + x)² − 8(x² + x) + 12 = 0. What is the largest solution?
 tier: stretch
 x: u = x² + x gives u = 2 or 6. x² + x − 2 = 0 gives 1 or −2. x² + x − 6 = 0 gives 2 or −3.
 
-i: Solving graphically and intersections :: The real roots of f(x) = 0 are where y = f(x) crosses the x-axis. To solve f(x) = g(x), draw both graphs: the x-coordinates of the intersection points are the solutions. A touch means a repeated root.
+i: Roots and the x-axis :: A root of f(x) = 0 is a solution: an x-value where the graph y = f(x) crosses the x-axis. A graph that just touches the axis there means a repeated root.
+d: graph x^2 - 1 :: y = f(x) ; pt -1,0 :: root ; pt 1,0 :: root @ -2.5 2.5 -2 3 @ x @ y
+q: How many real solutions does x² − 4x + 4 = 0 have?
+= 1
+alt: How many real solutions does x² + 2x + 5 = 0 have?
+= 0
+x: The discriminant is 4 − 20 = −16 < 0.
+alt: How many real solutions does x² − x − 6 = 0 have?
+= 2
+x: (x − 3)(x + 2) = 0, so two real solutions.
+
+i: Solving f(x) = g(x) graphically :: To solve f(x) = g(x), draw both graphs y = f(x) and y = g(x). The x-coordinates of their intersection points are the solutions.
 d: graph x^2 :: y = x² ; x + 2 :: y = x + 2 ; pt -1,1 :: x = −1 ; pt 2,4 :: x = 2 @ -3 3 -1 6 @ x @ y
 mc: Using the graph of y = x², which line gives the solutions of x² − x − 2 = 0?
 * y = x + 2
@@ -1528,16 +1557,8 @@ alt: Which line, drawn with y = x², gives the solutions of x² + 2x − 3 = 0?
 - y = 2x + 3
 - y = −2x − 3
 x: Rearrange x² + 2x − 3 = 0 to x² = 3 − 2x.
-q: How many real solutions does x² − 4x + 4 = 0 have?
-= 1
-alt: How many real solutions does x² + 2x + 5 = 0 have?
-= 0
-x: The discriminant is 4 − 20 = −16 < 0.
-alt: How many real solutions does x² − x − 6 = 0 have?
-= 2
-x: (x − 3)(x + 2) = 0, so two real solutions.
 
-i: Counting roots of a cubic :: Find one root a by trial (f(a) = 0), divide out (x − a), then use the discriminant of the quadratic factor to count the rest. Check that those roots differ from a.
+i: Counting roots of a cubic :: Find one root a by trying values (f(a) = 0), divide by (x − a), then count the roots of the quadratic factor using its discriminant b² − 4ac. Check they differ from a.
 d: flow x³ − 2x − 1 :: f(−1) = 0 | (x + 1)(x² − x − 1) | Discriminant 5 > 0 | 3 real roots
 tier: stretch
 q: How many real solutions does x³ − 2x − 1 = 0 have?
@@ -1772,7 +1793,7 @@ alt: ax + 2y = 1 and 9x + 6y = 5 have no solution. Find a.
 tier: stretch
 x: The lines are parallel when a/9 = 2/6, so a = 3, and 1/5 ≠ 1/3 so they are not the same line.
 
-i: One linear, one quadratic :: Rearrange the linear equation, substitute it into the quadratic and solve. There can be two, one or no solutions: the points where the graphs meet. One repeated solution means the line is a tangent.
+i: One linear, one quadratic :: Rearrange the linear equation, substitute it into the quadratic and solve. Solutions are the points where the graphs meet: two, one or none. One repeated solution means a tangent (the line just touches).
 d: graph x^2 :: y = x² ; x + 2 :: y = x + 2 ; pt -1,1 ; pt 2,4 @ -3 3 -1 6 @ x @ y
 q: The line y = x + 1 meets the curve y = x² − 1. Give the larger x-coordinate of the intersection points.
 = 2
@@ -2021,7 +2042,7 @@ marks: 2
 + On or above the line y = −2, with the line included {on or above | above | solid | included}
 model: The region on or below the parabola y = 9 − x² (curve included) and on or above the line y = −2 (line included).
 
-i: Quadratic inequalities :: Find the critical values, sketch the graph and read off where it's above or below the axis. x² − x − 6 < 0 ⇒ (x − 3)(x + 2) < 0 ⇒ −2 < x < 3.
+i: Quadratic inequalities :: Find the critical values (where it equals 0), sketch the graph and read off the region. x² − x − 6 < 0 ⇒ (x − 3)(x + 2) < 0 ⇒ −2 < x < 3.
 d: graph x^2 - x - 6 :: y = x² − x − 6 ; pt -2,0 ; pt 3,0 @ -4 5 -7 8 @ x @ y
 mc: Solve x² − x − 6 > 0.
 * x < −2 or x > 3
@@ -2173,7 +2194,7 @@ alt: Which of these describes the position of (3, 0)?
 - None of these
 x: At x = 3 the curve is at y = 9 − 6 − 3 = 0, so the point lies on the curve.
 
-i: Set notation and regions :: Write {x : −2 < x < 3}, and use ∪ for "or": {x : x < −2} ∪ {x : x > 3}. On a graph, y > x + 1 is above the line, dashed as it's strict.
+i: Set notation and regions :: {x : −2 < x < 3} reads "the set of x such that −2 < x < 3". ∪ means "or": {x : x < −2} ∪ {x : x > 3}. Strict inequalities use dashed lines on graphs.
 d: grid Words ; Set notation | −2 < x < 3 ; {x : −2 < x < 3} | x < −2 or x > 3 ; {x : x < −2} ∪ {x : x > 3}
 mc: Which set notation means "x < 1 or x > 4"?
 * {x : x < 1} ∪ {x : x > 4}
@@ -2245,7 +2266,10 @@ x: x² − 7x + 10 > 0 gives x < 2 or x > 5. With x < 4 only x < 2 remains, so t
 == Pure: Surds, indices and proportion
 >> Surds, rationalising, laws of indices, negative/fractional/zero indices, proportion (Ma10–a14)
 
-i: Simplifying surds :: A surd is an irrational root like √2. √(ab) = √a × √b and √(a/b) = √a/√b. Take out square factors: √50 = √25 × √2 = 5√2.
+i: What a surd is :: A surd is an irrational root, like √2. Its decimal never ends or repeats (1.41421…), so we leave it as √2 to keep the answer exact.
+d: flow √2 | = 1.41421… :: never ends | leave as √2 :: exact
+
+i: Simplifying surds :: √(ab) = √a × √b and √(a/b) = √a/√b. Take out square factors: √50 = √25 × √2 = 5√2.
 d: flow √50 | √25 × √2 | 5√2
 mc: Simplify √72.
 * 6√2
@@ -2403,8 +2427,8 @@ alt: (1 + √5)⁴ = a + b√5. Find a + b.
 tier: stretch
 x: (1 + √5)² = 6 + 2√5. Squaring: 36 + 24√5 + 20 = 56 + 24√5.
 
-i: Rationalising the denominator :: To rationalise a/√b, multiply top and bottom by √b. For a/(b + √c), multiply top and bottom by the conjugate (b − √c), since (b + √c)(b − √c) = b² − c.
-d: vs a / √b | multiply by √b / √b || a / (b + √c) | multiply by (b − √c) / (b − √c)
+i: Rationalising a/√b :: To rationalise means to remove the surd from the denominator. For a/√b, multiply top and bottom by √b: 6/√3 = 6√3/3 = 2√3.
+d: flow 6/√3 | × √3/√3 | 6√3/3 | 2√3
 mc: Rationalise 6/√3.
 * 2√3
 - 6√3
@@ -2422,6 +2446,9 @@ alt: Rationalise 14/√7.
 - √7/14
 - 7√2
 x: Multiply top and bottom by √7: 14√7/7 = 2√7.
+
+i: Rationalising a/(b + √c) :: For a/(b + √c), multiply top and bottom by the conjugate (b − √c), since (b + √c)(b − √c) = b² − c, which has no surd.
+d: flow a/(b + √c) | × (b − √c)/(b − √c) | denominator b² − c | no surd left
 mc: Rationalise 1/(√5 − 2).
 * √5 + 2
 - √5 − 2
@@ -2598,8 +2625,22 @@ calc
 tier: exam
 x: 2√5 + 3√5 + 5√5 = 10√5 = 22.36.
 
-i: Laws of indices :: aᵐ × aⁿ = aᵐ⁺ⁿ, aᵐ ÷ aⁿ = aᵐ⁻ⁿ, (aᵐ)ⁿ = aᵐⁿ and (ab)ⁿ = aⁿbⁿ.
-d: grid Rule ; Example | aᵐ × aⁿ = aᵐ⁺ⁿ ; x² × x³ = x⁵ | aᵐ ÷ aⁿ = aᵐ⁻ⁿ ; x⁷ ÷ x³ = x⁴ | (aᵐ)ⁿ = aᵐⁿ ; (x²)³ = x⁶ | (ab)ⁿ = aⁿbⁿ ; (3x)² = 9x²
+i: What an index is :: An index (or power) says how many times to multiply a number by itself: 2³ = 2 × 2 × 2 = 8. In xⁿ, x is the base and n is the index.
+d: eq xⁿ = x × x × … × x | x :: the base | n :: the index: how many x's
+
+i: Multiplying and dividing powers :: For the same base a, add indices to multiply and subtract to divide: aᵐ × aⁿ = aᵐ⁺ⁿ and aᵐ ÷ aⁿ = aᵐ⁻ⁿ (m and n are indices).
+d: grid Rule ; Example | aᵐ × aⁿ = aᵐ⁺ⁿ ; x² × x³ = x⁵ | aᵐ ÷ aⁿ = aᵐ⁻ⁿ ; x⁷ ÷ x³ = x⁴
+q: Solve 2^(x+1) = 32 for x.
+= 4
+alt: Solve 3^(x−1) = 81 for x.
+= 5
+x: 81 = 3⁴, so x − 1 = 4.
+alt: Solve 2^(x−3) = 16 for x.
+= 7
+x: 16 = 2⁴, so x − 3 = 4.
+
+i: Powers of powers and products :: Multiply indices for a power of a power: (aᵐ)ⁿ = aᵐⁿ. A power of a product applies to each factor: (ab)ⁿ = aⁿbⁿ.
+d: grid Rule ; Example | (aᵐ)ⁿ = aᵐⁿ ; (x²)³ = x⁶ | (ab)ⁿ = aⁿbⁿ ; (3x)² = 9x²
 mc: Simplify (2x³)⁴.
 * 16x¹²
 - 8x¹²
@@ -2617,14 +2658,6 @@ alt: Simplify (5x⁴)².
 - 5x⁶
 - 25x⁶
 x: Square the coefficient and multiply the index by 2.
-q: Solve 2^(x+1) = 32 for x.
-= 4
-alt: Solve 3^(x−1) = 81 for x.
-= 5
-x: 81 = 3⁴, so x − 1 = 4.
-alt: Solve 2^(x−3) = 16 for x.
-= 7
-x: 16 = 2⁴, so x − 3 = 4.
 
 i: Index law errors :: Add indices only when multiplying the same base: x² × x³ = x⁵, not x⁶. (x²)³ = x⁶, not x⁵. 2³ × 2² = 2⁵ = 32, not 4⁵. And 3 × 2ⁿ ≠ 6ⁿ.
 d: grid Wrong ; Right | x² × x³ = x⁶ ; x² × x³ = x⁵ | (x²)³ = x⁵ ; (x²)³ = x⁶ | 2³ × 2² = 4⁵ ; 2³ × 2² = 2⁵ = 32
@@ -2682,8 +2715,11 @@ alt: 2ˣ = 5. Find 16ˣ.
 tier: stretch
 x: 16ˣ = (2⁴)ˣ = (2ˣ)⁴.
 
-i: Zero, negative and fractional indices :: a⁰ = 1, a⁻ⁿ = 1/aⁿ, a^(1/n) = ⁿ√a and a^(m/n) = (ⁿ√a)ᵐ. They hold for all rational powers.
-d: grid Rule ; Example | a⁰ = 1 ; 5⁰ = 1 | a⁻ⁿ = 1/aⁿ ; 2⁻³ = 1/8 | a^(1/n) = ⁿ√a ; 8^(1/3) = 2 | a^(m/n) = (ⁿ√a)ᵐ ; 4^(3/2) = 8
+i: Zero and negative indices :: Any number to the power 0 is 1: a⁰ = 1. A negative index means a reciprocal: a⁻ⁿ = 1/aⁿ, so 2⁻³ = 1/8.
+d: grid Rule ; Example | a⁰ = 1 ; 5⁰ = 1 | a⁻ⁿ = 1/aⁿ ; 2⁻³ = 1/8
+
+i: Fractional indices :: A power 1/n means the nth root: a^(1/n) = ⁿ√a, so 8^(1/3) = 2. And a^(m/n) = (ⁿ√a)ᵐ. The index laws hold for all rational powers.
+d: grid Rule ; Example | a^(1/n) = ⁿ√a ; 8^(1/3) = 2 | a^(m/n) = (ⁿ√a)ᵐ ; 4^(3/2) = 8
 q: Evaluate 27^(2/3).
 = 9
 alt: Evaluate 125^(2/3).
@@ -3016,7 +3052,7 @@ alt: 2²ˣ − 10(2ˣ) + 16 = 0 has two solutions. What is the larger?
 tier: stretch
 x: Let u = 2ˣ: u² − 10u + 16 = 0, u = 2 or 8, so x = 1 or 3.
 
-i: Direct proportion :: y ∝ x means y = kx: a straight line through the origin. y ∝ x² means y = kx².
+i: Direct proportion :: y ∝ x means y is directly proportional to x: y = kx, with k a constant, so doubling x doubles y. The graph is a straight line through the origin. y ∝ x² means y = kx².
 d: graph 1.5*x :: y = kx ; 0.4*x^2 :: y = kx² @ 0 5 0 8 @ x @ y
 mc: Which graph shows y directly proportional to x?
 * A straight line through the origin
@@ -3112,7 +3148,7 @@ alt: y ∝ xⁿ. y = 3, 48 and 243 when x = 1, 2 and 3. Find n.
 tier: exam
 x: 48/3 = 16 = 2⁴ and 243/3 = 81 = 3⁴.
 
-i: Inverse proportion :: y ∝ 1/x means y = k/x, a hyperbola. Find k from one pair of values, then use it.
+i: Inverse proportion :: y ∝ 1/x means y is inversely proportional to x: y = k/x, with k a constant, so doubling x halves y. Find k from one pair of values, then use it.
 d: flow y = k / x² | y = 8 when x = 1 :: so k = 8 | x = 2 :: y = 8/4 = 2
 q: y is inversely proportional to x², and y = 5 when x = 2. Find y when x = 5.
 = 0.8
@@ -3126,8 +3162,8 @@ alt: y is inversely proportional to x², and y = 100 when x = 3. Find y when x =
 calc
 x: k = 100 × 9 = 900, so y = 900/100.
 
-i: Inverse proportion graphs :: y = k/x is a hyperbola with the axes as asymptotes: y falls as x grows but never reaches 0. y ∝ 1/x² falls faster. A graph of y against 1/x is a straight line through the origin.
-d: graph 4/x :: y = 4/x ; 4/x^2 :: y = 4/x² @ 0.5 5 0 6 @ x @ y
+i: Hyperbolas and asymptotes :: y = k/x is a hyperbola. The axes are its asymptotes: lines the curve gets ever closer to but never touches, so y falls as x grows but never reaches 0.
+d: graph 4/x :: y = 4/x @ 0.5 5 0 6 @ x @ y
 q: y is inversely proportional to x, and y = 6 when x = 4. Find x when y = 8.
 = 3
 x: k = 24, so x = 24/8.
@@ -3149,6 +3185,22 @@ alt: The time taken to fill a tank is inversely proportional to the number of pu
 = 6
 tier: exam
 x: k = 36, so t = 36/6.
+q: y is inversely proportional to x. x increases by 25%. By what percentage does y decrease?
+= 20
+tier: stretch
+x: y is multiplied by 1/1.25 = 0.8.
+alt: y is inversely proportional to x. x increases by 50%. By what percentage does y decrease (3 s.f.)?
+= 33.3
+tol: 1%
+tier: stretch
+x: y is multiplied by 1/1.5 = 0.667, a decrease of 33.3%.
+alt: y is inversely proportional to x. x decreases by 20%. By what percentage does y increase?
+= 25
+tier: stretch
+x: y is multiplied by 1/0.8 = 1.25.
+
+i: Other inverse relationships :: y ∝ 1/x² falls faster than y ∝ 1/x. A graph of y against 1/x is a straight line through the origin.
+d: graph 4/x :: y = 4/x ; 4/x^2 :: y = 4/x² @ 0.5 5 0 6 @ x @ y
 mc: y = 12/x. What does a graph of y against 1/x look like?
 * A straight line through the origin with gradient 12
 - A hyperbola
@@ -3179,19 +3231,6 @@ alt: y ∝ 1/x². By what factor does y multiply when x doubles?
 = 0.25
 tier: exam
 x: 1/2² = 1/4.
-q: y is inversely proportional to x. x increases by 25%. By what percentage does y decrease?
-= 20
-tier: stretch
-x: y is multiplied by 1/1.25 = 0.8.
-alt: y is inversely proportional to x. x increases by 50%. By what percentage does y decrease (3 s.f.)?
-= 33.3
-tol: 1%
-tier: stretch
-x: y is multiplied by 1/1.5 = 0.667, a decrease of 33.3%.
-alt: y is inversely proportional to x. x decreases by 20%. By what percentage does y increase?
-= 25
-tier: stretch
-x: y is multiplied by 1/0.8 = 1.25.
 q: The period T of a pendulum is proportional to √l. The length l increases by 21%. By what percentage does T increase?
 = 10
 tier: stretch
@@ -3253,7 +3292,7 @@ model: Plot y against x³. If the points lie on a straight line through the orig
 == Pure: Partial fractions and rational expressions
 >> Simplifying rational expressions, partial fractions (Ma15–a16)
 
-i: Rational expressions :: Simplify algebraic fractions by factorising top and bottom fully and cancelling common factors. Add and subtract with a common denominator; multiply and divide like number fractions.
+i: Rational expressions :: A rational expression is an algebraic fraction. Simplify it by factorising top and bottom fully and cancelling common factors. Add and subtract with a common denominator; multiply and divide like number fractions.
 d: flow (x² − 9) / (x² + 3x) | (x − 3)(x + 3) / x(x + 3) | (x − 3) / x
 mc: Simplify (x² − 4)/(x² + 2x).
 * (x − 2)/x
@@ -3481,7 +3520,10 @@ alt: Solve x²/(x + 1) = 1/(x + 1).
 tier: exam
 x: x² = 1 gives ±1, but x = −1 makes the denominator zero.
 
-i: Partial fractions :: Split a fraction into simpler ones. Distinct linear factors: (ax + b)/((x + p)(x + q)) = A/(x + p) + B/(x + q). They're used in integration and binomial expansions.
+i: Partial fractions: the idea :: Adding fractions combines them: 1/(x + 1) + 2/(x + 3) = (3x + 5)/((x + 1)(x + 3)). Partial fractions go the other way, splitting one fraction into simpler ones.
+d: flow 1/(x + 1) + 2/(x + 3) | add :: combine | (3x + 5) / (x + 1)(x + 3) | split back :: partial fractions
+
+i: Partial fractions :: For distinct linear factors, (ax + b)/((x + p)(x + q)) = A/(x + p) + B/(x + q), where A and B are constants. Partial fractions are used in integration and binomial expansions.
 d: flow (3x + 5) / (x + 1)(x + 3) | A/(x + 1) + B/(x + 3) | 3x + 5 = A(x + 3) + B(x + 1) | x = −1: A = 1 :: x = −3: B = 2
 q: Express (5x + 1)/((x + 1)(x − 1)) as A/(x + 1) + B/(x − 1). What is A?
 = 2
@@ -3802,7 +3844,7 @@ alt: 5x² − 30x + 40 ≡ a(x + b)² + c. Find a + b + c.
 tier: stretch
 x: a = 5, so 10b = −30 gives b = −3, and 5(9) + c = 40 gives c = −5. So a + b + c = −3.
 
-i: Algebraic division :: Divide a polynomial by a linear factor using long division or by comparing coefficients. f(x) = (x − a)q(x) + r. If r = 0 then (x − a) is a factor.
+i: Algebraic division :: Divide a polynomial by a linear factor using long division or by comparing coefficients: f(x) = (x − a)q(x) + r, where q(x) is the quotient and r the remainder. If r = 0, (x − a) is a factor.
 d: flow x³ − 4x² + x + 6 ÷ (x − 2) | quotient x² − 2x − 3 | remainder 0 | (x − 2)(x − 3)(x + 1)
 mc: What is the quotient when x³ + 2x² − 5x − 6 is divided by (x − 2)?
 * x² + 4x + 3
@@ -4829,7 +4871,10 @@ alt: f(x) = x² − 12 for x ≥ 0. Find the x-coordinate where f and f⁻¹ int
 tier: stretch
 x: They meet on y = x: x² − 12 = x gives x = 4 or −3, and x ≥ 0 gives x = 4.
 
-i: The modulus function :: |x| is the size of x, ignoring its sign: |x| = x if x ≥ 0, and −x if x < 0. The graph of y = |f(x)| reflects the parts of y = f(x) below the x-axis upwards.
+i: The modulus :: |x| is the size of x, ignoring its sign: |x| = x if x ≥ 0, and −x if x < 0. So |5| = 5 and |−5| = 5.
+d: flow |−5| | ignore the sign | 5
+
+i: Graph of a modulus function :: The graph of y = |f(x)| reflects the parts of y = f(x) that are below the x-axis upwards, so every y-value is non-negative.
 d: graph x^2 - 4 :: y = x² − 4 ; abs(x^2 - 4) :: its modulus @ -3.2 3.2 -5 6 @ x @ y
 
 i: Evaluating the modulus :: |x| is the non-negative distance of x from 0. |−5| = 5, |3 − 7| = 4 and |x| = |−x|. |a − b| is the distance between a and b on the number line.

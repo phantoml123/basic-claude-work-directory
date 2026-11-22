@@ -50,6 +50,9 @@ x: The cod in an area could in principle be counted, so the population is finite
 tier: stretch
 
 
+i: Population and sample values :: A mean shows where the middle of the data is; a variance shows how spread out it is. For a whole population we write mean μ and variance σ². For a sample we write x̄ and s².
+d: vs Population | mean μ | variance σ² || Sample | mean x̄ | variance s²
+
 i: Sample statistics as estimates :: A sample mean x̄ is used as an estimate of the population mean μ, and a sample variance s² as an estimate of the population variance σ². Different samples give different estimates.
 d: eq x̄ estimates μ, s² estimates σ² | x̄ :: sample mean | μ :: population mean | s² :: sample variance | σ² :: population variance
 q: A random sample of five students has heights (cm) 160, 165, 170, 175, 180. Estimate the population mean height (cm).
@@ -250,25 +253,8 @@ alt: A systematic sample of 2 is taken from 6 people numbered 1 to 6: person k a
 tier: stretch
 x: Each person has probability 1/3 of being chosen, but only the pairs (1,4), (2,5) and (3,6) can occur, so not every sample is equally likely.
 
-i: Systematic and stratified sampling :: Systematic: every kth item from a list after a random start. Stratified: split the population into groups (strata) and sample randomly from each, in proportion to its size.
-d: grid Year ; Students ; In a sample of 40 | Year 12 ; 300 ; 300/500 × 40 = 24 | Year 13 ; 200 ; 200/500 × 40 = 16
-mc: A school has 600 boys and 400 girls. A stratified sample of 50 is taken. How many girls should be in it?
-* 20
-- 25
-- 40
-- 30
-alt: A club has 700 men and 300 women. A stratified sample of 50 is taken. How many women should be in it?
-* 15
-- 20
-- 30
-- 35
-x: 300/1000 × 50 = 15.
-alt: A college has 480 boys and 320 girls. A stratified sample of 25 is taken. How many girls should be in it?
-* 10
-- 12
-- 15
-- 8
-x: 320/800 × 25 = 10.
+i: Systematic sampling :: Systematic sampling takes every kth item from the sampling frame (the list), after a random start. The interval k = population size ÷ sample size, e.g. 1200 ÷ 40 = 30.
+d: flow Number the list | Pick a random start | Take every kth item
 mc: Taking every 10th name on a list after a random start is…
 * Systematic sampling
 - Stratified sampling
@@ -305,6 +291,26 @@ alt: A list of 400 is sampled systematically with interval 8 and random start 3.
 = 35
 x: The selected numbers are 3, 11, 19, 27, 35, ...
 tier: exam
+
+i: Strata and stratified samples :: Stratified sampling splits the population into groups called strata, such as year groups, then takes a random sample from each group in proportion to its size.
+d: grid Year ; Students ; In a sample of 40 | Year 12 ; 300 ; 300/500 × 40 = 24 | Year 13 ; 200 ; 200/500 × 40 = 16
+mc: A school has 600 boys and 400 girls. A stratified sample of 50 is taken. How many girls should be in it?
+* 20
+- 25
+- 40
+- 30
+alt: A club has 700 men and 300 women. A stratified sample of 50 is taken. How many women should be in it?
+* 15
+- 20
+- 30
+- 35
+x: 300/1000 × 50 = 15.
+alt: A college has 480 boys and 320 girls. A stratified sample of 25 is taken. How many girls should be in it?
+* 10
+- 12
+- 15
+- 8
+x: 320/800 × 25 = 10.
 
 
 i: Strengths and weaknesses of systematic sampling :: Systematic sampling is quick and spreads the sample evenly through the list. It needs a sampling frame, and can be biased if the list has a pattern that matches the interval.
@@ -463,8 +469,8 @@ alt: In which way is cluster sampling different from stratified sampling?
 tier: exam
 x: Cluster sampling leaves some clusters out; stratified sampling samples from every stratum.
 
-i: Other sampling methods :: Quota: fill quotas for each group (not random, may be biased). Opportunity: whoever's available (quick, likely biased). Cluster: randomly choose whole clusters. Self-selected: volunteers (biased).
-d: grid Method ; Random? ; Bias risk | Quota ; no ; yes | Opportunity ; no ; high | Cluster ; yes ; some | Self-selected ; no ; high
+i: Quota and opportunity sampling :: Quota: the interviewer fills a set number from each group, e.g. 30 men and 30 women, choosing who to ask. Opportunity: ask whoever is available. Neither is random, so both may be biased.
+d: vs Quota | set numbers per group | interviewer chooses || Opportunity | whoever is available | quick, likely biased
 w: Give one advantage and one disadvantage of opportunity sampling.
 + Advantage: quick/easy/cheap {quick | easy | cheap | convenient | simple}
 + Disadvantage: likely to be biased / not representative / not random {bias* | representative | not random}
@@ -512,6 +518,9 @@ alt: Give one strength and one weakness of quota sampling.
 marks: 2
 tier: exam
 model: It needs no sampling frame and is quick, and every group is covered, but it is not random so the interviewer's choices may bias the sample.
+
+i: Self-selected and cluster samples :: Self-selected: volunteers choose to take part (biased). Cluster: randomly choose whole clusters, such as schools, and use everyone in them (random, but clusters may differ).
+d: vs Self-selected | volunteers | high risk of bias || Cluster | whole groups chosen at random | clusters may differ
 mc: A radio station asks listeners to phone in their opinion on a new road. This is...
 * A self-selected sample, which is likely to be biased
 - A stratified sample, which is unbiased
@@ -2152,7 +2161,10 @@ x: The range is determined by the largest and smallest values, so an outlier cha
 i: Measures of spread :: The range is affected by extremes. The interquartile range IQR = Q₃ − Q₁ is the spread of the middle 50%, resistant to outliers. Standard deviation uses every value.
 d: grid Measure ; Uses ; Outliers? | Range ; largest − smallest ; affected | IQR ; Q₃ − Q₁ ; resistant | Standard deviation ; every value ; affected
 
-i: Sxx :: Sxx = Σ(x − x̄)² = Σx² − nx̄². For grouped data, use midpoints with Σfx² and Σf.
+i: Deviations from the mean :: A deviation is how far a value is from the mean: x − x̄. Squaring each deviation and adding them gives a total that is bigger when the data are more spread out.
+d: grid x ; Deviation x − x̄ | 1 ; −2 | 3 ; 0 | 5 ; 2 | x̄ = 3 ; 
+
+i: Sxx :: Sxx is the sum of the squared deviations from the mean of n values: Sxx = Σ(x − x̄)² = Σx² − nx̄². For grouped data, use midpoints with Σfx² and Σf.
 d: grid x ; x − x̄ ; (x − x̄)² | 1 ; −2 ; 4 | 3 ; 0 ; 0 | 5 ; 2 ; 4 | x̄ = 3 ; ; Sxx = 8
 q: For 2, 4, 6, 8, find Sxx.
 = 20
@@ -2719,7 +2731,7 @@ x: Real values should be kept; remove only errors, and say what was done.
 == Statistics: Probability
 >> Events, complements, expected frequency, diagrams, mutually exclusive and independent events, Venn diagrams, conditional probability (Mu1–u7)
 
-i: Probability :: P(A) = favourable outcomes ÷ total equally likely outcomes. The complement: P(A′) = 1 − P(A). Sample spaces, tree diagrams, two-way tables and Venn diagrams organise outcomes.
+i: Probability :: The probability of an event A, written P(A), is favourable outcomes ÷ total outcomes, if all outcomes are equally likely. A list of all outcomes is the sample space, e.g. HH, HT, TH, TT.
 d: grid Coin 1 ; Coin 2 ; Outcome | H ; H ; HH | H ; T ; HT | T ; H ; TH | T ; T ; TT
 q: Two fair dice are rolled. What is the probability the total is 7? (fraction or decimal)
 = 1/6
@@ -2768,21 +2780,6 @@ alt: Two fair dice are rolled. What is the probability that the two scores diffe
 tol: 1%
 x: The pairs are (1,4), (2,5), (3,6) and their reverses: 6 outcomes out of 36 = 1/6.
 tier: exam
-mc: P(A′) =
-* 1 − P(A)
-- P(A) − 1
-- 1/P(A)
-- −P(A)
-alt: P(A) = 0.35. What is P(A′)?
-* 0.65
-- 0.35
-- 1.35
-- 2.86
-alt: P(A) + P(A′) =
-* 1
-- 0
-- P(A)
-- 2
 mc: A probability is calculated as favourable outcomes ÷ total outcomes. What is assumed?
 * All outcomes are equally likely
 - All outcomes are independent
@@ -2805,26 +2802,30 @@ alt: Why is the probability of rain tomorrow not simply 1/2, because there are t
 tier: exam
 x: Counting outcomes only gives the probability when the outcomes are equally likely.
 
+i: Complement of an event :: The complement of A, written A′, means "A does not happen". Probabilities add to 1, so P(A′) = 1 − P(A). If P(rain) = 0.3, then P(no rain) = 0.7.
+d: eq P(A′) = 1 − P(A) | A′ :: A does not happen | P(A) :: probability A happens
+mc: P(A′) =
+* 1 − P(A)
+- P(A) − 1
+- 1/P(A)
+- −P(A)
+alt: P(A) = 0.35. What is P(A′)?
+* 0.65
+- 0.35
+- 1.35
+- 2.86
+alt: P(A) + P(A′) =
+* 1
+- 0
+- P(A)
+- 2
 
-i: Notation :: A′ is "not A"; A ∩ B is "A and B"; A ∪ B is "A or B (or both)"; P(A ∣ B) is the probability of A given B. P(A ∣ B) and P(B ∣ A) are usually different.
-d: grid Symbol ; Meaning | A′ ; not A | A ∩ B ; A and B | A ∪ B ; A or B or both | P(A ∣ B) ; A given B
-mc: In P(A ∣ B), the event B is...
-* The condition, known to have happened
-- The event whose probability is found
-- Independent of A
-- The complement of A
-alt: In P(X ∣ Y), which event is known to have happened?
-* Y
-- X
-- X and Y both
-- Neither
-x: The event after the bar is the condition: P(X ∣ Y) is the probability of X given Y.
-alt: How should P(rain ∣ cloudy) be read?
-* The probability of rain, given that it is cloudy
-- The probability of cloudy, given that it rains
-- The probability of rain and cloudy
-- The probability of rain or cloudy
-x: The event after the bar is the condition that is known to have happened.
+i: Organising outcomes :: Sample spaces, tree diagrams, two-way tables and Venn diagrams are different ways to organise outcomes. The next cards show each one.
+d: list Sample space | Tree diagram | Two-way table | Venn diagram
+
+
+i: And, or, not :: A′ means "not A". A ∩ B means "A and B" (both happen). A ∪ B means "A or B or both" (at least one happens).
+d: grid Symbol ; Meaning | A′ ; not A | A ∩ B ; A and B | A ∪ B ; A or B or both
 mc: What does A ∪ B mean?
 * A or B or both
 - A and B only
@@ -2843,6 +2844,26 @@ alt: Which notation means "A or B or both"?
 - A′
 - P(A ∣ B)
 x: ∪ is "union" (at least one occurs); ∩ is "intersection" (both occur).
+
+i: Given: P(A ∣ B) :: P(A ∣ B), read "A given B", is the probability of A once you know B has happened, e.g. P(rain ∣ cloudy). P(A ∣ B) and P(B ∣ A) are usually different.
+d: eq P(A ∣ B) = A given B | A :: the event whose probability we want | B :: the event known to have happened
+mc: In P(A ∣ B), the event B is...
+* The condition, known to have happened
+- The event whose probability is found
+- Independent of A
+- The complement of A
+alt: In P(X ∣ Y), which event is known to have happened?
+* Y
+- X
+- X and Y both
+- Neither
+x: The event after the bar is the condition: P(X ∣ Y) is the probability of X given Y.
+alt: How should P(rain ∣ cloudy) be read?
+* The probability of rain, given that it is cloudy
+- The probability of cloudy, given that it rains
+- The probability of rain and cloudy
+- The probability of rain or cloudy
+x: The event after the bar is the condition that is known to have happened.
 
 i: Expected frequency :: Expected frequency = number of trials × probability: n × P(A).
 d: eq expected frequency = n × P(A) | n :: number of trials | P(A) :: probability each time
@@ -2893,16 +2914,8 @@ alt: Why might the actual number of heads in 20 tosses of a fair coin differ fro
 - Tosses are never independent
 tier: exam
 
-i: Mutually exclusive events :: Mutually exclusive events can't happen together: P(A ∩ B) = 0, so P(A ∪ B) = P(A) + P(B). In general, P(A ∪ B) = P(A) + P(B) − P(A ∩ B).
-d: eq P(A ∪ B) = P(A) + P(B) − P(A ∩ B) | P(A ∩ B) :: both happen (0 if mutually exclusive) | P(A ∪ B) :: A or B or both
-q: P(A) = 0.4, P(B) = 0.5, P(A ∩ B) = 0.2. Find P(A ∪ B).
-= 0.7
-alt: P(A) = 0.6, P(B) = 0.3, P(A ∩ B) = 0.1. Find P(A ∪ B).
-= 0.8
-x: 0.6 + 0.3 − 0.1 = 0.8.
-alt: P(A) = 0.25, P(B) = 0.45, P(A ∩ B) = 0.15. Find P(A ∪ B).
-= 0.55
-x: 0.25 + 0.45 − 0.15 = 0.55.
+i: Mutually exclusive events :: Mutually exclusive events can't happen together, such as a card being both a heart and a spade. So P(A ∩ B) = 0 and P(A ∪ B) = P(A) + P(B).
+d: eq P(A ∪ B) = P(A) + P(B) | P(A ∪ B) :: A or B or both | P(A) + P(B) :: only if mutually exclusive
 mc: A card is drawn from a pack. Which pair of events is mutually exclusive?
 * "The card is a heart" and "the card is a spade"
 - "The card is a heart" and "the card is a king"
@@ -2928,6 +2941,17 @@ x: P(A ∪ B) = 0.2 + 0.55 = 0.75.
 alt: P(A) = 0.12, P(B) = 0.28 and A and B are mutually exclusive. Find P(A ∪ B).
 = 0.4
 x: P(A ∪ B) = 0.12 + 0.28 = 0.4.
+
+i: Addition rule :: In general, P(A ∪ B) = P(A) + P(B) − P(A ∩ B). Subtracting P(A ∩ B) stops the overlap being counted twice. For mutually exclusive events it is 0.
+d: eq P(A ∪ B) = P(A) + P(B) − P(A ∩ B) | P(A ∩ B) :: both happen (0 if mutually exclusive) | P(A ∪ B) :: A or B or both
+q: P(A) = 0.4, P(B) = 0.5, P(A ∩ B) = 0.2. Find P(A ∪ B).
+= 0.7
+alt: P(A) = 0.6, P(B) = 0.3, P(A ∩ B) = 0.1. Find P(A ∪ B).
+= 0.8
+x: 0.6 + 0.3 − 0.1 = 0.8.
+alt: P(A) = 0.25, P(B) = 0.45, P(A ∩ B) = 0.15. Find P(A ∪ B).
+= 0.55
+x: 0.25 + 0.45 − 0.15 = 0.55.
 q: P(A) = 0.5, P(B) = 0.4 and P(A ∪ B) = 0.7. Find P(A ∩ B).
 = 0.2
 x: P(A ∩ B) = P(A) + P(B) − P(A ∪ B) = 0.5 + 0.4 − 0.7.
@@ -3213,7 +3237,22 @@ alt: P(A) = 0.1, P(B) = 0.55 and A and B are mutually exclusive. Find P(A′ ∩
 x: P(A ∪ B) = 0.65, so neither occurs with probability 0.35.
 tier: stretch
 
-i: Tree diagrams :: A tree diagram shows successive events. Multiply along branches for "and" and add the ends of different routes for "or". With replacement the branch probabilities repeat; without replacement they change.
+i: Tree diagrams :: A tree diagram shows successive events, with a probability on each branch. Multiply along a route for "and", and add the ends of different routes for "or".
+d: vs Along a route | multiply | means "and" || Between routes | add | means "or"
+q: Probability a learner passes a driving test first time is 0.6; if they fail, they pass second time with probability 0.8. Find the probability they pass within two attempts.
+= 0.92
+x: 0.6 + 0.4 × 0.8 = 0.92.
+tier: exam
+alt: The probability a candidate passes an exam first time is 0.5; if they fail, they pass the resit with probability 0.7. Find the probability they pass within two attempts.
+= 0.85
+x: 0.5 + 0.5 × 0.7 = 0.85.
+tier: exam
+alt: The probability a player scores with their first shot is 0.7; if they miss, they score with their second shot with probability 0.9. Find the probability they score within two shots.
+= 0.97
+x: 0.7 + 0.3 × 0.9 = 0.97.
+tier: exam
+
+i: With and without replacement :: If an item is put back (with replacement), the branch probabilities repeat. If it isn't (without replacement), later probabilities change because fewer items are left.
 d: tree Bag 5 red, 3 blue | R :: 5/8 | B :: 3/8 | then without replacement :: R: 4/7 after R
 q: A bag has 5 red and 3 blue counters. Two are taken without replacement. Find the probability both are red (3 s.f.).
 = 0.357
@@ -3265,18 +3304,6 @@ alt: A bag has 3 red and 7 blue counters. Two are taken with replacement (the fi
 = 49/100
 tol: 0.5%
 x: 7/10 × 7/10 = 49/100.
-tier: exam
-q: Probability a learner passes a driving test first time is 0.6; if they fail, they pass second time with probability 0.8. Find the probability they pass within two attempts.
-= 0.92
-x: 0.6 + 0.4 × 0.8 = 0.92.
-tier: exam
-alt: The probability a candidate passes an exam first time is 0.5; if they fail, they pass the resit with probability 0.7. Find the probability they pass within two attempts.
-= 0.85
-x: 0.5 + 0.5 × 0.7 = 0.85.
-tier: exam
-alt: The probability a player scores with their first shot is 0.7; if they miss, they score with their second shot with probability 0.9. Find the probability they score within two shots.
-= 0.97
-x: 0.7 + 0.3 × 0.9 = 0.97.
 tier: exam
 
 i: Two-way tables :: A two-way table classifies a sample by two characteristics. Probabilities come from counts ÷ the grand total; for a conditional probability, divide by the total of the condition's row or column.
@@ -3520,7 +3547,16 @@ model: P(F) = 50/100 = 0.5 and P(T) = 40/100 = 0.4, so P(F)P(T) = 0.2. P(F ∩ T
 == Statistics: The binomial distribution and discrete distributions
 >> Binomial situations, P(X = r), mean np, expected frequencies, probability functions, discrete uniform (MR1–R7)
 
-i: Binomial conditions :: X ~ B(n, p) counts successes when there's a fixed number n of trials, each with two outcomes, the same probability p of success, and independent trials.
+i: Random variables :: A random variable is a number whose value depends on chance, such as the number of heads in 3 tosses. It is written as a capital letter such as X, and a particular value as x or r.
+d: term Random variable X | heads in 3 tosses | score on a die | value decided by chance
+
+i: Probability distributions :: A probability distribution lists each value a random variable can take, with its probability. P(X = 1) means "the probability that X is 1". The probabilities add up to 1.
+d: grid r ; 0 ; 1 ; 2 | P(X = r) ; 0.25 ; 0.5 ; 0.25 | ; ; ; total 1
+
+i: Counting successes :: Some random variables count how often something happens in a fixed number of repeated trials, such as the number of sixes in 10 rolls of a die. These can follow a binomial distribution.
+d: flow Repeat a trial n times | Count the successes | X = number of successes
+
+i: Binomial conditions :: X ~ B(n, p) means X is binomial: it counts successes when there is a fixed number n of trials, each with two outcomes, the same probability p of success each time, and independent trials.
 d: list Fixed number of trials, n | Two outcomes each time | Same probability p each time | Trials independent
 mc: Which is NOT a condition for a binomial model?
 * The probability of success changes from trial to trial
@@ -3656,7 +3692,10 @@ alt: If X ~ B(7, 0.9), what is q?
 - 6.3
 - 0.7
 
-i: Binomial probabilities :: P(X = r) = ⁿCᵣ pʳ(1 − p)ⁿ⁻ʳ. The mean is E(X) = np. Use your calculator's binomial functions for cumulative probabilities like P(X ≤ r).
+i: Building a binomial probability :: For exactly 2 heads in 3 tosses, the heads can come in ³C₂ = 3 orders (HHT, HTH, THH). Each order has probability 0.5 × 0.5 × 0.5 = 0.125, so the total is 3 × 0.125 = 0.375.
+d: grid Order ; Probability | HHT ; 0.125 | HTH ; 0.125 | THH ; 0.125 | Total ; 0.375
+
+i: Binomial probabilities :: For X ~ B(n, p), P(X = r) = ⁿCᵣ pʳ(1 − p)ⁿ⁻ʳ: ⁿCᵣ orders, each with r successes and n − r failures. Use your calculator's binomial functions for this and for P(X ≤ r).
 d: bars X = 0 :: 0.0625 | 1 :: 0.25 | 2 :: 0.375 | 3 :: 0.25 | 4 :: 0.0625 @ B(4, ½)
 q: X ~ B(5, 0.3). Find P(X = 2) to 4 d.p.
 = 0.3087
@@ -3673,14 +3712,6 @@ alt: X ~ B(7, 0.25). Find P(X = 3) to 4 d.p.
 tol: 0.05%
 calc
 x: ⁷C₃ × 0.25³ × 0.75⁴ = 35 × 0.015625 × 0.31640625 = 0.1730.
-q: X ~ B(20, 0.15). Find E(X).
-= 3
-alt: X ~ B(80, 0.15). Find E(X).
-= 12
-x: E(X) = np = 80 × 0.15 = 12.
-alt: X ~ B(45, 0.2). Find E(X).
-= 9
-x: E(X) = np = 45 × 0.2 = 9.
 q: X ~ B(10, 0.5). Find P(X = 5) to 4 d.p.
 = 0.2461
 tol: 0.05%
@@ -3763,8 +3794,23 @@ tier: exam
 x: The coefficient counts the ways of placing 1 success among 5 trials; the powers are 1 success and 4 failures.
 
 
-i: Cumulative binomial probabilities :: P(X < k) = P(X ≤ k − 1) and P(X ≥ k) = 1 − P(X ≤ k − 1). P(a ≤ X ≤ b) = P(X ≤ b) − P(X ≤ a − 1). Watch strict inequalities.
-d: grid Wanted ; Using P(X ≤ …) | P(X < 5) ; P(X ≤ 4) | P(X ≥ 5) ; 1 − P(X ≤ 4) | P(X > 5) ; 1 − P(X ≤ 5) | P(3 ≤ X ≤ 6) ; P(X ≤ 6) − P(X ≤ 2)
+i: Cumulative probability :: A cumulative probability adds up everything up to a value: P(X ≤ r) is the probability of r successes or fewer. Your calculator's cumulative binomial function finds it directly.
+d: eq P(X ≤ r) = P(X = 0) + P(X = 1) + … + P(X = r) | P(X ≤ r) :: r or fewer successes
+q: X ~ B(8, 0.4). Find P(X ≤ 2) to 4 d.p.
+= 0.3154
+tol: 0.05%
+calc
+alt: X ~ B(10, 0.3). Find P(X ≤ 2) to 4 d.p.
+= 0.3828
+tol: 0.05%
+calc
+alt: X ~ B(15, 0.5). Find P(X ≤ 5) to 4 d.p.
+= 0.1509
+tol: 0.05%
+calc
+
+i: Strict inequalities and "at least" :: X is a whole number, so P(X < k) = P(X ≤ k − 1). "At least k" is everything except "k − 1 or fewer": P(X ≥ k) = 1 − P(X ≤ k − 1). Watch strict inequalities.
+d: grid Wanted ; Using P(X ≤ …) | P(X < 5) ; P(X ≤ 4) | P(X ≥ 5) ; 1 − P(X ≤ 4) | P(X > 5) ; 1 − P(X ≤ 5)
 mc: P(X ≥ 4) is equal to...
 * 1 − P(X ≤ 3)
 - 1 − P(X ≤ 4)
@@ -3816,24 +3862,6 @@ tol: 0.05%
 calc
 x: 1 − P(X ≤ 3) = 1 − 0.6482.
 tier: exam
-q: X ~ B(12, 0.5). Find P(4 ≤ X ≤ 7) to 4 d.p.
-= 0.7332
-tol: 0.05%
-calc
-x: P(X ≤ 7) − P(X ≤ 3) = 0.8062 − 0.0730 = 0.7332 (using more accurate values, 0.733154).
-tier: exam
-alt: X ~ B(15, 0.4). Find P(5 ≤ X ≤ 8) to 4 d.p.
-= 0.6877
-tol: 0.05%
-calc
-x: P(X ≤ 8) − P(X ≤ 4) = 0.9050 − 0.2173 = 0.6877.
-tier: exam
-alt: X ~ B(10, 0.3). Find P(2 ≤ X ≤ 5) to 4 d.p.
-= 0.8033
-tol: 0.05%
-calc
-x: P(X ≤ 5) − P(X ≤ 1) = 0.9527 − 0.1493 = 0.8033.
-tier: exam
 q: X ~ B(20, 0.3). Find P(X ≥ 8) to 4 d.p.
 = 0.2277
 tol: 0.05%
@@ -3852,18 +3880,6 @@ tol: 0.05%
 calc
 x: 1 − P(X ≤ 6).
 tier: exam
-q: X ~ B(8, 0.4). Find P(X ≤ 2) to 4 d.p.
-= 0.3154
-tol: 0.05%
-calc
-alt: X ~ B(10, 0.3). Find P(X ≤ 2) to 4 d.p.
-= 0.3828
-tol: 0.05%
-calc
-alt: X ~ B(15, 0.5). Find P(X ≤ 5) to 4 d.p.
-= 0.1509
-tol: 0.05%
-calc
 mc: A student writes P(X > 5) = 1 − P(X ≤ 4) for a binomial X. What is the error?
 * It should be 1 − P(X ≤ 5), since "> 5" excludes 5 as well
 - No error
@@ -3885,6 +3901,27 @@ alt: A student writes P(X < 6) = P(X ≤ 6) for a binomial X. What is the error?
 - It should be 1 − P(X ≤ 6)
 tier: exam
 x: For a discrete variable, P(X < 6) = P(X ≤ 5).
+
+i: Between two values :: P(a ≤ X ≤ b) = P(X ≤ b) − P(X ≤ a − 1): take everything up to b, then subtract everything below a.
+d: grid Wanted ; Using P(X ≤ …) | P(3 ≤ X ≤ 6) ; P(X ≤ 6) − P(X ≤ 2) | P(4 ≤ X ≤ 7) ; P(X ≤ 7) − P(X ≤ 3)
+q: X ~ B(12, 0.5). Find P(4 ≤ X ≤ 7) to 4 d.p.
+= 0.7332
+tol: 0.05%
+calc
+x: P(X ≤ 7) − P(X ≤ 3) = 0.8062 − 0.0730 = 0.7332 (using more accurate values, 0.733154).
+tier: exam
+alt: X ~ B(15, 0.4). Find P(5 ≤ X ≤ 8) to 4 d.p.
+= 0.6877
+tol: 0.05%
+calc
+x: P(X ≤ 8) − P(X ≤ 4) = 0.9050 − 0.2173 = 0.6877.
+tier: exam
+alt: X ~ B(10, 0.3). Find P(2 ≤ X ≤ 5) to 4 d.p.
+= 0.8033
+tol: 0.05%
+calc
+x: P(X ≤ 5) − P(X ≤ 1) = 0.9527 − 0.1493 = 0.8033.
+tier: exam
 i: Shape of the binomial distribution :: B(n, p) is symmetrical when p = 0.5, positively skewed when p is small and negatively skewed when p is large. The most likely value is near np.
 d: bars 0 :: 0.5905 | 1 :: 0.3281 | 2 :: 0.0729 | 3 :: 0.0081 | 4 :: 0.0005 @ B(5, 0.1)
 mc: Which distribution is symmetrical?
@@ -3935,6 +3972,14 @@ tier: stretch
 
 i: Mean of a binomial :: If X ~ B(n, p) then E(X) = np. This is the expected number of successes, and the expected frequency in N repeats of the experiment is N × np.
 d: eq E(X) = np | n :: number of trials | p :: probability of success
+q: X ~ B(20, 0.15). Find E(X).
+= 3
+alt: X ~ B(80, 0.15). Find E(X).
+= 12
+x: E(X) = np = 80 × 0.15 = 12.
+alt: X ~ B(45, 0.2). Find E(X).
+= 9
+x: E(X) = np = 45 × 0.2 = 9.
 q: X ~ B(50, 0.02). Find E(X).
 = 1
 alt: X ~ B(200, 0.03). Find E(X).
@@ -4292,8 +4337,32 @@ x: P(X = 1) = 3/8 but P(X = 0) = 1/8.
 == Statistics: The Normal distribution
 >> Normal as a model, shape, linear transformations, standardising, probabilities, points of inflection, appropriateness (MR8–R13)
 
-i: The Normal distribution :: X ~ N(μ, σ²) is a continuous, symmetrical, bell-shaped model centred on the mean μ, with points of inflection at μ ± σ. Heights and masses are often roughly Normal.
+i: Continuous random variables :: A continuous random variable is a measurement that can take any value in a range, such as a height. Its distribution is drawn as a curve, and probabilities are areas under the curve.
+d: vs Discrete | counts, like goals | each value has a probability || Continuous | measurements, like height | probability = area under curve
+
+i: The Normal distribution :: The Normal distribution is a symmetrical, bell-shaped curve: most values are close to the mean and few are far away. Heights and masses are often roughly Normal.
 img: normal_curve.gif
+mc: Why are the heights of a random sample of adults often modelled by a Normal distribution?
+* Heights are continuous, symmetrical and clustered round a mean
+- Heights are discrete counts
+- Heights are always exactly equal
+- Heights are skewed right
+tier: exam
+alt: Why can the masses of a large batch of apples be modelled by a Normal distribution?
+* The masses are continuous and symmetrical, clustered round a mean
+- The masses are discrete counts
+- All the masses are equal
+- The masses are skewed to the right
+tier: exam
+alt: Which feature of a set of continuous measurements suggests that a Normal model is suitable?
+* A symmetrical, bell-shaped distribution centred on the mean
+- A long tail on the right
+- Two clear peaks
+- Only a few whole-number values
+tier: exam
+
+i: Normal notation :: X ~ N(μ, σ²) means X is Normal with mean μ (the centre of the curve) and variance σ², so standard deviation σ. The points of inflection, where the curve changes bend, are at μ ± σ.
+d: eq X ~ N(μ, σ²) | μ :: mean, the centre | σ² :: variance | σ :: standard deviation
 mc: Where are the points of inflection of a Normal curve?
 * At μ − σ and μ + σ
 - At μ
@@ -4355,24 +4424,6 @@ alt: For X ~ N(30, 36), what is the standard deviation?
 - 1296
 tier: exam
 x: The second parameter is the variance σ² = 36, so σ = 6.
-mc: Why are the heights of a random sample of adults often modelled by a Normal distribution?
-* Heights are continuous, symmetrical and clustered round a mean
-- Heights are discrete counts
-- Heights are always exactly equal
-- Heights are skewed right
-tier: exam
-alt: Why can the masses of a large batch of apples be modelled by a Normal distribution?
-* The masses are continuous and symmetrical, clustered round a mean
-- The masses are discrete counts
-- All the masses are equal
-- The masses are skewed to the right
-tier: exam
-alt: Which feature of a set of continuous measurements suggests that a Normal model is suitable?
-* A symmetrical, bell-shaped distribution centred on the mean
-- A long tail on the right
-- Two clear peaks
-- Only a few whole-number values
-tier: exam
 
 
 i: Area under the Normal curve :: The total area under the curve is 1, and the area between two values is the probability of lying in that range. For a continuous variable P(X = x) = 0, so P(X < a) = P(X ≤ a).
@@ -4486,8 +4537,8 @@ x: 99.7% lie within 3σ, so 0.3% lie outside and 0.15% in each tail. A length ab
 tol: 5%
 tier: exam
 
-i: Standardising :: If X ~ N(μ, σ²), then Z = (X − μ)/σ follows the standard Normal N(0, 1). Use your calculator's Normal functions for probabilities and inverse Normal values.
-d: eq z = (x − μ) / σ | x :: the value | μ :: mean | σ :: standard deviation
+i: z-scores :: A z-score tells you how many standard deviations a value is above the mean (below, if negative). With mean 170 and standard deviation 10, a value of 185 has z = (185 − 170) ÷ 10 = 1.5.
+d: flow Value :: 185 | Subtract the mean :: 185 − 170 = 15 | Divide by s.d. :: 15 ÷ 10 = 1.5
 q: X ~ N(50, 16). Standardise x = 56: what is z?
 = 1.5
 x: σ = √16 = 4, so z = (56 − 50)/4 = 1.5.
@@ -4497,6 +4548,9 @@ x: σ = √25 = 5, so z = (38 − 30)/5 = 1.6.
 alt: X ~ N(100, 36). Standardise x = 91: what is z?
 = -1.5
 x: σ = √36 = 6, so z = (91 − 100)/6 = −1.5.
+
+i: Standardising :: If X ~ N(μ, σ²), then Z = (X − μ)/σ follows the standard Normal N(0, 1). Use your calculator's Normal functions for probabilities and inverse Normal values.
+d: eq z = (x − μ) / σ | x :: the value | μ :: mean | σ :: standard deviation
 q: Given P(Z < 1.96) = 0.975, find P(−1.96 < Z < 1.96).
 = 0.95
 alt: Given P(Z < 1.645) = 0.95, find P(−1.645 < Z < 1.645).
@@ -4666,6 +4720,9 @@ alt: X ~ N(μ, σ²) and P(X < μ − 5) = 0.2. What is P(μ − 5 < X < μ + 5)
 - 0.2
 tier: exam
 x: By symmetry the upper tail is also 0.2, so the middle is 1 − 0.2 − 0.2 = 0.6.
+
+i: Inverse Normal in words :: An ordinary Normal question gives a value and asks for a probability. An inverse Normal question works backwards: it gives a probability (an area) and asks for the value, such as the score the top 10% beat.
+d: vs Normal | value → probability | find P(X < x) || Inverse Normal | probability → value | find x
 
 i: Inverse Normal :: To find x with P(X < x) = p, use inverse Normal with μ and σ, or find z and use x = μ + zσ. For an upper tail P(X > x) = p, use 1 − p.
 d: flow Probability p | Inverse Normal gives z | x = μ + zσ
@@ -5135,7 +5192,28 @@ model: The observed frequency is very different from the expected frequency, whi
 == Statistics: Hypothesis testing (binomial)
 >> The process and language, 1-tail and 2-tail tests, significance level, hypotheses for p, conducting tests, critical regions (MH1–H6)
 
-i: Hypotheses :: A hypothesis test uses sample data to decide whether to reject a default claim, the null hypothesis H₀. H₁ is what you want evidence for: a change one way (1-tailed) or in either direction (2-tailed).
+i: The idea of a hypothesis test :: A hypothesis test asks: if a claim were true, how surprising is my data? A coin said to be fair gives 9 heads in 10 tosses. That is very unlikely for a fair coin, so we doubt the claim.
+d: flow Claim :: the coin is fair | Data :: 9 heads in 10 tosses | Very unlikely if fair? | Doubt the claim
+
+i: Null hypothesis :: The null hypothesis H₀ is the default claim being tested, such as "the coin is fair", written H₀: p = 0.5 (p is the probability of success). We assume it is true unless the data are strong evidence against it.
+d: eq H₀: p = 0.5 | H₀ :: null hypothesis, the default claim | p :: probability of success
+mc: The null hypothesis is...
+* The default position, rejected only if the evidence is strong enough
+- What the researcher hopes to prove
+- Always p > 0.5
+- A statement about the sample
+alt: Which statement about H₀ is correct?
+* It is the default claim, rejected only if the evidence against it is strong enough
+- It is the claim that the researcher hopes to prove
+- It always states that p > 0.5
+- It is a statement about the sample
+alt: Which hypothesis is assumed to be true when the probabilities in a test are calculated?
+* The null hypothesis, H₀
+- The alternative hypothesis, H₁
+- Whichever one the sample favours
+- Neither of them
+
+i: Alternative hypothesis :: The alternative hypothesis H₁ is what you want evidence for. A 1-tailed test looks for a change in one direction (p > 0.5 or p < 0.5); a 2-tailed test for a change in either direction (p ≠ 0.5).
 d: grid Test ; H₁ | 1-tailed ; p > 0.5 or p < 0.5 | 2-tailed ; p ≠ 0.5
 mc: When should a 2-tailed test be used?
 * When looking for a change in either direction
@@ -5152,21 +5230,6 @@ alt: Which investigation needs a 2-tailed test?
 - Whether the proportion of late trains has increased
 - Whether the proportion of late trains has fallen
 - Whether the proportion of late trains is exactly 10%
-mc: The null hypothesis is...
-* The default position, rejected only if the evidence is strong enough
-- What the researcher hopes to prove
-- Always p > 0.5
-- A statement about the sample
-alt: Which statement about H₀ is correct?
-* It is the default claim, rejected only if the evidence against it is strong enough
-- It is the claim that the researcher hopes to prove
-- It always states that p > 0.5
-- It is a statement about the sample
-alt: Which hypothesis is assumed to be true when the probabilities in a test are calculated?
-* The null hypothesis, H₀
-- The alternative hypothesis, H₁
-- Whichever one the sample favours
-- Neither of them
 mc: A company claims 20% of its parcels are late. A customer thinks the proportion is different. Which are suitable hypotheses?
 * H₀: p = 0.2, H₁: p ≠ 0.2
 - H₀: p = 0.2, H₁: p > 0.2
@@ -5287,8 +5350,8 @@ alt: Why does H₀ refer to the population probability p rather than to the obse
 - The observed number is always equal to the population value
 tier: stretch
 
-i: Significance and conclusions :: The significance level (e.g. 5%) is the probability of rejecting H₀ when it's actually true. A sample can't prove anything about a population, so state conclusions non-assertively, in context.
-d: vs Say | "there is evidence to suggest…" || Don't say | "this proves…"
+i: Significance level :: The significance level, α, is how unlikely a result must be before we reject H₀, e.g. 5%. It is the probability of rejecting H₀ when it is actually true.
+d: eq α = P(reject H₀ when H₀ is true) | α :: significance level, e.g. 5% | H₀ :: the null hypothesis
 mc: What does a 5% significance level mean?
 * There is a 5% probability of rejecting H₀ when it is actually true
 - There is a 5% chance H₁ is true
@@ -5325,6 +5388,9 @@ alt: A test at the 1% significance level gives a p-value of 0.012. Which is corr
 - The probability H₀ is true is 1.2%
 tier: exam
 x: 0.012 > 0.01, so the result is not significant at the 1% level.
+
+i: Conclusions :: A sample can't prove anything about a population, so state conclusions non-assertively and in context, e.g. "there is evidence to suggest…", never "this proves…".
+d: vs Say | "there is evidence to suggest…" || Don't say | "this proves…"
 mc: A test does not reject H₀. Which statement is best?
 * There is insufficient evidence to suggest that the proportion has changed
 - H₀ has been proved
@@ -5956,6 +6022,9 @@ x: 15 is in the critical region, so H₀ is rejected.
 == Statistics: Hypothesis tests for a mean and for correlation
 >> Distribution of the sample mean, Normal tests for a mean, critical regions, correlation coefficients and tests (MH7–H11)
 
+i: Sample means vary less :: Single values vary a lot, but the mean of a random sample varies less, because high and low values cancel out. X̄ is the mean of a sample; the bigger the sample, the less X̄ varies.
+d: vs One value X | varies a lot | can be far from μ || Sample mean X̄ | varies less | closer to μ
+
 i: The sample mean :: If X ~ N(μ, σ²), the mean of a random sample of size n is X̄ ~ N(μ, σ²/n). It's less variable than single values, and its standard deviation σ/√n shrinks as n grows.
 d: graph exp(-x^2/2) :: individual values ; 2*exp(-2*x^2) :: sample means, n = 4 @ -3.5 3.5 0 2.2 @ x @ density
 q: X ~ N(100, 36). Find the standard deviation of the mean of a random sample of size 9.
@@ -6448,23 +6517,8 @@ alt: When the LDS is used as the population in a test for a mean, what does the 
 - The critical value
 tier: stretch
 
-i: Correlation coefficients :: The pmcc, r, measures how close points lie to a straight line (−1 to 1). Spearman's rank coefficient uses ranks, so it suits ranked data or a non-linear but always-increasing relationship.
-d: vs pmcc, r | linear relationship | −1 to 1 || Spearman's | ranks | monotonic relationship
-mc: Which coefficient is more appropriate when the relationship is non-linear but always increasing?
-* Spearman's rank correlation coefficient
-- The pmcc
-- The mean
-- The standard deviation
-alt: Which coefficient is suited to data that are ranks, such as the positions given by two judges?
-* Spearman's rank correlation coefficient
-- The pmcc
-- The mean
-- The standard deviation
-alt: Which coefficient measures the strength of a linear relationship between two variables?
-* The product moment correlation coefficient (pmcc)
-- Spearman's rank correlation coefficient
-- The median
-- The interquartile range
+i: Product moment correlation :: The product moment correlation coefficient (pmcc), r, measures how close points lie to a straight line. It runs from −1 (perfect negative) to 1 (perfect positive), and is near 0 for no linear relationship.
+d: eq −1 ≤ r ≤ 1 | r :: pmcc | −1 :: perfect negative | 1 :: perfect positive
 mc: What does a correlation coefficient of −0.95 suggest?
 * A strong negative linear relationship
 - A weak negative linear relationship
@@ -6498,6 +6552,24 @@ alt: A perfect negative linear relationship has a correlation coefficient of...
 - 1
 - −100
 x: r = −1 means the points lie exactly on a straight line with negative gradient.
+
+i: Spearman's rank coefficient :: Spearman's coefficient uses ranks (positions in order: 1st, 2nd, …) instead of values. It suits ranked data, or a relationship that is non-linear but always increasing (or always decreasing).
+d: vs pmcc, r | linear relationship | −1 to 1 || Spearman's | ranks | monotonic relationship
+mc: Which coefficient is more appropriate when the relationship is non-linear but always increasing?
+* Spearman's rank correlation coefficient
+- The pmcc
+- The mean
+- The standard deviation
+alt: Which coefficient is suited to data that are ranks, such as the positions given by two judges?
+* Spearman's rank correlation coefficient
+- The pmcc
+- The mean
+- The standard deviation
+alt: Which coefficient measures the strength of a linear relationship between two variables?
+* The product moment correlation coefficient (pmcc)
+- Spearman's rank correlation coefficient
+- The median
+- The interquartile range
 mc: Which feature is true of a rank correlation coefficient?
 * It measures the correlation between ranks of the data, not the data values
 - It can only be positive
@@ -6608,6 +6680,9 @@ alt: A scatter diagram has two separate groups, each with no correlation within 
 - That r cannot be calculated
 tier: stretch
 x: Combining distinct sections can create apparent correlation that is not present within either group.
+
+i: Sample and population correlation :: Points can show correlation just by chance. A test asks whether the sample coefficient r is strong enough to suggest correlation in the whole population, whose coefficient is written ρ ("rho").
+d: eq r from the sample, ρ for the population | r :: sample coefficient | ρ :: population coefficient
 
 i: Testing correlation :: H₀: ρ = 0 (no correlation in the population) against H₁: ρ > 0, ρ < 0 or ρ ≠ 0. Compare the sample coefficient with the critical value. Outliers or separate groups can distort it.
 d: flow H₀: ρ = 0 | Sample coefficient | Bigger than critical value? | Evidence of correlation

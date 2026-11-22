@@ -30,6 +30,14 @@ class GameSession(context: Context, private val graph: AppGraph) {
 
     var version by mutableIntStateOf(0)
         private set
+
+    /** The balancing log, recording only while you've switched it on (see [BalanceLog]). */
+    val balanceLog = BalanceLog(context, runCatching {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    }.getOrNull() ?: "?")
+
+    /** All the revision you've ever done, in milliseconds. */
+    fun revisionMillis(): Long = graph.revision.history().sumOf { it.millis }
     val toasts = mutableStateListOf<Toast>()
     private var toastId = 0L
 
@@ -116,13 +124,18 @@ class GameSession(context: Context, private val graph: AppGraph) {
     fun tick(dt: Double) {
         val before = Snapshot()
         engine.tick(dt, System.currentTimeMillis())
-        before.news().forEach { toast(it) }
+        before.news().forEach {
+            toast(it)
+            balanceLog.news(this, it)
+        }
+        balanceLog.update(this, dt)
         pruneWishes()
         if (game.worlds.size != before.worlds.size || game.stagesBuilt.size != before.stages.size || game.asteroidRuns.size != before.runStates.size) save()
         version++
     }
 
     fun changed() {
+        balanceLog.update(this, 0.0)
         version++
         save()
     }
@@ -177,6 +190,7 @@ class GameSession(context: Context, private val graph: AppGraph) {
     private fun give(r: Research, base: Int, why: String? = null) {
         val n = engine.earn(r, base.toDouble()).roundToInt()
         if (n <= 0) return
+        balanceLog.earned(r, n.toDouble())
         toast("+$n ${r.label}" + (why?.let { " · $it" } ?: ""), r)
         changed()
     }
@@ -185,6 +199,7 @@ class GameSession(context: Context, private val graph: AppGraph) {
     fun rewardFact(card: InfoCard) {
         val r = research(graph.subjectOf(card)) ?: return
         if (!game.rewardedFacts.add(card.id)) return
+        balanceLog.factRead()
         give(r, Rewards.FIRST_FACT, "new fact")
     }
 
@@ -192,12 +207,15 @@ class GameSession(context: Context, private val graph: AppGraph) {
         val now = System.currentTimeMillis()
         engine.addOverclock(now)
         engine.countCorrect()?.let { crate ->
-            toast("Supply crate on ${world.def.name}! " + crate.entries.joinToString(", ") { "+${it.value.roundToInt()} ${it.key.label}" })
+            val text = "Supply crate on ${world.def.name}! " + crate.entries.joinToString(", ") { "+${it.value.roundToInt()} ${it.key.label}" }
+            toast(text)
+            balanceLog.news(this, text)
         }
     }
 
     fun rewardAnswer(card: QuestionCard, before: CardProgress, correct: Boolean) {
         val r = research(graph.subjectOf(card)) ?: return
+        balanceLog.answered(r, correct)
         var guessing = false
         if (card.isMultipleChoice) {
             val was = Rewards.guessing(game.recentChoices)
@@ -216,6 +234,7 @@ class GameSession(context: Context, private val graph: AppGraph) {
     fun rewardMarks(card: QuestionCard, before: CardProgress, marks: Int, paid: Int): Int {
         val r = research(graph.subjectOf(card)) ?: return paid
         val total = Rewards.forMarks(card, before, System.currentTimeMillis(), marks)
+        if (paid == 0) balanceLog.answered(r, marks >= card.marks)
         if (total > paid) {
             give(r, total - paid, "$marks/${card.marks} marks")
             if (marks >= card.marks && paid < total) answeredRight()

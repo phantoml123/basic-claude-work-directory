@@ -479,6 +479,8 @@ internal fun TopHud(
     if (fabricating) FabricateDialog(session) { fabricating = false }
     var energy by remember { mutableStateOf(false) }
     if (energy) EnergyDialog(session) { energy = false }
+    var logDialog by remember { mutableStateOf(false) }
+    if (logDialog) BalanceLogDialog(session) { logDialog = false }
     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
         // Back, the world you're on, and your research.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -489,6 +491,11 @@ internal fun TopHud(
                 Spacer(Modifier.width(4.dp))
                 GameText(w.def.name.removePrefix("The "), size = 13.sp, weight = FontWeight.Bold, caps = true, maxLines = 1)
                 GameText(" ▾", size = 12.sp, color = if (alerts > 0) Ui.Warn else Ui.Line)
+            }
+            // The balancing log: red while it's recording.
+            val rec = session.balanceLog.recording
+            HudPill(border = if (rec) Ui.Bad else Ui.Edge, onClick = { logDialog = true }) {
+                GameText(if (rec) "● LOG" else "LOG", size = 11.sp, weight = FontWeight.Bold, color = if (rec) Ui.Bad else Ui.InkFaint, maxLines = 1)
             }
             Spacer(Modifier.weight(1f))
             Row(Modifier.consoleFrame(6.dp).padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -873,6 +880,54 @@ internal fun EmptyTilePanel(onBuild: () -> Unit, onClose: () -> Unit) {
             GameText("Open ground", Modifier.weight(1f), size = 18.sp, weight = FontWeight.Bold)
             CandyButton("Build here", Modifier.width(170.dp), colour = Ui.Orange, icon = R.drawable.icon_build, height = 46.dp, onClick = onBuild)
             RoundButton("✕", onClick = onClose)
+        }
+    }
+}
+
+/** Start, stop, export or clear the balancing log (see [com.scrollrevise.app.game.BalanceLog]). */
+@Composable
+internal fun BalanceLogDialog(session: GameSession, onClose: () -> Unit) {
+    session.watch()
+    val log = session.balanceLog
+    val context = androidx.compose.ui.platform.LocalContext.current
+    GameDialog(onDismiss = onClose) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GameText("Balance log", Modifier.weight(1f), size = 19.sp, weight = FontWeight.Bold, caps = true)
+            RoundButton("✕", size = 32.dp, onClick = onClose)
+        }
+        Spacer(Modifier.height(8.dp))
+        GameText(
+            "Records what happens in your game for balancing it: everything you build, upgrade, research and lose, and every " +
+                "five minutes of play a snapshot of each base (materials, power, heat, lift, condition) and the research you've " +
+                "earned. Start it whenever you like, play as normal, then export it and send the file over.",
+            size = 13.sp, color = Ui.InkFaint,
+        )
+        Spacer(Modifier.height(6.dp))
+        val size = if (log.file.exists()) "${(log.file.length() + 1023) / 1024} KB recorded" else "Nothing recorded yet"
+        GameText((if (log.recording) "Recording. " else "Not recording. ") + size, size = 13.sp, color = if (log.recording) Ui.Bad else Ui.Ink)
+        Spacer(Modifier.height(10.dp))
+        TechButton(if (log.recording) "Stop recording" else "Start recording", Modifier.fillMaxWidth(),
+            colour = if (log.recording) Ui.Bad else Ui.Green) {
+            if (log.recording) log.stop(session) else log.start(session)
+            session.changed()
+        }
+        Spacer(Modifier.height(8.dp))
+        TechButton("Export log", Modifier.fillMaxWidth(), colour = Ui.Line, enabled = log.file.exists()) {
+            val out = java.io.File(context.cacheDir, "exports/scrollrevise-balance-log.txt")
+            out.parentFile?.mkdirs()
+            log.file.copyTo(out, overwrite = true)
+            val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", out)
+            val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                .putExtra(android.content.Intent.EXTRA_SUBJECT, "ScrollRevise balance log")
+                .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            context.startActivity(android.content.Intent.createChooser(send, "Export the balance log"))
+        }
+        Spacer(Modifier.height(8.dp))
+        TechButton("Clear log", Modifier.fillMaxWidth(), colour = Ui.Grey, enabled = log.file.exists() && !log.recording) {
+            log.clear()
+            session.changed()
         }
     }
 }
