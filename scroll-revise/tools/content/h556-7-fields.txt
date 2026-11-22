@@ -829,6 +829,21 @@ alt: A capacitor stores 120 J when charged to 2.0 kV. What is its capacitance (i
 = 60
 tol: 2%
 x: C = 2W/V² = 2 × 120 ÷ (2000)² = 6.0 × 10⁻⁵ F = 60 μF.
+i: Flash or defibrillator in use :: A low-voltage supply charges the capacitor slowly to a high p.d., storing energy ½CV². When triggered, it discharges through the flash tube or the patient in milliseconds: a large current and very high power.
+d: flow Slow charging | Energy stored ½CV² | Switch closes | Fast discharge, high power
+mc: Why is a capacitor used in a camera flash, rather than connecting the lamp straight to a small battery?
+* It releases its stored energy in a very short time
+- It stores more energy than the battery
+- It gives a steady current for longer
+- It raises the battery's e.m.f.
+x: The capacitor stores energy slowly and releases it quickly, giving a high-power pulse the battery could not.
+alt: A defibrillator is charged from a low-power supply but delivers a large current. Why can it do this?
+* The capacitor discharges its stored energy in milliseconds
+- The capacitor increases the supply's power
+- The capacitor stores more charge than it receives
+- The capacitor reduces the patient's resistance
+x: Energy gathered over seconds is released in milliseconds, so the power is very large.
+
 i: Back-up time at constant current :: A capacitor supplying a steady current I loses charge ΔQ = CΔV = It, so its p.d. falls by ΔV in time t = CΔV/I. This holds only while the load draws a constant current.
 d: eq t = CΔV / I | t :: back-up time (s) | C :: capacitance (F) | ΔV :: fall in p.d. (V) | I :: constant current (A)
 tier: stretch
@@ -892,6 +907,21 @@ marks: 2
 model: The capacitor charges while the supply p.d. is high. When the supply p.d. drops to zero, the capacitor discharges through the load, supplying current and keeping the output p.d. from falling to zero.
 tier: exam
 
+
+i: Why smoothing works :: Between peaks of the rectified supply the capacitor discharges through the load. If CR is long compared with the time between peaks, the p.d. falls only a little before the next peak recharges it: small ripple.
+d: flow Supply peaks | Capacitor charges | Supply dips, C discharges slowly | Small ripple
+mc: A smoothing capacitor is replaced by one of larger capacitance. What happens to the ripple in the output p.d.?
+* It decreases
+- It increases
+- It stays the same
+- It becomes zero
+x: A larger C gives a longer CR, so the p.d. falls less between peaks.
+alt: The load on a smoothed supply is made heavier (smaller resistance) with C unchanged. What happens to the ripple?
+* It increases
+- It decreases
+- It stays the same
+- It becomes zero
+x: Smaller R gives a shorter CR, so the capacitor discharges faster and the p.d. falls more between peaks.
 
 i: Falling by the same fraction :: Exponential decay means losing the same fraction in each equal time. A capacitor's charge might halve every 2 s: 80 μC, then 40, 20, 10. It gets smaller and smaller but never quite reaches zero.
 d: flow 80 μC at start | 40 μC after 2 s | 20 μC after 4 s | 10 μC after 6 s
@@ -1012,6 +1042,21 @@ alt: A student multiplies a resistance in kΩ by a capacitance in mF. The answer
 - Thousands of seconds
 x: kΩ × mF = 10³ Ω × 10⁻³ F = 1 Ω F = 1 s.
 tier: stretch
+
+i: Bigger C or R, slower discharge :: A larger capacitance holds more charge at the same p.d., and a larger resistance slows the current. Either makes τ = CR longer, so charging and discharging take longer. Halving R halves τ.
+d: vs Larger C or R | larger τ | slower charge and discharge || Smaller C or R | smaller τ | faster
+mc: A capacitor discharges through a resistor. The resistance is doubled. What happens to the time constant?
+* It doubles
+- It halves
+- It quadruples
+- It stays the same
+x: τ = CR, so doubling R doubles τ and the discharge is slower.
+alt: A capacitor in a discharge circuit is replaced by one with one third of the capacitance. What happens to the discharge time?
+* It takes one third as long
+- It takes three times as long
+- It takes nine times as long
+- It takes the same time
+x: τ = CR, so one third of C gives one third of τ and a faster discharge.
 
 i: Initial values on discharge :: When a capacitor of p.d. V₀ discharges through R, the initial values are Q₀ = CV₀ and I₀ = V₀/R. Then Q = Q₀e^(−t/CR), V = V₀e^(−t/CR) and I = I₀e^(−t/CR): all in the same proportion.
 d: eq Q = Q₀e^(−t/CR) | Q₀ :: CV₀ initial charge | t :: time (s) | CR :: time constant (s)
@@ -1944,6 +1989,21 @@ alt: A negative charge is placed in an electric field that points vertically dow
 x: The force on a negative charge is opposite to the field direction, so it points upwards.
 
 
+i: Field direction and the force :: Electric field strength is a vector. Its direction is the direction of the force on a positive charge, so a negative charge feels a force the opposite way. The force is F = EQ.
+d: vs Positive charge | force along E || Negative charge | force against E
+mc: An electron is placed in an electric field that points east. Which way is the force on it?
+* West
+- East
+- North
+- No force, as it is not moving
+x: The field direction is that of the force on a positive charge, so an electron is pushed the opposite way.
+alt: An electric field points downwards. In which direction is the force on a proton?
+* Downwards
+- Upwards
+- Sideways, at right angles to the field
+- No force, as it is not moving
+x: A proton is positive, so the force is along the field.
+
 i: Force between charges :: Charged objects push or pull each other: like charges repel, unlike charges attract. The closer they are, the stronger the force: halve the distance and the force becomes four times bigger.
 d: list Like charges repel | Unlike charges attract | Closer means stronger | Half the distance, 4× the force
 mc: Two charged spheres are moved to twice as far apart. The force between them becomes…
@@ -2303,6 +2363,21 @@ tol: 1%
 calc
 x: E = V/d = 300 ÷ 1.5 × 10⁻³ = 2.0 × 10⁵ V m⁻¹.
 
+i: Direction and strength between plates :: The field points from the positive plate to the negative plate. For a fixed gap, a bigger p.d. gives a stronger field; for a fixed p.d., moving the plates further apart weakens it (E = V/d).
+d: eq E = V / d | E :: field strength | V :: p.d. across the plates | d :: plate separation
+mc: Two parallel plates have a fixed p.d. across them. They are moved to twice the separation. What happens to the field between them?
+* It halves
+- It doubles
+- It quadruples
+- It stays the same
+x: E = V/d, so doubling d at fixed V halves E.
+alt: The p.d. across two fixed parallel plates is trebled. What happens to the field between them?
+* It trebles
+- It falls to a third
+- It increases by a factor of 9
+- It stays the same
+x: E = V/d, so trebling V at fixed d trebles E.
+
 i: Deriving E = V/d :: Moving a charge Q across the gap through p.d. V does work QV. This equals the force times distance: QV = Fd, and F = EQ. So E = V/d.
 d: flow Work = QV | Work = Fd = EQd | QV = EQd | E = V / d
 q: A p.d. of 1000 V is across plates 4.0 mm apart. What is the field strength (in V m⁻¹, 2 s.f.)?
@@ -2484,6 +2559,21 @@ alt: The separation of a parallel plate capacitor is fixed. Which graph is a str
 x: C = ε₀A/d, so C ∝ A at fixed d.
 tier: exam
 
+i: Plate area, gap and capacitance :: For a parallel plate capacitor C = ε₀A/d. Bigger plates give more capacitance, as they hold more charge per volt. A bigger gap gives less. Doubling the gap halves C.
+d: vs Larger area A | larger C || Larger gap d | smaller C
+mc: The plates of a parallel plate capacitor are moved to three times the gap. What happens to its capacitance?
+* It falls to a third
+- It rises to three times
+- It falls to a ninth
+- It stays the same
+x: C = ε₀A/d, so three times d gives one third of C.
+alt: The plate area of a parallel plate capacitor is quadrupled, with the gap unchanged. What happens to its capacitance?
+* It rises to four times
+- It falls to a quarter
+- It doubles
+- It stays the same
+x: C = ε₀A/d, so four times A gives four times C.
+
 i: Dielectrics :: A dielectric is an insulator between the plates. Its polar molecules turn to align with the field, producing a field that opposes it. Less p.d. is then needed for the same charge, so the capacitance rises by εr.
 d: flow Polar molecules align | Opposing field | P.d. falls for the same Q | C = Q/V rises
 w: Explain how a dielectric increases the capacitance of a parallel plate capacitor.
@@ -2553,6 +2643,21 @@ alt: A parallel plate capacitor stays connected to a battery while a dielectric 
 x: With V fixed by the battery, W = ½CV² rises as C increases (more charge flows on from the battery).
 tier: stretch
 
+
+i: Pulling the plates apart :: Pull the plates of an isolated charged capacitor apart: Q stays the same but C falls, so V = Q/C rises. The stored energy ½Q²/C rises too, because work is done against the plates' attraction.
+d: flow Plates pulled apart | C falls | V = Q/C rises | Stored energy rises
+mc: An isolated charged capacitor has its plates pulled further apart. What happens to the p.d. across it?
+* It increases
+- It decreases
+- It stays the same
+- It falls to zero
+x: Q is fixed and C falls, so V = Q/C increases.
+alt: A charged capacitor, isolated from its supply, has a dielectric slid between its plates. What happens to the p.d. across it?
+* It decreases
+- It increases
+- It stays the same
+- It rises to the supply p.d.
+x: Q is fixed and C rises, so V = Q/C decreases.
 
 i: Charges in uniform fields :: A charge in a uniform field feels a constant force F = EQ = VQ/d, giving constant acceleration a = EQ/m. Moving through p.d. V, it gains energy QV.
 d: eq a = EQ / m | E :: field strength | Q :: charge | m :: mass
@@ -2721,6 +2826,21 @@ tol: 2%
 calc
 x: v_y = at = 8.78 × 10¹⁴ × 2.67 × 10⁻⁹ = 2.34 × 10⁶ m s⁻¹. tan θ = 2.34 × 10⁶ ÷ 1.5 × 10⁷, so θ = 8.87°.
 tier: stretch
+
+i: Which way a charge is deflected :: Entering a field between plates, a positive charge curves towards the negative plate and an electron towards the positive plate. A faster particle spends less time in the field, so it is deflected less.
+d: vs Positive charge | curves towards the negative plate || Electron | curves towards the positive plate
+mc: An electron enters between two horizontal plates, the top one positive. Which way does it curve?
+* Upwards
+- Downwards
+- It goes straight on
+- Along the plates
+x: The electron is attracted to the positive plate, which is the top one.
+alt: A proton enters between two horizontal plates, the top one positive. Which way does it curve?
+* Downwards
+- Upwards
+- It goes straight on
+- Along the plates
+x: The proton is repelled by the positive top plate and attracted to the negative bottom one.
 
 i: Gravity and the electric force :: For an electron or proton in a typical field, the electric force is enormously larger than the particle's weight, so gravity is neglected. A heavy charged oil drop can be held still when EQ = mg.
 d: eq EQ = mg | E :: V/d, field (V m⁻¹) | Q :: drop charge (C) | mg :: weight (N)
@@ -3128,6 +3248,21 @@ alt: A more energetic alpha particle with four times the kinetic energy is fired
 x: r ∝ 1/KE, so four times the kinetic energy gives a quarter of r.
 tier: exam
 
+
+i: Faster, closer :: A faster particle has more kinetic energy to convert, so it gets closer to a fixed like charge. From ½mv² = Qq/(4πε₀r), doubling the speed quarters r. A larger charge keeps the particle further away.
+d: flow Speed doubled | KE four times | Closest approach r a quarter
+mc: An alpha particle is fired at a fixed nucleus at twice the speed. What happens to its distance of closest approach?
+* It falls to a quarter
+- It halves
+- It doubles
+- It stays the same
+x: ½mv² = Qq/(4πε₀r), so v × 2 makes the kinetic energy four times larger and r one quarter.
+alt: An alpha particle is fired at the same speed at a nucleus with twice the charge. What happens to its distance of closest approach?
+* It doubles
+- It halves
+- It quadruples
+- It stays the same
+x: r = Qq/(2πε₀mv²), so doubling Q doubles r.
 
 i: Capacitance of a sphere :: An isolated charged sphere of radius R has V = Q/(4πε₀R), so its capacitance C = Q/V = 4πε₀R.
 d: flow V = Q / 4πε₀R | C = Q / V | C = 4πε₀R
@@ -3885,7 +4020,7 @@ x: With θ = 0, F = BQv sin θ = 0, so there is no magnetic force and the electr
 tier: stretch
 
 
-i: Radius of the circle :: BQv = mv²/r, so r = mv/(BQ). Faster or heavier particles make bigger circles.
+i: Radius of the circle :: BQv = mv²/r, so r = mv/(BQ). Faster or heavier particles make bigger circles; a stronger field or a larger charge makes a smaller one.
 d: eq r = mv / BQ | m :: mass (kg) | v :: speed (m s⁻¹) | B :: flux density (T) | Q :: charge (C)
 q: A proton (m = 1.67 × 10⁻²⁷ kg, Q = 1.60 × 10⁻¹⁹ C) moves at 2.0 × 10⁶ m s⁻¹ at right angles to a 0.50 T field. What is the radius of its path (in m, 2 s.f.)?
 = 0.042
@@ -4581,6 +4716,36 @@ alt: The south pole of a magnet is moved away from a coil. The end of the coil n
 - Magnetically neutral
 x: Opposing the removal means attracting the magnet back, so the nearest end becomes a north pole (opposite to the south pole of the magnet).
 
+i: Reversing the e.m.f. :: Reverse the motion, or the field's direction, and the induced e.m.f. and current reverse. Reverse both and they stay the same. A magnet entering a coil gives the opposite sign to the same magnet leaving it.
+d: grid Change ; Induced e.m.f. | Reverse the motion ; reverses | Reverse the field ; reverses | Reverse both ; unchanged
+mc: A north pole is pushed into a coil, inducing a current. A south pole is then pushed in at the same speed. How does the induced current's direction compare?
+* It is reversed
+- It is the same
+- It is zero
+- It is the same but larger
+x: Reversing the field's direction reverses the induced e.m.f. and current.
+alt: A magnet is pushed into a coil, then turned round and pulled out. Both the pole facing the coil and the motion have reversed. How does the induced current's direction compare?
+* It is the same
+- It is reversed
+- It is zero
+- It is reversed and larger
+x: Reversing both the motion and the field leaves the e.m.f. unchanged.
+
+i: Why a moving conductor resists :: The induced current in a conductor cutting field lines feels a magnetic force, and by Lenz's law this force opposes the motion. So you must keep pushing, and your work becomes electrical energy.
+d: flow Conductor moves in field | Current induced | Magnetic force opposes motion | Work done becomes electrical energy
+mc: A wire is pushed across a magnetic field as part of a closed circuit. Which way does the magnetic force on the induced current act?
+* Opposite to the wire's motion
+- In the direction of the wire's motion
+- Along the length of the wire
+- Along the field lines
+x: By Lenz's law the induced current opposes the change causing it, here the motion.
+alt: Why is it harder to push a magnet into a closed coil than into an open one?
+* The induced current in the closed coil opposes the motion
+- The open coil has a larger induced e.m.f.
+- The closed coil has no induced e.m.f.
+- The induced current in the closed coil aids the motion
+x: A closed coil carries an induced current whose field opposes the magnet; an open coil carries none.
+
 i: Eddy currents :: A changing flux induces circulating eddy currents in a solid conductor. By Lenz's law, they oppose the change: a magnet falling through an aluminium tube is slowed, and a metal plate swinging between magnet poles is damped.
 d: flow Magnet falls in tube | Eddy currents induced | Opposing force | Falls slowly
 w: Explain why a magnet falls slowly through a vertical copper tube.
@@ -4662,6 +4827,36 @@ alt: At which position of a rotating coil in a uniform field is the induced e.m.
 - It is never zero
 x: With the plane perpendicular, the flux linkage is at a maximum and not changing, so ε = 0.
 tier: exam
+
+i: Why the output alternates :: Plane perpendicular to the field: flux linkage is at a maximum but not changing, so e.m.f. is zero. Plane parallel to the field: it changes fastest, so e.m.f. is maximum. The sign swaps every half turn.
+d: flow Plane perpendicular | Flux linkage maximum, e.m.f. zero | Plane parallel | e.m.f. maximum
+mc: A generator coil's plane is parallel to the magnetic field. What is the e.m.f. at that instant?
+* A maximum
+- Zero
+- Half the maximum
+- Equal to the flux linkage
+x: In this position the flux linkage is changing fastest, so the e.m.f. is greatest.
+alt: A generator coil's plane is perpendicular to the magnetic field. What is the e.m.f. at that instant?
+* Zero
+- A maximum
+- Half the maximum
+- Equal to the flux linkage
+x: The flux linkage is at its maximum but momentarily not changing, so the e.m.f. is zero.
+
+i: Reversing the rotation :: Spin the coil the opposite way, or reverse the field, and the e.m.f.–time graph turns upside down. Flux linkage then changes the opposite way at every instant, and the e.m.f. is the negative of its rate of change.
+d: flow Rotation reversed | Flux linkage changes the other way | E.m.f. graph inverted
+mc: The direction of rotation of a generator coil is reversed with the same speed and field. What happens to the e.m.f.–time graph?
+* It is flipped upside down
+- It is stretched along the time axis
+- It is made taller
+- It is unchanged
+x: The e.m.f. reverses sign at every instant, with the same peak value and period.
+alt: A generator's magnet is replaced by one with its poles swapped, rotation unchanged. What happens to the e.m.f.–time graph?
+* It is flipped upside down
+- It is shifted up the voltage axis
+- It is made narrower
+- It is unchanged
+x: Reversing the field reverses the sign of the e.m.f. at every instant.
 
 i: Maximum e.m.f. of a coil :: The peak e.m.f. of a rotating coil is NBAω = 2πfNBA. Doubling the rotation frequency doubles the peak e.m.f. and halves the period.
 d: eq ε₀ = NBAω = 2πfNBA | N :: turns | B :: flux density (T) | A :: area (m²) | f :: rotation frequency (Hz)
@@ -4886,6 +5081,21 @@ alt: An ideal transformer steps 230 V down to 23 V. The primary current is 0.50 
 calc
 x: VpIp = VsIs, so Is = 230 × 0.50 ÷ 23 = 5.0 A.
 
+i: Step-up and step-down :: A step-up transformer (Ns > Np) raises the voltage and lowers the current by the same factor. A step-down transformer (Ns < Np) lowers the voltage and raises the current. The power stays about the same.
+d: vs Step-up | Ns > Np | voltage up, current down || Step-down | Ns < Np | voltage down, current up
+mc: A transformer has 100 turns on its primary and 500 on its secondary. What does it do to the voltage and current?
+* Raises the voltage, lowers the current
+- Lowers the voltage, raises the current
+- Raises both the voltage and the current
+- Raises the voltage, leaves the current
+x: Ns > Np so it is step-up; with power conserved the current falls as the voltage rises.
+alt: A transformer has 1000 turns on its primary and 50 on its secondary. What does it do to the voltage and current?
+* Lowers the voltage, raises the current
+- Raises the voltage, lowers the current
+- Lowers both the voltage and the current
+- Lowers the voltage, leaves the current
+x: Ns < Np so it is step-down; with power conserved the current rises as the voltage falls.
+
 i: Deriving the transformer equation :: The same core flux links both coils, so the e.m.f. in each is proportional to its turns: Vs/Vp = Ns/Np. For an ideal transformer (no energy losses) VpIp = VsIs, so Is/Ip = Np/Ns.
 d: flow Same flux: Vs / Vp = Ns / Np | Ideal: power in = power out | VpIp = VsIs | Ip / Is = Ns / Np
 q: A transformer's primary has 500 turns and 230 V. The secondary has 50 turns. What is the secondary p.d. (in V)?
@@ -5089,6 +5299,47 @@ alt: Explain why transformers are used at power stations and again near homes in
 marks: 3
 model: At the power station a step-up transformer raises the p.d. so the current is low, which reduces I²R heating in the cables. Near homes a step-down transformer lowers the p.d. to a safe 230 V for domestic use. Transformers only work with alternating current, so the grid uses a.c.
 tier: exam
+
+i: The grid in operation :: Power stations generate at about 25 kV. Step-up transformers raise this to 400 kV for the long-distance cables, and step-down transformers near towns lower it in stages to 230 V for homes.
+d: flow Power station | Step-up transformer | High-voltage cables | Step-down transformer | Homes
+mc: In the National Grid, where are step-down transformers used?
+* Near towns, before the supply reaches homes
+- At the power station, before the long cables
+- Along the cables, every kilometre
+- Inside the generators
+x: Voltage is lowered in stages near the consumers, down to 230 V for homes.
+alt: Which part of the National Grid is at the highest voltage?
+* The long-distance cables
+- The generator output
+- The street cables near homes
+- The wiring in a house
+x: The voltage is stepped up to about 400 kV for the long-distance cables.
+
+i: Why transmit at high voltage :: For a fixed power P = IV, a higher voltage means a smaller current. Cable heating loss is I²R, so raising the voltage tenfold cuts the current tenfold and the power loss a hundredfold.
+d: flow Voltage × 10 | Current ÷ 10 | Power loss ÷ 100
+q: A cable carries power at 10 kV. The same power is sent at 100 kV. By what factor does the power loss in the cable fall?
+= 100
+= one hundred
+x: I = P/V falls by 10, and the loss I²R falls by 10² = 100.
+alt: A cable carries power at 20 kV. The same power is sent at 40 kV. By what factor does the power loss in the cable fall?
+= 4
+= four
+x: I = P/V halves, and the loss I²R falls by 2² = 4.
+
+i: High-voltage transmission: trade-offs :: Benefits: low current means little energy wasted as heat, so thinner, cheaper cables can be used. Drawbacks: tall pylons and strong insulation for safety, and transformers, which need a.c., add cost.
+d: vs Benefit | low current | less I²R loss, thinner cables || Drawback | high voltage | pylons, insulation, transformers
+mc: Which is a benefit of transmitting electricity at high voltage?
+* Less energy is wasted as heat in the cables
+- The cable resistance is lower
+- A larger current delivers more power
+- No transformers are needed
+x: The current is lower, so the I²R heating is smaller.
+alt: Which is a drawback of transmitting electricity at high voltage?
+* It needs strong insulation and tall pylons
+- The current in the cables is larger
+- More energy is wasted as heat
+- Thicker cables are needed
+x: A high voltage is dangerous, so cables need insulation and clearance, which adds cost.
 
 i: Investigating transformers :: Use a demountable transformer with a low-voltage a.c. supply. Measure the primary and secondary p.d.s with a.c. voltmeters or an oscilloscope for different turns, and check Vs/Vp = Ns/Np. Never use d.c.
 d: flow Low-voltage a.c. in | Change Ns and Np | Measure Vp and Vs | Compare Vs / Vp with Ns / Np
