@@ -4,7 +4,48 @@
 == 1.1.1 Structure and function of the processor
 >> ALU, CU, registers, buses, fetch-decode-execute, performance, pipelining, architectures
 
-i: The ALU :: The Arithmetic Logic Unit (ALU) does arithmetic (add, subtract), logical operations (AND, OR, NOT, XOR), shifts and comparisons.
+i: What a processor does :: The processor (CPU) carries out instructions. An instruction is one tiny command, such as "add these two numbers". A program is a list of instructions that the CPU follows one after another, very fast.
+d: flow Program :: a list of instructions | CPU :: follows them one by one | Result
+mc: A program is best described as…
+* A list of instructions that the CPU follows
+- One tiny command for the CPU
+- A fast storage area inside the CPU
+- The wires between the CPU and memory
+x: A program is a list of instructions, and the CPU carries them out one after another.
+alt: Which of these is a single instruction for a CPU?
+* Add two numbers together
+- Play a whole video game
+- Run an entire operating system
+- Show a complete web page
+x: An instruction is one tiny command such as adding two numbers; programs are built from many of them.
+
+i: Memory and addresses :: Memory (RAM) holds the programs and data in use, like a long row of numbered boxes. Each box's number is its address: to read the box numbered 20, the CPU asks for address 20.
+d: grid Address ; Contents | 19 ; 42 | 20 ; 7 | 21 ; 13
+q: The CPU asks memory for address 20. Location 20 holds 7 and location 21 holds 13. What value comes back?
+= 7
+= seven
+x: The address names the box, and the value in box 20 is 7.
+alt: The CPU asks memory for address 6. Location 5 holds 9 and location 6 holds 4. What value comes back?
+= 4
+= four
+x: The address names the box, and the value in box 6 is 4.
+
+i: Fetch, decode, execute :: For every instruction the CPU does three steps. Fetch: get the instruction from memory. Decode: work out what it means. Execute: carry it out. Then it starts again with the next instruction.
+d: cycle Fetch :: get it from memory | Decode :: work out what it means | Execute :: carry it out
+mc: A CPU has just fetched an instruction. What does it do next?
+* Decode it, to work out what it means
+- Execute the instruction that follows it
+- Fetch a second copy of the same instruction
+- Write it back into memory
+x: The order is fetch, then decode, then execute: an instruction must be understood before it can be carried out.
+alt: Which step of the cycle works out what an instruction means?
+* Decode
+- Fetch
+- Execute
+- Store
+x: Decode is the step where the CPU works out what the fetched instruction means.
+
+i: The ALU :: The Arithmetic Logic Unit (ALU) does arithmetic (add, subtract), logical operations (AND, OR, NOT, XOR), shifts (moving bits left or right) and comparisons.
 d: term ALU | Arithmetic :: add, subtract | Logic :: AND, OR, NOT, XOR | Shifts | Comparisons
 mc: Comparing two values to see which is bigger is done by the…
 * ALU
@@ -22,7 +63,7 @@ alt: A binary number is shifted left by two places. Which part of the CPU perfor
 - MDR
 - Address bus
 
-i: The Control Unit :: The Control Unit (CU) decodes instructions and sends control signals to coordinate the other components. It manages the fetch-decode-execute cycle.
+i: The Control Unit :: The Control Unit (CU) decodes instructions and sends control signals, small electrical messages telling each part what to do and when. It manages the fetch-decode-execute cycle.
 d: flow Instruction | CU decodes it | Control signals :: to the ALU, memory and buses
 mc: Which part of the CPU decodes instructions and sends control signals?
 * Control Unit
@@ -39,6 +80,21 @@ alt: The instruction in the CIR is decoded by which component?
 - Arithmetic Logic Unit
 - Program Counter
 - Memory Address Register
+
+i: What a register is :: A register is a tiny storage box inside the CPU. It holds one value the CPU is using right now, like a number you keep in your head while doing a sum.
+d: vs Register | inside the CPU | holds one value | very quick to use || RAM | outside the CPU | millions of boxes | slower to reach
+mc: The CPU is adding two numbers and must hold one of them for a moment. Where is it kept?
+* In a register
+- On the hard disk
+- On a DVD
+- In a ROM chip
+x: A register is the CPU's tiny, quick scratchpad for the value it is using right now.
+alt: What is a register used for?
+* Holding a value the CPU is using right now
+- Storing files for years
+- Joining the CPU to memory
+- Showing output to the user
+x: Registers are tiny storage boxes inside the CPU for values in current use.
 
 i: Registers :: Registers are tiny, very fast storage locations inside the CPU. The special-purpose registers (PC, MAR, MDR, CIR, ACC) each have one job. Registers are faster than cache, which is faster than RAM.
 d: term Registers | PC | MAR | MDR | CIR | ACC
@@ -148,6 +204,21 @@ alt: The Control Unit decodes the instruction held in which register? (give the 
 alt: What does the abbreviation CIR stand for?
 = current instruction register
 = the current instruction register
+
+i: Instructions as code words :: In memory an instruction is binary, but we write it as a short code word (a mnemonic) plus a number. LDA 20 means: load the value held at address 20 into the ACC.
+d: flow LDA 20 :: how we write it | Binary :: how memory stores it | CPU :: loads address 20 into ACC
+mc: LDA 30 loads the value held at address 30. Where does the CPU read that value from?
+* The memory location with address 30
+- The number 30 itself
+- The 30th instruction of the program
+- A register called 30
+x: The number after the code word is an address, and LDA copies the value stored there.
+alt: ADD 8 adds the value held at address 8 to the ACC. Where is the value that gets added?
+* In the memory location with address 8
+- It is the number 8 itself
+- In the 8th instruction of the program
+- In a register called 8
+x: The 8 is an address, so the value to add is the one stored in memory location 8.
 
 i: Opcode and operand :: An instruction has an opcode, which says what to do, and an operand, which is the data or address to do it on. In LDA 20, LDA is the opcode and 20 is the operand.
 d: eq LDA 20 | LDA :: opcode, what to do | 20 :: operand, an address or value
@@ -278,8 +349,40 @@ alt: A program loops back using BRA 17. What value is loaded into the PC each ti
 alt: BRZ 9 is executed when the ACC holds 0. What value is loaded into the PC?
 = 9
 
+i: What a bus is :: A bus is a set of wires carrying signals between parts of the computer, like lanes on a road. Each wire carries one bit at a time, so an 8-wire bus moves 8 bits at once.
+d: flow CPU | Bus :: 8 wires, 8 bits at once | Memory
+q: A bus has 16 wires. How many bits can it carry at once?
+= 16
+= sixteen
+x: Each wire carries one bit at a time, so 16 wires carry 16 bits.
+alt: A bus has 32 wires. How many bits can it carry at once?
+= 32
+= thirty-two
+= thirty two
+x: Each wire carries one bit at a time, so 32 wires carry 32 bits.
+
 i: Data and control buses :: The data bus carries data and instructions between the CPU and memory, both ways. The control bus carries signals such as read/write, clock and interrupts, both ways.
 d: stack Data bus :: data and instructions, two-way | Address bus :: addresses, CPU → memory only | Control bus :: read/write, clock, interrupts
+q: A processor fetches an instruction from memory. Which bus carries the instruction itself? (name the bus)
+= data bus
+= data
+x: Instructions travel along the data bus between memory and the CPU.
+alt: A processor writes a calculated result to memory. Which bus carries the value being written? (name the bus)
+= data bus
+= data
+x: Values being read or written travel along the data bus.
+mc: Which bus carries the clock signal that keeps the parts of the computer in step?
+* The control bus
+- The data bus
+- The address bus
+- The ALU
+x: The control bus carries timing and command signals such as the clock.
+alt: Which bus carries interrupt requests?
+* The control bus
+- The data bus
+- The address bus
+- The ALU
+x: Interrupt requests are control signals, so they use the control bus.
 
 i: The address bus :: The address bus carries memory addresses one way, from the CPU to memory. Its width sets how many locations can be addressed: n lines give 2ⁿ addresses.
 d: grid Address bus lines ; Locations | 8 ; 2⁸ = 256 | 16 ; 2¹⁶ = 65 536 | 32 ; 2³² ≈ 4.3 billion
@@ -877,7 +980,18 @@ alt: In which stage of the cycle does the MDR hold operand data, rather than the
 alt: In which stage of the cycle is the ACC changed by LDA or ADD? (fetch, decode or execute)
 = execute
 
-i: Clock speed :: Clock speed is the number of fetch-decode-execute cycles per second, e.g. 3 GHz is 3 billion. A higher clock speed means more instructions per second.
+i: The clock and clock cycles :: The CPU's clock ticks steadily. Each tick is one clock cycle, in which the CPU does one small step of work. A simple instruction may need one cycle; a complex one needs several.
+d: grid Instruction ; Clock cycles | Simple, e.g. add two registers ; 1 | Complex, e.g. multiply two memory values ; several
+q: A CPU does one small step per clock cycle. An instruction made of 4 small steps needs how many clock cycles?
+= 4
+= four
+x: One step per cycle, so 4 steps take 4 clock cycles.
+alt: A CPU does one small step per clock cycle. An instruction made of 6 small steps needs how many clock cycles?
+= 6
+= six
+x: One step per cycle, so 6 steps take 6 clock cycles.
+
+i: Clock speed :: Clock speed is the number of cycles the clock completes each second, e.g. 3 GHz is 3 billion. It paces the fetch-decode-execute cycle, so a higher clock speed means more instructions per second.
 d: bars 1 GHz :: 1 | 2 GHz :: 2 | 3 GHz :: 3 | 4 GHz :: 4 @ billion/s
 mc: A 3.2 GHz processor can carry out roughly how many fetch-decode-execute cycles per second?
 * 3.2 billion
@@ -938,6 +1052,21 @@ alt: A gamer increases the clock speed of their laptop's processor. State two ne
 + The battery drains faster / more power used {power | battery | energy | electricity}
 marks: 2
 model: The processor produces more heat, so the laptop gets hotter and the fans work harder. It also uses more power, so the battery drains faster.
+
+i: What a core is :: A core is a complete processing unit with its own ALU, control unit and registers. A quad-core chip is like four processors in one, each able to work on its own instructions at once.
+d: vs Single-core | one ALU, CU, registers | one job at a time || Quad-core | four of each, one chip | four jobs at once
+mc: A dual-core processor can…
+* Work on two sets of instructions at the same time
+- Run every program twice as fast
+- Hold twice as much data in memory
+- Run at twice the clock speed
+x: Each core can run its own instructions, but that does not make every program twice as fast.
+alt: A quad-core CPU has…
+* Four sets of ALU, control unit and registers
+- One ALU shared by four programs
+- Four times the clock speed
+- Four times as much RAM
+x: Each core is a complete processing unit, so a quad-core chip has four of them.
 
 i: Cores :: Each core can process instructions independently, so more can run at once. But this only helps if the software can be split into tasks that run in parallel.
 d: vs Can be split | each core takes a part | big speed-up || Can't be split | one core does the work | little speed-up
@@ -1137,6 +1266,36 @@ alt: A shop says a 3.5 GHz processor is better than a 3.0 GHz processor with a l
 marks: 2
 model: The larger cache may produce more cache hits and so fewer slow fetches from RAM. The number of cores, architecture or bus width may also differ, so clock speed alone doesn't decide performance.
 
+i: Which upgrade helps most? :: Many tasks at once, or a program split into parts, gain from more cores. One long sequential task gains from a higher clock speed. Re-using the same data gains from more cache.
+d: grid Job ; Best upgrade | Many programs at once ; more cores | One sequential task ; higher clock speed | Same data re-used ; more cache
+mc: A program does one long calculation where each step needs the result of the last. Which upgrade helps most?
+* A higher clock speed
+- Twice as many cores
+- A faster optical drive
+- A wider address bus
+x: Dependent steps cannot be split between cores, so doing each step faster is what helps.
+alt: A video editor renders eight independent clips at the same time. Which upgrade helps most?
+* More cores
+- A larger ROM
+- A faster optical drive
+- A narrower data bus
+x: Independent clips can be rendered on different cores at the same time.
+
+i: Pipelining as a laundry :: Like a laundry: while one load dries, the next is washing, so neither machine is idle. A pipelined CPU keeps fetch, decode and execute busy at once, each on a different instruction.
+d: vs Laundry | washer cleans load 2 | dryer dries load 1 || CPU | fetches instruction 2 | decodes instruction 1
+mc: In a pipelined CPU, instruction 1 is being decoded. What is instruction 2 doing?
+* Being fetched
+- Being executed
+- Being decoded as well
+- Waiting until instruction 1 has finished
+x: Instruction 2 is one stage behind instruction 1, so it is being fetched.
+alt: A 3-stage pipeline is full and instruction 1 is being executed. What is instruction 3 doing?
+* Being fetched
+- Being decoded
+- Being executed as well
+- Waiting until instruction 1 has finished
+x: Each instruction is one stage behind the one before, so instruction 3 is being fetched.
+
 i: Pipelining :: Pipelining overlaps instructions: while one is executed, the next is decoded and the one after is fetched. The CPU is never idle, so more instructions are completed per second.
 img: pipelining.gif
 w: Explain how pipelining improves the performance of a processor.
@@ -1298,6 +1457,36 @@ alt: A pipeline is shortened. Explain what happens to the cost of a wrong branch
 marks: 2
 model: The shorter pipeline holds fewer instructions, so fewer are discarded after a wrong prediction and fewer cycles are needed to refill it, so the penalty is smaller.
 
+i: Is pipelining worth it? :: Pipelining completes more instructions per second without a faster clock. The costs are more complex hardware and wasted cycles after wrong branches and data hazards. It works best with simple, same-length instructions, as in RISC.
+d: vs Benefits | more instructions per second | no faster clock needed || Costs | more complex hardware | cycles lost to flushes and stalls
+mc: Which is a cost of adding a pipeline to a processor?
+* More complex hardware, and cycles lost after wrong branches
+- Every instruction takes longer to finish
+- The clock speed has to be reduced
+- Programs must be rewritten in assembly
+x: A pipeline needs extra hardware, and a wrong branch means wasted cycles while it refills.
+alt: Which kind of instructions keep a pipeline fullest?
+* Simple instructions that each take one cycle
+- Complex instructions of different lengths
+- Instructions that take several cycles each
+- A branch after every instruction
+x: Simple, same-length instructions line up neatly, so there are fewer stalls and flushes.
+
+i: What an architecture is :: A processor architecture is the plan for how the CPU, memory and buses are arranged and connected. A key choice is whether instructions and data share one memory or each have their own.
+d: vs Plan A | one memory | instructions and data share it || Plan B | two memories | one for instructions, one for data
+mc: What does a processor architecture describe?
+* How the CPU, memory and buses are arranged and connected
+- How fast the clock ticks
+- How many programs are installed
+- How much data fits on the disk
+x: The architecture is the overall plan for how the parts are laid out and joined up.
+alt: Deciding whether instructions and data share one memory is a decision about the…
+* Architecture
+- Clock speed
+- Number of cores
+- Size of the cache
+x: How memory and buses are arranged is the processor's architecture.
+
 i: Von Neumann architecture :: Von Neumann uses one memory and one set of buses for data and instructions. It's simpler and cheaper, but data and instructions can't be fetched at the same time (the Von Neumann bottleneck).
 d: flow CPU | One shared bus :: data and instructions take turns | One memory :: data and instructions
 
@@ -1361,6 +1550,21 @@ alt: In a Von Neumann machine, how are programs held in memory?
 - Only in the cache
 - As hexadecimal in ROM
 
+i: Benefits of Von Neumann :: One memory and one set of buses make Von Neumann simpler and cheaper to build. Spare memory can hold programs or data, so none is wasted, and programs are easy to load.
+d: list Simpler and cheaper | Spare memory used for either | Programs easy to load
+mc: A Von Neumann computer has spare memory free. What can it be used for?
+* Either programs or data
+- Only programs
+- Only data
+- Only the operating system
+x: In Von Neumann one memory holds both, so free space can be used for either.
+alt: Which memory layout lets spare space hold either instructions or data?
+* One shared memory
+- Two separate memories
+- Registers only
+- ROM only
+x: With one shared memory, any free space can hold instructions or data.
+
 i: Shared memory risk :: In Von Neumann machines instructions and data share one writable memory. A faulty or malicious program can overwrite instructions, or data can be run as code. Harvard's separate instruction memory avoids this.
 d: vs Von Neumann | one shared memory | instructions can be overwritten || Harvard | separate memories | instructions kept apart
 tier: stretch
@@ -1381,7 +1585,7 @@ alt: Which architecture protects instructions from being overwritten by keeping 
 - A single-memory design
 - Any design with a cache
 
-i: Harvard architecture :: Harvard uses separate memories and buses for instructions and data, so both can be fetched at once. The memories can be different sizes and types. Used in embedded systems and DSPs.
+i: Harvard architecture :: Harvard uses separate memories and buses for instructions and data, so both can be fetched at once. The memories can differ in size and type. Used in embedded systems (e.g. washing machines) and DSPs (signal-processing chips).
 d: vs Von Neumann | one memory | one set of buses | one fetch at a time || Harvard | separate memories | separate buses | fetch both at once
 mc: Which architecture uses separate memories and buses for data and instructions?
 * Harvard
@@ -1473,6 +1677,36 @@ alt: A designer chooses Von Neumann rather than Harvard for a general-purpose co
 marks: 2
 model: Von Neumann is simpler and cheaper because it has one memory and one set of buses. Any spare memory can be used for either instructions or data, and programs can easily be loaded as data.
 
+i: Choose Von Neumann when… :: Choose Von Neumann for general-purpose computers. The programs change all the time, so memory must be flexible and easy to load, and a lower cost matters more than the very last bit of speed.
+d: list Programs change often | Memory must be flexible | Lower cost matters
+mc: Which device suits a Von Neumann design best?
+* A laptop where users install new programs
+- A washing machine with one fixed program
+- A hearing aid's sound-processing chip
+- A microwave's timer controller
+x: A general-purpose laptop loads many different programs into one flexible memory.
+alt: A computer will run many different programs that are installed and removed. Which architecture suits it?
+* Von Neumann, as one flexible memory holds any program or data
+- Harvard, as its program is fixed in ROM
+- Harvard, as it has the cheapest circuitry
+- Von Neumann, as it fetches both at once
+x: Changing programs need a flexible shared memory that is easy to load, which is Von Neumann.
+
+i: Choose Harvard when… :: Choose Harvard for embedded systems and DSPs. The program is fixed (often in ROM), speed and steady timing matter, and the extra cost of two memories and buses is acceptable.
+d: list Program is fixed, e.g. in ROM | Speed and timing matter | Extra cost acceptable
+mc: A hearing-aid chip must process sound with no delay, and its program never changes. Which architecture suits?
+* Harvard
+- Von Neumann
+- CISC
+- SIMD
+x: A fixed program, fast fetching and steady timing point to Harvard.
+alt: An engine controller must fetch instructions and data at the same time, with a program that never changes. Which architecture suits?
+* Harvard
+- Von Neumann
+- RISC
+- MIMD
+x: Separate instruction and data memories let both be fetched at once, and the fixed program can sit in ROM.
+
 i: Contemporary architecture :: Modern processors mix the two: separate instruction and data caches (Harvard) with a single main memory (Von Neumann).
 d: stack CPU core | Instruction cache :: Harvard idea | Data cache :: Harvard idea | One main memory :: Von Neumann idea
 mc: Most modern CPUs have separate instruction and data caches but one main memory. This is…
@@ -1550,6 +1784,21 @@ alt: Which of Von Neumann, Harvard or contemporary architecture has split caches
 
 == 1.1.2 Types of processor
 >> CISC and RISC, GPUs, multicore and parallel systems
+
+i: What an instruction set is :: An instruction set is the complete list of basic instructions a processor understands, such as ADD, LOAD and STORE. Programs in any language are turned into instructions from this list before they run.
+d: term Instruction set | ADD | LOAD | STORE | BRANCH
+mc: Which best describes an instruction set?
+* The list of basic instructions a processor can carry out
+- The group of registers inside the CPU
+- The programs installed on a computer
+- The wires joining the CPU to memory
+x: The instruction set is the processor's own list of basic instructions.
+alt: A program written in Python is run. What must it be turned into so the CPU can carry it out?
+* Instructions from the processor's instruction set
+- A set of extra buses
+- A list of cache entries
+- A table of memory addresses
+x: The CPU can only carry out instructions from its own instruction set.
 
 i: CISC :: CISC (Complex Instruction Set Computer) has many complex instructions, some taking several clock cycles. Programs are shorter, so they need less RAM and simpler compilers, but the circuitry is complex.
 d: list Many complex instructions | Some take several clock cycles | Shorter programs :: less RAM, simpler compiler | Complex circuitry
@@ -1697,6 +1946,62 @@ alt: A CISC compiler can use one complex instruction where a RISC compiler needs
 marks: 2
 model: The RISC compiler has to generate a sequence of simple instructions for each task, and it has to allocate and optimise the use of the many registers.
 
+i: Benefits of CISC :: One CISC instruction does the work of several RISC ones, so programs are shorter and need less RAM, and the compiler has an easier job. That suits devices where memory is limited.
+d: list Shorter programs :: less RAM needed | Simpler compiler :: one instruction per task | Fewer instructions to fetch
+mc: A device has very little memory to hold its programs. Which CISC feature helps most?
+* Programs need fewer instructions, so take up less memory
+- Every instruction takes exactly one clock cycle
+- The circuitry is simpler and cheaper
+- It has many registers for arithmetic
+x: One complex CISC instruction replaces several simple ones, so the program is shorter and uses less memory.
+alt: Why is a compiler's job easier for a CISC processor?
+* One complex instruction can carry out a whole task
+- All instructions are the same length
+- Arithmetic can only use registers
+- Programs must be longer
+x: A compiler can pick one complex instruction instead of building a sequence of simple ones.
+
+i: Drawbacks of CISC :: Complex instructions need complex circuitry, which costs more and uses more power and heat. Instructions that take different numbers of cycles make pipelining harder, and some complex instructions are rarely used.
+d: list Complex, costly circuitry | More power and heat | Harder to pipeline | Some instructions rarely used
+mc: Why is it harder to pipeline a CISC processor than a RISC one?
+* Its instructions take different numbers of cycles
+- Its programs are shorter
+- It has more registers
+- It uses less power
+x: Uneven instruction lengths and cycle counts stop the pipeline stages lining up.
+alt: Which is a drawback of CISC compared with RISC?
+* More complex circuitry, so more power and heat
+- Longer programs that need more RAM
+- A smaller instruction set
+- Every instruction takes one cycle
+x: Complex instructions need complex circuitry, which uses more power and gives off more heat.
+
+i: Benefits of RISC :: Simple instructions need simpler circuitry, so RISC chips cost less and use less power and heat. One-cycle, fixed-length instructions suit pipelining, so a new instruction can finish almost every cycle.
+d: list Simpler, cheaper circuitry | Less power and heat | Easy to pipeline | Fast, simple decoding
+mc: Because RISC instructions are simple and the same length, which speed-up technique is easier to use?
+* Pipelining
+- Virtual memory
+- Wear levelling
+- Cloud storage
+x: Same-length, one-cycle instructions line up neatly in a pipeline.
+alt: Why does a RISC chip use less power than a CISC chip?
+* Its circuitry is simpler
+- Its programs are longer
+- It has fewer registers
+- It runs only one program
+x: Simpler circuitry needs less power and gives off less heat.
+
+i: Drawbacks of RISC :: A task needs more simple instructions, so RISC programs are longer, take more RAM and need more instructions fetched. The compiler must work harder, and the many registers must be used well.
+d: list Longer programs | More RAM used | More instructions to fetch | Harder compiler job
+q: A task needs 1 CISC instruction or 4 RISC instructions. How many more instructions does the RISC program need?
+= 3
+= three
+x: 4 − 1 = 3 extra instructions, so the RISC program is longer.
+alt: A task needs 2 CISC instructions or 7 RISC instructions. How many more instructions does the RISC program need?
+= 5
+= five
+x: 7 − 2 = 5 extra instructions.
+
 i: Where CISC and RISC are used :: CISC (such as x86 from Intel and AMD) is common in desktops, laptops and servers. RISC (such as ARM) is common in phones, tablets and embedded devices, where low power and heat matter.
 d: vs CISC | x86 | desktops, laptops | servers || RISC | ARM | phones, tablets | embedded devices
 mc: A battery-powered fitness tracker needs a processor. Which type is most suitable?
@@ -1730,6 +2035,36 @@ alt: Explain why RISC processors suit embedded devices such as a smart thermosta
 + So it can run for long periods / on batteries without overheating {battery | longer | last* | efficient | cheap* | small}
 marks: 2
 model: A RISC processor has simpler circuitry, so it uses little power and produces little heat. This lets an embedded device run for a long time on a battery without overheating.
+
+i: Choose CISC when… :: Choose CISC when RAM is limited or programs must stay short, and power use matters less, as in desktops and servers. Compatibility with existing x86 software is another reason to choose it.
+d: list Memory is limited :: short programs | Mains power, so heat matters less | Existing x86 software must run
+mc: A mains-powered office server must run existing x86 software. Which processor type suits best?
+* CISC, as power use matters little and x86 software is needed
+- RISC, because it has the largest instruction set
+- CISC, because every instruction takes one cycle
+- RISC, because its programs are shorter
+x: x86 chips are CISC, and a mains-powered server need not worry about battery life.
+alt: A desktop PC must run years of existing x86 programs and is always plugged in. Which processor type suits best?
+* CISC, because x86 software needs it and power is not a worry
+- RISC, because x86 software only runs on RISC
+- CISC, because its circuitry is the simplest
+- RISC, because every instruction is longer
+x: x86 is a CISC family, and a plugged-in desktop does not need the lowest power use.
+
+i: Choose RISC when… :: Choose RISC when battery life, heat or cost matter most, as in phones, tablets and embedded devices. The price is longer programs that need more memory and a more complex compiler.
+d: list Battery life matters | Heat or space is limited | Low-cost chips | Accept longer programs
+mc: A designer picks RISC for a battery-powered sensor. What trade-off do they accept?
+* Longer programs that need more memory
+- A hotter chip that drains the battery faster
+- A larger instruction set to learn
+- Instructions that take several cycles
+x: RISC saves power and heat, but each task needs more simple instructions.
+alt: A phone uses a RISC chip. What extra job does this give the compiler?
+* It must produce longer sequences of simple instructions
+- It must use fewer registers
+- It must produce one instruction per task
+- It must remove the clock
+x: A RISC compiler turns each task into several simple instructions and manages the registers.
 
 i: CISC and RISC compared :: CISC has a large instruction set, multi-cycle instructions, short programs, complex hardware and harder pipelining. RISC has a small instruction set, one-cycle instructions, long programs, simple hardware, easy pipelining and lower power.
 d: grid Feature ; CISC ; RISC | Instruction set ; large ; small | Cycles ; several ; one | Program ; short ; long | Hardware ; complex ; simple | Pipelining ; harder ; easier
@@ -1808,6 +2143,21 @@ alt: Which change to RISC designs has made the CISC/RISC split less clear?
 - RISC designs now have no registers
 - RISC designs now use only memory operations
 - RISC designs have stopped using pipelines
+
+i: Why graphics needs a GPU :: A screen has millions of pixels, each needing a similar calculation many times a second. A few CPU cores would be too slow, so a GPU uses thousands of simple cores to do many at once.
+d: flow Millions of pixels | Same calculation on each | GPU :: thousands of cores | Picture drawn in time
+mc: Why is a GPU good at drawing the millions of pixels in a game scene?
+* Thousands of simple cores work on many pixels at once
+- It has one very fast core that does pixels in turn
+- It stores the whole game in ROM
+- Its clock runs a thousand times faster than a CPU's
+x: Each pixel needs a similar calculation, so thousands of cores can share the work.
+alt: A GPU draws a frame much faster than a four-core CPU. What is the main reason?
+* Thousands of cores handle many pixels at the same time
+- Its single core has a far higher clock speed
+- It uses a much larger instruction set
+- Pixels are stored in its registers
+x: Doing the same calculation on many pixels at once is what a GPU's many cores are for.
 
 i: GPUs :: A Graphics Processing Unit has thousands of simple cores that do the same operation on lots of data at once: SIMD (single instruction, multiple data).
 d: tree One instruction | Data 1 | Data 2 | Data 3 | Data 4
@@ -1988,6 +2338,17 @@ alt: Why is a GPU poor at a task where each step depends on the result of the pr
 - It cannot store the results
 - It cannot run any instructions
 
+i: Choose a GPU or a CPU :: Choose a GPU for the same maths on huge amounts of independent data, such as graphics or training AI. Choose a CPU for general work: running the OS, making many decisions, or steps that depend on each other.
+d: vs Choose a GPU | same maths on huge data | graphics, AI, mining || Choose a CPU | varied general tasks | many decisions, dependent steps
+q: A scientist must apply the same equation to 10 million independent data points. Which processor suits best, a CPU or a GPU?
+= GPU
+= a gpu
+x: The same operation on huge amounts of independent data suits a GPU's thousands of cores.
+alt: A program makes many decisions, each depending on the one before. Which processor suits best, a CPU or a GPU?
+= CPU
+= a cpu
+x: Dependent steps and lots of branching suit a CPU's few powerful cores.
+
 i: Multicore and parallel processing :: A multicore chip has several cores, each able to run instructions independently. Parallel processing uses several processors or cores on parts of a task at the same time.
 d: flow One task | Split into parts | Cores work at once | Results combined
 mc: Parallel processing gives the biggest speed-up when…
@@ -2093,6 +2454,21 @@ alt: Which of SISD, SIMD or MIMD describes several cores each running their own 
 = mimd
 alt: Which of SISD, SIMD or MIMD describes a single core carrying out one instruction on one data item?
 = sisd
+
+i: Benefits of parallel processing :: Splitting a big task between cores means each does only part of the work, so the whole job finishes sooner. Several programs can also run at the same time without slowing each other much.
+d: flow Big task | Split into parts | Cores work at once | Finished sooner
+mc: Why does a task that splits into 8 independent parts finish sooner on 8 cores?
+* Each core works on one part at the same time
+- Each core runs 8 times faster
+- The cores share a single clock cycle
+- The cores make the parts smaller
+x: The parts are done at the same time instead of one after another.
+alt: Why can a quad-core CPU run four programs without slowing each one much?
+* Each program can run on its own core at the same time
+- Each core has four times the clock speed
+- The cores take turns very slowly
+- The programs are stored in ROM
+x: Separate cores can work on separate programs at the same time.
 
 i: Limits of parallel processing :: The speed-up depends on how much of the program can be split up. Cores must coordinate and share data, which adds overhead, and some tasks are inherently sequential.
 d: list Only parts can be split | Coordination overhead | Some tasks are sequential
@@ -2230,6 +2606,18 @@ alt: What stopped chip makers simply raising clock speeds to improve performance
 
 i: Choosing devices :: Choose input, output and storage devices to fit the problem: the data, the environment (dirty, wet, moving), the users (e.g. accessibility needs) and the cost.
 d: term Choosing a device | Data | Environment | Users | Cost
+mc: A device must work in a wet, dirty factory. Which of the four factors is this?
+* The environment
+- The data
+- The users
+- The cost
+x: Wet, dirty or moving surroundings are the environment the device must survive.
+alt: A device must be usable by people with limited vision. Which of the four factors is this?
+* The users
+- The environment
+- The data
+- The cost
+x: Needs such as limited vision are about the users.
 
 i: Example devices :: Barcode scanners give fast, accurate stock entry; RFID tags are read by radio, so items needn't be scanned one by one. Touchscreens suit kiosks, sensors monitor automatically, braille displays help visually impaired users, actuators move things.
 d: grid Need ; Device | Fast stock entry ; Barcode or RFID | Kiosk ; Touchscreen | Automatic monitoring ; Sensors | Visually impaired user ; Braille display | Movement ; Actuator
@@ -2337,7 +2725,7 @@ alt: Is a motor that is switched on by a computer an input device or an output d
 = output
 = output device
 
-i: Barcode and RFID :: A barcode scanner needs line of sight and reads one code at a time. RFID tags are read by radio with no line of sight, many at once, and can be rewritten, but tags cost more than barcodes.
+i: Barcode and RFID :: A barcode scanner needs line of sight and reads one code at a time. RFID tags are read by radio with no line of sight, many at once, and can often be rewritten, but tags cost more than barcodes.
 d: vs Barcode | line of sight | one at a time | very cheap || RFID | no line of sight | many at once | tags cost more
 w: Give two advantages of RFID tags over barcodes for stock control.
 + No line of sight needed / can be read through packaging {line of sight | packaging | through | hidden | no need to see}
@@ -2375,6 +2763,21 @@ alt: Which technology lets a reader count all the items in a closed box without 
 - OCR
 - A touchscreen
 
+i: Choose barcodes or RFID :: Choose barcodes for cheap items scanned one at a time in view, such as at a till. Choose RFID for reading many items at once or out of sight, if the dearer tags are worth the time saved.
+d: vs Barcode | cheap items | scanned one by one | in view || RFID | many at once | out of sight | dearer tags
+mc: A corner shop sells low-priced sweets and scans each one at the till. Which is the more sensible tagging?
+* Barcodes, because they are very cheap and are scanned in view
+- RFID, because tags are cheaper than barcodes
+- RFID, because it needs line of sight
+- Neither can hold a product code
+x: Barcodes cost almost nothing, and one-at-a-time scanning is fine at a till.
+alt: An airport must read thousands of bags as they pass a reader, without scanning each by hand. Which suits best?
+* RFID, because many tags can be read at once, out of sight
+- Barcodes, because they can be read through the bag
+- Barcodes, because many can be read at once
+- Neither can be read by a machine
+x: RFID is read by radio, so many tags can be read at once without line of sight.
+
 i: OCR, OMR and MICR :: Optical character recognition (OCR) turns scanned text into editable text. Optical mark recognition (OMR) reads marks in set positions, such as multiple-choice answer sheets. Magnetic ink character recognition (MICR) reads magnetic ink on cheques.
 d: grid Type ; Reads ; Typical use | OCR ; printed text ; digitise documents | OMR ; marks in boxes ; answer sheets | MICR ; magnetic ink ; cheques
 mc: Which technology reads pencil marks in boxes on a multiple-choice answer sheet?
@@ -2404,6 +2807,21 @@ alt: Which technology reads marks made in set positions on a form, such as a lot
 = omr
 = optical mark recognition
 
+i: Keyboard and mouse :: Choose a keyboard and mouse when users type a lot or need precise pointing, as in an office. They need desk space, so a touchscreen suits kiosks and phones better.
+d: vs Keyboard and mouse | lots of typing | precise pointing | needs desk space || Touchscreen | short taps | no extra hardware | tiring for long typing
+mc: A data-entry clerk types thousands of figures a day. Which input device suits best?
+* A keyboard
+- A touchscreen
+- A microphone
+- A webcam
+x: A keyboard is the fastest, most accurate way to enter lots of text and numbers.
+alt: Which job is a keyboard and mouse better suited to than a touchscreen?
+* Writing a long report at a desk
+- Choosing a ticket at a station kiosk
+- Tapping a pizza order into a phone
+- Using a self-service museum guide
+x: Long typing and precise pointing at a desk suit a keyboard and mouse.
+
 i: Touchscreens :: Capacitive touchscreens sense a finger's electrical charge, support multi-touch and are clear and responsive, but don't work with ordinary gloves. Resistive screens sense pressure from any object and are cheaper, but are less clear.
 d: vs Capacitive | finger charge | multi-touch | clear picture || Resistive | pressure | any object, gloves | cheaper
 mc: A ticket machine used outdoors in winter must work with gloved fingers. Which touchscreen suits it?
@@ -2429,6 +2847,21 @@ alt: Which type of touchscreen works by sensing the electrical charge of a finge
 = capacitive
 alt: Which type of touchscreen, capacitive or resistive, responds to pressure from a stylus or any other object?
 = resistive
+
+i: Voice recognition: when to use it :: Voice recognition is hands-free, so it suits users who cannot type or whose hands are busy or dirty. It struggles with background noise and accents, so it is a poor choice in noisy places.
+d: vs Good when | hands are busy or dirty | user cannot type || Poor when | background noise | strong accents
+mc: Where is voice recognition least suitable?
+* A noisy factory floor
+- A car, where the driver's hands are busy
+- A quiet clinic where a doctor dictates notes
+- A kitchen where the cook's hands are messy
+x: Background noise causes recognition mistakes, so a noisy floor is the worst fit.
+alt: Why might voice input be a poor choice in a busy open-plan office?
+* Background noise can cause mistakes, and others hear the dictation
+- It needs both hands to be free
+- It cannot be used by people who cannot type
+- It only works with a keyboard
+x: Noise causes errors and dictating aloud disturbs and exposes information to others.
 
 i: Accessibility devices :: Users with disabilities can use voice recognition, eye-tracking, switch devices or braille keyboards for input, and screen readers (text-to-speech), braille displays or large displays for output.
 d: vs Input | voice recognition | eye-tracking | switch devices || Output | screen reader | braille display | large display
@@ -2745,6 +3178,21 @@ alt: Give one reason a tablet designer would choose flash storage instead of an 
 = silent
 = durable
 
+i: Choose a hard disk when… :: Choose a hard disk when you need lots of space for little money, and speed and knocks matter less, such as in a desktop, file server or backup drive. A phone is a poor fit.
+d: vs Choose an HDD when | lots of space, low cost | desktop, server, backup || Avoid when | knocks and vibration | battery life matters
+mc: A small business wants 20 TB on its file server at the lowest cost, and speed is not critical. Which suits best?
+* Hard disks, because they give large capacity cheaply
+- SSDs, because they cost least per GB
+- DVDs, because they hold the most
+- RAM, because it is the fastest
+x: Hard disks give the most capacity per pound, which matters most here.
+alt: A company stores 100 TB of customer files that are rarely changed. Which storage gives the best value for money?
+* Magnetic hard disks, for their low cost per GB
+- Flash SSDs, for their low cost per GB
+- CDs, for their large capacity
+- Cache, for its speed
+x: Magnetic disks cost less per GB than flash, and speed is not the priority.
+
 i: Magnetic tape :: Tape stores data sequentially, so to reach a file the tape must wind through the data before it. Access is slow, but capacity is huge and cost per GB very low, so it suits backups and archives.
 d: vs Strengths | huge capacity | very cheap per GB | long life || Weakness | sequential access | slow to find files
 q: Is data on magnetic tape accessed sequentially or directly?
@@ -2871,6 +3319,21 @@ alt: Which storage does a USB stick use: magnetic, flash or optical?
 = flash
 alt: Which storage does a CD-R use: magnetic, flash or optical?
 = optical
+
+i: Choose flash storage when… :: Choose flash when a device is carried, knocked or runs on a battery, or when fast access matters: phones, tablets, laptops and cameras. It costs more per GB and wears out after many rewrites.
+d: vs Choose flash when | carried and knocked | battery powered | speed matters || Think twice when | huge cheap capacity needed | constant rewriting
+mc: Which job is flash storage a poor fit for because of its higher cost per GB?
+* Storing 500 TB of rarely used archives
+- A phone's photo storage
+- A laptop's boot drive
+- A camera's memory card
+x: Flash costs more per GB, which adds up hugely at 500 TB.
+alt: Why is flash not the usual choice for bulk archives?
+* It costs more per GB than magnetic storage
+- It loses its data when the power is off
+- It has moving parts that wear out
+- It is slower than magnetic tape
+x: Bulk archives need the cheapest cost per GB, and flash is dearer than magnetic storage.
 
 i: SSD and HDD compared :: SSDs have faster access, no moving parts, silent running and lower power, but cost more per GB and have limited write cycles. HDDs are cheaper per GB with large capacities, but are slower and damaged by knocks.
 d: grid Feature ; HDD ; SSD | Speed ; slower ; faster | Cost per GB ; lower ; higher | Moving parts ; yes ; no | Power ; more ; less | Knocks ; damaged ; robust
@@ -3064,6 +3527,21 @@ alt: Which type of optical disc can be erased and rewritten? (ROM, R or RW)
 = cd-rw
 = dvd-rw
 = rewritable
+
+i: Choose optical discs when… :: Choose optical discs to distribute films, music or software cheaply in bulk, or for small backups. Avoid them for large or constantly changing data: they are slow, low in capacity and scratch easily.
+d: vs Choose optical when | cheap copies in bulk | films, music, games | small backups || Avoid when | large data | frequent changes | rough handling
+mc: Which job is least suited to optical discs?
+* Storing a 2 TB video library that changes daily
+- Distributing a film to shops
+- Selling an album
+- Making a small one-off backup of photos
+x: A 2 TB library that keeps changing is far too large and too fast-changing for discs.
+alt: Why are DVDs a poor main store for a busy office's files?
+* They are slow and have a low capacity
+- They are volatile
+- They need constant power
+- Computers cannot read them
+x: DVDs hold only a few GB and are slow to write and read.
 
 i: Storage types compared :: Magnetic storage has the lowest cost per GB and suits bulk storage and backup. Flash is fast, light and robust. Optical discs are very cheap and portable per disc, but are slow, low capacity and easily scratched.
 d: grid Type ; Portability ; Durability ; Cost | Magnetic ; heavier ; knocks ; cheapest per GB | Flash ; very high ; robust ; dearer per GB | Optical ; light ; scratches ; cheap per disc
@@ -3438,6 +3916,36 @@ alt: A solicitor's firm plans to store client files in the cloud. Give two risks
 marks: 2
 model: Client files could be exposed if the provider suffers a security breach or is hacked. The firm also could not access the files during an outage or without an internet connection.
 
+i: Local storage :: Files on your own devices open quickly, without internet, and you control who can reach them. But you must make your own backups, and a lost or broken device can lose the data.
+d: vs Benefits | opens without internet | fast | you control access || Drawbacks | you must back up | lost device, lost data | fixed capacity
+mc: A surveyor works in remote areas with no signal. Why might local storage suit them?
+* Files can be opened without an internet connection
+- Files are backed up automatically
+- Capacity grows instantly
+- The provider keeps the data secure
+x: Local files need no network, unlike cloud files.
+alt: Which is a drawback of keeping all files only on one laptop?
+* If the laptop is lost or breaks, the files may be lost
+- The files cannot be opened without internet
+- It always costs a monthly fee
+- Anyone in the world can reach them
+x: Without your own backup, local-only files are lost with the device.
+
+i: Choose cloud or local storage :: Choose cloud storage when people need files from anywhere, share them, or when storage needs grow unpredictably. Choose local storage when there is no reliable connection or you want full control of sensitive data.
+d: vs Cloud | access anywhere | easy sharing | grows as needed || Local | no connection needed | full control | no ongoing fee
+mc: A team in five countries edits the same documents. Which storage suits best?
+* Cloud storage, so everyone can reach one shared copy
+- A USB stick, so no connection is needed
+- An optical disc, so each copy is safe
+- Each member's laptop, so files are shared by e-mail
+x: Cloud storage gives everyone access to one shared copy from anywhere.
+alt: A site with no internet connection must keep sensitive files under its own control. Which suits best?
+* Local storage on its own devices
+- Cloud storage, so the provider keeps copies
+- Cloud storage, so staff can access it anywhere
+- Virtual memory, so the files are secure
+x: With no connection and a need for control, local storage is the sensible choice.
+
 i: NAS and SAN :: A NAS (network attached storage) is a storage device on a local network that shares files with many users. A SAN (storage area network) gives servers fast access to shared storage that appears as local disks.
 d: vs NAS | on a LAN | shares files || SAN | network of storage | appears as local disks
 mc: Which device is a storage unit on a local network that shares files with several users?
@@ -3465,3 +3973,20 @@ alt: Which of NAS or SAN is a storage device on a local network that shares file
 alt: What does NAS stand for?
 = network attached storage
 = network-attached storage
+
+
+i: NAS or SAN? :: A NAS is simple and cheap, ideal for a small office sharing files. A SAN is faster and scales for many servers, such as databases, but costs more and is harder to set up and manage.
+d: vs NAS | small office | shares files | cheaper, simple || SAN | many servers, databases | fast, scalable | dearer, complex
+mc: Which is a drawback of a SAN compared with a NAS?
+* It costs more and is harder to set up
+- It cannot share storage with servers
+- It works for only one user
+- It is slower for databases
+x: A SAN is more powerful but dearer and more complex to run.
+alt: Why would a five-person office not usually buy a SAN?
+* It is costly and complex for such a small need
+- It cannot store files
+- It only works over the internet
+- It is slower than a USB stick
+x: A simple NAS is enough for a small office, so a SAN is wasted money and effort.
+
