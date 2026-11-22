@@ -6,6 +6,18 @@
 
 i: The gradient of a curve :: A straight line has one gradient, rise ÷ run. A curve's steepness changes, so we measure its gradient at a point: the gradient of the tangent, the straight line that just touches the curve there.
 d: graph x^2 :: y = x² ; 2*x - 1 :: tangent at (1, 1) @ -0.5 2.5 -1 5 @ x @ y
+mc: A curve's steepness keeps changing. How do we measure its gradient at one point?
+* the gradient of the tangent there
+- the gradient of the line from the point to the origin
+- the average gradient of the whole curve
+- the gradient of the x-axis
+x: The gradient at a point is defined as the gradient of the tangent, the straight line just touching the curve there.
+alt: To find how steep a curve is at a point P, we use…
+* the gradient of the straight line that just touches the curve at P
+- the gradient of the line joining P to the origin
+- the height of the curve at P divided by its width
+- the gradient of a line through two points far apart on the curve
+x: The steepness at P is the gradient of the tangent at P.
 
 i: Gradients and tangents :: A chord joins two points on a curve. As a nearby point P slides towards A (the gap h → 0), the gradient of chord AP approaches a fixed value, its limit: the gradient of the tangent at A.
 d: graph x^2 :: y = x² ; 2*x - 1 :: tangent at (1, 1) ; 3*x - 2 :: chord to (2, 4) @ -0.5 2.5 -1 5 @ x @ y
@@ -38,9 +50,33 @@ x: 10 + h → 10 as h → 0.
 
 i: What dy/dx means :: dy/dx, also written f′(x), is the gradient of a curve at a point: how much y changes for each 1 unit increase in x. Finding it is called differentiating.
 d: eq dy/dx = gradient of the curve | dy :: a tiny change in y | dx :: a tiny change in x | f′(x) :: another way to write it
+mc: At a point on a curve, dy/dx = −2. What does this tell you?
+* y is decreasing there, by about 2 for each 1 unit increase in x
+- y is increasing there, by about 2 for each 1 unit increase in x
+- the curve is 2 units below the x-axis there
+- the curve passes through the point (−2, 0)
+x: dy/dx is the gradient, and a negative gradient of −2 means y falls by about 2 per unit increase in x.
+alt: At a point on a curve, dy/dx = 3. What does this tell you?
+* y is increasing there, by about 3 for each 1 unit increase in x
+- y is decreasing there, by about 3 for each 1 unit increase in x
+- the curve is 3 units above the x-axis there
+- the curve passes through the point (3, 0)
+x: dy/dx is the gradient, and a gradient of 3 means y rises by about 3 per unit increase in x.
 
 i: Rate of change :: A gradient is a rate of change: how fast y changes as x increases. On a distance–time graph the gradient is the speed. A negative dy/dx means y is decreasing.
 d: vs dy/dx > 0 | y increases as x increases || dy/dx < 0 | y decreases as x increases
+mc: On a distance–time graph, the gradient at a point is 6 m s⁻¹. This is the…
+* speed at that moment
+- total distance travelled
+- time taken
+- acceleration at that moment
+x: The gradient of a distance–time graph is the rate at which distance changes, which is speed.
+alt: A graph of a car's distance (km) against time (hours) has gradient 40 at one moment. This is the car's…
+* speed at that moment
+- acceleration at that moment
+- total distance travelled
+- journey time
+x: The gradient of distance against time is the rate of change of distance, which is speed.
 
 i: Units of dy/dx :: dy/dx is the rate of change of y with respect to x. Its units are the units of y divided by the units of x: distance in m and time in s gives dy/dx in m s⁻¹.
 d: eq dy/dx = (units of y) ÷ (units of x) | y :: distance, m | x :: time, s | dy/dx :: velocity, m s⁻¹
@@ -83,9 +119,27 @@ x: A negative rate of change means T is decreasing at that moment.
 
 i: The gradient function :: Differentiating gives a new function, the gradient function, which tells you the gradient at every x. For y = x² it is 2x: gradient 2 at x = 1 and gradient 6 at x = 3.
 d: grid x ; 1 ; 3 ; −2 | gradient (2x) ; 2 ; 6 ; −4
+q: The gradient function of y = x² is 2x. What is the gradient of the curve at x = 5?
+= 10
+x: Substitute x = 5 into 2x to get 10.
+alt: The gradient function of y = x³ is 3x². What is the gradient of the curve at x = 2?
+= 12
+x: Substitute x = 2 into 3x² to get 3 × 4 = 12.
 
 i: Sign of the gradient :: Where a curve rises, its gradient is positive; where it falls, negative. At a stationary point (the top of a hill or bottom of a dip) the curve is flat for a moment and the gradient is zero.
 d: vs Curve y = f(x) | rising | falling | turning point || Gradient f′(x) | positive | negative | zero (on the x-axis)
+mc: A curve is falling as you move to the right. Its gradient there is…
+* negative
+- positive
+- zero
+- undefined
+x: A falling curve has a negative gradient.
+alt: At the very top of a smooth hill on a curve, the gradient is…
+* zero
+- positive
+- negative
+- infinite
+x: At a stationary point the curve is momentarily flat, so the gradient is zero.
 
 i: Graph of the gradient function :: The gradient function's graph is above the x-axis where the curve rises, below it where the curve falls, and crosses or touches the axis at stationary points. The steepest parts are its turning points.
 d: flow Curve rising :: f′(x) above the axis | Stationary point :: f′(x) on the axis | Curve falling :: f′(x) below the axis
@@ -203,6 +257,12 @@ x: Reading errors are a bigger fraction of small rises and runs, so the gradient
 
 i: A chord with step h :: Take a point at x and a second point a small step h further along, at x + h. The chord joining them has gradient rise ÷ run = [f(x + h) − f(x)] / h.
 d: eq gradient of chord = [f(x + h) − f(x)] / h | f(x + h) − f(x) :: rise, the change in y | h :: run, the step in x
+q: For f(x) = x² take x = 1 and step h = 2. Find [f(x + h) − f(x)] / h.
+= 4
+x: f(3) = 9 and f(1) = 1, so the gradient is (9 − 1)/2 = 4.
+alt: For f(x) = x² take x = 2 and step h = 1. Find [f(x + h) − f(x)] / h.
+= 5
+x: f(3) = 9 and f(2) = 4, so the gradient is (9 − 4)/1 = 5.
 
 i: First principles :: Differentiating from first principles means letting the step h shrink to 0 in the chord gradient: f′(x) = the limit as h → 0 of [f(x + h) − f(x)] / h.
 d: eq f′(x) = lim (h→0) [f(x + h) − f(x)] / h | h :: a small step in x | f(x + h) − f(x) :: the change in y
@@ -829,6 +889,18 @@ x: The numerator cos²x + sin²x is 1 by the Pythagorean identity.
 
 i: Function of a function :: In (3x + 1)⁵ there is an inside function, 3x + 1, and an outside function, “to the power 5”. Calling the inside u gives y = u⁵. This is a composite function.
 d: flow Inside :: u = 3x + 1 | Outside :: y = u⁵ | Whole :: y = (3x + 1)⁵
+mc: In y = (5x − 2)⁴, which is the inside function u?
+* 5x − 2
+- 4
+- x
+- (5x − 2)⁴
+x: The inside is the expression in the brackets, 5x − 2, and the outside is “to the power 4”.
+alt: In y = (x² + 1)⁶, which is the inside function u?
+* x² + 1
+- 6
+- x²
+- (x² + 1)⁶
+x: The inside is the expression in the brackets, x² + 1, and the outside is “to the power 6”.
 
 i: The chain rule :: The chain rule: dy/dx = dy/du × du/dx. Differentiate the outside, then multiply by the derivative of the inside. For example, d/dx[(3x + 1)⁵] = 5(3x + 1)⁴ × 3.
 d: flow y = (3x + 1)⁵ | u = 3x + 1 :: y = u⁵ | dy/dx = 5u⁴ × 3 | 15(3x + 1)⁴
@@ -935,6 +1007,12 @@ x: y′ = 3 × 4 × (4x − 3)² = 12 × 25 = 300.
 
 i: Chain rule: powers :: d/dx[f(x)]ⁿ = n[f(x)]ⁿ⁻¹ f′(x): use the power rule on the outside, then multiply by f′(x), the derivative of the inside.
 d: eq d/dx[f(x)]ⁿ = n[f(x)]ⁿ⁻¹ f′(x) | n[f(x)]ⁿ⁻¹ :: power rule on the outside | f′(x) :: derivative of the inside
+q: Use d/dx[f(x)]ⁿ = n[f(x)]ⁿ⁻¹ f′(x) to find the gradient of y = (x² + 1)³ at x = 1.
+= 24
+x: 3(x² + 1)² × 2x = 3 × 4 × 2 = 24 at x = 1.
+alt: Use d/dx[f(x)]ⁿ = n[f(x)]ⁿ⁻¹ f′(x) to find the gradient of y = (x³ + 2)² at x = 1.
+= 18
+x: 2(x³ + 2) × 3x² = 2 × 3 × 3 = 18 at x = 1.
 
 i: Chain rule: exponentials :: d/dx e^f(x) = f′(x) e^f(x): the exponential stays the same and you multiply by f′(x). For example, d/dx e^(x²) = 2x e^(x²).
 d: eq d/dx e^f(x) = f′(x) e^f(x) | e^f(x) :: stays the same | f′(x) :: derivative of the power
@@ -1155,6 +1233,18 @@ x: A = 5 and dy/dx = kA = −10, so k = −2.
 
 i: Rates of change with time :: dV/dt means how fast V changes as time t passes, such as cm³ per second. If a balloon's radius r grows, its volume V grows too: both change with time, and the two rates are linked.
 d: eq dV/dt = how fast V changes with time | V :: volume | t :: time | dV/dt :: for example cm³ s⁻¹
+mc: A balloon's volume V (cm³) changes with time t (s), and dV/dt = 5. This means V is…
+* increasing at 5 cm³ per second
+- increasing by 5 cm³ in total
+- decreasing at 5 cm³ per second
+- equal to 5 cm³
+x: dV/dt is the rate of change of V with time, so a positive 5 means V grows by 5 cm³ each second.
+alt: A tank's water volume V (litres) changes with time t (minutes), and dV/dt = −4. This means V is…
+* decreasing at 4 litres per minute
+- increasing at 4 litres per minute
+- decreasing by 4 litres in total
+- equal to −4 litres
+x: dV/dt is the rate of change of V with time, so −4 means V falls by 4 litres each minute.
 
 i: Connected rates of change :: The chain rule links connected rates: dV/dt = dV/dr × dr/dt. Find dV/dr from the formula for V, then multiply by how fast r is changing.
 d: eq dV/dt = dV/dr × dr/dt | dV/dt :: rate V changes | dr/dt :: rate r changes | dV/dr :: from the formula for V
@@ -1315,6 +1405,18 @@ x: y = 12 when x = 5. dy/dt = −(5/12)(0.5) ≈ −0.208, so the top moves down
 
 i: Implicit equations :: An implicit equation, like x² + y² = 25, has y mixed in with x, so y is not the subject. To find dy/dx, differentiate every term with respect to x, treating y as a function of x.
 d: flow y is not the subject :: x² + y² = 25 | Differentiate every term :: with respect to x | Solve for dy/dx
+mc: Which of these is an implicit equation?
+* x² + y² = 9
+- y = 3x² − 1
+- y = sin x
+- y = √(x + 2)
+x: Only x² + y² = 9 has y mixed in with x; in the others y is already the subject.
+alt: Which equation has y mixed in with x so that y is not the subject?
+* xy + y² = 5
+- y = x³ + 2
+- y = 1/x
+- y = eˣ
+x: In xy + y² = 5 the y terms are mixed with x, so y is not the subject.
 
 i: Implicit differentiation: terms in y :: A term in y is a function of a function of x, so use the chain rule: d/dx(y²) = 2y dy/dx. Terms in x alone work as usual: d/dx(x²) = 2x and d/dx(25) = 0.
 d: grid Term ; d/dx | x² ; 2x | y² ; 2y dy/dx | 25 ; 0
@@ -2254,6 +2356,18 @@ x: y″ = 6x + 2p = −6 + 2p = 0, so p = 3.
 
 i: Integration reverses differentiation :: Integrating reverses differentiating. Differentiating x² gives 2x, so ∫2x dx = x² + c. The ∫ sign means integrate, dx says the variable is x, and c is an unknown constant (constants vanish when differentiated).
 d: eq ∫2x dx = x² + c | ∫ :: integrate | dx :: the variable is x | c :: constant of integration
+mc: Differentiating x³ gives 3x². So ∫3x² dx equals…
+* x³ + c
+- 3x² + c
+- 6x + c
+- x² + c
+x: Integrating undoes differentiating, so we get back x³, plus the constant c.
+alt: Differentiating sin x gives cos x. So ∫cos x dx equals…
+* sin x + c
+- cos x + c
+- −sin x + c
+- sin x
+x: Integrating undoes differentiating, so we get back sin x, plus the constant c.
 
 i: Integrating xⁿ :: Add 1 to the power, then divide by the new power: ∫xⁿ dx = xⁿ⁺¹/(n + 1) + c, for n ≠ −1.
 d: grid f(x) ; ∫f(x) dx | x³ ; ¼x⁴ + c | 5 ; 5x + c | x^(−2) ; −x^(−1) + c
@@ -2584,6 +2698,18 @@ alt: Evaluating ∫ from 2 to 5 of f(x) dx gives…
 
 i: Area under a curve :: For a curve above the x-axis, the definite integral ∫ from a to b of y dx is the area between the curve, the x-axis and the lines x = a and x = b.
 d: eq area = ∫ from a to b of y dx | y :: height of the curve | a, b :: the x-limits | area :: between curve and x-axis
+mc: The definite integral ∫ from 2 to 5 of y dx is the area between the curve, the x-axis and…
+* the lines x = 2 and x = 5
+- the lines y = 2 and y = 5
+- the y-axis and the line x = 5
+- the lines x = 0 and x = 7
+x: The limits 2 and 5 are x-values, so the area is bounded by the vertical lines x = 2 and x = 5.
+alt: The definite integral ∫ from 1 to 4 of y dx is the area between the curve, the x-axis and…
+* the lines x = 1 and x = 4
+- the lines y = 1 and y = 4
+- the y-axis and the line x = 4
+- the lines x = 0 and x = 5
+x: The limits 1 and 4 are x-values, so the area is bounded by the vertical lines x = 1 and x = 4.
 
 i: Areas below the x-axis :: Areas below the x-axis come out negative. So integrate the parts above and below the axis separately, and add their sizes (ignore the minus signs).
 d: graph x^2 - 1 :: area above is +, below is − ; pt -1,0 ; pt 1,0 @ -2 2.2 -1.5 3.5 @ x @ y
@@ -3179,6 +3305,18 @@ x: Which curve is upper changes at the crossing point.
 
 i: Substitution: renaming the inside :: Substitution reverses the chain rule: rename a complicated inside part as u to simplify the integral. In ∫2x(x² + 3)⁵ dx, let u = x² + 3. Then du = 2x dx, giving ∫u⁵ du.
 d: flow ∫2x(x² + 3)⁵ dx | u = x² + 3, du = 2x dx | ∫u⁵ du = u⁶/6 + c | (x² + 3)⁶/6 + c
+mc: In ∫2x(x² + 3)⁵ dx we let u = x² + 3. Then du equals…
+* 2x dx
+- 2x
+- x dx
+- 3 dx
+x: Differentiating u = x² + 3 gives du/dx = 2x, so du = 2x dx.
+alt: In ∫3x²(x³ + 1)⁴ dx we let u = x³ + 1. Then du equals…
+* 3x² dx
+- 3x²
+- x³ dx
+- 3x dx
+x: Differentiating u = x³ + 1 gives du/dx = 3x², so du = 3x² dx.
 
 i: Integration by substitution :: Use substitution when the integrand is a composite times the derivative of its inside: choose u, replace dx using du/dx, and change the limits (or substitute back).
 d: flow Choose u :: the inside | Find du/dx :: replace dx | Change the limits | Integrate in u
@@ -3957,6 +4095,18 @@ x: ∫ from 0 to 2 = 2. |∫ from 2 to 5| = 4.5. Total distance = 6.5; displacem
 
 i: What is a differential equation? :: A differential equation contains a derivative, such as dy/dx, so it describes how fast something changes. Solving it means finding y itself: dy/dx = 2x has solutions y = x² + c.
 d: flow dy/dx = 2x :: the equation | Integrate | y = x² + c :: the solution
+mc: Which of these is a differential equation?
+* dy/dx = 3y
+- y = 3x + 1
+- x² + y² = 4
+- y = eˣ
+x: A differential equation contains a derivative such as dy/dx; the others do not.
+alt: Which equation contains a derivative?
+* dP/dt = 0.2P
+- P = 0.2t
+- P² = 4t
+- P = 5eᵗ
+x: Only dP/dt = 0.2P contains a derivative, so only it is a differential equation.
 
 i: Forming differential equations :: A first-order differential equation links dy/dx with x and y. “Temperature θ falls at a rate proportional to its excess over room temperature θ₀” gives dθ/dt = −k(θ − θ₀), with k > 0.
 d: eq dθ/dt = −k(θ − θ₀) | dθ/dt :: rate of change of temperature | k :: positive constant | θ₀ :: room temperature
@@ -4072,6 +4222,18 @@ x: dθ/dt = −0.2 × (60 − 20) = −8.
 
 i: Rates in kinematics :: In kinematics, velocity v = dx/dt and acceleration a = dv/dt are rates of change too, so they can appear in differential equations.
 d: flow x :: position | v = dx/dt :: velocity | a = dv/dt :: acceleration
+mc: A particle's velocity v satisfies dv/dt = −2v. Here dv/dt is the particle's…
+* acceleration
+- speed
+- displacement
+- distance
+x: The rate of change of velocity is acceleration.
+alt: x is displacement and dx/dt = 3x. Here dx/dt is the particle's…
+* velocity
+- acceleration
+- displacement
+- time
+x: The rate of change of displacement is velocity.
 
 i: Rates with inflow and outflow :: Net rate of change = rate in − rate out. For a tank with inflow 5 and outflow proportional to the contents V (k a constant), dV/dt = 5 − kV. The contents are steady when dV/dt = 0.
 d: eq dV/dt = rate in − rate out | rate in :: e.g. 5 | rate out :: e.g. kV | dV/dt = 0 :: steady state
@@ -4554,6 +4716,18 @@ x: 5 = 50e^(−0.2t), so e^(−0.2t) = 0.1 and t = 5 ln 10 ≈ 11.5.
 
 i: Roots and numerical methods :: A root of f(x) is a value of x where f(x) = 0, where the graph crosses the x-axis. When an equation can't be solved exactly, numerical methods find the root approximately.
 d: flow Root of f(x) :: f(x) = 0 | Graph crosses the x-axis | Found by repeated approximations
+mc: The graph of y = f(x) crosses the x-axis at x = 2.5. What is true?
+* f(2.5) = 0
+- f(2.5) = 2.5
+- f(0) = 2.5
+- f′(2.5) = 0
+x: A root is a value of x where f(x) = 0, which is where the graph crosses the x-axis.
+alt: x = −1 is a root of f(x). Which of these must be true?
+* f(−1) = 0
+- f(−1) = 1
+- f(0) = −1
+- f(1) = 0
+x: A root is a value of x where f(x) = 0, so f(−1) = 0.
 
 i: Change of sign :: If f(x) is continuous (its graph has no breaks) on the interval [a, b] (x from a to b), and f(a) and f(b) have opposite signs, there is a root between a and b.
 d: graph x^3 - x - 1 :: y = x³ − x − 1 ; pt 1,-1 :: f(1) < 0 ; pt 2,5 :: f(2) > 0 @ -0.5 2.5 -2 6 @ x @ y
@@ -4752,6 +4926,12 @@ x: f(4.5) = 0.25 and f(5.5) = 0.25. The product is positive, so no sign change i
 
 i: Iteration :: Iterating means repeating a formula, feeding each answer back in: xₙ₊₁ = g(xₙ). Start from x₀ to get x₁, then x₂, and so on. For xₙ₊₁ = 2xₙ + 1 and x₀ = 1: 3, 7, 15.
 d: flow x₀ = 1 | x₁ = 2(1) + 1 = 3 | x₂ = 2(3) + 1 = 7 | x₃ = 2(7) + 1 = 15
+q: xₙ₊₁ = 2xₙ + 3 with x₀ = 1. Find x₂.
+= 13
+x: x₁ = 2(1) + 3 = 5, then x₂ = 2(5) + 3 = 13.
+alt: xₙ₊₁ = 3xₙ − 1 with x₀ = 2. Find x₂.
+= 14
+x: x₁ = 3(2) − 1 = 5, then x₂ = 3(5) − 1 = 14.
 
 i: Fixed-point iteration :: To solve f(x) = 0, rearrange it into x = g(x) and iterate xₙ₊₁ = g(xₙ). If the values settle on one number, it is a root. Staircase and cobweb diagrams show how this happens.
 img: cobweb.gif
@@ -4846,6 +5026,18 @@ x: x₁ = cos 2 = −0.4161, x₂ = cos(−0.4161) = 0.9147.
 
 i: Drawing a staircase or cobweb :: Draw y = g(x) and y = x. From x₀, go vertically to the curve, then horizontally to the line y = x, and repeat. The curves cross at the root.
 d: flow Start at x₀ on the x-axis | Go vertically to y = g(x) | Go horizontally to y = x | Repeat
+mc: On a staircase or cobweb diagram, after going vertically from x₀ to the curve y = g(x), you go horizontally to…
+* the line y = x
+- the x-axis
+- the y-axis
+- the root
+x: Moving horizontally to y = x turns the y-value g(x₀) into the next x-value, x₁.
+alt: In the staircase or cobweb construction, what is the first move from x₀?
+* vertically to the curve y = g(x)
+- horizontally to the line y = x
+- vertically to the line y = x
+- horizontally to the curve y = g(x)
+x: From x₀ on the x-axis you go up to the curve to read off g(x₀).
 
 i: Staircase or cobweb? :: Near the root, if g′ > 0 the diagram is a staircase (steady); if g′ < 0 it is a cobweb (oscillating). |g′| < 1 converges.
 d: grid g′ near root ; Diagram ; Result | 0 < g′ < 1 ; staircase ; converges | −1 < g′ < 0 ; cobweb ; converges | g′ > 1 ; staircase ; diverges | g′ < −1 ; cobweb ; diverges
@@ -5288,6 +5480,13 @@ alt: Writing Newton–Raphson as xₙ₊₁ = g(xₙ), with g(x) = x − f(x)/f�
 
 i: Strips and trapeziums :: To estimate an area, split it into n strips of equal width h. If each strip's top is a slanted straight line, each strip is a trapezium. y₀, y₁, …, yₙ are the heights (ordinates) at the strip edges.
 d: flow Split into n strips :: width h = (b − a)/n | Each top a slanted line :: a trapezium | Heights y₀, y₁, … yₙ :: at the strip edges
+q: An area from x = 0 to x = 6 is split into 3 equal strips. What is the strip width h?
+= 2
+x: h = (6 − 0)/3 = 2.
+alt: An area from x = 0 to x = 10 is split into 4 equal strips. What is the strip width h?
+= 2.5
+= 5/2
+x: h = (10 − 0)/4 = 2.5.
 
 i: The trapezium rule :: ∫ from a to b of y dx ≈ (h/2)[y₀ + 2(y₁ + … + yₙ₋₁) + yₙ], with strip width h = (b − a)/n. More strips give a better approximation.
 img: trapezium.gif
@@ -5585,9 +5784,27 @@ x: Mass has magnitude only.
 
 i: Writing a vector as ai + bj :: ai + bj means a steps right and b steps up (i is one step right, j one step up). So 3i + 2j is 3 right, 2 up. A column vector lists the same numbers, 3 above 2.
 d: eq v = ai + bj | a :: steps right | b :: steps up | i, j :: one-step vectors right and up
+mc: The vector 4i − 3j means…
+* 4 steps right and 3 steps down
+- 4 steps right and 3 steps up
+- 4 steps left and 3 steps down
+- 3 steps right and 4 steps down
+x: The i-part 4 is 4 steps right and the j-part −3 is 3 steps down.
+alt: The vector −2i + 5j means…
+* 2 steps left and 5 steps up
+- 2 steps right and 5 steps up
+- 2 steps left and 5 steps down
+- 5 steps left and 2 steps up
+x: The i-part −2 is 2 steps left and the j-part 5 is 5 steps up.
 
 i: The modulus of a vector :: The modulus |a| is the magnitude (length) of the vector a. For 3i + 4j it is √(3² + 4²) = 5, by Pythagoras.
 d: eq ∣3i + 4j∣ = √(3² + 4²) = 5 | ∣a∣ :: the length of a | 3, 4 :: the components
+q: Find |6i + 8j|.
+= 10
+x: √(6² + 8²) = √100 = 10.
+alt: Find |5i + 12j|.
+= 13
+x: √(5² + 12²) = √169 = 13.
 
 i: Equal vectors :: Equal vectors have the same magnitude and direction, so the same components: if ai + bj = pi + qj then a = p and b = q.
 d: eq ai + bj = pi + qj ⇔ a = p and b = q | a, p :: the i-components | b, q :: the j-components | equal :: same components
@@ -5621,6 +5838,12 @@ x: 2a + 1 = 7 gives a = 3, and b − 2 = 6 gives b = 8.
 
 i: Adding and subtracting vectors :: Add or subtract vectors component by component: (2i + j) + (i + 3j) = 3i + 4j. Subtracting takes away each component in the same way.
 d: flow (2i + j) + (i + 3j) | 3i + 4j
+q: (3i + j) + (2i + 4j) = ai + bj. Find a + b.
+= 10
+x: The sum is 5i + 5j, so a + b = 10.
+alt: (4i + 2j) + (i + 6j) = ai + bj. Find a + b.
+= 13
+x: The sum is 5i + 8j, so a + b = 13.
 
 i: Multiplying by a scalar :: Multiplying a vector by a scalar multiplies every component: 2(3i − j) = 6i − 2j. A negative scalar reverses the direction.
 d: eq λ(ai + bj) = λai + λbj | λ :: a scalar, a number | λ > 0 :: same direction | λ < 0 :: reversed
@@ -5641,6 +5864,18 @@ x: |5i − 5j| = √50 ≈ 7.07.
 
 i: Unit vectors :: A unit vector has magnitude 1. i, j and k are the unit vectors along the x, y and z axes (k is used in 3D).
 d: list Unit vector :: magnitude 1 | i :: along the x-axis | j :: along the y-axis | k :: along the z-axis
+mc: Which of these is a unit vector?
+* j
+- 2i
+- i + j
+- 3i + 4j
+x: j has magnitude 1; the others have magnitudes 2, √2 and 5.
+alt: Which of these has magnitude 1?
+* k
+- 2k
+- i + k
+- 3j
+x: k has magnitude 1; the others have magnitudes 2, √2 and 3.
 
 i: Unit vector in a direction :: The unit vector in the direction of a is a/|a|: divide the vector by its magnitude.
 d: eq â = a / ∣a∣ | a :: any non-zero vector | ∣a∣ :: its magnitude | â :: unit vector, magnitude 1
@@ -5703,6 +5938,18 @@ x: |4i − 4j + 7k| = 9, so the j-component is −4/9.
 
 i: The vector AB :: AB means the vector from point A to point B, drawn as an arrow with its tail at A and its head at B.
 d: flow A :: the start | AB :: arrow from A to B | B :: the end
+mc: The vector AB is drawn as an arrow. Where is its head?
+* at B
+- at A
+- at the origin
+- halfway between A and B
+x: AB goes from A to B, so the tail is at A and the head is at B.
+alt: The arrow for the vector PQ has its tail at…
+* P
+- Q
+- the origin
+- the midpoint of PQ
+x: PQ goes from P to Q, so the tail is at P.
 
 i: Adding vectors head to tail :: Vectors add head to tail (triangle law): AB + BC = AC. The resultant is the single vector with the same effect as the whole sum.
 d: flow A to B :: AB | B to C :: BC | A to C :: AC = AB + BC
@@ -5798,6 +6045,18 @@ x: The others are parallel pairs. 2i + j and i + 3j are not multiples of one ano
 
 i: Position vectors :: A position vector OA is the vector from the origin O to a point A. It has the same numbers as the coordinates: A(2, 1) has OA = 2i + j.
 d: eq OA = 2i + j | O :: the origin | A :: the point (2, 1) | OA :: arrow from O to A
+mc: Point A is (4, 7). Its position vector OA is…
+* 4i + 7j
+- 7i + 4j
+- 4i − 7j
+- i + 7j
+x: A position vector has the same numbers as the coordinates: 4i + 7j.
+alt: Point B is (−3, 2). Its position vector OB is…
+* −3i + 2j
+- 3i + 2j
+- 2i − 3j
+- −3i − 2j
+x: A position vector has the same numbers as the coordinates: −3i + 2j.
 
 i: Subtracting vectors :: a − b is a + (−b). Geometrically, if a and b are position vectors, a − b is the vector from the point B to the point A. So AB = b − a goes from A to B.
 d: flow AB = AO + OB | = −a + b | = b − a | from A to B
