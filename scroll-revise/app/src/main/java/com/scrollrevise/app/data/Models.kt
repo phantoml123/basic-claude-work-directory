@@ -61,6 +61,8 @@ data class QuestionCard(
      * shows a different one each time it comes back, so its answer is never just remembered.
      */
     val variants: List<QuestionVariant> = emptyList(),
+    /** Formulas from the exam's formula sheet that this question needs (Physics and Maths), shown under it. */
+    val formulas: List<String> = emptyList(),
     /** Which version this is (0 = the main one), once one has been chosen to show. */
     val variant: Int = 0,
 ) : Card() {

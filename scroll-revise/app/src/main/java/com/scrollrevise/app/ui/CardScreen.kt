@@ -215,6 +215,7 @@ private fun QuestionBody(
         AnimatedImage(card.image, Modifier.fillMaxWidth().padding(bottom = 20.dp))
     }
     Prompt(card.prompt)
+    FormulaSheet(card.formulas)
     Spacer(Modifier.height(24.dp))
 
     if (card.isMultipleChoice) {
@@ -483,6 +484,7 @@ private fun WrittenBody(
         AnimatedImage(card.image, Modifier.fillMaxWidth().padding(bottom = 20.dp))
     }
     Prompt(card.prompt)
+    FormulaSheet(card.formulas)
     Text(
         "${card.marks} mark" + if (card.marks == 1) "" else "s",
         color = LocalCardLook.current.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
@@ -743,3 +745,19 @@ private fun AskAi(card: Card) {
 /** A calculator for any question with numbers in it (not Computer Science), as well as ones marked as calculations. */
 private val QuestionCard.wantsCalculator: Boolean
     get() = calculator || (!packId.contains("h446") && prompt.any { it.isDigit() })
+
+/** The formulas from the exam's formula sheet that a question needs, so there's no looking them up. */
+@Composable
+private fun FormulaSheet(formulas: List<String>) {
+    if (formulas.isEmpty()) return
+    Column(
+        Modifier
+            .padding(top = 12.dp)
+            .fillMaxWidth()
+            .background(Palette.SurfaceHigh, RoundedCornerShape(12.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+    ) {
+        Text("From the formula sheet", color = Palette.Accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        for (f in formulas) MathText(f, color = Palette.Text, fontSize = 17.sp, lineHeight = 24.sp, modifier = Modifier.padding(top = 6.dp))
+    }
+}

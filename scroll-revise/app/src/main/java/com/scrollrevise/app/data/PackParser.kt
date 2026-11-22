@@ -156,6 +156,7 @@ object PackParser {
                     QuestionCard(
                         id, packId, prompt, choices, correct, emptyList(), explanation, strict, infoId, image,
                         calculator = obj.optBoolean("calculator", false),
+                        formulas = stringList(obj.optJSONArray("formulas")),
                         tier = tier(obj, where),
                     )
                 } else {
@@ -171,6 +172,7 @@ object PackParser {
                         id, packId, prompt, emptyList(), -1, accepted, explanation, strict, infoId, image,
                         tolerance = tolerance(obj, where),
                         calculator = obj.optBoolean("calculator", false),
+                        formulas = stringList(obj.optJSONArray("formulas")),
                         tier = tier(obj, where),
                     )
                 }
@@ -213,6 +215,7 @@ object PackParser {
                     marks = marks,
                     modelAnswer = obj.optString("model_answer").trim().ifEmpty { null },
                     calculator = obj.optBoolean("calculator", false),
+                    formulas = stringList(obj.optJSONArray("formulas")),
                         tier = tier(obj, where),
                 )
             }

@@ -33,6 +33,10 @@ Format (one card per tag; indented lines continue the previous line; "\\n" makes
     tol: 2%                               numeric answers: allowed error
     strict                                no spelling tolerance
     calc                                  show the calculator (any question type; calculations only)
+    f: v = u + at                         a formula from the exam's formula sheet that the question needs,
+                                          shown under it (one per line; Physics and Maths only). It must
+                                          copy a line of tools/formulas/<@id>.txt exactly. Applies to
+                                          every version of the question.
     tier: exam                            optional, any question type: core (default), exam or stretch (A*).
                                           On a fact (after i:), "tier: stretch" makes it a stretch fact: the
                                           extra knowledge stretch questions need. It only comes up once its
@@ -91,6 +95,20 @@ class BuildError(Exception):
     pass
 
 
+def _sheets():
+    """The exam formula sheets, one formula per line (tools/formulas/<subject id>.txt): f: lines must copy one."""
+    out = {}
+    folder = os.path.join(HERE, "formulas")
+    for name in os.listdir(folder) if os.path.isdir(folder) else []:
+        if name.endswith(".txt"):
+            with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                out[name[:-4]] = {l.strip() for l in fh if l.strip() and not l.startswith("#")}
+    return out
+
+
+FORMULAS = _sheets()
+
+
 MISSING = set()
 DIAGRAMS = {}  # file name -> (spec, where)
 
@@ -147,7 +165,7 @@ def parse_file(path):
                 fail(lineno, "description before any topic")
             pack["description"] = text(line[3:])
         else:
-            m = re.match(r"^(i|q|mc|w|x|img|d|tol|marks|model|alt|=|\*|-|\+|strict|calc|tier)(:\s?|\s|$)(.*)$", line)
+            m = re.match(r"^(i|q|mc|w|x|img|d|tol|marks|model|alt|=|\*|-|\+|strict|calc|tier|f)(:\s?|\s|$)(.*)$", line)
             if not m:
                 fail(lineno, f"don't understand this line: {line[:60]}")
             tag, rest = m.group(1), m.group(3)
@@ -223,6 +241,16 @@ def parse_file(path):
             elif tag == "calc":
                 need_card(lineno, ["question", "mc", "written"])
                 card["calculator"] = True
+            elif tag == "f":
+                need_card(lineno, ["question", "mc", "written"])
+                sheet = FORMULAS.get(prefix)
+                if sheet is None:
+                    fail(lineno, f"{prefix} has no formula sheet (tools/formulas/{prefix}.txt)")
+                formula = rest.strip()
+                if formula not in sheet:
+                    fail(lineno, f"'{formula}' isn't a line of tools/formulas/{prefix}.txt: copy it exactly")
+                if formula not in card.setdefault("formulas", []):
+                    card["formulas"].append(formula)
             elif tag == "tier":
                 need_card(lineno, ["question", "mc", "written", "info"])
                 t = rest.strip().lower()
