@@ -134,9 +134,11 @@ class Scheduler(
             val choices = bySubject.values.toList()[random.nextInt(bySubject.size)]
             val byTrack = choices.groupBy { card -> trackOf(packOf.getValue(card.packId)) }
             if (byTrack.size == 1) choices.first() else {
+                // How far through a track you are: the share of its cards you've met (so the two papers move on fact by
+                // fact together, rather than a whole topic of one before the other gets a turn).
                 fun started(track: String): Double {
-                    val inTrack = packs.filter { trackOf(it) == track }
-                    return inTrack.count { pk -> pk.cards.any { p(it).seen } }.toDouble() / inTrack.size.coerceAtLeast(1)
+                    val inTrack = packs.filter { trackOf(it) == track }.flatMap { it.cards }
+                    return inTrack.count { p(it).seen }.toDouble() / inTrack.size.coerceAtLeast(1)
                 }
                 byTrack.minBy { (track, _) -> started(track) }.value.first()
             }

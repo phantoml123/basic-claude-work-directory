@@ -75,6 +75,27 @@ class SchedulerTest {
         assertEquals("Physics A (H556)", Scheduler.trackOf(Pack("h556-1-1-x", "x", "", emptyList(), true, subject = "Physics A (H556)")))
     }
 
+    @Test fun aBigPaperOneTopicDoesntHoldUpPaperTwo() {
+        // Paper 1's topic has three facts: paper 2's first fact comes before paper 1's second, not after all three.
+        val cs = "Computer Science (H446)"
+        val big = Pack("h446-1-1-1-a", "a", "", listOf(info(1, "h446-1-1-1-a"), q(1, "h446-1-1-1-a"), info(2, "h446-1-1-1-a"),
+            q(2, "h446-1-1-1-a"), info(3, "h446-1-1-1-a"), q(3, "h446-1-1-1-a")), builtIn = true, subject = cs)
+        val two = Pack("h446-2-1-1-c", "c", "", listOf(info(1, "h446-2-1-1-c"), q(1, "h446-2-1-1-c"), info(2, "h446-2-1-1-c"),
+            q(2, "h446-2-1-1-c")), builtIn = true, subject = cs)
+        val s = Scheduler(Random(5), reviewChance = 0.0)
+        val progress = HashMap<String, CardProgress>()
+        val facts = mutableListOf<String>()
+        var last: String? = null
+        repeat(4) {
+            val c = s.pick(listOf(big, two), progress, now, lastShownId = last)!!
+            if (c is InfoCard) facts += c.id
+            last = c.id
+            progress[c.id] = if (c is QuestionCard) Leitner.answered(CardProgress(), true, now) else Leitner.infoSeen(CardProgress(), now)
+        }
+        assertEquals("h446-1-1-1-a/i1", facts[0])
+        assertEquals("h446-2-1-1-c/i1", facts[1])
+    }
+
     @Test fun emptyPacksGiveNothing() {
         assertEquals(null, Scheduler().pick(emptyList(), emptyMap(), now))
     }
