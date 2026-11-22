@@ -20,7 +20,6 @@ marks: 2
 + Applications run on top of the operating system rather than directly on the hardware {on top | run* | built on | rather than directly | use the os}
 + The OS provides services such as file handling, memory and input/output so app developers don't have to write them {service* | file* | memory | input | output | don't have to | without}
 model: Applications run on top of the operating system rather than directly on the hardware. The OS provides services such as file handling, memory management and input/output, so application developers don't have to write these themselves.
-
 w: Describe two ways an operating system hides the complexity of the hardware from the user.
 tier: exam
 marks: 2
@@ -118,8 +117,23 @@ marks: 2
 + Permissions on the payroll folder only allow the accounts team to open it {permission* | access right* | accounts team | restrict* | group}
 model: Each employee logs in with their own username and password, and the permissions set on the payroll folder only allow members of the accounts team to open the files.
 
-i: User interfaces :: A GUI uses windows, icons, menus and pointers (WIMP) and is easy for beginners. A command-line interface uses typed commands: harder to learn, but quick and powerful for experts and light on resources.
-d: vs GUI | windows, icons, menus | easy to learn | needs more resources || Command line | typed commands | must learn commands | low resources
+i: Graphical user interface (GUI) :: A GUI lets you use the computer by pointing and clicking on windows, icons and menus with a pointer (WIMP). It is easy for beginners, but needs more memory and processing power.
+d: list Windows | Icons | Menus | Pointer
+mc: A new user has never used a computer. Which interface is easiest for them, and why?
+* A GUI: actions are shown as pictures and menus, so no commands need learning
+- A command line: typed words are always easier to remember
+- A GUI: it uses less memory, so it is simpler to learn
+- A command line: every option is listed in menus
+x: In a GUI you see and click what you want, so a beginner does not have to learn any commands.
+alt: A shop till shows large picture buttons that staff tap. What type of interface is this?
+* A graphical user interface (GUI)
+- A command-line interface
+- A machine code interface
+- A speech-only interface
+x: Picture buttons and a pointer or touch are the features of a GUI.
+
+i: Command-line interface (CLI) :: A command-line interface is used by typing commands. It takes time to learn, but experts can work quickly and automate tasks, and it needs very little memory or processing power.
+d: flow Type a command | Computer runs it | Text result shown
 mc: Which is an advantage of a command-line interface over a GUI for an expert user?
 * Fast, powerful commands using few system resources
 - It is easier for beginners to learn
@@ -137,6 +151,21 @@ alt: Which is an advantage of a GUI for a novice user?
 - Commands can be typed for fast scripting
 - It needs no screen
 x: A GUI uses windows, icons, menus and pointers, which makes it easy for beginners but needs more resources.
+
+i: Choosing a user interface :: Choose a GUI for everyday users and beginners. Choose a command line for experts, for tasks repeated by script, or when the computer has little memory or processing power.
+d: vs GUI | windows, icons, menus | easy to learn | needs more resources || Command line | typed commands | must learn commands | low resources
+mc: A technician must run the same maintenance commands every night on a server with no screen. Which interface suits best?
+* A command line, because commands can be typed or scripted and use few resources
+- A GUI, because windows and icons run themselves overnight
+- A GUI, because it needs less memory than typed commands
+- A command line, because it is easier for beginners to learn
+x: Repeated tasks can be scripted as typed commands, and a command line needs very few resources.
+alt: A tiny device has very little memory and its engineers are all experts. Which interface suits best?
+* A command line, because it needs little memory and experts can use it
+- A GUI, because it needs the least memory
+- A GUI, because experts cannot type commands
+- A command line, because it has the most icons
+x: A command-line interface uses very little memory and suits experts.
 
 i: Functions of an OS :: An OS handles memory management, processor scheduling, peripherals (via drivers), files, interrupts, security (accounts, permissions) and the user interface.
 d: term Operating system | Memory | Scheduling | Peripherals | Files | Interrupts | Security | User interface
@@ -158,11 +187,69 @@ alt: Which of these is a function of an operating system?
 - Editing photographs
 x: Security and user management is an OS function; the others are done by application software or translators.
 
-i: Paging :: Paging splits memory into fixed-size physical blocks called pages. A program's pages can be stored anywhere in memory, tracked by a page table.
-d: grid Page ; In memory at | Page 0 ; Frame 5 | Page 1 ; Frame 2 | Page 2 ; Frame 8
+i: Contiguous memory :: Contiguous allocation gives each program one unbroken block of RAM. As programs end, free RAM is left in gaps, so a new program may not fit even when enough memory is free in total.
+d: flow Programs start and end | Free RAM in separate gaps | New program fits no single gap
+q: Free RAM is split into gaps of 2 KB and 3 KB. What is the largest program (in KB) that contiguous allocation can load?
+= 3
+= 3 KB
+= 3KB
+= 3kb
+x: A contiguous program must fit in a single gap, and the biggest gap is 3 KB.
+alt: Free RAM is split into gaps of 4 KB, 1 KB and 6 KB. What is the largest program (in KB) that contiguous allocation can load?
+= 6
+= 6 KB
+= 6KB
+= 6kb
+x: The program needs one gap, so the largest gap, 6 KB, sets the limit.
 
-i: Page tables and fragmentation :: A page table records which memory frame holds each page, so pages need not be contiguous. Fixed-size pages leave no unusable gaps between them, but the last page of a program is rarely full (internal fragmentation).
+i: Paging :: Paging splits memory into equal, fixed-size blocks, and cuts each program into pieces (pages) to fit them. Any page can go in any free block (frame), so a program need not be stored in one piece.
+d: grid Page ; In memory at | Page 0 ; Frame 5 | Page 1 ; Frame 2 | Page 2 ; Frame 8
+mc: Where can the pages of one program be placed in RAM?
+* In any free frames, not necessarily next to each other
+- Only in one unbroken block
+- Only in the first frames of RAM
+- Only on the hard disk
+x: Pages can use any free frames, so the program does not need one unbroken block.
+alt: What does paging let the OS do that contiguous allocation cannot?
+* Split one program across separate free frames in RAM
+- Give a program more RAM than the computer has
+- Stop programs from ever using disk space
+- Keep every program in a single block
+x: Because pages fit any frame, scattered free memory can still be used.
+
+i: Page tables :: A page table lists which frame of RAM holds each page. The OS looks up a page number to find where it is, so pages can be anywhere and the program still runs.
 d: flow Page number | Page table lookup | Frame in RAM :: any free frame
+mc: What does a page table store?
+* Which frame of RAM holds each page of a program
+- The order the pages were typed in the source code
+- The size in KB of each program on disk
+- The names of the files in each folder
+x: The page table maps each page number to the frame that holds it.
+alt: A program's page 3 is stored in frame 8. Where is that fact recorded?
+* In the page table
+- In the program counter
+- In the BIOS settings
+- In the file directory
+x: The page table is where the OS records which frame holds each page.
+w: Explain one advantage of paging over storing each program in a single contiguous block of memory.
+tier: exam
+marks: 2
++ Pages can be placed in any free frames/non-contiguous locations {anywhere | any free | non-contiguous | scattered | different places | not contiguous}
++ So no large gap is needed and less memory is wasted by gaps/fragments {gap* | fragment* | wast* | better use | efficient | no need}
+model: The pages of a program can be stored in any free frames, not necessarily next to each other, so the OS doesn't need one large free block and memory isn't wasted in awkward gaps.
+alt: A system with contiguous allocation has plenty of free RAM, but it is split into many small gaps, so a new program cannot be loaded. Explain how paging would solve this.
+marks: 2
++ The program is split into fixed-size pages {split | divid* | fixed | pages | broken}
++ The pages can be placed in the small free frames, so the scattered gaps are used {frame* | gaps | scatter* | anywhere | any free | non-contiguous | small}
+model: The program is split into fixed-size pages, which can be placed in any free frames, so the small scattered gaps can be used and no single large free block is needed.
+alt: Explain how a page table allows a program's pages to be scattered around RAM and still be found.
+marks: 2
++ The table records which frame holds each page {record* | frame* | which | map* | stores}
++ The OS looks up the page number to find the frame (address) {look* | page number | find | translat* | address}
+model: The page table records which frame of RAM holds each page. The OS looks up the page number in the table to find the frame, so the pages need not be next to each other.
+
+i: Internal fragmentation :: All pages are the same size, so the last page of a program is rarely full. The unused space inside it is wasted: internal fragmentation. There are no unusable gaps between pages.
+d: grid Program ; Pages of 4 KB ; Wasted | 18 KB ; 5 ; 2 KB
 q: A program is divided into 4 KB pages. How many pages does an 18 KB program need?
 = 5
 x: 18 ÷ 4 = 4.5, so 5 whole pages are needed.
@@ -200,22 +287,6 @@ alt: Why does paging not suffer from external fragmentation?
 - Pages are only ever stored on disk
 - The page table moves pages when they leave gaps
 x: Fixed-size pages fit any free frame, so no unusable gaps appear between them.
-w: Explain one advantage of paging over storing each program in a single contiguous block of memory.
-tier: exam
-marks: 2
-+ Pages can be placed in any free frames/non-contiguous locations {anywhere | any free | non-contiguous | scattered | different places | not contiguous}
-+ So no large gap is needed and less memory is wasted by gaps/fragments {gap* | fragment* | wast* | better use | efficient | no need}
-model: The pages of a program can be stored in any free frames, not necessarily next to each other, so the OS doesn't need one large free block and memory isn't wasted in awkward gaps.
-alt: A system with contiguous allocation has plenty of free RAM, but it is split into many small gaps, so a new program cannot be loaded. Explain how paging would solve this.
-marks: 2
-+ The program is split into fixed-size pages {split | divid* | fixed | pages | broken}
-+ The pages can be placed in the small free frames, so the scattered gaps are used {frame* | gaps | scatter* | anywhere | any free | non-contiguous | small}
-model: The program is split into fixed-size pages, which can be placed in any free frames, so the small scattered gaps can be used and no single large free block is needed.
-alt: Explain how a page table allows a program's pages to be scattered around RAM and still be found.
-marks: 2
-+ The table records which frame holds each page {record* | frame* | which | map* | stores}
-+ The OS looks up the page number to find the frame (address) {look* | page number | find | translat* | address}
-model: The page table records which frame of RAM holds each page. The OS looks up the page number in the table to find the frame, so the pages need not be next to each other.
 
 i: Segmentation :: Segmentation splits memory into variable-size logical blocks (segments) that match parts of a program, such as a function or its data.
 d: vs Paging | fixed size | physical division || Segmentation | variable size | logical division
@@ -237,8 +308,17 @@ alt: Which statement about pages is correct?
 - Each one holds a whole program
 x: Pages are fixed-size physical blocks, so they don't match the structure of the program.
 
-i: Segment addresses :: A segment address is a segment number plus an offset within it. Because segments vary in size, free memory splits into awkward gaps (external fragmentation). Segments match program structure, so each can be protected or shared.
+i: Segment addresses :: A segment address is a segment number plus an offset (how far into the segment). The segment table gives the segment's start address (base), and base + offset is the memory location.
 d: flow Segment number | Segment table :: base address | Base + offset | Memory location
+q: A segment starts at address 1000 and an instruction is at offset 25 within it. What is its memory address?
+= 1025
+x: Address = base + offset = 1000 + 25 = 1025.
+alt: A segment starts at address 2400 and a value is at offset 60 within it. What is its memory address?
+= 2460
+x: Address = base + offset = 2400 + 60 = 2460.
+
+i: Segmentation: external fragmentation :: Segments are different sizes, so as they are loaded and removed, free memory splits into awkward gaps. Gaps too small to use are called external fragmentation.
+d: flow Segments of different sizes | Loaded and removed | Free memory split into gaps | Gaps too small to use
 mc: Which problem can arise because segments are different sizes?
 * External fragmentation: free memory split into pieces too small to use
 - Internal fragmentation in every segment
@@ -257,6 +337,9 @@ alt: A system using segmentation has 20 KB free in four separate 5 KB gaps and c
 - Thrashing
 - Paging
 x: Enough memory is free in total but split into pieces too small to use: external fragmentation.
+
+i: Segmentation: benefits :: Segments match the parts of a program (functions, data), so each segment can be protected or shared on its own. For example, one library segment can be shared by many programs.
+d: list Matches program structure | Protect one segment | Share one segment
 w: Give one advantage of segmentation over paging.
 tier: stretch
 marks: 1
@@ -270,6 +353,21 @@ alt: Give one reason why segmentation lets the OS stop a program's code being ov
 marks: 1
 + The code is in its own segment, which can be made read-only or given its own permissions {own segment | read-only | read only | permission* | protect* | separate*}
 model: The code is in its own segment, which can be set to read-only or given its own permissions.
+
+i: Paging or segmentation? :: Paging is simple and leaves no gaps between pages, but ignores the program's structure. Segmentation fits the program's parts and allows protection and sharing, but leaves awkward gaps.
+d: vs Paging | fixed size | no external gaps | ignores structure || Segmentation | variable size | matches program | external gaps
+mc: A shared maths library inside a program must be protected and shared separately from the rest. Which method suits it best?
+* Segmentation, because a segment matches a logical part of the program
+- Paging, because every page holds exactly one function
+- Segmentation, because all segments are the same size
+- Paging, because pages can be shared but never protected
+x: A segment matches a logical part such as a library, so it can be protected or shared on its own.
+alt: Which method can leave awkward gaps between blocks, because its blocks vary in size?
+* Segmentation
+- Paging
+- Both, always
+- Neither method
+x: Variable-size segments leave external fragmentation; fixed-size pages do not.
 
 i: Virtual memory :: When RAM is full, part of secondary storage is used as extra RAM. Pages not needed right now are swapped out. Too much swapping slows the computer: disk thrashing.
 d: cycle RAM full | Swap a page out to disk | Page needed again | Swap it back in
@@ -373,8 +471,8 @@ marks: 2
 + The CPU is mostly waiting for the disk, so a faster CPU doesn't help {wait* | disk | bottleneck | idle}
 model: More RAM can hold more of the pages in active use, so there is less swapping. The CPU is mostly idle waiting for the disk, so a faster CPU would not help.
 
-i: Virtual memory: benefits and costs :: Virtual memory lets programs bigger than RAM run, and lets more programs run at once. But disk is far slower than RAM, so performance drops when pages are swapped.
-d: vs Benefits | programs larger than RAM | more programs at once || Costs | disk slower than RAM | thrashing risk
+i: Virtual memory: benefits :: Only the pages being used need to be in RAM, so virtual memory lets a program bigger than RAM run and lets more programs be open at once.
+d: list Programs bigger than RAM | More programs open at once | Only needed pages in RAM
 mc: Which is an advantage of virtual memory?
 * A program larger than the available RAM can still be run
 - Pages are read faster than from RAM
@@ -393,6 +491,8 @@ alt: Why does virtual memory let more programs be open at the same time?
 - It makes the CPU run faster
 x: Pages not in use are swapped out to disk, leaving RAM free for active programs.
 
+i: Virtual memory: drawbacks :: Disk is far slower than RAM, so swapping pages in and out slows the computer, and heavy swapping causes thrashing. More RAM means less swapping.
+d: list Disk far slower than RAM | Swapping slows the computer | Heavy swapping: thrashing
 w: Explain why a computer with a large amount of RAM may rarely use its virtual memory.
 tier: stretch
 marks: 2
@@ -533,7 +633,6 @@ marks: 3
 + The registers, including the PC, are saved on a stack, and the ISR is run {stack | saved | push* | isr | service routine}
 + Afterwards the saved values are restored and the program carries on {restor* | pop* | resum* | carr* | continue*}
 model: At the end of the FDE cycle the CPU detects the interrupt and checks its priority. The registers, including the PC, are saved on a stack and the ISR runs. Afterwards the saved values are restored and the program carries on.
-
 q: When a higher-priority interrupt is accepted, the register contents are saved on which data structure?
 = stack
 alt: Which last-in-first-out data structure holds the saved PC while an ISR runs?
@@ -542,6 +641,7 @@ x: Saved registers are pushed onto a stack.
 alt: When nested ISRs finish, the saved registers are popped back from which data structure?
 = stack
 x: A stack gives last in, first out, so values are restored in the correct reverse order.
+
 i: What an ISR is :: Each type of interrupt has its own Interrupt Service Routine (ISR), a short routine in memory that deals with the event, such as reading the key that was pressed. It is part of the OS or a driver.
 d: flow Interrupt type | Matching ISR found | ISR deals with the event
 mc: What is an Interrupt Service Routine?
@@ -641,7 +741,6 @@ alt: A program is part-way through an addition using the ACC when it is interrup
 - The PC would be set to zero
 x: The ACC must be saved so its original value can be restored.
 
-
 i: Why a stack suits nested interrupts :: A stack is last in, first out. The most recently saved registers are restored first, so nested interrupts unwind in reverse order and the original program is resumed last. A queue would restore them in the wrong order.
 d: flow Program P saved | ISR A saved on top | ISR B runs | B ends: A restored first | A ends: P restored
 tier: stretch
@@ -682,7 +781,6 @@ x: One set each for P, A and B.
 alt: Program P is interrupted by ISR A, A by ISR B, B by ISR C and C by ISR D. ISR D is now running. How many sets of saved register values are on the stack?
 = 4
 x: One set each for P, A, B and C.
-
 mc: An ISR for a low-priority interrupt is running when a second interrupt of equal priority arrives. What normally happens?
 * The second interrupt waits until the first ISR has finished
 - The first ISR is stopped and its registers saved
@@ -777,7 +875,7 @@ alt: Which event moves a process from running to blocked?
 - The scheduler gives it the CPU
 x: Waiting for I/O blocks a process; a timer interrupt moves it to ready instead.
 
-i: Round robin and FCFS :: Round robin gives each job a fixed time slice in turn, then sends it to the back of the queue. First come first served runs jobs in arrival order, so one long job holds up all the rest.
+i: Round robin :: Round robin gives each ready job a short, fixed time slice in turn. A job that is not finished goes to the back of the queue, so every job keeps getting turns.
 d: cycle Job A :: time slice | Job B :: time slice | Job C :: time slice
 mc: Which scheduling algorithm gives each process a fixed time slice in turn?
 * Round robin
@@ -796,6 +894,24 @@ alt: Which scheduling algorithm sends a process to the back of the queue when it
 - Shortest job first
 - Shortest remaining time
 x: Round robin uses fixed time slices and returns unfinished jobs to the back of the queue.
+
+i: Round robin: benefits and drawbacks :: Round robin is fair: every job gets turns, so none starves and interactive users get quick responses. But each switch between jobs costs time, and long jobs take longer to finish.
+d: vs Benefits | fair turns | quick responses | no starvation || Drawbacks | switching takes time | long jobs finish later
+mc: Why is round robin suited to a system with many interactive users?
+* Every user's job gets a turn quickly
+- It always runs the shortest job first
+- It finishes each job before starting the next
+- It never needs to switch between jobs
+x: Short time slices in turn give every user a quick response.
+alt: Which is a drawback of round robin?
+* Time is spent switching between jobs
+- A job can wait for ever
+- It needs run times known in advance
+- It cannot be used with more than two jobs
+x: Each switch between jobs wastes some processing time.
+
+i: First come first served (FCFS) :: FCFS runs jobs in the order they arrive, each to the end. It is simple, but one long job makes all the jobs behind it wait.
+d: flow Job A runs to the end | Job B waits, then runs | Job C waits longest
 mc: Why is first come first served poor for interactive systems?
 * A long job blocks everything behind it until it finishes
 - It needs the length of every job in advance
@@ -845,7 +961,6 @@ x: A 0–2, B 2–4, C 4–6, A 6–8, B 8–9 (done), C 9–11, A 11–12, C 12
 alt: Round robin, time slice 3, jobs A (6), B (2) and C (4) all arriving at time 0 in that order. How many separate times does job C get the CPU?
 = 2
 x: C runs 5–8 and 11–12.
-
 q: Round robin, but with a time slice of 3. Jobs A (5), B (3) and C (2) all arrive at time 0 in that order. At what time does job C finish?
 = 8
 tier: stretch
@@ -943,7 +1058,6 @@ marks: 2
 + Short jobs run first, so they wait very little {short* | first | little | quick*}
 + Fewer jobs have to wait behind a long job {fewer | few | less | behind | delay*}
 model: Short jobs run first so they wait very little, and fewer jobs have to wait behind a long job, so the average waiting time is lower.
-
 q: Non-pre-emptive shortest job first. P1 (3 units) arrives at time 0, P2 (5 units) at time 1 and P3 (1 unit) at time 2. At what time does P3 finish?
 = 4
 tier: stretch
@@ -955,8 +1069,19 @@ alt: Non-pre-emptive shortest job first. P1 (5 units) arrives at time 0, P2 (2 u
 = 11
 x: P1 runs 0–5. P2 (2) is shorter than P3 (4), so P2 runs 5–7, then P3 runs 7–11.
 
-i: Shortest job first and shortest remaining time :: Shortest job first runs the job with the shortest total time next, without pre-empting. Shortest remaining time runs the job with least time left, and a new shorter job can pre-empt.
-d: vs Shortest job first | shortest total time next | no pre-emption || Shortest remaining time | least time left next | can pre-empt
+i: Shortest job first (SJF) :: SJF picks the waiting job with the shortest total run time and lets it run to the end. It gives a low average waiting time, but run times must be known or estimated.
+d: flow Jobs waiting | Pick the shortest | Run it to the end
+q: Jobs of 7, 2 and 4 units are waiting. How many units long is the job that SJF runs first?
+= 2
+= 2 units
+x: SJF always picks the shortest job, here the 2-unit one.
+alt: Jobs of 9, 3 and 5 units are waiting. How many units long is the job that SJF runs first?
+= 3
+= 3 units
+x: SJF picks the shortest job, here the 3-unit one.
+
+i: Shortest remaining time (SRT) :: SRT is a pre-emptive form of SJF. It always runs the job with the least time left, so a newly arrived shorter job can pre-empt (interrupt) the running one.
+d: flow Job running | Shorter job arrives | It pre-empts the running job
 mc: Which algorithm can let a newly arrived short job interrupt (pre-empt) the job currently running?
 * Shortest remaining time
 - Shortest job first
@@ -1098,6 +1223,18 @@ model: The run time of each job has to be known or estimated in advance, and thi
 
 i: Multi-level feedback queues :: Multi-level feedback queues use several queues of different priority. Jobs move between queues depending on how they behave, e.g. a job using lots of CPU time drops to a lower priority.
 d: stack High priority queue | Medium priority queue | Low priority queue :: CPU-heavy jobs end up here
+mc: In a multi-level feedback queue system, a job keeps using its whole time slice. What happens to it?
+* It is moved to a lower-priority queue
+- It is moved to a higher-priority queue
+- It is deleted from the system
+- It is moved to the front of the top queue
+x: A job that uses lots of CPU time drops to a lower priority.
+alt: Which kind of job tends to stay in the high-priority queues?
+* Short interactive jobs that quickly give up the CPU
+- Long jobs that use lots of CPU time
+- Jobs that have never run
+- Jobs that are blocked for ever
+x: Jobs that use little CPU time are not moved down, so they stay in high-priority queues.
 
 i: Worked example: multi-level feedback queues :: Q1 has slice 2, Q2 slice 4, Q3 is FCFS. New jobs enter Q1. A job not finished moves down a queue. A 9-unit job runs 2 in Q1, 4 in Q2 and the last 3 in Q3.
 d: flow Q1 :: 2 units | Q2 :: 4 units | Q3 :: last 3 units
@@ -1142,7 +1279,6 @@ alt: When does a job in the lowest queue of a multi-level feedback queue system 
 - Only after it has been moved up by ageing
 x: Lower queues run only when all higher queues are empty.
 
-
 i: Ageing :: Ageing gradually raises the priority of a job that has waited a long time, e.g. by moving it up a queue. It stops long jobs starving in low-priority queues.
 d: flow Job waits a long time | Priority raised | Gets the CPU
 w: Explain what ageing is and why a multi-level feedback queue system may use it.
@@ -1162,8 +1298,8 @@ marks: 2
 + Ageing raises the priority of waiting jobs over time so they eventually run {rais* | increas* | waiting | eventual*}
 model: Low-priority jobs could wait for ever (starve) because higher-priority jobs keep arriving. Ageing raises the priority of a job as it waits, so it eventually runs.
 
-i: Multi-level feedback queues: merits :: They favour short and interactive jobs, need no advance knowledge of run times, and adapt to how jobs behave. But they're complex to implement and can starve long jobs without ageing.
-d: vs Good | short jobs finish fast | no run times needed | adapts || Bad | complex | long jobs may starve
+i: Multi-level feedback queues: benefits :: They favour short and interactive jobs, need no advance knowledge of run times, and adapt to how each job behaves.
+d: list Favour short and interactive jobs | No run times needed | Adapts to each job
 w: A system runs many short interactive jobs and a few long batch jobs. Explain why multi-level feedback queues suit it better than first come first served.
 tier: stretch
 marks: 3
@@ -1184,8 +1320,23 @@ marks: 3
 + The scheduler always runs a job from the highest-priority queue that isn't empty {highest | top | higher | empty}
 model: There are several queues with different priorities. Jobs move between the queues depending on their behaviour, such as how much CPU time they use. The scheduler always runs a job from the highest-priority queue that isn't empty.
 
-i: Distributed and embedded OSs :: A distributed OS runs across several computers so they act as one. An embedded OS is built into a device to do one specific job, like a washing machine, with limited resources.
-d: vs Distributed | many computers | act as one || Embedded | one device | one job, limited resources
+i: Multi-level feedback queues: drawbacks :: Several queues with their own rules make the system complex to build and tune. Long jobs in low queues can starve unless ageing is used.
+d: list Complex to implement | Long jobs can starve
+mc: Why can a long CPU-heavy job starve in a multi-level feedback queue system?
+* It sinks to low queues that only run when all higher queues are empty
+- It is always run first so other jobs wait
+- It is deleted if it takes too long
+- Its run time must be known, and it is not
+x: Low queues only get the CPU when higher queues are empty, so a long job may wait a very long time.
+alt: Which feature of a multi-level feedback queue system is a drawback?
+* It is complex to implement
+- It needs every run time known in advance
+- It cannot run short jobs quickly
+- It only works with one queue
+x: Having several queues with different rules makes it complex to build.
+
+i: Distributed OS :: A distributed OS runs across several computers linked by a network, so they work together and act as one system.
+d: term Distributed OS | Many computers | Linked by a network | Act as one system
 mc: An OS that runs across a network of computers so they work together as one is…
 * Distributed
 - Embedded
@@ -1203,6 +1354,9 @@ alt: A research lab joins 500 PCs so a single large simulation is shared between
 - Multi-tasking OS
 - Real-time OS
 x: A distributed OS makes many networked computers act as one.
+
+i: Embedded OS :: An embedded OS is built into a device to do one specific job, such as a washing machine, and works with limited resources.
+d: term Embedded OS | Built into a device | One specific job | Limited resources
 w: Explain why a washing machine uses an embedded operating system.
 + It only performs one specific/dedicated task {one | specific | dedicated | single | limited task*}
 + Limited resources / small, low power, cheap, reliable {limited | small | low power | cheap | reliab* | little memory | less memory | efficient}
@@ -1218,8 +1372,8 @@ marks: 2
 + ROM or flash is non-volatile, so the device starts immediately without a disk, which is cheaper and smaller {non-volatile | immediate* | start* | cheap* | no disk | small* | without}
 model: The device does one fixed job so its OS does not need to change. ROM or flash is non-volatile, so the device starts immediately without needing a disk, which keeps it small and cheap.
 
-i: Distributed OS: benefits and drawbacks :: Benefits: it shares work and resources, grows by adding computers, and carries on if one machine fails. Drawbacks: it's complex to set up, depends on the network, and is harder to secure.
-d: vs Benefits | shares the load | add machines easily | fault tolerant || Drawbacks | complex | needs network | harder to secure
+i: Distributed OS: benefits :: It shares work between computers, can grow by adding more computers, and carries on if one machine fails (fault tolerance).
+d: list Shares the load | Add machines to grow | Carries on if one fails
 mc: Which is an advantage of a distributed OS?
 * If one computer fails the others can carry on
 - It is simple to set up
@@ -1237,6 +1391,9 @@ alt: Why can a distributed OS be expanded easily?
 - A faster CPU is fitted to one computer
 - More RAM is installed in a single server
 x: Adding computers to the network adds capacity.
+
+i: Distributed OS: drawbacks :: It is complex to set up and manage, depends on the network working, and is harder to secure because there are more machines and connections.
+d: list Complex to set up | Needs the network | Harder to secure
 w: A university uses a distributed OS. Give two possible disadvantages.
 tier: exam
 marks: 2
@@ -1277,9 +1434,23 @@ alt: Which of these contains an embedded OS?
 - A web server
 x: An engine control unit does one fixed job.
 
-i: Multi-tasking and multi-user OSs :: Multi-tasking appears to run several programs at once by switching quickly between them (time slicing). Multi-user lets several users share one computer's resources at once, needing scheduling and security.
-d: vs Multi-tasking | many programs | time slicing || Multi-user | many users | share one computer
+i: Embedded OS: benefits and drawbacks :: An embedded OS is cheap, small and reliable because it does only one job, and it starts at once. But it cannot run other software, has little spare memory and is hard to update.
+d: vs Benefits | cheap and small | starts at once | reliable || Drawbacks | one job only | limited memory | hard to update
+mc: Why cannot a new game be installed on a smart thermostat?
+* Its embedded OS is built for one job and has limited resources
+- Embedded systems cannot store any data
+- Thermostats have no processor
+- A GUI is needed to install games
+x: An embedded OS only does one fixed job on limited hardware.
+alt: A designer needs a cheap controller for a microwave that starts instantly and does one job. Which OS type suits?
+* Embedded OS
+- Distributed OS
+- Multi-user OS
+- Desktop GUI OS
+x: Embedded systems are cheap, small and start at once for a single fixed job.
 
+i: Multi-tasking OS :: A multi-tasking OS appears to run several programs at once by switching quickly between them (time slicing).
+d: flow Program A | Program B | Program C | Back to A
 q: Which type of OS switches rapidly between programs so that they appear to run at the same time?
 = multi-tasking
 = multitasking
@@ -1294,6 +1465,9 @@ alt: A laptop user has a music player, a web browser and a word processor all op
 = multitasking
 = multi tasking
 x: Multi-tasking switches quickly between programs so they seem to run together.
+
+i: Multi-user OS :: A multi-user OS lets several users share one computer's resources at once, so it needs scheduling and security.
+d: term Multi-user OS | Many users at once | Shared computer | Scheduling and security
 mc: A university server lets 200 students log in at once, each running programs and storing private files. Which OS type is this?
 * Multi-user
 - Embedded
@@ -1312,6 +1486,7 @@ alt: Two members of staff log in to the same server at the same time and each ca
 - Real-time
 - Multi-tasking only
 x: A multi-user OS gives each user a separate account and permissions.
+
 i: What a multi-user OS needs :: A multi-user OS needs separate accounts, file permissions, and fair scheduling, so users can't see or damage each other's work. One OS can be both multi-tasking and multi-user.
 d: list Separate user accounts | File permissions | Fair scheduling | Often also multi-tasking
 w: Explain why a multi-user operating system needs file permissions.
@@ -1330,6 +1505,21 @@ marks: 2
 + Many users' processes want the CPU at the same time {many | several | all users | same time}
 + Fair sharing means no user is starved and each gets a reasonable response {fair* | starv* | share* | each | respon*}
 model: Many users' processes want the CPU at the same time, so the scheduler shares it fairly to make sure no user is starved and each gets a reasonable response.
+
+i: Multi-tasking and multi-user: trade-offs :: Sharing one computer between many programs or users uses the hardware well. But switching between jobs costs time, and more users need more RAM, careful scheduling and strong security.
+d: vs Benefits | hardware well used | many jobs at once || Costs | switching time | more RAM needed | security needed
+mc: Which is a cost of letting many users share one multi-user computer?
+* It needs more RAM, careful scheduling and strong security
+- Only one user can log in at a time
+- Programs can never run at the same time
+- It cannot use file permissions
+x: Many users make the system need more resources, fair scheduling and security.
+alt: Which is a benefit of a multi-tasking OS?
+* The user can have several programs running at the same time
+- It never has to switch between programs
+- It needs less RAM than running one program
+- It guarantees every response in a set time
+x: Time slicing lets one computer seem to run many programs at once.
 
 i: Real-time OSs :: A real-time OS guarantees a response within a set time. It's used where delays are dangerous: aircraft controls, life support, self-driving cars.
 d: flow Sensor input | Response within a guaranteed time | Safe control
@@ -1406,6 +1596,21 @@ marks: 2
 + A small OS has little overhead so responses are fast and predictable {small | little | overhead | fast | predictab*}
 + Quick, predictable interrupt handling means the worst-case response time is known, so deadlines are met {worst | known | guarantee* | deadline* | predictab*}
 model: A small OS has little overhead, so responses are fast and predictable, and quick interrupt handling means the worst-case response time is known so that deadlines can be met.
+
+i: Real-time OS: benefits and drawbacks :: A real-time OS guarantees response times, so it is safe for critical jobs. But it costs more to develop, offers fewer features, and low-priority tasks may be delayed.
+d: vs Benefits | guaranteed responses | safe for critical jobs || Drawbacks | costly to develop | fewer features | low-priority tasks delayed
+mc: Why is a real-time OS not normally chosen for a general home laptop?
+* Guaranteed deadlines are not needed, and it offers fewer features
+- It cannot run more than one program
+- It has no way of handling interrupts
+- It only works with embedded devices
+x: A real-time OS suits time-critical jobs, but gives fewer features and costs more.
+alt: Which is a benefit of a real-time OS?
+* Responses are guaranteed within a set time
+- It is the cheapest OS to develop
+- It runs the most programs at once
+- It never needs priorities
+x: Guaranteed response times make it safe for critical tasks.
 
 i: Operating system types compared :: Distributed: many computers act as one. Embedded: one fixed task on a device. Multi-tasking: many programs seem simultaneous. Multi-user: many users share one system. Real-time: guaranteed response time.
 d: grid Type ; Key feature | Distributed ; many computers act as one | Embedded ; one fixed task | Multi-tasking ; many programs at once | Multi-user ; many users share | Real-time ; guaranteed response
@@ -1549,7 +1754,6 @@ marks: 2
 + So the problem is found and reported first {first | before | report* | beep | found | detect*}
 model: If the RAM were faulty the OS could be corrupted or fail to run, so the problem is found and reported first.
 
-
 i: BIOS settings and UEFI :: The BIOS setup utility lets the user change hardware settings such as the boot order, date and time. Modern computers use UEFI, a newer replacement with a graphical setup and faster start-up.
 d: vs BIOS | older firmware | text setup screen || UEFI | newer replacement | faster start-up
 mc: Which setting can be changed in the BIOS setup utility?
@@ -1683,6 +1887,26 @@ marks: 2
 + So the OS cannot stop them overwriting memory or misusing hardware {cannot | can't | memory | overwrit* | corrupt* | stop}
 model: Drivers run with the same privilege as the OS, so the OS cannot stop a faulty driver overwriting memory or misusing the hardware.
 
+i: Intermediate code :: Instead of machine code for one processor, a compiler can produce intermediate code (bytecode, e.g. Java bytecode). It is an in-between form that a virtual machine, not the processor, runs.
+d: flow Source code | Compiler | Bytecode :: intermediate code | Virtual machine runs it
+mc: What is intermediate code such as Java bytecode?
+* Code between source and machine code, run by a virtual machine
+- Machine code for a specific processor
+- Source code in a high-level language
+- A comment removed by the compiler
+alt: Which statement about Java bytecode is correct?
+* It is not machine code for any real processor, so it needs a virtual machine
+- The CPU runs it directly without any translation
+- It is the human-readable source code
+- It only runs on the computer it was written on
+x: Bytecode is run by a virtual machine, not directly by a processor.
+alt: How does just-in-time compilation help a virtual machine?
+* It turns bytecode into native machine code as the program runs, so it runs faster
+- It converts source code into bytecode
+- It deletes the bytecode after use
+- It stores the bytecode in the BIOS
+x: JIT compilation produces machine code while the program is running.
+
 i: Virtual machines :: A virtual machine is software taking on the function of a machine. Intermediate code (e.g. Java bytecode) runs on a virtual machine, so the same code runs on any platform.
 d: tree Bytecode | VM on Windows | VM on macOS | VM on a phone
 w: Explain how intermediate code and a virtual machine allow a program to run on many types of computer.
@@ -1705,23 +1929,6 @@ model: A virtual machine is software that imitates a computer. It interprets the
 
 i: Running intermediate code :: A virtual machine either interprets intermediate code or uses just-in-time compilation to turn it into native machine code as the program runs. The intermediate code itself is not machine code for any real processor.
 d: flow Bytecode | Virtual machine interprets or JIT compiles | Machine code runs
-mc: What is intermediate code such as Java bytecode?
-* Code between source and machine code, run by a virtual machine
-- Machine code for a specific processor
-- Source code in a high-level language
-- A comment removed by the compiler
-alt: Which statement about Java bytecode is correct?
-* It is not machine code for any real processor, so it needs a virtual machine
-- The CPU runs it directly without any translation
-- It is the human-readable source code
-- It only runs on the computer it was written on
-x: Bytecode is run by a virtual machine, not directly by a processor.
-alt: How does just-in-time compilation help a virtual machine?
-* It turns bytecode into native machine code as the program runs, so it runs faster
-- It converts source code into bytecode
-- It deletes the bytecode after use
-- It stores the bytecode in the BIOS
-x: JIT compilation produces machine code while the program is running.
 mc: Why can the same bytecode run on Windows, macOS and Linux?
 * Each platform has its own virtual machine that can run the bytecode
 - Bytecode is machine code that all processors share
@@ -1740,7 +1947,6 @@ alt: What makes bytecode platform independent?
 - It is source code that every OS can read
 - It is stored in ROM on every computer
 x: The VM on each platform deals with the differences, so the same bytecode runs everywhere.
-
 mc: Why might bytecode run more slowly than natively compiled machine code?
 * The virtual machine has to interpret or translate it as the program runs
 - Bytecode is longer than source code
@@ -1780,25 +1986,8 @@ alt: A security researcher wants to open a suspicious file without risking her m
 - It scans files with the BIOS
 x: A VM is isolated from the host.
 
-i: Virtual machines: benefits and drawbacks :: Benefits: portability, isolation (a crash or virus stays inside the VM), several OSs on one computer, easy snapshots. Drawbacks: slower than direct hardware, needs extra RAM and CPU, and if the host fails every guest fails.
-d: vs Benefits | portable | isolated | many OSs on one PC || Drawbacks | slower | uses more resources | host failure
-mc: Which is a drawback of running software in a virtual machine?
-* It runs more slowly than directly on the hardware
-- It cannot run a different operating system
-- The program must be recompiled for each platform
-- It needs no host operating system
-alt: Which is a benefit of using virtual machines?
-* A crash or virus in the guest is isolated from the host
-- Programs run faster than on real hardware
-- They need no host operating system
-- They use fewer resources
-x: Isolation is a key benefit; the other options are wrong.
-alt: Why does running a virtual machine need more resources than running a program directly?
-* The host has to run the guest OS and the VM software too, sharing RAM and CPU
-- Bytecode is longer than source code
-- The BIOS has to be loaded again
-- The hardware is duplicated
-x: A VM adds a whole extra OS and VM layer on the same hardware.
+i: Virtual machines: benefits :: A virtual machine is portable and isolated from the host (a crash or virus stays inside it). One computer can run several OSs, and snapshots make restoring easy.
+d: list Portable | Isolated from the host | Several OSs on one PC | Easy snapshots
 w: A company wants to test its software on Windows, Linux and macOS using one physical computer. Explain how virtual machines help.
 tier: exam
 marks: 2
@@ -1832,6 +2021,26 @@ marks: 2
 + So removing it leaves the host's files untouched {untouched | unaffected | host | not affect* | delete}
 model: The VM's OS and files are held in its own virtual disk, separate from the host, so deleting it leaves the host's files untouched.
 
+i: Virtual machines: drawbacks :: A virtual machine is slower than running directly on the hardware and needs extra RAM and CPU. If the host fails, every guest on it fails too.
+d: list Slower than real hardware | Uses extra RAM and CPU | Host failure stops all guests
+mc: Which is a drawback of running software in a virtual machine?
+* It runs more slowly than directly on the hardware
+- It cannot run a different operating system
+- The program must be recompiled for each platform
+- It needs no host operating system
+alt: Which is a benefit of using virtual machines?
+* A crash or virus in the guest is isolated from the host
+- Programs run faster than on real hardware
+- They need no host operating system
+- They use fewer resources
+x: Isolation is a key benefit; the other options are wrong.
+alt: Why does running a virtual machine need more resources than running a program directly?
+* The host has to run the guest OS and the VM software too, sharing RAM and CPU
+- Bytecode is longer than source code
+- The BIOS has to be loaded again
+- The hardware is duplicated
+x: A VM adds a whole extra OS and VM layer on the same hardware.
+
 i: Emulation :: A virtual machine can emulate older hardware, such as an old games console, on a modern computer. Software written for the old machine then runs without the original hardware.
 d: flow Old software | Emulator (a virtual machine) | Modern computer
 mc: A museum runs 1980s software on a modern PC using a program that imitates the old computer. This is…
@@ -1857,9 +2066,36 @@ x: Emulation lets old software run on modern hardware.
 
 i: Application software :: Application software lets users do useful tasks: word processors, spreadsheets, databases, presentations, graphics, web browsers and email.
 d: term Applications | Word processor | Spreadsheet | Database | Presentation | Graphics | Browser
+mc: Which is an example of application software?
+* A presentation program
+- A device driver
+- The BIOS
+- A defragmenter
+x: Applications let users do useful tasks, such as making a presentation.
+alt: Which of these programs is an application?
+* A web browser
+- A linker
+- The operating system
+- A disk formatter
+x: A web browser is an application that lets users do a task.
 
-i: General-purpose, special-purpose and bespoke :: General-purpose software suits many tasks (word processor). Special-purpose software does one job (payroll, CAD). Bespoke software is written specially for one client; off-the-shelf software is ready-made and cheaper.
-d: grid Type ; Example | General-purpose ; word processor | Special-purpose ; payroll, CAD | Bespoke ; written for one client
+i: General-purpose and special-purpose software :: General-purpose software can do many different jobs, such as a word processor or spreadsheet. Special-purpose software is built for one job, such as payroll or computer-aided design (CAD).
+d: grid Type ; Example | General-purpose ; word processor | Special-purpose ; payroll, CAD
+mc: A payroll program that only calculates and records wages is…
+* Special-purpose software
+- General-purpose software
+- Bespoke software by definition
+- Utility software
+x: It is built to do one job, so it is special-purpose.
+alt: A spreadsheet can be used for budgets, timetables, scores and charts. It is…
+* General-purpose software
+- Special-purpose software
+- System software
+- Embedded software
+x: It can do many different jobs, so it is general-purpose.
+
+i: Off-the-shelf and bespoke software :: Off-the-shelf software is ready-made and sold to many customers. Bespoke software is written specially for one client to fit its exact needs.
+d: vs Off-the-shelf | ready-made | many customers || Bespoke | written for one client | fits exact needs
 mc: A hospital pays a company to write a booking system to its exact needs. This is…
 * Bespoke software
 - Off-the-shelf software
@@ -1877,6 +2113,24 @@ alt: Which type of software is designed to do one particular job, such as comput
 - Open source software
 - A utility
 x: Special-purpose software does one job; general-purpose software suits many tasks.
+
+i: Off-the-shelf software: benefits and drawbacks :: It is cheaper, available at once and already tested. But it may not fit the business exactly, and may include features that are not needed or miss ones that are.
+d: vs Benefits | cheaper | ready now | already tested || Drawbacks | may not fit needs | unwanted features
+mc: Which is a benefit of off-the-shelf software over bespoke software?
+* It is cheaper and can be used straight away
+- It is written to fit the client's exact needs
+- It can be changed by the client at will
+- It is only tested by one customer
+x: Ready-made software is already built and shared by many customers, so it costs less and is available now.
+alt: A small shop needs software quickly on a tight budget. Which type suits it best?
+* Off-the-shelf software
+- Bespoke software
+- Software written from scratch by the shop
+- No software at all
+x: Off-the-shelf software is cheap and ready now.
+
+i: Bespoke software: benefits and drawbacks :: It fits the client's exact needs and can be changed later. But it costs more, takes time to develop, and may have more bugs because fewer people have tested it.
+d: vs Benefits | fits exact needs | can be changed || Drawbacks | expensive | slow to develop | less tested
 w: Give two advantages of bespoke software over off-the-shelf software.
 tier: exam
 marks: 2
@@ -1934,7 +2188,7 @@ marks: 3
 + Each letter is personalised automatically, saving a lot of time {personalis* | each | individual* | automatic* | saves time | quickly}
 model: A word processor, because mail merge takes the names and addresses from a data source and fills them into each letter automatically, saving a lot of time.
 
-i: Justifying an application :: To justify an application, link its features to the task: e.g. a spreadsheet for budgets because of formulas, automatic recalculation and graphs.
+i: Matching a task to an application :: Pick the application whose features fit the task: a spreadsheet for budgets (formulas, recalculation, graphs) or a database for many records to search (queries, reports).
 d: flow Task :: a budget | Features :: formulas, recalculation, graphs | Spreadsheet
 w: A club wants to keep track of members' subscription payments. Justify a suitable type of application.
 + Names a suitable application (spreadsheet or database) {spreadsheet | database | excel | access}
@@ -1957,6 +2211,18 @@ model: Graphics software, because layers let the photographs and text be combine
 
 i: Utilities :: Utilities are small programs that maintain and manage the computer: compression, defragmentation, antivirus, backup, file managers, encryption and disk cleanup.
 d: term Utilities | Compression | Defragmenter | Antivirus | Backup | File manager | Encryption
+q: What name is given to small programs that maintain and manage the computer, such as antivirus and backup software?
+= utility
+= utilities
+= utility software
+= utility programs
+x: Utilities are small system programs that look after the computer.
+alt: A defragmenter, a file manager and a disk clean-up tool are all examples of what type of software?
+= utility
+= utilities
+= utility software
+= utility programs
+x: They maintain and manage the computer, so they are utilities.
 
 i: System software and utilities :: System software (the OS, utilities, libraries and translators) manages and maintains the computer. Application software lets users do tasks. Utilities are system software, not applications.
 d: vs System software | OS | utilities | translators || Application software | word processor | browser | games
@@ -1978,8 +2244,8 @@ alt: Which of these is a utility program?
 - A database package
 x: Utilities maintain and manage the computer.
 
-i: Compression and encryption utilities :: A compression utility makes files smaller, saving storage space and transmission time. An encryption utility scrambles data using a key, so it is unreadable to anyone without the key.
-d: flow Plain file | Compress or encrypt | Smaller file or ciphertext
+i: Compression utilities :: A compression utility makes files smaller, saving storage space and sending time.
+d: flow Big file | Compress | Smaller file
 q: What type of utility makes a file use less storage space?
 = compression
 = file compression
@@ -2012,6 +2278,21 @@ marks: 2
 + Smaller files download faster {smaller | faster | quicker | less time}
 + They use less bandwidth, so the page loads quickly {bandwidth | data | load* | quick*}
 model: Compressed images are smaller, so they download faster and use less bandwidth, which means the page loads quickly.
+
+i: Encryption utilities :: An encryption utility scrambles data using a key, so it is unreadable to anyone without the key.
+d: flow Plain data | Encrypt with a key | Unreadable ciphertext
+mc: A laptop is stolen. Which utility keeps the files on it unreadable to the thief?
+* Encryption
+- Compression
+- Defragmentation
+- Disk clean-up
+x: Encrypted files are scrambled and cannot be read without the key.
+alt: What is needed to turn encrypted data back into readable data?
+* The key
+- A larger disk
+- A faster processor
+- A defragmenter
+x: Only someone with the key can unscramble the data.
 
 i: Antivirus software :: Antivirus software scans files for the signatures of known viruses, and watches for suspicious behaviour. It quarantines or deletes malware. It needs regular updates because new malware appears constantly.
 d: flow File scanned | Matches signature or acts suspiciously? | Quarantine or delete
@@ -2075,7 +2356,6 @@ alt: What happens if one incremental backup in the chain is missing when a syste
 - The operating system ignores the gap and recreates the data
 x: Every incremental backup since the last full backup is needed.
 
-
 i: Other utilities :: A file manager creates, moves, copies, renames and deletes files and folders. Disk clean-up removes temporary files to free space. A disk formatter prepares a disk with a file system.
 d: term Other utilities | File manager | Disk clean-up | Disk formatter
 mc: Which utility removes temporary files to free up storage space?
@@ -2132,7 +2412,6 @@ alt: Which is a reason not to run a defragmenter on an SSD?
 - SSDs can't read files in order
 - It needs a larger SSD
 x: With no moving head, fragmentation doesn't slow access.
-
 w: Explain how defragmenting a hard disk can make file access faster.
 tier: exam
 marks: 3
@@ -2153,8 +2432,8 @@ marks: 3
 + So files are accessed faster {faster | quicker | speed}
 model: It moves the parts of each file so they are stored together, so the read head makes fewer movements and files are accessed faster.
 
-i: Open source :: Open source software comes with its source code, which users can view, modify and redistribute, usually free. It can be customised and many people find bugs, but support may be limited.
-d: vs Benefits | free | can be customised | many find bugs || Drawbacks | limited support | quality varies
+i: Open source :: Open source software comes with its source code, which users may view, change and share.
+d: list Source code is supplied | Users can modify it | Users can share it
 mc: What is the defining feature of open source software?
 * Users can see and modify the source code
 - It is always free of bugs
@@ -2172,6 +2451,36 @@ alt: A programmer downloads an application together with all its source code and
 - Bespoke only
 - Firmware
 x: Open source software comes with its source code, which can be viewed and modified.
+
+i: Open source: benefits :: It is usually free, can be customised to your needs, and many people can find and fix bugs.
+d: list Usually free | Can be customised | Many people check it
+mc: Why can a company customise open source software to its needs?
+* It is given the source code, which it may change
+- The vendor writes changes for free
+- The software is always compiled only
+- It is only usable on one processor
+x: Having the source code means the code can be modified.
+alt: Which is a benefit of open source software?
+* Many people can inspect the code and find bugs
+- The vendor guarantees paid support
+- The source code is hidden from everyone
+- It can never be changed
+x: Because the code is public, many people can check it.
+
+i: Open source: drawbacks :: Support may only come from the community rather than a company, and the quality can vary between projects.
+d: list Limited support | Quality varies
+mc: A business needs guaranteed help within an hour if its software fails. Why might open source be a poor fit?
+* Support may only be from the community, with no guarantee
+- Open source software cannot be installed
+- It always costs more than closed source
+- It has no source code to read
+x: Open source often has no guaranteed support.
+alt: Which is a possible drawback of open source software?
+* Its quality can vary between projects
+- It cannot be customised
+- Its code is hidden from users
+- It must always be bought
+x: Anyone can contribute, so quality and support can vary.
 
 i: Open source licences and examples :: Open source licences let anyone inspect, change and share the code, sometimes on condition that changes stay open. Examples: Linux, Firefox, LibreOffice. Open source can be sold; it is often, but not always, free of charge.
 d: list Code can be inspected | Code can be modified | Code can be shared | e.g. Linux, Firefox
@@ -2212,7 +2521,6 @@ marks: 2
 + There may be no official support or warranty, only community help {support | help | warranty | guarantee | community}
 + The quality or security may vary, and vulnerabilities are visible {quality | security | vulnerab* | untested | reliab* | bugs | secure}
 model: There may be no official support or warranty, only community help, and the quality and security of the code can vary.
-
 w: Explain why open source software is not necessarily more secure than closed source software.
 tier: stretch
 marks: 2
@@ -2244,7 +2552,6 @@ alt: A software firm is deciding whether to release its program as open source. 
 + Benefit: the community can find and fix bugs or add improvements {community | others | volunteer* | bug* | improv* | contribut* | fix*}
 + Drawback: competitors can copy the code, so it may be harder to earn money {copy* | competitor* | income | sell* | revenue | profit | control | charge}
 model: The community can find and fix bugs and add improvements, but competitors can copy the code, which may make it harder for the firm to earn money from it.
-
 mc: Why can a company not modify closed source software it has bought?
 * It is supplied only as compiled code under a licence, so the source code isn't available
 - It is always written in assembly language
@@ -2263,6 +2570,21 @@ alt: Which is a drawback of closed source software for a customer?
 - It cannot be updated
 - It is always slower
 x: Closed source costs money and can't be customised.
+
+i: Choosing open or closed source :: Choose open source for a free, customisable product when you have the skills to support it. Choose closed source when you need vendor support, a warranty and a well-tested product.
+d: grid Need ; Choose | Free and customisable ; Open source | Vendor support and warranty ; Closed source
+mc: A company with no programmers wants guaranteed support and a warranty. Which suits it best?
+* Closed source software
+- Open source software
+- Writing its own software
+- Either, as neither has support
+x: Closed source vendors normally offer support and warranties.
+alt: A university wants software it can adapt and has skilled staff. Which suits it best?
+* Open source software
+- Closed source software
+- Neither, as it cannot be changed
+- Only bespoke closed source
+x: Open source can be customised, and skilled staff can support it.
 
 i: Why translators are needed :: A processor can only execute machine code. Source code written in a high-level or assembly language must be translated by a compiler, interpreter or assembler into machine code before it can run.
 d: flow Source code | Translator | Machine code | Processor runs it
@@ -2414,7 +2736,6 @@ marks: 3
 + A compiler produces object code or an executable; an interpreter doesn't {object code | executable | produces | doesn't produce | no object}
 + A compiler reports errors for the whole program; an interpreter stops at the first error {error* | stops | first | list*}
 model: A compiler translates the whole program at once whereas an interpreter works line by line. A compiler produces an executable whereas an interpreter produces no object code. A compiler lists the errors found in the whole program whereas an interpreter stops at the first error.
-
 w: Explain why the same source code can be run on many platforms using an interpreter, but a compiled executable cannot.
 tier: stretch
 marks: 2
@@ -2434,6 +2755,14 @@ model: Only an interpreter for the new platform is needed and the source code st
 
 i: Assemblers :: An assembler translates assembly language into machine code, mostly one instruction to one.
 d: grid Assembly ; Machine code becomes | LDA total ; load opcode + address of total | ADD one ; add opcode + address of one | STA total ; store opcode + address of total
+q: Which translator turns assembly language into machine code?
+= assembler
+= an assembler
+x: An assembler translates assembly language mnemonics into machine code.
+alt: What name is given to the translator for assembly language?
+= assembler
+= an assembler
+x: Assembly language is translated by an assembler.
 
 i: What an assembler does :: An assembler turns mnemonics into opcodes and labels into addresses. It's mostly one machine instruction per assembly instruction (1:1), whereas one high-level statement may become many machine instructions.
 d: vs Assembler | mnemonic to opcode | label to address | 1 to 1 || Compiler | one statement | many instructions
@@ -2467,7 +2796,19 @@ alt: Which translator converts mnemonics such as LDA and ADD into opcodes?
 - Linker
 x: An assembler turns mnemonics into opcodes and labels into addresses.
 
-i: Lexical analysis :: Lexical analysis removes whitespace and comments, turns keywords, identifiers and symbols into tokens, and adds identifiers to the symbol table.
+i: Stages of compilation :: A compiler translates in stages: lexical analysis, syntax analysis, code generation, then optimisation. The first stage splits the code into tokens: small pieces such as a keyword, a name or +.
+d: flow Lexical analysis | Syntax analysis | Code generation | Optimisation
+q: Which stage of compilation comes first?
+= lexical analysis
+= lexical
+= lexical analyser
+x: Lexical analysis comes first: it splits the source code into tokens.
+alt: Which stage of compilation comes straight after syntax analysis?
+= code generation
+= generation
+x: The order is lexical analysis, syntax analysis, code generation, then optimisation.
+
+i: Lexical analysis :: Lexical analysis removes whitespace and comments, splits the rest into tokens (keywords, identifiers and symbols) and adds the identifiers (names) to the symbol table.
 img: compilation.gif
 mc: In which stage of compilation are comments and whitespace removed?
 * Lexical analysis
@@ -2527,7 +2868,6 @@ x: result, =, a, +, b, *, c, − and d.
 alt: How many tokens are there in the statement y = a * 2 + b * 3 + c?
 = 11
 x: y, =, a, *, 2, +, b, *, 3, +, c.
-
 w: Explain why the symbol table is needed in later stages of compilation.
 tier: stretch
 marks: 2
@@ -2584,7 +2924,7 @@ alt: Which of these will a compiler report?
 - Choosing a slow algorithm
 x: Compilers find lexical and syntax errors, not logic errors.
 
-i: Syntax analysis :: Syntax analysis checks the tokens against the language's grammar rules, builds an abstract syntax tree and reports syntax errors.
+i: Syntax analysis :: Syntax analysis checks the tokens against the language's grammar rules, builds an abstract syntax tree (showing how the statement is structured) and reports syntax errors.
 d: tree = | total | + :: total + 1
 mc: In which stage is an abstract syntax tree built and grammar errors found?
 * Syntax analysis
@@ -2933,7 +3273,6 @@ alt: Give one reason why a dynamically linked program might fail to start on a n
 marks: 1
 + The required library is missing or not installed {missing | not installed | absent | not present | doesn't have}
 model: The required library is missing because it is not installed on the new computer.
-
 mc: A security flaw is fixed in a shared library. Which programs are protected immediately once the library file is replaced?
 * Programs that link to the library dynamically
 - Programs that link to it statically
@@ -2955,6 +3294,14 @@ x: Statically linked programs hold their own copy of the library.
 
 i: Loaders :: A loader copies the program, and any dynamically linked libraries, from storage into memory so it can run.
 d: flow Storage | Loader | Memory :: program ready to run
+q: Which program copies an executable from storage into memory so it can run?
+= loader
+= the loader
+x: The loader copies the program into RAM so it can be run.
+alt: A program is stored on disk. Which system program places it in RAM ready to run?
+= loader
+= the loader
+x: The loader loads the executable into memory.
 
 i: What the loader does :: The loader is part of the OS. It allocates memory, copies the program from storage into RAM, loads any dynamic libraries it needs, and sets the PC to the program's first instruction.
 d: flow Allocate memory | Copy program into RAM | Load libraries | Set the PC | Run
@@ -3002,6 +3349,18 @@ x: The loader copies the executable into RAM.
 
 i: The waterfall model :: Waterfall does the stages in order: requirements, design, implementation, testing, deployment, maintenance. Each is finished and signed off before the next starts.
 d: flow Requirements | Design | Implementation | Testing | Deployment | Maintenance
+mc: In the waterfall model, when does the next stage begin?
+* When the previous stage has been finished and signed off
+- As soon as the previous stage has started
+- At the same time as every other stage
+- Only after the software has been sold
+x: Waterfall stages happen in order, each completed before the next starts.
+alt: Which describes the waterfall model?
+* Each stage is completed before the next begins
+- Short repeating sprints with client feedback
+- Prototypes refined until the client is happy
+- Loops of risk analysis
+x: Waterfall is a strict sequence of finished stages.
 
 i: Waterfall stages in detail :: Analysis finds the requirements; design plans structure, interface and algorithms; implementation writes the code; testing checks it against requirements; deployment installs it; maintenance fixes and improves it afterwards.
 d: grid Stage ; What happens | Analysis ; find requirements | Design ; plan structure, interface | Implementation ; write the code | Testing ; check against requirements | Deployment ; install, train users | Maintenance ; fix, adapt, improve
@@ -3129,8 +3488,8 @@ marks: 2
 + An evolutionary prototype is refined repeatedly until it becomes the final product {refin* | improv* | becomes | final | develop* | repeated*}
 model: A throwaway prototype is discarded once the requirements are clear, whereas an evolutionary prototype is refined repeatedly until it becomes the final product.
 
-i: Waterfall: pros and cons :: Waterfall is clearly structured and documented, good for fixed, well-understood requirements. But users are only involved at the start and end, and going back is hard and costly.
-d: vs Good | clear structure | well documented | fixed requirements || Bad | users rarely involved | hard to go back
+i: Waterfall: benefits :: Waterfall is clearly structured and well documented, and plans and costs are easy to set. It suits fixed, well-understood requirements.
+d: list Clear structure | Well documented | Suits fixed requirements
 mc: When is the waterfall model most suitable?
 * When the requirements are clear and unlikely to change
 - When the client wants to change requirements often
@@ -3148,23 +3507,6 @@ alt: Why is the waterfall model unsuitable if the client may change the requirem
 - It has too many prototypes
 - It uses sprints that are too short
 x: Waterfall is inflexible, so changes are costly.
-w: Give two drawbacks of the waterfall model.
-+ Hard/costly to go back to an earlier stage / to change requirements {go back | earlier stage | previous stage | chang* | inflexib* | rigid}
-+ Users only involved at the start and end / little user feedback {user* | client* | feedback | involve*}
-+ Problems may only be found late (in testing) {late | end | testing}
-marks: 2
-model: It is inflexible — going back to an earlier stage when requirements change is difficult and expensive — and users are only involved at the start and end, so problems may not be found until late.
-alt: Explain why a client might be unhappy with a finished product when the waterfall model was used.
-marks: 2
-+ Users are only involved at the start and end, so they can't give feedback during development {user* | client* | feedback | involve* | start and end}
-+ By the time they see it, changes are hard and expensive {late | end | costly | hard | expensive | change*}
-model: The client is only involved at the start and end, so they can't give feedback during development, and by the time they see the product any changes are hard and expensive.
-alt: Explain why discovering a design error during testing is costly in the waterfall model.
-marks: 2
-+ The team has to go back to the design stage {go back | earlier | design | stage}
-+ Work already done in later stages, such as the code, may have to be redone {redo* | re-do | repeat* | later | rework | implementation | again | costly | expens* | code}
-model: The team has to go back to the design stage, and the work already done in later stages, such as the code, may have to be redone.
-
 w: A regulator fixes the requirements for an aircraft's flight software. Justify using the waterfall model.
 tier: exam
 marks: 3
@@ -3184,6 +3526,25 @@ marks: 3
 + Full documentation and thorough testing suit a safety-critical device and regulators {document* | test* | safety | regulat* | thorough}
 + Each stage is signed off, giving clear milestones and control {sign* | milestone* | structure* | stage* | control | manag*}
 model: The requirements are fixed and clear from the start, the full documentation and thorough testing suit a safety-critical device and its regulators, and each stage is signed off, which gives clear milestones.
+
+i: Waterfall: drawbacks :: Users are only involved at the start and end, so problems show late. Going back to an earlier stage is hard and costly, and changing requirements are difficult to handle.
+d: list Users rarely involved | Going back is costly | Cannot cope with changing requirements
+w: Give two drawbacks of the waterfall model.
++ Hard/costly to go back to an earlier stage / to change requirements {go back | earlier stage | previous stage | chang* | inflexib* | rigid}
++ Users only involved at the start and end / little user feedback {user* | client* | feedback | involve*}
++ Problems may only be found late (in testing) {late | end | testing}
+marks: 2
+model: It is inflexible — going back to an earlier stage when requirements change is difficult and expensive — and users are only involved at the start and end, so problems may not be found until late.
+alt: Explain why a client might be unhappy with a finished product when the waterfall model was used.
+marks: 2
++ Users are only involved at the start and end, so they can't give feedback during development {user* | client* | feedback | involve* | start and end}
++ By the time they see it, changes are hard and expensive {late | end | costly | hard | expensive | change*}
+model: The client is only involved at the start and end, so they can't give feedback during development, and by the time they see the product any changes are hard and expensive.
+alt: Explain why discovering a design error during testing is costly in the waterfall model.
+marks: 2
++ The team has to go back to the design stage {go back | earlier | design | stage}
++ Work already done in later stages, such as the code, may have to be redone {redo* | re-do | repeat* | later | rework | implementation | again | costly | expens* | code}
+model: The team has to go back to the design stage, and the work already done in later stages, such as the code, may have to be redone.
 
 i: Agile methodologies :: Agile methods build software in short iterations (sprints), each producing a working part. Requirements can change and the client gives regular feedback. Working software matters more than heavy documentation.
 d: cycle Plan | Build | Show the client | Feedback
@@ -3260,8 +3621,23 @@ alt: In Scrum, what is the name of each fixed-length period in which a working p
 = a sprint
 x: Work is done in time-boxed sprints.
 
-i: Agile: merits and drawbacks :: Merits: copes with changing requirements, working software arrives early, regular feedback. Drawbacks: little documentation, cost and finish date are hard to predict, and it needs the client's time throughout.
-d: vs Merits | adapts to change | early working software | regular feedback || Drawbacks | little documentation | cost hard to predict | client must be available
+i: Agile: benefits :: Agile copes with changing requirements. Working software arrives early, and regular feedback means the client gets what they actually need.
+d: list Copes with change | Early working software | Regular feedback
+mc: Why does agile development suit a client who keeps changing their mind?
+* Work is done in short sprints, so changes can be included in the next one
+- Every requirement is fixed before coding starts
+- The client only sees the product at the end
+- There are no meetings with the client
+x: Short iterations with feedback let requirements change as the project goes on.
+alt: Which is a benefit of agile development?
+* Working software is delivered early and often
+- Detailed documentation is produced for every stage
+- The finished cost is easy to predict
+- The client is not needed during the project
+x: Each sprint produces a working part for the client to try.
+
+i: Agile: drawbacks :: There is little documentation, cost and finish date are hard to predict, and the client must give time throughout the project.
+d: list Little documentation | Cost hard to predict | Needs client's time
 w: Give two drawbacks of using an agile methodology.
 tier: exam
 marks: 2
@@ -3372,8 +3748,23 @@ alt: In XP, "As a customer I want to search for products by price" is an example
 = a user story
 x: Requirements in XP are written as short user stories.
 
-i: Extreme programming: merits and drawbacks :: Merits: high-quality code from testing and pair review, quick response to change, frequent working releases. Drawbacks: pair programming uses two people per task, a customer must be on hand, and it scales badly to big teams.
-d: vs Merits | high quality code | handles change | frequent releases || Drawbacks | pair programming costs | customer always needed | poor for big teams
+i: Extreme programming: benefits :: Pair review and tests written first give high-quality code. XP responds quickly to change and produces frequent working releases.
+d: list High-quality code | Handles change | Frequent releases
+mc: How does pair programming help produce high-quality code?
+* A second programmer reviews the code as it is written
+- Two programmers type twice as fast
+- Tests are written after the release
+- The customer writes all the code
+x: Having a second person reviewing catches mistakes early.
+alt: Which is a benefit of extreme programming?
+* Frequent small releases give working software quickly
+- It needs no customer involvement
+- It is cheapest because only one person works on each task
+- It is best for very large teams
+x: XP releases working software often and copes with change.
+
+i: Extreme programming: drawbacks :: Pair programming uses two people per task, a customer must be on hand, and it scales badly to big teams.
+d: list Pair programming costs | Customer always needed | Poor for big teams
 w: Give two drawbacks of extreme programming.
 tier: exam
 marks: 2
@@ -3411,21 +3802,6 @@ alt: What is the main focus of each loop of the spiral model?
 - Writing detailed documentation
 - Timeboxing
 x: Each loop identifies and resolves risks, often with prototypes.
-
-i: Spiral: pros and cons :: Risks are tackled early. But the model needs risk-assessment expertise and is expensive, so it's not suited to small projects.
-d: vs Good | risks dealt with early | large projects || Bad | needs risk experts | expensive
-w: Why is the spiral model not suitable for small, low-risk projects?
-+ Risk analysis is costly / needs expertise / overhead not worth it {cost* | expens* | expert* | overhead | time consuming | not worth | unnecessary}
-model: The cost and time spent on repeated risk analysis (and the expertise needed) isn't worthwhile when the project is small and low-risk.
-alt: Give one drawback of the spiral model.
-marks: 1
-+ It is expensive or needs risk-assessment experts {expens* | cost* | expert* | overhead | time}
-model: It is expensive, and needs experts to assess risk.
-alt: Explain why a team of two building a simple app for a local club should not use the spiral model.
-marks: 1
-+ The cost and expertise needed for repeated risk analysis is not worth it for a small, low-risk project {cost* | expens* | expert* | overhead | time | not worth | unnecessary}
-model: The cost, time and expertise needed for repeated risk analysis is not worth it for a small, low-risk project.
-
 w: Describe what happens in one loop of the spiral model.
 tier: exam
 marks: 4
@@ -3449,6 +3825,35 @@ marks: 4
 + The following loop is planned {plan* | next | review* | evaluat*}
 model: First the objectives for the loop are set, then risks are identified and resolved (often with prototypes), then the next part of the system is developed and tested, and finally the following loop is planned.
 
+i: Spiral: benefits :: Risks are found and dealt with early, often using prototypes, so the spiral model suits large, high-risk projects.
+d: list Risks tackled early | Prototypes test ideas | Suits large projects
+mc: Why does the spiral model suit a large, risky project?
+* Each loop identifies and deals with risks before more is built
+- It skips risk analysis to save time
+- All requirements are fixed at the start
+- It needs no prototypes
+x: Risk analysis in every loop catches problems early.
+alt: Which is a benefit of the spiral model?
+* Risks are tackled early
+- It is the cheapest model
+- It needs no specialist staff
+- It is best for tiny projects
+x: Handling risks early is the main strength of the spiral model.
+
+i: Spiral: drawbacks :: It needs risk-assessment experts and is expensive, so it is not suited to small, low-risk projects.
+d: list Needs risk experts | Expensive | Not for small projects
+w: Why is the spiral model not suitable for small, low-risk projects?
++ Risk analysis is costly / needs expertise / overhead not worth it {cost* | expens* | expert* | overhead | time consuming | not worth | unnecessary}
+model: The cost and time spent on repeated risk analysis (and the expertise needed) isn't worthwhile when the project is small and low-risk.
+alt: Give one drawback of the spiral model.
+marks: 1
++ It is expensive or needs risk-assessment experts {expens* | cost* | expert* | overhead | time}
+model: It is expensive, and needs experts to assess risk.
+alt: Explain why a team of two building a simple app for a local club should not use the spiral model.
+marks: 1
++ The cost and expertise needed for repeated risk analysis is not worth it for a small, low-risk project {cost* | expens* | expert* | overhead | time | not worth | unnecessary}
+model: The cost, time and expertise needed for repeated risk analysis is not worth it for a small, low-risk project.
+
 i: Rapid application development :: RAD builds prototypes quickly, gets user feedback and refines them until the client is happy, often within fixed time limits (timeboxing).
 d: cycle Build prototype | User feedback | Refine
 mc: Rapid application development relies mainly on…
@@ -3469,8 +3874,23 @@ alt: In RAD, how is the final system produced?
 - By writing tests and no code
 x: RAD refines prototypes using user feedback.
 
-i: RAD: pros and cons :: Users are heavily involved, so the product meets their needs, and something usable arrives quickly. But it needs constant user involvement, code quality may suffer, and it's poor for large or safety-critical systems.
-d: vs Good | meets users' needs | quick results || Bad | users needed constantly | code quality | not for safety-critical
+i: RAD: benefits :: Users are heavily involved, so the product meets their needs, and something usable arrives quickly.
+d: list Meets users' needs | Quick results
+mc: Why does RAD often produce a product that users like?
+* Users test prototypes and give feedback throughout
+- It uses a long, fixed design phase
+- Users only see the finished product
+- The code is never changed
+x: Regular user feedback on prototypes shapes the product.
+alt: Which is a benefit of rapid application development?
+* A usable product arrives quickly
+- Code quality is always the highest
+- It is best for safety-critical systems
+- It needs little user involvement
+x: RAD builds and refines prototypes quickly.
+
+i: RAD: drawbacks :: It needs constant user involvement, code quality may suffer from the rush, and it is poor for large or safety-critical systems.
+d: list Users needed constantly | Code quality may suffer | Not for safety-critical
 w: Explain why RAD might not be suitable for a safety-critical system such as air traffic control.
 + Focus on speed/prototypes means code quality/efficiency/robustness may suffer {quality | efficien* | robust* | rush* | quick* | speed | prototype*}
 + Safety-critical systems need thorough design/testing/documentation {test* | document* | design | thorough | rigor* | formal | reliab* | safe*}
@@ -3612,7 +4032,6 @@ marks: 2
 + A prototype can be built and shown to staff quickly {prototype* | quick* | rapid* | fast | early}
 + Staff feedback is used to refine it until it suits them {feedback* | refine* | improv* | involve*}
 model: RAD can build a prototype quickly, and since staff are available to try each version their feedback can be used to refine it until it suits them.
-
 w: Explain why a fixed-price, fixed-deadline contract is a poor fit for agile development.
 tier: stretch
 marks: 2
@@ -3630,7 +4049,22 @@ marks: 2
 + The project might overrun the budget or not deliver every feature {overrun* | exceed* | over budget | more | not finish* | incomplete | features}
 model: The cost isn't known in advance because the scope can change, so the project might overrun the budget or not deliver every feature.
 
-i: Algorithms and trace tables :: An algorithm is a sequence of steps that solves a problem. Write them in pseudocode or flowcharts; trace them with a trace table, recording each variable as it changes.
+i: Algorithms :: An algorithm is a step-by-step set of instructions that solves a problem. It can be written as pseudocode (structured, code-like English) or drawn as a flowchart.
+d: flow Problem | Algorithm | Pseudocode or flowchart
+mc: Which best describes an algorithm?
+* A step-by-step method for solving a problem
+- A type of variable that holds text
+- A way of storing files in folders
+- A kind of computer hardware
+x: An algorithm is a sequence of steps that solves a problem.
+alt: Which of these is an algorithm?
+* Instructions that list, in order, the steps to make a cup of tea
+- A list of all the computers in a school
+- A photo of a flowchart symbol
+- The name of a programming language
+x: An algorithm is a set of ordered steps that achieves a goal.
+
+i: Trace tables :: A trace table follows an algorithm by hand. Give each variable a column and write down its new value each time it changes, row by row.
 d: grid Line ; i ; x | start ; – ; 1 | loop 1 ; 1 ; 2 | loop 2 ; 2 ; 4 | loop 3 ; 3 ; 8
 q: Trace this: x = 1\nfor i = 1 to 3\n   x = x * 2\nnext i\nprint(x)\nWhat is printed?
 = 8
@@ -3641,6 +4075,9 @@ x: x increases by 3 four times: 5, 8, 11, 14.
 alt: Trace this: x = 5\nfor i = 1 to 3\n   x = x * 2\nnext i\nprint(x)\nWhat is printed?
 = 40
 x: x doubles three times: 10, 20, 40.
+
+i: DIV and MOD :: DIV gives the whole-number part of a division, so 17 DIV 5 = 3. MOD gives the remainder, so 17 MOD 5 = 2.
+d: grid Expression ; Result | 17 DIV 5 ; 3 | 17 MOD 5 ; 2
 q: What does this print?\na = 10\nb = 3\nprint(a MOD b + a DIV b)
 = 4
 x: 10 MOD 3 = 1 and 10 DIV 3 = 3, so 1 + 3 = 4.
@@ -3651,34 +4088,8 @@ alt: What does this print?\na = 23\nb = 4\nprint(a MOD b + a DIV b)
 = 8
 x: 23 MOD 4 = 3 and 23 DIV 4 = 5, so 3 + 5 = 8.
 
-i: OCR pseudocode: basics :: Assign with =; compare with ==. for i = 0 to 7 ... next i runs 8 times. while ... endwhile tests first; do ... until tests last. if/elseif/else/endif and switch/case select. // starts a comment.
-d: code for i = 0 to 2\n   print(i)\nnext i @ 1 2 3 1 2 3
-q: How many times does for i = 0 to 7 ... next i run its loop body?
-= 8
-x: i takes the values 0, 1, ... 7 inclusive, which is 8 values.
-alt: How many times does for i = 1 to 10 ... next i run its loop body?
-= 10
-x: i takes the values 1 to 10 inclusive.
-alt: How many times does for i = 3 to 7 ... next i run its loop body?
-= 5
-x: i takes the values 3, 4, 5, 6, 7.
-mc: Which OCR pseudocode loop always runs its body at least once?
-* do ... until
-- while ... endwhile
-- for ... next
-- if ... endif
-alt: Which OCR pseudocode loop tests its condition before the body runs for the first time?
-* while ... endwhile
-- do ... until
-- Neither: both test at the end
-- Neither: both test at the start
-x: while tests first; do ... until tests last.
-alt: A loop's condition is already false before the loop starts, but its body still runs once. Which type of loop is it?
-* do ... until
-- while ... endwhile
-- for ... next
-- if ... endif
-x: do ... until tests at the end, so the body always runs once.
+i: Pseudocode: assigning and comparing :: In OCR pseudocode, = assigns a value (x = 5 stores 5 in x) and == compares two values (x == 5 is true or false). Anything after // is a comment.
+d: grid Symbol ; Meaning | = ; assign a value | == ; compare two values | // ; comment
 mc: In OCR pseudocode, what does the expression x == 5 do?
 * Compares x with 5 and gives true or false
 - Assigns 5 to x
@@ -3698,7 +4109,57 @@ alt: Which symbol is used in OCR pseudocode to compare two values for equality?
 - ===
 x: == compares; = assigns.
 
-i: Pseudocode: strings, arrays and subroutines :: Strings and arrays are 0-based. s.length gives the length; s.subString(start, count) gives count characters from start. A function returns a value; a procedure doesn't. A global variable is declared with global.
+i: Pseudocode: for loops :: for i = 0 to 7 ... next i repeats the code between them once for each value of i, from 0 up to 7. That is 8 times.
+d: code for i = 0 to 2\n   print(i)\nnext i @ 1 2 3 1 2 3
+q: How many times does for i = 0 to 7 ... next i run its loop body?
+= 8
+x: i takes the values 0, 1, ... 7 inclusive, which is 8 values.
+alt: How many times does for i = 1 to 10 ... next i run its loop body?
+= 10
+x: i takes the values 1 to 10 inclusive.
+alt: How many times does for i = 3 to 7 ... next i run its loop body?
+= 5
+x: i takes the values 3, 4, 5, 6, 7.
+
+i: Pseudocode: while and do ... until :: while ... endwhile tests its condition first, so it may never run. do ... until tests at the end, so it always runs at least once.
+d: vs while ... endwhile | test first | may run zero times || do ... until | test last | runs at least once
+mc: Which OCR pseudocode loop always runs its body at least once?
+* do ... until
+- while ... endwhile
+- for ... next
+- if ... endif
+alt: Which OCR pseudocode loop tests its condition before the body runs for the first time?
+* while ... endwhile
+- do ... until
+- Neither: both test at the end
+- Neither: both test at the start
+x: while tests first; do ... until tests last.
+alt: A loop's condition is already false before the loop starts, but its body still runs once. Which type of loop is it?
+* do ... until
+- while ... endwhile
+- for ... next
+- if ... endif
+x: do ... until tests at the end, so the body always runs once.
+
+i: Pseudocode: if and switch :: if ... elseif ... else ... endif chooses which block of code to run by testing conditions. switch ... case chooses by comparing one value with several cases.
+d: code if mark >= 50 then\n   print("pass")\nelse\n   print("fail")\nendif @ 1 2 5
+q: mark = 40\nif mark >= 50 then\n   print("pass")\nelse\n   print("fail")\nendif\nWhat is printed?
+= fail
+x: 40 >= 50 is false, so the else block runs and prints fail.
+alt: score = 70\nif score > 70 then\n   print("high")\nelse\n   print("low")\nendif\nWhat is printed?
+= low
+x: 70 > 70 is false (70 is not greater than 70), so the else block runs and prints low.
+
+i: Pseudocode: counting from 0 :: In OCR pseudocode the first character of a string, and the first item of an array, is at position 0. So an array of 6 items has positions 0 to 5.
+d: grid Position ; Letter | 0 ; H | 1 ; e | 2 ; l | 3 ; l | 4 ; o
+q: An array has 6 items. What is the position (index) of the last item?
+= 5
+x: Positions start at 0, so 6 items are at 0, 1, 2, 3, 4 and 5.
+alt: An array has 10 items. What is the position (index) of the last item?
+= 9
+x: Positions start at 0, so 10 items are at 0 to 9.
+
+i: String length and subString :: s.length gives the number of characters in a string. s.subString(start, count) gives count characters, starting at position start.
 d: code someText = "Computer Science"\nprint(someText.length)\nprint(someText.subString(3,3)) @ 1 2 3
 q: someText = "Computer Science". What is printed by print(someText.subString(0,3))?
 = Com
@@ -3717,6 +4178,19 @@ x: Merge (5) + space (1) + Sort (4) = 10.
 alt: someText = "Binary Search Tree". What is printed by print(someText.length)? (spaces count)
 = 18
 x: Binary (6) + space + Search (6) + space + Tree (4) = 18.
+q: someText = "Computer Science". What is printed by print(someText.subString(9,7))?
+= Science
+tier: exam
+x: The first character is at index 0, so index 9 is the S of Science, and 7 characters give "Science".
+alt: someText = "Computer Science". What is printed by print(someText.subString(5,6))?
+= ter Sc
+x: Index 5 is the t of Computer; 6 characters are t, e, r, space, S, c.
+alt: someText = "Algorithm". What is printed by print(someText.subString(2,5))?
+= gorit
+x: Index 2 is g; 5 characters are g, o, r, i, t.
+
+i: Functions, procedures and global variables :: A function returns a value; a procedure does a job but returns nothing. A variable declared with global in the main program can be used inside subroutines.
+d: term Subroutines | Function :: returns a value | Procedure :: no value returned | global :: usable everywhere
 mc: In OCR pseudocode, which keyword makes a variable in the main program global?
 * global
 - public
@@ -3734,17 +4208,14 @@ alt: In OCR pseudocode, what is the index of the first character of a string?
 - −1
 - It depends on the string
 x: Strings and arrays in OCR pseudocode are 0-based.
-
-q: someText = "Computer Science". What is printed by print(someText.subString(9,7))?
-= Science
-tier: exam
-x: The first character is at index 0, so index 9 is the S of Science, and 7 characters give "Science".
-alt: someText = "Computer Science". What is printed by print(someText.subString(5,6))?
-= ter Sc
-x: Index 5 is the t of Computer; 6 characters are t, e, r, space, S, c.
-alt: someText = "Algorithm". What is printed by print(someText.subString(2,5))?
-= gorit
-x: Index 2 is g; 5 characters are g, o, r, i, t.
+q: Which type of subroutine returns a value to the code that called it?
+= function
+= a function
+x: A function returns a value; a procedure does not.
+alt: Which type of subroutine carries out a job without returning a value?
+= procedure
+= a procedure
+x: A procedure does not return a value.
 
 i: Passing parameters :: By value passes a copy, so the subroutine cannot change the original variable. By reference passes the variable itself, so changes made in the subroutine change the original. Unless stated, parameters are by value.
 d: vs byVal | copy passed | original unchanged || byRef | variable itself passed | original changed
@@ -3767,7 +4238,6 @@ x: Only a copy of x is changed.
 alt: procedure addOne(n)\n   n = n + 1\nendprocedure\nx = 9\naddOne(x)\nprint(x)\nWhat is printed?
 = 9
 x: Unless stated, parameters are passed by value, so x is unchanged.
-
 q: procedure swap(a:byVal, b:byVal)\n   t = a\n   a = b\n   b = t\nendprocedure\nx = 1\ny = 2\nswap(x, y)\nprint(x)\nWhat is printed?
 = 1
 tier: stretch
@@ -3842,7 +4312,6 @@ x: (35,14) -> (14,7) -> (7,0): two passes.
 alt: a = 100\nb = 36\nwhile b != 0\n   t = b\n   b = a MOD b\n   a = t\nendwhile\nprint(a)\nHow many times does the loop body run?
 = 4
 x: (100,36) -> (36,28) -> (28,8) -> (8,4) -> (4,0): four passes.
-
 q: a = 17\nb = 5\nwhile b != 0\n   t = b\n   b = a MOD b\n   a = t\nendwhile\nprint(a)\nWhat is printed?
 = 1
 tier: stretch
@@ -3979,8 +4448,23 @@ marks: 2
 + Data and methods are kept together, so the code is easier to maintain and reuse {maintain* | reus* | together | easier | encapsul* | inherit*}
 model: Real-world things such as customers and accounts map naturally onto objects and classes, and keeping data and methods together makes the code easier to maintain and reuse.
 
-i: High-level and low-level languages :: High-level languages are portable, easier to read and write, and one statement becomes many instructions. Low-level languages (machine code, assembly) are tied to one processor, hard to write, but give direct hardware control and efficient code.
-d: vs High-level | portable | easy to read | one statement, many instructions || Low-level | one processor | hard to write | direct control, fast, small
+i: High-level languages :: High-level languages read like English and are portable: the same code can be translated for different processors. Programs are quicker to write and debug, but give less control of the hardware.
+d: list Easy to read and write | Portable | One statement, many instructions | Less hardware control
+mc: Why is a high-level language suited to an app that must run on both Windows and macOS?
+* It is portable: the same code can be translated for each system
+- It is written in machine code for each processor
+- It gives direct control of each processor
+- It never needs a translator
+x: High-level code is not tied to one processor, so it can be translated for different systems.
+alt: Which is a benefit of high-level languages over low-level languages?
+* Programs are quicker to write and easier to debug
+- They give direct control of the hardware
+- They always run faster
+- They are tied to one processor
+x: High-level languages are easier to read, write and debug.
+
+i: Low-level languages :: Low-level languages (machine code and assembly) are tied to one type of processor and hard to read and write. They give direct control of the hardware and can be very efficient.
+d: list Tied to one processor | Hard to read and write | Direct hardware control | Efficient code
 mc: Which is an advantage of a low-level language over a high-level one?
 * Direct control of the hardware and efficient use of memory and speed
 - Programs are portable between processors
@@ -4051,7 +4535,7 @@ alt: In the instruction ADD 20, what does the 20 represent?
 - The name of a register
 x: The number is the operand.
 
-i: Functional programming :: Functional programs are built from functions that return values without side effects. Functions can be passed to other functions as arguments, and recursion is used instead of loops. Example: Haskell.
+i: Functional programming :: Functional programs are built from functions that return a value and have no side effects (they change nothing outside themselves). Functions can be passed as arguments, and recursion (a function calling itself) replaces loops. Example: Haskell.
 d: list Functions as building blocks | No side effects | Functions passed as arguments | Recursion not loops
 mc: Which paradigm builds programs from functions that return values without changing other data?
 * Functional
@@ -4071,6 +4555,21 @@ alt: A function always returns the same output for the same input and changes no
 - Assembly
 - Logic
 x: No side effects is a feature of functional programming.
+
+i: Functional programming: benefits and drawbacks :: A function with the same inputs always gives the same output, so it is easy to test. But recursion can use a lot of memory, and input, output and changing state are awkward.
+d: vs Benefits | easy to test | no hidden changes || Drawbacks | recursion uses memory | awkward input and output
+mc: Why is a function without side effects easy to test?
+* The same inputs always give the same output
+- It can change any variable in the program
+- It never returns a value
+- It only runs once
+x: Nothing outside the function changes the result, so tests are predictable.
+alt: Which is a drawback of functional programming?
+* Input, output and changing state are awkward
+- Functions cannot be passed as arguments
+- It cannot use recursion
+- Programs are very hard to test
+x: Functional programs avoid changing state, which makes things like input and output awkward.
 
 i: Logic programming :: A Prolog program is facts and rules. For example parent(tom, bob). is a fact. A query such as parent(tom, X). asks the system to find X; the language works out how, so it's declarative.
 d: vs Facts | parent(tom, bob). || Query | parent(tom, X). | system finds X
@@ -4113,6 +4612,21 @@ alt: In a declarative language, what does the programmer describe?
 - The memory addresses used
 x: Declarative code states what is wanted, not how.
 
+i: Declarative languages: benefits and drawbacks :: You state what you want, not how, so programs can be short and the system works out the method. But you have less control over how it runs, and it suits fewer kinds of task.
+d: vs Benefits | short programs | no method to write || Drawbacks | less control | suits fewer tasks
+mc: Why can a declarative program be shorter than a procedural one?
+* It states what result is wanted, and the system works out how
+- It lists every step in order
+- It avoids using any data
+- It is translated into machine code by hand
+x: The programmer does not write the steps; the language does that.
+alt: Which is a drawback of declarative languages?
+* The programmer has less control over how the task is carried out
+- Every program must be very long
+- They cannot be used for databases
+- They need the programmer to list every step
+x: The language decides the method, so the programmer cannot control it closely.
+
 i: Procedural languages :: Procedural programs are a sequence of instructions using sequence, selection and iteration, organised into reusable procedures and functions that change data in variables. Examples: Python, C, Pascal.
 d: list Sequence | Selection | Iteration | Procedures and functions
 mc: Which is a characteristic of procedural languages?
@@ -4133,6 +4647,21 @@ alt: Which three constructs do procedural programs use?
 - Classes, objects and inheritance
 - Mnemonics, opcodes and operands
 x: Procedural programs are built from sequence, selection and iteration.
+
+i: Procedural languages: benefits and drawbacks :: Procedural code is simple to follow, because it runs step by step, and it suits many tasks. But large programs get hard to manage, and any code can change global data.
+d: vs Benefits | step by step | simple to follow || Drawbacks | hard to manage when large | shared data can change
+mc: Why do large procedural programs become hard to manage?
+* Any part of the code can change shared data, so faults are hard to trace
+- Procedures cannot call other procedures
+- They can only use one variable
+- They cannot be written in pseudocode
+x: Without objects to protect data, changes can come from anywhere in the program.
+alt: Which is a benefit of the procedural paradigm?
+* Programs run step by step, so they are simple to follow
+- Data is always hidden inside objects
+- The language works out how to solve the task
+- Functions can have no inputs
+x: Sequence, selection and iteration are easy to follow.
 
 i: Local and global variables :: A variable declared inside a subroutine is local: it exists only while the subroutine runs. A global variable can be used anywhere. Using local variables keeps subroutines independent and easier to test.
 d: vs Local | inside a subroutine | exists only during the call || Global | whole program | declared with global
@@ -4287,6 +4816,55 @@ alt: The accumulator holds 9 and mailbox a holds 4. After ADD a and then STA b, 
 = 13
 x: The ACC becomes 13 and STA copies it into b, overwriting the 1.
 
+i: LMC input, output and data :: Little Man Computer: INP inputs a value into the ACC, OUT outputs the ACC, HLT stops, and DAT labels a memory location for data.
+d: grid Mnemonic ; Meaning | INP ; input to ACC | OUT ; output ACC | HLT ; stop | DAT ; a data location
+q: This LMC program inputs two numbers. What does it output if the inputs are 7 then 4?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT
+= -3
+x: It outputs second − first = 4 − 7 = −3.
+alt: This LMC program inputs two numbers. What does it output if the inputs are 9 then 2?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT
+= -7
+x: second − first = 2 − 9 = −7.
+alt: This LMC program inputs two numbers. What does it output if the inputs are 3 then 10?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT
+= 7
+x: second − first = 10 − 3 = 7.
+mc: Which LMC instruction labels a memory location used to hold data?
+* DAT
+- STA
+- HLT
+- BRA
+alt: Which LMC instruction stops the program?
+* HLT
+- DAT
+- OUT
+- BRA
+x: HLT halts the program.
+alt: Which LMC instruction takes a number typed by the user and puts it in the accumulator?
+* INP
+- OUT
+- LDA
+- DAT
+x: INP inputs a value to the ACC.
+
+i: LMC branches :: BRA always branches. BRZ branches only if the ACC is zero. BRP branches only if the ACC is zero or positive.
+d: grid Mnemonic ; Branches when | BRA ; always | BRZ ; ACC = 0 | BRP ; ACC ≥ 0
+mc: BRZ loop will jump to the label "loop" only if…
+* The accumulator is zero
+- The accumulator is positive
+- The input was zero
+- Always
+alt: BRP loop will jump to the label "loop" only if…
+* The accumulator is zero or positive
+- The accumulator is zero
+- The accumulator is negative
+- Always
+x: BRP branches when the ACC is 0 or positive.
+alt: BRA loop will jump to the label "loop"…
+* Always
+- Only if the accumulator is zero
+- Only if the accumulator is positive
+- Never
+x: BRA is unconditional.
+
 i: Alternative LMC mnemonics :: Exams give the standard LMC mnemonics but accept alternatives: STO for STA, LOAD for LDA, BR, BZ and BP for BRA, BRZ and BRP, IN or INPUT for INP, and COB or END for HLT.
 d: grid Standard ; Also accepted | STA ; STO | LDA ; LOAD | BRA / BRZ / BRP ; BR / BZ / BP | INP ; IN, INPUT | HLT ; COB, END
 tier: stretch
@@ -4309,8 +4887,8 @@ alt: Which alternative mnemonics are also accepted for BRA, BRZ and BRP?
 - B, BE and BN
 x: BR, BZ and BP are accepted.
 
-i: Labels and DAT :: A label names an address, so branches and data can be referred to by name. DAT reserves a mailbox for data; it can give a starting value (count DAT 5), and with no value starts at 0.
-d: grid Line ; Meaning | loop LDA n ; label loop marks this line | n DAT 3 ; mailbox n starts as 3 | total DAT ; mailbox total starts as 0
+i: Labels :: A label is a name for a line's address, so branches and data can be referred to by name instead of by number.
+d: grid Line ; Meaning | loop LDA n ; label loop marks this line | n DAT 3 ; label n marks this mailbox
 q: What does the label n refer to in: n DAT 3?
 = the address of the mailbox holding 3
 = a mailbox
@@ -4328,6 +4906,9 @@ alt: A mailbox is declared with the line total DAT, with no number. What value d
 = 0
 = zero
 x: DAT with no value starts at 0.
+
+i: DAT :: DAT reserves a mailbox for data. It can give a starting value (count DAT 5), and with no value the mailbox starts at 0.
+d: grid Line ; Meaning | n DAT 3 ; mailbox n starts as 3 | total DAT ; mailbox total starts as 0
 mc: Where is the DAT instruction placed in a typical LMC program?
 * After HLT, so it is never executed as an instruction
 - At the very start, before INP
@@ -4376,7 +4957,6 @@ marks: 3
 + ADD to double it and store it, then ADD again {add | sta | double | twice}
 + OUT, HLT and a DAT location {out | hlt | dat}
 model: INP\nSTA x\nADD x\nSTA x\nADD x\nOUT\nHLT\nx DAT
-
 w: Write an LMC program that inputs two numbers and outputs the first minus the second.
 tier: stretch
 marks: 3
@@ -4561,7 +5141,6 @@ x: The ACC becomes 0, and BRP branches on zero, so pos outputs 1.
 alt: INP\nSUB five\nBRP pos\nLDA zero\nOUT\nHLT\npos LDA one\nOUT\nHLT\nzero DAT 0\none DAT 1\nfive DAT 5\nWhat is output when the input is 3?
 = 0
 x: The ACC becomes −2, so BRP does not branch and zero is output.
-
 mc: In the LMC, a program subtracts and wants to detect a negative result. Which instruction lets it do this?
 * BRP: if it does not branch, the ACC was negative
 - BRZ: it branches when the ACC is negative
@@ -4581,54 +5160,20 @@ alt: Which LMC instruction always jumps, whatever the accumulator holds?
 - INP
 x: BRA is an unconditional branch.
 
-i: LMC input, output and data :: Little Man Computer: INP inputs a value into the ACC, OUT outputs the ACC, HLT stops, and DAT labels a memory location for data.
-d: grid Mnemonic ; Meaning | INP ; input to ACC | OUT ; output ACC | HLT ; stop | DAT ; a data location
-q: This LMC program inputs two numbers. What does it output if the inputs are 7 then 4?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT
-= -3
-x: It outputs second − first = 4 − 7 = −3.
-alt: This LMC program inputs two numbers. What does it output if the inputs are 9 then 2?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT
-= -7
-x: second − first = 2 − 9 = −7.
-alt: This LMC program inputs two numbers. What does it output if the inputs are 3 then 10?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT
-= 7
-x: second − first = 10 − 3 = 7.
-mc: Which LMC instruction labels a memory location used to hold data?
-* DAT
-- STA
-- HLT
-- BRA
-alt: Which LMC instruction stops the program?
-* HLT
-- DAT
-- OUT
-- BRA
-x: HLT halts the program.
-alt: Which LMC instruction takes a number typed by the user and puts it in the accumulator?
-* INP
-- OUT
-- LDA
-- DAT
-x: INP inputs a value to the ACC.
-
-i: LMC branches :: BRA always branches. BRZ branches only if the ACC is zero. BRP branches only if the ACC is zero or positive.
-d: grid Mnemonic ; Branches when | BRA ; always | BRZ ; ACC = 0 | BRP ; ACC ≥ 0
-mc: BRZ loop will jump to the label "loop" only if…
-* The accumulator is zero
-- The accumulator is positive
-- The input was zero
-- Always
-alt: BRP loop will jump to the label "loop" only if…
-* The accumulator is zero or positive
-- The accumulator is zero
-- The accumulator is negative
-- Always
-x: BRP branches when the ACC is 0 or positive.
-alt: BRA loop will jump to the label "loop"…
-* Always
-- Only if the accumulator is zero
-- Only if the accumulator is positive
-- Never
-x: BRA is unconditional.
+i: Addressing modes :: The operand of an instruction can be used in different ways, called addressing modes. The mode says whether the operand is the data itself or tells the CPU where to find it.
+d: flow Instruction + operand | Addressing mode decides | Data itself, or where to find it
+mc: In ADD 5, whether 5 is the value itself or an address to look up is decided by the…
+* Addressing mode
+- Program counter
+- Operating system
+- Compiler
+x: The addressing mode says how the operand is used.
+alt: What does an addressing mode tell the CPU?
+* How to use the operand to find the data
+- Which processor made the program
+- How many mailboxes exist
+- When the next interrupt will occur
+x: The mode says whether the operand is the data or where the data is.
 
 i: Immediate and direct addressing :: Immediate: the operand is the actual value (ADD #5 adds 5). Direct: the operand is the address of the value (ADD 5 adds the value stored at address 5).
 d: vs Immediate | ADD #5 | adds 5 || Direct | ADD 5 | adds what's at address 5
@@ -4657,7 +5202,6 @@ x: Direct: the contents of address 50 are 8.
 alt: Address 12 holds 7 and address 7 holds 99. Using direct addressing, what does LDA 7 load?
 = 99
 x: Direct: the contents of address 7 are 99.
-
 q: Memory address 20 holds 30. With the ACC holding 5, what does ADD 20 (direct addressing) leave in the ACC?
 = 35
 tier: exam
@@ -4679,8 +5223,20 @@ alt: With the ACC holding 3, what does ADD #9 (immediate addressing) leave in th
 = 12
 x: Immediate: 3 + 9 = 12.
 
-i: Indirect and indexed addressing :: Indirect: the operand is an address holding the address of the value. Indexed: the address is the operand plus the index register, useful for stepping through arrays.
+i: Indirect addressing :: In indirect addressing the operand is an address that holds the address of the value. The CPU follows two steps to reach the data.
 d: flow LDA 20 :: indirect | Address 20 :: holds 30 | Address 30 :: holds 40 | ACC = 40
+q: Address 20 holds 30, address 30 holds 40. Using indirect addressing, LDA 20 loads which value into the accumulator?
+= 40
+x: Indirect: address 20 holds the address (30) of the data, and address 30 holds 40.
+alt: Address 15 holds 25 and address 25 holds 60. Using indirect addressing, LDA 15 loads which value into the accumulator?
+= 60
+x: Address 15 holds 25, the address of the data, and address 25 holds 60.
+alt: Address 5 holds 9 and address 9 holds 31. Using indirect addressing, LDA 5 loads which value into the accumulator?
+= 31
+x: Address 5 holds 9, and address 9 holds 31.
+
+i: Indexed addressing :: In indexed addressing the address used is the operand plus the number in the index register. Adding 1 to the register steps through an array.
+d: grid Operand ; Index register ; Address used | 100 ; 0 ; 100 | 100 ; 1 ; 101 | 100 ; 2 ; 102
 mc: Which addressing mode is most useful for accessing consecutive items in an array?
 * Indexed
 - Immediate
@@ -4698,15 +5254,6 @@ alt: Which addressing mode follows a pointer: the operand is an address that hol
 - Direct
 - Indexed
 x: That is indirect addressing.
-q: Address 20 holds 30, address 30 holds 40. Using indirect addressing, LDA 20 loads which value into the accumulator?
-= 40
-x: Indirect: address 20 holds the address (30) of the data, and address 30 holds 40.
-alt: Address 15 holds 25 and address 25 holds 60. Using indirect addressing, LDA 15 loads which value into the accumulator?
-= 60
-x: Address 15 holds 25, the address of the data, and address 25 holds 60.
-alt: Address 5 holds 9 and address 9 holds 31. Using indirect addressing, LDA 5 loads which value into the accumulator?
-= 31
-x: Address 5 holds 9, and address 9 holds 31.
 
 i: Worked example: four modes :: Memory: address 20 holds 30, 30 holds 40, 40 holds 50. Immediate 20 gives 20. Direct 20 gives 30. Indirect 20 gives 40. Indexed 20 with index register 10 gives the contents of address 30, which is 40.
 d: grid Mode ; Operand 20 gives | Immediate ; 20 | Direct ; 30 | Indirect ; 40 | Indexed (IX = 10) ; 40
@@ -4748,7 +5295,6 @@ alt: Why does changing the index register let one instruction step through an ar
 - The program counter is reset
 - The ACC is cleared
 x: The effective address is operand plus index register.
-
 q: Indexed addressing is used with operand 100. The index register starts at 0 and is increased by 1 after each access. Which address is accessed on the 4th pass?
 = 103
 tier: stretch
@@ -4810,7 +5356,7 @@ marks: 1
 + It needs extra memory accesses to get the data, so it is slower {extra | additional | two | slower | more memory}
 model: It needs extra memory accesses to reach the data, so it is slower.
 
-i: Classes and objects :: A class is a template defining attributes (data) and methods. An object is an instance of a class, made by a constructor: in OCR pseudocode, myDog = new Dog("Fido").
+i: Classes and objects :: A class is a template defining attributes (data) and methods (subroutines). An object is an instance of a class, made by its constructor (a method that sets it up): myDog = new Dog("Fido").
 d: tree class Dog :: name, bark() | myDog :: "Fido" | yourDog :: "Rex"
 mc: An object is…
 * An instance of a class
@@ -4876,6 +5422,21 @@ alt: a = new Dog("Fido")\nb = new Dog("Rex")\na.setName("Max")\nprint(a.getName(
 = Max
 x: setName changed a's name.
 
+i: Public and private :: Public means code anywhere in the program can use it. Private means only code inside the same class can use it.
+d: vs public | usable anywhere || private | usable only inside the class
+mc: A private attribute can be used by…
+* Code inside the same class only
+- Any code in the program
+- Only the operating system
+- Only code in subclasses and other classes
+x: Private means only the class itself can use it.
+alt: Which keyword means code anywhere can use a method?
+* public
+- private
+- global
+- class
+x: Public members can be used from anywhere.
+
 i: A class in OCR pseudocode :: A class is written between class and endclass. Attributes are declared with public or private. The constructor is a procedure called new. Objects are made with objectName = new ClassName(parameters).
 d: code class Pet\n   private name\n   public procedure new(givenName)\n      name = givenName\n   endprocedure\nendclass\nmyPet = new Pet("Tilly") @ 1 2 3 4 5 6 7
 q: class Pet has a private attribute name, a constructor new(givenName) that sets it, and function getName() returning name.\nmyPet = new Pet("Tilly")\nprint(myPet.getName())\nWhat is printed?
@@ -4905,7 +5466,7 @@ alt: In OCR pseudocode, which keyword declares an attribute that can't be access
 - hidden
 x: Private attributes are only available inside the class.
 
-i: Encapsulation :: Encapsulation makes attributes private, so they can only be reached through public methods (getters and setters). This protects the data from being changed incorrectly.
+i: Encapsulation :: Encapsulation makes attributes private (usable only inside the class), so they can only be reached through public methods (getters and setters). This protects the data from being changed incorrectly.
 d: flow Other code | Public methods :: getName(), setName() | Private attributes
 mc: Making attributes private and only accessible through public methods is called…
 * Encapsulation
@@ -4993,7 +5554,6 @@ marks: 2
 + So the internal storage can change without affecting the rest of the program {change* | without | internal | implementation | independent | unaffected}
 model: Other code only uses the public methods, so the internal storage can change without affecting the rest of the program.
 
-
 i: Inheritance :: A subclass (class Dog inherits Pet) gets the superclass's attributes and methods and can add its own. super.new() calls the parent's constructor.
 d: tree Pet :: name, eat() | Dog :: + bark() | Cat :: + purr()
 w: Explain the benefit of inheritance in object-oriented programming.
@@ -5072,7 +5632,6 @@ alt: Pet has a private attribute age. A Dog method wants to print the age. What 
 - Make age global
 - Declare age again
 x: Private attributes are reached through public methods.
-
 q: Pet has private name, constructor new(givenName) and public function getName(). Dog inherits Pet, has private breed, a constructor new(givenName, givenBreed) that calls super.new(givenName), and a public function getBreed().\nd = new Dog("Rex", "Collie")\nprint(d.getName() + d.getBreed())\nWhat is printed?
 = RexCollie
 tier: stretch
@@ -5149,8 +5708,8 @@ marks: 2
 + Each class calculates pay differently, but the program just calls the same method on each object {different* | own | override* | each | correct | appropriate | same method}
 model: Each employee class has a method with the same name, such as calculatePay(), and each class calculates pay differently, but the program just calls the same method on each object.
 
-i: Why use object-oriented programming :: OOP models real-world things. Inheritance reuses code, encapsulation protects data, and classes can be tested separately and shared between team members. Drawbacks: more planning, and classes may use more memory.
-d: vs Benefits | reuse via inheritance | data protected | easier teamwork || Drawbacks | more design effort | steeper to learn | more memory
+i: OOP: benefits :: OOP models real-world things. Inheritance reuses code, encapsulation protects data, and classes can be tested separately and shared between team members.
+d: list Reuse via inheritance | Data protected | Easier teamwork
 w: Give two benefits of using object-oriented programming for a large project.
 tier: exam
 marks: 2
@@ -5169,6 +5728,8 @@ marks: 2
 + Encapsulation protects data and lets classes be maintained separately {encapsulat* | protect* | separate* | maintain* | private}
 model: Inheritance lets code be written once and reused, and encapsulation protects data and lets classes be maintained separately.
 
+i: OOP: drawbacks :: It needs more planning and design effort, is harder to learn, and objects may use more memory.
+d: list More design effort | Steeper to learn | More memory
 w: Give one drawback of object-oriented programming.
 tier: stretch
 marks: 1
@@ -5183,3 +5744,18 @@ alt: Give one reason why object-oriented programs might use more memory than sim
 marks: 1
 + Objects hold attributes and methods, which take extra memory and processing {memory | slower | process* | overhead | extra}
 model: Objects hold attributes and methods, which take extra memory and processing.
+
+i: Choosing a programming paradigm :: Procedural suits step-by-step tasks. OOP suits large programs with many real-world things. Declarative suits queries and rules. Functional suits calculations on data.
+d: grid Task ; Paradigm | Simple step-by-step job ; Procedural | Big game or business system ; Object-oriented | Searching a database ; Declarative | Calculating with data ; Functional
+mc: A team is writing a large game with players, enemies and items, each with their own data and actions. Which paradigm suits best?
+* Object-oriented
+- Declarative
+- Functional
+- Machine code only
+x: OOP models real-world things as objects with their own data and methods.
+alt: A user wants to search a database by stating what records they need, not how to find them. Which paradigm is this?
+* Declarative
+- Procedural
+- Object-oriented
+- Low-level
+x: SQL queries describe what is wanted, not how to get it.
