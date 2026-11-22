@@ -886,6 +886,18 @@ alt: What comes next when counting in hexadecimal after 1FF?
 x: The F and F carry into the 1, giving 200.
 i: Why hex is used :: Hex is a short, easy-to-read way of writing binary, e.g. colour codes (#FF0000) and memory addresses, with less chance of errors than long binary strings.
 d: vs Binary | 1111 1111 0000 0000 | long, easy to misread || Hex | FF00 | short and clear
+mc: Why is hexadecimal used to show a memory address instead of binary?
+* It is shorter and easier to read, with less chance of mistakes
+- It is stored in less memory by the computer
+- The CPU can only process hex
+- It has more possible values per digit than binary
+x: Hex is a compact human-friendly way of writing binary; the computer still stores binary.
+alt: What is the main advantage of writing a colour as #FF0000 rather than in binary?
+* It is short and clear for people to read
+- It uses fewer bits in memory
+- It can be processed faster by the CPU
+- It stores more colours
+x: Hex is just a shorter way for people to write the same binary value.
 w: Explain why hexadecimal is often used instead of binary.
 + It's shorter / more compact {short* | fewer digits | compact | less digits | concise}
 + Easier for humans to read/remember, so fewer mistakes {easier | read* | remember | mistake* | error*}
@@ -3620,6 +3632,18 @@ x: Items are stored in the table itself, so no extra pointers are needed.
 
 i: Choosing hash tables :: A hash table gives an average lookup time of about O(1), however many items it holds. A good hash function spreads keys evenly, and a table that is too full gets more collisions, so it may be resized.
 d: vs Hash table | average O(1) | no order || Sorted array | O(log n) | items in order
+mc: A hash table with a good hash function has what average lookup time?
+* O(1)
+- O(n)
+- O(log n)
+- O(n²)
+x: A good hash function spreads keys so a lookup takes about constant time.
+alt: What happens to a hash table when it becomes too full?
+* More collisions occur, so it may need to be resized
+- Lookups become faster
+- Items are sorted automatically
+- The hash function is no longer needed
+x: A fuller table has more collisions, which slows lookups, so it may be resized.
 w: Explain why a good hash function should spread keys evenly.
 marks: 2
 + Fewer collisions {fewer collision* | less collision* | avoid collision*}

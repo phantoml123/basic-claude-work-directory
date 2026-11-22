@@ -830,6 +830,18 @@ alt: Why does rewriting a deep recursion as a loop avoid a stack overflow?
 
 i: Recursion vs iteration :: Recursion is often shorter and more natural, e.g. for tree traversal. But it uses more memory and can overflow the stack, so iteration is usually more efficient.
 d: vs Recursion | shorter, natural | more memory | stack overflow risk || Iteration | often longer | less memory | usually faster
+mc: Why is iteration usually more efficient than recursion?
+* Recursion uses more memory and risks stack overflow
+- Recursion always runs more loops
+- Iteration needs more memory for each repeat
+- Iteration cannot use variables
+x: Each recursive call adds to the stack, whereas a loop reuses the same memory.
+alt: Which is an advantage of recursion over iteration?
+* The code is often shorter and more natural, e.g. for tree traversal
+- It uses less memory
+- It can never overflow the stack
+- It always runs faster
+x: Recursion can express some problems very compactly, at the cost of memory.
 w: Compare recursion with iteration.
 marks: 3
 + Recursion is often shorter / more natural / easier to read for some problems {shorter | natural | elegant | fewer lines | less code | easier to read | readab*}
@@ -1092,6 +1104,18 @@ x: A value shared by many subroutines may suit a global; temporary values should
 
 i: Functions and procedures :: Modular programs are split into subroutines. A function returns a value; a procedure doesn't. Parameters pass data in.
 d: vs Function | returns a value | e.g. area(r) || Procedure | no return value | e.g. drawBoard()
+mc: A subroutine calculates the area of a circle and gives the answer back to the caller. What is it?
+* A function
+- A procedure
+- A parameter
+- A variable
+x: A function returns a value; a procedure does not.
+alt: A subroutine drawBoard() draws a grid on screen and returns nothing. What is it?
+* A procedure
+- A function
+- A return value
+- An array
+x: A procedure does not return a value.
 w: Explain the difference between a function and a procedure.
 + A function returns a value {function return*}
 + A procedure does not return a value {procedure | doesn't | does not | no value}
@@ -1326,6 +1350,20 @@ x: byRef works on the original, so x becomes 10.
 i: Why use byRef :: byRef lets a subroutine change the caller's variable, so it can pass back more than one result, as swap does. It also avoids copying large structures such as arrays, saving memory and time.
 d: vs Changes the caller's variable | swap(a, b) | several results || No copy made | large arrays | saves memory and time
 tier: stretch
+mc: Why can swap(a, b) only work if the parameters are passed byRef?
+* It must change the caller's variables
+- It needs to copy large arrays
+- It must return no value
+- It has to run faster than byVal
+tier: stretch
+x: byRef lets the subroutine change the caller's variables, giving back more than one result.
+alt: A subroutine receives a very large array. Why might byRef be used?
+* No copy of the array is made, saving memory and time
+- The array is protected from change
+- The array is sorted automatically
+- The subroutine returns a value
+tier: stretch
+x: byRef passes a reference rather than copying the whole structure.
 w: Give two reasons for passing a parameter by reference.
 tier: stretch
 marks: 2
@@ -2251,6 +2289,18 @@ x: Backtracking abandons the clashing choice at once, which saves effort.
 
 i: Data mining :: Data mining searches huge data sets for patterns that aren't obvious: products bought together, fraud, likely customer behaviour. It needs lots of processing power and raises privacy issues.
 d: flow Big data | Search for patterns | e.g. bought together | Targeted offers
+mc: A shop finds that customers who buy nappies often buy beer. What technique found this pattern?
+* Data mining
+- Data compression
+- Data validation
+- Data encryption
+x: Data mining searches large data sets for patterns that are not obvious.
+alt: Which is a concern about data mining?
+* It raises privacy issues
+- It needs very little processing power
+- It only works on small data sets
+- It finds only obvious patterns
+x: Mining personal data can raise privacy concerns.
 w: Explain how a supermarket could use data mining.
 + Analyses large amounts of sales/customer data (loyalty cards) {large | big data | sales | customer* | loyalty | purchas* | transaction*}
 + To find patterns/trends/relationships {pattern* | trend* | relationship* | correlat* | bought together | habit*}
@@ -3395,6 +3445,20 @@ x: Binary search relies on the data being sorted.
 i: Sort first or search once? :: Sorting an unsorted list costs at least O(n log n), more than one O(n) linear search. Sorting first only pays off when many searches follow, because each binary search is then only O(log n).
 d: vs One search | linear search O(n) | no sorting needed || Many searches | sort once, O(n log n) | then O(log n) each
 tier: stretch
+mc: A list is searched just once. Which is quicker overall?
+* Linear search without sorting
+- Sorting first then binary search
+- Sorting first then linear search
+- They always take exactly the same time
+tier: stretch
+x: Sorting costs at least O(n log n), more than one O(n) linear search.
+alt: When does sorting a list first become worthwhile?
+* When many searches will follow
+- When only one search is needed
+- When the list has fewer than two items
+- When the list is already unsorted
+tier: stretch
+x: Each later binary search is only O(log n), so the sort cost is repaid over many searches.
 w: A program must search an unsorted list once only. Explain why linear search is better than sorting it and then using a binary search.
 tier: stretch
 marks: 2
@@ -3680,6 +3744,18 @@ alt: Merge sort splits a list of 40 items. What is the length of each sublist af
 
 i: Merge sort: merging :: Then merge pairs of sublists, comparing their front items to build sorted lists, until one sorted list is left. Always O(n log n), but it uses extra memory.
 d: flow [3] [8] | [3, 8] | [1, 3, 5, 8]
+mc: Merging [3, 8] and [1, 5]: which items are compared first?
+* 3 and 1
+- 8 and 5
+- 3 and 5
+- 8 and 1
+x: Merging compares the front items of the two sublists.
+alt: What is the time complexity of merge sort in every case?
+* O(n log n)
+- O(n)
+- O(n²)
+- O(log n)
+x: Merge sort is always O(n log n), but uses extra memory.
 w: Describe how merge sort works.
 marks: 3
 + The list is repeatedly split/divided in half {split* | divid* | halv* | half}
@@ -3772,6 +3848,18 @@ alt: A sort is needed whose worst case is guaranteed to be no worse than O(n log
 
 i: Quick sort :: Quick sort picks a pivot and partitions the list: smaller items before it, larger after. The pivot is now in its final place. Repeat on each side recursively.
 d: flow 5, 9, 2, 7, 1 :: pivot 5 | 2, 1 | 5 :: in place | 9, 7
+mc: After one quick sort partition with pivot 5 on [5, 9, 2, 7, 1], where does the pivot end up?
+* In its final sorted place, with smaller items before it and larger after
+- At the end of the list
+- At the start of the list, unsorted
+- It is removed from the list
+x: After partitioning, the pivot is in its final position.
+alt: After partitioning, how is quick sort continued?
+* It is repeated recursively on each side of the pivot
+- It is repeated on the pivot only
+- The list is merged
+- The whole list is partitioned again with the same pivot
+x: Quick sort recursively sorts the sublists either side of the pivot.
 w: Describe the first step of a quick sort on a list.
 + Choose a pivot {pivot}
 + Move items smaller than the pivot before it and larger items after it (partition) {smaller | less | larger | greater | partition* | either side | before | after}
@@ -4274,6 +4362,20 @@ alt: Why can a linked list grow more easily than an array?
 i: Linked list versus array :: A linked list grows as needed and changes only pointers to insert or delete, but nodes need extra pointer memory and access is O(n). An array has O(1) index access, but a fixed size and inserting means shifting items.
 d: vs Linked list | grows as needed | pointers change | O(n) access || Array | fixed size | items shift | O(1) access
 tier: stretch
+mc: A list often has items inserted in the middle. Why might a linked list suit it better than an array?
+* Only pointers need changing, rather than shifting items
+- Index access is O(1)
+- It uses less memory per item
+- It has a fixed size
+tier: stretch
+x: Inserting into an array means shifting items, while a linked list just changes pointers.
+alt: Which is an advantage of an array over a linked list?
+* Items can be accessed directly by index in O(1)
+- It grows as needed
+- Insertion only changes pointers
+- It needs extra pointer memory
+tier: stretch
+x: Arrays give O(1) index access; linked lists need O(n) traversal.
 w: Compare a linked list with an array for storing a list that often changes.
 tier: stretch
 marks: 3
@@ -4805,6 +4907,18 @@ alt: In A*, what does f represent?
 
 i: A* vs Dijkstra :: Because the heuristic steers it towards the goal, A* usually explores fewer nodes than Dijkstra's. The heuristic must never overestimate (admissible) to guarantee the shortest path.
 d: vs Dijkstra | every direction | shortest path to all nodes || A* | towards the goal | fewer nodes explored
+mc: Why does A* usually explore fewer nodes than Dijkstra's algorithm?
+* Its heuristic steers it towards the goal
+- It explores in every direction equally
+- It ignores edge weights
+- It visits all nodes first
+x: The heuristic guides the search towards the destination.
+alt: What must the heuristic never do for A* to guarantee the shortest path?
+* Overestimate the remaining distance
+- Underestimate the remaining distance
+- Equal the remaining distance
+- Use edge weights
+x: An admissible heuristic never overestimates.
 w: Explain why A* is often faster than Dijkstra's algorithm for finding a route to one destination.
 + It uses a heuristic (estimate of the remaining distance to the goal) {heuristic* | estimat* | straight line | remaining}
 + So it explores the most promising nodes first / heads towards the goal / visits fewer nodes {fewer | less nodes | towards | direct* | promising | not explore* | doesn't explore | does not explore | goal}

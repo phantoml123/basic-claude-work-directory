@@ -6,6 +6,18 @@
 
 i: What an OS does :: An operating system manages the hardware and provides a platform for software. It hides the hardware's complexity from users and programs.
 d: stack User | Applications | Operating system :: manages everything below | Hardware
+mc: What does an operating system do for application programs?
+* It manages the hardware and hides its complexity
+- It translates their code into machine code
+- It checks their code for syntax errors
+- It stores their data permanently
+x: The OS provides a platform so programs need not deal with the hardware directly.
+alt: Which layer sits between the applications and the hardware?
+* The operating system
+- The user
+- The compiler
+- The network
+x: The OS manages everything below the applications.
 w: Explain why a computer needs an operating system.
 + Manages hardware / resources (memory, processor, devices) {manag* | resource* | hardware | memory | processor | device*}
 + Provides an interface/platform so users and programs don't need to deal with the hardware directly {interface | platform | hide* | abstract* | without knowing | user* | run program* | applications}
@@ -100,6 +112,18 @@ x: File management keeps track of files and where they are stored on secondary s
 
 i: Security and user management :: The OS provides user accounts with passwords and access rights (permissions), so users can only open, change or run what they are allowed to.
 d: grid User ; Read ; Write | Student ; yes ; no | Teacher ; yes ; yes
+mc: A student account has read permission but no write permission on a file. What can the student do?
+* Open and read the file but not change it
+- Change the file but not read it
+- Delete the file but not read it
+- Do nothing with the file
+x: Access rights control what each user may open, change or run.
+alt: Why does an OS require users to log in with a password?
+* So it can apply that user's access rights
+- So programs run faster
+- So files are compressed
+- So the hardware is protected from heat
+x: Accounts let the OS limit users to what they are allowed to do.
 w: Explain how an operating system on a school network can stop one student reading another student's files.
 tier: exam
 marks: 2
@@ -340,6 +364,18 @@ x: Enough memory is free in total but split into pieces too small to use: extern
 
 i: Segmentation: benefits :: Segments match the parts of a program (functions, data), so each segment can be protected or shared on its own. For example, one library segment can be shared by many programs.
 d: list Matches program structure | Protect one segment | Share one segment
+mc: Why can a library segment be shared by many programs?
+* Segments match parts of a program, so one can be shared on its own
+- All segments are the same size
+- Segments are always stored on disk
+- Each program needs its own copy of every segment
+x: Segments are logical parts, so each can be protected or shared separately.
+alt: Segments in segmentation are based on what?
+* The logical parts of a program, such as functions and data
+- Equal-sized blocks of memory
+- The size of RAM
+- The speed of the disk
+x: Segments match program structure, unlike fixed-size pages.
 w: Give one advantage of segmentation over paging.
 tier: stretch
 marks: 1
@@ -493,6 +529,18 @@ x: Pages not in use are swapped out to disk, leaving RAM free for active program
 
 i: Virtual memory: drawbacks :: Disk is far slower than RAM, so swapping pages in and out slows the computer, and heavy swapping causes thrashing. More RAM means less swapping.
 d: list Disk far slower than RAM | Swapping slows the computer | Heavy swapping: thrashing
+mc: A computer is constantly swapping pages between RAM and disk and runs very slowly. What is this called?
+* Thrashing
+- Pipelining
+- Paging
+- Caching
+x: Heavy swapping is called thrashing, and disk is far slower than RAM.
+alt: How can the amount of swapping be reduced?
+* Install more RAM
+- Use a slower disk
+- Run more programs at once
+- Increase the page size to zero
+x: More RAM holds more pages so less swapping is needed.
 w: Explain why a computer with a large amount of RAM may rarely use its virtual memory.
 tier: stretch
 marks: 2
@@ -574,6 +622,18 @@ model: Any three from: a key press, a disk read completing, a timer signalling t
 
 i: Interrupts versus polling :: Polling means the CPU repeatedly checks each device's status, wasting processing time. With interrupts, a device signals when it needs attention, so the CPU can get on with other work.
 d: vs Polling | CPU keeps asking | wastes time || Interrupts | device signals | CPU free for other work
+mc: Which is a disadvantage of polling?
+* The CPU wastes time repeatedly checking devices
+- Devices cannot send data
+- It needs an interrupt service routine
+- It is too fast to be reliable
+x: Polling keeps the CPU busy asking devices whether they need attention.
+alt: Why do interrupts let the CPU get more work done?
+* A device signals only when it needs attention
+- The CPU checks every device more often
+- Devices never need attention
+- The CPU waits until the device finishes
+x: With interrupts the CPU can carry on with other work until signalled.
 w: Explain why a computer uses interrupts rather than the processor repeatedly checking each device.
 tier: exam
 marks: 2
@@ -682,6 +742,18 @@ x: The saved registers (including the PC) are restored, so the program resumes w
 
 i: The FDE cycle and interrupts :: After each instruction is executed, the CPU checks for a pending interrupt. If none is pending, the next instruction is fetched. If one is pending and has enough priority, it is handled before the next fetch.
 d: flow Fetch | Decode | Execute | Interrupt pending? | ISR if needed
+mc: When does the CPU check for a pending interrupt?
+* After each instruction has been executed
+- Part-way through the decode stage
+- Before the fetch of every program
+- Only when the computer is switched on
+x: The check happens at the end of each cycle, before the next fetch.
+alt: No interrupt is pending at the end of an instruction. What happens next?
+* The next instruction is fetched
+- The CPU stops
+- The ISR runs
+- The registers are cleared
+x: With no pending interrupt the cycle continues as normal.
 w: Explain why the processor checks for interrupts after an instruction has completed, not part-way through it.
 tier: exam
 marks: 2
@@ -744,6 +816,20 @@ x: The ACC must be saved so its original value can be restored.
 i: Why a stack suits nested interrupts :: A stack is last in, first out. The most recently saved registers are restored first, so nested interrupts unwind in reverse order and the original program is resumed last. A queue would restore them in the wrong order.
 d: flow Program P saved | ISR A saved on top | ISR B runs | B ends: A restored first | A ends: P restored
 tier: stretch
+mc: Why is a stack used to save registers when one interrupt interrupts another?
+* The most recent registers are restored first, so they unwind in reverse order
+- The oldest registers are restored first
+- A stack is faster than a queue at saving
+- A stack stores more data than a queue
+tier: stretch
+x: Last in, first out restores the most recently interrupted task first, and the original program last.
+alt: ISR B interrupts ISR A which interrupted program P. What resumes when B finishes?
+* ISR A
+- Program P
+- ISR B again
+- Nothing, the stack is empty
+tier: stretch
+x: The stack restores A's saved registers first, then P after A ends.
 w: A stack is used, rather than a queue, to save register contents. Explain why this works when one interrupt interrupts another.
 tier: stretch
 marks: 2
@@ -1149,6 +1235,20 @@ x: SJF is non-pre-emptive: it picks the shortest waiting job only when the runni
 i: Drawbacks of shortest remaining time :: Like shortest job first, SRT can starve long jobs and needs run times known or estimated. Because jobs are pre-empted, it also adds context-switching overhead, saving and loading registers each time.
 d: list Starves long jobs | Needs run times estimated | Extra context switching
 tier: stretch
+mc: Why does shortest remaining time add overhead compared with shortest job first?
+* Jobs are pre-empted, so registers are saved and loaded each time
+- It needs more memory per job
+- It cannot use a queue
+- It runs every job twice
+tier: stretch
+x: Pre-emption causes context switches.
+alt: Which job can be starved by shortest remaining time?
+* A long job when short jobs keep arriving
+- A job with the shortest run time
+- A job that has just started
+- Every job equally
+tier: stretch
+x: Short jobs always take priority so long jobs may never run.
 w: Give two disadvantages of shortest remaining time compared with shortest job first.
 tier: stretch
 marks: 2
@@ -1207,6 +1307,18 @@ x: Fixed time slices give every process regular turns.
 
 i: Drawbacks of shortest job first :: Shortest job first needs each job's run time to be known or estimated in advance. And long jobs can wait for ever if short ones keep arriving: starvation.
 d: list Run times must be known in advance | Long jobs can starve :: if short jobs keep coming
+mc: Why is shortest job first difficult to use in practice?
+* Each job's run time must be known or estimated in advance
+- It cannot run more than one job
+- It always runs the longest job first
+- It needs more than one CPU
+x: The scheduler cannot pick the shortest job without knowing the run times.
+alt: What is starvation in shortest job first?
+* A long job waits for ever because short jobs keep arriving
+- A job runs out of memory
+- A short job never gets the CPU
+- The CPU runs out of work
+x: Long jobs may never reach the front of the queue.
 w: Give one disadvantage of the shortest job first algorithm.
 + Longer jobs may be delayed indefinitely / starved if short jobs keep arriving {starv* | never | long job* | longer job* | wait | delay* | indefinite*}
 + The run time of each job has to be known/estimated in advance {know* | estimat* | predict* | in advance}
@@ -1281,6 +1393,18 @@ x: Lower queues run only when all higher queues are empty.
 
 i: Ageing :: Ageing gradually raises the priority of a job that has waited a long time, e.g. by moving it up a queue. It stops long jobs starving in low-priority queues.
 d: flow Job waits a long time | Priority raised | Gets the CPU
+mc: What does ageing do to a job that has waited a long time?
+* Raises its priority
+- Lowers its priority
+- Deletes it
+- Moves it to the back of the queue
+x: Ageing gradually increases the priority of waiting jobs.
+alt: What problem does ageing prevent?
+* Starvation of jobs in low-priority queues
+- Memory leaks
+- Disk fragmentation
+- Interrupt overflow
+x: Raising priority over time ensures long-waiting jobs eventually run.
 w: Explain what ageing is and why a multi-level feedback queue system may use it.
 tier: stretch
 marks: 2
@@ -1300,6 +1424,18 @@ model: Low-priority jobs could wait for ever (starve) because higher-priority jo
 
 i: Multi-level feedback queues: benefits :: They favour short and interactive jobs, need no advance knowledge of run times, and adapt to how each job behaves.
 d: list Favour short and interactive jobs | No run times needed | Adapts to each job
+mc: Why do multi-level feedback queues suit a mix of short interactive and long batch jobs?
+* They favour short jobs and need no advance knowledge of run times
+- They need each job's run time declared first
+- They always run long jobs first
+- They run jobs in strict arrival order
+x: They adapt to how each job behaves.
+alt: Which is an advantage of multi-level feedback queues over shortest job first?
+* Run times do not need to be known in advance
+- They never pre-empt jobs
+- They ignore priority
+- They only run one job
+x: They learn from job behaviour instead of needing estimates.
 w: A system runs many short interactive jobs and a few long batch jobs. Explain why multi-level feedback queues suit it better than first come first served.
 tier: stretch
 marks: 3
@@ -1357,6 +1493,18 @@ x: A distributed OS makes many networked computers act as one.
 
 i: Embedded OS :: An embedded OS is built into a device to do one specific job, such as a washing machine, and works with limited resources.
 d: term Embedded OS | Built into a device | One specific job | Limited resources
+mc: Which device is most likely to use an embedded OS?
+* A washing machine
+- A university server
+- A laptop used for gaming
+- A desktop shared by many users
+x: An embedded OS does one specific job with limited resources.
+alt: Which describes an embedded OS?
+* Built into a device to do one specific job
+- Runs many different programs for many users
+- Spreads work across many networked computers
+- Runs inside another operating system
+x: Embedded OSs are specialised and small.
 w: Explain why a washing machine uses an embedded operating system.
 + It only performs one specific/dedicated task {one | specific | dedicated | single | limited task*}
 + Limited resources / small, low power, cheap, reliable {limited | small | low power | cheap | reliab* | little memory | less memory | efficient}
@@ -1394,6 +1542,18 @@ x: Adding computers to the network adds capacity.
 
 i: Distributed OS: drawbacks :: It is complex to set up and manage, depends on the network working, and is harder to secure because there are more machines and connections.
 d: list Complex to set up | Needs the network | Harder to secure
+mc: What happens to a distributed OS if the network fails?
+* It may stop working properly because it depends on the network
+- It carries on as if nothing happened
+- Every computer runs faster
+- It becomes more secure
+x: A distributed OS relies on connections between machines.
+alt: Why is a distributed OS harder to secure?
+* There are more machines and connections to protect
+- It has no user accounts
+- It uses only one computer
+- It cannot use passwords
+x: More machines and connections mean more points of attack.
 w: A university uses a distributed OS. Give two possible disadvantages.
 tier: exam
 marks: 2
@@ -1489,6 +1649,18 @@ x: A multi-user OS gives each user a separate account and permissions.
 
 i: What a multi-user OS needs :: A multi-user OS needs separate accounts, file permissions, and fair scheduling, so users can't see or damage each other's work. One OS can be both multi-tasking and multi-user.
 d: list Separate user accounts | File permissions | Fair scheduling | Often also multi-tasking
+mc: Which feature stops one user damaging another user's work in a multi-user OS?
+* File permissions
+- A bigger hard disk
+- A faster processor
+- A larger cache
+x: Permissions limit what each user can see or change.
+alt: Which is needed in a multi-user OS to share the CPU between users?
+* Fair scheduling
+- A single account
+- Shared passwords
+- Disabling interrupts
+x: Fair scheduling gives each user a share of processing time.
 w: Explain why a multi-user operating system needs file permissions.
 tier: exam
 marks: 2
@@ -1580,6 +1752,20 @@ model: It must respond to the wheel sensors within a guaranteed time, because a 
 i: Real-time OS features :: A real-time OS uses priority-based pre-emptive scheduling, so critical tasks run first. Interrupts are handled quickly and predictably and the OS is small and fast, so worst-case response times are known and deadlines are met.
 d: list Priority pre-emptive scheduling | Fast, predictable interrupt handling | Small, fast OS
 tier: stretch
+mc: Why does a real-time OS use priority-based pre-emptive scheduling?
+* So critical tasks can interrupt others and run first to meet deadlines
+- So every task gets exactly the same time
+- So the longest task runs first
+- So tasks run in the order they arrived
+tier: stretch
+x: Pre-emption lets urgent tasks run immediately, keeping worst-case response times known.
+alt: Why must a real-time OS handle interrupts quickly and predictably?
+* So worst-case response times are known and deadlines are met
+- So more users can log in
+- So the screen updates faster
+- So files are stored safely
+tier: stretch
+x: Predictable response times are needed to guarantee deadlines.
 w: Describe two features of a real-time OS that help it meet deadlines.
 tier: stretch
 marks: 2
@@ -1737,6 +1923,20 @@ x: The order is BIOS, POST, bootstrap loader, then the OS takes control.
 i: Why POST comes first :: The POST runs before the OS is loaded so faulty hardware, such as RAM, is found early. Loading the OS onto faulty hardware could fail or corrupt data, so errors are reported first, for example by beep codes.
 d: flow POST checks hardware | Fault found :: error reported | No fault :: bootstrap loads OS
 tier: stretch
+mc: What does the POST do before the OS is loaded?
+* Checks the hardware, such as the RAM, for faults
+- Installs the device drivers
+- Loads applications into memory
+- Defragments the disk
+tier: stretch
+x: Faulty hardware is found early and reported, for example by beep codes.
+alt: Why is a fault reported before the OS is loaded?
+* Loading an OS onto faulty hardware could fail or corrupt data
+- The OS cannot read error messages
+- The fault would be fixed by the OS
+- It makes the computer boot more quickly
+tier: stretch
+x: Checking first avoids failures and corruption.
 w: Explain why the POST runs before the bootstrap loader loads the operating system.
 tier: stretch
 marks: 2
@@ -1816,6 +2016,18 @@ x: Without a driver the OS doesn't know how to give the device commands.
 
 i: Drivers are specific :: Drivers are specific to both the device and the operating system, so a new device or a different OS may need a new driver.
 d: grid Device ; Windows ; macOS | Printer ; Windows driver ; macOS driver | Scanner ; Windows driver ; macOS driver
+mc: A user connects the same printer to a computer running a different OS. What may be needed?
+* A new driver for that OS
+- A new printer
+- A new keyboard
+- A larger hard disk
+x: Drivers are specific to both the device and the operating system.
+alt: A user buys a new scanner. What may need installing?
+* A driver for the scanner
+- A new operating system
+- A new processor
+- A new monitor
+x: A new device usually needs its own driver.
 w: Explain why a printer may need a different device driver for Windows and for macOS.
 + Drivers are specific to the operating system {specific | each os | different os | operating system}
 + They translate the OS's commands/interface into the device's instructions, and each OS issues commands differently {translat* | convert* | command* | interface | communicat* | instruction*}
@@ -1870,6 +2082,20 @@ model: The fault may be in the driver's translation of commands for the device, 
 i: Drivers run with privilege :: Many drivers run with privileged access to the hardware and memory. An error in a driver can therefore corrupt memory or the OS itself, which the OS cannot protect against, so a faulty driver can crash the whole computer.
 d: flow Faulty driver | Privileged access :: hardware and memory | OS or memory corrupted | Whole computer crashes
 tier: stretch
+mc: Why can a faulty driver crash the whole computer?
+* It has privileged access to hardware and memory so can corrupt the OS
+- It uses up all the user's files
+- It deletes the operating system's installer
+- It is run by many users at once
+tier: stretch
+x: The OS cannot protect itself from errors in privileged drivers.
+alt: Why can the OS not protect itself from many driver errors?
+* Drivers run with privileged access to hardware and memory
+- Drivers run only when the PC is off
+- Drivers are not stored in memory
+- Drivers are written by the OS
+tier: stretch
+x: Privileged access lets driver faults reach the OS and memory.
 w: Explain why a faulty device driver can crash the whole computer.
 tier: stretch
 marks: 2
@@ -1909,6 +2135,18 @@ x: JIT compilation produces machine code while the program is running.
 
 i: Virtual machines :: A virtual machine is software taking on the function of a machine. Intermediate code (e.g. Java bytecode) runs on a virtual machine, so the same code runs on any platform.
 d: tree Bytecode | VM on Windows | VM on macOS | VM on a phone
+mc: How can the same Java bytecode run on Windows and macOS?
+* A virtual machine for each platform runs the bytecode
+- It is recompiled to bytecode each time
+- Windows and macOS share one processor
+- The bytecode contains both systems' machine code
+x: The VM hides the platform's differences.
+alt: What does a virtual machine do?
+* Software takes on the function of a machine
+- Hardware copies another computer
+- It compiles source into assembly
+- It stores files on a server
+x: A virtual machine is software emulating a machine.
 w: Explain how intermediate code and a virtual machine allow a program to run on many types of computer.
 + Source code is compiled to intermediate code / bytecode {intermediate | bytecode | byte code}
 + A virtual machine on each platform runs/interprets the intermediate code {virtual machine | vm | interpret* | each platform | each computer | each machine}
@@ -1988,6 +2226,18 @@ x: A VM is isolated from the host.
 
 i: Virtual machines: benefits :: A virtual machine is portable and isolated from the host (a crash or virus stays inside it). One computer can run several OSs, and snapshots make restoring easy.
 d: list Portable | Isolated from the host | Several OSs on one PC | Easy snapshots
+mc: A virus infects a virtual machine. Why is the host computer usually safe?
+* The VM is isolated from the host
+- Viruses cannot infect virtual machines
+- The VM shares all the host's files
+- The VM runs on a different computer
+x: A crash or virus stays inside the virtual machine.
+alt: What does a snapshot let you do with a virtual machine?
+* Restore it easily to an earlier state
+- Make it run faster
+- Remove the host operating system
+- Connect it to the internet
+x: Snapshots store a state that can be restored.
 w: A company wants to test its software on Windows, Linux and macOS using one physical computer. Explain how virtual machines help.
 tier: exam
 marks: 2
@@ -2131,6 +2381,18 @@ x: Off-the-shelf software is cheap and ready now.
 
 i: Bespoke software: benefits and drawbacks :: It fits the client's exact needs and can be changed later. But it costs more, takes time to develop, and may have more bugs because fewer people have tested it.
 d: vs Benefits | fits exact needs | can be changed || Drawbacks | expensive | slow to develop | less tested
+mc: Why may bespoke software have more bugs than off-the-shelf software?
+* Fewer people have tested it
+- It is written by fewer programmers
+- It cannot be changed
+- It always costs less
+x: Off-the-shelf software is tested by many users.
+alt: Which is an advantage of bespoke software?
+* It fits the client's exact needs
+- It is quick to obtain
+- It is cheaper
+- It is tested by thousands of users
+x: Bespoke software is made specifically for the client.
 w: Give two advantages of bespoke software over off-the-shelf software.
 tier: exam
 marks: 2
@@ -2190,6 +2452,18 @@ model: A word processor, because mail merge takes the names and addresses from a
 
 i: Matching a task to an application :: Pick the application whose features fit the task: a spreadsheet for budgets (formulas, recalculation, graphs) or a database for many records to search (queries, reports).
 d: flow Task :: a budget | Features :: formulas, recalculation, graphs | Spreadsheet
+mc: Which application suits storing and searching thousands of customer records?
+* A database
+- A spreadsheet with graphs
+- A presentation program
+- A word processor
+x: Databases handle many records with queries and reports.
+alt: Which application suits a budget with formulas that recalculate?
+* A spreadsheet
+- A database
+- A web browser
+- A presentation program
+x: Spreadsheets provide formulas, recalculation and graphs.
 w: A club wants to keep track of members' subscription payments. Justify a suitable type of application.
 + Names a suitable application (spreadsheet or database) {spreadsheet | database | excel | access}
 + Gives a relevant feature (formulas/auto calculation, sorting, searching/queries, charts, records) {formula* | calculat* | sort* | search* | quer* | chart* | graph* | record* | filter* | report*}
@@ -2296,6 +2570,18 @@ x: Only someone with the key can unscramble the data.
 
 i: Antivirus software :: Antivirus software scans files for the signatures of known viruses, and watches for suspicious behaviour. It quarantines or deletes malware. It needs regular updates because new malware appears constantly.
 d: flow File scanned | Matches signature or acts suspiciously? | Quarantine or delete
+mc: Why does antivirus software need regular updates?
+* New malware appears constantly, so new signatures are needed
+- The old signatures stop working in time
+- The files get larger over time
+- It needs the latest operating system
+x: It detects known viruses by signature.
+alt: Antivirus software finds a file matching a known signature. What does it do?
+* Quarantines or deletes the file
+- Copies the file
+- Opens the file
+- Compresses the file
+x: Matching files are treated as malware.
 w: Explain why antivirus software must be updated regularly.
 tier: exam
 marks: 2
@@ -2505,6 +2791,18 @@ x: Open source licences allow inspection, modification and sharing.
 
 i: Open and closed source: security and support :: Open source: many reviewers may find flaws, but attackers can read the code too, and support comes from the community. Closed source: only the vendor can fix problems, but offers support, warranties and a tested product.
 d: vs Open source | many reviewers | community support | code visible to attackers || Closed source | vendor fixes | paid support | code hidden
+mc: Which is a security risk of open source software?
+* Attackers can read the code to find flaws
+- Nobody can review the code
+- Only the vendor can see bugs
+- It cannot be updated
+x: Visible code helps both reviewers and attackers.
+alt: Which is an advantage of closed source software?
+* The vendor offers support and a warranty
+- The code can be read by everyone
+- It is always free
+- The community provides support
+x: Closed source usually comes with paid support.
 w: Explain why some organisations are reluctant to use open source software.
 tier: exam
 marks: 2
@@ -3079,6 +3377,20 @@ model: The program runs faster, and the object code is smaller so it uses less m
 i: Optimisation and debugging :: Optimised object code may be reordered or have code removed, so it no longer matches the source line by line. That makes stepping through and tracing faults harder, so optimisation is often switched off when debugging.
 d: vs Optimised code | reordered, parts removed | hard to trace to source || Unoptimised code | matches source lines | easier to debug
 tier: stretch
+mc: Why is optimisation often switched off when debugging?
+* The object code no longer matches the source line by line
+- The program stops working
+- The compiler cannot find errors
+- Debuggers cannot run
+tier: stretch
+x: Reordered or removed code makes tracing faults harder.
+alt: What happens to code when it is optimised?
+* It may be reordered or have parts removed
+- It is copied twice
+- It is translated into source code
+- It is run line by line
+tier: stretch
+x: Optimised object code can differ from the source.
 w: Give one reason why optimisation might be switched off when a programmer is debugging.
 tier: stretch
 marks: 1
@@ -3127,6 +3439,18 @@ x: Syntax analysis turns tokens into a syntax tree.
 
 i: Libraries :: Libraries are collections of pre-written, pre-tested code (e.g. maths or graphics functions). Using them saves time and reduces errors.
 d: list Saves time | Already tested | Written by experts | Reused in many programs
+mc: Why does using a library reduce errors?
+* The code has already been written and tested
+- It is always written by the programmer
+- It is checked at run time only
+- It cannot be reused
+x: Libraries are pre-written, pre-tested code.
+alt: A programmer needs maths functions. What saves time?
+* Using a library
+- Writing every function
+- Using only assembly language
+- Avoiding any reused code
+x: Libraries are collections of ready-made code.
 w: Give two advantages of using libraries when writing programs.
 + Saves time / no need to write the code yourself {time | quick* | don't have to | not have to | no need | already written | pre-written | prewritten}
 + Code is already tested so fewer errors / reliable {test* | error* | bug* | reliab* | work*}
@@ -3187,6 +3511,18 @@ x: A linker produces one executable.
 
 i: Resolving references :: A program may be compiled as several modules. Each object file has unresolved references to functions in other modules or libraries. The linker matches each reference to the right address and produces one executable.
 d: flow Module A calls f() | Linker finds f() in Module B | One executable
+mc: What does a linker do with a call to f() in another module?
+* Matches it to f()'s address and produces one executable
+- Translates f() into source code
+- Deletes the call
+- Runs f() immediately
+x: Object files have unresolved references that the linker fills in.
+alt: A program is compiled as several modules. What produces the single executable?
+* The linker
+- The editor
+- The debugger
+- The loader
+x: The linker joins the object files.
 w: Explain why a program made from several separately compiled modules needs a linker.
 tier: exam
 marks: 2
@@ -3529,6 +3865,18 @@ model: The requirements are fixed and clear from the start, the full documentati
 
 i: Waterfall: drawbacks :: Users are only involved at the start and end, so problems show late. Going back to an earlier stage is hard and costly, and changing requirements are difficult to handle.
 d: list Users rarely involved | Going back is costly | Cannot cope with changing requirements
+mc: Why does waterfall handle changing requirements badly?
+* Going back to an earlier stage is hard and costly
+- Users are involved at every stage
+- It has no requirements stage
+- It tests continually
+x: Each stage is completed before the next starts.
+alt: In waterfall, when do users usually see problems?
+* Late, as they are only involved at the start and end
+- Early, at each stage
+- Never
+- During each iteration
+x: Limited user involvement delays feedback.
 w: Give two drawbacks of the waterfall model.
 + Hard/costly to go back to an earlier stage / to change requirements {go back | earlier stage | previous stage | chang* | inflexib* | rigid}
 + Users only involved at the start and end / little user feedback {user* | client* | feedback | involve*}
@@ -3638,6 +3986,18 @@ x: Each sprint produces a working part for the client to try.
 
 i: Agile: drawbacks :: There is little documentation, cost and finish date are hard to predict, and the client must give time throughout the project.
 d: list Little documentation | Cost hard to predict | Needs client's time
+mc: Which is a drawback of agile?
+* The cost and finish date are hard to predict
+- Users never see the software
+- There is too much documentation
+- The client is not needed
+x: Agile is flexible but unpredictable, and the client must give time.
+alt: What does agile need from the client?
+* Time throughout the project
+- Involvement only at the start
+- Complete requirements first
+- No contact
+x: Agile needs ongoing client involvement.
 w: Give two drawbacks of using an agile methodology.
 tier: exam
 marks: 2
@@ -3679,6 +4039,20 @@ x: Pair programming has one person coding and one reviewing.
 i: Test-driven development and maintenance :: Test-driven development gives a full set of tests, written before the code. After any later change the tests are re-run quickly, so new faults are found early, when they are cheaper to fix.
 d: flow Tests written first | Code changed later | Tests re-run quickly | Faults found early :: cheaper to fix
 tier: stretch
+mc: When are the tests written in test-driven development?
+* Before the code
+- After the code is finished
+- After release
+- Only when a fault is found
+tier: stretch
+x: Tests come first and are re-run after every change.
+alt: Why does TDD cut the cost of maintenance?
+* Faults from later changes are found early when cheaper to fix
+- No further changes are ever needed
+- No tests are needed
+- Faults are found only after release
+tier: stretch
+x: Re-running the full test set quickly catches new faults.
 w: Explain how test-driven development in extreme programming can reduce the cost of maintenance.
 tier: stretch
 marks: 2
@@ -3698,6 +4072,18 @@ model: Tests already exist for the code, and re-running them after refactoring s
 
 i: More XP practices :: XP also uses continuous integration, a customer representative working with the team, sustainable working hours and collective code ownership.
 d: list Continuous integration | Customer in the team | Sustainable hours | Everyone owns the code
+mc: Which is a practice of extreme programming?
+* A customer representative works with the team
+- The customer sees the software only at the end
+- Only one person owns the code
+- Long working weeks
+x: XP uses customer involvement, continuous integration and collective ownership.
+alt: What does collective code ownership mean?
+* Everyone can change any part of the code
+- Only the leader owns the code
+- The customer owns the code
+- No one owns the code
+x: Everyone on the team owns the whole code base.
 w: Explain two features of extreme programming that help produce high-quality code.
 + Pair programming: code reviewed as it's written {pair* | two programmers | review*}
 + Tests written before/with the code (test-driven development) {test*}
@@ -3765,6 +4151,18 @@ x: XP releases working software often and copes with change.
 
 i: Extreme programming: drawbacks :: Pair programming uses two people per task, a customer must be on hand, and it scales badly to big teams.
 d: list Pair programming costs | Customer always needed | Poor for big teams
+mc: Why is pair programming a drawback?
+* It uses two people for one task
+- It needs no customer
+- It reduces testing
+- It requires no planning
+x: Pair programming costs more staff time.
+alt: Why is XP poor for big teams?
+* It scales badly to many people
+- It needs no communication
+- It is only for single programmers
+- It has no tests
+x: XP relies on close working that does not scale.
 w: Give two drawbacks of extreme programming.
 tier: exam
 marks: 2
@@ -3842,6 +4240,18 @@ x: Handling risks early is the main strength of the spiral model.
 
 i: Spiral: drawbacks :: It needs risk-assessment experts and is expensive, so it is not suited to small, low-risk projects.
 d: list Needs risk experts | Expensive | Not for small projects
+mc: Why is the spiral model not suited to small projects?
+* It is expensive and needs risk-assessment experts
+- It has no risk analysis
+- It cannot be repeated
+- It never produces a prototype
+x: Spiral is designed for large high-risk projects.
+alt: Which skill does the spiral model particularly need?
+* Risk assessment
+- Database design
+- Hardware repair
+- Typing speed
+x: Each loop includes risk analysis.
 w: Why is the spiral model not suitable for small, low-risk projects?
 + Risk analysis is costly / needs expertise / overhead not worth it {cost* | expens* | expert* | overhead | time consuming | not worth | unnecessary}
 model: The cost and time spent on repeated risk analysis (and the expertise needed) isn't worthwhile when the project is small and low-risk.
@@ -3891,6 +4301,18 @@ x: RAD builds and refines prototypes quickly.
 
 i: RAD: drawbacks :: It needs constant user involvement, code quality may suffer from the rush, and it is poor for large or safety-critical systems.
 d: list Users needed constantly | Code quality may suffer | Not for safety-critical
+mc: Why might RAD be unsuitable for safety-critical systems?
+* Code quality may suffer from the rush
+- It uses no prototypes
+- Users are never involved
+- It is too slow
+x: Rapid development risks quality.
+alt: What does RAD need from users?
+* Constant involvement
+- Involvement at the start only
+- No involvement
+- Involvement only at the end
+x: Users must be available throughout.
 w: Explain why RAD might not be suitable for a safety-critical system such as air traffic control.
 + Focus on speed/prototypes means code quality/efficiency/robustness may suffer {quality | efficien* | robust* | rush* | quick* | speed | prototype*}
 + Safety-critical systems need thorough design/testing/documentation {test* | document* | design | thorough | rigor* | formal | reliab* | safe*}
@@ -4405,6 +4827,18 @@ x: Each character is added to the front, so the order is reversed.
 
 i: Writing algorithms :: To write an algorithm: identify the inputs, processes and outputs; choose sequence, selection and iteration; write it in pseudocode; then trace it with test data, including boundary and erroneous values.
 d: flow Inputs, processes, outputs | Choose structures | Write pseudocode | Trace with test data
+mc: Which should be done after writing an algorithm in pseudocode?
+* Trace it with test data, including boundary and erroneous values
+- Compile it to machine code
+- Delete the inputs
+- Publish it
+x: Tracing checks the algorithm works.
+alt: Which is the first step in writing an algorithm?
+* Identify the inputs, processes and outputs
+- Trace it with test data
+- Write the final program
+- Test the final software
+x: Start by working out what goes in, is done and comes out.
 w: Write an algorithm in pseudocode that repeatedly inputs numbers until 0 is entered, then outputs their total.
 tier: exam
 marks: 4
@@ -4433,6 +4867,18 @@ model: count = 0\nnum = int(input("Enter a number"))\nwhile num != -1\n   count 
 
 i: Programming paradigms :: A paradigm is a style of programming, and different ones suit different problems: procedural, object-oriented, declarative and functional. Low-level languages give direct control of the hardware.
 d: term Paradigms | Procedural :: Python, C | Object-oriented :: Java | Declarative :: SQL, Prolog | Functional :: Haskell
+mc: Which paradigm is SQL an example of?
+* Declarative
+- Procedural
+- Functional
+- Object-oriented
+x: SQL describes what is wanted rather than how.
+alt: Which paradigm is Java an example of?
+* Object-oriented
+- Declarative
+- Functional
+- Assembly
+x: Java is built around classes and objects.
 w: Explain why different programming paradigms are needed.
 + Different problems are suited to different approaches {different problem* | suit* | type* of problem | some problem*}
 + An appropriate paradigm makes the solution easier/quicker to write/maintain/more efficient {easier | simpler | quicker | efficien* | maintain* | natural}
@@ -4730,6 +5176,18 @@ model: OUT outputs the value in the accumulator, whereas STA stores it in a memo
 
 i: Assembly: uses and drawbacks :: Assembly gives direct control and small, fast programs, so it's used in drivers, embedded systems and speed-critical code. But it's hard to write and debug, takes longer, and isn't portable between processors.
 d: vs Uses | drivers | embedded systems | speed-critical code || Drawbacks | hard to write | not portable | slow to develop
+mc: Which is a drawback of assembly language?
+* It is not portable between processors
+- It is slow to run
+- It cannot control hardware
+- It is easy to debug
+x: Assembly is hardware-specific and hard to write.
+alt: Which is a use of assembly language?
+* Writing device drivers
+- Writing web pages
+- Writing spreadsheets
+- Writing reports
+x: Direct hardware control suits drivers and embedded systems.
 w: Give two drawbacks of writing a program in assembly language rather than a high-level language.
 tier: exam
 marks: 2
@@ -5537,6 +5995,20 @@ model: Code outside the class can read the value but cannot change it accidental
 i: Encapsulation and maintenance :: Other code only uses a class's public methods, so how the class stores its data can change without affecting the rest of the program. Faults are localised to the class, so a large program is easier to maintain.
 d: flow Public methods :: the only access | Internals can change | Rest of program unaffected
 tier: stretch
+mc: Why can a class's internal storage change without affecting the rest of the program?
+* Other code only uses its public methods
+- Other code reads its private data
+- The class is never used
+- All attributes are public
+tier: stretch
+x: Hiding internals localises changes.
+alt: Why does encapsulation localise faults?
+* Data is changed only through the class's own methods
+- Every part can change any data
+- Classes are not tested
+- Attributes are global
+tier: stretch
+x: Faults can only come from the class's own code.
 w: Explain why encapsulation makes a large program easier to maintain.
 tier: stretch
 marks: 2
@@ -5556,6 +6028,18 @@ model: Other code only uses the public methods, so the internal storage can chan
 
 i: Inheritance :: A subclass (class Dog inherits Pet) gets the superclass's attributes and methods and can add its own. super.new() calls the parent's constructor.
 d: tree Pet :: name, eat() | Dog :: + bark() | Cat :: + purr()
+mc: Dog inherits from Pet. What does Dog get?
+* The attributes and methods of Pet
+- Nothing from Pet
+- Only the constructor
+- Only Pet's private data
+x: A subclass inherits its superclass's attributes and methods.
+alt: What does super.new() do in a subclass constructor?
+* Calls the parent class's constructor
+- Creates a new class
+- Deletes the parent
+- Overrides all methods
+x: It runs the superclass constructor.
 w: Explain the benefit of inheritance in object-oriented programming.
 + A subclass gets the attributes and methods of the parent/superclass {attribute* | method* | parent | superclass | base class | inherit*}
 + So code doesn't have to be rewritten / reuse / less duplication {reus* | rewrit* | duplicat* | again | less code | repeat*}
@@ -5710,6 +6194,18 @@ model: Each employee class has a method with the same name, such as calculatePay
 
 i: OOP: benefits :: OOP models real-world things. Inheritance reuses code, encapsulation protects data, and classes can be tested separately and shared between team members.
 d: list Reuse via inheritance | Data protected | Easier teamwork
+mc: How does inheritance help a large project?
+* Code is reused instead of rewritten
+- Classes can never be changed
+- All data is public
+- Only one class is needed
+x: Subclasses reuse the code in the superclass.
+alt: Why can classes be developed by different team members?
+* Each class can be tested separately
+- They share one file
+- They need no interface
+- They cannot be reused
+x: Classes are separate units.
 w: Give two benefits of using object-oriented programming for a large project.
 tier: exam
 marks: 2
@@ -5730,6 +6226,18 @@ model: Inheritance lets code be written once and reused, and encapsulation prote
 
 i: OOP: drawbacks :: It needs more planning and design effort, is harder to learn, and objects may use more memory.
 d: list More design effort | Steeper to learn | More memory
+mc: Which is a drawback of OOP?
+* It needs more planning and design effort
+- It cannot reuse code
+- It has no classes
+- It is simpler to learn
+x: OOP is harder to learn and needs design effort.
+alt: Which is a possible drawback of objects?
+* They may use more memory
+- They use no memory
+- They cannot be tested
+- They are always faster
+x: Objects carry extra overhead.
 w: Give one drawback of object-oriented programming.
 tier: stretch
 marks: 1

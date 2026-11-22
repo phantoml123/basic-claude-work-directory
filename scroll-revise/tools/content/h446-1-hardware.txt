@@ -719,6 +719,18 @@ model: First the MAR receives the address from the PC. Then the instruction at t
 
 i: Why the PC increments early :: The PC is incremented during fetch, before execute. If there is no branch, it already points at the next instruction. If there is a branch, execute simply overwrites the PC with the target address.
 d: flow Fetch :: PC + 1 | Execute :: a branch may overwrite PC | Next fetch :: uses the PC
+mc: A non-branching instruction is being executed. Where does the PC already point?
+* At the next instruction to fetch
+- At the instruction being executed
+- At the previous instruction
+- At the last instruction in the program
+x: The PC was incremented during fetch, so it already holds the address of the next instruction.
+alt: When a branch instruction is executed, what happens to the PC value that was incremented during fetch?
+* It is overwritten with the branch target address
+- It is kept and the branch target is ignored
+- It is decremented back to its old value
+- It is added to the branch target address
+x: Execute simply overwrites the PC with the target address, so the incremented value is discarded.
 w: Explain why the PC is incremented during the fetch stage rather than after execution.
 + So it already points to the next instruction when execute starts {next instruction | already | ready}
 + So a branch can overwrite it with the target address {branch | overwrite* | jump | target}
@@ -1115,6 +1127,18 @@ model: Each iteration needs the result of the previous one, so iterations cannot
 
 i: Cache :: Cache is a small, very fast memory on or near the CPU. It holds frequently used data and instructions, so fewer slow fetches from RAM are needed. Levels: L1, L2, L3.
 d: stack Registers :: fastest, tiny | L1 cache | L2 cache | L3 cache | RAM :: much slower, large
+mc: Why does adding a cache make a CPU run programs faster?
+* Frequently used data and instructions can be read without a slow fetch from RAM
+- Cache is larger than RAM so more programs can be stored
+- Cache permanently stores the programs when the computer is off
+- Cache increases the number of cores in the CPU
+x: Cache is small but very fast, so common data avoids slower RAM accesses.
+alt: Which memory is the fastest to access?
+* L1 cache
+- L3 cache
+- RAM
+- Hard disk
+x: L1 is the smallest and closest to the CPU, so it is the fastest of these.
 w: Explain how cache memory improves CPU performance.
 + Cache is faster (to access) than RAM {faster | quicker | fast}
 + Stores frequently used data/instructions {frequent* | often | recent* | common* | repeat*}
@@ -1298,6 +1322,18 @@ x: Each instruction is one stage behind the one before, so instruction 3 is bein
 
 i: Pipelining :: Pipelining overlaps instructions: while one is executed, the next is decoded and the one after is fetched. The CPU is never idle, so more instructions are completed per second.
 img: pipelining.gif
+mc: In a pipelined CPU, what is happening in the same clock cycle?
+* One instruction is executed while the next is decoded and another is fetched
+- Three instructions are all executed together
+- The same instruction is fetched, decoded and executed
+- The CPU waits until one instruction finishes before starting the next
+x: Pipelining overlaps the stages of different instructions so the CPU is never idle.
+alt: What is the main benefit of pipelining?
+* More instructions are completed per second
+- Each individual instruction finishes in fewer stages
+- The program needs less memory
+- Branch instructions never cause delays
+x: Overlapping stages keeps the CPU busy, raising instruction throughput.
 w: Explain how pipelining improves the performance of a processor.
 + Different stages of different instructions happen at the same time {same time | simultaneous* | overlap* | parallel | while}
 + e.g. the next instruction is fetched while the current one is decoded/executed {fetch* next | next instruction | while}
@@ -1440,6 +1476,19 @@ alt: Why do processors use branch prediction?
 i: Pipeline length and branch penalty :: A longer pipeline holds more partly completed instructions at once. After a wrong branch prediction all of them are discarded and more cycles are needed to refill it, so the penalty grows with pipeline length.
 d: flow Wrong prediction | More stages :: more instructions discarded | Longer refill :: more cycles wasted
 tier: stretch
+mc: A pipeline is made longer. What happens to the cost of a wrong branch prediction?
+* It increases, because more instructions are discarded and refilling takes more cycles
+- It decreases, because there are more stages to recover
+- It stays the same, because only one instruction is wrong
+- It disappears, because the pipeline is no longer flushed
+tier: stretch
+x: More partly completed instructions are thrown away and the longer pipeline takes more cycles to refill.
+alt: Processor A has a 5-stage pipeline and processor B has a 20-stage pipeline. Which loses more cycles to a wrong prediction?
+* B, because it must discard and refill more stages
+- A, because it has fewer stages to share the work
+- Both lose the same, as one prediction is wrong
+- Neither, because prediction removes all penalties
+x: The deeper the pipeline, the more instructions are flushed and the longer the refill.
 w: Explain why a longer pipeline makes a wrong branch prediction more costly.
 + More instructions are in the pipeline and must be discarded {more instructions | more stages | discard* | flush*}
 + More cycles are needed to refill it {refill* | more cycles | longer | wasted}
@@ -1660,6 +1709,18 @@ alt: Name a kind of small computer built into appliances such as microwaves that
 
 i: Harvard drawbacks :: Harvard needs two memories and two sets of buses, so the processor is more complex and costlier to build. Free space in one memory can't be used by the other, and a program can't easily be loaded as data.
 d: vs Harvard disadvantages | more complex | costs more | spare space not shared || Von Neumann | simple | cheaper | one memory
+mc: Which is a disadvantage of Harvard architecture compared with Von Neumann?
+* It needs two memories and two sets of buses, so it costs more to build
+- It cannot fetch an instruction and data at the same time
+- It uses one memory, so programs and data compete for space
+- It is slower because it has fewer buses
+x: Separate instruction and data memories and buses make the processor more complex and costly.
+alt: A Harvard machine has spare space in its data memory but its instruction memory is full. What is the problem?
+* The spare data memory cannot be used to hold more instructions
+- The spare space is automatically shared with instruction memory
+- The program is loaded as data and runs anyway
+- The buses are too slow to reach the spare space
+x: In Harvard architecture free space in one memory cannot be used by the other.
 w: Give two disadvantages of Harvard architecture compared with Von Neumann.
 + More complex/costly as two memories and sets of buses are needed {complex* | cost* | expensive | more buses | two buses | two memories}
 + Spare memory in one can't be used by the other / harder to load programs as data {spare | unused | wasted | cannot be shared | can't be shared | load*}
@@ -1739,6 +1800,18 @@ alt: Modern CPUs have separate L1 caches for instructions and for what other kin
 
 i: Why contemporary designs mix them :: Split L1 caches let the CPU fetch an instruction and data at once (Harvard speed). A single main memory keeps programs and data flexible and easy to load (Von Neumann simplicity).
 d: vs Split L1 caches | Harvard idea | instruction and data at once || Main memory | Von Neumann idea | flexible, one shared space
+mc: Why do modern CPUs use split L1 caches for instructions and data?
+* So an instruction and data can be fetched at the same time
+- So programs and data are held in separate main memories
+- So the CPU needs only one bus
+- So programs cannot be loaded as data
+x: Split L1 caches give Harvard-style simultaneous access while main memory stays shared.
+alt: Why is a single shared main memory kept in modern computers?
+* Programs and data stay flexible and easy to load
+- It lets instructions and data be fetched together
+- It removes the need for any cache
+- It needs two sets of buses
+x: One shared memory gives Von Neumann simplicity and flexibility.
 w: Explain why most modern processors use a mixture of Von Neumann and Harvard architecture.
 + Separate instruction and data caches allow both to be fetched at the same time {separate cache* | same time | simultaneous* | parallel | both}
 + A single main memory is simpler / more flexible / any space can hold either {single memory | one memory | flexible | simpler | cheaper | shared}
@@ -1929,6 +2002,20 @@ alt: Why might a RISC program need more RAM than the CISC equivalent?
 i: RISC compilers :: A RISC compiler turns each task into a longer sequence of simple instructions and must allocate the many registers well. It is therefore more complex than a CISC compiler, which can use one complex instruction.
 d: vs CISC compiler | one complex instruction | simpler compiler || RISC compiler | many simple instructions | manages registers
 tier: stretch
+mc: Why is a compiler for a RISC processor more complex than one for CISC?
+* It must build tasks from many simple instructions and allocate many registers well
+- It must translate each task into one very complex instruction
+- It has no registers to manage
+- It produces shorter programs that are easier to optimise
+tier: stretch
+x: Without complex instructions, RISC code is longer and needs careful use of the many registers.
+alt: Which job is a RISC compiler especially responsible for?
+* Making good use of the large number of registers
+- Choosing a single complex instruction for each task
+- Removing the need to decode instructions
+- Converting simple instructions into microcode
+tier: stretch
+x: RISC has many registers and the compiler must allocate them well.
 w: Explain why a RISC compiler has to do more work than a CISC compiler.
 + Each task needs more simple instructions to be chosen/generated {more instructions | simple instructions | several | combine | sequence}
 + The compiler must optimise the use of registers / order of instructions {optimis* | register* | order | efficient*}
@@ -2302,6 +2389,18 @@ alt: Name a GPU use that involves trying huge numbers of independent values, suc
 
 i: Why GPUs suit machine learning :: Training a neural network needs huge numbers of matrix multiplications. Each element's calculation is independent, so thousands of GPU cores can do them at once. Mining and password cracking also try many independent values.
 d: flow Huge data set | Same maths on each item | Thousands of cores at once | Faster training
+mc: Which task is a GPU best suited to?
+* Multiplying huge matrices where every element is calculated independently
+- Running a single long sequence of dependent calculations
+- Managing the operating system's file system
+- Waiting for user input in a word processor
+x: Independent calculations can be done by thousands of GPU cores at once.
+alt: Why can a GPU train a neural network faster than one CPU core?
+* Thousands of cores work on independent calculations at the same time
+- Each GPU core is much faster than a CPU core at everything
+- A GPU has no need for memory
+- A GPU runs the calculations one after another more efficiently
+x: Matrix element calculations are independent, so they can be done in parallel.
 w: Explain why a GPU is suited to training a neural network.
 + It involves a very large number of the same calculations (e.g. matrix maths) {same calculation* | matrix | repeated | large number | many calculations | maths}
 + Many can be done independently / in parallel by the many cores {parallel | independent* | many cores | thousands | simultaneous* | same time}
@@ -2961,6 +3060,18 @@ model: A laser printer is fast, so it can get through thousands of pages quickly
 
 i: Justifying a device :: A good answer names a device, links a feature to the scenario and states the benefit. For example: a touchscreen in a kitchen can be wiped clean and needs no keyboard, so staff with greasy hands can enter orders quickly.
 d: flow Name a device | Feature | Link to the scenario | Benefit
+mc: Which answer best justifies an input device for a noisy factory floor where workers wear gloves?
+* A touchscreen, because large on-screen buttons can be pressed with gloves and it has no keys to clog
+- A keyboard, because it is the most common input device
+- A microphone, because it is cheap
+- A scanner, because it is fast
+x: A good justification names a device and links a feature to the scenario with a benefit.
+alt: Which is the best justification for a barcode scanner at a supermarket till?
+* It reads the code instantly, so items are entered quickly without typing mistakes
+- It is a common device found in many places
+- It is cheap to buy
+- It is a type of input device
+x: The answer links a feature of the device to the scenario and states the benefit.
 w: A busy restaurant's kitchen staff need to enter orders with wet, greasy hands. Suggest an input device and justify it.
 + A suitable device (touchscreen / voice recognition / foot pedal / waterproof keyboard) {touch* | voice | speech | microphone | pedal | waterproof | sealed}
 + Linked to hands that are wet/greasy (can be wiped clean, hands-free, no small keys) {greasy | wet | clean | wipe* | hands-free | hands free | dirt* | large buttons | no keys | sealed}
@@ -3337,6 +3448,18 @@ x: Bulk archives need the cheapest cost per GB, and flash is dearer than magneti
 
 i: SSD and HDD compared :: SSDs have faster access, no moving parts, silent running and lower power, but cost more per GB and have limited write cycles. HDDs are cheaper per GB with large capacities, but are slower and damaged by knocks.
 d: grid Feature ; HDD ; SSD | Speed ; slower ; faster | Cost per GB ; lower ; higher | Moving parts ; yes ; no | Power ; more ; less | Knocks ; damaged ; robust
+mc: Which is an advantage of an SSD over an HDD?
+* It has no moving parts, so it is faster and more robust against knocks
+- It costs less per GB
+- It has a higher capacity for the price
+- It has unlimited write cycles
+x: SSDs have no moving parts and faster access, but cost more per GB and have limited write cycles.
+alt: Which is an advantage of an HDD over an SSD?
+* It costs less per GB for large capacities
+- It is silent in use
+- It uses less power
+- It is not damaged by being knocked
+x: HDDs are cheaper per GB, but slower, noisier, use more power and are damaged by knocks.
 w: A journalist buys a laptop and chooses an SSD instead of an HDD. Give three reasons this is sensible.
 marks: 3
 + Faster access/boot times {fast* | quick* | boot | speed}
@@ -3377,6 +3500,18 @@ model: Magnetic hard disks cost far less per gigabyte, so 800 TB costs much less
 
 i: Optical storage :: Optical discs (CD, DVD, Blu-ray) are cheap and portable, good for distributing media. They have low capacity, are slow, and scratch easily.
 d: grid Type ; Capacity ; Speed ; Durability | Magnetic ; High ; Medium ; Knocks | Flash ; Medium ; Fast ; Robust | Optical ; Low ; Slow ; Scratches
+mc: Which is a weakness of optical discs?
+* They have low capacity and scratch easily
+- They are very expensive per GB
+- They cannot be carried around
+- They are faster than flash storage
+x: Optical discs are cheap and portable but low capacity, slow and easily scratched.
+alt: Why are optical discs still used to distribute films?
+* They are cheap and portable
+- They have the highest capacity of all storage
+- They are the fastest storage available
+- They cannot be damaged
+x: Cheapness and portability suit distributing media, despite low capacity and scratches.
 w: A photographer needs to give clients copies of photos. Discuss whether to use optical discs or USB flash drives.
 marks: 3
 + Optical discs are cheap {optical cheap | disc* cheap | dvd* cheap | cd* cheap | cheaper}
@@ -3779,6 +3914,18 @@ alt: Which of these is virtual storage?
 
 i: Pros and cons of virtual storage :: It's accessible anywhere, easy to scale and backed up by the provider. But it needs a network connection, relies on the provider's security and has an ongoing cost.
 d: vs Advantages | access anywhere | easy to scale | provider backs up || Disadvantages | needs a connection | provider's security | ongoing cost
+mc: Which is a disadvantage of cloud storage?
+* Files cannot be accessed without a network connection
+- Files can only be accessed from one device
+- The user must back up the files themselves
+- Capacity cannot be increased
+x: Cloud storage needs a connection, relies on the provider's security and has an ongoing cost.
+alt: Which is an advantage of cloud storage?
+* Capacity is easy to scale up as needed
+- It works fully offline
+- It has no ongoing cost
+- The user controls the provider's security
+x: Cloud storage is accessible anywhere, scalable and backed up by the provider.
 w: Give one advantage and one disadvantage of storing files using cloud (virtual) storage.
 + Advantage: access from anywhere / any device / easy sharing / scalable / provider backs up {anywhere | any device | shar* | scal* | backup | backed up | collaborat* | access from}
 + Disadvantage: needs internet/network / security or privacy risk / ongoing cost / provider dependence {internet | connection | network | secur* | privacy | hack* | cost | subscription | provider | outage}
@@ -3896,6 +4043,18 @@ model: The charity saves the cost of buying and maintaining its own servers. It 
 
 i: Risks of cloud storage :: Cloud data is held by a third party, possibly in another country, so a breach or outage at the provider affects the customer. Sensitive data should be encrypted, and access depends on the network connection.
 d: list Provider's security | Outages | Data held abroad | Needs a connection | Encrypt sensitive data
+mc: A cloud provider has a server outage. What is the effect on the customer?
+* They may be unable to reach their data until it is restored
+- Their data is automatically copied to a local disk
+- Their data is encrypted automatically
+- Nothing changes because they own the servers
+x: Data is held by a third party, so a provider outage affects the customer.
+alt: Why should sensitive data be encrypted before it is stored in the cloud?
+* A breach at the provider would not let attackers read it
+- It makes the network connection faster
+- It stops the provider having outages
+- It keeps the data inside the country
+x: Encryption protects the data if the third party suffers a breach.
 w: A hospital is considering moving patient records to cloud storage. Give two risks.
 + Security/privacy risk: a breach could expose the data {secur* | privacy | breach* | hack* | leak* | confidential*}
 + Relies on the internet/provider: outages block access {outage* | internet | connection | provider | downtime | access}

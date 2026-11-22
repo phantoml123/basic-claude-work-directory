@@ -87,6 +87,18 @@ x: Small files load faster and viewers won't notice the lost detail in thumbnail
 
 i: Lossy compression :: Lossy compression permanently removes detail people are unlikely to notice, making much smaller files: photos (JPEG), music (MP3), video. It can't be used where every bit matters.
 d: vs Lossless | nothing lost | text, programs || Lossy | detail removed | much smaller | photos, music, video
+mc: Which file would be damaged by lossy compression?
+* A program's executable file
+- A holiday photo
+- A pop song
+- A video clip
+x: Every bit of a program matters, and lossy compression permanently removes data.
+alt: Why can a lossy-compressed photo not be restored to the original?
+* Some detail was permanently removed
+- The dictionary was lost
+- The file was encrypted
+- The pixels were reordered
+x: Lossy compression discards detail for good to make much smaller files.
 w: Explain why lossy compression is often used for images on websites.
 + It produces much smaller files {small* | reduc* | less space | file size}
 + So pages load/download faster / less bandwidth {faster | quick* | load* | download* | bandwidth | transfer*}
@@ -353,6 +365,18 @@ x: 8 + 4 = 12 bits instead of 250 × 4 = 1000 bits. A count of 250 fits in 8 bit
 
 i: Dictionary coding :: Dictionary coding replaces repeated words or patterns with short references to a dictionary. The dictionary is stored with the file so it can be decoded. Both methods are lossless.
 d: grid Code ; Stands for | 1 ; the | 2 ; cat | 3 ; sat | "1 2 3" ; the cat sat
+mc: A text uses the word "cat" many times. How does dictionary coding save space?
+* Each "cat" is replaced by a short reference to a dictionary entry
+- Each "cat" is deleted from the file
+- The word is stored once and the rest are encrypted
+- Each "cat" is replaced by a longer code
+x: Repeated patterns become short references, and the dictionary is stored with the file.
+alt: Why must the dictionary be stored with the compressed file?
+* So the references can be turned back into the original text
+- So the file can be encrypted
+- So the file can be made lossy
+- So the file opens faster
+x: Without the dictionary the short references cannot be decoded.
 w: Describe how dictionary coding compresses a text file.
 marks: 3
 + Repeated words/patterns are identified and stored in a dictionary {dictionary | repeat* | pattern* | common}
@@ -595,6 +619,20 @@ x: W→A (wrapping), A→E, X→B (wrapping).
 i: Breaking a Caesar cipher :: A Caesar cipher has only 25 useful shifts, so brute force can try them all. A shift does not change letter frequencies: the most common ciphertext letter probably stands for E, which reveals the key.
 d: list Only 25 possible keys :: brute force tries all | Letter frequencies unchanged :: commonest letter is probably E
 tier: stretch
+mc: Why does letter-frequency analysis help break a Caesar cipher?
+* Shifting does not change how often each letter appears, so the commonest ciphertext letter probably stands for E
+- Every shift gives a different pattern so the key is obvious
+- The cipher hides which letters are vowels
+- The cipher uses a different shift for each letter
+tier: stretch
+x: A fixed shift keeps the frequencies, so the commonest letter reveals the shift.
+alt: Why can a Caesar cipher be broken by brute force?
+* There are only 25 useful keys, so all can be tried
+- The key is the same length as the message
+- It uses a different key for every letter
+- The ciphertext contains the key
+tier: stretch
+x: With only 25 shifts, an attacker can try every one quickly.
 w: Explain why a Caesar cipher is easy to break.
 + Only 25 possible keys/shifts, so all can be tried {25 | few key* | brute force | try all | small number}
 + Letter frequencies are preserved / the most common letter reveals the shift {frequenc* | common letter* | pattern*}
@@ -955,6 +993,18 @@ model: The certificate links the public key to the website's identity and is sig
 
 i: HTTPS and key exchange :: HTTPS uses asymmetric encryption to agree a shared session key securely, then uses fast symmetric encryption with that key for the rest of the connection. The server's certificate proves its identity.
 d: flow Certificate checked | Asymmetric: share session key | Symmetric: encrypt data
+mc: In HTTPS, what is asymmetric encryption used for?
+* Securely agreeing the shared session key
+- Encrypting all the web page data
+- Compressing the web page
+- Storing the user's password
+x: Asymmetric encryption is slow so it is used only to share the key; symmetric encryption then does the rest.
+alt: Why is symmetric encryption used for the data after the key is shared?
+* It is much faster than asymmetric encryption
+- It does not need a key
+- It proves the server's identity
+- It can be decrypted by anyone
+x: Symmetric encryption is fast, so it suits large amounts of data.
 w: Explain why HTTPS uses both asymmetric and symmetric encryption.
 + Asymmetric is used to share/exchange the session key securely {asymmetric | public key | exchange | share* | session key}
 + Symmetric is much faster so is used for the bulk data {symmetric | faster | quick* | bulk | large | data}
@@ -1265,6 +1315,18 @@ x: 12 mod 5 = 2 and 17 mod 5 = 2.
 
 i: Hashing to check integrity :: A published hash (checksum) of a file lets a user hash their downloaded copy and compare. If the hashes differ, the file was changed or corrupted. Matching hashes show it is almost certainly identical.
 d: flow Download file | Hash it | Compare with published hash | Match = unchanged
+mc: You hash a downloaded file and the result differs from the published hash. What does this show?
+* The file was changed or corrupted
+- The file is identical to the original
+- The hash was encrypted
+- The file was compressed
+x: Matching hashes mean it is almost certainly identical, so a mismatch means a change.
+alt: A downloaded file's hash matches the published hash. What can you conclude?
+* The file is almost certainly unchanged
+- The file is definitely safe from viruses
+- The file has been encrypted
+- The file was downloaded faster
+x: Matching hashes show the file is almost certainly identical to the original.
 w: Describe how hashing can be used to check that a downloaded file has not been altered.
 + The publisher provides a hash of the original file {publish* | provide* | original hash | supplied}
 + The user hashes the downloaded file {hash* the | download*}
@@ -1895,6 +1957,18 @@ x: Partial dependency needs a composite key, so a single-field key means 2NF.
 
 i: Third normal form :: 3NF: in 2NF with no transitive dependencies. Every non-key field depends only on the key: "the key, the whole key and nothing but the key".
 d: list The key :: 1NF | The whole key :: 2NF | Nothing but the key :: 3NF
+mc: A table has a non-key field that depends on another non-key field. What does this break?
+* Third normal form, due to a transitive dependency
+- First normal form, due to repeating groups
+- Second normal form, due to a partial key
+- Nothing, as it is allowed
+x: 3NF requires every non-key field to depend only on the key.
+alt: Which statement describes a table in third normal form?
+* Every non-key field depends on the key, the whole key and nothing but the key
+- Every field is atomic and there are no repeating groups
+- It has no foreign keys
+- Every field depends on part of the key
+x: 3NF is 2NF with no transitive dependencies.
 w: State what is required for a table to be in third normal form.
 + It must be in second normal form {2nf | second normal}
 + No transitive / non-key dependencies — every non-key attribute depends only on the primary key {transitive | non-key | non key | only on the key | only on the primary key | nothing but the key | depend*}
@@ -3459,6 +3533,18 @@ model: A MAC address only identifies a particular NIC and says nothing about whe
 
 i: Protocol layering :: Networking is split into layers, each with its own job, talking only to the layers above and below. Layers can be changed independently, problems are easier to isolate, and products for one layer work with others.
 d: list Change one layer alone | Easier to find faults | Easier to understand | Products work together
+mc: Why is a fault easier to find in a layered protocol?
+* Each layer has its own job, so the problem can be isolated to one layer
+- All the layers do the same job
+- Layers must be changed together
+- The layers share one set of data
+x: Layers each do one job and talk only to their neighbours.
+alt: A network layer is replaced with a better one. Why can the other layers still work?
+* Layers can be changed independently of each other
+- All layers share the same code
+- The other layers must be rewritten
+- Each layer controls every other layer
+x: Independence between layers lets one be changed without changing the rest.
 w: Give two advantages of designing network protocols in layers.
 + Each layer can be changed/developed independently without affecting others {independent* | without affecting | changed | modif* | separate*}
 + Easier to understand/debug/isolate problems {easier | debug* | isolat* | understand* | simpler | manage*}
@@ -3581,6 +3667,20 @@ x: Repeat requests are answered from the cache.
 i: Why DNS is a hierarchy :: No single server could store or answer every lookup in the world. The hierarchy spreads the records and the load, and each domain's owner updates its own authoritative server, so there is no single point of failure.
 d: tree DNS hierarchy | Root :: points to TLD servers | TLD (.uk) :: points to authoritative | Authoritative :: holds the IP
 tier: stretch
+mc: Why is DNS not a single server holding every address?
+* One server could not store or answer every lookup and would be a single point of failure
+- Domain names are too short for one server
+- Servers cannot store IP addresses
+- A hierarchy makes lookups slower on purpose
+tier: stretch
+x: The hierarchy spreads records and load and removes a single point of failure.
+alt: Who updates the records of a domain in the DNS hierarchy?
+* The owner of the domain, using its own authoritative server
+- The root server operator for every domain
+- The user's browser
+- The ISP of each visitor
+tier: stretch
+x: Each domain's owner updates its own authoritative server.
 w: Explain why DNS is organised as a hierarchy of servers rather than one server holding every address.
 + No single server could hold/handle all the names, so the load is spread {load | spread | distribut* | too many | too large | millions}
 + Updates managed locally by the domain's owner / no single point of failure {single point | failure | local* | authoritative | update* | resilien*}
@@ -3632,6 +3732,18 @@ x: The domain name is read right to left; the top-level domain is the last part.
 
 i: How DNS finds an address :: The browser asks a DNS resolver. If it doesn't know, the request goes up a hierarchy: root, then top-level domain, then authoritative server. The IP comes back and is cached.
 d: flow Resolver | Root server | .uk server | Authoritative server | IP back to browser
+mc: In what order are DNS servers asked if the resolver doesn't know the address?
+* Root, then top-level domain, then authoritative server
+- Authoritative, then top-level domain, then root
+- Top-level domain, then root, then authoritative
+- Root, then authoritative, then top-level domain
+x: The request goes down the hierarchy from the root to the authoritative server.
+alt: Which server finally holds the IP address of "example.co.uk"?
+* The authoritative server
+- The root server
+- The .uk server
+- The browser
+x: The authoritative server holds the IP; the root and TLD servers only point onwards.
 w: Describe what happens when a user types a web address into a browser, up to the browser getting the IP address.
 marks: 3
 + The browser sends the domain name to a DNS server/resolver {dns | domain name server | resolver}
@@ -3886,6 +3998,18 @@ x: TCP re-sends lost packets.
 
 i: Circuit switching :: Circuit switching sets up a dedicated path for the whole communication, like a phone call. Data arrives in order with no delays, but nobody else can use the line, even when it's idle.
 d: vs Packet switching | any route | line shared | can arrive out of order || Circuit switching | one dedicated path | line reserved | arrives in order
+mc: Which is true of circuit switching?
+* A dedicated path is reserved, so data arrives in order but the line is unused by others when idle
+- Data is split into packets sent by different routes
+- Packets can arrive out of order
+- The line is shared by many users at once
+x: Circuit switching reserves one path for the whole communication.
+alt: Why is circuit switching wasteful of a line?
+* Nobody else can use the line even when it is idle
+- The data is sent more than once
+- Packets must be reassembled
+- It cannot send data in order
+x: The reserved path cannot be shared during pauses.
 w: Give one advantage of packet switching over circuit switching.
 + More efficient use of network / lines shared, no dedicated line needed {efficien* | share* | dedicated | not tied | others can use}
 + If a route fails, packets can be re-routed / more robust {reroute* | re-route* | another route | different route* | robust | reliab* | fail*}
@@ -4173,6 +4297,18 @@ x: Interception means reading packets in transit.
 
 i: Other network threats :: Brute-force attacks try every password. SQL injection inserts SQL into an input box to read or damage a database. Weak passwords, unpatched software and unwanted USB devices are also vulnerabilities.
 d: term Other threats | Brute force | SQL injection | Weak passwords | Unpatched software
+mc: An attacker types SQL code into a login box to read a database. What is this attack?
+* SQL injection
+- Brute force
+- Phishing
+- A denial of service
+x: SQL injection inserts SQL into an input to read or damage a database.
+alt: An attacker tries every possible password. What is this attack?
+* Brute force
+- SQL injection
+- Phishing
+- Shoulder surfing
+x: Brute force tries every possible combination until one works.
 w: Describe how a brute-force attack works and one way to defend against it.
 + The attacker tries every possible password/combination until one works {every | all possible | combination* | guess* | try* | automat*}
 + Defence: longer/complex passwords, lock account after failed attempts {lock* | longer | complex* | limit* | two-factor | 2fa | strong}
@@ -4274,6 +4410,18 @@ model: The firewall inspects incoming and outgoing packets and compares them wit
 
 i: Proxy servers and encryption :: A proxy server makes requests for users: it hides their IP addresses, filters content and caches pages. Encryption means intercepted data can't be understood.
 d: flow User | Proxy :: hides IP, filters, caches | Internet
+mc: How does a proxy server protect a user's identity?
+* It makes requests for the user, so websites see the proxy's IP address
+- It encrypts the user's password
+- It deletes the user's cookies
+- It blocks all incoming packets
+x: A proxy hides the user's IP address by making requests on their behalf.
+alt: Why can't an attacker who intercepts encrypted data understand it?
+* Without the key the data cannot be read
+- Encrypted data is always deleted
+- The proxy changes the IP address
+- It is split into packets
+x: Encryption makes intercepted data meaningless without the key.
 w: Describe two functions of a proxy server.
 + Makes requests on the user's behalf / hides the user's IP address (anonymity) {behalf | hide* | hidden | anonym* | ip address | intermediary | between}
 + Filters/blocks content or websites {filter* | block* | restrict*}
@@ -4601,6 +4749,18 @@ model: User logins and security are controlled centrally from the server, and th
 
 i: Peer-to-peer networks :: In peer-to-peer, all computers are equal and share resources directly. It's cheap with no single point of failure, but harder to manage and secure. Used for file sharing.
 d: cycle Peer | Peer | Peer | Peer
+mc: Which is an advantage of a peer-to-peer network over client-server?
+* No single point of failure
+- Easier to secure
+- Easier to manage centrally
+- Better for storing sensitive data
+x: All computers are equal so no one failure stops the network, though it is harder to secure.
+alt: Which is a disadvantage of a peer-to-peer network?
+* It is harder to manage and secure
+- It has a single point of failure
+- It needs an expensive server
+- Computers cannot share files
+x: Without central control, management and security are harder.
 w: Give one advantage and one disadvantage of peer-to-peer networks.
 + Advantage: cheap (no server) / no single point of failure / easy to set up {cheap* | no server | cost | single point | easy to set up | simple | resilien*}
 + Disadvantage: harder to manage / secure / back up, or slower {manage* | secur* | backup | back up | virus* | slow* | performance | organis*}
@@ -5183,6 +5343,18 @@ x: font-family chooses the font.
 
 i: External style sheets :: An external style sheet styles a whole site from one file, so pages look consistent and a change only needs making once.
 d: tree style.css | Home page | About page | Contact page
+mc: A website has 50 pages sharing one external CSS file. How many files change to alter the heading colour on every page?
+* One
+- Fifty
+- Two
+- None
+x: An external style sheet is changed once and all linked pages follow.
+alt: Why do pages using the same external style sheet look consistent?
+* They all take their styles from one file
+- Each page has its own copy of the styles
+- Styles are typed into each tag
+- The browser chooses the styles
+x: One file controls all the pages' styles.
 w: Give two advantages of using an external CSS file rather than inline styles.
 + One file styles every page so the site is consistent {consisten* | every page | all pages | whole site | same style | many pages}
 + Changes only need to be made once / easier to maintain {once | one place | one file | easier | maintain* | quick* | update*}
@@ -5922,6 +6094,18 @@ x: The server sends the page's code and the browser renders it.
 
 i: Client-side processing :: Client-side processing (e.g. JavaScript) runs on the user's device: quick feedback and less load on the server. But the code is visible and can be changed or disabled.
 d: vs Client-side | user's device | quick feedback | can be bypassed || Server-side | web server | databases, security | can't be bypassed
+mc: Where does client-side processing run?
+* On the user's own device
+- On the web server
+- In the database
+- On the router
+x: Client-side code such as JavaScript runs in the user's browser.
+alt: Why can client-side validation not be relied on for security?
+* The code is visible and can be changed or disabled
+- It runs too slowly
+- It cannot check data
+- It only runs on the server
+x: Users can bypass client-side code, so the server must validate too.
 w: Give two reasons for carrying out validation with client-side processing.
 + Instant feedback to the user / no need to wait for the server {instant | immediate | quick* | faster | feedback | wait*}
 + Reduces load on the server / reduces network traffic {load | traffic | bandwidth | less data | fewer request* | server*}
