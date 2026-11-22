@@ -94,7 +94,8 @@ class PackParserTest {
               {"type": "info", "text": "Acceleration is the rate of change of velocity."},
               {"type": "question", "question": "0 to 20 m/s in 5 s: acceleration?", "answer": ["4"], "explanation": "20/5", "calculator": true,
                "formulas": ["v = u + at"],
-               "variants": [{"question": "2 to 8 m/s in 3 s: acceleration?", "answer": ["2"], "explanation": "6/3"}]},
+               "own_formulas": ["s = ut + ½at²"],
+               "variants": [{"question": "2 to 8 m/s in 3 s: acceleration?", "answer": ["2"], "explanation": "6/3", "own_formulas": ["v² = u² + 2as"]}]},
               {"type": "question", "question": "Unit of acceleration?", "choices": ["m s⁻²", "m s⁻¹"], "answer": "m s⁻²",
                "variants": [{"question": "Which unit is acceleration measured in?", "choices": ["N", "J", "m/s²"], "answer": "m/s²"}]},
               {"type": "written", "question": "Explain acceleration.", "points": [{"text": "rate", "keywords": ["rate"]}],
@@ -110,7 +111,9 @@ class PackParserTest {
         assertEquals(listOf("2"), t1.accepted)
         assertEquals("6/3", t1.explanation)
         assertTrue(t1.calculator)
-        assertEquals(listOf("v = u + at"), t1.formulas) // the formula sheet lines go with every version
+        assertEquals(listOf("v = u + at", "v² = u² + 2as"), t1.formulas) // the shared lines, then the version's own
+        assertEquals(listOf("v = u + at", "s = ut + ½at²"), typed.formulas)
+        assertEquals(typed.formulas, typed.withVariant(2).formulas)
         assertTrue(mc.formulas.isEmpty())
         assertEquals(typed.prompt, typed.withVariant(2).prompt) // wraps round to the main version
         val m1 = mc.withVariant(1)

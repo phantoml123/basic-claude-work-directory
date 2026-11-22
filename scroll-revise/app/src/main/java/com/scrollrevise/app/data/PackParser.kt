@@ -80,9 +80,14 @@ object PackParser {
      * A question's other versions ("variants"): each is read as a question of the same kind, from its own
      * wording, answers or mark points and explanation (everything else is shared with the main version).
      */
+    /** The formula sheet lines a question shows: those for every version, then this version's own. */
+    private fun formulasOf(obj: JSONObject): List<String> =
+        (stringList(obj.optJSONArray("formulas")) + stringList(obj.optJSONArray("own_formulas"))).distinct()
+
     private fun parseVariants(obj: JSONObject, index: Int, packId: String, imageRoot: String, lastInfoId: String?): List<QuestionVariant> {
         val list = obj.optJSONArray("variants") ?: return emptyList()
-        val own = setOf("question", "prompt", "choices", "answer", "also_accept", "explanation", "points", "model_answer", "tolerance", "marks")
+        val own = setOf("question", "prompt", "choices", "answer", "also_accept", "explanation", "points", "model_answer", "tolerance", "marks",
+            "own_formulas")
         return (0 until list.length()).map { k ->
             val v = list.optJSONObject(k) ?: throw PackFormatException("Card ${index + 1}: version ${k + 2} isn't an object { ... }.")
             val merged = JSONObject(obj.toString())
@@ -92,7 +97,8 @@ object PackParser {
             v.keys().forEach { key -> merged.put(key, v.get(key)) }
             val q = parseCard(merged, index, packId, HashSet(), imageRoot, lastInfoId) as? QuestionCard
                 ?: throw PackFormatException("Card ${index + 1}: version ${k + 2} must be a question too.")
-            QuestionVariant(q.prompt, q.choices, q.correctChoice, q.accepted, q.explanation, q.points, q.marks, q.modelAnswer, q.tolerance)
+            QuestionVariant(q.prompt, q.choices, q.correctChoice, q.accepted, q.explanation, q.points, q.marks, q.modelAnswer, q.tolerance,
+                q.formulas)
         }
     }
 
@@ -156,7 +162,7 @@ object PackParser {
                     QuestionCard(
                         id, packId, prompt, choices, correct, emptyList(), explanation, strict, infoId, image,
                         calculator = obj.optBoolean("calculator", false),
-                        formulas = stringList(obj.optJSONArray("formulas")),
+                        formulas = formulasOf(obj),
                         tier = tier(obj, where),
                     )
                 } else {
@@ -172,7 +178,7 @@ object PackParser {
                         id, packId, prompt, emptyList(), -1, accepted, explanation, strict, infoId, image,
                         tolerance = tolerance(obj, where),
                         calculator = obj.optBoolean("calculator", false),
-                        formulas = stringList(obj.optJSONArray("formulas")),
+                        formulas = formulasOf(obj),
                         tier = tier(obj, where),
                     )
                 }
@@ -215,7 +221,7 @@ object PackParser {
                     marks = marks,
                     modelAnswer = obj.optString("model_answer").trim().ifEmpty { null },
                     calculator = obj.optBoolean("calculator", false),
-                    formulas = stringList(obj.optJSONArray("formulas")),
+                    formulas = formulasOf(obj),
                         tier = tier(obj, where),
                 )
             }

@@ -80,7 +80,7 @@ data class QuestionCard(
         return copy(
             prompt = v.prompt, choices = v.choices, correctChoice = v.correctChoice, accepted = v.accepted,
             explanation = v.explanation, points = v.points, marks = v.marks, modelAnswer = v.modelAnswer,
-            tolerance = v.tolerance, variant = k,
+            tolerance = v.tolerance, formulas = v.formulas, variant = k,
         )
     }
 
@@ -104,6 +104,8 @@ data class QuestionVariant(
     val marks: Int = points.size,
     val modelAnswer: String? = null,
     val tolerance: Double = 0.0,
+    /** The formula sheet lines this version shows (the shared ones and its own). */
+    val formulas: List<String> = emptyList(),
 )
 
 /**
