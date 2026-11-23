@@ -512,7 +512,8 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         if (type.unique && count(w, id) > 0) return false
         if (!affordable(w, w.buildCost(type), frontierSpend)) return false
         // A full base makes room for what the Relay's imports need, as a player would.
-        val spot = freeSpot(w, type) ?: if (id in makeRoomFor && makeRoom(w, type)) freeSpot(w, type) else null
+        // (And for the world's great project: no player leaves that unbuilt for want of a patch of ground.)
+        val spot = freeSpot(w, type) ?: if ((id in makeRoomFor || id == w.def.capstone) && makeRoom(w, type)) freeSpot(w, type) else null
         if (spot == null) return false
         return act("build $id") { w.build(id, spot.first, spot.second, spot.third) }
     }
