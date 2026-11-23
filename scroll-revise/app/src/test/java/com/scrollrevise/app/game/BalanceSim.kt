@@ -1039,6 +1039,10 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
     private fun worldStep(w: WorldEngine): Boolean {
         managePauses(w)
         val front = w === frontier()
+        // A hot world that's overheating: cool it before anything else, rebuilding and repairs included (everything wears
+        // out four times as fast while it's too hot, so they'd only be lost again).
+        if (w.def.heat != null && (w.rates.speed < 0.999 || w.state.heat > 0.8 * w.heatBuffer()) &&
+            (growth(w, "radiator") || unlockTowards(w, "radiator"))) return true
         // Just unlocked something? Put one up (logistics buildings are placed when they're needed).
         for (t in w.def.techs) {
             val b = t.unlocksBuilding ?: continue
