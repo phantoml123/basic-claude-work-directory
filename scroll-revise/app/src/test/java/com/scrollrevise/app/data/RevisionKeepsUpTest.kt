@@ -31,9 +31,10 @@ class RevisionKeepsUpTest {
             val met = questions.mapNotNull { learner.progress[it.id] }.filter { it.seen }
             val overdue = met.filter { it.dueAt <= now }.map { (now - it.dueAt).toDouble() / day }.sorted()
             if (d > 14) {
-                // A day's reviews, at most, waiting at the start of a day, and none of them long overdue.
-                assertTrue("day $d: ${overdue.size} reviews waiting", overdue.size <= 2 * Scheduler.BACKLOG + 40)
-                assertTrue("day $d: reviews ${overdue.getOrElse(overdue.size / 2) { 0.0 }} days late", overdue.getOrElse(overdue.size / 2) { 0.0 } <= 3.0)
+                // Never more than a day's revision waiting at the start of a day (it does about 65 cards a day), and
+                // reviews not long overdue: no pile-ups, even when a topic's harder questions open up all at once.
+                assertTrue("day $d: ${overdue.size} reviews waiting", overdue.size <= 2 * Scheduler.BACKLOG + 20)
+                assertTrue("day $d: reviews ${overdue.getOrElse(overdue.size / 2) { 0.0 }} days late", overdue.getOrElse(overdue.size / 2) { 0.0 } <= 2.0)
             }
             if (d % 30 == 0) metByMonth += met.size
         }

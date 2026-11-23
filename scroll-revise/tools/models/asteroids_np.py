@@ -13,9 +13,9 @@ Each kind carries its epic material where you'd expect to find it:
     phys  Physicoid:   glowing orange fissures (Quantium) cracked into the rock, scorched round the edges
     comp  Computoid:   clusters of cubic cyan crystals (Logicite), intergrown like pyrite
 
-Writes asteroid_<kind>_<n>.glb (n = 0..5), with spot_0.. empties on the surface (each pointing its +Y straight out of
-the ground there: where mining charges land), and asteroid_chunks_<kind>.glb (pieces under chunk_0.., placed where
-they sat in the whole, for the game to throw apart).
+Writes asteroid_<kind>_<n>.glb (n = 0..3), with spot_0.. empties on the surface (each pointing its +Y straight out of
+the ground there: where mining charges land), and asteroid_chunks_<kind>_<n>.glb: that same rock broken into pieces
+that fit back together (each under chunk_0.., placed where it sat in the whole, for the game to throw apart).
 
     python3 tools/models/asteroids_np.py app/src/main/assets/game/models
 """
@@ -26,6 +26,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
+from fracture import open_edges, volume, voronoi_pieces  # noqa: E402
 from glbedit import Glb, Prim, matrix_quat  # noqa: E402
 
 VARIANTS = 4
@@ -459,35 +460,92 @@ def asteroid(kind, variant, out):
     for i, (p, n) in enumerate(charge_spots(pos, nrm, where)):
         add(m, 0, f"spot_{i}", None, translation=p, rotation=matrix_quat(rot_to(np.array([0, 1.0, 0]), n)))
     m.save(out)
-    return shape
+    # And the same rock in pieces, for when it's blown apart.
+    pieces = fracture(kind, variant, body, scale, pos, col, glow, dark, out.replace(f"asteroid_{kind}_", f"asteroid_chunks_{kind}_"))
+    return f"{shape}; {pieces}"
 
 
-def chunks(kind, out, n=14):
+def fracture(kind, variant, body, scale, pos, col, glow, dark, out, n=14):
+    """The rock itself broken into [n] pieces that fit back together, for when it's blown apart. Points are scattered
+    through it and each piece is the part of the rock nearest one of them (a Voronoi fracture): its outside is the
+    asteroid's own surface, craters, colours and all (a step coarser than the whole rock: the pieces only fly for a
+    moment), its inside flat fracture faces of fresher, lighter rock where it broke from its neighbours. The subject's
+    material breaks with it: each crystal or cube goes with the piece it grows from, the fissures split where the
+    pieces part. Each piece hangs under chunk_i, its origin at its own centre of mass, placed where it sat in the whole.
+    """
     st = KINDS[kind]
-    rng = np.random.default_rng(st["seed"] + 21)
-    m = new_glb(f"asteroid_chunks_{kind}", kind_materials(kind))
-    for i in range(n):
-        y = 1 - 2 * (i + 0.5) / n
-        rr = math.sqrt(1 - y * y)
-        phi = i * math.pi * (3 - math.sqrt(5))
-        d = np.array([math.cos(phi) * rr, y, math.sin(phi) * rr])
-        node = m.add_node(f"chunk_{i}", 0, d * 0.62)
-        dirs, tris = icosphere(2)
-        body = Body("fragment", st["seed"] * 1000 + i)
-        r = body.radius(dirs)
-        size = rng.uniform(0.16, 0.3)
-        pos = dirs * (r / r.max())[:, None] * size * np.array([1.0, rng.uniform(0.6, 0.95), rng.uniform(0.55, 0.85)])
-        pos = pos @ random_rot(rng).T
-        p, nr, t = flat(pos, tris)
-        shade = 1 + 0.08 * rng.normal()
-        col = np.tile(st["rock"] * shade, (len(p), 1))
-        m.add_mesh(node, [prim(0, p, nr, t, np.clip(col, 0, 1))], name=f"piece{i}")
-        if i % 3 == 0:
-            g = crystal(d * 0, rng.normal(size=3), size * 0.16, size * 0.6) if kind == "math" else \
-                cube(np.zeros(3), size * 0.4, random_rot(rng)) if kind == "comp" else \
-                crystal(np.zeros(3), rng.normal(size=3), size * 0.12, size * 0.3, sides=5)
-            add(m, node, f"glint{i}", [prim(1, *g)])
+    rng = np.random.default_rng(st["seed"] * 77 + variant)
+
+    def surface_r(d):
+        return body.radius(d) * (1 + body.surface_detail(d)[0]) * scale
+
+    # The rock a step coarser: its first corners are the same corners, at the same places, with the same colours.
+    dirs5, tris5 = icosphere(5)
+    P = pos[:len(dirs5)]
+    C = col[:len(dirs5)]
+    N = normals(P, tris5)
+    # Break points spread through the rock, never too close together (no slivers).
+    seeds = []
+    tries = 0
+    while len(seeds) < n and tries < 20000:
+        tries += 1
+        d = rng.normal(size=3)
+        d /= np.linalg.norm(d)
+        p = d * surface_r(d[None, :])[0] * rng.uniform(0.05, 0.85) ** 0.5
+        if all(np.linalg.norm(p - q) > 0.45 for q in seeds):
+            seeds.append(p)
+    seeds = np.array(seeds)
+
+    def fresh(p):
+        """Fracture faces: fresh rock, lighter than the weathered surface, with a little grain."""
+        grain = 1 + 0.07 * fbm(p, 9.0, variant + 40, 2) + 0.1 * fbm(p, 2.5, variant + 41, 2)
+        return np.clip(st["rock"][None, :] * 1.35 * grain[:, None] + st["glow"][None, :] * 0.03, 0, 1)
+
+    pieces = voronoi_pieces(P, N, C, tris5, seeds, fresh)
+    # They must fit back together into the whole rock, each a closed solid (no gaps to see through).
+    whole = volume(P, tris5)
+    parts = sum(volume(pp, pt) for pp, _, _, pt, _ in filter(None, pieces))
+    gaps = sum(open_edges(g, pt) for _, _, _, pt, g in filter(None, pieces))
+    assert abs(parts / whole - 1) < 1e-6 and gaps == 0, f"pieces don't fit: {parts / whole:.6f} of the rock, {gaps} open edges"
+
+    # The subject's material, shared out: whole crystals and cubes by where they sit, fissures triangle by triangle.
+    def nearest(x):
+        return np.argmin(((x[:, None, :] - seeds[None, :, :]) ** 2).sum(2), axis=1)
+
+    def share(parts):
+        by = {}
+        for v, nv, f in parts:
+            if kind == "phys":
+                owner = nearest(v[f].mean(1))
+                for i in np.unique(owner):
+                    by.setdefault(i, []).append((v, nv, f[owner == i]))
+            else:
+                by.setdefault(int(nearest(v.mean(0)[None, :])[0]), []).append((v, nv, f))
+        return by
+
+    glow_by, dark_by = share(glow), share(dark)
+    m = new_glb(f"asteroid_chunks_{kind}_{variant}", kind_materials(kind))
+    made = 0
+    for i, piece in enumerate(pieces):
+        if piece is None:
+            continue
+        pp, pn, pc, pt, _ = piece
+        # Its centre of mass (the solid's, not the corners'), for it to tumble about.
+        a, b, c = pp[pt[:, 0]], pp[pt[:, 1]], pp[pt[:, 2]]
+        vol = np.einsum("ij,ij->i", a, np.cross(b, c)) / 6
+        centre = ((a + b + c) / 4 * vol[:, None]).sum(0) / vol.sum()
+        node = m.add_node(f"chunk_{made}", 0, centre)
+        m.add_mesh(node, [prim(0, pp - centre, pn, pt, pc)], name=f"piece{made}")
+        for name, by, mat in (("glint", glow_by, 1), ("dark", dark_by, 2)):
+            if i in by:
+                v, nv, f = merge([(v - centre, nv, f) for v, nv, f in by[i]])
+                used = np.unique(f)
+                remap = np.full(len(v), -1)
+                remap[used] = np.arange(len(used))
+                add(m, node, f"{name}{made}", [prim(mat, v[used], nv[used], remap[f])])
+        made += 1
     m.save(out)
+    return f"{made} pieces, closed, {100 * parts / whole:.4f}% of the rock"
 
 
 if __name__ == "__main__":
@@ -496,4 +554,3 @@ if __name__ == "__main__":
         for v in range(VARIANTS):
             shape = asteroid(kind, v, os.path.join(folder, f"asteroid_{kind}_{v}.glb"))
             print(f"asteroid_{kind}_{v}: {shape}")
-        chunks(kind, os.path.join(folder, f"asteroid_chunks_{kind}.glb"))

@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 import kotlin.random.Random
 
 class SchedulerTest {
@@ -117,7 +118,8 @@ class SchedulerTest {
             p = Leitner.answered(p, true, t)
         }
         assertEquals(Leitner.MAX_BOX, p.box)
-        assertEquals(t + 120 * DAY, p.dueAt)
+        assertEquals(t + Leitner.gap(Leitner.MAX_BOX, t), p.dueAt)
+        assertEquals(120.0 * DAY, (p.dueAt - t).toDouble(), Leitner.SPREAD * 120 * DAY)
         p = Leitner.answered(p, false, t)
         assertEquals(Leitner.MAX_BOX - Leitner.SLIP, p.box)
         assertEquals(t + Leitner.RETRY_AFTER_WRONG, p.dueAt)
@@ -141,7 +143,7 @@ class SchedulerTest {
         // Right again a day later: back on its way up.
         p = Leitner.answered(p, true, p.dueAt)
         assertEquals(8, p.box)
-        assertEquals(30 * DAY, p.dueAt - (retry + DAY))
+        assertEquals(30.0 * DAY, (p.dueAt - (retry + DAY)).toDouble(), Leitner.SPREAD * 30 * DAY)
         // A question still being learnt goes back to the start, and its relearning steps stay short.
         var young = Leitner.answered(CardProgress(box = 2, dueAt = now), false, now)
         assertEquals(1, young.box)
@@ -156,6 +158,22 @@ class SchedulerTest {
         assertEquals(Leitner.MAX_BOX + 1, Leitner.INTERVALS.size)
         // Mastered is still "known well enough to come back a day later".
         assertEquals(Leitner.INTERVALS[Leitner.MASTERED_BOX], DAY)
+    }
+
+    @Test fun aTopicLearntTogetherComesBackSpreadOut() {
+        // Sixty questions answered one after another in a sitting, each moving up to the two-week box.
+        val due = (0 until 60).map { i ->
+            val at = now + i * 20_000L
+            Leitner.answered(CardProgress(box = 6, dueAt = at), true, at).dueAt - at
+        }
+        // Each comes back two weeks later, give or take [SPREAD], and the same answer always gives the same gap...
+        assertTrue(due.all { abs(it - 14.0 * DAY) <= Leitner.SPREAD * 14 * DAY })
+        assertEquals(due[7], Leitner.answered(CardProgress(box = 6, dueAt = now), true, now + 7 * 20_000L).dueAt - (now + 7 * 20_000L))
+        // ...but they're spread over days, not all back on one, and not later on average.
+        assertTrue("spread over ${(due.max() - due.min()) / DAY.toDouble()} days", due.max() - due.min() > 3 * DAY)
+        assertEquals(14.0 * DAY, due.average(), 0.04 * 14 * DAY)
+        // Short gaps (still learning it, up to a day) aren't varied.
+        for (box in 1..Leitner.MASTERED_BOX) assertEquals(Leitner.INTERVALS[box], Leitner.gap(box, now + box * 12345L))
     }
 
     @Test fun aRightAnswerBeforeItsDueDoesntMoveItUp() {
@@ -332,6 +350,30 @@ class SchedulerTest {
         assertTrue(Tier.STRETCH !in Scheduler.unlockedTiers(tiered) { progress[it.id] ?: CardProgress() })
         progress["p/q2"] = CardProgress(box = 1, correct = 1, dueAt = now + 1_000_000)
         assertEquals("p/q3", s.pick(listOf(tiered), progress, now, lastShownId = "p/q2")!!.id)
+    }
+
+    @Test fun aHarderTierOpeningLaterIsANewTopicThatWaitsBehindTheReviews() {
+        // A topic read three days ago, its core question known by now: its two exam questions have opened up.
+        val tiered = Pack("p", "P", "", listOf(info(1), tq(1, Tier.CORE), tq(2, Tier.EXAM), tq(4, Tier.EXAM)), builtIn = true)
+        val other = Pack("b", "B", "", (1..40).flatMap { listOf(info(it, "b"), q(it, "b")) }, builtIn = true)
+        val progress = HashMap<String, CardProgress>()
+        progress["p/i1"] = CardProgress(box = 1, dueAt = now - 2 * DAY, lastShownAt = now - 3 * DAY)
+        progress["p/q1"] = CardProgress(box = 5, correct = 3, dueAt = now + 2 * DAY, lastShownAt = now - 3 * DAY)
+        for (i in 1..40) {
+            progress["b/i$i"] = CardProgress(box = 1, dueAt = now + DAY, lastShownAt = now - 5 * DAY)
+            progress["b/q$i"] = CardProgress(box = 5, correct = 2, dueAt = now - DAY, lastShownAt = now - 4 * DAY)
+        }
+        // More reviews waiting than [Scheduler.BACKLOG]: they come first, the opened-up questions don't jump the queue.
+        val s = Scheduler(Random(1))
+        repeat(20) { k ->
+            val c = s.pick(listOf(tiered, other), progress, now + k * 1000L)!!
+            assertTrue("${c.id} came before the reviews", c.id.startsWith("b/q"))
+        }
+        // Nothing waiting: it comes as a new topic, its fact again first (read days ago), then the new questions.
+        for (i in 1..40) progress["b/q$i"] = CardProgress(box = 5, correct = 3, dueAt = now + 3 * DAY, lastShownAt = now)
+        assertEquals("p/i1", s.pick(listOf(tiered, other), progress, now)!!.id)
+        progress["p/i1"] = Leitner.infoSeen(progress.getValue("p/i1"), now)
+        assertEquals("p/q2", s.pick(listOf(tiered, other), progress, now + 1000, lastShownId = "p/i1")!!.id)
     }
 
     @Test fun stretchFactsOnlyComeWithTheStretchQuestions() {

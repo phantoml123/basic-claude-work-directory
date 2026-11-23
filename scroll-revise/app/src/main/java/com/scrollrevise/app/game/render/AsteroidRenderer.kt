@@ -554,7 +554,7 @@ class AsteroidRenderer(
         clearRock()
         flash(t, x, y, z, 2.6 * scale)
         flash(t + 0.12, x, y, z, 1.6 * scale)
-        chunks = load("asteroid_chunks_$kind")?.also { asset ->
+        chunks = (load("asteroid_chunks_${kind}_${Math.floorMod(variant, SHAPES)}") ?: load("asteroid_chunks_${kind}_0"))?.also { asset ->
             shadows(asset, cast = false, receive = false)
             tm.setTransform(tm.getInstance(asset.root), compose(x, y, z, turned, scale))
             pieces = asset.named("chunk_").map { (e, _) ->

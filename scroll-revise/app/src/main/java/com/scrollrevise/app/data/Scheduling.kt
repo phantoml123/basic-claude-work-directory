@@ -22,7 +22,8 @@ data class CardProgress(
 /**
  * Leitner-box spaced repetition: get a question right when it's due and it moves up a box and comes back later. The gaps
  * grow from minutes, while you're learning it, to four months once you've shown you know it at every gap before that,
- * so the reviews stay manageable even with thousands of questions.
+ * so the reviews stay manageable even with thousands of questions. From three days up each gap varies a little (see
+ * [SPREAD]), so a topic learnt in one go doesn't come back all on one day.
  *
  * Get one wrong and you relearn it: its fact comes back first, then the question a few minutes later. A slip on a
  * question you knew well doesn't throw that away: it goes back three boxes, not to the start, and once you've got it
@@ -43,6 +44,30 @@ object Leitner {
     /** How many boxes a question goes back when it's got wrong. */
     const val SLIP = 3
 
+    /**
+     * How much the gaps of three days and more vary, either way (a share of the gap). Without it, questions learnt
+     * together (a topic started in one sitting) would come back together at every gap ever after, a pile of reviews on
+     * the same day each time; varied, they spread over a few days and the reviews stay steady.
+     */
+    const val SPREAD = 0.15
+
+    /**
+     * The gap before a question just moved up to [box] comes back: the box's gap, varied by up to [SPREAD] either way
+     * from three days up. How much is worked out from when it was answered ([now]), so it's different for each question
+     * (no two are answered in the same millisecond) but the same every time for the same answer.
+     */
+    fun gap(box: Int, now: Long): Long {
+        val base = INTERVALS[box.coerceIn(0, MAX_BOX)]
+        if (base < 3 * DAY) return base
+        // SplitMix64's finaliser: a well-mixed 64-bit number from the time, then its top 53 bits as a number in [0, 1).
+        var z = now * -0x61c8864680b583ebL + box
+        z = (z xor (z ushr 30)) * -0x40a7b892e31b1a47L
+        z = (z xor (z ushr 27)) * -0x6b2fb644ecceee15L
+        z = z xor (z ushr 31)
+        val u = (z ushr 11).toDouble() / (1L shl 53).toDouble()
+        return base + ((u * 2 - 1) * SPREAD * base).toLong()
+    }
+
     /** Due for review now (a question never answered always is). */
     fun isDue(p: CardProgress, now: Long) = p.dueAt <= now
 
@@ -61,7 +86,7 @@ object Leitner {
                     lastShownAt = now, lastWrong = false)
                 else -> {
                     val box = min(p.box + 1, MAX_BOX)
-                    p.copy(box = box, dueAt = now + INTERVALS[box], correct = p.correct + 1, lastShownAt = now, lastWrong = false)
+                    p.copy(box = box, dueAt = now + gap(box, now), correct = p.correct + 1, lastShownAt = now, lastWrong = false)
                 }
             }
         } else {
@@ -90,10 +115,11 @@ object Leitner {
  *  1. a question you dodged last time (pressed Home instead of answering);
  *     then, if you got a question wrong, the fact it's about (again, before the question returns);
  *  2. the rest of the topic you're in the middle of: once a fact has been shown, its questions come
- *     next, before anything else (and if you've been away a while, the fact is shown again first);
+ *     next, before anything else (if it was shown a while ago, it's a new topic again: see 3);
  *  3. a mix of questions that are due for review (the most overdue for its box first) and starting the next
- *     topic (packs are worked through in order, so a fact always comes before the questions about it). New topics
- *     give way as reviews pile up: past [Scheduler.BACKLOG] due questions, the reviews come first;
+ *     topic (packs are worked through in order, so a fact always comes before the questions about it, and is shown
+ *     again first if it was read a while ago). New topics give way as reviews pile up: past [Scheduler.BACKLOG] due
+ *     questions, the reviews come first;
  *  4. once everything has been seen and nothing is due: the question closest to being due, or now
  *     and then a fact as a refresher.
  */
@@ -137,17 +163,19 @@ class Scheduler(
             .minByOrNull { (q, _) -> p(q).lastShownAt }
         if (relearn != null) return relearn.second
 
-        // Finish the current topic: a new question whose fact has already been shown.
+        // A fact shown in this sitting: its questions are fresh in mind.
+        fun justRead(info: InfoCard) = p(info).seen && now - p(info).lastShownAt <= INFO_REFRESH_MS
+
+        // Finish the current topic: a new question whose fact you've just read. (One whose fact was read a while ago,
+        // say a harder tier of a topic opening up once the easier questions are known, is a new topic again: it waits
+        // its turn with the others, behind the reviews, and its fact is shown again first. Otherwise a whole topic's
+        // worth of new questions would come at once, however many reviews were waiting.)
         val inProgress = packs.mapNotNull { pack ->
             val next = pack.cards.firstOrNull { !p(it).seen && available(it) } as? QuestionCard ?: return@mapNotNull null
             val info = infoFor(next) ?: return@mapNotNull null
-            if (p(info).seen) next to info else null
+            if (justRead(info)) next to info else null
         }.maxByOrNull { (_, info) -> p(info).lastShownAt }
-        if (inProgress != null) {
-            val (question, info) = inProgress
-            val longAgo = now - p(info).lastShownAt > INFO_REFRESH_MS
-            return if (longAgo && info.id != lastShownId) info else question
-        }
+        if (inProgress != null) return inProgress.first
 
         val due = all.asSequence()
             .filterIsInstance<QuestionCard>()
@@ -155,11 +183,11 @@ class Scheduler(
             .sortedByDescending { Leitner.overdue(p(it), now) }
             .toList()
 
-        // The next topic to start in each pack. If a pack's next card is a question whose fact
-        // hasn't been shown (it points at a later card), show that fact first.
+        // The next topic to start in each pack. If a pack's next card is a question whose fact hasn't been shown (it
+        // points at a later card), or was shown a while ago, show that fact first.
         val nextNewPerPack = packs.mapNotNull { pack ->
             when (val next = pack.cards.firstOrNull { !p(it).seen && available(it) }) {
-                is QuestionCard -> infoFor(next)?.takeIf { !p(it).seen } ?: next
+                is QuestionCard -> infoFor(next)?.takeIf { !justRead(it) } ?: next
                 else -> next
             }
         }
