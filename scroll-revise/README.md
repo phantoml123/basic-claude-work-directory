@@ -174,7 +174,7 @@ Tap **Try a card** to see what a card looks like.
 - **Maths is drawn as maths:** formulas written on one line in the cards (T = 2π√(l/g), y = k/x, x^(1/2)) are shown with real square roots, stacked fractions and raised powers.
 - **Which card comes next:** it picks a ticked subject at random and carries on with that subject's first unfinished topic, in specification order, mixed with reviews of cards that are due. Computer Science's two papers (component 1, computer systems, and component 2, algorithms and programming) run side by side: its next new topic comes from whichever paper is further behind, so both move on together.
 - **From the formula sheet:** a Physics or Maths question that needs a formula or constant from the exam's own formula sheet (the OCR Physics A data, formulae and relationships booklet, or the MEI Maths B formula pages) shows just that line, under the question, so you never need to look it up. Questions that ask you to recall a formula don't show it.
-- **Ask AI:** once the AI model is downloaded (see *AI marking* below), every card has an **Ask AI** button. Type what you don't understand about the card and the model, on your phone, explains it simply. On a question it knows the answer but won't give it away: it helps you understand, then leaves the answering to you.
+- **Ask AI:** once the AI model is downloaded (see *On-device AI* below), every card has an **Ask AI** button. Type what you don't understand about the card and the model, on your phone, explains it in plain words. The answer appears as it's written. On a question it knows the answer but won't give it away: it helps you understand, then leaves the answering to you.
 - **Back button on a question:** it won't let you leave until you answer. **I don't know — show me** counts as a wrong answer and shows you the answer. If you press Home instead, the same question is waiting for you next time.
 - **Revision time:** how long you've revised today, with this week's bars (coloured by subject), your day streak, and **History** for every day. It counts time on fact and question cards, including reading the answers, and stops counting if you don't touch the screen for 90 seconds. Questions never show a timer.
 - **Daily goal:** set how long you aim to revise each day with **−** and **+** under Revision time (in quarter hours, up to 6 hours; it starts at 2 hours). A bar shows how today is going, the week's bars have the goal as a dashed line, and the game's Study terminal shows today's time against it. With **Remind me** on, if you didn't reach your goal yesterday and haven't reached it yet today, a small notification at about 6 pm tells you how far off you were (at most one a day; Android asks once whether the app may show notifications).
@@ -189,21 +189,23 @@ After marking you see each point with ✓ or ✗, then a model answer. Keyword m
 
 A written question only counts as right with full marks. Otherwise it comes back later, after its fact, like any wrong answer.
 
-### AI marking (optional)
+### On-device AI (optional)
 
-Keyword marking can be harsh when you get the idea right but word it your own way. So the app can also check your answer with a small AI model, **Gemma 4 E2B** (made by Google, free to use), that runs **on your phone**. Nothing is sent anywhere.
+Keyword marking can be harsh when you get the idea right but word it your own way, and some cards need explaining. So the app can run a big AI model, **Bonsai 2 27B**, **on your phone**: PrismML's compressed build of Alibaba's Qwen3.8 27B (Apache 2.0 licence), with its weights squeezed to three values each so a 27-billion-parameter model fits in 5.9 GB. Nothing is ever sent anywhere. It marks written answers and answers **Ask AI**.
 
-1. On the home screen, under **AI marking**, tap **Download the model (2.6 GB)**. Android downloads it in the background with a notification, so you can carry on using your phone. Wi-Fi is best, and you need 2.6 GB free.
-2. When the download finishes, the app checks the file is complete and undamaged (its SHA-256 checksum must match the published one). This takes a few seconds and shows *Checking the file is complete…* if the app is open. Only then is the model used.
-3. **Use AI marking** is then on. Answer a written question and tap **Mark my answer**. The keyword marks show straight away. Then the AI looks at each point you didn't get, one at a time (*The on-device AI is thinking about point 1 of 2…*). It stops once you have full marks.
-4. Any point it thinks you made turns ✓ straight away, with *Given by the on-device AI* under it. If that takes you to full marks, the question counts as right.
+It needs a phone with about **12 GB of RAM** (a Galaxy S24 Ultra, say) and 5.9 GB of free storage. On a phone with less memory the app says so instead of loading it.
+
+1. On the home screen, under **On-device AI**, tap **Download the model (5.9 GB)**. Android downloads it in the background with a notification, so you can carry on using your phone. Wi-Fi is best.
+2. When the download finishes, the app checks the file is complete and undamaged (its SHA-256 checksum must match the published one). This takes a little while and shows *Checking the file is complete…* if the app is open. Only then is the model used.
+3. **Use AI marking** is then on. Answer a written question and tap **Mark my answer**. The keyword marks show straight away. Then the AI reads the question, your answer and every point you didn't get, and judges them all in one go, one line per point (a short reason, then yes or no). Each point turns ✓ the moment its line is written, with *Given by the on-device AI* under it. If that takes you to full marks, the question counts as right.
 
 What to know:
 
 - It can only **add** marks. It never takes away a mark the keywords gave you, and **I said this** still works.
-- It's strict about ideas, not words. "So you can average them and spot any weird results" gets the anomalies mark, but "because the teacher tells you to" gets nothing. In tests on the built-in questions with thinking on, model answers got every one of their points (39 of 39), answers to a *different* question got none (0 of 39), and on 20 tricky hand-written answers (vague, half-right, everyday wording) it agreed with a fair examiner on 45 of 46 points without giving a single mark it shouldn't have.
-- **It thinks before it decides.** For each point it reasons about what the point needs and what your answer says, then answers yes or no. That's fairer than an instant answer but slower: each point can take several seconds, and longer if your phone has to use the CPU instead of the GPU. The model loads while you're typing and is cleared from memory when the card closes. If it fails or takes too long, you keep the keyword marks and the card tells you. If you close the card before it finishes, the keyword marks stand.
-- Turn **Use AI marking** off to stop using it, or tap **Delete the model** to free the 2.6 GB.
+- It answers straight away rather than reasoning at length first: on a phone, the model's long reasoning would take minutes per answer. Marking always picks the likeliest words, so the same answer always gets the same marks.
+- **It's big, so it's slower than a small model.** The first answer after opening a card takes longest while the 5.9 GB file is read into memory; after that it writes at the phone's pace. The model loads while you're typing and is cleared from memory when the card closes. If it fails, you keep the keyword marks and the card tells you. If you close the card before it finishes, the keyword marks stand.
+- Earlier versions used Gemma 4 E2B (2.6 GB). This version deletes that file, so you get the space back, and you download Bonsai once.
+- Turn **Use AI marking** off to stop using it for marking, or tap **Delete the model** to free the 5.9 GB.
 
 ### The calculator
 
@@ -535,12 +537,12 @@ Save the reply as a `.json` file and import it. If the format is wrong, the app 
 - Make sure at least one topic is ticked.
 - Xiaomi / Redmi / POCO (MIUI/HyperOS): go to App info → Other permissions and allow **Display pop-up windows while running in the background**. Some other brands have a similar setting.
 
-**AI marking doesn't seem to do anything**
+**The on-device AI doesn't seem to do anything**
 
-- Check the **AI marking** section on the home screen. It should say **Use AI marking** with the switch on. If the download stopped, it shows why (no space, lost connection) and a **Try again** button.
+- Check the **On-device AI** section on the home screen. It should say **Use AI marking** with the switch on. If the download stopped, it shows why (no space, lost connection) and a **Try again** button.
 - It only runs on written questions, and only when the keywords didn't already give you full marks.
 - **"Invalid flatbuffer" / the download finished instantly (version 0.6.0 only):** 0.6.0 wrongly treated the model as ready as soon as the download started. Install 0.6.1 or newer over it. If the download is still running, it carries on and is checked when it finishes. If you already deleted it, just download it again.
-- If the model couldn't load or marking failed, the reason is shown in red under the switch. The card itself says *The AI couldn't check this one* and you keep the keyword marks. Phones with less than about 6 GB of RAM may not be able to run it.
+- If the model couldn't load or marking failed, the reason is shown in red under the switch. The card itself says *The AI couldn't check this one* and you keep the keyword marks. It needs a phone with about 12 GB of RAM; on a phone with less, it says so.
 
 **Play Protect blocks the install or the accessibility permission**
 
@@ -557,7 +559,7 @@ ScrollRevise only listens to the YouTube app (`com.google.android.youtube`, plus
 - `ShortsWatcherService` runs in its own process (`:watcher`), with its counters and status in their own files (`WatcherBridge`), so the rest of the app can crash or be closed without Android switching the service off. `App` keeps the last crash in a file for the home screen to show.
 - `Scheduler` picks the card. In order: a question or fact you left without finishing; the fact for a question you just got wrong; the rest of a topic you've started; then due reviews mixed with the next new topic. A fact only counts as seen once you've moved on from it (or had it on screen for a few seconds), so its questions never come up before it. Spacing uses Leitner boxes (`Leitner`).
 - `AnswerMarker` marks typed and written answers. `Calculator` is the calculator's expression evaluator. Packs are parsed by `PackParser`.
-- AI marking: `ModelStore` downloads the model with Android's `DownloadManager` into the app's own storage (left out of backups). The file only counts as ready once the download manager reports success and its SHA-256 matches; `ModelDownloadReceiver` runs that check as soon as the download finishes. `AiMarker` runs it with [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM), asking one yes/no question per mark scheme point you missed (`MarkingPrompt`). Thinking is on but brief (up to 160 tokens, a sentence or two, per point, so marking doesn't keep you waiting) and sampling is off, so the same answer always gets the same marks.
+- On-device AI: `ModelStore` downloads the model with Android's `DownloadManager` into the app's own storage (left out of backups). The file only counts as ready once the download manager reports success and its SHA-256 matches; `ModelDownloadReceiver` runs that check as soon as the download finishes. The engine is [PrismML's fork of llama.cpp](https://github.com/PrismML-Eng/llama.cpp) (the only one that runs Bonsai's ternary weights), a trimmed copy of which is in `app/src/main/cpp/llama.cpp` (CPU only; the commit is in `PRISM_COMMIT`). It's built for every ARM generation, and the best version for the phone is picked when it starts. `llm_bridge.cpp` is a small JNI bridge (`LlamaNative`). `Llm` writes the prompt in the model's chat format with its reasoning switched off, and `AiMarker` uses it to mark (`MarkingPrompt`: every missed point in one prompt, one line each, read as each line is written) and for Ask AI (streamed). `LlamaBridgeTest` runs the real bridge with a real model on a computer when `LLM_TEST_LIB` and `LLM_TEST_MODEL` are set (the small Bonsai 2 2B is enough to test it).
 
 ```
 app/src/main/
@@ -572,7 +574,7 @@ app/src/main/
     AppGraph.kt                      wiring + "time for a card?" logic
     detect/                          swipe → new video logic, pager vs panel rules, detection log
     data/                            packs, parser, marking, calculator, spaced repetition, storage, written answer log (Word export)
-    ai/                              on-device AI marking: model download, prompt, LiteRT-LM engine
+    ai/                              on-device AI: model download, prompts, the llama.cpp engine (native code in app/src/main/cpp)
     game/                            the game: rules (GameEngine), worlds (Worlds), buildings and research (GameData), rewards, save
     game/render/                     the 3D view (Filament), including Venus's volumetric clouds
     game/ui/                         the game's screens: HUD, build tray, tech tree, building cards, map, Study panel
@@ -587,7 +589,7 @@ tools/make_diagrams.py               draws the hand-drawn diagrams (diagrams_*.p
 
 ## Building from source
 
-Needs JDK 17+ and the Android SDK (Android Studio includes both).
+Needs JDK 17+ and the Android SDK (Android Studio includes both), with the NDK (29.0.14206865) and CMake (3.31.6) for the on-device AI engine: Android Studio's SDK Manager installs them, or `sdkmanager "ndk;29.0.14206865" "cmake;3.31.6"`.
 
 ```bash
 cd scroll-revise
@@ -597,4 +599,4 @@ cd scroll-revise
 
 Or open the `scroll-revise` folder in Android Studio and press Run with your phone plugged in (USB debugging on).
 
-Min Android version: 8.0 (API 26). Animated diagrams need Android 9+; older phones show each diagram's first frame. The APK is about 345 MB: about 138 MB of diagrams, 142 MB of 3D scenery and buildings for the game (each world's ground is a detailed 4096 × 4096 texture), 23 MB for the on-device AI engine and 16 MB for the 3D engine (including the compiler for Venus's cloud shader). The AI model itself is a separate 2.6 GB download, only if you want it. It only runs on 64-bit ARM phones, which is nearly every phone from the last several years.
+Min Android version: 8.0 (API 26). Animated diagrams need Android 9+; older phones show each diagram's first frame. The APK is about 320 MB: about 138 MB of diagrams, 142 MB of 3D scenery and buildings for the game (each world's ground is a detailed 4096 × 4096 texture), about 13 MB for the on-device AI engine and 16 MB for the 3D engine (including the compiler for Venus's cloud shader). The AI model itself is a separate 5.9 GB download, only if you want it. It only runs on 64-bit ARM phones, which is nearly every phone from the last several years.
