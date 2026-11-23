@@ -4,29 +4,41 @@ import android.content.Context
 import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * A log for balancing the game, started whenever you like (mid-game is fine). While it's recording it notes:
+ * A log for balancing the game. It records all the time, from the first time the game opens (mid-game is fine). It notes:
  *  - at the start, the whole game: every base's buildings (level, specialisations, condition, paused/forced),
  *    materials, research, techs, network research, routes, beams, relays and asteroids;
  *  - everything that changes as you play: buildings put up, upgraded, taken down or collapsed, hand repairs, techs,
  *    worlds founded, great project stages, routes, rockets and asteroid runs (each line stamped with the play time,
  *    and your research at that moment);
  *  - every five minutes of play, a snapshot of each base: materials and how fast each is changing, power, batteries,
- *    storage, condition, heat, lift, plus the research earned and cards answered since the last one.
- * Export it from the game (the LOG button) and hand the file over: it's plain text.
+ *    storage, condition, heat, lift, plus the research earned and cards answered since the last one;
+ *  - each time the game is opened, a line and a snapshot, so sessions can be told apart.
+ * When the file passes [MAX_BYTES] it becomes the previous log (only one is kept) and a new one starts with the whole
+ * game again. Export it from the game (the LOG button) and hand the file over: it's plain text.
  */
 class BalanceLog(context: Context, private val versionName: String) {
     private val dir = File(context.filesDir, "game")
     val file = File(dir, "balance-log.txt")
+    /** The log before the current one, once the current one grew past [MAX_BYTES]. */
+    val previous = File(dir, "balance-log-previous.txt")
     private val prefs = context.getSharedPreferences("balance_log", Context.MODE_PRIVATE)
 
-    var recording: Boolean = prefs.getBoolean("on", false)
-        private set
+    /** Whether this log has its starting state yet (it starts by itself on the first update). */
+    private var started = file.exists() && file.length() > 0L
+    /** Whether this time the game was opened has been noted. */
+    private var opened = false
     /** Seconds of play since the log started (the game only runs while it's open). */
     private var played = prefs.getFloat("played", 0f).toDouble()
     private var sinceSnapshot = 0.0
+    /** Play time and all-time revision at the last snapshot, to split the time between them into revising and not. */
+    private var playedAtSnapshot = played
+    private var revisionAtSnapshot = -1L
+    /** Revision done in the game since the log started (time on cards while it's open), in milliseconds. */
+    private var revisedInGame = prefs.getLong("revised", 0L)
 
     // Since the last snapshot.
     private val earned = HashMap<Research, Double>()
@@ -36,60 +48,77 @@ class BalanceLog(context: Context, private val versionName: String) {
     /** What the game looked like last time, to spot what's changed. */
     private var last: Map<String, Any>? = null
 
-    fun start(s: GameSession) {
+    /** Begin a new log with the whole game in it (a continuation when the last one grew too big). */
+    private fun start(s: GameSession, continued: Boolean) {
         dir.mkdirs()
-        val fresh = !file.exists() || file.length() == 0L
-        recording = true
-        played = 0.0
+        if (!continued) { played = 0.0; revisedInGame = 0L }
         sinceSnapshot = 0.0
+        playedAtSnapshot = played
+        revisionAtSnapshot = s.revisionMillis()
         earned.clear(); answers.clear(); facts = 0
-        prefs.edit().putBoolean("on", true).putFloat("played", 0f).apply()
+        prefs.edit().putFloat("played", played.toFloat()).putLong("revised", revisedInGame).apply()
         write(buildString {
-            if (!fresh) append("\n\n")
             append("# ScrollRevise balance log\n")
-            append("Started ${now()} (app $versionName). Times are play time since the log started.\n")
+            append("Started ${now()} (app $versionName)" +
+                (if (continued) ", continuing the previous log, which grew too big" else "") + ". Each event line starts with the time " +
+                "in the game since the log started and your all-time revision; each snapshot also splits the time in the game " +
+                "into revising (time on cards) and not.\n")
             append("Revision so far (all time): ${hours(s)}\n\n")
             append(fullState(s))
         })
+        started = true
+        opened = true
         last = signature(s)
     }
 
-    fun stop(s: GameSession) {
-        if (!recording) return
-        write("\n" + stamp(s) + " Log stopped.\n" + snapshot(s))
-        recording = false
-        prefs.edit().putBoolean("on", false).apply()
+    /** Throw away both logs; a new one starts straight away. */
+    fun clear(s: GameSession) {
+        file.delete()
+        previous.delete()
+        played = 0.0
+        start(s, continued = false)
     }
 
-    fun clear() {
-        file.delete()
-        recording = false
-        prefs.edit().putBoolean("on", false).putFloat("played", 0f).apply()
+    /** Everything recorded, the previous log first, as one file to hand over. */
+    fun exportTo(out: File) {
+        out.parentFile?.mkdirs()
+        out.writeText("")
+        if (previous.exists()) out.appendText(previous.readText() + "\n\n")
+        if (file.exists()) out.appendText(file.readText())
     }
+
+    /** How much is recorded, in KB. */
+    fun sizeKb(): Long = ((if (file.exists()) file.length() else 0L) + (if (previous.exists()) previous.length() else 0L) + 1023) / 1024
 
     fun earned(r: Research, n: Double) {
-        if (recording) earned[r] = (earned[r] ?: 0.0) + n
+        earned[r] = (earned[r] ?: 0.0) + n
     }
 
     fun answered(r: Research, right: Boolean) {
-        if (!recording) return
         val a = answers.getOrPut(r) { IntArray(2) }
         a[0]++
         if (right) a[1]++
     }
 
     fun factRead() {
-        if (recording) facts++
+        facts++
     }
 
     /** Note anything said to the player (meteors, storms, collapses, crates). */
     fun news(s: GameSession, text: String) {
-        if (recording) write(stamp(s) + " News: " + text + "\n")
+        if (started) write(stamp(s) + " News: " + text + "\n")
     }
 
     /** After every tick and every action: note what changed, and a snapshot every five minutes of play. */
     fun update(s: GameSession, dt: Double) {
-        if (!recording) return
+        if (!started) start(s, continued = false)
+        if (!opened) {
+            opened = true
+            last = signature(s)
+            playedAtSnapshot = played
+            revisionAtSnapshot = s.revisionMillis()
+            write("\n" + stamp(s) + " Game opened.\n")
+        }
         played += dt
         sinceSnapshot += dt
         val now = signature(s)
@@ -98,7 +127,12 @@ class BalanceLog(context: Context, private val versionName: String) {
         if (sinceSnapshot >= SNAPSHOT_SECONDS) {
             sinceSnapshot = 0.0
             write("\n" + snapshot(s))
-            prefs.edit().putFloat("played", played.toFloat()).apply()
+            prefs.edit().putFloat("played", played.toFloat()).putLong("revised", revisedInGame).apply()
+            if (file.length() > MAX_BYTES) {
+                previous.delete()
+                file.renameTo(previous)
+                start(s, continued = true)
+            }
         }
     }
 
@@ -183,7 +217,17 @@ class BalanceLog(context: Context, private val versionName: String) {
 
     private fun snapshot(s: GameSession): String = buildString {
         val g = s.game
-        append("## Snapshot at ${clock(played)} play (revision so far ${hours(s)})\n")
+        // Split the time in the game since the last snapshot into revising (time on cards) and not.
+        val rev = s.revisionMillis()
+        val revised = if (revisionAtSnapshot < 0) 0L else (rev - revisionAtSnapshot).coerceIn(0L, ((played - playedAtSnapshot) * 1000).toLong())
+        revisedInGame += revised
+        val span = played - playedAtSnapshot
+        playedAtSnapshot = played
+        revisionAtSnapshot = rev
+        append("## Snapshot at ${clock(played)} in the game since the log started: ${clock(revisedInGame / 1000.0)} revising, " +
+            "${clock(max(0.0, played - revisedInGame / 1000.0))} not revising (AFK); revision all time ${hours(s)}\n")
+        append("since last snapshot: ${clock(span)} in the game: ${clock(revised / 1000.0)} revising, " +
+            "${clock(max(0.0, span - revised / 1000.0))} not revising (AFK)\n")
         append("research: ${research(s)}")
         append(" | since last: earned ")
         append(Research.entries.joinToString(" ") { "${it.label} +${(earned[it] ?: 0.0).roundToInt()}" })
@@ -254,8 +298,8 @@ class BalanceLog(context: Context, private val versionName: String) {
     // ---- helpers ----
 
     private fun research(s: GameSession) = Research.entries.joinToString(" ") { "${it.label} ${s.game.research.getValue(it).roundToInt()}" }
-    private fun stamp(s: GameSession) = "[${clock(played)} | ${research(s)}]"
-    private fun hours(s: GameSession) = "%.1f h".format(s.revisionMillis() / 3_600_000.0)
+    private fun stamp(s: GameSession) = "[${clock(played)} | revision ${hours(s)} | ${research(s)}]"
+    private fun hours(s: GameSession) = "%.2f h".format(s.revisionMillis() / 3_600_000.0)
     private fun clock(sec: Double): String {
         val t = sec.toLong()
         return "%d:%02d:%02d".format(t / 3600, (t / 60) % 60, t % 60)
@@ -273,5 +317,7 @@ class BalanceLog(context: Context, private val versionName: String) {
 
     companion object {
         const val SNAPSHOT_SECONDS = 300.0
+        /** About 25 hours of play: past this the log becomes the previous one and a new one starts. */
+        const val MAX_BYTES = 1_500_000L
     }
 }

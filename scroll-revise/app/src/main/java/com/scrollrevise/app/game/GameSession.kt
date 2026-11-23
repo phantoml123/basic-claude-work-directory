@@ -31,7 +31,7 @@ class GameSession(context: Context, private val graph: AppGraph) {
     var version by mutableIntStateOf(0)
         private set
 
-    /** The balancing log, recording only while you've switched it on (see [BalanceLog]). */
+    /** The balancing log, which always records (see [BalanceLog]). */
     val balanceLog = BalanceLog(context, runCatching {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName
     }.getOrNull() ?: "?")

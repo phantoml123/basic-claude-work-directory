@@ -492,10 +492,9 @@ internal fun TopHud(
                 GameText(w.def.name.removePrefix("The "), size = 13.sp, weight = FontWeight.Bold, caps = true, maxLines = 1)
                 GameText(" ▾", size = 12.sp, color = if (alerts > 0) Ui.Warn else Ui.Line)
             }
-            // The balancing log: red while it's recording.
-            val rec = session.balanceLog.recording
-            HudPill(border = if (rec) Ui.Bad else Ui.Edge, onClick = { logDialog = true }) {
-                GameText(if (rec) "● LOG" else "LOG", size = 11.sp, weight = FontWeight.Bold, color = if (rec) Ui.Bad else Ui.InkFaint, maxLines = 1)
+            // The balancing log, which always records: tap to export it.
+            HudPill(border = Ui.Edge, onClick = { logDialog = true }) {
+                GameText("LOG", size = 11.sp, weight = FontWeight.Bold, color = Ui.InkFaint, maxLines = 1)
             }
             Spacer(Modifier.weight(1f))
             Row(Modifier.consoleFrame(6.dp).padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -884,7 +883,7 @@ internal fun EmptyTilePanel(onBuild: () -> Unit, onClose: () -> Unit) {
     }
 }
 
-/** Start, stop, export or clear the balancing log (see [com.scrollrevise.app.game.BalanceLog]). */
+/** Export or clear the balancing log, which always records (see [com.scrollrevise.app.game.BalanceLog]). */
 @Composable
 internal fun BalanceLogDialog(session: GameSession, onClose: () -> Unit) {
     session.watch()
@@ -897,25 +896,17 @@ internal fun BalanceLogDialog(session: GameSession, onClose: () -> Unit) {
         }
         Spacer(Modifier.height(8.dp))
         GameText(
-            "Records what happens in your game for balancing it: everything you build, upgrade, research and lose, and every " +
-                "five minutes of play a snapshot of each base (materials, power, heat, lift, condition) and the research you've " +
-                "earned. Start it whenever you like, play as normal, then export it and send the file over.",
+            "Always recording what happens in your game, for balancing it: everything you build, upgrade, research and lose, " +
+                "and every five minutes of play a snapshot of each base (materials, power, heat, lift, condition) and the " +
+                "research you've earned. Play as normal, then export it and send the file over.",
             size = 13.sp, color = Ui.InkFaint,
         )
         Spacer(Modifier.height(6.dp))
-        val size = if (log.file.exists()) "${(log.file.length() + 1023) / 1024} KB recorded" else "Nothing recorded yet"
-        GameText((if (log.recording) "Recording. " else "Not recording. ") + size, size = 13.sp, color = if (log.recording) Ui.Bad else Ui.Ink)
+        GameText("Recording. ${log.sizeKb()} KB so far", size = 13.sp, color = Ui.Ink)
         Spacer(Modifier.height(10.dp))
-        TechButton(if (log.recording) "Stop recording" else "Start recording", Modifier.fillMaxWidth(),
-            colour = if (log.recording) Ui.Bad else Ui.Green) {
-            if (log.recording) log.stop(session) else log.start(session)
-            session.changed()
-        }
-        Spacer(Modifier.height(8.dp))
         TechButton("Export log", Modifier.fillMaxWidth(), colour = Ui.Line, enabled = log.file.exists()) {
             val out = java.io.File(context.cacheDir, "exports/scrollrevise-balance-log.txt")
-            out.parentFile?.mkdirs()
-            log.file.copyTo(out, overwrite = true)
+            log.exportTo(out)
             val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", out)
             val send = android.content.Intent(android.content.Intent.ACTION_SEND)
                 .setType("text/plain")
@@ -925,8 +916,8 @@ internal fun BalanceLogDialog(session: GameSession, onClose: () -> Unit) {
             context.startActivity(android.content.Intent.createChooser(send, "Export the balance log"))
         }
         Spacer(Modifier.height(8.dp))
-        TechButton("Clear log", Modifier.fillMaxWidth(), colour = Ui.Grey, enabled = log.file.exists() && !log.recording) {
-            log.clear()
+        TechButton("Clear and start again", Modifier.fillMaxWidth(), colour = Ui.Grey, enabled = log.file.exists()) {
+            log.clear(session)
             session.changed()
         }
     }
