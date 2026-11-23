@@ -13,7 +13,7 @@ import kotlin.random.Random
  * world takes, what you end up waiting for, and whether each subject is needed equally. It uses the
  * real [GameEngine]; only the player is simulated. The player is sensible, not perfect.
  */
-class BalanceSim(val profile: Profile, val seed: Int = 1) {
+class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_SECONDS) {
 
     /** How a player revises. */
     data class Profile(
@@ -190,17 +190,18 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         var cardClock = 0.0
         while (studyMinutes < maxStudyHours * 60 && !game.systemComplete &&
             !(stallNote != null && studyMinutes - lastProgress > GIVE_UP_HOURS * 60)) {
-            for (s in 0 until sessionSeconds step 2) {
-                engine.tick(2.0, now)
-                now += 2000
-                studySeconds += 2
-                observe(2.0)
-                cardClock += profile.cardsPerMinute / 30
+            for (s in 0 until sessionSeconds step tick) {
+                engine.tick(tick.toDouble(), now)
+                now += tick * 1000L
+                studySeconds += tick
+                observe(tick.toDouble())
+                cardClock += profile.cardsPerMinute * tick / 60.0
                 while (cardClock >= 1) {
                     cardClock -= 1
                     answerCard()
                 }
-                if (s % 10 == 0) decide()
+                // (A player looks things over about every ten seconds of play.)
+                if (s % DECIDE_SECONDS < tick) decide()
                 if (game.systemComplete) break
             }
             if (game.systemComplete) break
@@ -1505,6 +1506,11 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         const val STALL_HOURS = 10.0
         /** Hours stuck after which the run gives up. */
         const val GIVE_UP_HOURS = 30.0
+
+        /** Seconds of play the game is run forward at a time (the game itself runs every frame; this is plenty for balance). */
+        val TICK_SECONDS = System.getenv("SIM_TICK")?.toIntOrNull() ?: 2
+        /** How often the simulated player looks things over and decides what to do, in seconds of play. */
+        const val DECIDE_SECONDS = 10
 
         /** A cargo route runs at least this long once set up, and isn't set up again this soon after it's stopped. */
         const val ROUTE_MIN_MINUTES = 60.0
