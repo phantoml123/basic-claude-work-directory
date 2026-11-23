@@ -46,7 +46,10 @@ class MarkingPromptTest {
         assertEquals(true, MarkingPrompt.verdict("Yes, it does."))
         assertEquals(false, MarkingPrompt.verdict(" No — it never mentions a mean."))
         assertNull(MarkingPrompt.verdict("Maybe"))
-        // Goes by the last one it says.
+        // A verdict at the start or the end wins over a "no" in the reason.
         assertEquals(true, MarkingPrompt.verdict("not a no: YES"))
+        assertEquals(true, MarkingPrompt.verdict("YES (no mention of averages, but spots anomalies)"))
+        assertEquals(false, MarkingPrompt.verdict("**NO** (yes, it repeats, but never says why)"))
+        assertEquals(true, MarkingPrompt.parse("1: YES (identifies anomalous results)\n", final = false)[1])
     }
 }

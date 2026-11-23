@@ -47,9 +47,19 @@ object MarkingPrompt {
         return out
     }
 
-    /** true = YES, false = NO, null = neither (it goes by the last one it says, e.g. "… not no, so YES"). */
-    fun verdict(text: String): Boolean? =
-        Regex("\\b(YES|NO)\\b").findAll(text.uppercase()).lastOrNull()?.let { it.value == "YES" }
+    /**
+     * true = YES, false = NO, null = neither. A verdict at the start ("YES (spots anomalies)") or at the end ("spots
+     * anomalies - YES") wins, so a "no" inside the reason can't flip it; otherwise the last one it says.
+     */
+    fun verdict(text: String): Boolean? {
+        val t = text.uppercase().trim().trim('*', '"', '\'', ' ', '.', '!')
+        START.find(t)?.let { return it.groupValues[1] == "YES" }
+        END.find(t)?.let { return it.groupValues[1] == "YES" }
+        return Regex("\\b(YES|NO)\\b").findAll(t).lastOrNull()?.let { it.value == "YES" }
+    }
+
+    private val START = Regex("^\\**(YES|NO)\\b")
+    private val END = Regex("\\b(YES|NO)\\**$")
 
     private val LINE = Regex("^(?:point\\s*)?(\\d+)\\s*[:.)]\\s*(.*)$", RegexOption.IGNORE_CASE)
 }
