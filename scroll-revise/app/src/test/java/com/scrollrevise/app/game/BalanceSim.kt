@@ -1061,6 +1061,10 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         // out four times as fast while it's too hot, so they'd only be lost again).
         if (w.def.heat != null && (w.rates.speed < 0.999 || w.state.heat > 0.8 * w.heatBuffer()) &&
             (growth(w, "radiator") || unlockTowards(w, "radiator"))) return true
+        // A world that makes something the Relay Network needs (Mercury's silicon) ships it: its first Launch Pad comes
+        // before more growth, or the whole game waits on it.
+        if (w.shipCapacity() == 0 && relayImports(w) != null &&
+            (tryBuild(w, "launch_pad", frontierSpend = true) || unlockTowards(w, "launch_pad"))) return true
         // Just unlocked something? Put one up (logistics buildings are placed when they're needed).
         for (t in w.def.techs) {
             val b = t.unlocksBuilding ?: continue
