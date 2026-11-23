@@ -164,9 +164,39 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
         return short?.research ?: f.def.subjects.singleOrNull()
     }
 
+    /** This player's revision on the real cards, with the real scheduler (see [com.scrollrevise.app.data.CardLearner]). */
+    private val learner by lazy { com.scrollrevise.app.data.CardLearner(REAL_PACKS, profile.accuracy, seed) }
+
+    /**
+     * One card from the subject the player chose, as the app would show it, earning what the app pays for it: a new
+     * fact's reward the first time it's read, a right answer's by its tier (less as early practice), written answers by
+     * their marks, a wrong typed answer a little and a wrong multiple choice nothing.
+     */
+    private fun answerReal(r: Research) {
+        val subject = SUBJECT_OF[r] ?: return
+        val shown = learner.next(now, subject) ?: return
+        val base = when (val card = shown.card) {
+            is com.scrollrevise.app.data.InfoCard -> if (shown.firstTime) Rewards.FIRST_FACT.toDouble() else 0.0
+            is com.scrollrevise.app.data.QuestionCard -> {
+                val correct = shown.correct == true
+                if (card.isWritten) Rewards.forMarks(card, shown.before, now, if (correct) card.marks else rng.nextInt(card.marks.coerceAtLeast(1))).toDouble()
+                else Rewards.forAnswer(card, shown.before, now, correct).toDouble()
+            }
+        }
+        if (base > 0) earned[r] = (earned[r] ?: 0.0) + engine.earn(r, base)
+        if (shown.correct == true) {
+            engine.addOverclock(now)
+            engine.countCorrect()
+        }
+    }
+
     private fun answerCard() {
         cardsAnswered++
         val r = pickSubject()
+        if (REAL_CARDS) {
+            answerReal(r)
+            return
+        }
         if (rng.nextDouble() < profile.factShare) {
             earned[r] = (earned[r] ?: 0.0) + engine.earn(r, Rewards.FIRST_FACT.toDouble())
             return
@@ -1584,6 +1614,14 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
 
         /** Seconds of play the game is run forward at a time (the game itself runs every frame; this is plenty for balance). */
         val TICK_SECONDS = System.getenv("SIM_TICK")?.toIntOrNull() ?: 2
+
+        /** Revise the real cards with the real scheduler (the default; SIM_REAL_CARDS=0 for the old fixed mix). */
+        val REAL_CARDS = System.getenv("SIM_REAL_CARDS") != "0"
+        val REAL_PACKS by lazy { com.scrollrevise.app.data.CardLearner.realPacks() }
+        /** Each research subject's packs' subject name. */
+        val SUBJECT_OF by lazy {
+            Research.entries.associateWith { r -> REAL_PACKS.map { it.subject }.distinct().firstOrNull { Research.forSubject(it) == r } }
+        }
         /** SIM_PROGRESS=1: print each player's progress every 20 hours of revision (to see which runs are slow). */
         private val PROGRESS = System.getenv("SIM_PROGRESS") != null
         /** How often the simulated player looks things over and decides what to do, in seconds of play. */
