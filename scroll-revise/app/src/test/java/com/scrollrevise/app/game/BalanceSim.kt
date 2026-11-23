@@ -1161,6 +1161,10 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
      * Rockets and beams: power beamed from Mercury to worlds short of it, and cargo routes to the
      * newest world for materials it's short of.
      */
+    /** When each cargo route was set up, and when one to a world for a material was last stopped (study minutes). */
+    private val routeStarted = HashMap<Int, Double>()
+    private val routeStopped = HashMap<Pair<String, Res>, Double>()
+
     private fun logistics(): Boolean {
         val mercury = game.worlds["mercury"]?.let { engine.world("mercury") }
         // Power beams from Mercury.
@@ -1195,6 +1199,8 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
             val ownRate = f.rates.perSecond[r] ?: 0.0
             if (profile.style != Style.TRADE && ownRate * 1800 >= n - f.state.resources.getValue(r)) continue // it'll make enough itself soon
             if (game.routes.any { it.to == f.def.id && it.resource == r }) continue
+            // (Not straight back after stopping one: a player doesn't flip a route on and off.)
+            if (studyMinutes - (routeStopped[f.def.id to r] ?: -1e9) < ROUTE_MIN_MINUTES) continue
             val supplier = engine.worlds.filter { it !== f && it.state.resources.getValue(r) >= min(200.0, n) }
                 .maxByOrNull { it.state.resources.getValue(r) } ?: continue
             if (supplier.shipCapacity() == 0) {
@@ -1209,14 +1215,19 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
                 if (produce(supplier, Res.FUEL)) return true
                 continue
             }
-            return act("cargo route") { engine.addRoute(supplier.def.id, f.def.id, r) }
+            if (act("cargo route") { engine.addRoute(supplier.def.id, f.def.id, r) }) {
+                game.routes.lastOrNull()?.let { routeStarted[it.id] = studyMinutes }
+                return true
+            }
         }
         // Stop routes nobody needs any more (frees the rocket).
         for (route in game.routes.toList()) {
             val to = engine.world(route.to)
             val needed = goals(to).any { g -> (g.resources[route.resource] ?: 0.0) > to.state.resources.getValue(route.resource) }
-            if (!needed && route.t <= 0) {
+            // (A route runs for an hour at least once it's set up.)
+            if (!needed && route.t <= 0 && studyMinutes - (routeStarted[route.id] ?: -1e9) >= ROUTE_MIN_MINUTES) {
                 engine.removeRoute(route)
+                routeStopped[route.to to route.resource] = studyMinutes
                 return true
             }
         }
@@ -1473,6 +1484,9 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         const val STALL_HOURS = 10.0
         /** Hours stuck after which the run gives up. */
         const val GIVE_UP_HOURS = 30.0
+
+        /** A cargo route runs at least this long once set up, and isn't set up again this soon after it's stopped. */
+        const val ROUTE_MIN_MINUTES = 60.0
 
         val PROFILES = listOf(
             Profile("Main: revises what the next thing needs, about a third of it for the network", needsDriven = true),
