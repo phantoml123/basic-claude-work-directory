@@ -72,7 +72,7 @@ enum class Res(val label: String, val rarity: Rarity = Rarity.COMMON) {
  * still build something within minutes of starting. (Materials aren't scaled; how fast they come in is GameEngine.FLOW_RATES.)
  */
 object Pace {
-    const val LENGTH = 1.9
+    const val LENGTH = 1.65
 
     fun scale(n: Double): Double {
         if (n <= 0) return n
