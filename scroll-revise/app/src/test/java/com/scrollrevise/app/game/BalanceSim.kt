@@ -468,8 +468,9 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
             next.resources.all { it.value <= room / 0.8 } && cost.resources.any { (r, _) -> w.state.resources.getValue(r) < (next.resources[r] ?: 0.0) }) {
             // (Except more of what makes something it's short of: that's how it gets there.)
             val type = MoonData.buildings.firstOrNull { w.buildCost(it) == cost || w.state.buildings.any { p -> p.type == it.id && w.upgradeCost(p) == cost } }
-            // (Nor power, batteries or storage: a base that can't run its machines never gets anywhere.)
-            val keeps = type != null && (type.isGenerator || type.batteryCapacity > 0 || type.storage > 0 ||
+            // (Nor power, batteries or storage: a base that can't run its machines never gets anywhere. Nor a Launch Pad:
+            // without one nothing it makes can be shipped where it's needed, like silicon for the Relay.)
+            val keeps = type != null && (type.isGenerator || type.batteryCapacity > 0 || type.storage > 0 || type.padShips > 0 ||
                 type.produces.keys.any { (next.resources[it] ?: 0.0) > w.state.resources.getValue(it) })
             if (!keeps) return true
         }
