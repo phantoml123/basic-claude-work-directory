@@ -441,7 +441,14 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
     private fun spare(r: Research, amount: Double, frontierSpend: Boolean): Boolean {
         val have = game.research.getValue(r)
         if (have < amount - 1e-9) return false
-        if (frontierSpend && !thrifty) return true
+        if (frontierSpend && !thrifty) {
+            // Spending to keep the newest world going is fine, unless its next goal (a tech or a great project stage)
+            // has its materials all but ready and only needs the research: then that's saved for it, as a player would.
+            val f = frontier()
+            val next = goals(f).firstOrNull { it.research == r && it.amount > 0 } ?: return true
+            val ready = next.resources.all { (res, n) -> f.state.resources.getValue(res) >= 0.9 * n }
+            return !ready || have - amount >= next.amount - 1e-9
+        }
         val goal = reserve(r)
         // Someone revising every subject evenly keeps the newest world's subject for the newest world's research (the
         // whole of its tree, not just the next tech) rather than steady growth there or anything on the older worlds.
