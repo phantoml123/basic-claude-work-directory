@@ -1652,10 +1652,10 @@ class GameEngine(val game: GameState) {
         /**
          * Every building draws this many times its listed power, so power has to be planned: keys are world ids, and
          * "all" for the rest. The Moon's long night makes it plan most for power; Venus has to lift every panel and
-         * battery it adds, so it draws less; Mars, the power-poor world, draws most for its weak sun. Mutable only so the
+         * battery it adds, so it draws less; Mercury, where all the power it uses turns into heat, draws less too; Mars, the power-poor world, draws most for its weak sun. Mutable only so the
          * balance tests can try others.
          */
-        val POWER_USES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf("all" to 2.0, "moon" to 3.0, "venus" to 0.8, "mars" to 2.6))
+        val POWER_USES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf("all" to 2.0, "moon" to 3.0, "venus" to 0.8, "mars" to 2.6, "mercury" to 1.5))
 
         fun powerUse(world: String): Double = POWER_USES[world] ?: POWER_USES["all"] ?: 1.0
 

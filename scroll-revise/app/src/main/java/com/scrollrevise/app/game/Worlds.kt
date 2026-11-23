@@ -356,6 +356,10 @@ object Worlds {
                 "Network's satellites.", c(S, 140), listOf("me_furnace"), unlocksBuilding = "silicon_works"),
             Tech("me_survey9", "Expansion III", "Push the base's circle out to a radius of 5.5.", c(S, 180, Res.REGOLITH to 300), listOf("me_survey7"),
                 radius = 5.5),
+            // (Mercury needs room for radiators, salt stores and reactors on top of everything else, so it grows as far as
+            // the Moon.)
+            Tech("me_survey11", "Expansion IV", "Push the base's circle out to a radius of 6.5.",
+                c(S, 240, Res.REGOLITH to 600, Res.METAL to 150), listOf("me_survey9"), radius = 6.5),
             Tech("me_helios", "Helios Array", "Build the Helios Array, Mercury's great project.", c(S, 210),
                 listOf("me_survey9", "me_beams"), unlocksBuilding = "helios"),
             Tech("me_deep", "Deep Drilling", "Regolith Bores dig 50% more: the crust is loose and iron-rich further down.",
