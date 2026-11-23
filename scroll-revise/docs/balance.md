@@ -109,6 +109,33 @@ The simulated player behaves sensibly but isn't perfect: it builds one of anythi
 
 The main player meets every target above with no runs of even three empty hours, every world between 35 and 41 hours, and the relays going up alongside the worlds. A player who struggles (60% right) still finishes, but Venus and Mars are a real fight (77 to 79 hours each, 92 buildings lost). Putting a lot into drills (a real player's way of playing) finishes about 10% behind. Three plainly worse ways of playing get stuck, which is allowed: one that never upgrades or one that never builds a second of anything can't make the Moon's Mass Driver (it needs more regolith than one level-1 store holds, and more metal than a single smelter makes), and one that ignores the network research runs out of power on Mars.
 
+## How much revision mastering every card takes
+
+Measured with the real cards and the real scheduler (`CardMasteryTest`, run with `MASTERY=1`): a simulated student
+(1.3 cards a minute, about 75% right at first, better the better a question is known) revises every day until every
+fact has been read and every question has reached the mastered box (box 4, a day's gap or more) at least once. Mastered
+questions keep coming back for review all along (up to every four months), so the time includes keeping up everything
+learnt so far. 6,415 questions across the three A Levels:
+
+| Revision a day | Every card mastered | That total ÷ 3 | A third of the questions mastered by | Mastered by 200 h | Reviews waiting (worst) |
+|---|---|---|---|---|---|
+| 50 minutes | 5,234 h (about 17 years) | 1,745 h | about 640 h | about 720 | 170 |
+| 60 minutes | 3,538 h (about 9.7 years) | 1,179 h | about 650 h | about 700 | 171 |
+| 2 hours | 2,284 h (about 3.1 years) | 761 h | about 610 h | about 720 | 65 |
+| 3 hours | 2,083 h (about 1.9 years) | 694 h | about 600 h | about 750 | 56 |
+
+What it shows:
+
+- **This version (about 160–200 h) covers about a tenth of the cards**, not a third: around 700–750 questions mastered,
+  whatever the daily pace.
+- **The total depends on how much you revise a day**, because the reviews of everything already mastered take a steady
+  share of each day. At three hours a day they take a small part and everything is mastered in under two years; at
+  under an hour a day they take nearly all of it once most cards are known, new topics only trickle in, and the last
+  few hundred questions take years. So the total divided by three (700–1,750 h) moves a lot with the pace; the time to
+  master the first third of the questions (about 600–650 h) hardly does.
+- Either way, a third of the cards is about three times this version's length or more.
+- The reviews keep up at every pace: never more than about 170 waiting, usually 40–60.
+
 ## What changed while tuning, and why
 
 1. **Later worlds went faster and faster**, because research multipliers (labs, techs) piled up. All research multipliers and discounts are gone (they let the game ask for less revision); each world is priced to be a full chapter instead.
