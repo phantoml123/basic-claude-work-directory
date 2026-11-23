@@ -98,6 +98,7 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     /** Can a [type] go with its centre at (x, y), turned by [angle]? Null if so, else why not. */
     fun placementProblem(type: BuildingType, x: Double, y: Double, angle: Double, ignore: Placed? = null): String? {
+        if (sys.areaPlacement) return if (roomByArea(type, ignore)) null else "There's no room left in your base."
         if (!Placement.inside(type.shape, x, y, angle, state.radius)) return "It doesn't fit inside your base there."
         if (state.buildings.any { it !== ignore && Placement.overlaps(type.shape, x, y, angle, it.shape, it.x, it.y, it.angle) }) {
             return "Something's in the way."
@@ -107,7 +108,29 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 
     /** The nearest free spot for a [type] (turned by [angle]) to (nearX, nearY), or null if there's no room anywhere. */
     fun freeSpot(type: BuildingType, angle: Double = 0.0, nearX: Double = 0.0, nearY: Double = 0.0): Pair<Double, Double>? =
-        Placement.freeSpot(type.shape, state.radius, state.buildings, angle, nearX, nearY)
+        if (sys.areaPlacement) spotByArea(type, state.buildings)
+        else Placement.freeSpot(type.shape, state.radius, state.buildings, angle, nearX, nearY)
+
+    /**
+     * Simulations only ([GameEngine.areaPlacement]): does [type] fit, by area alone? It does while every footprint
+     * together (besides [ignore]) stays within the share of the circle real placement manages to fill ([GameEngine.packing]).
+     */
+    fun roomByArea(type: BuildingType, ignore: Placed? = null, others: List<Placed> = state.buildings): Boolean =
+        type.shape.reach <= state.radius &&
+            others.filter { it !== ignore }.sumOf { it.shape.area } + type.shape.area <= GameEngine.packing(state.radius) * PI * state.radius * state.radius
+
+    /**
+     * Simulations only: where the next building goes when placing by area, if it fits. Buildings spread over the circle
+     * on a sunflower spiral (no overlap checks), so drones still fly realistic distances between them.
+     */
+    fun spotByArea(type: BuildingType, others: List<Placed>): Pair<Double, Double>? {
+        if (!roomByArea(type, others = others)) return null
+        val k = others.size
+        val used = (others.sumOf { it.shape.area } + type.shape.area) / (GameEngine.packing(state.radius) * PI * state.radius * state.radius)
+        val r = (state.radius - type.shape.reach).coerceAtLeast(0.0) * kotlin.math.sqrt(used.coerceIn(0.0, 1.0))
+        val a = k * 2.399963229728653
+        return r * cos(a) to r * sin(a)
+    }
 
     // ---- actions (each returns null on success, or why it can't be done) ----
 
@@ -939,6 +962,12 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
 class GameEngine(val game: GameState) {
     private val engines = HashMap<String, WorldEngine>()
 
+    /**
+     * For simulations only: decide whether a building fits by its area alone ([WorldEngine.roomByArea]) instead of
+     * searching the ground for a real free spot, which is far faster. The game never sets this.
+     */
+    var areaPlacement = false
+
     fun world(id: String): WorldEngine = engines.getOrPut(id) { WorldEngine(Worlds.get(id), game.worlds.getValue(id), this) }
 
     /** The world on screen. */
@@ -1585,6 +1614,12 @@ class GameEngine(val game: GameState) {
     fun gameComplete() = game.systemComplete
 
     companion object {
+        /**
+         * How much of a base circle of [radius] real placement manages to fill with buildings: measured (PackingTest) at
+         * about 52% at radius 2.5, rising to 61% at 6.5, as the gaps at the edge matter less in a bigger circle.
+         */
+        fun packing(radius: Double): Double = 0.665 * (1 - 0.53 / radius)
+
         /**
          * How fast each material flows on each world against the base numbers in [MoonData] and [Worlds]: what buildings
          * make and use (a converter's inputs keep pace with what it makes), drone loads, the fuel generators and rockets

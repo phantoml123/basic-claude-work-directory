@@ -69,7 +69,8 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
 
     private val rng = Random(seed)
     val game = GameState.newGame()
-    val engine = GameEngine(game)
+    // (Buildings fit by area rather than by searching for a real spot: much faster, and fills the circle as fully.)
+    val engine = GameEngine(game).also { it.areaPlacement = true }
     var now = 1_700_000_000_000L
     var studySeconds = 0.0
         private set
@@ -486,6 +487,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
     private fun freeSpot(w: WorldEngine, type: BuildingType, others: List<Placed> = w.state.buildings): Triple<Double, Double, Double>? {
         // (The same base gives the same answer: remember it until something's built, moved or taken down, or the circle grows.
         // A full base is searched many times a step otherwise.)
+        if (engine.areaPlacement) return w.spotByArea(type, others)?.let { Triple(it.first, it.second, 0.0) }
         val mine = others === w.state.buildings
         val sig = if (mine) baseSig(w) else null
         if (mine) spots[w.def.id to type.shape]?.let { (k, v) -> if (k == sig) return v }
