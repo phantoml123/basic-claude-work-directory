@@ -41,15 +41,20 @@ import kotlin.random.Random
  * rock. With every charge in, [detonate] makes them flash faster and faster, then blows the rock apart; a wrong answer
  * and it [escape]s, tumbling off into the dark with whatever charges it has.
  *
- * [kind] picks the rock ("math", "phys" or "comp"); [size] (about 0.7 to 1.6) makes it a little bigger or smaller.
- * Everything runs on the main thread.
+ * [kind] picks the rock ("math", "phys" or "comp") and [variant] which of its shapes (the same asteroid always looks the
+ * same); [size] (about 0.7 to 1.6) makes it a little bigger or smaller. Everything runs on the main thread.
  */
 class AsteroidRenderer(
     private val context: Context, private val textureView: TextureView, private val kind: String, size: Double,
+    private val variant: Int = 0,
 ) : Choreographer.FrameCallback {
 
     companion object {
         private const val FOV = 34.0
+        /** How many shapes each kind of asteroid comes in (asteroid_<kind>_<n>.glb, made by tools/models/asteroids_np.py). */
+        const val SHAPES = 4
+        /** About how far the rock reaches from its centre, in its own units (the models are about 2.5 across). */
+        private const val ROCK_RADIUS = 1.15
         /** How much of the screen's width the rock spans (as half-widths of the view) at full size. */
         private const val HALF_WIDTH = 2.3
         private const val CHARGE_FLIGHT = 0.55
@@ -105,6 +110,9 @@ class AsteroidRenderer(
     /** Where charges can land: each spot's entity, and whether one already has. */
     private var spots: List<Int> = emptyList()
     private val used = HashSet<Int>()
+    /** Where the rock's centre is and how big it's drawn, this frame (for charges flying round it). */
+    private var rockCentre = doubleArrayOf(0.0, 0.0, 0.0)
+    private var rockScale = 1.0
 
     private class Charge(val asset: FilamentAsset, val spot: Int, val born: Double, val from: DoubleArray, var landed: Boolean = false)
     private val charges = ArrayList<Charge>()
@@ -150,7 +158,7 @@ class AsteroidRenderer(
                 for (i in 0 until rm.getPrimitiveCount(ri)) rm.getMaterialInstanceAt(ri, i).setParameter("emissiveFactor", 0.6f, 0.6f, 0.62f)
             }
         }
-        rock = load("asteroid_$kind")?.also { asset ->
+        rock = (load("asteroid_${kind}_${Math.floorMod(variant, SHAPES)}") ?: load("asteroid_${kind}_0"))?.also { asset ->
             shadows(asset, cast = true, receive = true)
             spots = asset.named("spot_").map { it.first }
         }
@@ -426,6 +434,8 @@ class AsteroidRenderer(
         }
 
         rock?.let { tm.setTransform(tm.getInstance(it.root), compose(x, y, z, rotation, scale)) }
+        rockCentre = doubleArrayOf(x, y, z)
+        rockScale = scale
         updateCharges(t)
         updateChunks(t)
         updateFlashes(t)
@@ -438,29 +448,26 @@ class AsteroidRenderer(
     }
 
     /** The free spot most nearly facing the camera, away from the charges already in. */
+    /**
+     * Where the next charge goes: anywhere on the rock, not just the side facing you. The first lands on a spot picked at
+     * random; each one after on the free spot furthest from those already taken (with a little chance in it), so they
+     * spread right round it.
+     */
     private fun pickSpot(r: FilamentAsset): Int {
-        val world = FloatArray(16)
-        var best = spots.firstOrNull() ?: r.root
-        var bestScore = Double.NEGATIVE_INFINITY
-        val taken = used.map { s -> tm.getWorldTransform(tm.getInstance(s), FloatArray(16)) }
-        for (s in spots) {
-            if (s in used) continue
-            tm.getWorldTransform(tm.getInstance(s), world)
-            // Its outward direction (the spot's +Y in glTF), and how squarely it faces the camera (on +Z).
-            val n = normalize(doubleArrayOf(world[4].toDouble(), world[5].toDouble(), world[6].toDouble()))
-            var score = n[2] + 0.15 * random.nextDouble()
-            for (o in taken) {
-                val dx = (world[12] - o[12]).toDouble()
-                val dy = (world[13] - o[13]).toDouble()
-                val dz = (world[14] - o[14]).toDouble()
-                if (dx * dx + dy * dy + dz * dz < 0.5 * scaleNow * scaleNow) score -= 0.6
-            }
-            if (score > bestScore) {
-                bestScore = score
-                best = s
-            }
+        val free = spots.filter { it !in used }
+        if (free.isEmpty()) return spots.firstOrNull() ?: r.root
+        if (used.isEmpty()) return free[random.nextInt(free.size)]
+        val m = FloatArray(16)
+        fun at(s: Int): DoubleArray {
+            tm.getWorldTransform(tm.getInstance(s), m)
+            return doubleArrayOf(m[12].toDouble(), m[13].toDouble(), m[14].toDouble())
         }
-        return best
+        val taken = used.map(::at)
+        return free.maxBy { s ->
+            val p = at(s)
+            taken.minOf { o -> (p[0] - o[0]) * (p[0] - o[0]) + (p[1] - o[1]) * (p[1] - o[1]) + (p[2] - o[2]) * (p[2] - o[2]) } *
+                (0.85 + 0.3 * random.nextDouble())
+        }
     }
 
     private fun updateCharges(t: Double) {
@@ -470,12 +477,40 @@ class AsteroidRenderer(
             if (!c.landed) {
                 val u = (age / CHARGE_FLIGHT).coerceIn(0.0, 1.0)
                 tm.getWorldTransform(tm.getInstance(c.spot), world)
-                // Fly in on a slight curve, speeding up, already turned to land feet first.
+                // Fly in on a curve, speeding up, already turned to land feet first, coming down onto the spot along the
+                // ground's outward direction. A spot round the back is reached by swinging out wide round the side of
+                // the rock (never through it).
                 val e = u * u * (2 - u)
-                val arc = 0.6 * sin(u * PI)
-                val px = c.from[0] + (world[12] - c.from[0]) * e
-                val py = c.from[1] + (world[13] - c.from[1]) * e + arc
-                val pz = c.from[2] + (world[14] - c.from[2]) * e
+                val target = doubleArrayOf(world[12].toDouble(), world[13].toDouble(), world[14].toDouble())
+                val n = normalize(doubleArrayOf(world[4].toDouble(), world[5].toDouble(), world[6].toDouble()))
+                val reach = ROCK_RADIUS * rockScale
+                val behind = n[2] < 0.25
+                var side = doubleArrayOf(target[0] - rockCentre[0], target[1] - rockCentre[1], 0.0)
+                val sl = sqrt(side[0] * side[0] + side[1] * side[1])
+                side = if (sl > 1e-3) doubleArrayOf(side[0] / sl, side[1] / sl, 0.0) else doubleArrayOf(1.0, 0.0, 0.0)
+                val swing = if (behind) 2.1 else 0.5
+                val c1 = DoubleArray(3) { k -> c.from[k] + side[k] * reach * swing + (if (k == 1) reach * 0.6 else 0.0) }
+                val c2 = DoubleArray(3) { k -> target[k] + n[k] * reach * (if (behind) 1.5 else 0.9) + side[k] * reach * (if (behind) 0.8 else 0.0) }
+                val a = (1 - e) * (1 - e) * (1 - e)
+                val b = 3 * (1 - e) * (1 - e) * e
+                val cc = 3 * (1 - e) * e * e
+                val d = e * e * e
+                var px = a * c.from[0] + b * c1[0] + cc * c2[0] + d * target[0]
+                var py = a * c.from[1] + b * c1[1] + cc * c2[1] + d * target[1]
+                var pz = a * c.from[2] + b * c1[2] + cc * c2[2] + d * target[2]
+                // Never inside a shell round the rock until its final approach (then it settles straight down).
+                val guard = 1 - ((e - 0.85) / 0.12).coerceIn(0.0, 1.0)
+                val rx = px - rockCentre[0]
+                val ry = py - rockCentre[1]
+                val rz = pz - rockCentre[2]
+                val r = sqrt(rx * rx + ry * ry + rz * rz)
+                val shell = reach * 1.35
+                if (guard > 0 && r < shell && r > 1e-6) {
+                    val k = (r + (shell - r) * guard) / r
+                    px = rockCentre[0] + rx * k
+                    py = rockCentre[1] + ry * k
+                    pz = rockCentre[2] + rz * k
+                }
                 val s = (CHARGE_SCALE * scaleNow * sizeScale * (0.6 + 0.4 * e)).toFloat()
                 val m = world.copyOf()
                 // Keep the spot's turn (without its scale) and size the charge itself.

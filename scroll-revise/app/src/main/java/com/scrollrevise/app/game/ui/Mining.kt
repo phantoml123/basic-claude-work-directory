@@ -185,7 +185,7 @@ internal fun MiningScreen(session: GameSession, graph: AppGraph, runId: Int, onC
             factory = { ctx ->
                 TextureView(ctx).also { tv ->
                     // Without 3D (it couldn't start), the mining still works: just no rock to watch.
-                    runCatching { AsteroidRenderer(ctx, tv, kind.model(), run.size) }.getOrNull()?.let { r ->
+                    runCatching { AsteroidRenderer(ctx, tv, kind.model(), run.size, run.asteroidId) }.getOrNull()?.let { r ->
                         tv.setOnTouchListener { _, ev -> r.touch(ev) }
                         r.resume()
                         // Handed to the screen just after this pass (not in the middle of it).

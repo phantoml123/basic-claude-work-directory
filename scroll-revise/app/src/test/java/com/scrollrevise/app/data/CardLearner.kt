@@ -9,7 +9,7 @@ import kotlin.random.Random
  * to be right grows as a question moves up the boxes (the more often you've got it right, the better you know it),
  * centred on [accuracy].
  */
-class CardLearner(val packs: List<Pack>, val accuracy: Double, seed: Int = 1) {
+class CardLearner(val packs: List<Pack>, val accuracy: Double, seed: Int = 1, private val always: Boolean = false) {
     private val rng = Random(seed)
     private val scheduler = Scheduler(rng)
     val progress = HashMap<String, CardProgress>()
@@ -31,7 +31,7 @@ class CardLearner(val packs: List<Pack>, val accuracy: Double, seed: Int = 1) {
     class Shown(val card: Card, val before: CardProgress, val correct: Boolean?, val firstTime: Boolean)
 
     /** The chance of getting a question right, by how well it's known (its box). */
-    fun chance(p: CardProgress) = (accuracy - 0.10 + 0.05 * p.box).coerceIn(0.05, 0.97)
+    fun chance(p: CardProgress) = if (always) 1.0 else (accuracy - 0.10 + 0.05 * p.box).coerceIn(0.05, 0.97)
 
     /** Show the next card, of [subject] (or of any subject), at [now]. */
     fun next(now: Long, subject: String? = null): Shown? {
@@ -51,7 +51,7 @@ class CardLearner(val packs: List<Pack>, val accuracy: Double, seed: Int = 1) {
                 if (correct) right++
                 val after = Leitner.answered(before, correct, now).copy(variant = before.variant + 1)
                 progress[card.id] = after
-                if (after.box >= Leitner.MASTERED_BOX) everMastered += card.id
+                if (Leitner.mastered(after)) everMastered += card.id
                 Shown(card, before, correct, false)
             }
         }

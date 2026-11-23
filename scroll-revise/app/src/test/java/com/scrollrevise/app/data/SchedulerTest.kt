@@ -12,7 +12,12 @@ class SchedulerTest {
         QuestionCard("$pack/q$n", pack, "q $n?", emptyList(), -1, listOf("a"), null, false, infoId = "$pack/i$n")
     private fun info(n: Int, pack: String) = InfoCard("$pack/i$n", pack, null, "info $n")
     private val pack = Pack("p", "P", "", listOf(info(1), q(1), info(2), q(2)), builtIn = true)
-    private val now = 1_000_000_000L
+    private val now = 1_000_000_000_000L
+
+    private companion object {
+        const val MINUTE = 60_000L
+        const val DAY = 24 * 60 * MINUTE
+    }
 
     @Test fun introducesNewCardsInOrder() {
         val s = Scheduler(Random(1))
@@ -102,18 +107,107 @@ class SchedulerTest {
 
     @Test fun leitnerBoxes() {
         var p = CardProgress()
-        p = Leitner.answered(p, true, now)
+        var t = now
+        p = Leitner.answered(p, true, t)
         assertEquals(1, p.box)
-        assertEquals(now + Leitner.INTERVALS[1], p.dueAt)
-        p = Leitner.answered(p, true, now)
-        assertEquals(2, p.box)
-        repeat(10) { p = Leitner.answered(p, true, now) }
+        assertEquals(t + Leitner.INTERVALS[1], p.dueAt)
+        // Each right answer when it's due moves it up a box, the gaps growing to two months.
+        repeat(12) {
+            t = p.dueAt
+            p = Leitner.answered(p, true, t)
+        }
         assertEquals(Leitner.MAX_BOX, p.box)
-        p = Leitner.answered(p, false, now)
-        assertEquals(1, p.box)
-        assertEquals(now + Leitner.RETRY_AFTER_WRONG, p.dueAt)
-        assertEquals(12, p.correct)
+        assertEquals(t + 120 * DAY, p.dueAt)
+        p = Leitner.answered(p, false, t)
+        assertEquals(Leitner.MAX_BOX - Leitner.SLIP, p.box)
+        assertEquals(t + Leitner.RETRY_AFTER_WRONG, p.dueAt)
+        assertEquals(13, p.correct)
         assertEquals(1, p.wrong)
+    }
+
+    @Test fun aSlipOnAWellKnownQuestionIsRelearntNotStartedAgain() {
+        // Known for months (four-month gap), then got wrong.
+        var p = CardProgress(box = Leitner.MAX_BOX, dueAt = now, correct = 10)
+        p = Leitner.answered(p, false, now)
+        assertTrue(p.lastWrong)
+        assertEquals(7, p.box) // three boxes back (a two-week gap), not to the start
+        assertEquals(false, Leitner.mastered(p)) // not counted as mastered until it's right again
+        // Right a few minutes later (after its fact): it stays in its box and comes back within a day to make sure.
+        val retry = p.dueAt
+        p = Leitner.answered(p, true, retry)
+        assertEquals(7, p.box)
+        assertEquals(retry + DAY, p.dueAt)
+        assertTrue(Leitner.mastered(p))
+        // Right again a day later: back on its way up.
+        p = Leitner.answered(p, true, p.dueAt)
+        assertEquals(8, p.box)
+        assertEquals(30 * DAY, p.dueAt - (retry + DAY))
+        // A question still being learnt goes back to the start, and its relearning steps stay short.
+        var young = Leitner.answered(CardProgress(box = 2, dueAt = now), false, now)
+        assertEquals(1, young.box)
+        young = Leitner.answered(young, true, young.dueAt)
+        assertEquals(1, young.box)
+        assertEquals(Leitner.INTERVALS[1], young.dueAt - (now + Leitner.RETRY_AFTER_WRONG))
+    }
+
+    @Test fun theGapsGrowFromMinutesToFourMonths() {
+        assertEquals(listOf(1L, 3, 7, 14, 30, 60, 120).map { it * DAY }, Leitner.INTERVALS.drop(4).toList())
+        assertTrue(Leitner.INTERVALS.toList().zipWithNext().all { (a, b) -> b > a })
+        assertEquals(Leitner.MAX_BOX + 1, Leitner.INTERVALS.size)
+        // Mastered is still "known well enough to come back a day later".
+        assertEquals(Leitner.INTERVALS[Leitner.MASTERED_BOX], DAY)
+    }
+
+    @Test fun aRightAnswerBeforeItsDueDoesntMoveItUp() {
+        val p = Leitner.answered(CardProgress(), true, now) // box 1, due in ten minutes
+        val early = Leitner.answered(p, true, now + 60_000)
+        assertEquals(1, early.box)
+        assertEquals(p.dueAt, early.dueAt)
+        assertEquals(2, early.correct)
+        val onTime = Leitner.answered(early, true, p.dueAt)
+        assertEquals(2, onTime.box)
+        // A wrong answer counts whenever it comes.
+        val wrongEarly = Leitner.answered(onTime, false, onTime.dueAt - 1000)
+        assertEquals(1, wrongEarly.box)
+        assertTrue(wrongEarly.lastWrong)
+    }
+
+    @Test fun newTopicsGiveWayAsReviewsPileUp() {
+        val big = Pack("p", "P", "", (1..80).flatMap { listOf(info(it), q(it)) }, builtIn = true)
+        // The first [n] topics met, read long ago, and their questions due; new topics still to come.
+        fun withDue(n: Int) = HashMap<String, CardProgress>().apply {
+            for (i in 1..n) {
+                put("p/i$i", CardProgress(box = 1, dueAt = now + DAY, lastShownAt = now - 10 * DAY))
+                put("p/q$i", CardProgress(box = 3, dueAt = now - 3_600_000, lastShownAt = now - 10 * DAY))
+            }
+        }
+        fun newShare(n: Int) = (0 until 400).count { seed -> Scheduler(Random(seed)).pick(listOf(big), withDue(n), now) is InfoCard } / 400.0
+        // None due: the next topic. A few: a new topic now and then. As many as [Scheduler.BACKLOG] or more: reviews only.
+        assertEquals(1.0, newShare(0), 1e-9)
+        assertTrue(newShare(5) in 0.3..0.5)
+        assertTrue(newShare(20) < newShare(5))
+        assertEquals(0.0, newShare(Scheduler.BACKLOG), 1e-9)
+        assertEquals(0.0, newShare(Scheduler.BACKLOG + 10), 1e-9)
+    }
+
+    @Test fun theMostAtRiskReviewComesFirst() {
+        // One known well and ten days past its four-month gap; one got wrong half an hour ago (a three-minute gap), its
+        // fact already shown again.
+        val progress = mapOf(
+            "p/i1" to CardProgress(box = 1, dueAt = now + DAY, lastShownAt = now - 70 * DAY),
+            "p/q1" to CardProgress(box = Leitner.MAX_BOX, dueAt = now - 10 * DAY, lastShownAt = now - 70 * DAY),
+            "p/q2" to CardProgress(box = 1, dueAt = now - 27 * MINUTE, lastShownAt = now - 30 * MINUTE, lastWrong = true),
+            "p/i2" to CardProgress(box = 1, dueAt = now + DAY, lastShownAt = now - 29 * MINUTE),
+        )
+        assertEquals("p/q2", Scheduler(Random(1), reviewChance = 1.0).pick(listOf(pack), progress, now)!!.id)
+        // Two equally late (by two days): the one on the shorter gap is the more at risk.
+        val late = mapOf(
+            "p/i1" to CardProgress(box = 1, dueAt = now + DAY, lastShownAt = now - 20 * DAY),
+            "p/q1" to CardProgress(box = 6, dueAt = now - 2 * DAY, lastShownAt = now - 9 * DAY),
+            "p/i2" to CardProgress(box = 1, dueAt = now + DAY, lastShownAt = now - 20 * DAY),
+            "p/q2" to CardProgress(box = 4, dueAt = now - 2 * DAY, lastShownAt = now - 3 * DAY),
+        )
+        assertEquals("p/q2", Scheduler(Random(1), reviewChance = 1.0).pick(listOf(pack), late, now)!!.id)
     }
 
     @Test fun cardFrequencyStaysInRange() {
@@ -128,6 +222,8 @@ class SchedulerTest {
     @Test fun packStats() {
         val progress = mapOf("p/i1" to CardProgress(box = 1), "p/q1" to CardProgress(box = 5), "p/q2" to CardProgress(box = 1))
         assertEquals(PackStats(total = 4, seen = 3, mastered = 1), pack.stats(progress))
+        // Just got wrong: not mastered until it's right again.
+        assertEquals(0, pack.stats(progress + ("p/q1" to CardProgress(box = 5, lastWrong = true))).mastered)
     }
 
     @Test fun questionsComeStraightAfterTheirFactEvenWithOtherPacksAndReviews() {

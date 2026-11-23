@@ -20,28 +20,66 @@ data class CardProgress(
 }
 
 /**
- * Simple Leitner-box spaced repetition: get a question right and it moves up a box and comes back
- * later; get it wrong and it drops to box 1 and comes back in a few minutes.
+ * Leitner-box spaced repetition: get a question right when it's due and it moves up a box and comes back later. The gaps
+ * grow from minutes, while you're learning it, to four months once you've shown you know it at every gap before that,
+ * so the reviews stay manageable even with thousands of questions.
+ *
+ * Get one wrong and you relearn it: its fact comes back first, then the question a few minutes later. A slip on a
+ * question you knew well doesn't throw that away: it goes back three boxes, not to the start, and once you've got it
+ * right again it comes back within a day to make sure, then carries on up from there.
  */
 object Leitner {
     private const val MINUTE = 60_000L
     private const val HOUR = 60 * MINUTE
     private const val DAY = 24 * HOUR
 
-    const val MAX_BOX = 6
+    const val MAX_BOX = 10
+    /** Mastered (as the home screen counts it): known well enough to come back a day later or more. */
     const val MASTERED_BOX = 4
 
     /** How long until a question in box N is due again. */
-    val INTERVALS = longArrayOf(0, 10 * MINUTE, 1 * HOUR, 8 * HOUR, 1 * DAY, 3 * DAY, 7 * DAY)
+    val INTERVALS = longArrayOf(0, 10 * MINUTE, 1 * HOUR, 8 * HOUR, 1 * DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 60 * DAY, 120 * DAY)
     const val RETRY_AFTER_WRONG = 3 * MINUTE
+    /** How many boxes a question goes back when it's got wrong. */
+    const val SLIP = 3
 
+    /** Due for review now (a question never answered always is). */
+    fun isDue(p: CardProgress, now: Long) = p.dueAt <= now
+
+    /**
+     * A right answer moves a question up a box only when it was due: answering it again early (practice) shows you know
+     * it now, but not that you'll still know it after the gap, which is what each box is for. A wrong answer always
+     * counts.
+     */
     fun answered(p: CardProgress, correct: Boolean, now: Long): CardProgress =
         if (correct) {
-            val box = min(p.box + 1, MAX_BOX)
-            p.copy(box = box, dueAt = now + INTERVALS[box], correct = p.correct + 1, lastShownAt = now, lastWrong = false)
+            when {
+                // Early: right, but it stays where it is.
+                !isDue(p, now) -> p.copy(correct = p.correct + 1, lastShownAt = now, lastWrong = false)
+                // Relearnt after a slip: it stays in its box and comes back within a day to make sure.
+                p.lastWrong -> p.copy(dueAt = now + min(INTERVALS[p.box.coerceIn(1, MAX_BOX)], DAY), correct = p.correct + 1,
+                    lastShownAt = now, lastWrong = false)
+                else -> {
+                    val box = min(p.box + 1, MAX_BOX)
+                    p.copy(box = box, dueAt = now + INTERVALS[box], correct = p.correct + 1, lastShownAt = now, lastWrong = false)
+                }
+            }
         } else {
-            p.copy(box = 1, dueAt = now + RETRY_AFTER_WRONG, wrong = p.wrong + 1, lastShownAt = now, lastWrong = true)
+            p.copy(box = max(1, p.box - SLIP), dueAt = now + RETRY_AFTER_WRONG, wrong = p.wrong + 1, lastShownAt = now, lastWrong = true)
         }
+
+    /** Mastered (as the home screen counts it), and not just got wrong. */
+    fun mastered(p: CardProgress) = p.box >= MASTERED_BOX && !p.lastWrong
+
+    /**
+     * How overdue a question is for its box: how long past due, against its gap. A question got wrong half an hour ago
+     * (a three-minute gap) is far more at risk of being forgotten than one known well and a few days past a two-month
+     * gap, so it comes first.
+     */
+    fun overdue(p: CardProgress, now: Long): Double {
+        val gap = if (p.lastWrong) RETRY_AFTER_WRONG else INTERVALS[p.box.coerceIn(0, MAX_BOX)]
+        return (now - p.dueAt).toDouble() / max(gap, MINUTE)
+    }
 
     fun infoSeen(p: CardProgress, now: Long): CardProgress =
         p.copy(box = max(p.box, 1), dueAt = now + DAY, lastShownAt = now)
@@ -53,8 +91,9 @@ object Leitner {
  *     then, if you got a question wrong, the fact it's about (again, before the question returns);
  *  2. the rest of the topic you're in the middle of: once a fact has been shown, its questions come
  *     next, before anything else (and if you've been away a while, the fact is shown again first);
- *  3. a mix of questions that are due for review and starting the next topic (packs are worked
- *     through in order, so a fact always comes before the questions about it);
+ *  3. a mix of questions that are due for review (the most overdue for its box first) and starting the next
+ *     topic (packs are worked through in order, so a fact always comes before the questions about it). New topics
+ *     give way as reviews pile up: past [Scheduler.BACKLOG] due questions, the reviews come first;
  *  4. once everything has been seen and nothing is due: the question closest to being due, or now
  *     and then a fact as a refresher.
  */
@@ -112,8 +151,8 @@ class Scheduler(
 
         val due = all.asSequence()
             .filterIsInstance<QuestionCard>()
-            .filter { it.id != lastShownId && p(it).seen && p(it).dueAt <= now }
-            .sortedBy { p(it).dueAt }
+            .filter { it.id != lastShownId && p(it).seen && Leitner.isDue(p(it), now) }
+            .sortedByDescending { Leitner.overdue(p(it), now) }
             .toList()
 
         // The next topic to start in each pack. If a pack's next card is a question whose fact
@@ -144,7 +183,10 @@ class Scheduler(
             }
         }
 
-        if (due.isNotEmpty() && (nextNew == null || random.nextDouble() < reviewChance)) return taught(due.first())
+        // A new topic now and then while there are reviews to do, less often the more there are, and none once there
+        // are [BACKLOG]: reviews you can't keep up with are forgotten, so they come first.
+        val newChance = (1 - reviewChance) * max(0.0, 1 - due.size.toDouble() / BACKLOG)
+        if (due.isNotEmpty() && (nextNew == null || random.nextDouble() >= newChance)) return taught(due.first())
         if (nextNew != null) return nextNew
 
         // Everything has been met and nothing is due yet: keep practising.
@@ -160,6 +202,12 @@ class Scheduler(
     }
 
     companion object {
+        /**
+         * How many questions due for review hold up new topics completely (below this, the more there are, the rarer a
+         * new topic): about half a day's revision.
+         */
+        const val BACKLOG = 30
+
         /**
          * Up to [n] quick questions from [packs] for a short challenge (mining an asteroid): ones you can answer straight
          * off, so multiple choice or a typed answer, never a written one. Questions you've met before come first (those
@@ -229,7 +277,7 @@ fun Pack.stats(progress: Map<String, CardProgress>): PackStats {
     for (c in cards) {
         val p = progress[c.id] ?: continue
         if (p.seen) seen++
-        if (c is QuestionCard && p.box >= Leitner.MASTERED_BOX) mastered++
+        if (c is QuestionCard && Leitner.mastered(p)) mastered++
     }
     return PackStats(cards.size, seen, mastered)
 }

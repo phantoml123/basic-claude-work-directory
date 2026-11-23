@@ -63,7 +63,11 @@ def load(path):
             nrm.append(n3)
             # Metal reads darker and cooler under these lights in Cycles.
             c = base * (0.75 if metal > 0.5 else 1.0)
-            col.append(np.tile(c, (len(t), 1)))
+            if "COLOR_0" in p.attrs:
+                # Vertex colours: each triangle takes the average of its corners.
+                col.append(c[None, None, :] * p.attrs["COLOR_0"][:, :3][t])
+            else:
+                col.append(np.tile(c, (len(t), 3, 1)))
             emi.append(np.tile(e, (len(t), 1)))
     nrm = np.concatenate(nrm)
     nrm /= np.maximum(np.linalg.norm(nrm, axis=2, keepdims=True), 1e-9)
@@ -100,7 +104,14 @@ def _raster(sx, sy, depth, w, h, attrs=None):
     return zb, tri, bary
 
 
-def render(path, out, size=256, ss=3):
+#: The mining screen's light (AsteroidRenderer): hard sunlight from the upper left, a little in front, and a dim cool glow.
+SPACE = [(np.array([-0.6, 0.45, 0.66]), 9.0)]
+SPACE_SKY = np.array([0.30, 0.34, 0.46]) * 0.35
+
+
+def render(path, out, size=256, ss=3, space=False):
+    lights = SPACE if space else LIGHTS
+    sky_colour = SPACE_SKY if space else SKY
     pos, nrm, col, emi = load(path)
     pts = pos.reshape(-1, 3)
     lo, hi = pts.min(0), pts.max(0)
@@ -117,7 +128,7 @@ def render(path, out, size=256, ss=3):
     hit = tri >= 0
 
     # The key light's shadow map (orthographic, along the light).
-    key = LIGHTS[0][0] / np.linalg.norm(LIGHTS[0][0])
+    key = lights[0][0] / np.linalg.norm(lights[0][0])
     lr = np.cross([0, 1, 0], key)
     lr /= np.linalg.norm(lr)
     lu = np.cross(key, lr)
@@ -148,14 +159,15 @@ def render(path, out, size=256, ss=3):
     p = (pos[t] * b[:, :, None]).sum(1)
     shade = np.zeros((len(t), 3))
     sky = 0.5 + 0.5 * n[:, 1]
-    shade += SKY[None, :] * (0.55 + 0.45 * sky)[:, None]
-    for k, (d, e) in enumerate(LIGHTS):
+    shade += sky_colour[None, :] * (0.55 + 0.45 * sky)[:, None]
+    for k, (d, e) in enumerate(lights):
         dd = d / np.linalg.norm(d)
         lam = np.clip(n @ dd, 0, None) * e * 0.33
         if k == 0:
             lam *= np.where(lit_by_key(p), 1.0, 0.15)
         shade += lam[:, None]
-    c = col[t] * shade + emi[t] * 0.45
+    # (Vertex colours blended across each triangle, as the GPU does.)
+    c = (col[t] * b[:, :, None]).sum(1) * shade + emi[t] * 0.45
     # A filmic curve close to AgX's, then sRGB.
     c = c / (c + 0.6) * 1.22
     lum = (c @ np.array([0.2126, 0.7152, 0.0722]))[:, None]

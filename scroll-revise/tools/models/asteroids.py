@@ -1,4 +1,7 @@
-"""The asteroids you mine (one for each kind), the mining charge that lands on them, and the pieces they break into.
+"""The mining charge that lands on asteroids. (The asteroids themselves and their pieces are now made without Blender by
+asteroids_np.py, in several shapes for each kind; the rock builders below are the older, single-shape ones.)
+
+The asteroids you mine (one for each kind), the mining charge that lands on them, and the pieces they break into.
 
 Each asteroid is built the way the worlds' ground is: one height function (lumps of smooth 3D noise, and craters big and
 small with bowls, raised rims and ejecta) shapes the mesh, and the same function bakes its texture, so the colours follow
