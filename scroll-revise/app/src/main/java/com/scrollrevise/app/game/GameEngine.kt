@@ -296,9 +296,13 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
         if (techsSeen != state.techs.size) {
             techsCache = def.techs.filter { it.id in state.techs }
             techsSeen = state.techs.size
+            typeBonuses.clear()
         }
         return techsCache
     }
+
+    /** Each kind of building's bonus from the techs researched (worked out once per kind until another tech is researched). */
+    private val typeBonuses = HashMap<String, Double>()
     private var techsCache: List<Tech> = emptyList()
     private var techsSeen = -1
 
@@ -778,7 +782,10 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun globalBonus() = 1.0 + techs().sumOf { it.productionBonus } + sys.systemSum { it.production } +
         state.buildings.filter { isWorking(it) }.sumOf { MoonData.building(it.type).productionBonus * it.level * effectOf(it) }
 
-    fun typeBonus(type: String) = techs().filter { it.buildingBonus?.first == type }.sumOf { it.buildingBonus!!.second }
+    fun typeBonus(type: String): Double {
+        val researched = techs()
+        return typeBonuses.getOrPut(type) { researched.sumOf { t -> t.buildingBonus?.takeIf { it.first == type }?.second ?: 0.0 } }
+    }
 
     // ---- running the world ----
 
