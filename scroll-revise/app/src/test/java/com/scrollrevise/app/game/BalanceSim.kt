@@ -258,10 +258,24 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
     // ---- spending, tracked ----
 
     /** Do [action] (null = done), counting the research it spent under [what]. */
+    /** The newest world's goals, worked out once per moment of play and again after anything is done (they're costly). */
+    private var goalsAt = Long.MIN_VALUE to -1
+    private var goalsCache: List<Cost> = emptyList()
+    private var actions = 0
+    private fun frontierGoals(): List<Cost> {
+        val key = now to actions
+        if (goalsAt != key) {
+            goalsCache = goals(frontier())
+            goalsAt = key
+        }
+        return goalsCache
+    }
+
     private fun act(what: String, action: () -> String?): Boolean {
         val before = game.research.toMap()
         val stockBefore = game.worlds.mapValues { it.value.resources.toMap() }
         if (action() != null) return false
+        actions++
         recordEffort(what, before, stockBefore)
         val ph = spentInPhase.getOrPut(phase()) { Research.entries.associateWith { 0.0 }.toMutableMap() }
         val on = spentOn.getOrPut(what) { Research.entries.associateWith { 0.0 }.toMutableMap() }
@@ -445,7 +459,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
             // Spending to keep the newest world going is fine, unless its next goal (a tech or a great project stage)
             // has its materials all but ready and only needs the research: then that's saved for it, as a player would.
             val f = frontier()
-            val next = goals(f).firstOrNull { it.research == r && it.amount > 0 } ?: return true
+            val next = frontierGoals().firstOrNull { it.research == r && it.amount > 0 } ?: return true
             val ready = next.resources.all { (res, n) -> f.state.resources.getValue(res) >= 0.9 * n }
             return !ready || have - amount >= next.amount - 1e-9
         }
