@@ -539,9 +539,21 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
                 best = listOf(spares[a])
             }
         }
+        // Placing by area: take down the cheapest spares (never the last of a kind) until there's room, four at most.
+        if (best == null && engine.areaPlacement) {
+            val left = HashMap<String, Int>()
+            val taken = mutableListOf<Placed>()
+            for (p in spares) {
+                if ((left.getOrPut(p.type) { count(w, p.type) }) <= 1) continue
+                left[p.type] = left.getValue(p.type) - 1
+                taken += p
+                if (w.roomByArea(type, others = w.state.buildings - taken.toSet())) { best = taken; break }
+                if (taken.size >= 4) break
+            }
+        }
         // Otherwise clear a patch: try spots all over the base and take down whatever's in the way, as long as it's
         // something there's more than one of (the cheap kinds count for less), and no kind is left with none.
-        if (best == null) {
+        if (best == null && !engine.areaPlacement) {
             val r = w.state.radius
             val step = 0.35
             var y = -r
