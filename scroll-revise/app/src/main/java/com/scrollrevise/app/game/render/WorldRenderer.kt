@@ -62,6 +62,12 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         private const val FOV = 34.0
         /** How far a sun-tracking part may tilt beyond how it's modelled: _t<degrees> at the end of its name. */
         private val SUN_TILT = Regex("_t(\\d+)$")
+        /** A power beam: how far it's drawn up into the sky, how fast its bursts of energy travel (tiles a second), and how high it climbs (degrees). */
+        private const val BEAM_LENGTH = 75.0
+        private const val BEAM_PULSE_SPEED = 9.0
+        private const val BEAM_ELEVATION = 52.0
+        /** How far each world is from the Sun (AU), for which way the others are in its sky. */
+        private val ORBIT_RADIUS = mapOf("mercury" to 0.39, "venus" to 0.72, "moon" to 1.0, "mars" to 1.52, "ceres" to 2.77, "jupiter" to 5.2)
         /** How far solar panels and dishes are modelled leaning back from flat (degrees). */
         private const val SUN_LEAN = 20.0
         /** Dusk and dawn take the Sun this many degrees either side of the horizon. */
@@ -158,6 +164,10 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     private val drones = HashMap<Int, FilamentAsset>()
     /** Rockets rising out of pads or coming down onto them: the asset and its exhaust, by what each is doing. */
     private val rockets = HashMap<String, Pair<FilamentAsset, List<Pivot>>>()
+
+    /** A power beam leaving this world's Transmitter or arriving at its Receiver, and its parts. */
+    private class BeamShow(val asset: FilamentAsset, val core: Int?, val glow: Int?, val pulses: List<Int>, val flare: Int?)
+    private val beamShows = HashMap<Int, BeamShow>()
     /** The edge of the base's circle (scaled to its radius), and Venus's floating platform (likewise). */
     private var boundary: FilamentAsset? = null
     private var platform: FilamentAsset? = null
@@ -458,6 +468,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         drones.clear()
         rockets.values.forEach { destroy(it.first) }
         rockets.clear()
+        beamShows.values.forEach { destroy(it.asset) }
+        beamShows.clear()
         clearEffects()
         listOf(terrain, sky, skyBody, sunDisc, sunHalo, boundary, platform).forEach(::destroy)
         boundary = null; platform = null; shownRadius = -1.0
@@ -789,6 +801,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             setRoot(asset, pose.x, pose.altitude + 0.03 * sin(t * 3 + d.id), pose.y, rotY = -pose.heading)
         }
         updatePads(w)
+        updateBeams(w, t)
 
         selected?.let { sel ->
             val (x, y, angle) = Triple(sel[0], sel[1], sel[2])
@@ -1008,6 +1021,80 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         tm.setTransform(tm.getInstance(p.entity), multiply(p.base, floatArrayOf(c, s, 0f, 0f, -s, c, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)))
     }
 
+    /**
+     * Power beams: from a Transmitter here, a beam climbs into the sky towards the world it's sending to, energy
+     * riding up it; at a Receiver here, the beam comes down out of the sky from the world sending it. Shown while
+     * power is flowing (the transmitter working and the way open).
+     */
+    private fun updateBeams(w: WorldEngine, t: Double) {
+        val sys = w.engine
+        val game = sys.game
+        val here = w.def.id
+        val keep = HashSet<Int>()
+        for (b in game.beams) {
+            val sending = b.fromWorld == here
+            if (!sending && b.toWorld != here) continue
+            val end = shown[if (sending) b.transmitterId else b.receiverId] ?: continue
+            val tx = game.worlds[b.fromWorld]?.buildings?.firstOrNull { it.id == b.transmitterId } ?: continue
+            if (sys.beamSteps(b) == null || !sys.world(b.fromWorld).isWorking(tx)) continue
+            val show = beamShows[b.id] ?: loadStatic("beam", castShadows = false, receiveShadows = false)?.let { a ->
+                for (e in a.renderableEntities) rm.setPriority(rm.getInstance(e), 6)
+                fun one(name: String) = a.named(name).firstOrNull()?.first
+                BeamShow(a, one("beam_core"), one("beam_glow"), a.named("pulse_").map { it.first }, one("flare"))
+                    .also { beamShows[b.id] = it }
+            } ?: continue
+            keep += b.id
+            // From the top of the dish, towards the other world.
+            val box = end.asset.boundingBox
+            val top = (box.center[1] + box.halfExtent[1]) * end.scale - 0.02
+            val d = skyToward(here, if (sending) b.toWorld else b.fromWorld, game.time)
+            var xa = doubleArrayOf(d[2], 0.0, -d[0])
+            val xl = sqrt(xa[0] * xa[0] + xa[2] * xa[2]).coerceAtLeast(1e-6)
+            xa = doubleArrayOf(xa[0] / xl, 0.0, xa[2] / xl)
+            val za = doubleArrayOf(xa[1] * d[2] - xa[2] * d[1], xa[2] * d[0] - xa[0] * d[2], xa[0] * d[1] - xa[1] * d[0])
+            tm.setTransform(tm.getInstance(show.asset.root), floatArrayOf(
+                xa[0].toFloat(), xa[1].toFloat(), xa[2].toFloat(), 0f,
+                d[0].toFloat(), d[1].toFloat(), d[2].toFloat(), 0f,
+                za[0].toFloat(), za[1].toFloat(), za[2].toFloat(), 0f,
+                end.x.toFloat(), top.toFloat(), end.y.toFloat(), 1f,
+            ))
+            fun stretch(e: Int?, r: Double) = e?.let {
+                tm.setTransform(tm.getInstance(it), floatArrayOf(r.toFloat(), 0f, 0f, 0f, 0f, BEAM_LENGTH.toFloat(), 0f, 0f, 0f, 0f, r.toFloat(), 0f, 0f, 0f, 0f, 1f))
+            }
+            val flicker = 1 + 0.08 * sin(t * 23 + b.id) + 0.05 * sin(t * 7.3)
+            stretch(show.core, 0.028 * flicker)
+            stretch(show.glow, 0.08 * (1 + 0.1 * sin(t * 4.1 + b.id)))
+            // Bursts of energy every few seconds: going up from a transmitter, coming down into a receiver.
+            for ((k, e) in show.pulses.withIndex()) {
+                val u = ((t * BEAM_PULSE_SPEED / BEAM_LENGTH + k.toDouble() / show.pulses.size) % 1.0)
+                val along = (if (sending) u else 1 - u) * BEAM_LENGTH
+                tm.setTransform(tm.getInstance(e), floatArrayOf(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, along.toFloat(), 0f, 1f))
+            }
+            show.flare?.let { e ->
+                val k = (1 + 0.3 * sin(t * 9 + b.id)).toFloat()
+                tm.setTransform(tm.getInstance(e), floatArrayOf(k, 0f, 0f, 0f, 0f, k, 0f, 0f, 0f, 0f, k, 0f, 0f, 0f, 0f, 1f))
+            }
+        }
+        beamShows.keys.filter { it !in keep }.forEach { id -> beamShows.remove(id)?.let { destroy(it.asset) } }
+    }
+
+    /**
+     * Which way [other] is in [here]'s sky at game time [time]: the direction between them round the Sun (as on the
+     * system map), raised well above the horizon so the beam is plain to see.
+     */
+    private fun skyToward(here: String, other: String, time: Double): DoubleArray {
+        fun at(id: String): DoubleArray {
+            val a = com.scrollrevise.app.game.Worlds.orbitAngle(id, time)
+            val r = ORBIT_RADIUS[id] ?: 1.0
+            return doubleArrayOf(r * cos(a), r * sin(a))
+        }
+        val p = at(here)
+        val q = at(other)
+        val az = atan2(q[1] - p[1], q[0] - p[0])
+        val el = BEAM_ELEVATION * PI / 180
+        return doubleArrayOf(cos(el) * cos(az), sin(el), cos(el) * sin(az))
+    }
+
     /** A robot arm's three joints (arm_<k>, elbow_<k>, wrist_<k>), in order of k. */
     private fun arms(asset: FilamentAsset): List<Triple<Pivot, Pivot?, Pivot?>> {
         val elbows = pivots(asset, "elbow_").associateBy { it.name.removePrefix("elbow_") }
@@ -1128,6 +1215,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         drones.clear()
         rockets.values.forEach { destroy(it.first) }
         rockets.clear()
+        beamShows.values.forEach { destroy(it.asset) }
+        beamShows.clear()
         clearEffects()
         levelUps.forEach { destroy(it.first) }
         levelUps.clear()
