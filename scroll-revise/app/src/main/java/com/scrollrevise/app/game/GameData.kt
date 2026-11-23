@@ -565,13 +565,13 @@ object MoonData {
         ),
         BuildingType(
             "radiator", "Radiator Fins", "Tall fins that shed the base's heat into space, twice as fast in the dark.",
-            c(S, 25, Res.METAL to 30, Res.REGOLITH to 20), cooling = 8.0, shape = round(0.55), category = Category.SPECIAL,
+            c(S, 60, Res.METAL to 30, Res.REGOLITH to 20), cooling = 8.0, shape = round(0.55), category = Category.SPECIAL,
             rareMaterial = Res.TITANIUM,
         ),
         BuildingType(
             "lift_cell", "Lift Cell", "A giant envelope of breathable air (on Venus, ordinary air floats in the heavy " +
                 "carbon dioxide). Each holds up part of the city: every other building is weight.",
-            c(P, 20, Res.METAL to 20, Res.REGOLITH to 20), lift = 12.0, shape = round(0.6), category = Category.SPECIAL,
+            c(P, 50, Res.METAL to 20, Res.REGOLITH to 20), lift = 12.0, shape = round(0.6), category = Category.SPECIAL,
             rareMaterial = Res.LITHIUM,
         ),
         BuildingType(

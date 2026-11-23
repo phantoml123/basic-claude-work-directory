@@ -1655,7 +1655,13 @@ class GameEngine(val game: GameState) {
                 Res.HELIUM3 to 0.0238, Res.CARBON to 0.0374, Res.SILICON to 0.0595, Res.ARGON to 0.0595)
         }
 
-        fun flowRate(world: String, r: Res): Double = FLOW_RATES["$world.${r.name}"] ?: FLOW_RATES[r.name] ?: 1.0
+        fun flowRate(world: String, r: Res): Double = (FLOW_RATES["$world.${r.name}"] ?: FLOW_RATES[r.name] ?: 1.0) * FLOW_SCALE
+
+        /**
+         * Every material everywhere flows at this many times [FLOW_RATES]: raised research prices ([Pace.LENGTH]) are
+         * matched by slower materials, so a longer game keeps the same mix of waiting for research and for materials.
+         */
+        @Volatile var FLOW_SCALE = 1.0
         /**
          * Every building draws this many times its listed power, so power has to be planned: keys are world ids, and
          * "all" for the rest. The Moon's long night makes it plan most for power; Venus has to lift every panel and

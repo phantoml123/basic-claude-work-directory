@@ -31,6 +31,7 @@ class BalanceQuickTest {
             GameEngine.POWER_USES[k] = v.toDouble()
         }
         System.getenv("STORAGE_SCALE")?.toDoubleOrNull()?.let { GameEngine.STORAGE_SCALE = it }
+        System.getenv("FLOW_SCALE")?.toDoubleOrNull()?.let { GameEngine.FLOW_SCALE = it }
         System.getenv("SUN_HEAT")?.toDoubleOrNull()?.let { GameEngine.SUN_HEAT = it }
         System.getenv("WEIGHT")?.toDoubleOrNull()?.let { GameEngine.WEIGHT = it }
         System.getenv("MATERIAL_STEP")?.toDoubleOrNull()?.let { BuildingType.MATERIAL_STEP = it }

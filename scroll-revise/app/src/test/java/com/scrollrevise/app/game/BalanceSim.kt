@@ -916,8 +916,8 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
     private fun keepRunning(w: WorldEngine): Boolean {
         // Venus: lift ahead of weight (sinking slows everything and wears it out).
         if (w.def.lift != null && w.liftTotal() < w.weight() * 1.15 + 3) {
-            // (Sinking, or about to: that comes before saving up, like a dark base.)
-            eager = w.liftTotal() < w.weight() || w.state.sink > 0.01
+            // (Keeping the city up is what Venus is about: it comes before saving up for the next goal.)
+            eager = true
             try {
                 if (growth(w, "lift_cell")) return true
             } finally {
@@ -929,7 +929,9 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
         // that comes before saving up for the next goal (a dark base gets nowhere).
         eager = w.rates.switchedOff > 0 || w.offCount() > 0
         try {
-            if (dayPowerSpare(w) < 3 || w.rates.switchedOff > 0) {
+            // (Buildings off at night are a matter for batteries, below: more solar wouldn't help.)
+            val night = w.def.light.isNight(w.state.dayTime)
+            if (dayPowerSpare(w) < 3 || (w.rates.switchedOff > 0 && !night)) {
                 if (morePower(w, night = false)) return true
             }
             if (w.batteryCap() < nightNeed(w)) {
@@ -942,7 +944,13 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
         }
         // Mercury: shed the heat, ahead of what the base will make at noon (a careful player cools before growing).
         if (w.def.heat != null && (coolingShort(w) || w.rates.speed < 0.999 || w.state.heat > 0.6 * w.heatBuffer())) {
-            if (growth(w, "radiator") || unlockTowards(w, "radiator")) return true
+            // (Keeping ahead of the heat is what Mercury is about: it comes before saving up for the next goal.)
+            eager = true
+            try {
+                if (growth(w, "radiator") || unlockTowards(w, "radiator")) return true
+            } finally {
+                eager = false
+            }
         }
         // Ceres: turrets against meteors, vaults to save up ice, water and fuel.
         if (w.def.impacts != null && w.state.buildings.size > 4 && w.defenceChance() < 0.8) {
@@ -1121,8 +1129,14 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
         val front = w === frontier()
         // A hot world that's overheating: cool it before anything else, rebuilding and repairs included (everything wears
         // out four times as fast while it's too hot, so they'd only be lost again).
-        if (w.def.heat != null && (w.rates.speed < 0.999 || w.state.heat > 0.8 * w.heatBuffer()) &&
-            (growth(w, "radiator") || unlockTowards(w, "radiator"))) return true
+        if (w.def.heat != null && (w.rates.speed < 0.999 || w.state.heat > 0.8 * w.heatBuffer())) {
+            eager = true
+            try {
+                if (growth(w, "radiator") || unlockTowards(w, "radiator")) return true
+            } finally {
+                eager = false
+            }
+        }
         // A world that makes something the Relay Network needs (Mercury's silicon) ships it: its first Launch Pad comes
         // before more growth, or the whole game waits on it.
         if (w.shipCapacity() == 0 && relayImports(w) != null &&
