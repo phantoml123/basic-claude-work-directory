@@ -321,7 +321,7 @@ Plan around:
 ### Keeping a base running
 
 Buildings slowly wear out, and on the harder worlds a base can fall apart if it's neglected:
-- **Wear:** every building slowly wears down: very slowly on the Moon (about 200 hours of game time from new to collapsing), faster on the other worlds, and four times as fast in a Mars dust storm or an overheated Mercury base (up to three times in a sinking Venus city). A worn building works less well, and one that wears right down collapses and is lost. Great projects never collapse.
+- **Wear:** every building slowly wears down: very slowly on the Moon (about 200 hours of game time from new to collapsing), faster on the other worlds, and four times as fast in a Mars dust storm, faster the more an overheated Mercury base has slowed (up to four times), and up to three times in a sinking Venus city. A worn building works less well, and one that wears right down collapses and is lost. Great projects never collapse.
 - **Nothing repairs itself, and nothing is paid automatically.** Tap a worn building and **Repair** it: it costs metal (never less than 1), and it's only offered once a building is below 95%. The HUD shows how many buildings need repair (in red once one is close to collapsing). Once a base is established you can build a **Drone Bay** of maintenance drones, which fly out and repair the most worn buildings first, paying the metal as they go (it holds 2 drones, plus 1 per upgrade); it's your choice to build one.
 - **Power:** a shortage doesn't damage anything, but buildings without power stop. Tap the power or battery reading on the HUD for the full picture: what's making power and what's using it, the batteries (and how long until they're full or empty), and how the night will go.
 

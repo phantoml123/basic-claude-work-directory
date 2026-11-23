@@ -297,7 +297,7 @@ object Worlds {
             "only in the polar craters.",
         limits = listOf(Limit("Heat", "Everything the base uses turns into heat, and the Sun bakes every building by day. " +
             "Radiator Fins shed it (twice as fast at night). When the base can't shed it fast enough, every building slows " +
-            "down and wears out four times as fast. Power you beam to another world makes no heat here.")),
+            "down and wears out faster: the hotter it is, the faster, up to four times as fast. Power you beam to another world makes no heat here.")),
         heat = HeatRules(sunPerTile = 0.5, baseShed = 5.0, darkBoost = 2.0, buffer = 500.0, minSpeed = 0.25),
         subjects = setOf(S),
         sunlight = 4.5, light = Light(960.0, 0.0, 30.0),

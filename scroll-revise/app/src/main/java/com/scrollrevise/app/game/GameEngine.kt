@@ -698,7 +698,9 @@ class WorldEngine(val def: WorldDef, val state: WorldState, private val sys: Gam
     fun environmentWear(): Double {
         var w = def.wear * (1 - techs().sumOf { it.acidCut }).coerceAtLeast(0.2) * (1 - sys.systemSum { it.wearSaving }).coerceAtLeast(0.4)
         if (def.inStorm(state.age)) w *= 4
-        if (def.heat != null && rates.speed < 0.999) w *= 4
+        // Too hot (Mercury): the slower the heat makes the base run, the faster it wears, up to four times as fast at its
+        // slowest. (A base only just over its radiators wears only a little faster, so it can still afford more of them.)
+        def.heat?.let { h -> if (rates.speed < 0.999) w *= 1 + 3 * ((1 - rates.speed) / (1 - h.minSpeed)).coerceIn(0.0, 1.0) }
         def.lift?.let { w *= 1 + (it.worstWear - 1) * state.sink }
         return w
     }
