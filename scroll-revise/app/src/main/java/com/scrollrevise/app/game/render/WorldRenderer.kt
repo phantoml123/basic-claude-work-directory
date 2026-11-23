@@ -397,10 +397,13 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     }
 
     private fun pivots(asset: FilamentAsset, prefix: String): List<Pivot> =
-        asset.getEntitiesByPrefix(prefix).map { e -> Pivot(e, tm.getTransform(tm.getInstance(e), FloatArray(16)), asset.getName(e) ?: "") }
+        asset.named(prefix).map { (e, name) -> Pivot(e, tm.getTransform(tm.getInstance(e), FloatArray(16)), name) }
 
     /** Turns per second (in radians) for a spinning or rolling part, by what it is. */
     private fun spinSpeed(name: String): Double = when {
+        // A bore's spiral flutes have to turn fast to read as a screw winding into the ground: slowly, they look still.
+        "bore" in name -> 10.0
+        "string" in name -> 8.0
         "bit" in name -> 9.0
         "fan" in name || "rotor" in name || "vent" in name -> 7.0
         "beacon" in name -> 4.0
@@ -739,17 +742,22 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             val working = p != null && p.damaged <= 0 && !w.mostlyUnpowered(p)
             setRoot(s.asset, s.x, tilt.coerceAtLeast(0.0), s.y, scale = pop * s.scale, rotY = -s.angle)
             if (working) {
-                for ((i, pv) in s.spins.withIndex()) applyRotation(pv, t * spinSpeed(pv.name) + i)
+                for ((i, pv) in s.spins.withIndex()) {
+                    // A drill also plunges a little as it turns, so it's plainly at work even when its flutes are half hidden.
+                    val plunge = if (drilling(pv.name)) -0.025 * (0.5 - 0.5 * cos(t * 3.2 + i)) else 0.0
+                    applyRotation(pv, t * spinSpeed(pv.name) + i, dy = plunge.toFloat())
+                }
                 for ((i, pv) in s.rolls.withIndex()) rollPart(pv, t * spinSpeed(pv.name) + i)
                 // A steady stroke, each part a little out of step with the next.
                 for ((i, pv) in s.bobs.withIndex()) {
                     val (depth, speed) = bobStroke(pv.name)
                     movePart(pv, (-depth * (0.5 - 0.5 * cos(t * speed + i * 1.3))).toFloat())
                 }
-                for ((i, pv) in s.swings.withIndex()) rollPart(pv, 0.35 * sin(t * 0.9 + i))
+                for ((i, pv) in s.swings.withIndex()) rockPart(pv, 0.35 * sin(t * 0.9 + i))
             }
             val fold = if (p?.type == "solar") w.state.fold else 0.0
-            for (pv in s.suns) applyRotation(pv, sunAngle + s.angle, squash = (1 - 0.85 * fold).toFloat())
+            // (The panels lean towards the model's +Z, a quarter turn round from the +X the angle points along.)
+            for (pv in s.suns) applyRotation(pv, sunAngle + s.angle + PI / 2, squash = (1 - 0.85 * fold).toFloat())
         }
 
         // Drones fly their rounds: moved on by the time since the game last ticked, so they glide rather than jump.
@@ -941,19 +949,29 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         return max(0.01, 1 + (c + 1) * v * v * v + c * v * v)
     }
 
-    /** Turn a part about its own upright axis; [squash] shrinks it across (Solar Arrays folding away). */
-    private fun applyRotation(p: Pivot, angle: Double, squash: Float = 1f) {
+    /** A part a drill turns: its bore or drill string. */
+    private fun drilling(name: String) = "bore" in name || "string" in name
+
+    /** Turn a part about its own upright axis; [squash] shrinks it across (Solar Arrays folding away); [dy] lifts it. */
+    private fun applyRotation(p: Pivot, angle: Double, squash: Float = 1f, dy: Float = 0f) {
         val c = cos(angle).toFloat()
         val s = sin(angle).toFloat()
-        val r = floatArrayOf(c * squash, 0f, -s * squash, 0f, 0f, 1f, 0f, 0f, s, 0f, c, 0f, 0f, 0f, 0f, 1f)
+        val r = floatArrayOf(c * squash, 0f, -s * squash, 0f, 0f, 1f, 0f, 0f, s, 0f, c, 0f, 0f, dy, 0f, 1f)
         tm.setTransform(tm.getInstance(p.entity), multiply(p.base, r))
     }
 
     /**
-     * Turn a part about its own lying-down axis (the model's Y, which the glTF export makes Z): a roller, drum or
-     * pulley going round, or an arm rocking.
+     * Turn a part about its own lying-down axis, the model's X: a roller, drum or rotary kiln going round (the Titanium
+     * Refinery's kilns lie along their pivot's X).
      */
     private fun rollPart(p: Pivot, angle: Double) {
+        val c = cos(angle).toFloat()
+        val s = sin(angle).toFloat()
+        tm.setTransform(tm.getInstance(p.entity), multiply(p.base, floatArrayOf(1f, 0f, 0f, 0f, 0f, c, s, 0f, 0f, -s, c, 0f, 0f, 0f, 0f, 1f)))
+    }
+
+    /** Rock a part to and fro about the model's Y (which the glTF export makes Z): an arm swinging. */
+    private fun rockPart(p: Pivot, angle: Double) {
         val c = cos(angle).toFloat()
         val s = sin(angle).toFloat()
         tm.setTransform(tm.getInstance(p.entity), multiply(p.base, floatArrayOf(c, s, 0f, 0f, -s, c, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)))
@@ -1110,6 +1128,14 @@ private fun normalize(v: DoubleArray): DoubleArray {
     val l = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
     return doubleArrayOf(v[0] / l, v[1] / l, v[2] / l)
 }
+
+/**
+ * The asset's parts whose names start with [prefix], with their names, in the model's order. (Filament's own
+ * getEntitiesByPrefix always finds nothing on Android in this version: it counts the matches by asking for none, and
+ * asking for none returns 0. So nothing that moved by its part names ever moved.)
+ */
+internal fun FilamentAsset.named(prefix: String): List<Pair<Int, String>> =
+    entities.asList().mapNotNull { e -> getName(e)?.takeIf { it.startsWith(prefix) }?.let { e to it } }
 
 /** Column-major 4x4 multiply: a * b. */
 internal fun multiply(a: FloatArray, b: FloatArray): FloatArray {

@@ -152,7 +152,7 @@ class AsteroidRenderer(
         }
         rock = load("asteroid_$kind")?.also { asset ->
             shadows(asset, cast = true, receive = true)
-            spots = asset.getEntitiesByPrefix("spot_").toList()
+            spots = asset.named("spot_").map { it.first }
         }
         ringGlow = readEmissive("mining_charge", "charge_ring")
         // Start at a random turn, so no two asteroids look quite the same.
@@ -522,7 +522,7 @@ class AsteroidRenderer(
         chunks = load("asteroid_chunks_$kind")?.also { asset ->
             shadows(asset, cast = false, receive = false)
             tm.setTransform(tm.getInstance(asset.root), compose(x, y, z, turned, scale))
-            pieces = asset.getEntitiesByPrefix("chunk_").map { e ->
+            pieces = asset.named("chunk_").map { (e, _) ->
                 val base = tm.getTransform(tm.getInstance(e), FloatArray(16))
                 val dir = normalize(doubleArrayOf(base[12].toDouble(), base[13].toDouble(), base[14].toDouble() + 1e-4))
                 Piece(e, base, dir, random.nextDouble(2.2, 4.2), normalize(doubleArrayOf(random.nextDouble(-1.0, 1.0),

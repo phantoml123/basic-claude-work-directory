@@ -6,7 +6,7 @@ shares one look. Units: one grid tile is 1 x 1; Blender's Z is up (the glTF expo
 
 Parts that the game animates (only while the building is working) are parented to empties with special names:
     spin_*    turns round and round about its own up axis (drill bits, dishes, fans, radar)
-    roll_*    turns round and round about its own Y axis: lying down, like a roller, drum or pulley
+    roll_*    turns round and round about its own X axis: lying down, like a roller, drum or rotary kiln
     bob_*     moves up and down a little (pistons, a drill bit plunging, a crane's bucket)
     swing_*   rocks to and fro about its own Y axis (a robot arm)
     sun_*     turns to face the sun (solar panels)
