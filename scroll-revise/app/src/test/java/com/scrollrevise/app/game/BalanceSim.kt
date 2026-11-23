@@ -58,6 +58,11 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
         NEGLECT,
         /** Ignores the network research. */
         NO_NETWORK,
+        /**
+         * Puts a lot into Regolith Bores, well ahead of what the base needs (the way a real player liked to: at 5.4 h of
+         * revision they had six bores, two at level 3, and three level 1 Smelters).
+         */
+        DRILLS,
     }
 
     data class Event(val studyMinutes: Double, val what: String)
@@ -1052,6 +1057,9 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
             w.state.buildings.firstOrNull { it.type == type.id }?.let { if (tryUpgrade(w, it)) return true }
         }
         if (keepRunning(w)) return true
+        // A drill-heavy player keeps adding Regolith Bores and upgrading them, ahead of everything but the next tech.
+        if (profile.style == Style.DRILLS && w.allowed(MoonData.building("drill")) &&
+            w.state.buildings.filter { it.type == "drill" }.sumOf { it.level } < 2 + w.state.techs.size * 0.8 && growth(w, "drill")) return true
         // Research Labs (everything goes faster with more research).
         val labTarget = when (profile.style) {
             Style.RUSH -> 0
@@ -1454,6 +1462,7 @@ class BalanceSim(val profile: Profile, val seed: Int = 1) {
             Profile("Never repairs", needsDriven = true, style = Style.NEGLECT),
             Profile("Ignores network research", needsDriven = true, style = Style.NO_NETWORK),
             Profile("Half its revision on network research", needsDriven = true, networkShare = 0.5),
+            Profile("Puts a lot into drills", needsDriven = true, style = Style.DRILLS),
         )
     }
 }

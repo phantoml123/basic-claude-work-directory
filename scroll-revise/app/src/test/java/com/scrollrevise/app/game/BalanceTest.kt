@@ -114,6 +114,14 @@ class BalanceTest {
         }
     }
 
+    /** Putting a lot into drills (a real player's way of playing) isn't punished much: it still finishes, not far behind. */
+    @Test fun aDrillHeavyPlayerStillFinishes() {
+        val main = sim(0).totalHours()
+        val s = sims.getValue(BalanceSim.PROFILES.first { it.style == BalanceSim.Style.DRILLS }.name)
+        assertNotNull("the drill-heavy player didn't finish", s.doneMinute)
+        assertTrue("drill-heavy ${s.totalHours()} h vs $main h", s.totalHours() <= main * 1.4)
+    }
+
     @Test fun keenPlayersAreFasterAndStrugglingOnesStillFinish() {
         val typical = sim(0).totalHours()
         val keen = sim(1)
