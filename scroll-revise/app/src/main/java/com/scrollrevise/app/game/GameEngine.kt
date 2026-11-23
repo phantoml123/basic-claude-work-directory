@@ -1662,7 +1662,7 @@ class GameEngine(val game: GameState) {
          * battery it adds, so it draws less; Mercury, where all the power it uses turns into heat, draws less too; Mars, the power-poor world, draws most for its weak sun. Mutable only so the
          * balance tests can try others.
          */
-        val POWER_USES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf("all" to 2.0, "moon" to 3.0, "venus" to 0.8, "mars" to 2.6, "mercury" to 1.5))
+        val POWER_USES: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf("all" to 2.0, "moon" to 3.0, "venus" to 0.8, "mars" to 2.6, "mercury" to 1.2))
 
         fun powerUse(world: String): Double = POWER_USES[world] ?: POWER_USES["all"] ?: 1.0
 

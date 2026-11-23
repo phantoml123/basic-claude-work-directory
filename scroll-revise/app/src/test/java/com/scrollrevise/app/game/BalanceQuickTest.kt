@@ -13,6 +13,12 @@ import java.util.concurrent.TimeUnit
  */
 class BalanceQuickTest {
     @Test fun quick() {
+        // Prices first, before anything is priced: LENGTH=1.5 WORLD_COST=mercury=0.85,mars=0.9
+        System.getenv("LENGTH")?.toDoubleOrNull()?.let { Pace.LENGTH = it }
+        System.getenv("WORLD_COST")?.split(",")?.filter { it.isNotBlank() }?.forEach { kv ->
+            val (k, v) = kv.split("=").map { it.trim() }
+            Pace.WORLD_COST[k] = v.toDouble()
+        }
         val ids = (System.getenv("BALANCE_PROFILE") ?: "0").split(",").mapNotNull { it.trim().toIntOrNull() }
         // For trying settings without rebuilding: FLOW_RATES=METAL=0.15,moon.REGOLITH=0.05 POWER_USE=1.3 BALANCE_HOURS=35 ...
         System.getenv("FLOW_RATES")?.split(",")?.filter { it.isNotBlank() }?.forEach { kv ->

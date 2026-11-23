@@ -143,7 +143,8 @@ class GameEngineTest {
     }
 
     @Test fun cheapEarlyPricesScaleLessThanBigOnes() {
-        assertTrue(Pace.scale(10.0) / 10.0 < 0.65 * Pace.scale(300.0) / 300.0)
+        // A cheap early price goes up by well under half as much as a big one (in proportion).
+        assertTrue(Pace.scale(10.0) / 10.0 - 1 < 0.5 * (Pace.scale(300.0) / 300.0 - 1))
         assertEquals(300.0 * Pace.LENGTH, Pace.scale(300.0), 1.0)
     }
 

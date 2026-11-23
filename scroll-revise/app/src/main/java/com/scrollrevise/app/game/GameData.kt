@@ -72,7 +72,14 @@ enum class Res(val label: String, val rarity: Rarity = Rarity.COMMON) {
  * still build something within minutes of starting. (Materials aren't scaled; how fast they come in is GameEngine.FLOW_RATES.)
  */
 object Pace {
-    const val LENGTH = 1.65
+    /** (A var only so the balance tests can try others before any price is worked out.) */
+    @Volatile var LENGTH = 1.65
+
+    /**
+     * Research prices on each world against the Moon's (its tree and its buildings): how long the world takes, tuned
+     * so each world is a full chapter (see docs/balance.md). Read when [Worlds] is set up.
+     */
+    val WORLD_COST: MutableMap<String, Double> = java.util.concurrent.ConcurrentHashMap(mapOf("mercury" to 0.9, "venus" to 0.9, "mars" to 1.0))
 
     fun scale(n: Double): Double {
         if (n <= 0) return n

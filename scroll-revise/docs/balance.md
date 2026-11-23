@@ -87,25 +87,27 @@ The simulated player behaves sensibly but isn't perfect: it builds one of anythi
 | Never repairs | 1.3 | 75% | no repairs, no Drone Bay (expected to fall apart) |
 | Ignores network research | 1.3 | 75% | only the newest world's subject |
 | Half on the network | 1.3 | 75% | half its revision finishing earlier worlds |
+| Puts a lot into drills | 1.3 | 75% | keeps adding and upgrading Regolith Bores ahead of everything but the next tech |
 
 ## Results (current numbers)
 
 | Player | This version | Moon | Mercury | Venus | Mars | Relay Network (after Mars) | Vs main | Buildings lost | Hand repairs |
 |---|---|---|---|---|---|---|---|---|---|
-| Main | 169 h (203 days) | 42.8 h | 45.1 h | 31.2 h | 39.8 h | 8.8 h | 1.00 | 0 | 119 |
-| Keen | 120 h (144 days) | 27.8 h | 29.2 h | 25.3 h | 26.8 h | 6.4 h | 0.71 | 0 | 33 |
-| Finding it hard | 281 h (337 days) | 58.4 h | 68.7 h | 49.6 h | 91.1 h | 12.5 h | 1.66 | 60 | 235 |
-| All three evenly | 211 h (253 days) | 43.4 h | 102.9 h | 10.6 h | 10.5 h | 43.7 h | 1.25 | 0 | 138 |
-| Spams cheap buildings | 186 h (223 days) | 39.4 h | 47.4 h | 36.7 h | 47.9 h | 8.8 h | 1.10 | 2 | 195 |
-| Only upgrades | 177 h (213 days) | 38.4 h | 47.7 h | 39.7 h | 41.9 h | 8.9 h | 1.05 | 0 | 23 |
-| Rushes the great projects | 152 h (183 days) | 33.0 h | 35.8 h | 29.7 h | 30.7 h | 19.1 h | 0.90 | 0 | 27 |
-| Research Labs first | 215 h (258 days) | 43.5 h | 62.2 h | 47.1 h | 61.2 h | 0.0 h | 1.27 | 40 | 131 |
-| Trades whenever it could help | 175 h (210 days) | 42.8 h | 45.0 h | 32.4 h | 44.7 h | 8.7 h | 1.04 | 3 | 146 |
-| Never repairs | 230 h (276 days) | 34.7 h | 41.9 h | 31.1 h | 93.7 h | 24.5 h | 1.36 | 350 | 0 |
-| Ignores network research | didn't finish (stuck after 197 h) | 38.3 h | 38.3 h | 25.1 h | 40.3 h | – | 1.17 | 21 | 338 |
-| Half on the network | 197 h (236 days) | 42.8 h | 47.0 h | 43.2 h | 54.2 h | 8.4 h | 1.17 | 26 | 86 |
+| Main | 163 h (196 days) | 39.3 h | 37.4 h | 40.5 h | 35.2 h | 8.3 h | 1.00 | 10 | 167 |
+| Keen | 134 h (161 days) | 35.1 h | 38.1 h | 32.6 h | 18.9 h | 6.4 h | 0.82 | 3 | 167 |
+| Finding it hard | 290 h (347 days) | 59.4 h | 60.0 h | 78.7 h | 76.2 h | 10.7 h | 1.77 | 92 | 348 |
+| All three evenly | 229 h (275 days) | 50.2 h | 70.9 h | 41.1 h | 49.0 h | 17.6 h | 1.40 | 7 | 481 |
+| Spams cheap buildings | didn't finish (stuck after 49 h) | – | – | – | – | – | – | 0 | 0 |
+| Only upgrades | didn't finish (stuck after 60 h) | – | – | – | – | – | – | 0 | 0 |
+| Rushes the great projects | 172 h (207 days) | 40.7 h | 41.8 h | 49.0 h | 31.1 h | 8.6 h | 1.06 | 11 | 204 |
+| Research Labs first | 163 h (196 days) | 39.3 h | 37.4 h | 40.5 h | 35.2 h | 8.3 h | 1.00 | 10 | 167 |
+| Trades whenever it could help | 177 h (212 days) | 39.3 h | 33.1 h | 48.0 h | 45.0 h | 9.3 h | 1.08 | 24 | 147 |
+| Never repairs | 208 h (250 days) | 39.7 h | 42.4 h | 42.2 h | 64.2 h | 10.2 h | 1.28 | 274 | 0 |
+| Ignores network research | didn't finish (stuck after 173 h) | 47.3 h | 43.0 h | 37.5 h | – | – | – | 57 | 301 |
+| Half on the network | 184 h (221 days) | 39.3 h | 36.4 h | 51.7 h | 47.2 h | 8.2 h | 1.13 | 16 | 188 |
+| Puts a lot into drills | 179 h (215 days) | 40.6 h | 41.2 h | 40.5 h | 40.5 h | 13.2 h | 1.10 | 20 | 242 |
 
-The main player meets every target above with no runs of even three empty hours, and the relays go up alongside the worlds: the Asteroid Tracker during Venus, the Transfer Relay during Mars, the Weather Relay just after it. A player who struggles (60% right) still finishes, but Mars is a real fight: 91 hours there and 60 buildings lost. A player who ignores the network research gets stuck at the very end: its Mars base, starved of power, can't afford the Launch Pad to send the last relay's argon (a real player would ship metal to Mars, which the simulated one doesn't). That's allowed: plainly worse ways of playing don't have to keep up.
+The main player meets every target above with no runs of even three empty hours, every world between 35 and 41 hours, and the relays going up alongside the worlds. A player who struggles (60% right) still finishes, but Venus and Mars are a real fight (77 to 79 hours each, 92 buildings lost). Putting a lot into drills (a real player's way of playing) finishes about 10% behind. Three plainly worse ways of playing get stuck, which is allowed: one that never upgrades or one that never builds a second of anything can't make the Moon's Mass Driver (it needs more regolith than one level-1 store holds, and more metal than a single smelter makes), and one that ignores the network research runs out of power on Mars.
 
 ## What changed while tuning, and why
 
@@ -121,6 +123,8 @@ The main player meets every target above with no runs of even three empty hours,
 9. **The relays moved into the middle of the game, and comets became asteroids.** The relays open with the Mass Driver and go up in order, each once its world's rare material is coming in, so the Relay Network is no longer one long job at the end. The Comet Watch became the **Asteroid Tracker**: you mine each asteroid with three right answers in its subject, and asteroids are the only source of the epic materials (Axiomite, Quantium, Logicite) that pay for every building's final level and the relay upgrades. The simulated player had to learn to ship a relay's rare material to the Moon while building up a later world: before that, the Tracker sat waiting on silicon for over 30 hours.
 
 10. **It was too easy for a player who plays well.** With Mercury's heat, Venus's lift and Mars's power, the simulated player built what it needed ahead of time and hardly ever overheated, sank or lost power. The Sun's heat is now 2.5 times and every building on Venus weighs twice as much (`SUN_HEAT`, `WEIGHT`), Mars buildings draw 2.6 times their listed power, and every material flows at 85% of what it did. The main player now takes about 169 h, a keen one 120 h; a good player can lose a few buildings on Mars, and one who struggles loses many. Heat and lift still mostly cost research (radiators, lift cells) rather than catching a careful player out: Mars's power and the scarcer materials are what bite. Pushed further (Mars at 2.8 times its power, materials at 80%), even the keen player fell into a power spiral on Mars and got stuck, so that's past "hard but not impossible".
+
+11. **The simulated player was getting in its own way.** Its rule for saving up research for the next goal also applied to buying that goal, so every tech waited for twice its price: the Moon sat for 20 to 26 hours with its techs unbought while research went on growth instead. Fixing that showed what the old rule had been hiding: the player never used a refinery's Force switch (so Assemblers sat idle with metal under the reserve and nothing needing components could be built), kept growing power for a bigger night than it had while saving up for a great project, shipped Mercury's fuel to the Moon while Mercury's Helios Array was waiting for it, never started making a material nobody had (platinum), and held back power and Lift Cells to save research while the base went dark or sank. Each is now what a player would do: buy the goal when it's affordable and otherwise keep its research back; force a refinery when the goal is short of what it makes; never ship away what a world is saving for; and put power, lift and the first of anything new ahead of saving. The game itself only changed in three numbers: Mercury's buildings draw 1.2 times their listed power (from 1.5), and Mercury's and Venus's research prices are 0.9 times the Moon's (from 1.0 and 0.8), so each subject still pays about a third. The simulator also runs about ten times faster: each kind of building's tech bonus is worked out once per tech instead of thousands of times a tick, so the whole test with 13 players takes under five minutes.
 
 ## Things to watch
 

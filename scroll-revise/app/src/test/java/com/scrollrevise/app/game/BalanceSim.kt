@@ -184,6 +184,9 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
     }
 
     /** Play until the Relay Network is finished or [maxStudyHours] of revision. */
+    private var nextProgress = 20.0
+    private val wallStart = System.nanoTime()
+
     fun run(maxStudyHours: Double): BalanceSim {
         val sessionSeconds = profile.sessionMinutes * 60
         val gap = (24.0 * 3600 / profile.sessionsPerDay - sessionSeconds)
@@ -207,6 +210,11 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
             if (game.systemComplete) break
             // Away until the next session: nothing happens on the bases meanwhile (time only passes while the game is open).
             now += (gap * 1000).toLong()
+            if (PROGRESS && studyMinutes / 60 >= nextProgress) {
+                nextProgress += 20
+                println("progress ${profile.name.take(28)}: ${(studyMinutes / 60).toInt()} h revised, ${(System.nanoTime() - wallStart) / 1_000_000_000} s, " +
+                    "worlds ${game.worlds.keys}, buildings ${engine.worlds.sumOf { it.state.buildings.size }}")
+            }
             checkMilestones()
             decide()
         }
@@ -457,12 +465,11 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
         val have = game.research.getValue(r)
         if (have < amount - 1e-9) return false
         if (frontierSpend && !thrifty) {
-            // Spending to keep the newest world going is fine, unless its next goal (a tech or a great project stage)
-            // has its materials all but ready and only needs the research: then that's saved for it, as a player would.
-            val f = frontier()
+            // Spending to keep the newest world going is fine, but never into what its next goal (a tech or a great
+            // project stage) needs in this subject: that's kept for it, as a player saving up would. (Buying the goal
+            // itself is always fine: see [affordable].)
             val next = frontierGoals().firstOrNull { it.research == r && it.amount > 0 } ?: return true
-            val ready = next.resources.all { (res, n) -> f.state.resources.getValue(res) >= 0.9 * n }
-            return !ready || have - amount >= next.amount - 1e-9
+            return have - amount >= next.amount - 1e-9
         }
         val goal = reserve(r)
         // Someone revising every subject evenly keeps the newest world's subject for the newest world's research (the
@@ -471,8 +478,16 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
         return have - amount >= keep - 1e-9 || amount <= 0.1 * goal
     }
 
+    /**
+     * Can [w] pay [cost] now, without eating into what it's saving for? (Buying a goal itself, the next tech or great
+     * project stage, is what the saving was for: that's always fine, or every goal would wait for twice its price.)
+     */
+    /** Putting up the first of something just unlocked: it doesn't wait for the next goal's research to be kept back. */
+    private var eager = false
+
     private fun affordable(w: WorldEngine, cost: Cost, frontierSpend: Boolean) =
-        w.canAfford(cost) && (cost.research == null || spare(cost.research, cost.amount, frontierSpend)) && !materialsHeld(w, cost)
+        w.canAfford(cost) && (cost.research == null || (frontierSpend && w === frontier() && (eager || cost in frontierGoals())) ||
+            spare(cost.research, cost.amount, frontierSpend)) && !materialsHeld(w, cost)
 
     /**
      * Materials the newest world is saving up for its next tech or great project (like the regolith for a
@@ -492,8 +507,10 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
             next.resources.all { it.value <= room / 0.8 } && cost.resources.any { (r, _) -> w.state.resources.getValue(r) < (next.resources[r] ?: 0.0) }) {
             // (Except more of what makes something it's short of: that's how it gets there.)
             val type = MoonData.buildings.firstOrNull { w.buildCost(it) == cost || w.state.buildings.any { p -> p.type == it.id && w.upgradeCost(p) == cost } }
-            // (Nor power, batteries or storage: a base that can't run its machines never gets anywhere.)
-            val keeps = type != null && (type.isGenerator || type.batteryCapacity > 0 || type.storage > 0 ||
+            // (Nor power or batteries while buildings are going without, nor storage: a base that can't run its machines
+            // never gets anywhere. Saving up, it doesn't grow its power for a bigger night than it has now.)
+            val dark = w.offCount() > 0 || dayPowerSpare(w) < 0
+            val keeps = type != null && ((dark && (type.isGenerator || type.batteryCapacity > 0)) || type.storage > 0 ||
                 type.produces.keys.any { (next.resources[it] ?: 0.0) > w.state.resources.getValue(it) })
             if (!keeps) return true
         }
@@ -893,18 +910,35 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
         return dayShed < 0.8 * (sun + w.workHeat())
     }
 
+    internal fun nightNeedFor(w: WorldEngine) = nightNeed(w)
+    internal fun dayPowerSpareFor(w: WorldEngine) = dayPowerSpare(w)
+
     private fun keepRunning(w: WorldEngine): Boolean {
         // Venus: lift ahead of weight (sinking slows everything and wears it out).
-        if (w.def.lift != null && w.liftTotal() < w.weight() * 1.15 + 3 && growth(w, "lift_cell")) return true
-        if (keepRepaired(w)) return true
-        // Power ahead of demand (so nothing switches off), and enough for the night.
-        if (dayPowerSpare(w) < 3 || w.rates.switchedOff > 0) {
-            if (morePower(w, night = false)) return true
+        if (w.def.lift != null && w.liftTotal() < w.weight() * 1.15 + 3) {
+            // (Sinking, or about to: that comes before saving up, like a dark base.)
+            eager = w.liftTotal() < w.weight() || w.state.sink > 0.01
+            try {
+                if (growth(w, "lift_cell")) return true
+            } finally {
+                eager = false
+            }
         }
-        if (w.batteryCap() < nightNeed(w)) {
-            if (growth(w, "thermal_storage")) return true
-            if (growth(w, "battery")) return true
-            if (morePower(w, night = true)) return true
+        if (keepRepaired(w)) return true
+        // Power ahead of demand (so nothing switches off), and enough for the night. While buildings are going without,
+        // that comes before saving up for the next goal (a dark base gets nowhere).
+        eager = w.rates.switchedOff > 0 || w.offCount() > 0
+        try {
+            if (dayPowerSpare(w) < 3 || w.rates.switchedOff > 0) {
+                if (morePower(w, night = false)) return true
+            }
+            if (w.batteryCap() < nightNeed(w)) {
+                if (growth(w, "thermal_storage")) return true
+                if (growth(w, "battery")) return true
+                if (morePower(w, night = true)) return true
+            }
+        } finally {
+            eager = false
         }
         // Mercury: shed the heat, ahead of what the base will make at noon (a careful player cools before growing).
         if (w.def.heat != null && (coolingShort(w) || w.rates.speed < 0.999 || w.state.heat > 0.6 * w.heatBuffer())) {
@@ -1072,6 +1106,12 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
             val buffer = max(40.0, 0.05 * w.storageCap())
             p.paused = t.consumes.keys.any { it in short } && t.produces.keys.none { it in short } &&
                 t.produces.keys.all { w.state.resources.getValue(it) >= buffer }
+            // And force on a refinery that makes what the goal is short of, so it uses its inputs below the usual reserve
+            // (as a player does when the Assemblers sit idle for want of metal above the reserve).
+            // (Not when what it uses up is short too: then the reserve is what lets that build up.)
+            // (Or when what it makes has all but run out: components for upgrades, say.)
+            p.forced = !p.paused && t.consumes.keys.none { it in short } &&
+                t.produces.keys.any { it in short || w.state.resources.getValue(it) < buffer }
         }
     }
 
@@ -1092,7 +1132,15 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
             val b = t.unlocksBuilding ?: continue
             if (b == w.def.capstone || b in setOf("transmitter", "receiver", "launch_pad", "defence", "cryo_vault", "radiator", "landing_pad",
                     "silicon_works", "drone_bay", "deep_bore", "ti_refinery", "brine_well")) continue
-            if (t.id in w.state.techs && count(w, b) == 0 && tryBuild(w, b)) return true
+            if (t.id in w.state.techs && count(w, b) == 0) {
+                // (The first of something new goes up as soon as it can, even with research the next goal will want.)
+                eager = true
+                try {
+                    if (tryBuild(w, b)) return true
+                } finally {
+                    eager = false
+                }
+            }
         }
         // Research whatever's affordable, cheapest first (other worlds only with what's left over).
         for (t in w.def.techs.filter { w.techAvailable(it) }.sortedBy { w.techCost(it).amount }) {
@@ -1223,8 +1271,16 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
             if (game.routes.any { it.to == f.def.id && it.resource == r }) continue
             // (Not straight back after stopping one: a player doesn't flip a route on and off.)
             if (studyMinutes - (routeStopped[f.def.id to r] ?: -1e9) < ROUTE_MIN_MINUTES) continue
-            val supplier = engine.worlds.filter { it !== f && it.state.resources.getValue(r) >= min(200.0, n) }
-                .maxByOrNull { it.state.resources.getValue(r) } ?: continue
+            // (Never from a world that's short of it for its own goals: it would only be shipping away what it's saving.)
+            val supplier = engine.worlds.filter { it !== f && it.state.resources.getValue(r) >= min(200.0, n) && !needsItself(it, r) }
+                .maxByOrNull { it.state.resources.getValue(r) }
+            if (supplier == null) {
+                // Nobody has any: start making it on a world that can (platinum from the Moon's Deep Core Bore, say).
+                val maker = engine.worlds.firstOrNull { o -> o !== f && o.def.buildings.any { (MoonData.building(it).produces[r] ?: 0.0) > 0 } &&
+                    (o.rates.perSecond[r] ?: 0.0) <= 0.0 }
+                if (maker != null && produce(maker, r)) return true
+                continue
+            }
             if (supplier.shipCapacity() == 0) {
                 if (tryBuild(supplier, "launch_pad", frontierSpend = true) || unlockTowards(supplier, "launch_pad")) return true
                 continue
@@ -1246,8 +1302,10 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
         for (route in game.routes.toList()) {
             val to = engine.world(route.to)
             val needed = goals(to).any { g -> (g.resources[route.resource] ?: 0.0) > to.state.resources.getValue(route.resource) }
+            // (Nor once the world it comes from is short of it itself.)
+            val robbing = needsItself(engine.world(route.from), route.resource)
             // (A route runs for an hour at least once it's set up.)
-            if (!needed && route.t <= 0 && studyMinutes - (routeStarted[route.id] ?: -1e9) >= ROUTE_MIN_MINUTES) {
+            if ((!needed || robbing) && route.t <= 0 && studyMinutes - (routeStarted[route.id] ?: -1e9) >= ROUTE_MIN_MINUTES) {
                 engine.removeRoute(route)
                 routeStopped[route.to to route.resource] = studyMinutes
                 return true
@@ -1255,6 +1313,9 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
         }
         return false
     }
+
+    /** Is [w] short of [r] for one of its own goals? */
+    private fun needsItself(w: WorldEngine, r: Res) = goals(w).any { g -> (g.resources[r] ?: 0.0) > w.state.resources.getValue(r) }
 
     /** The relay being launched, or the one to start next (they go up in order: Tracker, Transfer, Weather). */
     private fun relayNext(): ProjectStage? = engine.activeStage() ?: engine.nextStage()
@@ -1509,6 +1570,8 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
 
         /** Seconds of play the game is run forward at a time (the game itself runs every frame; this is plenty for balance). */
         val TICK_SECONDS = System.getenv("SIM_TICK")?.toIntOrNull() ?: 2
+        /** SIM_PROGRESS=1: print each player's progress every 20 hours of revision (to see which runs are slow). */
+        private val PROGRESS = System.getenv("SIM_PROGRESS") != null
         /** How often the simulated player looks things over and decides what to do, in seconds of play. */
         const val DECIDE_SECONDS = 10
 
