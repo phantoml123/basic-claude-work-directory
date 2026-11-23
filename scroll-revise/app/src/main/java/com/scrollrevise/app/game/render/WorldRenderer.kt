@@ -60,6 +60,10 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         fun modelFor(type: String, level: Int) = "${type}_$level"
 
         private const val FOV = 34.0
+        /** How far a sun-tracking part may tilt beyond how it's modelled: _t<degrees> at the end of its name. */
+        private val SUN_TILT = Regex("_t(\\d+)$")
+        /** How far solar panels and dishes are modelled leaning back from flat (degrees). */
+        private const val SUN_LEAN = 20.0
         /** Dusk and dawn take the Sun this many degrees either side of the horizon. */
         private const val TWILIGHT = 6.0
         /** The ambient light's strength by night and by day (one light, faded between the two). */
@@ -133,6 +137,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         val rolls: List<Pivot> = emptyList(), val bobs: List<Pivot> = emptyList(), val swings: List<Pivot> = emptyList(),
         /** A rocket pad's bay doors and lifts, and its bays: bay number to (x, height, z, how far a door slides). */
         val doors: List<Pivot> = emptyList(), val lifts: List<Pivot> = emptyList(), val bays: Map<Int, DoubleArray> = emptyMap(),
+        /** Robot arms: each one's turning base, elbow and wrist, by its number. */
+        val arms: List<Triple<Pivot, Pivot?, Pivot?>> = emptyList(),
     )
 
     /** A short-lived effect: a fireball falling (and maybe being shot down), or a payload launched. */
@@ -508,7 +514,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             shown[p.id] = Shown(asset, model, p.x, p.y, p.angle, footprint, System.nanoTime(),
                 pivots(asset, "spin_"), pivots(asset, "sun_"),
                 rolls = pivots(asset, "roll_"), bobs = pivots(asset, "bob_"), swings = pivots(asset, "swing_"),
-                doors = pivots(asset, "door_"), lifts = pivots(asset, "lift_"), bays = bays(asset))
+                doors = pivots(asset, "door_"), lifts = pivots(asset, "lift_"), bays = bays(asset), arms = arms(asset))
             glowLevel = -1f
         }
         shown.keys.filter { it !in alive }.forEach { id -> shown.remove(id)?.let { destroy(it.asset) } }
@@ -745,7 +751,15 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
                 for ((i, pv) in s.spins.withIndex()) {
                     // A drill also plunges a little as it turns, so it's plainly at work even when its flutes are half hidden.
                     val plunge = if (drilling(pv.name)) -0.025 * (0.5 - 0.5 * cos(t * 3.2 + i)) else 0.0
-                    applyRotation(pv, t * spinSpeed(pv.name) + i, dy = plunge.toFloat())
+                    // A crane slews to and fro between loads rather than going round and round.
+                    val angle = if ("crane" in pv.name) 1.1 * sin(t * 0.35 + i * 1.7) else t * spinSpeed(pv.name) + i
+                    applyRotation(pv, angle, dy = plunge.toFloat())
+                }
+                for ((k, arm) in s.arms.withIndex()) {
+                    val (yaw, elbow, wrist) = ArmMoves.pose(t, k)
+                    applyRotation(arm.first, yaw)
+                    arm.second?.let { rockPart(it, elbow) }
+                    arm.third?.let { rockPart(it, wrist) }
                 }
                 for ((i, pv) in s.rolls.withIndex()) rollPart(pv, t * spinSpeed(pv.name) + i)
                 // A steady stroke, each part a little out of step with the next.
@@ -756,8 +770,14 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
                 for ((i, pv) in s.swings.withIndex()) rockPart(pv, 0.35 * sin(t * 0.9 + i))
             }
             val fold = if (p?.type == "solar") w.state.fold else 0.0
-            // (The panels lean towards the model's +Z, a quarter turn round from the +X the angle points along.)
-            for (pv in s.suns) applyRotation(pv, sunAngle + s.angle + PI / 2, squash = (1 - 0.85 * fold).toFloat())
+            // Solar panels and mirror dishes face the Sun: they turn towards it (they lean towards the model's +Z, a
+            // quarter turn round from the +X the angle points along) and tilt up to meet it, as far as their mount lets
+            // them (_t<degrees> in the part's name), lying back as it sets.
+            for (pv in s.suns) {
+                val most = SUN_TILT.find(pv.name)?.groupValues?.get(1)?.toDoubleOrNull() ?: 0.0
+                val want = (90.0 - elevation * 180 / PI - SUN_LEAN).coerceIn(0.0, most) * daylight * (1 - fold)
+                sunPart(pv, sunAngle + s.angle + PI / 2, want * PI / 180, (1 - 0.85 * fold).toFloat())
+            }
         }
 
         // Drones fly their rounds: moved on by the time since the game last ticked, so they glide rather than jump.
@@ -949,6 +969,17 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         return max(0.01, 1 + (c + 1) * v * v * v + c * v * v)
     }
 
+    /** Turn a sun-tracking part to [yaw], then tilt it [tilt] further towards its lean; [squash] folds it across. */
+    private fun sunPart(p: Pivot, yaw: Double, tilt: Double, squash: Float) {
+        val c = cos(yaw).toFloat()
+        val s = sin(yaw).toFloat()
+        val ct = cos(tilt).toFloat()
+        val st = sin(tilt).toFloat()
+        val turn = floatArrayOf(c, 0f, -s, 0f, 0f, 1f, 0f, 0f, s, 0f, c, 0f, 0f, 0f, 0f, 1f)
+        val lean = floatArrayOf(squash, 0f, 0f, 0f, 0f, ct, st, 0f, 0f, -st, ct, 0f, 0f, 0f, 0f, 1f)
+        tm.setTransform(tm.getInstance(p.entity), multiply(p.base, multiply(turn, lean)))
+    }
+
     /** A part a drill turns: its bore or drill string. */
     private fun drilling(name: String) = "bore" in name || "string" in name
 
@@ -975,6 +1006,16 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         val c = cos(angle).toFloat()
         val s = sin(angle).toFloat()
         tm.setTransform(tm.getInstance(p.entity), multiply(p.base, floatArrayOf(c, s, 0f, 0f, -s, c, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)))
+    }
+
+    /** A robot arm's three joints (arm_<k>, elbow_<k>, wrist_<k>), in order of k. */
+    private fun arms(asset: FilamentAsset): List<Triple<Pivot, Pivot?, Pivot?>> {
+        val elbows = pivots(asset, "elbow_").associateBy { it.name.removePrefix("elbow_") }
+        val wrists = pivots(asset, "wrist_").associateBy { it.name.removePrefix("wrist_") }
+        return pivots(asset, "arm_").sortedBy { it.name }.map { a ->
+            val k = a.name.removePrefix("arm_")
+            Triple(a, elbows[k], wrists[k])
+        }
     }
 
     /** A pad's bays from its model: empties named bay_<k>_r<NN> at each shaft's middle (NN: how far a door slides, in hundredths). */
@@ -1136,6 +1177,42 @@ private fun normalize(v: DoubleArray): DoubleArray {
  */
 internal fun FilamentAsset.named(prefix: String): List<Pair<Int, String>> =
     entities.asList().mapNotNull { e -> getName(e)?.takeIf { it.startsWith(prefix) }?.let { e to it } }
+
+/**
+ * How a robot arm works (the Assembler's): it fetches a part from a rack beside it, carries it to the turntable and
+ * sets it down, then fits it with a few small movements, and goes for the next, from the rack on the other side.
+ * Each arm is a little behind the one before, so they never move together.
+ */
+internal object ArmMoves {
+    /** (seconds into the round, turn towards the rack (0 the turntable, 1 the rack), elbow bend, wrist bend). */
+    private val KEYS = arrayOf(
+        doubleArrayOf(0.0, 0.0, 0.0, 0.0), doubleArrayOf(0.8, 0.0, -0.28, 0.12), doubleArrayOf(1.4, 0.0, 0.0, 0.0),
+        doubleArrayOf(2.6, 1.0, 0.12, -0.1), doubleArrayOf(3.3, 1.0, -0.16, 0.08), doubleArrayOf(4.0, 1.0, 0.1, 0.0),
+        doubleArrayOf(5.2, 0.0, 0.0, 0.0), doubleArrayOf(5.9, 0.0, -0.24, 0.1), doubleArrayOf(6.3, 0.0, -0.18, 0.2),
+        doubleArrayOf(6.7, 0.0, -0.24, 0.1), doubleArrayOf(7.3, 0.0, 0.0, 0.0), doubleArrayOf(8.0, 0.0, 0.0, 0.0),
+    )
+    private const val ROUND = 8.0
+    /** How far the arm turns to reach a rack (radians). */
+    private const val SWING = 1.3
+
+    /** Arm [k]'s (turn, elbow, wrist) at time [t] (seconds). */
+    fun pose(t: Double, k: Int): Triple<Double, Double, Double> {
+        val tt = t + k * 2.3
+        val n = kotlin.math.floor(tt / ROUND)
+        val u = tt - n * ROUND
+        val side = if ((n.toLong() + k) % 2 == 0L) 1.0 else -1.0
+        for (j in 0 until KEYS.size - 1) {
+            val a = KEYS[j]
+            val b = KEYS[j + 1]
+            if (u <= b[0]) {
+                var x = (u - a[0]) / (b[0] - a[0])
+                x = x * x * (3 - 2 * x)
+                return Triple((a[1] + (b[1] - a[1]) * x) * SWING * side, a[2] + (b[2] - a[2]) * x, a[3] + (b[3] - a[3]) * x)
+            }
+        }
+        return Triple(0.0, 0.0, 0.0)
+    }
+}
 
 /** Column-major 4x4 multiply: a * b. */
 internal fun multiply(a: FloatArray, b: FloatArray): FloatArray {
