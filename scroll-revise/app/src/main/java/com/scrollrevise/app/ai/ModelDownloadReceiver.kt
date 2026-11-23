@@ -18,7 +18,7 @@ class ModelDownloadReceiver : BroadcastReceiver() {
         if (id == -1L || id != settings.modelDownloadId) return
         val pending = goAsync()
         val app = context.applicationContext
-        // Checking reads the whole 2.6 GB file, so not on the main thread.
+        // Checking reads the whole model file, so not on the main thread.
         Thread {
             try {
                 ModelStore.state(app, settings)

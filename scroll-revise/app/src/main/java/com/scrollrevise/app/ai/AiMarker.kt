@@ -1,40 +1,26 @@
 package com.scrollrevise.app.ai
 
 import android.content.Context
-import com.google.ai.edge.litertlm.Backend
-import com.google.ai.edge.litertlm.Content
-import com.google.ai.edge.litertlm.Contents
-import com.google.ai.edge.litertlm.ConversationConfig
-import com.google.ai.edge.litertlm.Engine
-import com.google.ai.edge.litertlm.EngineConfig
-import com.google.ai.edge.litertlm.SamplerConfig
-import com.google.ai.edge.litertlm.ThinkingConfig
 import com.scrollrevise.app.data.Card
 import com.scrollrevise.app.data.InfoCard
 import com.scrollrevise.app.data.QuestionCard
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Marks written answers with the on-device model. Everything runs on the phone: the answer is never
- * sent anywhere. The model is loaded when a written question appears (it takes a few seconds, while
- * you type) and released when the card closes, so it only uses memory while it's needed.
- *
- * The model thinks before each verdict: it reasons about the point and the answer, then says YES or NO.
- * That's slower but fairer than answering straight away.
+ * Marks written answers and answers questions about cards with the on-device model ([ModelStore.NAME], run by [Llm]).
+ * Everything runs on the phone: nothing is ever sent anywhere. The model is loaded when it's first needed on a card (a
+ * written question loads it while you type) and released when the card closes, so it only uses memory while it's needed.
  */
 class AiMarker(private val context: Context) {
     private val lock = Mutex()
-    private var engine: Engine? = null
+    private var llm: Llm? = null
 
     /** Why the AI couldn't mark, for the home screen (null when it's working). */
     @Volatile var problem: String? = null
-        private set
-
-    /** Which processor it's running on ("GPU" or "CPU"), once loaded. */
-    @Volatile var backendName: String? = null
         private set
 
     fun forgetProblem() {
@@ -47,9 +33,9 @@ class AiMarker(private val context: Context) {
     }
 
     /**
-     * Asks the model about each mark-scheme point you haven't already been given ([earned]), one at a
-     * time, stopping once you'd have full marks. [onPoint] is called on the main thread before each point
-     * (with null) and after it (with the verdict). Returns false if it couldn't mark.
+     * Asks the model about the mark-scheme points you haven't already been given ([earned]), all in one go. [onPoint] is
+     * called on the main thread as it works through them: with null when it starts on a point, and with the verdict as
+     * soon as that point's line is written. Returns false if it couldn't mark.
      */
     suspend fun mark(
         card: QuestionCard,
@@ -57,32 +43,36 @@ class AiMarker(private val context: Context) {
         earned: List<Boolean>,
         onPoint: (index: Int, given: Boolean?) -> Unit,
     ): Boolean = lock.withLock {
-        val engine = loaded() ?: return@withLock false
-        var have = earned.count { it }
-        var unreadable = 0
+        val llm = loaded() ?: return@withLock false
+        // The points to check, by their place in the mark scheme.
+        val todo = card.points.indices.filter { !earned.getOrElse(it) { false } }
+        if (todo.isEmpty() || earned.count { it } >= card.marks) return@withLock true
         try {
-            for ((i, point) in card.points.withIndex()) {
-                if (earned.getOrElse(i) { false }) continue
-                if (have >= card.marks) break
-                withContext(Dispatchers.Main) { onPoint(i, null) }
-                val given = withContext(Dispatchers.Default) {
-                    engine.createConversation(
-                        ConversationConfig(
-                            systemInstruction = Contents.of(MarkingPrompt.SYSTEM),
-                            samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0, seed = 0),
-                            thinkingConfig = ThinkingConfig(enableThinking = true, thinkingTokenBudget = THINKING_BUDGET),
-                        )
-                    ).use { conversation ->
-                        val reply = conversation.sendMessage(MarkingPrompt.build(card, point, answer))
-                        // The thinking comes back separately (in the "thought" channel); this is just the verdict.
-                        val text = reply.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
-                        MarkingPrompt.parse(text) ?: false.also { unreadable++ }
+            // (All of this runs on a worker thread, which hands each verdict to the main thread as its line is written.)
+            val unread = withContext(Dispatchers.Default) {
+                val reported = HashSet<Int>()
+                fun report(verdicts: Map<Int, Boolean>) {
+                    val fresh = verdicts.mapNotNull { (n, given) -> todo.getOrNull(n - 1)?.takeIf { it !in reported }?.let { it to given } }
+                    if (fresh.isEmpty()) return
+                    fresh.forEach { reported += it.first }
+                    val next = todo.firstOrNull { it !in reported }
+                    runBlocking(Dispatchers.Main) {
+                        fresh.forEach { (i, given) -> onPoint(i, given) }
+                        next?.let { onPoint(it, null) }
                     }
                 }
-                if (given) have++
-                withContext(Dispatchers.Main) { onPoint(i, given) }
+                runBlocking(Dispatchers.Main) { onPoint(todo.first(), null) }
+                val reply = llm.reply(
+                    MarkingPrompt.SYSTEM, MarkingPrompt.build(card, todo.map { card.points[it] }, answer),
+                    Llm.STEADY, maxTokens = 40 + 40 * todo.size,
+                ) { soFar -> report(MarkingPrompt.parse(soFar, final = false)) }
+                report(MarkingPrompt.parse(reply, final = true))
+                // Anything it didn't give a verdict on stays as the keywords marked it.
+                val missing = todo.filter { it !in reported }
+                if (missing.isNotEmpty()) runBlocking(Dispatchers.Main) { missing.forEach { onPoint(it, false) } }
+                missing.size
             }
-            problem = if (unreadable > 0) "Some of the AI's replies couldn't be read." else null
+            problem = if (unread > 0) "Some of the AI's replies couldn't be read." else null
             true
         } catch (t: Throwable) {
             if (t is kotlinx.coroutines.CancellationException) throw t
@@ -93,10 +83,11 @@ class AiMarker(private val context: Context) {
 
     /**
      * Answers a question about a card. For a question card the model is given the answer, but told not to give it
-     * away: it helps with what you asked without telling you the answer. Null if the model isn't there.
+     * away: it helps with what you asked without telling you the answer. [onText] gets the reply as it's written (on
+     * the main thread). Null if the model isn't there.
      */
-    suspend fun ask(card: Card, question: String): String? = lock.withLock {
-        val engine = loaded() ?: return@withLock null
+    suspend fun ask(card: Card, question: String, onText: ((String) -> Unit)? = null): String? = lock.withLock {
+        val llm = loaded() ?: return@withLock null
         val about = when (card) {
             is InfoCard -> "The student is reading this revision fact:\n" + listOfNotNull(card.title, card.text).joinToString("\n")
             is QuestionCard -> buildString {
@@ -113,22 +104,16 @@ class AiMarker(private val context: Context) {
                 card.explanation?.let { append("\nWhy: ").append(it) }
             }
         }
-        val system = "You are a friendly A Level tutor inside a revision app. Answer the student's question briefly " +
-            "in very simple, plain words, like explaining to a friend: two to four short sentences, one idea at a time, no " +
-            "jargon unless you explain it, and an everyday example if it helps. Write maths as plain text (no LaTeX or $ signs). " +
-            "Answer exactly what they asked and nothing more. If they're answering a question, NEVER reveal, hint at, " +
-            "confirm or rule out its answer, even if asked directly: explain the ideas they need so they can work it " +
-            "out themselves, and if they ask for the answer, kindly say you can't give it away."
+        val system = "You are a friendly A Level tutor inside a revision app. Answer the student's question clearly, in " +
+            "simple, plain words, like explaining to a friend: a short paragraph, one idea at a time, no jargon unless you " +
+            "explain it. Write maths as plain text (no LaTeX or $ signs). Answer exactly what they asked. If they're " +
+            "answering a question, NEVER reveal, hint at, confirm or rule out its answer, even if asked directly: explain " +
+            "the ideas they need so they can work it out themselves, and if they ask for the answer, kindly say you can't " +
+            "give it away."
         try {
             withContext(Dispatchers.Default) {
-                engine.createConversation(
-                    ConversationConfig(
-                        systemInstruction = Contents.of(system),
-                        samplerConfig = SamplerConfig(topK = 40, topP = 0.95, temperature = 0.4, seed = 0),
-                    )
-                ).use { conversation ->
-                    val reply = conversation.sendMessage("$about\n\nThe student asks: $question")
-                    reply.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }.trim()
+                llm.reply(system, "$about\n\nThe student asks: $question", Llm.EXPLAIN, maxTokens = 400) { soFar ->
+                    if (onText != null) runBlocking(Dispatchers.Main) { onText(soFar) }
                 }
             }
         } catch (t: Throwable) {
@@ -138,57 +123,28 @@ class AiMarker(private val context: Context) {
     }
 
     /** Free the model's memory once any marking in progress has finished (it reloads when needed). */
-    suspend fun release() = lock.withLock {
-        val e = engine ?: return@withLock
-        engine = null
-        withContext(Dispatchers.Default) { runCatching { e.close() } }
+    suspend fun release() {
+        llm?.cancel()
+        lock.withLock {
+            val l = llm ?: return@withLock
+            llm = null
+            withContext(Dispatchers.Default) { runCatching { l.close() } }
+        }
     }
 
-    private suspend fun loaded(): Engine? = engine ?: withContext(Dispatchers.Default) {
+    private suspend fun loaded(): Llm? = llm ?: withContext(Dispatchers.Default) {
         if (!ModelStore.isReady(context)) return@withContext null
-        val path = ModelStore.file(context).absolutePath
-        val errors = ArrayList<String>()
-        // The GPU is much faster on recent phones; the CPU works everywhere.
-        for (backend in listOf<Backend>(Backend.GPU(), Backend.CPU())) {
-            try {
-                val e = Engine(
-                    EngineConfig(
-                        modelPath = path,
-                        backend = backend,
-                        // Room for the question, the thinking and the verdict.
-                        maxNumTokens = 4096,
-                        cacheDir = context.cacheDir.absolutePath,
-                    )
-                )
-                e.initialize()
-                engine = e
-                backendName = backend.name
-                problem = null
-                return@withContext e
-            } catch (t: Throwable) {
-                errors += "${backend.name}: ${shortError(t)}"
-            }
+        Llm.unsupported(context)?.let { problem = it; return@withContext null }
+        try {
+            Llm.load(context)?.also { llm = it; problem = null }
+                ?: null.also { problem = "The model couldn't be loaded. If this keeps happening, delete it and download it again." }
+        } catch (t: Throwable) {
+            problem = "The model couldn't be loaded: ${shortError(t)}"
+            null
         }
-        problem = "The model couldn't be loaded (${errors.joinToString("; ")}). " +
-            "If this keeps happening, delete the model and download it again."
-        null
     }
 
     private companion object {
-        /**
-         * A short think before each verdict: a sentence or two. (1024 let it reason at length, which on a phone could
-         * take most of a minute for each mark point.)
-         */
-        const val THINKING_BUDGET = 160
-
-        /** The engine's errors are long stack-like traces: keep the first and last lines. */
-        fun shortError(t: Throwable): String {
-            val lines = (t.message ?: t.javaClass.simpleName).lines()
-                .map { it.trim().trimStart('└', ' ').trim() }
-                .filter { it.isNotEmpty() }
-            val first = lines.firstOrNull()?.substringBefore(": ERROR")?.take(80) ?: t.javaClass.simpleName
-            val last = lines.lastOrNull()?.take(80)
-            return if (last == null || lines.size == 1) first else "$first … $last"
-        }
+        fun shortError(t: Throwable): String = (t.message ?: t.javaClass.simpleName).lines().first().take(120)
     }
 }

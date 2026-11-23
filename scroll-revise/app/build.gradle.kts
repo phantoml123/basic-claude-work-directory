@@ -7,6 +7,8 @@ plugins {
 android {
     namespace = "com.scrollrevise.app"
     compileSdk = 36
+    // Builds the on-device AI engine (app/src/main/cpp: PrismML's llama.cpp fork and its JNI bridge).
+    ndkVersion = "29.0.14206865"
 
     defaultConfig {
         applicationId = "com.scrollrevise.app"
@@ -14,8 +16,26 @@ android {
         targetSdk = 36
         versionCode = 30
         versionName = "0.12.1"
-        // The AI marking runtime is native code; phones are arm64 (this drops the emulator-only x86_64 copy).
+        // The on-device AI engine is native code; phones are arm64.
         ndk { abiFilters += listOf("arm64-v8a") }
+        externalNativeBuild {
+            cmake {
+                arguments += listOf("-DCMAKE_BUILD_TYPE=Release", "-DANDROID_STL=c++_shared")
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.31.6"
+        }
+    }
+
+    packaging {
+        // The AI engine's CPU code comes as one library per ARM generation, and the engine picks the best one for the
+        // phone by looking in the app's library folder: so the libraries are unpacked there when the app is installed.
+        jniLibs { useLegacyPackaging = true }
     }
 
     signingConfigs {
@@ -77,8 +97,6 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
-    // On-device AI marking of written answers (Gemma 4 E2B, downloaded separately).
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
 
     // The moon-base game's 3D graphics: Filament renders the glTF models made by tools/models.
     implementation("com.google.android.filament:filament-android:1.75.0")

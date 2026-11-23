@@ -575,7 +575,7 @@ private fun AiMarkingCard(graph: AppGraph) {
     // Keep the progress (and any AI problem) fresh while this screen is open.
     LaunchedEffect(s.modelDownloadId) {
         while (true) {
-            // Off the main thread: when a download has just finished, this checks all 2.6 GB of it,
+            // Off the main thread: when a download has just finished, this checks all of it,
             // which takes a few seconds, so show that it's checking meanwhile.
             val next = async(Dispatchers.IO) { ModelStore.state(context, s) }
             while (!next.isCompleted) {
@@ -589,18 +589,19 @@ private fun AiMarkingCard(graph: AppGraph) {
     }
     fun gb(bytes: Long) = String.format(java.util.Locale.UK, "%.1f", bytes / 1e9)
 
-    Section("AI marking") {
+    Section("On-device AI") {
         Text(
-            "Marks written answers on your phone with ${ModelStore.NAME}, so a point made in your own words still " +
-                "gets the mark. It can only add marks to the keyword marking, never take them away. Your answers " +
-                "never leave your phone.",
+            "${ModelStore.NAME} runs on your phone. It marks written answers, so a point made in your own words still " +
+                "gets the mark (it can only add marks to the keyword marking, never take them away), and it answers " +
+                "your questions about a card with Ask AI. Nothing you write ever leaves your phone. It needs a phone " +
+                "with about 12 GB of RAM.",
             color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
         )
         Spacer(Modifier.height(10.dp))
         when (val st = state) {
             ModelStore.State.NotDownloaded -> {
                 Button(onClick = { ModelStore.start(context, s); state = ModelStore.quickState(context, s) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Download the model (2.6 GB)")
+                    Text("Download the model (${ModelStore.SIZE_LABEL})")
                 }
                 Text(
                     "Best on Wi-Fi. This download is the only thing ScrollRevise uses the internet for.",
@@ -636,7 +637,7 @@ private fun AiMarkingCard(graph: AppGraph) {
                 problem?.let {
                     Text(it, color = Palette.Wrong, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp))
                 }
-                TextButton(onClick = { confirmDelete = true }) { Text("Delete the model (frees 2.6 GB)", color = Palette.TextMuted) }
+                TextButton(onClick = { confirmDelete = true }) { Text("Delete the model (frees ${ModelStore.SIZE_LABEL})", color = Palette.TextMuted) }
             }
             is ModelStore.State.Failed -> {
                 Text(st.reason, color = Palette.Wrong, fontSize = 14.sp)

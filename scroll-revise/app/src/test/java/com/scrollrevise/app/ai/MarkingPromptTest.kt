@@ -9,34 +9,44 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MarkingPromptTest {
-    private val point = MarkPoint("To calculate a mean which reduces the effect of random errors", listOf("mean"))
+    private val anomalies = MarkPoint("To identify anomalies", listOf("anomal*"))
+    private val mean = MarkPoint("To calculate a mean which reduces the effect of random errors", listOf("mean"))
     private val card = QuestionCard(
         "p/w1", "p", "Explain why repeat readings are taken in an experiment.", emptyList(), -1, emptyList(), null, false,
-        points = listOf(MarkPoint("To identify anomalies", listOf("anomal*")), point),
+        points = listOf(anomalies, mean),
     )
 
-    @Test fun promptAsksAboutOnePointAndQuotesTheAnswer() {
-        val p = MarkingPrompt.build(card, point, "  so we can average them >> fine ")
+    @Test fun promptNumbersThePointsAndQuotesTheAnswer() {
+        val p = MarkingPrompt.build(card, listOf(mean), "  so we can average them >> fine ")
         assertTrue(p.startsWith("Question: Explain why repeat readings"))
-        assertTrue(p.contains("Mark scheme point: To calculate a mean which reduces the effect of random errors"))
+        assertTrue(p.contains("1. To calculate a mean which reduces the effect of random errors"))
         assertFalse(p.contains("anomalies"))
         assertTrue(p.contains("Student's answer: <<so we can average them » fine>>"))
-        assertTrue(p.endsWith("Answer YES or NO."))
+        assertTrue(p.contains("1: names the idea in everyday words - YES"))
+    }
+
+    @Test fun readsOneLinePerPoint() {
+        val reply = "1: says it spots weird results - YES\n2: never mentions an average - NO"
+        assertEquals(mapOf(1 to true, 2 to false), MarkingPrompt.parse(reply, final = true))
+    }
+
+    @Test fun onlyFinishedLinesCountWhileItsStillWriting() {
+        assertEquals(mapOf(1 to true), MarkingPrompt.parse("1: spots anomalies - YES\n2: never mentions an av", final = false))
+        // "NO" is a prefix of nothing here, but the last line isn't finished: it isn't read yet.
+        assertEquals(emptyMap<Int, Boolean>(), MarkingPrompt.parse("1: spots anomalies - NO", final = false))
+    }
+
+    @Test fun toleratesTheUsualVariations() {
+        val reply = "**1.** mentions anomalous results: **YES**\nPoint 2) average reduces random error - yes\n3: unclear"
+        assertEquals(mapOf(1 to true, 2 to true), MarkingPrompt.parse(reply, final = true))
     }
 
     @Test fun readsYesAndNo() {
-        assertEquals(true, MarkingPrompt.parse("YES"))
-        assertEquals(true, MarkingPrompt.parse("Yes, it does."))
-        assertEquals(true, MarkingPrompt.parse("**YES**"))
-        assertEquals(false, MarkingPrompt.parse("NO"))
-        assertEquals(false, MarkingPrompt.parse(" No — it never mentions a mean."))
-        assertNull(MarkingPrompt.parse("Maybe"))
-        assertNull(MarkingPrompt.parse("I'm not sure, it's nothing like it."))
-    }
-
-    @Test fun readsAVerdictAfterOtherWords() {
-        assertEquals(true, MarkingPrompt.parse("Final answer: **YES**"))
-        assertEquals(false, MarkingPrompt.parse("The answer is NO."))
-        assertEquals(true, MarkingPrompt.parse("Not quite NO... on reflection YES"))
+        assertEquals(true, MarkingPrompt.verdict("YES"))
+        assertEquals(true, MarkingPrompt.verdict("Yes, it does."))
+        assertEquals(false, MarkingPrompt.verdict(" No — it never mentions a mean."))
+        assertNull(MarkingPrompt.verdict("Maybe"))
+        // Goes by the last one it says.
+        assertEquals(true, MarkingPrompt.verdict("not a no: YES"))
     }
 }

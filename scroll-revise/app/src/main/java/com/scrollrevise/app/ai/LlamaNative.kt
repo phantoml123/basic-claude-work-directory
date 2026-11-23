@@ -1,0 +1,42 @@
+package com.scrollrevise.app.ai
+
+/**
+ * The native AI engine (PrismML's llama.cpp fork, built from app/src/main/cpp): it loads a GGUF model and turns a fully
+ * formatted prompt into text. Only [Llm] calls this.
+ */
+object LlamaNative {
+    @Volatile private var loaded = false
+
+    /** Load the native libraries (once). */
+    fun ensureLoaded(nativeLibDir: String) {
+        if (loaded) return
+        synchronized(this) {
+            if (loaded) return
+            System.loadLibrary("scrollrevise_llm")
+            init(nativeLibDir)
+            loaded = true
+        }
+    }
+
+    /** Called with all the text generated so far (UTF-8), each time it grows. */
+    fun interface TextListener {
+        fun onText(bytes: ByteArray)
+    }
+
+    /** Find the CPU backends in [libDir] and start the engine (once). */
+    external fun init(libDir: String)
+
+    /** Load the model at [path], with room for [nCtx] tokens. Returns a handle, or 0 if it couldn't be loaded. */
+    external fun load(path: String, nCtx: Int, nThreads: Int): Long
+
+    /** The reply to [prompt] (UTF-8), as UTF-8. Throws IllegalStateException if the model can't read the prompt. */
+    external fun generate(
+        handle: Long, prompt: ByteArray, maxTokens: Int, temp: Float, topK: Int, topP: Float, minP: Float,
+        presence: Float, seed: Int, listener: TextListener?,
+    ): ByteArray
+
+    /** Stop the generation in progress (from any thread): it returns what it has so far. */
+    external fun cancel(handle: Long)
+
+    external fun free(handle: Long)
+}

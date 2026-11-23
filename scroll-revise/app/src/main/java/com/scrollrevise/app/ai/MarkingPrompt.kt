@@ -4,31 +4,52 @@ import com.scrollrevise.app.data.MarkPoint
 import com.scrollrevise.app.data.QuestionCard
 
 /**
- * What the on-device model is asked when it marks a written answer, and how its reply is read.
- * Each mark-scheme point is judged on its own with a plain YES/NO question: asking about every point
- * at once made the small model copy a pattern instead of judging.
+ * What the on-device model is asked when it marks a written answer, and how its reply is read. All the points still
+ * to check go in one prompt (the 27B model judges each on its own fine, and on a phone reading the question once is
+ * much quicker than once per point). It answers one line per point, a short reason then YES or NO, so each verdict can
+ * be shown as soon as its line is written.
  */
 object MarkingPrompt {
-    // Worked out by testing on the built-in questions. Without the "ignore those" sentence the model refused
-    // an advantage because the same answer also gave a disadvantage.
     const val SYSTEM =
-        "You are a fair A Level examiner marking one point of a mark scheme. Decide whether the student's " +
-            "answer makes that point. The answer may also make other points or mention other things: ignore " +
-            "those and judge only this point. Give the mark if the answer clearly expresses the same idea, even " +
-            "in everyday words. A slash (/) separates alternatives: any one of them is enough. Do not give it if " +
-            "the idea is missing, too vague, or wrong. Think briefly, in one or two sentences, then answer."
+        "You are a fair A Level examiner. You are given a question, a student's answer and some points from the mark " +
+            "scheme. Decide for each point, on its own, whether the student's answer makes that point. The answer may " +
+            "also make other points or mention other things: ignore those and judge only the point in hand. Give the " +
+            "mark if the answer clearly expresses the same idea, even in everyday words. A slash (/) separates " +
+            "alternatives: any one of them is enough. Do not give it if the idea is missing, too vague, or wrong."
 
-    fun build(card: QuestionCard, point: MarkPoint, answer: String): String {
+    /** The prompt for [points] (numbered 1, 2, … in this order) of [card], marking [answer]. */
+    fun build(card: QuestionCard, points: List<MarkPoint>, answer: String): String {
         val clean = answer.trim().replace("<<", "«").replace(">>", "»")
-        return "Question: ${card.prompt}\n\nMark scheme point: ${point.text}\n\n" +
-            "Student's answer: <<$clean>>\n\nDoes the student's answer make this point? Answer YES or NO."
+        return buildString {
+            append("Question: ").append(card.prompt).append("\n\n")
+            append("Student's answer: <<").append(clean).append(">>\n\n")
+            append("Mark scheme points:\n")
+            points.forEachIndexed { i, p -> append(i + 1).append(". ").append(p.text).append('\n') }
+            append("\nFor each point, in order, write one line and nothing else: the point's number, a colon, a short ")
+            append("reason (under 15 words), then YES if the answer makes the point or NO if it doesn't. For example:\n")
+            append("1: names the idea in everyday words - YES")
+        }
     }
 
-    /** true = the point is earned, false = not, null = the reply couldn't be read. */
-    fun parse(reply: String): Boolean? {
-        val r = reply.trim().trimStart('*', '"', '\'').uppercase()
-        val words = Regex("\\b(YES|NO)\\b").findAll(r).toList()
-        // Normally it's just "YES" or "NO". If not (e.g. "Final answer: **YES**"), go by the last one it says.
-        return (words.firstOrNull()?.takeIf { it.range.first == 0 } ?: words.lastOrNull())?.let { it.value == "YES" }
+    /**
+     * The verdicts in [reply] so far, by point number (1-based): only lines that are finished (followed by a new line),
+     * unless [final], when the last line counts too.
+     */
+    fun parse(reply: String, final: Boolean): Map<Int, Boolean> {
+        val lines = reply.split('\n')
+        val done = if (final) lines else lines.dropLast(1)
+        val out = LinkedHashMap<Int, Boolean>()
+        for (line in done) {
+            val m = LINE.find(line.trim().trimStart('*', '-', ' ')) ?: continue
+            val verdict = verdict(m.groupValues[2]) ?: continue
+            out.putIfAbsent(m.groupValues[1].toInt(), verdict)
+        }
+        return out
     }
+
+    /** true = YES, false = NO, null = neither (it goes by the last one it says, e.g. "… not no, so YES"). */
+    fun verdict(text: String): Boolean? =
+        Regex("\\b(YES|NO)\\b").findAll(text.uppercase()).lastOrNull()?.let { it.value == "YES" }
+
+    private val LINE = Regex("^(?:point\\s*)?(\\d+)\\s*[:.)]\\s*(.*)$", RegexOption.IGNORE_CASE)
 }

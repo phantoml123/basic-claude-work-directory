@@ -23,6 +23,7 @@ import com.scrollrevise.app.ai.AiMarker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Holds the app's shared objects. Everything runs on the main thread, so no locking needed. */
@@ -49,11 +50,16 @@ class AppGraph private constructor(context: Context) {
             answer.trim(), marks, card.marks, now))
     }
 
-    /** On-device AI marking of written answers (once its model has been downloaded). */
+    /** The on-device AI: marks written answers and answers Ask AI (once its model has been downloaded). */
     val ai = AiMarker(context.applicationContext)
 
     /** For background work that outlives a screen, like freeing the AI model. */
     val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    init {
+        // Earlier versions' AI model (Gemma 4 E2B, 2.6 GB) isn't used any more: free its space.
+        background.launch(kotlinx.coroutines.Dispatchers.IO) { com.scrollrevise.app.ai.ModelStore.forgetOldModels(context.applicationContext) }
+    }
 
     fun activePacks(): List<Pack> {
         val disabled = settings.disabledPacks

@@ -731,14 +731,15 @@ private fun AskAi(card: Card) {
             busy = true
             reply = null
             scope.launch {
-                reply = ai.ask(card, q) ?: "The AI model isn't ready."
+                // The answer appears as it's written (the model is big, so it takes a little while).
+                reply = ai.ask(card, q) { soFar -> reply = soFar } ?: "The AI model isn't ready."
                 busy = false
             }
         },
         enabled = !busy && question.isNotBlank(),
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.padding(top = 8.dp),
-    ) { Text(if (busy) "Thinking…" else "Ask") }
+    ) { Text(if (busy) (if (reply.isNullOrEmpty()) "Reading the card…" else "Writing…") else "Ask") }
     reply?.let { Text(it.replace("$", ""), fontSize = 16.sp, color = Palette.Text, modifier = Modifier.padding(top = 10.dp)) }
 }
 

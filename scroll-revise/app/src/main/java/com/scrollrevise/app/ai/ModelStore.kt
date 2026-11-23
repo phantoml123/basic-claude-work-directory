@@ -8,7 +8,8 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * The AI marking model (Gemma 4 E2B, 2.6 GB) lives in the app's own storage, outside the APK. It's
+ * The on-device AI model (Bonsai 2 27B, PrismML's 27-billion-parameter build of Qwen3.8 27B with ternary weights, 5.9 GB)
+ * lives in the app's own storage, outside the APK. It's run by [Llm]. It's
  * fetched once by Android's download manager, which keeps going if the app is closed and shows a
  * notification. This download is the only thing the app ever uses the internet for.
  *
@@ -17,16 +18,20 @@ import java.security.MessageDigest
  * the file's SHA-256 matches the published one; then a small "checked" marker file is written.
  */
 object ModelStore {
-    const val NAME = "Gemma 4 E2B"
+    const val NAME = "Bonsai 2 27B"
 
     /** Pinned to one version of the file, so it always matches [SHA256]. */
-    const val URL = "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/" +
-        "2d74ac41a33d7da82f39f7d5720a04c68514a103/gemma-4-E2B-it.litertlm"
-    const val SIZE = 2_588_147_712L
-    const val SHA256 = "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c"
+    const val URL = "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf/resolve/" +
+        "839bd57023c1558945afea70a74fa83c054f35f9/Ternary-Bonsai-2-27B-PTQ1_0.gguf"
+    const val SIZE = 5_946_648_928L
+    const val SHA256 = "53107f530aa52eb00912263ab1ee29bd199261c87cd7b4ad4ca1318c1fe33ee3"
+    /** [SIZE] for people. */
+    const val SIZE_LABEL = "5.9 GB"
 
     private const val FOLDER = "models"
-    private const val FILE = "gemma-4-E2B-it.litertlm"
+    private const val FILE = "Ternary-Bonsai-2-27B-PTQ1_0.gguf"
+    /** Models earlier versions used (Gemma 4 E2B, 2.6 GB): deleted to free the space. */
+    private val OLD_FILES = listOf("gemma-4-E2B-it.litertlm", "gemma-4-E2B-it.litertlm.part", "gemma-4-E2B-it.litertlm.checked")
     private const val PART = "$FILE.part"
     private const val CHECKED = "$FILE.checked"
 
@@ -43,6 +48,11 @@ object ModelStore {
         context.getExternalFilesDir(FOLDER) ?: File(context.filesDir, FOLDER).apply { mkdirs() }
 
     fun file(context: Context): File = File(dir(context), FILE)
+
+    /** Delete the models earlier versions downloaded (once they're gone this does nothing). */
+    fun forgetOldModels(context: Context) {
+        for (name in OLD_FILES) File(dir(context), name).takeIf { it.exists() }?.delete()
+    }
 
     /** Ready to use: downloaded completely and checked. Quick, so fine on the main thread. */
     fun isReady(context: Context): Boolean =
@@ -64,7 +74,7 @@ object ModelStore {
 
     /**
      * Where the download stands. When the download manager reports it finished, this checks the file
-     * and makes it ready, which reads all 2.6 GB: call it off the main thread.
+     * and makes it ready, which reads all $SIZE_LABEL: call it off the main thread.
      */
     fun state(context: Context, settings: Settings): State {
         if (isReady(context)) return State.Ready
@@ -143,8 +153,8 @@ object ModelStore {
         cancel(context, settings)
         lastFailure = null
         val request = DownloadManager.Request(Uri.parse(URL))
-            .setTitle("ScrollRevise AI marking model")
-            .setDescription("$NAME, 2.6 GB")
+            .setTitle("ScrollRevise AI model")
+            .setDescription("$NAME, $SIZE_LABEL")
             .setDestinationInExternalFilesDir(context, FOLDER, PART)
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setAllowedOverMetered(true)
@@ -161,7 +171,7 @@ object ModelStore {
         if (!isReady(context)) file(context).delete()
     }
 
-    /** Deletes the model to free its 2.6 GB. */
+    /** Deletes the model to free its $SIZE_LABEL. */
     fun delete(context: Context, settings: Settings) {
         cancel(context, settings)
         lastFailure = null
@@ -177,7 +187,7 @@ object ModelStore {
     }
 
     private fun failure(reason: Int) = when (reason) {
-        DownloadManager.ERROR_INSUFFICIENT_SPACE -> "Not enough free storage: it needs 2.6 GB."
+        DownloadManager.ERROR_INSUFFICIENT_SPACE -> "Not enough free storage: it needs $SIZE_LABEL."
         DownloadManager.ERROR_DEVICE_NOT_FOUND -> "Storage isn't available."
         DownloadManager.ERROR_CANNOT_RESUME, DownloadManager.ERROR_HTTP_DATA_ERROR ->
             "The connection was lost and the download couldn't resume. Try again."
