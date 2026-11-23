@@ -68,6 +68,13 @@ class AsteroidRenderer(
         private val FIRE_CORE = floatArrayOf(1f, 0.888f, 0.539f)
         private val FIRE_MID = floatArrayOf(1f, 0.352f, 0.051f)
         private val FIRE_OUTER = floatArrayOf(1f, 0.074f, 0.014f)
+        /** Each kind's colours for its explosion (linear, as tools/models/asteroids_np.py's KINDS): its subject's glow and its dust. */
+        private val BLAST_GLOW = mapOf(
+            "math" to floatArrayOf(0.434f, 0.150f, 1.000f), "phys" to floatArrayOf(1.000f, 0.195f, 0.023f), "comp" to floatArrayOf(0.061f, 0.745f, 1.000f),
+        )
+        private val BLAST_DUST = mapOf(
+            "math" to floatArrayOf(0.431f, 0.395f, 0.458f), "phys" to floatArrayOf(0.413f, 0.361f, 0.327f), "comp" to floatArrayOf(0.355f, 0.369f, 0.402f),
+        )
     }
 
     // Filament's native library, loaded here (not when the class is first touched) so a phone without it can carry on.
@@ -121,6 +128,11 @@ class AsteroidRenderer(
     private class Piece(val entity: Int, val base: FloatArray, val dir: DoubleArray, val speed: Double, val axis: DoubleArray, val spin: Double)
     private var pieces: List<Piece> = emptyList()
     private var chunksBorn = 0.0
+    /** The pieces' freshly broken faces (a brief warm glow at the bang). */
+    private var fractureFaces: List<com.google.android.filament.MaterialInstance> = emptyList()
+    /** The explosion: fireball, dust, shock ring, sparks and grit (see [Blast]). */
+    private var blastAsset: FilamentAsset? = null
+    private var blast: Blast? = null
     /** The charges' glowing ring as exported, so it can be made to flash. */
     private var ringGlow: FloatArray? = null
 
@@ -390,7 +402,11 @@ class AsteroidRenderer(
     }
 
     private fun update(t: Double, dt: Double) {
-        camera.lookAt(0.0, 0.0, distance, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0)
+        // The view shakes with the bang, dying away in half a second.
+        val jolt = if (stage == Stage.BLOWN || stage == Stage.GONE) ((1 - (t - chunksBorn) / 0.55).coerceIn(0.0, 1.0)).let { it * it } else 0.0
+        val jx = jolt * distance * 0.03 * sin(t * 71)
+        val jy = jolt * distance * 0.03 * sin(t * 53 + 1)
+        camera.lookAt(jx, jy, distance, jx * 0.4, jy * 0.4, 0.0, 0.0, 1.0, 0.0)
         // Ease to where the screen wants the rock.
         val ease = 1 - exp(-dt * 5)
         screenFrom += (targetFrom - screenFrom) * ease
@@ -439,6 +455,13 @@ class AsteroidRenderer(
         updateCharges(t)
         updateChunks(t)
         updateFlashes(t)
+        blast?.let { b ->
+            if (!b.update(t - chunksBorn)) {
+                destroy(blastAsset)
+                blastAsset = null
+                blast = null
+            }
+        }
     }
 
     private fun finish() {
@@ -552,17 +575,29 @@ class AsteroidRenderer(
         stageAt = t
         val turned = rotation.copyOf()
         clearRock()
-        flash(t, x, y, z, 2.6 * scale)
-        flash(t + 0.12, x, y, z, 1.6 * scale)
+        // A white-hot flash, then the fireball, dust, shock ring, sparks and grit.
+        blastAsset = load("blast_$kind")?.also { asset ->
+            shadows(asset, cast = false, receive = false)
+            blast = Blast(asset, tm, rm, doubleArrayOf(x, y, z), ROCK_RADIUS * scale, BLAST_GLOW[kind] ?: BLAST_GLOW.getValue("math"),
+                BLAST_DUST[kind] ?: BLAST_DUST.getValue("math"), random)
+        }
+        // The rock in pieces, just as it was, flung apart: the further out a piece was, the faster it goes (in space
+        // nothing slows it), each tumbling its own way.
         chunks = (load("asteroid_chunks_${kind}_${Math.floorMod(variant, SHAPES)}") ?: load("asteroid_chunks_${kind}_0"))?.also { asset ->
             shadows(asset, cast = false, receive = false)
             tm.setTransform(tm.getInstance(asset.root), compose(x, y, z, turned, scale))
             pieces = asset.named("chunk_").map { (e, _) ->
                 val base = tm.getTransform(tm.getInstance(e), FloatArray(16))
-                val dir = normalize(doubleArrayOf(base[12].toDouble(), base[13].toDouble(), base[14].toDouble() + 1e-4))
-                Piece(e, base, dir, random.nextDouble(2.2, 4.2), normalize(doubleArrayOf(random.nextDouble(-1.0, 1.0),
-                    random.nextDouble(-1.0, 1.0), random.nextDouble(-1.0, 1.0))), random.nextDouble(2.0, 6.0))
+                val out = sqrt(base[12] * base[12] + base[13] * base[13] + base[14] * base[14].toDouble())
+                val dir = normalize(doubleArrayOf(base[12] + random.nextDouble(-0.15, 0.15), base[13] + random.nextDouble(-0.15, 0.15),
+                    base[14] + random.nextDouble(-0.15, 0.15)))
+                Piece(e, base, dir, random.nextDouble(0.9, 1.5) * (0.45 + out), normalize(doubleArrayOf(random.nextDouble(-1.0, 1.0),
+                    random.nextDouble(-1.0, 1.0), random.nextDouble(-1.0, 1.0))), random.nextDouble(1.0, 4.0))
             }
+            fractureFaces = asset.renderableEntities.flatMap { e ->
+                val ri = rm.getInstance(e)
+                (0 until rm.getPrimitiveCount(ri)).map { rm.getMaterialInstanceAt(ri, it) }.filter { it.name.startsWith("fracture") }
+            }.distinctBy { it.nativeObject }
         }
         chunksBorn = t
         finish()
@@ -578,10 +613,13 @@ class AsteroidRenderer(
             stage = Stage.GONE
             return
         }
-        val shrink = if (age < 1.4) 1.0 else (1 - (age - 1.4) / (CHUNKS_FOR - 1.4)).coerceAtLeast(0.001)
+        val shrink = if (age < 2.0) 1.0 else (1 - (age - 2.0) / (CHUNKS_FOR - 2.0)).coerceAtLeast(0.001)
+        // The broken faces glow for a moment from the blast's heat, then they're just fresh rock.
+        val heat = ((1 - age / 0.4).coerceIn(0.0, 1.0)).let { it * it }.toFloat() * 0.5f
+        for (mi in fractureFaces) mi.setParameter("emissiveFactor", heat, 0.3f * heat, 0.05f * heat)
         for (p in pieces) {
-            // Flung straight out (quick at first, then coasting) and tumbling.
-            val d = p.speed * (0.6 * (1 - exp(-age * 2.2)) + 0.25 * age)
+            // Kicked out hard by the blast, then carrying on at that speed (nothing in space to slow them), tumbling.
+            val d = p.speed * (age + 0.25 * (1 - exp(-age * 10)))
             val m = multiply(p.base, axisAngle(p.axis, p.spin * age, shrink))
             m[12] = (p.base[12] + p.dir[0] * d).toFloat()
             m[13] = (p.base[13] + p.dir[1] * d).toFloat()
@@ -679,8 +717,8 @@ class AsteroidRenderer(
         charges.clear()
         flashes.forEach { destroy(it.asset) }
         flashes.clear()
-        listOf(chunks, rock, sky).forEach(::destroy)
-        chunks = null; rock = null; sky = null
+        listOf(chunks, rock, sky, blastAsset).forEach(::destroy)
+        chunks = null; rock = null; sky = null; blastAsset = null; blast = null
         scene.indirectLight = null
         val skybox = scene.skybox
         scene.skybox = null

@@ -26,7 +26,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
-from fracture import open_edges, volume, voronoi_pieces  # noqa: E402
+from fracture import joined, open_edges, volume, voronoi_pieces  # noqa: E402
 from glbedit import Glb, Prim, matrix_quat  # noqa: E402
 
 VARIANTS = 4
@@ -465,13 +465,15 @@ def asteroid(kind, variant, out):
     return f"{shape}; {pieces}"
 
 
-def fracture(kind, variant, body, scale, pos, col, glow, dark, out, n=14):
-    """The rock itself broken into [n] pieces that fit back together, for when it's blown apart. Points are scattered
-    through it and each piece is the part of the rock nearest one of them (a Voronoi fracture): its outside is the
-    asteroid's own surface, craters, colours and all (a step coarser than the whole rock: the pieces only fly for a
-    moment), its inside flat fracture faces of fresher, lighter rock where it broke from its neighbours. The subject's
-    material breaks with it: each crystal or cube goes with the piece it grows from, the fissures split where the
-    pieces part. Each piece hangs under chunk_i, its origin at its own centre of mass, placed where it sat in the whole.
+def fracture(kind, variant, body, scale, pos, col, glow, dark, out):
+    """The rock itself broken into pieces that fit back together, for when it's blown apart. Points are scattered
+    through it and each piece is the part of the rock nearest one of them (a Voronoi fracture): a few big chunks from
+    the core and many smaller fragments spalled off the surface, as rock breaks. Each piece's outside is the asteroid's
+    own surface, craters, colours and all (a step coarser than the whole rock: the pieces only fly for a moment); its
+    inside is rough fracture faces of freshly broken rock (material fracture_<kind>, which the game warms with a brief
+    glow at the blast). The subject's material breaks with it: each crystal or cube goes with the piece it grows
+    from, the fissures split where the pieces part. Each piece hangs under chunk_i, its origin at its own centre of
+    mass, placed where it sat in the whole.
     """
     st = KINDS[kind]
     rng = np.random.default_rng(st["seed"] * 77 + variant)
@@ -484,29 +486,37 @@ def fracture(kind, variant, body, scale, pos, col, glow, dark, out, n=14):
     P = pos[:len(dirs5)]
     C = col[:len(dirs5)]
     N = normals(P, tris5)
-    # Break points spread through the rock, never too close together (no slivers).
+    # Break points: a few far apart (big chunks), then more closer together all through it (smaller ones, chunky
+    # rather than thin flakes: no crowding them at the surface).
     seeds = []
-    tries = 0
-    while len(seeds) < n and tries < 20000:
-        tries += 1
-        d = rng.normal(size=3)
-        d /= np.linalg.norm(d)
-        p = d * surface_r(d[None, :])[0] * rng.uniform(0.05, 0.85) ** 0.5
-        if all(np.linalg.norm(p - q) > 0.45 for q in seeds):
-            seeds.append(p)
+    for count, depth, apart in ((5, (0.0, 0.6), 0.62), (13, (0.15, 0.88), 0.36)):
+        made, tries = 0, 0
+        while made < count and tries < 20000:
+            tries += 1
+            d = rng.normal(size=3)
+            d /= np.linalg.norm(d)
+            p = d * surface_r(d[None, :])[0] * rng.uniform(*depth)
+            if all(np.linalg.norm(p - q) > apart for q in seeds):
+                seeds.append(p)
+                made += 1
     seeds = np.array(seeds)
 
     def fresh(p):
-        """Fracture faces: fresh rock, lighter than the weathered surface, with a little grain."""
-        grain = 1 + 0.07 * fbm(p, 9.0, variant + 40, 2) + 0.1 * fbm(p, 2.5, variant + 41, 2)
-        return np.clip(st["rock"][None, :] * 1.35 * grain[:, None] + st["glow"][None, :] * 0.03, 0, 1)
+        """Fracture faces: fresh rock, a touch lighter and cooler than the weathered surface, grainy."""
+        grain = 1 + 0.12 * fbm(p, 14.0, variant + 40, 2) + 0.1 * fbm(p, 3.0, variant + 41, 2)
+        tone = st["rock"] * np.array([0.98, 1.0, 1.06]) * 1.08
+        return np.clip(tone[None, :] * grain[:, None], 0, 1)
 
-    pieces = voronoi_pieces(P, N, C, tris5, seeds, fresh)
+    def rough(p):
+        """How far a fracture face is pushed in or out: broad undulations, sharp steps and fine grit."""
+        return 0.06 * fbm(p, 2.6, variant + 50, 3) + 0.045 * (ridged(p, 4.5, variant + 51, 2) - 0.5) + 0.01 * fbm(p, 16.0, variant + 52, 2)
+
+    pieces = voronoi_pieces(P, N, C, tris5, seeds, fresh, rough=rough, spacing=0.065, seed=variant)
     # They must fit back together into the whole rock, each a closed solid (no gaps to see through).
     whole = volume(P, tris5)
-    parts = sum(volume(pp, pt) for pp, _, _, pt, _ in filter(None, pieces))
-    gaps = sum(open_edges(g, pt) for _, _, _, pt, g in filter(None, pieces))
-    assert abs(parts / whole - 1) < 1e-6 and gaps == 0, f"pieces don't fit: {parts / whole:.6f} of the rock, {gaps} open edges"
+    parts = sum(volume(pp, pt) for pp, pt, _ in map(joined, filter(None, pieces)))
+    gaps = sum(open_edges(g, pt) for _, pt, g in map(joined, filter(None, pieces)))
+    assert abs(parts / whole - 1) < 2e-3 and gaps == 0, f"pieces don't fit: {parts / whole:.6f} of the rock, {gaps} open edges"
 
     # The subject's material, shared out: whole crystals and cubes by where they sit, fissures triangle by triangle.
     def nearest(x):
@@ -524,18 +534,23 @@ def fracture(kind, variant, body, scale, pos, col, glow, dark, out, n=14):
         return by
 
     glow_by, dark_by = share(glow), share(dark)
-    m = new_glb(f"asteroid_chunks_{kind}_{variant}", kind_materials(kind))
+    mats = kind_materials(kind) + [material(f"fracture_{kind}", [1, 1, 1], 0.95, np.array([1.0, 0.3, 0.05]), 3.0)]
+    m = new_glb(f"asteroid_chunks_{kind}_{variant}", mats)
     made = 0
     for i, piece in enumerate(pieces):
         if piece is None:
             continue
-        pp, pn, pc, pt, _ = piece
+        (op, on, oc, ot, _), (fp, fn, fc, ft, _) = piece
+        allp, allt, _ = joined(piece)
         # Its centre of mass (the solid's, not the corners'), for it to tumble about.
-        a, b, c = pp[pt[:, 0]], pp[pt[:, 1]], pp[pt[:, 2]]
+        a, b, c = allp[allt[:, 0]], allp[allt[:, 1]], allp[allt[:, 2]]
         vol = np.einsum("ij,ij->i", a, np.cross(b, c)) / 6
         centre = ((a + b + c) / 4 * vol[:, None]).sum(0) / vol.sum()
         node = m.add_node(f"chunk_{made}", 0, centre)
-        m.add_mesh(node, [prim(0, pp - centre, pn, pt, pc)], name=f"piece{made}")
+        prims = [prim(0, op - centre, on, ot, oc)] if len(ot) else []
+        if len(ft):
+            prims.append(prim(3, fp - centre, fn, ft, fc))
+        m.add_mesh(node, prims, name=f"piece{made}")
         for name, by, mat in (("glint", glow_by, 1), ("dark", dark_by, 2)):
             if i in by:
                 v, nv, f = merge([(v - centre, nv, f) for v, nv, f in by[i]])
@@ -545,12 +560,15 @@ def fracture(kind, variant, body, scale, pos, col, glow, dark, out, n=14):
                 add(m, node, f"{name}{made}", [prim(mat, v[used], nv[used], remap[f])])
         made += 1
     m.save(out)
-    return f"{made} pieces, closed, {100 * parts / whole:.4f}% of the rock"
+    return f"{made} pieces, closed, {100 * parts / whole:.3f}% of the rock"
 
 
 if __name__ == "__main__":
     folder = sys.argv[1]
+    only = set(sys.argv[2].split(",")) if len(sys.argv) > 2 else None   # e.g. math_0,phys_1 (default: all)
     for kind in KINDS:
         for v in range(VARIANTS):
+            if only and f"{kind}_{v}" not in only:
+                continue
             shape = asteroid(kind, v, os.path.join(folder, f"asteroid_{kind}_{v}.glb"))
             print(f"asteroid_{kind}_{v}: {shape}")
