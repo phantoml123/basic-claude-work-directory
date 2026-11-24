@@ -173,7 +173,7 @@ internal fun TerminalCard(
     val r = Research.forSubject(graph.subjectOf(c))
     val colour = r?.let(::researchColor) ?: Palette.Accent
     val ai = graph.ai.takeIf { graph.settings.aiMarking && ModelStore.isReady(context) }
-    val now = System.currentTimeMillis()
+    val now = graph.cardClock
     val worth = when (c) {
         is QuestionCard -> {
             val base = Rewards.base(c.tier) * (if (Rewards.isPractice(before, now)) Rewards.PRACTICE_FACTOR else 1.0)

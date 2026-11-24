@@ -4,10 +4,10 @@ import java.io.File
 import kotlin.random.Random
 
 /**
- * A simulated student working through the real cards with the real scheduler ([Scheduler], [Leitner]): what the app
- * would show next, read or answered, and the card's progress updated just as the app does it. How likely an answer is
- * to be right grows as a question moves up the boxes (the more often you've got it right, the better you know it),
- * centred on [accuracy].
+ * A simulated student working through the real cards with the real scheduler ([Scheduler], [Spacing]): what the app
+ * would show next, read or answered, and the card's progress updated just as the app does it, on the card clock (cards
+ * shown so far), as the app counts gaps. How likely an answer is to be right grows as a question moves up (the more
+ * often you've got it right, the better you know it), centred on [accuracy].
  */
 class CardLearner(val packs: List<Pack>, val accuracy: Double, seed: Int = 1, private val always: Boolean = false) {
     private val rng = Random(seed)
@@ -19,7 +19,7 @@ class CardLearner(val packs: List<Pack>, val accuracy: Double, seed: Int = 1, pr
     private val questions = packs.flatMap { it.cards }.filterIsInstance<QuestionCard>()
     private val facts = packs.flatMap { it.cards }.filterIsInstance<InfoCard>()
 
-    /** Cards shown so far: facts read (first time or again) and questions answered. */
+    /** Cards shown so far: facts read (first time or again) and questions answered. It's also the card clock. */
     var shown = 0
         private set
     var answers = 0
@@ -27,45 +27,46 @@ class CardLearner(val packs: List<Pack>, val accuracy: Double, seed: Int = 1, pr
     var right = 0
         private set
 
-    /** What a card showing came to. [firstTime] for a fact read for the first time. */
-    class Shown(val card: Card, val before: CardProgress, val correct: Boolean?, val firstTime: Boolean)
+    /** What a card showing came to. [firstTime] for a fact read for the first time; [at] the card clock when it was shown. */
+    class Shown(val card: Card, val before: CardProgress, val correct: Boolean?, val firstTime: Boolean, val at: Long)
 
     /** The chance of getting a question right, by how well it's known (its box). */
     fun chance(p: CardProgress) = if (always) 1.0 else (accuracy - 0.10 + 0.05 * p.box).coerceIn(0.05, 0.97)
 
-    /** Show the next card, of [subject] (or of any subject), at [now]. */
-    fun next(now: Long, subject: String? = null): Shown? {
+    /** Show the next card, of [subject] (or of any subject). */
+    fun next(subject: String? = null): Shown? {
         val ps = if (subject == null) packs else bySubject[subject] ?: return null
+        val now = shown.toLong()
         val card = scheduler.pick(ps, progress, now, lastShown, null) ?: return null
         lastShown = card.id
         shown++
         val before = progress[card.id] ?: CardProgress()
         return when (card) {
             is InfoCard -> {
-                progress[card.id] = Leitner.infoSeen(before, now)
-                Shown(card, before, null, !before.seen)
+                progress[card.id] = Spacing.infoSeen(before, now)
+                Shown(card, before, null, !before.seen, now)
             }
             is QuestionCard -> {
                 val correct = rng.nextDouble() < chance(before)
                 answers++
                 if (correct) right++
-                val after = Leitner.answered(before, correct, now).copy(variant = before.variant + 1)
+                val after = Spacing.answered(before, correct, now).copy(variant = before.variant + 1)
                 progress[card.id] = after
-                if (Leitner.mastered(after)) everMastered += card.id
-                Shown(card, before, correct, false)
+                if (Spacing.mastered(after)) everMastered += card.id
+                Shown(card, before, correct, false, now)
             }
         }
     }
 
-    /** Questions mastered, as the home screen counts them (box [Leitner.MASTERED_BOX] or more). */
+    /** Questions mastered, as the home screen counts them (a gap of [Spacing.MASTERED_GAP] cards or more). */
     fun mastered(subject: String? = null): Int = packs.filter { subject == null || it.subject == subject }.sumOf { it.stats(progress).mastered }
 
     fun questionCount(subject: String? = null) = questions.count { subject == null || it.packId in (bySubject[subject]?.map { p -> p.id } ?: emptyList()) }
 
     /**
-     * Questions that have reached mastery (box [Leitner.MASTERED_BOX]) at some point. Mastered questions keep coming back
-     * for review like any other (every week at the top box) and drop back if got wrong, so with thousands of them a few
-     * are always on their way back up: this counts each one once it has got there.
+     * Questions that have reached mastery ([Spacing.mastered]) at some point. Mastered questions keep coming back for
+     * review like any other, further and further apart, and drop back if got wrong, so with thousands of them a few are
+     * always on their way back up: this counts each one once it has got there.
      */
     val everMastered = HashSet<String>()
 

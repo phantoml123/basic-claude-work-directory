@@ -28,6 +28,7 @@ object Rewards {
     const val PRACTICE_FACTOR = 0.4
     const val WRONG = 2
 
+    /** Practice: answered before it was due ([now] is the card clock, as [CardProgress.dueAt] is). */
     fun isPractice(before: CardProgress, now: Long) = before.seen && before.dueAt > now
 
     /** How many recent multiple choice answers the guessing check looks at, and the accuracy it needs. */

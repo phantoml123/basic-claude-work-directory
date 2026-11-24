@@ -4,63 +4,81 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.random.Random
 
-/** What the app remembers about one card. box 0 = not met yet. */
+/**
+ * What the app remembers about one card. Times are on the card clock: how many cards had been shown (facts read and
+ * questions answered, everywhere in the app) at that moment, so gaps are counted in cards, not hours or days.
+ */
 data class CardProgress(
+    /** 0 = not met yet; 1 = being learnt (or relearnt); then one more for each right answer at its gap after that. */
     val box: Int = 0,
+    /** When it's next due, on the card clock. */
     val dueAt: Long = 0L,
     val correct: Int = 0,
     val wrong: Int = 0,
+    /** When it was last shown, on the card clock. */
     val lastShownAt: Long = 0L,
     /** The last answer to this question was wrong (so its fact gets shown again first). */
     val lastWrong: Boolean = false,
     /** Which version of the question to show next (it moves on after every answer). */
     val variant: Int = 0,
+    /** Its gap once it's learnt, in cards (0 while it's still being learnt for the first time). */
+    val gap: Long = 0L,
+    /** How fast its gap grows with each right answer (lower for questions often got wrong). */
+    val ease: Double = Spacing.EASE_START,
 ) {
     val seen: Boolean get() = box > 0
 }
 
 /**
- * Leitner-box spaced repetition: get a question right when it's due and it moves up a box and comes back later. The gaps
- * grow from minutes, while you're learning it, to four months once you've shown you know it at every gap before that,
- * so the reviews stay manageable even with thousands of questions. From three days up each gap varies a little (see
- * [SPREAD]), so a topic learnt in one go doesn't come back all on one day.
+ * Spaced repetition counted in cards, after Anki: the gap before a question comes back is how many other cards are shown
+ * in between, not how long, so it's the same however much or little you revise in a day, and a day off doesn't pile up
+ * reviews.
  *
- * Get one wrong and you relearn it: its fact comes back first, then the question a few minutes later. A slip on a
- * question you knew well doesn't throw that away: it goes back three boxes, not to the start, and once you've got it
- * right again it comes back within a day to make sure, then carries on up from there.
+ * A new question (after its fact): right, and it comes back [STEP] cards later to check it stuck; right again and it's
+ * learnt, back after [LEARNT] cards; then each right answer when it's due multiplies its gap by its ease (2.5 to start),
+ * so a question you know climbs away fast: 25, 62, 155, 387, 967... cards. Mastered (as the home screen counts it) once
+ * its gap reaches [MASTERED_GAP]: four right answers in a row at growing gaps, with nothing wrong since. Mastered
+ * questions keep coming back, further and further apart, so they stay mastered only while you still know them.
+ *
+ * Get one wrong and you relearn it: its fact comes back first, then the question [RETRY] cards later. A slip on a
+ * question you knew doesn't throw that away: once it's right again it carries on from half its gap (Anki's lapse), and
+ * its ease drops a little, so a question that keeps slipping comes back more often from then on. Answering again before
+ * it's due (practice) counts as right but doesn't move it on: the gap is what each step tests.
  */
-object Leitner {
-    private const val MINUTE = 60_000L
-    private const val HOUR = 60 * MINUTE
-    private const val DAY = 24 * HOUR
-
-    const val MAX_BOX = 10
-    /** Mastered (as the home screen counts it): known well enough to come back a day later or more. */
-    const val MASTERED_BOX = 4
-
-    /** How long until a question in box N is due again. */
-    val INTERVALS = longArrayOf(0, 10 * MINUTE, 1 * HOUR, 8 * HOUR, 1 * DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 60 * DAY, 120 * DAY)
-    const val RETRY_AFTER_WRONG = 3 * MINUTE
-    /** How many boxes a question goes back when it's got wrong. */
-    const val SLIP = 3
+object Spacing {
+    /** A new question, right the first time: checked again this many cards later. */
+    const val STEP = 5L
+    /** Learnt (right twice): its first real gap, in cards. */
+    const val LEARNT = 25L
+    /** Mastered once its gap is this many cards or more (four right answers in a row, at gaps growing from [STEP]). */
+    const val MASTERED_GAP = 150L
+    /** The longest gap, in cards (about 250 hours of revision). */
+    const val MAX_GAP = 20_000L
+    /** A wrong answer: the question comes back this many cards later (its fact first). */
+    const val RETRY = 3L
+    const val EASE_START = 2.5
+    const val EASE_MIN = 1.3
+    /** How much a slip lowers a question's ease. */
+    const val EASE_DROP = 0.2
+    /** After a slip, the share of its gap it carries on from once relearnt. */
+    const val LAPSE_KEEP = 0.5
 
     /**
-     * How much the gaps of three days and more vary, either way (a share of the gap). Without it, questions learnt
-     * together (a topic started in one sitting) would come back together at every gap ever after, a pile of reviews on
-     * the same day each time; varied, they spread over a few days and the reviews stay steady.
+     * How much the longer gaps vary, either way (a share of the gap). Without it, questions learnt together (a topic in
+     * one sitting) would come back together at every gap ever after, a pile of reviews at once each time; varied, they
+     * spread out and the reviews stay steady.
      */
     const val SPREAD = 0.15
 
     /**
-     * The gap before a question just moved up to [box] comes back: the box's gap, varied by up to [SPREAD] either way
-     * from three days up. How much is worked out from when it was answered ([now]), so it's different for each question
-     * (no two are answered in the same millisecond) but the same every time for the same answer.
+     * [base] varied by up to [SPREAD] either way (gaps of [LEARNT] or more). How much is worked out from when it was
+     * answered ([now], the card clock) and the gap, so it differs from question to question but is the same every time
+     * for the same answer.
      */
-    fun gap(box: Int, now: Long): Long {
-        val base = INTERVALS[box.coerceIn(0, MAX_BOX)]
-        if (base < 3 * DAY) return base
-        // SplitMix64's finaliser: a well-mixed 64-bit number from the time, then its top 53 bits as a number in [0, 1).
-        var z = now * -0x61c8864680b583ebL + box
+    fun spread(base: Long, now: Long): Long {
+        if (base < LEARNT) return base
+        // SplitMix64's finaliser: a well-mixed 64-bit number, then its top 53 bits as a number in [0, 1).
+        var z = (now + 1) * -0x61c8864680b583ebL + base
         z = (z xor (z ushr 30)) * -0x40a7b892e31b1a47L
         z = (z xor (z ushr 27)) * -0x6b2fb644ecceee15L
         z = z xor (z ushr 31)
@@ -71,43 +89,82 @@ object Leitner {
     /** Due for review now (a question never answered always is). */
     fun isDue(p: CardProgress, now: Long) = p.dueAt <= now
 
-    /**
-     * A right answer moves a question up a box only when it was due: answering it again early (practice) shows you know
-     * it now, but not that you'll still know it after the gap, which is what each box is for. A wrong answer always
-     * counts.
-     */
-    fun answered(p: CardProgress, correct: Boolean, now: Long): CardProgress =
-        if (correct) {
-            when {
-                // Early: right, but it stays where it is.
-                !isDue(p, now) -> p.copy(correct = p.correct + 1, lastShownAt = now, lastWrong = false)
-                // Relearnt after a slip: it stays in its box and comes back within a day to make sure.
-                p.lastWrong -> p.copy(dueAt = now + min(INTERVALS[p.box.coerceIn(1, MAX_BOX)], DAY), correct = p.correct + 1,
-                    lastShownAt = now, lastWrong = false)
-                else -> {
-                    val box = min(p.box + 1, MAX_BOX)
-                    p.copy(box = box, dueAt = now + gap(box, now), correct = p.correct + 1, lastShownAt = now, lastWrong = false)
-                }
-            }
-        } else {
-            p.copy(box = max(1, p.box - SLIP), dueAt = now + RETRY_AFTER_WRONG, wrong = p.wrong + 1, lastShownAt = now, lastWrong = true)
+    /** [p] answered at [now] (the card clock), right or wrong. */
+    fun answered(p: CardProgress, correct: Boolean, now: Long): CardProgress {
+        if (!correct) {
+            // A slip on a learnt question: relearn it, then carry on from half its gap, a little less easy from now on.
+            val learnt = p.gap > 0
+            return p.copy(
+                box = 1, dueAt = now + RETRY, wrong = p.wrong + 1, lastShownAt = now, lastWrong = true,
+                gap = if (learnt) max(LEARNT, (p.gap * LAPSE_KEEP).toLong()) else 0L,
+                ease = if (learnt) max(EASE_MIN, p.ease - EASE_DROP) else p.ease,
+            )
         }
-
-    /** Mastered (as the home screen counts it), and not just got wrong. */
-    fun mastered(p: CardProgress) = p.box >= MASTERED_BOX && !p.lastWrong
-
-    /**
-     * How overdue a question is for its box: how long past due, against its gap. A question got wrong half an hour ago
-     * (a three-minute gap) is far more at risk of being forgotten than one known well and a few days past a two-month
-     * gap, so it comes first.
-     */
-    fun overdue(p: CardProgress, now: Long): Double {
-        val gap = if (p.lastWrong) RETRY_AFTER_WRONG else INTERVALS[p.box.coerceIn(0, MAX_BOX)]
-        return (now - p.dueAt).toDouble() / max(gap, MINUTE)
+        val right = p.copy(correct = p.correct + 1, lastShownAt = now, lastWrong = false)
+        return when {
+            // Early: right, but it stays where it is.
+            !isDue(p, now) -> right
+            // Relearnt after a slip: back to its (shortened) gap, or, if it was never learnt, the check [STEP] cards on.
+            p.lastWrong -> right.copy(dueAt = now + if (p.gap > 0) spread(p.gap, now) else STEP)
+            // New, right first time: checked again shortly.
+            p.box == 0 -> right.copy(box = 1, dueAt = now + STEP)
+            // Right at the check: learnt.
+            p.gap == 0L -> right.copy(box = 2, gap = LEARNT, dueAt = now + spread(LEARNT, now))
+            // Right at its gap: the gap grows by its ease.
+            else -> {
+                val gap = min(MAX_GAP, (p.gap * p.ease).toLong())
+                right.copy(box = min(p.box + 1, 30), gap = gap, dueAt = now + spread(gap, now))
+            }
+        }
     }
 
+    /** Mastered (as the home screen counts it): its gap has reached [MASTERED_GAP], and it wasn't just got wrong. */
+    fun mastered(p: CardProgress) = p.gap >= MASTERED_GAP && !p.lastWrong
+
+    /** How many cards it's meant to wait before coming back, where it is now. */
+    fun waitFor(p: CardProgress): Long = when {
+        p.lastWrong -> RETRY
+        p.gap == 0L -> STEP
+        else -> p.gap
+    }
+
+    /**
+     * How overdue a question is for its gap: how many cards past due, against that gap. A question got wrong a few
+     * cards ago is far more at risk of being forgotten than one known well and a few cards past a long gap, so it
+     * comes first.
+     */
+    fun overdue(p: CardProgress, now: Long): Double = (now - p.dueAt).toDouble() / max(waitFor(p), 1L)
+
     fun infoSeen(p: CardProgress, now: Long): CardProgress =
-        p.copy(box = max(p.box, 1), dueAt = now + DAY, lastShownAt = now)
+        p.copy(box = max(p.box, 1), dueAt = now, lastShownAt = now)
+
+    /**
+     * Saved progress from before gaps were counted in cards (times in milliseconds, Leitner boxes 1 to 10), on the card
+     * clock instead. [clock] is the card clock now (about how many cards had been shown), [nowMs] the time now, and
+     * [rank] how recently it was shown (1 = the latest), so the order cards were seen in is kept. Each question goes to
+     * the gap matching its old box (a day's gap or more counted as mastered, as it was), as far through it as it was,
+     * and a little less easy for each time it was got wrong.
+     */
+    fun fromTimed(p: CardProgress, clock: Long, nowMs: Long, rank: Long): CardProgress {
+        val oldGapMs = OLD_GAPS_MS.getOrElse(p.box.coerceIn(0, OLD_GAPS_MS.size - 1)) { 0L }
+        val gap = OLD_TO_CARDS.getOrElse(p.box.coerceIn(0, OLD_TO_CARDS.size - 1)) { 0L }
+        val left = if (oldGapMs <= 0) 0.0 else ((p.dueAt - nowMs).toDouble() / oldGapMs).coerceIn(0.0, 1.0)
+        // (The gaps in cards line up with the old boxes from box 4 up: 156 cards is box 4, as a day's gap was.)
+        val box = when {
+            p.box <= 0 -> 0
+            gap == 0L -> 1
+            else -> p.box
+        }
+        return p.copy(
+            box = box, gap = gap, dueAt = clock + (left * max(gap, STEP)).toLong(),
+            lastShownAt = (clock - rank).coerceAtLeast(0), ease = max(EASE_MIN, EASE_START - 0.15 * min(p.wrong, 5)),
+        )
+    }
+
+    /** The old Leitner boxes' gaps (milliseconds), and the gap in cards each now becomes. */
+    private val OLD_GAPS_MS = longArrayOf(0, 600_000, 3_600_000, 28_800_000, 86_400_000, 259_200_000, 604_800_000, 1_209_600_000,
+        2_592_000_000, 5_184_000_000, 10_368_000_000)
+    private val OLD_TO_CARDS = longArrayOf(0, 0, 0, 0, 156, 390, 975, 2_440, 6_100, 15_000, MAX_GAP)
 }
 
 /**
@@ -164,7 +221,7 @@ class Scheduler(
         if (relearn != null) return relearn.second
 
         // A fact shown in this sitting: its questions are fresh in mind.
-        fun justRead(info: InfoCard) = p(info).seen && now - p(info).lastShownAt <= INFO_REFRESH_MS
+        fun justRead(info: InfoCard) = p(info).seen && now - p(info).lastShownAt <= INFO_REFRESH
 
         // Finish the current topic: a new question whose fact you've just read. (One whose fact was read a while ago,
         // say a harder tier of a topic opening up once the easier questions are known, is a new topic again: it waits
@@ -179,8 +236,8 @@ class Scheduler(
 
         val due = all.asSequence()
             .filterIsInstance<QuestionCard>()
-            .filter { it.id != lastShownId && p(it).seen && Leitner.isDue(p(it), now) }
-            .sortedByDescending { Leitner.overdue(p(it), now) }
+            .filter { it.id != lastShownId && p(it).seen && Spacing.isDue(p(it), now) }
+            .sortedByDescending { Spacing.overdue(p(it), now) }
             .toList()
 
         // The next topic to start in each pack. If a pack's next card is a question whose fact hasn't been shown (it
@@ -232,7 +289,7 @@ class Scheduler(
     companion object {
         /**
          * How many questions due for review hold up new topics completely (below this, the more there are, the rarer a
-         * new topic): about half a day's revision.
+         * new topic): about half an hour's revision.
          */
         const val BACKLOG = 30
 
@@ -268,8 +325,8 @@ class Scheduler(
 
         private val PARALLEL = Regex("^h446-\\d")
 
-        /** Come back to a half-finished topic after this long and you get the fact again first. */
-        private const val INFO_REFRESH_MS = 60 * 60_000L
+        /** Come back to a half-finished topic after this many cards and you get the fact again first. */
+        const val INFO_REFRESH = 60L
 
         /**
          * Which tiers of [pack]'s cards can come up: core always; exam once every core question has
@@ -305,7 +362,7 @@ fun Pack.stats(progress: Map<String, CardProgress>): PackStats {
     for (c in cards) {
         val p = progress[c.id] ?: continue
         if (p.seen) seen++
-        if (c is QuestionCard && Leitner.mastered(p)) mastered++
+        if (c is QuestionCard && Spacing.mastered(p)) mastered++
     }
     return PackStats(cards.size, seen, mastered)
 }

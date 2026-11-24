@@ -9,7 +9,7 @@ import com.scrollrevise.app.data.CardFrequency
 import com.scrollrevise.app.data.CardProgress
 import com.scrollrevise.app.data.ContentRepository
 import com.scrollrevise.app.data.InfoCard
-import com.scrollrevise.app.data.Leitner
+import com.scrollrevise.app.data.Spacing
 import com.scrollrevise.app.data.Pack
 import com.scrollrevise.app.data.ProgressStore
 import com.scrollrevise.app.data.PrefsStore
@@ -35,6 +35,9 @@ class AppGraph private constructor(context: Context) {
     val content = ContentRepository(context)
     private val scheduler = Scheduler()
 
+    /** The card clock (cards shown so far): revision gaps are counted in cards, not time. See [com.scrollrevise.app.data.Spacing]. */
+    val cardClock: Long get() = settings.cardClock
+
     /** How much revision you've done each day, and the clock that times it. */
     val revision = RevisionLog(PrefsStore(context.getSharedPreferences("revision_log", Context.MODE_PRIVATE)))
     val clock = RevisionClock(revision)
@@ -57,6 +60,8 @@ class AppGraph private constructor(context: Context) {
     val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     init {
+        // Progress saved when revision gaps were counted in time moves onto the card clock (once).
+        progress.moveToCardClock()?.let { settings.cardClock = it }
         // Earlier versions' AI model (Gemma 4 E2B, 2.6 GB) isn't used any more: free its space.
         background.launch(kotlinx.coroutines.Dispatchers.IO) { com.scrollrevise.app.ai.ModelStore.forgetOldModels(context.applicationContext) }
     }
@@ -71,7 +76,7 @@ class AppGraph private constructor(context: Context) {
     fun packFor(card: Card): Pack? = content.allPacks().firstOrNull { it.id == card.packId }
 
     /** Chooses the next card and remembers it (questions stay "pending" until answered). */
-    fun pickCard(now: Long = System.currentTimeMillis(), subject: String? = null): Card? {
+    fun pickCard(now: Long = cardClock, subject: String? = null): Card? {
         val packs = activePacks().filter { subject == null || it.subject == subject }
         val card = scheduler.pick(packs, progress.all(), now, settings.lastShownId, settings.pendingId)
             ?: return null
@@ -89,7 +94,7 @@ class AppGraph private constructor(context: Context) {
      * the home screen, or all of the subject's if none are ticked. They aren't left pending: an unanswered one just
      * comes up again some other time.
      */
-    fun quickQuestions(subject: String, n: Int = 3, now: Long = System.currentTimeMillis()): List<QuestionCard> {
+    fun quickQuestions(subject: String, n: Int = 3, now: Long = cardClock): List<QuestionCard> {
         val packs = activePacks().filter { it.subject == subject }.ifEmpty { content.allPacks().filter { it.subject == subject } }
         return Scheduler.quickQuestions(packs, progress.all(), now, n)
     }
@@ -106,29 +111,32 @@ class AppGraph private constructor(context: Context) {
     }
 
     /** You've read a fact and moved on from it: now its questions can come up. */
-    fun factRead(card: InfoCard, now: Long = System.currentTimeMillis()) {
-        progress.update(card.id) { Leitner.infoSeen(it, now) }
+    fun factRead(card: InfoCard, now: Long = cardClock) {
+        progress.update(card.id) { Spacing.infoSeen(it, now) }
+        settings.cardClock = now + 1
         if (settings.pendingId == card.id) settings.pendingId = null
     }
 
     fun findCard(id: String): Card? = content.allPacks().asSequence().flatMap { it.cards }.firstOrNull { it.id == id }
 
-    /** What things looked like just before the last answer, so it can be re-marked. */
+    /** What things looked like just before the last answer, so it can be re-marked. [at] is the card clock then, [atMs] the time. */
     private class Undo(
         val cardId: String, val progress: CardProgress, val stats: IntArray, val pendingId: String?, val at: Long,
-        val correct: Boolean,
+        val correct: Boolean, val atMs: Long,
     )
     private var lastUndo: Undo? = null
 
-    fun recordAnswer(card: QuestionCard, correct: Boolean, now: Long = System.currentTimeMillis()) {
-        apply(card, correct, now)
-        revision.addAnswer(now, correct)
+    fun recordAnswer(card: QuestionCard, correct: Boolean, nowMs: Long = System.currentTimeMillis()) {
+        val at = cardClock
+        apply(card, correct, at, nowMs)
+        settings.cardClock = at + 1
+        revision.addAnswer(nowMs, correct)
     }
 
-    private fun apply(card: QuestionCard, correct: Boolean, now: Long) {
-        lastUndo = Undo(card.id, progress[card.id], settings.statsSnapshot(), settings.pendingId, now, correct)
+    private fun apply(card: QuestionCard, correct: Boolean, now: Long, nowMs: Long) {
+        lastUndo = Undo(card.id, progress[card.id], settings.statsSnapshot(), settings.pendingId, now, correct, nowMs)
         // After every answer the card moves on to its next version.
-        progress.update(card.id) { Leitner.answered(it, correct, now).copy(variant = it.variant + 1) }
+        progress.update(card.id) { Spacing.answered(it, correct, now).copy(variant = it.variant + 1) }
         settings.recordAnswer(correct)
         if (settings.pendingId == card.id) settings.pendingId = null
     }
@@ -139,8 +147,8 @@ class AppGraph private constructor(context: Context) {
         progress.update(card.id) { undo.progress }
         settings.restoreStats(undo.stats)
         settings.pendingId = undo.pendingId
-        apply(card, correct, undo.at)
-        revision.changeAnswer(undo.at, undo.correct, correct)
+        apply(card, correct, undo.at, undo.atMs)
+        revision.changeAnswer(undo.atMs, undo.correct, correct)
     }
 
     /** The subject a card belongs to, for timing revision. */

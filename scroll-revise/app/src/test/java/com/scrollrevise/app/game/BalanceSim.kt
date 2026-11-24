@@ -174,13 +174,13 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
      */
     private fun answerReal(r: Research) {
         val subject = SUBJECT_OF[r] ?: return
-        val shown = learner.next(now, subject) ?: return
+        val shown = learner.next(subject) ?: return
         val base = when (val card = shown.card) {
             is com.scrollrevise.app.data.InfoCard -> if (shown.firstTime) Rewards.FIRST_FACT.toDouble() else 0.0
             is com.scrollrevise.app.data.QuestionCard -> {
                 val correct = shown.correct == true
-                if (card.isWritten) Rewards.forMarks(card, shown.before, now, if (correct) card.marks else rng.nextInt(card.marks.coerceAtLeast(1))).toDouble()
-                else Rewards.forAnswer(card, shown.before, now, correct).toDouble()
+                if (card.isWritten) Rewards.forMarks(card, shown.before, shown.at, if (correct) card.marks else rng.nextInt(card.marks.coerceAtLeast(1))).toDouble()
+                else Rewards.forAnswer(card, shown.before, shown.at, correct).toDouble()
             }
         }
         if (base > 0) earned[r] = (earned[r] ?: 0.0) + engine.earn(r, base)

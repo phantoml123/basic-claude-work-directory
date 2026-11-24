@@ -225,15 +225,16 @@ class GameSession(context: Context, private val graph: AppGraph) {
             if (guessing && !was) toast("Multiple choice is paused: guesses don't earn research. Take your time and it comes back.")
             if (!guessing && was) toast("Multiple choice is earning research again.")
         }
-        give(r, Rewards.forAnswer(card, before, System.currentTimeMillis(), correct, guessing),
-            if (!correct) "keep going" else if (Rewards.isPractice(before, System.currentTimeMillis())) "practice" else null)
+        // (Before the answer is recorded, so the card clock is where it was when the question came up.)
+        give(r, Rewards.forAnswer(card, before, graph.cardClock, correct, guessing),
+            if (!correct) "keep going" else if (Rewards.isPractice(before, graph.cardClock)) "practice" else null)
         if (correct) answeredRight()
     }
 
     /** Written answers pay per mark; [paid] is what this answer has already earned. Returns the new total. */
     fun rewardMarks(card: QuestionCard, before: CardProgress, marks: Int, paid: Int): Int {
         val r = research(graph.subjectOf(card)) ?: return paid
-        val total = Rewards.forMarks(card, before, System.currentTimeMillis(), marks)
+        val total = Rewards.forMarks(card, before, graph.cardClock, marks)
         if (paid == 0) balanceLog.answered(r, marks >= card.marks)
         if (total > paid) {
             give(r, total - paid, "$marks/${card.marks} marks")

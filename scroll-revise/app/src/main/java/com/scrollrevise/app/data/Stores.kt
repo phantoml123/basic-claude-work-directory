@@ -100,6 +100,14 @@ class Settings(private val prefs: SharedPreferences) {
         get() = prefs.getString("pendingId", null)
         set(v) = edit { putString("pendingId", v) }
 
+    /**
+     * The card clock: how many cards have been shown (facts read and questions answered), which is what revision gaps
+     * are counted in (see [Spacing]).
+     */
+    var cardClock: Long
+        get() = prefs.getLong("cardClock", 0L)
+        set(v) = edit { putLong("cardClock", v) }
+
     // --- Stats -------------------------------------------------------------------------------
 
     val answered: Int get() = prefs.getInt("answered", 0)
@@ -125,7 +133,7 @@ class Settings(private val prefs: SharedPreferences) {
 
     fun resetStats() = edit {
         remove("answered"); remove("correct"); remove("streak"); remove("bestStreak")
-        remove("lastShownId"); remove("pendingId")
+        remove("lastShownId"); remove("pendingId"); remove("cardClock")
     }
 }
 
@@ -146,7 +154,29 @@ class ProgressStore(context: Context) {
 
     fun clear() {
         cache = mutableMapOf()
-        prefs.edit().clear().apply()
+        prefs.edit().clear().putBoolean(CARD_CLOCK, true).apply()
+    }
+
+    /**
+     * Progress saved before revision gaps were counted in cards (times in milliseconds) is moved onto the card clock,
+     * once. Returns the card clock to carry on from (about how many cards had been shown), or null if there was nothing
+     * to move.
+     */
+    fun moveToCardClock(nowMs: Long = System.currentTimeMillis()): Long? {
+        if (prefs.getBoolean(CARD_CLOCK, false)) return null
+        val map = load()
+        val clock = map.values.sumOf { (it.correct + it.wrong).toLong() } + map.values.count { it.seen && it.correct + it.wrong == 0 } + 1L
+        val byRecent = map.entries.sortedByDescending { it.value.lastShownAt }.mapIndexed { i, e -> e.key to (i + 1L) }.toMap()
+        val clockNow = maxOf(clock, map.size + 1L)
+        for ((id, p) in map.entries.toList()) map[id] = Spacing.fromTimed(p, clockNow, nowMs, byRecent.getValue(id))
+        save(map)
+        prefs.edit().putBoolean(CARD_CLOCK, true).apply()
+        return clockNow
+    }
+
+    private companion object {
+        /** Set once progress is on the card clock. */
+        const val CARD_CLOCK = "cardClock"
     }
 
     private fun load(): MutableMap<String, CardProgress> {
@@ -159,7 +189,7 @@ class ProgressStore(context: Context) {
                 map[key] = CardProgress(
                     box = a.getInt(0), dueAt = a.getLong(1), correct = a.getInt(2),
                     wrong = a.getInt(3), lastShownAt = a.getLong(4), lastWrong = a.optInt(5, 0) == 1,
-                    variant = a.optInt(6, 0),
+                    variant = a.optInt(6, 0), gap = a.optLong(7, 0L), ease = a.optDouble(8, Spacing.EASE_START),
                 )
             }
         }
@@ -173,7 +203,7 @@ class ProgressStore(context: Context) {
             obj.put(
                 k,
                 JSONArray().put(p.box).put(p.dueAt).put(p.correct).put(p.wrong).put(p.lastShownAt)
-                    .put(if (p.lastWrong) 1 else 0).put(p.variant),
+                    .put(if (p.lastWrong) 1 else 0).put(p.variant).put(p.gap).put(p.ease),
             )
         }
         prefs.edit().putString("json", obj.toString()).apply()
