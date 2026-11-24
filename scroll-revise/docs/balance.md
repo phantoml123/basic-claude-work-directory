@@ -48,7 +48,7 @@ making it.
 | What | Target |
 |---|---|
 | First building | within 4 minutes |
-| This version (the Moon to the Relay Network) | 150–230 h of revision (about 12,000 cards). A third of the cards to master everything is about 35,000 (see below), so this version is about a third of a third: the rest needs more to do, not slower progress |
+| This version (the Moon to the Relay Network) | 150–230 h of revision (about 12,000 cards). This part of the game is planned to be a third of the way to an A* in every subject, about 37,000 cards (see below), so this version is about a third of that: the rest will be new content, not slower progress |
 | Each world | 28–55 h |
 | The Relay Network | the first relay up before Mars is finished; 3–40 h left after Mars |
 | Research spent per subject | 28–39% each |
@@ -109,33 +109,33 @@ The simulated player behaves sensibly but isn't perfect: it builds one of anythi
 
 The main player meets every target above, every world between 33 and 43 hours, the relays going up alongside the worlds, and 11 buildings lost (10 of them on Mars). A player who struggles (60% right) still finishes, but every world is a long fight (65 to 74 hours each, 41 buildings lost). Putting a lot into drills (a real player's way of playing) finishes a quarter behind. Plainly worse ways of playing get stuck, which is allowed: one that never upgrades or one that never builds a second of anything can't make the Moon's Mass Driver, one that ignores the network research runs out of power on Mars, and one that never repairs falls apart. Building Research Labs first gets as far as the main player and then stalls on the last relay (worth watching: see below).
 
-## How much revision mastering every card takes
+## How much revision an A* in every subject takes
 
-Measured with the real cards and the real scheduler (`CardMasteryTest`, run with `MASTERY=1`): a simulated student
-reads facts and answers questions until every fact has been read and every question has been mastered (four right
-answers in a row at growing gaps: a gap of 150 cards or more) at least once. Mastered questions keep coming back all
-along, further and further apart, so the total includes keeping up everything learnt so far. Gaps are counted in cards
-(see the README), so this is a number of cards whatever the daily pace; the hours are those cards at the player's
-speed. 6,415 questions across the three A Levels:
+The game is planned to end with an A* in every subject, as the app grades it (see the README): each question's
+knowledge is the lowest of its memory (the chance of a right answer 500 cards from now, learnt per subject from your
+own answers), its recent accuracy and its practice (six answers for full marks); each subject's grade is a ladder of
+its tiers, the core up to a C, the exam questions to an A and the stretch questions to an A*. Measured with the real
+cards and the real scheduler (`CardMasteryTest`, run with `MASTERY=1`); gaps are counted in cards, so this is a number
+of cards whatever the daily pace, and the hours are those cards at each student's speed. 6,415 questions:
 
-| Student | Every card mastered | That total ÷ 3 | A third of the questions mastered by | Reviews waiting (worst / usual) |
+| Student | An A* in every subject | A third of the way | Grades a third of the way | Grades after this version (12,470 cards) |
 |---|---|---|---|---|
-| Main (1.3 cards a minute, about 75% right at first) | 104,326 cards: 1,338 h | 34,775 cards: 446 h | 31,851 cards: 408 h | 42 / 24 |
-| Keen (1.6 cards a minute, about 90% right at first) | 78,297 cards: 816 h | 26,099 cards: 272 h | 23,505 cards: 245 h | 38 / 25 |
+| Main (1.3 cards a minute, about 75% right at first) | 110,000 cards: 1,410 h | 36,700 cards: 470 h | CS U (39%), Physics U (30%), Maths E (43%) | CS U (15%), Physics U (10%), Maths U (17%) |
+| Keen (1.6 cards a minute, about 90% right at first) | 81,000 cards: 844 h | 27,000 cards: 281 h | CS E (41%), Physics U (30%), Maths E (44%) | CS U (20%), Physics U (14%), Maths U (23%) |
 
 What it shows:
 
-- **It no longer depends on how much you revise a day.** When the gaps were in days, reviews of what you'd mastered
-  came round on the calendar whatever you did, so at under an hour a day they ate almost every session and everything
-  took 3,500 to 5,000 hours (two to three thousand at three hours a day). Counted in cards, the same work takes the same
-  number of cards at any pace.
-- **Most of it is the sheer number of questions.** Learning each one to four right in a row takes about seven answers
-  for a student who gets a quarter wrong at first, plus its fact again after each slip; even with no reviews at all
-  after that, the 6,415 questions would take about 800 hours. Anki-style ease (a mastered question that's right again
-  gets a little easier) cut the reviews after mastery by about a quarter.
-- **This version (12,470 cards for the main player) is about a third of a third** (35,000 cards). Getting this part of
-  the game to cover a third of the cards needs about three times as much to do, which means new content rather than
-  slower progress (stretching what's here would leave hours with nothing new).
+- **The revision sets the length; the game will be made to fit it, not the other way round.** Nothing in the revision
+  was cut to fit the game. The game is meant to end at an A* in everything, with this part (the Moon to the Relay
+  Network) a third of the way: about 37,000 cards (470 hours) for the main player. This version is 12,470 cards, so it
+  is about a third of that third; the rest of the way will be new content.
+- **Physics takes longest:** it has the most questions (2,341 against about 2,000), so it's the last to an A*.
+- **Grades climb slowly, then quickly:** a third of the way through the cards the grades are still around U to E,
+  because most questions are only partly known; they rise fast at the end as the last questions settle and every tier
+  fills in.
+- **No question is ever left for good:** the longest gap is 20,000 cards. A shorter cap (4,000 was tried) makes an A*
+  everywhere impossible: keeping thousands of known questions costs (questions / longest gap) reviews per card, so
+  keeping what's known would leave no room to learn the rest (that measurement stalled at about 55%).
 - The reviews keep up throughout: never more than about 40 waiting, usually 25.
 
 ## What changed while tuning, and why
