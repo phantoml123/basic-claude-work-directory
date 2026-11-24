@@ -91,8 +91,12 @@ object Knowledge {
 
     fun grade(p: CardProgress, now: Long, scale: Double = 1.0): Grade = Grade.of(of(p, now, scale))
 
-    /** Whether an answer to [p] says anything about the memory estimate (it's been answered before). */
-    fun predictable(p: CardProgress) = answers(p) > 0
+    /**
+     * Whether an answer to [p] tests the memory estimate: a review of a question that's been learnt (not one still being
+     * learnt, a few cards after it was first read, which says little about how long it'll last, and not the retry after
+     * getting it wrong).
+     */
+    fun predictable(p: CardProgress) = p.gap > 0 && !p.lastWrong
 
     /**
      * A subject's scale after an answer to a question whose chance of being right (by memory) was [predicted]: up when
