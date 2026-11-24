@@ -222,6 +222,7 @@ internal fun TerminalCard(
                     onRegrade = { q, correct -> graph.regrade(q, correct) },
                     onMarks = { q, marks -> setPaid(session.rewardMarks(q, before, marks, paidNow())) },
                     onWritten = { q, answer, marks -> graph.recordWritten(q, answer, marks) },
+                    gradeOf = graph::gradeOf,
                     aiMark = ai?.let { it::mark },
                     aiWarmUp = ai?.let { it::warmUp },
                     onDone = onNext,

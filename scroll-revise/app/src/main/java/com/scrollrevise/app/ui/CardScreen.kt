@@ -58,6 +58,8 @@ import com.scrollrevise.app.data.AnswerMarker
 import com.scrollrevise.app.data.Card
 import com.scrollrevise.app.data.InfoCard
 import com.scrollrevise.app.data.QuestionCard
+import com.scrollrevise.app.data.QuestionGrade
+import androidx.compose.runtime.CompositionLocalProvider
 import kotlinx.coroutines.delay
 import kotlin.math.min
 import androidx.compose.material3.CircularProgressIndicator
@@ -81,6 +83,10 @@ data class CardLook(
 )
 
 val LocalCardLook = staticCompositionLocalOf { CardLook() }
+
+/** A question's grade now (and as it was when the card came up), for the line under the result. */
+private class Grades(val now: (QuestionCard) -> QuestionGrade, val before: QuestionGrade?)
+private val LocalGrades = staticCompositionLocalOf<Grades?> { null }
 
 /** What happened when a question was answered. */
 data class Outcome(
@@ -116,6 +122,8 @@ fun CardScreen(
     onWritten: ((QuestionCard, String, Int) -> Unit)? = null,
     /** Pad for the system bars (off when the card sits inside another screen that already does). */
     systemInsets: Boolean = true,
+    /** How well you know a question (its grade), shown with the result. */
+    gradeOf: ((QuestionCard) -> QuestionGrade)? = null,
 ) {
     // Ignore taps for a moment so the tail end of a swipe can't dismiss the card by accident.
     var armed by remember(card.id) { mutableStateOf(false) }
@@ -125,6 +133,8 @@ fun CardScreen(
     }
 
     val look = LocalCardLook.current
+    val gradeBefore = remember(card.id) { (card as? QuestionCard)?.let { q -> gradeOf?.invoke(q) } }
+    CompositionLocalProvider(LocalGrades provides gradeOf?.let { Grades(it, gradeBefore) }) {
     Column(
         Modifier
             .fillMaxSize()
@@ -159,6 +169,25 @@ fun CardScreen(
             }
         }
     }
+    }
+}
+
+/** "Grade B (was C) · answered 5 times · 80% right": how well you know this question now, under the result. */
+@Composable
+private fun GradeLine(card: QuestionCard) {
+    val grades = LocalGrades.current ?: return
+    val g = grades.now(card)
+    val was = grades.before?.grade?.takeIf { it != g.grade }
+    val text = buildString {
+        append("Grade ${g.grade.label}")
+        if (was != null) append(" (was ${was.label})")
+        append(" · answered ${g.answers} time" + if (g.answers == 1) "" else "s")
+        if (g.answers > 0) append(" · ${Math.round(100.0 * g.right / g.answers)}% right")
+    }
+    Text(
+        text, color = if (was != null && was < g.grade) LocalCardLook.current.accent else Palette.TextMuted, fontSize = 14.sp,
+        fontWeight = if (was != null) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.padding(top = 8.dp),
+    )
 }
 
 /** "PHYSICS A (H556)" over "5.3 Oscillations", so you know where a card fits. */
@@ -380,6 +409,7 @@ private fun Feedback(card: QuestionCard, o: Outcome, relatedInfo: InfoCard?, don
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
         )
+        GradeLine(card)
         if (!card.isMultipleChoice && (!o.correct || o.typo)) {
             Spacer(Modifier.height(6.dp))
             Text("Answer: ${card.displayAnswer}", color = Palette.Text, fontSize = 18.sp, fontWeight = FontWeight.Medium)
@@ -656,6 +686,7 @@ private fun WrittenBody(
         Spacer(Modifier.height(10.dp))
         MathText(card.explanation, color = Palette.Text.copy(alpha = 0.85f), fontSize = 16.sp, lineHeight = 23.sp)
     }
+    GradeLine(card)
     WrongFooter(!full, relatedInfo)
     DoneButton(doneLabel, onDone)
 }

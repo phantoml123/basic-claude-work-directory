@@ -8,12 +8,16 @@ import com.scrollrevise.app.data.Card
 import com.scrollrevise.app.data.CardFrequency
 import com.scrollrevise.app.data.CardProgress
 import com.scrollrevise.app.data.ContentRepository
+import com.scrollrevise.app.data.Grade
 import com.scrollrevise.app.data.InfoCard
+import com.scrollrevise.app.data.Knowledge
 import com.scrollrevise.app.data.Spacing
+import com.scrollrevise.app.data.Tier
 import com.scrollrevise.app.data.Pack
 import com.scrollrevise.app.data.ProgressStore
 import com.scrollrevise.app.data.PrefsStore
 import com.scrollrevise.app.data.QuestionCard
+import com.scrollrevise.app.data.QuestionGrade
 import com.scrollrevise.app.data.RevisionClock
 import com.scrollrevise.app.data.RevisionLog
 import com.scrollrevise.app.data.Scheduler
@@ -128,6 +132,13 @@ class AppGraph private constructor(context: Context) {
 
     fun recordAnswer(card: QuestionCard, correct: Boolean, nowMs: Long = System.currentTimeMillis()) {
         val at = cardClock
+        // Check the grades' memory estimate for this subject against what really happened (see [Knowledge]).
+        val before = progress[card.id]
+        if (Knowledge.predictable(before)) {
+            val subject = subjectOf(card)
+            val scale = settings.recallScale(subject)
+            settings.setRecallScale(subject, Knowledge.calibrated(scale, Knowledge.recall(before, at, scale), correct))
+        }
         apply(card, correct, at, nowMs)
         settings.cardClock = at + 1
         revision.addAnswer(nowMs, correct)
@@ -153,6 +164,23 @@ class AppGraph private constructor(context: Context) {
 
     /** The subject a card belongs to, for timing revision. */
     fun subjectOf(card: Card): String = packFor(card)?.subject ?: "Other"
+
+    /** How well you know a question now (see [Knowledge]): its grade and what goes into it. */
+    fun gradeOf(card: QuestionCard): QuestionGrade {
+        val p = progress[card.id]
+        val k = Knowledge.of(p, cardClock, settings.recallScale(subjectOf(card)))
+        return QuestionGrade(Grade.of(k), k, p.correct + p.wrong, p.correct)
+    }
+
+    /** How well [packs]' questions are known, all together and by tier (see [Knowledge.standings]). */
+    fun standingOf(packs: List<Pack>): Pair<Knowledge.Standing, Map<Tier, Knowledge.Standing>> {
+        val scales = HashMap<String, Double>()
+        val subjectOfPack = packs.associate { it.id to it.subject.ifEmpty { "Other" } }
+        return Knowledge.standings(packs, progress.all(), cardClock) { q ->
+            val subject = subjectOfPack[q.packId] ?: "Other"
+            scales.getOrPut(subject) { settings.recallScale(subject) }
+        }
+    }
 
     /** Called by the watcher for each new Short. Returns true when it's time for a card. */
     fun onShortWatched(): Boolean {

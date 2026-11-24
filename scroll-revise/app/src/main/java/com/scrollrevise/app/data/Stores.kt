@@ -101,6 +101,18 @@ class Settings(private val prefs: SharedPreferences) {
         set(v) = edit { putString("pendingId", v) }
 
     /**
+     * How fast you forget each subject, against what the grades assume (see [Knowledge]): learnt from your own answers.
+     */
+    fun recallScale(subject: String): Double =
+        runCatching { JSONObject(prefs.getString("recallScales", "{}")!!).optDouble(subject, 1.0) }.getOrDefault(1.0)
+
+    fun setRecallScale(subject: String, scale: Double) {
+        val obj = runCatching { JSONObject(prefs.getString("recallScales", "{}")!!) }.getOrDefault(JSONObject())
+        obj.put(subject, scale)
+        prefs.edit().putString("recallScales", obj.toString()).apply()
+    }
+
+    /**
      * The card clock: how many cards have been shown (facts read and questions answered), which is what revision gaps
      * are counted in (see [Spacing]).
      */
@@ -133,7 +145,7 @@ class Settings(private val prefs: SharedPreferences) {
 
     fun resetStats() = edit {
         remove("answered"); remove("correct"); remove("streak"); remove("bestStreak")
-        remove("lastShownId"); remove("pendingId"); remove("cardClock")
+        remove("lastShownId"); remove("pendingId"); remove("cardClock"); remove("recallScales")
     }
 }
 
@@ -190,6 +202,8 @@ class ProgressStore(context: Context) {
                     box = a.getInt(0), dueAt = a.getLong(1), correct = a.getInt(2),
                     wrong = a.getInt(3), lastShownAt = a.getLong(4), lastWrong = a.optInt(5, 0) == 1,
                     variant = a.optInt(6, 0), gap = a.optLong(7, 0L), ease = a.optDouble(8, Spacing.EASE_START),
+                    recent = a.optDouble(9, Double.NaN).takeIf { !it.isNaN() }
+                        ?: a.getInt(2).let { right -> val n = right + a.getInt(3); if (n == 0) -1.0 else right.toDouble() / n },
                 )
             }
         }
@@ -203,7 +217,7 @@ class ProgressStore(context: Context) {
             obj.put(
                 k,
                 JSONArray().put(p.box).put(p.dueAt).put(p.correct).put(p.wrong).put(p.lastShownAt)
-                    .put(if (p.lastWrong) 1 else 0).put(p.variant).put(p.gap).put(p.ease),
+                    .put(if (p.lastWrong) 1 else 0).put(p.variant).put(p.gap).put(p.ease).put(p.recent),
             )
         }
         prefs.edit().putString("json", obj.toString()).apply()

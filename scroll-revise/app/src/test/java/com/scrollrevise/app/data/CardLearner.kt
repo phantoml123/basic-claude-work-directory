@@ -18,6 +18,10 @@ class CardLearner(val packs: List<Pack>, val accuracy: Double, seed: Int = 1, pr
     private val bySubject = packs.groupBy { it.subject }
 
     private val questions = packs.flatMap { it.cards }.filterIsInstance<QuestionCard>()
+    private val subjectOfPack = packs.associate { it.id to it.subject }
+
+    /** Each subject's recall scale, learnt from the answers as the app learns it (see [Knowledge.calibrated]). */
+    val scales = HashMap<String, Double>()
     private val facts = packs.flatMap { it.cards }.filterIsInstance<InfoCard>()
 
     /** Cards shown so far: facts read (first time or again) and questions answered. It's also the card clock. */
@@ -53,6 +57,12 @@ class CardLearner(val packs: List<Pack>, val accuracy: Double, seed: Int = 1, pr
             }
             is QuestionCard -> {
                 val correct = rng.nextDouble() < chance(before)
+                // The grades' memory estimate checked against the answer, as the app does.
+                if (Knowledge.predictable(before)) {
+                    val subject = subjectOfPack[card.packId].orEmpty()
+                    val sc = scales[subject] ?: 1.0
+                    scales[subject] = Knowledge.calibrated(sc, Knowledge.recall(before, now, sc), correct)
+                }
                 answers++
                 if (correct) right++
                 val after = Spacing.answered(before, correct, now).copy(variant = before.variant + 1)
@@ -65,6 +75,12 @@ class CardLearner(val packs: List<Pack>, val accuracy: Double, seed: Int = 1, pr
 
     /** Questions mastered, as the home screen counts them (a gap of [Spacing.MASTERED_GAP] cards or more). */
     fun mastered(subject: String? = null): Int = packs.filter { subject == null || it.subject == subject }.sumOf { it.stats(progress).mastered }
+
+    /** How well [subject]'s questions are known now, as the app grades it (by marks, every tier). */
+    fun standing(subject: String): Knowledge.Standing =
+        Knowledge.standing(questions.filter { subjectOfPack[it.packId] == subject }, progress, shown.toLong()) { q ->
+            scales[subjectOfPack[q.packId].orEmpty()] ?: 1.0
+        }
 
     fun questionCount(subject: String? = null) = questions.count { subject == null || it.packId in (bySubject[subject]?.map { p -> p.id } ?: emptyList()) }
 

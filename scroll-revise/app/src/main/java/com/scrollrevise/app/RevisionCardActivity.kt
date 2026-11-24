@@ -84,6 +84,7 @@ class RevisionCardActivity : ComponentActivity() {
                             },
                             onRegrade = { q, correct -> graph.regrade(q, correct) },
                             onWritten = { q, answer, marks -> graph.recordWritten(q, answer, marks) },
+                            gradeOf = graph::gradeOf,
                             aiMark = ai?.let { it::mark },
                             aiWarmUp = ai?.let { it::warmUp },
                             onDone = {

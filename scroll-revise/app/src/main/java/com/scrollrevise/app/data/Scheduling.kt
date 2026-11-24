@@ -25,6 +25,9 @@ data class CardProgress(
     val gap: Long = 0L,
     /** How fast its gap grows with each right answer (lower for questions often got wrong). */
     val ease: Double = Spacing.EASE_START,
+    /** How often it's been right lately: a running average of its answers (1 right, 0 wrong), each new one counting
+     *  for [Spacing.RECENT_WEIGHT]; -1 before it's been answered. */
+    val recent: Double = -1.0,
 ) {
     val seen: Boolean get() = box > 0
 }
@@ -36,11 +39,11 @@ data class CardProgress(
  *
  * A new question (after its fact): right, and it comes back [STEP] cards later to check it stuck; right again and it's
  * learnt, back after [LEARNT] cards; then each right answer when it's due multiplies its gap by its ease (2.5 to start),
- * so a question you know climbs away fast: 25, 62, 155 cards. Mastered (as the home screen counts it) once its gap
- * reaches [MASTERED_GAP]: four right answers in a row at growing gaps, with nothing wrong since. Mastered questions keep
- * coming back, further and further apart, so they stay mastered only while you still know them; and each time a
- * mastered one is right again it gets a little easier ([EASE_GAIN]), the way Anki's "easy" does, so what you know
- * well stops taking up your revision (410, 1,148, 3,386... cards).
+ * so a question you know climbs away fast: 25, 62, 155 cards. Mastered once its gap reaches [MASTERED_GAP]: four right
+ * answers in a row at growing gaps, with nothing wrong since. Mastered questions keep coming back, further and further
+ * apart, and each time one is right again it gets a little easier ([EASE_GAIN]), the way Anki's "easy" does, so what
+ * you know well takes up less of your revision (410, 1,148, 3,386 cards), but never stops coming back: [MAX_GAP] at
+ * most. (How well you know each question, as a grade, is [Knowledge].)
  *
  * Get one wrong and you relearn it: its fact comes back first, then the question [RETRY] cards later. A slip on a
  * question you knew doesn't throw that away: once it's right again it carries on from half its gap (Anki's lapse), and
@@ -54,8 +57,10 @@ object Spacing {
     const val LEARNT = 25L
     /** Mastered once its gap is this many cards or more (four right answers in a row, at gaps growing from [STEP]). */
     const val MASTERED_GAP = 150L
-    /** The longest gap, in cards (several hundred hours of revision: by then it's known for good). */
-    const val MAX_GAP = 50_000L
+    /** The longest gap, in cards (about 50 hours of revision): however well a question is known, it comes back. */
+    const val MAX_GAP = 4_000L
+    /** How much each new answer counts in a question's running average of right answers ([CardProgress.recent]). */
+    const val RECENT_WEIGHT = 0.3
     /** A wrong answer: the question comes back this many cards later (its fact first). */
     const val RETRY = 3L
     const val EASE_START = 2.5
@@ -96,6 +101,12 @@ object Spacing {
 
     /** [p] answered at [now] (the card clock), right or wrong. */
     fun answered(p: CardProgress, correct: Boolean, now: Long): CardProgress {
+        val y = if (correct) 1.0 else 0.0
+        val recent = if (p.recent < 0) y else p.recent + RECENT_WEIGHT * (y - p.recent)
+        return move(p, correct, now).copy(recent = recent)
+    }
+
+    private fun move(p: CardProgress, correct: Boolean, now: Long): CardProgress {
         if (!correct) {
             // A slip on a learnt question: relearn it, then carry on from half its gap, a little less easy from now on.
             val learnt = p.gap > 0
@@ -164,13 +175,14 @@ object Spacing {
         return p.copy(
             box = box, gap = gap, dueAt = clock + (left * max(gap, STEP)).toLong(),
             lastShownAt = (clock - rank).coerceAtLeast(0), ease = max(EASE_MIN, EASE_START - 0.15 * min(p.wrong, 5)),
+            recent = if (p.correct + p.wrong == 0) -1.0 else p.correct.toDouble() / (p.correct + p.wrong),
         )
     }
 
     /** The old Leitner boxes' gaps (milliseconds), and the gap in cards each now becomes. */
     private val OLD_GAPS_MS = longArrayOf(0, 600_000, 3_600_000, 28_800_000, 86_400_000, 259_200_000, 604_800_000, 1_209_600_000,
         2_592_000_000, 5_184_000_000, 10_368_000_000)
-    private val OLD_TO_CARDS = longArrayOf(0, 0, 0, 0, 155, 410, 1_148, 3_386, 10_497, 34_115, MAX_GAP)
+    private val OLD_TO_CARDS = longArrayOf(0, 0, 0, 0, 155, 410, 1_148, 3_386, MAX_GAP, MAX_GAP, MAX_GAP)
 }
 
 /**

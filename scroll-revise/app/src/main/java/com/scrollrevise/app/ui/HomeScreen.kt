@@ -60,6 +60,7 @@ import com.scrollrevise.app.CrashLog
 import com.scrollrevise.app.detect.WatcherStatus
 import com.scrollrevise.app.detect.isWatcherRunning
 import com.scrollrevise.app.data.stats
+import com.scrollrevise.app.data.Tier
 import com.scrollrevise.app.detect.DetectionLog
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -318,7 +319,8 @@ private fun SubjectsCard(
             val stats = topics.map { it.stats(progress) }
             val total = stats.sumOf { it.total }
             val seen = stats.sumOf { it.seen }
-            val mastered = stats.sumOf { it.mastered }
+            // How well you know it: a grade from every question, core, exam and stretch, by marks (see Knowledge).
+            val (standing, byTier) = graph.standingOf(topics)
             val open = subject in expanded
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -339,15 +341,24 @@ private fun SubjectsCard(
                     },
                 )
                 Column(Modifier.weight(1f)) {
-                    Text(subject, color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(subject, color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text(standing.grade.label, color = Palette.Accent, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    }
                     Text(
                         "$onCount of ${topics.size} topic" + (if (topics.size == 1) "" else "s") + " on · " +
-                            "$seen/$total\u00A0seen · $mastered\u00A0mastered",
+                            "$seen/$total\u00A0seen · ${pct(standing.knowledge)} of the marks",
+                        color = Palette.TextMuted, fontSize = 12.sp,
+                    )
+                    Text(
+                        listOf(Tier.CORE to "Core", Tier.EXAM to "Exam", Tier.STRETCH to "Stretch")
+                            .mapNotNull { (t, name) -> byTier[t]?.takeIf { it.marks > 0 }?.let { "$name\u00A0${pct(it.knowledge)}" } }
+                            .joinToString(" · "),
                         color = Palette.TextMuted, fontSize = 12.sp,
                     )
                     Spacer(Modifier.height(5.dp))
                     LinearProgressIndicator(
-                        progress = { if (total == 0) 0f else seen / total.toFloat() },
+                        progress = { standing.knowledge.toFloat().coerceIn(0f, 1f) },
                         modifier = Modifier.fillMaxWidth().height(5.dp),
                         color = Palette.Accent,
                         trackColor = Palette.SurfaceHigh,
@@ -363,6 +374,7 @@ private fun SubjectsCard(
             }
             if (open) {
                 for ((pack, st) in topics.zip(stats)) {
+                    val topicStanding = graph.standingOf(listOf(pack)).first
                     val on = pack.id !in disabled
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 20.dp, top = 2.dp, bottom = 2.dp)) {
                         Checkbox(
@@ -374,7 +386,7 @@ private fun SubjectsCard(
                         Column(Modifier.weight(1f)) {
                             Text(pack.name, color = if (on) Palette.Text else Palette.TextMuted, fontSize = 15.sp)
                             Text(
-                                "${st.seen}/${st.total}\u00A0seen · ${st.mastered}\u00A0mastered",
+                                "${st.seen}/${st.total}\u00A0seen · ${topicStanding.grade.label}\u00A0(${pct(topicStanding.knowledge)})",
                                 color = Palette.TextMuted, fontSize = 12.sp,
                             )
                         }
@@ -746,3 +758,6 @@ private fun MoonBaseCard(@Suppress("UNUSED_PARAMETER") graph: AppGraph) {
         ) { Text("Play", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
     }
 }
+
+/** A share as a whole percentage ("72%"). */
+private fun pct(x: Double) = "${Math.round(x * 100)}%"
