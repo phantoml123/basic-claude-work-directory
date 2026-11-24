@@ -55,6 +55,7 @@ class CardMasteryTest {
             }
         }
         val total = learner.shown
+        println("${pl.name} done: $total cards, ${"%.0f".format(hours(total))} h; a third of the questions mastered at $third cards")
         return buildString {
             appendLine("## ${pl.name} (${pl.cardsPerMinute} cards a minute, about ${(pl.accuracy * 100).toInt()}% right at first)")
             appendLine()

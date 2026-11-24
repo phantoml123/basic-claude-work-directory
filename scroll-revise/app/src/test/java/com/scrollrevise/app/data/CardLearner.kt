@@ -1,6 +1,7 @@
 package com.scrollrevise.app.data
 
 import java.io.File
+import kotlin.math.min
 import kotlin.random.Random
 
 /**
@@ -30,8 +31,12 @@ class CardLearner(val packs: List<Pack>, val accuracy: Double, seed: Int = 1, pr
     /** What a card showing came to. [firstTime] for a fact read for the first time; [at] the card clock when it was shown. */
     class Shown(val card: Card, val before: CardProgress, val correct: Boolean?, val firstTime: Boolean, val at: Long)
 
-    /** The chance of getting a question right, by how well it's known (its box). */
-    fun chance(p: CardProgress) = if (always) 1.0 else (accuracy - 0.10 + 0.05 * p.box).coerceIn(0.05, 0.97)
+    /**
+     * The chance of getting a question right, by how well it's known: better with every time it's been got right (each
+     * right answer strengthens the memory, and a slip doesn't wipe that out), from a little under [accuracy] the first
+     * time.
+     */
+    fun chance(p: CardProgress) = if (always) 1.0 else (accuracy - 0.10 + 0.05 * min(p.correct, 9)).coerceIn(0.05, 0.97)
 
     /** Show the next card, of [subject] (or of any subject). */
     fun next(subject: String? = null): Shown? {
