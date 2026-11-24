@@ -530,7 +530,7 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 60.0, Res.WATER to 60.0),
         foundCost = mapOf(Res.FUEL to 300.0, Res.METAL to 300.0, Res.REGOLITH to 200.0),
         foundNeeds = listOf("sky_foundry"),
-        wear = 0.04, costFactor = MARS_COST,
+        wear = 0.028, costFactor = MARS_COST,
         look = WorldLook("terrain_mars", "sky_mars", null, 0.0, 1.6,
             floatArrayOf(0.75f, 0.55f, 0.5f), floatArrayOf(0.4f, 0.24f, 0.17f), floatArrayOf(1.0f, 0.85f, 0.68f), nightSky = 0.15f),
     )

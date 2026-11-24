@@ -73,7 +73,7 @@ enum class Res(val label: String, val rarity: Rarity = Rarity.COMMON) {
  */
 object Pace {
     /** (A var only so the balance tests can try others before any price is worked out.) */
-    @Volatile var LENGTH = 1.65
+    @Volatile var LENGTH = 2.5
 
     /**
      * Research prices on each world against the Moon's (its tree and its buildings): how long the world takes, tuned

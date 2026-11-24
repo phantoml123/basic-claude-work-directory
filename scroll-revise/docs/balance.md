@@ -48,7 +48,7 @@ making it.
 | What | Target |
 |---|---|
 | First building | within 4 minutes |
-| This version (the Moon to the Relay Network) | 150–230 h of revision: about the first third of a game long enough to see every card |
+| This version (the Moon to the Relay Network) | 150–230 h of revision (about 12,000 cards). A third of the cards to master everything is about 35,000 (see below), so this version is about a third of a third: the rest needs more to do, not slower progress |
 | Each world | 28–55 h |
 | The Relay Network | the first relay up before Mars is finished; 3–40 h left after Mars |
 | Research spent per subject | 28–39% each |
@@ -93,48 +93,50 @@ The simulated player behaves sensibly but isn't perfect: it builds one of anythi
 
 | Player | This version | Moon | Mercury | Venus | Mars | Relay Network (after Mars) | Vs main | Buildings lost | Hand repairs |
 |---|---|---|---|---|---|---|---|---|---|
-| Main | 163 h (196 days) | 39.3 h | 37.4 h | 40.5 h | 35.2 h | 8.3 h | 1.00 | 10 | 167 |
-| Keen | 134 h (161 days) | 35.1 h | 38.1 h | 32.6 h | 18.9 h | 6.4 h | 0.82 | 3 | 167 |
-| Finding it hard | 290 h (347 days) | 59.4 h | 60.0 h | 78.7 h | 76.2 h | 10.7 h | 1.77 | 92 | 348 |
-| All three evenly | 229 h (275 days) | 50.2 h | 70.9 h | 41.1 h | 49.0 h | 17.6 h | 1.40 | 7 | 481 |
-| Spams cheap buildings | didn't finish (stuck after 49 h) | – | – | – | – | – | – | 0 | 0 |
-| Only upgrades | didn't finish (stuck after 60 h) | – | – | – | – | – | – | 0 | 0 |
-| Rushes the great projects | 172 h (207 days) | 40.7 h | 41.8 h | 49.0 h | 31.1 h | 8.6 h | 1.06 | 11 | 204 |
-| Research Labs first | 163 h (196 days) | 39.3 h | 37.4 h | 40.5 h | 35.2 h | 8.3 h | 1.00 | 10 | 167 |
-| Trades whenever it could help | 177 h (212 days) | 39.3 h | 33.1 h | 48.0 h | 45.0 h | 9.3 h | 1.08 | 24 | 147 |
-| Never repairs | 208 h (250 days) | 39.7 h | 42.4 h | 42.2 h | 64.2 h | 10.2 h | 1.28 | 274 | 0 |
-| Ignores network research | didn't finish (stuck after 173 h) | 47.3 h | 43.0 h | 37.5 h | – | – | – | 57 | 301 |
-| Half on the network | 184 h (221 days) | 39.3 h | 36.4 h | 51.7 h | 47.2 h | 8.2 h | 1.13 | 16 | 188 |
-| Puts a lot into drills | 179 h (215 days) | 40.6 h | 41.2 h | 40.5 h | 40.5 h | 13.2 h | 1.10 | 20 | 242 |
+| Main | 160 h (12,470 cards, 192 days) | 42.9 h | 34.3 h | 32.9 h | 38.4 h | 9.4 h | 1.00 | 11 | 182 |
+| Keen | 120 h (11,543 cards, 144 days) | 28.6 h | 29.6 h | 27.3 h | 25.8 h | 7.8 h | 0.75 | 0 | 203 |
+| Finding it hard | 290 h (17,391 cards, 348 days) | 65.1 h | 73.8 h | 65.7 h | 70.0 h | 14.3 h | 1.81 | 41 | 289 |
+| All three evenly | 258 h (20,109 cards, 309 days) | 61.7 h | 74.1 h | 40.7 h | 69.7 h | 10.8 h | 1.61 | 0 | 381 |
+| Spams cheap buildings | didn't finish (stuck after 116 h) | 68.0 h | – | – | – | – | – | 0 | 16 |
+| Only upgrades | didn't finish (stuck after 62 h) | – | – | – | – | – | – | 0 | 0 |
+| Rushes the great projects | 160 h (12,464 cards, 192 days) | 42.6 h | 38.4 h | 38.7 h | 24.7 h | 9.6 h | 1.00 | 2 | 126 |
+| Research Labs first | didn't finish (stuck after 226 h, on the last relay) | 42.9 h | 34.3 h | 32.9 h | 38.4 h | – | – | 11 | 443 |
+| Trades whenever it could help | 167 h (13,060 cards, 201 days) | 42.9 h | 34.3 h | 33.4 h | 39.3 h | 15.5 h | 1.05 | 18 | 207 |
+| Never repairs | didn't finish (stuck after 287 h) | 42.8 h | 37.5 h | 37.1 h | 84.7 h | – | – | 501 | 0 |
+| Ignores network research | didn't finish (stuck after 177 h) | 48.5 h | 39.2 h | 40.3 h | – | – | – | 42 | 379 |
+| Half on the network | 172 h (13,417 cards, 206 days) | 42.9 h | 43.3 h | 42.3 h | 32.4 h | 8.3 h | 1.08 | 1 | 200 |
+| Puts a lot into drills | 200 h (15,584 cards, 240 days) | 43.0 h | 54.3 h | 37.2 h | 54.4 h | 8.5 h | 1.25 | 3 | 310 |
 
-The main player meets every target above with no runs of even three empty hours, every world between 35 and 41 hours, and the relays going up alongside the worlds. A player who struggles (60% right) still finishes, but Venus and Mars are a real fight (77 to 79 hours each, 92 buildings lost). Putting a lot into drills (a real player's way of playing) finishes about 10% behind. Three plainly worse ways of playing get stuck, which is allowed: one that never upgrades or one that never builds a second of anything can't make the Moon's Mass Driver (it needs more regolith than one level-1 store holds, and more metal than a single smelter makes), and one that ignores the network research runs out of power on Mars.
+The main player meets every target above, every world between 33 and 43 hours, the relays going up alongside the worlds, and 11 buildings lost (10 of them on Mars). A player who struggles (60% right) still finishes, but every world is a long fight (65 to 74 hours each, 41 buildings lost). Putting a lot into drills (a real player's way of playing) finishes a quarter behind. Plainly worse ways of playing get stuck, which is allowed: one that never upgrades or one that never builds a second of anything can't make the Moon's Mass Driver, one that ignores the network research runs out of power on Mars, and one that never repairs falls apart. Building Research Labs first gets as far as the main player and then stalls on the last relay (worth watching: see below).
 
 ## How much revision mastering every card takes
 
 Measured with the real cards and the real scheduler (`CardMasteryTest`, run with `MASTERY=1`): a simulated student
-(1.3 cards a minute, about 75% right at first, better the better a question is known) revises every day until every
-fact has been read and every question has reached the mastered box (box 4, a day's gap or more) at least once. Mastered
-questions keep coming back for review all along (up to every four months), so the time includes keeping up everything
-learnt so far. 6,415 questions across the three A Levels:
+reads facts and answers questions until every fact has been read and every question has been mastered (four right
+answers in a row at growing gaps: a gap of 150 cards or more) at least once. Mastered questions keep coming back all
+along, further and further apart, so the total includes keeping up everything learnt so far. Gaps are counted in cards
+(see the README), so this is a number of cards whatever the daily pace; the hours are those cards at the player's
+speed. 6,415 questions across the three A Levels:
 
-| Revision a day | Every card mastered | That total ÷ 3 | A third of the questions mastered by | Mastered by 200 h | Reviews waiting (worst) |
-|---|---|---|---|---|---|
-| 50 minutes | 5,234 h (about 17 years) | 1,745 h | about 640 h | about 720 | 170 |
-| 60 minutes | 3,538 h (about 9.7 years) | 1,179 h | about 650 h | about 700 | 171 |
-| 2 hours | 2,284 h (about 3.1 years) | 761 h | about 610 h | about 720 | 65 |
-| 3 hours | 2,083 h (about 1.9 years) | 694 h | about 600 h | about 750 | 56 |
+| Student | Every card mastered | That total ÷ 3 | A third of the questions mastered by | Reviews waiting (worst / usual) |
+|---|---|---|---|---|
+| Main (1.3 cards a minute, about 75% right at first) | 104,326 cards: 1,338 h | 34,775 cards: 446 h | 31,851 cards: 408 h | 42 / 24 |
+| Keen (1.6 cards a minute, about 90% right at first) | 78,297 cards: 816 h | 26,099 cards: 272 h | 23,505 cards: 245 h | 38 / 25 |
 
 What it shows:
 
-- **This version (about 160–200 h) covers about a tenth of the cards**, not a third: around 700–750 questions mastered,
-  whatever the daily pace.
-- **The total depends on how much you revise a day**, because the reviews of everything already mastered take a steady
-  share of each day. At three hours a day they take a small part and everything is mastered in under two years; at
-  under an hour a day they take nearly all of it once most cards are known, new topics only trickle in, and the last
-  few hundred questions take years. So the total divided by three (700–1,750 h) moves a lot with the pace; the time to
-  master the first third of the questions (about 600–650 h) hardly does.
-- Either way, a third of the cards is about three times this version's length or more.
-- The reviews keep up at every pace: never more than about 170 waiting, usually 40–60.
+- **It no longer depends on how much you revise a day.** When the gaps were in days, reviews of what you'd mastered
+  came round on the calendar whatever you did, so at under an hour a day they ate almost every session and everything
+  took 3,500 to 5,000 hours (two to three thousand at three hours a day). Counted in cards, the same work takes the same
+  number of cards at any pace.
+- **Most of it is the sheer number of questions.** Learning each one to four right in a row takes about seven answers
+  for a student who gets a quarter wrong at first, plus its fact again after each slip; even with no reviews at all
+  after that, the 6,415 questions would take about 800 hours. Anki-style ease (a mastered question that's right again
+  gets a little easier) cut the reviews after mastery by about a quarter.
+- **This version (12,470 cards for the main player) is about a third of a third** (35,000 cards). Getting this part of
+  the game to cover a third of the cards needs about three times as much to do, which means new content rather than
+  slower progress (stretching what's here would leave hours with nothing new).
+- The reviews keep up throughout: never more than about 40 waiting, usually 25.
 
 ## What changed while tuning, and why
 
@@ -153,10 +155,13 @@ What it shows:
 
 11. **The simulated player was getting in its own way.** Its rule for saving up research for the next goal also applied to buying that goal, so every tech waited for twice its price: the Moon sat for 20 to 26 hours with its techs unbought while research went on growth instead. Fixing that showed what the old rule had been hiding: the player never used a refinery's Force switch (so Assemblers sat idle with metal under the reserve and nothing needing components could be built), kept growing power for a bigger night than it had while saving up for a great project, shipped Mercury's fuel to the Moon while Mercury's Helios Array was waiting for it, never started making a material nobody had (platinum), and held back power and Lift Cells to save research while the base went dark or sank. Each is now what a player would do: buy the goal when it's affordable and otherwise keep its research back; force a refinery when the goal is short of what it makes; never ship away what a world is saving for; and put power, lift and the first of anything new ahead of saving. The game itself only changed in three numbers: Mercury's buildings draw 1.2 times their listed power (from 1.5), and Mercury's and Venus's research prices are 0.9 times the Moon's (from 1.0 and 0.8), so each subject still pays about a third. The simulator also runs about ten times faster: each kind of building's tech bonus is worked out once per tech instead of thousands of times a tick, so the whole test with 13 players takes under five minutes.
 
+12. **Revision gaps counted in cards, and a longer version.** The scheduler now counts gaps in cards shown, not days, with Anki-style ease (see the README); the simulated student's knowledge grows with every right answer rather than resetting on a slip. With that, this version came out at 130 to 145 hours, so research prices were lengthened (`Pace.LENGTH` 2.5, from 1.65), bringing it to 160 hours with every world 33 to 43 hours. Mars, now 38 hours rather than 35, wears buildings a little slower (0.028 an hour, from 0.04, still with storms four times worse), so a careful player loses about ten there, not thirty. And the simulated player learnt one more thing a player does: when nothing has happened for four hours and the base is badly short of power (under half of what it wants), it switches off whatever is filling stores that are already well stocked, so the power reaches what's needed. Without it, a player revising all three subjects evenly could over-build Mars and sit in the dark for the rest of the game.
+
 ## Things to watch
 
 - Materials are rarely what you wait for: the simulated player builds production ahead of need. A less careful player will sometimes wait for metal or regolith, especially on Mercury.
-- The numbers assume about 1.3 cards a minute. If real play is much faster or slower, the hours move with it.
+- The numbers assume about 1.3 cards a minute. If real play is much faster or slower, the hours move with it (the cards don't).
+- Building Research Labs first now reaches the end of Mars like the main player but stalls on the last relay; worth a look at how its research is split once the relays start.
 - Mars storms now arrive at irregular times, and the front catches drones out (three minutes of repairs, and the load is lost) and scours open arrays. A player who never repairs feels it most.
 - The simulator was made about four times faster by indexing the lookups the game makes many times a tick (buildings, techs, worlds and specialisations by id, the researched techs, and the storm timetable, which several simulated players now read at once without waiting on each other). The game on the phone gets the same speed-up.
 - Nothing mends itself, so a base left alone wears down: about 200 hours of game time from new to collapse on the Moon, much less on the harsh worlds (Mars storms wear four times as fast, and an overheated Mercury base faster the more it has slowed, up to four times). The HUD shows how many buildings need repair, in red once one is close to collapsing.

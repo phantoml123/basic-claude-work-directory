@@ -119,7 +119,8 @@ class SchedulerTest {
         p = Spacing.answered(p, true, t)
         assertEquals(2, p.box)
         assertEquals(Spacing.LEARNT, p.gap)
-        // Then each right answer when it's due multiplies the gap by its ease: 62, 156, 390, 975 cards...
+        // Then each right answer when it's due multiplies the gap by its ease: 62, 155 cards, then (mastered, so a little
+        // easier each time) 410, 1,148...
         val gaps = ArrayList<Long>()
         repeat(12) {
             t = p.dueAt
@@ -127,14 +128,15 @@ class SchedulerTest {
             gaps += p.gap
             assertTrue(abs((p.dueAt - t) - p.gap) <= Spacing.SPREAD * p.gap + 1)
         }
-        assertEquals(listOf(62L, 155L, 387L, 967L), gaps.take(4))
+        assertEquals(listOf(62L, 155L, 410L, 1148L), gaps.take(4))
         assertEquals(Spacing.MAX_GAP, gaps.last())
+        assertEquals(Spacing.EASE_MAX, p.ease, 1e-9)
         // Wrong: back in a few cards (after its fact), relearnt from half its gap, and a little less easy from now on.
         p = Spacing.answered(p, false, t)
         assertTrue(p.lastWrong)
         assertEquals(t + Spacing.RETRY, p.dueAt)
         assertEquals(Spacing.MAX_GAP / 2, p.gap)
-        assertEquals(Spacing.EASE_START - Spacing.EASE_DROP, p.ease, 1e-9)
+        assertEquals(Spacing.EASE_MAX - Spacing.EASE_DROP, p.ease, 1e-9)
         assertEquals(14, p.correct)
         assertEquals(1, p.wrong)
     }
@@ -167,9 +169,9 @@ class SchedulerTest {
         p = Spacing.answered(p, true, retry)
         assertTrue(Spacing.mastered(p))
         assertTrue(abs((p.dueAt - retry) - 487) <= Spacing.SPREAD * 487 + 1)
-        // Right again: on its way up, at its lower ease.
+        // Right again: on its way up, from its lower ease.
         p = Spacing.answered(p, true, p.dueAt)
-        assertEquals((487 * (Spacing.EASE_START - Spacing.EASE_DROP)).toLong(), p.gap)
+        assertEquals((487 * (Spacing.EASE_START - Spacing.EASE_DROP + Spacing.EASE_GAIN)).toLong(), p.gap)
         // A question still being learnt starts its learning again, and its ease isn't touched.
         var young = Spacing.answered(CardProgress(box = 1, dueAt = now), false, now)
         assertEquals(0L, young.gap)
@@ -199,12 +201,12 @@ class SchedulerTest {
             val at = now + i
             Spacing.answered(CardProgress(box = 5, gap = 390, dueAt = at), true, at).dueAt - at
         }
-        // Each comes back about 975 cards later, give or take [SPREAD], and the same answer always gives the same gap...
-        assertTrue(due.all { abs(it - 975.0) <= Spacing.SPREAD * 975 + 1 })
+        // Each comes back about 1,033 cards later, give or take [SPREAD], and the same answer always gives the same gap...
+        assertTrue(due.all { abs(it - 1033.0) <= Spacing.SPREAD * 1033 + 1 })
         assertEquals(due[7], Spacing.answered(CardProgress(box = 5, gap = 390, dueAt = now), true, now + 7).dueAt - (now + 7))
         // ...but spread out, not all back together, and not later on average.
         assertTrue("spread over ${due.max() - due.min()} cards", due.max() - due.min() > 150)
-        assertEquals(975.0, due.average(), 0.04 * 975)
+        assertEquals(1033.0, due.average(), 0.04 * 1033)
         // The quick checks while it's being learnt aren't varied.
         assertEquals(Spacing.STEP, Spacing.spread(Spacing.STEP, now + 3))
     }
@@ -227,11 +229,11 @@ class SchedulerTest {
         val nowMs = 1_700_000_000_000L
         val day = 86_400_000L
         val clock = 5_000L
-        // Box 4 (a day's gap), half way through it: mastered, a gap of 156 cards, half of it left.
+        // Box 4 (a day's gap), half way through it: mastered, a gap of 155 cards, half of it left.
         val known = Spacing.fromTimed(CardProgress(box = 4, dueAt = nowMs + day / 2, correct = 4, lastShownAt = nowMs - day / 2), clock, nowMs, 3)
-        assertEquals(156L, known.gap)
+        assertEquals(155L, known.gap)
         assertTrue(Spacing.mastered(known))
-        assertEquals(clock + 78, known.dueAt)
+        assertEquals(clock + 77, known.dueAt)
         assertEquals(clock - 3, known.lastShownAt)
         // Still being learnt (box 2): learning, due straight away if it was overdue.
         val young = Spacing.fromTimed(CardProgress(box = 2, dueAt = nowMs - 1000, wrong = 2, lastShownAt = nowMs - 3_600_000), clock, nowMs, 1)

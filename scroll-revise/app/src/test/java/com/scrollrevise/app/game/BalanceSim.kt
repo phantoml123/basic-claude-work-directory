@@ -1137,12 +1137,22 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
         val goal = goals(w).firstOrNull { g -> g.resources.any { (r, n) -> w.state.resources.getValue(r) < n } }
         val costs = listOfNotNull(goal) + makers.orEmpty().map { w.buildCost(it) }
         val short = costs.flatMap { g -> g.resources.filter { (r, n) -> w.state.resources.getValue(r) < n }.keys }.toSet()
+        // Stuck (nothing new for a few hours) with the base badly short of power: what's well stocked and not needed now
+        // is switched off, so the power goes where it's needed, as a player does who notices the base has gone dark and
+        // nothing is moving (the bores and smelters filling full stores aren't what matters). Only then: a base that's a
+        // little short, or still getting somewhere, builds more power instead, as it should.
+        val dark = w.rates.powered < DARK && studyMinutes - lastProgress > STUCK_HOURS * 60
         for (p in w.state.buildings) {
             val t = MoonData.building(p.type)
-            if (t.consumes.isEmpty()) continue
             // (Never before there's a little of what it makes in store: upgrades need components, say.)
             val buffer = max(40.0, 0.05 * w.storageCap())
-            p.paused = t.consumes.keys.any { it in short } && t.produces.keys.none { it in short } &&
+            val idle = dark && t.power < 0 && !t.isProject && t.produces.isNotEmpty() && t.produces.keys.none { it in short } &&
+                t.produces.keys.all { w.state.resources.getValue(it) >= 4 * buffer }
+            if (t.consumes.isEmpty()) {
+                if (t.produces.isNotEmpty() && !t.isProject) p.paused = idle
+                continue
+            }
+            p.paused = idle || t.consumes.keys.any { it in short } && t.produces.keys.none { it in short } &&
                 t.produces.keys.all { w.state.resources.getValue(it) >= buffer }
             // And force on a refinery that makes what the goal is short of, so it uses its inputs below the usual reserve
             // (as a player does when the Assemblers sit idle for want of metal above the reserve).
@@ -1617,6 +1627,11 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
 
         /** Revise the real cards with the real scheduler (the default; SIM_REAL_CARDS=0 for the old fixed mix). */
         val REAL_CARDS = System.getenv("SIM_REAL_CARDS") != "0"
+        /** How short of power (the share supplied) a base gets before the player switches off what's well stocked (DARK to try others). */
+        val DARK = System.getenv("DARK")?.toDoubleOrNull() ?: 0.5
+        /** How long with nothing new before the player looks for what's holding the base up (switching off for power). */
+        const val STUCK_HOURS = 4.0
+
         val REAL_PACKS by lazy { com.scrollrevise.app.data.CardLearner.realPacks() }
         /** Each research subject's packs' subject name. */
         val SUBJECT_OF by lazy {

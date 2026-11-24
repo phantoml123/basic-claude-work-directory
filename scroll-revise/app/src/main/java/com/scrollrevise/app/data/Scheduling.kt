@@ -36,9 +36,11 @@ data class CardProgress(
  *
  * A new question (after its fact): right, and it comes back [STEP] cards later to check it stuck; right again and it's
  * learnt, back after [LEARNT] cards; then each right answer when it's due multiplies its gap by its ease (2.5 to start),
- * so a question you know climbs away fast: 25, 62, 155, 387, 967... cards. Mastered (as the home screen counts it) once
- * its gap reaches [MASTERED_GAP]: four right answers in a row at growing gaps, with nothing wrong since. Mastered
- * questions keep coming back, further and further apart, so they stay mastered only while you still know them.
+ * so a question you know climbs away fast: 25, 62, 155 cards. Mastered (as the home screen counts it) once its gap
+ * reaches [MASTERED_GAP]: four right answers in a row at growing gaps, with nothing wrong since. Mastered questions keep
+ * coming back, further and further apart, so they stay mastered only while you still know them; and each time a
+ * mastered one is right again it gets a little easier ([EASE_GAIN]), the way Anki's "easy" does, so what you know
+ * well stops taking up your revision (410, 1,148, 3,386... cards).
  *
  * Get one wrong and you relearn it: its fact comes back first, then the question [RETRY] cards later. A slip on a
  * question you knew doesn't throw that away: once it's right again it carries on from half its gap (Anki's lapse), and
@@ -52,12 +54,15 @@ object Spacing {
     const val LEARNT = 25L
     /** Mastered once its gap is this many cards or more (four right answers in a row, at gaps growing from [STEP]). */
     const val MASTERED_GAP = 150L
-    /** The longest gap, in cards (about 250 hours of revision). */
-    const val MAX_GAP = 20_000L
+    /** The longest gap, in cards (several hundred hours of revision: by then it's known for good). */
+    const val MAX_GAP = 50_000L
     /** A wrong answer: the question comes back this many cards later (its fact first). */
     const val RETRY = 3L
     const val EASE_START = 2.5
     const val EASE_MIN = 1.3
+    const val EASE_MAX = 3.5
+    /** How much easier a mastered question gets each time it's right again. */
+    const val EASE_GAIN = 0.15
     /** How much a slip lowers a question's ease. */
     const val EASE_DROP = 0.2
     /** After a slip, the share of its gap it carries on from once relearnt. */
@@ -110,10 +115,11 @@ object Spacing {
             p.box == 0 -> right.copy(box = 1, dueAt = now + STEP)
             // Right at the check: learnt.
             p.gap == 0L -> right.copy(box = 2, gap = LEARNT, dueAt = now + spread(LEARNT, now))
-            // Right at its gap: the gap grows by its ease.
+            // Right at its gap: the gap grows by its ease (a little more each time once it's mastered).
             else -> {
-                val gap = min(MAX_GAP, (p.gap * p.ease).toLong())
-                right.copy(box = min(p.box + 1, 30), gap = gap, dueAt = now + spread(gap, now))
+                val ease = if (p.gap >= MASTERED_GAP) min(EASE_MAX, p.ease + EASE_GAIN) else p.ease
+                val gap = min(MAX_GAP, (p.gap * ease).toLong())
+                right.copy(box = min(p.box + 1, 30), gap = gap, ease = ease, dueAt = now + spread(gap, now))
             }
         }
     }
@@ -164,7 +170,7 @@ object Spacing {
     /** The old Leitner boxes' gaps (milliseconds), and the gap in cards each now becomes. */
     private val OLD_GAPS_MS = longArrayOf(0, 600_000, 3_600_000, 28_800_000, 86_400_000, 259_200_000, 604_800_000, 1_209_600_000,
         2_592_000_000, 5_184_000_000, 10_368_000_000)
-    private val OLD_TO_CARDS = longArrayOf(0, 0, 0, 0, 156, 390, 975, 2_440, 6_100, 15_000, MAX_GAP)
+    private val OLD_TO_CARDS = longArrayOf(0, 0, 0, 0, 155, 410, 1_148, 3_386, 10_497, 34_115, MAX_GAP)
 }
 
 /**
