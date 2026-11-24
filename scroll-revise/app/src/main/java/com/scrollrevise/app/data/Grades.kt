@@ -17,9 +17,11 @@ enum class Grade(val label: String, val from: Double) {
     }
 }
 
-/** How well you know one question now: its grade, the knowledge behind it (0 to 1), and how many times you've answered it
- *  and got it right. */
-data class QuestionGrade(val grade: Grade, val knowledge: Double, val answers: Int, val right: Int)
+/**
+ * After answering a question: the grade of the section (topic) it's in, how well that section is known (0 to 1), and how
+ * many times you've answered this question and got it right.
+ */
+data class QuestionGrade(val section: String, val grade: Grade, val knowledge: Double, val answers: Int, val right: Int)
 
 /**
  * How well you know a question (0 to 1, and as a grade). It has to be shown three ways, and it's the lowest of them:
@@ -37,11 +39,14 @@ data class QuestionGrade(val grade: Grade, val knowledge: Double, val answers: I
  *  - **Practice:** enough answers to be sure ([PRACTICE]): one right answer can't make anything better than an E, and an
  *    A* takes at least six.
  *
- * A new question you get right climbs through the grades over its first six right answers at growing gaps; a slip, or
- * leaving it too long, brings it down. A subject's grade is the average over all its questions, core, exam and stretch,
- * weighted by marks (a 4-mark written question counts four times a 1-mark one) with the ones you haven't met counting as
- * nothing: the share of the marks you'd get in an exam made of every question. The basics alone come to about half the
- * marks (a D), the exam questions take you to about an A, and an A* needs the stretch questions as well.
+ * A question you keep getting right is fully known by about its sixth answer at growing gaps; a slip, or leaving it too
+ * long, brings it down.
+ *
+ * Grades are for sections (topics) and subjects, not single questions: each is the average of its questions, the ones
+ * you haven't met counting as nothing, weighted by marks (a 4-mark written question counts four times a 1-mark one) and
+ * by tier, exam and stretch questions counting [TIER_WEIGHT] times as much as core ones, since they're what the top
+ * grades are made of. With the usual split, the basics alone come to about a third (a U), the exam questions take you to
+ * about an A, and an A* needs the stretch questions as well.
  */
 object Knowledge {
     /** How far ahead (in cards) the memory part looks: about a week of revision at an hour a day. */
@@ -98,23 +103,29 @@ object Knowledge {
         return (scale * exp(RATE * (y - predicted))).coerceIn(SCALE_MIN, SCALE_MAX)
     }
 
+    /** How much each tier counts, per mark: exam and stretch questions are what the top grades are made of. */
+    val TIER_WEIGHT = mapOf(Tier.CORE to 1.0, Tier.EXAM to 2.0, Tier.STRETCH to 2.0)
+
     /** How many marks a question is worth (written questions their marks, the rest one). */
     fun marks(q: QuestionCard): Int = if (q.isWritten) max(1, q.marks) else 1
 
-    /** How well some questions are known on average, weighted by marks (the ones never answered counting as nothing). */
-    class Standing(val knowledge: Double, val marks: Int) {
+    /** How much a question counts towards its section's and subject's grade: its marks, times its tier's weight. */
+    fun weight(q: QuestionCard): Double = marks(q) * (TIER_WEIGHT[q.tier] ?: 1.0)
+
+    /** How well some questions are known on average, weighted (the ones never answered counting as nothing). */
+    class Standing(val knowledge: Double, val weight: Double) {
         val grade: Grade get() = Grade.of(knowledge)
     }
 
     fun standing(questions: List<QuestionCard>, progress: Map<String, CardProgress>, now: Long, scale: (QuestionCard) -> Double): Standing {
         var sum = 0.0
-        var total = 0
+        var total = 0.0
         for (q in questions) {
-            val m = marks(q)
-            total += m
-            progress[q.id]?.let { sum += m * of(it, now, scale(q)) }
+            val w = weight(q)
+            total += w
+            progress[q.id]?.let { sum += w * of(it, now, scale(q)) }
         }
-        return Standing(if (total == 0) 0.0 else sum / total, total)
+        return Standing(if (total == 0.0) 0.0 else sum / total, total)
     }
 
     /** All of [packs]' questions, and split by tier (core, exam, stretch). */

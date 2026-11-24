@@ -8,7 +8,6 @@ import com.scrollrevise.app.data.Card
 import com.scrollrevise.app.data.CardFrequency
 import com.scrollrevise.app.data.CardProgress
 import com.scrollrevise.app.data.ContentRepository
-import com.scrollrevise.app.data.Grade
 import com.scrollrevise.app.data.InfoCard
 import com.scrollrevise.app.data.Knowledge
 import com.scrollrevise.app.data.Spacing
@@ -165,11 +164,12 @@ class AppGraph private constructor(context: Context) {
     /** The subject a card belongs to, for timing revision. */
     fun subjectOf(card: Card): String = packFor(card)?.subject ?: "Other"
 
-    /** How well you know a question now (see [Knowledge]): its grade and what goes into it. */
+    /** The grade of the section a question is in, now, and how many times you've answered the question (see [Knowledge]). */
     fun gradeOf(card: QuestionCard): QuestionGrade {
         val p = progress[card.id]
-        val k = Knowledge.of(p, cardClock, settings.recallScale(subjectOf(card)))
-        return QuestionGrade(Grade.of(k), k, p.correct + p.wrong, p.correct)
+        val pack = packFor(card)
+        val section = pack?.let { standingOf(listOf(it)).first } ?: Knowledge.Standing(0.0, 0.0)
+        return QuestionGrade(pack?.name.orEmpty(), section.grade, section.knowledge, p.correct + p.wrong, p.correct)
     }
 
     /** How well [packs]' questions are known, all together and by tier (see [Knowledge.standings]). */

@@ -62,20 +62,22 @@ class GradesTest {
         var p = CardProgress(box = 9, gap = Spacing.MAX_GAP, ease = Spacing.EASE_MAX, correct = 12, recent = 1.0, dueAt = now)
         p = Spacing.answered(p, true, now)
         assertTrue(p.dueAt - now <= Spacing.MAX_GAP * (1 + Spacing.SPREAD))
-        assertTrue(Spacing.MAX_GAP <= 5_000)
+        assertTrue(Spacing.MAX_GAP <= 25_000)
     }
 
-    @Test fun aSubjectIsGradedByMarksOverCoreExamAndStretch() {
+    @Test fun sectionsAreGradedByMarksWithExamAndStretchCountingMore() {
         fun q(id: String, tier: Tier, marks: Int = 0) = QuestionCard(id, "p", "?", emptyList(), -1, listOf("a"), null, false,
             tier = tier, points = List(marks) { MarkPoint("point $it", listOf("x")) })
+        // Two 1-mark core questions (weight 1 each), a 4-mark exam question (weight 8) and a 1-mark stretch one (weight 2).
         val qs = listOf(q("c1", Tier.CORE), q("c2", Tier.CORE), q("e1", Tier.EXAM, marks = 4), q("s1", Tier.STRETCH))
         val known = CardProgress(box = 7, gap = 3000, correct = 8, lastShownAt = now, recent = 1.0)
-        // Only the core known: 2 of 7 marks.
+        val k = Knowledge.of(known, now)
+        // Only the core known: a U, however well.
         val core = Knowledge.standing(qs, mapOf("c1" to known, "c2" to known), now) { 1.0 }
-        assertEquals(7, core.marks)
-        assertEquals(2.0 / 7 * Knowledge.of(known, now), core.knowledge, 1e-9)
+        assertEquals(12.0, core.weight, 1e-9)
+        assertEquals(2.0 / 12 * k, core.knowledge, 1e-9)
         assertEquals(Grade.U, core.grade)
-        // The 4-mark exam question too: about an A; an A* needs the stretch question as well.
+        // The exam question too: an A; an A* needs the stretch question as well.
         val exam = Knowledge.standing(qs, mapOf("c1" to known, "c2" to known, "e1" to known), now) { 1.0 }
         assertEquals(Grade.A, exam.grade)
         val all = Knowledge.standing(qs, qs.associate { it.id to known }, now) { 1.0 }

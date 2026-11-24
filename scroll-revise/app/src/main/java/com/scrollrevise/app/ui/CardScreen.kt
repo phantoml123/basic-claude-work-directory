@@ -172,17 +172,21 @@ fun CardScreen(
     }
 }
 
-/** "Grade B (was C) · answered 5 times · 80% right": how well you know this question now, under the result. */
+/**
+ * "Oscillations: B (was C) · this question: answered 5 times, 80% right": the grade of the section this question is in,
+ * now, and how much you've practised the question itself, under the result.
+ */
 @Composable
 private fun GradeLine(card: QuestionCard) {
     val grades = LocalGrades.current ?: return
     val g = grades.now(card)
     val was = grades.before?.grade?.takeIf { it != g.grade }
     val text = buildString {
-        append("Grade ${g.grade.label}")
-        if (was != null) append(" (was ${was.label})")
-        append(" · answered ${g.answers} time" + if (g.answers == 1) "" else "s")
-        if (g.answers > 0) append(" · ${Math.round(100.0 * g.right / g.answers)}% right")
+        if (g.section.isNotBlank()) append("${g.section}: ")
+        append("${g.grade.label} (${Math.round(g.knowledge * 100)}%)")
+        if (was != null) append(", was ${was.label}")
+        append(" · this question: answered ${g.answers} time" + if (g.answers == 1) "" else "s")
+        if (g.answers > 0) append(", ${Math.round(100.0 * g.right / g.answers)}% right")
     }
     Text(
         text, color = if (was != null && was < g.grade) LocalCardLook.current.accent else Palette.TextMuted, fontSize = 14.sp,

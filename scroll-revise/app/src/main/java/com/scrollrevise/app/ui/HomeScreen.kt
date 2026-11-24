@@ -319,7 +319,8 @@ private fun SubjectsCard(
             val stats = topics.map { it.stats(progress) }
             val total = stats.sumOf { it.total }
             val seen = stats.sumOf { it.seen }
-            // How well you know it: a grade from every question, core, exam and stretch, by marks (see Knowledge).
+            // How well you know it: a grade from every question, core, exam and stretch (those two counting double), by marks
+            // (see Knowledge).
             val (standing, byTier) = graph.standingOf(topics)
             val open = subject in expanded
             Row(
@@ -347,12 +348,12 @@ private fun SubjectsCard(
                     }
                     Text(
                         "$onCount of ${topics.size} topic" + (if (topics.size == 1) "" else "s") + " on · " +
-                            "$seen/$total\u00A0seen · ${pct(standing.knowledge)} of the marks",
+                            "$seen/$total\u00A0seen · ${pct(standing.knowledge)}",
                         color = Palette.TextMuted, fontSize = 12.sp,
                     )
                     Text(
                         listOf(Tier.CORE to "Core", Tier.EXAM to "Exam", Tier.STRETCH to "Stretch")
-                            .mapNotNull { (t, name) -> byTier[t]?.takeIf { it.marks > 0 }?.let { "$name\u00A0${pct(it.knowledge)}" } }
+                            .mapNotNull { (t, name) -> byTier[t]?.takeIf { it.weight > 0 }?.let { "$name\u00A0${pct(it.knowledge)}" } }
                             .joinToString(" · "),
                         color = Palette.TextMuted, fontSize = 12.sp,
                     )

@@ -42,8 +42,8 @@ data class CardProgress(
  * so a question you know climbs away fast: 25, 62, 155 cards. Mastered once its gap reaches [MASTERED_GAP]: four right
  * answers in a row at growing gaps, with nothing wrong since. Mastered questions keep coming back, further and further
  * apart, and each time one is right again it gets a little easier ([EASE_GAIN]), the way Anki's "easy" does, so what
- * you know well takes up less of your revision (410, 1,148, 3,386 cards), but never stops coming back: [MAX_GAP] at
- * most. (How well you know each question, as a grade, is [Knowledge].)
+ * you know well takes up less of your revision (410, 1,148, 3,386, 10,497 cards), but never stops coming back:
+ * [MAX_GAP] at most. (How well you know each question, as a grade, is [Knowledge].)
  *
  * Get one wrong and you relearn it: its fact comes back first, then the question [RETRY] cards later. A slip on a
  * question you knew doesn't throw that away: once it's right again it carries on from half its gap (Anki's lapse), and
@@ -57,8 +57,13 @@ object Spacing {
     const val LEARNT = 25L
     /** Mastered once its gap is this many cards or more (four right answers in a row, at gaps growing from [STEP]). */
     const val MASTERED_GAP = 150L
-    /** The longest gap, in cards (about 50 hours of revision): however well a question is known, it comes back. */
-    const val MAX_GAP = 4_000L
+    /**
+     * The longest gap, in cards (about 250 hours of revision): however well a question is known, it comes back. No
+     * shorter: with every one of thousands of questions coming back at least this often, keeping them all costs
+     * (questions / this) reviews per card shown, about a third of your revision once everything's known; any shorter
+     * and keeping what you know would leave no room to learn the rest.
+     */
+    const val MAX_GAP = 20_000L
     /** How much each new answer counts in a question's running average of right answers ([CardProgress.recent]). */
     const val RECENT_WEIGHT = 0.3
     /** A wrong answer: the question comes back this many cards later (its fact first). */
@@ -182,7 +187,7 @@ object Spacing {
     /** The old Leitner boxes' gaps (milliseconds), and the gap in cards each now becomes. */
     private val OLD_GAPS_MS = longArrayOf(0, 600_000, 3_600_000, 28_800_000, 86_400_000, 259_200_000, 604_800_000, 1_209_600_000,
         2_592_000_000, 5_184_000_000, 10_368_000_000)
-    private val OLD_TO_CARDS = longArrayOf(0, 0, 0, 0, 155, 410, 1_148, 3_386, MAX_GAP, MAX_GAP, MAX_GAP)
+    private val OLD_TO_CARDS = longArrayOf(0, 0, 0, 0, 155, 410, 1_148, 3_386, 10_497, MAX_GAP, MAX_GAP)
 }
 
 /**
