@@ -42,11 +42,12 @@ data class QuestionGrade(val section: String, val grade: Grade, val knowledge: D
  * A question you keep getting right is fully known by about its sixth answer at growing gaps; a slip, or leaving it too
  * long, brings it down.
  *
- * Grades are for sections (topics) and subjects, not single questions: each is the average of its questions, the ones
- * you haven't met counting as nothing, weighted by marks (a 4-mark written question counts four times a 1-mark one) and
- * by tier, exam and stretch questions counting [TIER_WEIGHT] times as much as core ones, since they're what the top
- * grades are made of. With the usual split, the basics alone come to about a third (a U), the exam questions take you to
- * about an A, and an A* needs the stretch questions as well.
+ * Grades are for sections (topics) and subjects, not single questions, and each tier is a rung of the ladder
+ * ([TIER_SHARE]): the core questions are worth 62% of the grade, so knowing all the basics well is a C; the exam
+ * questions are the next 23%, taking you from a C to an A; and the stretch questions the last 15%, from an A to an A*
+ * (about half of them, on top of everything else, makes the 90% an A* needs). Within a tier it's the average of its
+ * questions by marks (a 4-mark written question counts four times a 1-mark one), the ones you haven't met counting as
+ * nothing. A section without one of the tiers shares that tier's part out among the others.
  */
 object Knowledge {
     /** How far ahead (in cards) the memory part looks: about a week of revision at an hour a day. */
@@ -103,34 +104,51 @@ object Knowledge {
         return (scale * exp(RATE * (y - predicted))).coerceIn(SCALE_MIN, SCALE_MAX)
     }
 
-    /** How much each tier counts, per mark: exam and stretch questions are what the top grades are made of. */
-    val TIER_WEIGHT = mapOf(Tier.CORE to 1.0, Tier.EXAM to 2.0, Tier.STRETCH to 2.0)
+    /**
+     * How much of a grade each tier is: the basics up to a C, the exam questions from there to an A, the stretch
+     * questions from there to an A*.
+     */
+    val TIER_SHARE = mapOf(Tier.CORE to 0.62, Tier.EXAM to 0.23, Tier.STRETCH to 0.15)
 
     /** How many marks a question is worth (written questions their marks, the rest one). */
     fun marks(q: QuestionCard): Int = if (q.isWritten) max(1, q.marks) else 1
 
-    /** How much a question counts towards its section's and subject's grade: its marks, times its tier's weight. */
-    fun weight(q: QuestionCard): Double = marks(q) * (TIER_WEIGHT[q.tier] ?: 1.0)
-
-    /** How well some questions are known on average, weighted (the ones never answered counting as nothing). */
+    /** How well some questions are known (0 to 1), and how many marks they're worth. */
     class Standing(val knowledge: Double, val weight: Double) {
         val grade: Grade get() = Grade.of(knowledge)
     }
 
-    fun standing(questions: List<QuestionCard>, progress: Map<String, CardProgress>, now: Long, scale: (QuestionCard) -> Double): Standing {
+    /** The average over [questions] by marks (the ones never answered counting as nothing), whatever their tier. */
+    fun average(questions: List<QuestionCard>, progress: Map<String, CardProgress>, now: Long, scale: (QuestionCard) -> Double): Standing {
         var sum = 0.0
         var total = 0.0
         for (q in questions) {
-            val w = weight(q)
-            total += w
-            progress[q.id]?.let { sum += w * of(it, now, scale(q)) }
+            val m = marks(q).toDouble()
+            total += m
+            progress[q.id]?.let { sum += m * of(it, now, scale(q)) }
         }
         return Standing(if (total == 0.0) 0.0 else sum / total, total)
+    }
+
+    /** A section's or subject's standing: each tier's average, as its rung of the ladder ([TIER_SHARE]). */
+    fun standing(questions: List<QuestionCard>, progress: Map<String, CardProgress>, now: Long, scale: (QuestionCard) -> Double): Standing {
+        val byTier = questions.groupBy { it.tier }
+        val present = TIER_SHARE.filterKeys { (byTier[it]?.size ?: 0) > 0 }
+        val shares = present.values.sum()
+        if (shares <= 0) return Standing(0.0, 0.0)
+        var k = 0.0
+        var weight = 0.0
+        for ((tier, share) in present) {
+            val st = average(byTier.getValue(tier), progress, now, scale)
+            k += share / shares * st.knowledge
+            weight += st.weight
+        }
+        return Standing(k, weight)
     }
 
     /** All of [packs]' questions, and split by tier (core, exam, stretch). */
     fun standings(packs: List<Pack>, progress: Map<String, CardProgress>, now: Long, scale: (QuestionCard) -> Double): Pair<Standing, Map<Tier, Standing>> {
         val qs = packs.flatMap { it.cards }.filterIsInstance<QuestionCard>()
-        return standing(qs, progress, now, scale) to Tier.entries.associateWith { t -> standing(qs.filter { it.tier == t }, progress, now, scale) }
+        return standing(qs, progress, now, scale) to Tier.entries.associateWith { t -> average(qs.filter { it.tier == t }, progress, now, scale) }
     }
 }

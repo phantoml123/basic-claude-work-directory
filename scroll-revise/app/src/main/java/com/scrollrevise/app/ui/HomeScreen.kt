@@ -319,7 +319,7 @@ private fun SubjectsCard(
             val stats = topics.map { it.stats(progress) }
             val total = stats.sumOf { it.total }
             val seen = stats.sumOf { it.seen }
-            // How well you know it: a grade from every question, core, exam and stretch (those two counting double), by marks
+            // How well you know it: a grade from every question, the core up to a C, exam questions to an A, stretch to an A*
             // (see Knowledge).
             val (standing, byTier) = graph.standingOf(topics)
             val open = subject in expanded

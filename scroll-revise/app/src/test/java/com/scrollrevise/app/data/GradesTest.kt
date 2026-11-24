@@ -65,23 +65,26 @@ class GradesTest {
         assertTrue(Spacing.MAX_GAP <= 25_000)
     }
 
-    @Test fun sectionsAreGradedByMarksWithExamAndStretchCountingMore() {
+    @Test fun theBasicsAreACExamQuestionsAnAAndStretchAnAStar() {
         fun q(id: String, tier: Tier, marks: Int = 0) = QuestionCard(id, "p", "?", emptyList(), -1, listOf("a"), null, false,
             tier = tier, points = List(marks) { MarkPoint("point $it", listOf("x")) })
-        // Two 1-mark core questions (weight 1 each), a 4-mark exam question (weight 8) and a 1-mark stretch one (weight 2).
-        val qs = listOf(q("c1", Tier.CORE), q("c2", Tier.CORE), q("e1", Tier.EXAM, marks = 4), q("s1", Tier.STRETCH))
+        val qs = listOf(q("c1", Tier.CORE), q("c2", Tier.CORE), q("e1", Tier.EXAM, marks = 4), q("e2", Tier.EXAM),
+            q("s1", Tier.STRETCH), q("s2", Tier.STRETCH))
         val known = CardProgress(box = 7, gap = 3000, correct = 8, lastShownAt = now, recent = 1.0)
-        val k = Knowledge.of(known, now)
-        // Only the core known: a U, however well.
-        val core = Knowledge.standing(qs, mapOf("c1" to known, "c2" to known), now) { 1.0 }
-        assertEquals(12.0, core.weight, 1e-9)
-        assertEquals(2.0 / 12 * k, core.knowledge, 1e-9)
-        assertEquals(Grade.U, core.grade)
-        // The exam question too: an A; an A* needs the stretch question as well.
-        val exam = Knowledge.standing(qs, mapOf("c1" to known, "c2" to known, "e1" to known), now) { 1.0 }
-        assertEquals(Grade.A, exam.grade)
-        val all = Knowledge.standing(qs, qs.associate { it.id to known }, now) { 1.0 }
-        assertEquals(Grade.A_STAR, all.grade)
+        fun grade(ids: List<String>) = Knowledge.standing(qs, ids.associateWith { known }, now) { 1.0 }.grade
+        assertEquals(Grade.U, grade(emptyList()))
+        // All the basics, known well: a C.
+        assertEquals(Grade.C, grade(listOf("c1", "c2")))
+        // The exam questions too: an A (half of them by marks, the 4-mark one: a B).
+        assertEquals(Grade.B, grade(listOf("c1", "c2", "e1")))
+        assertEquals(Grade.A, grade(listOf("c1", "c2", "e1", "e2")))
+        // An A* needs stretch questions as well (half of them is enough on top of everything else).
+        assertEquals(Grade.A_STAR, grade(listOf("c1", "c2", "e1", "e2", "s1")))
+        // A section without stretch questions shares their part out: core and exam can make an A*.
+        val noStretch = qs.filter { it.tier != Tier.STRETCH }
+        assertEquals(Grade.A_STAR, Knowledge.standing(noStretch, noStretch.associate { it.id to known }, now) { 1.0 }.grade)
+        // Each tier's own average is by marks.
+        assertEquals(4.0 / 5 * Knowledge.of(known, now), Knowledge.average(qs.filter { it.tier == Tier.EXAM }, mapOf("e1" to known), now) { 1.0 }.knowledge, 1e-9)
     }
 
     @Test fun theEstimateLearnsHowFastYouForget() {
