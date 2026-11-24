@@ -10,6 +10,7 @@ import com.google.android.filament.Engine
 import com.google.android.filament.EntityManager
 import com.google.android.filament.IndirectLight
 import com.google.android.filament.LightManager
+import com.google.android.filament.MaterialInstance
 import com.google.android.filament.Renderer
 import com.google.android.filament.Skybox
 import com.google.android.filament.SwapChain
@@ -74,7 +75,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         private const val TWILIGHT = 6.0
         /** The ambient light's strength by night and by day (one light, faded between the two). */
         private const val AMBIENT_NIGHT = 13_000.0
-        private const val AMBIENT_DAY = 34_000.0
+        /** Which way the sky body (the Earth from the Moon) is from the base, for the light it shines on it at night. */
+        private val SHINE_DIR = doubleArrayOf(-0.62, 0.12, -0.78).let { v -> val l = sqrt(v.sumOf { it * it }); DoubleArray(3) { v[it] / l } }
         /** How bright glowing parts stay at night: most buildings, and the lander (whose big ring would blaze). */
         private const val NIGHT_GLOW = 0.6f
         private const val LANDER_NIGHT_GLOW = 0.3f
@@ -136,6 +138,9 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     private var lastShow = System.nanoTime()
 
     private class Pivot(val entity: Int, val base: FloatArray, val name: String = "")
+
+    /** A robot arm's joints, the part it carries ([held]), and the poses that put its gripper on things ([reach]). */
+    private class ArmRig(val base: Pivot, val elbow: Pivot?, val wrist: Pivot?, val held: Pivot?, val reach: ArmMoves.Reach?)
     private class Shown(
         val asset: FilamentAsset, val model: String, var x: Double, var y: Double, var angle: Double, val scale: Double,
         val born: Long, val spins: List<Pivot>, val suns: List<Pivot>,
@@ -143,8 +148,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         val rolls: List<Pivot> = emptyList(), val bobs: List<Pivot> = emptyList(), val swings: List<Pivot> = emptyList(),
         /** A rocket pad's bay doors and lifts, and its bays: bay number to (x, height, z, how far a door slides). */
         val doors: List<Pivot> = emptyList(), val lifts: List<Pivot> = emptyList(), val bays: Map<Int, DoubleArray> = emptyMap(),
-        /** Robot arms: each one's turning base, elbow and wrist, by its number. */
-        val arms: List<Triple<Pivot, Pivot?, Pivot?>> = emptyList(),
+        /** Robot arms: each one's turning base, elbow, wrist and the part in its gripper, and where it reaches. */
+        val arms: List<ArmRig> = emptyList(),
     )
 
     /** A short-lived effect: a fireball falling (and maybe being shot down), or a payload launched. */
@@ -277,15 +282,39 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
      * Soft light from all around, as spherical harmonics: the world's sky colour from above and its
      * ground colour bouncing up. [f] dims it (night), and [tint] shifts it (a Martian dust storm).
      */
-    private fun buildAmbient(up: FloatArray, down: FloatArray, f: Float, intensity: Float, tint: FloatArray? = null): IndirectLight {
+    private fun buildAmbient(
+        up: FloatArray, down: FloatArray, f: Float, intensity: Float, tint: FloatArray? = null, shine: FloatArray? = null,
+    ): IndirectLight {
         val u = FloatArray(3) { up[it] * f * (tint?.get(it) ?: 1f) }
         val d = FloatArray(3) { down[it] * f * (tint?.get(it) ?: 1f) }
         val horizon = FloatArray(3) { (u[it] + d[it]) / 2 * 1.05f }
-        val sh = Ambient.irradianceSh { _, y, _ ->
+        val sh = Ambient.irradianceSh { x, y, z ->
             val t = y.toFloat()
-            FloatArray(3) { c -> if (t >= 0) horizon[c] + (u[c] - horizon[c]) * t else horizon[c] + (d[c] - horizon[c]) * (-t) }
+            // Light from the Earth's side of the sky (where it hangs: see update), falling off away from it.
+            val toward = if (shine == null) 0f else max(0.0, x * SHINE_DIR[0] + y * SHINE_DIR[1] + z * SHINE_DIR[2]).pow(2).toFloat()
+            FloatArray(3) { c ->
+                (if (t >= 0) horizon[c] + (u[c] - horizon[c]) * t else horizon[c] + (d[c] - horizon[c]) * (-t)) +
+                    (shine?.get(c) ?: 0f) * toward
+            }
         }
         return IndirectLight.Builder().irradiance(3, sh).intensity(intensity).build(engine)
+    }
+
+    /** How much of the sky body's shine (Earthshine) the ambient light has in it now, 0 to 1 (-1: none built yet). */
+    private var shineLevel = -1f
+    /** The camera's sensitivity last set (ISO). */
+    private var isoNow = 100.0
+
+    /** Rebuild the ambient light with [level] of the world's [WorldLook.skyShine] in it (only when it's changed enough). */
+    private fun updateShine(look: com.scrollrevise.app.game.WorldLook, level: Float) {
+        val shine = look.skyShine ?: return
+        val q = (level * 20).roundToInt() / 20f
+        if (q == shineLevel) return
+        shineLevel = q
+        val old = dayLight
+        dayLight = buildAmbient(look.ambientUp, look.ambientDown, 1f, look.ambientDay.toFloat(), shine = FloatArray(3) { shine[it] * q })
+        if (scene.indirectLight === old) scene.indirectLight = dayLight
+        old?.let(engine::destroyIndirectLight)
     }
 
     // ------------------------------------------------------------------------------------------
@@ -417,6 +446,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
 
     /** Turns per second (in radians) for a spinning or rolling part, by what it is. */
     private fun spinSpeed(name: String): Double = when {
+        // The Assembler's turntable turns slowly under the arms setting parts on it.
+        "table" in name -> 0.5
         // A bore's spiral flutes have to turn fast to read as a screw winding into the ground: slowly, they look still.
         "bore" in name -> 10.0
         "string" in name -> 8.0
@@ -473,6 +504,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         clearEffects()
         listOf(terrain, sky, skyBody, sunDisc, sunHalo, boundary, platform).forEach(::destroy)
         boundary = null; platform = null; shownRadius = -1.0
+        ghost(null)
         levelSeen.clear()
         clouds?.destroy()
         clouds = null
@@ -491,7 +523,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         glowLevel = -1f
         scene.indirectLight = null
         listOfNotNull(dayLight, nightLight, stormLight).forEach(engine::destroyIndirectLight)
-        dayLight = buildAmbient(look.ambientUp, look.ambientDown, 1f, 34_000f)
+        dayLight = buildAmbient(look.ambientUp, look.ambientDown, 1f, look.ambientDay.toFloat())
+        shineLevel = -1f
         nightLight = buildAmbient(look.ambientUp, look.ambientDown, 0.5f, 26_000f)
         stormLight = if (def.stormEvery > 0) buildAmbient(look.ambientUp, look.ambientDown, 1.25f, 30_000f, floatArrayOf(1.15f, 0.8f, 0.55f)) else null
         val c = look.sunColour
@@ -583,6 +616,71 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             }
         }
         done.forEach { destroy(it.first); levelUpReach.remove(it.first); levelUps.remove(it) }
+    }
+
+    // ---- the hologram of a building being placed ----
+
+    /** Carries the hologram material ([holoMaterial]): never shown, only its material is borrowed. */
+    private var holoSource: FilamentAsset? = null
+    private var holoMaterial: MaterialInstance? = null
+    /** The building being placed, as a hologram: a copy of its real model with every part in the hologram material. */
+    private var ghost: FilamentAsset? = null
+    private var ghostModel: String? = null
+    /** Where it is: x, y, angle, scale. */
+    private var ghostAt: DoubleArray? = null
+    private var ghostOk = true
+
+    /** The see-through, glowing material every part of a hologram is drawn in (from hologram.glb). */
+    private fun hologramMaterial(): MaterialInstance? {
+        holoMaterial?.let { return it }
+        val src = load("hologram") ?: return null
+        scene.removeEntities(src.entities)
+        holoSource = src
+        val e = src.renderableEntities.firstOrNull() ?: return null
+        val ri = rm.getInstance(e)
+        if (rm.getPrimitiveCount(ri) == 0) return null
+        return rm.getMaterialInstanceAt(ri, 0).also { holoMaterial = it }
+    }
+
+    /**
+     * Show a building of [type] at [level] as a hologram of its real model, standing on the ground at (x, y) turned by
+     * [angle] as it would be built: blue-green where it can go ([ok]), red where it can't. A null [type] hides it.
+     */
+    fun ghost(type: String?, level: Int = 1, x: Double = 0.0, y: Double = 0.0, angle: Double = 0.0, ok: Boolean = true) {
+        if (type == null) {
+            destroy(ghost)
+            ghost = null; ghostModel = null; ghostAt = null
+            return
+        }
+        val mat = hologramMaterial() ?: return
+        val (model, scale) = modelName(type, level)
+        if (model != ghostModel) {
+            destroy(ghost)
+            ghost = load(model)?.also { asset ->
+                shadows(asset, cast = false, receive = false)
+                for (e in asset.renderableEntities) {
+                    val ri = rm.getInstance(e)
+                    for (i in 0 until rm.getPrimitiveCount(ri)) rm.setMaterialInstanceAt(ri, i, mat)
+                }
+            }
+            ghostModel = model
+        }
+        val k = if (scale < 1.0) MoonData.building(type).shape.reach * scale else 1.0
+        ghostAt = doubleArrayOf(x, y, angle, k)
+        ghostOk = ok
+    }
+
+    /** The hologram shimmers gently (its glow breathes, and it hovers a hair off the ground). */
+    private fun updateGhost(t: Double) {
+        val g = ghost ?: return
+        val at = ghostAt ?: return
+        setRoot(g, at[0], 0.015, at[1], scale = at[3], rotY = -at[2])
+        val mi = holoMaterial ?: return
+        val pulse = (0.5 + 0.5 * sin(t * 3.4)).toFloat()
+        val (r, gr, b) = if (ghostOk) Triple(0.35f, 0.92f, 1f) else Triple(1f, 0.3f, 0.28f)
+        mi.setParameter("baseColorFactor", r, gr, b, 0.34f + 0.12f * pulse)
+        val glow = 0.55f + 0.35f * pulse
+        mi.setParameter("emissiveFactor", r * glow, gr * glow, b * glow)
     }
 
     /** Highlight a footprint: [shape] centred at (x, y), turned by [angle]; null to clear. */
@@ -700,9 +798,17 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         val warm = (1 - ((daylight - 0.15) / 0.55).coerceIn(0.0, 1.0)).toFloat()
         val sc = def.look.sunColour
         lm.setColor(li, sc[0], sc[1] * (1 - 0.3f * warm), sc[2] * (1 - 0.55f * warm))
-        // One ambient light, faded between its night and day strength (no sudden switch).
+        // One ambient light, faded between its night and day strength (no sudden switch), with the Earthshine coming in
+        // as the Sun goes (on the Moon).
+        updateShine(def.look, (1 - daylight).toFloat())
         val ambient = if (storm) stormLight ?: dayLight else dayLight
-        ambient?.intensity = (AMBIENT_NIGHT + (AMBIENT_DAY - AMBIENT_NIGHT) * daylight).toFloat() * (if (storm) 0.9f else 1f)
+        ambient?.intensity = (AMBIENT_NIGHT + (def.look.ambientDay - AMBIENT_NIGHT) * daylight).toFloat() * (if (storm) 0.9f else 1f)
+        // The camera opens up a little at night, as eyes adjust to the dark: night is darker, not black.
+        val iso = def.look.iso * (1 + (def.look.nightAdapt - 1) * (1 - daylight))
+        if (abs(iso - isoNow) > 0.5) {
+            isoNow = iso
+            camera.setExposure(16f, 1f / 125f, iso.toFloat())
+        }
         if (scene.indirectLight !== ambient) scene.indirectLight = ambient
         sunDisc?.let { setRoot(it, sx * 80, sy * 80, sz * 80, scale = def.look.sunScale) }
         sunHalo?.let { halo ->
@@ -722,9 +828,10 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             if (clouds == null) clouds = VenusClouds.create(context, engine, scene)
             clouds?.let { c ->
                 // The same light as the buildings get, in the units an unlit material writes (after exposure).
-                val sun = (110_000 * strength * daylight * EXPOSURE / PI).toFloat()
+                val exposure = EXPOSURE * isoNow / 100.0
+                val sun = (110_000 * strength * daylight * exposure / PI).toFloat()
                 val day = daylight > 0.3
-                val sky = ((if (day) 34_000.0 else 13_000.0) * EXPOSURE).toFloat()
+                val sky = ((if (day) 34_000.0 else 13_000.0) * exposure).toFloat()
                 val look = def.look
                 c.update(
                     floatArrayOf(sx.toFloat(), sy.toFloat(), sz.toFloat()),
@@ -763,15 +870,30 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
                 for ((i, pv) in s.spins.withIndex()) {
                     // A drill also plunges a little as it turns, so it's plainly at work even when its flutes are half hidden.
                     val plunge = if (drilling(pv.name)) -0.025 * (0.5 - 0.5 * cos(t * 3.2 + i)) else 0.0
-                    // A crane slews to and fro between loads rather than going round and round.
-                    val angle = if ("crane" in pv.name) 1.1 * sin(t * 0.35 + i * 1.7) else t * spinSpeed(pv.name) + i
+                    // A crane slews to and fro between loads rather than going round and round; the Assembler's gantry
+                    // traverses slowly over the turntable, its posts staying clear of the racks.
+                    val angle = when {
+                        "crane" in pv.name -> 1.1 * sin(t * 0.35 + i * 1.7)
+                        "gantry" in pv.name -> 0.5 * sin(t * 0.3 + i)
+                        else -> t * spinSpeed(pv.name) + i
+                    }
                     applyRotation(pv, angle, dy = plunge.toFloat())
                 }
                 for ((k, arm) in s.arms.withIndex()) {
-                    val (yaw, elbow, wrist) = ArmMoves.pose(t, k)
-                    applyRotation(arm.first, yaw)
-                    arm.second?.let { rockPart(it, elbow) }
-                    arm.third?.let { rockPart(it, wrist) }
+                    val reach = arm.reach
+                    if (reach != null) {
+                        // Fetch a part from its rack, carry it to the turntable, set it down and fit it, and back.
+                        val p = ArmMoves.reachPose(t, k, reach)
+                        applyRotation(arm.base, p[0])
+                        arm.elbow?.let { rockPart(it, p[1]) }
+                        arm.wrist?.let { rockPart(it, p[2]) }
+                        arm.held?.let { scalePart(it, if (p[3] > 0.5) 1f else 0.0001f) }
+                    } else {
+                        val (yaw, elbow, wrist) = ArmMoves.pose(t, k)
+                        applyRotation(arm.base, yaw)
+                        arm.elbow?.let { rockPart(it, elbow) }
+                        arm.wrist?.let { rockPart(it, wrist) }
+                    }
                 }
                 for ((i, pv) in s.rolls.withIndex()) rollPart(pv, t * spinSpeed(pv.name) + i)
                 // A steady stroke, each part a little out of step with the next.
@@ -811,6 +933,7 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             else selection?.let { setRoot(it, x, lift, y, rotY = -angle, sx = sel[3] * wobble, sz = sel[4] * wobble, sy = wobble) }
         }
 
+        updateGhost(t)
         updateLevelUps(t)
         updateEffects(w, t)
     }
@@ -1096,12 +1219,13 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
     }
 
     /** A robot arm's three joints (arm_<k>, elbow_<k>, wrist_<k>), in order of k. */
-    private fun arms(asset: FilamentAsset): List<Triple<Pivot, Pivot?, Pivot?>> {
+    private fun arms(asset: FilamentAsset): List<ArmRig> {
         val elbows = pivots(asset, "elbow_").associateBy { it.name.removePrefix("elbow_") }
         val wrists = pivots(asset, "wrist_").associateBy { it.name.removePrefix("wrist_") }
+        val held = pivots(asset, "held_").associateBy { it.name.removePrefix("held_") }
         return pivots(asset, "arm_").sortedBy { it.name }.map { a ->
             val k = a.name.removePrefix("arm_")
-            Triple(a, elbows[k], wrists[k])
+            ArmRig(a, elbows[k], wrists[k], held[k], ArmMoves.Reach.parse(runCatching { asset.getExtras(a.entity) }.getOrNull()))
         }
     }
 
@@ -1220,7 +1344,9 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         clearEffects()
         levelUps.forEach { destroy(it.first) }
         levelUps.clear()
-        listOf(terrain, sky, skyBody, sunDisc, sunHalo, selection, selectionRound, boundary, platform).forEach(::destroy)
+        ghost(null)
+        listOf(terrain, sky, skyBody, sunDisc, sunHalo, selection, selectionRound, boundary, platform, holoSource).forEach(::destroy)
+        holoSource = null; holoMaterial = null
         terrain = null; sky = null; skyBody = null; sunDisc = null; sunHalo = null; selection = null; selectionRound = null
         boundary = null; platform = null
         clouds?.destroy()
@@ -1284,7 +1410,66 @@ internal object ArmMoves {
     /** How far the arm turns to reach a rack (radians). */
     private const val SWING = 1.3
 
-    /** Arm [k]'s (turn, elbow, wrist) at time [t] (seconds). */
+    /**
+     * Where an arm reaches (from its model: tools/models/assembler_reach.py works them out): its (turn, elbow, wrist)
+     * with its gripper down on the turntable and straight above it, and for each rack it fetches from, down on the rack's
+     * top part and above it (six numbers).
+     */
+    class Reach(val table: DoubleArray, val tableUp: DoubleArray, val racks: List<DoubleArray>) {
+        companion object {
+            fun parse(extras: String?): Reach? = runCatching {
+                val o = org.json.JSONObject(extras ?: return null)
+                fun arr(a: org.json.JSONArray) = DoubleArray(a.length()) { a.getDouble(it) }
+                val racks = o.getJSONArray("racks")
+                Reach(arr(o.getJSONArray("table")), arr(o.getJSONArray("tableUp")), List(racks.length()) { arr(racks.getJSONArray(it)) })
+            }.getOrNull()
+        }
+    }
+
+    /** An arm's round with [Reach]: (seconds into it, where it is, whether it's holding a part). */
+    private val REACH_KEYS = listOf(
+        Triple(0.0, "tableUp", false), Triple(1.2, "rackUp", false), Triple(1.7, "rack", false), Triple(1.8, "rack", true),
+        Triple(2.3, "rackUp", true), Triple(3.5, "tableUp", true), Triple(4.0, "table", true), Triple(4.35, "fitA", true),
+        Triple(4.7, "fitB", true), Triple(5.0, "table", true), Triple(5.05, "table", false), Triple(5.5, "tableUp", false),
+        Triple(8.0, "tableUp", false),
+    )
+    /** How far the wrist twists to and fro, fitting a part. */
+    private const val FIT = 0.12
+
+    /**
+     * Arm [k] at time [t] with [reach]: (turn, elbow, wrist, 1 if holding a part). It lifts clear, swings to its rack
+     * (taking its racks in turn), reaches down to the top part and takes it, lifts it out, swings back over the turntable,
+     * sets it down on the work gear and fits it with a twist or two, lets go and lifts clear. Each arm is a little behind
+     * the one before, so they never all move together.
+     */
+    fun reachPose(t: Double, k: Int, reach: Reach): DoubleArray {
+        val tt = t + k * 2.3
+        val n = kotlin.math.floor(tt / ROUND)
+        val u = tt - n * ROUND
+        val side = reach.racks.takeIf { it.isNotEmpty() }?.let { it[((n.toLong() + k) % it.size).toInt()] }
+        fun at(where: String): DoubleArray = when {
+            where == "rack" -> side?.copyOfRange(0, 3) ?: reach.table
+            where == "rackUp" -> side?.copyOfRange(3, 6) ?: reach.tableUp
+            where == "fitA" -> reach.table.copyOf().also { it[2] += FIT }
+            where == "fitB" -> reach.table.copyOf().also { it[2] -= FIT }
+            where == "table" -> reach.table
+            else -> reach.tableUp
+        }
+        for (j in 0 until REACH_KEYS.size - 1) {
+            val a = REACH_KEYS[j]
+            val b = REACH_KEYS[j + 1]
+            if (u <= b.first) {
+                var x = (u - a.first) / (b.first - a.first)
+                x = x * x * (3 - 2 * x)
+                val pa = at(a.second)
+                val pb = at(b.second)
+                return doubleArrayOf(pa[0] + (pb[0] - pa[0]) * x, pa[1] + (pb[1] - pa[1]) * x, pa[2] + (pb[2] - pa[2]) * x, if (a.third) 1.0 else 0.0)
+            }
+        }
+        return doubleArrayOf(reach.tableUp[0], reach.tableUp[1], reach.tableUp[2], 0.0)
+    }
+
+    /** Arm [k]'s (turn, elbow, wrist) at time [t] (seconds), for an arm without [Reach]. */
     fun pose(t: Double, k: Int): Triple<Double, Double, Double> {
         val tt = t + k * 2.3
         val n = kotlin.math.floor(tt / ROUND)

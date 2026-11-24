@@ -4,6 +4,8 @@ import android.content.Context
 import com.scrollrevise.app.data.Card
 import com.scrollrevise.app.data.InfoCard
 import com.scrollrevise.app.data.QuestionCard
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
@@ -18,6 +20,27 @@ import kotlinx.coroutines.withContext
 class AiMarker(private val context: Context) {
     private val lock = Mutex()
     private var llm: Llm? = null
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** True while the model is being loaded (the first time it's needed on a card). For the screen to say so. */
+    var loading by androidx.compose.runtime.mutableStateOf(false)
+        private set
+
+    /**
+     * How much of what it was given (the card, and your answer or question) the model has read, 0 to 1, before it
+     * starts writing; null when it isn't reading. A big model takes a while over this on a phone, so the screen shows it.
+     */
+    var reading by androidx.compose.runtime.mutableStateOf<Float?>(null)
+        private set
+
+    private fun readTo(f: Float?) {
+        main.post { reading = f }
+    }
+
+    /** Stop what the model is doing now (it hands back what it has so far). */
+    fun stop() {
+        llm?.cancel()
+    }
 
     /** Why the AI couldn't mark, for the home screen (null when it's working). */
     @Volatile var problem: String? = null
@@ -62,10 +85,18 @@ class AiMarker(private val context: Context) {
                     }
                 }
                 runBlocking(Dispatchers.Main) { onPoint(todo.first(), null) }
-                val reply = llm.reply(
-                    MarkingPrompt.SYSTEM, MarkingPrompt.build(card, todo.map { card.points[it] }, answer),
-                    Llm.STEADY, maxTokens = 40 + 40 * todo.size,
-                ) { soFar -> report(MarkingPrompt.parse(soFar, final = false)) }
+                readTo(0f)
+                val reply = try {
+                    llm.reply(
+                        MarkingPrompt.SYSTEM, MarkingPrompt.build(card, todo.map { card.points[it] }, answer),
+                        Llm.STEADY, maxTokens = 40 + 40 * todo.size, onRead = { readTo(it) },
+                    ) { soFar ->
+                        readTo(null)
+                        report(MarkingPrompt.parse(soFar, final = false))
+                    }
+                } finally {
+                    readTo(null)
+                }
                 report(MarkingPrompt.parse(reply, final = true))
                 // Anything it didn't give a verdict on stays as the keywords marked it.
                 val missing = todo.filter { it !in reported }
@@ -112,8 +143,14 @@ class AiMarker(private val context: Context) {
             "give it away."
         try {
             withContext(Dispatchers.Default) {
-                llm.reply(system, "$about\n\nThe student asks: $question", Llm.EXPLAIN, maxTokens = 400) { soFar ->
-                    if (onText != null) runBlocking(Dispatchers.Main) { onText(soFar) }
+                readTo(0f)
+                try {
+                    llm.reply(system, "$about\n\nThe student asks: $question", Llm.EXPLAIN, maxTokens = 400, onRead = { readTo(it) }) { soFar ->
+                        readTo(null)
+                        if (onText != null) runBlocking(Dispatchers.Main) { onText(soFar) }
+                    }
+                } finally {
+                    readTo(null)
                 }
             }
         } catch (t: Throwable) {
@@ -135,12 +172,15 @@ class AiMarker(private val context: Context) {
     private suspend fun loaded(): Llm? = llm ?: withContext(Dispatchers.Default) {
         if (!ModelStore.isReady(context)) return@withContext null
         Llm.unsupported(context)?.let { problem = it; return@withContext null }
+        main.post { loading = true }
         try {
             Llm.load(context)?.also { llm = it; problem = null }
                 ?: null.also { problem = "The model couldn't be loaded. If this keeps happening, delete it and download it again." }
         } catch (t: Throwable) {
             problem = "The model couldn't be loaded: ${shortError(t)}"
             null
+        } finally {
+            main.post { loading = false }
         }
     }
 

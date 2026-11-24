@@ -700,11 +700,18 @@ private enum class AiCheck { Off, Checking, Done, Failed, TimedOut }
 /** What the on-device AI is doing with a written answer. */
 @Composable
 private fun AiCheckLine(state: AiCheck, added: Int, checked: Int, toCheck: Int) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val ai = remember { com.scrollrevise.app.AppGraph.get(context).ai }
+    val reading = ai.reading
     val (message, color) = when (state) {
         AiCheck.Off -> return
-        AiCheck.Checking ->
-            (if (toCheck > 1) "The on-device AI is thinking about point ${min(checked + 1, toCheck)} of $toCheck…"
-            else "The on-device AI is thinking about your answer…") to Palette.TextMuted
+        AiCheck.Checking -> when {
+            ai.loading -> "Loading the on-device AI…"
+            // Before it writes anything it reads the question, the mark scheme and your answer, which takes a while.
+            reading != null -> "The on-device AI is reading your answer… ${(reading * 100).toInt()}%"
+            toCheck > 1 -> "The on-device AI is thinking about point ${min(checked + 1, toCheck)} of $toCheck…"
+            else -> "The on-device AI is thinking about your answer…"
+        } to Palette.TextMuted
         AiCheck.Done ->
             if (added > 0) "The on-device AI found $added more mark" + (if (added == 1) "" else "s") + " in your wording." to Palette.Info
             else "The on-device AI checked your wording too." to Palette.TextMuted
@@ -759,22 +766,56 @@ private fun AskAi(card: Card) {
         placeholder = { Text("Ask about this card") },
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     )
-    Button(
-        onClick = {
-            val q = question.trim()
-            if (q.isEmpty() || busy) return@Button
-            busy = true
-            reply = null
-            scope.launch {
-                // The answer appears as it's written (the model is big, so it takes a little while).
-                reply = ai.ask(card, q) { soFar -> reply = soFar } ?: "The AI model isn't ready."
-                busy = false
-            }
-        },
-        enabled = !busy && question.isNotBlank(),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.padding(top = 8.dp),
-    ) { Text(if (busy) (if (reply.isNullOrEmpty()) "Reading the card…" else "Writing…") else "Ask") }
+    var seconds by remember(card.id) { mutableStateOf(0) }
+    LaunchedEffect(busy) {
+        seconds = 0
+        while (busy) {
+            delay(1000)
+            seconds++
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+        Button(
+            onClick = {
+                val q = question.trim()
+                if (q.isEmpty() || busy) return@Button
+                busy = true
+                reply = null
+                scope.launch {
+                    // The answer appears as it's written (the model is big, so it takes a while: first it reads the
+                    // card and your question, then it writes).
+                    val got = ai.ask(card, q) { soFar -> reply = soFar }
+                    reply = when {
+                        got == null -> "The AI model isn't ready."
+                        got.isBlank() -> "Stopped."
+                        else -> got
+                    }
+                    busy = false
+                }
+            },
+            enabled = !busy && question.isNotBlank(),
+            shape = RoundedCornerShape(12.dp),
+        ) { Text("Ask") }
+        if (busy) {
+            Spacer(Modifier.width(8.dp))
+            androidx.compose.material3.OutlinedButton(onClick = { ai.stop() }, shape = RoundedCornerShape(12.dp)) { Text("Stop") }
+        }
+    }
+    if (busy) {
+        // What it's doing, and for how long: a 27-billion-parameter model on a phone is slow, but it isn't stuck.
+        val reading = ai.reading
+        val doing = when {
+            ai.loading -> "Loading the AI…"
+            reading != null -> "Reading the card and your question… ${(reading * 100).toInt()}%"
+            reply.isNullOrEmpty() -> "Thinking…"
+            else -> "Writing…"
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+            CircularProgressIndicator(Modifier.size(16.dp), color = Palette.Info, strokeWidth = 2.dp)
+            Spacer(Modifier.width(8.dp))
+            Text("$doing  ${seconds / 60}:${"%02d".format(seconds % 60)}", color = Palette.TextMuted, fontSize = 14.sp)
+        }
+    }
     reply?.let { Text(it.replace("$", ""), fontSize = 16.sp, color = Palette.Text, modifier = Modifier.padding(top = 10.dp)) }
 }
 

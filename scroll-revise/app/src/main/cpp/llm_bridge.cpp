@@ -143,14 +143,29 @@ Java_com_scrollrevise_app_ai_LlamaNative_generate(JNIEnv * env, jobject, jlong h
     if (n_prompt + 8 >= n_ctx) { throw_java(env, "The question is too long for the model."); return nullptr; }
     const int budget = std::min<int>(maxTokens, n_ctx - n_prompt - 4);
 
-    // Read the prompt, in batches.
+    jmethodID on_text = nullptr;
+    jmethodID on_progress = nullptr;
+    if (listener != nullptr) {
+        jclass cls = env->GetObjectClass(listener);
+        on_text = env->GetMethodID(cls, "onText", "([B)V");
+        on_progress = env->GetMethodID(cls, "onProgress", "(II)V");
+        if (env->ExceptionCheck()) { env->ExceptionClear(); on_progress = nullptr; }
+    }
+
+    // Read the prompt, in small batches so that how far it's got can be shown (on a phone, a big model takes a while
+    // over this before it writes anything) and a Stop is heard between them as well as inside them.
     llama_memory_clear(llama_get_memory(s->ctx), true);
-    for (int i = 0; i < n_prompt; i += 512) {
-        const int n = std::min(512, n_prompt - i);
-        if (llama_decode(s->ctx, llama_batch_get_one(tokens.data() + i, n)) != 0) {
+    const int chunk = 64;
+    for (int i = 0; i < n_prompt; i += chunk) {
+        const int n = std::min(chunk, n_prompt - i);
+        if (s->cancel || llama_decode(s->ctx, llama_batch_get_one(tokens.data() + i, n)) != 0) {
             if (s->cancel) return to_bytes(env, "", 0);
             throw_java(env, "The model couldn't read the question.");
             return nullptr;
+        }
+        if (on_progress != nullptr) {
+            env->CallVoidMethod(listener, on_progress, static_cast<jint>(i + n), static_cast<jint>(n_prompt));
+            if (env->ExceptionCheck()) { env->ExceptionClear(); on_progress = nullptr; }
         }
     }
 
@@ -167,12 +182,6 @@ Java_com_scrollrevise_app_ai_LlamaNative_generate(JNIEnv * env, jobject, jlong h
         if (minP > 0.0f) llama_sampler_chain_add(smpl, llama_sampler_init_min_p(minP, 1));
         llama_sampler_chain_add(smpl, llama_sampler_init_temp(temp));
         llama_sampler_chain_add(smpl, llama_sampler_init_dist(static_cast<uint32_t>(seed)));
-    }
-
-    jmethodID on_text = nullptr;
-    if (listener != nullptr) {
-        jclass cls = env->GetObjectClass(listener);
-        on_text = env->GetMethodID(cls, "onText", "([B)V");
     }
 
     std::string out;

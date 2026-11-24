@@ -177,6 +177,9 @@ internal sealed class Mode {
 /** A footprint to outline on the ground: [shape] centred at (x, y), turned by [angle]. */
 internal data class Mark(val x: Double, val y: Double, val angle: Double, val shape: Footprint)
 
+/** A building shown as a hologram where it would go: its type and level, centred at (x, y), turned by [angle]. */
+internal data class Ghost(val type: String, val level: Int, val x: Double, val y: Double, val angle: Double)
+
 /** Each tap of Turn turns a building this far. */
 internal const val TURN_STEP = Math.PI / 4
 
@@ -283,6 +286,21 @@ fun GameScreen(
         val h = highlight
         renderer()?.selectionOk(placementOk)
         if (h == null) renderer()?.select(null, null) else renderer()?.select(h.x, h.y, h.angle, h.shape)
+    }
+    // The building itself, as a hologram of its real model, standing where it would go (red where it can't).
+    val ghost: Ghost? = when {
+        d != null -> dragAt?.let { at -> Ghost(d.type, 1, at.first, at.second, angle) }
+        else -> when (val m = mode) {
+            is Mode.Placing -> m.at?.let { at -> Ghost(m.type, 1, at.first, at.second, m.angle) }
+            is Mode.Moving -> m.at?.let { at ->
+                world.state.buildings.firstOrNull { it.id == m.id }?.let { p -> Ghost(p.type, p.level, at.first, at.second, m.angle) }
+            }
+            Mode.Idle -> null
+        }
+    }
+    LaunchedEffect(ghost, placementOk) {
+        val g = ghost
+        if (g == null) renderer()?.ghost(null) else renderer()?.ghost(g.type, g.level, g.x, g.y, g.angle, placementOk)
     }
     LaunchedEffect(mode, tray, d != null) { renderer()?.placing = mode !is Mode.Idle || tray || d != null }
     // Studying covers the whole screen: the 3D view stops drawing meanwhile (nothing moving behind your cards, and
@@ -432,8 +450,9 @@ fun GameScreen(
             }
         }
 
-        // The building being dragged, under the finger.
-        d?.let { dr ->
+        // The building being dragged, under the finger, while it's still over the tray (over the base, its hologram
+        // stands on the ground instead).
+        d?.takeIf { dragAt == null }?.let { dr ->
             val px = with(density) { 84.dp.toPx() }
             Box(Modifier.offset { IntOffset((dr.at.x - px / 2).roundToInt(), (dr.at.y - px - aimAbove * 0.4f).roundToInt()) }) {
                 buildingThumb(dr.type)?.let { Icon3D(it, 84.dp) }

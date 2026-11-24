@@ -115,6 +115,7 @@ class GameActivity : ComponentActivity() {
         paused = true
         renderer?.pause()
         session.save()
+        session.balanceLog.closing(session)
         graph.clock.stop()
         super.onPause()
     }

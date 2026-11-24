@@ -13,11 +13,23 @@ class Llm private constructor(private val handle: Long) {
     data class Sampling(val temp: Float, val topK: Int, val topP: Float, val minP: Float, val presence: Float)
 
     /**
-     * The reply to [user], as the assistant given [system]. [onText] gets the reply so far each time it grows (on the
-     * calling thread). Stops at [maxTokens].
+     * The reply to [user], as the assistant given [system]. [onRead] is told how much of the prompt it has read (0 to 1)
+     * before it starts writing, and [onText] gets the reply so far each time it grows (both on the calling thread).
+     * Stops at [maxTokens], or when [cancel] is called.
      */
-    fun reply(system: String, user: String, sampling: Sampling, maxTokens: Int, onText: ((String) -> Unit)? = null): String {
-        val listener = onText?.let { f -> LlamaNative.TextListener { bytes -> f(String(bytes, Charsets.UTF_8)) } }
+    fun reply(
+        system: String, user: String, sampling: Sampling, maxTokens: Int,
+        onRead: ((Float) -> Unit)? = null, onText: ((String) -> Unit)? = null,
+    ): String {
+        val listener = if (onText == null && onRead == null) null else object : LlamaNative.TextListener {
+            override fun onText(bytes: ByteArray) {
+                onText?.invoke(String(bytes, Charsets.UTF_8))
+            }
+
+            override fun onProgress(done: Int, total: Int) {
+                onRead?.invoke(if (total > 0) done.toFloat() / total else 1f)
+            }
+        }
         val out = LlamaNative.generate(
             handle, prompt(system, user).toByteArray(Charsets.UTF_8), maxTokens,
             sampling.temp, sampling.topK, sampling.topP, sampling.minP, sampling.presence, 0, listener,

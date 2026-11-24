@@ -16,7 +16,8 @@ import kotlin.math.roundToInt
  *    and your research at that moment);
  *  - every five minutes of play, a snapshot of each base: materials and how fast each is changing, power, batteries,
  *    storage, condition, heat, lift, plus the research earned and cards answered since the last one;
- *  - each time the game is opened, a line and a snapshot, so sessions can be told apart.
+ *  - each time the game is opened, a line with the app's version, and each time it's closed a snapshot of what's
+ *    happened since the last one (so no play time or answers are lost), so sessions can be told apart.
  * When the file passes [MAX_BYTES] it becomes the previous log (only one is kept) and a new one starts with the whole
  * game again. Export it from the game (the LOG button) and hand the file over: it's plain text.
  */
@@ -117,7 +118,7 @@ class BalanceLog(context: Context, private val versionName: String) {
             last = signature(s)
             playedAtSnapshot = played
             revisionAtSnapshot = s.revisionMillis()
-            write("\n" + stamp(s) + " Game opened.\n")
+            write("\n" + stamp(s) + " Game opened (app $versionName).\n")
         }
         played += dt
         sinceSnapshot += dt
@@ -134,6 +135,22 @@ class BalanceLog(context: Context, private val versionName: String) {
                 start(s, continued = true)
             }
         }
+    }
+
+    /**
+     * The game is closing (or going behind another app): note what's happened since the last snapshot and save the play
+     * time, so nothing between the last snapshot and now is lost, and the next session carries on from here.
+     */
+    fun closing(s: GameSession) {
+        if (!started || !opened) return
+        last?.let { before -> val now = signature(s); changes(s, before, now).forEach { write(stamp(s) + " " + it + "\n") }; last = now }
+        if (sinceSnapshot >= 1.0) {
+            sinceSnapshot = 0.0
+            write("\n" + snapshot(s, closing = true))
+        }
+        prefs.edit().putFloat("played", played.toFloat()).putLong("revised", revisedInGame).apply()
+        write(stamp(s) + " Game closed.\n")
+        opened = false
     }
 
     // ---- what changed ----
@@ -215,7 +232,7 @@ class BalanceLog(context: Context, private val versionName: String) {
 
     // ---- snapshots ----
 
-    private fun snapshot(s: GameSession): String = buildString {
+    private fun snapshot(s: GameSession, closing: Boolean = false): String = buildString {
         val g = s.game
         // Split the time in the game since the last snapshot into revising (time on cards) and not.
         val rev = s.revisionMillis()
@@ -224,7 +241,7 @@ class BalanceLog(context: Context, private val versionName: String) {
         val span = played - playedAtSnapshot
         playedAtSnapshot = played
         revisionAtSnapshot = rev
-        append("## Snapshot at ${clock(played)} in the game since the log started: ${clock(revisedInGame / 1000.0)} revising, " +
+        append("## Snapshot at ${clock(played)}${if (closing) " (game closed)" else ""} in the game since the log started: ${clock(revisedInGame / 1000.0)} revising, " +
             "${clock(max(0.0, played - revisedInGame / 1000.0))} not revising (AFK); revision all time ${hours(s)}\n")
         append("since last snapshot: ${clock(span)} in the game: ${clock(revised / 1000.0)} revising, " +
             "${clock(max(0.0, span - revised / 1000.0))} not revising (AFK)\n")

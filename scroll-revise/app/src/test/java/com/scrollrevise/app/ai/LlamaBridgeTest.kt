@@ -30,7 +30,12 @@ class LlamaBridgeTest {
     }
 
     private fun reply(h: Long, system: String, user: String, s: Llm.Sampling, max: Int, onText: ((String) -> Unit)? = null): String {
-        val listener = onText?.let { f -> LlamaNative.TextListener { f(String(it, Charsets.UTF_8)) } }
+        val listener = onText?.let { f ->
+            object : LlamaNative.TextListener {
+                override fun onText(bytes: ByteArray) = f(String(bytes, Charsets.UTF_8))
+                override fun onProgress(done: Int, total: Int) {}
+            }
+        }
         val out = LlamaNative.generate(h, Llm.prompt(system, user).toByteArray(), max, s.temp, s.topK, s.topP, s.minP, s.presence, 0, listener)
         return String(out, Charsets.UTF_8).trim()
     }

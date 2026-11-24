@@ -37,6 +37,14 @@ data class WorldLook(
     val sunColour: FloatArray,
     /** How bright the sky still is at night (1 = as by day): starry skies barely change; Mars's dusty sky goes dark. */
     val nightSky: Float = 0.75f,
+    /** How strong the ambient light is by day (lux): a black, airless sky gives less than a hazy one. */
+    val ambientDay: Double = 34_000.0,
+    /** The camera's sensitivity (ISO) by day, and how much more it opens up at night (as eyes adjust to the dark). */
+    val iso: Double = 100.0,
+    val nightAdapt: Double = 1.0,
+    /** Light from the big body in the sky ([skyBody]) that fills in the night, as its colour times its strength: the
+     *  Earthshine on the Moon. It fades in as the Sun goes down. */
+    val skyShine: FloatArray? = null,
 )
 
 /**
@@ -284,8 +292,11 @@ object Worlds {
         startResources = mapOf(Res.REGOLITH to 80.0, Res.METAL to 30.0),
         // The gentlest world: a building here goes about 200 hours (in game time) before it collapses.
         wear = 0.005,
+        // Grey regolith under a black sky: the fill light is grey light bouncing off the ground (not a blue sky's), the
+        // sunlight does most of the lighting, and at night the Earth lights the base a soft blue.
         look = WorldLook("terrain", "sky", "earth", 4.0, 2.4,
-            floatArrayOf(0.45f, 0.5f, 0.7f), floatArrayOf(0.27f, 0.26f, 0.3f), floatArrayOf(1.0f, 0.9f, 0.76f)),
+            floatArrayOf(0.29f, 0.31f, 0.36f), floatArrayOf(0.36f, 0.35f, 0.335f), floatArrayOf(1.0f, 0.9f, 0.76f),
+            ambientDay = 28_000.0, iso = 125.0, nightAdapt = 1.9, skyShine = floatArrayOf(0.6f, 0.75f, 1.1f)),
     )
 
     // ---- Mercury: Physics. Endless power, but heat is the limit. ----

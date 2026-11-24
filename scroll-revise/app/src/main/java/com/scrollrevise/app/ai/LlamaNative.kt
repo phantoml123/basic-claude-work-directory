@@ -18,9 +18,12 @@ object LlamaNative {
         }
     }
 
-    /** Called with all the text generated so far (UTF-8), each time it grows. */
-    fun interface TextListener {
+    /** Told how far it's got: the prompt read so far, then all the text generated so far (UTF-8) each time it grows. */
+    interface TextListener {
         fun onText(bytes: ByteArray)
+
+        /** [done] of the prompt's [total] tokens read. */
+        fun onProgress(done: Int, total: Int)
     }
 
     /** Find the CPU backends in [libDir] and start the engine (once). */
