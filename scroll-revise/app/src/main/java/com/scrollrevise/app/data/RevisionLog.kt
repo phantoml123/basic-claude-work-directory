@@ -121,13 +121,15 @@ class RevisionLog(
 
 /**
  * Times revision while a card is on screen. Time only counts while you're active: after
- * [IDLE_MS] with no touch it stops counting until you touch the screen again, so leaving the phone
- * on a card doesn't add time.
+ * [IDLE_MS] with no touch (or typing: see [activity]) it stops counting until you touch the screen again, so leaving
+ * the phone on a card doesn't add time.
  */
 class RevisionClock(private val log: RevisionLog, private val now: () -> Long = System::currentTimeMillis) {
     private var subject: String? = null
     private var start = 0L
     private var last = 0L
+    /** The card's subject while the app is behind another one (see [pause]). */
+    private var pausedSubject: String? = null
 
     val isRunning get() = subject != null
 
@@ -140,7 +142,13 @@ class RevisionClock(private val log: RevisionLog, private val now: () -> Long = 
         last = t
     }
 
-    /** You touched the screen. */
+    /** Time on the card on screen so far that isn't in the log yet (it goes in when the card closes). */
+    fun pending(): Long {
+        if (subject == null) return 0L
+        return (minOf(now(), last + IDLE_MS) - start).coerceAtLeast(0L)
+    }
+
+    /** You touched the screen, or typed (the on-screen keyboard's taps don't reach the app as touches). */
     fun activity() {
         val s = subject ?: return
         val t = now()
@@ -151,8 +159,23 @@ class RevisionClock(private val log: RevisionLog, private val now: () -> Long = 
         last = t
     }
 
+    /** The app went behind another one (or the screen went off) with a card still up: [resume] picks it up again. */
+    fun pause() {
+        val s = subject
+        stop()
+        pausedSubject = s
+    }
+
+    /** Back in the app: carry on timing the card that was up when it [pause]d. */
+    fun resume() {
+        val s = pausedSubject ?: return
+        pausedSubject = null
+        if (subject == null) start(s)
+    }
+
     /** The card closed or the app went to the background. */
     fun stop() {
+        pausedSubject = null
         val s = subject ?: return
         val end = minOf(now(), last + IDLE_MS)
         if (end > start) log.addTime(start, end, s)

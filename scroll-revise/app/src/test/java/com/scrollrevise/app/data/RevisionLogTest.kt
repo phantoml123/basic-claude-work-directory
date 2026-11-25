@@ -100,4 +100,34 @@ class RevisionLogTest {
         assertEquals(30_000L, d.bySubject[cs])
         assertEquals(45_000L, d.bySubject[physics])
     }
+
+    @Test fun pausingTheAppAndComingBackCarriesOnTimingTheSameCard() {
+        var now = at("2026-11-13", "10:00")
+        val clock = RevisionClock(log) { now }
+        clock.start(cs)
+        now += 40_000
+        clock.pause() // the screen went off, or another app came up
+        now += 5 * minute
+        clock.resume() // back to the same card: it counts again (but not the 5 minutes away)
+        now += 20_000
+        clock.stop()
+        assertEquals(60_000L, log.day(LocalDate.parse("2026-11-13")).millis)
+        // Closing the card for good while away: nothing to resume.
+        clock.start(cs)
+        clock.pause()
+        clock.stop()
+        clock.resume()
+        assertFalse(clock.isRunning)
+    }
+
+    @Test fun timeOnTheCardUpNowShowsBeforeItGoesInTheLog() {
+        var now = at("2026-11-13", "10:00")
+        val clock = RevisionClock(log) { now }
+        assertEquals(0L, clock.pending())
+        clock.start(cs)
+        now += 50_000
+        assertEquals(50_000L, clock.pending())
+        now += 10 * minute // idle: only up to the idle limit counts
+        assertEquals(RevisionClock.IDLE_MS, clock.pending())
+    }
 }

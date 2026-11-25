@@ -14,8 +14,8 @@ android {
         applicationId = "com.scrollrevise.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 35
-        versionName = "0.17.0"
+        versionCode = 36
+        versionName = "0.17.1"
         // The on-device AI engine is native code; phones are arm64.
         ndk { abiFilters += listOf("arm64-v8a") }
         externalNativeBuild {

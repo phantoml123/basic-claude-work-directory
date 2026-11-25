@@ -271,8 +271,8 @@ private fun BoostRow(session: GameSession, graph: AppGraph) {
                 GameText("Right answers overclock every base", size = 12.sp, color = Ui.InkSoft)
             }
         }
-        // Today's revision against your daily goal.
-        val today = graph.revision.today().millis
+        // Today's revision against your daily goal (with the card that's up now, so it counts up as you go).
+        val today = graph.revision.today().millis + graph.clock.pending()
         val goal = graph.settings.dailyGoalMinutes * 60_000L
         HudPill(border = if (today >= goal) Ui.Good else null) {
             Spacer(Modifier.width(5.dp))

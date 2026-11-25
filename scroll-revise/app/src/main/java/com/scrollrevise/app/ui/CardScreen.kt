@@ -238,6 +238,7 @@ private fun QuestionBody(
 ) {
     var outcome by remember(card.id) { mutableStateOf<Outcome?>(null) }
     var typed by rememberSaveable(card.id) { mutableStateOf("") }
+    val typing = rememberTyping()
     fun answer(o: Outcome) {
         if (outcome != null) return
         outcome = o
@@ -254,7 +255,7 @@ private fun QuestionBody(
     if (card.isMultipleChoice) {
         MultipleChoice(card, outcome, armed) { i -> answer(Outcome(correct = i == card.correctChoice, chosen = i)) }
     } else {
-        TypedAnswer(card, outcome, armed, typed, { typed = it }) { text ->
+        TypedAnswer(card, outcome, armed, typed, { typed = it; typing() }) { text ->
             val result = AnswerMarker.mark(text, card)
             answer(
                 Outcome(
@@ -496,6 +497,7 @@ private fun WrittenBody(
     onWritten: ((QuestionCard, String, Int) -> Unit)?,
 ) {
     var text by rememberSaveable(card.id) { mutableStateOf("") }
+    val typing = rememberTyping()
     var awarded by remember(card.id) { mutableStateOf<List<Boolean>?>(null) }
     var gaveUp by remember(card.id) { mutableStateOf(false) }
     var aiState by remember(card.id) { mutableStateOf(AiCheck.Off) }
@@ -536,7 +538,7 @@ private fun WrittenBody(
         }
         OutlinedTextField(
             value = text,
-            onValueChange = { text = it },
+            onValueChange = { text = it; typing() },
             minLines = 4,
             maxLines = 10,
             placeholder = { Text("Write your answer (a sentence or two)") },
@@ -727,6 +729,16 @@ private fun AiCheckLine(state: AiCheck, added: Int, checked: Int, toCheck: Int) 
     }
 }
 
+/**
+ * Typing counts as being active for the revision timer (the on-screen keyboard's taps don't reach the app as touches,
+ * so without this a long written answer would count as sitting idle).
+ */
+@Composable
+private fun rememberTyping(): () -> Unit {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return remember { { com.scrollrevise.app.AppGraph.get(context).clock.activity() } }
+}
+
 /** Shown if revision mode fires but no subjects are switched on. */
 @Composable
 fun EmptyCardScreen(onOpenApp: () -> Unit, onClose: () -> Unit) {
@@ -753,6 +765,7 @@ private fun AskAi(card: Card) {
     var question by remember(card.id) { mutableStateOf("") }
     var reply by remember(card.id) { mutableStateOf<String?>(null) }
     var busy by remember(card.id) { mutableStateOf(false) }
+    val typing = rememberTyping()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     androidx.compose.material3.OutlinedButton(
         onClick = { open = !open },
@@ -764,7 +777,7 @@ private fun AskAi(card: Card) {
     LaunchedEffect(card.id) { ai.prepareAsk(card) }
     androidx.compose.material3.OutlinedTextField(
         value = question,
-        onValueChange = { question = it },
+        onValueChange = { question = it; typing() },
         placeholder = { Text("Ask about this card") },
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     )

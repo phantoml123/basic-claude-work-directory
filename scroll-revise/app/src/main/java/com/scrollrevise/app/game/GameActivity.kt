@@ -109,6 +109,8 @@ class GameActivity : ComponentActivity() {
         // Back from another app: nothing happened meanwhile (time only passes while the game is open).
         if (paused) session.resume()
         paused = false
+        // A study card (or an asteroid's question) still up: keep timing the revision.
+        graph.clock.resume()
     }
 
     override fun onPause() {
@@ -116,7 +118,7 @@ class GameActivity : ComponentActivity() {
         renderer?.pause()
         session.save()
         session.balanceLog.closing(session)
-        graph.clock.stop()
+        graph.clock.pause()
         super.onPause()
     }
 
