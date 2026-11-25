@@ -3,7 +3,6 @@ package com.scrollrevise.app.game
 import android.annotation.SuppressLint
 import android.graphics.Color
 import android.os.Bundle
-import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.SurfaceView
@@ -126,15 +125,5 @@ class GameActivity : ComponentActivity() {
         renderer?.destroy()
         renderer = null
         super.onDestroy()
-    }
-
-    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        graph.clock.activity()
-        return super.dispatchTouchEvent(ev)
-    }
-
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        graph.clock.activity()
-        return super.dispatchKeyEvent(event)
     }
 }

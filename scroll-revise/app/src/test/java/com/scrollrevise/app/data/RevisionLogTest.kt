@@ -73,19 +73,15 @@ class RevisionLogTest {
         assertEquals(0, log.streak(LocalDate.parse("2026-11-20")))
     }
 
-    @Test fun clockCountsActiveTimeAndStopsAfterBeingIdle() {
+    @Test fun clockCountsAllTheTimeACardIsUpHoweverLong() {
         var now = at("2026-11-13", "10:00")
         val clock = RevisionClock(log) { now }
         clock.start(cs)
         assertTrue(clock.isRunning)
-        now += 60_000; clock.activity()
-        now += 60_000; clock.activity() // 2 minutes, active throughout
-        now += 10 * 60_000 // put the phone down for 10 minutes
-        clock.activity() // only 90 s of that counts
-        now += 30_000
+        now += 12 * minute // a long time on one card, without touching the screen: all of it counts
         clock.stop()
         assertFalse(clock.isRunning)
-        assertEquals(2 * minute + RevisionClock.IDLE_MS + 30_000, log.day(LocalDate.parse("2026-11-13")).millis)
+        assertEquals(12 * minute, log.day(LocalDate.parse("2026-11-13")).millis)
     }
 
     @Test fun startingAnotherCardStopsTheLastOne() {
@@ -127,7 +123,7 @@ class RevisionLogTest {
         clock.start(cs)
         now += 50_000
         assertEquals(50_000L, clock.pending())
-        now += 10 * minute // idle: only up to the idle limit counts
-        assertEquals(RevisionClock.IDLE_MS, clock.pending())
+        now += 10 * minute // still on it: all of it shows
+        assertEquals(50_000L + 10 * minute, clock.pending())
     }
 }

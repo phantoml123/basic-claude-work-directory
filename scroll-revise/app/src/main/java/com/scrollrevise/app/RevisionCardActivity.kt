@@ -117,7 +117,7 @@ class RevisionCardActivity : ComponentActivity() {
     /** When the card went up: a fact left after a few seconds on screen counts as read (you saw it). */
     private var shownAt = 0L
 
-    // Revision time: counted while a card is on screen and you're using it (see RevisionClock).
+    // Revision time: all the time a card is on screen counts (see RevisionClock).
     private var resumed = false
 
     private fun timeCard() {
@@ -136,16 +136,6 @@ class RevisionCardActivity : ComponentActivity() {
         resumed = false
         graph.clock.stop()
         super.onPause()
-    }
-
-    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
-        graph.clock.activity()
-        return super.dispatchTouchEvent(ev)
-    }
-
-    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        graph.clock.activity() // typing an answer counts as being active
-        return super.dispatchKeyEvent(event)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
