@@ -17,6 +17,45 @@ class CardMasteryTest {
     private companion object {
         /** About how many cards this version of the game takes the main player (docs/balance.md). */
         const val THIS_VERSION = 12_470
+
+        /**
+         * A real pace to check the hours against: the tester's balance log (app 0.12.0) had 52 cards (36 answers, 16 new
+         * facts) in 18.4 minutes of revising, about 5.5 hours into their revision. (Its timer then stopped after 90 s
+         * without a touch and when the app went behind another one, so the real time was if anything a little more.)
+         */
+        const val REAL_SECONDS_PER_CARD = 18.4 * 60 / 52
+        /** Where that was, in cards: 5.5 hours at that pace. */
+        val REAL_AT = (5.5 * 3600 / REAL_SECONDS_PER_CARD).toInt()
+
+        private fun words(t: String?) = t?.split(Regex("\\s+"))?.count { it.isNotBlank() } ?: 0
+
+        /**
+         * About how long a card takes, by what it is: reading at about 200 words a minute (a few seconds more for a
+         * picture), then answering (a tap; a short typed answer, longer with the calculator; or about a sentence a mark
+         * for a written answer, then the AI marking it), then the result, and the explanation when it was wrong.
+         */
+        fun seconds(s: CardLearner.Shown): Double = when (val c = s.card) {
+            is InfoCard -> (4 + 0.3 * (words(c.title) + words(c.text)) + (if (c.image != null) 5 else 0)) * (if (s.firstTime) 1.0 else 0.6)
+            is QuestionCard -> {
+                val read = 3 + 0.3 * (words(c.prompt) + c.choices.sumOf { words(it) }) + (if (c.image != null) 4 else 0)
+                val answer = when {
+                    c.isMultipleChoice -> 3.0
+                    c.isWritten -> 10 + 25.0 * c.marks
+                    else -> 8.0 + (if (c.calculator) 20 else 0)
+                }
+                read + answer + 3 + (if (s.correct == false) 0.3 * words(c.explanation) else 0.0)
+            }
+        }
+
+        fun kind(s: CardLearner.Shown): String = when (val c = s.card) {
+            is InfoCard -> if (s.firstTime) "new facts" else "facts again"
+            is QuestionCard -> when {
+                c.isMultipleChoice -> "multiple choice"
+                c.isWritten -> "written"
+                c.calculator -> "typed, with the calculator"
+                else -> "typed"
+            }
+        }
         val SUBJECTS = listOf("Computer Science (H446)", "Physics A (H556)", "Maths B MEI (H640)")
     }
 
@@ -51,8 +90,17 @@ class CardMasteryTest {
             g.entries.joinToString(", ") { (s, st) -> "${s.substringBefore(" (")} ${st.grade.label} (${Math.round(st.knowledge * 100)}%)" }
         val questionIds = packs.flatMap { it.cards }.filterIsInstance<QuestionCard>().map { it.id }.toHashSet()
         var done = false
+        // Each kind of card: how many, and the time they'd take (see [seconds]); and the time near [REAL_AT].
+        val kinds = java.util.TreeMap<String, Pair<Int, Double>>()
+        var modelSeconds = 0.0
+        var nearReal = 0.0
+        var nearRealCards = 0
         while (!done && learner.shown < 1_500_000) {
-            learner.next()
+            val shown = learner.next() ?: break
+            val t = seconds(shown)
+            modelSeconds += t
+            kinds[kind(shown)] = (kinds[kind(shown)] ?: (0 to 0.0)).let { (n, sec) -> n + 1 to sec + t }
+            if (learner.shown in (REAL_AT - 200)..(REAL_AT + 200)) { nearReal += t; nearRealCards++ }
             if (learner.shown == THIS_VERSION) atThisVersion = describe(grades())
             if (learner.shown % 1000 == 0) {
                 val g = grades()
@@ -77,6 +125,13 @@ class CardMasteryTest {
             appendLine()
             appendLine("- An A* in every subject after **$total cards** (${learner.answers} answers, ${"%.1f".format(100.0 * learner.right / learner.answers)}% right): " +
                 "**${"%.0f".format(hours(total))} hours** of revision")
+            val perCard = nearReal / nearRealCards
+            val k = REAL_SECONDS_PER_CARD / perCard
+            appendLine("- Time by kind of card (reading and answering; see `seconds`): " + kinds.entries.joinToString(", ") { (kd, v) ->
+                "$kd ${v.first} (${Math.round(100.0 * v.first / total)}% of cards, ${Math.round(100 * v.second / modelSeconds)}% of the time, ${"%.0f".format(v.second / v.first)} s each)" })
+            appendLine("- At that rate: ${"%.0f".format(modelSeconds / 3600)} hours (${"%.0f".format(modelSeconds / total)} s a card on average). " +
+                "Near card $REAL_AT, where the tester measured ${"%.1f".format(REAL_SECONDS_PER_CARD)} s a card, it gives ${"%.1f".format(perCard)} s; " +
+                "scaled to match: **${"%.0f".format(k * modelSeconds / 3600)} hours** (${"%.0f".format(k * modelSeconds / total)} s a card)")
             appendLine("- A third of that: **${total / 3} cards, ${"%.0f".format(hours(total / 3))} hours**, where the grades are ${describe(atThird)}")
             appendLine("- After $THIS_VERSION cards (this version of the game, for the main player): $atThisVersion")
             appendLine("- How fast each subject is forgotten against the model (learnt from the answers): " +
