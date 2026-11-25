@@ -56,4 +56,29 @@ class LlmTest {
         // A first question has the card with it.
         assertEquals(listOf("THE CARD\n\nThe student asks: why?"), AskPrompt.conversation("THE CARD", emptyList(), "why?").map { it.text })
     }
+
+    @Test fun latexAndMarkdownFromTheModelBecomeTheCardsMaths() {
+        assertEquals("√2 is irrational", AskPrompt.tidy("${'$'}\\sqrt{2}${'$'} is irrational"))
+        assertEquals("T = 2π√(l/g)", AskPrompt.tidy("T = 2\\pi\\sqrt{\\frac{l}{g}}"))
+        assertEquals("(a + b)/2 × λ ≈ 3", AskPrompt.tidy("\\frac{a + b}{2} \\times \\lambda \\approx 3"))
+        assertEquals("x^2 + y^(n+1)", AskPrompt.tidy("x^{2} + y^{n+1}"))
+        assertEquals("It triggers a page fault.", AskPrompt.tidy("It triggers a **page fault**."))
+        assertEquals("Why\nBecause", AskPrompt.tidy("### Why\nBecause"))
+        // Ordinary text is left alone.
+        assertEquals("v = fλ and/or 5 km/h", AskPrompt.tidy("v = fλ and/or 5 km/h"))
+    }
+
+    @Test fun anUnansweredQuestionIsGivenWithoutItsAnswer() {
+        val q = com.scrollrevise.app.data.QuestionCard("p/q", "p", "Which absorbs more X-rays, bone or soft tissue?", emptyList(), -1,
+            listOf("bone"), "Bone absorbs more X-rays.", false)
+        val before = AskPrompt.about(q, "Physics", revealed = false)
+        assertFalse(before.contains("right answer"))
+        assertFalse(before.contains("Bone absorbs"))
+        assertTrue(before.contains("HINTS ONLY"))
+        val after = AskPrompt.about(q, "Physics", revealed = true)
+        assertTrue(after.contains("The right answer: bone") && after.contains("Why: Bone absorbs more X-rays."))
+        // The reminder goes on the latest message only.
+        val turns = AskPrompt.conversation(before, listOf(AskPrompt.Exchange("a?", "b.")), "c?", AskPrompt.HINTS_ONLY)
+        assertEquals(listOf(false, true), turns.filter { it.fromStudent }.map { it.text.endsWith(AskPrompt.HINTS_ONLY) })
+    }
 }

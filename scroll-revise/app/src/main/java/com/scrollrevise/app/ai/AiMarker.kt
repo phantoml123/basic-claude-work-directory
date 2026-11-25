@@ -70,10 +70,10 @@ class AiMarker(private val context: Context) {
     }
 
     /** Read a card ahead for Ask AI (when you open it), so only your question is left to read when you ask. */
-    suspend fun prepareAsk(card: Card) {
+    suspend fun prepareAsk(card: Card, revealed: Boolean) {
         lock.withLock {
             val llm = loaded() ?: return@withLock
-            withContext(Dispatchers.Default) { runCatching { llm.prefill(AskPrompt.SYSTEM, about(card) + "\n\n") } }
+            withContext(Dispatchers.Default) { runCatching { llm.prefill(AskPrompt.SYSTEM, about(card, revealed) + "\n\n") } }
         }
     }
 
@@ -136,21 +136,27 @@ class AiMarker(private val context: Context) {
 
     /**
      * Ask AI: the model's reply to [question] about [card], after the conversation so far ([earlier], oldest first). It
-     * reasons first (for the chosen model's [ModelStore.Model.thinkTokens], or until [answerNow]), then answers. For a
-     * question card the model is given the answer, but told not to give it away. [onReply] gets the reply as it's
-     * written, reasoning and answer (on the main thread). Null if the model isn't there.
+     * reasons first (for the chosen model's [ModelStore.Model.thinkTokens], or until [answerNow]), then answers. On a
+     * question the student hasn't answered yet ([revealed] false) it gives hints only, and isn't told the answer; once
+     * they have, it can explain it. [onReply] gets the reply as it's written, reasoning and answer (on the main thread).
+     * Null if the model isn't there.
      */
     suspend fun ask(
-        card: Card, earlier: List<AskPrompt.Exchange>, question: String, onReply: ((Llm.Reply) -> Unit)? = null,
+        card: Card, revealed: Boolean, earlier: List<AskPrompt.Exchange>, question: String,
+        onReply: ((Llm.Reply) -> Unit)? = null,
     ): Llm.Reply? = lock.withLock {
         val llm = loaded() ?: return@withLock null
         val think = ModelStore.chosen(context).thinkTokens
-        val prompt = Llm.chat(AskPrompt.SYSTEM, AskPrompt.conversation(about(card), earlier, question), think = think > 0)
+        val turns = AskPrompt.conversation(about(card, revealed), earlier, question, AskPrompt.HINTS_ONLY.takeIf { !revealed })
+        val prompt = Llm.chat(AskPrompt.SYSTEM, turns, think = think > 0, thinkStart = AskPrompt.THINK_START)
         try {
             withContext(Dispatchers.Default) {
                 readTo(0f)
                 try {
-                    llm.converse(prompt, Llm.THINK, maxTokens = think + AskPrompt.ANSWER_TOKENS, thinkBudget = think, onRead = { readTo(it) }) { soFar ->
+                    llm.converse(
+                        prompt, Llm.THINK, maxTokens = think + AskPrompt.ANSWER_TOKENS, thinkBudget = think,
+                        thinkStart = AskPrompt.THINK_START, onRead = { readTo(it) },
+                    ) { soFar ->
                         readTo(null)
                         if (onReply != null) runBlocking(Dispatchers.Main) { onReply(soFar) }
                     }
@@ -165,10 +171,10 @@ class AiMarker(private val context: Context) {
     }
 
     /** What Ask AI is told about [card] (see [AskPrompt.about]), with where it is in the course. */
-    private fun about(card: Card): String {
+    private fun about(card: Card, revealed: Boolean): String {
         val pack = com.scrollrevise.app.AppGraph.get(context).packFor(card)
         val where = pack?.let { "${it.subject.ifBlank { "A Level" }}, topic: ${it.name}" } ?: "A Level"
-        return AskPrompt.about(card, where)
+        return AskPrompt.about(card, where, revealed)
     }
 
     private companion object Prompts {

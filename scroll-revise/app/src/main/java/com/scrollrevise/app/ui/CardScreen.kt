@@ -126,6 +126,12 @@ fun CardScreen(
     /** How well you know a question (its grade), shown with the result. */
     gradeOf: ((QuestionCard) -> QuestionGrade)? = null,
 ) {
+    // Whether the question has been answered (or given up on): until then Ask AI only gives hints.
+    var answered by remember(card.id) { mutableStateOf(false) }
+    val onAnsweredHere: (QuestionCard, Boolean) -> Unit = { c, ok ->
+        answered = true
+        onAnswered(c, ok)
+    }
     // Ignore taps for a moment so the tail end of a swipe can't dismiss the card by accident.
     var armed by remember(card.id) { mutableStateOf(false) }
     LaunchedEffect(card.id) {
@@ -150,10 +156,10 @@ fun CardScreen(
                 when (card) {
                     is InfoCard -> InfoBody(card)
                     is QuestionCard ->
-                        if (card.isWritten) WrittenBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onRegrade, onDone, aiMark, aiWarmUp, onMarks, onWritten)
-                        else QuestionBody(card, relatedInfo, armed, backPresses, doneLabel, onAnswered, onDone)
+                        if (card.isWritten) WrittenBody(card, relatedInfo, armed, backPresses, doneLabel, onAnsweredHere, onRegrade, onDone, aiMark, aiWarmUp, onMarks, onWritten)
+                        else QuestionBody(card, relatedInfo, armed, backPresses, doneLabel, onAnsweredHere, onDone)
                 }
-                AskAi(card)
+                AskAi(card, revealed = card !is QuestionCard || answered)
             }
         }
         if (card is InfoCard) {
@@ -758,7 +764,7 @@ private class ChatMessage(val fromStudent: Boolean, text: String = "") {
  * cuts that short) and answers, and you can carry on with follow-ups: it sees the whole conversation.
  */
 @Composable
-private fun AskAi(card: Card) {
+private fun AskAi(card: Card, revealed: Boolean) {
     val context = androidx.compose.ui.platform.LocalContext.current
     if (!com.scrollrevise.app.ai.ModelStore.isReady(context)) return
     val ai = remember { com.scrollrevise.app.AppGraph.get(context).ai }
@@ -774,7 +780,7 @@ private fun AskAi(card: Card) {
     ) { Text(if (open) "Hide Ask AI" else "Ask AI", color = Palette.Accent) }
     if (!open) return
     // Read the card ahead while you type your question, so only the question is left to read when you ask.
-    LaunchedEffect(card.id) { ai.prepareAsk(card) }
+    LaunchedEffect(card.id, revealed) { ai.prepareAsk(card, revealed) }
     var seconds by remember(card.id) { mutableStateOf(0) }
     LaunchedEffect(busy) {
         seconds = 0
@@ -800,7 +806,7 @@ private fun AskAi(card: Card) {
         draft = ""
         busy = true
         scope.launch {
-            val got = ai.ask(card, earlier, q) { r ->
+            val got = ai.ask(card, revealed, earlier, q) { r ->
                 reply.thinking = r.thinking
                 reply.text = r.answer
                 reply.thinkingDone = r.thinkingDone
@@ -903,14 +909,14 @@ private fun AiMessage(m: ChatMessage, working: Boolean) {
             }
             if (shown.isNotEmpty()) {
                 Text(
-                    shown.replace("$", ""), color = Palette.TextMuted, fontSize = 13.sp,
+                    com.scrollrevise.app.ai.AskPrompt.tidy(shown), color = Palette.TextMuted, fontSize = 13.sp,
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, modifier = Modifier.padding(top = 4.dp),
                 )
             }
         }
         if (m.text.isNotEmpty()) {
-            Text(
-                m.text.replace("$", ""), fontSize = 16.sp, color = Palette.Text,
+            MathText(
+                com.scrollrevise.app.ai.AskPrompt.tidy(m.text), color = Palette.Text, fontSize = 16.sp,
                 modifier = Modifier.padding(top = if (m.thinking.isNotEmpty() || thinkingNow) 8.dp else 0.dp),
             )
         }

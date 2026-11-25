@@ -47,15 +47,16 @@ class Llm private constructor(private val handle: Long) {
 
     /**
      * The model's next turn in a conversation ([chat]'s prompt), reasoning first for up to [thinkBudget] tokens when
-     * it's above 0, then answering, in [maxTokens] in all. [onText] gets the reply so far, split ([Reply.of]).
+     * it's above 0, then answering, in [maxTokens] in all. [onText] gets the reply so far, split ([Reply.of]), its
+     * reasoning starting with [thinkStart] (the start [chat] wrote for it).
      */
     fun converse(
-        prompt: String, sampling: Sampling, maxTokens: Int, thinkBudget: Int,
+        prompt: String, sampling: Sampling, maxTokens: Int, thinkBudget: Int, thinkStart: String = "",
         onRead: ((Float) -> Unit)? = null, onText: ((Reply) -> Unit)? = null,
     ): Reply {
         val listener = if (onText == null && onRead == null) null else object : LlamaNative.TextListener {
             override fun onText(bytes: ByteArray) {
-                onText?.invoke(Reply.of(String(bytes, Charsets.UTF_8), thinkBudget > 0))
+                onText?.invoke(Reply.of(thinkStart + String(bytes, Charsets.UTF_8), thinkBudget > 0))
             }
 
             override fun onProgress(done: Int, total: Int) {
@@ -66,7 +67,7 @@ class Llm private constructor(private val handle: Long) {
             handle, prompt.toByteArray(Charsets.UTF_8), maxTokens,
             sampling.temp, sampling.topK, sampling.topP, sampling.minP, sampling.presence, 0, thinkBudget, listener,
         )
-        return Reply.of(String(out, Charsets.UTF_8), thinkBudget > 0)
+        return Reply.of(thinkStart + String(out, Charsets.UTF_8), thinkBudget > 0)
     }
 
     /** Stop a reply in progress (from any thread). */
@@ -107,16 +108,16 @@ class Llm private constructor(private val handle: Long) {
         /**
          * A conversation in the model's chat format: [system], then [turns] (the student's first; earlier answers
          * without their reasoning, as the model's template has them), then the model's turn begun: with its reasoning
-         * open if it's to [think] first, or empty so it answers straight away. It begins with [promptStart] of the
-         * first turn, so a [prefill] of the card is used.
+         * open if it's to [think] first (begun with [thinkStart], to steer it), or empty so it answers straight away.
+         * It begins with [promptStart] of the first turn, so a [prefill] of the card is used.
          */
-        fun chat(system: String, turns: List<Turn>, think: Boolean): String = buildString {
+        fun chat(system: String, turns: List<Turn>, think: Boolean, thinkStart: String = ""): String = buildString {
             append("<|im_start|>system\n").append(clean(system)).append("<|im_end|>\n")
             for (t in turns) {
                 append("<|im_start|>").append(if (t.fromStudent) "user" else "assistant").append('\n')
                 append(clean(t.text)).append("<|im_end|>\n")
             }
-            append("<|im_start|>assistant\n").append(if (think) "<think>\n" else "<think>\n\n</think>\n\n")
+            append("<|im_start|>assistant\n").append(if (think) "<think>\n$thinkStart" else "<think>\n\n</think>\n\n")
         }
 
         /** The prompt in the model's chat format, with an empty reasoning block so it answers straight away. */
