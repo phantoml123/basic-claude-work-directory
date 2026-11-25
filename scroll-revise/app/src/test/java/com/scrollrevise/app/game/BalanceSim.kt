@@ -99,6 +99,11 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
     val offSeconds = HashMap<String, Double>()
     val openSeconds = HashMap<String, Double>()
     val openOffSeconds = HashMap<String, Double>()
+    val openNightSeconds = HashMap<String, Double>()
+    val openOffNightSeconds = HashMap<String, Double>()
+    /** While being built: night time that started with the batteries not full, and how full they were on average at dusk. */
+    val duskCharge = HashMap<String, MutableList<Double>>()
+    private val wasNight = HashMap<String, Boolean>()
     val hotSeconds = HashMap<String, Double>()
     /** Seconds the Venus city spent sinking for lack of lift. */
     var sinkSeconds = 0.0
@@ -262,6 +267,13 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
             if (id !in finished) {
                 openSeconds[id] = (openSeconds[id] ?: 0.0) + dt
                 if (w.rates.switchedOff > 0) openOffSeconds[id] = (openOffSeconds[id] ?: 0.0) + dt
+                val night = w.def.light.isNight(w.state.dayTime)
+                if (night) {
+                    openNightSeconds[id] = (openNightSeconds[id] ?: 0.0) + dt
+                    if (w.rates.switchedOff > 0) openOffNightSeconds[id] = (openOffNightSeconds[id] ?: 0.0) + dt
+                    if (wasNight[id] == false && w.batteryCap() > 0) duskCharge.getOrPut(id) { mutableListOf() } += w.state.battery / w.batteryCap()
+                }
+                wasNight[id] = night
             }
             if (w.def.heat != null && w.rates.speed < 0.999) hotSeconds[id] = (hotSeconds[id] ?: 0.0) + dt
             if (w.def.lift != null && w.state.sink > 0.01) sinkSeconds += dt
