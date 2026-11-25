@@ -32,10 +32,14 @@ object LlamaNative {
     /** Load the model at [path], with room for [nCtx] tokens. Returns a handle, or 0 if it couldn't be loaded. */
     external fun load(path: String, nCtx: Int, nThreads: Int): Long
 
-    /** The reply to [prompt] (UTF-8), as UTF-8. Throws IllegalStateException if the model can't read the prompt. */
+    /**
+     * The reply to [prompt] (UTF-8), as UTF-8. Throws IllegalStateException if the model can't read the prompt.
+     * [thinkBudget] > 0: the prompt ends in an open <think>, and the model may reason for up to that many tokens before
+     * its reasoning is closed for it; the reply is then the reasoning, "</think>", and the answer.
+     */
     external fun generate(
         handle: Long, prompt: ByteArray, maxTokens: Int, temp: Float, topK: Int, topP: Float, minP: Float,
-        presence: Float, seed: Int, listener: TextListener?,
+        presence: Float, seed: Int, thinkBudget: Int, listener: TextListener?,
     ): ByteArray
 
     /** Read the start of a prompt to come now, and keep it: a later prompt beginning with it only reads the rest. */
@@ -43,6 +47,9 @@ object LlamaNative {
 
     /** Stop the generation in progress (from any thread): it returns what it has so far. */
     external fun cancel(handle: Long)
+
+    /** End the model's reasoning now (from any thread), so it gets on with the answer (see [generate]'s thinkBudget). */
+    external fun finishThinking(handle: Long)
 
     external fun free(handle: Long)
 }

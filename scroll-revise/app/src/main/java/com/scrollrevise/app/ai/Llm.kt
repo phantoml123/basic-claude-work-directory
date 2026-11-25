@@ -5,8 +5,9 @@ import android.content.Context
 
 /**
  * The on-device model (the one chosen in [ModelStore]) loaded in the native engine ([LlamaNative]): one at a time, and
- * not thread safe (callers hold a lock). It answers in the model's chat format (Qwen's) with its reasoning switched off: the
- * model is good enough to answer straight away, and reasoning first would take minutes on a phone.
+ * not thread safe (callers hold a lock). It answers in the model's chat format (Qwen's). Marking has its reasoning
+ * switched off (it marks well straight away, and the same answer should always get the same marks); Ask AI ([chat])
+ * can reason first, within a budget of tokens, so it works out what to say before it says it.
  */
 class Llm private constructor(private val handle: Long) {
     /** Sampling settings. */
@@ -32,7 +33,7 @@ class Llm private constructor(private val handle: Long) {
         }
         val out = LlamaNative.generate(
             handle, prompt(system, user).toByteArray(Charsets.UTF_8), maxTokens,
-            sampling.temp, sampling.topK, sampling.topP, sampling.minP, sampling.presence, 0, listener,
+            sampling.temp, sampling.topK, sampling.topP, sampling.minP, sampling.presence, 0, 0, listener,
         )
         return String(out, Charsets.UTF_8).trim()
     }
@@ -44,8 +45,51 @@ class Llm private constructor(private val handle: Long) {
     fun prefill(system: String, userStart: String): Boolean =
         LlamaNative.prefill(handle, promptStart(system, userStart).toByteArray(Charsets.UTF_8))
 
+    /**
+     * The model's next turn in a conversation ([chat]'s prompt), reasoning first for up to [thinkBudget] tokens when
+     * it's above 0, then answering, in [maxTokens] in all. [onText] gets the reply so far, split ([Reply.of]).
+     */
+    fun converse(
+        prompt: String, sampling: Sampling, maxTokens: Int, thinkBudget: Int,
+        onRead: ((Float) -> Unit)? = null, onText: ((Reply) -> Unit)? = null,
+    ): Reply {
+        val listener = if (onText == null && onRead == null) null else object : LlamaNative.TextListener {
+            override fun onText(bytes: ByteArray) {
+                onText?.invoke(Reply.of(String(bytes, Charsets.UTF_8), thinkBudget > 0))
+            }
+
+            override fun onProgress(done: Int, total: Int) {
+                onRead?.invoke(if (total > 0) done.toFloat() / total else 1f)
+            }
+        }
+        val out = LlamaNative.generate(
+            handle, prompt.toByteArray(Charsets.UTF_8), maxTokens,
+            sampling.temp, sampling.topK, sampling.topP, sampling.minP, sampling.presence, 0, thinkBudget, listener,
+        )
+        return Reply.of(String(out, Charsets.UTF_8), thinkBudget > 0)
+    }
+
     /** Stop a reply in progress (from any thread). */
     fun cancel() = LlamaNative.cancel(handle)
+
+    /** Stop the reasoning in progress (from any thread): the model goes on to answer with what it has worked out. */
+    fun finishThinking() = LlamaNative.finishThinking(handle)
+
+    /** One message in a conversation: the student's, or the model's answer (without its reasoning). */
+    data class Turn(val fromStudent: Boolean, val text: String)
+
+    /** A reply that may have reasoned first: its [thinking] (empty if none), and the [answer] (either still growing). */
+    data class Reply(val thinking: String, val answer: String, val thinkingDone: Boolean) {
+        companion object {
+            /** Split [raw] (the model's turn so far) at the end of its reasoning, if it was [thinking]. */
+            fun of(raw: String, thinking: Boolean): Reply {
+                if (!thinking) return Reply("", raw.trim(), true)
+                val end = raw.indexOf("</think>")
+                return if (end < 0) Reply(raw.trim(), "", false)
+                else Reply(raw.substring(0, end).trim(), raw.substring(end + "</think>".length).trim(), true)
+            }
+        }
+    }
 
     fun close() = LlamaNative.free(handle)
 
@@ -57,6 +101,23 @@ class Llm private constructor(private val handle: Long) {
         val EXPLAIN = Sampling(temp = 0.7f, topK = 20, topP = 0.8f, minP = 0f, presence = 1.5f)
         /** Always the likeliest word: for marking, so the same answer always gets the same marks. */
         val STEADY = Sampling(temp = 0f, topK = 1, topP = 1f, minP = 0f, presence = 0f)
+        /** The model card's settings for reasoning first (Bonsai 2's card: min-p 0.05 follows instructions better). */
+        val THINK = Sampling(temp = 1.0f, topK = 20, topP = 0.95f, minP = 0.05f, presence = 0f)
+
+        /**
+         * A conversation in the model's chat format: [system], then [turns] (the student's first; earlier answers
+         * without their reasoning, as the model's template has them), then the model's turn begun: with its reasoning
+         * open if it's to [think] first, or empty so it answers straight away. It begins with [promptStart] of the
+         * first turn, so a [prefill] of the card is used.
+         */
+        fun chat(system: String, turns: List<Turn>, think: Boolean): String = buildString {
+            append("<|im_start|>system\n").append(clean(system)).append("<|im_end|>\n")
+            for (t in turns) {
+                append("<|im_start|>").append(if (t.fromStudent) "user" else "assistant").append('\n')
+                append(clean(t.text)).append("<|im_end|>\n")
+            }
+            append("<|im_start|>assistant\n").append(if (think) "<think>\n" else "<think>\n\n</think>\n\n")
+        }
 
         /** The prompt in the model's chat format, with an empty reasoning block so it answers straight away. */
         fun prompt(system: String, user: String): String =
@@ -79,12 +140,34 @@ class Llm private constructor(private val handle: Long) {
             } else null
         }
 
+        /**
+         * How many threads to run the model on: one for each of the phone's fast cores. The engine splits every step
+         * evenly between its threads and waits for the last, so a thread on one of the small, slow cores holds all the
+         * others up: fewer threads on fast cores only is quicker. Fast means within 80% of the fastest core's top speed
+         * (on most phones, the one or two prime cores and the performance cores). Between 2 and 6; if the speeds can't
+         * be read, all but two cores.
+         */
+        fun threads(): Int {
+            val cores = Runtime.getRuntime().availableProcessors()
+            val speeds = (0 until cores).mapNotNull { i ->
+                runCatching { java.io.File("/sys/devices/system/cpu/cpu$i/cpufreq/cpuinfo_max_freq").readText().trim().toLong() }.getOrNull()
+            }
+            return fastCores(speeds, cores)
+        }
+
+        /** [threads], from each core's top speed ([speeds], empty if unknown) and the number of [cores]. */
+        internal fun fastCores(speeds: List<Long>, cores: Int): Int {
+            val top = speeds.maxOrNull()
+            if (top == null || speeds.size < cores) return (cores - 2).coerceIn(2, 6)
+            val fast = speeds.count { it >= top * 0.8 }
+            // All the cores alike (some laptops-in-a-phone chips): leave one for the phone itself.
+            return (if (fast == cores) cores - 1 else fast).coerceIn(2, 6)
+        }
+
         /** Load [model] (the file is mapped into memory as it's used). Null if it couldn't be. */
         fun load(context: Context, model: ModelStore.Model): Llm? {
             LlamaNative.ensureLoaded(context.applicationInfo.nativeLibraryDir)
-            // The big cores, leaving a couple for the phone (more threads than that only fight over memory bandwidth).
-            val threads = (Runtime.getRuntime().availableProcessors() - 2).coerceIn(2, 6)
-            val handle = LlamaNative.load(ModelStore.file(context, model).absolutePath, CONTEXT, threads)
+            val handle = LlamaNative.load(ModelStore.file(context, model).absolutePath, CONTEXT, threads())
             return if (handle == 0L) null else Llm(handle)
         }
     }

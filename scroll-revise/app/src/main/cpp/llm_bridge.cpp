@@ -31,6 +31,8 @@ struct Session {
     llama_model   * model = nullptr;
     llama_context * ctx   = nullptr;
     std::atomic<bool> cancel{false};
+    // Set from any thread to end the model's reasoning now and have it answer (see generate's thinkBudget).
+    std::atomic<bool> finish_thinking{false};
     // A prompt's start read ahead of time (prefill): its tokens, and the model's memory after reading them, to start
     // from when a prompt beginning with them comes.
     std::vector<llama_token> prefix;
@@ -170,14 +172,19 @@ Java_com_scrollrevise_app_ai_LlamaNative_prefill(JNIEnv * env, jobject, jlong ha
 /**
  * Generates a reply to [jprompt] (UTF-8 bytes of the fully formatted prompt). [listener], if not null, gets
  * onText(ByteArray) with all the text so far each time it grows. Returns the whole reply as UTF-8 bytes.
+ *
+ * [thinkBudget] > 0 means the prompt ends inside the model's reasoning (an open <think>): it may reason for that many
+ * tokens, and if it hasn't closed its reasoning by then it's closed for it (with a word to say so), so it always gets
+ * on to the answer. The reply then has the reasoning, </think>, and the answer; [maxTokens] covers both.
  */
 extern "C" JNIEXPORT jbyteArray JNICALL
 Java_com_scrollrevise_app_ai_LlamaNative_generate(JNIEnv * env, jobject, jlong handle, jbyteArray jprompt, jint maxTokens,
                                                   jfloat temp, jint topK, jfloat topP, jfloat minP, jfloat presence,
-                                                  jint seed, jobject listener) {
+                                                  jint seed, jint thinkBudget, jobject listener) {
     auto * s = reinterpret_cast<Session *>(handle);
     if (s == nullptr) { throw_java(env, "The model isn't loaded."); return nullptr; }
     s->cancel = false;
+    s->finish_thinking = false;
     const llama_vocab * vocab = llama_model_get_vocab(s->model);
     const std::string prompt = bytes_to_string(env, jprompt);
 
@@ -247,24 +254,55 @@ Java_com_scrollrevise_app_ai_LlamaNative_generate(JNIEnv * env, jobject, jlong h
         llama_sampler_chain_add(smpl, llama_sampler_init_dist(static_cast<uint32_t>(seed)));
     }
 
+    // Reasoning first, if asked for: the token that ends it, and what's said to end it if it runs over its budget.
+    bool thinking = thinkBudget > 0;
+    int thought = 0;
+    llama_token think_end = LLAMA_TOKEN_NULL;
+    if (thinking) {
+        std::vector<llama_token> end;
+        if (tokenize(vocab, "</think>", end) && end.size() == 1) think_end = end[0];
+    }
+    static const char * const kStopThinking = "\n\nI have enough to answer now.\n</think>\n\n";
+
     std::string out;
     size_t sent = 0;
     char piece[256];
+    auto send = [&]() -> bool {
+        if (on_text == nullptr) return true;
+        const size_t ok = complete_utf8(out);
+        if (ok > sent) {
+            jbyteArray so_far = to_bytes(env, out, ok);
+            env->CallVoidMethod(listener, on_text, so_far);
+            env->DeleteLocalRef(so_far);
+            sent = ok;
+            if (env->ExceptionCheck()) return false;
+        }
+        return true;
+    };
     for (int i = 0; i < budget && !s->cancel; i++) {
+        if (thinking && (thought >= thinkBudget || s->finish_thinking)) {
+            // Out of time to think (or told to answer now): close the reasoning for it and carry on to the answer.
+            thinking = false;
+            std::vector<llama_token> stop;
+            if (!tokenize(vocab, kStopThinking, stop) ||
+                llama_decode(s->ctx, llama_batch_get_one(stop.data(), static_cast<int32_t>(stop.size()))) != 0) break;
+            out += kStopThinking;
+            if (!send()) break;
+            continue;
+        }
         llama_token t = llama_sampler_sample(smpl, s->ctx, -1);
         if (llama_vocab_is_eog(vocab, t)) break;
-        const int n = llama_token_to_piece(vocab, t, piece, sizeof(piece), 0, false);
-        if (n > 0) out.append(piece, static_cast<size_t>(n));
-        if (on_text != nullptr) {
-            const size_t ok = complete_utf8(out);
-            if (ok > sent) {
-                jbyteArray so_far = to_bytes(env, out, ok);
-                env->CallVoidMethod(listener, on_text, so_far);
-                env->DeleteLocalRef(so_far);
-                sent = ok;
-                if (env->ExceptionCheck()) break;
-            }
+        if (thinking) {
+            thought++;
+            if (t == think_end) thinking = false;
         }
+        if (t != LLAMA_TOKEN_NULL && t == think_end) {
+            out += "</think>";      // (written out whether or not the vocabulary counts it as a control token)
+        } else {
+            const int n = llama_token_to_piece(vocab, t, piece, sizeof(piece), 0, false);
+            if (n > 0) out.append(piece, static_cast<size_t>(n));
+        }
+        if (!send()) break;
         if (llama_decode(s->ctx, llama_batch_get_one(&t, 1)) != 0) break;
     }
     llama_sampler_free(smpl);
@@ -275,6 +313,12 @@ extern "C" JNIEXPORT void JNICALL
 Java_com_scrollrevise_app_ai_LlamaNative_cancel(JNIEnv *, jobject, jlong handle) {
     auto * s = reinterpret_cast<Session *>(handle);
     if (s != nullptr) s->cancel = true;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_scrollrevise_app_ai_LlamaNative_finishThinking(JNIEnv *, jobject, jlong handle) {
+    auto * s = reinterpret_cast<Session *>(handle);
+    if (s != nullptr) s->finish_thinking = true;
 }
 
 extern "C" JNIEXPORT void JNICALL

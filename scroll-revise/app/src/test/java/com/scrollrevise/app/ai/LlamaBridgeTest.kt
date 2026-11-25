@@ -36,7 +36,7 @@ class LlamaBridgeTest {
                 override fun onProgress(done: Int, total: Int) {}
             }
         }
-        val out = LlamaNative.generate(h, Llm.prompt(system, user).toByteArray(), max, s.temp, s.topK, s.topP, s.minP, s.presence, 0, listener)
+        val out = LlamaNative.generate(h, Llm.prompt(system, user).toByteArray(), max, s.temp, s.topK, s.topP, s.minP, s.presence, 0, 0, listener)
         return String(out, Charsets.UTF_8).trim()
     }
 
@@ -79,7 +79,7 @@ class LlamaBridgeTest {
             }
         }
         val s = Llm.STEADY
-        val ahead = String(LlamaNative.generate(h, Llm.prompt(MarkingPrompt.SYSTEM, user).toByteArray(), 80, s.temp, s.topK, s.topP, s.minP, s.presence, 0, listener), Charsets.UTF_8).trim()
+        val ahead = String(LlamaNative.generate(h, Llm.prompt(MarkingPrompt.SYSTEM, user).toByteArray(), 80, s.temp, s.topK, s.topP, s.minP, s.presence, 0, 0, listener), Charsets.UTF_8).trim()
         println("PLAIN: $plain\nAHEAD: $ahead (started reading at token $readFrom)")
         assertTrue("it should start from what it read ahead", readFrom > 50)
         assertEquals("the same reply either way", plain, ahead)

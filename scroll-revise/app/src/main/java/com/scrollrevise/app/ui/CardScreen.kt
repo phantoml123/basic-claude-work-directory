@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -744,16 +745,28 @@ fun EmptyCardScreen(onOpenApp: () -> Unit, onClose: () -> Unit) {
 }
 
 /** "Ask AI": ask the on-device model about this card (it won't give a question's answer away). */
+/** One message in the Ask AI chat: the student's, or the AI's (with its reasoning, and how long it reasoned). */
+private class ChatMessage(val fromStudent: Boolean, text: String = "") {
+    var text by mutableStateOf(text)
+    var thinking by mutableStateOf("")
+    var thinkingDone by mutableStateOf(true)
+    var thinkSeconds by mutableStateOf(0)
+}
+
+/**
+ * Ask AI: a chat about the card. You ask, the AI reasons for a little while (its thoughts show as it goes; Answer now
+ * cuts that short) and answers, and you can carry on with follow-ups: it sees the whole conversation.
+ */
 @Composable
 private fun AskAi(card: Card) {
     val context = androidx.compose.ui.platform.LocalContext.current
     if (!com.scrollrevise.app.ai.ModelStore.isReady(context)) return
     val ai = remember { com.scrollrevise.app.AppGraph.get(context).ai }
     var open by remember(card.id) { mutableStateOf(false) }
-    var question by remember(card.id) { mutableStateOf("") }
-    var reply by remember(card.id) { mutableStateOf<String?>(null) }
+    val messages = remember(card.id) { androidx.compose.runtime.mutableStateListOf<ChatMessage>() }
+    var draft by remember(card.id) { mutableStateOf("") }
     var busy by remember(card.id) { mutableStateOf(false) }
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val scope = rememberCoroutineScope()
     androidx.compose.material3.OutlinedButton(
         onClick = { open = !open },
         shape = RoundedCornerShape(12.dp),
@@ -762,63 +775,146 @@ private fun AskAi(card: Card) {
     if (!open) return
     // Read the card ahead while you type your question, so only the question is left to read when you ask.
     LaunchedEffect(card.id) { ai.prepareAsk(card) }
-    androidx.compose.material3.OutlinedTextField(
-        value = question,
-        onValueChange = { question = it },
-        placeholder = { Text("Ask about this card") },
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-    )
     var seconds by remember(card.id) { mutableStateOf(0) }
     LaunchedEffect(busy) {
         seconds = 0
         while (busy) {
             delay(1000)
             seconds++
+            messages.lastOrNull()?.takeIf { !it.fromStudent && !it.thinkingDone }?.thinkSeconds = seconds
         }
     }
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-        Button(
-            onClick = {
-                val q = question.trim()
-                if (q.isEmpty() || busy) return@Button
-                busy = true
-                reply = null
-                scope.launch {
-                    // The answer appears as it's written (the model is big, so it takes a while: first it reads the
-                    // card and your question, then it writes).
-                    val got = ai.ask(card, q) { soFar -> reply = soFar }
-                    reply = when {
-                        got == null -> "The AI model isn't ready."
-                        got.isBlank() -> "Stopped."
-                        else -> got
-                    }
-                    busy = false
+
+    fun send() {
+        val q = draft.trim()
+        if (q.isEmpty() || busy) return
+        // The conversation so far, as question-and-answer pairs (an exchange that never got an answer is left out).
+        val earlier = (0 until messages.size step 2).mapNotNull { i ->
+            val answer = messages.getOrNull(i + 1)?.takeIf { !it.fromStudent }?.text
+            if (answer.isNullOrBlank() || answer.startsWith("Sorry, that didn't work") || answer.startsWith("Stopped")) null
+            else com.scrollrevise.app.ai.AskPrompt.Exchange(messages[i].text, answer)
+        }
+        messages += ChatMessage(fromStudent = true, text = q)
+        val reply = ChatMessage(fromStudent = false).apply { thinkingDone = false }
+        messages += reply
+        draft = ""
+        busy = true
+        scope.launch {
+            val got = ai.ask(card, earlier, q) { r ->
+                reply.thinking = r.thinking
+                reply.text = r.answer
+                reply.thinkingDone = r.thinkingDone
+            }
+            when {
+                got == null -> reply.text = "The AI model isn't ready."
+                got.answer.isBlank() -> reply.text = if (got.thinking.isBlank()) "Stopped." else "Stopped before it answered."
+                else -> {
+                    reply.thinking = got.thinking
+                    reply.text = got.answer
                 }
-            },
-            enabled = !busy && question.isNotBlank(),
-            shape = RoundedCornerShape(12.dp),
-        ) { Text("Ask") }
+            }
+            reply.thinkingDone = true
+            busy = false
+        }
+    }
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    ) {
+        for ((i, m) in messages.withIndex()) {
+            if (m.fromStudent) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                    Text(
+                        m.text, fontSize = 16.sp, color = Palette.Text,
+                        modifier = Modifier.fillMaxWidth(0.85f).wrapContentWidth(Alignment.End)
+                            .background(Palette.Accent.copy(alpha = 0.16f), RoundedCornerShape(14.dp))
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                }
+            } else {
+                AiMessage(m, working = busy && i == messages.lastIndex)
+            }
+        }
         if (busy) {
+            // What it's doing, and for how long: a big model on a phone is slow, but it isn't stuck.
+            val last = messages.lastOrNull()
+            val reading = ai.reading
+            val doing = when {
+                ai.loading -> "Loading the AI…"
+                reading != null -> "Reading the card and your question… ${(reading * 100).toInt()}%"
+                last != null && !last.thinkingDone -> "Thinking…"
+                else -> "Writing…"
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(16.dp), color = Palette.Info, strokeWidth = 2.dp)
+                Spacer(Modifier.width(8.dp))
+                Text("$doing  ${seconds / 60}:${"%02d".format(seconds % 60)}", color = Palette.TextMuted, fontSize = 14.sp,
+                    modifier = Modifier.weight(1f))
+                if (last != null && !last.thinkingDone && reading == null && !ai.loading) {
+                    TextButton(onClick = { ai.answerNow() }) { Text("Answer now", color = Palette.Accent) }
+                }
+                TextButton(onClick = { ai.stop() }) { Text("Stop", color = Palette.TextMuted) }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = draft,
+                onValueChange = { draft = it },
+                placeholder = { Text(if (messages.isEmpty()) "Ask about this card" else "Ask a follow-up") },
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
+                keyboardActions = KeyboardActions(onSend = { send() }),
+                modifier = Modifier.weight(1f),
+            )
             Spacer(Modifier.width(8.dp))
-            androidx.compose.material3.OutlinedButton(onClick = { ai.stop() }, shape = RoundedCornerShape(12.dp)) { Text("Stop") }
+            Button(
+                onClick = { send() },
+                enabled = !busy && draft.isNotBlank(),
+                shape = RoundedCornerShape(12.dp),
+            ) { Text(if (messages.isEmpty()) "Ask" else "Send") }
         }
     }
-    if (busy) {
-        // What it's doing, and for how long: a 27-billion-parameter model on a phone is slow, but it isn't stuck.
-        val reading = ai.reading
-        val doing = when {
-            ai.loading -> "Loading the AI…"
-            reading != null -> "Reading the card and your question… ${(reading * 100).toInt()}%"
-            reply.isNullOrEmpty() -> "Thinking…"
-            else -> "Writing…"
+}
+
+/** The AI's side of the chat: its reasoning (live while it thinks, then folded away) and its answer. */
+@Composable
+private fun AiMessage(m: ChatMessage, working: Boolean) {
+    var showThinking by remember(m) { mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxWidth(0.94f).background(Palette.SurfaceHigh, RoundedCornerShape(14.dp)).padding(12.dp),
+    ) {
+        val thinkingNow = working && !m.thinkingDone
+        if (m.thinking.isNotEmpty() || thinkingNow) {
+            val took = "${m.thinkSeconds / 60}:${"%02d".format(m.thinkSeconds % 60)}"
+            Text(
+                when {
+                    thinkingNow -> "Thinking…"
+                    showThinking -> "Thought for $took  ▲"
+                    else -> "Thought for $took  ▼"
+                },
+                color = Palette.TextMuted, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                modifier = Modifier.clickable(enabled = !thinkingNow) { showThinking = !showThinking },
+            )
+            val shown = when {
+                // While it thinks, the latest of it (the start scrolls away).
+                thinkingNow -> m.thinking.takeLast(320).let { if (m.thinking.length > 320) "…" + it.substringAfter(' ') else it }
+                showThinking -> m.thinking
+                else -> ""
+            }
+            if (shown.isNotEmpty()) {
+                Text(
+                    shown.replace("$", ""), color = Palette.TextMuted, fontSize = 13.sp,
+                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, modifier = Modifier.padding(top = 4.dp),
+                )
+            }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-            CircularProgressIndicator(Modifier.size(16.dp), color = Palette.Info, strokeWidth = 2.dp)
-            Spacer(Modifier.width(8.dp))
-            Text("$doing  ${seconds / 60}:${"%02d".format(seconds % 60)}", color = Palette.TextMuted, fontSize = 14.sp)
+        if (m.text.isNotEmpty()) {
+            Text(
+                m.text.replace("$", ""), fontSize = 16.sp, color = Palette.Text,
+                modifier = Modifier.padding(top = if (m.thinking.isNotEmpty() || thinkingNow) 8.dp else 0.dp),
+            )
         }
     }
-    reply?.let { Text(it.replace("$", ""), fontSize = 16.sp, color = Palette.Text, modifier = Modifier.padding(top = 10.dp)) }
 }
 
 /** A calculator for any question with numbers in it (not Computer Science), as well as ones marked as calculations. */

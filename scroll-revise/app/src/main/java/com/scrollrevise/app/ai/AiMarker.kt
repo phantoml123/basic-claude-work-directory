@@ -45,6 +45,11 @@ class AiMarker(private val context: Context) {
         llm?.cancel()
     }
 
+    /** End Ask AI's reasoning now: it answers with what it has worked out so far. */
+    fun answerNow() {
+        llm?.finishThinking()
+    }
+
     /** Why the AI couldn't mark, for the home screen (null when it's working). */
     @Volatile var problem: String? = null
         private set
@@ -68,7 +73,7 @@ class AiMarker(private val context: Context) {
     suspend fun prepareAsk(card: Card) {
         lock.withLock {
             val llm = loaded() ?: return@withLock
-            withContext(Dispatchers.Default) { runCatching { llm.prefill(ASK_SYSTEM, about(card) + "\n\n") } }
+            withContext(Dispatchers.Default) { runCatching { llm.prefill(AskPrompt.SYSTEM, about(card) + "\n\n") } }
         }
     }
 
@@ -130,21 +135,24 @@ class AiMarker(private val context: Context) {
     }
 
     /**
-     * Answers a question about a card. For a question card the model is given the answer, but told not to give it
-     * away: it helps with what you asked without telling you the answer. [onText] gets the reply as it's written (on
-     * the main thread). Null if the model isn't there.
+     * Ask AI: the model's reply to [question] about [card], after the conversation so far ([earlier], oldest first). It
+     * reasons first (for the chosen model's [ModelStore.Model.thinkTokens], or until [answerNow]), then answers. For a
+     * question card the model is given the answer, but told not to give it away. [onReply] gets the reply as it's
+     * written, reasoning and answer (on the main thread). Null if the model isn't there.
      */
-    suspend fun ask(card: Card, question: String, onText: ((String) -> Unit)? = null): String? = lock.withLock {
+    suspend fun ask(
+        card: Card, earlier: List<AskPrompt.Exchange>, question: String, onReply: ((Llm.Reply) -> Unit)? = null,
+    ): Llm.Reply? = lock.withLock {
         val llm = loaded() ?: return@withLock null
-        val about = about(card)
-        val system = ASK_SYSTEM
+        val think = ModelStore.chosen(context).thinkTokens
+        val prompt = Llm.chat(AskPrompt.SYSTEM, AskPrompt.conversation(about(card), earlier, question), think = think > 0)
         try {
             withContext(Dispatchers.Default) {
                 readTo(0f)
                 try {
-                    llm.reply(system, "$about\n\nThe student asks: $question", Llm.EXPLAIN, maxTokens = 400, onRead = { readTo(it) }) { soFar ->
+                    llm.converse(prompt, Llm.THINK, maxTokens = think + AskPrompt.ANSWER_TOKENS, thinkBudget = think, onRead = { readTo(it) }) { soFar ->
                         readTo(null)
-                        if (onText != null) runBlocking(Dispatchers.Main) { onText(soFar) }
+                        if (onReply != null) runBlocking(Dispatchers.Main) { onReply(soFar) }
                     }
                 } finally {
                     readTo(null)
@@ -152,38 +160,18 @@ class AiMarker(private val context: Context) {
             }
         } catch (t: Throwable) {
             if (t is kotlinx.coroutines.CancellationException) throw t
-            "Sorry, that didn't work: ${shortError(t)}"
+            Llm.Reply("", "Sorry, that didn't work: ${shortError(t)}", true)
         }
     }
 
-    /** What Ask AI is told about [card]: for a question, its answer too, marked secret. */
+    /** What Ask AI is told about [card] (see [AskPrompt.about]), with where it is in the course. */
     private fun about(card: Card): String {
-        return when (card) {
-            is InfoCard -> "The student is reading this revision fact:\n" + listOfNotNull(card.title, card.text).joinToString("\n")
-            is QuestionCard -> buildString {
-                append("The student is answering this exam-style question:\n").append(card.prompt)
-                if (card.choices.isNotEmpty()) append("\nOptions: ").append(card.choices.joinToString(" | "))
-                append("\n\nTHE ANSWER (secret: never say it, hint at it, confirm or rule out any option or value): ")
-                append(
-                    when {
-                        card.choices.isNotEmpty() -> card.choices.getOrNull(card.correctChoice) ?: ""
-                        card.points.isNotEmpty() -> card.modelAnswer ?: card.points.joinToString("; ") { it.text }
-                        else -> card.accepted.firstOrNull() ?: ""
-                    }
-                )
-                card.explanation?.let { append("\nWhy: ").append(it) }
-            }
-        }
+        val pack = com.scrollrevise.app.AppGraph.get(context).packFor(card)
+        val where = pack?.let { "${it.subject.ifBlank { "A Level" }}, topic: ${it.name}" } ?: "A Level"
+        return AskPrompt.about(card, where)
     }
 
     private companion object Prompts {
-        const val ASK_SYSTEM = "You are a friendly A Level tutor inside a revision app. Answer the student's question clearly, in " +
-            "simple, plain words, like explaining to a friend: a short paragraph, one idea at a time, no jargon unless you " +
-            "explain it. Write maths as plain text (no LaTeX or $ signs). Answer exactly what they asked. If they're " +
-            "answering a question, NEVER reveal, hint at, confirm or rule out its answer, even if asked directly: explain " +
-            "the ideas they need so they can work it out themselves, and if they ask for the answer, kindly say you can't " +
-            "give it away."
-
         fun shortError(t: Throwable): String = (t.message ?: t.javaClass.simpleName).lines().first().take(120)
     }
 

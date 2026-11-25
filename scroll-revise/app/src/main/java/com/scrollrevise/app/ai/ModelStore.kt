@@ -27,6 +27,8 @@ object ModelStore {
     class Model(
         val id: String, val name: String, val kind: String, val file: String, val url: String, val size: Long,
         val sha256: String, val minRamBytes: Long, val about: String,
+        /** How long Ask AI may reason before it answers, in tokens (the slower the model, the less: a phone waits). */
+        val thinkTokens: Int = 512,
     ) {
         /** [size] for people. */
         val sizeLabel: String get() = if (size >= 1_000_000_000L) "%.1f GB".format(java.util.Locale.UK, size / 1e9) else "${size / 1_000_000} MB"
@@ -46,6 +48,7 @@ object ModelStore {
         hf("Ternary-Bonsai-2-27B-gguf", "839bd57023c1558945afea70a74fa83c054f35f9", "Ternary-Bonsai-2-27B-PTQ1_0.gguf"),
         5_946_648_928L, "53107f530aa52eb00912263ab1ee29bd199261c87cd7b4ad4ca1318c1fe33ee3", 9_000_000_000L,
         "The cleverest, but on a phone it reads and writes at about a word a second: a written answer can take minutes.",
+        thinkTokens = 256,
     )
     val MODELS = listOf(QUICK, BEST)
 

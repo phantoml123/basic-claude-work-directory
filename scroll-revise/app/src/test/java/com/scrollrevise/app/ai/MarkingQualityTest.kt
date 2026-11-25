@@ -138,7 +138,7 @@ class MarkingQualityTest {
                     if (done == total) readAt = System.nanoTime()
                 }
             }
-            val reply = String(LlamaNative.generate(h, prompt.toByteArray(), 40 + 40 * c.points.size, 0f, 1, 1f, 0f, 0f, 0, listener), Charsets.UTF_8).trim()
+            val reply = String(LlamaNative.generate(h, prompt.toByteArray(), 40 + 40 * c.points.size, 0f, 1, 1f, 0f, 0f, 0, 0, listener), Charsets.UTF_8).trim()
             val end = System.nanoTime()
             readMs += (readAt - start) / 1_000_000
             writeMs += (end - readAt) / 1_000_000
