@@ -97,6 +97,8 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
     /** Per world: seconds of play, seconds with something switched off, seconds slowed by heat. */
     val worldSeconds = HashMap<String, Double>()
     val offSeconds = HashMap<String, Double>()
+    val openSeconds = HashMap<String, Double>()
+    val openOffSeconds = HashMap<String, Double>()
     val hotSeconds = HashMap<String, Double>()
     /** Seconds the Venus city spent sinking for lack of lift. */
     var sinkSeconds = 0.0
@@ -257,6 +259,10 @@ class BalanceSim(val profile: Profile, val seed: Int = 1, val tick: Int = TICK_S
             val id = w.def.id
             worldSeconds[id] = (worldSeconds[id] ?: 0.0) + dt
             if (w.rates.switchedOff > 0) offSeconds[id] = (offSeconds[id] ?: 0.0) + dt
+            if (id !in finished) {
+                openSeconds[id] = (openSeconds[id] ?: 0.0) + dt
+                if (w.rates.switchedOff > 0) openOffSeconds[id] = (openOffSeconds[id] ?: 0.0) + dt
+            }
             if (w.def.heat != null && w.rates.speed < 0.999) hotSeconds[id] = (hotSeconds[id] ?: 0.0) + dt
             if (w.def.lift != null && w.state.sink > 0.01) sinkSeconds += dt
         }
