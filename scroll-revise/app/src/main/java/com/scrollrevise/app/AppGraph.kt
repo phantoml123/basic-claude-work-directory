@@ -65,8 +65,8 @@ class AppGraph private constructor(context: Context) {
     init {
         // Progress saved when revision gaps were counted in time moves onto the card clock (once).
         progress.moveToCardClock()?.let { settings.cardClock = it }
-        // Earlier versions' AI model (Gemma 4 E2B, 2.6 GB) isn't used any more: free its space.
-        background.launch(kotlinx.coroutines.Dispatchers.IO) { com.scrollrevise.app.ai.ModelStore.forgetOldModels(context.applicationContext) }
+        // Earlier versions' AI models (Gemma 4 E2B, Bonsai 2 27B) aren't used any more: free their space.
+        background.launch(kotlinx.coroutines.Dispatchers.IO) { com.scrollrevise.app.ai.ModelStore.forgetOldModels(context.applicationContext, settings) }
     }
 
     fun activePacks(): List<Pack> {

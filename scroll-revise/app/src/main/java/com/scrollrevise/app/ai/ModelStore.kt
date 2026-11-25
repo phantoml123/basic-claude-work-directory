@@ -8,10 +8,11 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * The on-device AI models: PrismML's Bonsai 2 family (Qwen with ternary weights) in two sizes, of which you choose one on
- * the home screen. On a phone a model reads and writes at roughly the speed its size allows: the 27B about a word a
- * second, the 4B about seven. (MarkingQualityTest compares them: the 4B got all 44 of its decisions right, the 9B 42 at
- * half the speed, and the 2B gave marks to wrong answers, so only the 4B and the 27B are offered.) Each lives in the app's own storage,
+ * The on-device AI models: PrismML's Bonsai family (Qwen with ternary weights) in two sizes, of which you choose one on
+ * the home screen: Bonsai 2 4B, and Bonsai 2.5 27B. On a phone a model reads and writes at roughly the speed its size
+ * allows: the 27B about a word a second, the 4B about seven. (MarkingQualityTest compares them: the 4B and the 2.5 27B
+ * got all 44 of its decisions right, the 9B 42 at half the speed, and the 2B gave marks to wrong answers, so only the 4B
+ * and the 27B are offered.) Each lives in the app's own storage,
  * outside the APK, and is run by [Llm]. It's fetched once by Android's download manager, which keeps going if the app is
  * closed and shows a notification. These downloads are the only thing the app ever uses the internet for.
  *
@@ -47,21 +48,28 @@ object ModelStore {
             "questions, 44 decisions) it got every one right.",
     )
     val BEST = Model(
-        "bonsai2-27b", "Bonsai 2 27B", "Best, slow", "Ternary-Bonsai-2-27B-PTQ1_0.gguf",
-        hf("Ternary-Bonsai-2-27B-gguf", "839bd57023c1558945afea70a74fa83c054f35f9", "Ternary-Bonsai-2-27B-PTQ1_0.gguf"),
-        5_946_648_928L, "53107f530aa52eb00912263ab1ee29bd199261c87cd7b4ad4ca1318c1fe33ee3", 9_000_000_000L,
-        "The cleverest, but on a phone it reads and writes at about a word a second: a written answer can take minutes.",
+        "bonsai25-27b", "Bonsai 2.5 27B", "Best, slow", "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+        hf("Ternary-Bonsai-2.5-27B-GGUF", "28a7093cc25bc151cc2b284c5570f12ce343fdcf", "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf"),
+        5_993_834_848L, "929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe", 9_000_000_000L,
+        "The cleverest, for explanations: it knows more and slips less. But on a phone it reads and writes at about a " +
+            "word a second, so a reply can take a few minutes. In our marking test it also got all 44 decisions right.",
         thinkTokens = 128,
     )
     val MODELS = listOf(QUICK, BEST)
 
     /** The model chosen on the home screen (the quick one unless another was chosen). */
-    fun chosen(settings: Settings): Model = MODELS.firstOrNull { it.id == settings.aiModel } ?: QUICK
+    fun chosen(settings: Settings): Model = MODELS.firstOrNull { it.id == settings.aiModel }
+        ?: if (settings.aiModel == OLD_BEST) BEST else QUICK
     fun chosen(context: Context): Model = chosen(com.scrollrevise.app.AppGraph.get(context).settings)
 
     private const val FOLDER = "models"
-    /** Models earlier versions used (Gemma 4 E2B, 2.6 GB): deleted to free the space. */
-    private val OLD_FILES = listOf("gemma-4-E2B-it.litertlm", "gemma-4-E2B-it.litertlm.part", "gemma-4-E2B-it.litertlm.checked")
+    /** The 27B earlier versions offered (Bonsai 2): Bonsai 2.5 27B, the same size, replaces it. */
+    private const val OLD_BEST = "bonsai2-27b"
+    /**
+     * Models earlier versions used, deleted to free the space: Gemma 4 E2B (2.6 GB), and Bonsai 2 27B (5.9 GB), which
+     * Bonsai 2.5 27B replaces (it has to be downloaded again, and there may not be room for both).
+     */
+    private val OLD_FILES = listOf("gemma-4-E2B-it.litertlm", "Ternary-Bonsai-2-27B-PTQ1_0.gguf").flatMap { listOf(it, "$it.part", "$it.checked") }
 
     sealed class State {
         data object NotDownloaded : State()
@@ -82,7 +90,12 @@ object ModelStore {
     private fun checked(context: Context, model: Model) = File(dir(context), model.file + ".checked")
 
     /** Delete the models earlier versions downloaded (once they're gone this does nothing). */
-    fun forgetOldModels(context: Context) {
+    fun forgetOldModels(context: Context, settings: Settings) {
+        // A download of the old 27B still going: stop it (it would be checked against the new one and fail).
+        if (settings.modelDownloadId != -1L && settings.modelDownloadFor == OLD_BEST) {
+            runCatching { context.getSystemService(DownloadManager::class.java).remove(settings.modelDownloadId) }
+            settings.modelDownloadId = -1L
+        }
         for (name in OLD_FILES) File(dir(context), name).takeIf { it.exists() }?.delete()
     }
 
@@ -98,7 +111,8 @@ object ModelStore {
 
     /** The model being downloaded, if any. */
     private fun downloading(settings: Settings): Model? =
-        if (settings.modelDownloadId == -1L) null else MODELS.firstOrNull { it.id == settings.modelDownloadFor } ?: BEST
+        if (settings.modelDownloadId == -1L || settings.modelDownloadFor == OLD_BEST) null
+        else MODELS.firstOrNull { it.id == settings.modelDownloadFor } ?: BEST
 
     /** A guess at [state] without asking the download manager or checking the file, for a first frame. */
     fun quickState(context: Context, settings: Settings, model: Model = chosen(settings)): State = when {
