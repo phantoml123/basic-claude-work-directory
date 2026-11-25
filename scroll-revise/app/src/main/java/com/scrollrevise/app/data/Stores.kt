@@ -59,10 +59,20 @@ class Settings(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean("aiMarking", true)
         set(v) = edit { putBoolean("aiMarking", v) }
 
-    /** The system download that is fetching the AI model, or -1. */
+    /** The system download that is fetching an AI model, or -1. */
     var modelDownloadId: Long
         get() = prefs.getLong("modelDownloadId", -1L)
         set(v) = edit { putLong("modelDownloadId", v) }
+
+    /** Which AI model that download is for (a [com.scrollrevise.app.ai.ModelStore.Model] id; "" for the 27B, as before). */
+    var modelDownloadFor: String
+        get() = prefs.getString("modelDownloadFor", "") ?: ""
+        set(v) = edit { putString("modelDownloadFor", v) }
+
+    /** The AI model chosen on the home screen (a [com.scrollrevise.app.ai.ModelStore.Model] id; "" for the default). */
+    var aiModel: String
+        get() = prefs.getString("aiModel", "") ?: ""
+        set(v) = edit { putString("aiModel", v) }
 
     /** How long you aim to revise each day, in minutes. */
     var dailyGoalMinutes: Int

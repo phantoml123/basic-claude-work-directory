@@ -868,7 +868,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
             setRoot(s.asset, s.x, tilt.coerceAtLeast(0.0), s.y, scale = pop * s.scale, rotY = -s.angle)
             if (working) {
                 for ((i, pv) in s.spins.withIndex()) {
-                    // A drill also plunges a little as it turns, so it's plainly at work even when its flutes are half hidden.
+                    // A drill string also plunges a little as it turns, so it's plainly at work. (A bore's auger only
+                    // turns: it's fixed to the drive in the housing above it, and plunging would pull it away.)
                     val plunge = if (drilling(pv.name)) -0.025 * (0.5 - 0.5 * cos(t * 3.2 + i)) else 0.0
                     // A crane slews to and fro between loads rather than going round and round; the Assembler's gantry
                     // traverses slowly over the turntable, its posts staying clear of the racks.
@@ -1116,8 +1117,8 @@ class WorldRenderer(private val context: Context, private val surfaceView: Surfa
         tm.setTransform(tm.getInstance(p.entity), multiply(p.base, multiply(turn, lean)))
     }
 
-    /** A part a drill turns: its bore or drill string. */
-    private fun drilling(name: String) = "bore" in name || "string" in name
+    /** A part that plunges as it turns: a drill string. */
+    private fun drilling(name: String) = "string" in name
 
     /** Turn a part about its own upright axis; [squash] shrinks it across (Solar Arrays folding away); [dy] lifts it. */
     private fun applyRotation(p: Pivot, angle: Double, squash: Float = 1f, dy: Float = 0f) {

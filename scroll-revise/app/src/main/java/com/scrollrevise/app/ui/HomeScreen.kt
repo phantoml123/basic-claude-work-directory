@@ -3,6 +3,9 @@ package com.scrollrevise.app.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.draw.clip
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -576,26 +579,30 @@ private fun DetectionCard(graph: AppGraph, watcherEnabled: Boolean, watcher: Wat
     if (showLog) DetectionLogDialog(onCopy = onCopyLog, onDismiss = { showLog = false })
 }
 
-/** Download, switch on/off and delete the on-device AI model that marks written answers. */
+/** Choose, download, switch on/off and delete the on-device AI model that marks written answers. */
 @Composable
 private fun AiMarkingCard(graph: AppGraph) {
     graph.observe()
     val context = LocalContext.current
     val s = graph.settings
-    var state by remember { mutableStateOf(ModelStore.quickState(context, s)) }
-    var confirmDelete by remember { mutableStateOf(false) }
+    var chosenId by remember { mutableStateOf(ModelStore.chosen(s).id) }
+    val chosen = ModelStore.MODELS.first { it.id == chosenId }
+    var state by remember(chosenId) { mutableStateOf(ModelStore.quickState(context, s, chosen)) }
+    var onPhone by remember { mutableStateOf(ModelStore.downloaded(context).map { it.id }.toSet()) }
+    var confirmDelete by remember { mutableStateOf<ModelStore.Model?>(null) }
     var problem by remember { mutableStateOf(graph.ai.problem) }
     // Keep the progress (and any AI problem) fresh while this screen is open.
-    LaunchedEffect(s.modelDownloadId) {
+    LaunchedEffect(s.modelDownloadId, chosenId) {
         while (true) {
             // Off the main thread: when a download has just finished, this checks all of it,
             // which takes a few seconds, so show that it's checking meanwhile.
-            val next = async(Dispatchers.IO) { ModelStore.state(context, s) }
+            val next = async(Dispatchers.IO) { ModelStore.state(context, s, chosen) }
             while (!next.isCompleted) {
                 if (ModelStore.isChecking) state = ModelStore.State.Checking
                 delay(250)
             }
             state = next.await()
+            onPhone = ModelStore.downloaded(context).map { it.id }.toSet()
             problem = graph.ai.problem
             delay(if (state is ModelStore.State.Downloading) 1000 else 3000)
         }
@@ -604,17 +611,44 @@ private fun AiMarkingCard(graph: AppGraph) {
 
     Section("On-device AI") {
         Text(
-            "${ModelStore.NAME} runs on your phone. It marks written answers, so a point made in your own words still " +
-                "gets the mark (it can only add marks to the keyword marking, never take them away), and it answers " +
-                "your questions about a card with Ask AI. Nothing you write ever leaves your phone. It needs a phone " +
-                "with about 12 GB of RAM.",
+            "An AI model that runs on your phone. It marks written answers, so a point made in your own words still gets " +
+                "the mark (it can only add marks to the keyword marking, never take them away), and it answers your " +
+                "questions about a card with Ask AI. Nothing you write ever leaves your phone.",
             color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
         )
         Spacer(Modifier.height(10.dp))
+        for (m in ModelStore.MODELS) {
+            val picked = m.id == chosenId
+            Row(
+                verticalAlignment = Alignment.Top,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable {
+                        if (!picked) {
+                            s.aiModel = m.id
+                            chosenId = m.id
+                            graph.ai.forgetProblem()
+                            graph.background.launch { graph.ai.release() }
+                        }
+                    }
+                    .padding(vertical = 6.dp),
+            ) {
+                RadioButton(selected = picked, onClick = null, modifier = Modifier.padding(top = 2.dp, end = 8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "${m.name} · ${m.kind}" + if (m.id in onPhone) " · on your phone" else "",
+                        color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.Medium,
+                    )
+                    Text("${m.sizeLabel}. ${m.about}", color = Palette.TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
         when (val st = state) {
             ModelStore.State.NotDownloaded -> {
-                Button(onClick = { ModelStore.start(context, s); state = ModelStore.quickState(context, s) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Download the model (${ModelStore.SIZE_LABEL})")
+                Button(onClick = { ModelStore.start(context, s, chosen); state = ModelStore.quickState(context, s, chosen) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Download ${chosen.name} (${chosen.sizeLabel})")
                 }
                 Text(
                     "Best on Wi-Fi. This download is the only thing ScrollRevise uses the internet for.",
@@ -627,10 +661,10 @@ private fun AiMarkingCard(graph: AppGraph) {
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    "Downloading: ${gb(st.done)} of ${gb(st.total)} GB" + (st.waiting?.let { " · $it" } ?: ""),
+                    "Downloading ${chosen.name}: ${gb(st.done)} of ${gb(st.total)} GB" + (st.waiting?.let { " · $it" } ?: ""),
                     color = Palette.Text, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp),
                 )
-                TextButton(onClick = { ModelStore.cancel(context, s); state = ModelStore.quickState(context, s) }) {
+                TextButton(onClick = { ModelStore.cancel(context, s); state = ModelStore.quickState(context, s, chosen) }) {
                     Text("Cancel", color = Palette.TextMuted)
                 }
             }
@@ -650,27 +684,39 @@ private fun AiMarkingCard(graph: AppGraph) {
                 problem?.let {
                     Text(it, color = Palette.Wrong, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp))
                 }
-                TextButton(onClick = { confirmDelete = true }) { Text("Delete the model (frees ${ModelStore.SIZE_LABEL})", color = Palette.TextMuted) }
             }
             is ModelStore.State.Failed -> {
                 Text(st.reason, color = Palette.Wrong, fontSize = 14.sp)
-                Button(onClick = { ModelStore.start(context, s); state = ModelStore.quickState(context, s) }, modifier = Modifier.padding(top = 8.dp)) {
+                Button(onClick = { ModelStore.start(context, s, chosen); state = ModelStore.quickState(context, s, chosen) }, modifier = Modifier.padding(top = 8.dp)) {
                     Text("Try again")
                 }
             }
         }
+        // Free the space of any model on the phone (the one in use, or one you've moved on from).
+        for (m in ModelStore.MODELS.filter { it.id in onPhone }) {
+            TextButton(onClick = { confirmDelete = m }) { Text("Delete ${m.name} (frees ${m.sizeLabel})", color = Palette.TextMuted) }
+        }
     }
-    if (confirmDelete) {
+    confirmDelete?.let { m ->
         AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete the AI model?") },
-            text = { Text("Written answers go back to keyword marking. You can download it again later.") },
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("Delete ${m.name}?") },
+            text = {
+                Text(
+                    if (m.id == chosenId) "Written answers go back to keyword marking. You can download it again later."
+                    else "You can download it again later."
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
-                    ModelStore.delete(context, s); graph.ai.forgetProblem(); state = ModelStore.quickState(context, s); confirmDelete = false
+                    graph.background.launch { graph.ai.release() }
+                    ModelStore.delete(context, s, m); graph.ai.forgetProblem()
+                    state = ModelStore.quickState(context, s, chosen)
+                    onPhone = ModelStore.downloaded(context).map { it.id }.toSet()
+                    confirmDelete = null
                 }) { Text("Delete") }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancel") } },
         )
     }
 }

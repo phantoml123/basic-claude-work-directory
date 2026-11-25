@@ -144,7 +144,7 @@ def pose_at(names, t, sun_elev_deg=35.0, sun_az=200.0, angle=0.0, daylight=1.0, 
     pose = {}
     spins = [n for n in names if n.startswith("spin_")]
     for i, n in enumerate(spins):
-        plunge = -0.025 * (0.5 - 0.5 * math.cos(t * 3.2 + i)) if ("bore" in n or "string" in n) else 0.0
+        plunge = -0.025 * (0.5 - 0.5 * math.cos(t * 3.2 + i)) if "string" in n else 0.0
         a = 1.1 * math.sin(t * 0.35 + i * 1.7) if "crane" in n else 0.5 * math.sin(t * 0.3 + i) if "gantry" in n else t * spin_speed(n) + i
         pose[n] = rot_y(a, dy=plunge)
     arms = sorted(n for n in names if n.startswith("arm_"))

@@ -59,6 +59,32 @@ class LlamaBridgeTest {
         assertTrue(streamed.any { it.isNotEmpty() })
     }
 
+    @Test fun readingAheadGivesTheSameReply() {
+        val h = handle()
+        val card = com.scrollrevise.app.data.QuestionCard(
+            "p/w2", "p", "State the two conditions for a rigid body to be in equilibrium.", emptyList(), -1, emptyList(), null, false,
+            points = listOf(
+                com.scrollrevise.app.data.MarkPoint("The resultant force is zero", emptyList()),
+                com.scrollrevise.app.data.MarkPoint("The sum of the moments about any point is zero", emptyList()),
+            ),
+        )
+        val user = MarkingPrompt.build(card, card.points, "the forces cancel out and so do the turning effects")
+        val plain = reply(h, MarkingPrompt.SYSTEM, user, Llm.STEADY, 80)
+        assertTrue(LlamaNative.prefill(h, Llm.promptStart(MarkingPrompt.SYSTEM, MarkingPrompt.start(card)).toByteArray()))
+        var readFrom = -1
+        val listener = object : LlamaNative.TextListener {
+            override fun onText(bytes: ByteArray) {}
+            override fun onProgress(done: Int, total: Int) {
+                if (readFrom < 0) readFrom = done
+            }
+        }
+        val s = Llm.STEADY
+        val ahead = String(LlamaNative.generate(h, Llm.prompt(MarkingPrompt.SYSTEM, user).toByteArray(), 80, s.temp, s.topK, s.topP, s.minP, s.presence, 0, listener), Charsets.UTF_8).trim()
+        println("PLAIN: $plain\nAHEAD: $ahead (started reading at token $readFrom)")
+        assertTrue("it should start from what it read ahead", readFrom > 50)
+        assertEquals("the same reply either way", plain, ahead)
+    }
+
     @Test fun answersAQuestionAndStreamsIt() {
         val h = handle()
         var pieces = 0

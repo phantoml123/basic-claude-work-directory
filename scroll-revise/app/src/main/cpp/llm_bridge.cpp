@@ -31,7 +31,15 @@ struct Session {
     llama_model   * model = nullptr;
     llama_context * ctx   = nullptr;
     std::atomic<bool> cancel{false};
+    // A prompt's start read ahead of time (prefill): its tokens, and the model's memory after reading them, to start
+    // from when a prompt beginning with them comes.
+    std::vector<llama_token> prefix;
+    std::vector<uint8_t> prefix_state;
 };
+
+// How many tokens of a prompt are read at once: big enough to read quickly (each batch is one pass over the weights),
+// small enough that how far it's got can be shown and a Stop is heard between batches.
+constexpr int READ_BATCH = 256;
 
 void on_log(ggml_log_level level, const char * text, void *) {
     if (level >= GGML_LOG_LEVEL_WARN) LOGW("%s", text);
@@ -73,6 +81,12 @@ size_t complete_utf8(const std::string & s) {
 void throw_java(JNIEnv * env, const char * message) {
     jclass cls = env->FindClass("java/lang/IllegalStateException");
     if (cls != nullptr) env->ThrowNew(cls, message);
+}
+
+bool tokenize(const llama_vocab * vocab, const std::string & text, std::vector<llama_token> & out) {
+    const int n = -llama_tokenize(vocab, text.data(), static_cast<int32_t>(text.size()), nullptr, 0, false, true);
+    out.assign(static_cast<size_t>(std::max(n, 0)), 0);
+    return n > 0 && llama_tokenize(vocab, text.data(), static_cast<int32_t>(text.size()), out.data(), n, false, true) >= 0;
 }
 
 } // namespace
@@ -118,6 +132,42 @@ Java_com_scrollrevise_app_ai_LlamaNative_load(JNIEnv * env, jobject, jstring jpa
 }
 
 /**
+ * Reads [jprompt] (the start of a prompt to come: the instructions and the card) now, while the student is still
+ * reading or typing, and keeps the model's memory of it, so when the whole prompt comes only the rest needs reading.
+ * Returns false if it couldn't (or was stopped).
+ */
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_scrollrevise_app_ai_LlamaNative_prefill(JNIEnv * env, jobject, jlong handle, jbyteArray jprompt) {
+    auto * s = reinterpret_cast<Session *>(handle);
+    if (s == nullptr) return JNI_FALSE;
+    s->cancel = false;
+    std::vector<llama_token> tokens;
+    if (!tokenize(llama_model_get_vocab(s->model), bytes_to_string(env, jprompt), tokens)) return JNI_FALSE;
+    if (tokens == s->prefix) return JNI_TRUE;
+    s->prefix.clear();
+    s->prefix_state.clear();
+    if (static_cast<int>(tokens.size()) + 64 >= static_cast<int>(llama_n_ctx(s->ctx))) return JNI_FALSE;
+    llama_memory_clear(llama_get_memory(s->ctx), true);
+    const int n_tokens = static_cast<int>(tokens.size());
+    for (int i = 0; i < n_tokens; i += READ_BATCH) {
+        const int n = std::min(READ_BATCH, n_tokens - i);
+        if (s->cancel || llama_decode(s->ctx, llama_batch_get_one(tokens.data() + i, n)) != 0) {
+            llama_memory_clear(llama_get_memory(s->ctx), true);
+            return JNI_FALSE;
+        }
+    }
+    const size_t size = llama_state_seq_get_size(s->ctx, 0);
+    s->prefix_state.resize(size);
+    if (size == 0 || llama_state_seq_get_data(s->ctx, s->prefix_state.data(), size, 0) != size) {
+        s->prefix_state.clear();
+        return JNI_FALSE;
+    }
+    s->prefix = tokens;
+    LOGI("read ahead %d tokens (%zu bytes of state)", n_tokens, size);
+    return JNI_TRUE;
+}
+
+/**
  * Generates a reply to [jprompt] (UTF-8 bytes of the fully formatted prompt). [listener], if not null, gets
  * onText(ByteArray) with all the text so far each time it grows. Returns the whole reply as UTF-8 bytes.
  */
@@ -132,13 +182,12 @@ Java_com_scrollrevise_app_ai_LlamaNative_generate(JNIEnv * env, jobject, jlong h
     const std::string prompt = bytes_to_string(env, jprompt);
 
     // Tokenize (special tokens such as <|im_start|> are read as tokens, not text).
-    const int n_prompt = -llama_tokenize(vocab, prompt.data(), static_cast<int32_t>(prompt.size()), nullptr, 0, false, true);
-    std::vector<llama_token> tokens(static_cast<size_t>(std::max(n_prompt, 0)));
-    if (n_prompt <= 0 || llama_tokenize(vocab, prompt.data(), static_cast<int32_t>(prompt.size()), tokens.data(),
-                                        n_prompt, false, true) < 0) {
+    std::vector<llama_token> tokens;
+    if (!tokenize(vocab, prompt, tokens)) {
         throw_java(env, "The prompt couldn't be read.");
         return nullptr;
     }
+    const int n_prompt = static_cast<int>(tokens.size());
     const int n_ctx = static_cast<int>(llama_n_ctx(s->ctx));
     if (n_prompt + 8 >= n_ctx) { throw_java(env, "The question is too long for the model."); return nullptr; }
     const int budget = std::min<int>(maxTokens, n_ctx - n_prompt - 4);
@@ -152,12 +201,26 @@ Java_com_scrollrevise_app_ai_LlamaNative_generate(JNIEnv * env, jobject, jlong h
         if (env->ExceptionCheck()) { env->ExceptionClear(); on_progress = nullptr; }
     }
 
-    // Read the prompt, in small batches so that how far it's got can be shown (on a phone, a big model takes a while
-    // over this before it writes anything) and a Stop is heard between them as well as inside them.
+    // Start from the part read ahead (prefill) if the prompt begins with it; otherwise from nothing.
     llama_memory_clear(llama_get_memory(s->ctx), true);
-    const int chunk = 64;
-    for (int i = 0; i < n_prompt; i += chunk) {
-        const int n = std::min(chunk, n_prompt - i);
+    int start = 0;
+    const size_t np = s->prefix.size();
+    if (np > 0 && np < tokens.size() && std::equal(s->prefix.begin(), s->prefix.end(), tokens.begin())) {
+        if (llama_state_seq_set_data(s->ctx, s->prefix_state.data(), s->prefix_state.size(), 0) > 0) {
+            start = static_cast<int>(np);
+        } else {
+            llama_memory_clear(llama_get_memory(s->ctx), true);
+        }
+    }
+    if (on_progress != nullptr && start > 0) {
+        env->CallVoidMethod(listener, on_progress, static_cast<jint>(start), static_cast<jint>(n_prompt));
+        if (env->ExceptionCheck()) { env->ExceptionClear(); on_progress = nullptr; }
+    }
+
+    // Read the rest of the prompt, in batches so that how far it's got can be shown and a Stop is heard between them
+    // as well as inside them.
+    for (int i = start; i < n_prompt; i += READ_BATCH) {
+        const int n = std::min(READ_BATCH, n_prompt - i);
         if (s->cancel || llama_decode(s->ctx, llama_batch_get_one(tokens.data() + i, n)) != 0) {
             if (s->cancel) return to_bytes(env, "", 0);
             throw_java(env, "The model couldn't read the question.");

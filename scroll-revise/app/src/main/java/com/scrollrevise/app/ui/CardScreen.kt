@@ -115,7 +115,7 @@ fun CardScreen(
     /** On-device AI marking for written answers: reports each point as it's checked; false if it couldn't mark. */
     aiMark: (suspend (QuestionCard, String, List<Boolean>, (Int, Boolean?) -> Unit) -> Boolean)? = null,
     /** Load the AI model in the background while you type. */
-    aiWarmUp: (suspend () -> Unit)? = null,
+    aiWarmUp: (suspend (QuestionCard) -> Unit)? = null,
     /** Written questions: called whenever the marks awarded change (keywords, the AI, "I said this"). */
     onMarks: ((QuestionCard, Int) -> Unit)? = null,
     /** A written answer and its marks (called again if the marks change), for the written answer log. */
@@ -491,7 +491,7 @@ private fun WrittenBody(
     onRegrade: (QuestionCard, Boolean) -> Unit,
     onDone: () -> Unit,
     aiMark: (suspend (QuestionCard, String, List<Boolean>, (Int, Boolean?) -> Unit) -> Boolean)?,
-    aiWarmUp: (suspend () -> Unit)?,
+    aiWarmUp: (suspend (QuestionCard) -> Unit)?,
     onMarks: ((QuestionCard, Int) -> Unit)?,
     onWritten: ((QuestionCard, String, Int) -> Unit)?,
 ) {
@@ -511,8 +511,8 @@ private fun WrittenBody(
         }
     }
 
-    // Load the model while you're reading and typing, so marking is quick.
-    LaunchedEffect(card.id) { aiWarmUp?.invoke() }
+    // Load the model and read the question ahead while you're reading and typing, so marking is quick.
+    LaunchedEffect(card.id) { aiWarmUp?.invoke(card) }
 
     if (card.image != null) {
         AnimatedImage(card.image, Modifier.fillMaxWidth().padding(bottom = 20.dp))
@@ -760,6 +760,8 @@ private fun AskAi(card: Card) {
         modifier = Modifier.padding(top = 10.dp),
     ) { Text(if (open) "Hide Ask AI" else "Ask AI", color = Palette.Accent) }
     if (!open) return
+    // Read the card ahead while you type your question, so only the question is left to read when you ask.
+    LaunchedEffect(card.id) { ai.prepareAsk(card) }
     androidx.compose.material3.OutlinedTextField(
         value = question,
         onValueChange = { question = it },

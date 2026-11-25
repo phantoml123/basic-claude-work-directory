@@ -38,6 +38,9 @@ object LlamaNative {
         presence: Float, seed: Int, listener: TextListener?,
     ): ByteArray
 
+    /** Read the start of a prompt to come now, and keep it: a later prompt beginning with it only reads the rest. */
+    external fun prefill(handle: Long, prompt: ByteArray): Boolean
+
     /** Stop the generation in progress (from any thread): it returns what it has so far. */
     external fun cancel(handle: Long)
 

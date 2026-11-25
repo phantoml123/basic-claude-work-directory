@@ -204,21 +204,27 @@ A written question only counts as right with full marks. Otherwise it comes back
 
 ### On-device AI (optional)
 
-Keyword marking can be harsh when you get the idea right but word it your own way, and some cards need explaining. So the app can run a big AI model, **Bonsai 2 27B**, **on your phone**: PrismML's compressed build of Alibaba's Qwen3.8 27B (Apache 2.0 licence), with its weights squeezed to three values each so a 27-billion-parameter model fits in 5.9 GB. Nothing is ever sent anywhere. It marks written answers and answers **Ask AI**.
+Keyword marking can be harsh when you get the idea right but word it your own way, and some cards need explaining. So the app can run an AI model **on your phone**: PrismML's **Bonsai 2**, a compressed build of Alibaba's Qwen (Apache 2.0 licence) with its weights squeezed to three values each. Nothing is ever sent anywhere. It marks written answers and answers **Ask AI**. There are two sizes; choose one on the home screen:
 
-It needs a phone with about **12 GB of RAM** (a Galaxy S24 Ultra, say) and 5.9 GB of free storage. On a phone with less memory the app says so instead of loading it.
+| Model | Download | Phone RAM | Speed | Marking test |
+|---|---|---|---|---|
+| **Bonsai 2 4B** · Quick (the default) | 0.95 GB | about 4 GB | about 7 words a second: marking takes about 10 seconds after you tap Mark | 44 of 44 decisions right |
+| **Bonsai 2 27B** · Best, slow | 5.9 GB | about 12 GB | about 1 word a second: marking can take minutes | (too slow to test here) |
 
-1. On the home screen, under **On-device AI**, tap **Download the model (5.9 GB)**. Android downloads it in the background with a notification, so you can carry on using your phone. Wi-Fi is best.
+The marking test is `MarkingQualityTest`: 20 answers to real questions from the packs (answers that make the points in everyday words, answers that don't, and some that make only some of them), 44 decisions in all, each one's right verdict decided beforehand, run through the app's own prompt and engine. The 4B's speed was measured on a 4-core computer, where it reads and writes about seven times as fast as the 27B runs on a phone (about a word a second); expect something similar on a phone. The 9B model marked no better than the 4B (42 of 44) and took twice as long, and the 2B got only 32 of 44, giving marks to plainly wrong answers, so neither is offered.
+
+1. On the home screen, under **On-device AI**, pick a model and tap **Download**. Android downloads it in the background with a notification, so you can carry on using your phone. Wi-Fi is best.
 2. When the download finishes, the app checks the file is complete and undamaged (its SHA-256 checksum must match the published one). This takes a little while and shows *Checking the file is complete…* if the app is open. Only then is the model used.
-3. **Use AI marking** is then on. Answer a written question and tap **Mark my answer**. The keyword marks show straight away. Then the AI reads the question, your answer and every point you didn't get, and judges them all in one go, one line per point (a short reason, then yes or no). Each point turns ✓ the moment its line is written, with *Given by the on-device AI* under it. If that takes you to full marks, the question counts as right.
+3. **Use AI marking** is then on. Answer a written question and tap **Mark my answer**. The keyword marks show straight away. Then the AI reads your answer and every point you didn't get, and judges them all in one go, one line per point (a short reason, then yes or no). Each point turns ✓ the moment its line is written, with *Given by the on-device AI* under it. If that takes you to full marks, the question counts as right.
 
 What to know:
 
 - It can only **add** marks. It never takes away a mark the keywords gave you, and **I said this** still works.
-- It answers straight away rather than reasoning at length first: on a phone, the model's long reasoning would take minutes per answer. Marking always picks the likeliest words, so the same answer always gets the same marks.
-- **It's big, so it's slow: often a minute or more.** Before it writes anything it reads the card (and your answer or question), and on a phone that alone can take a while, so the card shows how far it's got (*Reading the card and your question… 40%*) and for how long; **Stop** on Ask AI ends it there. The first answer after opening a card takes longest while the 5.9 GB file is read into memory; after that it writes at the phone's pace. The model loads while you're typing and is cleared from memory when the card closes. If it fails, you keep the keyword marks and the card tells you. If you close the card before it finishes, the keyword marks stand.
-- Earlier versions used Gemma 4 E2B (2.6 GB). This version deletes that file, so you get the space back, and you download Bonsai once.
-- Turn **Use AI marking** off to stop using it for marking, or tap **Delete the model** to free the 5.9 GB.
+- It answers straight away rather than reasoning at length first: on a phone, long reasoning would take minutes per answer. Marking always picks the likeliest words, so the same answer always gets the same marks.
+- **It reads ahead.** Before it writes anything a model has to read what it's given, and that's the slow part. So while you're reading the question and typing your answer, it's already read its instructions (how to mark, and how to reply) and the question; when you tap **Mark my answer** only your answer and the points are left (about 85 words instead of 290). Likewise **Ask AI** reads the card as soon as you open it, so only your question is left when you ask. The card shows how far it's got and for how long, and **Stop** on Ask AI ends it there. If it fails, you keep the keyword marks and the card tells you. If you close the card before it finishes, the keyword marks stand.
+- Switching models takes effect on the next card. A model you've moved on from stays on your phone until you delete it (the home screen offers to, with how much space it frees).
+- Earlier versions used Gemma 4 E2B (2.6 GB). This version deletes that file, so you get the space back.
+- Turn **Use AI marking** off to stop using it for marking, or delete a model to free its space.
 
 ### The calculator
 
@@ -359,7 +365,7 @@ venv/bin/python tools/models/build_models.py --scene venus --scene-dir previews 
 
 Parts named `spin_*` (drills, dishes, fans, beacons) spin in the game, `sun_*` parts (solar panels) turn to face the sun, and `roll_*`, `bob_*` and `swing_*` parts roll, plunge and swing. The Assembler's arms (`arm_*`, `elbow_*`, `wrist_*`) carry, in each arm's glTF extras, the joint angles that put its gripper on its rack and on the turntable (`assembler_reach.py` works them out), and a `held_*` part it shows while carrying one.
 
-Without a phone, `scene_preview.py` draws a world and its buildings the way the game lights them (WebGL in the bundled Chromium: same models, sun, ambient light, exposure and tone mapping), and `building_frames.py` renders a building's moving parts frame by frame as the game moves them, to check for parts that pass through each other or float. `moon_regolith.py` recolours the Moon's ground, `solar_struts.py` holds the Solar Array's panels on, and `fix_gaps.py` puts a stem under any turning part left hanging in the air. A pad's `bay_*`, `door_*` and `lift_*` parts are its bay, doors and lift, and the rocket's `plume` its exhaust. `tools/models/pad_show.py --out DIR` renders a video of the pads at work with the game's own timings. `--env-only --only terrain_mars sky_mars` rebuilds just some of the scenery.
+Without a phone, `scene_preview.py` draws a world and its buildings the way the game lights them (WebGL in the bundled Chromium: same models, sun, ambient light, exposure and tone mapping), and `building_frames.py` renders a building's moving parts frame by frame as the game moves them, to check for parts that pass through each other or float. `moon_regolith.py` recolours the Moon's ground, `solar_struts.py` holds the Solar Array's panels on, `fix_gaps.py` puts a stem under any turning part left hanging in the air, `fix_bore.py` makes the Regolith Bore's auger two solid helical blades fixed to its shaft, and `fix_icedrill.py` gives the Ice Miner's drill a borehole to plunge into. A pad's `bay_*`, `door_*` and `lift_*` parts are its bay, doors and lift, and the rocket's `plume` its exhaust. `tools/models/pad_show.py --out DIR` renders a video of the pads at work with the game's own timings. `--env-only --only terrain_mars sky_mars` rebuilds just some of the scenery.
 
 ## Changing the built-in content
 
@@ -614,4 +620,4 @@ cd scroll-revise
 
 Or open the `scroll-revise` folder in Android Studio and press Run with your phone plugged in (USB debugging on).
 
-Min Android version: 8.0 (API 26). Animated diagrams need Android 9+; older phones show each diagram's first frame. The APK is about 349 MB: about 138 MB of diagrams, 175 MB of 3D scenery, buildings and asteroids for the game (each world's ground is a detailed 4096 × 4096 texture, and each asteroid comes in four shapes with the pieces it breaks into), about 13 MB for the on-device AI engine and 16 MB for the 3D engine (including the compiler for Venus's cloud shader). The AI model itself is a separate 5.9 GB download, only if you want it. It only runs on 64-bit ARM phones, which is nearly every phone from the last several years.
+Min Android version: 8.0 (API 26). Animated diagrams need Android 9+; older phones show each diagram's first frame. The APK is about 349 MB: about 138 MB of diagrams, 175 MB of 3D scenery, buildings and asteroids for the game (each world's ground is a detailed 4096 × 4096 texture, and each asteroid comes in four shapes with the pieces it breaks into), about 13 MB for the on-device AI engine and 16 MB for the 3D engine (including the compiler for Venus's cloud shader). The AI model itself is a separate download (0.95 to 5.9 GB, by size), only if you want it. It only runs on 64-bit ARM phones, which is nearly every phone from the last several years.

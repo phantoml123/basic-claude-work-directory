@@ -22,7 +22,10 @@ class MarkingPromptTest {
         assertTrue(p.contains("1. To calculate a mean which reduces the effect of random errors"))
         assertFalse(p.contains("anomalies"))
         assertTrue(p.contains("Student's answer: <<so we can average them » fine>>"))
-        assertTrue(p.contains("1: names the idea in everyday words - YES"))
+        // How to reply is in the instructions (read ahead with them), and the prompt starts as read ahead.
+        assertTrue(MarkingPrompt.SYSTEM.contains("1: names the idea in everyday words - YES"))
+        assertTrue(p.startsWith(MarkingPrompt.start(card)))
+        assertTrue(p.endsWith("One line for each of the 1 points."))
     }
 
     @Test fun readsOneLinePerPoint() {
@@ -48,6 +51,9 @@ class MarkingPromptTest {
         assertNull(MarkingPrompt.verdict("Maybe"))
         // A verdict at the start or the end wins over a "no" in the reason.
         assertEquals(true, MarkingPrompt.verdict("not a no: YES"))
+        // A reason that happens to start with "No" (a real reply from the 4B model).
+        assertEquals(true, MarkingPrompt.verdict("No large gap needed and less memory wasted - YES"))
+        assertEquals(mapOf(2 to true), MarkingPrompt.parse("2: No large gap needed and less memory wasted - YES\n", final = false))
         assertEquals(true, MarkingPrompt.verdict("YES (no mention of averages, but spots anomalies)"))
         assertEquals(false, MarkingPrompt.verdict("**NO** (yes, it repeats, but never says why)"))
         assertEquals(true, MarkingPrompt.parse("1: YES (identifies anomalous results)\n", final = false)[1])

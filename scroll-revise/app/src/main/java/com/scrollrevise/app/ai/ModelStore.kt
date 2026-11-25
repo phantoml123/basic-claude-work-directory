@@ -8,32 +8,54 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * The on-device AI model (Bonsai 2 27B, PrismML's 27-billion-parameter build of Qwen3.8 27B with ternary weights, 5.9 GB)
- * lives in the app's own storage, outside the APK. It's run by [Llm]. It's
- * fetched once by Android's download manager, which keeps going if the app is closed and shows a
- * notification. This download is the only thing the app ever uses the internet for.
+ * The on-device AI models: PrismML's Bonsai 2 family (Qwen with ternary weights) in two sizes, of which you choose one on
+ * the home screen. On a phone a model reads and writes at roughly the speed its size allows: the 27B about a word a
+ * second, the 4B about seven. (MarkingQualityTest compares them: the 4B got all 44 of its decisions right, the 9B 42 at
+ * half the speed, and the 2B gave marks to wrong answers, so only the 4B and the 27B are offered.) Each lives in the app's own storage,
+ * outside the APK, and is run by [Llm]. It's fetched once by Android's download manager, which keeps going if the app is
+ * closed and shows a notification. These downloads are the only thing the app ever uses the internet for.
  *
  * The download manager reserves the file's full size as soon as it starts, so a file of the right size
- * proves nothing. The model only counts as ready once the download manager says it has finished and
+ * proves nothing. A model only counts as ready once the download manager says it has finished and
  * the file's SHA-256 matches the published one; then a small "checked" marker file is written.
  */
 object ModelStore {
-    const val NAME = "Bonsai 2 27B"
+    /**
+     * One model: its name, where it's downloaded from (pinned to one version of the file, so it always matches
+     * [sha256]), how big it is, and how much RAM a phone needs to run it.
+     */
+    class Model(
+        val id: String, val name: String, val kind: String, val file: String, val url: String, val size: Long,
+        val sha256: String, val minRamBytes: Long, val about: String,
+    ) {
+        /** [size] for people. */
+        val sizeLabel: String get() = if (size >= 1_000_000_000L) "%.1f GB".format(java.util.Locale.UK, size / 1e9) else "${size / 1_000_000} MB"
+    }
 
-    /** Pinned to one version of the file, so it always matches [SHA256]. */
-    const val URL = "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf/resolve/" +
-        "839bd57023c1558945afea70a74fa83c054f35f9/Ternary-Bonsai-2-27B-PTQ1_0.gguf"
-    const val SIZE = 5_946_648_928L
-    const val SHA256 = "53107f530aa52eb00912263ab1ee29bd199261c87cd7b4ad4ca1318c1fe33ee3"
-    /** [SIZE] for people. */
-    const val SIZE_LABEL = "5.9 GB"
+    private fun hf(repo: String, revision: String, file: String) = "https://huggingface.co/prism-ml/$repo/resolve/$revision/$file"
+
+    val QUICK = Model(
+        "bonsai2-4b", "Bonsai 2 4B", "Quick", "Ternary-Bonsai-2-4B-PTQ1_0.gguf",
+        hf("Ternary-Bonsai-2-4B-gguf", "50ebba61be85e5be07e8083db468ace0fc1bac43", "Ternary-Bonsai-2-4B-PTQ1_0.gguf"),
+        949_549_920L, "56711263ec9a9ffeaa74a3a0e58dece8127cf9268404746c721113ca76994d60", 4_000_000_000L,
+        "About 7 times as fast as the 27B: marking takes seconds, not minutes. In our marking test (20 answers to real " +
+            "questions, 44 decisions) it got every one right.",
+    )
+    val BEST = Model(
+        "bonsai2-27b", "Bonsai 2 27B", "Best, slow", "Ternary-Bonsai-2-27B-PTQ1_0.gguf",
+        hf("Ternary-Bonsai-2-27B-gguf", "839bd57023c1558945afea70a74fa83c054f35f9", "Ternary-Bonsai-2-27B-PTQ1_0.gguf"),
+        5_946_648_928L, "53107f530aa52eb00912263ab1ee29bd199261c87cd7b4ad4ca1318c1fe33ee3", 9_000_000_000L,
+        "The cleverest, but on a phone it reads and writes at about a word a second: a written answer can take minutes.",
+    )
+    val MODELS = listOf(QUICK, BEST)
+
+    /** The model chosen on the home screen (the quick one unless another was chosen). */
+    fun chosen(settings: Settings): Model = MODELS.firstOrNull { it.id == settings.aiModel } ?: QUICK
+    fun chosen(context: Context): Model = chosen(com.scrollrevise.app.AppGraph.get(context).settings)
 
     private const val FOLDER = "models"
-    private const val FILE = "Ternary-Bonsai-2-27B-PTQ1_0.gguf"
     /** Models earlier versions used (Gemma 4 E2B, 2.6 GB): deleted to free the space. */
     private val OLD_FILES = listOf("gemma-4-E2B-it.litertlm", "gemma-4-E2B-it.litertlm.part", "gemma-4-E2B-it.litertlm.checked")
-    private const val PART = "$FILE.part"
-    private const val CHECKED = "$FILE.checked"
 
     sealed class State {
         data object NotDownloaded : State()
@@ -47,56 +69,71 @@ object ModelStore {
     private fun dir(context: Context): File =
         context.getExternalFilesDir(FOLDER) ?: File(context.filesDir, FOLDER).apply { mkdirs() }
 
-    fun file(context: Context): File = File(dir(context), FILE)
+    fun file(context: Context, model: Model): File = File(dir(context), model.file)
+    /** The chosen model's file. */
+    fun file(context: Context): File = file(context, chosen(context))
+    private fun part(context: Context, model: Model) = File(dir(context), model.file + ".part")
+    private fun checked(context: Context, model: Model) = File(dir(context), model.file + ".checked")
 
     /** Delete the models earlier versions downloaded (once they're gone this does nothing). */
     fun forgetOldModels(context: Context) {
         for (name in OLD_FILES) File(dir(context), name).takeIf { it.exists() }?.delete()
     }
 
-    /** Ready to use: downloaded completely and checked. Quick, so fine on the main thread. */
-    fun isReady(context: Context): Boolean =
-        File(dir(context), CHECKED).exists() && file(context).length() == SIZE
+    /** [model] is ready to use: downloaded completely and checked. Quick, so fine on the main thread. */
+    fun isReady(context: Context, model: Model): Boolean =
+        checked(context, model).exists() && file(context, model).length() == model.size
+
+    /** The chosen model is ready to use. */
+    fun isReady(context: Context): Boolean = isReady(context, chosen(context))
+
+    /** The models on the phone. */
+    fun downloaded(context: Context): List<Model> = MODELS.filter { isReady(context, it) }
+
+    /** The model being downloaded, if any. */
+    private fun downloading(settings: Settings): Model? =
+        if (settings.modelDownloadId == -1L) null else MODELS.firstOrNull { it.id == settings.modelDownloadFor } ?: BEST
 
     /** A guess at [state] without asking the download manager or checking the file, for a first frame. */
-    fun quickState(context: Context, settings: Settings): State = when {
-        isReady(context) -> State.Ready
-        settings.modelDownloadId == -1L -> State.NotDownloaded
-        else -> State.Downloading(0, SIZE)
+    fun quickState(context: Context, settings: Settings, model: Model = chosen(settings)): State = when {
+        isReady(context, model) -> State.Ready
+        downloading(settings) != model -> State.NotDownloaded
+        else -> State.Downloading(0, model.size)
     }
 
     @Volatile private var checking = false
     /** True while a finished download is being checked. */
     val isChecking: Boolean get() = checking
-    /** Why the last finished download couldn't be used (kept until the next try). */
+    /** Why the last finished download couldn't be used (kept until the next try), and which model it was. */
     @Volatile private var lastFailure: String? = null
+    @Volatile private var failedFor: String? = null
     private val finishLock = Any()
 
     /**
-     * Where the download stands. When the download manager reports it finished, this checks the file
-     * and makes it ready, which reads all $SIZE_LABEL: call it off the main thread.
+     * Where [model]'s download stands. When the download manager reports it finished, this checks the file and makes
+     * it ready, which reads all of it: call it off the main thread.
      */
-    fun state(context: Context, settings: Settings): State {
-        if (isReady(context)) return State.Ready
+    fun state(context: Context, settings: Settings, model: Model = chosen(settings)): State {
+        if (isReady(context, model)) return State.Ready
+        if (downloading(settings) != model) return (if (failedFor == model.id) lastFailure else null)?.let { State.Failed(it) } ?: State.NotDownloaded
         if (checking) return State.Checking
         val id = settings.modelDownloadId
-        if (id == -1L) return lastFailure?.let { State.Failed(it) } ?: State.NotDownloaded
         val dm = context.getSystemService(DownloadManager::class.java)
         dm.query(DownloadManager.Query().setFilterById(id))?.use { c ->
             if (!c.moveToFirst()) {
                 // The download was removed (e.g. cleared from the system's Downloads list).
                 settings.modelDownloadId = -1L
-                File(dir(context), PART).delete()
+                part(context, model).delete()
                 return State.NotDownloaded
             }
             val status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
             val done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
-            val total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)).takeIf { it > 0 } ?: SIZE
+            val total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)).takeIf { it > 0 } ?: model.size
             val reason = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
             val local = c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI))
             return when (status) {
-                DownloadManager.STATUS_SUCCESSFUL -> finish(context, settings, id, local)
-                DownloadManager.STATUS_FAILED -> State.Failed(failure(reason))
+                DownloadManager.STATUS_SUCCESSFUL -> finish(context, settings, model, id, local)
+                DownloadManager.STATUS_FAILED -> State.Failed(failure(reason, model))
                 DownloadManager.STATUS_PAUSED -> State.Downloading(done, total, paused(reason))
                 else -> State.Downloading(done, total)
             }
@@ -105,31 +142,33 @@ object ModelStore {
     }
 
     /** Checks a finished download and moves it into place. */
-    private fun finish(context: Context, settings: Settings, id: Long, localUri: String?): State = synchronized(finishLock) {
-        if (isReady(context)) return State.Ready
-        if (settings.modelDownloadId != id) return state(context, settings)
+    private fun finish(context: Context, settings: Settings, model: Model, id: Long, localUri: String?): State = synchronized(finishLock) {
+        if (isReady(context, model)) return State.Ready
+        if (settings.modelDownloadId != id) return state(context, settings, model)
         checking = true
         try {
-            val target = file(context)
+            val target = file(context, model)
             // New downloads go to the .part file; ones started by version 0.6.0 went straight to the final name.
             val downloaded = localUri?.let { Uri.parse(it).path }?.let(::File)?.takeIf { it.exists() }
-                ?: File(dir(context), PART).takeIf { it.exists() }
+                ?: part(context, model).takeIf { it.exists() }
                 ?: target
-            val ok = downloaded.length() == SIZE && sha256(downloaded) == SHA256
+            val ok = downloaded.length() == model.size && sha256(downloaded) == model.sha256
             // Forget the download either way. (Don't ask the download manager to remove it: that would
             // delete the file too.)
             settings.modelDownloadId = -1L
             if (!ok) {
                 downloaded.delete()
+                failedFor = model.id
                 lastFailure = "The download was incomplete or damaged. Try again."
                 return State.Failed(lastFailure!!)
             }
             if (downloaded != target && !downloaded.renameTo(target)) {
                 downloaded.delete()
+                failedFor = model.id
                 lastFailure = "The model couldn't be moved into place. Try again."
                 return State.Failed(lastFailure!!)
             }
-            File(dir(context), CHECKED).writeText(SHA256)
+            checked(context, model).writeText(model.sha256)
             State.Ready
         } finally {
             checking = false
@@ -149,34 +188,39 @@ object ModelStore {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    fun start(context: Context, settings: Settings) {
+    /** Download [model] (stopping any other download). */
+    fun start(context: Context, settings: Settings, model: Model) {
         cancel(context, settings)
         lastFailure = null
-        val request = DownloadManager.Request(Uri.parse(URL))
+        val request = DownloadManager.Request(Uri.parse(model.url))
             .setTitle("ScrollRevise AI model")
-            .setDescription("$NAME, $SIZE_LABEL")
-            .setDestinationInExternalFilesDir(context, FOLDER, PART)
+            .setDescription("${model.name}, ${model.sizeLabel}")
+            .setDestinationInExternalFilesDir(context, FOLDER, model.file + ".part")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setAllowedOverMetered(true)
             .setAllowedOverRoaming(false)
+        settings.modelDownloadFor = model.id
         settings.modelDownloadId = context.getSystemService(DownloadManager::class.java).enqueue(request)
     }
 
-    /** Stops a download in progress (and removes the part-downloaded file). */
+    /** Stops the download in progress (and removes the part-downloaded file). */
     fun cancel(context: Context, settings: Settings) {
+        val model = downloading(settings)
         val id = settings.modelDownloadId
         if (id != -1L) runCatching { context.getSystemService(DownloadManager::class.java).remove(id) }
         settings.modelDownloadId = -1L
-        File(dir(context), PART).delete()
-        if (!isReady(context)) file(context).delete()
+        if (model != null) {
+            part(context, model).delete()
+            if (!isReady(context, model)) file(context, model).delete()
+        }
     }
 
-    /** Deletes the model to free its $SIZE_LABEL. */
-    fun delete(context: Context, settings: Settings) {
-        cancel(context, settings)
-        lastFailure = null
-        File(dir(context), CHECKED).delete()
-        file(context).delete()
+    /** Deletes [model] to free its space. */
+    fun delete(context: Context, settings: Settings, model: Model) {
+        if (downloading(settings) == model) cancel(context, settings)
+        if (failedFor == model.id) lastFailure = null
+        checked(context, model).delete()
+        file(context, model).delete()
     }
 
     private fun paused(reason: Int) = when (reason) {
@@ -186,8 +230,8 @@ object ModelStore {
         else -> "Paused"
     }
 
-    private fun failure(reason: Int) = when (reason) {
-        DownloadManager.ERROR_INSUFFICIENT_SPACE -> "Not enough free storage: it needs $SIZE_LABEL."
+    private fun failure(reason: Int, model: Model) = when (reason) {
+        DownloadManager.ERROR_INSUFFICIENT_SPACE -> "Not enough free storage: it needs ${model.sizeLabel}."
         DownloadManager.ERROR_DEVICE_NOT_FOUND -> "Storage isn't available."
         DownloadManager.ERROR_CANNOT_RESUME, DownloadManager.ERROR_HTTP_DATA_ERROR ->
             "The connection was lost and the download couldn't resume. Try again."

@@ -4,8 +4,8 @@ import android.app.ActivityManager
 import android.content.Context
 
 /**
- * The on-device model ([ModelStore.NAME]) loaded in the native engine ([LlamaNative]): one at a time, and not thread
- * safe (callers hold a lock). It answers in the model's chat format (Qwen's) with its reasoning switched off: the
+ * The on-device model (the one chosen in [ModelStore]) loaded in the native engine ([LlamaNative]): one at a time, and
+ * not thread safe (callers hold a lock). It answers in the model's chat format (Qwen's) with its reasoning switched off: the
  * model is good enough to answer straight away, and reasoning first would take minutes on a phone.
  */
 class Llm private constructor(private val handle: Long) {
@@ -37,6 +37,13 @@ class Llm private constructor(private val handle: Long) {
         return String(out, Charsets.UTF_8).trim()
     }
 
+    /**
+     * Read the start of a prompt to come (the instructions [system] and the start of the user's message, [userStart])
+     * now, so that [reply] to a [user] message beginning with it only has to read the rest. False if it couldn't.
+     */
+    fun prefill(system: String, userStart: String): Boolean =
+        LlamaNative.prefill(handle, promptStart(system, userStart).toByteArray(Charsets.UTF_8))
+
     /** Stop a reply in progress (from any thread). */
     fun cancel() = LlamaNative.cancel(handle)
 
@@ -51,34 +58,33 @@ class Llm private constructor(private val handle: Long) {
         /** Always the likeliest word: for marking, so the same answer always gets the same marks. */
         val STEADY = Sampling(temp = 0f, topK = 1, topP = 1f, minP = 0f, presence = 0f)
 
-        /** RAM the phone needs for the model to load and run alongside the app (the S24 Ultra's 12 GB is plenty). */
-        const val MIN_RAM_BYTES = 9_000_000_000L
-
         /** The prompt in the model's chat format, with an empty reasoning block so it answers straight away. */
         fun prompt(system: String, user: String): String =
-            "<|im_start|>system\n${clean(system)}<|im_end|>\n" +
-                "<|im_start|>user\n${clean(user)}<|im_end|>\n" +
-                "<|im_start|>assistant\n<think>\n\n</think>\n\n"
+            promptStart(system, user) + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+
+        /** The prompt as far as [userStart], the start of the user's message: what [prompt] begins with. */
+        fun promptStart(system: String, userStart: String): String =
+            "<|im_start|>system\n${clean(system)}<|im_end|>\n<|im_start|>user\n${clean(userStart)}"
 
         /** Nothing the student types can pose as one of the model's control tokens. */
         private fun clean(text: String) = text.replace("<|", "< |").replace("|>", "| >")
 
-        /** Why this phone can't run the model, or null if it can. */
-        fun unsupported(context: Context): String? {
+        /** Why this phone can't run [model], or null if it can. */
+        fun unsupported(context: Context, model: ModelStore.Model): String? {
             val mem = ActivityManager.MemoryInfo()
             context.getSystemService(ActivityManager::class.java).getMemoryInfo(mem)
-            return if (mem.totalMem < MIN_RAM_BYTES) {
-                "${ModelStore.NAME} needs a phone with about 12 GB of RAM; this one has " +
-                    "%.0f GB.".format(java.util.Locale.UK, mem.totalMem / 1e9)
+            return if (mem.totalMem < model.minRamBytes) {
+                "${model.name} needs a phone with about %.0f GB of RAM; this one has %.0f GB. Choose a smaller model."
+                    .format(java.util.Locale.UK, model.minRamBytes / 1e9 + 1, mem.totalMem / 1e9)
             } else null
         }
 
-        /** Load the model (it takes a while: the 5.9 GB file is mapped into memory as it's used). Null if it couldn't be. */
-        fun load(context: Context): Llm? {
+        /** Load [model] (the file is mapped into memory as it's used). Null if it couldn't be. */
+        fun load(context: Context, model: ModelStore.Model): Llm? {
             LlamaNative.ensureLoaded(context.applicationInfo.nativeLibraryDir)
             // The big cores, leaving a couple for the phone (more threads than that only fight over memory bandwidth).
             val threads = (Runtime.getRuntime().availableProcessors() - 2).coerceIn(2, 6)
-            val handle = LlamaNative.load(ModelStore.file(context).absolutePath, CONTEXT, threads)
+            val handle = LlamaNative.load(ModelStore.file(context, model).absolutePath, CONTEXT, threads)
             return if (handle == 0L) null else Llm(handle)
         }
     }

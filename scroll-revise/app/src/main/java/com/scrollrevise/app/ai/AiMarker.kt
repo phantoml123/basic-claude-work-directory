@@ -13,13 +13,16 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Marks written answers and answers questions about cards with the on-device model ([ModelStore.NAME], run by [Llm]).
+ * Marks written answers and answers questions about cards with the on-device model (the one chosen in [ModelStore], run
+ * by [Llm]).
  * Everything runs on the phone: nothing is ever sent anywhere. The model is loaded when it's first needed on a card (a
  * written question loads it while you type) and released when the card closes, so it only uses memory while it's needed.
  */
 class AiMarker(private val context: Context) {
     private val lock = Mutex()
     private var llm: Llm? = null
+    /** Which model [llm] is (a model chosen since is loaded instead the next time it's needed). */
+    private var loadedId: String? = null
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
 
     /** True while the model is being loaded (the first time it's needed on a card). For the screen to say so. */
@@ -50,9 +53,23 @@ class AiMarker(private val context: Context) {
         problem = null
     }
 
-    /** Load the model now, so it's ready when the answer is submitted. */
-    suspend fun warmUp() {
-        lock.withLock { loaded() }
+    /**
+     * Load the model now, so it's ready when the answer is submitted, and read the question ahead (the instructions and
+     * the question are the same whatever the answer), so marking only has the answer left to read.
+     */
+    suspend fun warmUp(card: QuestionCard) {
+        lock.withLock {
+            val llm = loaded() ?: return@withLock
+            withContext(Dispatchers.Default) { runCatching { llm.prefill(MarkingPrompt.SYSTEM, MarkingPrompt.start(card)) } }
+        }
+    }
+
+    /** Read a card ahead for Ask AI (when you open it), so only your question is left to read when you ask. */
+    suspend fun prepareAsk(card: Card) {
+        lock.withLock {
+            val llm = loaded() ?: return@withLock
+            withContext(Dispatchers.Default) { runCatching { llm.prefill(ASK_SYSTEM, about(card) + "\n\n") } }
+        }
     }
 
     /**
@@ -119,28 +136,8 @@ class AiMarker(private val context: Context) {
      */
     suspend fun ask(card: Card, question: String, onText: ((String) -> Unit)? = null): String? = lock.withLock {
         val llm = loaded() ?: return@withLock null
-        val about = when (card) {
-            is InfoCard -> "The student is reading this revision fact:\n" + listOfNotNull(card.title, card.text).joinToString("\n")
-            is QuestionCard -> buildString {
-                append("The student is answering this exam-style question:\n").append(card.prompt)
-                if (card.choices.isNotEmpty()) append("\nOptions: ").append(card.choices.joinToString(" | "))
-                append("\n\nTHE ANSWER (secret: never say it, hint at it, confirm or rule out any option or value): ")
-                append(
-                    when {
-                        card.choices.isNotEmpty() -> card.choices.getOrNull(card.correctChoice) ?: ""
-                        card.points.isNotEmpty() -> card.modelAnswer ?: card.points.joinToString("; ") { it.text }
-                        else -> card.accepted.firstOrNull() ?: ""
-                    }
-                )
-                card.explanation?.let { append("\nWhy: ").append(it) }
-            }
-        }
-        val system = "You are a friendly A Level tutor inside a revision app. Answer the student's question clearly, in " +
-            "simple, plain words, like explaining to a friend: a short paragraph, one idea at a time, no jargon unless you " +
-            "explain it. Write maths as plain text (no LaTeX or $ signs). Answer exactly what they asked. If they're " +
-            "answering a question, NEVER reveal, hint at, confirm or rule out its answer, even if asked directly: explain " +
-            "the ideas they need so they can work it out themselves, and if they ask for the answer, kindly say you can't " +
-            "give it away."
+        val about = about(card)
+        val system = ASK_SYSTEM
         try {
             withContext(Dispatchers.Default) {
                 readTo(0f)
@@ -159,6 +156,37 @@ class AiMarker(private val context: Context) {
         }
     }
 
+    /** What Ask AI is told about [card]: for a question, its answer too, marked secret. */
+    private fun about(card: Card): String {
+        return when (card) {
+            is InfoCard -> "The student is reading this revision fact:\n" + listOfNotNull(card.title, card.text).joinToString("\n")
+            is QuestionCard -> buildString {
+                append("The student is answering this exam-style question:\n").append(card.prompt)
+                if (card.choices.isNotEmpty()) append("\nOptions: ").append(card.choices.joinToString(" | "))
+                append("\n\nTHE ANSWER (secret: never say it, hint at it, confirm or rule out any option or value): ")
+                append(
+                    when {
+                        card.choices.isNotEmpty() -> card.choices.getOrNull(card.correctChoice) ?: ""
+                        card.points.isNotEmpty() -> card.modelAnswer ?: card.points.joinToString("; ") { it.text }
+                        else -> card.accepted.firstOrNull() ?: ""
+                    }
+                )
+                card.explanation?.let { append("\nWhy: ").append(it) }
+            }
+        }
+    }
+
+    private companion object Prompts {
+        const val ASK_SYSTEM = "You are a friendly A Level tutor inside a revision app. Answer the student's question clearly, in " +
+            "simple, plain words, like explaining to a friend: a short paragraph, one idea at a time, no jargon unless you " +
+            "explain it. Write maths as plain text (no LaTeX or $ signs). Answer exactly what they asked. If they're " +
+            "answering a question, NEVER reveal, hint at, confirm or rule out its answer, even if asked directly: explain " +
+            "the ideas they need so they can work it out themselves, and if they ask for the answer, kindly say you can't " +
+            "give it away."
+
+        fun shortError(t: Throwable): String = (t.message ?: t.javaClass.simpleName).lines().first().take(120)
+    }
+
     /** Free the model's memory once any marking in progress has finished (it reloads when needed). */
     suspend fun release() {
         llm?.cancel()
@@ -169,12 +197,19 @@ class AiMarker(private val context: Context) {
         }
     }
 
-    private suspend fun loaded(): Llm? = llm ?: withContext(Dispatchers.Default) {
-        if (!ModelStore.isReady(context)) return@withContext null
-        Llm.unsupported(context)?.let { problem = it; return@withContext null }
+    private suspend fun loaded(): Llm? = withContext(Dispatchers.Default) {
+        val model = ModelStore.chosen(context)
+        llm?.let { current ->
+            if (loadedId == model.id) return@withContext current
+            // Another model was chosen: let this one go.
+            llm = null
+            runCatching { current.close() }
+        }
+        if (!ModelStore.isReady(context, model)) return@withContext null
+        Llm.unsupported(context, model)?.let { problem = it; return@withContext null }
         main.post { loading = true }
         try {
-            Llm.load(context)?.also { llm = it; problem = null }
+            Llm.load(context, model)?.also { llm = it; loadedId = model.id; problem = null }
                 ?: null.also { problem = "The model couldn't be loaded. If this keeps happening, delete it and download it again." }
         } catch (t: Throwable) {
             problem = "The model couldn't be loaded: ${shortError(t)}"
@@ -184,7 +219,4 @@ class AiMarker(private val context: Context) {
         }
     }
 
-    private companion object {
-        fun shortError(t: Throwable): String = (t.message ?: t.javaClass.simpleName).lines().first().take(120)
-    }
 }
