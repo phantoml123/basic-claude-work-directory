@@ -120,8 +120,29 @@ of cards whatever the daily pace, and the hours are those cards at each student'
 
 | Student | An A* in every subject | A third of the way | Grades a third of the way | Grades after this version (12,470 cards) |
 |---|---|---|---|---|
-| Main (1.3 cards a minute, about 75% right at first) | 110,000 cards: 1,410 h | 36,700 cards: 470 h | CS U (39%), Physics U (30%), Maths E (43%) | CS U (15%), Physics U (10%), Maths U (17%) |
+| Main (1.3 cards a minute, about 75% right at first) | 111,000 cards: 1,423 h at 1.3 a minute (about 800 h timed by kind of card, 625 h at the tester's pace: see below) | 37,000 cards: 474 h | CS E (42%), Physics U (28%), Maths E (43%) | CS U (15%), Physics U (9%), Maths U (17%) |
 | Keen (1.6 cards a minute, about 90% right at first) | 81,000 cards: 844 h | 27,000 cards: 281 h | CS E (41%), Physics U (30%), Maths E (44%) | CS U (20%), Physics U (14%), Maths U (23%) |
+
+**How long those cards really take.** The hours above are the cards at one flat pace (1.3 a minute, 46 s each). The
+cards aren't all alike, so `CardMasteryTest` also times each one by what it is: reading at about 200 words a minute (a
+few seconds more for a picture), then answering (a tap; a short typed answer, longer with the calculator; or about a
+sentence a mark for a written answer, then the AI marking it), then the result, and the explanation when it was wrong.
+For the main student's 111,000 cards:
+
+| Kind of card | Share of the cards | Share of the time | Each |
+|---|---|---|---|
+| Multiple choice | 38% | 28% | 19 s |
+| Typed | 23% | 17% | 20 s |
+| Typed, with the calculator | 13% | 21% | 42 s |
+| Written | 8% | 25% | 78 s |
+| New facts | 3% | 2% | 19 s |
+| Facts again (after a wrong answer) | 14% | 6% | 12 s |
+
+That's 26 s a card, **about 800 hours** to an A* everywhere. The one real measurement so far agrees it's nearer that
+than 1,400: the tester's balance log (app 0.12.0) had 52 cards in 18.4 minutes of revising, 21 s a card, about 5½
+hours into their revision, where the timing above gives 27 s; scaled to that, it's **about 625 hours**. (That's a short
+sample, early on, and the timer then stopped after 90 s without a touch, so the real figure is if anything a little
+more.) So an A* in every subject is about 111,000 cards and somewhere around 600 to 800 hours of revision.
 
 What it shows:
 
@@ -162,7 +183,7 @@ What it shows:
 ## Things to watch
 
 - Materials are rarely what you wait for: the simulated player builds production ahead of need. A less careful player will sometimes wait for metal or regolith, especially on Mercury.
-- The numbers assume about 1.3 cards a minute. If real play is much faster or slower, the hours move with it (the cards don't).
+- The numbers assume about 1.3 cards a minute (46 s a card). Timing each card by what it is gives about 26 s, and the tester's one measurement 21 s (see "How long those cards really take"), so real play is probably nearer 2.3 to 2.8 cards a minute and every hour here comes out at about half that. The game is paced in cards, not hours, so it isn't changed; but this version is then nearer 80 to 90 hours of revision than 160.
 - Building Research Labs first now reaches the end of Mars like the main player but stalls on the last relay; worth a look at how its research is split once the relays start.
 - Mars storms now arrive at irregular times, and the front catches drones out (three minutes of repairs, and the load is lost) and scours open arrays. A player who never repairs feels it most.
 - The simulator was made about four times faster by indexing the lookups the game makes many times a tick (buildings, techs, worlds and specialisations by id, the researched techs, and the storm timetable, which several simulated players now read at once without waiting on each other). The game on the phone gets the same speed-up.
