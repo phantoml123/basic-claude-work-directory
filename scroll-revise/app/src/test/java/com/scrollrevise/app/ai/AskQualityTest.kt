@@ -50,7 +50,8 @@ class AskQualityTest {
             log.append("\n# ").append(AskPrompt.about(card, c.where, true).lines().take(3).joinToString(" / ").take(160)).append('\n')
             val earlier = ArrayList<AskPrompt.Exchange>()
             for ((n, q) in c.questions.withIndex()) {
-                val revealed = n >= c.answeredFrom
+                // As the app has it: a fact is always open; a question only once it's been answered.
+                val revealed = card !is com.scrollrevise.app.data.QuestionCard || n >= c.answeredFrom
                 val about = AskPrompt.about(card, c.where, revealed)
                 val turns = AskPrompt.conversation(about, earlier, q, AskPrompt.HINTS_ONLY.takeIf { !revealed })
                 val prompt = Llm.chat(AskPrompt.SYSTEM, turns, think = think > 0, thinkStart = AskPrompt.THINK_START)
