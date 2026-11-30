@@ -1589,7 +1589,7 @@ let: n = F(-1, m)
 let: y0 = a*p*p + b*p + k
 let: lo = min([a*x*x + b*x + k for x in range(p - 4, p + 5)] + [y0 - 4]) - 2
 let: hi = max([a*x*x + b*x + k for x in range(p - 4, p + 5)] + [y0 + 4]) + 2
-where: m != 0
+where: m != 0 and abs(m) <= 4
 q: Find the equation of the normal to y = {poly((a, 2), (b, 1), (k, 0))} at the point where x = {p}. Give exact fractions.
 dg: graph {p-4} {p+4} {y0-3} {y0+3}; plot {poly((a, 2), (b, 1), (k, 0))}; point {p} {y0} "P"; normal {poly((a, 2), (b, 1), (k, 0))} at {p}
 step: The gradient of the tangent at x = {p}: [{m}]

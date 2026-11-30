@@ -69,6 +69,11 @@ class Settings(private val prefs: SharedPreferences) {
         get() = prefs.getString("modelDownloadFor", "") ?: ""
         set(v) = edit { putString("modelDownloadFor", v) }
 
+    /** How many threads run the AI model, as the speed test found fastest on this phone (0: the fast cores). */
+    var aiThreads: Int
+        get() = prefs.getInt("aiThreads", 0)
+        set(v) = edit { putInt("aiThreads", v) }
+
     /** The AI model chosen on the home screen (a [com.scrollrevise.app.ai.ModelStore.Model] id; "" for the default). */
     var aiModel: String
         get() = prefs.getString("aiModel", "") ?: ""

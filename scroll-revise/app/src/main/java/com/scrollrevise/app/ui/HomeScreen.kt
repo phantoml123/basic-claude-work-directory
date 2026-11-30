@@ -684,6 +684,7 @@ private fun AiMarkingCard(graph: AppGraph) {
                 problem?.let {
                     Text(it, color = Palette.Wrong, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp))
                 }
+                SpeedTest(graph, chosen)
             }
             is ModelStore.State.Failed -> {
                 Text(st.reason, color = Palette.Wrong, fontSize = 14.sp)
@@ -808,3 +809,38 @@ private fun MoonBaseCard(@Suppress("UNUSED_PARAMETER") graph: AppGraph) {
 
 /** A share as a whole percentage ("72%"). */
 private fun pct(x: Double) = "${Math.round(x * 100)}%"
+
+/**
+ * The AI speed test: tries the chosen model on a few thread counts on this phone, keeps the fastest, and says how fast
+ * it reads and writes (and so roughly how long a mark takes).
+ */
+@Composable
+private fun SpeedTest(graph: AppGraph, model: ModelStore.Model) {
+    var running by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf<String?>(null) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 10.dp)) {
+        OutlinedButton(
+            onClick = {
+                running = true
+                status = "Loading the model…"
+                scope.launch {
+                    val r = graph.ai.speedTest { n -> status = "Trying $n cores…" }
+                    status = if (r == null) "The model couldn't be loaded." else {
+                        // About 3 words for every 4 tokens.
+                        fun words(t: Double) = String.format(java.util.Locale.UK, if (t < 10) "%.1f" else "%.0f", t * 0.75)
+                        val secs = r.best.markingSeconds(model.briefMarking).toInt()
+                        "Fastest on ${r.threads} cores: reads about ${words(r.best.read)} words a second and writes about " +
+                            "${words(r.best.write)}, so marking a typical answer takes about $secs seconds after you tap Mark. " +
+                            "It'll use ${r.threads} cores from now on."
+                    }
+                    running = false
+                }
+            },
+            enabled = !running,
+            shape = RoundedCornerShape(12.dp),
+        ) { Text(if (running) "Testing…" else "Test speed", color = Palette.Accent) }
+    }
+    status?.let { Text(it, color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 6.dp)) }
+}
+

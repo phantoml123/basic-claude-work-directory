@@ -51,5 +51,8 @@ object LlamaNative {
     /** End the model's reasoning now (from any thread), so it gets on with the answer (see [generate]'s thinkBudget). */
     external fun finishThinking(handle: Long)
 
+    /** Run the model on [n] threads from now on. */
+    external fun setThreads(handle: Long, n: Int)
+
     external fun free(handle: Long)
 }

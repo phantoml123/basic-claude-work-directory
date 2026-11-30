@@ -45,6 +45,34 @@ class AiMarker(private val context: Context) {
         llm?.cancel()
     }
 
+    /** What the speed test found: the fastest number of threads, its speeds, and every count it tried. */
+    data class SpeedResult(val threads: Int, val best: Llm.Speed, val tried: List<Pair<Int, Llm.Speed>>)
+
+    /**
+     * Finds how many threads run the chosen model fastest on this phone: tries a few counts around the fast cores, times
+     * a short reply with each, and keeps the one with the shortest wait for a typical mark (it's used from now on).
+     * [onTrying] is told each count as it's tried. Null if the model isn't there.
+     */
+    suspend fun speedTest(onTrying: (Int) -> Unit): SpeedResult? = lock.withLock {
+        val llm = loaded() ?: return@withLock null
+        val brief = ModelStore.chosen(context).briefMarking
+        val cores = Runtime.getRuntime().availableProcessors()
+        val fast = Llm.threads()
+        val counts = listOf(fast, fast - 1, fast + 1, 4, cores - 1, 2).filter { it in 2..cores }.distinct()
+        val tried = ArrayList<Pair<Int, Llm.Speed>>()
+        withContext(Dispatchers.Default) {
+            for (n in counts) {
+                runBlocking(Dispatchers.Main) { onTrying(n) }
+                llm.setThreads(n)
+                tried += n to llm.speed()
+            }
+        }
+        val (best, speed) = tried.minBy { it.second.markingSeconds(brief) }
+        llm.setThreads(best)
+        com.scrollrevise.app.AppGraph.get(context).settings.aiThreads = best
+        SpeedResult(best, speed, tried)
+    }
+
     /** End Ask AI's reasoning now: it answers with what it has worked out so far. */
     fun answerNow() {
         llm?.finishThinking()

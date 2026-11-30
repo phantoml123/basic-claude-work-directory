@@ -76,6 +76,47 @@ class Llm private constructor(private val handle: Long) {
     /** Stop the reasoning in progress (from any thread): the model goes on to answer with what it has worked out. */
     fun finishThinking() = LlamaNative.finishThinking(handle)
 
+    /** Run on [n] threads from now on. */
+    fun setThreads(n: Int) = LlamaNative.setThreads(handle, n)
+
+    /** How fast the model reads and writes, in tokens a second. */
+    data class Speed(val read: Double, val write: Double) {
+        /** Seconds for a typical mark after the read-ahead: reading an answer (about 50 tokens), writing 3 verdicts. */
+        fun markingSeconds(brief: Boolean) = 50 / read + (if (brief) 12 else 45) / write
+    }
+
+    /**
+     * Times one short reply: reading a fixed prompt of about 80 tokens, then writing 16, always the same (so different
+     * thread counts can be compared).
+     */
+    fun speed(): Speed {
+        val prompt = prompt(
+            "You are a helpful assistant.",
+            "In two short sentences, explain why the sky looks blue during the day and red at sunset. " +
+                "Mention scattering of light by the air, and how the path of sunlight through the air changes over the day.",
+        )
+        var readAt = 0L
+        var promptTokens = 80
+        var tokens = 0
+        val listener = object : LlamaNative.TextListener {
+            override fun onText(bytes: ByteArray) {
+                tokens++
+            }
+
+            override fun onProgress(done: Int, total: Int) {
+                promptTokens = total
+                if (done == total && readAt == 0L) readAt = System.nanoTime()
+            }
+        }
+        val start = System.nanoTime()
+        LlamaNative.generate(handle, prompt.toByteArray(Charsets.UTF_8), 16, 0f, 1, 1f, 0f, 0f, 0, 0, listener)
+        val end = System.nanoTime()
+        if (readAt == 0L) readAt = end
+        val readS = (readAt - start) / 1e9
+        val writeS = (end - readAt) / 1e9
+        return Speed(read = promptTokens / readS.coerceAtLeast(1e-3), write = tokens.coerceAtLeast(1) / writeS.coerceAtLeast(1e-3))
+    }
+
     /** One message in a conversation: the student's, or the model's answer (without its reasoning). */
     data class Turn(val fromStudent: Boolean, val text: String)
 
@@ -168,7 +209,9 @@ class Llm private constructor(private val handle: Long) {
         /** Load [model] (the file is mapped into memory as it's used). Null if it couldn't be. */
         fun load(context: Context, model: ModelStore.Model): Llm? {
             LlamaNative.ensureLoaded(context.applicationInfo.nativeLibraryDir)
-            val handle = LlamaNative.load(ModelStore.file(context, model).absolutePath, CONTEXT, threads())
+            // The number of threads the speed test found fastest on this phone, or else the fast cores.
+            val tuned = com.scrollrevise.app.AppGraph.get(context).settings.aiThreads
+            val handle = LlamaNative.load(ModelStore.file(context, model).absolutePath, CONTEXT, if (tuned > 0) tuned else threads())
             return if (handle == 0L) null else Llm(handle)
         }
     }

@@ -316,6 +316,12 @@ Java_com_scrollrevise_app_ai_LlamaNative_cancel(JNIEnv *, jobject, jlong handle)
 }
 
 extern "C" JNIEXPORT void JNICALL
+Java_com_scrollrevise_app_ai_LlamaNative_setThreads(JNIEnv *, jobject, jlong handle, jint n) {
+    auto * s = reinterpret_cast<Session *>(handle);
+    if (s != nullptr && n > 0) llama_set_n_threads(s->ctx, n, n);
+}
+
+extern "C" JNIEXPORT void JNICALL
 Java_com_scrollrevise_app_ai_LlamaNative_finishThinking(JNIEnv *, jobject, jlong handle) {
     auto * s = reinterpret_cast<Session *>(handle);
     if (s != nullptr) s->finish_thinking = true;
