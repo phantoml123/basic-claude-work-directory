@@ -275,6 +275,7 @@ object PackParser {
                     sf = b.optInt("sf", 0),
                     dp = b.optInt("dp", 0),
                     tolerance = b.optString("tolerance").trim().removeSuffix("%").trim().toDoubleOrNull()?.let { it / 100 } ?: 0.0,
+                    choices = stringList(b.optJSONArray("choices")),
                 )
             })
         }

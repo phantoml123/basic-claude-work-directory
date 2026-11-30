@@ -21,6 +21,7 @@ object BoxMarker {
 
     fun mark(typed: String, box: AnswerBox): Result {
         if (typed.isBlank()) return Result.WRONG
+        if (box.choices.isNotEmpty()) return if (typed.trim() == box.answer) Result.RIGHT else Result.WRONG
         val got = MathExpr.parse(typed) ?: return Result.UNREADABLE
         val want = MathExpr.parse(box.answer) ?: return Result.WRONG
         if (box.expression) {

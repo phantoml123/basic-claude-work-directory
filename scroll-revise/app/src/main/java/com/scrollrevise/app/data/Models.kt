@@ -124,6 +124,8 @@ data class AnswerBox(
     val dp: Int = 0,
     /** Allowed relative error for a number, e.g. 0.01 for ±1%. */
     val tolerance: Double = 0.0,
+    /** A box you tap one of a few words or signs into (maximum / minimum, > / <): the options. Empty for typed boxes. */
+    val choices: List<String> = emptyList(),
 )
 
 /** A line of a maths question with answer boxes in it: [text] has ⟦0⟧, ⟦1⟧... where they go. */

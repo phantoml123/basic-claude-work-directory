@@ -122,7 +122,24 @@ internal fun SkillBody(
         BoxedLineView(version.answer, ANSWER, typed, focus, null, armed) { focus = it }
         nudge?.let { Text(it, color = Palette.Partial, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp)) }
         val at = focus
-        if (at != null) {
+        val choices = at?.let { boxOf(it).choices }.orEmpty()
+        if (at != null && choices.isNotEmpty()) {
+            // A box to tap a word or sign into: its options instead of the keyboard.
+            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (option in choices) {
+                    OutlinedButton(
+                        onClick = {
+                            nudge = null
+                            typed[at] = option
+                            val i = allBoxes.indexOf(at)
+                            focus = allBoxes.getOrNull(i + 1) ?: at
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(if (typed[at] == option) 2.dp else 1.dp, if (typed[at] == option) Palette.Info else Palette.Outline),
+                    ) { Text(option, color = Palette.Text, fontSize = 17.sp) }
+                }
+            }
+        } else if (at != null) {
             MathsKeyboard(
                 onKey = { k ->
                     nudge = null

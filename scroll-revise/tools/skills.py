@@ -15,7 +15,8 @@ A skill is written in a topic like this (see the notes at the top of build_packs
     x: dy/dx = {c(a*n)}x^{n-1}.                     the explanation shown afterwards
 
 A box is [answer] or [answer ; options]: options are "exact" (no decimals), "3sf"/"2dp" (rounded answers accepted
-within half a unit in the last place), or "tol 1%". A box whose answer has a letter in it (other than e and π) takes an
+within half a unit in the last place), "tol 1%", or "choose a|b|c" (a box you tap one of a few words or signs into:
+[{'maximum' if d < 0 else 'minimum'} ; choose maximum|minimum]). A box whose answer has a letter in it (other than e and π) takes an
 expression, checked by working both out at several values (so 3(2x + 1) and 6x + 3 are both right); otherwise it takes
 a number, which may be written as a calculation (12/5, 2√3).
 
@@ -373,6 +374,11 @@ def sc(v):
     return f"- {c(-v)}" if v < 0 else f"+ {c(v)}"
 
 
+def br(v):
+    """A number in brackets if it's negative (for × (−3)), plain otherwise."""
+    return f"({num(v)})" if v < 0 else num(v)
+
+
 def term(coef, var="x", n=1):
     """coef × var^n written tidily (no 1×, no ^1, x^0 is 1)."""
     if coef == 0:
@@ -398,8 +404,9 @@ def poly(*pairs, var="x"):
 
 
 HELPERS = {"rint": rint, "nz": nz, "pick": pick, "F": F, "Fraction": Fraction, "num": num, "c": c, "s": s, "sc": sc,
-           "term": term, "poly": poly, "gcd": math.gcd, "abs": abs, "min": min, "max": max, "round": round,
-           "sqrt": math.sqrt, "pi": math.pi, "e": math.e, "math": math, "int": int}
+           "term": term, "poly": poly, "br": br, "gcd": math.gcd, "abs": abs, "min": min, "max": max, "round": round,
+           "sqrt": math.sqrt, "pi": math.pi, "e": math.e, "math": math, "int": int, "range": range, "list": list,
+           "sum": sum, "len": len, "__builtins__": {}}
 
 
 def tidy(text):
@@ -408,7 +415,7 @@ def tidy(text):
     t = re.sub(r"\+\s*-\s*", "- ", t)
     t = re.sub(r"-\s*-\s*", "+ ", t)
     t = re.sub(r"(?<![\d.^/])1(?=[a-zA-Zπθ√(])(?!\s*\))", "", t)
-    t = re.sub(r"\^1(?![\d.])", "", t)
+    t = re.sub(r"\^1(?!\d|\.\d)", "", t)
     t = re.sub(r"(^|=\s*)\+\s*", r"\1", t)
     return t
 
@@ -429,7 +436,7 @@ def _fill(template, env, where):
     """{...} in template worked out with env."""
     def one(m):
         try:
-            return num(eval(m.group(1), {"__builtins__": {}}, env))
+            return num(eval(m.group(1), env))
         except Exception as e:  # a mistake in the content file
             raise SkillError(f"{where}: can't work out {{{m.group(1)}}}: {e}")
     return re.sub(r"\{([^{}]+)\}", one, template)
@@ -443,6 +450,14 @@ def _boxes(line, env, where):
         body = m.group(1)
         ans, _, opts = body.partition(";")
         answer = tidy(_fill(ans.strip(), env, where))
+        choose = [o.strip() for o in opts.split(",") if o.strip().startswith("choose ")]
+        if choose:
+            # One of a few words or signs to tap: [minimum ; choose maximum|minimum].
+            choices = [x.strip() for x in choose[0][len("choose "):].split("|")]
+            if answer not in choices:
+                raise SkillError(f"{where}: the box answer '{answer}' isn't one of its choices {choices}")
+            boxes.append({"answer": answer, "kind": "choice", "choices": choices})
+            return f"⟦{len(boxes) - 1}⟧"
         e = parse(answer)
         if e is None:
             raise SkillError(f"{where}: the box answer '{answer}' doesn't read as maths")
@@ -476,12 +491,17 @@ def build(skill, where, seed):
     while len(instances) < INSTANCES and tries < INSTANCES * 20:
         tries += 1
         env = dict(HELPERS)
-        for name, expr in skill.get("let", []):
-            try:
-                env[name] = eval(expr, {"__builtins__": {}}, env)
-            except Exception as e:
-                raise SkillError(f"{where}: let: {name} = {expr}: {e}")
-        if not all(eval(w, {"__builtins__": {}}, env) for w in skill.get("where", [])):
+        try:
+            for name, expr in skill.get("let", []):
+                try:
+                    env[name] = eval(expr, env)
+                except (ZeroDivisionError, ValueError, OverflowError):
+                    raise  # these numbers don't work (a division by 0, a root of a negative): draw again
+                except Exception as e:
+                    raise SkillError(f"{where}: let: {name} = {expr}: {e}")
+            if not all(eval(w, env) for w in skill.get("where", [])):
+                continue
+        except (ZeroDivisionError, ValueError, OverflowError):
             continue
         question = display(tidy(_fill(skill["question"], env, where)))
         if question in seen:
