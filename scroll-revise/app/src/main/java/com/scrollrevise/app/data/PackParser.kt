@@ -127,7 +127,7 @@ object PackParser {
                 }
                 val title = obj.optString("title").trim().ifEmpty { null }
                 InfoCard(cardId(obj, packId, "i:" + (title ?: "") + text, usedIds), packId, title, text, image,
-                    tier = tier(obj, where))
+                    tier = tier(obj, where), example = obj.optBoolean("example", false))
             }
 
             "question", "q" -> {

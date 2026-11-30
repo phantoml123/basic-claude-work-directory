@@ -16,6 +16,8 @@ data class InfoCard(
     val image: String? = null,
     /** A stretch fact (the extra knowledge for stretch questions) only comes up once its topic's stretch questions do. */
     val tier: Tier = Tier.CORE,
+    /** A maths skill's worked example (made by the pack build): its steps can run longer than a fact, and it has no picture. */
+    val example: Boolean = false,
 ) : Card()
 
 /**

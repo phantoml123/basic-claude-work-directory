@@ -49,7 +49,7 @@ Three OCR A Level subjects are built in, written from the current specifications
 |---|---|---|---|---|---|---|---|---|
 | Computer Science (H446) | 24 | 3,060 | 1,048 | 1,009 | 700 | 303 | 0 | 0 |
 | Physics A (H556) | 28 | 3,623 | 1,282 | 1,090 | 1,002 | 249 | 751 | 1,184 |
-| Maths B MEI (H640) | 33 | 2,967 | 935 | 839 | 1,084 | 87 | 323 | 193 |
+| Maths B MEI (H640) | 33 | 2,967 | 935 | 839 | 1,106 | 87 | 323 | 193 |
 
 All 6,385 questions have at least one other version (13,089 other versions in all, counting the 1,209 sets of fresh numbers the 22 Maths skill questions are generated with; see above). Typed includes the 22 skill questions. Questions come in three tiers: **core** (facts and definitions), **exam** (exam-style questions) and **stretch** (A\*). You can't choose: a topic's exam questions come up once you've got every core question in it right at least once, and its stretch questions, with the extra facts they need, once you've got every exam one right at least once.
 
