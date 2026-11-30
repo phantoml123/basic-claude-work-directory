@@ -1,0 +1,532 @@
+"""Maths skills: questions with fresh numbers every time, built from a short definition in the content files.
+
+A skill is written in a topic like this (see the notes at the top of build_packs.py):
+
+    s: Power rule                                  the skill's name
+    let: a = nz(-9, 9)                             random values (Python expressions, helpers below), in order
+    let: n = rint(2, 7)
+    where: a != n                                  optional: try again unless this holds
+    q: Differentiate y = {c(a)}x^{n}.              the question; {...} is worked out and written in
+    dg: ...                                        optional diagram (see diagrams.py), with {...} too
+    step: Multiply by the power: {a} × {n} = [{a*n}]
+    step: Take one off the power: {n} − 1 = [{n-1}]
+    a: dy/dx = [{c(a*n)}x^{n-1}]                    the answer, laid out as it's written, boxes in [ ]
+    slip: {c(a)}x^{n-1} :: You took one off the power but didn't multiply by it.
+    x: dy/dx = {c(a*n)}x^{n-1}.                     the explanation shown afterwards
+
+A box is [answer] or [answer ; options]: options are "exact" (no decimals), "3sf"/"2dp" (rounded answers accepted
+within half a unit in the last place), or "tol 1%". A box whose answer has a letter in it (other than e and π) takes an
+expression, checked by working both out at several values (so 3(2x + 1) and 6x + 3 are both right); otherwise it takes
+a number, which may be written as a calculation (12/5, 2√3).
+
+The steps teach the method: the first time a student meets the skill they see it worked (all steps filled in), then
+they fill in the last step, then the last two, and so on, and after that just the answer. A slip is a common wrong
+final answer and what to say when it's given. Each skill is built into INSTANCES versions (fewer if there aren't that
+many different ones), every one checked here: its boxes must read as maths, and no slip may equal the answer.
+"""
+import math
+import random
+import re
+from fractions import Fraction
+
+INSTANCES = 60
+
+
+class SkillError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The expression reader, the same grammar as the app's MathExpr.kt (so what passes here reads there).
+
+SUPERS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
+FUNCTIONS = ["arcsin", "arccos", "arctan", "cosec", "sqrt", "sin", "cos", "tan", "sec", "csc", "cot", "exp", "abs",
+             "log", "ln"]
+INVERSE = {"sin": "arcsin", "cos": "arccos", "tan": "arctan"}
+
+
+def normalise(text):
+    t = text.replace("−", "-").replace("–", "-").replace("×", "*").replace("·", "*").replace("÷", "/")
+    out, i = [], 0
+    while i < len(t):
+        if t[i] in SUPERS or t[i] in "⁻⁺":
+            run = []
+            while i < len(t) and (t[i] in SUPERS or t[i] in "⁻⁺"):
+                d = t[i]
+                run.append("-" if d == "⁻" else "+" if d == "⁺" else str(SUPERS.index(d)))
+                i += 1
+            out.append("^(" + "".join(run) + ")")
+            continue
+        out.append(t[i])
+        i += 1
+    return "".join(out)
+
+
+class Expr:
+    def __init__(self, kind, *args):
+        self.kind, self.args = kind, args
+
+    def ev(self, env):
+        k, a = self.kind, self.args
+        try:
+            if k == "num":
+                return a[0]
+            if k == "var":
+                return env.get(a[0], float("nan"))
+            if k == "neg":
+                return -a[0].ev(env)
+            if k == "bin":
+                x, y = a[1].ev(env), a[2].ev(env)
+                op = a[0]
+                if op == "+":
+                    return x + y
+                if op == "-":
+                    return x - y
+                if op == "*":
+                    return x * y
+                if op == "/":
+                    return x / y if y != 0 else float("nan")
+                return power(x, y)
+            if k == "fn":
+                x = a[1].ev(env)
+                f = a[0]
+                return {
+                    "sin": math.sin, "cos": math.cos, "tan": math.tan,
+                    "sec": lambda v: 1 / math.cos(v), "cosec": lambda v: 1 / math.sin(v), "cot": lambda v: 1 / math.tan(v),
+                    "arcsin": math.asin, "arccos": math.acos, "arctan": math.atan,
+                    "ln": math.log, "log": math.log10, "exp": math.exp, "sqrt": math.sqrt, "abs": abs,
+                }[f](x)
+        except (ValueError, ZeroDivisionError, OverflowError):
+            return float("nan")
+        return float("nan")
+
+    def variables(self):
+        if self.kind == "var":
+            return {self.args[0]}
+        out = set()
+        for a in self.args:
+            if isinstance(a, Expr):
+                out |= a.variables()
+        return out
+
+
+def power(x, y):
+    try:
+        if x >= 0 or y == math.floor(y):
+            return x ** y if not (x == 0 and y < 0) else float("nan")
+        for q in (3, 5, 7, 9):
+            p = y * q
+            if abs(p - round(p)) < 1e-9:
+                return (-((-x) ** (1 / q))) ** round(p)
+        return float("nan")
+    except (OverflowError, ZeroDivisionError):
+        return float("nan")
+
+
+class _Parser:
+    def __init__(self, s):
+        self.s, self.i = s, 0
+        self.bars = 0  # how many |…| we're inside: there a | closes one
+
+    def all(self):
+        e = self.expr()
+        self.sp()
+        if self.i != len(self.s):
+            raise ValueError(f"unexpected '{self.s[self.i]}'")
+        return e
+
+    def sp(self):
+        while self.i < len(self.s) and self.s[self.i] == " ":
+            self.i += 1
+
+    def peek(self):
+        self.sp()
+        return self.s[self.i] if self.i < len(self.s) else None
+
+    def expr(self):
+        left = self.term()
+        while self.peek() in ("+", "-"):
+            op = self.s[self.i]
+            self.i += 1
+            left = Expr("bin", op, left, self.term())
+        return left
+
+    def starts(self, c):
+        return c is not None and (c.isdigit() or c == "." or c.isalpha() or c in "(√π|")
+
+    def term(self):
+        left = self.unary()
+        while True:
+            c = self.peek()
+            if c in ("*", "/"):
+                self.i += 1
+                left = Expr("bin", c, left, self.unary())
+            elif self.starts(c) and not (c == "|" and self.bars > 0):
+                left = Expr("bin", "*", left, self.power())
+            else:
+                return left
+
+    def unary(self):
+        c = self.peek()
+        if c == "-":
+            self.i += 1
+            return Expr("neg", self.unary())
+        if c == "+":
+            self.i += 1
+            return self.unary()
+        return self.power()
+
+    def power(self):
+        base = self.primary()
+        self.sp()
+        if self.i < len(self.s) and self.s[self.i] == "^":
+            self.i += 1
+            if self.peek() == "-":
+                self.i += 1
+                return Expr("bin", "^", base, Expr("neg", self.power()))
+            if self.peek() == "+":
+                self.i += 1
+            return Expr("bin", "^", base, self.power())
+        return base
+
+    def primary(self):
+        c = self.peek()
+        if c is None:
+            raise ValueError("missing a term")
+        if c.isdigit() or c == ".":
+            st = self.i
+            while self.i < len(self.s) and (self.s[self.i].isdigit() or self.s[self.i] == "."):
+                self.i += 1
+            return Expr("num", float(self.s[st:self.i]))
+        if c == "(":
+            self.i += 1
+            e = self.expr()
+            self.expect(")")
+            return e
+        if c == "|":
+            self.i += 1
+            self.bars += 1
+            e = self.expr()
+            self.bars -= 1
+            self.expect("|")
+            return Expr("fn", "abs", e)
+        if c == "√":
+            self.i += 1
+            return Expr("fn", "sqrt", self.primary() if self.peek() == "(" else self.simple())
+        if c == "π":
+            self.i += 1
+            return Expr("num", math.pi)
+        if c.isalpha():
+            return self.word()
+        raise ValueError(f"unexpected '{c}'")
+
+    def expect(self, c):
+        if self.peek() != c:
+            raise ValueError(f"expected '{c}'")
+        self.i += 1
+
+    def word(self):
+        for name in FUNCTIONS:
+            if self.s.startswith(name, self.i):
+                self.i += len(name)
+                fn = "cosec" if name == "csc" else name
+                pw = None
+                if self.i < len(self.s) and self.s[self.i] == "^":
+                    self.i += 1
+                    if self.peek() == "(":
+                        p = self.primary()
+                    elif self.peek() == "-":
+                        self.i += 1
+                        p = Expr("neg", self.primary())
+                    else:
+                        p = self.primary()
+                    if p.kind == "neg" and p.args[0].kind == "num" and p.args[0].args[0] == 1.0:
+                        fn = INVERSE[fn]
+                    else:
+                        pw = p
+                arg = self.primary() if self.peek() == "(" else self.simple()
+                e = Expr("fn", fn, arg)
+                return Expr("bin", "^", e, pw) if pw is not None else e
+        c = self.s[self.i]
+        self.i += 1
+        return Expr("num", math.e) if c == "e" else Expr("var", c)
+
+    def simple(self):
+        e = self.simple_factor()
+        if e is None:
+            raise ValueError("a function needs something to work on")
+        while True:
+            save = self.i
+            nxt = self.simple_factor()
+            if nxt is None:
+                self.i = save
+                return e
+            e = Expr("bin", "*", e, nxt)
+
+    def simple_factor(self):
+        c = self.peek()
+        if c is None:
+            return None
+        if c.isalpha() and any(self.s.startswith(n, self.i) for n in FUNCTIONS):
+            return None
+        if not (c.isdigit() or c == "." or c.isalpha() or c in "π("):
+            return None
+        return self.power()
+
+
+def parse(text):
+    """The expression in text, or None if it can't be read."""
+    try:
+        return _Parser(normalise(text)).all()
+    except (ValueError, IndexError, KeyError):
+        return None
+
+
+SAMPLES = [0.37, 1.29, 2.71828 / 1.9, 0.83, 1.71, 2.37, 0.61, 1.07, 3.19, 0.23]
+
+
+def equivalent(a, b):
+    names = sorted(a.variables() | b.variables())
+    compared = 0
+    for k in range(len(SAMPLES)):
+        env = {n: SAMPLES[(k + 3 * j) % len(SAMPLES)] for j, n in enumerate(names)}
+        x, y = a.ev(env), b.ev(env)
+        bad_x = isinstance(x, complex) or math.isnan(x) or math.isinf(x)
+        bad_y = isinstance(y, complex) or math.isnan(y) or math.isinf(y)
+        if bad_x or bad_y:
+            if bad_x != bad_y:
+                return False
+            continue
+        if abs(x - y) > 1e-6 * max(1.0, abs(x), abs(y)):
+            return False
+        compared += 1
+    return compared >= 3
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Helpers for let:, where: and {...}: random values and tidy ways of writing them.
+
+class _Rand:
+    rng = random.Random(0)
+
+
+def rint(lo, hi):
+    """A whole number from lo to hi."""
+    return _Rand.rng.randint(lo, hi)
+
+
+def nz(lo, hi):
+    """A whole number from lo to hi, not 0."""
+    while True:
+        v = _Rand.rng.randint(lo, hi)
+        if v != 0:
+            return v
+
+
+def pick(*options):
+    """One of the options."""
+    return _Rand.rng.choice(options)
+
+
+def F(p, q=1):
+    """An exact fraction."""
+    return Fraction(p, q)
+
+
+def num(v):
+    """A number as it's written: whole numbers plainly, fractions as p/q, decimals to 6 significant figures."""
+    if isinstance(v, bool):
+        return str(v)
+    if isinstance(v, Fraction):
+        if v.denominator == 1:
+            return str(v.numerator)
+        return f"{v.numerator}/{v.denominator}"
+    if isinstance(v, float):
+        if v == int(v) and abs(v) < 1e12:
+            return str(int(v))
+        return f"{v:.6g}"
+    return str(v)
+
+
+def c(v):
+    """A coefficient in front of a letter: 1 is left out, −1 is just a minus."""
+    v = Fraction(v) if not isinstance(v, float) else v
+    if v == 1:
+        return ""
+    if v == -1:
+        return "-"
+    s = num(v)
+    return f"({s})" if isinstance(v, Fraction) and v.denominator != 1 else s
+
+
+def s(v):
+    """A term added on: + 3 or − 3."""
+    return f"- {num(-v)}" if v < 0 else f"+ {num(v)}"
+
+
+def sc(v):
+    """A coefficient added on: + 3, − 3, + or − for ±1."""
+    if v == 1:
+        return "+ "
+    if v == -1:
+        return "- "
+    return f"- {c(-v)}" if v < 0 else f"+ {c(v)}"
+
+
+def term(coef, var="x", n=1):
+    """coef × var^n written tidily (no 1×, no ^1, x^0 is 1)."""
+    if coef == 0:
+        return "0"
+    if n == 0:
+        return num(coef)
+    p = var if n == 1 else f"{var}^{num(n) if not (isinstance(n, Fraction) and n.denominator != 1) else '(' + num(n) + ')'}"
+    return f"{c(coef)}{p}"
+
+
+def poly(*pairs, var="x"):
+    """Terms (coef, power) added up and written tidily, leaving out zero terms: poly((3, 2), (-4, 1), (1, 0))."""
+    out = []
+    for coef, n in pairs:
+        if coef == 0:
+            continue
+        t = term(abs(coef), var, n)
+        if not out:
+            out.append(("-" if coef < 0 else "") + t)
+        else:
+            out.append(("- " if coef < 0 else "+ ") + t)
+    return " ".join(out) if out else "0"
+
+
+HELPERS = {"rint": rint, "nz": nz, "pick": pick, "F": F, "Fraction": Fraction, "num": num, "c": c, "s": s, "sc": sc,
+           "term": term, "poly": poly, "gcd": math.gcd, "abs": abs, "min": min, "max": max, "round": round,
+           "sqrt": math.sqrt, "pi": math.pi, "e": math.e, "math": math, "int": int}
+
+
+def tidy(text):
+    """Written-in values made tidy: + − becomes −, a coefficient of 1 goes, ^1 goes, and minus signs are real ones."""
+    t = text
+    t = re.sub(r"\+\s*-\s*", "- ", t)
+    t = re.sub(r"-\s*-\s*", "+ ", t)
+    t = re.sub(r"(?<![\d.^/])1(?=[a-zA-Zπθ√(])(?!\s*\))", "", t)
+    t = re.sub(r"\^1(?![\d.])", "", t)
+    t = re.sub(r"(^|=\s*)\+\s*", r"\1", t)
+    return t
+
+
+def display(text):
+    """For the screen: real minus signs where a hyphen is a minus."""
+    t = re.sub(r"(?<=\S) - (?=\S)", " − ", text)
+    return re.sub(r"(^|(?<=[\s=(\[^×]))-(?=[\d\w(√π])", "−", t)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Building a skill's versions.
+
+BOX = re.compile(r"\[([^\[\]]*)\]")
+
+
+def _fill(template, env, where):
+    """{...} in template worked out with env."""
+    def one(m):
+        try:
+            return num(eval(m.group(1), {"__builtins__": {}}, env))
+        except Exception as e:  # a mistake in the content file
+            raise SkillError(f"{where}: can't work out {{{m.group(1)}}}: {e}")
+    return re.sub(r"\{([^{}]+)\}", one, template)
+
+
+def _boxes(line, env, where):
+    """A laid-out line with its boxes: the text with ⟦0⟧, ⟦1⟧... where they go, and each box's answer and options."""
+    boxes = []
+
+    def one(m):
+        body = m.group(1)
+        ans, _, opts = body.partition(";")
+        answer = tidy(_fill(ans.strip(), env, where))
+        e = parse(answer)
+        if e is None:
+            raise SkillError(f"{where}: the box answer '{answer}' doesn't read as maths")
+        box = {"answer": answer, "kind": "expression" if e.variables() else "number"}
+        for o in [o.strip() for o in opts.split(",") if o.strip()]:
+            if o == "exact":
+                box["exact"] = True
+            elif re.fullmatch(r"\d+sf", o):
+                box["sf"] = int(o[:-2])
+            elif re.fullmatch(r"\d+dp", o):
+                box["dp"] = int(o[:-2])
+            elif o.startswith("tol "):
+                box["tolerance"] = o[4:].strip()
+            else:
+                raise SkillError(f"{where}: unknown box option '{o}'")
+        boxes.append(box)
+        return f"⟦{len(boxes) - 1}⟧"
+
+    text = BOX.sub(one, line)
+    return {"text": display(tidy(_fill(text, env, where))), "boxes": boxes}
+
+
+def build(skill, where, seed):
+    """A skill (as parsed from the content file) built into its versions (the app's JSON)."""
+    for need in ("question", "answer"):
+        if need not in skill:
+            raise SkillError(f"{where}: a skill needs a q: line and an a: line")
+    instances, seen = [], set()
+    _Rand.rng = random.Random(seed)
+    tries = 0
+    while len(instances) < INSTANCES and tries < INSTANCES * 20:
+        tries += 1
+        env = dict(HELPERS)
+        for name, expr in skill.get("let", []):
+            try:
+                env[name] = eval(expr, {"__builtins__": {}}, env)
+            except Exception as e:
+                raise SkillError(f"{where}: let: {name} = {expr}: {e}")
+        if not all(eval(w, {"__builtins__": {}}, env) for w in skill.get("where", [])):
+            continue
+        question = display(tidy(_fill(skill["question"], env, where)))
+        if question in seen:
+            continue
+        seen.add(question)
+        inst = {"question": question}
+        if "diagram" in skill:
+            import diagrams
+            inst["diagram"] = _fill(skill["diagram"], env, where)
+            try:
+                diagrams.check(inst["diagram"])
+            except diagrams.DiagramError as e:
+                raise SkillError(f"{where}: diagram '{inst['diagram']}': {e}")
+        inst["steps"] = [_boxes(st, env, where) for st in skill.get("steps", [])]
+        inst["answer"] = _boxes(skill["answer"], env, where)
+        if not inst["answer"]["boxes"]:
+            raise SkillError(f"{where}: the a: line needs at least one [box]")
+        if "explanation" in skill:
+            inst["explanation"] = display(tidy(_fill(skill["explanation"], env, where)))
+        slips = []
+        for wrong, message in skill.get("slips", []):
+            w = tidy(_fill(wrong, env, where))
+            we = parse(w)
+            if we is None:
+                raise SkillError(f"{where}: the slip '{w}' doesn't read as maths")
+            if len(inst["answer"]["boxes"]) == 1 and equivalent(we, parse(inst["answer"]["boxes"][0]["answer"])):
+                continue  # for these numbers the slip gives the right answer: leave it out
+            slips.append({"answer": w, "message": display(tidy(_fill(message, env, where)))})
+        if slips:
+            inst["slips"] = slips
+        instances.append(inst)
+    if not instances:
+        raise SkillError(f"{where}: no versions could be made (check the where: lines)")
+    return instances
+
+
+def worked(skill_title, inst):
+    """A worked example from one version: the question, each step with its box filled in, and the answer."""
+    def filled(part):
+        t = part["text"]
+        for k, b in enumerate(part["boxes"]):
+            t = t.replace(f"⟦{k}⟧", display(b["answer"]))
+        return t
+    lines = [inst["question"]]
+    for k, st in enumerate(inst["steps"], 1):
+        lines.append(f"{k}. {filled(st)}")
+    lines.append("So " + filled(inst["answer"]))
+    return {"type": "info", "title": f"Worked example: {skill_title}", "text": "\n".join(lines), "example": True}

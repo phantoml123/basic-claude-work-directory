@@ -106,6 +106,9 @@ class MarkingQualityTest {
         System.load(lib!!.absolutePath)
         LlamaNative.init(lib.parent)
         val threads = System.getenv("LLM_TEST_THREADS")?.toIntOrNull() ?: 4
+        // LLM_TEST_BRIEF=1: verdicts only, as the 27B marks (see MarkingPrompt.SYSTEM_BRIEF).
+        val brief = System.getenv("LLM_TEST_BRIEF") == "1"
+        val system = MarkingPrompt.system(brief)
         val h = LlamaNative.load(model!!.absolutePath, Llm.CONTEXT, threads)
         check(h != 0L) { "the model should load" }
         var right = 0
@@ -121,10 +124,10 @@ class MarkingQualityTest {
         val log = StringBuilder()
         for ((n, c) in cases.withIndex()) {
             val card = QuestionCard("q$n", "p", c.question, emptyList(), -1, emptyList(), null, false, points = c.points.map { MarkPoint(it, emptyList()) })
-            val prompt = Llm.prompt(MarkingPrompt.SYSTEM, MarkingPrompt.build(card, card.points, c.answer))
+            val prompt = Llm.prompt(system, MarkingPrompt.build(card, card.points.indices.toList(), c.answer))
             // As the app does: the instructions and the question are read while the student types.
             val ahead = System.nanoTime()
-            check(LlamaNative.prefill(h, Llm.promptStart(MarkingPrompt.SYSTEM, MarkingPrompt.start(card)).toByteArray())) { "read ahead" }
+            check(LlamaNative.prefill(h, Llm.promptStart(system, MarkingPrompt.start(card)).toByteArray())) { "read ahead" }
             aheadMs += (System.nanoTime() - ahead) / 1_000_000
             val start = System.nanoTime()
             var readAt = 0L
@@ -138,7 +141,7 @@ class MarkingQualityTest {
                     if (done == total) readAt = System.nanoTime()
                 }
             }
-            val reply = String(LlamaNative.generate(h, prompt.toByteArray(), 40 + 40 * c.points.size, 0f, 1, 1f, 0f, 0f, 0, 0, listener), Charsets.UTF_8).trim()
+            val reply = String(LlamaNative.generate(h, prompt.toByteArray(), MarkingPrompt.maxTokens(brief, c.points.size), 0f, 1, 1f, 0f, 0f, 0, 0, listener), Charsets.UTF_8).trim()
             val end = System.nanoTime()
             readMs += (readAt - start) / 1_000_000
             writeMs += (end - readAt) / 1_000_000
@@ -157,12 +160,12 @@ class MarkingQualityTest {
         }
         LlamaNative.free(h)
         val n = cases.size
-        val summary = "${model.name}: $right/$total verdicts right ($falseYes marks given wrongly, $falseNo missed); " +
+        val summary = "${model.name}${if (brief) " (verdicts only)" else ""}: $right/$total verdicts right ($falseYes marks given wrongly, $falseNo missed); " +
             "per answer: read ahead ${"%.1f".format(aheadMs / 1000.0 / n)}s while typing, then after Mark read " +
             "${leftTokens / n} of ${promptTokens / n} tokens in ${"%.1f".format(readMs / 1000.0 / n)}s and wrote in " +
             "${"%.1f".format(writeMs / 1000.0 / n)}s"
         println(summary)
         File("build").mkdirs()
-        File("build/marking-quality-${model.nameWithoutExtension}.txt").writeText(summary + "\n" + log)
+        File("build/marking-quality-${model.nameWithoutExtension}${if (brief) "-brief" else ""}.txt").writeText(summary + "\n" + log)
     }
 }

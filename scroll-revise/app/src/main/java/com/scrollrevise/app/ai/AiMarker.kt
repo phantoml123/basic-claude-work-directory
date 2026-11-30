@@ -65,7 +65,8 @@ class AiMarker(private val context: Context) {
     suspend fun warmUp(card: QuestionCard) {
         lock.withLock {
             val llm = loaded() ?: return@withLock
-            withContext(Dispatchers.Default) { runCatching { llm.prefill(MarkingPrompt.SYSTEM, MarkingPrompt.start(card)) } }
+            val brief = ModelStore.chosen(context).briefMarking
+            withContext(Dispatchers.Default) { runCatching { llm.prefill(MarkingPrompt.system(brief), MarkingPrompt.start(card)) } }
         }
     }
 
@@ -97,7 +98,8 @@ class AiMarker(private val context: Context) {
             val unread = withContext(Dispatchers.Default) {
                 val reported = HashSet<Int>()
                 fun report(verdicts: Map<Int, Boolean>) {
-                    val fresh = verdicts.mapNotNull { (n, given) -> todo.getOrNull(n - 1)?.takeIf { it !in reported }?.let { it to given } }
+                    // (Points are numbered as in the mark scheme.)
+                    val fresh = verdicts.mapNotNull { (n, given) -> (n - 1).takeIf { it in todo && it !in reported }?.let { it to given } }
                     if (fresh.isEmpty()) return
                     fresh.forEach { reported += it.first }
                     val next = todo.firstOrNull { it !in reported }
@@ -109,9 +111,10 @@ class AiMarker(private val context: Context) {
                 runBlocking(Dispatchers.Main) { onPoint(todo.first(), null) }
                 readTo(0f)
                 val reply = try {
+                    val brief = ModelStore.chosen(context).briefMarking
                     llm.reply(
-                        MarkingPrompt.SYSTEM, MarkingPrompt.build(card, todo.map { card.points[it] }, answer),
-                        Llm.STEADY, maxTokens = 40 + 40 * todo.size, onRead = { readTo(it) },
+                        MarkingPrompt.system(brief), MarkingPrompt.build(card, todo, answer),
+                        Llm.STEADY, maxTokens = MarkingPrompt.maxTokens(brief, todo.size), onRead = { readTo(it) },
                     ) { soFar ->
                         readTo(null)
                         report(MarkingPrompt.parse(soFar, final = false))

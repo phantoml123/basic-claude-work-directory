@@ -157,6 +157,7 @@ fun CardScreen(
                     is InfoCard -> InfoBody(card)
                     is QuestionCard ->
                         if (card.isWritten) WrittenBody(card, relatedInfo, armed, backPresses, doneLabel, onAnsweredHere, onRegrade, onDone, aiMark, aiWarmUp, onMarks, onWritten)
+                        else if (card.isSkill) SkillBody(card, relatedInfo, armed, doneLabel, onAnsweredHere, onDone)
                         else QuestionBody(card, relatedInfo, armed, backPresses, doneLabel, onAnsweredHere, onDone)
                 }
                 AskAi(card, revealed = card !is QuestionCard || answered)
@@ -184,7 +185,7 @@ fun CardScreen(
  * now, and how much you've practised the question itself, under the result.
  */
 @Composable
-private fun GradeLine(card: QuestionCard) {
+internal fun GradeLine(card: QuestionCard) {
     val grades = LocalGrades.current ?: return
     val g = grades.now(card)
     val was = grades.before?.grade?.takeIf { it != g.grade }
@@ -435,7 +436,7 @@ private fun Feedback(card: QuestionCard, o: Outcome, relatedInfo: InfoCard?, don
 }
 
 @Composable
-private fun Prompt(text: String) {
+internal fun Prompt(text: String) {
     val long = text.length > 90
     MathText(
         text,
@@ -448,7 +449,7 @@ private fun Prompt(text: String) {
 
 /** After a wrong answer: the fact it was about, and what happens next. */
 @Composable
-private fun WrongFooter(wrong: Boolean, relatedInfo: InfoCard?) {
+internal fun WrongFooter(wrong: Boolean, relatedInfo: InfoCard?) {
     if (!wrong) return
     if (relatedInfo != null) {
         Spacer(Modifier.height(16.dp))
@@ -474,7 +475,7 @@ private fun WrongFooter(wrong: Boolean, relatedInfo: InfoCard?) {
 }
 
 @Composable
-private fun DoneButton(label: String, onDone: () -> Unit) {
+internal fun DoneButton(label: String, onDone: () -> Unit) {
     Spacer(Modifier.height(24.dp))
     Button(
         onClick = onDone,
@@ -929,7 +930,7 @@ private val QuestionCard.wantsCalculator: Boolean
 
 /** The formulas from the exam's formula sheet that a question needs, so there's no looking them up. */
 @Composable
-private fun FormulaSheet(formulas: List<String>) {
+internal fun FormulaSheet(formulas: List<String>) {
     if (formulas.isEmpty()) return
     Column(
         Modifier

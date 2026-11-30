@@ -1,5 +1,7 @@
 package com.scrollrevise.app
 
+import com.scrollrevise.app.data.withProgress
+
 import com.scrollrevise.app.detect.WatcherCounters
 
 import android.annotation.SuppressLint
@@ -89,7 +91,7 @@ class AppGraph private constructor(context: Context) {
         // and its questions don't come up before it).
         settings.pendingId = card.id
         // A question shows its next version (the same one again if it was left unanswered).
-        return if (card is QuestionCard) card.withVariant(progress[card.id].variant) else card
+        return if (card is QuestionCard) card.withProgress(progress[card.id]) else card
     }
 
     /**

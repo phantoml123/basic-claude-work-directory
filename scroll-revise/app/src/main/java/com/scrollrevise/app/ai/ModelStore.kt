@@ -33,6 +33,8 @@ object ModelStore {
          * thinks for about 200 tokens when steered (see AskQualityTest), about a minute on a phone.
          */
         val thinkTokens: Int = 256,
+        /** Marks with a bare YES or NO per point, no reasons (see MarkingPrompt.SYSTEM_BRIEF): for a slow model. */
+        val briefMarking: Boolean = false,
     ) {
         /** [size] for people. */
         val sizeLabel: String get() = if (size >= 1_000_000_000L) "%.1f GB".format(java.util.Locale.UK, size / 1e9) else "${size / 1_000_000} MB"
@@ -54,6 +56,7 @@ object ModelStore {
         "The cleverest, for explanations: it knows more and slips less. But on a phone it reads and writes at about a " +
             "word a second, so a reply can take a few minutes. In our marking test it also got all 44 decisions right.",
         thinkTokens = 128,
+        briefMarking = true,
     )
     val MODELS = listOf(QUICK, BEST)
 

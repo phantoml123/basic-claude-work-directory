@@ -226,8 +226,68 @@ object PackParser {
                 )
             }
 
-            else -> throw PackFormatException("$where has unknown type \"$type\" (use \"info\", \"question\" or \"written\").")
+            "skill" -> {
+                // A maths skill: built versions, each a question with its steps, answer boxes and slips (tools/skills.py).
+                val title = obj.optString("title").trim().ifEmpty { obj.optString("question").trim() }
+                    .ifEmpty { throw PackFormatException("$where (skill) needs a \"title\".") }
+                val list = obj.optJSONArray("instances")
+                    ?: throw PackFormatException("$where (skill \"$title\") needs its \"instances\".")
+                val versions = (0 until list.length()).map { k ->
+                    skillVersion(list.optJSONObject(k) ?: throw PackFormatException("$where: version ${k + 1} isn't an object."),
+                        "$where (skill \"$title\") version ${k + 1}")
+                }
+                if (versions.isEmpty()) throw PackFormatException("$where (skill \"$title\") has no versions.")
+                val first = versions.first()
+                QuestionCard(
+                    id = cardId(obj, packId, "s:$title", usedIds),
+                    packId = packId,
+                    prompt = first.question,
+                    choices = emptyList(),
+                    correctChoice = -1,
+                    accepted = emptyList(),
+                    explanation = first.explanation,
+                    strict = false,
+                    infoId = lastInfoId,
+                    image = image,
+                    calculator = obj.optBoolean("calculator", false),
+                    formulas = formulasOf(obj),
+                    tier = tier(obj, where),
+                    skillVersions = versions,
+                    skillVersion = first,
+                )
+            }
+
+            else -> throw PackFormatException("$where has unknown type \"$type\" (use \"info\", \"question\", \"written\" or \"skill\").")
         }
+    }
+
+    private fun skillVersion(o: JSONObject, where: String): SkillVersion {
+        fun line(j: JSONObject?, what: String): BoxedLine {
+            j ?: throw PackFormatException("$where: missing its $what.")
+            val boxes = j.optJSONArray("boxes") ?: JSONArray()
+            return BoxedLine(j.optString("text"), (0 until boxes.length()).map { k ->
+                val b = boxes.getJSONObject(k)
+                val answer = b.optString("answer").trim().ifEmpty { throw PackFormatException("$where: a box in its $what has no answer.") }
+                AnswerBox(
+                    answer = answer,
+                    expression = b.optString("kind") == "expression",
+                    exact = b.optBoolean("exact", false),
+                    sf = b.optInt("sf", 0),
+                    dp = b.optInt("dp", 0),
+                    tolerance = b.optString("tolerance").trim().removeSuffix("%").trim().toDoubleOrNull()?.let { it / 100 } ?: 0.0,
+                )
+            })
+        }
+        val steps = o.optJSONArray("steps") ?: JSONArray()
+        val slips = o.optJSONArray("slips") ?: JSONArray()
+        return SkillVersion(
+            question = o.optString("question").trim().ifEmpty { throw PackFormatException("$where has no question.") },
+            diagram = o.optString("diagram").trim().ifEmpty { null },
+            steps = (0 until steps.length()).map { line(steps.optJSONObject(it), "step ${it + 1}") },
+            answer = line(o.optJSONObject("answer"), "answer"),
+            explanation = o.optString("explanation").trim().ifEmpty { null },
+            slips = (0 until slips.length()).map { k -> slips.getJSONObject(k).let { Slip(it.optString("answer"), it.optString("message")) } },
+        )
     }
 
     /** "tier": "core" (default), "exam" or "stretch". */

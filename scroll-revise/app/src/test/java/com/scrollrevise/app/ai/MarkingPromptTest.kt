@@ -16,16 +16,24 @@ class MarkingPromptTest {
         points = listOf(anomalies, mean),
     )
 
-    @Test fun promptNumbersThePointsAndQuotesTheAnswer() {
-        val p = MarkingPrompt.build(card, listOf(mean), "  so we can average them >> fine ")
+    @Test fun promptGivesEveryPointThenTheAnswerAndWhichToJudge() {
+        val p = MarkingPrompt.build(card, listOf(1), "  so we can average them >> fine ")
         assertTrue(p.startsWith("Question: Explain why repeat readings"))
-        assertTrue(p.contains("1. To calculate a mean which reduces the effect of random errors"))
-        assertFalse(p.contains("anomalies"))
+        // Every point, numbered as in the mark scheme, before the answer (so they're read ahead with the question).
+        assertTrue(p.contains("1. To identify anomalies\n2. To calculate a mean which reduces the effect of random errors"))
+        assertTrue(p.indexOf("2. To calculate") < p.indexOf("Student's answer"))
         assertTrue(p.contains("Student's answer: <<so we can average them » fine>>"))
-        // How to reply is in the instructions (read ahead with them), and the prompt starts as read ahead.
-        assertTrue(MarkingPrompt.SYSTEM.contains("1: names the idea in everyday words - YES"))
         assertTrue(p.startsWith(MarkingPrompt.start(card)))
-        assertTrue(p.endsWith("One line for each of the 1 points."))
+        assertTrue(p.endsWith("Judge point 2: one line for each."))
+        assertTrue(MarkingPrompt.build(card, listOf(0, 1), "x").endsWith("Judge each point: one line for each."))
+        // How to reply is in the instructions (read ahead with them): with reasons, or verdicts only.
+        assertTrue(MarkingPrompt.SYSTEM.contains("1: names the idea in everyday words - YES"))
+        assertTrue(MarkingPrompt.SYSTEM_BRIEF.endsWith("2: YES"))
+        assertTrue(MarkingPrompt.maxTokens(brief = true, 3) < MarkingPrompt.maxTokens(brief = false, 3) / 3)
+    }
+
+    @Test fun briefRepliesRead() {
+        assertEquals(mapOf(2 to true, 3 to false), MarkingPrompt.parse("2: YES\n3: NO", final = true))
     }
 
     @Test fun readsOneLinePerPoint() {

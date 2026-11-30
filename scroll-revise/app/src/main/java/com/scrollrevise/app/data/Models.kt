@@ -65,16 +65,33 @@ data class QuestionCard(
     val formulas: List<String> = emptyList(),
     /** Which version this is (0 = the main one), once one has been chosen to show. */
     val variant: Int = 0,
+    /**
+     * A maths skill: its versions (fresh numbers each, built from the skill's definition; see tools/skills.py), of
+     * which one is shown each time ([skillVersion]). Empty for other questions.
+     */
+    val skillVersions: List<SkillVersion> = emptyList(),
+    /** The skill version being shown. */
+    val skillVersion: SkillVersion? = null,
+    /**
+     * How many of the skill's steps are left for the student to do, counting back from the last (the rest are shown
+     * worked): set as it's shown, from how well the skill is known. 0 asks for just the answer.
+     */
+    val fade: Int = 0,
 ) : Card() {
     val isMultipleChoice: Boolean get() = choices.isNotEmpty()
     val isWritten: Boolean get() = points.isNotEmpty()
+    val isSkill: Boolean get() = skillVersions.isNotEmpty()
 
     /** How many versions there are, counting the main one. */
-    val versions: Int get() = 1 + variants.size
+    val versions: Int get() = if (isSkill) skillVersions.size else 1 + variants.size
 
     /** This question as its version [i] (wrapping round), keeping the same id and progress. */
     fun withVariant(i: Int): QuestionCard {
         val k = Math.floorMod(i, versions)
+        if (isSkill) {
+            val v = skillVersions[k]
+            return copy(prompt = v.question, explanation = v.explanation, skillVersion = v, variant = k)
+        }
         if (k == 0) return copy(variant = 0)
         val v = variants[k - 1]
         return copy(
@@ -87,11 +104,47 @@ data class QuestionCard(
     /** The answer shown to the user when they get it wrong. */
     val displayAnswer: String
         get() = when {
+            skillVersion != null -> skillVersion.answer.filled()
             isMultipleChoice -> choices[correctChoice]
             isWritten -> modelAnswer ?: points.joinToString("; ") { it.text }
             else -> accepted.first()
         }
 }
+
+/** One answer box in a maths question: what goes in it, and how it's checked (see maths/BoxMarker). */
+data class AnswerBox(
+    /** The answer, as maths the app can read (MathExpr). */
+    val answer: String,
+    /** True if it's an expression in a letter (checked by working both out at several values), false for a number. */
+    val expression: Boolean,
+    /** No decimals allowed: the exact form (fractions, surds, π) is wanted. */
+    val exact: Boolean = false,
+    /** Rounded answers accepted to this many significant figures or decimal places (0 if not said). */
+    val sf: Int = 0,
+    val dp: Int = 0,
+    /** Allowed relative error for a number, e.g. 0.01 for ±1%. */
+    val tolerance: Double = 0.0,
+)
+
+/** A line of a maths question with answer boxes in it: [text] has ⟦0⟧, ⟦1⟧... where they go. */
+data class BoxedLine(val text: String, val boxes: List<AnswerBox>) {
+    /** The line with its answers written in. */
+    fun filled(): String = boxes.foldIndexed(text) { k, t, b -> t.replace("⟦$k⟧", b.answer.replace("-", "−")) }
+}
+
+/** A common wrong answer to a skill question, and what to tell a student who gives it. */
+data class Slip(val answer: String, val message: String)
+
+/** One version of a maths skill question: the question, how it's worked step by step, the answer, and slips. */
+data class SkillVersion(
+    val question: String,
+    /** A diagram spec (see maths/Diagram), or null. */
+    val diagram: String?,
+    val steps: List<BoxedLine>,
+    val answer: BoxedLine,
+    val explanation: String?,
+    val slips: List<Slip>,
+)
 
 /** One alternative version of a question card: its own wording, answers or mark scheme. */
 data class QuestionVariant(

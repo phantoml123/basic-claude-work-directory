@@ -50,7 +50,7 @@ class LlamaBridgeTest {
             ),
         )
         val streamed = ArrayList<Map<Int, Boolean>>()
-        val text = reply(h, MarkingPrompt.SYSTEM, MarkingPrompt.build(card, card.points, "so you can average them and spot any weird results"),
+        val text = reply(h, MarkingPrompt.SYSTEM, MarkingPrompt.build(card, card.points.indices.toList(), "so you can average them and spot any weird results"),
             Llm.STEADY, 120) { streamed += MarkingPrompt.parse(it, final = false) }
         println("MARKING REPLY:\n$text")
         val verdicts = MarkingPrompt.parse(text, final = true)
@@ -68,7 +68,7 @@ class LlamaBridgeTest {
                 com.scrollrevise.app.data.MarkPoint("The sum of the moments about any point is zero", emptyList()),
             ),
         )
-        val user = MarkingPrompt.build(card, card.points, "the forces cancel out and so do the turning effects")
+        val user = MarkingPrompt.build(card, card.points.indices.toList(), "the forces cancel out and so do the turning effects")
         val plain = reply(h, MarkingPrompt.SYSTEM, user, Llm.STEADY, 80)
         assertTrue(LlamaNative.prefill(h, Llm.promptStart(MarkingPrompt.SYSTEM, MarkingPrompt.start(card)).toByteArray()))
         var readFrom = -1

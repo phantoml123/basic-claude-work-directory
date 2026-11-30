@@ -82,6 +82,7 @@ import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
+import skills
 import templates
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -128,6 +129,7 @@ def parse_file(path):
     subject, prefix, packs = None, None, []
     pack = card = target = None
     last_field = None  # (dict, key) that indented continuation lines append to
+    skill = None  # the maths skill being written (s:), until a blank line
 
     def fail(lineno, msg):
         raise BuildError(f"{os.path.basename(path)}:{lineno}: {msg}")
@@ -142,6 +144,8 @@ def parse_file(path):
     for lineno, raw in enumerate(lines, 1):
         if not raw.strip() or raw.startswith("%%"):
             last_field = None
+            if not raw.strip():
+                skill = None
             continue
         if raw[0] in " \t":
             if last_field is None:
@@ -168,12 +172,45 @@ def parse_file(path):
                 fail(lineno, "description before any topic")
             pack["description"] = text(line[3:])
         else:
-            m = re.match(r"^(i|q|mc|w|x|img|d|tol|marks|model|alt|=|\*|-|\+|strict|calc|tier|f|vf)(:\s?|\s|$)(.*)$", line)
+            m = re.match(r"^(i|q|mc|w|x|img|d|tol|marks|model|alt|=|\*|-|\+|strict|calc|tier|f|vf|s|let|where|step|a|slip|dg)(:\s?|\s|$)(.*)$", line)
             if not m:
                 fail(lineno, f"don't understand this line: {line[:60]}")
             tag, rest = m.group(1), m.group(3)
             if pack is None:
                 fail(lineno, "card before any topic (== ...)")
+            if tag in ("let", "where", "step", "a", "slip", "dg") or (tag == "q" and skill is not None and "question" not in skill):
+                if skill is None:
+                    fail(lineno, f"{tag}: belongs in a maths skill (s:)")
+                if tag == "let":
+                    name, eq, expr = rest.partition("=")
+                    if not eq or not re.fullmatch(r"[A-Za-z_]\w*", name.strip()):
+                        fail(lineno, "let: needs a name = value")
+                    skill["let"].append((name.strip(), expr.strip()))
+                elif tag == "where":
+                    skill["where"].append(rest.strip())
+                elif tag == "q":
+                    skill["question"] = text(rest)
+                elif tag == "step":
+                    skill["steps"].append(text(rest))
+                elif tag == "a":
+                    skill["answer"] = text(rest)
+                elif tag == "slip":
+                    wrong, sep, message = rest.partition(" :: ")
+                    if not sep:
+                        fail(lineno, "slip: needs the wrong answer :: what to say")
+                    skill["slips"].append((wrong.strip(), text(message)))
+                elif tag == "dg":
+                    skill["diagram"] = rest.strip()
+                last_field = None
+                continue
+            if tag == "s":
+                skill = {"type": "skill", "title": text(rest), "let": [], "where": [], "steps": [], "slips": [],
+                         "line": lineno, "file": os.path.basename(path)}
+                card = target = skill
+                pack["cards"].append(skill)
+                last_field = None
+                continue
+            skill = None if tag in ("i", "q", "mc", "w") else skill
             if tag == "i":
                 title, sep, body = rest.partition(" :: ")
                 card = {"type": "info", "text": text(body) if sep else text(rest)}
@@ -242,10 +279,10 @@ def parse_file(path):
                 need_card(lineno, ["question"])
                 card["strict"] = True
             elif tag == "calc":
-                need_card(lineno, ["question", "mc", "written"])
+                need_card(lineno, ["question", "mc", "written", "skill"])
                 card["calculator"] = True
             elif tag in ("f", "vf"):
-                need_card(lineno, ["question", "mc", "written"])
+                need_card(lineno, ["question", "mc", "written", "skill"])
                 sheet = FORMULAS.get(prefix)
                 if sheet is None:
                     fail(lineno, f"{prefix} has no formula sheet (tools/formulas/{prefix}.txt)")
@@ -258,14 +295,14 @@ def parse_file(path):
                 if formula not in owner.setdefault(key, []):
                     owner[key].append(formula)
             elif tag == "tier":
-                need_card(lineno, ["question", "mc", "written", "info"])
+                need_card(lineno, ["question", "mc", "written", "info", "skill"])
                 t = rest.strip().lower()
                 if t not in ("core", "exam", "stretch"):
                     fail(lineno, "tier must be core, exam or stretch")
                 if t != "core":
                     card["tier"] = t
             elif tag == "x":
-                need_card(lineno, ["question", "mc", "written"])
+                need_card(lineno, ["question", "mc", "written", "skill"])
                 target["explanation"] = text(rest)
                 last_field = (target, "explanation")
             elif tag == "d":
@@ -306,7 +343,28 @@ def finish(pack, src):
     out, seen_ids = [], set()
     rank = {"core": 0, "exam": 1, "stretch": 2}
     fact_tier = "core"
+    cards = []
     for c in pack["cards"]:
+        if c["type"] != "skill":
+            cards.append(c)
+            continue
+        # A maths skill: its versions, and a worked example (from the first) that teaches it before it's asked.
+        at = f"{c['file']}:{c['line']} ({c['title']})"
+        try:
+            versions = skills.build(c, at, int(hashlib.sha1((pack["id"] + c["title"]).encode()).hexdigest()[:8], 16))
+        except skills.SkillError as e:
+            raise BuildError(str(e))
+        example = skills.worked(c["title"], versions[0])
+        if c.get("tier"):
+            example["tier"] = c["tier"]
+        built = {"type": "skill", "title": c["title"], "question": c["title"], "instances": versions}
+        for k in ("tier", "formulas", "calculator"):
+            if k in c:
+                built[k] = c[k]
+        if "own_formulas" in c:
+            built["formulas"] = list(dict.fromkeys(built.get("formulas", []) + c["own_formulas"]))
+        cards += [example, built]
+    for c in cards:
         c = dict(c)
         q = c.get("question", c.get("text", ""))[:50]
         # A question can't be easier than its fact (a stretch fact only appears with stretch questions).
@@ -315,13 +373,13 @@ def finish(pack, src):
         elif rank[c.get("tier", "core")] < rank[fact_tier]:
             raise BuildError(f"{where}: '{q}' is {c.get('tier', 'core')} but its fact is a {fact_tier} fact; "
                              f"make the question {fact_tier} too, or move it under an earlier fact")
-        if c["type"] == "info" and not DRAFT:
+        if c["type"] == "info" and not DRAFT and not c.get("example"):
             if "image" not in c:
                 raise BuildError(f"{where}: '{q}' needs a diagram (d: or img:)")
             words = len(c["text"].split())
             if words > MAX_WORDS:
                 raise BuildError(f"{where}: '{q}' is {words} words; split it (at most {MAX_WORDS})")
-        if c["type"] != "info":
+        if c["type"] not in ("info", "skill"):
             for v in [c] + c.get("variants", []):
                 check_question(v, c["type"], where, v.get("question", "")[:50])
             seen_q = [v["question"] for v in [c] + c.get("variants", [])]

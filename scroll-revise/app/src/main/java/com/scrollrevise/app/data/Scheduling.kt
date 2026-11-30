@@ -50,6 +50,26 @@ data class CardProgress(
  * its ease drops a little, so a question that keeps slipping comes back more often from then on. Answering again before
  * it's due (practice) counts as right but doesn't move it on: the gap is what each step tests.
  */
+/**
+ * This question as it comes up next, given its [progress]: its next version, and for a maths skill how much of the
+ * working the student does (see [QuestionCard.fade]). Met for the first time (after its worked example), they do the
+ * last step and the answer; once they've got it right, the last two; after that just the answer, as in the exam. Got
+ * wrong last time, they do every step again, laid out.
+ */
+fun QuestionCard.withProgress(progress: CardProgress): QuestionCard {
+    val shown = withVariant(progress.variant)
+    if (!shown.isSkill) return shown
+    val steps = shown.skillVersion?.steps?.size ?: 0
+    val fade = when {
+        steps == 0 -> 0
+        progress.lastWrong -> steps
+        progress.correct == 0 -> 1
+        progress.correct == 1 -> minOf(2, steps)
+        else -> 0
+    }
+    return shown.copy(fade = fade)
+}
+
 object Spacing {
     /** A new question, right the first time: checked again this many cards later. */
     const val STEP = 5L
@@ -336,7 +356,7 @@ class Scheduler(
             val later = met.filter { p(it).dueAt > now }.shuffled(random)
             val fresh = questions.filter { !p(it).seen && taught(it) }.shuffled(random)
             val rest = questions.filter { !p(it).seen && !taught(it) }
-            return (due + later + fresh + rest).distinctBy { it.id }.take(n).map { it.withVariant(p(it).variant) }
+            return (due + later + fresh + rest).distinctBy { it.id }.take(n).map { it.withProgress(p(it)) }
         }
 
         /**
