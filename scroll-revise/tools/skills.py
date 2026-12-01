@@ -48,6 +48,9 @@ INVERSE = {"sin": "arcsin", "cos": "arccos", "tan": "arctan"}
 
 def normalise(text):
     t = text.replace("−", "-").replace("–", "-").replace("×", "*").replace("·", "*").replace("÷", "/")
+    # As typed on a phone's keyboard too (as MathExpr.normalise): sqrt( ) for a root, pi for π, ** for a power.
+    t = re.sub("sqrt", "√", t, flags=re.I)
+    t = re.sub("pi", "π", t, flags=re.I).replace("**", "^")
     out, i = [], 0
     while i < len(t):
         if t[i] in SUPERS or t[i] in "⁻⁺":

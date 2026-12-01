@@ -44,6 +44,23 @@ class BoxMarkerTest {
         assertEquals(Result.RIGHT, BoxMarker.mark("4", box("8/2", exact = true)))
     }
 
+    @Test fun typedOnAPhoneKeyboard() {
+        // sqrt( ) for a root, pi for π, ** for a power.
+        assertEquals(Result.RIGHT, BoxMarker.mark("2sqrt(3)", box("√12")))
+        assertEquals(Result.RIGHT, BoxMarker.mark("3pi", box("3π")))
+        assertEquals(Result.RIGHT, BoxMarker.mark("-20x**3", box("-20x^3", expression = true)))
+        assertEquals(Result.RIGHT, BoxMarker.mark("x^(-1/2)", box("1/sqrt(x)", expression = true)))
+    }
+
+    @Test fun aWordOrSignTypedIn() {
+        val nature = AnswerBox("minimum", expression = false, choices = listOf("maximum", "minimum"))
+        for (t in listOf("minimum", "Minimum", "min", "a minimum", "it's a minimum.")) assertEquals(t, Result.RIGHT, BoxMarker.mark(t, nature))
+        for (t in listOf("maximum", "max", "m", "mi")) assertEquals(t, Result.WRONG, BoxMarker.mark(t, nature))
+        val sign = AnswerBox(">", expression = false, choices = listOf(">", "<"))
+        assertEquals(Result.RIGHT, BoxMarker.mark(" > ", sign))
+        assertEquals(Result.WRONG, BoxMarker.mark("<", sign))
+    }
+
     @Test fun aKnownSlipGetsItsMessage() {
         val v = SkillVersion("Differentiate y = 4x^7.", null, emptyList(), BoxedLine("dy/dx = ⟦0⟧", listOf(box("28x^6", expression = true))),
             null, listOf(Slip("4x^6", "You took one off the power but didn't multiply by it.")))

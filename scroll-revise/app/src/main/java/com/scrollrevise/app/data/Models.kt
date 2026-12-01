@@ -76,11 +76,6 @@ data class QuestionCard(
     val skillVersions: List<SkillVersion> = emptyList(),
     /** The skill version being shown. */
     val skillVersion: SkillVersion? = null,
-    /**
-     * How many of the skill's steps are left for the student to do, counting back from the last (the rest are shown
-     * worked): set as it's shown, from how well the skill is known. 0 asks for just the answer.
-     */
-    val fade: Int = 0,
 ) : Card() {
     val isMultipleChoice: Boolean get() = choices.isNotEmpty()
     val isWritten: Boolean get() = points.isNotEmpty()

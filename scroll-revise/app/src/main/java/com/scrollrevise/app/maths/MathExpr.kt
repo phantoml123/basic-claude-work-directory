@@ -99,8 +99,10 @@ sealed class MathExpr {
         internal fun normalise(text: String): String {
             val s = StringBuilder()
             var i = 0
+            // As typed on a phone's keyboard too: sqrt( ) for a root, pi for π, ** for a power.
             val t = text.replace('−', '-').replace('–', '-').replace('×', '*').replace('·', '*').replace('÷', '/')
-                .replace("⁻¹", "⁻¹")
+                .replace(Regex("sqrt", RegexOption.IGNORE_CASE), "√").replace(Regex("pi", RegexOption.IGNORE_CASE), "π")
+                .replace("**", "^")
             while (i < t.length) {
                 val c = t[i]
                 if (c in SUPERS || c == '⁻' || c == '⁺') {

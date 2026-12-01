@@ -62,6 +62,13 @@ class MathExprTest {
         assertNull(MathExpr.parse("3 +"))
         assertNull(MathExpr.parse("(x + 1"))
         assertNull(MathExpr.parse("sin"))
-        assertNull(MathExpr.parse("2 ** x"))
+        assertNull(MathExpr.parse("2 */ x"))
+    }
+
+    @Test fun asTypedOnAPhoneKeyboard() {
+        // ** for a power, sqrt( ) for a root and pi for π, as well as the symbols.
+        assertEquals(MathExpr.parse("2^x").toString(), MathExpr.parse("2 ** x").toString())
+        assertEquals(Math.sqrt(2.0), MathExpr.parse("sqrt(2)")!!.eval(emptyMap()), 1e-12)
+        assertEquals(2 * Math.PI, MathExpr.parse("2pi")!!.eval(emptyMap()), 1e-12)
     }
 }

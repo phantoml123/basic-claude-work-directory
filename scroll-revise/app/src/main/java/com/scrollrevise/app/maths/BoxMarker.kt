@@ -21,7 +21,7 @@ object BoxMarker {
 
     fun mark(typed: String, box: AnswerBox): Result {
         if (typed.isBlank()) return Result.WRONG
-        if (box.choices.isNotEmpty()) return if (typed.trim() == box.answer) Result.RIGHT else Result.WRONG
+        if (box.choices.isNotEmpty()) return if (chose(typed, box) == box.answer) Result.RIGHT else Result.WRONG
         val got = MathExpr.parse(typed) ?: return Result.UNREADABLE
         val want = MathExpr.parse(box.answer) ?: return Result.WRONG
         if (box.expression) {
@@ -48,6 +48,17 @@ object BoxMarker {
         if (version.answer.boxes.size != 1) return null
         val got = MathExpr.parse(typed.firstOrNull().orEmpty()) ?: return null
         return version.slips.firstOrNull { s -> MathExpr.parse(s.answer)?.let { MathExpr.equivalent(got, it) } == true }?.message
+    }
+
+    /**
+     * Which of [box]'s choices [typed] is, or null: the word itself in any case ("Minimum"), or the start of just one
+     * of them, three letters or more ("max"), with "a" or "it's a" in front allowed.
+     */
+    private fun chose(typed: String, box: AnswerBox): String? {
+        val t = typed.trim().lowercase().removePrefix("it's ").removePrefix("it is ").removePrefix("a ").trim().trimEnd('.')
+        box.choices.firstOrNull { it.lowercase() == t }?.let { return it }
+        if (t.length < 3) return null
+        return box.choices.filter { it.lowercase().startsWith(t) }.singleOrNull()
     }
 
     private fun hasDecimal(s: String) = Regex("\\d\\.\\d|\\.\\d").containsMatchIn(s)

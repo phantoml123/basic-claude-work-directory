@@ -6,6 +6,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
 import com.scrollrevise.app.data.InfoCard
 import com.scrollrevise.app.data.PackParser
 import com.scrollrevise.app.data.QuestionCard
@@ -46,8 +48,6 @@ class MathsShotTest {
         rule.mainClock.advanceTimeBy(1000)
     }
 
-    private fun tap(text: String) = rule.onAllNodesWithText(text, useUnmergedTree = true)[0].performClick()
-
     private val on = System.getenv("SHOTS") == "1"
 
     @Test @Config(qualifiers = "w411dp-h1450dp-xxhdpi") fun workedExample() {
@@ -56,31 +56,42 @@ class MathsShotTest {
         rule.shot("maths-1-worked-example")
     }
 
-    @Test @Config(qualifiers = "w411dp-h1450dp-xxhdpi") fun firstTimeAsked() {
+    @Test @Config(qualifiers = "w411dp-h1250dp-xxhdpi") fun question() {
         if (!on) return
-        val q = skill("tangent").withVariant(4).copy(fade = 1)
-        show(q)
-        rule.shot("maths-2-first-time")
+        show(skill("tangent").withVariant(4))
+        rule.shot("maths-2-question")
     }
 
-    @Test fun examStyleTyped() {
-        if (!on) return
-        val q = skill("Differentiate y =").withVariant(2).copy(fade = 0)
-        show(q)
-        val ans = q.skillVersion!!.answer.boxes.first().answer
-        for (ch in ans.replace("-", "−")) tap(ch.toString())
-        rule.shot("maths-3-typing")
-        rule.onNodeWithText("Check").performClick()
-        rule.shot("maths-4-right")
+    private fun typeAndCheck(q: QuestionCard, vararg answers: String) {
+        for ((k, a) in answers.withIndex()) rule.onAllNodes(hasSetTextAction())[k].performTextInput(a)
+        rule.onNodeWithText("Check answer").performClick()
     }
 
-    @Test @Config(qualifiers = "w411dp-h1250dp-xxhdpi") fun aKnownSlip() {
+    @Test @Config(qualifiers = "w411dp-h1250dp-xxhdpi") fun fullMarks() {
         if (!on) return
-        val q = skill("Differentiate y =").withVariant(2).copy(fade = 0)
-        show(q, related = info("The power rule"))
-        val slip = q.skillVersion!!.slips.first().answer
-        for (ch in slip.replace("-", "−")) tap(ch.toString())
-        rule.onNodeWithText("Check").performClick()
-        rule.shot("maths-5-slip")
+        val q = skill("tangent").withVariant(4)
+        show(q)
+        typeAndCheck(q, q.skillVersion!!.answer.boxes.first().answer)
+        rule.shot("maths-3-full-marks")
+    }
+
+    @Test @Config(qualifiers = "w411dp-h1450dp-xxhdpi") fun wrongThenTickTheWorking() {
+        if (!on) return
+        val q = skill("tangent").withVariant(4)
+        show(q, related = info("Tangent to a curve"))
+        // The tangent through (a, f(a)) with the right gradient but y = mx + f(a): a known slip.
+        typeAndCheck(q, q.skillVersion!!.slips.first().answer)
+        rule.onAllNodesWithText("I got this")[0].performClick()
+        rule.onAllNodesWithText("I got this")[0].performClick()
+        rule.onAllNodesWithText("I got this")[0].performClick()
+        rule.shot("maths-4-wrong-ticked")
+    }
+
+    @Test fun typing() {
+        if (!on) return
+        val q = skill("Differentiate y =").withVariant(2)
+        show(q)
+        rule.onAllNodes(hasSetTextAction())[0].performTextInput("-20x^3")
+        rule.shot("maths-5-typing")
     }
 }

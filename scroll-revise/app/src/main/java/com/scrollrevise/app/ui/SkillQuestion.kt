@@ -11,29 +11,39 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.scrollrevise.app.data.BoxedLine
@@ -42,17 +52,15 @@ import com.scrollrevise.app.data.QuestionCard
 import com.scrollrevise.app.data.SkillVersion
 import com.scrollrevise.app.maths.BoxMarker
 
-/** Where a box is: which line ([ANSWER] for the answer line, or a step's index) and which box on it. */
-private data class BoxAt(val line: Int, val box: Int)
-
-private const val ANSWER = Int.MAX_VALUE
+/** A skill question's marks, as in the exam: one for each step of the method, and one for the answer. */
+internal val SkillVersion.marks: Int get() = steps.size + 1
 
 /**
- * A maths skill question: the question (and its diagram), the steps of the working so far as the student is ready for
- * them (worked ones shown, the rest to fill in: see [QuestionCard.fade]), then the answer, in boxes laid out as it's
- * written ("dy/dx = □", "( □ , □ )"), typed on a maths keyboard. A scratch pad underneath is for working with a stylus
- * or finger. Checked, each box is marked (equivalent forms count), a known slip gets its own message, and the whole
- * working is shown.
+ * A maths skill question, set out as in the exam: the question (and its diagram) with its marks, then an answer line
+ * ("y = ……") to type the answer on with the phone's keyboard. The working is yours to do, on paper or on the scratch
+ * pad underneath. Checked, it shows the mark scheme: a mark for each step of the method and one for the answer, ticked
+ * or crossed. A right answer gets them all. A wrong one loses the answer mark, and you tick the method marks your
+ * working earned ("I got this"), as an examiner would; a known slip gets its own message.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -66,158 +74,233 @@ internal fun SkillBody(
 ) {
     val version = card.skillVersion ?: return
     val key = card.id + "#" + card.variant
-    val firstToDo = (version.steps.size - card.fade).coerceIn(0, version.steps.size)
-    // The lines with boxes the student fills in: the steps left to do, then the answer.
-    val todo: List<Pair<Int, BoxedLine>> = remember(key) {
-        (firstToDo until version.steps.size).map { it to version.steps[it] } + (ANSWER to version.answer)
-    }
-    val allBoxes = remember(key) { todo.flatMap { (line, l) -> l.boxes.indices.map { BoxAt(line, it) } } }
-    val typed = remember(key) { mutableStateMapOf<BoxAt, String>() }
-    var focus by remember(key) { mutableStateOf(allBoxes.firstOrNull()) }
-    var results by remember(key) { mutableStateOf<Map<BoxAt, BoxMarker.Result>?>(null) }
+    val answer = version.answer
+    val typed = remember(key) { mutableStateMapOf<Int, String>() }
+    var focused by remember(key) { mutableIntStateOf(0) }
+    var results by remember(key) { mutableStateOf<List<BoxMarker.Result>?>(null) }
     var nudge by remember(key) { mutableStateOf<String?>(null) }
     var gaveUp by remember(key) { mutableStateOf(false) }
-
-    fun boxOf(at: BoxAt) = (if (at.line == ANSWER) version.answer else version.steps[at.line]).boxes[at.box]
+    var claimed by remember(key) { mutableStateOf(emptySet<Int>()) }
+    val marks = version.marks
 
     fun check() {
-        val marked = allBoxes.associateWith { BoxMarker.mark(typed[it].orEmpty(), boxOf(it)) }
+        if (answer.boxes.indices.any { typed[it].isNullOrBlank() }) return
+        val marked = answer.boxes.mapIndexed { k, box -> BoxMarker.mark(typed[k].orEmpty(), box) }
         // Something that can't be read, or a decimal where the exact form is wanted: say so and let them fix it.
-        marked.entries.firstOrNull { it.value == BoxMarker.Result.UNREADABLE }?.let {
+        if (BoxMarker.Result.UNREADABLE in marked) {
             nudge = "That can't be read as maths: check the brackets and signs."
-            focus = it.key
             return
         }
-        marked.entries.firstOrNull { it.value == BoxMarker.Result.NOT_EXACT }?.let {
+        if (BoxMarker.Result.NOT_EXACT in marked) {
             nudge = "Give it exactly (as a fraction, surd or in terms of π), not as a decimal."
-            focus = it.key
             return
         }
         nudge = null
         results = marked
-        focus = null
-        // Right if the answer is right (the steps are there to help).
-        val correct = allBoxes.filter { it.line == ANSWER }.all { marked[it] == BoxMarker.Result.RIGHT }
-        onAnswered(card, correct)
+        onAnswered(card, marked.all { it == BoxMarker.Result.RIGHT })
     }
 
     if (card.image != null) AnimatedImage(card.image, Modifier.fillMaxWidth().padding(bottom = 20.dp))
     Prompt(card.prompt)
     version.diagram?.let { DiagramView(it, Modifier.padding(top = 12.dp)) }
     FormulaSheet(card.formulas)
+    Text(
+        "$marks marks", color = LocalCardLook.current.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(top = 6.dp),
+    )
     Spacer(Modifier.height(18.dp))
 
-    // The working so far: steps done for them, then steps to do.
-    if (card.fade > 0 && version.steps.isNotEmpty() && results == null) {
-        Text("Work through it", color = Palette.TextMuted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-        for ((k, step) in version.steps.withIndex()) {
-            Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                StepNumber(k + 1, toDo = k >= firstToDo)
-                Spacer(Modifier.width(10.dp))
-                if (k < firstToDo) FilledLineView(step, size = 17f, highlight = false)
-                else BoxedLineView(step, k, typed, focus, results, armed) { focus = it }
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-    }
-    if (results == null) {
-        BoxedLineView(version.answer, ANSWER, typed, focus, null, armed) { focus = it }
+    val marked = results
+    if (marked == null) {
+        AnswerLine(answer, typed, null, onFocus = { focused = it }, onDone = { check() })
         nudge?.let { Text(it, color = Palette.Partial, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp)) }
-        val at = focus
-        val choices = at?.let { boxOf(it).choices }.orEmpty()
-        if (at != null && choices.isNotEmpty()) {
-            // A box to tap a word or sign into: its options instead of the keyboard.
-            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (option in choices) {
-                    OutlinedButton(
-                        onClick = {
-                            nudge = null
-                            typed[at] = option
-                            val i = allBoxes.indexOf(at)
-                            focus = allBoxes.getOrNull(i + 1) ?: at
-                        },
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(if (typed[at] == option) 2.dp else 1.dp, if (typed[at] == option) Palette.Info else Palette.Outline),
-                    ) { Text(option, color = Palette.Text, fontSize = 17.sp) }
-                }
-            }
-        } else if (at != null) {
-            MathsKeyboard(
-                onKey = { k ->
-                    nudge = null
-                    typed[at] = typed[at].orEmpty() + k
-                },
-                onBack = { typed[at] = typed[at].orEmpty().dropLast(1) },
-                onNext = {
-                    val i = allBoxes.indexOf(at)
-                    focus = allBoxes.getOrNull(i + 1) ?: allBoxes.first()
-                },
-                modifier = Modifier.padding(top = 12.dp),
-            )
+        Text(
+            "Powers x^3 · roots sqrt(2) · π pi · fractions 3/4",
+            color = Palette.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp),
+        )
+        if (card.calculator) {
+            CalculatorSection(key, onUse = { result -> typed[focused] = typed[focused].orEmpty() + result })
         }
-        Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Button(
-                onClick = { check() },
-                enabled = armed && allBoxes.all { typed[it].orEmpty().isNotBlank() },
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.heightIn(min = 50.dp),
-            ) { Text("Check", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = {
+        Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = { check() },
+            enabled = armed && answer.boxes.indices.all { !typed[it].isNullOrBlank() },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            shape = RoundedCornerShape(14.dp),
+        ) { Text("Check answer", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+        TextButton(
+            onClick = {
                 gaveUp = true
-                results = allBoxes.associateWith { BoxMarker.Result.WRONG }
-                focus = null
+                results = answer.boxes.map { BoxMarker.Result.WRONG }
                 onAnswered(card, false)
-            }, enabled = armed) { Text("I don't know — show me", color = Palette.TextMuted) }
-        }
-        Spacer(Modifier.height(16.dp))
+            },
+            enabled = armed,
+            modifier = Modifier.padding(top = 4.dp),
+        ) { Text("I don't know — show me", color = Palette.TextMuted) }
+        Spacer(Modifier.height(12.dp))
         ScratchPad(key)
         return
     }
 
-    // Marked: their answer (right or wrong), what went wrong, and the whole working.
-    val marked = results ?: return
-    val correct = allBoxes.filter { it.line == ANSWER }.all { marked[it] == BoxMarker.Result.RIGHT }
-    BoxedLineView(version.answer, ANSWER, typed, null, marked, false) {}
-    Column(Modifier.padding(top = 20.dp)) {
+    // Marked: their answer, the marks, and the mark scheme.
+    val right = marked.all { it == BoxMarker.Result.RIGHT }
+    if (!gaveUp) AnswerLine(answer, typed, marked, onFocus = {}, onDone = {})
+    val got = if (right) marks else claimed.size
+    Text(
+        when {
+            gaveUp -> "Here's the mark scheme"
+            right -> "Full marks! $marks/$marks"
+            else -> "$got out of $marks marks"
+        },
+        color = when {
+            right -> Palette.Accent
+            got > 0 -> Palette.Partial
+            else -> Palette.Wrong
+        },
+        fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp),
+    )
+    GradeLine(card)
+    if (!right && !gaveUp) {
+        BoxMarker.slip(answer.boxes.indices.map { typed[it].orEmpty() }, version)?.let {
+            Text(it, color = Palette.Partial, fontSize = 17.sp, lineHeight = 24.sp, modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+    Spacer(Modifier.height(14.dp))
+    Text("Mark scheme", color = Palette.TextMuted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+    if (!right && !gaveUp && version.steps.isNotEmpty()) {
         Text(
-            when {
-                correct -> "Correct!"
-                gaveUp -> "Here's how"
-                else -> "Not quite"
-            },
-            color = if (correct) Palette.Accent else Palette.Wrong, fontSize = 24.sp, fontWeight = FontWeight.Bold,
+            "Tap \"I got this\" for each step your working got right.",
+            color = Palette.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp),
         )
-        GradeLine(card)
-        if (!correct && !gaveUp) {
-            val answers = allBoxes.filter { it.line == ANSWER }.map { typed[it].orEmpty() }
-            BoxMarker.slip(answers, version)?.let {
-                Text(it, color = Palette.Partial, fontSize = 17.sp, lineHeight = 24.sp, modifier = Modifier.padding(top = 8.dp))
+    }
+    for ((k, step) in version.steps.withIndex()) {
+        MarkLine("M1", step, hit = right || k in claimed, claim = if (!right && !gaveUp && k !in claimed) ({ claimed = claimed + k }) else null)
+    }
+    MarkLine("A1", answer, hit = right, claim = null)
+    if (!right) card.explanation?.let {
+        MathText(it, color = Palette.Text.copy(alpha = 0.85f), fontSize = 16.sp, lineHeight = 24.sp, modifier = Modifier.padding(top = 12.dp))
+    }
+    WrongFooter(!right, relatedInfo)
+    DoneButton(doneLabel, onDone)
+}
+
+/**
+ * The answer line, as on an exam paper: its words ("y =", "( …, … ) and ( …, … )") with a place to type each answer,
+ * on the phone's own keyboard. Once marked, each answer is green if right; if wrong, red, with the right one after it.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AnswerLine(
+    line: BoxedLine,
+    typed: MutableMap<Int, String>,
+    results: List<BoxMarker.Result>?,
+    onFocus: (Int) -> Unit,
+    onDone: () -> Unit,
+) {
+    val focus = LocalFocusManager.current
+    val parts = Regex("⟦(\\d+)⟧").split(line.text)
+    val boxes = Regex("⟦(\\d+)⟧").findAll(line.text).map { it.groupValues[1].toInt() }.toList()
+    val one = boxes.size == 1
+
+    @Composable
+    fun field(b: Int, modifier: Modifier) {
+        val result = results?.getOrNull(b)
+        val last = b == boxes.lastOrNull()
+        OutlinedTextField(
+            value = typed[b].orEmpty(),
+            onValueChange = { typed[b] = it },
+            enabled = results == null,
+            singleLine = true,
+            textStyle = TextStyle(fontSize = 20.sp, color = Palette.Text),
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                autoCorrectEnabled = false,
+                keyboardType = KeyboardType.Ascii,
+                imeAction = if (last) ImeAction.Done else ImeAction.Next,
+            ),
+            keyboardActions = KeyboardActions(onDone = { focus.clearFocus(); onDone() }),
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = LocalCardLook.current.accent,
+                unfocusedBorderColor = Palette.Outline,
+                disabledBorderColor = when (result) {
+                    null -> Palette.Outline
+                    BoxMarker.Result.RIGHT -> Palette.Accent
+                    else -> Palette.Wrong
+                },
+                disabledTextColor = Palette.Text,
+                cursorColor = LocalCardLook.current.accent,
+            ),
+            modifier = modifier.onFocusChanged { if (it.isFocused) onFocus(b) },
+        )
+    }
+
+    @Composable
+    fun rightAnswer(b: Int) {
+        val result = results?.getOrNull(b) ?: return
+        if (result == BoxMarker.Result.RIGHT) return
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("→ ", color = Palette.TextMuted, fontSize = 18.sp)
+            SafeMathText(line.boxes[b].answer.replace("-", "−"), Palette.Accent, 20f)
+        }
+    }
+
+    if (one) {
+        // "y = [_____________]": the one answer takes the rest of the line.
+        val before = parts.getOrNull(0).orEmpty().trim()
+        val after = parts.getOrNull(1).orEmpty().trim()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (before.isNotEmpty()) {
+                MathText(before, color = Palette.Text, fontSize = 20.sp)
+                Spacer(Modifier.width(10.dp))
+            }
+            field(boxes[0], Modifier.weight(1f))
+            if (after.isNotEmpty()) {
+                Spacer(Modifier.width(8.dp))
+                MathText(after, color = Palette.Text, fontSize = 20.sp)
             }
         }
-        if (!correct || version.steps.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
-            Text(if (correct) "The working" else "How it's done", color = Palette.TextMuted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            for ((k, step) in version.steps.withIndex()) {
-                MathText("${k + 1}. " + step.filled(), color = Palette.Text, fontSize = 17.sp, lineHeight = 26.sp,
-                    modifier = Modifier.padding(top = 6.dp))
+        if (results != null) Box(Modifier.padding(top = 6.dp)) { rightAnswer(boxes[0]) }
+        return
+    }
+    FlowRow(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for ((k, text) in parts.withIndex()) {
+            if (text.isNotBlank()) {
+                MathText(text.trim(), color = Palette.Text, fontSize = 20.sp, modifier = Modifier.align(Alignment.CenterVertically))
             }
-            MathText("So " + version.answer.filled(), color = Palette.Text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 8.dp))
+            val b = boxes.getOrNull(k) ?: continue
+            Column(Modifier.align(Alignment.CenterVertically)) {
+                field(b, Modifier.widthIn(min = 84.dp, max = 120.dp))
+                rightAnswer(b)
+            }
         }
-        // The method in a sentence, when they didn't get there (right, the working above says it already).
-        if (!correct) card.explanation?.let {
-            MathText(it, color = Palette.Text.copy(alpha = 0.85f), fontSize = 16.sp, lineHeight = 24.sp, modifier = Modifier.padding(top = 10.dp))
+    }
+}
+
+/** One line of the mark scheme: ✓ or ✗, the mark ("M1", "A1") and what earns it, with "I got this" to claim it. */
+@Composable
+private fun MarkLine(mark: String, line: BoxedLine, hit: Boolean, claim: (() -> Unit)?) {
+    Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(top = 8.dp)) {
+        Text(
+            if (hit) "✓" else "✗", color = if (hit) Palette.Accent else Palette.Wrong, fontSize = 18.sp,
+            fontWeight = FontWeight.Bold, modifier = Modifier.width(26.dp),
+        )
+        Text(mark, color = Palette.TextMuted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(30.dp).padding(top = 3.dp))
+        Column(Modifier.weight(1f)) {
+            FilledLineView(line, size = 16f, highlight = hit)
+            if (claim != null) {
+                Text(
+                    "I got this", color = Palette.Info, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 2.dp).clickable(onClick = claim).padding(vertical = 4.dp),
+                )
+            }
         }
-        WrongFooter(!correct, relatedInfo)
-        DoneButton(doneLabel, onDone)
     }
 }
 
 /**
  * A skill's worked example, as the card before its questions: the question (and its diagram), each step with the
- * numbers worked out picked out in the colour of a right answer (they're what the boxes will ask for), the answer, and
- * the method in a sentence.
+ * numbers worked out picked out in green, the answer, and the method in a sentence.
  */
 @Composable
 internal fun WorkedExample(card: InfoCard, worked: SkillVersion) {
@@ -232,7 +315,7 @@ internal fun WorkedExample(card: InfoCard, worked: SkillVersion) {
     }
     for ((k, step) in worked.steps.withIndex()) {
         Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            StepNumber(k + 1, toDo = false)
+            StepNumber(k + 1)
             Spacer(Modifier.width(10.dp))
             FilledLineView(step, size = 18f, highlight = true)
         }
@@ -256,92 +339,33 @@ internal fun WorkedExample(card: InfoCard, worked: SkillVersion) {
     }
 }
 
-/** A step's number in a ring: blue for one to fill in, grey for one done for you. */
+/** A step's number in a ring. */
 @Composable
-private fun StepNumber(n: Int, toDo: Boolean) {
+private fun StepNumber(n: Int) {
     Box(
-        Modifier.size(28.dp).border(BorderStroke(1.5.dp, if (toDo) Palette.Info else Palette.Outline), CircleShape),
+        Modifier.size(28.dp).border(BorderStroke(1.5.dp, Palette.Outline), CircleShape),
         contentAlignment = Alignment.Center,
-    ) { Text("$n", color = if (toDo) Palette.Info else Palette.TextMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+    ) { Text("$n", color = Palette.TextMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
 }
 
-/** A line of working with its answers written in, each picked out in a little box ([highlight]: in green). */
+/** A line of working with its results written in, picked out in green when [highlight]ed. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FilledLineView(line: com.scrollrevise.app.data.BoxedLine, size: Float, highlight: Boolean) {
+private fun FilledLineView(line: BoxedLine, size: Float, highlight: Boolean) {
     val parts = Regex("⟦(\\d+)⟧").split(line.text)
     val boxes = Regex("⟦(\\d+)⟧").findAll(line.text).map { it.groupValues[1].toInt() }.toList()
-    val colour = if (highlight) Palette.Accent else Palette.Text
     FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         for ((k, text) in parts.withIndex()) {
             if (text.isNotBlank()) {
-                MathText(text.trim(), color = Palette.Text.copy(alpha = if (highlight) 0.95f else 0.8f), fontSize = size.sp,
+                MathText(text.trim(), color = Palette.Text.copy(alpha = 0.92f), fontSize = size.sp,
                     lineHeight = (size * 1.45f).sp, modifier = Modifier.align(Alignment.CenterVertically))
             }
             val b = boxes.getOrNull(k) ?: continue
-            val value = line.boxes.getOrNull(b)?.answer?.replace("-", "−") ?: continue
-            Box(
-                Modifier
-                    .align(Alignment.CenterVertically)
-                    .background(colour.copy(alpha = if (highlight) 0.12f else 0.06f), RoundedCornerShape(8.dp))
-                    .border(BorderStroke(1.dp, colour.copy(alpha = if (highlight) 0.55f else 0.25f)), RoundedCornerShape(8.dp))
-                    .padding(horizontal = 7.dp, vertical = 2.dp),
-            ) { SafeMathText(value, if (highlight) Palette.Accent else Palette.Text.copy(alpha = 0.85f), size) }
-        }
-    }
-}
-
-/**
- * A line with answer boxes in it: its text, with each ⟦k⟧ drawn as a box holding what's been typed (as maths). Tap a
- * box to type in it. Once marked ([results]), a box is green if right; if wrong, red, with the right answer after it.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun BoxedLineView(
-    line: BoxedLine,
-    lineIndex: Int,
-    typed: Map<BoxAt, String>,
-    focus: BoxAt?,
-    results: Map<BoxAt, BoxMarker.Result>?,
-    enabled: Boolean,
-    onFocus: (BoxAt) -> Unit,
-) {
-    val parts = Regex("⟦(\\d+)⟧").split(line.text)
-    val boxes = Regex("⟦(\\d+)⟧").findAll(line.text).map { it.groupValues[1].toInt() }.toList()
-    FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for ((k, text) in parts.withIndex()) {
-            if (text.isNotBlank()) {
-                MathText(text.trim(), color = Palette.Text, fontSize = 20.sp, modifier = Modifier.align(Alignment.CenterVertically))
-            }
-            val b = boxes.getOrNull(k) ?: continue
-            val at = BoxAt(lineIndex, b)
-            val value = typed[at].orEmpty()
-            val result = results?.get(at)
-            val colour = when {
-                result == BoxMarker.Result.RIGHT -> Palette.Accent
-                result != null -> Palette.Wrong
-                focus == at -> Palette.Info
-                else -> Palette.Outline
-            }
-            Box(
-                Modifier
-                    .align(Alignment.CenterVertically)
-                    .widthIn(min = 64.dp)
-                    .heightIn(min = 46.dp)
-                    .border(BorderStroke(if (focus == at) 2.dp else 1.dp, colour), RoundedCornerShape(10.dp))
-                    .background(Palette.Surface, RoundedCornerShape(10.dp))
-                    .clickable(enabled = enabled && results == null) { onFocus(at) }
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (value.isEmpty()) Text(" ", fontSize = 20.sp) else SafeMathText(value, Palette.Text, 20f)
-            }
-            if (result != null && result != BoxMarker.Result.RIGHT) {
-                val right = line.boxes[b].answer.replace("-", "−")
-                Row(Modifier.align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically) {
-                    Text("→ ", color = Palette.TextMuted, fontSize = 18.sp)
-                    SafeMathText(right, Palette.Accent, 20f)
-                }
+            var value = line.boxes.getOrNull(b)?.answer?.trim()?.replace("-", "−") ?: continue
+            // A negative number after a minus or times sign goes in brackets: "x − (−2)".
+            if (value.startsWith("−") && text.trimEnd().let { it.endsWith("−") || it.endsWith("-") || it.endsWith("×") }) value = "($value)"
+            Box(Modifier.align(Alignment.CenterVertically)) {
+                SafeMathText(value, if (highlight) Palette.Accent else Palette.Text, size, bold = true)
             }
         }
     }
@@ -349,51 +373,8 @@ private fun BoxedLineView(
 
 /** Typed maths drawn as maths, or as plain text if it's half-written and can't be laid out yet. */
 @Composable
-private fun SafeMathText(text: String, color: Color, size: Float) {
+private fun SafeMathText(text: String, color: Color, size: Float, bold: Boolean = false) {
     val ok = remember(text) { runCatching { MathParse.split(text) }.isSuccess }
-    if (ok) MathText(text, color = color, fontSize = size.sp) else Text(text, color = color, fontSize = size.sp)
-}
-
-/**
- * The keys a maths answer needs: digits, x and y, operations, brackets, powers, roots, π, e and the common functions.
- * Each key adds its text to the box being typed in; ⌫ takes the last character off, and Next moves to the next box.
- */
-@Composable
-private fun MathsKeyboard(onKey: (String) -> Unit, onBack: () -> Unit, onNext: () -> Unit, modifier: Modifier = Modifier) {
-    val rows = listOf(
-        listOf("7", "8", "9", "(", ")", "⌫"),
-        listOf("4", "5", "6", "×", "÷", "x"),
-        listOf("1", "2", "3", "+", "−", "^"),
-        listOf("0", ".", "π", "e", "√", "/"),
-        listOf("sin", "cos", "tan", "ln", "y", "Next"),
-    )
-    Column(
-        modifier.fillMaxWidth().background(Palette.SurfaceHigh, RoundedCornerShape(14.dp)).padding(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        for (row in rows) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (k in row) {
-                    val special = k == "⌫" || k == "Next"
-                    OutlinedButton(
-                        onClick = {
-                            when (k) {
-                                "⌫" -> onBack()
-                                "Next" -> onNext()
-                                "√" -> onKey("√(")
-                                "sin", "cos", "tan", "ln" -> onKey("$k ")
-                                else -> onKey(k)
-                            }
-                        },
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                        border = BorderStroke(1.dp, if (special) Palette.Info.copy(alpha = 0.6f) else Palette.Outline),
-                        modifier = Modifier.weight(1f).heightIn(min = 46.dp),
-                    ) {
-                        Text(k, color = if (special) Palette.Info else Palette.Text, fontSize = if (k.length > 2) 15.sp else 19.sp)
-                    }
-                }
-            }
-        }
-    }
+    val weight = if (bold) FontWeight.SemiBold else FontWeight.Normal
+    if (ok) MathText(text, color = color, fontSize = size.sp, fontWeight = weight) else Text(text, color = color, fontSize = size.sp, fontWeight = weight)
 }
