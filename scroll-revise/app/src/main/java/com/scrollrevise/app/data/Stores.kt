@@ -219,6 +219,7 @@ class ProgressStore(context: Context) {
                     variant = a.optInt(6, 0), gap = a.optLong(7, 0L), ease = a.optDouble(8, Spacing.EASE_START),
                     recent = a.optDouble(9, Double.NaN).takeIf { !it.isNaN() }
                         ?: a.getInt(2).let { right -> val n = right + a.getInt(3); if (n == 0) -1.0 else right.toDouble() / n },
+                    misses = a.optInt(10, if (a.optInt(5, 0) == 1) 1 else 0),
                 )
             }
         }
@@ -232,7 +233,7 @@ class ProgressStore(context: Context) {
             obj.put(
                 k,
                 JSONArray().put(p.box).put(p.dueAt).put(p.correct).put(p.wrong).put(p.lastShownAt)
-                    .put(if (p.lastWrong) 1 else 0).put(p.variant).put(p.gap).put(p.ease).put(p.recent),
+                    .put(if (p.lastWrong) 1 else 0).put(p.variant).put(p.gap).put(p.ease).put(p.recent).put(p.misses),
             )
         }
         prefs.edit().putString("json", obj.toString()).apply()

@@ -11,11 +11,14 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
@@ -36,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.scrollrevise.app.data.BoxedLine
 import com.scrollrevise.app.data.InfoCard
 import com.scrollrevise.app.data.QuestionCard
+import com.scrollrevise.app.data.SkillVersion
 import com.scrollrevise.app.maths.BoxMarker
 
 /** Where a box is: which line ([ANSWER] for the answer line, or a step's index) and which box on it. */
@@ -107,13 +111,11 @@ internal fun SkillBody(
     if (card.fade > 0 && version.steps.isNotEmpty() && results == null) {
         Text("Work through it", color = Palette.TextMuted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         for ((k, step) in version.steps.withIndex()) {
-            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.Top) {
-                Text("${k + 1}.", color = Palette.TextMuted, fontSize = 17.sp, modifier = Modifier.widthIn(min = 26.dp))
-                if (k < firstToDo) {
-                    MathText(step.filled(), color = Palette.Text.copy(alpha = 0.8f), fontSize = 17.sp, lineHeight = 26.sp)
-                } else {
-                    BoxedLineView(step, k, typed, focus, results, armed) { focus = it }
-                }
+            Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                StepNumber(k + 1, toDo = k >= firstToDo)
+                Spacer(Modifier.width(10.dp))
+                if (k < firstToDo) FilledLineView(step, size = 17f, highlight = false)
+                else BoxedLineView(step, k, typed, focus, results, armed) { focus = it }
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -203,11 +205,89 @@ internal fun SkillBody(
             MathText("So " + version.answer.filled(), color = Palette.Text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 8.dp))
         }
-        card.explanation?.let {
+        // The method in a sentence, when they didn't get there (right, the working above says it already).
+        if (!correct) card.explanation?.let {
             MathText(it, color = Palette.Text.copy(alpha = 0.85f), fontSize = 16.sp, lineHeight = 24.sp, modifier = Modifier.padding(top = 10.dp))
         }
         WrongFooter(!correct, relatedInfo)
         DoneButton(doneLabel, onDone)
+    }
+}
+
+/**
+ * A skill's worked example, as the card before its questions: the question (and its diagram), each step with the
+ * numbers worked out picked out in the colour of a right answer (they're what the boxes will ask for), the answer, and
+ * the method in a sentence.
+ */
+@Composable
+internal fun WorkedExample(card: InfoCard, worked: SkillVersion) {
+    Text("WORKED EXAMPLE", color = Palette.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+    Text(card.title?.removePrefix("Worked example:")?.trim().orEmpty(), color = Palette.Text, fontSize = 26.sp, lineHeight = 32.sp,
+        fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+    Column(
+        Modifier.padding(top = 16.dp).fillMaxWidth().background(Palette.Surface, RoundedCornerShape(14.dp)).padding(14.dp)
+    ) {
+        MathText(worked.question, color = Palette.Text, fontSize = 19.sp, lineHeight = 27.sp)
+        worked.diagram?.let { DiagramView(it, Modifier.padding(top = 12.dp)) }
+    }
+    for ((k, step) in worked.steps.withIndex()) {
+        Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            StepNumber(k + 1, toDo = false)
+            Spacer(Modifier.width(10.dp))
+            FilledLineView(step, size = 18f, highlight = true)
+        }
+    }
+    Row(
+        Modifier
+            .padding(top = 18.dp)
+            .fillMaxWidth()
+            .background(Palette.Accent.copy(alpha = 0.10f), RoundedCornerShape(14.dp))
+            .border(BorderStroke(1.dp, Palette.Accent.copy(alpha = 0.45f)), RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("So", color = Palette.Accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(10.dp))
+        MathText(worked.answer.filled(), color = Palette.Text, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+    }
+    worked.explanation?.let {
+        Text("How", color = Palette.Info, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
+        MathText(it, color = Palette.Text.copy(alpha = 0.85f), fontSize = 16.sp, lineHeight = 23.sp, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
+/** A step's number in a ring: blue for one to fill in, grey for one done for you. */
+@Composable
+private fun StepNumber(n: Int, toDo: Boolean) {
+    Box(
+        Modifier.size(28.dp).border(BorderStroke(1.5.dp, if (toDo) Palette.Info else Palette.Outline), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) { Text("$n", color = if (toDo) Palette.Info else Palette.TextMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+}
+
+/** A line of working with its answers written in, each picked out in a little box ([highlight]: in green). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FilledLineView(line: com.scrollrevise.app.data.BoxedLine, size: Float, highlight: Boolean) {
+    val parts = Regex("⟦(\\d+)⟧").split(line.text)
+    val boxes = Regex("⟦(\\d+)⟧").findAll(line.text).map { it.groupValues[1].toInt() }.toList()
+    val colour = if (highlight) Palette.Accent else Palette.Text
+    FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        for ((k, text) in parts.withIndex()) {
+            if (text.isNotBlank()) {
+                MathText(text.trim(), color = Palette.Text.copy(alpha = if (highlight) 0.95f else 0.8f), fontSize = size.sp,
+                    lineHeight = (size * 1.45f).sp, modifier = Modifier.align(Alignment.CenterVertically))
+            }
+            val b = boxes.getOrNull(k) ?: continue
+            val value = line.boxes.getOrNull(b)?.answer?.replace("-", "−") ?: continue
+            Box(
+                Modifier
+                    .align(Alignment.CenterVertically)
+                    .background(colour.copy(alpha = if (highlight) 0.12f else 0.06f), RoundedCornerShape(8.dp))
+                    .border(BorderStroke(1.dp, colour.copy(alpha = if (highlight) 0.55f else 0.25f)), RoundedCornerShape(8.dp))
+                    .padding(horizontal = 7.dp, vertical = 2.dp),
+            ) { SafeMathText(value, if (highlight) Palette.Accent else Palette.Text.copy(alpha = 0.85f), size) }
+        }
     }
 }
 

@@ -28,6 +28,8 @@ data class CardProgress(
     /** How often it's been right lately: a running average of its answers (1 right, 0 wrong), each new one counting
      *  for [Spacing.RECENT_WEIGHT]; -1 before it's been answered. */
     val recent: Double = -1.0,
+    /** Wrong answers in a row (0 once it's right): each one puts the next try further off ([Spacing.retryGap]). */
+    val misses: Int = 0,
 ) {
     val seen: Boolean get() = box > 0
 }
@@ -45,7 +47,9 @@ data class CardProgress(
  * you know well takes up less of your revision (410, 1,148, 3,386, 10,497 cards), but never stops coming back:
  * [MAX_GAP] at most. (How well you know each question, as a grade, is [Knowledge].)
  *
- * Get one wrong and you relearn it: its fact comes back first, then the question [RETRY] cards later. A slip on a
+ * Get one wrong and you relearn it: the question comes back [RETRY] cards later, and if you keep getting it wrong, a
+ * little later each time ([retryGap]: 3, 9, 27, 81 cards), so one you can't do yet doesn't crowd out everything else.
+ * Its fact comes back first if it's been a while since you read it (the answer screen shows it anyway). A slip on a
  * question you knew doesn't throw that away: once it's right again it carries on from half its gap (Anki's lapse), and
  * its ease drops a little, so a question that keeps slipping comes back more often from then on. Answering again before
  * it's due (practice) counts as right but doesn't move it on: the gap is what each step tests.
@@ -86,8 +90,17 @@ object Spacing {
     const val MAX_GAP = 20_000L
     /** How much each new answer counts in a question's running average of right answers ([CardProgress.recent]). */
     const val RECENT_WEIGHT = 0.3
-    /** A wrong answer: the question comes back this many cards later (its fact first). */
+    /** A wrong answer: the question comes back this many cards later; wrong again, three times as long ([retryGap]). */
     const val RETRY = 3L
+    /** The longest wait after wrong answers in a row. */
+    const val RETRY_MAX = 81L
+
+    /** How long a question waits after [misses] wrong answers in a row: 3, 9, 27, then 81 cards. */
+    fun retryGap(misses: Int): Long {
+        var g = RETRY
+        repeat((misses - 1).coerceIn(0, 10)) { g *= 3 }
+        return min(RETRY_MAX, g)
+    }
     const val EASE_START = 2.5
     const val EASE_MIN = 1.3
     const val EASE_MAX = 3.5
@@ -135,13 +148,14 @@ object Spacing {
         if (!correct) {
             // A slip on a learnt question: relearn it, then carry on from half its gap, a little less easy from now on.
             val learnt = p.gap > 0
+            val misses = p.misses + 1
             return p.copy(
-                box = 1, dueAt = now + RETRY, wrong = p.wrong + 1, lastShownAt = now, lastWrong = true,
+                box = 1, dueAt = now + retryGap(misses), wrong = p.wrong + 1, lastShownAt = now, lastWrong = true, misses = misses,
                 gap = if (learnt) max(LEARNT, (p.gap * LAPSE_KEEP).toLong()) else 0L,
                 ease = if (learnt) max(EASE_MIN, p.ease - EASE_DROP) else p.ease,
             )
         }
-        val right = p.copy(correct = p.correct + 1, lastShownAt = now, lastWrong = false)
+        val right = p.copy(correct = p.correct + 1, lastShownAt = now, lastWrong = false, misses = 0)
         return when {
             // Early: right, but it stays where it is.
             !isDue(p, now) -> right
@@ -165,7 +179,7 @@ object Spacing {
 
     /** How many cards it's meant to wait before coming back, where it is now. */
     fun waitFor(p: CardProgress): Long = when {
-        p.lastWrong -> RETRY
+        p.lastWrong -> retryGap(max(1, p.misses))
         p.gap == 0L -> STEP
         else -> p.gap
     }
@@ -254,11 +268,13 @@ class Scheduler(
 
         if (pendingId != null) byId[pendingId]?.let { return it }
 
-        // Got a question wrong? Its fact comes back first, as a full card, before the question does.
+        // Got a question wrong whose fact you read a while ago? The fact comes back first, as a full card, before the
+        // question does. (One just read is on the answer screen already: reading it again straight away would only
+        // hold you up.)
         val relearn = all.asSequence()
             .filterIsInstance<QuestionCard>()
             .filter { p(it).lastWrong }
-            .mapNotNull { q -> infoFor(q)?.takeIf { p(it).lastShownAt < p(q).lastShownAt }?.let { q to it } }
+            .mapNotNull { q -> infoFor(q)?.takeIf { p(q).lastShownAt - p(it).lastShownAt > RELEARN_AFTER }?.let { q to it } }
             .filter { (_, info) -> info.id != lastShownId }
             .minByOrNull { (q, _) -> p(q).lastShownAt }
         if (relearn != null) return relearn.second
@@ -370,6 +386,9 @@ class Scheduler(
 
         /** Come back to a half-finished topic after this many cards and you get the fact again first. */
         const val INFO_REFRESH = 60L
+
+        /** A question got wrong more than this many cards after its fact was read: the fact is shown again first. */
+        const val RELEARN_AFTER = 20L
 
         /**
          * Which tiers of [pack]'s cards can come up: core always; exam once every core question has

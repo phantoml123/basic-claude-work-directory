@@ -541,12 +541,22 @@ def build(skill, where, seed):
 def worked(skill_title, inst):
     """A worked example from one version: the question, each step with its box filled in, and the answer."""
     def filled(part):
+        # As BoxedLine.filled() in the app: a negative answer after a minus or times sign goes in brackets.
         t = part["text"]
         for k, b in enumerate(part["boxes"]):
-            t = t.replace(f"⟦{k}⟧", display(b["answer"]))
+            v = display(b["answer"]).strip()
+            at = t.find(f"⟦{k}⟧")
+            if at < 0:
+                continue
+            if v.startswith(("−", "-")) and t[:at].rstrip().endswith(("−", "-", "×")):
+                v = f"({v})"
+            t = t[:at] + v + t[at + len(f"⟦{k}⟧"):]
         return t
     lines = [inst["question"]]
     for k, st in enumerate(inst["steps"], 1):
         lines.append(f"{k}. {filled(st)}")
     lines.append("So " + filled(inst["answer"]))
-    return {"type": "info", "title": f"Worked example: {skill_title}", "text": "\n".join(lines), "example": True}
+    # The text is for anything that only reads text (Ask AI, the written log); the app lays the example out from "worked".
+    worked = {k: inst[k] for k in ("question", "diagram", "steps", "answer", "explanation") if inst.get(k)}
+    return {"type": "info", "title": f"Worked example: {skill_title}", "text": "\n".join(lines), "example": True,
+            "worked": worked}

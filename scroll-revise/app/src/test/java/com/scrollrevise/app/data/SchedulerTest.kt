@@ -346,14 +346,13 @@ class SchedulerTest {
         val a = Pack("a", "A", "", listOf(info(1, "a"), q(1, "a"), info(2, "a"), q(2, "a")), true)
         val b = Pack("b", "B", "", listOf(info(1, "b"), q(1, "b")), true)
         val progress = mutableMapOf(
-            "a/i1" to Spacing.infoSeen(CardProgress(), now - 2),
+            "a/i1" to Spacing.infoSeen(CardProgress(), now - 40),
             "b/i1" to Spacing.infoSeen(CardProgress(), now - 15),
             "b/q1" to CardProgress(box = 2, dueAt = now - 1, lastShownAt = now - 13), // review due
         )
+        // Wrong, and its fact was read a while ago: the fact comes next, whatever else is waiting.
         progress["a/q1"] = Spacing.answered(CardProgress(), correct = false, now = now - 1)
         assertTrue(progress.getValue("a/q1").lastWrong)
-
-        // Next card: the fact again, whatever else is waiting.
         repeat(20) { seed ->
             val s = Scheduler(Random(seed), reviewChance = 1.0)
             assertEquals("a/i1", s.pick(listOf(a, b), progress, now, lastShownId = "a/q1")!!.id)
@@ -367,14 +366,32 @@ class SchedulerTest {
         assertEquals("question returns once due", "a/q1",
             Scheduler(Random(1), reviewChance = 1.0).pick(listOf(a), progress.filterKeys { it.startsWith("a/") }, later, lastShownId = "a/i2")!!.id)
 
-        // Wrong again: the fact comes back again.
+        // Wrong again, just after reading the fact: the answer screen shows the fact, so it isn't shown again as a card.
         progress["a/q1"] = Spacing.answered(progress.getValue("a/q1"), correct = false, now = later)
-        assertEquals("a/i1", Scheduler(Random(1)).pick(listOf(a, b), progress, later + 1, lastShownId = "a/q1")!!.id)
+        repeat(20) { seed ->
+            assertNotEquals("a/i1", Scheduler(Random(seed)).pick(listOf(a, b), progress, later + 1, lastShownId = "a/q1")!!.id)
+        }
 
         // Right this time: no repeat of the fact.
-        progress["a/i1"] = Spacing.infoSeen(progress.getValue("a/i1"), later + 2)
-        progress["a/q1"] = Spacing.answered(progress.getValue("a/q1"), correct = true, now = later + 5)
-        assertNotEquals("a/i1", Scheduler(Random(1)).pick(listOf(a, b), progress, later + 6, lastShownId = "a/q1")!!.id)
+        progress["a/q1"] = Spacing.answered(progress.getValue("a/q1"), correct = true, now = later + 9)
+        assertNotEquals("a/i1", Scheduler(Random(1)).pick(listOf(a, b), progress, later + 10, lastShownId = "a/q1")!!.id)
+    }
+
+    @Test fun aQuestionGotWrongAgainAndAgainWaitsLongerEachTime() {
+        // One they can't do yet comes back after 3, 9, 27 and then 81 cards, not every few cards for ever.
+        var p = CardProgress()
+        var t = 100L
+        val waits = ArrayList<Long>()
+        repeat(6) {
+            p = Spacing.answered(p, correct = false, now = t)
+            waits += p.dueAt - t
+            t = p.dueAt
+        }
+        assertEquals(listOf(3L, 9L, 27L, 81L, 81L, 81L), waits)
+        // Right at last: the next slip starts again from 3.
+        p = Spacing.answered(p, correct = true, now = t)
+        assertEquals(0, p.misses)
+        assertEquals(Spacing.RETRY, Spacing.answered(p, correct = false, now = t + 5).dueAt - (t + 5))
     }
 
     @Test fun topicsInASubjectAreTakenInOrderWhileSubjectsAreMixed() {

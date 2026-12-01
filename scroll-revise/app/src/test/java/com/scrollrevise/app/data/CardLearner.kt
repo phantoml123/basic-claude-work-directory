@@ -10,9 +10,14 @@ import kotlin.random.Random
  * shown so far), as the app counts gaps. How likely an answer is to be right grows as a question moves up (the more
  * often you've got it right, the better you know it), centred on [accuracy].
  */
-class CardLearner(val packs: List<Pack>, val accuracy: Double, seed: Int = 1, private val always: Boolean = false) {
+class CardLearner(
+    val packs: List<Pack>, val accuracy: Double, seed: Int = 1, private val always: Boolean = false,
+    /** Questions this student never gets right (one they can't do yet, or won't write out on a phone). */
+    private val fails: (QuestionCard) -> Boolean = { false },
+    reviewChance: Double = 0.5,
+) {
     private val rng = Random(seed)
-    private val scheduler = Scheduler(rng)
+    private val scheduler = Scheduler(rng, reviewChance = reviewChance)
     val progress = HashMap<String, CardProgress>()
     private var lastShown: String? = null
     private val bySubject = packs.groupBy { it.subject }
@@ -56,7 +61,7 @@ class CardLearner(val packs: List<Pack>, val accuracy: Double, seed: Int = 1, pr
                 Shown(card, before, null, !before.seen, now)
             }
             is QuestionCard -> {
-                val correct = rng.nextDouble() < chance(before)
+                val correct = !fails(card) && rng.nextDouble() < chance(before)
                 // The grades' memory estimate checked against the answer, as the app does.
                 if (Knowledge.predictable(before)) {
                     val subject = subjectOfPack[card.packId].orEmpty()

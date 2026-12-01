@@ -357,7 +357,8 @@ def finish(pack, src):
         example = skills.worked(c["title"], versions[0])
         if c.get("tier"):
             example["tier"] = c["tier"]
-        built = {"type": "skill", "title": c["title"], "question": c["title"], "instances": versions}
+        # The example is the first version; the student is asked the others (never the one they've just seen worked).
+        built = {"type": "skill", "title": c["title"], "question": c["title"], "instances": versions[1:] or versions}
         for k in ("tier", "formulas", "calculator"):
             if k in c:
                 built[k] = c[k]

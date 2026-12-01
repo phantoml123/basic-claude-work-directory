@@ -1571,10 +1571,11 @@ dg: graph {p-4} {p+4} {lo} {hi}; plot {poly((a, 2), (b, 1), (k, 0))}; point {p} 
 step: dy/dx = [{poly((2*a, 1), (b, 0))}]
 step: The gradient at x = {p}: m = [{m}]
 step: The point: when x = {p}, y = [{y0}]
+step: Put them in y − y₁ = m(x − x₁): y − [{y0}] = [{m}](x − [{p}])
 a: y = [{poly((m, 1), (y0 - m*p, 0))}]
 slip: {poly((m, 1), (y0, 0))} :: The tangent goes through ({p}, {y0}): use y − y₁ = m(x − x₁).
 slip: {poly((2*a, 1), (b, 0))} :: That's the gradient function. The tangent is a straight line with gradient {m}.
-x: y − {y0} = {m}(x − {p}), so y = {poly((m, 1), (y0 - m*p, 0))}.
+x: Put the point and the gradient into y − y₁ = m(x − x₁), then multiply out.
 
 i: Normal to a curve :: The normal at x = a is the line through (a, f(a)) at right angles to the tangent. Its gradient is −1/f′(a).
 d: graph x^2/2 :: curve ; 2*x - 2 :: tangent, m = 2 ; -0.5*x + 3 :: normal, m = −½ @ -1 5 -1 5 equal @ x @ y
@@ -1594,10 +1595,12 @@ q: Find the equation of the normal to y = {poly((a, 2), (b, 1), (k, 0))} at the 
 dg: graph {p-4} {p+4} {y0-3} {y0+3}; plot {poly((a, 2), (b, 1), (k, 0))}; point {p} {y0} "P"; normal {poly((a, 2), (b, 1), (k, 0))} at {p}
 step: The gradient of the tangent at x = {p}: [{m}]
 step: The gradient of the normal: −1 ÷ {br(m)} = [{n} ; exact]
+step: The point: when x = {p}, y = [{y0}]
+step: Put them in y − y₁ = m(x − x₁): y − [{y0}] = [{n} ; exact](x − [{p}])
 a: y = [{poly((n, 1), (y0 - n*p, 0))} ; exact]
 slip: {poly((m, 1), (y0 - m*p, 0))} :: That's the tangent. The normal's gradient is −1 ÷ {m}.
 slip: {poly((-n, 1), (y0 + n*p, 0))} :: The normal's gradient is −1 ÷ (the tangent's gradient): check the sign.
-x: The normal is at right angles to the tangent, so its gradient is −1/{m}: y − {y0} = {num(n)}(x − {p}).
+x: The normal is at right angles to the tangent, so its gradient is −1 ÷ (the tangent's gradient). Then use y − y₁ = m(x − x₁) as for a tangent.
 
 i: Finding where a tangent has a given gradient :: To find where a curve has gradient m, solve f′(x) = m. A tangent parallel to a line y = mx + c has gradient m; one perpendicular to it has gradient −1/m.
 d: flow Tangent parallel to y = 3x + 1 | Solve f′(x) = 3 | x-values | Find y from f(x)

@@ -18,6 +18,8 @@ data class InfoCard(
     val tier: Tier = Tier.CORE,
     /** A maths skill's worked example (made by the pack build): its steps can run longer than a fact, and it has no picture. */
     val example: Boolean = false,
+    /** The worked example itself, laid out step by step on the card (the [text] is the same thing as plain text). */
+    val worked: SkillVersion? = null,
 ) : Card()
 
 /**
@@ -132,8 +134,15 @@ data class AnswerBox(
 
 /** A line of a maths question with answer boxes in it: [text] has ⟦0⟧, ⟦1⟧... where they go. */
 data class BoxedLine(val text: String, val boxes: List<AnswerBox>) {
-    /** The line with its answers written in. */
-    fun filled(): String = boxes.foldIndexed(text) { k, t, b -> t.replace("⟦$k⟧", b.answer.replace("-", "−")) }
+    /** The line with its answers written in (a negative one in brackets after a minus or times sign: "x − (−2)"). */
+    fun filled(): String = boxes.foldIndexed(text) { k, t, b ->
+        val at = t.indexOf("⟦$k⟧")
+        if (at < 0) return@foldIndexed t
+        val value = b.answer.trim().replace("-", "−")
+        val before = t.substring(0, at).trimEnd()
+        val bracket = value.startsWith("−") && (before.endsWith("−") || before.endsWith("-") || before.endsWith("×"))
+        t.replaceRange(at, at + "⟦$k⟧".length, if (bracket) "($value)" else value)
+    }
 }
 
 /** A common wrong answer to a skill question, and what to tell a student who gives it. */

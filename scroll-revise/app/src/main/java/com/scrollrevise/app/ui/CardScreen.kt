@@ -224,6 +224,7 @@ private fun CardHeader(subject: String, section: String) {
 
 @Composable
 private fun InfoBody(card: InfoCard) {
+    card.worked?.let { WorkedExample(card, it); return }
     if (card.image != null) {
         AnimatedImage(card.image, Modifier.fillMaxWidth().padding(bottom = 20.dp))
     }
@@ -468,8 +469,7 @@ internal fun WrongFooter(wrong: Boolean, relatedInfo: InfoCard?) {
     }
     Spacer(Modifier.height(8.dp))
     Text(
-        if (relatedInfo != null) "You'll see this fact again next, then this question comes back."
-        else "This one will come back again soon.",
+        "This question comes back later for another go.",
         color = Palette.TextMuted, fontSize = 14.sp,
     )
 }
