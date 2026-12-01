@@ -611,7 +611,7 @@ let: p = rint(1, 4)
 let: q2 = nz(-5, 6)
 let: n = rint(4, 9)
 let: sb = lambda v: ''.join('₀₁₂₃₄₅₆₇₈₉'[int(ch)] for ch in str(v))
-q: Sₙ = {poly((p, 2), (q2, 1), var='n')}. Find the {n}th term.
+q: Sₙ = {c(p)}n² {s(q2)}n. Find the {n}th term.
 step: M1 | S{sb(n)} = [{p*n*n + q2*n}] and S{sb(n - 1)} = [{p*(n - 1)**2 + q2*(n - 1)}]
 a: u{sb(n)} = [{p*n*n + q2*n - p*(n - 1)**2 - q2*(n - 1)}]
 slip: {p*n*n + q2*n} :: That's the sum of the first {n} terms. Subtract S{sb(n - 1)}.
@@ -621,7 +621,7 @@ s: Common difference from the sum formula
 tier: stretch
 let: p = rint(1, 5)
 let: q2 = nz(-5, 6)
-q: An arithmetic series has Sₙ = {poly((p, 2), (q2, 1), var='n')}. Find its common difference.
+q: An arithmetic series has Sₙ = {c(p)}n² {s(q2)}n. Find its common difference.
 step: M1 | u₁ = S₁ = [{p + q2}] and u₂ = S₂ − S₁ = [{3*p + q2}]
 a: d = [{2*p}]
 x: u₁ = {p + q2}, u₂ = {3*p + q2}, so d = u₂ − u₁ = {2*p}.
@@ -924,7 +924,7 @@ f: Sₙ = a(1 − rⁿ)/(1 − r)
 step: B1 | The first term is {k}^{m} = [{k**m}]
 step: B1 | The number of terms is [{N}]
 step: M1 | Sₙ = {k**m}({k}^{N} − 1)/({k} − 1) = {k**m} × [{k**N - 1}]/[{k - 1}]
-or: Sₙ = {k**m}(1 − {k}^{N})/(1 − {k}) = {k**m} × {1 - k**N}/{1 - k}
+or: Sₙ = {k**m}(1 − {k}^{N})/(1 − {k}) = {k**m} × {br(1 - k**N)}/{br(1 - k)}
 a: Sum = [{v}]
 x: The terms {k}^{m}, {k}^{m + 1}, … form a geometric series with ratio {k} and {N} terms.
 

@@ -6,14 +6,17 @@
 
 i: Terms, coefficients and constants :: A term is a part of an expression that is added or subtracted. A coefficient is the number multiplying a variable; a constant term is a number on its own.
 d: grid Word ; In 3x² − 5x + 2 | terms ; 3x², −5x, 2 | coefficient of x² ; 3 | coefficient of x ; −5 | constant term ; 2
-q: In 4x³ − 7x + 2, what is the coefficient of x?
-= -7
-alt: In 6 − 2x + x⁴, what is the coefficient of x?
-= -2
-x: The term in x is −2x, so its coefficient is −2.
-alt: What is the coefficient of x² in 9x² + 4x − 11?
-= 9
-x: The x² term is 9x², so its coefficient is 9.
+
+s: Coefficient of x
+let: a = nz(-9, 9)
+let: k = nz(-9, 9)
+let: d = nz(-9, 9)
+let: n = rint(2, 5)
+let: form = rint(0, 2)
+let: ex = [poly((a, n), (k, 1), (d, 0)), poly((d, 0), (k, 1), (a, n)), poly((k, 1), (a, n), (d, 0))][form]
+q: In {ex}, what is the coefficient of x?
+a: [{k}]
+slip: {a} :: That is the coefficient of x^{n}. Look for the term in x on its own.
 
 i: Equations and identities :: An equation is true only for some values of x; solving it finds them. An identity, written ≡, is true for every value of x, e.g. (x + 1)² ≡ x² + 2x + 1.
 d: vs Equation | 2x + 1 = 7 | true only for x = 3 || Identity (≡) | (x + 1)² ≡ x² + 2x + 1 | true for all x
@@ -34,203 +37,184 @@ alt: Which one of these statements is true for all values of x?
 - x − 9 = 3
 - x² = 9x
 x: The difference of two squares is an identity. The other statements are equations true for only some x.
-q: (x + 2)² ≡ x² + px + q for all x. Find p + q.
-= 8
+
+s: Matching coefficients
 tier: exam
-x: (x + 2)² = x² + 4x + 4, so p = 4 and q = 4.
-alt: (x + 3)² ≡ x² + px + q for all x. Find p + q.
-= 15
-tier: exam
-x: (x + 3)² = x² + 6x + 9, so p = 6 and q = 9.
-alt: (x − 1)² ≡ x² + px + q for all x. Find p + q.
-= -1
-tier: exam
-x: (x − 1)² = x² − 2x + 1, so p = −2 and q = 1.
+let: a = nz(-9, 9)
+q: (x {s(a)})² ≡ x² + px + q for all x. Find the values of p and q.
+step: M1 | Expand: (x {s(a)})² = x² + [{2*a}]x + [{a*a}]
+or: (x {s(a)})(x {s(a)}) = x² {s(a)}x {s(a)}x {s(a*a)}
+a: p = [{2*a}] and q = [{a*a}]
+slip: {2*a + a*a} :: p and q are separate values: p is the coefficient of x and q the constant term.
+x: Expanding gives x² {s(2*a)}x {s(a*a)}, and matching coefficients gives p = {2*a} and q = {a*a}.
 
 i: Solving linear equations :: Clear fractions by multiplying every term by the lowest common denominator, expand brackets, collect x terms on one side and solve. Check by substituting back.
 d: flow (x + 1)/2 + (x − 2)/3 = 4 | 3(x + 1) + 2(x − 2) = 24 | 5x − 1 = 24 | x = 5
-q: Solve 3(2x − 1) = 5x + 4.
-= 7
-alt: Solve 4(x + 2) = 7x − 10.
-= 6
-x: 4x + 8 = 7x − 10, so 18 = 3x and x = 6.
-alt: Solve 5(x − 3) = 2x + 9.
-= 8
-x: 5x − 15 = 2x + 9, so 3x = 24 and x = 8.
-q: Solve (2x + 1)/3 = (x + 4)/2.
-= 10
+
+s: Linear equation with brackets
+let: x0 = rint(-6, 8)
+let: m = rint(2, 5)
+let: b = nz(-3, 3)
+let: k = nz(-6, 6)
+let: d = nz(-4, 6)
+let: r = m*(b*x0 + k) - d*x0
+where: m*b != d and r != 0
+q: Solve {m}({c(b)}x {s(k)}) = {c(d)}x {s(r)}.
+step: M1 | Expand the bracket: [{poly((m*b, 1), (m*k, 0))}] = {c(d)}x {s(r)}
+step: M1 | Collect the x terms: [{term(m*b - d, 'x', 1)}] = [{r - m*k}]
+a: x = [{x0}]
+slip: {F(r + m*k, m*b - d)} :: Take {m*k} from both sides, not add it.
+x: Multiply out the bracket, collect the x terms on one side and the numbers on the other, then divide by {m*b - d}.
+
+s: Linear equation with a fraction on each side
 tier: exam
-x: Multiply by 6: 2(2x + 1) = 3(x + 4), so 4x + 2 = 3x + 12.
-alt: Solve (x + 7)/4 = (2x − 1)/3.
-= 5
+let: x0 = rint(-5, 8)
+let: m = pick(2, 3, 4, 5)
+let: n = pick(2, 3, 4, 5)
+let: a = nz(-3, 4)
+let: d = nz(-3, 4)
+let: t = rint(-3, 6)
+let: b = m*t - a*x0
+let: f = n*t - d*x0
+let: L = m*n//gcd(m, n)
+where: m != n and a*n != d*m and b != 0 and f != 0
+q: Solve ({c(a)}x {s(b)})/{m} = ({c(d)}x {s(f)})/{n}.
+step: M1 | Multiply both sides by {L}: [{L//m}]({c(a)}x {s(b)}) = [{L//n}]({c(d)}x {s(f)})
+or: Cross-multiply: {n}({c(a)}x {s(b)}) = {m}({c(d)}x {s(f)})
+step: M1 | Expand and collect: [{term((L//m)*a - (L//n)*d, 'x', 1)}] = [{(L//n)*f - (L//m)*b}]
+a: x = [{x0}]
+x: Multiply both sides by {L}, expand, then collect the x terms on one side.
+
+s: Linear equation with two fractions
 tier: exam
-x: Multiply by 12: 3(x + 7) = 4(2x − 1), so 3x + 21 = 8x − 4 and x = 5.
-alt: Solve (3x + 2)/5 = (x + 8)/2.
-= 36
+let: x0 = rint(-6, 9)
+let: m = pick(2, 3, 4)
+let: n = pick(3, 4, 5, 6)
+let: u = rint(-3, 4)
+let: v = rint(-3, 4)
+let: a = m*u - x0
+let: b = n*v - x0
+let: k = u - v
+let: L = m*n//gcd(m, n)
+let: A = '(x ' + s(a) + ')' if a != 0 else 'x'
+let: B = '(x ' + s(b) + ')'
+where: m != n and b != 0
+q: Solve {A}/{m} − {B}/{n} = {k}.
+step: M1 | Multiply through by {L}: {L//m}{A} − {L//n}{B} = [{L*k}]
+step: M1 | Expand the brackets: [{poly((L//m - L//n, 1), ((L//m)*a - (L//n)*b, 0))}] = {L*k}
+step: A1 | Collect: [{term(L//m - L//n, 'x', 1)}] = [{L*k - (L//m)*a + (L//n)*b}]
+a: x = [{x0}]
+x: Multiply every term by the lowest common denominator {L}, expand, then collect the x terms.
+
+s: Equation with algebraic fractions
 tier: exam
-x: Multiply by 10: 2(3x + 2) = 5(x + 8), so 6x + 4 = 5x + 40 and x = 36.
-q: Solve x/2 − (x − 1)/3 = 2.
-= 10
-tier: exam
-x: Multiply by 6: 3x − 2(x − 1) = 12, so x + 2 = 12.
-alt: Solve (x + 1)/2 − (x − 1)/3 = 2.
-= 7
-tier: exam
-x: Multiply by 6: 3(x + 1) − 2(x − 1) = 12, so x + 5 = 12.
-alt: Solve x/3 − (x − 2)/4 = 1.
-= 6
-tier: exam
-x: Multiply by 12: 4x − 3(x − 2) = 12, so x + 6 = 12.
-q: Solve 3/(x + 1) = 2/(x − 2).
-= 8
-tier: exam
-x: Cross-multiply: 3(x − 2) = 2(x + 1), so 3x − 6 = 2x + 2.
-alt: Solve 4/(x − 1) = 3/(x − 3).
-= 9
-tier: exam
-x: Cross-multiply: 4(x − 3) = 3(x − 1), so 4x − 12 = 3x − 3.
-alt: Solve 2/(x + 3) = 1/(x − 1).
-= 5
-tier: exam
-x: Cross-multiply: 2(x − 1) = x + 3, so 2x − 2 = x + 3.
+let: p = nz(-4, 4)
+let: q0 = nz(-4, 4)
+let: a = rint(2, 6)
+let: b = rint(1, 6)
+let: x0 = F(b*p - a*q0, a - b)
+where: a != b and p != q0 and x0.denominator == 1 and x0 + p != 0 and x0 + q0 != 0
+q: Solve {a}/(x {s(p)}) = {b}/(x {s(q0)}).
+step: M1 | Cross-multiply: {a}(x {s(q0)}) = {b}(x {s(p)})
+step: M1 | Expand and collect: [{term(a - b, 'x', 1)}] = [{b*p - a*q0}]
+a: x = [{x0}]
+slip: {F(a*q0 - b*p, a - b)} :: Check the signs when you collect the terms.
+x: Cross-multiplying gives {a}(x {s(q0)}) = {b}(x {s(p)}), so {a - b}x = {b*p - a*q0}.
 
 i: Changing the subject :: Collect every term containing the new subject on one side, factorise it out, then divide. If the subject appears twice, e.g. y = (x + 1)/(x − 2), clear the fraction first.
 d: flow y = (x + 1)/(x − 2) | y(x − 2) = x + 1 | yx − x = 2y + 1 | x = (2y + 1)/(y − 1)
-mc: Make x the subject of y = (x + 1)/(x − 2).
-* x = (2y + 1)/(y − 1)
-- x = (2y − 1)/(y − 1)
-- x = (2y + 1)/(y + 1)
-- x = (y − 1)/(2y + 1)
+
+s: Making x the subject when x appears twice
 tier: exam
-x: y(x − 2) = x + 1 gives yx − x = 2y + 1, so x(y − 1) = 2y + 1.
-alt: Rearrange y = (x + 3)/(x − 1) to make x the subject.
-* x = (y + 3)/(y − 1)
-- x = (y − 3)/(y − 1)
-- x = (y + 3)/(y + 1)
-- x = (y − 1)/(y + 3)
+let: p = nz(-3, 3)
+let: a = nz(-6, 6)
+let: b = nz(-5, 5)
+where: a - p*b != 0
+q: Make x the subject of y = ({c(p)}x {s(a)})/(x {s(b)}).
+step: M1 | Multiply by the denominator: y(x {s(b)}) = [{term(p, 'x', 1)} {s(a)}]
+step: M1 | Collect the x terms and factorise: x(y {s(-p)}) = [{poly((-b, 1), (a, 0), var='y')}]
+a: x = [({poly((-b, 1), (a, 0), var='y')})/(y {s(-p)})]
+slip: ({poly((b, 1), (a, 0), var='y')})/(y {s(-p)}) :: Watch the sign when you move {c(b)}y across.
+x: Multiply out y(x {s(b)}), collect the x terms on one side, factorise out x and divide by (y {s(-p)}).
+
+s: Making x the subject of a square root
+let: b = pick(1, 1, 2, 3, 4)
+let: k = nz(-6, 6)
+let: ans = 'y² ' + s(-k) if b == 1 else '(y² ' + s(-k) + ')/' + str(b)
+q: Make x the subject of y = √({c(b)}x {s(k)}).
+step: M1 | Square both sides: y² = [{c(b)}x {s(k)}]
+a: x = [{ans}]
+slip: {'y ' + s(-k) if b == 1 else '(y ' + s(-k) + ')/' + str(b)} :: Square both sides first: the root disappears and y becomes y².
+x: Squaring removes the root: y² = {c(b)}x {s(k)}, so x = {ans}.
+
+s: Making r the subject of a geometry formula
+let: i = rint(0, 3)
+let: k = pick(2, 4, 5, 7, 8)
+let: fq = ['A = ' + c(k) + 'πr²', 'V = ' + c(k) + 'πr²h', 'V = (' + str(k) + '/3)πr³', 'V = (' + str(k) + '/3)πr²h'][i]
+let: pw = ['r²', 'r²', 'r³', 'r²'][i]
+let: mid = ['A/(' + c(k) + 'π)', 'V/(' + c(k) + 'πh)', '3V/(' + c(k) + 'π)', '3V/(' + c(k) + 'πh)'][i]
+let: ans = ['√(' + mid + ')', '√(' + mid + ')', '(' + mid + ')^(1/3)', '√(' + mid + ')'][i]
+q: Make r the subject of {fq}.
+step: M1 | Divide to get {pw} on its own: {pw} = [{mid}]
+a: r = [{ans}]
+x: Get {pw} on its own: {pw} = {mid}. Then take the {'square' if pw == 'r²' else 'cube'} root of both sides.
+
+s: Making a subject of the reciprocal formula
 tier: exam
-x: y(x − 1) = x + 3 gives yx − x = y + 3, so x(y − 1) = y + 3.
-alt: Rearrange y = (2x − 1)/(x + 3) to make x the subject.
-* x = (3y + 1)/(2 − y)
-- x = (3y − 1)/(2 − y)
-- x = (3y + 1)/(y − 2)
-- x = (y + 3)/(2y − 1)
+let: L = pick('f', 'R', 'C', 'k')
+let: P = pick(('u', 'v'), ('v', 'u'), ('a', 'b'), ('b', 'a'), ('p', 'q'), ('q', 'p'))
+let: A = P[0]
+let: B = P[1]
+q: Make {A} the subject of 1/{L} = 1/{A} + 1/{B}.
+step: M1 | Isolate 1/{A}: 1/{A} = [1/{L} − 1/{B}]
+step: M1 | Combine the fractions: 1/{A} = [({B} − {L})/({L} {B})]
+a: {A} = [{L} {B}/({B} − {L})]
+slip: {B} − {L} :: Turn both sides upside down: {A} = {L}{B}/({B} − {L}).
+x: 1/{A} = 1/{L} − 1/{B} = ({B} − {L})/({L}{B}), so {A} = {L}{B}/({B} − {L}).
+
+s: Using T = 2π√(l/g)
 tier: exam
-x: y(x + 3) = 2x − 1 gives yx − 2x = −1 − 3y, so x(y − 2) = −(3y + 1), giving x = (3y + 1)/(2 − y).
-mc: Make x the subject of y = √(x + 3).
-* x = y² − 3
-- x = y² + 3
-- x = √y − 3
-- x = (y − 3)²
-alt: Rearrange y = √(x − 5) to make x the subject.
-* x = y² + 5
-- x = y² − 5
-- x = √y + 5
-- x = (y + 5)²
-x: Square both sides: y² = x − 5, so x = y² + 5.
-alt: Rearrange y = √(2x + 1) to make x the subject.
-* x = (y² − 1)/2
-- x = (y² + 1)/2
-- x = y² − 1
-- x = √((y − 1)/2)
-x: Square both sides: y² = 2x + 1, so x = (y² − 1)/2.
-mc: Make r the subject of V = (4/3)πr³.
-* r = ∛(3V/(4π))
-- r = 3V/(4π)
-- r = ∛(4πV/3)
-- r = √(3V/(4π))
-alt: Rearrange A = 4πr² to make r the subject.
-* r = √(A/(4π))
-- r = A/(4π)
-- r = √(4πA)
-- r = √A/(4π)
-x: Divide by 4π, then take the square root: r² = A/(4π).
-alt: Rearrange V = ⅓πr²h to make r the subject.
-* r = √(3V/(πh))
-- r = 3V/(πh)
-- r = √(V/(3πh))
-- r = √(3Vπh)
-x: 3V = πr²h gives r² = 3V/(πh), then take the square root.
-mc: Make u the subject of 1/f = 1/u + 1/v.
-* u = fv/(v − f)
-- u = f − v
-- u = (v − f)/(fv)
-- u = f + v
-tier: exam
-x: 1/u = 1/f − 1/v = (v − f)/(fv), then take the reciprocal.
-alt: Rearrange 1/R = 1/a + 1/b to make b the subject.
-* b = Ra/(a − R)
-- b = R − a
-- b = (a − R)/(Ra)
-- b = R + a
-tier: exam
-x: 1/b = 1/R − 1/a = (a − R)/(Ra), then take the reciprocal.
-alt: Rearrange 1/f = 1/u + 1/v to make v the subject.
-* v = fu/(u − f)
-- v = f − u
-- v = (u − f)/(fu)
-- v = u − f
-tier: exam
-x: 1/v = 1/f − 1/u = (u − f)/(fu), then take the reciprocal.
-q: T = 2π√(l/g). Find l (in m, 3 s.f.) when g = 9.8 and T = 2.
-= 0.993
-tol: 0.5%
-calc
-tier: exam
-x: l = gT²/(4π²) = 39.2/39.48 = 0.993.
-alt: T = 2π√(l/g). Find l (in m, 3 s.f.) when g = 9.8 and T = 1.5.
-= 0.559
-tol: 0.5%
-calc
-tier: exam
-x: l = gT²/(4π²) = 9.8 × 2.25/39.48 = 0.559.
-alt: T = 2π√(l/g). Find g (in m s⁻², 3 s.f.) when l = 0.8 and T = 1.8.
-= 9.75
-tol: 0.5%
-calc
-tier: exam
-x: g = 4π²l/T² = 39.48 × 0.8/3.24 = 9.75.
-mc: Make x the subject of ax + b = cx + d.
-* x = (d − b)/(a − c)
-- x = (d − b)/(a + c)
-- x = (b − d)/(a − c)
-- x = d − b − a + c
+let: g = pick(9.8, 9.81)
+let: T = rdec(0.5, 3, 1)
+let: l = g*T**2/(4*pi**2)
+q: The time T seconds for one swing of a pendulum of length l metres is given by T = 2π√(l/g), where g = {g}. Find l when T = {T}. Give your answer to 3 significant figures.
+step: M1 | Rearrange for l: l = [g T²/(4π²)]
+or: (T/(2π))² = l/g, so l = g(T/(2π))²
+a: l = [{l} ; 3sf] m
+x: Square both sides of T = 2π√(l/g) to get T² = 4π²l/g, so l = gT²/(4π²) = {sf(l, 3)}.
+
+s: Making x the subject when it is on both sides
 tier: stretch
-x: Collect x terms: ax − cx = d − b, so x(a − c) = d − b.
-alt: Rearrange ax − b = cx + d to make x the subject.
-* x = (b + d)/(a − c)
-- x = (d − b)/(a − c)
-- x = (b + d)/(a + c)
-- x = (b − d)/(a − c)
+let: i = rint(0, 3)
+let: LS = pick(('a', 'b', 'c', 'd'), ('p', 'q', 'r', 's'), ('k', 'm', 'n', 't'), ('h', 'j', 'l', 'w'))
+let: A = LS[0]
+let: B = LS[1]
+let: C = LS[2]
+let: D = LS[3]
+let: eq = [A + 'x + ' + B + ' = ' + C + 'x + ' + D, A + 'x − ' + B + ' = ' + C + 'x + ' + D, A + 'x + ' + B + ' = ' + D + ' − ' + C + 'x', A + 'x − ' + B + ' = ' + D + ' − ' + C + 'x'][i]
+let: b1 = [A + 'x − ' + C + 'x', A + 'x − ' + C + 'x', A + 'x + ' + C + 'x', A + 'x + ' + C + 'x'][i]
+let: b2 = [D + ' − ' + B, B + ' + ' + D, D + ' − ' + B, B + ' + ' + D][i]
+let: b3 = [A + ' − ' + C, A + ' − ' + C, A + ' + ' + C, A + ' + ' + C][i]
+q: Make x the subject of {eq}.
+step: M1 | Collect the x terms on one side: [{b1}] = [{b2}]
+step: M1 | Factorise: x([{b3}]) = {b2}
+a: x = [({b2})/({b3})]
+x: Get all the x terms on one side, factorise out x, then divide by its bracket.
+
+s: Making a letter the subject of a longer formula
 tier: stretch
-x: ax − cx = d + b, so x(a − c) = b + d.
-alt: Rearrange px + q = r − sx to make x the subject.
-* x = (r − q)/(p + s)
-- x = (r − q)/(p − s)
-- x = (r + q)/(p + s)
-- x = (q − r)/(p + s)
-tier: stretch
-x: px + sx = r − q, so x(p + s) = r − q.
-mc: Make a the subject of s = ut + ½at².
-* a = 2(s − ut)/t²
-- a = 2s − ut − t²
-- a = (s − ut)/(2t²)
-- a = 2(s − u)/t²
-tier: stretch
-alt: Rearrange s = ut + ½at² to make u the subject.
-* u = (2s − at²)/(2t)
-- u = (2s + at²)/(2t)
-- u = (s − at²)/t
-- u = (2s − at²)/t
-tier: stretch
-x: ut = s − ½at², so u = (s − ½at²)/t = (2s − at²)/(2t).
-alt: Rearrange A = 2πr² + 2πrh to make h the subject.
-* h = (A − 2πr²)/(2πr)
-- h = (A + 2πr²)/(2πr)
-- h = A/(2πr) − 2πr²
-- h = (A − 2πr)/(2πr²)
-tier: stretch
-x: 2πrh = A − 2πr², then divide by 2πr.
+let: i = rint(0, 6)
+let: eq = ['s = ut + ½at²', 's = ut + ½at²', 'A = 2πr² + 2πrh', 'v² = u² + 2as', 'v² = u² + 2as', 'A = πr² + πrl', 'E = ½mv² + mgh'][i]
+let: tg = ['a', 'u', 'h', 'a', 's', 'l', 'h'][i]
+let: t1 = ['at²/2', 'ut', '2πrh', '2as', '2as', 'πrl', 'mgh'][i]
+let: t2 = ['s − ut', 's − at²/2', 'A − 2πr²', 'v² − u²', 'v² − u²', 'A − πr²', 'E − mv²/2'][i]
+let: t3 = ['t²/2', 't', '2πr', '2s', '2a', 'πr', 'mg'][i]
+let: an = ['2(s − ut)/t²', '(2s − at²)/(2t)', '(A − 2πr²)/(2πr)', '(v² − u²)/(2s)', '(v² − u²)/(2a)', '(A − πr²)/(πr)', '(E − mv²/2)/(mg)'][i]
+q: Make {tg} the subject of {eq}.
+step: M1 | Get the term with {tg} on its own: [{t1}] = [{t2}]
+step: M1 | Divide both sides by the coefficient of {tg}, [{t3}]
+a: {tg} = [{an}]
+x: Subtract the other term from both sides, then divide to leave {tg} on its own.
 
 i: Squaring a bracket :: (a + b)² means (a + b)(a + b), which gives a² + 2ab + b². Likewise (a − b)² = a² − 2ab + b². Note (a + b)² ≠ a² + b²: don't forget the middle term.
 d: grid Identity ; Example | (a + b)² = a² + 2ab + b² ; (x + 3)² = x² + 6x + 9 | (a − b)² = a² − 2ab + b² ; (x − 2)² = x² − 4x + 4

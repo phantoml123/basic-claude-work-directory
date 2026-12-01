@@ -54,14 +54,16 @@ x: The % of electricity from fossil fuels is one of the two fields new in LDS 10
 
 i: Birth and death rates :: Birth rate and death rate are per 1000 people per year. A birth rate of 15 means 15 births a year for every 1000 people, so a country of 2 million has about 30,000 births.
 d: eq births ≈ rate × population ÷ 1000 | rate :: per 1000 people | population :: number of people
-q: A country has 3 million people and a birth rate of 12 per 1000. About how many births are there a year?
-= 36000
-= 36,000
-x: 12 × 3,000,000 ÷ 1000 = 36,000.
-alt: A country has 5 million people and a death rate of 8 per 1000. About how many deaths are there a year?
-= 40000
-= 40,000
-x: 8 × 5,000,000 ÷ 1000 = 40,000.
+
+s: Births from a birth rate
+let: pop = rint(2, 90) / 2
+let: br = rint(8, 42)
+let: births = pop * 1000 * br
+q: A country has a population of {pop} million and a birth rate of {br} per 1000 people per year. About how many births are there in a year?
+a: Births per year = [{births}]
+slip: {pop * br} :: The population is {pop} million = {num(pop * 1000000)}. Divide by 1000, then multiply by {br}.
+slip: {pop * 1000000 * br} :: The birth rate is per 1000 people, so divide the population by 1000 first.
+x: The population is {num(pop * 1000000)}, which is {num(pop * 1000)} thousands, so births = {num(pop * 1000)} × {br} = {num(births)}.
 
 i: Death rate and age :: A high death rate doesn't always mean poor health. Older people die more often, so ageing populations have more deaths per 1000: Europe's median death rate is about 10, Southern Africa's about 7.
 d: vs Europe | median age about 44 | death rate about 10 || Southern Africa | median age about 20 | death rate about 7

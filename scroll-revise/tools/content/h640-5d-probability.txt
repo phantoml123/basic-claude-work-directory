@@ -29,29 +29,35 @@ tier: exam
 x: Counting outcomes only gives the probability when the outcomes are equally likely.
 
 s: Probability with two dice
-let: k = rint(2, 12)
-let: ways = 6 - abs(k - 7)
-q: Two fair dice are rolled. Find the probability that the total is {k}. Give your answer as a fraction in its simplest form.
-a: Probability = [{F(ways, 36)} ; exact]
-slip: {F(1, 12)} :: Count all the ways of making {k} from two dice, out of 36 equally likely outcomes.
-x: There are {ways} ways to get {k} out of 36 equally likely outcomes: {F(ways, 36)}.
+let: n = pick(4, 6, 6, 8, 10)
+let: k = rint(2, 2 * n)
+let: ways = sum(1 for a in range(1, n + 1) for b in range(1, n + 1) if a + b == k)
+let: who = 'Two fair dice are rolled' if n == 6 else 'Two fair %d-sided dice, numbered 1 to %d, are rolled' % (n, n)
+q: {who}. Find the probability that the total is {k}. Give your answer as a fraction in its simplest form.
+a: Probability = [{F(ways, n * n)} ; exact]
+slip: {F(1, n)} :: Count all the ways of making {k} from the two dice, out of {n * n} equally likely outcomes.
+x: There are {ways} ways to get {k} out of {n * n} equally likely outcomes: {F(ways, n * n)}.
 
 s: Total at least a given score
-let: k = rint(8, 11)
-let: ways = sum(6 - abs(t - 7) for t in range(k, 13))
-q: Two fair dice are rolled. Find the probability that the total is at least {k}. Give your answer as a fraction in its simplest form.
+let: n = pick(4, 6, 6, 8, 10)
+let: k = rint(n + 2, 2 * n - 1)
+let: ways = sum(1 for a in range(1, n + 1) for b in range(1, n + 1) if a + b >= k)
+let: who = 'Two fair dice are rolled' if n == 6 else 'Two fair %d-sided dice, numbered 1 to %d, are rolled' % (n, n)
+q: {who}. Find the probability that the total is at least {k}. Give your answer as a fraction in its simplest form.
 step: M1 | Number of outcomes with a total of {k} or more = [{ways}]
-a: Probability = [{F(ways, 36)} ; exact]
-x: {ways} of the 36 equally likely outcomes give a total of at least {k}: {F(ways, 36)}.
+a: Probability = [{F(ways, n * n)} ; exact]
+x: {ways} of the {n * n} equally likely outcomes give a total of at least {k}: {F(ways, n * n)}.
 
 s: Scores that differ by a given amount
 tier: exam
-let: d = rint(1, 4)
-let: ways = 2 * (6 - d)
-q: Two fair dice are rolled. Find the probability that the two scores differ by exactly {d}. Give your answer as a fraction in its simplest form.
+let: n = pick(6, 8, 10, 12)
+let: d = rint(1, n - 3)
+let: ways = 2 * (n - d)
+let: who = 'Two fair dice are rolled' if n == 6 else 'Two fair %d-sided dice, numbered 1 to %d, are rolled' % (n, n)
+q: {who}. Find the probability that the two scores differ by exactly {d}. Give your answer as a fraction in its simplest form.
 step: M1 | Number of outcomes: pairs (a, a + {d}) and (a + {d}, a) give [{ways}]
-a: Probability = [{F(ways, 36)} ; exact]
-x: The smaller score can be 1 to {6 - d}, and either die can be the smaller, so {ways} outcomes out of 36.
+a: Probability = [{F(ways, n * n)} ; exact]
+x: The smaller score can be 1 to {n - d}, and either die can be the smaller, so {ways} outcomes out of {n * n}.
 
 i: Complement of an event :: The complement of A, written A′, means "A does not happen". Probabilities add to 1, so P(A′) = 1 − P(A). If P(rain) = 0.3, then P(no rain) = 0.7.
 d: eq P(A′) = 1 − P(A) | A′ :: A does not happen | P(A) :: probability A happens
@@ -235,6 +241,13 @@ a: P(A ∩ B′) = [{(a - c) / 10}]
 slip: {(b - c) / 10} :: That is P(A′ ∩ B), B only. You want A only.
 x: P(A ∩ B′) = P(A) − P(A ∩ B) = {a / 10} − {c / 10} = {(a - c) / 10}.
 
+s: The outside of a Venn diagram
+let: u = rint(15, 95)
+q: In a Venn diagram, P(A ∪ B) = {u / 100}. What is the probability of the region outside both circles?
+a: Probability = [{(100 - u) / 100}]
+slip: {u / 100} :: The outside region is everything not in A ∪ B.
+x: Outside = 1 − P(A ∪ B) = 1 − {u / 100} = {(100 - u) / 100}.
+
 s: Neither event occurs
 tier: exam
 let: a = rint(3, 6)
@@ -248,13 +261,6 @@ or: P(A only) + P(B only) + P(both) = {(a - c) / 10} + {(b - c) / 10} + {c / 10}
 a: P(A′ ∩ B′) = [{(10 - a - b + c) / 10}]
 slip: {(a + b - c) / 10} :: That is P(A ∪ B). Neither event is the complement of this.
 x: P(A′ ∩ B′) = 1 − P(A ∪ B) = 1 − {(a + b - c) / 10} = {(10 - a - b + c) / 10}.
-
-s: The outside of a Venn diagram
-let: u = rint(3, 9)
-q: In a Venn diagram, P(A ∪ B) = {u / 10}. What is the probability of the region outside both circles?
-a: Probability = [{(10 - u) / 10}]
-slip: {u / 10} :: The outside region is everything not in A ∪ B.
-x: Outside = 1 − P(A ∪ B) = 1 − {u / 10} = {(10 - u) / 10}.
 
 i: Venn diagrams for three events :: A Venn diagram for three events has 8 regions, including the outside. Start with the triple overlap A ∩ B ∩ C, then the pairwise overlaps (excluding the centre), then each event alone.
 d: grid Region ; Number | Maths only ; 16 | Physics only ; 13 | Chemistry only ; 10 | Exactly two ; 12 | All three ; 4 | None ; 5
@@ -342,6 +348,18 @@ a: P(A ∩ B) = [{round(a * b / 100, 6)}]
 slip: {(a + b) / 10} :: For independent events multiply: P(A ∩ B) = P(A) × P(B).
 x: P(A ∩ B) = P(A) × P(B) = {a / 10} × {b / 10} = {num(round(a * b / 100, 6))}.
 
+s: At least one six
+let: n = rint(2, 12)
+let: v = rint(1, 6)
+q: A fair die is rolled {n} times. Find the probability of getting at least one {v}, giving your answer to 3 significant figures.
+step: B1 | P(not {v} on one roll) = [{F(5, 6)}]
+step: M1 | P(no {v} in {n} rolls) = ({F(5, 6)})^{n} = [{(5 / 6) ** n} ; 4sf]
+or: a tree diagram with {n} branches each of probability {F(5, 6)} for "not {v}"
+a: P(at least one {v}) = [{1 - (5 / 6) ** n} ; 3sf]
+slip: {(5 / 6) ** n} :: That is the probability of none. Subtract it from 1.
+slip: {n / 6} :: The events aren't mutually exclusive. Use 1 − P(none).
+x: "At least one" is 1 − "none": 1 − ({F(5, 6)})^{n} = {sf(1 - (5 / 6) ** n, 4)}.
+
 s: Exactly one of two independent events
 tier: exam
 let: a = rint(2, 8)
@@ -357,18 +375,6 @@ or: {pa} + {pb} − 2 × {pa} × {pb}
 a: Probability = [{one}]
 slip: {round(pa * pb, 6)} :: That is P(both). Exactly one means A only or B only.
 x: P(exactly one) = P(A only) + P(B only) = {num(round(pa * (1 - pb), 6))} + {num(round((1 - pa) * pb, 6))} = {num(one)}.
-
-s: At least one six
-let: n = rint(3, 8)
-let: v = pick('six', 'six', 'five')
-q: A fair die is rolled {n} times. Find the probability of getting at least one {v}, giving your answer to 3 significant figures.
-step: B1 | P(not {v} on one roll) = [{F(5, 6)}]
-step: M1 | P(no {v} in {n} rolls) = ({F(5, 6)})^{n} = [{(5 / 6) ** n} ; 4sf]
-or: a tree diagram with {n} branches each of probability {F(5, 6)} for "not {v}"
-a: P(at least one {v}) = [{1 - (5 / 6) ** n} ; 3sf]
-slip: {(5 / 6) ** n} :: That is the probability of none. Subtract it from 1.
-slip: {n / 6} :: The events aren't mutually exclusive. Use 1 − P(none).
-x: "At least one" is 1 − "none": 1 − ({F(5, 6)})^{n} = {sf(1 - (5 / 6) ** n, 4)}.
 
 i: Independence and complements :: If A and B are independent, so are A and B′, A′ and B, and A′ and B′. So P(A′ ∩ B′) = P(A′)P(B′), and for independent A, B, C, P(none occur) = P(A′)P(B′)P(C′).
 d: eq P(A′ ∩ B′) = P(A′) × P(B′) | A, B independent :: so A′, B′ are too | P(A′) :: 1 − P(A) | P(B′) :: 1 − P(B)
@@ -490,8 +496,8 @@ d: vs Along a route | multiply | means "and" || Between routes | add | means "or
 
 s: Passing within two attempts
 tier: exam
-let: p1 = rint(4, 7) / 10
-let: p2 = rint(6, 9) / 10
+let: p1 = rint(20, 75) / 100
+let: p2 = rint(40, 95) / 100
 let: ans = round(p1 + (1 - p1) * p2, 6)
 let: fail2 = round((1 - p1) * (1 - p2), 6)
 q: The probability that a learner passes a test at the first attempt is {p1}. If they fail, the probability that they pass at the second attempt is {p2}. Find the probability that they pass within two attempts.
@@ -620,8 +626,8 @@ tier: stretch
 x: P(A ∣ B) = P(A ∩ B)/P(B) is larger than P(A ∩ B)/P(A) when the denominator P(B) is smaller than P(A).
 
 s: Conditional probability formula
-let: pa = pick(4, 5, 6, 8)
-let: k = pick(2, 4, 5)
+let: pa = rint(2, 9)
+let: k = rint(1, 9)
 let: ab = pa * k
 q: P(A) = {pa / 10} and P(A ∩ B) = {ab / 100}. Find P(B | A).
 f: P(A | B) = P(A ∩ B)/P(B)
@@ -639,29 +645,14 @@ slip: {both / n} :: The condition is "studies physics", so the total is {ph}, no
 x: {both} out of the {ph} physics students: {both}/{ph}.
 
 s: Finding P(A | B)
-let: pb = pick(4, 5, 8)
-let: k = pick(2, 4, 5)
+let: pb = rint(2, 9)
+let: k = rint(1, 9)
 let: ab = pb * k
 q: P(B) = {pb / 10} and P(A ∩ B) = {ab / 100}. Find P(A | B).
 f: P(A | B) = P(A ∩ B)/P(B)
 a: P(A | B) = [{k / 10}]
 slip: {pb / 10 / (ab / 100)} :: P(A | B) = P(A ∩ B) ÷ P(B), not the other way round.
 x: P(A | B) = {ab / 100} ÷ {pb / 10} = {k / 10}.
-
-s: Conditional probability with two dice
-tier: exam
-let: k = rint(7, 10)
-let: nb = sum(1 for a in range(1, 7) for b in range(1, 7) if a + b >= k)
-let: nab = sum(1 for a in range(1, 7) for b in range(1, 7) if a + b >= k and a % 2 == 0)
-where: nab > 0
-q: Two fair dice are rolled. Given that the total is at least {k}, find the probability that the first die shows an even number, giving your answer to 3 significant figures.
-f: P(A | B) = P(A ∩ B)/P(B)
-step: M1 | Outcomes with a total of at least {k}: [{nb}]
-step: M1 | Of these, outcomes with the first die even: [{nab}]
-or: P(B) = {nb}/36 and P(A ∩ B) = {nab}/36, so P(A | B) = {nab}/36 ÷ {nb}/36
-a: Probability = [{nab / nb} ; 3sf]
-slip: {nab / 18} :: The condition leaves only {nb} equally likely outcomes. Divide by {nb}.
-x: P = {nab}/{nb}.
 
 s: Probability from a tree diagram
 let: pr = rint(2, 7)
@@ -671,6 +662,25 @@ f: P(A ∩ B) = P(A)P(B | A) = P(B)P(A | B)
 a: P(rain and late) = [{round(pr * pl / 100, 6)}]
 slip: {round(pr / 10 + pl / 10, 6)} :: Multiply along the branches.
 x: P(rain ∩ late) = {pr / 10} × {pl / 10} = {num(round(pr * pl / 100, 6))}.
+
+s: Conditional probability with two dice
+tier: exam
+let: k = rint(6, 10)
+let: kind = pick('even', 'odd', 'greater')
+let: m = rint(1, 4)
+let: ev = lambda a: (a % 2 == 0) if kind == 'even' else ((a % 2 == 1) if kind == 'odd' else a > m)
+let: desc = 'shows an even number' if kind == 'even' else ('shows an odd number' if kind == 'odd' else 'shows more than %d' % m)
+let: nb = sum(1 for a in range(1, 7) for b in range(1, 7) if a + b >= k)
+let: nab = sum(1 for a in range(1, 7) for b in range(1, 7) if a + b >= k and ev(a))
+where: nab > 0 and nab < nb
+q: Two fair dice are rolled. Given that the total is at least {k}, find the probability that the first die {desc}, giving your answer to 3 significant figures.
+f: P(A | B) = P(A ∩ B)/P(B)
+step: M1 | Outcomes with a total of at least {k}: [{nb}]
+step: M1 | Of these, outcomes where the first die {desc}: [{nab}]
+or: P(B) = {nb}/36 and P(A ∩ B) = {nab}/36, so P(A | B) = {nab}/36 ÷ {nb}/36
+a: Probability = [{nab / nb} ; 3sf]
+slip: {nab / 18} :: The condition leaves only {nb} equally likely outcomes. Divide by {nb}.
+x: P = {nab}/{nb}.
 
 i: Multiplication rule :: P(A ∩ B) = P(A) × P(B ∣ A) = P(B) × P(A ∣ B). For independent events, P(B ∣ A) = P(B), so it reduces to P(A)P(B).
 d: eq P(A ∩ B) = P(A) × P(B ∣ A) | P(A) :: first event | P(B ∣ A) :: second, given the first

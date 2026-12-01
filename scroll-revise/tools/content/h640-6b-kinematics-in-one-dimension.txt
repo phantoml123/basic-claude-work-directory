@@ -279,7 +279,7 @@ let: T = t0 + rint(1, 3)
 let: u = m*t0
 let: w = m*(T - t0)
 q: A velocity–time graph is a straight line from {u} m s⁻¹ at t = 0 to {-w} m s⁻¹ at t = {T} s. Find the total distance travelled.
-dg: graph -1 {T+1} {-w-2} {u+3}; line 0 {u} {T} {-w}; point 0 {u} "{u}"; point {T} {-w} "{-w}"; point {t0} 0 "{t0}"
+dg: graph -1 {T+1} {-w-2} {u+3}; line 0 {u} {T} {-w}; point 0 {u} "{u}"; point {T} {-w} "{-w}"
 step: B1 | The graph crosses the axis at t = [{t0}]
 or: The gradient is −{m}, so {u} − {m}t = 0 and t = {t0}
 step: M1 | Area above the axis: ½ × {t0} × {u} = [{t0*u/2}]
@@ -295,8 +295,9 @@ let: t0 = rint(2, 6)
 let: T = t0 + rint(1, 3)
 let: u = m*t0
 let: w = m*(T - t0)
+where: u*t0 != w*(T - t0)
 q: A velocity–time graph is a straight line from {u} m s⁻¹ at t = 0 to {-w} m s⁻¹ at t = {T} s. Find the displacement of the particle at t = {T} s.
-dg: graph -1 {T+1} {-w-2} {u+3}; line 0 {u} {T} {-w}; point 0 {u} "{u}"; point {T} {-w} "{-w}"; point {t0} 0 "{t0}"
+dg: graph -1 {T+1} {-w-2} {u+3}; line 0 {u} {T} {-w}; point 0 {u} "{u}"; point {T} {-w} "{-w}"
 step: M1 | Area above the axis: ½ × {t0} × {u} = [{t0*u/2}]
 step: M1 | Area below the axis, which counts as negative: [{-(T-t0)*w/2}]
 or: s = ut + ½at² with a = −{m}: {u} × {T} + ½ × (−{m}) × {T}² = [{u*T - m*T*T/2}]
@@ -357,8 +358,8 @@ x: v = ds/dt = {poly((3, 2), (-2*p, 1), (q, 0), var='t')}. At t = {T}, v = {3*T*
 
 s: Times when a particle is at rest
 tier: exam
-let: p = rint(1, 4)
-let: q = p + rint(1, 4)
+let: p = rint(1, 6)
+let: q = p + rint(1, 6)
 q: A particle has displacement s = {poly((1, 3), (-3*(p+q), 2), (6*p*q, 1), var='t')} metres at time t seconds. Find the times at which it is instantaneously at rest.
 step: M1 | v = ds/dt = [{poly((3, 2), (-6*(p+q), 1), (6*p*q, 0), var='t')}]
 step: M1 | v = 0 gives (t − [{p}])(t − [{q}]) = 0
@@ -389,8 +390,8 @@ i: Turning points and extremes :: A particle is instantaneously at rest when v =
 d: list v = 0 :: instantaneously at rest | a = 0 :: v is stationary | v changes sign :: turns round
 s: Maximum velocity
 tier: exam
-let: c = rint(1, 4)
-let: ts = rint(2, 8)
+let: c = rint(1, 5)
+let: ts = rint(2, 12)
 let: b = 2*c*ts
 q: A particle has velocity v = {poly((b, 1), (-c, 2), var='t')} m s⁻¹ at time t seconds. Find its maximum velocity.
 step: M1 | a = dv/dt = [{poly((-2*c, 1), (b, 0), var='t')}] = 0
@@ -491,9 +492,9 @@ alt: Integrating speed (the size of the velocity) from t = 0 to t = 5 gives…
 x: Distance travelled is the integral of |v|.
 s: Distance with a change of direction
 tier: stretch
-let: p = rint(1, 3)
-let: q = p + rint(1, 3)
-let: T = q + rint(1, 2)
+let: p = rint(1, 4)
+let: q = p + rint(1, 4)
+let: T = q + rint(1, 3)
 let: sp = p**3 - 3*(p+q)*p*p + 6*p*q*p
 let: sq = q**3 - 3*(p+q)*q*q + 6*p*q*q
 let: sT = T**3 - 3*(p+q)*T*T + 6*p*q*T
@@ -507,7 +508,7 @@ x: The velocity is zero at t = {p} and t = {q}. Distance = |{sp} − 0| + |{sq} 
 
 s: Distance and displacement
 tier: stretch
-let: k = rint(1, 6)
+let: k = rint(1, 30)
 q: A particle has position x = {poly((1, 2), (-2*k, 1), var='t')} metres at time t seconds. Find the distance it travels from t = 0 to t = {2*k}.
 step: M1 | v = 2t − {2*k} = 0 when t = [{k}]
 a: Distance = [{2*k*k}] m
@@ -566,7 +567,7 @@ alt: Why would s = ut + ½at² give the wrong displacement for a particle with a
 marks: 2
 model: The formula assumes constant acceleration, but a = t² varies with time, so the displacement must be found by integrating.
 s: Maximum height of a stone thrown upwards
-let: u = rint(4, 30)
+let: u = rint(4, 40)
 q: A stone is thrown vertically upwards at {u} m s⁻¹. Find its maximum height above its starting point. Use g = 9.8 m s⁻².
 a: [{u*u/19.6} ; 3sf] m
 f: v² = u² + 2as
@@ -845,7 +846,7 @@ alt: A ball is thrown vertically upwards (no air resistance). How does its accel
 - Zero while rising; 9.8 m s⁻² while falling
 x: Gravity gives the same constant acceleration throughout.
 s: Time to fall from rest
-let: t = rint(1, 8)
+let: t = rint(2, 24)/2
 let: s = 4.9*t*t
 q: A stone is dropped from rest and falls {s} m. How long does it take? Use g = 9.8 m s⁻².
 step: M1 | s = ut + ½at²: {s} = 4.9t², so t² = [{t*t}]
