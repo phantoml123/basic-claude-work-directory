@@ -61,6 +61,20 @@ class BoxMarkerTest {
         assertEquals(Result.WRONG, BoxMarker.mark("<", sign))
     }
 
+    @Test fun partsOfAnAnswerInAnyOrder() {
+        val roots = com.scrollrevise.app.data.BoxedLine("x = ⟦0⟧ or x = ⟦1⟧", listOf(box("-1"), box("3")))
+        assertEquals(listOf(Result.RIGHT, Result.RIGHT), BoxMarker.markLine(listOf("-1", "3"), roots))
+        assertEquals(listOf(Result.RIGHT, Result.RIGHT), BoxMarker.markLine(listOf("3", "-1"), roots))
+        assertEquals(listOf(Result.RIGHT, Result.WRONG), BoxMarker.markLine(listOf("3", "2"), roots))
+        val points = com.scrollrevise.app.data.BoxedLine("( ⟦0⟧ , ⟦1⟧ ) and ( ⟦2⟧ , ⟦3⟧ )", listOf(box("-1"), box("6"), box("3"), box("-26")))
+        assertEquals(List(4) { Result.RIGHT }, BoxMarker.markLine(listOf("3", "-26", "-1", "6"), points))
+        // A point's coordinates still have to be the right way round.
+        assertEquals(Result.WRONG, BoxMarker.markLine(listOf("6", "-1", "3", "-26"), points)[0])
+        // A line whose parts aren't alike is marked box by box.
+        val mixed = com.scrollrevise.app.data.BoxedLine("dy/dx = ⟦0⟧ so x = ⟦1⟧", listOf(box("2x", expression = true), box("0")))
+        assertEquals(Result.WRONG, BoxMarker.markLine(listOf("0", "2x"), mixed)[0])
+    }
+
     @Test fun aKnownSlipGetsItsMessage() {
         val v = SkillVersion("Differentiate y = 4x^7.", null, emptyList(), BoxedLine("dy/dx = ⟦0⟧", listOf(box("28x^6", expression = true))),
             null, listOf(Slip("4x^6", "You took one off the power but didn't multiply by it.")))

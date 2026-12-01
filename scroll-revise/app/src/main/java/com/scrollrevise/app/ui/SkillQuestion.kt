@@ -93,7 +93,7 @@ internal fun SkillBody(
 
     fun check() {
         if (answer.boxes.indices.any { typed[it].isNullOrBlank() }) return
-        val marked = answer.boxes.mapIndexed { k, box -> BoxMarker.mark(typed[k].orEmpty(), box) }
+        val marked = BoxMarker.markLine(answer.boxes.indices.map { typed[it].orEmpty() }, answer)
         // Something that can't be read, or a decimal where the exact form is wanted: say so and let them fix it.
         if (BoxMarker.Result.UNREADABLE in marked) {
             nudge = "That can't be read as maths: check the brackets and signs."

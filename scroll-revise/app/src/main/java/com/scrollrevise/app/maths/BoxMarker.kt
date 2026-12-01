@@ -43,6 +43,47 @@ object BoxMarker {
         return if (box.exact && hasDecimal(typed) && abs(x - kotlin.math.round(x)) > 1e-12) Result.NOT_EXACT else Result.RIGHT
     }
 
+    /**
+     * Marks every box of an answer line ([typed] in box order). Where the line lists answers that can come in any
+     * order ("x = □ or x = □", "( □ , □ ) and ( □ , □ )"), the parts may be typed in any order: each part is matched
+     * with whichever of the right answers fits it best.
+     */
+    fun markLine(typed: List<String>, line: com.scrollrevise.app.data.BoxedLine): List<Result> {
+        val straight = line.boxes.mapIndexed { k, box -> mark(typed.getOrElse(k) { "" }, box) }
+        if (straight.all { it == Result.RIGHT }) return straight
+        val parts = parts(line) ?: return straight
+        // Try each order of the parts (at most 4 of them), and keep the one that gets the most boxes right.
+        var best = straight
+        for (order in permutations(parts.indices.toList())) {
+            val out = straight.toMutableList()
+            for ((slot, from) in order.withIndex()) {
+                for ((j, k) in parts[slot].withIndex()) {
+                    // The student's part [slot] checked against the right answer's part [from].
+                    out[k] = mark(typed.getOrElse(k) { "" }, line.boxes[parts[from][j]])
+                }
+            }
+            if (out.count { it == Result.RIGHT } > best.count { it == Result.RIGHT }) best = out
+        }
+        return best
+    }
+
+    /**
+     * The boxes of [line] in parts that can be swapped: the line split at " or " / " and " (outside brackets) into two
+     * to four parts with the same number of boxes each, all numbers or expressions. Null if it isn't like that.
+     */
+    private fun parts(line: com.scrollrevise.app.data.BoxedLine): List<List<Int>>? {
+        if (line.boxes.size < 2 || line.boxes.any { it.choices.isNotEmpty() }) return null
+        val segments = Regex("\\s(?:or|and)\\s").split(line.text)
+        if (segments.size !in 2..4) return null
+        val parts = segments.map { seg -> Regex("⟦(\\d+)⟧").findAll(seg).map { it.groupValues[1].toInt() }.toList() }
+        if (parts.any { it.isEmpty() } || parts.map { it.size }.distinct().size != 1) return null
+        return parts
+    }
+
+    private fun permutations(items: List<Int>): List<List<Int>> =
+        if (items.size <= 1) listOf(items)
+        else items.flatMap { first -> permutations(items - first).map { listOf(first) + it } }
+
     /** What to tell a student whose final answer is one of [version]'s known slips, or null if it isn't one. */
     fun slip(typed: List<String>, version: SkillVersion): String? {
         if (version.answer.boxes.size != 1) return null
