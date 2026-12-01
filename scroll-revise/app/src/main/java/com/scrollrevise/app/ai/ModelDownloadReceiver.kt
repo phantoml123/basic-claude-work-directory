@@ -21,7 +21,8 @@ class ModelDownloadReceiver : BroadcastReceiver() {
         // Checking reads the whole model file, so not on the main thread.
         Thread {
             try {
-                ModelStore.MODELS.firstOrNull { it.id == settings.modelDownloadFor }?.let { ModelStore.state(app, settings, it) }
+                // (A model, or a model's vision part, which is downloaded straight after it.)
+                ModelStore.find(settings.modelDownloadFor)?.let { ModelStore.state(app, settings, it) }
                     ?: ModelStore.state(app, settings, ModelStore.BEST)
             } finally {
                 pending.finish()

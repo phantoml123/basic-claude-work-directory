@@ -135,6 +135,9 @@ object ModelStore {
         if (settings.modelDownloadId == -1L || settings.modelDownloadFor == OLD_BEST) null
         else FILES.firstOrNull { it.id == settings.modelDownloadFor } ?: BEST
 
+    /** The model or vision part with this [id], if there is one. */
+    fun find(id: String?): Model? = FILES.firstOrNull { it.id == id }
+
     /** [model] can read pictures (its vision part is downloaded). */
     fun canSee(context: Context, model: Model): Boolean = model.vision?.let { isReady(context, it) } == true
 

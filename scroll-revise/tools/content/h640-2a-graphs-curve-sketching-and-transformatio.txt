@@ -66,6 +66,7 @@ let: b = 2*h
 let: k = rint(1, 15)
 let: d = h*h + k
 q: What is the minimum value of {poly((1, 2), (b, 1), (d, 0))}?
+step: M1 | Complete the square: (x {s(h)})^2 + [{k}]
 a: Minimum value = [{k}]
 slip: {d} :: That is c. Complete the square: the minimum is c − (b/2)².
 x: (x {s(h)})² + {k}, so the minimum is {d} − {h*h} = {k}.
@@ -674,8 +675,10 @@ let: q0 = nz(-6, 6)
 let: A = rint(2, 4)
 let: h = nz(-4, 4)
 let: B = nz(-9, 9)
-q: y = f(x) has a minimum at ({p}, {q0}). Find the minimum value of y = {A}f(x {s(h)}) {s(B)}.
-a: Minimum value = [{A*q0 + B}]
+q: y = f(x) has a minimum at ({p}, {q0}). Find the coordinates of the minimum point of y = {A}f(x {s(h)}) {s(B)}.
+step: B1 | The translation by ({-h}, 0) changes x: {p} {s(-h)} = [{p - h}]
+step: M1 | The y-coordinate: {A} × {br(q0)} {s(B)} = [{A*q0 + B}]
+a: ( [{p - h}] , [{A*q0 + B}] )
 
 s: Maximum after a stretch
 tier: exam
@@ -684,10 +687,15 @@ let: q0 = nz(-6, 6)
 let: A = rint(2, 5)
 let: B = nz(-9, 9)
 let: b = rint(2, 3)
-let: inner = pick('{}x'.format(b), 'x/{}'.format(b))
-q: y = f(x) has a maximum at ({p}, {q0}). Find the maximum y-value of y = {A}f({inner}) {s(B)}.
-a: Maximum y-value = [{A*q0 + B}]
-x: The stretch inside the bracket does not change y-values: {A} × {br(q0)} {s(B)}.
+let: kind = pick(0, 1)
+let: p = nz(-4, 4)*b
+let: inner = '{}x'.format(b) if kind == 0 else 'x/{}'.format(b)
+let: xn = p // b if kind == 0 else p*b
+q: y = f(x) has a maximum at ({p}, {q0}). Find the coordinates of the maximum point of y = {A}f({inner}) {s(B)}.
+step: B1 | The x-coordinate is {'divided' if kind == 0 else 'multiplied'} by {b}: [{xn}]
+step: M1 | The y-coordinate: {A} × {br(q0)} {s(B)} = [{A*q0 + B}]
+a: ( [{xn}] , [{A*q0 + B}] )
+x: The stretch inside the bracket changes x only, and the outside stretch and translation change y only.
 
 i: Order of x-transformations :: f(bx + c) can be made by translating by (−c, 0) then stretching by 1/b, or by stretching by 1/b then translating by (−c/b, 0). The sizes differ, so state the order.
 d: flow f(x) | Translate (−4, 0) | Stretch ×½ in x | f(2x + 4)
@@ -751,6 +759,7 @@ let: h = nz(-6, 6)
 let: A = pick(2, 3, 4, -2, -3)
 let: B = nz(-9, 9)
 q: y = f(x) has horizontal asymptote y = {h}. What is the horizontal asymptote of y = {A}f(x) {s(B)}?
+step: M1 | Multiply by {A}: {A} × {br(h)} = [{A*h}]
 a: y = [{A*h + B}]
 
 s: Vertical asymptote after a stretch
@@ -761,6 +770,8 @@ let: kind = pick(0, 1)
 let: h = b*xn if kind == 0 else xn
 let: iv = '{}x'.format(b) if kind == 0 else 'x/{}'.format(b)
 q: y = f(x) has vertical asymptote x = {h}. At what value of x is the vertical asymptote of y = f({iv})?
+step: M1 | Solve {iv} = {h}: x = [{xn if kind == 0 else h*b}]
+or: f(ax) divides a vertical asymptote's x-value by a (and f(x/a) multiplies it by a)
 a: x = [{xn if kind == 0 else h*b}]
 x: Solve {iv} = {h}.
 

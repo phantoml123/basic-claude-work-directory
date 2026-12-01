@@ -267,7 +267,6 @@ let: k = rint(2, 7)
 let: c = rint(1, 4)
 q: Solve ln({k}x) = {c}. Give your answer to 3 significant figures.
 calc
-step: M1 | Apply e to both sides: {k}x = e^{c} = [{exp(c)} ; 3sf]
 a: x = [{exp(c)/k} ; 3sf]
 slip: {c/k} :: Apply e to both sides: {k}x = e^{c}, not {c}.
 x: ln({k}x) = {c} means {k}x = e^{c}, so x = e^{c} ÷ {k}.
@@ -281,7 +280,6 @@ let: t = rint(5, 15)
 let: P = A*exp(k*t)
 q: A population is modelled by P = {A}e^({k}t), where t is in years. Find P when t = {t}, giving your answer to the nearest whole number.
 calc
-step: M1 | Substitute t = {t}: P = {A}e^([{k*t}])
 a: P = [{P} ; 0dp]
 x: P = {A}e^({k} × {t}) = {A}e^({num(k*t)}).
 
@@ -367,7 +365,6 @@ let: n = pick(2, 3)
 let: p = rint(1, 3)
 where: p != n
 q: Evaluate {m**n}^({p}/{n}).
-step: M1 | The {'square' if n == 2 else 'cube'} root of {m**n} is [{m}]
 a: [{m**p}]
 x: {m**n}^(1/{n}) = {m}, so {m**n}^({p}/{n}) = {m}^{p} = {m**p}.
 
@@ -596,6 +593,7 @@ q: Evaluate log₁₀ {p} + ½ log₁₀ {t*t} - log₁₀ {r}. Give your answer
 calc
 step: M1 | ½ log₁₀ {t*t} = log₁₀ √{t*t} = log₁₀ [{t}]
 step: M1 | Combine: log₁₀ ({p} × {t} ÷ {r})
+step: A1 | The sum is log₁₀ [{v}]
 a: [{log(v, 10)} ; 3sf]
 x: The sum is log₁₀ ({p} × {t} ÷ {r}) = log₁₀ {v}.
 
@@ -690,6 +688,7 @@ calc
 step: M1 | Take logs: ({p}x - {d}) log {a} = log {N}
 or: ({p}x - {d}) ln {a} = ln {N}
 step: M1 | {p}x - {d} = log {N} ÷ log {a} = [{log(N, a)} ; 3sf]
+step: A1 | {p}x = [{log(N, a) + d} ; 3sf]
 a: x = [{(log(N, a) + d)/p} ; 3sf]
 slip: {log(N, a)/p} :: Don't forget the −{d}: {p}x − {d} = {num(sf(log(N, a), 4))}, so add {d} before dividing by {p}.
 x: Take logs, divide by log {a}, add {d}, then divide by {p}.
@@ -704,6 +703,7 @@ calc
 step: M1 | Take logs: x log {a} = (x + {k}) log {b}
 or: x ln {a} = (x + {k}) ln {b}
 step: M1 | Collect the x terms: x(log {a} - log {b}) = {'' if k == 1 else str(k) + ' '}log {b}
+step: A1 | x = {'' if k == 1 else str(k) + ' '}log {b} ÷ [{log(a) - log(b)} ; 3sf]
 a: x = [{k*log(b)/(log(a) - log(b))} ; 3sf]
 x: Take logs, expand the bracket, and collect the x terms on one side.
 
@@ -934,6 +934,7 @@ q: Find the value of x at which y = e^({k}x) has gradient {g}. Give your answer 
 calc
 step: M1 | dy/dx = {k}e^({k}x) = {g}
 step: M1 | e^({k}x) = [{F(g, k)} ; exact], so {k}x = ln ({F(g, k)})
+step: A1 | {k}x = [{ln(g/k)} ; 3sf]
 a: x = [{ln(g/k)/k} ; 3sf]
 x: Differentiate, set the gradient equal to {g}, take ln, then divide by {k}.
 
@@ -1007,7 +1008,6 @@ tier: exam
 let: c = nz(-5, 5)
 q: Find the x-coordinate of the point where y = ln x {s(c)} crosses the x-axis. Give your answer to 3 significant figures.
 calc
-step: M1 | y = 0, so ln x = [{-c}]
 a: x = [{exp(-c)} ; 3sf]
 x: Put y = 0 to get ln x = {-c}, then apply e.
 
@@ -1035,7 +1035,6 @@ tier: exam
 let: m = rint(2, 5)
 let: k = rint(2, 3)
 q: Evaluate e^({k} ln {m}).
-step: M1 | {k} ln {m} = ln {m}^{k} = ln [{m**k}]
 a: [{m**k}]
 x: e^(ln x) = x, so e^({k} ln {m}) = e^(ln {m**k}) = {m**k}.
 
@@ -1047,7 +1046,6 @@ let: b = nz(-3, 4)
 let: N = rint(2, 40)
 q: Solve e^({a}x {s(b)}) = {N}. Give your answer to 3 significant figures.
 calc
-step: M1 | Take ln of both sides: {a}x {s(b)} = ln {N}
 a: x = [{(ln(N) - b)/a} ; 3sf]
 slip: {ln(N)/a - b} :: Subtract {b} from both sides before dividing by {a}.
 x: {a}x = ln {N} − ({b}), so x = (ln {N} − ({b})) ÷ {a}.
@@ -1059,7 +1057,6 @@ let: d = rint(1, 5)
 let: c = rint(1, 3)
 q: Solve ln({p}x - {d}) = {c}. Give your answer to 3 significant figures.
 calc
-step: M1 | Apply e to both sides: {p}x − {d} = e^{c} = [{exp(c)} ; 3sf]
 a: x = [{(exp(c) + d)/p} ; 3sf]
 x: Apply e, add {d}, then divide by {p}.
 
@@ -1085,7 +1082,6 @@ let: r = rint(2, 8)
 let: t = rint(3, 12)
 q: £{P} is invested at {r}% per year, compounded continuously, so its value after t years is £{P}e^({r/100}t). Find its value after {t} years, to the nearest penny.
 calc
-step: M1 | Substitute t = {t}: {P}e^([{r*t/100}])
 a: £[{P*exp(r*t/100)} ; 2dp]
 x: Value = {P}e^({r/100} × {t}) = {P}e^({num(r*t/100)}).
 
@@ -1106,7 +1102,6 @@ s: Half-life and the constant k
 let: T = pick(5730, 1600, 28, 12, 88, 138, 24100)
 q: A radioactive isotope has half-life {T} years, so that its mass after t years is N₀e^(−kt). Find k, correct to 3 significant figures.
 calc
-step: M1 | After {T} years half remains: e^(−{T}k) = 1/2, so {T}k = ln 2 = [{ln(2)} ; 3sf]
 a: k = [{ln(2)/T} ; 3sf]
 x: e^(−{T}k) = ½ gives {T}k = ln 2, so k = ln 2 ÷ {T}.
 
@@ -1116,7 +1111,6 @@ let: k = pick(0.1, 0.15, 0.2, 0.25, 0.3)
 let: t = rint(2, 8)
 q: A drug concentration is C = {A}e^(-{k}t) mg/l, where t is in hours. Find C after {t} hours, to 3 significant figures.
 calc
-step: M1 | Substitute t = {t}: C = {A}e^(−[{k*t}])
 a: C = [{A*exp(-k*t)} ; 3sf]
 x: C = {A}e^(−{k} × {t}).
 
@@ -1127,7 +1121,7 @@ let: t = int(T*rdec(0.4, 2.5, 1))
 q: A radioactive isotope has half-life {T} years. Find the fraction of the original mass that remains after {t} years, to 3 significant figures.
 calc
 step: M1 | e^(−{T}k) = 1/2, so k = ln 2 ÷ {T} = [{ln(2)/T} ; 3sf]
-step: M1 | Fraction remaining = e^(−k × {t})
+step: M1 | Fraction remaining = e^(−k × {t}), with k × {t} = [{ln(2)/T*t} ; 3sf]
 or: (1/2)^({t}/{T})
 a: [{exp(-ln(2)/T*t)} ; 3sf]
 x: The mass is multiplied by ½ every {T} years, so the fraction is (1/2)^({t}/{T}).
@@ -1141,6 +1135,7 @@ q: A drug concentration is C = {A}e^(-{k}t) mg/l, where t is in hours. After how
 calc
 step: M1 | {C1} = {A}e^(−{k}t), so e^(−{k}t) = [{F(C1, A)} ; exact]
 step: M1 | Take ln of both sides: −{k}t = ln ({F(C1, A)})
+step: A1 | −{k}t = [{ln(C1/A)} ; 3sf]
 a: t = [{ln(A/C1)/k} ; 3sf]
 x: Divide by {A}, take ln, then divide by −{k}.
 
@@ -1155,6 +1150,7 @@ q: A model N = Ae^(kt) has N = {A0} when t = 0 and N = {A0*ratio} when t = {t}. 
 calc
 step: B1 | When t = 0, e^0 = 1, so A = [{A0}]
 step: M1 | {A0*ratio} = {A0}e^({t}k), so e^({t}k) = [{ratio}]
+step: A1 | {t}k = ln {ratio} = [{ln(ratio)} ; 3sf]
 a: k = [{ln(ratio)/t} ; 3sf]
 x: A = {A0}. Then e^({t}k) = {ratio}, so {t}k = ln {ratio}.
 
@@ -1169,6 +1165,7 @@ calc
 step: M1 | Divide the equations: e^({t2 - t1}k) = {N1*ratio} ÷ {N1} = [{ratio}]
 or: A = {N1}e^(−{t1}k), so {N1*ratio} = {N1}e^(−{t1}k) × e^({t2}k) = {N1}e^({t2 - t1}k)
 step: M1 | Take ln of both sides: {t2 - t1}k = ln {ratio}
+step: A1 | {t2 - t1}k = [{ln(ratio)} ; 3sf]
 a: k = [{ln(ratio)/(t2 - t1)} ; 3sf]
 x: Dividing eliminates A: e^({t2 - t1}k) = {ratio}, then take ln.
 
@@ -1202,6 +1199,7 @@ q: The temperature of a cooling drink is T = {c} + {A}e^(-{k}t) °C, where t is 
 calc
 step: M1 | {A}e^(−{k}t) = {T1} - {c} = {T1 - c}, so e^(−{k}t) = [{F(T1 - c, A)} ; exact]
 step: M1 | Take ln of both sides: −{k}t = ln ({F(T1 - c, A)})
+step: A1 | −{k}t = [{ln((T1 - c)/A)} ; 3sf]
 a: t = [{ln(A/(T1 - c))/k} ; 3sf]
 x: Subtract {c}, divide by {A}, take ln, then divide by −{k}.
 
@@ -1304,7 +1302,6 @@ let: A = rint(2, 9)
 let: c = round(log(A, 10), 3)
 q: A graph of log₁₀ y against log₁₀ x is a straight line with gradient {n} and intercept {c}. Given that y = ax^n, find a, to 2 significant figures.
 calc
-step: M1 | log₁₀ y = log₁₀ a + n log₁₀ x, so log₁₀ a = [{c}]
 a: a = [{A} ; 2sf]
 x: The intercept is log₁₀ a, so a = 10^{c}.
 
@@ -1315,7 +1312,6 @@ let: A = rint(2, 9)
 let: c = round(ln(A), 3)
 q: A graph of ln y against ln x is a straight line with gradient {n} and intercept {c}. Given that y = ax^n, find a, to 2 significant figures.
 calc
-step: M1 | ln y = ln a + n ln x, so ln a = [{c}]
 a: a = [{A} ; 2sf]
 x: The intercept is ln a, so a = e^{c}.
 
@@ -1325,7 +1321,6 @@ let: b = pick(0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8)
 let: m = round(log(b, 10), 3)
 q: A graph of log₁₀ y against x is a straight line with gradient {m}. Given that y = ab^x, find b, to 2 significant figures.
 calc
-step: M1 | log₁₀ y = log₁₀ a + x log₁₀ b, so log₁₀ b = [{m}]
 a: b = [{b} ; 2sf]
 x: The gradient is log₁₀ b, so b = 10^({m}).
 

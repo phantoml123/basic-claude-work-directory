@@ -235,8 +235,6 @@ let: W = rint(4, 12)*10
 let: RD = W*(L/2 - a1)/(L - a1 - b1)
 q: A uniform horizontal rod of length {L} m and weight {W} N rests on two supports. One support C is {a1} m from the end A and the other support D is {b1} m from the end B. Find the reaction at D.
 dg: space -1.5 {L + 1.5} -2.4 2.4; polygon 0 -0.12 {L} -0.12 {L} 0.12 0 0.12; vector {a1} -1.8 {a1} -0.12 "R_C"; vector {L - b1} -1.8 {L - b1} -0.12 "R_D"; vector {L/2} 1.8 {L/2} 0.12 "{W} N"; label 0 0.5 "A"; label {L} 0.5 "B"
-step: M1 | Moments about C: R_D × {num(L - a1 - b1)} = {W} × {num(L/2 - a1)}
-or: Moments about the centre of the rod: R_C × {num(L/2 - a1)} = R_D × {num(L/2 - b1)}, with R_C + R_D = {W}
 a: R_D = [{RD} ; 3sf] N
 slip: {W - RD} :: That is R_C. Take moments about C to find R_D.
 x: Taking moments about C removes R_C.
@@ -318,7 +316,6 @@ let: x = rdec(0.3, 0.9, 1)
 let: W = w*(L/2 - x)/x
 where: x < L/2
 q: A uniform rod of length {L} m and weight {w} N has a weight W hung from end A. It balances horizontally on a pivot at a distance of {x} m from A. Find W.
-step: M1 | Moments about the pivot: W × {x} = {w} × {num(L/2 - x)}
 a: W = [{W} ; 3sf] N
 slip: {w*(L - x)/x} :: The centre of the rod is {num(L/2)} m from A, so it is {num(L/2 - x)} m from the pivot.
 x: The rod's weight acts at its midpoint, {num(L/2 - x)} m from the pivot.
@@ -340,7 +337,6 @@ let: x = rdec(0.2, 0.6, 1)
 let: w = W*x/(L/2 - x)
 where: x < L/2
 q: A uniform rod of length {L} m has a weight of {W} N hung from one end. It balances horizontally on a pivot {x} m from that end. Find the weight of the rod.
-step: M1 | Moments about the pivot: {W} × {x} = w × {num(L/2 - x)}
 a: w = [{w} ; 3sf] N
 slip: {W*x/(L - x)} :: The rod's weight acts at its centre, {num(L/2)} m from the end, so {num(L/2 - x)} m from the pivot.
 x: The centre of the rod is {num(L/2 - x)} m from the pivot.
@@ -394,7 +390,6 @@ let: P = rint(20, 60)*10
 let: x = W*(c1 - L/2)/P
 where: x < L - c1
 q: A uniform plank AB of length {L} m and weight {W} N rests on supports at A and at C, where AC = {c1} m. A person of weight {P} N stands on the plank between C and B. Find the greatest distance beyond C that the person can stand before the plank tilts.
-step: M1 | About to tilt about C, so R_A = 0. Moments about C: {P}x = {W} × {num(c1 - L/2)}
 a: x = [{x} ; 3sf] m
 slip: {W*(c1 - L/2)/(P*(L - c1))} :: The person's distance x is measured from C.
 x: When the plank is about to tilt about C the reaction at A is zero.
@@ -407,8 +402,7 @@ let: o = rint(1, L//2)
 let: m = M*(L/2 - o)/o
 where: o < L/2
 q: A uniform rod of length {L} m and mass {M} kg lies on a horizontal table with {o} m of its length overhanging the edge. A particle of mass m kg is attached to the free end and the rod is on the point of tilting. Find m.
-step: M1 | Moments about the edge of the table: m g × {o} = {M}g × {num(L/2 - o)}
-a: m = [{m} ; 3sf]
+a: m = [{m} ; 3sf] kg
 slip: {M*(L - o)/o} :: The rod's centre of mass is {num(L/2)} m from the end, so {num(L/2 - o)} m from the edge.
 x: At the point of tilting the reaction is all at the edge, which acts as the pivot.
 
@@ -470,7 +464,6 @@ let: w = rdec(0.3, 0.6, 1)
 let: h = rdec(0.6, 1.2, 1)
 let: P = W*w/(2*h)
 q: A uniform block of weight {W} N, width {w} m and height {h} m rests on rough horizontal ground. A horizontal force P is applied at the top edge of the block. Find the value of P at which the block is on the point of toppling.
-step: M1 | Moments about the lower edge: P × {h} = {W} × {num(w/2)}
 a: P = [{P} ; 3sf] N
 slip: {W*w/h} :: The weight acts at the centre of the block, which is {num(w/2)} m from the edge.
 x: On the point of toppling the reaction acts at the edge, so the moments of P and W about it balance.

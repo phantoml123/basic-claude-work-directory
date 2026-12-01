@@ -6,53 +6,6 @@
 
 i: Probability :: The probability of an event A, written P(A), is favourable outcomes ÷ total outcomes, if all outcomes are equally likely. A list of all outcomes is the sample space, e.g. HH, HT, TH, TT.
 d: grid Coin 1 ; Coin 2 ; Outcome | H ; H ; HH | H ; T ; HT | T ; H ; TH | T ; T ; TT
-q: Two fair dice are rolled. What is the probability the total is 7? (fraction or decimal)
-= 1/6
-= 0.167
-tol: 1%
-alt: Two fair dice are rolled. What is the probability that the total is 8? (fraction or decimal)
-= 5/36
-= 0.139
-tol: 1%
-x: The pairs (2,6), (3,5), (4,4), (5,3), (6,2) give 5 outcomes out of 36.
-alt: Two fair dice are rolled. What is the probability that the total is 5? (fraction or decimal)
-= 1/9
-= 0.111
-tol: 1%
-x: The pairs (1,4), (2,3), (3,2), (4,1) give 4 outcomes out of 36 = 1/9.
-q: Two fair dice are rolled. What is the probability that the total is at least 10? (fraction or decimal)
-= 1/6
-= 0.167
-tol: 1%
-x: Totals 10, 11, 12 have 3 + 2 + 1 = 6 outcomes out of 36.
-alt: Two fair dice are rolled. What is the probability that the total is at least 9? (fraction or decimal)
-= 5/18
-= 0.278
-tol: 1%
-x: Totals 9, 10, 11, 12 have 4 + 3 + 2 + 1 = 10 outcomes out of 36 = 5/18.
-alt: Two fair dice are rolled. What is the probability that the total is at most 3? (fraction or decimal)
-= 1/12
-= 0.0833
-tol: 1%
-x: Totals 2 and 3 have 1 + 2 = 3 outcomes out of 36 = 1/12.
-q: Two fair dice are rolled. What is the probability that the two scores differ by exactly 2? (3 s.f.)
-= 0.222
-= 2/9
-tol: 1%
-x: The pairs are (1,3), (2,4), (3,5), (4,6) and their reverses: 8 outcomes out of 36 = 2/9.
-tier: exam
-alt: Two fair dice are rolled. What is the probability that the two scores differ by exactly 1? (3 s.f.)
-= 0.278
-= 5/18
-tol: 1%
-x: The pairs are (1,2), (2,3), (3,4), (4,5), (5,6) and their reverses: 10 outcomes out of 36 = 5/18.
-tier: exam
-alt: Two fair dice are rolled. What is the probability that the two scores differ by exactly 3? (3 s.f.)
-= 0.167
-= 1/6
-tol: 1%
-x: The pairs are (1,4), (2,5), (3,6) and their reverses: 6 outcomes out of 36 = 1/6.
-tier: exam
 mc: A probability is calculated as favourable outcomes ÷ total outcomes. What is assumed?
 * All outcomes are equally likely
 - All outcomes are independent
@@ -74,6 +27,31 @@ alt: Why is the probability of rain tomorrow not simply 1/2, because there are t
 - Probabilities cannot be calculated for weather
 tier: exam
 x: Counting outcomes only gives the probability when the outcomes are equally likely.
+
+s: Probability with two dice
+let: k = rint(2, 12)
+let: ways = 6 - abs(k - 7)
+q: Two fair dice are rolled. Find the probability that the total is {k}. Give your answer as a fraction in its simplest form.
+a: Probability = [{F(ways, 36)} ; exact]
+slip: {F(1, 12)} :: Count all the ways of making {k} from two dice, out of 36 equally likely outcomes.
+x: There are {ways} ways to get {k} out of 36 equally likely outcomes: {F(ways, 36)}.
+
+s: Total at least a given score
+let: k = rint(8, 11)
+let: ways = sum(6 - abs(t - 7) for t in range(k, 13))
+q: Two fair dice are rolled. Find the probability that the total is at least {k}. Give your answer as a fraction in its simplest form.
+step: M1 | Number of outcomes with a total of {k} or more = [{ways}]
+a: Probability = [{F(ways, 36)} ; exact]
+x: {ways} of the 36 equally likely outcomes give a total of at least {k}: {F(ways, 36)}.
+
+s: Scores that differ by a given amount
+tier: exam
+let: d = rint(1, 4)
+let: ways = 2 * (6 - d)
+q: Two fair dice are rolled. Find the probability that the two scores differ by exactly {d}. Give your answer as a fraction in its simplest form.
+step: M1 | Number of outcomes: pairs (a, a + {d}) and (a + {d}, a) give [{ways}]
+a: Probability = [{F(ways, 36)} ; exact]
+x: The smaller score can be 1 to {6 - d}, and either die can be the smaller, so {ways} outcomes out of 36.
 
 i: Complement of an event :: The complement of A, written A′, means "A does not happen". Probabilities add to 1, so P(A′) = 1 − P(A). If P(rain) = 0.3, then P(no rain) = 0.7.
 d: eq P(A′) = 1 − P(A) | A′ :: A does not happen | P(A) :: probability A happens
@@ -107,7 +85,6 @@ alt: Which method uses overlapping circles to show outcomes that are in both of 
 - A two-way table
 - A sample space list
 x: The overlap of the circles in a Venn diagram holds the outcomes in both events.
-
 
 i: And, or, not :: A′ means "not A". A ∩ B means "A and B" (both happen). A ∪ B means "A or B or both" (at least one happens).
 d: grid Symbol ; Meaning | A′ ; not A | A ∩ B ; A and B | A ∪ B ; A or B or both
@@ -152,34 +129,6 @@ x: The event after the bar is the condition that is known to have happened.
 
 i: Expected frequency :: Expected frequency = number of trials × probability: n × P(A).
 d: eq expected frequency = n × P(A) | n :: number of trials | P(A) :: probability each time
-q: A biased coin has P(head) = 0.3. In 200 throws, how many heads would you expect?
-= 60
-alt: A biased die has P(six) = 0.2. In 350 rolls, how many sixes would you expect?
-= 70
-x: 350 × 0.2 = 70.
-alt: A biased coin has P(head) = 0.45. In 120 throws, how many heads would you expect?
-= 54
-x: 120 × 0.45 = 54.
-q: A spinner lands on blue with probability 0.15. In 400 spins, how many blues would you expect?
-= 60
-alt: A game is won with probability 0.08. In 500 plays, how many wins would you expect?
-= 40
-x: 500 × 0.08 = 40.
-alt: A spinner lands on red with probability 0.35. In 240 spins, how many reds would you expect?
-= 84
-x: 240 × 0.35 = 84.
-q: The probability a bulb works is 0.96. In a batch of 2500, how many would you expect to fail?
-= 100
-x: P(fail) = 0.04, so 0.04 × 2500 = 100.
-tier: exam
-alt: The probability a component passes a test is 0.92. In a batch of 1500, how many would you expect to fail?
-= 120
-x: P(fail) = 0.08, so 0.08 × 1500 = 120.
-tier: exam
-alt: The probability a seed germinates is 0.85. Of 800 seeds, how many would you expect not to germinate?
-= 120
-x: P(not germinate) = 0.15, so 0.15 × 800 = 120.
-tier: exam
 mc: A fair coin is tossed 10 times and gives 7 heads. The expected number of heads is 5. What does this show?
 * An expected value is a long-run average, not what must happen
 - The coin is biased
@@ -198,6 +147,25 @@ alt: Why might the actual number of heads in 20 tosses of a fair coin differ fro
 - Expected values are always wrong
 - Tosses are never independent
 tier: exam
+
+s: Expected frequency
+let: n = pick(100, 200, 300, 400, 500, 800, 1000)
+let: p = rdec(0.1, 0.9, 2)
+let: thing = pick('a biased coin lands on heads', 'a spinner lands on blue', 'a biased die shows a six')
+q: The probability that {thing} is {p}. In {n} trials, how many times would you expect this to happen?
+a: Expected number = [{round(n * p, 6)}]
+slip: {round(n * (1 - p), 6)} :: Multiply the number of trials by the probability of the event itself, {p}.
+x: Expected frequency = n × P(event) = {n} × {p} = {num(round(n * p, 6))}.
+
+s: Expected number of failures
+tier: exam
+let: n = pick(500, 1000, 1500, 2000, 2500)
+let: p = rdec(0.9, 0.98, 2)
+q: The probability that a bulb works is {p}. In a batch of {n} bulbs, how many would you expect to fail?
+step: M1 | P(a bulb fails) = 1 − {p} = [{round(1 - p, 6)}]
+a: Expected number = [{round(n * (1 - p), 6)}]
+slip: {round(n * p, 6)} :: That is the expected number that work. The question asks for the failures.
+x: P(fail) = {num(round(1 - p, 6))}, so the expected number is {n} × {num(round(1 - p, 6))}.
 
 i: Mutually exclusive events :: Mutually exclusive events can't happen together, such as a card being both a heart and a spade. So P(A ∩ B) = 0 and P(A ∪ B) = P(A) + P(B).
 d: eq P(A ∪ B) = P(A) + P(B) | P(A ∪ B) :: A or B or both | P(A) + P(B) :: only if mutually exclusive
@@ -218,118 +186,116 @@ alt: One card is picked at random from a standard pack. Which one of these pairs
 - "The card is red" and "the card is a diamond"
 - "The card is an ace" and "the card is black"
 x: A card cannot be both a king and a queen; the other pairs can happen together (for example the king of hearts).
-q: P(A) = 0.35, P(B) = 0.45 and A and B are mutually exclusive. Find P(A ∪ B).
-= 0.8
-alt: P(A) = 0.2, P(B) = 0.55 and A and B are mutually exclusive. Find P(A ∪ B).
-= 0.75
-x: P(A ∪ B) = 0.2 + 0.55 = 0.75.
-alt: P(A) = 0.12, P(B) = 0.28 and A and B are mutually exclusive. Find P(A ∪ B).
-= 0.4
-x: P(A ∪ B) = 0.12 + 0.28 = 0.4.
+
+s: Mutually exclusive events
+let: a = rint(1, 6) * 5
+let: b = rint(1, 6) * 5
+where: a + b < 100
+q: P(A) = {a / 100} and P(B) = {b / 100}, and A and B are mutually exclusive. Find P(A ∪ B).
+a: P(A ∪ B) = [{(a + b) / 100}]
+slip: {a * b / 10000} :: For mutually exclusive events P(A ∪ B) = P(A) + P(B).
+x: P(A ∪ B) = {a / 100} + {b / 100} = {(a + b) / 100}.
 
 i: Addition rule :: In general, P(A ∪ B) = P(A) + P(B) − P(A ∩ B). Subtracting P(A ∩ B) stops the overlap being counted twice. For mutually exclusive events it is 0.
 d: eq P(A ∪ B) = P(A) + P(B) − P(A ∩ B) | P(A ∩ B) :: both happen (0 if mutually exclusive) | P(A ∪ B) :: A or B or both
-q: P(A) = 0.4, P(B) = 0.5, P(A ∩ B) = 0.2. Find P(A ∪ B).
-= 0.7
-f: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
-alt: P(A) = 0.6, P(B) = 0.3, P(A ∩ B) = 0.1. Find P(A ∪ B).
-= 0.8
-x: 0.6 + 0.3 − 0.1 = 0.8.
-alt: P(A) = 0.25, P(B) = 0.45, P(A ∩ B) = 0.15. Find P(A ∪ B).
-= 0.55
-x: 0.25 + 0.45 − 0.15 = 0.55.
-q: P(A) = 0.5, P(B) = 0.4 and P(A ∪ B) = 0.7. Find P(A ∩ B).
-= 0.2
-x: P(A ∩ B) = P(A) + P(B) − P(A ∪ B) = 0.5 + 0.4 − 0.7.
-tier: exam
-f: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
-alt: P(A) = 0.6, P(B) = 0.5 and P(A ∪ B) = 0.8. Find P(A ∩ B).
-= 0.3
-x: P(A ∩ B) = 0.6 + 0.5 − 0.8 = 0.3.
-tier: exam
-alt: P(A) = 0.45, P(B) = 0.35 and P(A ∪ B) = 0.65. Find P(A ∩ B).
-= 0.15
-x: P(A ∩ B) = 0.45 + 0.35 − 0.65 = 0.15.
-tier: exam
 
+s: The addition rule
+let: a = rint(3, 6)
+let: b = rint(3, 6)
+let: c = rint(1, min(a, b) - 1)
+where: a + b - c <= 9
+q: P(A) = {a / 10}, P(B) = {b / 10} and P(A ∩ B) = {c / 10}. Find P(A ∪ B).
+f: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
+a: P(A ∪ B) = [{(a + b - c) / 10}]
+slip: {(a + b) / 10} :: Subtract P(A ∩ B) so that it isn't counted twice.
+x: P(A ∪ B) = {a / 10} + {b / 10} − {c / 10} = {(a + b - c) / 10}.
+
+s: Finding P(A ∩ B) from the union
+tier: exam
+let: a = rint(3, 6)
+let: b = rint(3, 6)
+let: c = rint(1, min(a, b) - 1)
+where: a + b - c <= 9
+q: P(A) = {a / 10}, P(B) = {b / 10} and P(A ∪ B) = {(a + b - c) / 10}. Find P(A ∩ B).
+f: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
+step: M1 | {(a + b - c) / 10} = {a / 10} + {b / 10} − P(A ∩ B), so P(A ∩ B) = {a / 10} + {b / 10} − {(a + b - c) / 10}
+a: P(A ∩ B) = [{c / 10}]
+slip: {(a + b - c) / 10 - a / 10} :: Rearrange P(A ∪ B) = P(A) + P(B) − P(A ∩ B).
+x: P(A ∩ B) = P(A) + P(B) − P(A ∪ B) = {(a + b) / 10} − {(a + b - c) / 10} = {c / 10}.
 
 i: Venn diagrams :: A Venn diagram shows events as regions of a box (the sample space); the regions are filled with probabilities or frequencies. Fill the intersection first, then the parts of each event outside it, then the outside region.
 d: grid Region ; Value | A ∩ B ; 0.2 | A only ; 0.3 | B only ; 0.2 | Neither ; 0.3
-q: P(A) = 0.5, P(B) = 0.4, P(A ∩ B) = 0.2. Find P(A ∩ B′), the probability that A occurs but B doesn't.
-= 0.3
-x: P(A) − P(A ∩ B) = 0.5 − 0.2.
-alt: P(A) = 0.6, P(B) = 0.35, P(A ∩ B) = 0.15. Find P(A ∩ B′), the probability that A occurs but B doesn't.
-= 0.45
-x: P(A) − P(A ∩ B) = 0.6 − 0.15.
-alt: P(A) = 0.45, P(B) = 0.55, P(A ∩ B) = 0.2. Find P(A′ ∩ B), the probability that B occurs but A doesn't.
-= 0.35
-x: P(B) − P(A ∩ B) = 0.55 − 0.2.
-q: P(A) = 0.5, P(B) = 0.4, P(A ∩ B) = 0.2. Find P(A′ ∩ B′), the probability that neither occurs.
-= 0.3
-x: P(A ∪ B) = 0.7, so P(neither) = 1 − 0.7 = 0.3.
+
+s: A only on a Venn diagram
+let: a = rint(3, 7)
+let: b = rint(3, 7)
+let: c = rint(1, min(a, b) - 1)
+q: P(A) = {a / 10}, P(B) = {b / 10} and P(A ∩ B) = {c / 10}. Find P(A ∩ B′), the probability that A occurs but B does not.
+a: P(A ∩ B′) = [{(a - c) / 10}]
+slip: {(b - c) / 10} :: That is P(A′ ∩ B), B only. You want A only.
+x: P(A ∩ B′) = P(A) − P(A ∩ B) = {a / 10} − {c / 10} = {(a - c) / 10}.
+
+s: Neither event occurs
 tier: exam
+let: a = rint(3, 6)
+let: b = rint(3, 6)
+let: c = rint(1, min(a, b) - 1)
+where: a + b - c <= 9
+q: P(A) = {a / 10}, P(B) = {b / 10} and P(A ∩ B) = {c / 10}. Find P(A′ ∩ B′), the probability that neither event occurs.
 f: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
-alt: P(A) = 0.6, P(B) = 0.35, P(A ∩ B) = 0.15. Find P(A′ ∩ B′), the probability that neither occurs.
-= 0.2
-x: P(A ∪ B) = 0.8, so P(neither) = 1 − 0.8 = 0.2.
-tier: exam
-alt: P(A) = 0.3, P(B) = 0.4, P(A ∩ B) = 0.1. Find P(A′ ∩ B′), the probability that neither occurs.
-= 0.4
-x: P(A ∪ B) = 0.6, so P(neither) = 1 − 0.6 = 0.4.
-tier: exam
-mc: In a Venn diagram, P(A ∪ B) = 0.8. What is the probability of the outside region (neither)?
-* 0.2
-- 0.8
-- 0.4
-- 1.8
-alt: In a Venn diagram, P(A ∪ B) = 0.65. What is the probability of the outside region (neither)?
-* 0.35
-- 0.65
-- 0.3
-- 1.65
-alt: In a Venn diagram, the regions inside the circles have total probability 0.55. What is the probability of the outside region?
-* 0.45
-- 0.55
-- 0.5
-- 1.55
+step: M1 | P(A ∪ B) = {a / 10} + {b / 10} − {c / 10} = [{(a + b - c) / 10}]
+or: P(A only) + P(B only) + P(both) = {(a - c) / 10} + {(b - c) / 10} + {c / 10}
+a: P(A′ ∩ B′) = [{(10 - a - b + c) / 10}]
+slip: {(a + b - c) / 10} :: That is P(A ∪ B). Neither event is the complement of this.
+x: P(A′ ∩ B′) = 1 − P(A ∪ B) = 1 − {(a + b - c) / 10} = {(10 - a - b + c) / 10}.
+
+s: The outside of a Venn diagram
+let: u = rint(3, 9)
+q: In a Venn diagram, P(A ∪ B) = {u / 10}. What is the probability of the region outside both circles?
+a: Probability = [{(10 - u) / 10}]
+slip: {u / 10} :: The outside region is everything not in A ∪ B.
+x: Outside = 1 − P(A ∪ B) = 1 − {u / 10} = {(10 - u) / 10}.
 
 i: Venn diagrams for three events :: A Venn diagram for three events has 8 regions, including the outside. Start with the triple overlap A ∩ B ∩ C, then the pairwise overlaps (excluding the centre), then each event alone.
 d: grid Region ; Number | Maths only ; 16 | Physics only ; 13 | Chemistry only ; 10 | Exactly two ; 12 | All three ; 4 | None ; 5
-q: 60 students: 30 take Maths (M), 25 Physics (P), 20 Chemistry (C); 10 take M and P, 8 take M and C, 6 take P and C, and 4 take all three. How many take none of the three?
-= 5
-x: Only M = 30 − 10 − 8 + 4 = 16; only P = 25 − 10 − 6 + 4 = 13; only C = 20 − 8 − 6 + 4 = 10; exactly two = 6 + 4 + 2 = 12; all three = 4. Total 55, so 5 take none.
+
+s: None of three subjects
 tier: exam
-alt: 80 students: 40 take Art (A), 30 Biology (B), 25 Chemistry (C); 12 take A and B, 10 take A and C, 8 take B and C, and 5 take all three. How many take none of the three?
-= 10
-x: Only A = 23; only B = 15; only C = 12; A and B only = 7; A and C only = 5; B and C only = 3; all three = 5. Total 70, so 10 take none.
+let: a1 = rint(5, 15)
+let: a2 = rint(5, 15)
+let: a3 = rint(5, 15)
+let: b12 = rint(2, 8)
+let: b13 = rint(2, 8)
+let: b23 = rint(2, 8)
+let: t = rint(1, 5)
+let: z = rint(2, 10)
+let: nm = a1 + b12 + b13 + t
+let: np = a2 + b12 + b23 + t
+let: nc = a3 + b13 + b23 + t
+let: pairs = b12 + b13 + b23 + 3 * t
+let: un = nm + np + nc - pairs + t
+let: N = un + z
+q: {N} students were asked which of Maths (M), Physics (P) and Chemistry (C) they take. {nm} take Maths, {np} take Physics and {nc} take Chemistry. {b12 + t} take M and P, {b13 + t} take M and C, {b23 + t} take P and C, and {t} take all three. How many take none of the three?
+step: M1 | Total of the three subjects = {nm} + {np} + {nc} = [{nm + np + nc}]
+step: M1 | Total of the pairs = {b12 + t} + {b13 + t} + {b23 + t} = [{pairs}]
+step: A1 | Number taking at least one = {nm + np + nc} − {pairs} + {t} = [{un}]
+a: Number taking none = [{z}]
+slip: {N - (nm + np + nc - pairs)} :: Add back the {t} who take all three, who were taken off once too often.
+x: n(M ∪ P ∪ C) = {nm + np + nc} − {pairs} + {t} = {un}, so {N} − {un} = {z} take none.
+
+s: Two subjects but not the third
 tier: exam
-alt: 48 students: 22 take French (F), 18 German (G), 15 Spanish (S); 7 take F and G, 6 take F and S, 5 take G and S, and 3 take all three. How many take none of the three?
-= 8
-x: Only F = 12; only G = 9; only S = 7; F and G only = 4; F and S only = 3; G and S only = 2; all three = 3. Total 40, so 8 take none.
-tier: exam
-q: 60 students: 30 take Maths (M), 25 Physics (P), 20 Chemistry (C); 10 take M and P, 8 take M and C, 6 take P and C, and 4 take all three. How many take Maths and Physics but not Chemistry?
-= 6
-x: 10 (M and P) − 4 (all three) = 6.
-tier: exam
-alt: 80 students: 40 take Art (A), 30 Biology (B), 25 Chemistry (C); 12 take A and B, 10 take A and C, 8 take B and C, and 5 take all three. How many take Art and Biology but not Chemistry?
-= 7
-x: 12 (A and B) − 5 (all three) = 7.
-tier: exam
-alt: 48 students: 22 take French (F), 18 German (G), 15 Spanish (S); 7 take F and G, 6 take F and S, 5 take G and S, and 3 take all three. How many take French and Spanish but not German?
-= 3
-x: 6 (F and S) − 3 (all three) = 3.
-tier: exam
+let: t = rint(2, 6)
+let: mp = t + rint(2, 9)
+let: nm = mp + rint(8, 20)
+let: np = mp + rint(8, 20)
+q: In a group of students, {nm} take Maths (M) and {np} take Physics (P). {mp} take both M and P, and {t} of these also take Chemistry (C). How many take Maths and Physics but not Chemistry?
+a: Number = [{mp - t}]
+slip: {mp} :: Take away the {t} who also take Chemistry.
+x: {mp} − {t} = {mp - t}.
 
 i: Independent events :: Independent events don't affect each other: P(A ∩ B) = P(A) × P(B).
 d: flow P(A) = 0.6 | P(B) = 0.3 | Independent: P(A ∩ B) = 0.18
-q: P(A) = 0.4, P(B) = 0.5, A and B independent. Find P(A ∩ B).
-= 0.2
-alt: P(A) = 0.3, P(B) = 0.6, A and B independent. Find P(A ∩ B).
-= 0.18
-x: 0.3 × 0.6 = 0.18.
-alt: P(A) = 0.7, P(B) = 0.2, A and B independent. Find P(A ∩ B).
-= 0.14
-x: 0.7 × 0.2 = 0.14.
 mc: Events A and B are mutually exclusive with P(A) = 0.3 and P(B) = 0.4. Are they independent?
 * No — P(A ∩ B) = 0 but P(A)P(B) = 0.12
 - Yes
@@ -345,33 +311,6 @@ alt: Events A and B are mutually exclusive with P(A) = 0.6 and P(B) = 0.3. Which
 - They are independent, since P(A ∩ B) = 0
 - They are independent only if P(A ∪ B) = 0.9
 - They are independent, since P(A) + P(B) < 1
-q: P(A) = 0.3 and P(B) = 0.6 are independent. Find the probability that exactly one of A and B occurs.
-= 0.54
-x: P(A)P(B′) + P(A′)P(B) = 0.3 × 0.4 + 0.7 × 0.6 = 0.12 + 0.42.
-tier: exam
-alt: P(A) = 0.2 and P(B) = 0.3 are independent. Find the probability that exactly one of A and B occurs.
-= 0.38
-x: P(A)P(B′) + P(A′)P(B) = 0.2 × 0.7 + 0.8 × 0.3 = 0.14 + 0.24.
-tier: exam
-alt: P(A) = 0.1 and P(B) = 0.6 are independent. Find the probability that exactly one of A and B occurs.
-= 0.58
-x: P(A)P(B′) + P(A′)P(B) = 0.1 × 0.4 + 0.9 × 0.6 = 0.04 + 0.54.
-tier: exam
-q: A fair die is rolled 5 times. Find the probability of at least one 6 (3 s.f.).
-= 0.598
-tol: 0.5%
-calc
-x: 1 − (5/6)⁵ = 1 − 0.4019 = 0.598. Use the complement: "at least one" = 1 − "none".
-alt: A fair die is rolled 3 times. Find the probability of at least one 6 (3 s.f.).
-= 0.421
-tol: 0.5%
-calc
-x: 1 − (5/6)³ = 1 − 0.5787 = 0.421. Use the complement: "at least one" = 1 − "none".
-alt: A fair coin is tossed 6 times. Find the probability of at least one head (3 s.f.).
-= 0.984
-tol: 0.5%
-calc
-x: 1 − (1/2)⁶ = 1 − 0.015625 = 0.984. Use the complement: "at least one" = 1 − "none".
 mc: The probability of "at least one 6 in four throws" is calculated as 4 × 1/6 = 2/3. What is wrong with it?
 * The events are not mutually exclusive: several 6s are possible; use 1 − (5/6)⁴
 - Nothing, it is correct
@@ -395,31 +334,55 @@ alt: The probability of "at least one 6 in three throws" is calculated as 1/6 + 
 tier: exam
 x: Adding is only valid for mutually exclusive events. The correct answer is 1 − (5/6)³ = 0.421.
 
+s: Independent events
+let: a = rint(2, 8)
+let: b = rint(2, 8)
+q: P(A) = {a / 10} and P(B) = {b / 10}, and A and B are independent. Find P(A ∩ B).
+a: P(A ∩ B) = [{round(a * b / 100, 6)}]
+slip: {(a + b) / 10} :: For independent events multiply: P(A ∩ B) = P(A) × P(B).
+x: P(A ∩ B) = P(A) × P(B) = {a / 10} × {b / 10} = {num(round(a * b / 100, 6))}.
+
+s: Exactly one of two independent events
+tier: exam
+let: a = rint(2, 8)
+let: b = rint(2, 8)
+where: a != b
+let: pa = a / 10
+let: pb = b / 10
+let: one = round(pa * (1 - pb) + (1 - pa) * pb, 6)
+q: P(A) = {pa} and P(B) = {pb} are independent. Find the probability that exactly one of A and B occurs.
+step: M1 | P(A only) = {pa} × {num(round(1 - pb, 6))} = [{round(pa * (1 - pb), 6)}]
+step: M1 | P(B only) = {num(round(1 - pa, 6))} × {pb} = [{round((1 - pa) * pb, 6)}]
+or: {pa} + {pb} − 2 × {pa} × {pb}
+a: Probability = [{one}]
+slip: {round(pa * pb, 6)} :: That is P(both). Exactly one means A only or B only.
+x: P(exactly one) = P(A only) + P(B only) = {num(round(pa * (1 - pb), 6))} + {num(round((1 - pa) * pb, 6))} = {num(one)}.
+
+s: At least one six
+let: n = rint(3, 8)
+let: v = pick('six', 'six', 'five')
+q: A fair die is rolled {n} times. Find the probability of getting at least one {v}, giving your answer to 3 significant figures.
+step: B1 | P(not {v} on one roll) = [{F(5, 6)}]
+step: M1 | P(no {v} in {n} rolls) = ({F(5, 6)})^{n} = [{(5 / 6) ** n} ; 4sf]
+or: a tree diagram with {n} branches each of probability {F(5, 6)} for "not {v}"
+a: P(at least one {v}) = [{1 - (5 / 6) ** n} ; 3sf]
+slip: {(5 / 6) ** n} :: That is the probability of none. Subtract it from 1.
+slip: {n / 6} :: The events aren't mutually exclusive. Use 1 − P(none).
+x: "At least one" is 1 − "none": 1 − ({F(5, 6)})^{n} = {sf(1 - (5 / 6) ** n, 4)}.
+
 i: Independence and complements :: If A and B are independent, so are A and B′, A′ and B, and A′ and B′. So P(A′ ∩ B′) = P(A′)P(B′), and for independent A, B, C, P(none occur) = P(A′)P(B′)P(C′).
 d: eq P(A′ ∩ B′) = P(A′) × P(B′) | A, B independent :: so A′, B′ are too | P(A′) :: 1 − P(A) | P(B′) :: 1 − P(B)
 tier: stretch
-mc: A and B are independent with P(A) = 0.4 and P(B) = 0.5. What is P(A′ ∩ B′)?
-* 0.3
-- 0.1
-- 0.2
-- 0.7
-tier: stretch
-x: If A and B are independent, so are A′ and B′: 0.6 × 0.5 = 0.3. (Check: P(A ∪ B) = 0.4 + 0.5 − 0.2 = 0.7, and 1 − 0.7 = 0.3.)
-alt: A and B are independent with P(A) = 0.6 and P(B) = 0.5. What is P(A′ ∩ B′)?
-* 0.2
-- 0.3
-- 0.4
-- 0.8
-tier: stretch
-x: If A and B are independent, so are A′ and B′: 0.4 × 0.5 = 0.2.
-alt: A and B are independent with P(A) = 0.2 and P(B) = 0.7. What is P(A′ ∩ B′)?
-* 0.24
-- 0.14
-- 0.06
-- 0.1
-tier: stretch
-x: If A and B are independent, so are A′ and B′: 0.8 × 0.3 = 0.24.
 
+s: Neither of two independent events
+tier: stretch
+let: a = rint(2, 8)
+let: b = rint(2, 8)
+q: A and B are independent with P(A) = {a / 10} and P(B) = {b / 10}. Find P(A′ ∩ B′).
+step: M1 | P(A′) = [{(10 - a) / 10}] and P(B′) = [{(10 - b) / 10}]
+a: P(A′ ∩ B′) = [{round((10 - a) * (10 - b) / 100, 6)}]
+slip: {round(1 - a * b / 100, 6)} :: That's 1 − P(A ∩ B). A′ and B′ are also independent, so multiply P(A′) by P(B′).
+x: A′ and B′ are independent, so P(A′ ∩ B′) = {(10 - a) / 10} × {(10 - b) / 10}.
 
 i: Mutually exclusive versus independent :: Mutually exclusive events cannot both happen, so P(A ∩ B) = 0. Independent events don't affect each other's probability, so P(A ∩ B) = P(A)P(B). With non-zero probabilities, events cannot be both.
 d: vs Mutually exclusive | P(A ∩ B) = 0 | knowing A happened rules out B || Independent | P(A ∩ B) = P(A)P(B) | knowing A tells nothing about B
@@ -462,179 +425,122 @@ alt: Which statement about mutually exclusive events A and B is true?
 - P(A) + P(B) = 0
 - Knowing A has occurred does not affect P(B)
 tier: exam
+
 i: Venn diagrams and conditional probability :: Conditional probability from a Venn diagram: P(A ∣ B) = P(A ∩ B) ÷ P(B), restricting attention to the circle B. For P(A ∣ B′) use P(A ∩ B′) ÷ P(B′).
 d: grid P(A) = 0.5 ; P(B) = 0.4 ; P(A ∩ B) = 0.1 | P(A ∣ B) ; 0.1 / 0.4 ; 0.25 | P(B ∣ A) ; 0.1 / 0.5 ; 0.2
-q: P(A) = 0.5, P(B) = 0.4, P(A ∩ B) = 0.1. Find P(A ∣ B).
-= 0.25
+
+s: Conditional probability from a Venn diagram
+let: pb = rint(4, 8)
+let: c = rint(1, pb - 1)
+let: pa = rint(max(c + 1, 3), 8)
+q: P(A) = {pa / 10}, P(B) = {pb / 10} and P(A ∩ B) = {c / 10}. Find P(A | B), giving your answer to 3 significant figures.
 f: P(A | B) = P(A ∩ B)/P(B)
-alt: P(A) = 0.6, P(B) = 0.5, P(A ∩ B) = 0.2. Find P(A ∣ B).
-= 0.4
-alt: P(A) = 0.7, P(B) = 0.2, P(A ∩ B) = 0.15. Find P(A ∣ B).
-= 0.75
-q: P(A) = 0.5, P(B) = 0.4, P(A ∩ B) = 0.1. Find P(B ∣ A).
-= 0.2
-x: 0.1 ÷ 0.5. Note P(A ∣ B) ≠ P(B ∣ A) because the denominators differ.
+a: P(A | B) = [{c / pb} ; 3sf]
+slip: {c / pa} :: That's P(B | A). For P(A | B) divide by P(B).
+x: P(A | B) = P(A ∩ B)/P(B) = {c / 10} ÷ {pb / 10}.
+
+s: The other conditional probability
 tier: exam
+let: pb = rint(4, 8)
+let: c = rint(1, pb - 1)
+let: pa = rint(max(c + 1, 3), 8)
+q: P(A) = {pa / 10}, P(B) = {pb / 10} and P(A ∩ B) = {c / 10}. Find P(B | A), giving your answer to 3 significant figures.
 f: P(A | B) = P(A ∩ B)/P(B)
-alt: P(A) = 0.8, P(B) = 0.5, P(A ∩ B) = 0.2. Find P(B ∣ A).
-= 0.25
-x: 0.2 ÷ 0.8. Note P(A ∣ B) ≠ P(B ∣ A) because the denominators differ.
-tier: exam
-alt: P(A) = 0.5, P(B) = 0.6, P(A ∩ B) = 0.35. Find P(B ∣ A).
-= 0.7
-x: 0.35 ÷ 0.5. Note P(A ∣ B) ≠ P(B ∣ A) because the denominators differ.
-tier: exam
-q: P(A) = 0.5, P(B) = 0.4, P(A ∩ B) = 0.1. Find P(A ∣ B′) (3 s.f.).
-= 0.667
-= 2/3
-tol: 0.5%
-x: P(A ∩ B′) = 0.5 − 0.1 = 0.4 and P(B′) = 0.6, so 0.4/0.6 = 2/3. It differs from P(A) = 0.5, so A and B are not independent.
+a: P(B | A) = [{c / pa} ; 3sf]
+slip: {c / pb} :: That's P(A | B). For P(B | A) divide by P(A).
+x: P(B | A) = P(A ∩ B)/P(A) = {c / 10} ÷ {pa / 10}.
+
+s: Conditional probability given the complement
 tier: stretch
+let: pb = rint(2, 5)
+let: pa = rint(4, 8)
+let: c = rint(1, min(pa, pb) - 1)
+q: P(A) = {pa / 10}, P(B) = {pb / 10} and P(A ∩ B) = {c / 10}. Find P(A | B′), giving your answer to 3 significant figures.
 f: P(A | B) = P(A ∩ B)/P(B)
-alt: P(A) = 0.6, P(B) = 0.3, P(A ∩ B) = 0.2. Find P(A ∣ B′) (3 s.f.).
-= 0.571
-= 4/7
-tol: 0.5%
-x: P(A ∩ B′) = 0.6 − 0.2 = 0.4 and P(B′) = 0.7, so 0.4/0.7 = 4/7.
+step: B1 | P(B′) = 1 − {pb / 10} = [{(10 - pb) / 10}]
+step: M1 | P(A ∩ B′) = {pa / 10} − {c / 10} = [{(pa - c) / 10}]
+a: P(A | B′) = [{(pa - c) / (10 - pb)} ; 3sf]
+slip: {(pa - c) / pa} :: Divide by P(B′), the condition.
+x: P(A | B′) = P(A ∩ B′)/P(B′) = {(pa - c) / 10} ÷ {(10 - pb) / 10}.
+
+s: At least one of three independent events
 tier: stretch
-alt: P(A) = 0.5, P(B) = 0.5, P(A ∩ B) = 0.1. Find P(A ∣ B′) (3 s.f.).
-= 0.8
-= 4/5
-tol: 0.5%
-x: P(A ∩ B′) = 0.5 − 0.1 = 0.4 and P(B′) = 0.5, so 0.4/0.5 = 0.8.
+let: a = rint(1, 8)
+let: b = rint(1, 8)
+let: c = rint(1, 8)
+q: A, B and C are independent with P(A) = {a / 10}, P(B) = {b / 10} and P(C) = {c / 10}. Find the probability that at least one of them occurs.
+step: B1 | P(A′) = [{(10 - a) / 10}], P(B′) = [{(10 - b) / 10}], P(C′) = [{(10 - c) / 10}]
+step: M1 | P(none occurs) = {(10 - a) / 10} × {(10 - b) / 10} × {(10 - c) / 10} = [{round((10 - a) * (10 - b) * (10 - c) / 1000, 6)}]
+a: P(at least one) = [{round(1 - (10 - a) * (10 - b) * (10 - c) / 1000, 6)}]
+slip: {round((10 - a) * (10 - b) * (10 - c) / 1000, 6)} :: That's the probability of none. Subtract it from 1.
+x: P(at least one) = 1 − P(none) = 1 − {num(round((10 - a) * (10 - b) * (10 - c) / 1000, 6))}.
+
+s: Neither of two mutually exclusive events
 tier: stretch
-q: A, B and C are independent with P(A) = 0.2, P(B) = 0.3 and P(C) = 0.5. Find the probability that at least one occurs.
-= 0.72
-x: 1 − 0.8 × 0.7 × 0.5 = 1 − 0.28 = 0.72.
-tier: stretch
-alt: A, B and C are independent with P(A) = 0.1, P(B) = 0.4 and P(C) = 0.5. Find the probability that at least one occurs.
-= 0.73
-x: 1 − 0.9 × 0.6 × 0.5 = 1 − 0.27 = 0.73.
-tier: stretch
-alt: A, B and C are independent with P(A) = 0.3, P(B) = 0.3 and P(C) = 0.4. Find the probability that at least one occurs.
-= 0.706
-x: 1 − 0.7 × 0.7 × 0.6 = 1 − 0.294 = 0.706.
-tier: stretch
-q: P(A) = 0.4, P(B) = 0.3 and A and B are mutually exclusive. Find P(A′ ∩ B′).
-= 0.3
-x: P(A ∪ B) = 0.7, so neither occurs with probability 0.3.
-tier: stretch
-alt: P(A) = 0.25, P(B) = 0.35 and A and B are mutually exclusive. Find P(A′ ∩ B′).
-= 0.4
-x: P(A ∪ B) = 0.6, so neither occurs with probability 0.4.
-tier: stretch
-alt: P(A) = 0.1, P(B) = 0.55 and A and B are mutually exclusive. Find P(A′ ∩ B′).
-= 0.35
-x: P(A ∪ B) = 0.65, so neither occurs with probability 0.35.
-tier: stretch
+let: a = rint(1, 5)
+let: b = rint(1, 5)
+q: P(A) = {a / 10} and P(B) = {b / 10}, and A and B are mutually exclusive. Find P(A′ ∩ B′).
+step: M1 | P(A ∪ B) = {a / 10} + {b / 10} = [{(a + b) / 10}]
+a: P(A′ ∩ B′) = [{(10 - a - b) / 10}]
+slip: {round((10 - a) * (10 - b) / 100, 6)} :: Mutually exclusive events aren't independent. Use 1 − P(A ∪ B).
+x: P(A′ ∩ B′) = 1 − P(A ∪ B) = 1 − {(a + b) / 10} = {(10 - a - b) / 10}.
 
 i: Tree diagrams :: A tree diagram shows successive events, with a probability on each branch. Multiply along a route for "and", and add the ends of different routes for "or".
 d: vs Along a route | multiply | means "and" || Between routes | add | means "or"
-q: Probability a learner passes a driving test first time is 0.6; if they fail, they pass second time with probability 0.8. Find the probability they pass within two attempts.
-= 0.92
-x: 0.6 + 0.4 × 0.8 = 0.92.
+
+s: Passing within two attempts
 tier: exam
-alt: The probability a candidate passes an exam first time is 0.5; if they fail, they pass the resit with probability 0.7. Find the probability they pass within two attempts.
-= 0.85
-x: 0.5 + 0.5 × 0.7 = 0.85.
-tier: exam
-alt: The probability a player scores with their first shot is 0.7; if they miss, they score with their second shot with probability 0.9. Find the probability they score within two shots.
-= 0.97
-x: 0.7 + 0.3 × 0.9 = 0.97.
-tier: exam
+let: p1 = rint(4, 7) / 10
+let: p2 = rint(6, 9) / 10
+let: ans = round(p1 + (1 - p1) * p2, 6)
+let: fail2 = round((1 - p1) * (1 - p2), 6)
+q: The probability that a learner passes a test at the first attempt is {p1}. If they fail, the probability that they pass at the second attempt is {p2}. Find the probability that they pass within two attempts.
+step: M1 | P(fail, then pass) = {num(round(1 - p1, 6))} × {p2} = [{round((1 - p1) * p2, 6)}]
+or: 1 − P(fail both) = 1 − {num(round(1 - p1, 6))} × {num(round(1 - p2, 6))} = 1 − {num(fail2)}
+a: Probability = [{ans}]
+slip: {round(p1 + p2, 6)} :: The second attempt only happens if the first fails: multiply along the branches.
+x: P(pass within two) = {p1} + {num(round((1 - p1) * p2, 6))} = {num(ans)}.
 
 i: With and without replacement :: If an item is put back (with replacement), the branch probabilities repeat. If it isn't (without replacement), later probabilities change because fewer items are left.
 d: tree Bag 5 red, 3 blue | R :: 5/8 | B :: 3/8 | then without replacement :: R: 4/7 after R
-q: A bag has 5 red and 3 blue counters. Two are taken without replacement. Find the probability both are red (3 s.f.).
-= 0.357
-= 5/14
-tol: 0.5%
-x: 5/8 × 4/7 = 20/56 = 5/14.
-alt: A bag has 4 red and 6 blue counters. Two are taken without replacement. Find the probability both are red (3 s.f.).
-= 0.133
-= 2/15
-tol: 0.5%
-x: 4/10 × 3/9 = 12/90 = 2/15.
-alt: A bag has 6 black and 4 white counters. Two are taken without replacement. Find the probability both are black (3 s.f.).
-= 0.333
-= 1/3
-tol: 0.5%
-x: 6/10 × 5/9 = 30/90 = 1/3.
-q: A bag has 5 red and 3 blue counters. Two are taken without replacement. Find the probability that they are different colours (3 s.f.).
-= 0.536
-= 15/28
-tol: 0.5%
-x: RB: 5/8 × 3/7 = 15/56; BR: 3/8 × 5/7 = 15/56; total 30/56 = 15/28.
+
+s: Both red without replacement
+let: r = rint(4, 8)
+let: b = rint(2, 6)
+let: n = r + b
+q: A bag has {r} red and {b} blue counters. Two are taken at random without replacement. Find the probability that both are red, giving your answer to 3 significant figures.
+step: M1 | After one red is taken, [{r - 1}] red counters remain out of [{n - 1}]
+a: Probability = [{r * (r - 1) / (n * (n - 1))} ; 3sf]
+slip: {round(r * r / (n * n), 6)} :: Without replacement the second probability is {r - 1}/{n - 1}, not {r}/{n}.
+x: P(both red) = {r}/{n} × {r - 1}/{n - 1}.
+
+s: Two counters of different colours
 tier: exam
-alt: A bag has 3 red and 7 blue counters. Two are taken without replacement. Find the probability that they are different colours (3 s.f.).
-= 0.467
-= 7/15
-tol: 0.5%
-x: RB: 3/10 × 7/9 = 21/90; BR: 7/10 × 3/9 = 21/90; total 42/90 = 7/15.
+let: r = rint(4, 8)
+let: b = rint(3, 6)
+let: n = r + b
+let: rb = r * b / (n * (n - 1))
+q: A bag has {r} red and {b} blue counters. Two are taken at random without replacement. Find the probability that they are different colours, giving your answer to 3 significant figures.
+step: M1 | P(red then blue) = {r}/{n} × {b}/{n - 1} = [{rb} ; 4sf]
+step: M1 | P(blue then red) = {b}/{n} × {r}/{n - 1} = [{rb} ; 4sf]
+or: 1 − P(both red) − P(both blue) = 1 − {r * (r - 1)}/{n * (n - 1)} − {b * (b - 1)}/{n * (n - 1)}
+step: B1 | The two cases can't happen together, so add: [{2 * rb} ; 4sf]
+a: Probability = [{2 * rb} ; 3sf]
+slip: {rb} :: There are two orders, red then blue and blue then red. Add them.
+x: P = 2 × {r}/{n} × {b}/{n - 1} = {2 * r * b}/{n * (n - 1)}.
+
+s: Both red with replacement
 tier: exam
-alt: A bag has 5 green and 4 yellow counters. Two are taken without replacement. Find the probability that they are different colours (3 s.f.).
-= 0.556
-= 5/9
-tol: 0.5%
-x: GY: 5/9 × 4/8 = 20/72; YG: 4/9 × 5/8 = 20/72; total 40/72 = 5/9.
-tier: exam
-q: A bag has 5 red and 3 blue counters. Two are taken with replacement (the first counter is replaced before the second is taken). Find the probability both are red (3 s.f.).
-= 0.391
-= 25/64
-tol: 0.5%
-x: 5/8 × 5/8 = 25/64.
-tier: exam
-alt: A bag has 4 red and 6 blue counters. Two are taken with replacement (the first counter is replaced before the second is taken). Find the probability both are red (3 s.f.).
-= 0.16
-= 4/25
-tol: 0.5%
-x: 4/10 × 4/10 = 16/100 = 4/25.
-tier: exam
-alt: A bag has 3 red and 7 blue counters. Two are taken with replacement (the first counter is replaced before the second is taken). Find the probability both are blue (3 s.f.).
-= 0.49
-= 49/100
-tol: 0.5%
-x: 7/10 × 7/10 = 49/100.
-tier: exam
+let: r = rint(3, 8)
+let: b = rint(2, 6)
+let: n = r + b
+q: A bag has {r} red and {b} blue counters. Two are taken at random, with the first counter replaced before the second is taken. Find the probability that both are red, giving your answer to 3 significant figures.
+a: Probability = [{r * r / (n * n)} ; 3sf]
+slip: {r * (r - 1) / (n * (n - 1))} :: The first counter is replaced, so both probabilities are {r}/{n}.
+x: P(both red) = {r}/{n} × {r}/{n}.
 
 i: Two-way tables :: A two-way table classifies a sample by two characteristics. Probabilities come from counts ÷ the grand total; for a conditional probability, divide by the total of the condition's row or column.
 d: grid ; Cycle ; Don't ; Total | Male ; 24 ; 36 ; 60 | Female ; 18 ; 42 ; 60 | Total ; 42 ; 78 ; 120
-q: Use the table (Male: 24 cycle, 36 don't; Female: 18 cycle, 42 don't). What is P(cycles)?
-= 0.35
-x: 42/120 = 0.35.
-alt: Use the table (Boys: 27 walk, 33 don't; Girls: 21 walk, 19 don't). What is P(walks)?
-= 0.48
-x: 48/100 = 0.48.
-alt: Use the table (Adults: 15 vegetarian, 85 don't; Children: 25 vegetarian, 75 don't). What is P(vegetarian)?
-= 0.2
-x: 40/200 = 0.2.
-q: Two-way table (Male: 24 cycle, 36 don't; Female: 18 cycle, 42 don't). Find P(cycles ∣ female).
-= 0.3
-x: The condition "female" restricts attention to the 60 females: 18/60 = 0.3.
-alt: Two-way table (Boys: 27 walk, 33 don't; Girls: 21 walk, 19 don't). Find P(walks ∣ girl).
-= 0.525
-x: The condition "girl" restricts attention to the 40 girls: 21/40 = 0.525.
-alt: Two-way table (Adults: 15 vegetarian, 85 don't; Children: 25 vegetarian, 75 don't). Find P(vegetarian ∣ child).
-= 0.25
-x: The condition "child" restricts attention to the 100 children: 25/100 = 0.25.
-q: Two-way table (Male: 24 cycle, 36 don't; Female: 18 cycle, 42 don't). Find P(female ∣ cycles) (3 s.f.).
-= 0.429
-= 3/7
-tol: 0.5%
-x: Among the 42 who cycle, 18 are female: 18/42 = 3/7.
-tier: exam
-alt: Two-way table (Boys: 27 walk, 33 don't; Girls: 21 walk, 19 don't). Find P(girl ∣ walks) (3 s.f.).
-= 0.438
-= 7/16
-tol: 0.5%
-x: Among the 48 who walk, 21 are girls: 21/48 = 7/16.
-tier: exam
-alt: Two-way table (Adults: 15 vegetarian, 85 don't; Children: 25 vegetarian, 75 don't). Find P(adult ∣ vegetarian) (3 s.f.).
-= 0.375
-= 3/8
-tol: 0.5%
-x: Among the 40 vegetarians, 15 are adults: 15/40 = 3/8.
-tier: exam
 mc: In a two-way table, "P(A ∣ B)" means dividing the count of "A and B" by...
 * The total for B
 - The total for A
@@ -654,50 +560,43 @@ alt: In a two-way table, P(cycles′ ∣ male) is found by dividing the number o
 - The total number of females
 tier: exam
 
+s: Probability from a two-way table
+let: mc = rint(10, 40)
+let: mn = rint(20, 50)
+let: fc = rint(10, 40)
+let: fn = rint(20, 50)
+let: T = mc + mn + fc + fn
+q: A sample of {T} people is classified in a table.\nMale: {mc} cycle to work, {mn} do not.\nFemale: {fc} cycle to work, {fn} do not.\nOne person is chosen at random. Find the probability that the person cycles to work, giving your answer to 3 significant figures.
+a: P(cycles) = [{(mc + fc) / T} ; 3sf]
+slip: {mc / T} :: Include the females who cycle as well.
+x: P(cycles) = ({mc} + {fc})/{T}.
+
+s: Conditional probability from a table
+let: mc = rint(10, 40)
+let: mn = rint(20, 50)
+let: fc = rint(10, 40)
+let: fn = rint(20, 50)
+let: T = mc + mn + fc + fn
+q: A sample of {T} people is classified in a table.\nMale: {mc} cycle to work, {mn} do not.\nFemale: {fc} cycle to work, {fn} do not.\nOne person is chosen at random. Find P(cycles | female), giving your answer to 3 significant figures.
+a: P(cycles | female) = [{fc / (fc + fn)} ; 3sf]
+slip: {fc / T} :: Given female means you only look at the {fc + fn} females.
+x: P(cycles | female) = {fc}/({fc} + {fn}).
+
+s: Finding P(female | cycles)
+tier: exam
+let: mc = rint(10, 40)
+let: mn = rint(20, 50)
+let: fc = rint(10, 40)
+let: fn = rint(20, 50)
+let: T = mc + mn + fc + fn
+q: A sample of {T} people is classified in a table.\nMale: {mc} cycle to work, {mn} do not.\nFemale: {fc} cycle to work, {fn} do not.\nOne person is chosen at random. Find P(female | cycles), giving your answer to 3 significant figures.
+step: M1 | Number who cycle = {mc} + {fc} = [{mc + fc}]
+a: P(female | cycles) = [{fc / (mc + fc)} ; 3sf]
+slip: {fc / (fc + fn)} :: The condition is "cycles", so divide by the total number who cycle.
+x: P(female | cycles) = {fc}/{mc + fc}.
+
 i: Conditional probability :: P(B ∣ A) is the probability of B given that A has happened: P(B ∣ A) = P(A ∩ B) / P(A). Read it from tree diagrams' second branches, two-way tables or Venn diagrams.
 d: eq P(B ∣ A) = P(A ∩ B) / P(A) | P(B ∣ A) :: B, given A happened | P(A ∩ B) :: both | P(A) :: A
-q: P(A) = 0.5, P(A ∩ B) = 0.2. Find P(B | A).
-= 0.4
-f: P(A | B) = P(A ∩ B)/P(B)
-alt: P(A) = 0.8, P(A ∩ B) = 0.2. Find P(B | A).
-= 0.25
-alt: P(A) = 0.4, P(A ∩ B) = 0.3. Find P(B | A).
-= 0.75
-q: In a class, 12 of 30 students study physics; 8 of those 12 also study maths. Find P(maths | physics) (fraction or decimal).
-= 2/3
-= 0.667
-tol: 1%
-alt: In a year group, 16 of 40 students study French; 12 of those 16 also study Spanish. Find P(Spanish | French) (fraction or decimal).
-= 3/4
-= 0.75
-tol: 1%
-alt: In a club, 10 of 25 members play chess; 4 of those 10 also play draughts. Find P(draughts | chess) (fraction or decimal).
-= 2/5
-= 0.4
-tol: 1%
-q: P(B) = 0.5 and P(A ∩ B) = 0.2. Find P(A ∣ B).
-= 0.4
-f: P(A | B) = P(A ∩ B)/P(B)
-alt: P(B) = 0.8 and P(A ∩ B) = 0.6. Find P(A ∣ B).
-= 0.75
-alt: P(B) = 0.25 and P(A ∩ B) = 0.2. Find P(A ∣ B).
-= 0.8
-q: Two fair dice are rolled. Given that the total is at least 8, find the probability that the first die is even (fraction or decimal).
-= 3/5
-= 0.6
-x: 15 outcomes have total ≥ 8; of these, 9 have an even first die (1 + 3 + 5): 9/15 = 3/5.
-tier: exam
-f: P(A | B) = P(A ∩ B)/P(B)
-alt: Two fair dice are rolled. Given that the total is at most 5, find the probability that the first die shows 1 (fraction or decimal).
-= 2/5
-= 0.4
-x: 10 outcomes have total ≤ 5; of these, 4 have first die 1: (1,1), (1,2), (1,3), (1,4). So 4/10 = 2/5.
-tier: exam
-alt: Two fair dice are rolled. Given that the two scores are different, find the probability that the total is 7 (fraction or decimal).
-= 1/5
-= 0.2
-x: 30 outcomes have different scores; of these, 6 have total 7: 6/30 = 1/5.
-tier: exam
 mc: A student states that P(A ∣ B) = P(B ∣ A). When is this true?
 * When P(A) = P(B), provided P(A ∩ B) ≠ 0
 - Always
@@ -719,36 +618,62 @@ alt: Which condition makes P(A ∣ B) greater than P(B ∣ A), when P(A ∩ B) >
 - A and B independent
 tier: stretch
 x: P(A ∣ B) = P(A ∩ B)/P(B) is larger than P(A ∩ B)/P(A) when the denominator P(B) is smaller than P(A).
-mc: A tree diagram shows P(rain) = 0.3 and P(late ∣ rain) = 0.4. The probability of "rain and late" is...
-* 0.3 × 0.4 = 0.12
-- 0.3 + 0.4 = 0.7
-- 0.4 ÷ 0.3
-- 0.4
-x: Multiply along the branches: P(A ∩ B) = P(A) × P(B ∣ A).
-f: P(A ∩ B) = P(A)P(B | A) = P(B)P(A | B)
-alt: A tree diagram shows P(snow) = 0.2 and P(school closed ∣ snow) = 0.7. The probability of "snow and school closed" is...
-* 0.2 × 0.7 = 0.14
-- 0.2 + 0.7 = 0.9
-- 0.7 ÷ 0.2
-- 0.7
-x: Multiply along the branches: P(A ∩ B) = P(A) × P(B ∣ A).
-alt: A tree diagram shows P(faulty) = 0.05 and P(rejected ∣ faulty) = 0.9. The probability of "faulty and rejected" is...
-* 0.05 × 0.9 = 0.045
-- 0.05 + 0.9 = 0.95
-- 0.9 ÷ 0.05
-- 0.9
-x: Multiply along the branches: P(A ∩ B) = P(A) × P(B ∣ A).
 
+s: Conditional probability formula
+let: pa = pick(4, 5, 6, 8)
+let: k = pick(2, 4, 5)
+let: ab = pa * k
+q: P(A) = {pa / 10} and P(A ∩ B) = {ab / 100}. Find P(B | A).
+f: P(A | B) = P(A ∩ B)/P(B)
+a: P(B | A) = [{k / 10}]
+slip: {ab / 100} :: Divide P(A ∩ B) by P(A).
+x: P(B | A) = P(A ∩ B)/P(A) = {ab / 100} ÷ {pa / 10} = {k / 10}.
+
+s: Conditional probability from counts
+let: n = rint(25, 40)
+let: ph = rint(10, 18)
+let: both = rint(4, ph - 2)
+q: In a class of {n} students, {ph} study physics. Of these {ph} students, {both} also study maths. Find the probability that a student chosen at random from those studying physics also studies maths, giving your answer to 3 significant figures.
+a: Probability = [{both / ph} ; 3sf]
+slip: {both / n} :: The condition is "studies physics", so the total is {ph}, not {n}.
+x: {both} out of the {ph} physics students: {both}/{ph}.
+
+s: Finding P(A | B)
+let: pb = pick(4, 5, 8)
+let: k = pick(2, 4, 5)
+let: ab = pb * k
+q: P(B) = {pb / 10} and P(A ∩ B) = {ab / 100}. Find P(A | B).
+f: P(A | B) = P(A ∩ B)/P(B)
+a: P(A | B) = [{k / 10}]
+slip: {pb / 10 / (ab / 100)} :: P(A | B) = P(A ∩ B) ÷ P(B), not the other way round.
+x: P(A | B) = {ab / 100} ÷ {pb / 10} = {k / 10}.
+
+s: Conditional probability with two dice
+tier: exam
+let: k = rint(7, 10)
+let: nb = sum(1 for a in range(1, 7) for b in range(1, 7) if a + b >= k)
+let: nab = sum(1 for a in range(1, 7) for b in range(1, 7) if a + b >= k and a % 2 == 0)
+where: nab > 0
+q: Two fair dice are rolled. Given that the total is at least {k}, find the probability that the first die shows an even number, giving your answer to 3 significant figures.
+f: P(A | B) = P(A ∩ B)/P(B)
+step: M1 | Outcomes with a total of at least {k}: [{nb}]
+step: M1 | Of these, outcomes with the first die even: [{nab}]
+or: P(B) = {nb}/36 and P(A ∩ B) = {nab}/36, so P(A | B) = {nab}/36 ÷ {nb}/36
+a: Probability = [{nab / nb} ; 3sf]
+slip: {nab / 18} :: The condition leaves only {nb} equally likely outcomes. Divide by {nb}.
+x: P = {nab}/{nb}.
+
+s: Probability from a tree diagram
+let: pr = rint(2, 7)
+let: pl = rint(2, 8)
+q: A tree diagram shows P(rain) = {pr / 10} and P(late | rain) = {pl / 10}. Find the probability that it rains and the student is late.
+f: P(A ∩ B) = P(A)P(B | A) = P(B)P(A | B)
+a: P(rain and late) = [{round(pr * pl / 100, 6)}]
+slip: {round(pr / 10 + pl / 10, 6)} :: Multiply along the branches.
+x: P(rain ∩ late) = {pr / 10} × {pl / 10} = {num(round(pr * pl / 100, 6))}.
 
 i: Multiplication rule :: P(A ∩ B) = P(A) × P(B ∣ A) = P(B) × P(A ∣ B). For independent events, P(B ∣ A) = P(B), so it reduces to P(A)P(B).
 d: eq P(A ∩ B) = P(A) × P(B ∣ A) | P(A) :: first event | P(B ∣ A) :: second, given the first
-q: P(A) = 0.6 and P(B ∣ A) = 0.5. Find P(A ∩ B).
-= 0.3
-f: P(A ∩ B) = P(A)P(B | A) = P(B)P(A | B)
-alt: P(A) = 0.4 and P(B ∣ A) = 0.25. Find P(A ∩ B).
-= 0.1
-alt: P(A) = 0.8 and P(B ∣ A) = 0.35. Find P(A ∩ B).
-= 0.28
 mc: P(late ∣ rain) = 0.4 and P(rain) = 0.3. A student says P(late) = 0.4. What's wrong?
 * P(late) also depends on the probability of being late when it doesn't rain
 - Nothing
@@ -771,6 +696,15 @@ alt: P(late ∣ wet) = 0.5 and P(wet) = 0.4. A student says P(late) = 0.5. What 
 tier: exam
 x: P(late) = P(wet ∩ late) + P(not wet ∩ late); P(late ∣ wet) is conditional, not P(late).
 
+s: The multiplication rule
+let: a = rint(3, 9)
+let: b = rint(2, 8)
+q: P(A) = {a / 10} and P(B | A) = {b / 10}. Find P(A ∩ B).
+f: P(A ∩ B) = P(A)P(B | A) = P(B)P(A | B)
+a: P(A ∩ B) = [{round(a * b / 100, 6)}]
+slip: {b / 10} :: Multiply by P(A): P(A ∩ B) = P(A) × P(B | A).
+x: P(A ∩ B) = P(A) × P(B | A) = {a / 10} × {b / 10} = {num(round(a * b / 100, 6))}.
+
 i: Testing independence :: A and B are independent if and only if P(B ∣ A) = P(B), or equivalently P(A ∩ B) = P(A) × P(B).
 d: vs Independent | P(B ∣ A) = P(B) | P(A ∩ B) = P(A)P(B) || Not independent | P(B ∣ A) ≠ P(B) | A changes B's chances
 w: P(A) = 0.6, P(B) = 0.5, P(A ∩ B) = 0.3. Show whether A and B are independent.
@@ -788,19 +722,6 @@ alt: P(A) = 0.8, P(B) = 0.25, P(A ∩ B) = 0.2. Show whether A and B are indepen
 + This equals P(A ∩ B), so they are independent {equal* | same | independent}
 marks: 2
 model: P(A) × P(B) = 0.8 × 0.25 = 0.2, which equals P(A ∩ B), so A and B are independent.
-q: P(A) = 0.3, P(B) = 0.5 and P(A ∪ B) = 0.65. Find P(A ∩ B).
-= 0.15
-x: P(A ∩ B) = 0.3 + 0.5 − 0.65 = 0.15. Since 0.3 × 0.5 = 0.15, A and B are independent.
-tier: exam
-f: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
-alt: P(A) = 0.4, P(B) = 0.5 and P(A ∪ B) = 0.7. Find P(A ∩ B).
-= 0.2
-x: P(A ∩ B) = 0.4 + 0.5 − 0.7 = 0.2. Since 0.4 × 0.5 = 0.2, A and B are independent.
-tier: exam
-alt: P(A) = 0.2, P(B) = 0.6 and P(A ∪ B) = 0.68. Find P(A ∩ B).
-= 0.12
-x: P(A ∩ B) = 0.2 + 0.6 − 0.68 = 0.12. Since 0.2 × 0.6 = 0.12, A and B are independent.
-tier: exam
 mc: P(A) = 0.5, P(B) = 0.4 and P(A ∩ B) = 0.1. Are A and B independent?
 * No, since P(A)P(B) = 0.2 ≠ 0.1
 - Yes, since 0.1 < 0.5
@@ -840,3 +761,15 @@ alt: In a sample of 100 people, 50 play football (F) and 40 play tennis (T); 10 
 marks: 2
 tier: stretch
 model: P(F) = 50/100 = 0.5 and P(T) = 40/100 = 0.4, so P(F)P(T) = 0.2. P(F ∩ T) = 10/100 = 0.1, which is not equal to 0.2, so the events are not independent.
+
+s: P(A ∩ B) from the union
+tier: exam
+let: a = rint(3, 6)
+let: b = rint(3, 6)
+let: c = rint(1, min(a, b) - 1)
+where: a + b - c <= 9
+q: P(A) = {a / 20}, P(B) = {b / 20} and P(A ∪ B) = {(a + b - c) / 20}. Find P(A ∩ B).
+f: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
+a: P(A ∩ B) = [{c / 20}]
+slip: {(a + b - c) / 20} :: Use P(A ∩ B) = P(A) + P(B) − P(A ∪ B).
+x: P(A ∩ B) = {a / 20} + {b / 20} − {(a + b - c) / 20} = {c / 20}.

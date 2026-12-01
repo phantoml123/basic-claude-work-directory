@@ -72,6 +72,7 @@ import com.scrollrevise.app.ai.ModelStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.async
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun HomeScreen(
@@ -684,6 +685,12 @@ private fun AiMarkingCard(graph: AppGraph) {
                 problem?.let {
                     Text(it, color = Palette.Wrong, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp))
                 }
+                val vision = chosen.vision
+                if (vision != null) VisionPart(graph, vision) else Text(
+                    "Marking your scratch-pad working on maths questions needs the quick model (Bonsai 2 4B): it can read " +
+                        "pictures, this one can't.",
+                    color = Palette.TextMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp),
+                )
                 SpeedTest(graph, chosen)
             }
             is ModelStore.State.Failed -> {
@@ -814,6 +821,54 @@ private fun pct(x: Double) = "${Math.round(x * 100)}%"
  * The AI speed test: tries the chosen model on a few thread counts on this phone, keeps the fastest, and says how fast
  * it reads and writes (and so roughly how long a mark takes).
  */
+/**
+ * A model's vision part ([vision]), which lets it read the working on a maths question's scratch pad: downloaded
+ * straight after the model, or from here for a model downloaded before it was offered.
+ */
+@Composable
+private fun VisionPart(graph: AppGraph, vision: ModelStore.Model) {
+    val context = LocalContext.current
+    val s = graph.settings
+    var state by remember { mutableStateOf(ModelStore.quickState(context, s, vision)) }
+    LaunchedEffect(s.modelDownloadId) {
+        while (true) {
+            state = withContext(Dispatchers.IO) { ModelStore.state(context, s, vision) }
+            if (state == ModelStore.State.Ready) break
+            delay(if (state is ModelStore.State.Downloading) 1000 else 3000)
+        }
+    }
+    val note = Modifier.padding(top = 6.dp)
+    when (val st = state) {
+        ModelStore.State.Ready -> Text(
+            "It can read your scratch-pad working on maths questions: get one wrong and it gives the method marks your " +
+                "working earns.",
+            color = Palette.TextMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = note,
+        )
+        ModelStore.State.NotDownloaded, is ModelStore.State.Failed -> Column(note) {
+            Text(
+                (if (st is ModelStore.State.Failed) st.reason + " " else "") +
+                    "To read your scratch-pad working on maths questions (for method marks) it needs its vision part.",
+                color = if (st is ModelStore.State.Failed) Palette.Wrong else Palette.TextMuted, fontSize = 12.sp, lineHeight = 16.sp,
+            )
+            OutlinedButton(onClick = { ModelStore.start(context, s, vision); state = ModelStore.quickState(context, s, vision) },
+                modifier = Modifier.padding(top = 4.dp)) {
+                Text("Download the vision part (${vision.sizeLabel})")
+            }
+        }
+        is ModelStore.State.Downloading -> Column(note) {
+            LinearProgressIndicator(
+                progress = { if (st.total > 0) (st.done.toFloat() / st.total).coerceIn(0f, 1f) else 0f },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                "Downloading the vision part: ${st.done / 1_000_000} of ${st.total / 1_000_000} MB" + (st.waiting?.let { " · $it" } ?: ""),
+                color = Palette.Text, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        ModelStore.State.Checking -> Text("Checking the vision part…", color = Palette.Text, fontSize = 13.sp, modifier = note)
+    }
+}
+
 @Composable
 private fun SpeedTest(graph: AppGraph, model: ModelStore.Model) {
     var running by remember { mutableStateOf(false) }

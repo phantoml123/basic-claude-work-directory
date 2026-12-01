@@ -76,7 +76,7 @@ let: sd = rint(2, 6) * 2
 let: m = rint(40, 200)
 q: X ~ N({m}, {sd*sd}). The mean X̄ of a random sample of {n} is found. What is the variance of X̄?
 f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
-a: [{F(sd * sd, n)}]
+a: [{round(sd * sd / n, 3)}]
 slip: {sd * sd * n} :: The variance of X̄ is σ²/n.
 x: Var(X̄) = σ²/n = {sd*sd}/{n}.
 
@@ -346,9 +346,10 @@ s: Two-tailed critical value
 tier: exam
 let: lv = pick(10, 5, 2, 1)
 let: zc = {10: 1.645, 5: 1.96, 2: 2.326, 1: 2.576}[lv]
+let: zo = {10: 1.282, 5: 1.645, 2: 2.054, 1: 2.326}[lv]
 q: A two-tailed test for a Normal mean is carried out at the {lv}% significance level. Write down the positive critical value of z.
 a: z = [{zc} ; 3sf]
-slip: {{10: 1.282, 5: 1.645, 2: 2.054, 1: 2.326}[lv]} :: That is the one-tailed critical value. For two tails use {lv/2}% in each tail.
+slip: {zo} :: That is the one-tailed critical value. For two tails use {lv/2}% in each tail.
 x: With {lv/2}% in each tail, the critical value is {zc}.
 
 s: Least sample mean in the critical region
