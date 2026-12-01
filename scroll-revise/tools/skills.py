@@ -406,10 +406,60 @@ def poly(*pairs, var="x"):
     return " ".join(out) if out else "0"
 
 
+def rdec(lo, hi, dp=1):
+    """A decimal from lo to hi with dp decimal places (a measurement, a probability): rdec(0.1, 0.9, 2)."""
+    k = 10 ** dp
+    return round(_Rand.rng.randint(round(lo * k), round(hi * k)) / k, dp)
+
+
+def sf(v, n=3):
+    """v rounded to n significant figures (a float), for writing in a worked answer."""
+    if v == 0:
+        return 0.0
+    return round(v, n - 1 - int(math.floor(math.log10(abs(v)))))
+
+
+def dp(v, n=2):
+    """v rounded to n decimal places."""
+    return round(v + 0.0, n)
+
+
+def binom_pdf(n, p, k):
+    """P(X = k) for X ~ B(n, p)."""
+    return math.comb(n, k) * p ** k * (1 - p) ** (n - k) if 0 <= k <= n else 0.0
+
+
+def binom_cdf(n, p, k):
+    """P(X ≤ k) for X ~ B(n, p)."""
+    return sum(binom_pdf(n, p, i) for i in range(0, min(k, n) + 1)) if k >= 0 else 0.0
+
+
+def norm_cdf(x, mu=0.0, sigma=1.0):
+    """P(X < x) for X ~ N(mu, sigma²) (sigma is the standard deviation)."""
+    return 0.5 * (1 + math.erf((x - mu) / (sigma * math.sqrt(2))))
+
+
+def inv_norm(p, mu=0.0, sigma=1.0):
+    """The x with P(X < x) = p for X ~ N(mu, sigma²), by bisection (to about 1e-10)."""
+    lo, hi = mu - 12 * sigma, mu + 12 * sigma
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if norm_cdf(mid, mu, sigma) < p:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
 HELPERS = {"rint": rint, "nz": nz, "pick": pick, "F": F, "Fraction": Fraction, "num": num, "c": c, "s": s, "sc": sc,
            "term": term, "poly": poly, "br": br, "gcd": math.gcd, "abs": abs, "min": min, "max": max, "round": round,
            "sqrt": math.sqrt, "pi": math.pi, "e": math.e, "math": math, "int": int, "range": range, "list": list,
-           "sum": sum, "len": len, "__builtins__": {}}
+           "sum": sum, "len": len, "rdec": rdec, "sf": sf, "dp": dp, "comb": math.comb, "factorial": math.factorial,
+           "binom_pdf": binom_pdf, "binom_cdf": binom_cdf, "norm_cdf": norm_cdf, "inv_norm": inv_norm,
+           "sin": math.sin, "cos": math.cos, "tan": math.tan, "asin": math.asin, "acos": math.acos, "atan": math.atan,
+           "atan2": math.atan2, "radians": math.radians, "degrees": math.degrees, "log": math.log, "exp": math.exp,
+           "ln": math.log, "float": float, "sorted": sorted, "zip": zip, "enumerate": enumerate, "all": all, "any": any,
+           "tuple": tuple, "str": str, "__builtins__": {}}
 
 
 def tidy(text):
@@ -518,10 +568,22 @@ def build(skill, where, seed):
                 diagrams.check(inst["diagram"])
             except diagrams.DiagramError as e:
                 raise SkillError(f"{where}: diagram '{inst['diagram']}': {e}")
-        inst["steps"] = [_boxes(st, env, where) for st in skill.get("steps", [])]
+        inst["steps"] = []
+        ors = skill.get("ors") or [[] for _ in skill.get("steps", [])]
+        for st, alts in zip(skill.get("steps", []), ors):
+            mark, body = _mark(st, where)
+            line = _boxes(body, env, where)
+            line["mark"] = mark
+            if alts:
+                line["or"] = [display(tidy(_fill(a, env, where))) for a in alts]
+            inst["steps"].append(line)
         inst["answer"] = _boxes(skill["answer"], env, where)
         if not inst["answer"]["boxes"]:
             raise SkillError(f"{where}: the a: line needs at least one [box]")
+        method = [s["mark"] for s in inst["steps"] if s["mark"] != "-"]
+        inst["answer"]["mark"] = "A1" if method else "B1"
+        if len(method) + 1 > MAX_MARKS:
+            raise SkillError(f"{where}: {len(method) + 1} marks; at most {MAX_MARKS} (mark fewer steps, '- |', or split it)")
         if "explanation" in skill:
             inst["explanation"] = display(tidy(_fill(skill["explanation"], env, where)))
         slips = []
@@ -539,6 +601,19 @@ def build(skill, where, seed):
     if not instances:
         raise SkillError(f"{where}: no versions could be made (check the where: lines)")
     return instances
+
+
+MAX_MARKS = 4
+MARK = re.compile(r"^\s*(M1|A1|B1|-)\s*\|\s*")
+
+
+def _mark(step, where):
+    """A step's mark ("M1 | ...", "A1 | ...", "B1 | ...", or "- | ..." for a line of working with no mark of its own;
+    M1 if it doesn't say) and the rest of the line."""
+    m = MARK.match(step)
+    if not m:
+        return "M1", step
+    return m.group(1), step[m.end():]
 
 
 def worked(skill_title, inst):

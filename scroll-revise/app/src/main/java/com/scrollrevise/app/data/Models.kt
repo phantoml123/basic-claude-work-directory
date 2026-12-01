@@ -128,7 +128,14 @@ data class AnswerBox(
 )
 
 /** A line of a maths question with answer boxes in it: [text] has ⟦0⟧, ⟦1⟧... where they go. */
-data class BoxedLine(val text: String, val boxes: List<AnswerBox>) {
+data class BoxedLine(
+    val text: String,
+    val boxes: List<AnswerBox>,
+    /** Its mark in the mark scheme: "M1" (method), "A1" (accuracy), "B1" (independent), or "-" (working, no mark). */
+    val mark: String = "M1",
+    /** Other ways to earn the same mark, as a mark scheme lists them ("or y = mx + c through the point"). */
+    val alternatives: List<String> = emptyList(),
+) {
     /** The line with its answers written in (a negative one in brackets after a minus or times sign: "x − (−2)"). */
     fun filled(): String = boxes.foldIndexed(text) { k, t, b ->
         val at = t.indexOf("⟦$k⟧")

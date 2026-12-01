@@ -1,0 +1,1940 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Differentiation
+>> Gradients, first principles, derivatives of xⁿ, eᵏˣ, aᵏˣ, ln x, trig, product/quotient/chain rules, connected rates, implicit, stationary points, tangents, normals, concavity, inflection (Mc1–c18)
+
+i: The gradient of a curve :: A straight line has one gradient, rise ÷ run. A curve's steepness changes, so we measure its gradient at a point: the gradient of the tangent, the straight line that just touches the curve there.
+d: graph x^2 :: y = x² ; 2*x - 1 :: tangent at (1, 1) @ -0.5 2.5 -1 5 @ x @ y
+mc: A curve's steepness keeps changing. How do we measure its gradient at one point?
+* the gradient of the tangent there
+- the gradient of the line from the point to the origin
+- the average gradient of the whole curve
+- the gradient of the x-axis
+x: The gradient at a point is defined as the gradient of the tangent, the straight line just touching the curve there.
+alt: To find how steep a curve is at a point P, we use…
+* the gradient of the straight line that just touches the curve at P
+- the gradient of the line joining P to the origin
+- the height of the curve at P divided by its width
+- the gradient of a line through two points far apart on the curve
+x: The steepness at P is the gradient of the tangent at P.
+
+i: Gradients and tangents :: A chord joins two points on a curve. As a nearby point P slides towards A (the gap h → 0), the gradient of chord AP approaches a fixed value, its limit: the gradient of the tangent at A.
+d: graph x^2 :: y = x² ; 2*x - 1 :: tangent at (1, 1) ; 3*x - 2 :: chord to (2, 4) @ -0.5 2.5 -1 5 @ x @ y
+q: Find the gradient of the chord joining (1, 1) and (2, 4) on the curve y = x².
+= 3
+alt: Find the gradient of the chord joining (1, 1) and (3, 9) on the curve y = x².
+= 4
+x: Gradient = (9 − 1)/(3 − 1) = 4.
+alt: Work out the gradient of the chord from (2, 4) to (5, 25) on y = x².
+= 7
+x: Gradient = (25 − 4)/(5 − 2) = 7.
+q: The chord from (1, 1) to (1 + h, (1 + h)²) on y = x² has gradient 2 + h. Find its gradient when h = 0.01.
+= 2.01
+x: Gradient = [(1 + h)² − 1]/h = 2 + h. With h = 0.01 this is 2.01, close to the tangent gradient 2.
+alt: The chord from (2, 4) to (2 + h, (2 + h)²) on y = x² has gradient 4 + h. What is its gradient when h = 0.1?
+= 4.1
+x: Gradient = [(2 + h)² − 4]/h = 4 + h, which is 4.1 for h = 0.1.
+alt: The chord from (3, 9) to (3 + h, (3 + h)²) on y = x² has gradient 6 + h. Find its gradient when h = 0.2.
+= 6.2
+x: Gradient = [(3 + h)² − 9]/h = 6 + h = 6.2.
+q: The chord from (3, 9) to (3 + h, (3 + h)²) on y = x² has gradient 6 + h. What does the gradient tend to as h → 0?
+= 6
+tier: exam
+alt: The chord from (2, 4) to (2 + h, (2 + h)²) on y = x² has gradient 4 + h. What value does the gradient approach as h → 0?
+= 4
+x: As h → 0, 4 + h → 4, the gradient of the tangent at x = 2.
+alt: The chord from (5, 25) to (5 + h, (5 + h)²) on y = x² has gradient 10 + h. What does this tend to as h tends to 0?
+= 10
+x: 10 + h → 10 as h → 0.
+
+i: What dy/dx means :: dy/dx, also written f′(x), is the gradient of a curve at a point: how much y changes for each 1 unit increase in x. Finding it is called differentiating.
+d: eq dy/dx = gradient of the curve | dy :: a tiny change in y | dx :: a tiny change in x | f′(x) :: another way to write it
+mc: At a point on a curve, dy/dx = −2. What does this tell you?
+* y is decreasing there, by about 2 for each 1 unit increase in x
+- y is increasing there, by about 2 for each 1 unit increase in x
+- the curve is 2 units below the x-axis there
+- the curve passes through the point (−2, 0)
+x: dy/dx is the gradient, and a negative gradient of −2 means y falls by about 2 per unit increase in x.
+alt: At a point on a curve, dy/dx = 3. What does this tell you?
+* y is increasing there, by about 3 for each 1 unit increase in x
+- y is decreasing there, by about 3 for each 1 unit increase in x
+- the curve is 3 units above the x-axis there
+- the curve passes through the point (3, 0)
+x: dy/dx is the gradient, and a gradient of 3 means y rises by about 3 per unit increase in x.
+
+i: Rate of change :: A gradient is a rate of change: how fast y changes as x increases. On a distance–time graph the gradient is the speed. A negative dy/dx means y is decreasing.
+d: vs dy/dx > 0 | y increases as x increases || dy/dx < 0 | y decreases as x increases
+mc: On a distance–time graph, the gradient at a point is 6 m s⁻¹. This is the…
+* speed at that moment
+- total distance travelled
+- time taken
+- acceleration at that moment
+x: The gradient of a distance–time graph is the rate at which distance changes, which is speed.
+alt: A graph of a car's distance (km) against time (hours) has gradient 40 at one moment. This is the car's…
+* speed at that moment
+- acceleration at that moment
+- total distance travelled
+- journey time
+x: The gradient of distance against time is the rate of change of distance, which is speed.
+
+i: Units of dy/dx :: dy/dx is the rate of change of y with respect to x. Its units are the units of y divided by the units of x: distance in m and time in s gives dy/dx in m s⁻¹.
+d: eq dy/dx = (units of y) ÷ (units of x) | y :: distance, m | x :: time, s | dy/dx :: velocity, m s⁻¹
+mc: y is a cost in pounds and x is the number of items made. The units of dy/dx are…
+* pounds per item
+- items per pound
+- pounds
+- pounds × items
+tier: exam
+alt: y is a mass in kg and x is a volume in m³. The units of dy/dx are…
+* kg per m³ (kg m⁻³)
+- m³ per kg
+- kg
+- kg m³
+x: dy/dx has units of y divided by units of x: kg ÷ m³.
+alt: y is a profit in pounds and x is the number of hours worked. Which are the units of dy/dx?
+* pounds per hour
+- hours per pound
+- pounds
+- pounds × hours
+x: Units of y ÷ units of x: pounds per hour.
+mc: A tank's volume V (litres) depends on time t (minutes). dV/dt = −3 at t = 5 means…
+* the volume is decreasing at 3 litres per minute at that time
+- the volume is 3 litres after 5 minutes
+- the volume has decreased by 3 litres in 5 minutes
+- the volume is 5 litres after 3 minutes
+tier: exam
+alt: A population P (in thousands) depends on time t (in years). dP/dt = 2 when t = 10 means…
+* the population is increasing at 2 thousand per year at that time
+- the population is 2 thousand after 10 years
+- the population has increased by 2 thousand in 10 years
+- the population is 10 thousand after 2 years
+x: dP/dt is the instantaneous rate of change of P with t.
+alt: The temperature T (°C) of a drink depends on time t (minutes). dT/dt = −0.5 at t = 4 means…
+* the temperature is falling at 0.5 °C per minute at that time
+- the temperature is 0.5 °C after 4 minutes
+- the temperature has fallen by 0.5 °C in 4 minutes
+- the temperature is 4 °C after 0.5 minutes
+x: A negative rate of change means T is decreasing at that moment.
+
+i: The gradient function :: Differentiating gives a new function, the gradient function, which tells you the gradient at every x. For y = x² it is 2x: gradient 2 at x = 1 and gradient 6 at x = 3.
+d: grid x ; 1 ; 3 ; −2 | gradient (2x) ; 2 ; 6 ; −4
+q: The gradient function of y = x² is 2x. What is the gradient of the curve at x = 5?
+= 10
+x: Substitute x = 5 into 2x to get 10.
+alt: The gradient function of y = x³ is 3x². What is the gradient of the curve at x = 2?
+= 12
+x: Substitute x = 2 into 3x² to get 3 × 4 = 12.
+
+i: Sign of the gradient :: Where a curve rises, its gradient is positive; where it falls, negative. At a stationary point (the top of a hill or bottom of a dip) the curve is flat for a moment and the gradient is zero.
+d: vs Curve y = f(x) | rising | falling | turning point || Gradient f′(x) | positive | negative | zero (on the x-axis)
+mc: A curve is falling as you move to the right. Its gradient there is…
+* negative
+- positive
+- zero
+- undefined
+x: A falling curve has a negative gradient.
+alt: At the very top of a smooth hill on a curve, the gradient is…
+* zero
+- positive
+- negative
+- infinite
+x: At a stationary point the curve is momentarily flat, so the gradient is zero.
+
+i: Graph of the gradient function :: The gradient function's graph is above the x-axis where the curve rises, below it where the curve falls, and crosses or touches the axis at stationary points. The steepest parts are its turning points.
+d: flow Curve rising :: f′(x) above the axis | Stationary point :: f′(x) on the axis | Curve falling :: f′(x) below the axis
+mc: A cubic y = f(x) has a maximum at x = −1 and a minimum at x = 2. Its gradient function f′(x) is…
+* a ∪-shaped quadratic with roots −1 and 2
+- a ∩-shaped quadratic with roots −1 and 2
+- a cubic with roots −1 and 2
+- a straight line through (−1, 0) and (2, 0)
+tier: exam
+alt: A cubic y = f(x) with a positive x³ coefficient has stationary points at x = 1 and x = 5. What does the graph of its gradient function f′(x) look like?
+* A ∪-shaped quadratic with roots 1 and 5
+- A ∩-shaped quadratic with roots 1 and 5
+- A cubic with roots 1 and 5
+- A straight line through (1, 0) and (5, 0)
+x: f′ is quadratic with zeros at the stationary points; the positive leading coefficient makes it ∪-shaped.
+alt: A cubic y = f(x) has a local minimum at x = −2 and a local maximum at x = 3. Its gradient function f′(x) is…
+* a ∩-shaped quadratic with roots −2 and 3
+- a ∪-shaped quadratic with roots −2 and 3
+- a cubic with roots −2 and 3
+- a straight line through (−2, 0) and (3, 0)
+x: f′ is positive between −2 and 3 (the curve rises from the minimum to the maximum), so f′ is a ∩-shaped quadratic.
+
+i: Degree of the gradient function :: Differentiating lowers the degree by one, so a linear gradient function f′(x) = mx + c belongs to a quadratic curve. If m < 0, f′ changes from positive to negative: the curve rises then falls, ∩-shaped.
+d: flow f′(x) linear, slope < 0 | f′ > 0 then f′ < 0 | Curve rises then falls | ∩-shaped quadratic
+tier: stretch
+mc: The gradient function of a curve is a straight line with negative gradient. The curve is…
+* a ∩-shaped quadratic
+- a ∪-shaped quadratic
+- a straight line
+- a cubic with a minimum
+tier: stretch
+x: f′ linear and decreasing means f′ > 0 then f′ < 0: the curve rises then falls, so it is a ∩-shaped parabola.
+alt: A quadratic curve is ∪-shaped. Its gradient function is…
+* a straight line with positive gradient
+- a straight line with negative gradient
+- a ∪-shaped quadratic
+- a horizontal line
+x: The gradient of a ∪-shaped curve increases, so f′ is linear and increasing.
+alt: The gradient function of a curve is a straight line with positive gradient. Which curve has this gradient function?
+* a ∪-shaped quadratic
+- a ∩-shaped quadratic
+- a straight line
+- a cubic with a maximum
+x: f′ linear and increasing means the gradient goes from negative to positive: a ∪-shaped parabola.
+
+i: Average and instantaneous rate of change :: The average rate of change of y over an interval is Δy/Δx (Δ means “change in”), the gradient of a chord. The instantaneous rate of change at a point is dy/dx, the gradient of the tangent there.
+d: vs Average rate | Δy/Δx | gradient of the chord || Instantaneous rate | dy/dx | gradient of the tangent
+q: A distance is s = t³ metres at time t seconds. Find the average speed between t = 1 and t = 3 (m s⁻¹).
+= 13
+x: (27 − 1)/(3 − 1) = 13.
+alt: A distance is s = t² metres at time t seconds. Find the average speed between t = 1 and t = 4 (m s⁻¹).
+= 5
+x: (16 − 1)/(4 − 1) = 5.
+alt: For s = t³ metres, find the average speed between t = 2 and t = 4 seconds (m s⁻¹).
+= 28
+x: (64 − 8)/(4 − 2) = 28.
+q: For s = t³, find the instantaneous speed at t = 2 (m s⁻¹).
+= 12
+tier: exam
+x: ds/dt = 3t² = 12.
+alt: For s = t² (metres, seconds), find the instantaneous speed at t = 5 (m s⁻¹).
+= 10
+x: ds/dt = 2t = 10.
+alt: A distance is s = 4t² metres. Find the speed at t = 3 seconds (m s⁻¹).
+= 24
+x: ds/dt = 8t = 24.
+mc: The gradient of a chord between two points on a curve gives…
+* the average rate of change between them
+- the rate of change at one point
+- the second derivative
+- the area under the curve
+tier: core
+alt: The gradient of the tangent at a point on a curve gives…
+* the instantaneous rate of change at that point
+- the average rate of change between two points
+- the area under the curve
+- the y-intercept
+x: Tangent gradient = dy/dx = instantaneous rate of change.
+alt: The average rate of change of y over an interval is represented by…
+* the gradient of the chord joining the ends of the interval
+- the gradient of the tangent at the start
+- the area under the curve
+- the second derivative
+x: Average rate = Δy/Δx, the gradient of the chord.
+
+i: Estimating a gradient from a graph :: Draw the tangent at the point with a ruler, choose two points far apart on it, and find rise ÷ run, with units. This estimates the instantaneous rate of change.
+d: flow Draw tangent at the point | Pick two distant points on it | Gradient = rise ÷ run | Give units
+q: A tangent to a distance–time graph (metres, seconds) passes through (2, 3) and (6, 11). Find the speed at the point of contact (m s⁻¹).
+= 2
+x: Gradient = (11 − 3)/(6 − 2) = 2 m s⁻¹.
+alt: A tangent to a distance–time graph (metres, seconds) passes through (1, 4) and (4, 13). Find the speed at the point of contact (m s⁻¹).
+= 3
+x: Gradient = (13 − 4)/(4 − 1) = 3 m s⁻¹.
+alt: A tangent drawn on a distance–time graph (metres, seconds) passes through (3, 5) and (7, 25). Find the speed where it touches the curve (m s⁻¹).
+= 5
+x: Gradient = (25 − 5)/(7 − 3) = 5 m s⁻¹.
+mc: Why should the two points used to find a tangent gradient be far apart on the tangent line?
+* it reduces the effect of reading errors
+- it makes the tangent steeper
+- it gives the average rate
+- tangents only exist far from the curve
+tier: exam
+alt: When estimating a gradient from a tangent drawn on a graph, which choice of two points gives the most reliable value?
+* two points far apart on the tangent
+- two points very close to the point of contact
+- the point of contact twice
+- any two points on the curve itself
+x: Points far apart make a given reading error a much smaller fraction of the rise and run.
+alt: A student finds a tangent gradient using two points very close together on the line. The main problem is…
+* small reading errors have a large effect on the answer
+- the gradient will always be too large
+- the tangent stops being straight
+- the gradient will be the average rate instead
+x: Reading errors are a bigger fraction of small rises and runs, so the gradient is unreliable.
+
+i: A chord with step h :: Take a point at x and a second point a small step h further along, at x + h. The chord joining them has gradient rise ÷ run = [f(x + h) − f(x)] / h.
+d: eq gradient of chord = [f(x + h) − f(x)] / h | f(x + h) − f(x) :: rise, the change in y | h :: run, the step in x
+q: For f(x) = x² take x = 1 and step h = 2. Find [f(x + h) − f(x)] / h.
+= 4
+x: f(3) = 9 and f(1) = 1, so the gradient is (9 − 1)/2 = 4.
+alt: For f(x) = x² take x = 2 and step h = 1. Find [f(x + h) − f(x)] / h.
+= 5
+x: f(3) = 9 and f(2) = 4, so the gradient is (9 − 4)/1 = 5.
+
+i: First principles :: Differentiating from first principles means letting the step h shrink to 0 in the chord gradient: f′(x) = the limit as h → 0 of [f(x + h) − f(x)] / h.
+d: eq f′(x) = lim (h→0) [f(x + h) − f(x)] / h | h :: a small step in x | f(x + h) − f(x) :: the change in y
+w: Differentiate y = x² from first principles.
+marks: 3
++ Gradient of chord = [(x + h)² − x²]/h {(x + h)2 | (x + h)² | (x+h)2 | (x+h)²}
++ = (2xh + h²)/h = 2x + h {2xh | 2x + h | 2x+h}
++ As h → 0, the gradient → 2x {h → 0 | h tends to 0 | h -> 0 | limit | 2x}
+model: Gradient of chord = [(x + h)² − x²]/h = (x² + 2xh + h² − x²)/h = 2x + h. As h → 0, this tends to 2x, so dy/dx = 2x.
+f: f′(x) = lim(h → 0) (f(x + h) − f(x))/h
+alt: Differentiate y = 3x² from first principles.
+marks: 3
++ Gradient of chord = [3(x + h)² − 3x²]/h {chord | 3(x + h)² | 3(x+h)² | 3(x + h)2}
++ = 3(2xh + h²)/h = 6x + 3h {6x + 3h | 6x+3h | 6xh | 3(2x + h)}
++ As h → 0, the gradient → 6x {h → 0 | h tends to 0 | h -> 0 | limit | 6x}
+model: Gradient of chord = [3(x + h)² − 3x²]/h = 3(2xh + h²)/h = 6x + 3h. As h → 0 this tends to 6x, so dy/dx = 6x.
+alt: Differentiate y = x² + 2x from first principles.
+marks: 3
++ Gradient of chord = [(x + h)² + 2(x + h) − x² − 2x]/h {chord | (x + h)² | (x+h)² | (x + h)2}
++ = (2xh + h² + 2h)/h = 2x + h + 2 {2x + h + 2 | 2x + 2 + h | 2xh}
++ As h → 0, the gradient → 2x + 2 {h → 0 | h tends to 0 | h -> 0 | limit | 2x + 2}
+model: Gradient of chord = [(x + h)² + 2(x + h) − x² − 2x]/h = (2xh + h² + 2h)/h = 2x + h + 2. As h → 0 this tends to 2x + 2, so dy/dx = 2x + 2.
+q: For y = x³ the chord gradient is 3x² + 3xh + h². Find its value at x = 2 with h = 0.1.
+= 12.61
+alt: For y = x³ the chord gradient is 3x² + 3xh + h². Find its value at x = 1 with h = 0.1.
+= 3.31
+x: 3 + 0.3 + 0.01 = 3.31.
+alt: For y = x³ the chord gradient is 3x² + 3xh + h². Find its value when x = 3 and h = 0.2.
+= 28.84
+x: 27 + 1.8 + 0.04 = 28.84.
+q: Using first principles on y = x³, what does 3x² + 3xh + h² tend to as h → 0, at x = 2?
+= 12
+tier: exam
+alt: For y = x³, what does 3x² + 3xh + h² tend to as h → 0, at x = 5?
+= 75
+x: As h → 0 the expression becomes 3x² = 75.
+alt: Taking the limit h → 0 of the chord gradient 3x² + 3xh + h² for y = x³, find the gradient at x = 1.
+= 3
+x: The limit is 3x² = 3.
+
+i: Why simplify first :: Substituting h = 0 into [f(x + h) − f(x)]/h gives 0/0, which is undefined. So expand and cancel the factor h first, then let h → 0 in what remains.
+d: flow [f(x + h) − f(x)]/h | h = 0 gives 0/0 :: undefined | Expand and cancel h | Then let h → 0
+tier: stretch
+mc: Why do we simplify [f(x + h) − f(x)]/h before letting h → 0 in first principles?
+* Putting h = 0 straight in gives 0/0, which is undefined
+- h is never allowed to be small
+- Otherwise the answer would be negative
+- The limit only exists after dividing by x
+tier: stretch
+alt: What goes wrong if h = 0 is substituted straight into [f(x + h) − f(x)]/h?
+* It gives 0/0, which is undefined
+- It gives the answer 0
+- It gives f(x) − f(x)
+- It always gives infinity
+x: The numerator and denominator both become 0, so the expression must be simplified first.
+alt: In first principles, the expression is expanded and the factor h cancelled before h → 0. The purpose of this is to…
+* remove the 0/0 form so the limit can be found
+- make h larger
+- turn the curve into a straight line
+- avoid using the gradient of a chord
+x: Cancelling h removes the zero denominator.
+
+i: First principles for sin x :: The chord gradient is sin x (cos h − 1)/h + cos x (sin h)/h. As h → 0 (in radians), (cos h − 1)/h → 0 and (sin h)/h → 1, so d/dx(sin x) = cos x.
+d: flow [sin(x + h) − sin x]/h | sin x (cos h − 1)/h + cos x (sin h)/h | 0 + cos x × 1 | d/dx(sin x) = cos x
+mc: Which small-angle results (h in radians, h → 0) are used to differentiate sin x from first principles?
+* (sin h)/h → 1 and (cos h − 1)/h → 0
+- (sin h)/h → 0 and (cos h − 1)/h → 1
+- sin h → 1 and cos h → 0
+- (sin h)/h → h and (cos h − 1)/h → 1
+tier: stretch
+alt: In differentiating sin x from first principles, which limit (h in radians) equals 1?
+* (sin h)/h as h → 0
+- (cos h − 1)/h as h → 0
+- sin h as h → 0
+- (sin h)/h² as h → 0
+x: (sin h)/h → 1 in radians, and (cos h − 1)/h → 0.
+alt: As h → 0 (radians), the value of (cos h − 1)/h tends to…
+* 0
+- 1
+- −1
+- ∞
+x: cos h − 1 ≈ −h²/2, so (cos h − 1)/h ≈ −h/2 → 0.
+q: Evaluate (sin 0.01)/0.01 to 6 d.p. (x in radians).
+= 0.999983
+tol: 0.001%
+calc
+tier: stretch
+x: sin 0.01 = 0.00999983, so the ratio is 0.999983, very close to 1.
+alt: Evaluate (sin 0.02)/0.02 to 6 d.p. (x in radians).
+= 0.999933
+tol: 0.001%
+x: sin 0.02 = 0.0199987, so the ratio is 0.999933, very close to 1.
+alt: Evaluate (sin 0.05)/0.05 to 6 d.p. (x in radians).
+= 0.999583
+tol: 0.001%
+x: sin 0.05 = 0.0499792, so the ratio is 0.999583.
+
+i: First principles for cos x :: cos(x + h) = cos x cos h − sin x sin h, so the chord gradient is cos x (cos h − 1)/h − sin x (sin h)/h. As h → 0 this tends to −sin x.
+d: flow [cos(x + h) − cos x]/h | cos x (cos h − 1)/h − sin x (sin h)/h | cos x × 0 − sin x × 1 | d/dx(cos x) = −sin x
+tier: stretch
+mc: Differentiating cos x from first principles gives chord gradient…
+* −sin x (sin h)/h + cos x (cos h − 1)/h, tending to −sin x
+- sin x (cos h − 1)/h + cos x (sin h)/h, tending to cos x
+- −cos x (sin h)/h, tending to −cos x
+- sin x (sin h)/h, tending to sin x
+tier: stretch
+alt: The chord gradient for cos x from first principles is cos x (cos h − 1)/h − sin x (sin h)/h. As h → 0 it tends to…
+* −sin x
+- sin x
+- cos x
+- −cos x
+x: (cos h − 1)/h → 0 and (sin h)/h → 1, leaving −sin x.
+alt: Which identity expands cos(x + h) when differentiating cos x from first principles?
+* cos x cos h − sin x sin h
+- cos x cos h + sin x sin h
+- sin x cos h + cos x sin h
+- cos x + cos h
+x: cos(A + B) = cos A cos B − sin A sin B.
+
+i: The power rule :: Multiply by the power, then reduce the power by 1: if y = kxⁿ then dy/dx = knxⁿ⁻¹, for any rational n (k and n are constants). For example, x⁵ becomes 5x⁴.
+d: eq dy/dx = knxⁿ⁻¹ | y :: kxⁿ, with k a constant | n :: the power, multiplied in front | n − 1 :: the new power
+
+s: Power rule
+let: a = nz(-9, 9)
+let: n = rint(2, 8)
+q: Differentiate y = {term(a, 'x', n)}.
+step: - | Multiply by the power: {a} × {n} = [{a*n}]
+step: M1 | Take one off the power: {n} - 1 = [{n-1}]
+a: dy/dx = [{term(a*n, 'x', n-1)}]
+slip: {term(a, 'x', n-1)} :: You took one off the power but didn't multiply by it.
+slip: {term(a*n, 'x', n)} :: Multiply by the power, and take one off it too.
+slip: {term(a*n, 'x', n+1)} :: The power goes down by one, not up.
+x: Multiply by the power, then take one off it: dy/dx = {term(a*n, 'x', n-1)}.
+
+i: Differentiating term by term :: Differentiate a sum one term at a time. A constant, like 7, differentiates to 0, because a flat line has gradient 0. For example, 4x³ − 2x + 7 gives 12x² − 2.
+d: flow 4x³ − 2x + 7 | Differentiate each term | 12x² − 2 + 0 | dy/dx = 12x² − 2
+
+s: Differentiating term by term
+let: a = nz(-6, 6)
+let: b = nz(-9, 9)
+let: k = nz(-9, 9)
+let: d = nz(-9, 9)
+q: Differentiate y = {poly((a, 3), (b, 2), (k, 1), (d, 0))}.
+step: M1 | The x³ term gives [{term(3*a, 'x', 2)}]
+step: - | The x² term gives [{term(2*b, 'x', 1)}]
+step: - | The x term gives [{k}], and the constant gives 0.
+a: dy/dx = [{poly((3*a, 2), (2*b, 1), (k, 0))}]
+slip: {poly((3*a, 2), (2*b, 1), (k, 0), (d, 0))} :: A constant on its own differentiates to 0: leave it out.
+slip: {poly((3*a, 2), (2*b, 1))} :: The x term differentiates to its coefficient, {k}: keep it.
+slip: {poly((a, 2), (b, 1), (k, 0))} :: Multiply each term by its power as you take one off.
+x: Differentiate each term on its own, and the constant disappears.
+
+i: Rewrite as powers first :: Before differentiating, write roots, fractions and brackets as separate powers of x: √x = x^(1/2), 1/x² = x⁻², x²(x + 3) = x³ + 3x². Then use the power rule.
+d: grid y ; dy/dx | x⁵ ; 5x⁴ | 3x² ; 6x | √x = x^(1/2) ; ½x^(−1/2) | 1/x = x⁻¹ ; −x⁻² | 7 ; 0
+
+s: Differentiating a/xⁿ
+let: a = nz(-9, 9)
+let: n = rint(1, 4)
+q: Differentiate y = {a}/x^{n}.
+step: B1 | As a power: y = [{term(a, 'x', -n)}]
+step: - | Multiply by the power: {a} × {br(-n)} = [{-a*n}]
+step: M1 | Take one off the power: −{n} − 1 = [{-n-1}]
+a: dy/dx = [{term(-a*n, 'x', -n-1)}]
+slip: {term(-a*n, 'x', -n+1)} :: One less than −{n} is −{n+1}, not −{n-1}.
+slip: {term(a*n, 'x', -n-1)} :: The power is negative, so multiplying by it changes the sign.
+slip: {term(-a*n, 'x', -n)} :: Take one off the power too.
+x: 1/xⁿ = x⁻ⁿ, so the power rule gives {term(-a*n, 'x', -n-1)} = {-a*n}/x^{n+1}.
+
+s: Differentiating a√x
+let: k = nz(-5, 5)
+let: a = 2*k
+q: Differentiate y = {c(a)}√x.
+step: B1 | As a power: y = [{c(a)}x^(1/2)]
+step: M1 | Multiply by the power: {a} × 1/2 = [{k}]
+a: dy/dx = [{c(k)}x^(-1/2)]
+slip: {c(k)}x^(1/2) :: Take one off the power too: 1/2 − 1 = −1/2.
+slip: {c(a)}x^(-1/2) :: Multiply by the power, 1/2, as well.
+x: √x = x^(1/2), so dy/dx = {c(k)}x^(−1/2), which is {k}/√x.
+
+i: The second derivative :: The second derivative d²y/dx² (or f″(x)) is the derivative of dy/dx. It is the rate of change of the gradient. For y = x⁴, dy/dx = 4x³ and d²y/dx² = 12x².
+d: flow y = x⁴ | dy/dx = 4x³ | d²y/dx² = 12x² | rate of change of gradient
+
+s: The second derivative
+let: a = nz(-4, 4)
+let: b = nz(-6, 6)
+let: k = nz(-9, 9)
+let: p = nz(-3, 3)
+q: For y = {poly((a, 3), (b, 2), (k, 1))}, find the value of d²y/dx² when x = {p}.
+step: dy/dx = [{poly((3*a, 2), (2*b, 1), (k, 0))}]
+step: d²y/dx² = [{poly((6*a, 1), (2*b, 0))}]
+a: When x = {p}, d²y/dx² = [{6*a*p + 2*b}]
+slip: {3*a*p*p + 2*b*p + k} :: That's dy/dx at x = {p}. Differentiate once more first.
+x: Differentiate twice: d²y/dx² = {poly((6*a, 1), (2*b, 0))}, which is {6*a*p + 2*b} at x = {p}.
+
+i: Differentiating eᵏˣ :: For y = eᵏˣ (k is a constant), dy/dx = keᵏˣ. The exponential stays the same and k comes down in front. For k = 1, eˣ differentiates to itself.
+d: eq d/dx(eᵏˣ) = keᵏˣ | eᵏˣ :: stays unchanged | k :: comes down in front
+
+s: Differentiating e^(kx)
+let: a = nz(-9, 9)
+let: k = nz(-6, 6)
+where: k != 1
+q: Differentiate y = {c(a)}e^({c(k)}x).
+step: Multiply by the number in front of x: {a} × {br(k)} = [{a*k}]
+a: dy/dx = [{c(a*k)}e^({c(k)}x)]
+slip: {c(a)}e^({c(k)}x) :: Multiply by {k}, the number in front of x.
+slip: {c(a*k)}e^({c(k-1)}x) :: The power of e doesn't change: e^({c(k)}x) stays as it is.
+x: d/dx(e^(kx)) = ke^(kx): the exponential stays the same and you multiply by k.
+
+i: Differentiating aᵏˣ :: For any other positive base a, d/dx(aᵏˣ) = k ln a × aᵏˣ: the same again, with an extra factor ln a. For example, d/dx(2ˣ) = ln 2 × 2ˣ.
+d: eq d/dx(aᵏˣ) = k ln a × aᵏˣ | a :: a positive constant base | k :: constant in the power | ln a :: the extra factor
+mc: What is the derivative of 2ˣ?
+* 2ˣ ln 2
+- x2ˣ⁻¹
+- 2ˣ
+- 2ˣ/ln 2
+alt: What is the derivative of 7ˣ?
+* 7ˣ ln 7
+- x7ˣ⁻¹
+- 7ˣ
+- 7ˣ/ln 7
+x: d/dx(aˣ) = aˣ ln a.
+alt: What is the derivative of 10ˣ?
+* 10ˣ ln 10
+- x10ˣ⁻¹
+- 10ˣ
+- 10ˣ/ln 10
+x: d/dx(aˣ) = aˣ ln a.
+q: Find the gradient of y = 3ˣ at x = 0 (3 s.f.).
+= 1.10
+tol: 0.5%
+calc
+tier: exam
+x: d/dx(3ˣ) = 3ˣ ln 3; at x = 0 this is ln 3 ≈ 1.10.
+alt: Find the gradient of y = 5ˣ at x = 0 (3 s.f.).
+= 1.61
+tol: 0.5%
+x: d/dx(5ˣ) = 5ˣ ln 5; at x = 0 this is ln 5 ≈ 1.61.
+alt: Find the gradient of y = 7ˣ at x = 0 (3 s.f.).
+= 1.95
+tol: 0.5%
+x: At x = 0 the gradient is ln 7 ≈ 1.95.
+
+i: Differentiating ln x :: ln x is the natural logarithm, the inverse of eˣ. Its derivative is d/dx(ln x) = 1/x (for x > 0). For example, d/dx(5 ln x) = 5/x.
+d: eq d/dx(ln x) = 1/x | ln x :: natural log, base e | x :: must be positive
+
+s: Differentiating ln(kx)
+let: a = nz(-9, 9)
+let: k = rint(2, 9)
+q: Differentiate y = {c(a)}ln({k}x).
+step: ln({k}x) = ln {k} + ln x, and ln {k} is a constant, so its derivative is [0]
+a: dy/dx = [{a}/x]
+slip: {a}/({k}x) :: The {k} cancels: d/dx ln({k}x) = {k}/({k}x) = 1/x.
+slip: {a*k}/x :: The {k} cancels: d/dx ln({k}x) = {k}/({k}x) = 1/x.
+x: ln({k}x) = ln {k} + ln x, and the constant ln {k} differentiates to 0, so dy/dx = {a}/x.
+
+i: Why e is special :: e is the number for which y = aˣ has gradient equal to its own value everywhere, so d/dx(eˣ) = eˣ. For aˣ = e^(x ln a), the extra factor ln a comes from the chain rule (covered shortly).
+d: eq d/dx(aˣ) = aˣ ln a | a = e :: ln e = 1, so eˣ is its own derivative | aˣ = e^(x ln a) :: chain rule gives ln a
+q: Which value of a makes y = aˣ have gradient 1 at x = 0? Give it to 3 s.f.
+= 2.72
+tol: 0.5%
+tier: exam
+x: Gradient at 0 is ln a, which is 1 when a = e ≈ 2.718.
+alt: Which value of a makes y = aˣ have gradient 2 at x = 0? Give it to 3 s.f.
+= 7.39
+tol: 0.5%
+x: Gradient at 0 is ln a = 2, so a = e² ≈ 7.39.
+alt: y = aˣ has gradient 3 at x = 0. Find a to 3 s.f.
+= 20.1
+tol: 0.5%
+x: ln a = 3, so a = e³ ≈ 20.1.
+mc: Differentiate y = 5ˣ.
+* 5ˣ ln 5
+- x5ˣ⁻¹
+- 5ˣ
+- 5ˣ/ln 5
+tier: exam
+alt: Differentiate y = 6ˣ.
+* 6ˣ ln 6
+- x6ˣ⁻¹
+- 6ˣ
+- 6ˣ/ln 6
+x: d/dx(aˣ) = aˣ ln a.
+alt: Which is the derivative of y = 9ˣ?
+* 9ˣ ln 9
+- x9ˣ⁻¹
+- 9ˣ
+- 9ˣ/ln 9
+x: d/dx(aˣ) = aˣ ln a.
+
+i: Derivatives of sin and cos :: With x in radians and k a constant: d/dx(sin kx) = k cos kx and d/dx(cos kx) = −k sin kx. Notice the minus sign for cos.
+d: grid y ; dy/dx | sin kx ; k cos kx | cos kx ; −k sin kx
+
+s: Differentiating sin kx and cos kx
+let: a = nz(-6, 6)
+let: k = rint(2, 7)
+let: f = pick('sin', 'cos')
+let: g = 'cos' if f == 'sin' else 'sin'
+let: m = a*k if f == 'sin' else -a*k
+q: Differentiate y = {c(a)}{f} {k}x.
+a: dy/dx = [{c(m)}{g} {k}x]
+slip: {c(a)}{g} {k}x :: Multiply by {k}, the number in front of x, as well.
+slip: {c(-m)}{g} {k}x :: Check the sign: d/dx(sin kx) = k cos kx, but d/dx(cos kx) = −k sin kx.
+slip: {c(a*k)}{f} {k}x :: sin turns into cos, and cos into −sin.
+x: d/dx(sin kx) = k cos kx and d/dx(cos kx) = −k sin kx, so dy/dx = {c(m)}{g} {k}x.
+
+i: Derivative of tan kx :: With x in radians, d/dx(tan kx) = k sec² kx, where sec x = 1/cos x and k is a constant.
+d: eq d/dx(tan kx) = k sec² kx | sec x :: 1/cos x | k :: a constant | x :: in radians
+
+s: Differentiating tan kx
+let: a = nz(-6, 6)
+let: k = rint(2, 6)
+q: Differentiate y = {c(a)}tan {k}x.
+a: dy/dx = [{c(a*k)}sec^2 {k}x]
+slip: {c(a)}sec^2 {k}x :: Multiply by {k}, the number in front of x, as well.
+x: d/dx(tan kx) = k sec² kx, so dy/dx = {c(a*k)}sec² {k}x.
+f: f(x) = tan kx gives f′(x) = k sec² kx
+
+i: Derivatives in degrees :: The standard derivatives need x in radians. With x in degrees, sin x° = sin(πx/180), so d/dx(sin x°) = (π/180) cos x°. Each derivative gains a factor π/180.
+d: eq d/dx(sin x°) = (π/180) cos x° | x° :: x in degrees | π/180 :: about 0.01745 | radians :: no extra factor
+tier: stretch
+q: With x in degrees, d/dx(sin x) = (π/180) cos x. Evaluate this derivative at x = 0 (4 s.f.).
+= 0.01745
+tol: 0.5%
+calc
+tier: stretch
+x: The derivative formulas need radians. In degrees, sin x° = sin(πx/180) so the chain rule gives a factor π/180 ≈ 0.01745.
+alt: With x in degrees, d/dx(cos x) = −(π/180) sin x. Evaluate this derivative at x = 90 (4 s.f.).
+= -0.01745
+tol: 0.5%
+x: In degrees, cos x° = cos(πx/180) so the chain rule gives a factor π/180 ≈ 0.01745. At x = 90, sin 90° = 1.
+alt: With x in degrees, d/dx(sin x) = (π/180) cos x. Evaluate this derivative at x = 60 (4 s.f.).
+= 0.008727
+tol: 0.5%
+x: (π/180) cos 60° = 0.5 × 0.017453 ≈ 0.008727.
+
+i: The product rule :: When y = uv, a product of two functions of x, dy/dx = u dv/dx + v du/dx: first × derivative of second, plus second × derivative of first.
+d: eq dy/dx = u dv/dx + v du/dx | y = uv :: a product of two functions | u dv/dx :: first × derivative of second | v du/dx :: second × derivative of first
+
+s: Product rule
+let: m = rint(2, 4)
+let: k = nz(-4, 4)
+where: k != 1
+q: Differentiate y = x^{m}e^({c(k)}x).
+step: B1 | u = x^{m}, so du/dx = [{m}x^{m-1}]
+step: M1 | v = e^({c(k)}x), so dv/dx = [{c(k)}e^({c(k)}x)]
+a: dy/dx = [{m}x^{m-1}e^({c(k)}x) + {k}x^{m}e^({c(k)}x)]
+slip: {m*k}x^{m-1}e^({c(k)}x) :: That's du/dx × dv/dx. The product rule is u dv/dx + v du/dx.
+slip: {m}x^{m-1}e^({c(k)}x) :: Add the other part too: u dv/dx = {k}x^{m}e^({c(k)}x).
+x: u dv/dx + v du/dx = x^{m} × {k}e^({c(k)}x) + e^({c(k)}x) × {m}x^{m-1}.
+
+i: The quotient rule :: When y = u/v, a fraction with functions of x on top and bottom, dy/dx = (v du/dx − u dv/dx) / v². Mind the minus sign and the order.
+d: eq dy/dx = (v du/dx − u dv/dx) / v² | y = u/v :: top over bottom | v du/dx :: bottom × derivative of top | u dv/dx :: top × derivative of bottom
+
+s: Quotient rule
+let: a = nz(-5, 5)
+let: b = nz(-6, 6)
+let: k = nz(-5, 5)
+let: d = nz(-6, 6)
+where: a*d - b*k != 0
+q: Differentiate y = ({poly((a, 1), (b, 0))})/({poly((k, 1), (d, 0))}).
+step: B1 | u = {poly((a, 1), (b, 0))}, so du/dx = [{a}]
+step: M1 | v = {poly((k, 1), (d, 0))}, so dv/dx = [{k}]
+a: dy/dx = [{a*d - b*k}/({poly((k, 1), (d, 0))})^2]
+slip: {b*k - a*d}/({poly((k, 1), (d, 0))})^2 :: It's v du/dx − u dv/dx on top: the order matters.
+x: (v du/dx − u dv/dx)/v² = (({poly((k, 1), (d, 0))}) × {a} − ({poly((a, 1), (b, 0))}) × {k})/({poly((k, 1), (d, 0))})², and the x terms cancel on top.
+f: Quotient rule: y = u/v gives dy/dx = (v du/dx − u dv/dx)/v²
+
+i: Differentiating tan x by the quotient rule :: With tan x = sin x/cos x, the quotient rule gives (cos x × cos x − sin x × (−sin x))/cos²x = 1/cos²x = sec²x. So d/dx(tan kx) = k sec² kx.
+d: flow tan x = sin x/cos x | (cos²x + sin²x)/cos²x | 1/cos²x | sec²x
+q: Find the gradient of y = tan x at x = π/4.
+= 2
+x: sec²(π/4) = 1/cos²(π/4) = 1/(½) = 2.
+f: f(x) = tan kx gives f′(x) = k sec² kx
+alt: Find the gradient of y = tan x at x = π/3.
+= 4
+x: sec²(π/3) = 1/cos²(π/3) = 1/(¼) = 4.
+alt: Find the gradient of y = tan x at x = π/6 (fraction or decimal).
+= 4/3
+= 1.333
+tol: 0.5%
+x: sec²(π/6) = 1/cos²(π/6) = 1/(¾) = 4/3.
+mc: Which identity is used to simplify the quotient-rule result for tan x?
+* cos²x + sin²x = 1
+- cos 2x = 1 − 2sin²x
+- sin 2x = 2 sin x cos x
+- tan²x + 1 = sin²x
+tier: stretch
+alt: The quotient rule for tan x = sin x/cos x gives numerator cos x · cos x − sin x · (−sin x). This simplifies to 1 using…
+* cos²x + sin²x = 1
+- cos 2x = 2cos²x − 1
+- sin 2x = 2 sin x cos x
+- 1 + tan²x = sin²x
+x: The numerator is cos²x + sin²x, which equals 1.
+alt: Which identity turns (cos²x + sin²x)/cos²x into 1/cos²x when differentiating tan x?
+* sin²x + cos²x = 1
+- cos²x − sin²x = cos 2x
+- tan x = sin x/cos x
+- sec x = 1/cos x
+x: The numerator cos²x + sin²x is 1 by the Pythagorean identity.
+
+i: Function of a function :: In (3x + 1)⁵ there is an inside function, 3x + 1, and an outside function, “to the power 5”. Calling the inside u gives y = u⁵. This is a composite function.
+d: flow Inside :: u = 3x + 1 | Outside :: y = u⁵ | Whole :: y = (3x + 1)⁵
+mc: In y = (5x − 2)⁴, which is the inside function u?
+* 5x − 2
+- 4
+- x
+- (5x − 2)⁴
+x: The inside is the expression in the brackets, 5x − 2, and the outside is “to the power 4”.
+alt: In y = (x² + 1)⁶, which is the inside function u?
+* x² + 1
+- 6
+- x²
+- (x² + 1)⁶
+x: The inside is the expression in the brackets, x² + 1, and the outside is “to the power 6”.
+
+i: The chain rule :: The chain rule: dy/dx = dy/du × du/dx. Differentiate the outside, then multiply by the derivative of the inside. For example, d/dx[(3x + 1)⁵] = 5(3x + 1)⁴ × 3.
+d: flow y = (3x + 1)⁵ | u = 3x + 1 :: y = u⁵ | dy/dx = 5u⁴ × 3 | 15(3x + 1)⁴
+mc: Differentiate (2x − 1)⁴.
+* 8(2x − 1)³
+- 4(2x − 1)³
+- 4(2x)³
+- 8(2x − 1)⁴
+alt: Differentiate (3x + 2)⁵.
+* 15(3x + 2)⁴
+- 5(3x + 2)⁴
+- 5(3x)⁴
+- 15(3x + 2)⁵
+x: Chain rule: 5(3x + 2)⁴ × 3.
+alt: Differentiate (5 − x)³.
+* −3(5 − x)²
+- 3(5 − x)²
+- −3(5 − x)³
+- 3(−1)²
+x: Chain rule: 3(5 − x)² × (−1).
+q: Find the gradient of y = (x² + 1)³ at x = 1.
+= 24
+alt: Find the gradient of y = (x² + 2)³ at x = 1.
+= 54
+x: y′ = 3(x² + 2)² × 2x = 3 × 9 × 2 = 54.
+alt: Find the gradient of y = (x² − 3)⁴ at x = 2.
+= 16
+x: y′ = 4(x² − 3)³ × 2x = 4 × 1 × 4 = 16.
+q: Find the gradient of y = e^(x²) at x = 1 (3 s.f.).
+= 5.44
+tol: 0.5%
+calc
+x: y′ = 2x e^(x²) = 2e ≈ 5.44.
+alt: Find the gradient of y = e^(x³) at x = 1 (3 s.f.).
+= 8.15
+tol: 0.5%
+x: y′ = 3x² e^(x³) = 3e ≈ 8.15.
+alt: Find the gradient of y = e^(2x²) at x = 1 (3 s.f.).
+= 29.6
+tol: 0.5%
+x: y′ = 4x e^(2x²) = 4e² ≈ 29.6.
+mc: What is the derivative of sin²x?
+* 2 sin x cos x
+- 2 sin x
+- cos²x
+- 2 cos x
+tier: exam
+x: sin²x = (sin x)², so y′ = 2 sin x × cos x.
+alt: What is the derivative of cos²x?
+* −2 cos x sin x
+- 2 cos x
+- −2 cos x
+- sin²x
+x: cos²x = (cos x)², so y′ = 2 cos x × (−sin x).
+alt: What is the derivative of sin³x?
+* 3 sin²x cos x
+- 3 sin²x
+- 3 cos²x
+- sin²x cos x
+x: sin³x = (sin x)³, so y′ = 3 sin²x × cos x.
+mc: What is the derivative of ln(3x + 2)?
+* 3/(3x + 2)
+- 1/(3x + 2)
+- 3x + 2
+- 3 ln(3x + 2)
+tier: exam
+alt: What is the derivative of ln(5x − 1)?
+* 5/(5x − 1)
+- 1/(5x − 1)
+- 5x − 1
+- 5 ln(5x − 1)
+alt: What is the derivative of ln(2 − x)?
+* −1/(2 − x)
+- 1/(2 − x)
+- 1/(x − 2)²
+- −ln(2 − x)
+x: Chain rule: (1/(2 − x)) × (−1).
+q: Find the gradient of y = √(1 + x²) at x = 3 (3 s.f.).
+= 0.949
+tol: 0.5%
+calc
+tier: stretch
+x: y = (1 + x²)^(1/2), y′ = x(1 + x²)^(−1/2) = 3/√10 ≈ 0.949.
+alt: Find the gradient of y = √(1 + x²) at x = 2 (3 s.f.).
+= 0.894
+tol: 0.5%
+x: y′ = x(1 + x²)^(−1/2) = 2/√5 ≈ 0.894.
+alt: Find the gradient of y = √(4 + x²) at x = 3 (3 s.f.).
+= 0.832
+tol: 0.5%
+x: y′ = x(4 + x²)^(−1/2) = 3/√13 ≈ 0.832.
+
+i: Chain rule: linear inside :: If the inside is linear, ax + b, the chain rule just multiplies by a: d/dx f(ax + b) = a f′(ax + b), where f′ is the derivative of f.
+d: eq d/dx f(ax + b) = a f′(ax + b) | ax + b :: the linear inside | a :: derivative of the inside | f′ :: derivative of the outside
+q: Find the gradient of y = (3x − 1)⁴ at x = 1.
+= 96
+x: y′ = 4 × 3 × (3x − 1)³ = 12 × 8 = 96.
+alt: Find the gradient of y = (2x + 1)⁵ at x = 1.
+= 810
+x: y′ = 5 × 2 × (2x + 1)⁴ = 10 × 81 = 810.
+alt: Find the gradient of y = (4x − 3)³ at x = 2.
+= 300
+x: y′ = 3 × 4 × (4x − 3)² = 12 × 25 = 300.
+
+i: Chain rule: powers :: d/dx[f(x)]ⁿ = n[f(x)]ⁿ⁻¹ f′(x): use the power rule on the outside, then multiply by f′(x), the derivative of the inside.
+d: eq d/dx[f(x)]ⁿ = n[f(x)]ⁿ⁻¹ f′(x) | n[f(x)]ⁿ⁻¹ :: power rule on the outside | f′(x) :: derivative of the inside
+
+s: Chain rule: (ax + b)ⁿ
+let: a = nz(-5, 5)
+let: b = nz(-9, 9)
+let: n = rint(2, 7)
+where: a != 1
+q: Differentiate y = ({poly((a, 1), (b, 0))})^{n}.
+step: M1 | The outside, with the inside left alone: [{n}({poly((a, 1), (b, 0))})^{n-1}]
+step: - | The derivative of the inside: [{a}]
+a: dy/dx = [{n*a}({poly((a, 1), (b, 0))})^{n-1}]
+slip: {n}({poly((a, 1), (b, 0))})^{n-1} :: Multiply by the derivative of the inside, {a}, as well.
+slip: {n*a}({poly((a, 1), (b, 0))})^{n} :: Take one off the power too.
+x: Differentiate the outside, then multiply by the derivative of the inside: {n}({poly((a, 1), (b, 0))})^{n-1} × {a}.
+
+i: Chain rule: exponentials :: d/dx e^f(x) = f′(x) e^f(x): the exponential stays the same and you multiply by f′(x). For example, d/dx e^(x²) = 2x e^(x²).
+d: eq d/dx e^f(x) = f′(x) e^f(x) | e^f(x) :: stays the same | f′(x) :: derivative of the power
+
+s: Chain rule: e^f(x)
+let: b = nz(-6, 6)
+let: k = nz(-5, 5)
+q: Differentiate y = e^({poly((1, 2), (b, 1), (k, 0))}).
+step: The derivative of the power, {poly((1, 2), (b, 1), (k, 0))}: [{poly((2, 1), (b, 0))}]
+a: dy/dx = [({poly((2, 1), (b, 0))})e^({poly((1, 2), (b, 1), (k, 0))})]
+slip: e^({poly((1, 2), (b, 1), (k, 0))}) :: Multiply by the derivative of the power, {poly((2, 1), (b, 0))}.
+x: d/dx e^f(x) = f′(x) e^f(x): the exponential stays and you multiply by f′(x) = {poly((2, 1), (b, 0))}.
+
+i: Chain rule: logarithms :: d/dx ln f(x) = f′(x)/f(x): the derivative of the inside divided by the inside. For example, d/dx ln(x² + 1) = 2x/(x² + 1).
+d: eq d/dx ln f(x) = f′(x) / f(x) | f′(x) :: derivative of the inside | f(x) :: the inside itself
+
+s: Chain rule: ln f(x)
+let: a = nz(-6, 6)
+let: b = nz(-9, 9)
+where: a != 1
+q: Differentiate y = ln({poly((a, 2), (b, 0))}).
+step: The derivative of the inside: [{term(2*a, 'x', 1)}]
+a: dy/dx = [{2*a}x/({poly((a, 2), (b, 0))})]
+slip: 1/({poly((a, 2), (b, 0))}) :: Multiply by the derivative of the inside, {term(2*a, 'x', 1)}.
+x: d/dx ln f(x) = f′(x)/f(x), so dy/dx = {term(2*a, 'x', 1)}/({poly((a, 2), (b, 0))}).
+
+i: Choosing the right rule :: A product of functions of x needs the product rule; a fraction with x in the denominator needs the quotient rule; a function of a function needs the chain rule. Many questions need two of them together.
+d: grid Form ; Rule | u × v ; product | u / v ; quotient | f(g(x)) ; chain | x e^(2x) ; product + chain
+mc: To differentiate x²e^(3x) which rules are needed?
+* Product rule, with the chain rule for e^(3x)
+- Quotient rule only
+- Chain rule only
+- Product rule only
+tier: exam
+alt: To differentiate x sin 2x which rules are needed?
+* Product rule, with the chain rule for sin 2x
+- Quotient rule only
+- Chain rule only
+- Product rule only
+alt: To differentiate e^(2x)/x which rules are needed?
+* Quotient rule, with the chain rule for e^(2x)
+- Product rule only
+- Chain rule only
+- Quotient rule only
+q: Find the gradient of y = x e^(2x) at x = 0.5 (3 s.f.).
+= 5.44
+tol: 0.5%
+calc
+tier: exam
+x: y′ = e^(2x) + 2x e^(2x) = e^(2x)(1 + 2x) = 2e = 5.44.
+alt: Find the gradient of y = x e^(3x) at x = 0.5 (3 s.f.).
+= 11.2
+tol: 0.5%
+x: y′ = e^(3x)(1 + 3x) = 2.5e^1.5 ≈ 11.2.
+alt: Find the gradient of y = x e^(−2x) at x = 1 (3 s.f.).
+= -0.135
+tol: 0.5%
+x: y′ = e^(−2x)(1 − 2x) = −e⁻² ≈ −0.135.
+q: Find the gradient of y = x²/(1 + x²) at x = 1.
+= 0.5
+tier: exam
+x: y′ = [2x(1 + x²) − x² × 2x]/(1 + x²)² = 2x/(1 + x²)² = 2/4.
+f: Quotient rule: y = u/v gives dy/dx = (v du/dx − u dv/dx)/v²
+alt: Find the gradient of y = x²/(4 + x²) at x = 2.
+= 0.25
+x: y′ = [2x(4 + x²) − x² × 2x]/(4 + x²)² = 8x/(4 + x²)² = 16/64.
+alt: Find the gradient of y = x²/(1 + x²) at x = 2.
+= 0.16
+x: y′ = 2x/(1 + x²)² = 4/25 = 0.16.
+
+q: Find the maximum value of y = x²e^(−x) for x > 0 (3 s.f.).
+= 0.541
+tol: 0.5%
+calc
+tier: stretch
+x: y′ = e^(−x)(2x − x²) = 0 at x = 2. y = 4e⁻² ≈ 0.541. It is a maximum since y′ changes from + to −.
+alt: Find the maximum value of y = x e^(−x) for x > 0 (3 s.f.).
+= 0.368
+tol: 0.5%
+x: y′ = e^(−x)(1 − x) = 0 at x = 1. y = e⁻¹ ≈ 0.368, a maximum since y′ changes from + to −.
+alt: Find the maximum value of y = x³e^(−x) for x > 0 (3 s.f.).
+= 1.34
+tol: 0.5%
+x: y′ = e^(−x)(3x² − x³) = 0 at x = 3. y = 27e⁻³ ≈ 1.34, a maximum since y′ changes from + to −.
+
+i: Inverse functions and dy/dx :: dy/dx = 1 / (dx/dy). If x is easier to write in terms of y, differentiate dx/dy and take the reciprocal. For example y = ln x means x = eʸ, so dy/dx = 1/eʸ = 1/x.
+d: eq dy/dx = 1 / (dx/dy) | x = y³ + y :: dx/dy = 3y² + 1 | at y = 1 :: dx/dy = 4 | so dy/dx :: ¼
+q: x = y³ + y. Find dy/dx when y = 1.
+= 0.25
+tier: exam
+alt: x = y³ + 2y. Find dy/dx when y = 1.
+= 0.2
+x: dx/dy = 3y² + 2 = 5, so dy/dx = 1/5.
+alt: x = 2y³ + y. Find dy/dx when y = 1 (fraction or decimal).
+= 1/7
+= 0.1429
+tol: 0.5%
+x: dx/dy = 6y² + 1 = 7, so dy/dx = 1/7.
+mc: If x = 2y + sin y, then dy/dx is…
+* 1/(2 + cos y)
+- 2 + cos y
+- 1/(2y + cos y)
+- −1/(2 + cos y)
+tier: exam
+alt: If x = 3y + cos y, then dy/dx is…
+* 1/(3 − sin y)
+- 3 − sin y
+- 1/(3y − sin y)
+- −1/(3 − sin y)
+x: dx/dy = 3 − sin y, so dy/dx = 1/(3 − sin y).
+alt: If x = y² + 4y, then dy/dx is…
+* 1/(2y + 4)
+- 2y + 4
+- 1/(y² + 4)
+- −1/(2y + 4)
+x: dx/dy = 2y + 4, so dy/dx is its reciprocal.
+q: x = eʸ. Find dy/dx when x = 5, as a decimal.
+= 0.2
+tier: stretch
+x: dx/dy = eʸ = x, so dy/dx = 1/x = 0.2.
+alt: x = eʸ. Find dy/dx when x = 4, as a decimal.
+= 0.25
+x: dx/dy = eʸ = x, so dy/dx = 1/x = 0.25.
+alt: x = e^(2y). Find dy/dx when x = 4, as a decimal.
+= 0.125
+x: dx/dy = 2e^(2y) = 2x, so dy/dx = 1/(2x) = 0.125.
+
+i: Parametric differentiation :: If x and y are given in terms of a parameter t, dy/dx = (dy/dt) ÷ (dx/dt), by the chain rule: dy/dx = dy/dt × dt/dx.
+d: eq dy/dx = (dy/dt) / (dx/dt) | x = t² :: dx/dt = 2t | y = t³ :: dy/dt = 3t² | dy/dx :: 3t/2
+
+s: Parametric differentiation
+let: a = nz(-5, 5)
+let: b = nz(-5, 5)
+q: A curve has x = {c(a)}t², y = {c(b)}t³. Find dy/dx in terms of t.
+step: B1 | dx/dt = [{term(2*a, 't', 1)}]
+step: B1 | dy/dt = [{term(3*b, 't', 2)}]
+a: dy/dx = [{term(F(3*b, 2*a), 't', 1)}]
+slip: {term(F(2*a, 3*b), 't', -1)} :: It's dy/dt ÷ dx/dt, not the other way round.
+x: dy/dx = (dy/dt) ÷ (dx/dt) = {term(3*b, 't', 2)} ÷ {term(2*a, 't', 1)} = {term(F(3*b, 2*a), 't', 1)}.
+
+i: Chain rule in function notation :: d/dx f(g(x)) = f′(g(x)) × g′(x): differentiate the outer function f, keeping g(x) inside it, then multiply by the derivative of the inner function. At x = a use f′(g(a)) × g′(a).
+d: eq d/dx f(g(x)) = f′(g(x)) × g′(x) | f′(g(x)) :: outer derivative at g(x) | g′(x) :: inner derivative | at x = a :: f′(g(a)) × g′(a)
+tier: stretch
+q: f(3) = 7, f′(3) = 4, g(1) = 3 and g′(1) = 5. Find the derivative of f(g(x)) at x = 1.
+= 20
+tier: stretch
+x: Chain rule: f′(g(1)) × g′(1) = f′(3) × 5 = 20.
+alt: f(2) = 5, f′(2) = 6, g(0) = 2 and g′(0) = 3. Find the derivative of f(g(x)) at x = 0.
+= 18
+x: Chain rule: f′(g(0)) × g′(0) = f′(2) × 3 = 18.
+alt: g(5) = 4, g′(5) = 3 and f′(4) = −2. What is the derivative of f(g(x)) at x = 5?
+= -6
+x: f′(g(5)) × g′(5) = f′(4) × 3 = −6.
+mc: d/dx(sin²x + cos²x) = 0 because…
+* 2 sin x cos x − 2 cos x sin x = 0, consistent with sin²x + cos²x = 1
+- the chain rule does not apply
+- sin x and cos x are constants
+- the derivative of each term is zero
+tier: stretch
+alt: Why must the derivative of sin²x + cos²x be zero?
+* sin²x + cos²x = 1, a constant, and constants have derivative 0
+- sin x and cos x are constants
+- the chain rule gives zero for every squared term
+- the derivative of sin x is −cos x
+alt: d/dx(sin²x) = 2 sin x cos x and d/dx(cos²x) = −2 sin x cos x. Their sum is 0 because…
+* the terms cancel, consistent with sin²x + cos²x = 1
+- the chain rule does not apply
+- both terms are positive
+- sin x cos x is always zero
+q: y = Ae^(kx) has y = 3 and dy/dx = 6 when x = 0. Find k.
+= 2
+tier: stretch
+x: At x = 0, A = 3 and dy/dx = kA = 6, so k = 2.
+alt: y = Ae^(kx) has y = 3 and dy/dx = 12 when x = 0. Find k.
+= 4
+x: At x = 0, A = 3 and dy/dx = kA = 12, so k = 4.
+alt: y = Ae^(kx) has y = 5 and dy/dx = −10 when x = 0. Find k.
+= -2
+x: A = 5 and dy/dx = kA = −10, so k = −2.
+
+i: Rates of change with time :: dV/dt means how fast V changes as time t passes, such as cm³ per second. If a balloon's radius r grows, its volume V grows too: both change with time, and the two rates are linked.
+d: eq dV/dt = how fast V changes with time | V :: volume | t :: time | dV/dt :: for example cm³ s⁻¹
+mc: A balloon's volume V (cm³) changes with time t (s), and dV/dt = 5. This means V is…
+* increasing at 5 cm³ per second
+- increasing by 5 cm³ in total
+- decreasing at 5 cm³ per second
+- equal to 5 cm³
+x: dV/dt is the rate of change of V with time, so a positive 5 means V grows by 5 cm³ each second.
+alt: A tank's water volume V (litres) changes with time t (minutes), and dV/dt = −4. This means V is…
+* decreasing at 4 litres per minute
+- increasing at 4 litres per minute
+- decreasing by 4 litres in total
+- equal to −4 litres
+x: dV/dt is the rate of change of V with time, so −4 means V falls by 4 litres each minute.
+
+i: Connected rates of change :: The chain rule links connected rates: dV/dt = dV/dr × dr/dt. Find dV/dr from the formula for V, then multiply by how fast r is changing.
+d: eq dV/dt = dV/dr × dr/dt | dV/dt :: rate V changes | dr/dt :: rate r changes | dV/dr :: from the formula for V
+
+s: Connected rates of change
+let: k = rint(5, 60)
+let: R = rint(2, 12)
+q: A spherical balloon is being blown up at {k} cm³ s⁻¹. How fast is its radius increasing when the radius is {R} cm? Give your answer to 3 s.f. (V = 4/3 πr³)
+step: dV/dr = 4πr², which when r = {R} is [{4*R*R}π]
+a: dr/dt = [{k/(4*math.pi*R*R)} ; 3sf] cm s⁻¹
+x: dr/dt = dV/dt ÷ dV/dr = {k} ÷ {4*R*R}π.
+calc
+
+i: Reversing a rate :: To find dr/dt from dV/dt, use the inverse: dx/dy = 1 / (dy/dx). So dr/dt = dV/dt ÷ dV/dr.
+d: eq dr/dt = dV/dt ÷ dV/dr | dV/dt :: given | dV/dr :: from the formula for V | dr/dt :: what you want
+q: A cube of side x cm has volume increasing at 12 cm³ s⁻¹. Find dx/dt when x = 2 (cm s⁻¹).
+= 1
+tier: exam
+x: V = x³, dV/dx = 3x² = 12, so dx/dt = 12/12 = 1.
+alt: A cube of side x cm has volume increasing at 48 cm³ s⁻¹. Find dx/dt when x = 2 (cm s⁻¹).
+= 4
+x: dV/dx = 3x² = 12, so dx/dt = 48/12 = 4.
+alt: The volume of a cube of side x cm increases at 6 cm³ s⁻¹. Find dx/dt when x = 1 (cm s⁻¹).
+= 2
+x: 3x² = 3, so dx/dt = 6/3 = 2.
+q: A spherical balloon is inflated at 100 cm³ s⁻¹. Find dr/dt when r = 5 cm (cm s⁻¹, 3 s.f.).
+= 0.318
+tol: 0.5%
+calc
+tier: exam
+x: dr/dt = (dV/dt)/(4πr²) = 100/(100π) = 1/π ≈ 0.318.
+alt: A spherical balloon is inflated at 200 cm³ s⁻¹. Find dr/dt when r = 10 cm (cm s⁻¹, 3 s.f.).
+= 0.159
+tol: 0.5%
+x: dr/dt = 200/(4π × 100) = 1/(2π) ≈ 0.159.
+alt: A sphere's volume increases at 50 cm³ s⁻¹. Find dr/dt when r = 2 cm (cm s⁻¹, 3 s.f.).
+= 0.995
+tol: 0.5%
+x: dr/dt = 50/(4π × 4) = 50/(16π) ≈ 0.995.
+
+i: Chains of rates :: With three linked quantities, multiply the links: dS/dt = dS/dr × dr/dV × dV/dt. Use dr/dV = 1/(dV/dr) when V is known in terms of r. Use the geometry to write V in one variable first.
+d: flow dV/dt :: given | dr/dV = 1/(dV/dr) | dS/dr :: from S(r) | dS/dt = dS/dr × dr/dV × dV/dt
+tier: stretch
+mc: A spherical drop has V = 4/3 πr³ and surface area S = 4πr². Which gives dS/dt in terms of dV/dt?
+* dS/dt = dS/dr × dr/dV × dV/dt
+- dS/dt = dS/dr × dV/dr × dV/dt
+- dS/dt = dS/dV + dV/dt
+- dS/dt = dr/dS × dV/dt
+tier: stretch
+alt: A cube has side x, volume V = x³ and surface area S = 6x². Which gives dS/dt in terms of dV/dt?
+* dS/dt = dS/dx × dx/dV × dV/dt
+- dS/dt = dS/dx × dV/dx × dV/dt
+- dS/dt = dS/dV + dV/dt
+- dS/dt = dx/dS × dV/dt
+alt: A sphere has S = 4πr². Given dS/dt, which gives dr/dt?
+* dr/dt = (1/(dS/dr)) × dS/dt
+- dr/dt = dS/dr × dS/dt
+- dr/dt = dS/dt − dS/dr
+- dr/dt = dS/dt ÷ r
+q: Sand falls to form a cone with height equal to its radius, V = πh³/3. The height rises at 0.5 cm s⁻¹. Find dV/dt when h = 6 cm (cm³ s⁻¹, 3 s.f.).
+= 56.5
+tol: 0.5%
+calc
+tier: stretch
+x: dV/dt = πh² × dh/dt = π × 36 × 0.5 = 18π ≈ 56.5.
+alt: Sand falls to form a cone with height equal to its radius, V = πh³/3. The height rises at 0.25 cm s⁻¹. Find dV/dt when h = 4 cm (cm³ s⁻¹, 3 s.f.).
+= 12.6
+tol: 0.5%
+x: dV/dt = πh² × dh/dt = π × 16 × 0.25 = 4π ≈ 12.6.
+alt: A conical pile has height equal to its radius, so V = πh³/3. Its height increases at 0.2 cm s⁻¹. Find dV/dt when h = 10 cm (cm³ s⁻¹, 3 s.f.).
+= 62.8
+tol: 0.5%
+x: dV/dt = π × 100 × 0.2 = 20π ≈ 62.8.
+
+i: Standard formulae for rates problems :: Circle: A = πr², C = 2πr. Sphere: V = (4/3)πr³, S = 4πr². Cylinder: V = πr²h. Cone: V = ⅓πr²h. (A area, C circumference, V volume, S surface area, r radius, h height.) Differentiate with respect to r.
+d: grid Shape ; Formulae | circle ; A = πr², C = 2πr | sphere ; V = 4/3 πr³, S = 4πr² | cylinder ; V = πr²h | cone ; V = ⅓πr²h
+q: Find dV/dr for a sphere at r = 3 (3 s.f., in terms of the numerical value).
+= 113
+tol: 0.5%
+calc
+x: dV/dr = 4πr² = 36π ≈ 113.
+alt: Find dV/dr for a sphere at r = 2 (3 s.f., in terms of the numerical value).
+= 50.3
+tol: 0.5%
+x: dV/dr = 4πr² = 16π ≈ 50.3.
+alt: Find dV/dr for a sphere at r = 5 (3 s.f., in terms of the numerical value).
+= 314
+tol: 0.5%
+x: dV/dr = 4πr² = 100π ≈ 314.
+mc: For a circle, dA/dr equals…
+* 2πr, the circumference
+- πr
+- 2πr², the area
+- πr²
+tier: exam
+alt: For a sphere, dV/dr equals…
+* 4πr², the surface area
+- 4πr
+- (4/3)πr²
+- πr²
+alt: For a cylinder of fixed height h, dV/dr equals…
+* 2πrh
+- πr²
+- 2πr
+- πh
+x: V = πr²h, so dV/dr = 2πrh.
+
+i: Rate of change along a curve :: If a point moves along y = f(x), dy/dt = dy/dx × dx/dt. The y-coordinate changes at a rate depending on the gradient of the curve and on how fast x changes.
+d: eq dy/dt = dy/dx × dx/dt | dy/dt :: rate of change of y | dy/dx :: gradient of the curve | dx/dt :: rate of change of x
+q: A point moves along y = x² with dx/dt = 3 units per second. Find dy/dt when x = 2.
+= 12
+x: dy/dt = 2x × 3 = 12.
+alt: A point moves along y = x³ with dx/dt = 2 units per second. Find dy/dt when x = 1.
+= 6
+x: dy/dt = 3x² × 2 = 6.
+alt: A point moves along y = x² with dx/dt = 5 units per second. Find dy/dt when x = 3.
+= 30
+x: dy/dt = 2x × 5 = 30.
+q: A point moves along the curve y = x³ so that dy/dt = 12 when x = 2. Find dx/dt.
+= 1
+tier: exam
+x: dy/dx = 3x² = 12, so dx/dt = 12/12 = 1.
+alt: A point moves along the curve y = x² so that dy/dt = 8 when x = 2. Find dx/dt.
+= 2
+x: dy/dx = 2x = 4, so dx/dt = 8/4 = 2.
+alt: A point moves along the curve y = x³ so that dy/dt = 48 when x = 2. Find dx/dt.
+= 4
+x: dy/dx = 3x² = 12, so dx/dt = 48/12 = 4.
+
+q: A 5 m ladder has its foot sliding away from a wall at 0.5 m s⁻¹. The top is at height y = √(25 − x²), where x is the foot's distance. Find the speed of the top (m s⁻¹) when x = 3.
+= 0.375
+tier: stretch
+x: dy/dt = (−x/y) dx/dt = −(3/4)(0.5) = −0.375, so the top moves down at 0.375 m s⁻¹.
+alt: A 10 m ladder has its foot sliding away from a wall at 0.4 m s⁻¹. The top is at height y = √(100 − x²), where x is the foot's distance. Find the speed of the top (m s⁻¹) when x = 6.
+= 0.3
+x: y = 8 when x = 6. dy/dt = (−x/y) dx/dt = −(6/8)(0.4) = −0.3, so the top moves down at 0.3 m s⁻¹.
+alt: A 13 m ladder's foot slides away from a wall at 0.5 m s⁻¹. The top is at height y = √(169 − x²). Find the speed of the top (m s⁻¹, 3 s.f.) when x = 5.
+= 0.208
+tol: 1%
+x: y = 12 when x = 5. dy/dt = −(5/12)(0.5) ≈ −0.208, so the top moves down at 0.208 m s⁻¹.
+
+i: Implicit equations :: An implicit equation, like x² + y² = 25, has y mixed in with x, so y is not the subject. To find dy/dx, differentiate every term with respect to x, treating y as a function of x.
+d: flow y is not the subject :: x² + y² = 25 | Differentiate every term :: with respect to x | Solve for dy/dx
+mc: Which of these is an implicit equation?
+* x² + y² = 9
+- y = 3x² − 1
+- y = sin x
+- y = √(x + 2)
+x: Only x² + y² = 9 has y mixed in with x; in the others y is already the subject.
+alt: Which equation has y mixed in with x so that y is not the subject?
+* xy + y² = 5
+- y = x³ + 2
+- y = 1/x
+- y = eˣ
+x: In xy + y² = 5 the y terms are mixed with x, so y is not the subject.
+
+i: Implicit differentiation: terms in y :: A term in y is a function of a function of x, so use the chain rule: d/dx(y²) = 2y dy/dx. Terms in x alone work as usual: d/dx(x²) = 2x and d/dx(25) = 0.
+d: grid Term ; d/dx | x² ; 2x | y² ; 2y dy/dx | 25 ; 0
+
+s: Implicit differentiation
+let: a = nz(-6, 6)
+let: b = nz(-6, 6)
+let: k = rint(1, 20)
+q: Find dy/dx in terms of x and y for x² + y² {sc(a)}x {sc(b)}y = {k}.
+step: d/dx(y²) = [2y] dy/dx
+step: d/dx({term(b, 'y', 1)}) = [{b}] dy/dx
+a: dy/dx = [-(2x + {a})/(2y + {b})]
+slip: (2x + {a})/(2y + {b}) :: Check the sign when you move the x terms across.
+slip: -(2x)/(2y) :: The {a}x and {b}y terms differentiate too.
+x: 2x + 2y dy/dx + {a} + {b} dy/dx = 0, so (2y + {b}) dy/dx = −(2x + {a}).
+
+i: Implicit differentiation: xy terms :: A term like xy is a product, so use the product rule: d/dx(xy) = x dy/dx + y.
+d: eq d/dx(xy) = x dy/dx + y | x dy/dx :: x × derivative of y | y :: y × derivative of x, which is 1
+q: Find dy/dx at (1, 2) on x² + xy + y² = 7. Give a decimal.
+= -0.8
+tier: exam
+x: 2x + y + x dy/dx + 2y dy/dx = 0. At (1, 2): 4 + 5 dy/dx = 0, so dy/dx = −0.8.
+alt: Find dy/dx at (2, 1) on x² + xy + y² = 7. Give a decimal.
+= -1.25
+x: 2x + y + (x + 2y) dy/dx = 0. At (2, 1): 5 + 4 dy/dx = 0, so dy/dx = −1.25.
+alt: Find dy/dx at (1, 2) on x² + 3xy + y² = 11. Give a decimal to 3 s.f.
+= -1.14
+tol: 0.5%
+x: 2x + 3y + (3x + 2y) dy/dx = 0. At (1, 2): 8 + 7 dy/dx = 0, so dy/dx = −8/7 ≈ −1.14.
+q: (x + y)² = 2x passes through (2, 0). Find dy/dx there (decimal).
+= -0.5
+tier: stretch
+x: 2(x + y)(1 + dy/dx) = 2. At (2, 0): 4(1 + dy/dx) = 2, so dy/dx = −0.5.
+alt: (x + y)² = x + 3 passes through (1, 1). Find dy/dx there (decimal).
+= -0.75
+x: 2(x + y)(1 + dy/dx) = 1. At (1, 1): 4(1 + dy/dx) = 1, so dy/dx = −0.75.
+alt: (x − y)² = x + 1 passes through (3, 1). Find dy/dx there (decimal).
+= 0.75
+x: 2(x − y)(1 − dy/dx) = 1. At (3, 1): 4(1 − dy/dx) = 1, so dy/dx = 0.75.
+q: Find dy/dx at (1, 1) on x³ + y³ = 2xy.
+= -1
+tier: exam
+x: 3x² + 3y² dy/dx = 2y + 2x dy/dx. At (1, 1): 3 + 3m = 2 + 2m, so m = −1.
+alt: Find dy/dx at (1, 2) on x²y + xy² = 6.
+= -1.6
+x: 2xy + x² dy/dx + y² + 2xy dy/dx = 0. At (1, 2): 4 + dy/dx + 4 + 4 dy/dx = 0, so dy/dx = −8/5.
+alt: Find dy/dx at (2, 1) on x²y + xy² = 6.
+= -0.625
+x: At (2, 1): 4 + 4 dy/dx + 1 + 4 dy/dx = 0, so dy/dx = −5/8 = −0.625.
+
+i: Implicit derivatives of common terms :: d/dx(f(y)) = f′(y) dy/dx. So d/dx(y³) = 3y² dy/dx, d/dx(eʸ) = eʸ dy/dx, d/dx(sin y) = cos y dy/dx, d/dx(ln y) = (1/y) dy/dx, and d/dx(x²y) = 2xy + x² dy/dx.
+d: grid Term ; d/dx | y³ ; 3y² dy/dx | sin y ; cos y dy/dx | ln y ; (1/y) dy/dx | x²y ; 2xy + x² dy/dx
+mc: What is d/dx(x²y)?
+* 2xy + x² dy/dx
+- 2x dy/dx
+- 2xy
+- x² dy/dx
+alt: What is d/dx(xy²)?
+* y² + 2xy dy/dx
+- 2y dy/dx
+- y²
+- 2xy dy/dx
+x: Product rule: x × 2y dy/dx + y² × 1.
+alt: What is d/dx(x³y)?
+* 3x²y + x³ dy/dx
+- 3x² dy/dx
+- 3x²y
+- x³ dy/dx
+x: Product rule: x³ dy/dx + y × 3x².
+q: x²y = 4 passes through (1, 4). Find dy/dx there.
+= -8
+tier: exam
+x: 2xy + x² dy/dx = 0. At (1, 4): 8 + dy/dx = 0.
+alt: x²y = 12 passes through (2, 3). Find dy/dx there.
+= -3
+x: 2xy + x² dy/dx = 0. At (2, 3): 12 + 4 dy/dx = 0, so dy/dx = −3.
+alt: x³y = 2 passes through (1, 2). Find dy/dx there.
+= -6
+x: 3x²y + x³ dy/dx = 0. At (1, 2): 6 + dy/dx = 0.
+mc: What is d/dx(ln y)?
+* (1/y) dy/dx
+- 1/y
+- y/x
+- ln(dy/dx)
+tier: exam
+alt: What is d/dx(sin y)?
+* cos y dy/dx
+- cos y
+- sin y dy/dx
+- −cos y dy/dx
+alt: What is d/dx(1/y)?
+* −(1/y²) dy/dx
+- −1/y²
+- (1/y²) dy/dx
+- ln y dy/dx
+x: 1/y = y⁻¹, so d/dx = −y⁻² dy/dx.
+
+i: Differentiating aˣ by taking logs :: If y = aˣ then ln y = x ln a. Differentiating implicitly, (1/y) dy/dx = ln a, so dy/dx = aˣ ln a. The same idea works for other powers where the variable is in the exponent.
+d: flow y = aˣ | ln y = x ln a | (1/y) dy/dx = ln a | dy/dx = aˣ ln a
+q: Find the gradient of y = 2ˣ at x = 3 (3 s.f.).
+= 5.55
+tol: 0.5%
+calc
+x: 2³ ln 2 = 8 × 0.6931 ≈ 5.55.
+alt: Find the gradient of y = 3ˣ at x = 2 (3 s.f.).
+= 9.89
+tol: 0.5%
+calc
+x: 3² ln 3 = 9 × 1.0986 ≈ 9.89.
+alt: Find the gradient of y = 5ˣ at x = 1 (3 s.f.).
+= 8.05
+tol: 0.5%
+calc
+x: 5 ln 5 ≈ 8.05.
+mc: If y = 5ˣ, then taking logs and differentiating gives (1/y) dy/dx =…
+* ln 5
+- x ln 5
+- 5ˣ
+- 1/5
+tier: exam
+alt: If y = 7ˣ, then taking logs and differentiating gives (1/y) dy/dx =…
+* ln 7
+- x ln 7
+- 7ˣ
+- 1/7
+x: ln y = x ln 7, so (1/y) dy/dx = ln 7.
+alt: If y = aˣ then ln y = x ln a. Differentiating this with respect to x gives…
+* (1/y) dy/dx = ln a
+- dy/dx = ln a
+- (1/y) dy/dx = x/a
+- (1/y) dy/dx = x ln a
+x: Differentiating x ln a gives ln a, and ln y gives (1/y) dy/dx.
+
+i: Stationary points of implicit curves :: For an implicit curve, set dy/dx = 0 (the numerator of the expression for dy/dx equal to 0), then substitute back into the curve equation to find the points.
+d: flow Find dy/dx | Numerator = 0 | Substitute into curve | Solve for points
+q: On x² + xy + y² = 3 the stationary points have y = −2x. How many stationary points are there?
+= 2
+x: Substituting: x² − 2x² + 4x² = 3x² = 3, so x = ±1, giving (1, −2) and (−1, 2).
+alt: On x² + xy + y² = 12 the stationary points have y = −2x. Find the positive x-coordinate of a stationary point.
+= 2
+x: Substituting: x² − 2x² + 4x² = 3x² = 12, so x = ±2.
+alt: On x² + xy + y² = 27 the stationary points have y = −2x. Find the positive x-coordinate of a stationary point.
+= 3
+x: 3x² = 27, so x = ±3.
+q: On x² + xy + y² = 3, find the y-coordinate of the stationary point with x = 1.
+= -2
+tier: stretch
+x: 2x + y + (x + 2y)dy/dx = 0. Zero gradient needs 2x + y = 0, so y = −2x, giving y = −2.
+alt: On x² + xy + y² = 12, find the y-coordinate of the stationary point with x = 2.
+= -4
+x: Zero gradient needs 2x + y = 0, so y = −2x = −4.
+alt: On x² + xy + y² = 27, find the y-coordinate of the stationary point with x = −3.
+= 6
+x: Zero gradient needs y = −2x = 6.
+
+i: Vertical tangents on implicit curves :: Where the denominator of dy/dx is zero and the numerator is not, dy/dx is undefined and the tangent is vertical (dx/dy = 0). For x² + y² = 25 this happens where y = 0.
+d: flow dy/dx = −x/y | y = 0 :: denominator zero | dy/dx undefined | Vertical tangent at (±5, 0)
+tier: stretch
+mc: For x² + y² = 25, dy/dx = −x/y is undefined where…
+* y = 0, where the tangent is vertical
+- x = 0, where the tangent is vertical
+- y = 0, where the tangent is horizontal
+- x = 0, where the curve crosses
+tier: stretch
+alt: On x² + y² = 49, dy/dx = −x/y is undefined at…
+* (7, 0) and (−7, 0), where the tangent is vertical
+- (0, 7) and (0, −7), where the tangent is vertical
+- (7, 0) and (−7, 0), where the tangent is horizontal
+- (0, 7) and (0, −7), where the tangent is horizontal
+x: The denominator y = 0 gives x = ±7 and the tangent is vertical there.
+alt: At which points on x² + y² = 9 is the tangent vertical?
+* (3, 0) and (−3, 0)
+- (0, 3) and (0, −3)
+- (3, 3) and (−3, −3)
+- there are none
+x: dy/dx = −x/y is undefined where y = 0.
+
+i: Rearranging for dy/dx :: After differentiating, collect the dy/dx terms on one side and rearrange to make dy/dx the subject.
+d: flow 2x + 2y dy/dx = 0 | 2y dy/dx = −2x | dy/dx = −x / y
+q: Given that dy/dx = −x/y for x² + y² = 25, find the gradient at (3, 4) (fraction or decimal).
+= -3/4
+= -0.75
+alt: Given that dy/dx = −x/y for x² + y² = 25, find the gradient at (4, 3) (fraction or decimal).
+= -4/3
+= -1.333
+tol: 0.5%
+alt: Given dy/dx = −x/y for x² + y² = 169, find the gradient at (5, 12) (fraction or decimal).
+= -5/12
+= -0.4167
+tol: 0.5%
+
+i: Finding stationary points :: A stationary point is where the curve is flat for a moment, so dy/dx = 0. Solve dy/dx = 0 to find x, then substitute into y to find the point.
+d: graph x^3 - 12*x :: y = x³ − 12x ; pt -2,16 :: max ; pt 2,-16 :: min @ -4 4 -22 22 @ x @ y
+
+s: Finding stationary points
+let: s1 = rint(-3, 2)
+let: t1 = s1 + 2*rint(1, 2)
+let: r = rint(-5, 5)
+let: p = -3*(s1 + t1)//2
+let: q = 3*s1*t1
+let: ys = s1**3 + p*s1*s1 + q*s1 + r
+let: yt = t1**3 + p*t1*t1 + q*t1 + r
+q: Find the stationary points of y = {poly((1, 3), (p, 2), (q, 1), (r, 0))}. Give the one with the smaller x first.
+step: M1 | dy/dx = [{poly((3, 2), (2*p, 1), (q, 0))}]
+step: M1 | dy/dx = 0: the smaller solution is x = [{s1}] and the larger x = [{t1}]
+a: ( [{s1}] , [{ys}] ) and ( [{t1}] , [{yt}] )
+x: dy/dx = {poly((3, 2), (2*p, 1), (q, 0))} = 3(x − {s1})(x − {t1}) is 0 at x = {s1} and x = {t1}; put each into y for the y-coordinates.
+
+i: The second derivative test :: At a stationary point, d²y/dx² > 0 means a minimum and d²y/dx² < 0 a maximum. If d²y/dx² = 0 the test fails: check the gradient either side.
+d: vs d²y/dx² > 0 | minimum | ∪ shape || d²y/dx² < 0 | maximum | ∩ shape
+
+s: Nature of a stationary point
+let: s1 = rint(-3, 2)
+let: t1 = s1 + 2*rint(1, 2)
+let: r = rint(-5, 5)
+let: p = -3*(s1 + t1)//2
+let: q = 3*s1*t1
+let: w = pick(s1, t1)
+let: d2 = 6*w + 2*p
+q: y = {poly((1, 3), (p, 2), (q, 1), (r, 0))} has a stationary point where x = {w}. Is it a maximum or a minimum?
+step: - | dy/dx = [{poly((3, 2), (2*p, 1), (q, 0))}]
+step: M1 | d²y/dx² = [{poly((6, 1), (2*p, 0))}]
+a: At x = {w}, d²y/dx² = [{d2}], so it's a [{'minimum' if d2 > 0 else 'maximum'} ; choose maximum|minimum]
+x: d²y/dx² > 0 at a minimum and < 0 at a maximum; here it's {d2}.
+
+i: Testing the nature of a stationary point :: At a stationary point, if the gradient changes from + to −, it is a maximum; − to +, a minimum; no change of sign, a stationary point of inflection. This works when y″ = 0.
+d: grid Gradient before ; after ; type | + ; − ; maximum | − ; + ; minimum | + ; + ; inflection | − ; − ; inflection
+mc: y = x³ has y′ = 0 at x = 0. The gradient is positive either side of 0. The point is…
+* a stationary point of inflection
+- a maximum
+- a minimum
+- not a stationary point
+alt: y = −x³ has y′ = 0 at x = 0. The gradient is negative either side of 0. The point is…
+* a stationary point of inflection
+- a maximum
+- a minimum
+- not a stationary point
+alt: A curve has y′ = 0 at x = a. The gradient is positive just before a and negative just after. The point is…
+* a maximum
+- a minimum
+- a stationary point of inflection
+- not a stationary point
+q: y = x³ − 3x² has a stationary point with y = −4. Find the value of x there.
+= 2
+tier: exam
+x: y′ = 3x² − 6x = 0 gives x = 0 (y = 0) or x = 2 (y = 8 − 12 = −4).
+alt: y = x³ − 3x has a stationary point with y = 2. Find the value of x there.
+= -1
+x: y′ = 3x² − 3 = 0 gives x = ±1. y(−1) = −1 + 3 = 2, y(1) = −2.
+alt: y = x³ − 6x² has a stationary point with y = −32. Find the value of x there.
+= 4
+x: y′ = 3x² − 12x = 0 gives x = 0 (y = 0) or x = 4 (y = 64 − 96 = −32).
+
+i: Local and global extremes :: A maximum or minimum found by differentiation is local: the greatest or least value nearby. The global extreme over an interval may instead be at an end point, so compare values at stationary points and both ends.
+d: graph x^3 - 3*x :: y = x³ − 3x ; pt -1,2 :: local max ; pt 1,-2 :: local min ; pt 2,2 :: end, bigger @ -2.5 2.5 -4 5 @ x @ y
+q: Find the greatest value of y = x³ − 3x on −2 ≤ x ≤ 3.
+= 18
+tier: exam
+x: Stationary points at x = ±1 give 2 and −2. Ends: y(−2) = −2, y(3) = 18. The greatest is 18 at the end point.
+alt: Find the greatest value of y = x³ − 12x on −3 ≤ x ≤ 5.
+= 65
+x: Stationary points at x = ±2 give 16 and −16. Ends: y(−3) = 9, y(5) = 65. The greatest is 65 at the end point.
+alt: Find the least value of y = x³ − 3x on −3 ≤ x ≤ 3.
+= -18
+x: Stationary points at x = ±1 give 2 and −2. Ends: y(−3) = −18, y(3) = 18. The least is −18 at the end point.
+mc: Which is true of a local maximum?
+* It is higher than nearby points but may be below other points of the curve
+- It is the greatest value on the whole curve
+- It always has y″ = 0
+- It occurs where the curve crosses the x-axis
+tier: exam
+alt: Which is true of a local minimum?
+* It is lower than nearby points but may be above other points of the curve
+- It is the least value on the whole curve
+- It always has y″ = 0
+- It occurs where the curve crosses the y-axis
+alt: A curve has a local maximum at x = 1 with value 5. Which statement is certainly true?
+* Points close to x = 1 have y ≤ 5
+- Every point on the curve has y ≤ 5
+- y″ = 0 at x = 1
+- The curve crosses the x-axis at x = 1
+
+i: Optimisation in context :: To optimise: write the quantity as a function of ONE variable using the constraint, differentiate and set to zero, check it is a max or min, then answer in context with units. Check the domain too.
+d: flow Constraint :: eliminate a variable | Function of one variable | Set dy/dx = 0 | Test max or min | Answer with units
+q: A rectangle has perimeter 40 cm. Find the greatest possible area (cm²).
+= 100
+x: Sides x and 20 − x: A = 20x − x², A′ = 20 − 2x = 0 gives x = 10; A = 100 (a square).
+alt: A rectangle has perimeter 60 cm. Find the greatest possible area (cm²).
+= 225
+x: Sides x and 30 − x: A = 30x − x², A′ = 30 − 2x = 0 gives x = 15; A = 225.
+alt: A rectangular enclosure has perimeter 24 m. Find the greatest possible area (m²).
+= 36
+x: Sides x and 12 − x: A = 12x − x², x = 6; A = 36.
+q: An open box has a square base of side x cm and volume 32 cm³. Its surface area is S = x² + 128/x. Find the x which minimises S.
+= 4
+tier: exam
+x: S′ = 2x − 128/x² = 0 gives x³ = 64, x = 4. S″ = 2 + 256/x³ > 0, so a minimum.
+alt: An open box has a square base of side x cm and volume 108 cm³. Its surface area is S = x² + 432/x. Find the x which minimises S.
+= 6
+x: S′ = 2x − 432/x² = 0 gives x³ = 216, x = 6. S″ = 2 + 864/x³ > 0, so a minimum.
+alt: An open box has a square base of side x cm and volume 500 cm³. Its surface area is S = x² + 2000/x. Find the x which minimises S.
+= 10
+x: S′ = 2x − 2000/x² = 0 gives x³ = 1000, x = 10. S″ > 0, so a minimum.
+q: A closed cylinder has volume 500 cm³. Its surface area is A = 2πr² + 1000/r. Find the minimum value of A (cm², 3 s.f.).
+= 349
+tol: 0.5%
+calc
+tier: exam
+x: A′ = 4πr − 1000/r² = 0 gives r³ = 250/π, r ≈ 4.30. A = 2π(18.5) + 232.5 ≈ 116.2 + 232.6 ≈ 348.8, so 349.
+alt: A closed cylinder has volume 1000 cm³. Its surface area is A = 2πr² + 2000/r. Find the minimum value of A (cm², 3 s.f.).
+= 554
+tol: 0.5%
+x: A′ = 4πr − 2000/r² = 0 gives r³ = 500/π, r ≈ 5.42. A ≈ 553.6, so 554.
+alt: A closed cylinder has volume 250 cm³. Its surface area is A = 2πr² + 500/r. Find the minimum value of A (cm², 3 s.f.).
+= 220
+tol: 0.5%
+x: A′ = 4πr − 500/r² = 0 gives r³ = 125/π, r ≈ 3.41. A ≈ 219.7, so 220.
+q: A farmer uses 60 m of fence for three sides of a rectangular field against a wall. Find the largest area (m²).
+= 450
+tier: stretch
+x: Sides x, x and 60 − 2x: A = 60x − 2x², A′ = 60 − 4x = 0, x = 15; A = 900 − 450 = 450.
+alt: A farmer uses 80 m of fence for three sides of a rectangular field against a wall. Find the largest area (m²).
+= 800
+x: Sides x, x and 80 − 2x: A = 80x − 2x², A′ = 80 − 4x = 0, x = 20; A = 20 × 40 = 800.
+alt: A gardener has 100 m of fencing for three sides of a rectangular plot against a wall. Find the largest area (m²).
+= 1250
+x: A = 100x − 2x², x = 25; A = 25 × 50 = 1250.
+mc: After finding a stationary value in an optimisation problem, what must you do to be sure it is the maximum or minimum asked for?
+* Test its nature (y″ or sign change) and check end points of the domain
+- Check that y′ is positive
+- Substitute x = 0
+- Check that y″ = 0
+tier: exam
+alt: In an optimisation problem the domain is 0 ≤ x ≤ 5 and A′(x) = 0 at x = 2. Why should the values at x = 0 and x = 5 also be checked?
+* The greatest or least value may occur at an end point
+- A′ is always zero at end points
+- End points are always maximum
+- x = 2 cannot be a stationary point
+alt: In an optimisation problem you find a value of x where the derivative is zero. How can you confirm it is a maximum?
+* Show the second derivative is negative there, or the gradient changes from positive to negative
+- Show the first derivative is positive there
+- Show the second derivative is zero there
+- Substitute x = 0 into the function
+
+q: y = x³ + px² has a stationary point at x = 2. Find p.
+= -3
+tier: stretch
+x: y′ = 3x² + 2px = 12 + 4p = 0, so p = −3.
+alt: y = x³ + px² has a stationary point at x = 3. Find p.
+= -4.5
+x: y′ = 3x² + 2px = 27 + 6p = 0, so p = −4.5.
+alt: y = x³ + px² − 9x has a stationary point at x = 1. Find p.
+= 3
+x: y′ = 3x² + 2px − 9 = 3 + 2p − 9 = 0, so p = 3.
+q: A rectangle sits under y = 12 − x² with its base on the x-axis from −x to x. Find its greatest area.
+= 32
+tier: stretch
+x: A = 2x(12 − x²) = 24x − 2x³. A′ = 24 − 6x² = 0 at x = 2. A = 4 × 8 = 32.
+alt: A rectangle sits under y = 27 − x² with its base on the x-axis from −x to x. Find its greatest area.
+= 108
+x: A = 2x(27 − x²) = 54x − 2x³. A′ = 54 − 6x² = 0 at x = 3. A = 6 × 18 = 108.
+alt: A rectangle sits under y = 48 − x² with its base on the x-axis from −x to x. Find its greatest area.
+= 256
+x: A = 96x − 2x³. A′ = 96 − 6x² = 0 at x = 4. A = 8 × 32 = 256.
+
+i: Increasing and decreasing :: A function is increasing where f′(x) > 0 and decreasing where f′(x) < 0.
+d: vs f′(x) > 0 | increasing || f′(x) < 0 | decreasing
+
+s: Where a function is increasing or decreasing
+let: h = nz(-5, 5)
+let: k = rint(-9, 9)
+let: way = pick('increasing', 'decreasing')
+q: For which values of x is y = {poly((1, 2), (-2*h, 1), (k, 0))} {way}?
+step: M1 | dy/dx = [{poly((2, 1), (-2*h, 0))}]
+step: - | dy/dx = 0 when x = [{h}]
+a: x [{'>' if way == 'increasing' else '<'} ; choose >|<] [{h}]
+x: It's increasing where dy/dx > 0, that is x > {h}, and decreasing where x < {h}.
+
+i: Solving f′(x) > 0 :: To find where f is increasing, solve the inequality f′(x) > 0. Factorise f′(x), find where it is zero, and use a sketch of f′ to decide the sign. Give the answer as intervals of x.
+d: flow f(x) = x³ − 3x² − 9x | f′ = 3(x − 3)(x + 1) | f′ > 0 for x < −1 or x > 3 | f′ < 0 for −1 < x < 3
+mc: f(x) = x³ − 3x² − 9x is increasing for…
+* x < −1 or x > 3
+- −1 < x < 3
+- x < 3
+- x > −1
+alt: f(x) = x³ − 6x² − 15x is increasing for…
+* x < −1 or x > 5
+- −1 < x < 5
+- x < 5
+- x > −1
+x: f′ = 3(x − 5)(x + 1) > 0 outside the roots.
+alt: f(x) = x³ − 9x² + 15x is decreasing for…
+* 1 < x < 5
+- x < 1 or x > 5
+- x < 5
+- x > 1
+x: f′ = 3(x − 1)(x − 5) < 0 between the roots.
+q: Find the number of integers x in the interval where f(x) = x³ − 3x² − 9x is decreasing.
+= 3
+tier: exam
+x: f′ < 0 for −1 < x < 3: the integers are 0, 1, 2.
+alt: Find the number of integers x in the interval where f(x) = x³ − 3x² − 24x is decreasing.
+= 5
+x: f′ = 3(x − 4)(x + 2) < 0 for −2 < x < 4: the integers are −1, 0, 1, 2, 3.
+alt: Find the number of integers x in the interval where f(x) = x³ − 3x² − 45x is decreasing.
+= 7
+x: f′ = 3(x − 5)(x + 3) < 0 for −3 < x < 5: the integers are −2 to 4.
+
+i: Tangent to a curve :: The tangent at x = a touches the curve at the point (a, f(a)) and has gradient f′(a). Use that gradient and point to find its equation.
+d: flow Find f′(a) :: the tangent's gradient | Find f(a) :: the point (a, f(a)) | Write y − f(a) = f′(a)(x − a)
+
+s: Equation of a tangent
+let: a = nz(-3, 3)
+let: b = nz(-6, 6)
+let: k = rint(-6, 6)
+let: p = nz(-2, 3)
+let: m = 2*a*p + b
+let: y0 = a*p*p + b*p + k
+let: lo = min([a*x*x + b*x + k for x in range(p - 4, p + 5)] + [y0 - 4]) - 2
+let: hi = max([a*x*x + b*x + k for x in range(p - 4, p + 5)] + [y0 + 4]) + 2
+where: m != 0
+q: Find the equation of the tangent to y = {poly((a, 2), (b, 1), (k, 0))} at the point where x = {p}.
+dg: graph {p-4} {p+4} {lo} {hi}; plot {poly((a, 2), (b, 1), (k, 0))}; point {p} {y0} "P"; tangent {poly((a, 2), (b, 1), (k, 0))} at {p}
+step: M1 | dy/dx = [{poly((2*a, 1), (b, 0))}]
+step: A1 | The gradient at x = {p}: m = [{m}]
+step: - | The point: when x = {p}, y = [{y0}]
+step: M1 | Put them in y − y₁ = m(x − x₁): y − [{y0}] = [{m}](x − [{p}])
+or: y = {m}x + c through ({p}, {y0}): {y0} = {m} × {br(p)} + c, so c = {y0 - m*p}
+a: y = [{poly((m, 1), (y0 - m*p, 0))}]
+slip: {poly((m, 1), (y0, 0))} :: The tangent goes through ({p}, {y0}): use y − y₁ = m(x − x₁).
+slip: {poly((2*a, 1), (b, 0))} :: That's the gradient function. The tangent is a straight line with gradient {m}.
+x: Put the point and the gradient into y − y₁ = m(x − x₁), then multiply out.
+
+i: Normal to a curve :: The normal at x = a is the line through (a, f(a)) at right angles to the tangent. Its gradient is −1/f′(a).
+d: graph x^2/2 :: curve ; 2*x - 2 :: tangent, m = 2 ; -0.5*x + 3 :: normal, m = −½ @ -1 5 -1 5 equal @ x @ y
+
+s: Equation of a normal
+let: a = nz(-3, 3)
+let: b = nz(-6, 6)
+let: k = rint(-6, 6)
+let: p = nz(-2, 3)
+let: m = 2*a*p + b
+let: n = F(-1, m)
+let: y0 = a*p*p + b*p + k
+let: lo = min([a*x*x + b*x + k for x in range(p - 4, p + 5)] + [y0 - 4]) - 2
+let: hi = max([a*x*x + b*x + k for x in range(p - 4, p + 5)] + [y0 + 4]) + 2
+where: m != 0 and abs(m) <= 4
+q: Find the equation of the normal to y = {poly((a, 2), (b, 1), (k, 0))} at the point where x = {p}. Give exact fractions.
+dg: graph {p-4} {p+4} {y0-3} {y0+3}; plot {poly((a, 2), (b, 1), (k, 0))}; point {p} {y0} "P"; normal {poly((a, 2), (b, 1), (k, 0))} at {p}
+step: M1 | The gradient of the tangent at x = {p}: [{m}]
+step: M1 | The gradient of the normal: −1 ÷ {br(m)} = [{n} ; exact]
+step: - | The point: when x = {p}, y = [{y0}]
+step: M1 | Put them in y − y₁ = m(x − x₁): y − [{y0}] = [{n} ; exact](x − [{p}])
+or: y = {n}x + c through ({p}, {y0}): {y0} = {n} × {br(p)} + c, so c = {num(y0 - n*p)}
+a: y = [{poly((n, 1), (y0 - n*p, 0))} ; exact]
+slip: {poly((m, 1), (y0 - m*p, 0))} :: That's the tangent. The normal's gradient is −1 ÷ {m}.
+slip: {poly((-n, 1), (y0 + n*p, 0))} :: The normal's gradient is −1 ÷ (the tangent's gradient): check the sign.
+x: The normal is at right angles to the tangent, so its gradient is −1 ÷ (the tangent's gradient). Then use y − y₁ = m(x − x₁) as for a tangent.
+
+i: Finding where a tangent has a given gradient :: To find where a curve has gradient m, solve f′(x) = m. A tangent parallel to a line y = mx + c has gradient m; one perpendicular to it has gradient −1/m.
+d: flow Tangent parallel to y = 3x + 1 | Solve f′(x) = 3 | x-values | Find y from f(x)
+q: Find the x-coordinate where y = x² − 4x has gradient 2.
+= 3
+x: y′ = 2x − 4 = 2 gives x = 3.
+alt: Find the x-coordinate where y = x² − 4x has gradient 4.
+= 4
+x: y′ = 2x − 4 = 4 gives x = 4.
+alt: Find the x-coordinate where y = x² + 6x has gradient 2.
+= -2
+x: y′ = 2x + 6 = 2 gives x = −2.
+q: The curve y = x³ has gradient 12 at two points. Find the positive x-coordinate.
+= 2
+tier: exam
+x: y′ = 3x² = 12 gives x = ±2.
+alt: The curve y = x³ has gradient 27 at two points. Find the positive x-coordinate.
+= 3
+x: y′ = 3x² = 27 gives x = ±3.
+alt: The curve y = x³ has gradient 75 at two points. Find the positive x-coordinate.
+= 5
+x: y′ = 3x² = 75 gives x = ±5.
+q: Find the x-coordinate where the tangent to y = x² − 4x is perpendicular to the line y = −x/2 + 1.
+= 3
+tier: exam
+x: Perpendicular to gradient −½ means gradient 2: 2x − 4 = 2, x = 3.
+alt: Find the x-coordinate where the tangent to y = x² − 6x is perpendicular to the line y = −x/4 + 1.
+= 5
+x: Perpendicular to gradient −¼ means gradient 4: 2x − 6 = 4, x = 5.
+alt: Find the x-coordinate where the tangent to y = x² + 2x is perpendicular to the line y = −x/3 + 2.
+= 0.5
+x: Perpendicular to gradient −⅓ means gradient 3: 2x + 2 = 3, x = 0.5.
+
+i: Tangents on implicit curves :: For a curve given implicitly, find dy/dx at the point by implicit differentiation, then use y − y₁ = m(x − x₁) for the tangent. The normal has gradient −1/m, and is vertical where the tangent is horizontal.
+d: flow x² + y² = 25 | dy/dx = −x/y | At (3, 4): m = −¾ | y − 4 = −¾(x − 3)
+q: Find the gradient of the normal to x² + y² = 25 at (3, 4) (fraction or decimal).
+= 4/3
+= 1.333
+tol: 0.5%
+tier: exam
+x: The tangent gradient is −3/4, so the normal gradient is 4/3. (The normal passes through the origin, the circle's centre.)
+alt: Find the gradient of the normal to x² + y² = 25 at (4, 3) (fraction or decimal).
+= 3/4
+= 0.75
+x: The tangent gradient is −x/y = −4/3, so the normal gradient is 3/4.
+alt: Find the gradient of the normal to x² + y² = 169 at (5, 12) (fraction or decimal).
+= 12/5
+= 2.4
+x: The tangent gradient is −5/12, so the normal gradient is 12/5.
+
+i: The equation of a tangent :: The tangent at x = a has gradient m = f′(a) and passes through (a, f(a)), so its equation is y − f(a) = f′(a)(x − a).
+d: eq y − f(a) = f′(a)(x − a) | f(a) :: y-value at the point | f′(a) :: gradient of the tangent | x − a :: horizontal distance from a
+q: Find the y-intercept of the tangent to y = x³ at x = 1.
+= -2
+x: Gradient 3, point (1, 1): y − 1 = 3(x − 1), so y = 3x − 2.
+alt: Find the y-intercept of the tangent to y = x³ at x = 2.
+= -16
+x: Gradient 12, point (2, 8): y − 8 = 12(x − 2), so y = 12x − 16.
+alt: Find the y-intercept of the tangent to y = x³ at x = −1.
+= 2
+x: Gradient 3, point (−1, −1): y + 1 = 3(x + 1), so y = 3x + 2.
+mc: What is the tangent to y = ln x at x = 1?
+* y = x − 1
+- y = x
+- y = ln x
+- y = 1 − x
+tier: exam
+x: f′(1) = 1 and f(1) = 0, so y − 0 = 1(x − 1).
+alt: What is the tangent to y = eˣ at x = 0?
+* y = x + 1
+- y = x
+- y = eˣ
+- y = 1 − x
+x: f′(0) = 1 and f(0) = 1, so y − 1 = 1(x − 0).
+alt: What is the tangent to y = ln x at x = e?
+* y = x/e
+- y = x − e
+- y = x + 1
+- y = ex − e²
+x: f′(e) = 1/e and f(e) = 1, so y − 1 = (x − e)/e, giving y = x/e.
+
+i: Normals and perpendicular gradients :: Perpendicular lines have gradients m₁ and m₂ with m₁m₂ = −1. So the normal has gradient −1/f′(a). If the tangent is horizontal (f′ = 0) the normal is the vertical line x = a.
+d: eq m₁ × m₂ = −1 | m₁ :: gradient of the tangent | m₂ :: gradient of the normal | f′ = 0 :: normal is x = a
+q: A tangent has gradient 4. What is the gradient of the normal (decimal)?
+= -0.25
+alt: A tangent has gradient 5. What is the gradient of the normal (decimal)?
+= -0.2
+alt: A tangent has gradient −0.5. What is the gradient of the normal (decimal)?
+= 2
+mc: y = x² − 4x has a minimum at x = 2. The normal there is…
+* the vertical line x = 2
+- the horizontal line y = −4
+- y = −4x
+- undefined, so no normal exists
+tier: exam
+alt: y = 6x − x² has a maximum at x = 3. The normal there is…
+* the vertical line x = 3
+- the horizontal line y = 9
+- y = −3x
+- undefined, so no normal exists
+alt: A curve has a stationary point at (4, −7). The normal at this point is…
+* the vertical line x = 4
+- the horizontal line y = −7
+- y = −7x/4
+- undefined, so no normal exists
+mc: A line perpendicular to y = 3x + 1 has gradient…
+* −1/3
+- 3
+- −3
+- 1/3
+alt: A line perpendicular to y = 2x − 5 has gradient…
+* −1/2
+- 2
+- −2
+- 1/2
+alt: A line perpendicular to y = −4x + 1 has gradient…
+* 1/4
+- −4
+- 4
+- −1/4
+
+i: Concavity :: A curve is concave upwards (convex) where its gradient is increasing, f″(x) > 0, and concave downwards where it's decreasing, f″(x) < 0.
+d: vs f″(x) > 0 | concave upwards | convex, like a cup || f″(x) < 0 | concave downwards | like a cap
+mc: y = x³ − 3x has y″ = 6x. For x < 0, the curve is…
+* concave downwards
+- concave upwards
+- increasing at an increasing rate
+- not curved
+tier: exam
+x: y″ = 6x < 0 for x < 0, so the gradient is decreasing: concave downwards.
+alt: y = x³ − 3x has y″ = 6x. For x > 0, the curve is…
+* concave upwards
+- concave downwards
+- decreasing at an increasing rate
+- not curved
+x: y″ = 6x > 0 for x > 0, so the gradient is increasing: concave upwards.
+alt: y = 4x − x³ has y″ = −6x. For x > 0, the curve is…
+* concave downwards
+- concave upwards
+- increasing at an increasing rate
+- not curved
+x: y″ < 0 for x > 0, so the gradient is decreasing: concave downwards.
+q: For y = x⁴ − 6x², find the number of x-values where y″ = 0.
+= 2
+tier: exam
+x: y″ = 12x² − 12 = 0 gives x = ±1.
+alt: For y = x³ − 6x², find the number of x-values where y″ = 0.
+= 1
+x: y″ = 6x − 12 = 0 gives x = 2 only.
+alt: For y = x⁴ + 6x², find the number of x-values where y″ = 0.
+= 0
+x: y″ = 12x² + 12 > 0 always.
+
+i: Chords and concavity :: Where a curve is concave upwards (f″ > 0), a chord between two points lies above the curve and tangents lie below it. Where concave downwards (f″ < 0), chords lie below the curve and tangents above.
+d: vs Concave upwards f″ > 0 | chord above curve | tangent below curve || Concave downwards f″ < 0 | chord below curve | tangent above curve
+tier: stretch
+mc: A curve is concave upwards on an interval. Which is true there?
+* A chord between two points lies above the curve
+- A chord between two points lies below the curve
+- The gradient is decreasing
+- The curve has a maximum
+tier: stretch
+alt: A curve is concave downwards on an interval. Which is true there?
+* A chord between two points lies below the curve
+- A chord between two points lies above the curve
+- The gradient is increasing
+- The curve has a minimum
+alt: On an interval where f″(x) > 0, which is true?
+* A tangent to the curve lies below the curve
+- A tangent to the curve lies above the curve
+- A chord lies below the curve
+- The gradient is decreasing
+
+i: Concave language in examinations :: OCR examination questions use "concave upwards" (f″(x) > 0, gradient increasing) and "concave downwards" (f″(x) < 0, gradient decreasing). Concave upwards is also called convex downwards, and concave downwards convex upwards.
+d: vs Concave upwards | f″(x) > 0 | gradient increasing | like a bowl ∪ || Concave downwards | f″(x) < 0 | gradient decreasing | like a hill ∩
+mc: On which interval is y = −x² + 2x concave downwards?
+* all x, since y″ = −2
+- x > 1 only
+- x < 1 only
+- nowhere
+tier: exam
+alt: On which interval is y = x³ − 3x² concave downwards?
+* x < 1
+- x > 1
+- all x
+- nowhere
+x: y″ = 6x − 6 < 0 for x < 1.
+alt: On which interval is y = x² − 4x concave upwards?
+* all x, since y″ = 2
+- x > 2 only
+- x < 2 only
+- nowhere
+
+i: Velocity and acceleration :: For displacement s at time t, velocity v = ds/dt (the rate of change of displacement) and acceleration a = dv/dt = d²s/dt² (the rate of change of velocity).
+d: flow s :: displacement | v = ds/dt :: velocity | a = dv/dt :: acceleration | v = 0 :: at rest
+q: A particle has displacement s = t³ − 6t² + 9t. Find its acceleration at t = 2.
+= 0
+tier: exam
+x: a = d²s/dt² = 6t − 12 = 0 at t = 2, the moment velocity is least.
+alt: A particle has displacement s = t³ − 6t² + 9t. Find its acceleration at t = 4.
+= 12
+x: a = 6t − 12 = 12.
+alt: A particle has displacement s = t³ − 9t² + 24t. Find its acceleration at t = 1.
+= -12
+x: a = 6t − 18 = −12.
+
+i: A particle at rest :: A particle is instantaneously at rest when v = 0. The gradient of a displacement–time graph is the velocity, so the graph is flat when the particle is at rest.
+d: flow Particle at rest :: v = 0 | ds/dt = 0 | Displacement–time graph is flat
+q: A particle has displacement s = t³ − 6t² + 9t. Find the smaller time (t > 0) at which it is at rest.
+= 1
+x: v = 3t² − 12t + 9 = 3(t − 1)(t − 3) = 0 at t = 1 and t = 3.
+alt: A particle has displacement s = t³ − 9t² + 24t. Find the smaller time (t > 0) at which it is at rest.
+= 2
+x: v = 3t² − 18t + 24 = 3(t − 2)(t − 4) = 0 at t = 2 and t = 4.
+alt: A particle has displacement s = t³ − 12t² + 45t. Find the smaller time (t > 0) at which it is at rest.
+= 3
+x: v = 3t² − 24t + 45 = 3(t − 3)(t − 5) = 0 at t = 3 and t = 5.
+
+i: Points of inflection :: A point of inflection is where the concavity changes, so f″(x) changes sign. It can be stationary (f′(x) = 0 too, like y = x³ at 0) or not.
+d: graph x^3 :: y = x³ ; pt 0,0 :: stationary inflection @ -2 2 -4 4 @ x @ y
+mc: At a point of inflection…
+* The second derivative changes sign
+- The first derivative must be zero
+- The curve has a maximum
+- The second derivative is positive on both sides
+alt: For x = a to be a point of inflection of y = f(x), which is required?
+* f″ changes sign at x = a
+- f′(a) = 0
+- f″(a) > 0
+- f(a) = 0
+alt: f″(a) = 0. The point is a point of inflection only if…
+* f″(x) changes sign either side of a
+- f′(a) is also zero
+- f(a) is positive
+- f″(x) is positive on both sides
+q: Find the x-coordinate of the point of inflection of y = x³ − 6x² + 4.
+= 2
+x: y″ = 6x − 12 = 0 at x = 2, and it changes sign there.
+alt: Find the x-coordinate of the point of inflection of y = x³ − 9x² + 1.
+= 3
+x: y″ = 6x − 18 = 0 at x = 3, and it changes sign there.
+alt: Find the x-coordinate of the point of inflection of y = x³ + 6x².
+= -2
+x: y″ = 6x + 12 = 0 at x = −2, with a sign change.
+mc: y = x³ + 3x has a point of inflection at x = 0. Is it stationary?
+* No: y′ = 3x² + 3 = 3 at x = 0
+- Yes: y″ = 0 there
+- Yes: y′ = 0 there
+- It is not an inflection
+tier: exam
+alt: y = x³ has a point of inflection at x = 0. Is it stationary?
+* Yes: y′ = 3x² = 0 at x = 0
+- No: y″ ≠ 0 there
+- No: y′ = 3 there
+- It is not an inflection
+alt: y = x³ − 6x² has a point of inflection at x = 2. Is it stationary?
+* No: y′ = 3x² − 12x = −12 at x = 2
+- Yes: y″ = 0 there
+- Yes: y′ = 0 there
+- It is not an inflection
+q: Find the x-coordinates of the inflection point(s) of y = x⁴ − 6x² on x > 0.
+= 1
+tier: exam
+x: y″ = 12x² − 12 = 0 at x = ±1, and y″ changes sign at each, so both are inflections. For x > 0, x = 1.
+alt: Find the positive x-coordinate of the inflection point of y = x⁴ − 24x².
+= 2
+x: y″ = 12x² − 48 = 0 at x = ±2, with sign changes.
+alt: Find the positive x-coordinate of the inflection point of y = x⁴ − 54x².
+= 3
+x: y″ = 12x² − 108 = 0 at x = ±3, with sign changes.
+mc: y = x⁴ has y″ = 0 at x = 0. Is it a point of inflection?
+* No: y″ = 12x² ≥ 0 does not change sign
+- Yes: y″ = 0
+- Yes: y′ = 0 as well
+- Yes, it is stationary
+tier: stretch
+x: y″ = 0 is necessary but not sufficient: y″ must change sign. Here x = 0 is a minimum.
+alt: y = x⁶ has y″ = 0 at x = 0. Is it a point of inflection?
+* No: y″ = 30x⁴ ≥ 0 does not change sign
+- Yes: y″ = 0
+- Yes: y′ = 0 as well
+- Yes, it is stationary
+alt: y = x⁵ has y″ = 0 at x = 0. Is it a point of inflection?
+* Yes: y″ = 20x³ changes sign at x = 0
+- No: y′ = 0 there
+- No: it is a minimum
+- No: y″ = 0 means it is a maximum
+
+i: Classifying points of inflection :: To find a point of inflection, solve f″(x) = 0 and check f″ changes sign. If also f′(x) = 0 the point is a stationary point of inflection; if f′(x) ≠ 0 it is non-stationary.
+d: grid Point ; f′(x) ; f″(x) | y = x³ at 0 ; 0 ; changes sign | y = x³ + 3x at 0 ; 3 ; changes sign | y = x⁴ at 0 ; 0 ; stays ≥ 0
+q: y = x³ − 3x² + 4. Find the x-coordinate of its point of inflection.
+= 1
+x: y″ = 6x − 6 = 0 at x = 1, with a sign change. y′(1) = 3 − 6 = −3, so non-stationary.
+alt: y = x³ − 12x² + 5. Find the x-coordinate of its point of inflection.
+= 4
+x: y″ = 6x − 24 = 0 at x = 4, with a sign change.
+alt: y = 2x³ + 3x². Find the x-coordinate of its point of inflection.
+= -0.5
+x: y″ = 12x + 6 = 0 at x = −0.5, with a sign change.
+q: y = x³ − 3x² + 4. Find the gradient at its point of inflection.
+= -3
+tier: exam
+alt: y = x³ − 12x² + 5. Find the gradient at its point of inflection.
+= -48
+x: Inflection at x = 4: y′ = 3x² − 24x = 48 − 96 = −48.
+alt: y = x³ − 6x² + 4. Find the gradient at its point of inflection.
+= -12
+x: Inflection at x = 2: y′ = 3x² − 12x = 12 − 24 = −12.
+mc: At a point on a curve, y′ = 0, y″ = 0 and y″ changes sign. The point is…
+* a stationary point of inflection
+- a maximum
+- a minimum
+- a non-stationary inflection
+tier: stretch
+alt: At a point on a curve, y′ ≠ 0, y″ = 0 and y″ changes sign. The point is…
+* a non-stationary point of inflection
+- a stationary point of inflection
+- a maximum
+- a minimum
+alt: At a point on a curve, y′ = 0 and y″ < 0. The point is…
+* a maximum
+- a minimum
+- a stationary point of inflection
+- a non-stationary point of inflection
+
+q: y = x³ + px² + 2x has a point of inflection at x = 1. Find p.
+= -3
+tier: stretch
+x: y″ = 6x + 2p = 0 at x = 1, so p = −3.
+alt: y = x³ + px² + 2x has a point of inflection at x = 2. Find p.
+= -6
+x: y″ = 6x + 2p = 12 + 2p = 0, so p = −6.
+alt: y = x³ + px² + 5x has a point of inflection at x = −1. Find p.
+= 3
+x: y″ = 6x + 2p = −6 + 2p = 0, so p = 3.

@@ -1,0 +1,957 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Vectors
+>> Vector language, adding and scaling, magnitude and direction, position vectors, distances, problems including forces, 3D vectors (Mv1–v7)
+
+i: Scalars and vectors :: A scalar has size only, like mass or speed. A vector has size and direction, like velocity or force, and is drawn as an arrow. Printed vectors are bold (a); handwritten ones are underlined.
+d: vs Scalar | size only | mass, speed, time || Vector | size and direction | force, velocity, displacement
+mc: Which of these is a scalar?
+* the speed of a car
+- the velocity of a car
+- the displacement of a car
+- the force on a car
+alt: Which of these is a vector quantity?
+* the displacement of a ball
+- the mass of a ball
+- the temperature of a ball
+- the time of flight
+x: A vector has magnitude and direction; displacement does, the others have magnitude only.
+alt: Which one of the following is a scalar quantity?
+* the mass of a car
+- the weight (force) of a car
+- the acceleration of a car
+- the displacement of a car
+x: Mass has magnitude only.
+
+i: Writing a vector as ai + bj :: ai + bj means a steps right and b steps up (i is one step right, j one step up). So 3i + 2j is 3 right, 2 up. A column vector lists the same numbers, 3 above 2.
+d: eq v = ai + bj | a :: steps right | b :: steps up | i, j :: one-step vectors right and up
+mc: The vector 4i − 3j means…
+* 4 steps right and 3 steps down
+- 4 steps right and 3 steps up
+- 4 steps left and 3 steps down
+- 3 steps right and 4 steps down
+x: The i-part 4 is 4 steps right and the j-part −3 is 3 steps down.
+alt: The vector −2i + 5j means…
+* 2 steps left and 5 steps up
+- 2 steps right and 5 steps up
+- 2 steps left and 5 steps down
+- 5 steps left and 2 steps up
+x: The i-part −2 is 2 steps left and the j-part 5 is 5 steps up.
+
+i: The modulus of a vector :: The modulus |a| is the magnitude (length) of the vector a. For 3i + 4j it is √(3² + 4²) = 5, by Pythagoras.
+d: eq ∣3i + 4j∣ = √(3² + 4²) = 5 | ∣a∣ :: the length of a | 3, 4 :: the components
+q: Find |6i + 8j|.
+= 10
+x: √(6² + 8²) = √100 = 10.
+alt: Find |5i + 12j|.
+= 13
+x: √(5² + 12²) = √169 = 13.
+
+i: Equal vectors :: Equal vectors have the same magnitude and direction, so the same components: if ai + bj = pi + qj then a = p and b = q.
+d: eq ai + bj = pi + qj ⇔ a = p and b = q | a, p :: the i-components | b, q :: the j-components | equal :: same components
+mc: Two vectors are equal when they have…
+* the same magnitude and direction
+- the same magnitude only
+- the same starting point
+- the same direction only
+alt: Vectors a and b have the same magnitude. Which is true?
+* They are equal only if they also have the same direction
+- They are always equal
+- They are always parallel
+- They must start at the same point
+x: Equal vectors need the same magnitude and the same direction.
+alt: Which pair of vectors are equal?
+* 2i + 3j drawn from (0, 0) and 2i + 3j drawn from (4, 1)
+- 2i + 3j and 3i + 2j
+- 2i + 3j and −2i − 3j
+- 2i + 3j and 4i + 6j
+x: Equal vectors have the same components; where they start does not matter.
+q: (a + 2)i + (b − 1)j = 5i + 3j. Find a + b.
+= 7
+tier: exam
+x: Equal vectors have equal components: a + 2 = 5 gives a = 3, and b − 1 = 3 gives b = 4.
+alt: (a − 1)i + (b + 3)j = 4i + 2j. Find a + b.
+= 4
+x: a − 1 = 4 gives a = 5, and b + 3 = 2 gives b = −1, so a + b = 4.
+alt: (2a + 1)i + (b − 2)j = 7i + 6j. Find a + b.
+= 11
+x: 2a + 1 = 7 gives a = 3, and b − 2 = 6 gives b = 8.
+
+i: Adding and subtracting vectors :: Add or subtract vectors component by component: (2i + j) + (i + 3j) = 3i + 4j. Subtracting takes away each component in the same way.
+d: flow (2i + j) + (i + 3j) | 3i + 4j
+q: (3i + j) + (2i + 4j) = ai + bj. Find a + b.
+= 10
+x: The sum is 5i + 5j, so a + b = 10.
+alt: (4i + 2j) + (i + 6j) = ai + bj. Find a + b.
+= 13
+x: The sum is 5i + 8j, so a + b = 13.
+
+i: Multiplying by a scalar :: Multiplying a vector by a scalar multiplies every component: 2(3i − j) = 6i − 2j. A negative scalar reverses the direction.
+d: eq λ(ai + bj) = λai + λbj | λ :: a scalar, a number | λ > 0 :: same direction | λ < 0 :: reversed
+q: 2(3i − j) − (i + 4j) = 5i − 6j. Find the magnitude of the result (3 s.f.).
+= 7.81
+tol: 0.5%
+calc
+tier: exam
+x: |5i − 6j| = √(25 + 36) = √61 ≈ 7.81.
+alt: 3(2i + j) − (i + 5j) = 5i − 2j. Find the magnitude of the result (3 s.f.).
+= 5.39
+tol: 0.5%
+x: |5i − 2j| = √(25 + 4) = √29 ≈ 5.39.
+alt: 2(4i − j) − 3(i + j) = 5i − 5j. Find the magnitude of the result (3 s.f.).
+= 7.07
+tol: 0.5%
+x: |5i − 5j| = √50 ≈ 7.07.
+
+i: Unit vectors :: A unit vector has magnitude 1. i, j and k are the unit vectors along the x, y and z axes (k is used in 3D).
+d: list Unit vector :: magnitude 1 | i :: along the x-axis | j :: along the y-axis | k :: along the z-axis
+mc: Which of these is a unit vector?
+* j
+- 2i
+- i + j
+- 3i + 4j
+x: j has magnitude 1; the others have magnitudes 2, √2 and 5.
+alt: Which of these has magnitude 1?
+* k
+- 2k
+- i + k
+- 3j
+x: k has magnitude 1; the others have magnitudes 2, √2 and 3.
+
+i: Unit vector in a direction :: The unit vector in the direction of a is a/|a|: divide the vector by its magnitude.
+d: eq â = a / ∣a∣ | a :: any non-zero vector | ∣a∣ :: its magnitude | â :: unit vector, magnitude 1
+q: Find the i-component of the unit vector in the direction of 3i + 4j.
+= 0.6
+alt: Find the i-component of the unit vector in the direction of 5i + 12j (3 s.f.).
+= 0.385
+tol: 1%
+x: |a| = 13, so the unit vector is (5i + 12j)/13 and the i-component is 5/13 ≈ 0.385.
+alt: Find the j-component of the unit vector in the direction of 6i + 8j.
+= 0.8
+x: |a| = 10, so the unit vector is 0.6i + 0.8j.
+q: Find the j-component of the unit vector in the direction of 2i + 3j + 6k (3 s.f.).
+= 0.429
+tol: 0.5%
+tier: exam
+x: |a| = 7, so the unit vector is (2i + 3j + 6k)/7 and the j-component is 3/7 ≈ 0.429.
+alt: Find the k-component of the unit vector in the direction of 2i + 3j + 6k (3 s.f.).
+= 0.857
+tol: 0.5%
+x: |a| = 7, so the k-component is 6/7 ≈ 0.857.
+alt: Find the j-component of the unit vector in the direction of i + 4j + 8k (3 s.f.).
+= 0.444
+tol: 0.5%
+x: |a| = √(1 + 16 + 64) = 9, so the j-component is 4/9 ≈ 0.444.
+mc: The unit vector in the direction of −3i + 4j is…
+* (−3i + 4j)/5
+- (−3i + 4j)/√7
+- (−3i + 4j)/7
+- −3i/5 + 4j
+tier: exam
+x: |−3i + 4j| = √(9 + 16) = 5. A common error is to add components: −3 + 4 = 1, or square-root the sum.
+alt: The unit vector in the direction of 5i − 12j is…
+* (5i − 12j)/13
+- (5i − 12j)/√17
+- (5i − 12j)/17
+- 5i/13 − 12j
+x: |5i − 12j| = √(25 + 144) = 13.
+alt: The unit vector in the direction of 8i + 6j is…
+* (4i + 3j)/5
+- (8i + 6j)/14
+- (8i + 6j)/√14
+- (8i + 6j)/5
+x: |8i + 6j| = 10, so the unit vector is (8i + 6j)/10 = (4i + 3j)/5.
+q: Find the k-component of the unit vector in the direction of 2i − 2j + k, as a fraction or decimal.
+= 1/3
+= 0.333
+tier: exam
+x: |2i − 2j + k| = 3, so the unit vector is (2i − 2j + k)/3.
+alt: Find the k-component of the unit vector in the direction of i + 4j − 8k, as a fraction or decimal.
+= -8/9
+= -0.889
+tol: 0.5%
+x: |i + 4j − 8k| = 9, so the k-component is −8/9.
+alt: Find the j-component of the unit vector in the direction of 4i − 4j + 7k, as a fraction or decimal.
+= -4/9
+= -0.444
+tol: 0.5%
+x: |4i − 4j + 7k| = 9, so the j-component is −4/9.
+
+i: The vector AB :: AB means the vector from point A to point B, drawn as an arrow with its tail at A and its head at B.
+d: flow A :: the start | AB :: arrow from A to B | B :: the end
+mc: The vector AB is drawn as an arrow. Where is its head?
+* at B
+- at A
+- at the origin
+- halfway between A and B
+x: AB goes from A to B, so the tail is at A and the head is at B.
+alt: The arrow for the vector PQ has its tail at…
+* P
+- Q
+- the origin
+- the midpoint of PQ
+x: PQ goes from P to Q, so the tail is at P.
+
+i: Adding vectors head to tail :: Vectors add head to tail (triangle law): AB + BC = AC. The resultant is the single vector with the same effect as the whole sum.
+d: flow A to B :: AB | B to C :: BC | A to C :: AC = AB + BC
+mc: In triangle ABC, AB + BC =…
+* AC
+- CA
+- BA + CB
+- AB − BC
+alt: In triangle PQR, PQ + QR =…
+* PR
+- RP
+- QP + RQ
+- PQ − QR
+alt: In triangle ABC, AC + CB =…
+* AB
+- BA
+- CA
+- AC − CB
+x: Head to tail: A to C then C to B gives A to B.
+mc: ABCD is a parallelogram with AB = a and AD = b. The vector AC is…
+* a + b
+- a − b
+- b − a
+- 2a + b
+tier: exam
+x: AC = AB + BC and BC = AD = b, so AC = a + b.
+alt: PQRS is a parallelogram with PQ = p and PS = s. The vector PR is…
+* p + s
+- p − s
+- s − p
+- 2p + s
+x: PR = PQ + QR and QR = PS = s.
+alt: ABCD is a parallelogram with AB = a and AD = b. The vector DC is…
+* a
+- b
+- a + b
+- a − b
+x: DC is parallel and equal to AB.
+
+i: Reversing a vector :: BA = −AB: reversing the direction gives the negative vector. So AB + BA = 0.
+d: eq BA = −AB | AB :: from A to B | BA :: from B back to A | AB + BA :: equals 0
+mc: ABCD is a parallelogram with AB = a and AD = b. The vector BD is…
+* b − a
+- a − b
+- a + b
+- −a − b
+tier: exam
+x: BD = BA + AD = −a + b.
+alt: ABCD is a parallelogram with AB = a and AD = b. The vector DB is…
+* a − b
+- b − a
+- a + b
+- −a − b
+x: DB = DA + AB = −b + a.
+alt: OABC is a parallelogram with OA = a and OC = c. The vector AC is…
+* c − a
+- a − c
+- a + c
+- −a − c
+x: AC = AO + OC = −a + c.
+
+i: Expressing vectors as combinations :: Any 2D vector can be written as λp + μq (λ and μ are numbers) for two non-parallel vectors p and q. To find λ and μ, equate the i- and j-components to give simultaneous equations.
+d: flow 7i + 11j = λ(2i + j) + μ(i + 3j) | 2λ + μ = 7 | λ + 3μ = 11 | λ = 2, μ = 3
+q: 7i + 11j = λ(2i + j) + μ(i + 3j). Find λ.
+= 2
+tier: exam
+x: 2λ + μ = 7 and λ + 3μ = 11. Then 5μ = 15, so μ = 3 and λ = 2.
+alt: 5i + 5j = λ(i + 2j) + μ(2i − j). Find λ.
+= 3
+x: λ + 2μ = 5 and 2λ − μ = 5. Then 5λ = 15, so λ = 3 and μ = 1.
+alt: 4i + j = λ(i + j) + μ(i − j). Find μ.
+= 1.5
+x: λ + μ = 4 and λ − μ = 1. Then 2μ = 3, so μ = 1.5 (and λ = 2.5).
+mc: Which pair of vectors cannot be used to express every 2D vector?
+* 2i + 4j and i + 2j
+- 2i and 3j
+- i + j and i − j
+- 3i + j and i + 2j
+tier: stretch
+x: 2i + 4j = 2(i + 2j) are parallel, so they only reach vectors in one direction.
+alt: Which one of these pairs cannot be used to write every 2D vector as a combination?
+* 3i − 6j and −i + 2j
+- 3i and 2j
+- i + 2j and i − 2j
+- 2i + j and i + 3j
+x: 3i − 6j = −3(−i + 2j) are parallel, so they only reach vectors in one direction.
+alt: Which pair of vectors can be used to express every 2D vector?
+* 2i + j and i + 3j
+- 4i + 6j and 2i + 3j
+- i − 2j and −2i + 4j
+- 3i and −i
+x: The others are parallel pairs. 2i + j and i + 3j are not multiples of one another.
+
+i: Position vectors :: A position vector OA is the vector from the origin O to a point A. It has the same numbers as the coordinates: A(2, 1) has OA = 2i + j.
+d: eq OA = 2i + j | O :: the origin | A :: the point (2, 1) | OA :: arrow from O to A
+mc: Point A is (4, 7). Its position vector OA is…
+* 4i + 7j
+- 7i + 4j
+- 4i − 7j
+- i + 7j
+x: A position vector has the same numbers as the coordinates: 4i + 7j.
+alt: Point B is (−3, 2). Its position vector OB is…
+* −3i + 2j
+- 3i + 2j
+- 2i − 3j
+- −3i − 2j
+x: A position vector has the same numbers as the coordinates: −3i + 2j.
+
+i: Subtracting vectors :: a − b is a + (−b). Geometrically, if a and b are position vectors, a − b is the vector from the point B to the point A. So AB = b − a goes from A to B.
+d: flow AB = AO + OB | = −a + b | = b − a | from A to B
+mc: If OA = a and OB = b, the vector BA is…
+* a − b
+- b − a
+- a + b
+- −a − b
+x: BA = BO + OA = −b + a.
+alt: If OA = a and OB = b, the vector AB is…
+* b − a
+- a − b
+- a + b
+- −a − b
+x: AB = AO + OB = −a + b.
+alt: If OP = p and OQ = q, the vector QP is…
+* p − q
+- q − p
+- p + q
+- −p − q
+x: QP = QO + OP = −q + p.
+
+i: Magnitude of a vector :: The magnitude of ai + bj + ck is √(a² + b² + c²), from Pythagoras (leave out c in 2D).
+d: eq ∣ai + bj + ck∣ = √(a² + b² + c²) | a, b, c :: the components | θ :: in 2D, tan θ = b/a
+q: Find the magnitude of 3i − 4j.
+= 5
+alt: Find the magnitude of 5i + 12j.
+= 13
+alt: Find the magnitude of 8i − 6j.
+= 10
+q: Find the magnitude of 2i + 3j + 6k.
+= 7
+alt: Find the magnitude of 2i + 6j + 9k.
+= 11
+x: √(4 + 36 + 81) = 11.
+alt: Find the magnitude of 2i + 10j + 11k.
+= 15
+x: √(4 + 100 + 121) = 15.
+
+i: Direction of a 2D vector :: The angle θ that ai + bj makes with the positive x-axis has tan θ = b/a. Use the signs of a and b to check which quadrant θ is in.
+d: flow Vector ai + bj | tan θ = b/a | Check the quadrant | θ from the positive x-axis
+q: Find the angle 3i + 4j makes with the positive x-axis, in degrees (3 s.f.).
+= 53.1
+tol: 0.5%
+calc
+alt: Find the angle 5i + 12j makes with the positive x-axis, in degrees (3 s.f.).
+= 67.4
+tol: 0.5%
+alt: Find the angle 4i + 3j makes with the positive x-axis, in degrees (3 s.f.).
+= 36.9
+tol: 0.5%
+q: Find the angle that −3i + 3j makes with the positive x-axis, in degrees (0° to 360°).
+= 135
+tier: exam
+x: tan⁻¹(3/−3) = −45° gives the wrong quadrant. The vector points up-left, so the angle is 180° − 45° = 135°.
+alt: Find the angle that −i + √3 j makes with the positive x-axis, in degrees (0° to 360°).
+= 120
+x: tan⁻¹(√3/−1) = −60° gives the wrong quadrant. The vector points up-left, so the angle is 180° − 60° = 120°.
+alt: Find the angle that i − √3 j makes with the positive x-axis, in degrees (0° to 360°).
+= 300
+x: The vector points down-right (fourth quadrant): 360° − 60° = 300°.
+mc: Which is the direction of −2i − 2j measured anticlockwise from the positive x-axis?
+* 225°
+- 45°
+- 135°
+- 315°
+tier: exam
+x: It points down-left (third quadrant): 180° + 45° = 225°.
+alt: Which is the direction of −5i + 5j measured anticlockwise from the positive x-axis?
+* 135°
+- 45°
+- 225°
+- 315°
+x: It points up-left (second quadrant): 180° − 45° = 135°.
+alt: Which is the direction of 7i − 7j measured anticlockwise from the positive x-axis?
+* 315°
+- 45°
+- 135°
+- 225°
+x: It points down-right (fourth quadrant): 360° − 45° = 315°.
+
+i: Magnitude-direction form :: Magnitude r at angle θ anticlockwise from the positive x-axis has components r cos θ i + r sin θ j. Conversely r = √(a² + b²) and tan θ = b/a, with θ in the correct quadrant.
+d: eq r(cos θ i + sin θ j) | r :: magnitude | θ :: angle from the positive x-axis | tan θ :: b/a, check the quadrant
+q: Write a vector of magnitude 10 at 60° as ai + bj. Find b (3 s.f.).
+= 8.66
+tol: 0.5%
+calc
+x: b = 10 sin 60° = 5√3 ≈ 8.66.
+alt: Write a vector of magnitude 6 at 30° as ai + bj. Find b.
+= 3
+tol: 0.5%
+x: b = 6 sin 30° = 3.
+alt: Write a vector of magnitude 12 at 40° as ai + bj. Find b (3 s.f.).
+= 7.71
+tol: 0.5%
+x: b = 12 sin 40° ≈ 7.71.
+mc: A vector 4i − 4j makes what angle with the positive x-axis, measured anticlockwise?
+* 315° (or −45°)
+- 45°
+- 135°
+- 225°
+tier: exam
+alt: A vector −2i + 2j makes what angle with the positive x-axis, measured anticlockwise?
+* 135°
+- 45°
+- 225°
+- 315°
+alt: A vector −3i − 3j makes what angle with the positive x-axis, measured anticlockwise?
+* 225° (or −135°)
+- 45°
+- 135°
+- 315°
+q: A vector has magnitude 8 and makes 30° with the positive x-axis. Find its i-component (3 s.f.).
+= 6.93
+tol: 0.5%
+calc
+tier: exam
+x: 8 cos 30° = 4√3 ≈ 6.93.
+alt: A vector has magnitude 12 and makes 45° with the positive x-axis. Find its i-component (3 s.f.).
+= 8.49
+tol: 0.5%
+x: 12 cos 45° = 6√2 ≈ 8.49.
+alt: A vector has magnitude 5 and makes 120° with the positive x-axis. Find its i-component.
+= -2.5
+tol: 0.5%
+x: 5 cos 120° = −2.5.
+
+i: Vectors in three dimensions :: In 3D, a = a₁i + a₂j + a₃k, with |a| = √(a₁² + a₂² + a₃²). Addition, subtraction and scalar multiplication work component by component, and parallel vectors are scalar multiples as in 2D.
+d: eq a = xi + yj + zk | ∣a∣ :: √(x² + y² + z²) | i, j, k :: unit vectors on the x, y, z axes | 3D :: add component by component
+q: Find the magnitude of i + 2j − 2k.
+= 3
+alt: Find the magnitude of 2i + 3j − 6k.
+= 7
+x: √(4 + 9 + 36) = 7.
+alt: Find the magnitude of 4i − j + 8k.
+= 9
+x: √(16 + 1 + 64) = 9.
+mc: Which vector is parallel to 2i − j + 4k?
+* −6i + 3j − 12k
+- 4i − 2j + 4k
+- 2i + j − 4k
+- 2i − j + 8k
+tier: exam
+x: −6i + 3j − 12k = −3(2i − j + 4k).
+alt: Which vector is parallel to i − 2j + 3k?
+* −2i + 4j − 6k
+- 2i + 4j − 6k
+- 2i − 4j + 3k
+- i + 2j + 3k
+x: −2i + 4j − 6k = −2(i − 2j + 3k).
+alt: Which vector is parallel to 4i + 2j − 6k?
+* 2i + j − 3k
+- 2i + j + 3k
+- 4i − 2j − 6k
+- 2i + 2j − 3k
+x: 2i + j − 3k = ½(4i + 2j − 6k).
+q: The magnitude of 2i + pj − 6k is 7, p > 0. Find p.
+= 3
+tier: exam
+x: 4 + p² + 36 = 49, so p² = 9 and p = 3.
+alt: The magnitude of i + pj − 2k is 3, p > 0. Find p.
+= 2
+x: 1 + p² + 4 = 9, so p² = 4 and p = 2.
+alt: The magnitude of 2i − 3j + pk is 7, p > 0. Find p.
+= 6
+x: 4 + 9 + p² = 49, so p² = 36 and p = 6.
+
+i: Vector and distance between two points :: AB = OB − OA: end position minus start position. The distance AB is the magnitude of OB − OA.
+d: eq AB = OB − OA | OA :: position vector of A | OB :: position vector of B
+mc: A has position vector 2i + j and B has position vector 5i + 5j. What is AB?
+* 3i + 4j
+- 7i + 6j
+- −3i − 4j
+- 3i + 6j
+alt: A has position vector 3i + 2j and B has position vector i + 6j. What is AB?
+* −2i + 4j
+- 4i + 8j
+- 2i − 4j
+- 3i + 6j
+x: AB = OB − OA = (i + 6j) − (3i + 2j).
+alt: A has position vector 4i + j and B has position vector i − 2j. What is AB?
+* −3i − 3j
+- 5i − j
+- 3i + 3j
+- 4i − 2j
+x: AB = OB − OA = (i − 2j) − (4i + j).
+q: Find the distance between (1, 2, 3) and (4, 6, 15).
+= 13
+x: AB = (3, 4, 12), |AB| = √(9 + 16 + 144) = 13.
+alt: Find the distance between (2, −1, 0) and (4, 3, 4).
+= 6
+x: AB = (2, 4, 4), |AB| = √(4 + 16 + 16) = 6.
+alt: Find the distance between (3, 1, −2) and (9, 9, 22).
+= 26
+x: AB = (6, 8, 24), |AB| = √(36 + 64 + 576) = 26.
+q: P has position vector 3i − j + 2k and Q has position vector i + 3j − 2k. Find the distance PQ (3 s.f.).
+= 6
+tol: 1%
+tier: exam
+x: PQ = Q − P = −2i + 4j − 4k, |PQ| = √(4 + 16 + 16) = 6.
+alt: P has position vector 2i + j − k and Q has position vector 4i − 5j + 2k. Find the distance PQ.
+= 7
+x: PQ = Q − P = 2i − 6j + 3k, |PQ| = √(4 + 36 + 9) = 7.
+alt: P has position vector i + j + k and Q has position vector 4i + 7j − 5k. Find the distance PQ.
+= 9
+x: PQ = 3i + 6j − 6k, |PQ| = √(9 + 36 + 36) = 9.
+mc: AB = 3i + 4j and A has position vector i + j. The position vector of B is…
+* 4i + 5j
+- 2i + 3j
+- 3i + 4j
+- −2i − 3j
+tier: exam
+x: OB = OA + AB = (i + j) + (3i + 4j) = 4i + 5j.
+alt: AB = 2i − 3j and A has position vector 3i + j. The position vector of B is…
+* 5i − 2j
+- i + 4j
+- 2i − 3j
+- −5i + 2j
+x: OB = OA + AB = (3i + j) + (2i − 3j) = 5i − 2j.
+alt: AB = −i + 5j and A has position vector 2i − 4j. The position vector of B is…
+* i + j
+- 3i − 9j
+- −i + 5j
+- −i − j
+x: OB = OA + AB = (2i − 4j) + (−i + 5j) = i + j.
+
+i: Midpoint of AB :: If A and B have position vectors a and b, the midpoint of AB has position vector ½(a + b).
+d: eq OM = ½(a + b) | a, b :: position vectors of A, B | M :: midpoint of AB
+q: A(2, −1, 4) and B(6, 3, 0). Find the z-coordinate of the midpoint of AB.
+= 2
+alt: A(−2, 5, 1) and B(8, −3, 7). Find the y-coordinate of the midpoint of AB.
+= 1
+x: ½(5 + (−3)) = 1.
+alt: A(7, −4, 9) and B(−1, 6, −5). Find the x-coordinate of the midpoint of AB.
+= 3
+x: ½(7 + (−1)) = 3.
+
+i: Dividing a line in a ratio :: P on AB with AP : PB = m : n has position vector (na + mb)/(m + n), where a and b are the position vectors of A and B.
+d: eq OP = (na + mb)/(m + n) | AP : PB :: m : n | a, b :: position vectors of A, B | P :: the dividing point
+q: A(1, 2) and B(9, 10). P lies on AB with AP : PB = 1 : 3. Find the x-coordinate of P.
+= 3
+tier: exam
+x: AP = ¼AB = ¼(8i + 8j) = 2i + 2j, so OP = (1 + 2)i + (2 + 2)j: P is (3, 4).
+alt: A(2, 1) and B(10, 9). P lies on AB with AP : PB = 3 : 1. Find the x-coordinate of P.
+= 8
+x: AP = ¾AB = ¾(8i + 8j) = 6i + 6j, so P is (8, 7).
+alt: A(−3, 4) and B(9, −8). P lies on AB with AP : PB = 1 : 2. Find the x-coordinate of P.
+= 1
+x: AP = ⅓AB = ⅓(12i − 12j) = 4i − 4j, so P is (1, 0).
+mc: P divides AB with AP : PB = 2 : 1. Then OP is…
+* (a + 2b)/3
+- (2a + b)/3
+- (a + b)/3
+- (2a − b)
+tier: exam
+x: P is closer to B, so b has the larger weight: OP = (1a + 2b)/3.
+alt: P divides AB with AP : PB = 1 : 3. Then OP is…
+* (3a + b)/4
+- (a + 3b)/4
+- (a + b)/4
+- (3a − b)
+x: P is closer to A, so a has the larger weight: OP = (3a + 1b)/4.
+alt: P divides AB with AP : PB = 3 : 2. Then OP is…
+* (2a + 3b)/5
+- (3a + 2b)/5
+- (a + b)/5
+- (3b − 2a)
+x: P is closer to B, so b has the larger weight: OP = (2a + 3b)/5.
+
+i: Displacement and position vectors :: A position vector is relative to the origin O. A displacement vector, like AB, is between two points and does not depend on the origin. The distance between A and B is |AB| = √(Δx² + Δy² + Δz²).
+d: vs Position vector OA | measured from O | depends on origin || Displacement AB | from A to B | OB − OA
+q: A(1, 3) and B(7, 11). Find the distance AB.
+= 10
+x: AB = (6, 8), so |AB| = √(36 + 64) = 10.
+alt: A(2, 1) and B(14, 6). Find the distance AB.
+= 13
+x: AB = (12, 5), so |AB| = √(144 + 25) = 13.
+alt: A(−1, 2) and B(3, 5). Find the distance AB.
+= 5
+x: AB = (4, 3), so |AB| = 5.
+mc: A displacement vector between two points…
+* is the same wherever the origin is placed
+- depends on the origin
+- always starts at the origin
+- always has magnitude 1
+tier: exam
+alt: Which of these depends on where the origin is placed?
+* the position vector of a point A
+- the vector AB between two points
+- the length AB
+- the direction from A to B
+x: A position vector is measured from the origin; displacements between points are not.
+alt: If the origin is moved, which vector stays the same?
+* the displacement vector AB
+- the position vector of A
+- the position vector of B
+- none of them
+x: AB = OB − OA is unchanged because both position vectors change by the same amount.
+
+i: Parallel vectors :: Two vectors are parallel if one is a scalar multiple of the other, e.g. 6i − 3j = 3(2i − j).
+d: eq 6i − 3j = 3(2i − j) | 3 :: the scalar multiple | 2i − j :: the shared direction
+q: Find k so that 2i + 3j is parallel to 4i + kj.
+= 6
+x: 4i + kj = 2(2i + 3j) needs k = 6.
+alt: Find k so that 3i − 2j is parallel to 9i + kj.
+= -6
+x: 9i + kj = 3(3i − 2j) needs k = −6.
+alt: Find k so that 5i + 2j is parallel to ki + 8j.
+= 20
+x: ki + 8j = 4(5i + 2j) needs k = 20.
+
+i: Collinear points :: If AB and BC are parallel and share the point B, then A, B and C lie on one straight line: they are collinear.
+d: flow AB = 2i − j | BC = 6i − 3j = 3(2i − j) | Parallel, common point B | A, B, C collinear
+w: Show that the points A(1, 2), B(3, 5) and C(7, 11) are collinear, using vectors.
+marks: 3
++ AB = 2i + 3j {2i + 3j | 2i+3j | (2, 3)}
++ BC = 4i + 6j = 2 × AB (or AC = 6i + 9j = 3 × AB) {4i + 6j | 4i+6j | 6i + 9j | 6i+9j | multiple}
++ They are parallel with a common point B, so A, B, C are collinear {parallel | common point | shared point | collinear}
+model: AB = 2i + 3j and BC = 4i + 6j = 2AB, so AB and BC are parallel. Since they share the point B, A, B and C lie on a straight line.
+alt: Show that the points A(1, 1), B(4, 3) and C(10, 7) are collinear, using vectors.
+marks: 3
++ AB = 3i + 2j {3i + 2j | 3i+2j | (3, 2)}
++ BC = 6i + 4j = 2 × AB (or AC = 9i + 6j = 3 × AB) {6i + 4j | 6i+4j | 9i + 6j | 9i+6j | multiple}
++ They are parallel with a common point B, so A, B, C are collinear {parallel | common point | shared point | collinear}
+model: AB = 3i + 2j and BC = 6i + 4j = 2AB, so AB and BC are parallel. Since they share the point B, A, B and C lie on a straight line.
+alt: Use vectors to show that A(0, 5), B(2, 1) and C(5, −5) lie on a straight line.
+marks: 3
++ AB = 2i − 4j {2i − 4j | 2i−4j | (2, −4)}
++ BC = 3i − 6j = 1.5 × AB (or AC = 5i − 10j = 2.5 × AB) {3i − 6j | 3i−6j | 5i − 10j | 5i−10j | multiple | 1.5}
++ They are parallel with a common point B, so A, B, C are collinear {parallel | common point | shared point | collinear}
+model: AB = 2i − 4j and BC = 3i − 6j = 1.5AB, so AB and BC are parallel. Since they share the point B, A, B and C are collinear.
+q: A(1, 2, 3), B(3, 5, 7), C(5, p, 11) are collinear. Find p.
+= 8
+tier: exam
+x: AB = (2, 3, 4) and BC = (2, p − 5, 4) must be parallel. They have equal i and k parts, so BC = AB and p − 5 = 3.
+alt: A(0, 1, 2), B(2, 4, 6), C(4, p, 10) are collinear. Find p.
+= 7
+x: AB = (2, 3, 4) and BC = (2, p − 4, 4) must be parallel. They have equal i and k parts, so BC = AB and p − 4 = 3.
+alt: A(1, 0, −1), B(2, 3, 1), C(4, p, 5) are collinear. Find p.
+= 9
+x: AB = (1, 3, 2) and BC = (2, p − 3, 4) = 2AB, so p − 3 = 6.
+mc: AB = 2a + 3b and AC = 6a + 9b. This shows that…
+* A, B and C are collinear
+- AB and AC are perpendicular
+- AB = AC
+- B is the midpoint of AC
+tier: exam
+x: AC = 3AB, so the vectors are parallel and share A.
+alt: AB = a − 2b and AC = 3a − 6b. This shows that…
+* A, B and C are collinear
+- AB and AC are perpendicular
+- AB = AC
+- B is the midpoint of AC
+x: AC = 3AB, so the vectors are parallel and share A.
+alt: AB = 3a − b and BC = 6a − 2b. This shows that…
+* A, B and C are collinear
+- AB and BC are perpendicular
+- AB = BC
+- B is the midpoint of AC
+x: BC = 2AB, so the vectors are parallel and share B. B is not the midpoint since BC = 2AB.
+
+i: Comparing coefficients :: If a and b are not parallel and λa + μb = pa + qb, then λ = p and μ = q. So λa + μb is parallel to ma + nb only if λ/m = μ/n.
+d: flow a, b not parallel | λa + μb = pa + qb | Compare coefficients | λ = p and μ = q
+tier: stretch
+mc: AB = a + 2b and BC = 2a + 3b, where a and b are not parallel. A, B, C are…
+* not collinear, since the vectors aren't multiples
+- collinear
+- collinear with B the midpoint
+- the vertices of a right angle
+tier: stretch
+x: 2a + 3b = λ(a + 2b) needs λ = 2 from a and λ = 3/2 from b, so no single λ works.
+alt: AB = a + b and BC = 3a + 2b, where a and b are not parallel. A, B, C are…
+* not collinear, since the vectors aren't multiples
+- collinear
+- collinear with B the midpoint
+- the vertices of a right angle
+x: 3a + 2b = λ(a + b) needs λ = 3 and λ = 2, so no single λ works.
+alt: AB = a + 3b and BC = 2a + 5b, where a and b are not parallel. A, B, C are…
+* not collinear, since the vectors aren't multiples
+- collinear
+- collinear with B the midpoint
+- the vertices of a right angle
+x: 2a + 5b = λ(a + 3b) needs λ = 2 and λ = 5/3, so no single λ works.
+
+i: Geometric proofs with vectors :: To prove a geometric result: define position vectors or two edge vectors, express the other vectors in terms of them, and show relationships like parallel (multiples), equal length or a midpoint with the same position vector.
+d: flow Choose a = OA, c = OC | Express B, midpoints, diagonals | Compare vectors | Conclude in words
+w: OABC is a parallelogram with OA = a and OC = c. Show that its diagonals OB and AC bisect each other.
+marks: 4
++ OB = a + c {a + c | OB = a + c}
++ Midpoint of OB is ½(a + c) {½(a + c) | half | midpoint of OB}
++ AC = c − a, so midpoint of AC is a + ½(c − a) = ½(a + c) {AC = c − a | c − a | ½(a + c)}
++ Same midpoint, so the diagonals bisect each other {same point | same midpoint | bisect}
+model: OB = a + c, so its midpoint is ½(a + c). AC = c − a, so the midpoint of AC is a + ½(c − a) = ½(a + c). Both diagonals share the same midpoint, so they bisect each other.
+tier: stretch
+alt: ABCD is a parallelogram with AB = b and AD = d. Show that its diagonals AC and BD bisect each other.
+marks: 4
++ AC = b + d {b + d | AC = b + d}
++ Midpoint of AC is ½(b + d) from A {½(b + d) | half | midpoint of AC}
++ BD = d − b, so midpoint of BD is b + ½(d − b) = ½(b + d) {BD = d − b | d − b | ½(b + d)}
++ Same midpoint, so the diagonals bisect each other {same point | same midpoint | bisect}
+model: AC = b + d, so its midpoint is ½(b + d) from A. BD = d − b, so the midpoint of BD is b + ½(d − b) = ½(b + d). Both diagonals share the same midpoint, so they bisect each other.
+alt: PQRS is a parallelogram with PQ = p and PS = s. Show that the diagonals PR and QS meet at their midpoints.
+marks: 4
++ PR = p + s {p + s | PR = p + s}
++ Midpoint of PR is ½(p + s) from P {½(p + s) | half | midpoint of PR}
++ QS = s − p, so midpoint of QS is p + ½(s − p) = ½(p + s) {QS = s − p | s − p | ½(p + s)}
++ Same midpoint, so the diagonals bisect each other {same point | same midpoint | bisect}
+model: PR = p + s, so its midpoint is ½(p + s) from P. QS = s − p, so the midpoint of QS is p + ½(s − p) = ½(p + s). The midpoints coincide, so the diagonals bisect each other.
+w: In triangle OAB, M and N are the midpoints of OA and OB. Show that MN is parallel to AB, and half its length.
+marks: 3
++ OM = ½a and ON = ½b {½a | ½b | half}
++ MN = ½b − ½a = ½(b − a) = ½AB {½(b − a) | ½AB | half}
++ A multiple of AB so parallel, and half the length {parallel | multiple | scalar}
+model: OM = ½a and ON = ½b, so MN = ON − OM = ½(b − a). Since AB = b − a, MN = ½AB, so MN is parallel to AB and half its length.
+tier: stretch
+alt: In triangle OAB, P and Q are the midpoints of OA and AB. Show that PQ is parallel to OB, and half its length.
+marks: 3
++ OP = ½a and OQ = ½(a + b) {½a | ½(a + b) | half}
++ PQ = OQ − OP = ½b = ½OB {½b | ½OB | half}
++ A multiple of OB so parallel, and half the length {parallel | multiple | scalar}
+model: OP = ½a and OQ = OA + ½AB = a + ½(b − a) = ½(a + b). So PQ = OQ − OP = ½b = ½OB, so PQ is parallel to OB and half its length.
+alt: In triangle ABC, D and E are the midpoints of AB and AC, with AB = b and AC = c. Show that DE is parallel to BC, and half its length.
+marks: 3
++ AD = ½b and AE = ½c {½b | ½c | half}
++ DE = ½c − ½b = ½(c − b) = ½BC {½(c − b) | ½BC | half}
++ A multiple of BC so parallel, and half the length {parallel | multiple | scalar}
+model: AD = ½b and AE = ½c, so DE = AE − AD = ½(c − b). Since BC = c − b, DE = ½BC, so DE is parallel to BC and half its length.
+mc: To prove ABCD is a parallelogram using vectors, it is enough to show…
+* AB = DC (equal vectors)
+- |AB| = |DC| only
+- AB is parallel to DC only
+- AC = BD
+tier: exam
+alt: To prove PQRS is a parallelogram using vectors, it is enough to show…
+* PQ = SR (equal vectors)
+- |PQ| = |SR| only
+- PQ is perpendicular to SR
+- PR = QS
+alt: Which vector condition shows that ABCD is a parallelogram?
+* AD = BC
+- |AD| = |BC| only
+- AC = BD
+- AB is perpendicular to AD
+
+i: Forces as vectors :: Forces are vectors, so the resultant (the single force with the same effect) is the vector sum of the forces.
+d: flow Force F₁ :: a vector | Force F₂ :: a vector | Resultant :: F₁ + F₂
+q: Forces (3i + 2j) N and (−i + 4j) N act on a particle. Find the magnitude of their resultant (3 s.f.).
+= 6.32
+tol: 0.5%
+calc
+x: Resultant = 2i + 6j N, magnitude √40 ≈ 6.32 N.
+alt: Forces (4i − j) N and (2i + 5j) N act on a particle. Find the magnitude of their resultant (3 s.f.).
+= 7.21
+tol: 0.5%
+x: Resultant = 6i + 4j N, magnitude √52 ≈ 7.21 N.
+alt: Forces (−3i + j) N and (−i + 6j) N act on a particle. Find the magnitude of their resultant (3 s.f.).
+= 8.06
+tol: 0.5%
+x: Resultant = −4i + 7j N, magnitude √65 ≈ 8.06 N.
+
+i: Equilibrium :: A body is in equilibrium when the resultant force is zero: all the force vectors add up to 0.
+d: flow Add all the forces | Resultant = 0 | Body in equilibrium
+q: Forces (2i + 3j) N and (−5i + j) N act on a particle in equilibrium with a third force F. Find |F| (N).
+= 5
+tier: exam
+x: Resultant must be zero: F = −(2i + 3j + (−5i + j)) = 3i − 4j, magnitude 5.
+alt: Forces (4i + j) N and (−i + 5j) N act on a particle in equilibrium with a third force F. Find |F| (N, 3 s.f.).
+= 6.71
+tol: 0.5%
+x: F = −(3i + 6j) = −3i − 6j, magnitude √45 ≈ 6.71.
+alt: Forces (i + 6j) N and (−7i + 2j) N act on a particle in equilibrium with a third force F. Find |F| (N).
+= 10
+x: F = −(−6i + 8j) = 6i − 8j, magnitude 10.
+
+i: Newton's second law :: Newton's second law F = ma: the resultant force F gives a body of mass m an acceleration a in the direction of that resultant.
+d: eq F = ma | F :: resultant force, N | m :: mass, kg | a :: acceleration, m s⁻²
+q: A resultant force of (6i + 8j) N acts on a 2 kg mass. Find its acceleration magnitude (m s⁻²).
+= 5
+tier: exam
+x: a = F/m = 3i + 4j, magnitude 5.
+alt: A resultant force of (12i + 5j) N acts on a 4 kg mass. Find its acceleration magnitude (m s⁻²).
+= 3.25
+tol: 0.5%
+x: a = F/m = 3i + 1.25j, magnitude √(9 + 1.5625) = 3.25.
+alt: A resultant force of (15i + 8j) N acts on a 2 kg mass. Find its acceleration magnitude (m s⁻²).
+= 8.5
+tol: 0.5%
+x: |F| = 17 N, so a = 17/2 = 8.5.
+
+i: Force, mass and acceleration :: For the same resultant force, doubling the mass halves the acceleration. For the same mass, doubling the resultant force doubles the acceleration: a = F/m.
+d: vs Larger mass | same force | smaller acceleration || Larger force | same mass | larger acceleration
+mc: A resultant force of 12 N gives a trolley an acceleration of 3 m s⁻². The same force acts on a trolley of twice the mass. Its acceleration is
+* 1.5 m s⁻²
+- 6 m s⁻²
+- 3 m s⁻²
+- 24 m s⁻²
+x: a = F/m, so doubling m halves a to 1.5 m s⁻².
+alt: A 4 kg mass accelerates at 2 m s⁻². The resultant force on it is tripled. Its new acceleration is
+* 6 m s⁻²
+- 4 m s⁻²
+- 8 m s⁻²
+- 2 m s⁻²
+x: a = F/m, so tripling F triples a to 6 m s⁻².
+
+i: Velocity and speed :: A velocity is a vector. Its magnitude |v| is the speed, so 3i + 4j m s⁻¹ is a speed of 5 m s⁻¹. In time t the distance moved is |v|t.
+d: eq speed = ∣v∣ | v :: velocity vector | ∣v∣ :: its magnitude, never negative | distance :: ∣v∣ × t
+q: A boat has velocity 3i + 4j m s⁻¹. Find its speed (m s⁻¹).
+= 5
+alt: A boat has velocity 5i + 12j m s⁻¹. Find its speed (m s⁻¹).
+= 13
+alt: A cyclist has velocity 8i − 6j m s⁻¹. Find her speed (m s⁻¹).
+= 10
+
+i: Position at time t :: A particle starting at position r₀ with constant velocity v has position r = r₀ + vt after time t.
+d: eq r = r₀ + vt | r₀ :: initial position | v :: velocity | ∣v∣ :: speed
+q: A particle starts at 2i + j and has constant velocity 3i − 2j (metres, seconds). Find its distance from the origin after 2 s (3 s.f.).
+= 8.54
+tol: 0.5%
+calc
+tier: exam
+x: r = (2 + 6)i + (1 − 4)j = 8i − 3j, |r| = √73 ≈ 8.54.
+alt: A particle starts at i + 2j and has constant velocity 2i + j (metres, seconds). Find its distance from the origin after 3 s (3 s.f.).
+= 8.60
+tol: 0.5%
+x: r = (1 + 6)i + (2 + 3)j = 7i + 5j, |r| = √74 ≈ 8.60.
+alt: A particle starts at 4i − 3j and has constant velocity −i + 2j (metres, seconds). Find its distance from the origin after 5 s (3 s.f.).
+= 7.07
+tol: 0.5%
+x: r = (4 − 5)i + (−3 + 10)j = −i + 7j, |r| = √50 ≈ 7.07.
+
+i: Triangle inequality :: For any vectors, |a + b| ≤ |a| + |b|, with equality only if a and b are parallel in the same direction. So the resultant of two forces has magnitude at most the sum of their magnitudes.
+d: vs ∣a + b∣ ≤ ∣a∣ + |b| | the sum can be shorter || Equality | a, b parallel | same direction
+mc: Vectors a and b have |a| = 5 and |b| = 2. The greatest possible value of |a + b| is…
+* 7
+- 3
+- 10
+- √29
+tier: exam
+x: |a + b| ≤ |a| + |b| = 7, with equality when a and b point in the same direction.
+alt: Vectors a and b have |a| = 6 and |b| = 3. The greatest possible value of |a + b| is…
+* 9
+- 3
+- 18
+- √45
+x: |a + b| ≤ 6 + 3 = 9, with equality when they point in the same direction.
+alt: Vectors a and b have |a| = 4 and |b| = 7. The greatest possible value of |a + b| is…
+* 11
+- 3
+- 28
+- √65
+x: |a + b| ≤ 4 + 7 = 11, with equality when they point in the same direction.
+
+i: Reverse triangle inequality :: |a + b| ≥ ||a| − |b||, with equality when a and b point in opposite directions. Forces of 3 N and 4 N have a resultant anywhere from 1 N to 7 N, depending on the angle.
+d: vs Same direction | resultant = sum of magnitudes | 4 + 3 = 7 N || Opposite directions | resultant = difference of magnitudes | 4 − 3 = 1 N
+tier: stretch
+mc: Two forces with magnitudes 3 N and 4 N act on a particle. The magnitude of the resultant could be…
+* any value from 1 N to 7 N
+- exactly 7 N only
+- exactly 5 N only
+- any value from 0 N to 7 N
+tier: stretch
+x: Between |4 − 3| = 1 (opposite) and 4 + 3 = 7 (same direction). It is 5 only if they are perpendicular.
+alt: Two forces with magnitudes 5 N and 8 N act on a particle. The magnitude of the resultant could be…
+* any value from 3 N to 13 N
+- exactly 13 N only
+- exactly √89 N only
+- any value from 0 N to 13 N
+x: Between |8 − 5| = 3 (opposite) and 8 + 5 = 13 (same direction).
+alt: Two forces with magnitudes 2 N and 6 N act on a particle. The magnitude of the resultant could be…
+* any value from 4 N to 8 N
+- exactly 8 N only
+- any value from 0 N to 8 N
+- exactly √40 N only
+x: Between |6 − 2| = 4 (opposite) and 6 + 2 = 8 (same direction).
+
+i: Using magnitudes to classify shapes :: To show a triangle is isosceles, show two edge vectors have equal magnitude. For a right angle, show the Pythagorean relation on the three magnitudes. Use magnitudes of AB, AC and BC.
+d: flow A(0, 0, 0) B(2, 1, 2) C(1, 2, 2) | AB = 3 and AC = 3 | Two equal sides | Isosceles
+q: A(0, 0, 0), B(2, 1, 2), C(1, 2, 2). Find |BC| (3 s.f.).
+= 1.41
+tol: 0.5%
+calc
+x: BC = (−1, 1, 0), |BC| = √2 ≈ 1.41. Since |AB| = |AC| = 3, triangle ABC is isosceles.
+alt: A(0, 0, 0), B(3, 0, 4), C(0, 3, 4). Find |BC| (3 s.f.).
+= 4.24
+tol: 0.5%
+x: BC = (−3, 3, 0), |BC| = √18 ≈ 4.24. Since |AB| = |AC| = 5, triangle ABC is isosceles.
+alt: A(0, 0, 0), B(2, 2, 1), C(2, −1, 2). Find |BC| (3 s.f.).
+= 3.16
+tol: 0.5%
+x: BC = (0, −3, 1), |BC| = √10 ≈ 3.16. Since |AB| = |AC| = 3, triangle ABC is isosceles.
+q: The points A(1, 1), B(4, 5) and C(1, 6) form a triangle. Find |AB| + |AC|.
+= 10
+tier: exam
+x: |AB| = √(9 + 16) = 5 and |AC| = √(0 + 25) = 5, so the sum is 10 (and AB = AC: isosceles).
+alt: The points A(1, 2), B(7, 10) and C(−7, 2) form a triangle. Find |AB| + |AC|.
+= 18
+x: |AB| = √(36 + 64) = 10 and |AC| = √(64 + 0) = 8, so the sum is 18.
+alt: The points A(0, 0), B(5, 12) and C(15, 8) form a triangle. Find |AB| + |AC|.
+= 30
+x: |AB| = √(25 + 144) = 13 and |AC| = √(225 + 64) = 17, so the sum is 30.
+
+i: Resultant velocity :: Velocities add as vectors. For a plane flying at velocity p relative to the air in a wind w, the velocity relative to the ground is p + w. The ground speed is the magnitude of this vector.
+d: eq ground velocity = p + w | p :: velocity relative to the air | w :: wind velocity | ∣p + w∣ :: ground speed
+q: A plane has air velocity 200j km h⁻¹ and wind 50i km h⁻¹. Find its ground speed (km h⁻¹, 4 s.f.).
+= 206.2
+tol: 0.1%
+calc
+x: |50i + 200j| = √(2500 + 40000) = √42500 ≈ 206.2.
+alt: A plane has air velocity 300i km h⁻¹ and wind 40j km h⁻¹. Find its ground speed (km h⁻¹, 4 s.f.).
+= 302.7
+tol: 0.1%
+x: |300i + 40j| = √(90000 + 1600) = √91600 ≈ 302.7.
+alt: A plane has air velocity 120j km h⁻¹ and wind 20i km h⁻¹. Find its ground speed (km h⁻¹, 4 s.f.).
+= 121.7
+tol: 0.1%
+x: |20i + 120j| = √(400 + 14400) = √14800 ≈ 121.7.
+mc: A swimmer's velocity relative to the water is 3i m s⁻¹ and the current is 1j m s⁻¹. The swimmer's velocity relative to the bank is…
+* 3i + j
+- 3i − j
+- 2i
+- i + 3j
+tier: exam
+alt: A boat's velocity relative to the water is 4j m s⁻¹ and the current is 2i m s⁻¹. The boat's velocity relative to the bank is…
+* 2i + 4j
+- 4j − 2i
+- 6i
+- 4i + 2j
+alt: A cyclist's velocity relative to the air is 10i m s⁻¹ and the wind is −3i m s⁻¹. The cyclist's velocity relative to the ground is…
+* 7i
+- 13i
+- 10i − 3j
+- −7i
+x: Velocities add: 10i + (−3i) = 7i.
+
+i: Points on a line AB :: Any point P on line AB has OP = (1 − t)a + tb, with a = OA and b = OB. The coefficients add to 1, and AP : PB = t : (1 − t).
+d: eq OP = (1 − t)a + tb | t = 0 :: P is A | t = 1 :: P is B | coefficients :: add to 1
+tier: stretch
+mc: OP = ⅓a + ⅔b, where OA = a and OB = b. Then P lies on AB with…
+* AP : PB = 2 : 1
+- AP : PB = 1 : 2
+- AP : PB = 1 : 1
+- P is not on AB
+tier: stretch
+x: P = a + ⅔(b − a) = a + ⅔AB, so P is two-thirds of the way from A to B. The coefficients sum to 1, so P is on line AB.
+alt: OP = ¾a + ¼b, where OA = a and OB = b. Then P lies on AB with…
+* AP : PB = 1 : 3
+- AP : PB = 3 : 1
+- AP : PB = 1 : 1
+- P is not on AB
+x: P = a + ¼(b − a) = a + ¼AB, so P is a quarter of the way from A to B.
+alt: OP = ⅖a + ⅗b, where OA = a and OB = b. Then P lies on AB with…
+* AP : PB = 3 : 2
+- AP : PB = 2 : 3
+- AP : PB = 1 : 1
+- P is not on AB
+x: P = a + ⅗(b − a), so P is three-fifths of the way from A to B.

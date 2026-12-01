@@ -266,7 +266,8 @@ object PackParser {
         fun line(j: JSONObject?, what: String): BoxedLine {
             j ?: throw PackFormatException("$where: missing its $what.")
             val boxes = j.optJSONArray("boxes") ?: JSONArray()
-            return BoxedLine(j.optString("text"), (0 until boxes.length()).map { k ->
+            return BoxedLine(j.optString("text"), mark = j.optString("mark", if (what == "answer") "A1" else "M1"),
+                alternatives = stringList(j.optJSONArray("or")), boxes = (0 until boxes.length()).map { k ->
                 val b = boxes.getJSONObject(k)
                 val answer = b.optString("answer").trim().ifEmpty { throw PackFormatException("$where: a box in its $what has no answer.") }
                 AnswerBox(

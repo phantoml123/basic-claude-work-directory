@@ -52,8 +52,8 @@ import com.scrollrevise.app.data.QuestionCard
 import com.scrollrevise.app.data.SkillVersion
 import com.scrollrevise.app.maths.BoxMarker
 
-/** A skill question's marks, as in the exam: one for each step of the method, and one for the answer. */
-internal val SkillVersion.marks: Int get() = steps.size + 1
+/** A skill question's marks, as in the exam: one for each marked step of the method, and one for the answer. */
+internal val SkillVersion.marks: Int get() = steps.count { it.mark != "-" } + 1
 
 /**
  * A maths skill question, set out as in the exam: the question (and its diagram) with its marks, then an answer line
@@ -174,9 +174,10 @@ internal fun SkillBody(
         )
     }
     for ((k, step) in version.steps.withIndex()) {
-        MarkLine("M1", step, hit = right || k in claimed, claim = if (!right && !gaveUp && k !in claimed) ({ claimed = claimed + k }) else null)
+        if (step.mark == "-") continue
+        MarkLine(step.mark, step, hit = right || k in claimed, claim = if (!right && !gaveUp && k !in claimed) ({ claimed = claimed + k }) else null)
     }
-    MarkLine("A1", answer, hit = right, claim = null)
+    MarkLine(answer.mark, answer, hit = right, claim = null)
     if (!right) card.explanation?.let {
         MathText(it, color = Palette.Text.copy(alpha = 0.85f), fontSize = 16.sp, lineHeight = 24.sp, modifier = Modifier.padding(top = 12.dp))
     }
@@ -288,6 +289,9 @@ private fun MarkLine(mark: String, line: BoxedLine, hit: Boolean, claim: (() -> 
         Text(mark, color = Palette.TextMuted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(30.dp).padding(top = 3.dp))
         Column(Modifier.weight(1f)) {
             FilledLineView(line, size = 16f, highlight = hit)
+            for (alt in line.alternatives) {
+                MathText("or $alt", color = Palette.TextMuted, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 2.dp))
+            }
             if (claim != null) {
                 Text(
                     "I got this", color = Palette.Info, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,

@@ -1,0 +1,663 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Differential equations
+>> Forming first-order differential equations, separating variables, interpreting solutions (Mc31–c33)
+
+i: What is a differential equation? :: A differential equation contains a derivative, such as dy/dx, so it describes how fast something changes. Solving it means finding y itself: dy/dx = 2x has solutions y = x² + c.
+d: flow dy/dx = 2x :: the equation | Integrate | y = x² + c :: the solution
+mc: Which of these is a differential equation?
+* dy/dx = 3y
+- y = 3x + 1
+- x² + y² = 4
+- y = eˣ
+x: A differential equation contains a derivative such as dy/dx; the others do not.
+alt: Which equation contains a derivative?
+* dP/dt = 0.2P
+- P = 0.2t
+- P² = 4t
+- P = 5eᵗ
+x: Only dP/dt = 0.2P contains a derivative, so only it is a differential equation.
+
+i: Forming differential equations :: A first-order differential equation links dy/dx with x and y. “Temperature θ falls at a rate proportional to its excess over room temperature θ₀” gives dθ/dt = −k(θ − θ₀), with k > 0.
+d: eq dθ/dt = −k(θ − θ₀) | dθ/dt :: rate of change of temperature | k :: positive constant | θ₀ :: room temperature
+mc: "The rate of growth of a population P is proportional to P" gives…
+* dP/dt = kP
+- dP/dt = k
+- P = kt
+- dP/dt = k/P
+alt: "The rate of increase of the number N of bacteria in a culture is proportional to N" gives…
+* dN/dt = kN
+- dN/dt = k
+- N = kt
+- dN/dt = k/N
+alt: The rate at which a rumour spreads, dR/dt, is proportional to the number R of people who already know it. This gives…
+* dR/dt = kR
+- dR/dt = k
+- R = kt
+- dR/dt = k/R
+mc: The rate of decrease of a radioactive mass M is proportional to M. The differential equation is…
+* dM/dt = −kM, with k > 0
+- dM/dt = kM, with k > 0
+- dM/dt = −k/M
+- M = −kt
+alt: The rate of decrease of the value V of a car is proportional to V. The differential equation is…
+* dV/dt = −kV, with k > 0
+- dV/dt = kV, with k > 0
+- dV/dt = −k/V
+- V = −kt
+alt: The number N of undecayed nuclei falls at a rate proportional to N. The differential equation is…
+* dN/dt = −kN, with k > 0
+- dN/dt = kN, with k > 0
+- dN/dt = −kN², with k > 0
+- N = −kt
+mc: A tank of water drains so that the rate of change of depth h is proportional to √h. This gives…
+* dh/dt = −k√h, with k > 0
+- dh/dt = k√h², with k > 0
+- dh/dt = −k/√h
+- h = −k√t
+tier: exam
+alt: A tank drains so that the rate of change of the depth h is proportional to h^(3/2). This gives…
+* dh/dt = −kh^(3/2), with k > 0
+- dh/dt = kh^(3/2), with k > 0
+- dh/dt = −k/h^(3/2)
+- h = −kt^(3/2)
+alt: A tank drains so that the rate of change of the depth h is proportional to the cube of h. This gives…
+* dh/dt = −kh³, with k > 0
+- dh/dt = kh³, with k > 0
+- dh/dt = −k/h³
+- h = −kt³
+mc: The rate of change of a velocity v is proportional to the square of v and opposes motion. This gives…
+* dv/dt = −kv², with k > 0
+- dv/dt = kv²
+- dv/dt = −k√v
+- v = −kt²
+tier: exam
+alt: A boat slows so that its deceleration is proportional to √v. This gives…
+* dv/dt = −k√v, with k > 0
+- dv/dt = k√v
+- dv/dt = −kv²
+- v = −k√t
+alt: A parachutist's speed v falls at a rate proportional to the cube of v. This gives…
+* dv/dt = −kv³, with k > 0
+- dv/dt = kv³
+- dv/dt = −k³v
+- v = −kt³
+mc: The rate of change of the demand D with price p is inversely proportional to p. This gives…
+* dD/dp = k/p
+- dD/dp = kp
+- dD/dp = −kp²
+- D = k/p²
+tier: exam
+alt: The rate of change of cost C with the number n of items is inversely proportional to n². This gives…
+* dC/dn = k/n²
+- dC/dn = kn²
+- dC/dn = −kn²
+- C = k/n³
+alt: The rate of change of y with x is inversely proportional to y. This gives…
+* dy/dx = k/y
+- dy/dx = ky
+- dy/dx = −ky²
+- y = k/x
+
+i: Proportional rates :: “Rate of change of y is proportional to y” gives dy/dx = ky; “inversely proportional” gives dy/dx = k/y. Here k is a constant.
+d: grid Statement ; Equation | proportional to P ; dP/dt = kP | decreases at a rate proportional to P ; dP/dt = −kP | inversely proportional to P ; dP/dt = k/P | acceleration depends on v ; dv/dt = f(v)
+mc: A population grows at a rate proportional to the square root of the population P. This gives…
+* dP/dt = k√P
+- dP/dt = kP²
+- dP/dt = k/√P
+- P = k√t
+alt: A population grows at a rate proportional to the square of the population P. This gives…
+* dP/dt = kP²
+- dP/dt = k√P
+- dP/dt = k/P²
+- P = kt²
+alt: A population grows at a rate inversely proportional to the square root of the population P. This gives…
+* dP/dt = k/√P
+- dP/dt = k√P
+- dP/dt = kP²
+- P = k/√t
+
+i: Increase or decrease :: A positive rate of change means y increases; a negative one means y decreases. So a decrease is written with a minus sign and a positive constant k: dy/dx = −ky.
+d: vs dy/dx = ky | k > 0 | y increases || dy/dx = −ky | k > 0 | y decreases
+q: The rate of cooling of a hot drink is proportional to its excess temperature over the room temperature θ₀ = 20. If dθ/dt = −k(θ − 20) and θ = 80, k = 0.1, find dθ/dt (°C per min).
+= -6
+tier: exam
+x: dθ/dt = −0.1 × (80 − 20) = −6.
+alt: The rate of cooling of a pie is proportional to its excess temperature over the room temperature θ₀ = 15. If dθ/dt = −k(θ − 15) and θ = 75, k = 0.05, find dθ/dt (°C per min).
+= -3
+x: dθ/dt = −0.05 × (75 − 15) = −3.
+alt: dθ/dt = −k(θ − 20) for a cooling liquid. If θ = 60 and k = 0.2, find dθ/dt (°C per min).
+= -8
+x: dθ/dt = −0.2 × (60 − 20) = −8.
+
+i: Rates in kinematics :: In kinematics, velocity v = dx/dt and acceleration a = dv/dt are rates of change too, so they can appear in differential equations.
+d: flow x :: position | v = dx/dt :: velocity | a = dv/dt :: acceleration
+mc: A particle's velocity v satisfies dv/dt = −2v. Here dv/dt is the particle's…
+* acceleration
+- speed
+- displacement
+- distance
+x: The rate of change of velocity is acceleration.
+alt: x is displacement and dx/dt = 3x. Here dx/dt is the particle's…
+* velocity
+- acceleration
+- displacement
+- time
+x: The rate of change of displacement is velocity.
+
+i: Rates with inflow and outflow :: Net rate of change = rate in − rate out. For a tank with inflow 5 and outflow proportional to the contents V (k a constant), dV/dt = 5 − kV. The contents are steady when dV/dt = 0.
+d: eq dV/dt = rate in − rate out | rate in :: e.g. 5 | rate out :: e.g. kV | dV/dt = 0 :: steady state
+q: dV/dt = 5 − 0.5V. Find the value of V at which V is steady.
+= 10
+x: dV/dt = 0 when 0.5V = 5, so V = 10.
+alt: dV/dt = 12 − 0.4V. Find the value of V at which V is steady.
+= 30
+x: dV/dt = 0 when 0.4V = 12, so V = 30.
+alt: dV/dt = 3 − 0.25V. For what value of V is the volume steady?
+= 12
+x: 0.25V = 3, so V = 12.
+mc: A drug enters the blood at 4 mg per hour and is removed at a rate proportional to the amount A. The equation is…
+* dA/dt = 4 − kA
+- dA/dt = 4 + kA
+- dA/dt = 4kA
+- dA/dt = k − 4A
+tier: exam
+alt: A tank is filled at 6 litres per minute and water leaks out at a rate proportional to the volume V. The equation is…
+* dV/dt = 6 − kV
+- dV/dt = 6 + kV
+- dV/dt = 6kV
+- dV/dt = k − 6V
+alt: A pollutant enters a lake at 50 kg per day and is removed at a rate proportional to the mass M in the lake. The equation is…
+* dM/dt = 50 − kM
+- dM/dt = 50 + kM
+- dM/dt = 50kM
+- dM/dt = k − 50M
+
+i: Independent variables other than time :: The rate can be with respect to any variable. "The rate at which demand D falls as price p rises is proportional to D" gives dD/dp = −kD. Check what the independent variable is.
+d: eq dD/dp = −kD | D :: demand | p :: price, the independent variable | k :: positive constant
+mc: The rate at which air pressure P falls with height h is proportional to P. The equation is…
+* dP/dh = −kP
+- dP/dt = −kP
+- dh/dP = −kP
+- P = −kh
+tier: exam
+alt: The rate at which temperature T falls with height h is proportional to T. The equation is…
+* dT/dh = −kT
+- dT/dt = −kT
+- dh/dT = −kT
+- T = −kh
+alt: The rate at which light intensity I falls with depth d is proportional to I. The equation is…
+* dI/dd = −kI
+- dI/dt = −kI
+- dd/dI = −kI
+- I = −kd
+
+i: Equilibrium solutions :: If dP/dt = 0 at P = Pₑ (an equilibrium value), P stays constant. For dP/dt = k(Pₑ − P) with k > 0, P rises below Pₑ and falls above it, so P → Pₑ as t → ∞.
+d: graph 1000 - 800*exp(-0.1*x) :: P rises towards Pₑ ; 1000 :: Pₑ = 1000 @ 0 40 0 1100 @ t @ P
+tier: stretch
+mc: A population satisfies dP/dt = 0.1(1000 − P). As t → ∞ the population tends to…
+* 1000
+- 0
+- infinity
+- 100
+tier: stretch
+x: dP/dt = 0 when P = 1000, and P < 1000 gives dP/dt > 0, so P rises towards 1000.
+alt: A quantity satisfies dP/dt = 0.2(500 − P). As t → ∞ it tends to…
+* 500
+- 0
+- infinity
+- 100
+x: dP/dt = 0 when P = 500, and P < 500 gives dP/dt > 0, so P rises towards 500.
+alt: A population satisfies dP/dt = 0.05(2500 − P). Starting above 2500, the population tends to…
+* 2500
+- 0
+- infinity
+- 125
+x: dP/dt < 0 when P > 2500 so P falls towards 2500, where dP/dt = 0.
+
+i: Separating variables :: Separate the variables: get all the y terms with dy on one side and the x terms with dx on the other, then integrate both sides with one constant. For dy/dx = 2y: ∫(1/y) dy = ∫2 dx.
+d: flow dy/dx = 3y | ∫(1/y) dy = ∫3 dx | ln y = 3x + c | y = Ae³ˣ
+w: Solve dy/dx = 2xy given y = 3 when x = 0.
+marks: 4
++ Separate: ∫(1/y) dy = ∫2x dx {1/y | separat*}
++ ln y = x² + c {ln y | ln|y| | x2 + c | x² + c}
++ y = Ae^(x²) {ae^ | e^x2 | e^(x² | e^(x2 | a e}
++ y = 3 when x = 0 gives A = 3, so y = 3e^(x²) {3e | a = 3 | 3 e}
+model: Separate the variables: ∫(1/y) dy = ∫2x dx, so ln y = x² + c, giving y = Ae^(x²). When x = 0, y = 3, so A = 3: y = 3e^(x²).
+alt: Solve dy/dx = 3x²y given y = 2 when x = 0.
+marks: 4
++ Separate: ∫(1/y) dy = ∫3x² dx {1/y | separat*}
++ ln y = x³ + c {ln y | ln|y| | x3 + c | x³ + c}
++ y = Ae^(x³) {ae^ | e^x3 | e^(x³ | e^(x3 | a e}
++ y = 2 when x = 0 gives A = 2, so y = 2e^(x³) {2e | a = 2 | 2 e}
+model: Separate the variables: ∫(1/y) dy = ∫3x² dx, so ln y = x³ + c, giving y = Ae^(x³). When x = 0, y = 2, so A = 2: y = 2e^(x³).
+alt: Solve dy/dx = 4xy given y = 5 when x = 0.
+marks: 4
++ Separate: ∫(1/y) dy = ∫4x dx {1/y | separat*}
++ ln y = 2x² + c {ln y | ln|y| | 2x2 + c | 2x² + c}
++ y = Ae^(2x²) {ae^ | e^2x2 | e^(2x² | e^(2x2 | a e}
++ y = 5 when x = 0 gives A = 5, so y = 5e^(2x²) {5e | a = 5 | 5 e}
+model: Separate the variables: ∫(1/y) dy = ∫4x dx, so ln y = 2x² + c, giving y = Ae^(2x²). When x = 0, y = 5, so A = 5: y = 5e^(2x²).
+q: dy/dx = 6x², y = 1 when x = 0. Find y when x = 2.
+= 17
+alt: dy/dx = 3x², y = 2 when x = 0. Find y when x = 2.
+= 10
+x: y = x³ + 2, so y(2) = 10.
+alt: dy/dx = 4x³, y = 3 when x = 0. Find y when x = 2.
+= 19
+x: y = x⁴ + 3, so y(2) = 19.
+q: dy/dx = 2y and y = 5 when x = 0. Find y when x = 1 (3 s.f.).
+= 36.9
+tol: 0.5%
+calc
+x: ln y = 2x + c, y = Ae^(2x), A = 5. y(1) = 5e² ≈ 36.9.
+alt: dy/dx = 3y and y = 2 when x = 0. Find y when x = 1 (3 s.f.).
+= 40.2
+tol: 0.5%
+x: y = Ae^(3x), A = 2. y(1) = 2e³ ≈ 40.2.
+alt: dy/dx = 0.5y and y = 8 when x = 0. Find y when x = 2 (3 s.f.).
+= 21.7
+tol: 0.5%
+x: y = 8e^(0.5x). y(2) = 8e ≈ 21.7.
+mc: To solve dy/dx = x/y by separating variables, the correct step is…
+* ∫ y dy = ∫ x dx
+- ∫ dy/y = ∫ x dx
+- ∫ dy = ∫ x/y dx
+- ∫ y dy = ∫ dx/x
+tier: exam
+alt: To solve dy/dx = 3x/y by separating variables, the correct step is…
+* ∫ y dy = ∫ 3x dx
+- ∫ dy/y = ∫ 3x dx
+- ∫ dy = ∫ 3x/y dx
+- ∫ y dy = ∫ dx/(3x)
+alt: To solve dy/dx = y²/x by separating variables, the correct step is…
+* ∫ dy/y² = ∫ dx/x
+- ∫ y² dy = ∫ dx/x
+- ∫ dy = ∫ y²/x dx
+- ∫ dy/y = ∫ dx/x
+q: dy/dx = xy² and y = 1 when x = 0. Find y when x = 1 (fraction or decimal).
+= 2
+tier: exam
+x: ∫y⁻² dy = ∫x dx gives −1/y = x²/2 + c; at (0, 1), c = −1. So −1/y = x²/2 − 1; at x = 1, −1/y = −1/2, y = 2.
+alt: dy/dx = 2xy² and y = 1 when x = 0. Find y when x = 0.5 (fraction or decimal).
+= 4/3
+= 1.333
+tol: 0.5%
+x: ∫y⁻² dy = ∫2x dx gives −1/y = x² + c; c = −1. At x = 0.5, −1/y = −0.75, so y = 4/3.
+alt: dy/dx = x²y² and y = 1 when x = 0. Find y when x = 1 (fraction or decimal).
+= 3/2
+= 1.5
+x: −1/y = x³/3 + c; c = −1. At x = 1, −1/y = −2/3, so y = 3/2.
+mc: Which is the first step to solve dy/dx = x(y + 1)?
+* ∫ 1/(y + 1) dy = ∫ x dx
+- ∫ dy = ∫ x(y + 1) dx
+- ∫ (y + 1) dy = ∫ x dx
+- ∫ 1/y dy = ∫ x dx
+tier: exam
+alt: Which is the first step to solve dy/dx = y(x + 2)?
+* ∫ 1/y dy = ∫ (x + 2) dx
+- ∫ dy = ∫ y(x + 2) dx
+- ∫ y dy = ∫ (x + 2) dx
+- ∫ 1/(x + 2) dy = ∫ y dx
+alt: Which is the first step to solve dy/dx = x²(y − 2)?
+* ∫ 1/(y − 2) dy = ∫ x² dx
+- ∫ dy = ∫ x²(y − 2) dx
+- ∫ (y − 2) dy = ∫ x² dx
+- ∫ 1/y dy = ∫ x² dx
+
+i: General and particular solutions :: A general solution contains an arbitrary constant. A particular solution uses a given condition, such as y = 3 when x = 0, to find that constant. First order equations have one constant.
+d: vs General solution | y = Ae^(2x) | contains A, any value || Particular solution | y = 3e^(2x) | A found from y(0) = 3
+q: y = Ae^(2x) is the general solution of dy/dx = 2y. If y = 4 when x = 0, find y when x = ln 3.
+= 36
+tier: exam
+x: A = 4, y = 4e^(2 ln 3) = 4 × 9 = 36.
+alt: y = Ae^(3x) is the general solution of dy/dx = 3y. If y = 2 when x = 0, find y when x = ln 2.
+= 16
+x: A = 2, y = 2e^(3 ln 2) = 2 × 8 = 16.
+alt: y = Ae^(−x) is the general solution of dy/dx = −y. If y = 5 when x = 0, find y when x = ln 5.
+= 1
+x: A = 5, y = 5e^(−ln 5) = 5 × (1/5) = 1.
+mc: Which is a general solution of dy/dx = y/x for x > 0, y > 0?
+* y = Ax
+- y = Ae^x
+- y = x + A
+- y = A ln x
+tier: exam
+x: ∫dy/y = ∫dx/x gives ln y = ln x + c, so y = Ax.
+alt: Which is a general solution of dy/dx = 2y/x for x > 0, y > 0?
+* y = Ax²
+- y = Ae^(2x)
+- y = 2x + A
+- y = A ln x
+x: ∫dy/y = ∫2/x dx gives ln y = 2 ln x + c, so y = Ax².
+alt: Which is a general solution of dy/dx = −y/x for x > 0, y > 0?
+* y = A/x
+- y = Ae^(−x)
+- y = A − x
+- y = −Ax
+x: ln y = −ln x + c, so y = A/x.
+
+i: Exponential growth and decay :: dP/dt = kP has solution P = P₀e^(kt), where P₀ is the value at t = 0. k > 0 gives growth and k < 0 decay. The doubling time is (ln 2)/k.
+d: eq P = P₀e^(kt) | P₀ :: initial value | k :: growth rate constant | (ln 2)/k :: doubling time
+q: P = P₀e^(0.03t). Find the time for P to double (3 s.f.).
+= 23.1
+tol: 0.5%
+calc
+x: e^(0.03t) = 2 gives t = ln 2/0.03 ≈ 23.1.
+alt: P = P₀e^(0.05t). Find the time for P to double (3 s.f.).
+= 13.9
+tol: 0.5%
+x: e^(0.05t) = 2 gives t = ln 2/0.05 ≈ 13.9.
+alt: P = P₀e^(0.2t). Find the time for P to double (3 s.f.).
+= 3.47
+tol: 0.5%
+x: t = ln 2/0.2 ≈ 3.47.
+q: dP/dt = −0.2P, P = 80 when t = 0. Find P when t = 5 (3 s.f.).
+= 29.4
+tol: 0.5%
+calc
+tier: exam
+x: P = 80e^(−0.2t); P(5) = 80e⁻¹ ≈ 29.4.
+alt: dP/dt = −0.1P, P = 50 when t = 0. Find P when t = 10 (3 s.f.).
+= 18.4
+tol: 0.5%
+x: P = 50e^(−0.1t); P(10) = 50e⁻¹ ≈ 18.4.
+alt: dP/dt = −0.5P, P = 200 when t = 0. Find P when t = 3 (3 s.f.).
+= 44.6
+tol: 0.5%
+x: P = 200e^(−0.5t); P(3) = 200e^(−1.5) ≈ 44.6.
+q: A population obeys dP/dt = kP. It rises from 100 to 150 in 2 years. Find k (3 s.f.).
+= 0.203
+tol: 0.5%
+calc
+tier: exam
+x: 150 = 100e^(2k), so k = ½ ln 1.5 ≈ 0.203.
+alt: A population obeys dP/dt = kP. It rises from 200 to 500 in 5 years. Find k (3 s.f.).
+= 0.183
+tol: 0.5%
+x: 500 = 200e^(5k), so k = ⅕ ln 2.5 ≈ 0.183.
+alt: A population obeys dP/dt = kP. It rises from 50 to 120 in 4 years. Find k (3 s.f.).
+= 0.219
+tol: 0.5%
+x: 120 = 50e^(4k), so k = ¼ ln 2.4 ≈ 0.219.
+
+i: Newton's law of cooling :: If dθ/dt = −k(θ − θ₀) (k > 0, θ₀ the surroundings), then θ − θ₀ = Ae^(−kt), so θ = θ₀ + Ae^(−kt). The temperature tends to θ₀ as t → ∞.
+d: graph 20 + 60*exp(-0.2*x) :: θ = 20 + 60e^(−0.2t) ; 20 :: room temperature @ 0 15 0 85 @ t @ θ
+q: θ = 20 + 60e^(−0.1t). Find θ after 10 minutes (3 s.f.).
+= 42.1
+tol: 0.5%
+calc
+x: 20 + 60e⁻¹ = 20 + 22.07 ≈ 42.1.
+alt: θ = 15 + 70e^(−0.05t). Find θ after 20 minutes (3 s.f.).
+= 40.8
+tol: 0.5%
+x: 15 + 70e⁻¹ = 15 + 25.75 ≈ 40.8.
+alt: θ = 18 + 50e^(−0.2t). Find θ after 5 minutes (3 s.f.).
+= 36.4
+tol: 0.5%
+x: 18 + 50e⁻¹ = 18 + 18.39 ≈ 36.4.
+q: A drink at 80 °C in a 20 °C room cools to 50 °C after 10 minutes. Find its temperature after 20 minutes (°C).
+= 35
+tier: exam
+x: θ − 20 = 60e^(−kt). At t = 10, 30 = 60e^(−10k), so e^(−10k) = ½. At 20 min, θ − 20 = 60 × ¼ = 15, θ = 35.
+alt: A drink at 90 °C in a 20 °C room cools to 55 °C after 10 minutes. Find its temperature after 20 minutes (°C).
+= 37.5
+x: θ − 20 = 70e^(−kt). At t = 10, 35 = 70e^(−10k), so e^(−10k) = ½. At 20 min, θ − 20 = 70 × ¼ = 17.5, θ = 37.5.
+alt: A drink at 100 °C in a 20 °C room cools to 60 °C after 8 minutes. Find its temperature after 16 minutes (°C).
+= 40
+x: θ − 20 = 80e^(−kt). At t = 8, 40 = 80e^(−8k), so e^(−8k) = ½. At 16 min, θ − 20 = 80 × ¼ = 20, θ = 40.
+mc: In θ = 20 + 60e^(−kt), what value does θ approach for large t?
+* 20
+- 0
+- 80
+- 60
+tier: exam
+alt: In θ = 15 + 50e^(−kt), what value does θ approach for large t?
+* 15
+- 0
+- 65
+- 50
+alt: In θ = 5 + 70e^(−kt), what value does θ approach as t → ∞?
+* 5
+- 0
+- 75
+- 70
+
+i: Differential equations and kinematics :: Velocity v = dx/dt and acceleration a = dv/dt. If a depends on v, as in dv/dt = −kv, separate the variables. This gives v = v₀e^(−kt) (v₀ the initial velocity), and the distance travelled tends to v₀/k.
+d: flow dv/dt = −kv | ∫dv/v = −∫k dt | v = v₀e^(−kt) | x = (v₀/k)(1 − e^(−kt))
+q: dv/dt = −0.5v with v = 10 m s⁻¹ at t = 0. Find the total distance travelled as t → ∞ (m).
+= 20
+tier: exam
+x: v = 10e^(−0.5t), so x = ∫v dt → 10/0.5 = 20 m.
+alt: dv/dt = −0.2v with v = 6 m s⁻¹ at t = 0. Find the total distance travelled as t → ∞ (m).
+= 30
+x: v = 6e^(−0.2t), so x → 6/0.2 = 30 m.
+alt: dv/dt = −2v with v = 10 m s⁻¹ at t = 0. Find the total distance travelled as t → ∞ (m).
+= 5
+x: v = 10e^(−2t), so x → 10/2 = 5 m.
+q: dv/dt = −0.5v, v₀ = 10 m s⁻¹. Find v after 2 s (3 s.f.).
+= 3.68
+tol: 0.5%
+calc
+x: v = 10e⁻¹ ≈ 3.68.
+alt: dv/dt = −0.25v, v₀ = 8 m s⁻¹. Find v after 4 s (3 s.f.).
+= 2.94
+tol: 0.5%
+x: v = 8e^(−0.25t) = 8e⁻¹ ≈ 2.94.
+alt: dv/dt = −0.1v, v₀ = 20 m s⁻¹. Find v after 5 s (3 s.f.).
+= 12.1
+tol: 0.5%
+x: v = 20e^(−0.1t) = 20e^(−0.5) ≈ 12.1.
+
+i: Interpreting and limiting a model :: State what the solution predicts in context, then comment on its limits: dP/dt = kP gives unbounded growth, so real populations will be limited by resources. A model may also give impossible values, such as negative quantities.
+d: vs Prediction | P = P₀e^(kt) | grows forever || Limitation | resources run out | model fails for large t
+mc: The model dP/dt = kP (k > 0) predicts a population that
+* grows without limit, which is unrealistic for large t
+- levels off at a maximum value
+- falls to zero
+- oscillates up and down
+x: P = P₀e^(kt) increases forever, but real populations are limited by resources.
+alt: A model gives N = 30e^(0.4t) for bacteria in a dish. What is wrong with it for very large t?
+* It predicts unlimited growth, but food and space are limited
+- It predicts that the bacteria die out
+- It predicts a negative number of bacteria
+- It predicts that the number stays at 30
+x: Exponential growth never levels off, but real resources run out.
+w: A population model gives P = 200e^(0.05t). Give one limitation of this model for large t.
+marks: 1
++ Population grows without limit / reaches impossible values {without limit | unbounded | infinite | unlimited | too large | impossible}
+model: The model predicts unlimited exponential growth, which is unrealistic because food, space and resources limit real populations.
+alt: A model for the number of fish in a lake is N = 500e^(0.08t). Give one limitation of this model for large t.
+marks: 1
++ Number grows without limit / reaches impossible values {without limit | unbounded | infinite | unlimited | too large | impossible}
+model: The model predicts unlimited exponential growth, which is unrealistic because food, space and oxygen in the lake limit the population.
+alt: A model for bacteria in a dish is N = 50e^(0.3t). State a limitation of this model when t is large.
+marks: 1
++ Growth is unlimited / numbers become impossibly large {without limit | unbounded | infinite | unlimited | too large | impossible}
+model: It predicts the number of bacteria growing without limit, but in reality nutrients and space run out, so growth must level off.
+
+i: Approaching a limit :: In θ = θ₀ + Ae^(−kt), e^(−kt) > 0 for every t, so θ never equals θ₀. The model approaches θ₀ as t → ∞ but never reaches it; in practice it is indistinguishable after a long time.
+d: graph 20 + 60*exp(-0.2*x) :: θ = 20 + 60e^(−0.2t) ; 20 :: never reached @ 0 15 0 85 @ t @ θ
+tier: stretch
+mc: In θ = 15 + 70e^(−0.3t), what happens to θ as t → ∞?
+* It gets closer and closer to 15 but never equals it
+- It reaches 15 at a large enough time
+- It grows without limit
+- It reaches 0
+x: e^(−0.3t) is always positive, so θ stays above 15 but tends to 15.
+tier: stretch
+alt: In P = 4 + 9e^(−2t), what happens to P as t → ∞?
+* It tends to 4 but never equals it
+- It becomes exactly 4 after a long time
+- It grows without limit
+- It tends to 9
+x: e^(−2t) is never zero, so P approaches 4 but never reaches it.
+tier: stretch
+w: A model predicts a cooling drink reaches exactly 20 °C only as t → ∞. Explain what this means in practice.
+marks: 2
++ The temperature approaches room temperature {approach* | tends to | gets close | towards}
++ It never reaches it exactly / the model only gives close values {never reach* | not exactly | never equals | asymptote}
+model: The temperature tends to the room temperature as t increases, getting ever closer but never reaching it exactly in the model, so in practice it is very close after a long time.
+tier: stretch
+alt: A model of a cooling cup of tea is θ = 18 + 62e^(−kt). State what happens to θ as t → ∞, and whether θ ever equals 18 in the model.
+marks: 2
++ θ tends to 18 as t increases {tends to | approach* | towards | gets close | 18}
++ It never equals 18 exactly in the model {never | not exactly | does not reach | asymptote}
+model: As t → ∞, θ tends to 18 (the room temperature), getting closer all the time, but because e^(−kt) is never zero it never equals 18 exactly in the model.
+alt: In the model θ = 25 + 55e^(−0.1t), the temperature is never exactly 25 °C. Explain what this means in practice.
+marks: 2
++ The temperature approaches 25 °C {approach* | tends to | gets close | towards}
++ It never reaches it exactly, but is very close after a long time {never reach* | not exactly | never equals | very close | asymptote}
+model: The temperature gets closer and closer to 25 °C but never reaches it exactly in the model, so after a long time it is effectively 25 °C in practice.
+
+i: Zero initial value :: In dP/dt = kP the growth is proportional to the current amount. If P = 0 then dP/dt = 0, so P stays 0: the model cannot start growth from nothing.
+d: flow P = 0 | dP/dt = kP = 0 | No growth | P stays 0 for all t
+tier: stretch
+mc: The solution of dP/dt = kP with P = 0 at t = 0 is P = 0 for all t. What does this show?
+* The model can't produce growth from nothing, so it is unsuitable if P starts at 0
+- k must be zero
+- The model works for any starting value
+- P grows linearly
+tier: stretch
+x: P = P₀e^(kt) with P₀ = 0 stays 0, so growth is proportional to the existing amount.
+alt: In the model dN/dt = kN, a student sets N = 0 at t = 0 and predicts the population will grow. Why is this wrong?
+* dN/dt = 0 when N = 0, so N stays at 0
+- k must be negative
+- N grows linearly from 0
+- the model has no solution
+x: Growth is proportional to the current amount, which is zero.
+alt: For dP/dt = kP, which statement is true if P = 0 at some time?
+* dP/dt = 0 there, so P stays 0 for all t
+- P grows slowly from 0
+- k must be 0
+- P becomes negative
+x: P = P₀e^(kt) with P₀ = 0 gives P = 0.
+
+i: Factorising before separating :: Take out a common factor so the variables separate: dy/dx = xy + x = x(y + 1), so ∫1/(y + 1) dy = ∫x dx, giving ln|y + 1| = x²/2 + c.
+d: flow dy/dx = xy + x | = x(y + 1) | ∫1/(y + 1) dy = ∫x dx | y = Ae^(x²/2) − 1
+q: dy/dx = xy + x with y = 2 when x = 0. Find y when x = 2 (3 s.f.).
+= 21.2
+tol: 0.5%
+calc
+tier: exam
+x: y + 1 = Ae^(x²/2), A = 3. y(2) = 3e² − 1 ≈ 21.2.
+alt: dy/dx = xy + x with y = 1 when x = 0. Find y when x = 1 (3 s.f.).
+= 2.30
+tol: 0.5%
+x: y + 1 = Ae^(x²/2), A = 2. y(1) = 2e^0.5 − 1 ≈ 2.30.
+alt: dy/dx = 2xy + 2x with y = 3 when x = 0. Find y when x = 1 (3 s.f.).
+= 9.87
+tol: 0.5%
+x: dy/dx = 2x(y + 1), so y + 1 = Ae^(x²), A = 4. y(1) = 4e − 1 ≈ 9.87.
+mc: General solution of dy/dx = 2x(y − 3), y > 3, is…
+* y = 3 + Ae^(x²)
+- y = Ae^(x²) − 3
+- y = 3 + Ax²
+- y = 3e^(x²)
+tier: exam
+alt: General solution of dy/dx = x(y − 2), y > 2, is…
+* y = 2 + Ae^(x²/2)
+- y = Ae^(x²/2) − 2
+- y = 2 + Ax²
+- y = 2e^(x²/2)
+alt: General solution of dy/dx = 3x²(y − 1), y > 1, is…
+* y = 1 + Ae^(x³)
+- y = Ae^(x³) − 1
+- y = 1 + Ax³
+- y = e^(x³)
+
+i: Lost constant solutions :: Dividing by an expression in y, such as (y − 3), loses any solution where it is zero. Check y = c directly: if dy/dx = 0 and the equation holds, y = c is also a solution.
+d: flow dy/dx = 2x(y − 3) | Divide by (y − 3) :: assumes y ≠ 3 | Check y = 3 :: both sides 0 | y = 3 is an extra solution
+tier: stretch
+mc: In solving dy/dx = 2x(y − 3), dividing by (y − 3) assumes which of these?
+* y ≠ 3
+- y = 3
+- x ≠ 0
+- y > 3
+x: Dividing by (y − 3) is only allowed when it is not zero, so the solution y = 3 is lost.
+tier: stretch
+alt: In solving dy/dx = x(y + 2), dividing by (y + 2) assumes which of these?
+* y ≠ −2
+- y = −2
+- x ≠ 0
+- y > −2
+x: Dividing by (y + 2) needs it to be non-zero, so the solution y = −2 is lost.
+tier: stretch
+w: Show that y = 3 is a solution to dy/dx = 2x(y − 3) that is lost when dividing by (y − 3).
+marks: 2
++ y = 3 gives dy/dx = 0 {dy/dx = 0 | zero | constant}
++ and 2x(y − 3) = 0, so the equation is satisfied {satisfied | both sides | = 0 | equal}
+model: If y = 3 then dy/dx = 0 and 2x(y − 3) = 0, so both sides are 0. This constant solution is lost when we divide by (y − 3).
+tier: stretch
+alt: Show that y = 2 is a solution of dy/dx = x(y − 2) that is lost when dividing by (y − 2).
+marks: 2
++ y = 2 gives dy/dx = 0 {dy/dx = 0 | zero | constant}
++ and x(y − 2) = 0, so the equation is satisfied {satisfied | both sides | = 0 | equal}
+model: If y = 2 then dy/dx = 0 and x(y − 2) = 0, so both sides are 0. This constant solution is lost when we divide by (y − 2).
+alt: Show that y = −1 is a solution of dy/dx = 3x²(y + 1) that is lost when dividing by (y + 1).
+marks: 2
++ y = −1 gives dy/dx = 0 {dy/dx = 0 | zero | constant}
++ and 3x²(y + 1) = 0, so the equation is satisfied {satisfied | both sides | = 0 | equal}
+model: If y = −1 then dy/dx = 0 and 3x²(y + 1) = 0, so both sides are 0. This constant solution is lost when we divide by (y + 1).
+
+i: Checking a solution of a differential equation :: To verify a solution, differentiate it and substitute both y and dy/dx into the equation. For y = Ae^(x²) and dy/dx = 2xy: dy/dx = 2xAe^(x²) = 2xy. Check any given condition too.
+d: flow y = Ae^(x²) | dy/dx = 2xAe^(x²) | = 2x × y | satisfies dy/dx = 2xy
+q: dN/dt = kN, and N doubles every 5 hours. Find k (3 s.f.).
+= 0.139
+tol: 0.5%
+calc
+x: 2 = e^(5k), so k = ln 2/5 ≈ 0.139.
+alt: dN/dt = kN, and N doubles every 8 hours. Find k (3 s.f.).
+= 0.0866
+tol: 0.5%
+x: 2 = e^(8k), so k = ln 2/8 ≈ 0.0866.
+alt: dN/dt = kN, and N triples every 10 hours. Find k (3 s.f.).
+= 0.110
+tol: 0.5%
+x: 3 = e^(10k), so k = ln 3/10 ≈ 0.110.
+w: Show that y = 3e^(2x) is a solution of dy/dx = 2y.
+marks: 2
++ dy/dx = 6e^(2x) {6e^ | 6e | differentiate}
++ = 2 × 3e^(2x) = 2y {2y | 2 × y | equals 2y}
+model: dy/dx = 6e^(2x) = 2 × 3e^(2x) = 2y, so the equation is satisfied.
+tier: exam
+alt: Show that y = 5e^(3x) is a solution of dy/dx = 3y.
+marks: 2
++ dy/dx = 15e^(3x) {15e^ | 15e | differentiate}
++ = 3 × 5e^(3x) = 3y {3y | 3 × y | equals 3y}
+model: dy/dx = 15e^(3x) = 3 × 5e^(3x) = 3y, so the equation is satisfied.
+alt: Show that y = 4e^(−x) is a solution of dy/dx = −y.
+marks: 2
++ dy/dx = −4e^(−x) {−4e^ | −4e | differentiate}
++ = −y {−y | equals −y | = −1 × y}
+model: dy/dx = −4e^(−x) = −y, so the equation is satisfied.
+
+q: dy/dx = eˣ/y with y > 0 and y = 2 when x = 0. Find y when x = ln 3 (3 s.f.).
+= 2.83
+tol: 0.5%
+calc
+tier: stretch
+x: ∫y dy = ∫eˣ dx gives y²/2 = eˣ + c. At (0, 2): 2 = 1 + c, c = 1. So y² = 2eˣ + 2 = 8 at x = ln 3, and y = √8 ≈ 2.83.
+alt: dy/dx = eˣ/y with y > 0 and y = 1 when x = 0. Find y when x = ln 5.
+= 3
+x: ∫y dy = ∫eˣ dx gives y²/2 = eˣ + c. At (0, 1): ½ = 1 + c, c = −½. So y² = 2eˣ − 1 = 9 at x = ln 5, and y = 3.
+alt: dy/dx = eˣ/y with y > 0 and y = 3 when x = 0. Find y when x = ln 2 (3 s.f.).
+= 3.32
+tol: 0.5%
+x: y²/2 = eˣ + c. At (0, 3): 4.5 = 1 + c, c = 3.5. y² = 2eˣ + 7 = 11 at x = ln 2, so y = √11 ≈ 3.32.
+
+q: θ = 20 + 60e^(−0.1t). Find the time for θ to fall to 30 °C (minutes, 3 s.f.).
+= 17.9
+tol: 0.5%
+calc
+tier: exam
+x: 10 = 60e^(−0.1t), so e^(−0.1t) = 1/6 and t = 10 ln 6 ≈ 17.9.
+alt: θ = 20 + 60e^(−0.1t). Find the time for θ to fall to 25 °C (minutes, 3 s.f.).
+= 24.8
+tol: 0.5%
+x: 5 = 60e^(−0.1t), so e^(−0.1t) = 1/12 and t = 10 ln 12 ≈ 24.8.
+alt: θ = 15 + 50e^(−0.2t). Find the time for θ to fall to 20 °C (minutes, 3 s.f.).
+= 11.5
+tol: 0.5%
+x: 5 = 50e^(−0.2t), so e^(−0.2t) = 0.1 and t = 5 ln 10 ≈ 11.5.

@@ -172,13 +172,13 @@ def parse_file(path):
                 fail(lineno, "description before any topic")
             pack["description"] = text(line[3:])
         else:
-            m = re.match(r"^(i|q|mc|w|x|img|d|tol|marks|model|alt|=|\*|-|\+|strict|calc|tier|f|vf|s|let|where|step|a|slip|dg)(:\s?|\s|$)(.*)$", line)
+            m = re.match(r"^(i|q|mc|w|x|img|d|tol|marks|model|alt|=|\*|-|\+|strict|calc|tier|f|vf|s|let|where|step|or|a|slip|dg)(:\s?|\s|$)(.*)$", line)
             if not m:
                 fail(lineno, f"don't understand this line: {line[:60]}")
             tag, rest = m.group(1), m.group(3)
             if pack is None:
                 fail(lineno, "card before any topic (== ...)")
-            if tag in ("let", "where", "step", "a", "slip", "dg") or (tag == "q" and skill is not None and "question" not in skill):
+            if tag in ("let", "where", "step", "or", "a", "slip", "dg") or (tag == "q" and skill is not None and "question" not in skill):
                 if skill is None:
                     fail(lineno, f"{tag}: belongs in a maths skill (s:)")
                 if tag == "let":
@@ -192,6 +192,11 @@ def parse_file(path):
                     skill["question"] = text(rest)
                 elif tag == "step":
                     skill["steps"].append(text(rest))
+                    skill["ors"].append([])
+                elif tag == "or":
+                    if not skill["steps"]:
+                        fail(lineno, "or: gives another way to earn the step above it, so it needs a step: first")
+                    skill["ors"][-1].append(text(rest))
                 elif tag == "a":
                     skill["answer"] = text(rest)
                 elif tag == "slip":
@@ -204,7 +209,7 @@ def parse_file(path):
                 last_field = None
                 continue
             if tag == "s":
-                skill = {"type": "skill", "title": text(rest), "let": [], "where": [], "steps": [], "slips": [],
+                skill = {"type": "skill", "title": text(rest), "let": [], "where": [], "steps": [], "ors": [], "slips": [],
                          "line": lineno, "file": os.path.basename(path)}
                 card = target = skill
                 pack["cards"].append(skill)
@@ -354,17 +359,19 @@ def finish(pack, src):
             versions = skills.build(c, at, int(hashlib.sha1((pack["id"] + c["title"]).encode()).hexdigest()[:8], 16))
         except skills.SkillError as e:
             raise BuildError(str(e))
-        example = skills.worked(c["title"], versions[0])
-        if c.get("tier"):
+        # A worked example, if the skill has working to show (a one-mark question with no steps has just its fact).
+        example = skills.worked(c["title"], versions[0]) if versions[0]["steps"] else None
+        if example and c.get("tier"):
             example["tier"] = c["tier"]
         # The example is the first version; the student is asked the others (never the one they've just seen worked).
-        built = {"type": "skill", "title": c["title"], "question": c["title"], "instances": versions[1:] or versions}
+        built = {"type": "skill", "title": c["title"], "question": c["title"],
+                 "instances": (versions[1:] or versions) if example else versions}
         for k in ("tier", "formulas", "calculator"):
             if k in c:
                 built[k] = c[k]
         if "own_formulas" in c:
             built["formulas"] = list(dict.fromkeys(built.get("formulas", []) + c["own_formulas"]))
-        cards += [example, built]
+        cards += ([example] if example else []) + [built]
     for c in cards:
         c = dict(c)
         q = c.get("question", c.get("text", ""))[:50]

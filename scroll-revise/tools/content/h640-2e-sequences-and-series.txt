@@ -1,0 +1,983 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Sequences and series
+>> Sequences, recurrence relations, sigma notation, increasing/decreasing/periodic, convergence, arithmetic and geometric series, sum to infinity, modelling (Ms6–s17)
+
+i: Sequences :: A sequence is an ordered list of numbers called terms, finite or infinite. A formula for the kth term, like uₖ = 3k + 2, gives u₁ = 5, u₂ = 8, u₃ = 11, …
+d: grid k ; uₖ = 3k + 2 | 1 ; 5 | 2 ; 8 | 3 ; 11 | 4 ; 14
+q: A sequence has kth term aₖ = k² − 3k. Find a₅.
+= 10
+alt: A sequence has kth term aₖ = k² + 2k. Find a₄.
+= 24
+x: 16 + 8 = 24.
+alt: A sequence has kth term aₖ = 2k² − 5. Find a₆.
+= 67
+x: 2 × 36 − 5 = 67.
+mc: Which of these is a finite sequence?
+* The multiples of 5 up to 100
+- The multiples of 5
+- The square numbers
+- The reciprocals 1, ½, ⅓, …
+x: A finite sequence has a last term.
+alt: Which of these is an infinite sequence?
+* The prime numbers
+- The prime numbers below 50
+- The factors of 48
+- The two-digit square numbers
+x: An infinite sequence has no last term, and there is no largest prime.
+alt: Which one of these sequences is finite?
+* The positive factors of 24, in order
+- The positive multiples of 24
+- The powers of 2
+- The terms 1/2, 1/4, 1/8, …
+x: 24 has only eight factors, so the sequence has a last term (24).
+
+i: Recurrence relations :: A recurrence relation aₖ₊₁ = f(aₖ) gives each term from the one before, so it needs a starting term. For example aₖ₊₁ = aₖ + 3 with a₁ = 5 gives 5, 8, 11, 14, ….
+d: flow a₁ = 5 | a₂ = a₁ + 3 = 8 | a₃ = a₂ + 3 = 11 | a₄ = 14
+q: u₁ = 2, uₙ₊₁ = 3uₙ − 1. Find u₃.
+= 14
+alt: u₁ = 3, uₙ₊₁ = 2uₙ + 1. Find u₃.
+= 15
+x: u₂ = 2 × 3 + 1 = 7, u₃ = 2 × 7 + 1 = 15.
+alt: u₁ = 2, uₙ₊₁ = 4uₙ − 3. Find u₃.
+= 17
+x: u₂ = 4 × 2 − 3 = 5, u₃ = 4 × 5 − 3 = 17.
+q: a₁ = 4 and aₖ₊₁ = 2aₖ − 3. Find a₅.
+= 19
+x: 4, 5, 7, 11, 19.
+alt: a₁ = 3 and aₖ₊₁ = 2aₖ + 1. Find a₅.
+= 63
+x: 3, 7, 15, 31, 63.
+alt: a₁ = 3 and aₖ₊₁ = 3aₖ − 4. Find a₅.
+= 83
+x: 3, 5, 11, 29, 83.
+q: a₁ = 5 and aₖ₊₁ = aₖ + 3. Find a₁₀.
+= 32
+tier: exam
+alt: a₁ = 2 and aₖ₊₁ = aₖ + 5. Find a₁₂.
+= 57
+x: Arithmetic with d = 5: 2 + 11 × 5 = 57.
+alt: a₁ = 40 and aₖ₊₁ = aₖ − 3. Find a₉.
+= 16
+x: Arithmetic with d = −3: 40 + 8 × (−3) = 16.
+mc: A sequence is defined by aₖ₊₁ = aₖ + 3. What else is needed to define it fully?
+* The first term
+- The last term
+- The common ratio
+- The 10th term
+tier: exam
+alt: Which of these fully defines a sequence?
+* uₙ₊₁ = uₙ + 4 with u₁ = 7
+- uₙ₊₁ = uₙ + 4
+- u₁ = 7
+- uₙ₊₁ = uₙ + 4 and the last term
+x: A recurrence relation needs a starting term as well as the rule.
+alt: To define the sequence uₙ₊₁ = 3uₙ − 2, you must also give…
+* The first term, u₁
+- The common difference
+- The number of terms
+- The sum of the terms
+x: A recurrence relation needs a starting term.
+
+i: Types of sequence :: Increasing: each term bigger than the last. Decreasing: each smaller. Periodic: the terms repeat in a cycle. A convergent sequence tends to a limit; a divergent one doesn't.
+d: grid Type ; Example | Increasing ; 2, 5, 8, 11, … | Decreasing ; 10, 7, 4, 1, … | Periodic ; 1, 0, 1, 0, … | Convergent ; 1, ½, ⅓, ¼, … → 0
+mc: The sequence uₙ₊₁ = −uₙ, u₁ = 4 is…
+* Periodic (4, −4, 4, −4, …)
+- Increasing
+- Decreasing
+- Convergent to 0
+alt: The sequence uₙ₊₁ = 1/uₙ, u₁ = 2 is…
+* Periodic (2, ½, 2, ½, …)
+- Increasing
+- Decreasing
+- Convergent to 1
+x: 2, ½, 2, ½, … repeats with period 2.
+alt: The sequence uₙ₊₁ = uₙ − 3, u₁ = 20 is…
+* Decreasing
+- Increasing
+- Periodic
+- Convergent
+x: Each term is 3 less than the one before, so 20, 17, 14, … falls without limit.
+mc: Which sequence converges?
+* uₙ = 1/n
+- uₙ = 2ⁿ
+- uₙ = (−1)ⁿ
+- uₙ = n²
+alt: Which of these sequences tends to a limit?
+* uₙ = 3 + 1/n
+- uₙ = 3n
+- uₙ = (−2)ⁿ
+- uₙ = n/2
+x: 1/n → 0, so uₙ → 3.
+alt: One of these sequences is convergent. Which?
+* uₙ = (½)ⁿ
+- uₙ = 2ⁿ
+- uₙ = (−1)ⁿ
+- uₙ = n²
+x: (½)ⁿ → 0 as n → ∞.
+
+i: Increasing and decreasing :: A sequence is increasing if aₖ₊₁ > aₖ for all k and decreasing if aₖ₊₁ < aₖ for all k. Show it by checking the sign of aₖ₊₁ − aₖ. Some sequences are neither.
+d: eq aₖ₊₁ − aₖ > 0 | aₖ₊₁ − aₖ :: difference between terms | > 0 :: increasing
+q: aₖ = k² − 6k. What is the smallest value taken by any term?
+= -9
+tier: exam
+x: aₖ = (k − 3)² − 9, so a₃ = −9. The sequence falls and then rises, so it's neither increasing nor decreasing.
+alt: aₖ = k² − 7k. What is the smallest value taken by any term?
+= -12
+x: a₃ = 9 − 21 = −12 and a₄ = 16 − 28 = −12, the smallest values (k is a whole number).
+alt: aₖ = k² − 10k + 7. What is the smallest value taken by any term?
+= -18
+x: aₖ = (k − 5)² − 18, so a₅ = −18.
+mc: aₖ = 5 − 2k is…
+* Decreasing
+- Increasing
+- Periodic
+- Neither increasing nor decreasing
+alt: aₖ = 4k − 1 is…
+* Increasing
+- Decreasing
+- Periodic
+- Neither increasing nor decreasing
+x: aₖ₊₁ − aₖ = 4 > 0.
+alt: aₖ = (k − 3)² is…
+* Neither increasing nor decreasing
+- Increasing
+- Decreasing
+- Periodic
+x: 4, 1, 0, 1, 4, … falls and then rises.
+mc: uₙ = (−1)ⁿ/n is…
+* Neither increasing nor decreasing
+- Increasing
+- Decreasing
+- Periodic
+tier: stretch
+x: −1, ½, −⅓, ¼, … goes up and down. It does converge to 0.
+alt: uₙ = 5 + (−1)ⁿ/n is…
+* Neither increasing nor decreasing
+- Increasing
+- Decreasing
+- Periodic
+x: 4, 5.5, 4.67, 5.25, … goes up and down. It does converge to 5.
+alt: uₙ = 1 − 1/n is…
+* Increasing
+- Decreasing
+- Neither increasing nor decreasing
+- Periodic
+x: 0, ½, ⅔, ¾, … each term is bigger than the last. It converges to 1.
+
+i: Periodic sequences :: A sequence has period p if aₖ₊ₚ = aₖ for all k, with p the smallest such number. To find a distant term, divide the position by p and use the remainder.
+d: grid k ; 1 ; 2 ; 3 ; 4 ; 5 ; 6 | aₖ ; 3 ; −1 ; 2 ; 3 ; −1 ; 2
+q: What is the period of 3, −1, 2, 3, −1, 2, 3, …?
+= 3
+alt: What is the period of 5, 1, 4, 2, 5, 1, 4, 2, 5, …?
+= 4
+x: The block 5, 1, 4, 2 repeats.
+alt: What is the period of 4, 1, 3, 3, 2, 4, 1, 3, 3, 2, 4, …?
+= 5
+x: The block 4, 1, 3, 3, 2 repeats.
+q: a₁ = 2 and aₖ₊₁ = 1/(1 − aₖ). Find a₁₀₀.
+= 2
+tier: stretch
+x: The terms are 2, −1, ½, 2, …, so the period is 3. 100 = 3 × 33 + 1, so a₁₀₀ = a₁.
+alt: a₁ = 3 and aₖ₊₁ = 1/(1 − aₖ). Find a₁₀₁.
+= -0.5
+= -1/2
+x: The terms are 3, −½, ⅔, 3, …, so the period is 3. 101 = 3 × 33 + 2, so a₁₀₁ = a₂ = −½.
+alt: a₁ = −1 and aₖ₊₁ = 1/(1 − aₖ). Find a₁₀₀.
+= -1
+x: The terms are −1, ½, 2, −1, …, so the period is 3. 100 = 3 × 33 + 1, so a₁₀₀ = a₁ = −1.
+q: aₖ = sin(90k°). Find a₁₀.
+= 0
+tier: exam
+x: sin 900° = sin 180° = 0.
+alt: aₖ = cos(90k°). Find a₁₀.
+= -1
+x: cos 900° = cos 180° = −1.
+alt: aₖ = sin(90k°). Find a₁₃.
+= 1
+x: sin 1170° = sin 90° = 1.
+
+i: Convergent and divergent :: A sequence converges if its terms get closer to a limit L. It diverges if they grow without bound or oscillate without settling. A periodic sequence with more than one value is divergent.
+d: grid Sequence ; Behaviour | 1/n ; converges to 0 | 2ⁿ ; diverges to ∞ | (−1)ⁿ ; oscillates: diverges | 5 + (½)ⁿ ; converges to 5
+q: What is the limit of 5 + (½)ⁿ as n → ∞?
+= 5
+alt: What is the limit of 10 + 1/n as n → ∞?
+= 10
+x: 1/n → 0.
+alt: What is the limit of 4 − (½)ⁿ as n → ∞?
+= 4
+x: (½)ⁿ → 0.
+mc: Which sequence is divergent but does not tend to infinity?
+* uₙ = (−1)ⁿ
+- uₙ = n²
+- uₙ = 1/n
+- uₙ = 2 + 1/n
+tier: exam
+alt: Which sequence neither converges nor tends to infinity?
+* uₙ = sin(90n°)
+- uₙ = n³
+- uₙ = 3/n
+- uₙ = 4 + 2⁻ⁿ
+x: It repeats 1, 0, −1, 0, …, so it oscillates without settling.
+alt: The sequence 2, 5, 2, 5, 2, 5, … is…
+* Divergent, oscillating
+- Convergent to 2
+- Convergent to 3.5
+- Divergent, tending to infinity
+x: A periodic sequence with more than one value never settles on a limit.
+
+i: Limits of ratios in n :: For a ratio of expressions in n, divide top and bottom by the highest power of n, then use 1/n → 0. For example (3n − 1)/(n + 4) = (3 − 1/n)/(1 + 4/n) → 3.
+d: flow (3n − 1) / (n + 4) | Divide by n | (3 − 1/n) / (1 + 4/n) | 1/n → 0, so limit 3
+tier: stretch
+q: What is the limit of (2n + 1)/(n + 3) as n → ∞?
+= 2
+tier: stretch
+x: Divide top and bottom by n: (2 + 1/n)/(1 + 3/n).
+alt: What is the limit of (5n − 2)/(n + 7) as n → ∞?
+= 5
+x: Divide top and bottom by n: (5 − 2/n)/(1 + 7/n) → 5.
+alt: What is the limit of (6n + 1)/(2n + 5) as n → ∞?
+= 3
+x: Divide top and bottom by n: (6 + 1/n)/(2 + 5/n) → 3.
+
+i: Limits of recurrence relations :: If aₖ₊₁ = f(aₖ) converges to L, then L = f(L). Solve this for the limit. Not every recurrence converges, so check the behaviour first.
+d: flow aₖ₊₁ = 0.5aₖ + 3 | L = 0.5L + 3 | L = 6
+q: aₖ₊₁ = 0.5aₖ + 3 with a₁ = 1 converges. Find its limit.
+= 6
+alt: aₖ₊₁ = 0.6aₖ + 4 with a₁ = 1 converges. Find its limit.
+= 10
+x: L = 0.6L + 4, so 0.4L = 4.
+alt: aₖ₊₁ = 0.75aₖ + 2 with a₁ = 1 converges. Find its limit.
+= 8
+x: L = 0.75L + 2, so 0.25L = 2.
+q: A population follows Pₖ₊₁ = 0.8Pₖ + 50. What value does it settle at?
+= 250
+tier: exam
+x: L = 0.8L + 50 so 0.2L = 50.
+alt: The drug level D mg in a patient follows Dₖ₊₁ = 0.6Dₖ + 20 each day. What value does it settle at?
+= 50
+x: L = 0.6L + 20 so 0.4L = 20.
+alt: A population follows Pₖ₊₁ = 0.9Pₖ + 30. What value does it settle at?
+= 300
+x: L = 0.9L + 30 so 0.1L = 30.
+
+i: Choosing the limit :: Solving L = f(L) can give several roots. Reject any the sequence cannot reach: for a square-root recurrence the terms are positive, so reject a negative root, and check that squaring has added no false root.
+d: flow L = f(L) | Solve: perhaps several roots | Reject roots the terms cannot approach | Keep the valid limit
+tier: stretch
+q: aₖ₊₁ = √(aₖ + 6) with a₁ = 1 converges. Find the limit.
+= 3
+tier: stretch
+x: L² = L + 6, so (L − 3)(L + 2) = 0. The terms are positive, so L = 3.
+alt: aₖ₊₁ = √(aₖ + 12) with a₁ = 1 converges. Find the limit.
+= 4
+x: L² = L + 12, so (L − 4)(L + 3) = 0. The terms are positive, so L = 4.
+alt: aₖ₊₁ = √(aₖ + 20) with a₁ = 2 converges. Find the limit.
+= 5
+x: L² = L + 20, so (L − 5)(L + 4) = 0. The terms are positive, so L = 5.
+
+i: Series :: A series is a sequence's terms added up. The sequence 5, 8, 11 gives the series 5 + 8 + 11 = 24.
+d: eq 5 + 8 + 11 = 24 | 5, 8, 11 :: terms of the sequence | 5 + 8 + 11 :: the series | 24 :: its sum
+q: The sequence is 4, 7, 10. What is the sum of the corresponding series?
+= 21
+= twenty one
+= twenty-one
+x: 4 + 7 + 10 = 21.
+alt: The sequence is 6, 9, 12. What is the sum of the corresponding series?
+= 27
+= twenty seven
+= twenty-seven
+x: 6 + 9 + 12 = 27.
+
+i: Sigma notation :: Σ (sigma) means “add up”. Σ from r = 1 to n of uᵣ means u₁ + u₂ + … + uₙ: r counts from 1 to n. Example: 1² + 2² + 3² + 4² = 30.
+d: grid r ; r² ; Running total | 1 ; 1 ; 1 | 2 ; 4 ; 5 | 3 ; 9 ; 14 | 4 ; 16 ; 30 = Σ r²
+q: Evaluate Σ from r = 1 to 5 of (2r + 1).
+= 35
+alt: Evaluate Σ from r = 1 to 6 of (3r − 1).
+= 57
+x: 2 + 5 + 8 + 11 + 14 + 17 = 57.
+alt: Evaluate Σ from r = 1 to 4 of (5r − 2).
+= 42
+x: 3 + 8 + 13 + 18 = 42.
+
+i: Counting terms in a sum :: In Σ from r = m to n, r runs from m up to n, so there are n − m + 1 terms. A sum need not start at r = 1.
+d: eq n − m + 1 terms | n :: last value of r | m :: first value of r
+q: How many terms are in the sum from r = 3 to 12?
+= 10
+alt: How many terms are in the sum from r = 5 to 20?
+= 16
+x: 20 − 5 + 1 = 16.
+alt: How many terms are in the sum from r = −2 to 6?
+= 9
+x: 6 − (−2) + 1 = 9.
+q: Evaluate Σ from r = 3 to 6 of r².
+= 86
+tier: exam
+x: 9 + 16 + 25 + 36.
+alt: Evaluate Σ from r = 2 to 5 of r².
+= 54
+x: 4 + 9 + 16 + 25.
+alt: Evaluate Σ from r = 4 to 7 of r².
+= 126
+x: 16 + 25 + 36 + 49.
+
+i: Summing a constant :: If every term is the same number c, the sum over N terms is N × c. For example, Σ from r = 1 to 20 of 3 is 20 × 3 = 60.
+d: eq Σ of c over N terms = N × c | c :: the constant term | N :: number of terms
+q: Evaluate Σ from r = 1 to 20 of 3.
+= 60
+tier: exam
+alt: Evaluate Σ from r = 1 to 12 of 7.
+= 84
+x: 12 terms, each 7: 12 × 7.
+alt: Evaluate Σ from r = 5 to 14 of 2.
+= 20
+x: 10 terms (14 − 5 + 1), each 2.
+
+i: Rules for sigma :: Σ(uᵣ + vᵣ) = Σuᵣ + Σvᵣ, and Σ(c uᵣ) = cΣuᵣ. But Σ(uᵣvᵣ) is not (Σuᵣ)(Σvᵣ), and Σr² is not (Σr)².
+d: list Σ(u + v) = Σu + Σv | Σ(cu) = cΣu | Σr² ≠ (Σr)²
+mc: Which statement is true for sums from r = 1 to 4?
+* Σr² = 30 but (Σr)² = 100
+- Σr² = (Σr)²
+- Σr² = 100
+- Σr² = 10
+tier: exam
+alt: Which statement is true for sums from r = 1 to 3?
+* Σr² = 14 but (Σr)² = 36
+- Σr² = (Σr)²
+- Σr² = 36
+- Σr² = 6
+x: Σr² = 1 + 4 + 9 = 14 and Σr = 6, so (Σr)² = 36.
+alt: Which statement is true for sums from r = 1 to 5?
+* Σr² = 55 but (Σr)² = 225
+- Σr² = (Σr)²
+- Σr² = 225
+- Σr² = 15
+x: Σr² = 1 + 4 + 9 + 16 + 25 = 55 and Σr = 15, so (Σr)² = 225.
+mc: 2 + 4 + 6 + … + 20 can be written as…
+* Σ from r = 1 to 10 of 2r
+- Σ from r = 1 to 20 of 2r
+- Σ from r = 2 to 20 of r
+- Σ from r = 1 to 10 of r + 2
+alt: 3 + 6 + 9 + … + 30 can be written as…
+* Σ from r = 1 to 10 of 3r
+- Σ from r = 1 to 30 of 3r
+- Σ from r = 3 to 30 of r
+- Σ from r = 1 to 10 of (r + 3)
+x: The rth term is 3r, and 3 × 10 = 30 gives 10 terms.
+alt: 1 + 3 + 5 + … + 19 can be written as…
+* Σ from r = 1 to 10 of (2r − 1)
+- Σ from r = 1 to 19 of (2r − 1)
+- Σ from r = 1 to 10 of (2r + 1)
+- Σ from r = 1 to 20 of (2r − 1)
+x: The rth term is 2r − 1, and 2r − 1 = 19 gives r = 10.
+
+i: Arithmetic sequences :: An arithmetic sequence adds the same amount each time: the common difference d. With first term a, the nth term is uₙ = a + (n − 1)d. E.g. 4, 9, 14, … has a = 4, d = 5.
+d: grid n ; uₙ = 4 + (n − 1) × 5 | 1 ; 4 | 2 ; 9 | 3 ; 14 | 10 ; 49
+q: An arithmetic sequence has first term 7 and common difference 3. Find the 20th term.
+= 64
+alt: An arithmetic sequence has first term 5 and common difference 4. Find the 15th term.
+= 61
+x: 5 + 14 × 4 = 61.
+alt: An arithmetic sequence has first term 12 and common difference −2. Find the 9th term.
+= -4
+x: 12 + 8 × (−2) = −4.
+q: The sequence 3, 7, 11, … has a term equal to 99. Which term is it?
+= 25
+tier: exam
+x: 3 + 4(n − 1) = 99 gives n = 25.
+alt: The sequence 2, 7, 12, … has a term equal to 87. Which term is it?
+= 18
+x: 2 + 5(n − 1) = 87 gives n = 18.
+alt: The sequence 50, 46, 42, … has a term equal to 2. Which term is it?
+= 13
+x: 50 − 4(n − 1) = 2 gives n = 13.
+q: An arithmetic sequence has a₃ = 11 and a₈ = 31. Find a₁₀.
+= 39
+tier: exam
+x: 5d = 20, d = 4, a = 3, so a₁₀ = 3 + 36.
+alt: An arithmetic sequence has a₂ = 5 and a₆ = 25. Find a₁₀.
+= 45
+x: 4d = 20, d = 5, a = 0, so a₁₀ = 0 + 45.
+alt: An arithmetic sequence has a₄ = 3 and a₉ = −17. Find a₁₂.
+= -29
+x: 5d = −20, d = −4, a = 15, so a₁₂ = 15 + 11 × (−4) = −29.
+mc: Is 150 a term of 7, 12, 17, …?
+* No, because 7 + 5(n − 1) = 150 gives n = 29.6
+- Yes, it is the 30th term
+- Yes, it is the 29th term
+- No, because 150 is too large
+tier: exam
+alt: Is 101 a term of 5, 9, 13, …?
+* Yes, it is the 25th term
+- Yes, it is the 26th term
+- No, because 101 is odd
+- No, because 5 + 4(n − 1) = 101 gives n = 24.5
+x: 5 + 4(n − 1) = 101 gives n = 25, a whole number.
+alt: Is 200 a term of 3, 8, 13, …?
+* No, because 3 + 5(n − 1) = 200 gives n = 40.4
+- Yes, it is the 40th term
+- Yes, it is the 41st term
+- No, because 200 is too large
+x: n = 40.4 is not a whole number, so 200 is not a term.
+
+i: Consecutive terms of an arithmetic sequence :: If a, b, c are consecutive terms of an arithmetic sequence, b − a = c − b, so 2b = a + c.
+d: eq 2b = a + c | b :: middle term | a, c :: neighbouring terms
+q: x, 2x + 1 and 5x − 4 are consecutive terms of an arithmetic sequence. Find x.
+= 3
+tier: exam
+x: 2(2x + 1) = x + 5x − 4 gives x = 3 (terms 3, 7, 11).
+alt: x + 3, 3x − 1 and 4x − 1 are consecutive terms of an arithmetic sequence. Find x.
+= 4
+x: 2(3x − 1) = x + 3 + 4x − 1 gives x = 4 (terms 7, 11, 15).
+alt: x − 2, x + 1 and 2x − 2 are consecutive terms of an arithmetic sequence. Find x.
+= 6
+x: 2(x + 1) = x − 2 + 2x − 2 gives x = 6 (terms 4, 7, 10).
+
+i: Arithmetic series :: The sum of the first n terms is Sₙ = n/2 (2a + (n − 1)d), or n/2 (a + l) where l is the last term.
+d: eq Sₙ = n/2 (a + l) | n :: number of terms | a :: first term | l :: last term
+q: Find the sum of the first 20 terms of the arithmetic sequence with first term a = 7 and common difference d = 3.
+= 710
+calc
+f: Sₙ = ½n{2a + (n − 1)d}
+alt: Find the sum of the first 15 terms of the arithmetic sequence with first term a = 4 and common difference d = 5.
+= 585
+calc
+x: S₁₅ = 15/2 × (8 + 14 × 5) = 15/2 × 78.
+alt: Find the sum of the first 12 terms of the arithmetic sequence with first term a = 10 and common difference d = −2.
+= -12
+calc
+x: S₁₂ = 12/2 × (20 + 11 × (−2)) = 6 × (−2).
+q: Find the sum of the integers from 1 to 100.
+= 5050
+f: Sₙ = ½n(a + l)
+alt: Find the sum of the integers from 1 to 60.
+= 1830
+x: 60/2 × (1 + 60) = 30 × 61.
+alt: Find the sum of the integers from 1 to 200.
+= 20100
+x: 200/2 × (1 + 200) = 100 × 201.
+q: Find the sum of the first 30 terms with a = 5 and d = 2.
+= 1020
+x: 15 × (10 + 58).
+f: Sₙ = ½n{2a + (n − 1)d}
+alt: Find the sum of the first 25 terms with a = 3 and d = 4.
+= 1275
+x: 25/2 × (6 + 24 × 4) = 12.5 × 102.
+alt: Find the sum of the first 40 terms with a = 10 and d = 3.
+= 2740
+x: 20 × (20 + 39 × 3) = 20 × 137.
+
+i: Proof of the arithmetic sum formula :: Write Sₙ forwards and backwards and add. Each pair of terms sums to 2a + (n − 1)d, and there are n pairs, so 2Sₙ = n(2a + (n − 1)d).
+d: flow Sₙ = a + … + l | Sₙ = l + … + a | Add: 2Sₙ = n(a + l) | Sₙ = n/2 (a + l)
+mc: In the proof of Sₙ, what do you do with the two lists of terms, one forwards and one backwards?
+* Add them, so every pair has the same sum 2a + (n − 1)d
+- Subtract them, so every pair is 0
+- Multiply them term by term
+- Divide them to get the common difference
+x: Adding term by term gives n equal pairs, so 2Sₙ = n(2a + (n − 1)d).
+alt: Why does adding Sₙ to its reversed copy give n × (a + l)?
+* Each of the n pairs of terms adds to a + l
+- Each term is equal to a + l
+- There are 2n pairs, each adding to a + l
+- Each pair adds to the common difference d
+x: First plus last, second plus second-last and so on all give a + l, and there are n pairs.
+w: Prove the formula Sₙ = n/2 (2a + (n − 1)d) for an arithmetic series.
+marks: 4
++ Write the series forwards: Sₙ = a + (a + d) + … + (a + (n − 1)d) {forwards | a + (a + d) | list terms | write*}
++ Write it in reverse order {reverse* | backwards | opposite order | other way}
++ Add the two: each pair gives 2a + (n − 1)d {2a + (n − 1)d | each pair | pairs | same sum}
++ There are n pairs, so 2Sₙ = n(2a + (n − 1)d) and divide by 2 {n pairs | n lots | n times | divide* | halve}
+model: Write Sₙ = a + (a + d) + … + (a + (n − 1)d) and also in reverse. Adding gives n pairs, each 2a + (n − 1)d, so 2Sₙ = n(2a + (n − 1)d). Divide by 2.
+tier: stretch
+alt: Show that the sum of the first n terms of an arithmetic series is Sₙ = n/2 (a + l), where l is the last term.
++ Write the series forwards: Sₙ = a + … + l {forwards | write* | list | a + (a + d)}
++ Write it in reverse order {reverse* | backwards | opposite | other way}
++ Add the two: each pair of terms sums to a + l {a + l | each pair | pairs | same sum}
++ There are n pairs, so 2Sₙ = n(a + l); divide by 2 {n pairs | n lots | n times | divide* | halve}
+marks: 4
+model: Write Sₙ = a + (a + d) + … + l and also in reverse, Sₙ = l + … + a. Adding, each pair of terms sums to a + l and there are n pairs, so 2Sₙ = n(a + l). Divide by 2.
+alt: Use the method of reversing the series to show that 1 + 2 + 3 + … + n = n(n + 1)/2.
++ Write the sum forwards: S = 1 + 2 + … + n {forwards | write* | list | S = 1}
++ Write it in reverse order {reverse* | backwards | opposite | other way}
++ Add the two: each pair of terms sums to n + 1 {n + 1 | each pair | pairs | same sum}
++ There are n pairs, so 2S = n(n + 1); divide by 2 {n pairs | n lots | n times | divide* | halve}
+marks: 4
+model: Write S = 1 + 2 + … + n and also in reverse, S = n + … + 2 + 1. Adding, each pair of terms sums to n + 1 and there are n pairs, so 2S = n(n + 1). Divide by 2.
+
+i: Sum of the first n natural numbers :: 1 + 2 + … + n = n(n + 1)/2. This is the arithmetic series with a = 1 and d = 1. (Natural numbers are 1, 2, 3, …)
+d: eq Σr = n(n + 1)/2 | n :: number of terms | r :: 1, 2, … n
+q: Find the sum of the first 50 natural numbers.
+= 1275
+f: Sₙ = ½n(a + l)
+alt: Find the sum of the first 80 natural numbers.
+= 3240
+x: 80 × 81/2.
+alt: Find the sum of the first 120 natural numbers.
+= 7260
+x: 120 × 121/2.
+q: Find Σ from r = 1 to 20 of (3r + 2).
+= 670
+tier: exam
+x: 3 × 210 + 2 × 20.
+f: Sₙ = ½n(a + l)
+alt: Find Σ from r = 1 to 15 of (4r − 1).
+= 465
+x: 4 × 120 − 15 = 465.
+alt: Find Σ from r = 1 to 30 of (2r + 5).
+= 1080
+x: 2 × 465 + 5 × 30 = 1080.
+q: Find Σ from r = 5 to 15 of (2r − 1).
+= 209
+tier: exam
+x: 11 terms from 9 to 29: 11/2 × 38.
+f: Sₙ = ½n(a + l)
+alt: Find Σ from r = 3 to 10 of (3r + 1).
+= 164
+x: 8 terms from 10 to 31: 8/2 × 41 = 164.
+alt: Find Σ from r = 10 to 20 of (2r + 3).
+= 363
+x: 11 terms from 23 to 43: 11/2 × 66 = 363.
+
+i: Sum of the first n odd numbers :: The sum of the first n odd numbers is n²: 1 + 3 + 5 + 7 = 16 = 4². It is the arithmetic series with a = 1 and d = 2.
+d: eq 1 + 3 + … + (2n − 1) = n² | n :: how many odd numbers | n² :: their sum
+q: Find the sum of the first 15 odd numbers.
+= 225
+tier: exam
+x: a = 1, d = 2, n = 15: 15/2 × (2 + 28) = 225.
+f: Sₙ = ½n{2a + (n − 1)d}
+alt: Find the sum of the first 20 odd numbers.
+= 400
+x: The sum of the first n odd numbers is n², and 20² = 400.
+alt: Find the sum of the first 12 odd numbers.
+= 144
+x: The sum of the first n odd numbers is n², and 12² = 144.
+
+i: Using Sₙ in problems :: Many problems need solving Sₙ = value for n or d. Use a calculator or trial values, checking the integer on either side of any solution.
+d: flow Sₙ = n/2 (2a + (n − 1)d) | Substitute known values | Solve for n or d | Check n is a positive integer
+q: How many terms of 2, 5, 8, … are needed for the sum to exceed 1000?
+= 26
+tier: exam
+x: Sₙ = n(3n + 1)/2. S₂₅ = 950 and S₂₆ = 1027.
+f: Sₙ = ½n{2a + (n − 1)d}
+alt: How many terms of 3, 7, 11, … are needed for the sum to exceed 500?
+= 16
+x: Sₙ = n(2n + 1). S₁₅ = 465 and S₁₆ = 528.
+alt: How many terms of 5, 8, 11, … are needed for the sum to exceed 2000?
+= 36
+x: Sₙ = n(3n + 7)/2. S₃₅ = 1960 and S₃₆ = 2070.
+q: Find the sum of the multiples of 7 between 1 and 200.
+= 2842
+tier: exam
+x: 7, 14, …, 196 has 28 terms: 14 × 203.
+f: Sₙ = ½n(a + l)
+alt: Find the sum of the multiples of 6 between 1 and 100.
+= 816
+x: 6, 12, …, 96 has 16 terms: 8 × 102.
+alt: Find the sum of the multiples of 9 between 1 and 150.
+= 1224
+x: 9, 18, …, 144 has 16 terms: 8 × 153.
+q: An arithmetic sequence has a = 4 and S₈ = 88. Find d.
+= 2
+tier: exam
+x: 4(8 + 7d) = 88.
+f: Sₙ = ½n{2a + (n − 1)d}
+alt: An arithmetic sequence has a = 3 and S₁₀ = 165. Find d.
+= 3
+x: 5(6 + 9d) = 165, so 6 + 9d = 33.
+alt: An arithmetic sequence has a = 2 and S₉ = 198. Find d.
+= 5
+x: 9/2 × (4 + 8d) = 198, so 4 + 8d = 44.
+
+i: Finding terms from Sₙ :: If you are given a formula for Sₙ, the nth term is uₙ = Sₙ − Sₙ₋₁ (the sum to n minus the sum to n − 1).
+d: eq uₙ = Sₙ − Sₙ₋₁ | Sₙ :: sum of the first n terms | Sₙ₋₁ :: sum of the first n − 1 terms
+q: Sₙ = n² + 3n. Find the 5th term.
+= 12
+tier: stretch
+x: S₅ − S₄ = 40 − 28.
+alt: Sₙ = n² + 5n. Find the 6th term.
+= 16
+x: S₆ − S₅ = 66 − 50.
+alt: Sₙ = 2n² + n. Find the 7th term.
+= 27
+x: S₇ − S₆ = 105 − 78.
+q: An arithmetic series has Sₙ = 3n² + 2n. Find its common difference.
+= 6
+tier: stretch
+x: a = S₁ = 5, S₂ = 16 so a₂ = 11 and d = 6.
+alt: An arithmetic series has Sₙ = 2n² + 5n. Find its common difference.
+= 4
+x: a = S₁ = 7, S₂ = 18 so a₂ = 11 and d = 4.
+alt: An arithmetic series has Sₙ = 4n² − 3n. Find its common difference.
+= 8
+x: a = S₁ = 1, S₂ = 10 so a₂ = 9 and d = 8.
+
+i: Arithmetic modelling :: Quantities growing by a fixed amount each step are modelled by arithmetic sequences. State what a, d and n stand for. The model assumes a constant increase and a limited range.
+d: list a = starting value | d = fixed increase | n = number of steps
+q: A theatre has 20 seats in row 1 and each row has 3 more than the one before. How many seats are in 15 rows?
+= 615
+tier: exam
+x: S₁₅ = 15/2 × (40 + 42).
+f: Sₙ = ½n{2a + (n − 1)d}
+alt: A hall has 12 seats in row 1 and each row has 2 more than the one before. How many seats are in 20 rows?
+= 620
+x: S₂₀ = 20/2 × (24 + 19 × 2) = 10 × 62.
+alt: A stand has 8 seats in row 1 and each row has 4 more than the one before. How many seats are in 10 rows?
+= 260
+x: S₁₀ = 10/2 × (16 + 9 × 4) = 5 × 52.
+q: A salary starts at £24 000 and rises by £1500 each year. What is the total earned in 10 years, in £?
+= 307500
+tier: exam
+x: 5 × (48 000 + 13 500).
+f: Sₙ = ½n{2a + (n − 1)d}
+alt: A salary starts at £30 000 and rises by £2000 each year. What is the total earned in 8 years, in £?
+= 296000
+x: S₈ = 4 × (60 000 + 14 000).
+alt: A saver pays £500 into an account in month 1 and £50 more each month than the month before. What is the total paid in over 12 months, in £?
+= 9300
+x: S₁₂ = 6 × (1000 + 550).
+
+i: Geometric sequences :: A geometric sequence multiplies by the same number each time: the common ratio r. With first term a, uₙ = arⁿ⁻¹. Example: 3, 6, 12, … has a = 3, r = 2. They model compound interest.
+d: grid n ; uₙ = 5 × 2ⁿ⁻¹ | 1 ; 5 | 2 ; 10 | 3 ; 20 | 4 ; 40
+q: Find the 6th term of the geometric sequence 3, 6, 12, …
+= 96
+alt: Find the 7th term of the geometric sequence 2, 6, 18, …
+= 1458
+x: 2 × 3⁶ = 1458.
+alt: Find the 5th term of the geometric sequence 5, 10, 20, …
+= 80
+x: 5 × 2⁴ = 80.
+q: £1000 is invested at 3% compound interest per year. What is it worth after 10 years (in £, nearest penny)?
+= 1343.92
+tol: 0.01%
+calc
+alt: £2000 is invested at 4% compound interest per year. What is it worth after 8 years (in £, nearest penny)?
+= 2737.14
+tol: 0.01%
+calc
+x: 2000 × 1.04⁸ = 2737.14.
+alt: £500 is invested at 2.5% compound interest per year. What is it worth after 6 years (in £, nearest penny)?
+= 579.85
+tol: 0.01%
+calc
+x: 500 × 1.025⁶ = 579.85.
+q: Find the 6th term of 8, −4, 2, …
+= -0.25
+= -1/4
+tier: exam
+x: r = −½, so 8 × (−½)⁵.
+alt: Find the 5th term of 12, −6, 3, …
+= 0.75
+= 3/4
+x: r = −½, so 12 × (−½)⁴.
+alt: Find the 6th term of 16, −8, 4, …
+= -0.5
+= -1/2
+x: r = −½, so 16 × (−½)⁵.
+q: A geometric sequence has u₂ = 6 and u₅ = 48. Find u₁₀.
+= 1536
+tier: exam
+x: r³ = 8 so r = 2, a = 3, and 3 × 2⁹.
+alt: A geometric sequence has u₂ = 12 and u₅ = 96. Find u₈.
+= 768
+x: r³ = 8 so r = 2, a = 6, and 6 × 2⁷.
+alt: A geometric sequence has u₃ = 18 and u₆ = 486. Find u₈.
+= 4374
+x: r³ = 27 so r = 3, a = 2, and 2 × 3⁷.
+q: A geometric sequence has first term 2 and common ratio 3. Which term is the first to exceed 1000?
+= 7
+tier: exam
+x: 2 × 3ⁿ⁻¹ > 1000, 3ⁿ⁻¹ > 500, and 3⁶ = 729, so n = 7.
+alt: A geometric sequence has first term 5 and common ratio 2. Which term is the first to exceed 2000?
+= 10
+x: 5 × 2ⁿ⁻¹ > 2000, 2ⁿ⁻¹ > 400, and 2⁸ = 256, 2⁹ = 512, so n = 10.
+alt: A geometric sequence has first term 4 and common ratio 3. Which term is the first to exceed 5000?
+= 8
+x: 4 × 3ⁿ⁻¹ > 5000, 3ⁿ⁻¹ > 1250, and 3⁶ = 729, 3⁷ = 2187, so n = 8.
+
+i: Geometric mean :: If a, b, c are consecutive terms of a geometric sequence, b/a = c/b, so b² = ac.
+d: eq b² = ac | b :: middle term | a, c :: neighbouring terms
+q: k, k + 4 and 9k are consecutive terms of a geometric sequence with k > 0. Find k.
+= 2
+tier: exam
+x: (k + 4)² = 9k², so k + 4 = 3k. The terms are 2, 6, 18.
+alt: k, k + 6 and 4k are consecutive terms of a geometric sequence with k > 0. Find k.
+= 6
+x: (k + 6)² = 4k², so k + 6 = 2k. The terms are 6, 12, 24.
+alt: k, k + 8 and 9k are consecutive terms of a geometric sequence with k > 0. Find k.
+= 4
+x: (k + 8)² = 9k², so k + 8 = 3k. The terms are 4, 12, 36.
+
+i: Geometric series sum :: Sₙ = a(1 − rⁿ)/(1 − r), or a(rⁿ − 1)/(r − 1), which is easier when r > 1. Proof: Sₙ − rSₙ = a − arⁿ, as the middle terms cancel.
+d: flow Sₙ = a + ar + … + arⁿ⁻¹ | rSₙ = ar + … + arⁿ | Sₙ − rSₙ = a − arⁿ | Sₙ = a(1 − rⁿ)/(1 − r)
+q: Find the sum of the first 8 terms of 3, 6, 12, …
+= 765
+f: Sₙ = a(1 − rⁿ)/(1 − r)
+alt: Find the sum of the first 6 terms of 2, 6, 18, …
+= 728
+x: 2(3⁶ − 1)/(3 − 1) = 728.
+alt: Find the sum of the first 7 terms of 5, 10, 20, …
+= 635
+x: 5(2⁷ − 1)/(2 − 1) = 635.
+q: A geometric series has a = 16 and r = ½. Find S₅.
+= 31
+x: 16 × (1 − 1/32)/(½).
+f: Sₙ = a(1 − rⁿ)/(1 − r)
+alt: A geometric series has a = 81 and r = ⅓. Find S₄.
+= 120
+x: 81 × (1 − 1/81)/(⅔) = 120 (terms 81, 27, 9, 3).
+alt: A geometric series has a = 32 and r = ½. Find S₆.
+= 63
+x: 32 × (1 − 1/64)/(½) = 63.
+w: Prove that the sum of the first n terms of a geometric series is a(1 − rⁿ)/(1 − r).
+marks: 3
++ Write Sₙ = a + ar + … + arⁿ⁻¹ {a + ar | write* | series}
++ Multiply by r: rSₙ = ar + ar² + … + arⁿ {multipl* | rSₙ | times r}
++ Subtract: Sₙ − rSₙ = a − arⁿ, then factorise and divide by 1 − r {subtract* | a − arⁿ | divide* | factor*}
+model: Sₙ = a + ar + … + arⁿ⁻¹ and rSₙ = ar + … + arⁿ. Subtracting gives (1 − r)Sₙ = a(1 − rⁿ), so Sₙ = a(1 − rⁿ)/(1 − r).
+tier: stretch
+alt: Show that for a geometric series with ratio r ≠ 1, Sₙ = a(rⁿ − 1)/(r − 1).
++ Write Sₙ = a + ar + … + arⁿ⁻¹ {a + ar | write* | series}
++ Multiply by r: rSₙ = ar + ar² + … + arⁿ {multipl* | rSₙ | times r}
++ Subtract: rSₙ − Sₙ = arⁿ − a, then factorise and divide by r − 1 {subtract* | arⁿ − a | divide* | factor*}
+marks: 3
+model: Sₙ = a + ar + … + arⁿ⁻¹ and rSₙ = ar + … + arⁿ. Subtracting gives (r − 1)Sₙ = a(rⁿ − 1), so Sₙ = a(rⁿ − 1)/(r − 1).
+alt: Prove that 1 + 2 + 4 + … + 2ⁿ⁻¹ = 2ⁿ − 1.
++ Write S = 1 + 2 + 4 + … + 2ⁿ⁻¹ {1 + 2 + 4 | write* | series | S =}
++ Multiply by 2: 2S = 2 + 4 + … + 2ⁿ {multipl* | 2S | times 2 | double*}
++ Subtract: 2S − S = 2ⁿ − 1, so S = 2ⁿ − 1 {subtract* | 2ⁿ − 1 | 2S − S | cancel*}
+marks: 3
+model: Write S = 1 + 2 + 4 + … + 2ⁿ⁻¹. Multiplying by 2 gives 2S = 2 + 4 + … + 2ⁿ. Subtracting, 2S − S = 2ⁿ − 1, so S = 2ⁿ − 1.
+
+i: Sum to infinity :: Adding a geometric series forever (the sum to infinity) gives a finite total only if r is between −1 and 1 (the series converges). Then S∞ = a/(1 − r).
+d: eq S∞ = a / (1 − r) | a :: first term | r :: common ratio, between −1 and 1
+q: Find the sum to infinity of 8 + 4 + 2 + 1 + …
+= 16
+f: S∞ = a/(1 − r) for |r| < 1
+alt: Find the sum to infinity of 27 + 9 + 3 + 1 + …
+= 40.5
+= 81/2
+x: a = 27, r = ⅓, so 27/(1 − ⅓) = 40.5.
+alt: Find the sum to infinity of 50 + 10 + 2 + …
+= 62.5
+= 125/2
+x: a = 50, r = ⅕, so 50/(1 − ⅕) = 62.5.
+w: Explain why the geometric series 2 + 6 + 18 + … has no sum to infinity.
++ The common ratio is 3 {ratio | r = 3 | 3}
++ A sum to infinity only exists if |r| < 1; here |r| > 1 so it diverges / terms keep growing {|r| < 1 | less than 1 | diverge* | grow* | increase* | not converge}
+marks: 2
+model: The common ratio is r = 3. A geometric series only has a sum to infinity when |r| < 1; here the terms keep getting bigger, so the series diverges.
+alt: Explain why the geometric series 1 + 1.5 + 2.25 + … has no sum to infinity.
++ The common ratio is 1.5 {ratio | r = 1.5 | 1.5 | 3/2}
++ A sum to infinity only exists if |r| < 1; here |r| > 1 so it diverges / terms keep growing {|r| < 1 | less than 1 | diverge* | grow* | increase* | not converge}
+marks: 2
+model: The common ratio is r = 1.5. A geometric series only has a sum to infinity when |r| < 1; here the terms keep getting bigger, so the series diverges.
+alt: Explain why the geometric series 4 − 8 + 16 − … has no sum to infinity.
++ The common ratio is −2 {ratio | r = −2 | −2 | -2}
++ A sum to infinity only exists if |r| < 1; here |r| > 1 so the terms keep growing in size and it diverges {|r| < 1 | less than 1 | diverge* | grow* | bigger | not converge}
+marks: 2
+model: The common ratio is r = −2. A geometric series only has a sum to infinity when |r| < 1; here the terms keep getting larger in size, so the series diverges.
+q: Find the sum to infinity of 12 − 4 + 4/3 − …
+= 9
+tier: exam
+x: r = −⅓, so 12/(1 + ⅓).
+f: S∞ = a/(1 − r) for |r| < 1
+alt: Find the sum to infinity of 18 − 6 + 2 − …
+= 13.5
+= 27/2
+x: r = −⅓, so 18/(1 + ⅓) = 13.5.
+alt: Find the sum to infinity of 24 − 12 + 6 − …
+= 16
+x: r = −½, so 24/(1 + ½) = 16.
+q: A geometric series has first term 10 and sum to infinity 25. Find r.
+= 0.6
+tier: exam
+x: 10/(1 − r) = 25 gives 1 − r = 0.4.
+f: S∞ = a/(1 − r) for |r| < 1
+alt: A geometric series has first term 12 and sum to infinity 16. Find r.
+= 0.25
+= 1/4
+x: 12/(1 − r) = 16 gives 1 − r = 0.75.
+alt: A geometric series has first term 9 and sum to infinity 6. Find r.
+= -0.5
+= -1/2
+x: 9/(1 − r) = 6 gives 1 − r = 1.5.
+q: 1 + 2x + 4x² + … converges for |x| < ½. Find its sum to infinity when x = 0.25.
+= 2
+tier: exam
+x: r = 2x = 0.5, so 1/(1 − 0.5).
+f: S∞ = a/(1 − r) for |r| < 1
+alt: 1 + 3x + 9x² + … converges for |x| < ⅓. Find its sum to infinity when x = 0.2.
+= 2.5
+= 5/2
+x: r = 3x = 0.6, so 1/(1 − 0.6).
+alt: 1 − 3x + 9x² − … converges for |x| < ⅓. Find its sum to infinity when x = 0.2.
+= 0.625
+= 5/8
+x: r = −3x = −0.6, so 1/(1 + 0.6).
+
+i: Why S∞ = a/(1 − r) :: Sₙ = a(1 − rⁿ)/(1 − r). If |r| < 1, rⁿ → 0 as n → ∞, so Sₙ → a/(1 − r). If |r| ≥ 1, rⁿ does not tend to 0, so S∞ does not exist.
+d: flow Sₙ = a(1 − rⁿ)/(1 − r) | |r| < 1: rⁿ → 0 | S∞ = a/(1 − r)
+mc: Σ from r = 0 to ∞ of (⅓)ʳ equals…
+* 3/2
+- 1/2
+- 3
+- 2/3
+tier: stretch
+x: First term (r = 0) is 1, so 1/(1 − ⅓). Starting at r = 1 would give ½.
+f: S∞ = a/(1 − r) for |r| < 1
+alt: Σ from r = 0 to ∞ of (¼)ʳ equals…
+* 4/3
+- 1/3
+- 4
+- 3/4
+x: First term (r = 0) is 1, so 1/(1 − ¼). Starting at r = 1 would give ⅓.
+alt: Σ from r = 0 to ∞ of (⅔)ʳ equals…
+* 3
+- 2
+- 3/2
+- 5
+x: First term (r = 0) is 1, so 1/(1 − ⅔). Starting at r = 1 would give 2.
+q: Find the sum of the series from r = 1 to ∞ of (⅓)ʳ. (decimal)
+= 0.5
+= 1/2
+tier: exam
+f: S∞ = a/(1 − r) for |r| < 1
+alt: Find the sum of the series from r = 1 to ∞ of (⅕)ʳ. (decimal)
+= 0.25
+= 1/4
+x: First term ⅕, ratio ⅕: (⅕)/(1 − ⅕) = ¼.
+alt: Find the sum of the series from r = 1 to ∞ of (⅔)ʳ. (decimal)
+= 2
+x: First term ⅔, ratio ⅔: (⅔)/(1 − ⅔) = 2.
+
+i: Geometric series with r = 1 :: When r = 1 the formula a(1 − rⁿ)/(1 − r) cannot be used, as it divides by zero. The series is a + a + … + a, so Sₙ = na, which grows without limit: it diverges.
+d: flow r = 1 | Terms a, a, a, … | Sₙ = na | Grows without limit: diverges
+tier: stretch
+mc: A geometric series has r = 1. Which is true?
+* It diverges, as Sₙ = na grows without limit
+- Its sum to infinity is a/(1 − 1)
+- Its sum to infinity is a
+- It converges to 0
+tier: stretch
+alt: Why can't Sₙ = a(1 − rⁿ)/(1 − r) be used when r = 1?
+* It divides by zero
+- r must be negative
+- rⁿ is always 0
+- The series converges
+x: When r = 1 the denominator 1 − r is 0. The series is a + a + … + a, so Sₙ = na.
+alt: The geometric series 4 + 4 + 4 + … has…
+* Sₙ = 4n, which grows without limit
+- A sum to infinity of 4/(1 − 1)
+- A sum to infinity of 4
+- Sₙ = 4 for every n
+x: r = 1, so every term is 4 and Sₙ = 4n diverges.
+
+i: Bouncing ball distance :: A ball dropped from height h, rebounding to a fraction of its previous height each time, travels h down, then each rebound height up and down. Total distance = h + 2 × (sum to infinity of the rebound heights).
+d: flow Drop h | Rebound heights form a geometric series | Each rebound: up and down, × 2 | Total = h + 2 × S∞
+tier: stretch
+q: A ball is dropped from 10 m and rebounds to 0.6 of its previous height each time. Find the total distance it travels, in m.
+= 40
+tier: stretch
+x: Down 10, then 2 × (6 + 3.6 + …) = 2 × 15.
+f: S∞ = a/(1 − r) for |r| < 1
+alt: A ball is dropped from 20 m and rebounds to 0.5 of its previous height each time. Find the total distance it travels, in m.
+= 60
+x: Down 20, then 2 × (10 + 5 + …) = 2 × 20.
+alt: A ball is dropped from 8 m and rebounds to 0.75 of its previous height each time. Find the total distance it travels, in m.
+= 56
+x: Down 8, then 2 × (6 + 4.5 + …) = 2 × 24.
+
+i: Recurring decimals :: A recurring decimal is a geometric series with |r| < 1. For 0.272727…, write 0.27 + 0.0027 + … with a = 0.27, r = 0.01, so S∞ = 0.27/0.99 = 3/11.
+d: flow 0.2727… = 0.27 + 0.0027 + … | a = 0.27, r = 0.01 | 0.27/0.99 = 3/11
+q: Write 0.272727… as a fraction in its lowest terms. What is the denominator?
+= 11
+tier: stretch
+f: S∞ = a/(1 − r) for |r| < 1
+alt: Write 0.121212… as a fraction in its lowest terms. What is the denominator?
+= 33
+x: 0.12/0.99 = 12/99 = 4/33.
+alt: Write 0.108108108… as a fraction in its lowest terms. What is the denominator?
+= 37
+x: 0.108/0.999 = 108/999 = 4/37.
+q: Write 0.777… as a fraction. What is the numerator in lowest terms?
+= 7
+tier: exam
+x: 0.7/(1 − 0.1) = 7/9.
+f: S∞ = a/(1 − r) for |r| < 1
+alt: Write 0.444… as a fraction. What is the numerator in lowest terms?
+= 4
+x: 0.4/(1 − 0.1) = 4/9.
+alt: Write 0.181818… as a fraction. What is the numerator in lowest terms?
+= 2
+x: 0.18/0.99 = 18/99 = 2/11.
+
+i: Sigma with geometric series :: A sum like Σ from k = 1 to n of 2ᵏ is geometric. Find the first term (use the lowest k), the ratio (what each term is multiplied by) and the number of terms, n − m + 1.
+d: list First term: put in the lowest r | Ratio: the base | Number of terms: n − m + 1
+q: Evaluate Σ from r = 1 to 10 of 2ʳ.
+= 2046
+tier: exam
+x: First term 2, ratio 2, 10 terms: 2(2¹⁰ − 1).
+f: Sₙ = a(1 − rⁿ)/(1 − r)
+alt: Evaluate Σ from r = 1 to 6 of 3ʳ.
+= 1092
+x: First term 3, ratio 3, 6 terms: 3(3⁶ − 1)/2.
+alt: Evaluate Σ from r = 0 to 7 of 2ʳ.
+= 255
+x: First term 1 (r = 0), ratio 2, 8 terms: 2⁸ − 1.
+
+i: Geometric modelling :: Growth or decay by a fixed percentage each period gives a geometric sequence with ratio 1 + p/100 (growth) or 1 − p/100 (decay). The model assumes a constant rate, which may fail in the long term.
+d: grid Change ; Ratio r | Growth 3% ; 1.03 | Decay 15% ; 0.85 | Halves ; 0.5
+q: A car worth £20 000 loses 15% of its value each year. What is its value after 4 years, to the nearest £?
+= 10440
+tol: 0.01%
+calc
+tier: exam
+x: 20 000 × 0.85⁴ = 10 440.1.
+alt: A car worth £15 000 loses 20% of its value each year. What is its value after 5 years, to the nearest £?
+= 4915
+tol: 0.01%
+calc
+x: 15 000 × 0.8⁵ = 4915.2.
+alt: A car worth £30 000 loses 12% of its value each year. What is its value after 3 years, to the nearest £?
+= 20444
+tol: 0.01%
+calc
+x: 30 000 × 0.88³ = 20 444.16.
+q: A car worth £20 000 loses 15% of its value each year. After how many whole years is it worth less than £5000?
+= 9
+tier: exam
+x: 0.85ⁿ < 0.25 gives n > ln 0.25 / ln 0.85 = 8.53.
+alt: A car worth £15 000 loses 20% of its value each year. After how many whole years is it worth less than £5000?
+= 5
+x: 0.8ⁿ < 1/3 gives n > ln(1/3)/ln 0.8 = 4.92.
+alt: A car worth £30 000 loses 12% of its value each year. After how many whole years is it worth less than £15 000?
+= 6
+x: 0.88ⁿ < 0.5 gives n > ln 0.5/ln 0.88 = 5.42.
+w: A population is modelled as a geometric sequence growing 5% a year. Give two limitations.
++ Real populations are limited by resources {resource* | food | space | limit*}
++ The growth rate won't stay constant {constant | change* | vary | fixed}
+marks: 2
+model: Growth is limited by resources such as food and space, and the 5% rate would not stay constant over many years.
+tier: exam
+alt: A savings balance is modelled as a geometric sequence growing 3% a year. Give two limitations.
++ Interest rates change over time, so 3% won't stay constant {rate* | change* | vary | fluctuat* | constant}
++ The model ignores deposits, withdrawals, fees or tax {withdraw* | deposit* | fee* | tax | extra* | charges}
+marks: 2
+model: Interest rates change over time, so 3% would not stay constant, and the model ignores deposits, withdrawals, fees and tax.
+alt: The value of a car is modelled as a geometric sequence falling 15% a year. Give two limitations.
++ The rate would not stay constant: it depends on age, mileage and condition {constant | change* | vary | mileage | condition}
++ The value cannot keep falling forever: a car has a minimum scrap value {scrap | minimum | never zero | floor | forever}
+marks: 2
+model: The 15% rate would not stay constant, as depreciation depends on age, mileage and condition, and the value would not keep falling forever because the car has a minimum scrap value.
+
+i: Recurrence models :: A balance that earns interest and receives a fixed deposit follows Sₖ₊₁ = rSₖ + d. Compute terms one at a time. In the long term it may converge, grow or fall.
+d: flow S₀ = 1000 | S₁ = 1.02 × 1000 + 100 | S₂ = 1.02 × S₁ + 100
+q: Sₖ₊₁ = 1.02Sₖ + 100 with S₀ = 1000. Find S₂.
+= 1242.4
+tier: exam
+alt: Sₖ₊₁ = 1.03Sₖ + 200 with S₀ = 2000. Find S₂.
+= 2527.8
+x: S₁ = 1.03 × 2000 + 200 = 2260, S₂ = 1.03 × 2260 + 200 = 2527.8.
+alt: Sₖ₊₁ = 1.05Sₖ + 50 with S₀ = 500. Find S₂.
+= 653.75
+x: S₁ = 1.05 × 500 + 50 = 575, S₂ = 1.05 × 575 + 50 = 653.75.
