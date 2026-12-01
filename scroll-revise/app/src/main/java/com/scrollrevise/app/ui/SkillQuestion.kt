@@ -33,6 +33,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,9 +73,15 @@ internal fun SkillBody(
     doneLabel: String,
     onAnswered: (QuestionCard, Boolean) -> Unit,
     onDone: () -> Unit,
+    /** The on-device AI marking the working on the scratch pad (a picture of it): each method mark's verdict by step. */
+    aiWorking: (suspend (String, SkillVersion, ByteArray, Int, Int) -> Map<Int, Boolean>?)? = null,
 ) {
     val version = card.skillVersion ?: return
     val key = card.id + "#" + card.variant
+    val pad = remember(key) { ScratchState() }
+    var aiState by remember(key) { mutableStateOf(WorkingCheck.Off) }
+    var aiGiven by remember(key) { mutableStateOf(emptySet<Int>()) }
+    val scope = rememberCoroutineScope()
     val answer = version.answer
     val typed = remember(key) { mutableStateMapOf<Int, String>() }
     var focused by remember(key) { mutableIntStateOf(0) }
@@ -97,7 +105,24 @@ internal fun SkillBody(
         }
         nudge = null
         results = marked
-        onAnswered(card, marked.all { it == BoxMarker.Result.RIGHT })
+        val right = marked.all { it == BoxMarker.Result.RIGHT }
+        onAnswered(card, right)
+        // Wrong, with working on the pad: the on-device AI reads it for the method marks (it can only add marks).
+        if (!right && aiWorking != null && !pad.isEmpty && WorkingPromptMarks(version) > 0) {
+            val picture = pad.picture() ?: return
+            aiState = WorkingCheck.Reading
+            scope.launch {
+                val verdicts = aiWorking(version.question, version, picture.first, picture.second, picture.third)
+                if (verdicts == null) {
+                    aiState = WorkingCheck.Failed
+                } else {
+                    val given = verdicts.filterValues { it }.keys
+                    aiGiven = given
+                    claimed = claimed + given
+                    aiState = WorkingCheck.Done
+                }
+            }
+        }
     }
 
     if (card.image != null) AnimatedImage(card.image, Modifier.fillMaxWidth().padding(bottom = 20.dp))
@@ -118,9 +143,8 @@ internal fun SkillBody(
             "Powers x^3 · roots sqrt(2) · π pi · fractions 3/4",
             color = Palette.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp),
         )
-        if (card.calculator) {
-            CalculatorSection(key, onUse = { result -> typed[focused] = typed[focused].orEmpty() + result })
-        }
+        // Every Maths paper allows a calculator.
+        CalculatorSection(key, onUse = { result -> typed[focused] = typed[focused].orEmpty() + result })
         Spacer(Modifier.height(12.dp))
         Button(
             onClick = { check() },
@@ -138,7 +162,7 @@ internal fun SkillBody(
             modifier = Modifier.padding(top = 4.dp),
         ) { Text("I don't know — show me", color = Palette.TextMuted) }
         Spacer(Modifier.height(12.dp))
-        ScratchPad(key)
+        ScratchPad(pad, version.question)
         return
     }
 
@@ -165,6 +189,7 @@ internal fun SkillBody(
             Text(it, color = Palette.Partial, fontSize = 17.sp, lineHeight = 24.sp, modifier = Modifier.padding(top = 8.dp))
         }
     }
+    WorkingCheckLine(aiState, aiGiven.size)
     Spacer(Modifier.height(14.dp))
     Text("Mark scheme", color = Palette.TextMuted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
     if (!right && !gaveUp && version.steps.isNotEmpty()) {
@@ -175,7 +200,8 @@ internal fun SkillBody(
     }
     for ((k, step) in version.steps.withIndex()) {
         if (step.mark == "-") continue
-        MarkLine(step.mark, step, hit = right || k in claimed, claim = if (!right && !gaveUp && k !in claimed) ({ claimed = claimed + k }) else null)
+        MarkLine(step.mark, step, hit = right || k in claimed, claim = if (!right && !gaveUp && k !in claimed) ({ claimed = claimed + k }) else null,
+            byAi = !right && k in aiGiven)
     }
     MarkLine(answer.mark, answer, hit = right, claim = null)
     if (!right) card.explanation?.let {
@@ -278,9 +304,29 @@ private fun AnswerLine(
     }
 }
 
+/** How far the on-device AI has got with marking the working on the pad. */
+private enum class WorkingCheck { Off, Reading, Done, Failed }
+
+/** The number of method marks the AI could give for [version]'s working. */
+@Suppress("FunctionName")
+private fun WorkingPromptMarks(version: SkillVersion) = com.scrollrevise.app.ai.WorkingPrompt.marks(version).size
+
+/** What the on-device AI is doing with the working on the pad. */
+@Composable
+private fun WorkingCheckLine(state: WorkingCheck, given: Int) {
+    val (message, colour) = when (state) {
+        WorkingCheck.Off -> return
+        WorkingCheck.Reading -> "The on-device AI is reading your working…" to Palette.Info
+        WorkingCheck.Done -> (if (given == 0) "The on-device AI read your working and found no method marks to add."
+            else "The on-device AI gave you $given method mark${if (given == 1) "" else "s"} for your working.") to Palette.Info
+        WorkingCheck.Failed -> "The on-device AI couldn't read your working this time." to Palette.TextMuted
+    }
+    Text(message, color = colour, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+}
+
 /** One line of the mark scheme: ✓ or ✗, the mark ("M1", "A1") and what earns it, with "I got this" to claim it. */
 @Composable
-private fun MarkLine(mark: String, line: BoxedLine, hit: Boolean, claim: (() -> Unit)?) {
+private fun MarkLine(mark: String, line: BoxedLine, hit: Boolean, claim: (() -> Unit)?, byAi: Boolean = false) {
     Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(top = 8.dp)) {
         Text(
             if (hit) "✓" else "✗", color = if (hit) Palette.Accent else Palette.Wrong, fontSize = 18.sp,
@@ -292,6 +338,7 @@ private fun MarkLine(mark: String, line: BoxedLine, hit: Boolean, claim: (() -> 
             for (alt in line.alternatives) {
                 MathText("or $alt", color = Palette.TextMuted, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 2.dp))
             }
+            if (byAi) Text("Given by the on-device AI", color = Palette.Info, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
             if (claim != null) {
                 Text(
                     "I got this", color = Palette.Info, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,

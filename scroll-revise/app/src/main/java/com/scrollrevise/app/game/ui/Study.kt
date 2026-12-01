@@ -225,6 +225,7 @@ internal fun TerminalCard(
                     gradeOf = graph::gradeOf,
                     aiMark = ai?.let { it::mark },
                     aiWarmUp = ai?.let { it::warmUp },
+                    aiWorking = ai?.takeIf { com.scrollrevise.app.ai.ModelStore.canSee(context, com.scrollrevise.app.ai.ModelStore.chosen(context)) }?.let { it::markWorking },
                     onDone = onNext,
                     systemInsets = false,
                 )

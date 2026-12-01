@@ -130,16 +130,23 @@ x: x(x − 1) = 0 also has root x = 1, so it does not imply x = 0.
 
 i: Squaring is not reversible :: Squaring both sides is ⇒, not ⇔, so it can introduce false solutions. Always check answers in the original equation: √(2x + 3) = x gives x² − 2x − 3 = 0, but x = −1 fails.
 d: flow √(2x + 3) = x | 2x + 3 = x² | x = 3 or x = −1 | check: x = −1 gives 1 = −1, rejected
-q: Solve √(x + 2) = x.
-= 2
-x: x + 2 = x² gives x = 2 or −1. x = −1 gives √1 = 1 ≠ −1, so only x = 2.
+
+s: Solving √(bx + c) = x
 tier: exam
-alt: Solve √(x + 6) = x.
-= 3
-x: x + 6 = x² gives x = 3 or −2. x = −2 gives √4 = 2 ≠ −2, so only x = 3.
-alt: Solve √(3x + 4) = x.
-= 4
-x: 3x + 4 = x² gives x = 4 or −1. x = −1 gives √1 = 1 ≠ −1, so only x = 4.
+let: r = rint(2, 6)
+let: t = rint(1, 3)
+let: b = r - t
+let: k = r*t
+where: b >= 1
+q: Solve √({c(b)}x + {k}) = x.
+step: M1 | Square both sides and rearrange: [{poly((1, 2), (-b, 1), (-k, 0))}] = 0
+step: M1 | Solve: x = [{r}] or x = [{-t}]
+or: x = ({b} ± √{b*b + 4*k})/2 = {r} or {-t}, using the quadratic formula
+step: - | Check x = {-t}: the left side is {t} but the right side is {-t}, so it is rejected.
+a: x = [{r}]
+slip: {-t} :: Squaring can bring in a false root. Check each solution in the original equation.
+x: Squaring gives x² = {c(b)}x + {k}, so x = {r} or x = {-t}. Only x = {r} satisfies the original equation, as a square root can't equal {-t}.
+
 mc: Why must solutions be checked after squaring both sides?
 * Squaring is only one-way (⇒), so extra false roots can appear
 - Squaring always changes the answer
@@ -199,14 +206,15 @@ alt: Which of these represents three consecutive odd numbers?
 - n, n + 2, n + 4
 - 2n + 1, 2n + 4, 2n + 7
 x: Consecutive odd numbers differ by 2, so 2n + 1, 2n + 3, 2n + 5. n, n + 2, n + 4 need not be odd.
-q: Three consecutive integers n, n + 1, n + 2 have sum 3n + 3. This is always a multiple of what?
-= 3
-alt: Five consecutive integers n, n + 1, n + 2, n + 3, n + 4 have sum 5n + 10. What is the largest whole number that always divides this sum?
-= 5
-x: 5n + 10 = 5(n + 2), always a multiple of 5. For n = 0 and n = 1 the sums are 10 and 15, whose only common factor above 1 is 5.
-alt: Seven consecutive integers n, n + 1, …, n + 6 have sum 7n + 21. What is the largest whole number that always divides this sum?
-= 7
-x: 7n + 21 = 7(n + 3), always a multiple of 7. For n = 0 and n = 1 the sums are 21 and 28, with highest common factor 7.
+
+s: Sum of consecutive integers
+let: k = pick(3, 4, 5, 6, 7, 8, 9)
+let: s0 = k*(k - 1)//2
+let: h = k if k % 2 == 1 else k//2
+q: {k} consecutive integers n, n + 1, …, n + {k - 1} have sum {k}n + {s0}. What is the largest whole number that always divides this sum?
+a: [{h}]
+x: For n = 0 and n = 1 the sums are {s0} and {s0 + k}, and their highest common factor is {h}, so {h} is the largest number that always divides the sum.
+
 w: Prove that the product of two odd numbers is always odd.
 tier: exam
 marks: 3
@@ -249,17 +257,14 @@ alt: Which expression is even for every integer n?
 - n² + 3
 - 3n + 4
 x: n + 3 and n + 4 are consecutive, so one is even. n = 0 gives odd values for (n + 1)(n + 3) and n² + 3, and n = 1 gives an odd value for 3n + 4.
-q: Find the value of n³ − n when n = 5.
-= 120
+
+s: Evaluating n³ − n
 tier: exam
-alt: Find the value of n³ − n when n = 7.
-= 336
-x: 7³ − 7 = 343 − 7 = 336.
-tier: exam
-alt: Find the value of n³ − n when n = 4.
-= 60
-x: 4³ − 4 = 64 − 4 = 60.
-tier: exam
+let: n = rint(3, 12)
+q: Find the value of n³ − n when n = {n}.
+a: [{n**3 - n}]
+x: {n}³ − {n} = {n**3} − {n} = {n**3 - n}.
+
 w: Prove that n³ − n is divisible by 6 for every integer n.
 tier: exam
 marks: 3
@@ -357,24 +362,23 @@ alt: Proof by exhaustion works by…
 - Assuming the opposite and reaching an impossibility
 - Using a counter-example
 x: Exhaustion covers all cases, which makes it a valid proof.
-q: A statement about all integers is proved by exhaustion using the cases 5k, 5k + 1, 5k + 2, 5k + 3, 5k + 4. How many cases is that?
-= 5
-alt: A statement about all integers is proved by exhaustion using the cases 4k, 4k + 1, 4k + 2, 4k + 3. How many cases is that?
-= 4
-alt: A statement about all integers is proved by exhaustion by looking at the remainder on division by 7. How many cases is that?
-= 7
-x: The remainders are 0, 1, 2, 3, 4, 5 and 6, which is 7 cases.
+
+s: Counting the cases in an exhaustion proof
+let: m = rint(3, 9)
+q: A statement about all integers is proved by exhaustion by looking at the remainder on division by {m}. How many cases are there?
+a: [{m}]
+x: The remainders are 0, 1, …, {m - 1}, which is {m} cases.
 
 i: Squares and remainders :: A square leaves remainder 0 or 1 on division by 4: n = 2k gives 4k², and n = 2k + 1 gives 4(k² + k) + 1. So no square is 4k + 2 or 4k + 3.
 d: tree n² on division by 4 | n = 2k :: 4k², remainder 0 | n = 2k + 1 :: 4(k² + k) + 1, remainder 1
-q: What is the remainder when 2027² is divided by 4?
-= 1
-alt: What is the remainder when 2026² is divided by 4?
-= 0
-x: 2026 = 2 × 1013 is even, so 2026² = 4 × 1013², remainder 0.
-alt: What is the remainder when 4001² is divided by 4?
-= 1
-x: 4001 = 2 × 2000 + 1 is odd, so its square is 4(k² + k) + 1, remainder 1.
+
+s: Remainder of a square on division by 4
+let: N = rint(1001, 4999)
+q: What is the remainder when {N}² is divided by 4?
+a: [{N % 2}]
+slip: {N % 4} :: You need the remainder of the square, not of {N}. An odd square leaves 1 and an even square leaves 0.
+x: {N} is {'odd' if N % 2 else 'even'}, so its square is {'4(k² + k) + 1' if N % 2 else '4k²'}, which leaves remainder {N % 2}.
+
 mc: Which of these numbers can be shown NOT to be a square using remainders on division by 4?
 * 2023
 - 2025
@@ -441,15 +445,17 @@ model: Let the numbers be 2k + 1 and 2k + 3. Then (2k + 3)² − (2k + 1)² = (4
 
 i: Disproof by counter-example :: To disprove a "for all" statement, one counter-example is enough. "n² + n + 41 is always prime" fails at n = 41: 41² + 41 + 41 = 41 × 43.
 d: grid n ; n² + n + 41 ; Prime? | 1 ; 43 ; yes | 2 ; 47 ; yes | 40 ; 1681 ; no: 41² | 41 ; 1763 ; no: 41 × 43
-q: Find the smallest positive integer n for which 2ⁿ + 1 is NOT prime.
-= 3
-x: 2¹ + 1 = 3, 2² + 1 = 5 (prime), 2³ + 1 = 9 = 3 × 3.
-alt: Find the smallest positive integer n for which 3ⁿ + 2 is NOT prime.
-= 5
-x: 3¹ + 2 = 5, 3² + 2 = 11, 3³ + 2 = 29 and 3⁴ + 2 = 83 are prime, but 3⁵ + 2 = 245 = 5 × 49.
-alt: Find the smallest positive integer n for which 6n + 1 is NOT prime.
-= 4
-x: 6n + 1 gives 7, 13, 19 (all prime) for n = 1, 2, 3, but n = 4 gives 25 = 5 × 5.
+
+s: Smallest n for which aⁿ + b is not prime
+let: isp = lambda m: m > 1 and all(m % d for d in range(2, int(m**0.5) + 1))
+let: a = pick(2, 3, 4, 5, 6, 7, 8)
+let: b = rint(1, 9)
+let: n0 = min([n for n in range(1, 13) if not isp(a**n + b)] + [99])
+where: 3 <= n0 <= 12
+q: Find the smallest positive integer n for which {a}ⁿ + {b} is NOT prime.
+a: [{n0}]
+x: The values for n = 1 to {n0 - 1} are {', '.join(str(a**k + b) for k in range(1, n0))}, which are all prime. For n = {n0} the value is {a**n0 + b}, which is not prime.
+
 mc: The statement "x² > x for all real x" is disproved by…
 * x = 0.5
 - x = 2
@@ -549,34 +555,30 @@ model: Take x = 1 and y = −1. Then x > y, but 1/x = 1 and 1/y = −1, so 1/x >
 i: Mersenne numbers :: 2ᵖ − 1 with p prime is not always prime. It is for p = 2, 3, 5, 7 (3, 7, 31, 127), but 2¹¹ − 1 = 2047 = 23 × 89. Try small prime factors.
 d: grid p ; 2ᵖ − 1 ; Prime? | 7 ; 127 ; yes | 11 ; 2047 ; no (23 × 89)
 tier: stretch
-q: Find the smallest prime p for which 2ᵖ − 1 is not prime.
-= 11
+
+s: A factor of a Mersenne number
 tier: stretch
-x: 2² − 1 = 3, 2³ − 1 = 7, 2⁵ − 1 = 31, 2⁷ − 1 = 127 are prime, but 2¹¹ − 1 = 2047 = 23 × 89.
-alt: 2¹¹ − 1 = 2047 is not prime. What is its smallest prime factor?
-= 23
-tier: stretch
-x: 2047 = 23 × 89, and no smaller prime divides it.
-alt: 2¹¹ − 1 = 2047 is not prime. What is its largest prime factor?
-= 89
-tier: stretch
-x: 2047 = 23 × 89, and 89 is the larger prime factor.
+let: p = pick(11, 23, 29, 37, 41, 43, 47, 53)
+let: N = 2**p - 1
+let: sup = ''.join('⁰¹²³⁴⁵⁶⁷⁸⁹'[int(d)] for d in str(p))
+let: f = [d for d in range(2, 20000) if N % d == 0][0]
+q: 2{sup} − 1 is not prime. Find its smallest prime factor.
+a: [{f}]
+x: Divide 2{sup} − 1 = {N} by the primes in turn: the first to divide it exactly is {f}.
 
 i: Euler's prime formula fails :: n² + n + 41 is prime for n = 0 to 39, but n = 40 gives 40² + 40 + 41 = 1681 = 41². A pattern that works for many values still needs a proof.
 d: flow n = 0 to 39 :: every value prime | n = 40 :: 1681 | 41 × 41 :: not prime
 tier: stretch
-q: Find the smallest positive integer n for which n² + n + 41 is not prime.
-= 40
+
+s: Where n² + n + c stops being prime
 tier: stretch
-x: n = 40 gives 1681 = 41², and all smaller n give primes.
-alt: Find the smallest positive integer n for which n² + n + 17 is not prime.
-= 16
-tier: stretch
-x: n = 16 gives 256 + 16 + 17 = 289 = 17², and all smaller n give primes.
-alt: Find the smallest positive integer n for which n² + n + 11 is not prime.
-= 10
-tier: stretch
-x: n = 10 gives 100 + 10 + 11 = 121 = 11², and all smaller n give primes.
+let: isp = lambda m: m > 1 and all(m % d for d in range(2, int(m**0.5) + 1))
+let: cc = 2*rint(1, 45) + 1
+let: n0 = min([n for n in range(1, 60) if not isp(n*n + n + cc)] + [99])
+where: 2 <= n0 <= 50
+q: Find the smallest positive integer n for which n² + n + {cc} is not prime.
+a: [{n0}]
+x: n = {n0} gives {n0}² + {n0} + {cc} = {n0*n0 + n0 + cc}, which is not prime, and every smaller n gives a prime.
 
 i: Proof by contradiction :: Assume the opposite of what you want to prove, then show this leads to something impossible. So the assumption must be false.
 d: flow Assume the opposite | Reason logically | Contradiction | So the original is true
@@ -775,18 +777,19 @@ x: (1 + √2) − √2 = 1, which is rational. 3 is rational, so π and 3 is not
 
 i: Infinitely many primes :: Assume a finite list p₁, …, pₙ holds all primes. Let N = p₁p₂…pₙ + 1. N leaves remainder 1 on dividing by each pᵢ, so N is prime or has a prime factor not in the list: contradiction.
 d: flow Assume a finite list | N = p₁…pₙ + 1 | N ÷ any pᵢ leaves 1 | New prime: contradiction
-q: With the primes 2, 3, 5, 7, 11, 13 listed, N = 30031. What is its smallest prime factor?
-= 59
+
+s: Smallest prime factor of N = p₁p₂…pₙ + 1
 tier: exam
-x: 30031 = 59 × 509, so N is not prime but its prime factors are new.
-alt: With the primes 2, 3, 5, 7, 11, 13, 17 listed, N = 510511. What is its smallest prime factor?
-= 19
-tier: exam
-x: 510511 = 19 × 97 × 277, so N is not prime but its prime factors are new.
-alt: With the primes 2, 3, 5, 7, 11, 13, 17, 19 listed, N = 9699691. What is its smallest prime factor?
-= 347
-tier: exam
-x: 9699691 = 347 × 27953, so N is not prime but its prime factors are new.
+let: isp = lambda m: m > 1 and all(m % d for d in range(2, int(m**0.5) + 1))
+let: ps = [p for p in [2, 3, 5, 7, 11, 13, 17, 19] if rint(0, 3) > 0]
+let: N = math.prod(ps) + 1
+let: L = ', '.join(str(p) for p in ps)
+let: f = min([d for d in range(2, 4000) if N % d == 0] + [N])
+where: len(ps) >= 5 and 2 in ps and not isp(N)
+q: N is one more than the product of the primes {L}, so N = {N}. What is the smallest prime factor of N?
+a: [{f}]
+x: Divide N = {N} by the primes in turn: the first to divide it exactly is {f}, which is not in the list.
+
 mc: For the list 2, 3, 5, 7, 11, 13, N = 30031 = 59 × 509. What does this show?
 * N need not be prime, but its prime factors are not in the list
 - The proof is wrong

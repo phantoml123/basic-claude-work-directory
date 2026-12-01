@@ -160,27 +160,27 @@ x: Every value is written out, so a large set makes the diagram huge.
 
 i: Pie charts :: In a pie chart, each sector's angle is (category frequency ÷ total) × 360°. A pie chart shows proportions of a whole for categorical data, but not exact frequencies unless the total is given.
 d: eq angle = (frequency / total) × 360° | frequency :: number in the category | total :: all the data
-q: In a survey of 180 people, 45 chose bus. What angle represents bus on a pie chart (in degrees)?
-= 90
-x: 45/180 × 360 = 90°.
-alt: In a survey of 150 people, 25 chose train. What angle represents train on a pie chart (in degrees)?
-= 60
-x: 25/150 × 360 = 60°.
-alt: In a survey of 240 people, 56 chose walking. What angle represents walking on a pie chart (in degrees)?
-= 84
-x: 56/240 × 360 = 84°.
-q: A pie chart sector for "cycling" has angle 144° and the survey had 60 people. How many people cycle?
-= 24
-x: 144/360 × 60 = 24.
+
+s: Pie chart angle
+let: N = pick(36, 40, 45, 60, 72, 90, 120, 180)
+let: f = rint(N // 8, N // 2)
+let: m = pick('bus', 'car', 'train', 'cycling', 'walking')
+q: In a survey of {N} people, {f} chose {m} as their usual way to travel. What angle represents {m} on a pie chart? Give your answer in degrees.
+a: Angle = [{f * 360 // N}]°
+slip: {f * 100 / N} :: That is the percentage. A pie chart uses 360°, so multiply the fraction by 360.
+x: Angle = {f}/{N} × 360 = {f * 360 // N}°.
+
+s: Frequency from a pie chart sector
 tier: exam
-alt: A pie chart sector for "walking" has angle 72° and the survey had 150 people. How many people walk?
-= 30
-x: 72/360 × 150 = 30.
-tier: exam
-alt: A pie chart sector for "bus" has angle 210° and the survey had 48 people. How many people take the bus?
-= 28
-x: 210/360 × 48 = 28.
-tier: exam
+let: N = pick(60, 72, 90, 120, 180, 200, 240)
+let: f = rint(N // 10, N // 2)
+let: th = 360 * f / N
+where: th == int(th)
+let: m = pick('cycling', 'walking', 'driving', 'the bus')
+q: A pie chart shows how {N} people travel to work. The sector for {m} has angle {int(th)}°. How many people travel by this method?
+a: Number of people = [{f}]
+slip: {int(th)} :: That is the angle. Find its fraction of 360° and multiply by {N}.
+x: {int(th)}/360 × {N} = {f}.
 
 i: Dot plots and frequency charts :: A dot plot stacks dots above a number line, one per item. A frequency chart looks like a histogram of equal-width bars, but its vertical axis is frequency. A vertical line chart suits discrete data.
 d: vs Dot plot | one dot per item | stacks show frequency || Vertical line chart | line height = frequency | discrete data
@@ -202,24 +202,6 @@ alt: A chart shows the number of students in each year group using bars of equal
 
 i: Stem-and-leaf diagrams :: A stem-and-leaf diagram shows every data value, ordered, with a key such as 2 | 3 = 23. Rotated, it looks like a histogram and shows shape, median and quartiles. Back-to-back diagrams compare two sets.
 d: grid Stem ; Leaf | 1 ; 4 5 8 | 2 ; 1 2 2 5 7 | 3 ; 1 3 8
-q: The stem-and-leaf diagram has leaves: 1 | 4 5 8, 2 | 1 2 2 5 7, 3 | 1 3 8 (key 2 | 3 = 23). What is the median value?
-= 22
-x: There are 11 values; the 6th is the median. In order: 14, 15, 18, 21, 22, 22, ... so the median is 22.
-alt: The stem-and-leaf diagram has leaves: 5 | 3 6, 6 | 0 4 4 7, 7 | 1 8 9 (key 5 | 3 = 53). What is the median value?
-= 64
-x: There are 9 values; the 5th is the median. In order: 53, 56, 60, 64, 64, ... so the median is 64.
-alt: The stem-and-leaf diagram has leaves: 0 | 3 7 9, 1 | 0 2 2 6 8, 2 | 1 4 5 (key 1 | 2 = 12). What is the median value?
-= 12
-x: There are 11 values; the 6th is the median. In order: 3, 7, 9, 10, 12, 12, ... so the median is 12.
-q: The stem-and-leaf diagram has leaves: 1 | 4 5 8, 2 | 1 2 2 5 7, 3 | 1 3 8 (key 2 | 3 = 23). What is the range?
-= 24
-x: 38 − 14 = 24.
-alt: The stem-and-leaf diagram has leaves: 5 | 3 6, 6 | 0 4 4 7, 7 | 1 8 9 (key 5 | 3 = 53). What is the range?
-= 26
-x: 79 − 53 = 26.
-alt: The stem-and-leaf diagram has leaves: 0 | 3 7 9, 1 | 0 2 2 6 8, 2 | 1 4 5 (key 1 | 2 = 12). What is the range?
-= 22
-x: 25 − 3 = 22.
 mc: Why should the leaves in a stem-and-leaf diagram be in order and have a key?
 * Ordered leaves make median and quartiles easy to find, and the key shows the units
 - So that it looks like a bar chart
@@ -239,28 +221,30 @@ alt: What is the advantage of writing the leaves in order in a stem-and-leaf dia
 - A key is no longer needed
 tier: exam
 
+s: Median from a stem-and-leaf diagram
+let: vals = sorted([rint(10, 39) for _ in range(11)])
+let: stem = lambda s: ' '.join(str(v % 10) for v in vals if v // 10 == s)
+where: all(len(stem(s)) > 0 for s in (1, 2, 3))
+let: txt = ', '.join('%d | %s' % (s, stem(s)) for s in (1, 2, 3))
+let: med = vals[5]
+q: A stem-and-leaf diagram shows 11 values. Its rows are {txt} (key: 2 | 3 means 23). Find the median.
+a: Median = [{med}]
+slip: {vals[10]} :: The median is the middle value, the 6th of 11 in order.
+x: With 11 values the median is the 6th value in order, which is {med}.
+
+s: Range from a stem-and-leaf diagram
+let: vals = sorted([rint(10, 39) for _ in range(11)])
+let: stem = lambda s: ' '.join(str(v % 10) for v in vals if v // 10 == s)
+where: all(len(stem(s)) > 0 for s in (1, 2, 3))
+let: txt = ', '.join('%d | %s' % (s, stem(s)) for s in (1, 2, 3))
+let: rg = vals[10] - vals[0]
+q: A stem-and-leaf diagram shows 11 values. Its rows are {txt} (key: 2 | 3 means 23). Find the range.
+a: Range = [{rg}]
+slip: {vals[10]} :: The range is the largest value minus the smallest.
+x: Range = {vals[10]} − {vals[0]} = {rg}.
+
 i: Box-and-whisker diagrams :: A box plot shows the minimum, lower quartile, median, upper quartile and maximum. The box is the middle 50% of the data. Outliers are often marked with crosses, and whiskers end at the largest and smallest values that aren't outliers.
 d: grid Five-number summary ; Value | Minimum ; 3 | Q₁ ; 8 | Median ; 12 | Q₃ ; 17 | Maximum ; 29
-q: A box plot has Q₁ = 8 and Q₃ = 17. What is the interquartile range?
-= 9
-alt: A box plot has Q₁ = 15 and Q₃ = 42. What is the interquartile range?
-= 27
-x: 42 − 15 = 27.
-alt: A box plot has Q₁ = 12 and Q₃ = 31. What is the interquartile range?
-= 19
-x: 31 − 12 = 19.
-q: In a box plot, Q₁ = 8, Q₃ = 17 and the maximum is 29. Using the 1.5 × IQR rule, what is the upper limit above which values are outliers?
-= 30.5
-x: 17 + 1.5 × 9 = 30.5. As 29 < 30.5, 29 is not an outlier.
-tier: exam
-alt: In a box plot, Q₁ = 12 and Q₃ = 20. Using the 1.5 × IQR rule, what is the upper limit above which values are outliers?
-= 32
-x: 20 + 1.5 × 8 = 32.
-tier: exam
-alt: In a box plot, Q₁ = 20 and Q₃ = 32. Using the 1.5 × IQR rule, what is the lower limit below which values are outliers?
-= 2
-x: 20 − 1.5 × 12 = 2.
-tier: exam
 mc: Two box plots show the times of two classes. Class A's box is much narrower than class B's, but the medians are equal. This means...
 * Class A's middle 50% of times is less spread out
 - Class A has a lower median
@@ -282,6 +266,26 @@ alt: Shop A's daily sales have median £40 and IQR £6. Shop B's have median £4
 - Shop B must have higher sales
 tier: exam
 x: The medians are equal, so the typical value is the same, but the smaller IQR means shop A's sales vary less.
+
+s: Interquartile range from a box plot
+let: q1 = rint(5, 40)
+let: iq = rint(4, 20)
+q: A box plot has lower quartile Q₁ = {q1} and upper quartile Q₃ = {q1 + iq}. Find the interquartile range.
+a: IQR = [{iq}]
+slip: {q1 + iq + q1} :: The IQR is Q₃ − Q₁, not their sum.
+x: IQR = Q₃ − Q₁ = {q1 + iq} − {q1} = {iq}.
+
+s: Upper limit for outliers
+tier: exam
+let: q1 = rint(6, 30)
+let: iq = rint(4, 16)
+let: q3 = q1 + iq
+q: A set of data has lower quartile {q1} and upper quartile {q3}. Using the 1.5 × IQR rule, find the value above which a data value is an outlier.
+step: M1 | IQR = {q3} − {q1} = [{iq}]
+a: Upper limit = [{q3 + 1.5 * iq}]
+slip: {1.5 * iq} :: The limit is 1.5 × IQR above the upper quartile: add Q₃.
+slip: {q3 + iq} :: Multiply the IQR by 1.5 before adding it to Q₃.
+x: The limit is Q₃ + 1.5 × IQR = {q3} + 1.5 × {iq} = {q3 + 1.5 * iq}.
 
 i: What a box plot shows :: A box plot shows only the five-number summary and any outliers. The individual values, the mean and the number of items cannot be read from it, so it is used to compare medians and spreads.
 d: vs Can show | minimum, Q₁, median, Q₃, maximum | box = middle 50% | outliers as crosses || Cannot show | individual data values | the mean | the number of items
@@ -349,61 +353,6 @@ x: The median measures the centre and the IQR the spread of the middle 50%.
 
 i: Histograms :: In a histogram, a bar's area is proportional to its frequency. Frequency density = frequency ÷ class width. Bars touch because the data are continuous, and class widths can differ.
 d: eq f.d. = frequency / class width | f.d. :: frequency density | frequency :: number in the class | class width :: upper − lower boundary
-q: A class 10 ≤ x < 25 has frequency 45. What is its frequency density?
-= 3
-alt: A class 5 ≤ x < 25 has frequency 50. What is its frequency density?
-= 2.5
-x: 50 ÷ 20 = 2.5.
-alt: A class 0 ≤ x < 8 has frequency 36. What is its frequency density?
-= 4.5
-x: 36 ÷ 8 = 4.5.
-q: A histogram bar for 20 ≤ x < 30 has frequency density 2.4. What is the frequency?
-= 24
-alt: A histogram bar for 0 ≤ x < 5 has frequency density 7.2. What is the frequency?
-= 36
-x: 7.2 × 5 = 36.
-alt: A histogram bar for 30 ≤ x < 50 has frequency density 0.65. What is the frequency?
-= 13
-x: 0.65 × 20 = 13.
-mc: A histogram has class widths 5 and 10. For a 5-wide class with frequency 20, the bar height is...
-* 4
-- 20
-- 100
-- 0.25
-x: Frequency density = 20 ÷ 5 = 4.
-alt: A histogram has class widths 2 and 10. For a 10-wide class with frequency 35, the bar height is...
-* 3.5
-- 35
-- 350
-- 0.29
-x: Frequency density = 35 ÷ 10 = 3.5.
-alt: A histogram has class widths 2 and 8. For an 8-wide class with frequency 20, the bar height is...
-* 2.5
-- 20
-- 160
-- 0.4
-x: Frequency density = 20 ÷ 8 = 2.5.
-q: A histogram's class 0–10 has frequency 12 and class 10–15 has frequency 18. What are the frequency densities of the two classes? Give the one for 10–15.
-= 3.6
-x: 18 ÷ 5 = 3.6 (and 12 ÷ 10 = 1.2).
-alt: A histogram's class 0–4 has frequency 10 and class 4–10 has frequency 21. What are the frequency densities of the two classes? Give the one for 4–10.
-= 3.5
-x: 21 ÷ 6 = 3.5 (and 10 ÷ 4 = 2.5).
-alt: A histogram's class 0–20 has frequency 30 and class 20–25 has frequency 12. What are the frequency densities of the two classes? Give the one for 20–25.
-= 2.4
-x: 12 ÷ 5 = 2.4 (and 30 ÷ 20 = 1.5).
-q: On a histogram, a bar of width 4 cm and height 2.5 cm represents 20 people. How many people does a bar of area 6 cm² represent?
-= 12
-x: Area 4 × 2.5 = 10 cm² represents 20 people, so 1 cm² represents 2 people and 6 cm² represents 12.
-tier: exam
-alt: On a histogram, a bar of width 2 cm and height 6 cm represents 30 people. How many people does a bar of area 10 cm² represent?
-= 25
-x: Area 2 × 6 = 12 cm² represents 30 people, so 1 cm² represents 2.5 people and 10 cm² represents 25.
-tier: exam
-alt: On a histogram, a bar of width 3 cm and height 4 cm represents 18 people. How many people does a bar of area 20 cm² represent?
-= 30
-x: Area 3 × 4 = 12 cm² represents 18 people, so 1 cm² represents 1.5 people and 20 cm² represents 30.
-tier: exam
 mc: In a histogram with unequal class widths, which feature is proportional to frequency?
 * The area of the bar
 - The height of the bar
@@ -423,85 +372,125 @@ alt: Two bars in a histogram have the same height, but one is twice as wide as t
 - Nothing can be said without the heights
 tier: exam
 x: Area is proportional to frequency, so doubling the width at the same height doubles the frequency.
+
+s: Frequency density
+let: w = pick(2, 4, 5, 8, 10, 20, 25)
+let: lo = pick(0, 5, 10, 15, 20, 30)
+let: f = rint(5, 60)
+q: A histogram is drawn for continuous data. The class {lo} ≤ x < {lo + w} has frequency {f}. Find the frequency density of this class.
+a: Frequency density = [{f / w}]
+slip: {f * w} :: Frequency density is frequency ÷ class width, not times.
+slip: {f / (lo + w)} :: The class width is the difference of the boundaries, {w}.
+x: Class width = {lo + w} − {lo} = {w}, so frequency density = {f} ÷ {w} = {f / w}.
+
+s: Frequency from frequency density
+let: w = pick(2, 4, 5, 10, 20)
+let: f = rint(5, 50)
+let: lo = pick(0, 10, 20, 30)
+q: In a histogram the bar for the class {lo} ≤ x < {lo + w} has frequency density {f / w}. What is the frequency of this class?
+a: Frequency = [{f}]
+slip: {f / w / w} :: Frequency = frequency density × class width.
+x: Frequency = {f / w} × {w} = {f}.
+
+s: Heights of two histogram bars
+let: w1 = pick(2, 4, 5, 10)
+let: w2 = pick(5, 10, 20)
+where: w1 != w2
+let: f1 = rint(6, 40)
+let: f2 = rint(6, 40)
+q: The first two classes of a grouped frequency table are 0 ≤ x < {w1}, with frequency {f1}, and {w1} ≤ x < {w1 + w2}, with frequency {f2}. Find the heights of the bars for these classes on a histogram.
+step: B1 | The class widths are [{w1}] and [{w2}]
+a: Heights: [{f1 / w1}] and [{f2 / w2}]
+slip: {f1} :: The height is frequency density, frequency ÷ class width.
+x: Height = frequency ÷ class width: {f1} ÷ {w1} = {f1 / w1} and {f2} ÷ {w2} = {f2 / w2}.
+
+s: Scaling the area of a histogram bar
+tier: exam
+let: w = rint(2, 6)
+let: h = rint(2, 6)
+let: k = rint(2, 5)
+let: A = rint(3, 12)
+where: A != w * h
+q: On a histogram, a bar of width {w} cm and height {h} cm represents {w * h * k} people. How many people does a bar of area {A} cm² represent?
+step: B1 | Area of the first bar = {w} × {h} = [{w * h}] cm²
+step: M1 | People represented by 1 cm² = {w * h * k} ÷ {w * h} = [{k}]
+a: Number of people = [{A * k}]
+slip: {A * w * h * k} :: Find the number of people for 1 cm², then multiply by {A}.
+x: The first bar has area {w * h} cm² for {w * h * k} people, so 1 cm² is {k} people and {A} cm² is {A * k} people.
+
 i: Drawing histograms :: For each class, find frequency density = frequency ÷ class width, and draw a bar of that height over the class boundaries with no gaps. Label the vertical axis "frequency density".
 d: grid Class ; Freq ; Width ; f.d. | 0–10 ; 12 ; 10 ; 1.2 | 10–15 ; 18 ; 5 ; 3.6 | 15–20 ; 20 ; 5 ; 4.0 | 20–40 ; 18 ; 20 ; 0.9
-q: A class 15 ≤ x < 35 has frequency 40. What bar height (frequency density) is drawn?
-= 2
-x: 40 ÷ 20 = 2.
-alt: A class 10 ≤ x < 40 has frequency 90. What bar height (frequency density) is drawn?
-= 3
-x: 90 ÷ 30 = 3.
-alt: A class 5 ≤ x < 25 has frequency 15. What bar height (frequency density) is drawn?
-= 0.75
-x: 15 ÷ 20 = 0.75.
-mc: A histogram has class 0–5 with bar height 6 and class 5–15 with bar height 3. Which class has the larger frequency?
-* They are equal, both 30
-- 0–5
-- 5–15, because the class is wider
-- It can't be found
+
+s: Drawing a histogram bar
+let: w = pick(4, 5, 10, 20, 25)
+let: lo = pick(0, 10, 15, 20, 30)
+let: f = rint(4, 60)
+q: A class {lo} ≤ x < {lo + w} has frequency {f}. What height should its bar have when the vertical axis shows frequency density?
+a: Height = [{f / w}]
+slip: {f} :: The height is the frequency density, frequency ÷ class width.
+x: Height = {f} ÷ {w} = {f / w}.
+
+s: Total frequency from bar heights
 tier: stretch
-x: Frequencies: 6 × 5 = 30 and 3 × 10 = 30.
-alt: A histogram has class 0–4 with bar height 5 and class 4–10 with bar height 4. Which class has the larger frequency?
-* 4–10, although its bar is shorter
-- 0–4, because its bar is taller
-- They are equal
-- It can't be found
-tier: stretch
-x: Frequencies: 5 × 4 = 20 and 4 × 6 = 24.
-alt: A histogram has class 0–3 with bar height 8 and class 3–5 with bar height 10. Which class has the larger frequency?
-* 0–3, although its bar is shorter
-- 3–5, because its bar is taller
-- They are equal
-- It can't be found
-tier: stretch
-x: Frequencies: 8 × 3 = 24 and 10 × 2 = 20.
+let: w1 = pick(2, 5, 10)
+let: w2 = pick(3, 4, 8, 15, 20)
+let: h1 = rint(2, 8)
+let: h2 = rint(2, 8)
+where: h1 != h2
+q: A histogram has two bars. The class 0 ≤ x < {w1} has height {h1}, and the class {w1} ≤ x < {w1 + w2} has height {h2}. The vertical axis shows frequency density. Find the total frequency of the two classes.
+step: M1 | Frequencies are the areas: {h1} × {w1} = [{h1 * w1}] and {h2} × {w2} = [{h2 * w2}]
+a: Total frequency = [{h1 * w1 + h2 * w2}]
+slip: {h1 + h2} :: Frequency is the area of each bar: height × width.
+x: Frequency = frequency density × class width, so the total is {h1} × {w1} + {h2} × {w2} = {h1 * w1 + h2 * w2}.
 
 i: Areas in histograms :: Proportions, and estimated probabilities, come from areas: the area of the bars in a range ÷ the total area.
 d: bars 0–10 :: 1.2 | 10–15 :: 3.6 | 15–20 :: 4.0 | 20–40 :: 0.9 @ f.d.
-q: A histogram has bars: 0–10 with f.d. 1.2, 10–15 with f.d. 3.6, 15–20 with f.d. 4.0, and 20–40 with f.d. 0.9. What is the total frequency?
-= 68
-x: Frequencies are 12, 18, 20 and 18, which sum to 68.
-alt: A histogram has bars: 0–5 with f.d. 2.0, 5–10 with f.d. 3.2, 10–20 with f.d. 1.5, and 20–30 with f.d. 0.9. What is the total frequency?
-= 50
-x: Frequencies are 10, 16, 15 and 9, which sum to 50.
-alt: A histogram has bars: 0–4 with f.d. 0.5, 4–6 with f.d. 6, 6–10 with f.d. 4.5, and 10–20 with f.d. 2.8. What is the total frequency?
-= 60
-x: Frequencies are 2, 12, 18 and 28, which sum to 60.
-q: A histogram has bars: 0–10 with f.d. 1.2, 10–15 with f.d. 3.6, 15–20 with f.d. 4.0, and 20–40 with f.d. 0.9. What is the probability that a randomly chosen item lies between 10 and 20? (3 s.f.)
-= 0.559
-tol: 0.5%
-calc
-x: (18 + 20) ÷ 68 = 0.559.
+
+s: Total frequency from a histogram
+let: w = [pick(4, 5, 5, 10, 10, 20) for _ in range(4)]
+let: fr = [rint(6, 30) for _ in range(4)]
+let: f0 = fr[0]
+let: f1 = fr[1]
+let: f2 = fr[2]
+let: f3 = fr[3]
+let: p23 = (fr[1] + fr[2]) / sum(fr)
+let: fd = [fr[j] / w[j] for j in range(4)]
+let: lo = [sum(w[:j]) for j in range(4)]
+let: hi = [sum(w[:j + 1]) for j in range(4)]
+let: lo1 = lo[1]
+let: hi2 = hi[2]
+let: bt = ', '.join('%d to %d with frequency density %s' % (lo[j], hi[j], num(fd[j])) for j in range(4))
+q: A histogram has bars for the classes {bt}. What is the total frequency?
+step: M1 | Frequency = f.d. × width, so the frequencies are [{f0}], [{f1}], [{f2}] and [{f3}]
+a: Total frequency = [{sum(fr)}]
+slip: {sum(fd)} :: Multiply each frequency density by its class width first.
+x: Frequencies are {f0}, {f1}, {f2} and {f3}, which total {sum(fr)}.
+
+s: Probability from a histogram
 tier: exam
-alt: A histogram has bars: 0–5 with f.d. 2.0, 5–10 with f.d. 3.2, 10–20 with f.d. 1.5, and 20–30 with f.d. 0.9. What is the probability that a randomly chosen item lies between 5 and 20? (3 s.f.)
-= 0.62
-= 0.620
-tol: 0.5%
-calc
-x: (16 + 15) ÷ 50 = 0.62.
-tier: exam
-alt: A histogram has bars: 0–4 with f.d. 0.5, 4–6 with f.d. 6, 6–10 with f.d. 4.5, and 10–20 with f.d. 2.8. What is the probability that a randomly chosen item lies between 4 and 10? (3 s.f.)
-= 0.5
-= 0.500
-tol: 0.5%
-calc
-x: (12 + 18) ÷ 60 = 0.5.
-tier: exam
+let: w = [pick(4, 5, 5, 10, 10, 20) for _ in range(4)]
+let: fr = [rint(6, 30) for _ in range(4)]
+let: f0 = fr[0]
+let: f1 = fr[1]
+let: f2 = fr[2]
+let: f3 = fr[3]
+let: p23 = (fr[1] + fr[2]) / sum(fr)
+let: fd = [fr[j] / w[j] for j in range(4)]
+let: lo = [sum(w[:j]) for j in range(4)]
+let: hi = [sum(w[:j + 1]) for j in range(4)]
+let: lo1 = lo[1]
+let: hi2 = hi[2]
+let: bt = ', '.join('%d to %d with frequency density %s' % (lo[j], hi[j], num(fd[j])) for j in range(4))
+q: A histogram has bars for the classes {bt}. An item is chosen at random. Find the probability that it lies between {lo1} and {hi2}, giving your answer correct to 3 significant figures.
+step: M1 | Frequencies are [{f0}], [{f1}], [{f2}] and [{f3}]
+step: B1 | Total frequency = [{sum(fr)}]
+step: M1 | Frequency between {lo1} and {hi2} = {f1} + {f2} = [{f1 + f2}]
+a: Probability = [{p23} ; 3sf]
+slip: {(fd[1] + fd[2]) / sum(fd)} :: Use the areas (frequencies), not the heights.
+x: P = ({f1} + {f2}) ÷ {sum(fr)} = {sf((f1 + f2) / sum(fr), 3)}.
 
 i: Part of a histogram bar :: To estimate the frequency in part of a class, assume the data are spread evenly across it: frequency ≈ width of the part × frequency density. Only the class total is known, not where values lie within it.
 d: eq frequency ≈ width of part × f.d. | width of part :: e.g. 15 to 18 is 3 | f.d. :: of the whole class, e.g. 4.0 | result :: 3 × 4.0 = 12
-tier: stretch
-q: A histogram has bars: 0–10 with f.d. 1.2, 10–15 with f.d. 3.6, 15–20 with f.d. 4.0, and 20–40 with f.d. 0.9. Assuming the data are spread evenly within each class, estimate how many items lie between 15 and 18.
-= 12
-x: 3 × 4.0 = 12 (width × frequency density).
-tier: stretch
-alt: A histogram has bars: 0–5 with f.d. 2.0, 5–10 with f.d. 3.2, 10–20 with f.d. 1.5, and 20–30 with f.d. 0.9. Assuming the data are spread evenly within each class, estimate how many items lie between 14 and 20.
-= 9
-x: 6 × 1.5 = 9 (width × frequency density).
-tier: stretch
-alt: A histogram has bars: 0–4 with f.d. 0.5, 4–6 with f.d. 6, 6–10 with f.d. 4.5, and 10–20 with f.d. 2.8. Assuming the data are spread evenly within each class, estimate how many items lie between 16 and 20.
-= 11.2
-x: 4 × 2.8 = 11.2 (width × frequency density).
 tier: stretch
 mc: Why do we assume data are evenly spread within a class when estimating a frequency from part of a bar?
 * Because we only know the total frequency of the class, not where within it values lie
@@ -523,35 +512,33 @@ alt: What assumption is made when estimating the frequency in part of a histogra
 tier: stretch
 x: Only the total for the class is known, so we assume an even spread within it.
 
+s: Estimating from part of a bar
+tier: stretch
+let: w = [pick(4, 5, 5, 10, 10, 20) for _ in range(4)]
+let: fr = [rint(6, 30) for _ in range(4)]
+let: f0 = fr[0]
+let: f1 = fr[1]
+let: f2 = fr[2]
+let: f3 = fr[3]
+let: p23 = (fr[1] + fr[2]) / sum(fr)
+let: fd = [fr[j] / w[j] for j in range(4)]
+let: lo = [sum(w[:j]) for j in range(4)]
+let: hi = [sum(w[:j + 1]) for j in range(4)]
+let: lo1 = lo[1]
+let: hi2 = hi[2]
+let: bt = ', '.join('%d to %d with frequency density %s' % (lo[j], hi[j], num(fd[j])) for j in range(4))
+let: j = rint(0, 3)
+let: a = lo[j] + rint(1, w[j] - 3)
+let: b = rint(a + 1, hi[j] - 1)
+let: fdj = fd[j]
+q: A histogram has bars for the classes {bt}. Assuming the data are spread evenly within each class, estimate the number of items between {a} and {b}.
+step: M1 | The part of the class has width {b} − {a} = [{b - a}]
+a: Estimate = [{(b - a) * fdj}]
+slip: {fr[j]} :: Only part of the class is wanted: width of the part × frequency density.
+x: {b - a} × {num(fd[j])} = {num((b - a) * fd[j])}.
+
 i: Cumulative frequency :: A cumulative frequency diagram plots the running total against the upper class boundary. Read off the median at n/2, quartiles at n/4 and 3n/4, and percentiles.
 d: graph 100 / (1 + exp(-(x - 30)/6)) :: cumulative frequency ; 50 :: median at n/2 @ 0 60 0 105 @ value @ cumulative frequency
-q: A cumulative frequency diagram has 80 values. At which cumulative frequency is the median read off?
-= 40
-x: The median is at n/2 = 40.
-alt: A cumulative frequency diagram has 120 values. At which cumulative frequency is the median read off?
-= 60
-x: The median is at n/2 = 60.
-alt: A cumulative frequency diagram has 200 values. At which cumulative frequency is the upper quartile read off?
-= 150
-x: The upper quartile is at 3n/4 = 150.
-q: Cumulative frequency table, with the upper class boundary and cumulative frequency: 10 → 5, 20 → 17, 30 → 41, 40 → 70, 50 → 80 (from 0). Estimate the median by linear interpolation (3 s.f.).
-= 29.6
-tol: 0.5%
-calc
-x: n/2 = 40 lies between 20 (17) and 30 (41): 20 + (40 − 17)/(41 − 17) × 10 = 29.58.
-tier: exam
-alt: Cumulative frequency table, with the upper class boundary and cumulative frequency: 10 → 4, 20 → 15, 30 → 38, 40 → 62, 50 → 70 (from 0). Estimate the median by linear interpolation (3 s.f.).
-= 28.7
-tol: 0.5%
-calc
-x: n/2 = 35 lies between 20 (15) and 30 (38): 20 + (35 − 15)/(38 − 15) × 10 = 28.70.
-tier: exam
-alt: Cumulative frequency table, with the upper class boundary and cumulative frequency: 5 → 3, 10 → 11, 15 → 29, 20 → 52, 25 → 60 (from 0). Estimate the median by linear interpolation (3 s.f.).
-= 15.2
-tol: 0.5%
-calc
-x: n/2 = 30 lies between 15 (29) and 20 (52): 15 + (30 − 29)/(52 − 29) × 5 = 15.22.
-tier: exam
 mc: Why are cumulative frequencies plotted against upper class boundaries?
 * Because the cumulative frequency is only complete once the whole class has been counted
 - Because the lower boundary is always zero
@@ -571,57 +558,64 @@ alt: Why is the cumulative frequency for a class not plotted at its midpoint?
 - The curve would then have to start at zero
 tier: exam
 
+s: Reading quartiles from cumulative frequency
+let: n = pick(24, 32, 36, 40, 44, 48, 52, 56, 60, 64, 72, 80, 96, 100, 120, 160, 200, 240)
+let: idx = rint(0, 2)
+let: name = ('lower quartile', 'median', 'upper quartile')[idx]
+let: pos = (n / 4, n / 2, 3 * n / 4)[idx]
+q: A cumulative frequency diagram is drawn for {n} values. At what cumulative frequency is the {name} read off?
+a: Cumulative frequency = [{pos}]
+slip: {n} :: The {name} is a fraction of the total, {n}.
+x: The {name} is at {('n/4', 'n/2', '3n/4')[idx]} = {pos}.
+
+s: Median by linear interpolation
+tier: exam
+let: inc = [rint(3, 10), rint(8, 25), rint(15, 40), rint(12, 35), rint(4, 14)]
+let: cf = [sum(inc[:j + 1]) for j in range(5)]
+let: n = cf[4]
+let: ix = lambda F: [j for j in range(5) if cf[j] >= F][0]
+let: qv = lambda F: 10 * ix(F) + (F - cf[ix(F) - 1]) / (cf[ix(F)] - cf[ix(F) - 1]) * 10
+let: tab = ', '.join('t < %d: %d' % (10 * (j + 1), cf[j]) for j in range(5))
+where: n % 2 == 0
+where: ix(n / 2) >= 1
+where: n / 2 not in cf
+let: i = ix(n / 2)
+let: x1 = 10 * i
+let: F1 = cf[i - 1]
+let: F2 = cf[i]
+q: The times, t minutes, taken by {n} runners to finish a race are summarised by their cumulative frequencies: {tab}. Use linear interpolation to estimate the median, giving your answer to 3 significant figures.
+step: B1 | The median is at n/2 = [{n // 2}]
+step: M1 | It lies between t = {x1} (frequency {F1}) and t = {x1 + 10} (frequency {F2}): {x1} + ({n // 2} − {F1})/({F2} − {F1}) × 10
+or: x − {x1} = ({n // 2} − {F1})/({F2} − {F1}) × 10, so x = {x1} + the same fraction of the class width
+a: Median = [{qv(n / 2)} ; 3sf]
+slip: {x1 + 10 * (n / 2 - F1) / F2} :: Divide by the class frequency {F2} − {F1}, not by {F2}.
+x: n/2 = {n // 2}. Between {F1} and {F2}: {x1} + ({n // 2} − {F1})/({F2} − {F1}) × 10 = {sf(qv(n / 2), 4)}.
+
 i: Linear interpolation :: To estimate the value x at cumulative frequency F between (x₁, F₁) and (x₂, F₂): x = x₁ + (F − F₁)/(F₂ − F₁) × (x₂ − x₁). It assumes the data are spread evenly within the class.
 d: eq x = x₁ + (F − F₁)/(F₂ − F₁) × (x₂ − x₁) | F :: target cumulative frequency, e.g. n/4 | (x₁, F₁) :: point just below | (x₂, F₂) :: point just above
-q: Cumulative frequency table, with the upper class boundary and cumulative frequency: 10 → 5, 20 → 17, 30 → 41, 40 → 70, 50 → 80 (from 0). Estimate the interquartile range by linear interpolation (3 s.f.).
-= 15.3
-tol: 1%
-calc
-x: Q₁ at 20: 20 + (20−17)/24 × 10 = 21.25. Q₃ at 60: 30 + (60−41)/29 × 10 = 36.55. IQR = 15.3.
+
+s: Interquartile range by interpolation
 tier: stretch
-alt: Cumulative frequency table, with the upper class boundary and cumulative frequency: 10 → 4, 20 → 15, 30 → 38, 40 → 62, 50 → 70 (from 0). Estimate the interquartile range by linear interpolation (3 s.f.).
-= 15
-= 14.95
-tol: 1%
-calc
-x: Q₁ at 17.5: 20 + (17.5 − 15)/23 × 10 = 21.09. Q₃ at 52.5: 30 + (52.5 − 38)/24 × 10 = 36.04. IQR = 14.95.
-tier: stretch
-alt: Cumulative frequency table, with the upper class boundary and cumulative frequency: 5 → 3, 10 → 11, 15 → 29, 20 → 52, 25 → 60 (from 0). Estimate the interquartile range by linear interpolation (3 s.f.).
-= 7.37
-tol: 1%
-calc
-x: Q₁ at 15: 10 + (15 − 11)/18 × 5 = 11.11. Q₃ at 45: 15 + (45 − 29)/23 × 5 = 18.48. IQR = 7.37.
-tier: stretch
+let: inc = [rint(3, 10), rint(8, 25), rint(15, 40), rint(12, 35), rint(4, 14)]
+let: cf = [sum(inc[:j + 1]) for j in range(5)]
+let: n = cf[4]
+let: ix = lambda F: [j for j in range(5) if cf[j] >= F][0]
+let: qv = lambda F: 10 * ix(F) + (F - cf[ix(F) - 1]) / (cf[ix(F)] - cf[ix(F) - 1]) * 10
+let: tab = ', '.join('t < %d: %d' % (10 * (j + 1), cf[j]) for j in range(5))
+where: n % 4 == 0
+where: ix(n / 4) >= 1
+where: n / 4 not in cf and 3 * n / 4 not in cf
+let: iq = qv(3 * n / 4) - qv(n / 4)
+q: The times, t minutes, taken by {n} runners to finish a race are summarised by their cumulative frequencies: {tab}. Use linear interpolation to estimate the interquartile range, giving your answer to 3 significant figures.
+step: B1 | The quartiles are at n/4 = [{n // 4}] and 3n/4 = [{3 * n // 4}]
+step: M1 | Lower quartile = [{qv(n / 4)} ; 3sf]
+step: M1 | Upper quartile = [{qv(3 * n / 4)} ; 3sf]
+a: IQR = [{iq} ; 3sf]
+slip: {qv(3 * n / 4)} :: The IQR is the upper quartile minus the lower quartile.
+x: Interpolate for each quartile, then subtract: {sf(qv(3 * n / 4), 4)} − {sf(qv(n / 4), 4)} = {sf(iq, 4)}.
 
 i: Grouped data: modal class, mean and median :: For grouped data find the modal class (highest frequency density if widths differ), estimate the mean using midpoints, and estimate the median by linear interpolation within the median class.
 d: grid Class ; Freq ; Midpoint | 0–10 ; 5 ; 5 | 10–20 ; 12 ; 15 | 20–30 ; 24 ; 25 | 30–40 ; 29 ; 35 | 40–50 ; 10 ; 45
-q: Classes 0–10, 10–20, 20–30, 30–40, 40–50 have frequencies 5, 12, 24, 29, 10. Estimate the mean (3 s.f.).
-= 28.4
-tol: 0.3%
-calc
-x: Σfx = 25 + 180 + 600 + 1015 + 450 = 2270; 2270/80 = 28.375.
-alt: Classes 0–10, 10–20, 20–30, 30–40, 40–50 have frequencies 3, 10, 22, 30, 15. Estimate the mean (3 s.f.).
-= 30.5
-tol: 0.3%
-calc
-x: Σfx = 15 + 150 + 550 + 1050 + 675 = 2440; 2440/80 = 30.5.
-alt: Classes 0–20, 20–40, 40–60, 60–80 have frequencies 8, 20, 15, 7. Estimate the mean (3 s.f.).
-= 38.4
-tol: 0.3%
-calc
-x: Σfx = 80 + 600 + 750 + 490 = 1920; 1920/50 = 38.4.
-q: Classes 0–10, 10–20, 20–30, 30–40, 40–50 have frequencies 5, 12, 24, 29, 10. Which class contains the median, written as its lower boundary?
-= 20
-x: n/2 = 40 and the cumulative frequencies are 5, 17, 41...; the 40th value is in the 20–30 class.
-tier: exam
-alt: Classes 0–10, 10–20, 20–30, 30–40, 40–50 have frequencies 4, 8, 10, 22, 6. Which class contains the median, written as its lower boundary?
-= 30
-x: n/2 = 25 and the cumulative frequencies are 4, 12, 22, 44...; the 25th value is in the 30–40 class.
-tier: exam
-alt: Classes 0–5, 5–10, 10–15, 15–20 have frequencies 9, 17, 8, 6. Which class contains the median, written as its lower boundary?
-= 5
-x: n/2 = 20 and the cumulative frequencies are 9, 26, ...; the 20th value is in the 5–10 class.
-tier: exam
 mc: When class widths are unequal, the modal class is the one with...
 * The greatest frequency density
 - The greatest frequency
@@ -644,32 +638,63 @@ alt: Class 0–10 has frequency 30 and class 10–40 has frequency 60. Which is 
 tier: stretch
 x: Frequency densities are 30 ÷ 10 = 3 and 60 ÷ 30 = 2, so 0–10 has the highest density.
 
+s: Estimating a mean from grouped data
+let: fq = [rint(3, 30) for _ in range(5)]
+let: n = sum(fq)
+let: sfx = sum(fq[j] * (10 * j + 5) for j in range(5))
+q: Times, in minutes, are grouped as 0 ≤ t < 10, 10 ≤ t < 20, 20 ≤ t < 30, 30 ≤ t < 40 and 40 ≤ t < 50, with frequencies {fq[0]}, {fq[1]}, {fq[2]}, {fq[3]} and {fq[4]}. Estimate the mean, giving your answer to 3 significant figures.
+step: B1 | Σf = [{n}]
+step: M1 | Using midpoints 5, 15, 25, 35, 45: Σfx = [{sfx}]
+a: Mean = [{sfx / n} ; 3sf]
+slip: {sfx} :: Divide Σfx by Σf = {n}.
+slip: {sum(10 * j for j in range(5)) * 0 + (sum(fq[j] * 10 * j for j in range(5))) / n} :: Use midpoints (5, 15, ...), not the lower boundaries.
+x: Σfx = {sfx} and Σf = {n}, so the estimated mean is {sfx} ÷ {n} = {sf(sfx / n, 4)}.
+
+s: Class containing the median
+tier: exam
+let: fq = [rint(3, 30) for _ in range(5)]
+let: n = sum(fq)
+let: cfs = [sum(fq[:j + 1]) for j in range(5)]
+where: n / 2 not in cfs
+let: i = [j for j in range(5) if cfs[j] > n / 2][0]
+q: Times, in minutes, are grouped as 0 ≤ t < 10, 10 ≤ t < 20, 20 ≤ t < 30, 30 ≤ t < 40 and 40 ≤ t < 50, with frequencies {fq[0]}, {fq[1]}, {fq[2]}, {fq[3]} and {fq[4]}. Which class contains the median? Give the lower boundary of the class.
+step: M1 | The median is at n/2 = {n} ÷ 2 = [{n / 2}]
+a: Lower boundary = [{10 * i}]
+x: Add up the frequencies until the total passes {num(n / 2)}: the median is in the class starting at {10 * i}.
+
 i: Using cumulative frequency to find percentiles :: The kth percentile is read at (k/100) × n on the cumulative frequency axis. Read across to the curve, then down to the value. The 10th to 90th percentile range is a measure of spread.
 d: eq position = (k / 100) × n | k :: the percentile wanted | n :: total frequency
-q: A cumulative frequency diagram has 80 values. At what cumulative frequency is the 90th percentile read?
-= 72
-alt: A cumulative frequency diagram has 120 values. At what cumulative frequency is the 90th percentile read?
-= 108
-x: 0.9 × 120 = 108.
-alt: A cumulative frequency diagram has 150 values. At what cumulative frequency is the 30th percentile read?
-= 45
-x: 0.3 × 150 = 45.
-q: With the table 10 → 5, 20 → 17, 30 → 41, 40 → 70, 50 → 80, estimate the 90th percentile.
-= 42
-x: 72 lies between 40 (70) and 50 (80): 40 + (72 − 70)/10 × 10 = 42.
-tol: 1%
+
+s: Position of a percentile
+let: n = pick(40, 50, 60, 80, 120, 150, 200)
+let: k = pick(10, 20, 30, 70, 80, 90)
+q: A cumulative frequency diagram is drawn for {n} values. At what cumulative frequency is the {k}th percentile read off?
+a: Cumulative frequency = [{n * k / 100}]
+slip: {k} :: The {k}th percentile is at {k}/100 of the total frequency, {n}.
+x: {k}/100 × {n} = {n * k / 100}.
+
+s: Percentile by linear interpolation
 tier: exam
-alt: With the table 10 → 4, 20 → 15, 30 → 38, 40 → 62, 50 → 70 (from 0), estimate the 90th percentile.
-= 41.25
-= 41.3
-x: 0.9 × 70 = 63 lies between 40 (62) and 50 (70): 40 + (63 − 62)/8 × 10 = 41.25.
-tol: 1%
-tier: exam
-alt: With the table 5 → 3, 10 → 11, 15 → 29, 20 → 52, 25 → 60 (from 0), estimate the 10th percentile.
-= 6.88
-x: 0.1 × 60 = 6 lies between 5 (3) and 10 (11): 5 + (6 − 3)/8 × 5 = 6.875.
-tol: 1%
-tier: exam
+let: inc = [rint(3, 10), rint(8, 25), rint(15, 40), rint(12, 35), rint(4, 14)]
+let: cf = [sum(inc[:j + 1]) for j in range(5)]
+let: n = cf[4]
+let: ix = lambda F: [j for j in range(5) if cf[j] >= F][0]
+let: qv = lambda F: 10 * ix(F) + (F - cf[ix(F) - 1]) / (cf[ix(F)] - cf[ix(F) - 1]) * 10
+let: tab = ', '.join('t < %d: %d' % (10 * (j + 1), cf[j]) for j in range(5))
+let: k = pick(10, 20, 30, 70, 80, 90)
+where: n % 10 == 0
+let: F = n * k / 100
+where: F not in cf and ix(F) >= 1
+let: i = ix(F)
+let: x1 = 10 * i
+let: F1 = cf[i - 1]
+let: F2 = cf[i]
+q: The times, t minutes, taken by {n} runners to finish a race are summarised by their cumulative frequencies: {tab}. Use linear interpolation to estimate the {k}th percentile, giving your answer to 3 significant figures.
+step: B1 | The {k}th percentile is at {k}/100 × {n} = [{num(F)}]
+step: M1 | It lies between t = {x1} (frequency {F1}) and t = {x1 + 10} (frequency {F2}): {x1} + ({num(F)} − {F1})/({F2} − {F1}) × 10
+a: {k}th percentile = [{qv(F)} ; 3sf]
+slip: {x1 + 10 * (F - F1) / F2} :: Divide by the class frequency {F2} − {F1}.
+x: Position {num(F)}, between {F1} and {F2}: {x1} + ({num(F)} − {F1})/({F2} − {F1}) × 10 = {sf(qv(F), 4)}.
 
 i: Describing distributions :: Describe a distribution's shape — symmetrical, positively skewed (tail to the right), negatively skewed (tail to the left), unimodal or bimodal — plus its centre, spread and any outliers.
 d: graph x * exp(-x/1.5) * 0.9 :: positive skew, tail right @ 0 10 0 0.6 @ value @ frequency
@@ -764,7 +789,6 @@ alt: Which statement about skewness in the course is correct?
 - Only symmetric distributions need to be described
 tier: stretch
 x: The specification excludes measures of skewness; only qualitative descriptions are needed.
-
 
 i: Comparing distributions :: Compare distributions in context using a measure of centre (mean or median) and a measure of spread (standard deviation or IQR), and mention shape and outliers. Use median and IQR if skewed or outliers are present.
 d: vs Roughly symmetrical | mean and s.d. | all values used || Skewed or outliers | median and IQR | resistant
@@ -903,6 +927,7 @@ alt: A table lists the age and the height of each of 25 children. This kind of d
 - Categorical only
 - Ranked only
 x: Two values are recorded for each child, so the data are bivariate.
+
 i: Describing correlation :: Describe correlation as positive, negative or none, and strong or weak depending on how close the points lie to a straight line. Points forming a perfect straight line show perfect correlation.
 d: vs Strong | points close to a line | r near ±1 || Weak | points widely scattered | r near 0
 mc: Points scattered widely with a slight upward trend show...
@@ -983,14 +1008,6 @@ tier: exam
 
 i: Regression lines :: A regression line of y on x predicts y from x. Its gradient is the average change in y per unit of x (negative if y falls); its intercept is the predicted y at x = 0, if sensible.
 d: eq y = a + bx | b :: change in y per unit of x | a :: predicted y when x = 0 | x :: explanatory variable
-q: A regression line for revision hours x and test score y is y = 2.4 + 0.65x. What score is predicted for x = 10?
-= 8.9
-alt: A regression line for sunshine hours x and ice creams sold y is y = 3.2 + 0.45x. What number sold is predicted for x = 12?
-= 8.6
-x: 3.2 + 0.45 × 12 = 8.6.
-alt: A regression line for the age x of a machine in years and its value y in £ thousands is y = 12.5 − 0.8x. What value is predicted for x = 5?
-= 8.5
-x: 12.5 − 0.8 × 5 = 8.5.
 mc: In the line y = 2.4 + 0.65x (x = hours revised, y = score), the gradient 0.65 means...
 * On average, each extra hour of revision is associated with 0.65 more marks
 - Each hour of revision causes exactly 0.65 more marks
@@ -1033,6 +1050,16 @@ alt: A regression line of y on x has y = mass and x = height. What is it best us
 - The mean height
 tier: stretch
 x: The line of y on x predicts y from x.
+
+s: Prediction from a regression line
+let: a0 = rdec(1, 9, 1)
+let: b0 = rdec(0.2, 0.9, 2)
+let: x0 = rint(3, 12)
+let: ctx = pick('revision hours x and test score y', 'hours of practice x and number of points y')
+q: A regression line of y on x, for a sample of students, is y = {a0} + {b0}x, where x is the number of hours of revision and y is the test score. Predict the score for a student who revises for {x0} hours, giving your answer to 3 significant figures.
+a: y = [{a0 + b0 * x0} ; 3sf]
+slip: {(a0 + b0) * x0} :: Multiply only the gradient {b0} by x, then add {a0}.
+x: y = {a0} + {b0} × {x0} = {num(round(a0 + b0 * x0, 6))}.
 
 i: Interpolation and extrapolation :: A regression line predicts well within the data's range (interpolation); predictions outside it (extrapolation) may not be justified. Watch for outliers and separate groups in the data.
 d: vs Interpolation | inside the data range | usually reliable || Extrapolation | outside the range | may not hold
@@ -1090,7 +1117,6 @@ alt: A line fitted to the value of a car aged 1 to 8 years predicts a negative v
 - The data must have been recorded wrongly
 - The model is exact
 tier: exam
-
 
 i: Outliers and sections on scatter diagrams :: An outlier on a scatter diagram is a point inconsistent with the pattern, judged by eye. Distinct sections may show the data come from different groups, and a single line may then not be suitable.
 d: vs Outlier | one point away from the pattern | check, don't just delete || Separate sections | two clusters | maybe two groups
@@ -1208,7 +1234,6 @@ alt: Give two features that might make a chart misleading.
 marks: 2
 tier: exam
 model: A truncated axis that does not start at zero can exaggerate differences, and 3D effects or unlabelled axes can distort or hide what is shown.
-
 
 i: The large data set :: The pre-release large data set (LDS) is used throughout the course. Learners should know its contexts and have used a spreadsheet or other software with it. The exam may give selected data or summary statistics, not a printout.
 d: list Know the contexts | Use technology | Selected data or summaries may be given | Questions in paper 02

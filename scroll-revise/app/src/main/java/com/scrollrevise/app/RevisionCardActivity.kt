@@ -87,6 +87,7 @@ class RevisionCardActivity : ComponentActivity() {
                             gradeOf = graph::gradeOf,
                             aiMark = ai?.let { it::mark },
                             aiWarmUp = ai?.let { it::warmUp },
+                            aiWorking = ai?.takeIf { com.scrollrevise.app.ai.ModelStore.canSee(this, com.scrollrevise.app.ai.ModelStore.chosen(this)) }?.let { it::markWorking },
                             onDone = {
                                 (current as? InfoCard)?.let { graph.factRead(it) }
                                 finish()

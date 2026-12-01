@@ -21,41 +21,37 @@ x: A larger distance from the pivot gives a larger turning effect.
 
 i: Moments :: The moment of a force about a point = force × perpendicular distance to its line of action (N m), clockwise or anticlockwise. A uniform rod's weight acts at its centre.
 img: moments.gif
-q: A uniform 4 m rod of weight 60 N rests on supports at its ends. A 40 N weight hangs 1 m from end A. Find the reaction at end B (in N).
-= 40
-calc
-x: Moments about A: R_B × 4 = 60 × 2 + 40 × 1 = 160 ⇒ R_B = 40 N.
-alt: A uniform 6 m rod of weight 90 N rests on supports at its ends. A 60 N weight hangs 2 m from end A. Find the reaction at end B (in N).
-= 65
-calc
-x: Moments about A: R_B × 6 = 90 × 3 + 60 × 2 = 390 ⇒ R_B = 65 N.
-alt: A uniform 5 m rod of weight 50 N rests on supports at its ends. A 30 N weight hangs 1 m from end A. Find the reaction at end B (in N).
-= 31
-calc
-x: Moments about A: R_B × 5 = 50 × 2.5 + 30 × 1 = 155 ⇒ R_B = 31 N.
-q: A uniform 4 m rod of weight 60 N rests on supports at its ends. A 40 N weight hangs 1 m from end A. Find the reaction at end A (in N).
-= 60
-calc
-x: Vertical forces: R_A + 40 = 60 + 40 ⇒ R_A = 60 N.
-alt: A uniform 6 m rod of weight 90 N rests on supports at its ends. A 60 N weight hangs 2 m from end A. Find the reaction at end A (in N).
-= 85
-calc
-x: Vertical forces: R_A + 65 = 90 + 60 ⇒ R_A = 85 N (R_B = 65 N from moments about A).
-alt: A uniform 5 m rod of weight 50 N rests on supports at its ends. A 30 N weight hangs 1 m from end A. Find the reaction at end A (in N).
-= 49
-calc
-x: Vertical forces: R_A + 31 = 50 + 30 ⇒ R_A = 49 N (R_B = 31 N from moments about A).
+
+s: Reaction at the right-hand support
+let: L = pick(4, 5, 6, 8)
+let: W = rint(30, 90)
+let: P = rint(20, 70)
+let: d = rint(1, L - 2)
+let: RB = (W*L/2 + P*d)/L
+q: A uniform horizontal rod AB of length {L} m and weight {W} N rests on supports at its ends A and B. A particle of weight {P} N is placed on the rod at a distance of {d} m from A. Find the reaction at B.
+dg: space -1.5 {L + 1.5} -2.4 2.4; polygon 0 -0.12 {L} -0.12 {L} 0.12 0 0.12; vector 0 -1.8 0 -0.12 "R_A"; vector {L} -1.8 {L} -0.12 "R_B"; vector {L/2} 1.8 {L/2} 0.12 "{W} N"; vector {d} 1.8 {d} 0.12 "{P} N"; label 0 -2.2 "A"; label {L} -2.2 "B"
+step: M1 | Moments about A: {L}R_B = {W} × {num(L/2)} + {P} × {d} = [{W*L/2 + P*d}]
+or: Moments about B: {L}R_A = {W} × {num(L/2)} + {P} × {L - d}, then R_B = {W + P} − R_A
+a: R_B = [{RB} ; 3sf] N
+slip: {W + P - RB} :: That is R_A. Take moments about A to find R_B.
+x: Taking moments about A removes R_A: clockwise = anticlockwise.
+
+s: Reaction at the left-hand support
+let: L = pick(4, 5, 6, 8)
+let: W = rint(30, 90)
+let: P = rint(20, 70)
+let: d = rint(1, L - 2)
+let: RA = (W*L/2 + P*(L - d))/L
+q: A uniform horizontal rod AB of length {L} m and weight {W} N rests on supports at its ends A and B. A particle of weight {P} N is placed on the rod at a distance of {d} m from A. Find the reaction at A.
+dg: space -1.5 {L + 1.5} -2.4 2.4; polygon 0 -0.12 {L} -0.12 {L} 0.12 0 0.12; vector 0 -1.8 0 -0.12 "R_A"; vector {L} -1.8 {L} -0.12 "R_B"; vector {L/2} 1.8 {L/2} 0.12 "{W} N"; vector {d} 1.8 {d} 0.12 "{P} N"; label 0 -2.2 "A"; label {L} -2.2 "B"
+step: M1 | Moments about B: {L}R_A = {W} × {num(L/2)} + {P} × {L - d} = [{W*L/2 + P*(L - d)}]
+or: Moments about A to find R_B, then R_A = {W + P} − R_B
+a: R_A = [{RA} ; 3sf] N
+slip: {W + P - RA} :: That is R_B. Take moments about B to find R_A.
+x: Taking moments about B removes R_B.
 
 i: Calculating a moment :: Moment = force × perpendicular distance from the pivot to the line of action of the force, in N m, clockwise or anticlockwise. A force whose line of action passes through the pivot has zero moment.
 d: eq M = F d | M :: moment (N m) | F :: force (N) | d :: perpendicular distance (m)
-q: A force of 20 N acts perpendicular to a rod at 0.6 m from the pivot. Find its moment (in N m).
-= 12
-alt: A force of 25 N acts perpendicular to a rod at 0.4 m from the pivot. Find its moment (in N m).
-= 10
-x: Moment = 25 × 0.4 = 10 N m.
-alt: A force of 12 N acts perpendicular to a spanner at 0.75 m from the nut. Find its moment about the nut (in N m).
-= 9
-x: Moment = 12 × 0.75 = 9 N m.
 q: A force of 15 N acts along a line passing through the pivot. What is its moment about the pivot (in N m)?
 = 0
 alt: A force of 50 N acts along a line passing through a hinge. What is its moment about the hinge (in N m)?
@@ -84,18 +80,16 @@ alt: Which change multiplies the moment of a force about a pivot by 4?
 - Moving the force along its line of action
 x: Moment = F × d, so doubling both multiplies it by 4.
 
+s: Moment of a force
+let: Fo = rint(8, 40)
+let: d = rdec(0.2, 1.5, 1)
+q: A force of {Fo} N acts perpendicular to a rod at a distance of {d} m from the pivot. Find the moment of the force about the pivot.
+a: Moment = [{Fo*d} ; 3sf] N m
+slip: {Fo/d} :: Moment = force × perpendicular distance.
+x: M = Fd = {Fo} × {d}.
+
 i: Centre of mass and weight :: Weight acts at the centre of mass. For a uniform rod this is the midpoint; for a uniform rectangular lamina it is where the diagonals meet. For a non-uniform body it is given or found from moments.
 d: vs Uniform rod | midpoint || Uniform rectangular lamina | centre, where diagonals cross
-q: A uniform see-saw is pivoted at its centre. A child of mass 25 kg sits 2 m from the pivot. Where must a 40 kg child sit on the other side (in m from the pivot)?
-= 1.25
-x: 25g × 2 = 40g × d, so d = 1.25. Equilibrium needs equal clockwise and anticlockwise moments.
-tier: exam
-alt: A uniform see-saw is pivoted at its centre. A child of mass 30 kg sits 1.5 m from the pivot. Where must a 45 kg child sit on the other side (in m from the pivot)?
-= 1
-x: 30g × 1.5 = 45g × d, so d = 1. Equilibrium needs equal clockwise and anticlockwise moments.
-alt: A uniform see-saw is pivoted at its centre. A child of mass 20 kg sits 3 m from the pivot. Where must a 50 kg child sit on the other side (in m from the pivot)?
-= 1.2
-x: 20g × 3 = 50g × d, so d = 1.2.
 mc: A uniform rectangular lamina ABCD hangs freely. Where does its weight act?
 * At the intersection of the diagonals
 - At corner A
@@ -113,22 +107,34 @@ alt: A uniform rectangular lamina PQRS has sides PQ = 6 m and QR = 2 m. Where do
 - At corner P
 - At the intersection of the diagonals, 3 m from PQ
 x: A uniform rectangle has its centre of mass where the diagonals meet: half-way along each side, so 1 m from PQ and 3 m from QR.
-q: A uniform plank AB of length 6 m and weight 150 N rests on supports at its ends. A boy of weight 450 N stands x m from A. The reaction at B is 400 N. Find x (in m, 3 s.f.).
-= 4.33
-tol: 0.5%
-calc
-x: About A: 400 × 6 = 150 × 3 + 450x, so x = 1950 / 450 = 4.33.
+
+s: Balancing a see-saw
 tier: exam
-alt: A uniform plank AB of length 8 m and weight 200 N rests on supports at its ends. A man of weight 600 N stands x m from A. The reaction at B is 500 N. Find x (in m, 3 s.f.).
-= 5.33
-tol: 0.5%
-calc
-x: About A: 500 × 8 = 200 × 4 + 600x, so x = 3200 / 600 = 5.33.
-alt: A uniform plank AB of length 4 m and weight 100 N rests on supports at its ends. A girl of weight 300 N stands x m from A. The reaction at B is 250 N. Find x (in m, 3 s.f.).
-= 2.67
-tol: 0.5%
-calc
-x: About A: 250 × 4 = 100 × 2 + 300x, so x = 800 / 300 = 2.67.
+let: m1 = rint(20, 40)
+let: d1 = rdec(1, 3, 1)
+let: m2 = rint(45, 70)
+let: x = m1*d1/m2
+q: A uniform see-saw is pivoted at its centre. A child of mass {m1} kg sits {d1} m from the pivot. Where must a child of mass {m2} kg sit, on the other side of the pivot, to balance the see-saw? Give the distance from the pivot.
+step: M1 | Moments about the pivot: {m1}g × {d1} = {m2}g × x
+or: The masses give weights in the same ratio, so {m1} × {d1} = {m2} × x
+a: x = [{x} ; 3sf] m
+slip: {m2*d1/m1} :: The heavier child must sit nearer the pivot.
+x: The see-saw's own weight acts at the pivot, so it has no moment.
+
+s: Position of a person on a plank
+tier: exam
+let: L = pick(4, 5, 6, 8)
+let: W = rint(10, 30)*10
+let: P = rint(20, 50)*10
+let: x = rint(1, L - 1)
+let: RB = (W*L/2 + P*x)/L
+where: (W*L + 2*P*x) % (2*L) == 0
+q: A uniform plank AB of length {L} m and weight {W} N rests on supports at its ends A and B. A person of weight {P} N stands on the plank at a distance of x m from A. The reaction at B is {RB} N. Find x.
+step: M1 | Moments about A: {RB} × {L} = {W} × {num(L/2)} + {P}x
+or: Moments about B with R_A = {W + P - RB} N: {W + P - RB} × {L} = {W} × {num(L/2)} + {P}({L} − x)
+a: x = [{x} ; 3sf] m
+slip: {L - x} :: x is measured from A, and the reaction given is at B.
+x: Take moments about A so that R_A does not appear.
 
 i: Rigid bodies in equilibrium :: A rigid body is in equilibrium if the resultant force is zero AND the moments about any point sum to zero. Forces with zero resultant can still turn it: a couple.
 d: list Resultant force = 0 | Moments about any point = 0
@@ -167,14 +173,6 @@ model: The total force on the sign is zero, and the moments of the forces about 
 
 i: Couples :: A couple is two equal, opposite, parallel forces with different lines of action. The resultant force is zero, but there is a turning effect: its moment is F × d about every point, where d is the perpendicular separation.
 d: eq M = F d | M :: moment of the couple (N m) | F :: size of each force (N) | d :: distance between the lines of action (m)
-q: Two opposite parallel forces of 10 N act on a body along lines 0.3 m apart. Find the moment of the couple (in N m).
-= 3
-alt: Two opposite parallel forces of 15 N act on a body along lines 0.4 m apart. Find the moment of the couple (in N m).
-= 6
-x: Moment = 15 × 0.4 = 6 N m.
-alt: Two opposite parallel forces of 8 N act on a body along lines 0.25 m apart. Find the moment of the couple (in N m).
-= 2
-x: Moment = 8 × 0.25 = 2 N m.
 mc: A couple acts on a free rigid body. Which describes its motion?
 * It rotates, but its centre of mass does not accelerate
 - It accelerates in a straight line without rotating
@@ -194,6 +192,14 @@ alt: Which of these is true of the forces in a couple acting on a body?
 - The resultant force is zero and the moment is zero
 - The moment is F × d only about the midpoint
 x: The forces are equal and opposite so the resultant is zero; the moment is F × d (separation) about any point.
+
+s: Moment of a couple
+let: Fo = rint(5, 30)
+let: d = rdec(0.1, 0.9, 2)
+q: Two equal and opposite parallel forces of {Fo} N act on a body along lines {d} m apart. Find the moment of the couple.
+a: Moment = [{Fo*d} ; 3sf] N m
+slip: {2*Fo*d} :: The moment of a couple is F × d, where F is the size of one force.
+x: M = Fd, with d the perpendicular distance between the lines of action.
 
 i: Choosing the pivot :: Moments can be taken about any point in equilibrium. Choose a point where an unknown force acts: that force has zero moment about it, so it drops out. Then resolve vertically for the other reaction.
 d: flow Pick a point on an unknown force | Clockwise = anticlockwise | Resolve vertically for the rest
@@ -219,51 +225,48 @@ x: The reaction at D has zero moment about D, so it is eliminated.
 
 i: Rod on two supports :: For a horizontal rod, the reactions plus other upward forces equal the total downward weight. Take moments about one support to find the other reaction. The weight of a uniform rod acts at its midpoint.
 d: flow Moments about A | find R_B | resolve vertically | find R_A
-q: A uniform 5 m rod of weight 80 N rests on supports 0.5 m from one end (A) and 1 m from the other end (B). Find the reaction at B (in N, 3 s.f.).
-= 45.7
-tol: 0.5%
-calc
-x: A and B are 3.5 m apart. About A: R_B × 3.5 = 80 × 2 = 160, so R_B = 45.7.
+
+s: Reaction at the support nearer B
 tier: exam
-alt: A uniform 6 m rod of weight 90 N rests on supports 1 m from one end (A) and 0.5 m from the other end (B). Find the reaction at B (in N, 3 s.f.).
-= 40.0
-tol: 0.5%
-calc
-x: The supports are 4.5 m apart. About the support near A: R_B × 4.5 = 90 × 2 = 180 (the centre is 2 m from that support), so R_B = 40.0.
-alt: A uniform 4 m rod of weight 60 N rests on supports 0.4 m from one end (A) and 1 m from the other end (B). Find the reaction at B (in N, 3 s.f.).
-= 36.9
-tol: 0.5%
-calc
-x: The supports are 2.6 m apart. About the support near A: R_B × 2.6 = 60 × 1.6 = 96, so R_B = 36.9.
-q: A uniform 5 m rod of weight 80 N rests on supports 0.5 m from one end (A) and 1 m from the other end (B). Find the reaction at A (in N, 3 s.f.).
-= 34.3
-tol: 0.5%
-calc
-x: R_A = 80 − 45.71 = 34.3.
+let: L = pick(4, 5, 6)
+let: a1 = rdec(0.2, 1, 1)
+let: b1 = rdec(0.4, 1.2, 1)
+let: W = rint(4, 12)*10
+let: RD = W*(L/2 - a1)/(L - a1 - b1)
+q: A uniform horizontal rod of length {L} m and weight {W} N rests on two supports. One support C is {a1} m from the end A and the other support D is {b1} m from the end B. Find the reaction at D.
+dg: space -1.5 {L + 1.5} -2.4 2.4; polygon 0 -0.12 {L} -0.12 {L} 0.12 0 0.12; vector {a1} -1.8 {a1} -0.12 "R_C"; vector {L - b1} -1.8 {L - b1} -0.12 "R_D"; vector {L/2} 1.8 {L/2} 0.12 "{W} N"; label 0 0.5 "A"; label {L} 0.5 "B"
+step: M1 | Moments about C: R_D × {num(L - a1 - b1)} = {W} × {num(L/2 - a1)}
+or: Moments about the centre of the rod: R_C × {num(L/2 - a1)} = R_D × {num(L/2 - b1)}, with R_C + R_D = {W}
+a: R_D = [{RD} ; 3sf] N
+slip: {W - RD} :: That is R_C. Take moments about C to find R_D.
+x: Taking moments about C removes R_C.
+
+s: Reaction at the support nearer A
 tier: exam
-alt: A uniform 6 m rod of weight 90 N rests on supports 1 m from one end (A) and 0.5 m from the other end (B). Find the reaction at A (in N, 3 s.f.).
-= 50.0
-tol: 0.5%
-calc
-x: R_B = 40 (moments about the support near A), so R_A = 90 − 40 = 50.0.
-alt: A uniform 4 m rod of weight 60 N rests on supports 0.4 m from one end (A) and 1 m from the other end (B). Find the reaction at A (in N, 3 s.f.).
-= 23.1
-tol: 0.5%
-calc
-x: R_B = 36.92 (moments about the support near A), so R_A = 60 − 36.92 = 23.1.
-q: A uniform rod AB of length 4 m and weight 30 N hangs horizontally from vertical strings at A and at C, 3 m from A. Find the tension at C (in N).
-= 20
-calc
-x: About A: T_C × 3 = 30 × 2, so T_C = 20. Then T_A = 10.
+let: L = pick(4, 5, 6)
+let: a1 = rdec(0.2, 1, 1)
+let: b1 = rdec(0.4, 1.2, 1)
+let: W = rint(4, 12)*10
+let: RC = W*(L/2 - b1)/(L - a1 - b1)
+q: A uniform horizontal rod of length {L} m and weight {W} N rests on two supports. One support C is {a1} m from the end A and the other support D is {b1} m from the end B. Find the reaction at C.
+step: M1 | Moments about D: R_C × {num(L - a1 - b1)} = {W} × {num(L/2 - b1)}
+or: Find R_D by moments about C, then R_C = {W} − R_D
+a: R_C = [{RC} ; 3sf] N
+slip: {W - RC} :: That is R_D. Take moments about D to find R_C.
+x: Taking moments about D removes R_D.
+
+s: Tension in a string supporting a rod
 tier: exam
-alt: A uniform rod AB of length 6 m and weight 60 N hangs horizontally from vertical strings at A and at C, 4 m from A. Find the tension at C (in N).
-= 45
-calc
-x: About A: T_C × 4 = 60 × 3, so T_C = 45. Then T_A = 15.
-alt: A uniform rod AB of length 5 m and weight 40 N hangs horizontally from vertical strings at A and at C, 4 m from A. Find the tension at C (in N).
-= 25
-calc
-x: About A: T_C × 4 = 40 × 2.5, so T_C = 25. Then T_A = 15.
+let: L = rint(4, 8)
+let: x = rint(L//2 + 1, L - 1)
+let: W = rint(3, 9)*10
+let: TC = W*L/(2*x)
+q: A uniform rod AB of length {L} m and weight {W} N hangs horizontally from two vertical strings, one attached at A and the other at C, where AC = {x} m. Find the tension in the string at C.
+step: M1 | Moments about A: T_C × {x} = {W} × {num(L/2)}
+or: Moments about C: T_A × {x} = {W} × {num(x - L/2)}, then T_C = {W} − T_A
+a: T_C = [{TC} ; 3sf] N
+slip: {W - TC} :: That is T_A. Take moments about A to find T_C.
+x: Taking moments about A removes T_A.
 
 i: Moving a load along a rod :: Moving a load towards one support increases the reaction at that support and decreases the reaction at the other. The two reactions still add to the total weight.
 d: vs Load moves towards A | reaction at A rises | reaction at B falls || Load moves towards B | reaction at B rises | reaction at A falls
@@ -294,53 +297,53 @@ alt: A force F acts on the end of a rod at an angle of 30° to the rod, at dista
 - F d
 - F d tan 30°
 x: Only the component of F perpendicular to the rod, F sin 30°, has a moment about the pivot.
-alt: A 10 N force acts on a spanner of length 0.3 m at 60° to the spanner. What is its moment about the nut?
-* 2.6 N m
-- 1.5 N m
-- 3.0 N m
-- 5.2 N m
-x: Moment = 10 × 0.3 × sin 60° = 2.6 N m (the perpendicular distance is 0.3 sin 60°).
+
+s: Moment of a force at an angle
+let: Fo = rint(5, 20)
+let: d = pick(0.2, 0.25, 0.3, 0.4, 0.5)
+let: th = pick(30, 40, 50, 60)
+q: A force of {Fo} N acts on a spanner of length {d} m, at {th}° to the spanner, at its end. Find the moment of the force about the nut at the other end of the spanner.
+dg: space -1 5 -1.5 2.5; line 0 0 4 0; vector 4 0 {4 + 1.5*cos(radians(th))} {1.5*sin(radians(th))} "{Fo} N"; label 4.9 0.2 "{th}°"; point 0 0 "nut"
+a: Moment = [{Fo*d*sin(radians(th))} ; 3sf] N m
+slip: {Fo*d*cos(radians(th))} :: Only the component perpendicular to the spanner turns it: F sin θ.
+x: Moment = F × d × sin θ.
 
 i: Pivots and balanced rods :: A rod balanced on a single pivot has the pivot reaction equal to the sum of the downward forces. The pivot position is found by moments of the weights about it.
 d: flow Moments about pivot | find unknown weight | R = sum of weights
-q: A uniform 2 m rod of weight 40 N has a weight W hung from end A and is balanced horizontally on a pivot 0.5 m from A. Find W (in N).
-= 40
-x: The rod's centre is 1 m from A, so 0.5 m from the pivot: W × 0.5 = 40 × 0.5.
-alt: A uniform 3 m rod of weight 60 N has a weight W hung from end A and is balanced horizontally on a pivot 0.5 m from A. Find W (in N).
-= 120
-x: The rod's centre is 1.5 m from A, so 1 m from the pivot: W × 0.5 = 60 × 1.
-alt: A uniform 4 m rod of weight 50 N has a weight W hung from end A and is balanced horizontally on a pivot 1.5 m from A. Find W (in N, 3 s.f.).
-= 16.7
-tol: 0.5%
-calc
-x: The rod's centre is 2 m from A, so 0.5 m from the pivot: W × 1.5 = 50 × 0.5, so W = 16.7.
-q: Find the reaction at the pivot (in N).
-= 80
-calc
-alt: A uniform 3 m rod of weight 60 N has a weight of 120 N hung from end A and balances horizontally on a pivot. Find the reaction at the pivot (in N).
-= 180
-calc
-x: Forces up equal forces down: R = 60 + 120 = 180.
-alt: A uniform 2 m rod of weight 25 N has a weight of 75 N hung from one end and balances horizontally on a pivot. Find the reaction at the pivot (in N).
-= 100
-calc
-x: Forces up equal forces down: R = 25 + 75 = 100.
-q: A uniform 2 m rod has a 20 N weight hung from one end. It balances on a pivot 0.4 m from that end. Find the weight of the rod (in N, 3 s.f.).
-= 13.3
-tol: 0.5%
-calc
-x: Rod's centre is 0.6 m from the pivot: 20 × 0.4 = W × 0.6.
+
+s: Weight needed to balance a rod
+let: L = pick(2, 3, 4)
+let: w = rint(2, 8)*10
+let: x = rdec(0.3, 0.9, 1)
+let: W = w*(L/2 - x)/x
+where: x < L/2
+q: A uniform rod of length {L} m and weight {w} N has a weight W hung from end A. It balances horizontally on a pivot at a distance of {x} m from A. Find W.
+step: M1 | Moments about the pivot: W × {x} = {w} × {num(L/2 - x)}
+a: W = [{W} ; 3sf] N
+slip: {w*(L - x)/x} :: The centre of the rod is {num(L/2)} m from A, so it is {num(L/2 - x)} m from the pivot.
+x: The rod's weight acts at its midpoint, {num(L/2 - x)} m from the pivot.
+
+s: Reaction at a pivot
+let: L = pick(2, 3, 4)
+let: w = rint(2, 8)*10
+let: W = rint(2, 12)*10
+q: A uniform rod of length {L} m and weight {w} N has a weight of {W} N hung from one end. It balances horizontally on a pivot. Find the reaction at the pivot.
+a: R = [{w + W}] N
+slip: {W} :: The pivot supports both the rod and the hanging weight.
+x: Resolving vertically, R = {w} + {W}.
+
+s: Weight of a rod
 tier: exam
-alt: A uniform 2 m rod has a 20 N weight hung from one end. It balances on a pivot 0.3 m from that end. Find the weight of the rod (in N, 3 s.f.).
-= 8.57
-tol: 0.5%
-calc
-x: Rod's centre is 0.7 m from the pivot: 20 × 0.3 = W × 0.7.
-alt: A uniform 4 m rod has a 15 N weight hung from one end. It balances on a pivot 0.6 m from that end. Find the weight of the rod (in N, 3 s.f.).
-= 6.43
-tol: 0.5%
-calc
-x: Rod's centre is 1.4 m from the pivot: 15 × 0.6 = W × 1.4.
+let: L = pick(2, 3, 4)
+let: W = rint(1, 6)*5
+let: x = rdec(0.2, 0.6, 1)
+let: w = W*x/(L/2 - x)
+where: x < L/2
+q: A uniform rod of length {L} m has a weight of {W} N hung from one end. It balances horizontally on a pivot {x} m from that end. Find the weight of the rod.
+step: M1 | Moments about the pivot: {W} × {x} = w × {num(L/2 - x)}
+a: w = [{w} ; 3sf] N
+slip: {W*x/(L - x)} :: The rod's weight acts at its centre, {num(L/2)} m from the end, so {num(L/2 - x)} m from the pivot.
+x: The centre of the rod is {num(L/2 - x)} m from the pivot.
 
 i: Support reactions on rods :: The reaction from a smooth peg or surface on a rod acts perpendicular to the rod: vertical for a horizontal rod. A string acts along itself. Include them in force and moment equations.
 d: list Smooth support :: R at 90° to rod | String :: tension along string | Include in force and moment equations
@@ -381,74 +384,66 @@ alt: A plank rests on supports at P and Q. A person walks beyond Q until the pla
 - It equals the reaction at Q
 - It is greater than the reaction at Q
 x: At the point of tilting about Q, the plank is no longer in contact with P.
-q: A uniform plank AB of length 4 m and weight 200 N rests on supports at A and at C, 3 m from A. A man of weight 600 N stands between C and B. How far beyond C can he stand before it tilts (in m, 3 s.f.)?
-= 0.333
-tol: 0.5%
-calc
-x: About to tilt about C: R_A = 0. Moments about C: 600 d = 200 × 1, so d = 1/3.
+
+s: How far a person can walk before a plank tilts
 tier: stretch
-alt: A uniform plank AB of length 5 m and weight 250 N rests on supports at A and at C, 4 m from A. A man of weight 500 N stands between C and B. How far beyond C can he stand before it tilts (in m, 3 s.f.)?
-= 0.750
-tol: 0.5%
-calc
-x: About to tilt about C: R_A = 0. Moments about C: 500 d = 250 × 1.5, so d = 0.75.
-alt: A uniform plank AB of length 8 m and weight 400 N rests on supports at A and at C, 5 m from A. A man of weight 800 N stands between C and B. How far beyond C can he stand before it tilts (in m, 3 s.f.)?
-= 0.500
-tol: 0.5%
-calc
-x: About to tilt about C: R_A = 0. Moments about C: 800 d = 400 × 1, so d = 0.5.
-q: A uniform rod of length 3 m and mass 6 kg lies on a table with 1 m overhanging the edge. A particle of mass m hangs at the free end and the rod is about to tilt. Find m (in kg).
-= 3
-x: About the edge: the rod's centre is 0.5 m inside the edge, so m × 1 = 6 × 0.5, m = 3.
+let: L = pick(4, 5, 6, 8)
+let: c1 = rint(L//2 + 1, L - 1)
+let: W = rint(10, 30)*10
+let: P = rint(20, 60)*10
+let: x = W*(c1 - L/2)/P
+where: x < L - c1
+q: A uniform plank AB of length {L} m and weight {W} N rests on supports at A and at C, where AC = {c1} m. A person of weight {P} N stands on the plank between C and B. Find the greatest distance beyond C that the person can stand before the plank tilts.
+step: M1 | About to tilt about C, so R_A = 0. Moments about C: {P}x = {W} × {num(c1 - L/2)}
+a: x = [{x} ; 3sf] m
+slip: {W*(c1 - L/2)/(P*(L - c1))} :: The person's distance x is measured from C.
+x: When the plank is about to tilt about C the reaction at A is zero.
+
+s: Particle needed to tilt a rod
 tier: stretch
-alt: A uniform rod of length 5 m and mass 10 kg lies on a table with 2 m overhanging the edge. A particle of mass m hangs at the free end and the rod is about to tilt. Find m (in kg).
-= 2.5
-x: About the edge: the rod's centre is 0.5 m inside the edge, so m × 2 = 10 × 0.5, m = 2.5.
-alt: A uniform rod of length 4 m and mass 12 kg lies on a table with 1.5 m overhanging the edge. A particle of mass m hangs at the free end and the rod is about to tilt. Find m (in kg).
-= 4
-x: About the edge: the rod's centre is 0.5 m inside the edge, so m × 1.5 = 12 × 0.5, m = 4.
-q: A uniform rod of length 3 m and mass 6 kg lies on a table with 1 m overhanging the edge. A particle of mass 3 kg hangs at the free end and the rod is about to tilt. Find the reaction at the edge of the table (in N, 3 s.f.).
-= 88.2
-tol: 0.5%
-calc
-x: Only one reaction acts at tilting: R = (6 + 3)g = 88.2.
+let: L = rint(3, 6)
+let: M = rint(4, 12)
+let: o = rint(1, L//2)
+let: m = M*(L/2 - o)/o
+where: o < L/2
+q: A uniform rod of length {L} m and mass {M} kg lies on a horizontal table with {o} m of its length overhanging the edge. A particle of mass m kg is attached to the free end and the rod is on the point of tilting. Find m.
+step: M1 | Moments about the edge of the table: m g × {o} = {M}g × {num(L/2 - o)}
+a: m = [{m} ; 3sf]
+slip: {M*(L - o)/o} :: The rod's centre of mass is {num(L/2)} m from the end, so {num(L/2 - o)} m from the edge.
+x: At the point of tilting the reaction is all at the edge, which acts as the pivot.
+
+s: Reaction at the edge of a table
 tier: stretch
-alt: A uniform rod of length 5 m and mass 10 kg lies on a table with 2 m overhanging the edge. A particle of mass 2.5 kg hangs at the free end and the rod is about to tilt. Find the reaction at the edge of the table (in N).
-= 122.5
-tol: 0.5%
-calc
-x: Only one reaction acts at tilting: R = (10 + 2.5)g = 122.5.
-alt: A uniform rod of length 4 m and mass 12 kg lies on a table with 1.5 m overhanging the edge. A particle of mass 4 kg hangs at the free end and the rod is about to tilt. Find the reaction at the edge of the table (in N, 3 s.f.).
-= 157
-tol: 0.5%
-calc
-x: Only one reaction acts at tilting: R = (12 + 4)g = 156.8.
+let: L = rint(3, 6)
+let: M = rint(4, 12)
+let: o = rint(1, L//2)
+let: m = M*(L/2 - o)/o
+where: o < L/2
+q: A uniform rod of length {L} m and mass {M} kg lies on a horizontal table with {o} m of its length overhanging the edge. A particle of mass m kg is attached to the free end and the rod is on the point of tilting. Find the reaction of the table on the rod. (g = 9.8 m s⁻²)
+step: M1 | Moments about the edge: m g × {o} = {M}g × {num(L/2 - o)}, so m = [{m} ; 3sf]
+a: R = [{(M + m)*9.8} ; 3sf] N
+slip: {M*9.8} :: The reaction supports the rod and the particle: R = (M + m)g.
+x: Resolving vertically, R = (M + m)g.
 
 i: Non-uniform rods :: If the centre of mass is not at the midpoint, find its position by moments. Weight W acts at distance x from a point where the moments of the reactions are known; the reactions sum to W.
 d: flow Reactions give W | Moments about an end | x = moment ÷ W
-q: A non-uniform 3 m rod rests on supports at its ends. The reactions are 90 N at A and 60 N at B. How far from A is its centre of mass (in m)?
-= 1.2
-x: W = 150 N. About A: 60 × 3 = 150x, so x = 1.2.
+
+s: Centre of mass of a non-uniform rod
 tier: exam
-alt: A non-uniform 4 m rod rests on supports at its ends. The reactions are 50 N at A and 30 N at B. How far from A is its centre of mass (in m)?
-= 1.5
-x: W = 80 N. About A: 30 × 4 = 80x, so x = 1.5.
-alt: A non-uniform 5 m rod rests on supports at its ends. The reactions are 120 N at A and 80 N at B. How far from A is its centre of mass (in m)?
-= 2
-x: W = 200 N. About A: 80 × 5 = 200x, so x = 2.
+let: L = rint(3, 6)
+let: RA = rint(3, 12)*10
+let: RB = rint(3, 12)*10
+let: x = RB*L/(RA + RB)
+q: A non-uniform rod AB of length {L} m rests horizontally on supports at A and B. The reactions are {RA} N at A and {RB} N at B. Find the distance of the centre of mass from A.
+step: M1 | Resolving vertically: the weight W = {RA} + {RB} = [{RA + RB}]
+step: M1 | Moments about A: {RA + RB}x = {RB} × {L}
+or: Moments about B: {RA + RB}({L} − x) = {RA} × {L}
+a: x = [{x} ; 3sf] m
+slip: {RA*L/(RA + RB)} :: That is the distance from B. Take moments about A.
+x: The weight acts at the centre of mass, x from A.
 
 i: Toppling :: A body topples about an edge when the applied force's moment about that edge exceeds the weight's. A uniform block of width w, height h, pushed horizontally at its top, topples when P > W w / (2h).
 d: eq P h = W × w/2 | P :: horizontal force at the top | W :: weight | h :: height | w :: width
-q: A uniform block of weight 120 N, width 0.4 m and height 0.6 m is pushed horizontally at its top edge. What force is needed to just start to topple it (in N)?
-= 40
-x: About the lower edge: P × 0.6 = 120 × 0.2, so P = 40.
-tier: exam
-alt: A uniform block of weight 90 N, width 0.5 m and height 0.75 m is pushed horizontally at its top edge. What force is needed to just start to topple it (in N)?
-= 30
-x: About the lower edge: P × 0.75 = 90 × 0.25, so P = 30.
-alt: A uniform block of weight 200 N, width 0.3 m and height 0.8 m is pushed horizontally at its top edge. What force is needed to just start to topple it (in N)?
-= 37.5
-x: About the lower edge: P × 0.8 = 200 × 0.15, so P = 37.5.
 mc: A tall thin block and a short wide block have equal weights. A horizontal force at the top edge is increased. Which topples more easily?
 * The tall thin block
 - The short wide block
@@ -467,6 +462,18 @@ alt: Two blocks of equal weight and equal width have heights 0.5 m and 1.0 m. A 
 - Both need the same force
 - Neither can topple
 x: P = Ww/(2h), so the taller block needs less force.
+
+s: Force to topple a block
+tier: exam
+let: W = rint(5, 20)*10
+let: w = rdec(0.3, 0.6, 1)
+let: h = rdec(0.6, 1.2, 1)
+let: P = W*w/(2*h)
+q: A uniform block of weight {W} N, width {w} m and height {h} m rests on rough horizontal ground. A horizontal force P is applied at the top edge of the block. Find the value of P at which the block is on the point of toppling.
+step: M1 | Moments about the lower edge: P × {h} = {W} × {num(w/2)}
+a: P = [{P} ; 3sf] N
+slip: {W*w/h} :: The weight acts at the centre of the block, which is {num(w/2)} m from the edge.
+x: On the point of toppling the reaction acts at the edge, so the moments of P and W about it balance.
 
 i: Toppling or sliding :: At the point of toppling P = Ww/(2h) and R = W, so friction must equal P. A block slides first if μ < w/(2h), because friction runs out before toppling. It topples first if μ ≥ w/(2h).
 d: vs Slides first | μ < w/(2h) | friction runs out || Topples first | μ ≥ w/(2h) | friction holds
@@ -487,24 +494,18 @@ alt: A uniform block of width 0.3 m and height 0.5 m on rough ground is pushed h
 tol: 0.5%
 calc
 x: Toppling needs P = Ww/(2h) = 0.3W, and friction supplies P with R = W, so μ ≥ 0.3.
-mc: A uniform block of width 0.4 m and height 0.6 m on rough ground has μ = 0.25. It is pushed horizontally at its top edge with increasing force. What happens first?
-* It slides, since friction limits the force to 0.25W, less than the 0.333W needed to topple
-- It topples, since toppling needs only W × 0.2
-- It topples, since friction is greater than the force
-- Both happen at once
+
+s: Least friction for toppling before sliding
 tier: stretch
-alt: A uniform block of width 0.4 m and height 0.6 m on rough ground has μ = 0.5. It is pushed horizontally at its top edge with increasing force. What happens first?
-* It topples, since friction can supply the 0.333W needed
-- It slides, since friction is overcome before toppling
-- It slides, since μ is greater than 0.333
-- Both happen at once
-x: Toppling needs P = 0.333W, but friction can provide up to 0.5W, so it does not slide first.
-alt: A uniform block of width 0.3 m and height 0.9 m on rough ground has μ = 0.1. It is pushed horizontally at its top edge with increasing force. What happens first?
-* It slides, since friction limits the force to 0.1W, less than the 0.167W needed to topple
-- It topples, since toppling needs only W × 0.15
-- It topples, since friction is greater than the force
-- Both happen at once
-x: Toppling needs P = Ww/(2h) = 0.167W, but friction cannot exceed 0.1W, so the block slides first.
+let: w = rdec(0.3, 0.8, 1)
+let: h = rdec(0.5, 1.2, 1)
+let: mu = w/(2*h)
+q: A uniform block of width {w} m and height {h} m rests on rough horizontal ground. A horizontal force is applied at the top edge of the block and gradually increased. Find the least coefficient of friction for which the block topples before it slides.
+step: M1 | On the point of toppling: P × {h} = W × {num(w/2)}, so P = [{mu} ; 3sf]W
+step: M1 | Friction F = P and R = W, with F ≤ μR
+a: μ = [{mu} ; 3sf]
+slip: {w/h} :: The weight acts at the centre, {num(w/2)} m from the edge, not {w} m.
+x: The block topples first if the friction needed, P = W w/(2h), is no more than μW.
 
 i: What makes toppling easier :: A block topples when P > Ww/(2h). A wider block (greater w) needs a larger force to topple; a taller block (greater h) needs a smaller force, so it topples more easily.
 d: vs Wider (w up) | P needed rises | harder to topple || Taller (h up) | P needed falls | easier to topple

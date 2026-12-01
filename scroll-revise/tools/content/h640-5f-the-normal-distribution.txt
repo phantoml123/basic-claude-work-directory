@@ -58,15 +58,6 @@ alt: How far from the mean are the points of inflection of a Normal curve?
 - Two standard deviations on each side
 - One variance on each side
 - They are at the mean
-q: X ~ N(40, 25). At what two values of x are the points of inflection of the curve? Give the larger value.
-= 45
-x: σ = √25 = 5, so the points of inflection are at 40 ± 5 = 35 and 45.
-alt: X ~ N(100, 16). At what two values of x are the points of inflection of the curve? Give the larger value.
-= 104
-x: σ = √16 = 4, so the points of inflection are at 100 ± 4 = 96 and 104.
-alt: X ~ N(25, 49). At what two values of x are the points of inflection of the curve? Give the larger value.
-= 32
-x: σ = √49 = 7, so the points of inflection are at 25 ± 7 = 18 and 32.
 mc: X ~ N(μ, σ²). Where is the line of symmetry of the curve?
 * x = μ
 - x = σ
@@ -82,27 +73,23 @@ alt: Which statement about the curve of X ~ N(μ, σ²) is correct?
 - It is symmetrical about x = σ
 - It is skewed to the right
 - It is symmetrical about x = 0
-mc: For X ~ N(60, 16), what is the standard deviation?
-* 4
-- 16
-- 60
-- 256
+
+s: Points of inflection
+let: m = rint(20, 100)
+let: s = rint(2, 9)
+q: X ~ N({m}, {s*s}). The graph of the probability density function has two points of inflection. Find the larger of their x-coordinates.
+a: x = [{m + s}]
+slip: {m + s*s} :: The points of inflection are at μ ± σ, where σ is the standard deviation, not the variance.
+x: The points of inflection are at μ ± σ = {m} ± {s}, so the larger is {m + s}.
+
+s: Standard deviation from the variance
 tier: exam
-x: The second parameter is the variance σ² = 16, so σ = 4. This is a classic trap.
-alt: For X ~ N(25, 9), what is the standard deviation?
-* 3
-- 9
-- 25
-- 81
-tier: exam
-x: The second parameter is the variance σ² = 9, so σ = 3.
-alt: For X ~ N(30, 36), what is the standard deviation?
-* 6
-- 36
-- 30
-- 1296
-tier: exam
-x: The second parameter is the variance σ² = 36, so σ = 6.
+let: m = rint(20, 100)
+let: s = rint(2, 12)
+q: X ~ N({m}, {s*s}). Write down the standard deviation of X.
+a: [{s}]
+slip: {s*s} :: In N(μ, σ²) the second number is the variance. The standard deviation is its square root.
+x: In N(μ, σ²) the second number is the variance, σ² = {s*s}, so σ = {s}.
 
 i: Changing μ and σ :: Increasing μ slides the Normal curve to the right without changing its shape. Increasing σ makes it wider and lower, because the total area stays 1.
 d: vs Larger μ | curve moves right | same shape || Larger σ | wider and lower | area still 1
@@ -185,139 +172,52 @@ x: Probability is area under the curve; the height is a density.
 
 i: The 68–95–99.7 rule :: About 68% of values lie within 1σ of the mean, 95% within 2σ and 99.7% within 3σ. Histograms of large Normal samples approach the curve.
 d: bars Within 1σ :: 68 | Within 2σ :: 95 | Within 3σ :: 99.7 @ %
-q: Heights are Normally distributed with mean 170 cm and standard deviation 8 cm. Using the 95% rule, approximately what height is exceeded by only 2.5% of people (in cm)?
-= 186
-tol: 1%
-alt: Masses are Normally distributed with mean 60 kg and standard deviation 5 kg. Using the 95% rule, approximately what mass is exceeded by only 2.5% of people (in kg)?
-= 70
-tol: 1%
-x: 95% lie within 2σ, leaving 2.5% in each tail, so the mass is 60 + 2 × 5 = 70.
-alt: Lengths are Normally distributed with mean 500 mm and standard deviation 20 mm. Using the 95% rule, approximately what length is the value below which only 2.5% of lengths lie (in mm)?
-= 460
-tol: 1%
-x: 95% lie within 2σ, leaving 2.5% in each tail, so the length is 500 − 2 × 20 = 460.
-mc: Test marks are N(60, 100). About what proportion of marks lie between 40 and 80?
-* 95%
-- 68%
-- 99.7%
-- 50%
-x: σ = 10, so 40 to 80 is 2σ either side of the mean.
-alt: Masses are N(50, 25). About what proportion of masses lie between 45 and 55?
-* 68%
-- 95%
-- 99.7%
-- 50%
-x: σ = 5, so 45 to 55 is 1σ either side of the mean.
-alt: Lengths are N(200, 400). About what proportion of lengths lie between 140 and 260?
-* 99.7%
-- 68%
-- 95%
-- 50%
-x: σ = 20, so 140 to 260 is 3σ either side of the mean.
-q: Masses of apples are Normal with mean 150 g and standard deviation 10 g. About what percentage of apples have mass above 160 g (nearest whole number)?
-= 16
-x: 68% lie within 1σ, so 32% lie outside, 16% in each tail. Mass above 160 g is above μ + σ.
-tol: 3%
+
+s: Using the 95% rule
+let: m = rint(100, 200)
+let: s = rint(4, 12)
+q: Heights are Normally distributed with mean {m} cm and standard deviation {s} cm. Using the 95% rule, find the height that only 2.5% of people exceed.
+a: [{m + 2*s}] cm
+slip: {m + s} :: 95% lie within 2 standard deviations of the mean, so 2.5% lie above μ + 2σ.
+x: 95% lie within 2σ of the mean, leaving 2.5% in each tail, so the height is {m} + 2 × {s} = {m + 2*s} cm.
+
+s: Proportion within kσ
+let: m = rint(40, 80)
+let: s = rint(4, 12)
+let: k = pick(1, 2, 3)
+let: pc = {1: 68, 2: 95, 3: 99.7}[k]
+q: Test marks are Normally distributed with mean {m} and standard deviation {s}. About what percentage of marks lie between {m - k*s} and {m + k*s}?
+a: About [{pc}] %
+x: The interval is μ ± {k}σ, which holds about {pc}% of the values.
+
+s: Percentage in one tail
 tier: exam
-alt: Marks are Normal with mean 80 and standard deviation 4. About what percentage of marks are above 88?
-= 2.5
-x: 95% lie within 2σ, so 5% lie outside and 2.5% in each tail. A mark above 88 is above μ + 2σ.
-tol: 3%
-tier: exam
-alt: Lengths are Normal with mean 200 mm and standard deviation 20 mm. About what percentage of lengths are above 260 mm?
-= 0.15
-x: 99.7% lie within 3σ, so 0.3% lie outside and 0.15% in each tail. A length above 260 is above μ + 3σ.
-tol: 5%
-tier: exam
+let: m = rint(100, 200)
+let: s = rint(4, 12)
+let: k = pick(1, 2, 3)
+let: pc = {1: 16, 2: 2.5, 3: 0.15}[k]
+let: within = {1: 68, 2: 95, 3: 99.7}[k]
+q: Masses of apples are Normally distributed with mean {m} g and standard deviation {s} g. Using the 68–95–99.7 rule, find the percentage of apples with mass above {m + k*s} g.
+step: M1 | Within {k}σ of the mean: [{within}] %
+a: About [{pc}] % of apples
+x: {m + k*s} g is {k} standard deviation(s) above the mean. The rule leaves {round(100 - within, 1)}% outside, half of it above.
 
 i: z-scores :: A z-score tells you how many standard deviations a value is above the mean (below, if negative). With mean 170 and standard deviation 10, a value of 185 has z = (185 − 170) ÷ 10 = 1.5.
 d: flow Value :: 185 | Subtract the mean :: 185 − 170 = 15 | Divide by s.d. :: 15 ÷ 10 = 1.5
-q: X ~ N(50, 16). Standardise x = 56: what is z?
-= 1.5
-x: σ = √16 = 4, so z = (56 − 50)/4 = 1.5.
-alt: X ~ N(30, 25). Standardise x = 38: what is z?
-= 1.6
-x: σ = √25 = 5, so z = (38 − 30)/5 = 1.6.
-alt: X ~ N(100, 36). Standardise x = 91: what is z?
-= -1.5
-x: σ = √36 = 6, so z = (91 − 100)/6 = −1.5.
+
+s: Standardising
+let: m = rint(30, 100)
+let: s = rint(2, 5) * 2
+let: z = pick(-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 2.5)
+let: x = int(m + z * s)
+q: X ~ N({m}, {s*s}). Standardise x = {x}: find z.
+a: z = [{z}]
+slip: {x - m} :: Divide by the standard deviation, σ = {s}, as well.
+slip: {F(x - m, s*s)} :: Divide by the standard deviation, σ = {s}, not the variance.
+x: z = (x − μ)/σ = ({x} − {m})/{s} = {z}.
 
 i: Standardising :: If X ~ N(μ, σ²), then Z = (X − μ)/σ follows the standard Normal N(0, 1). Use your calculator's Normal functions for probabilities and inverse Normal values.
 d: eq z = (x − μ) / σ | x :: the value | μ :: mean | σ :: standard deviation
-q: Given P(Z < 1.96) = 0.975, find P(−1.96 < Z < 1.96).
-= 0.95
-alt: Given P(Z < 1.645) = 0.95, find P(−1.645 < Z < 1.645).
-= 0.9
-x: 2 × 0.95 − 1 = 0.9.
-alt: Given P(Z < 2.576) = 0.995, find P(−2.576 < Z < 2.576).
-= 0.99
-x: 2 × 0.995 − 1 = 0.99.
-q: X ~ N(170, 64). Find P(X < 160) (3 s.f.).
-= 0.106
-tol: 0.5%
-calc
-x: σ = 8; z = −10/8 = −1.25; P(Z < −1.25) = 0.1056.
-alt: X ~ N(50, 25). Find P(X < 42) (3 s.f.).
-= 0.0548
-tol: 0.5%
-calc
-x: z = −8/5 = −1.6; P(Z < −1.6) = 0.0548.
-alt: X ~ N(300, 100). Find P(X < 288) (3 s.f.).
-= 0.115
-tol: 0.5%
-calc
-x: z = −12/10 = −1.2; P(Z < −1.2) = 0.1151.
-q: X ~ N(170, 64). Find P(X > 182) (3 s.f.).
-= 0.0668
-tol: 0.5%
-calc
-x: z = 12/8 = 1.5; P(Z > 1.5) = 1 − 0.9332 = 0.0668.
-tier: exam
-alt: X ~ N(50, 25). Find P(X > 57) (3 s.f.).
-= 0.0808
-tol: 0.5%
-calc
-x: z = 7/5 = 1.4; P(Z > 1.4) = 1 − 0.9192 = 0.0808.
-tier: exam
-alt: X ~ N(300, 100). Find P(X > 322) (3 s.f.).
-= 0.0139
-tol: 0.5%
-calc
-x: z = 22/10 = 2.2; P(Z > 2.2) = 1 − 0.9861 = 0.0139.
-tier: exam
-q: X ~ N(170, 64). Find P(165 < X < 180) (3 s.f.).
-= 0.628
-tol: 0.5%
-calc
-x: z from −0.625 to 1.25; P = Φ(1.25) − Φ(−0.625) = 0.8944 − 0.2660 = 0.6284.
-tier: exam
-alt: X ~ N(50, 25). Find P(46 < X < 58) (3 s.f.).
-= 0.733
-tol: 0.5%
-calc
-x: z from −0.8 to 1.6; P = Φ(1.6) − Φ(−0.8) = 0.9452 − 0.2119 = 0.7333.
-tier: exam
-alt: X ~ N(300, 100). Find P(295 < X < 312) (3 s.f.).
-= 0.576
-tol: 0.5%
-calc
-x: z from −0.5 to 1.2; P = Φ(1.2) − Φ(−0.5) = 0.8849 − 0.3085 = 0.5764.
-tier: exam
-q: Test scores are Normal, mean 62, standard deviation 10. Find the probability that a score exceeds 75 (3 s.f.).
-= 0.0968
-tol: 0.5%
-calc
-x: z = 1.3, P(Z > 1.3) = 0.0968.
-alt: Masses are Normal, mean 55 g, standard deviation 12 g. Find the probability that a mass exceeds 70 g (3 s.f.).
-= 0.1056
-tol: 0.5%
-calc
-x: z = 1.25, P(Z > 1.25) = 0.1056.
-alt: Lengths are Normal, mean 40 cm, standard deviation 6 cm. Find the probability that a length exceeds 52 cm (3 s.f.).
-= 0.0228
-tol: 0.5%
-calc
-x: z = 2, P(Z > 2) = 0.0228.
 mc: X ~ N(50, 16). Which is the correct way to find P(X > 58)?
 * P(Z > (58 − 50)/4)
 - P(Z > (58 − 50)/16)
@@ -339,14 +239,66 @@ alt: X ~ N(100, 25). Which is the correct way to find P(X > 112)?
 - P(Z > (100 − 112)/5)
 tier: exam
 x: Divide by the standard deviation 5 (not the variance 25). The last option has the wrong sign.
+
+s: P(X < a)
+let: m = rint(30, 200)
+let: s = rint(3, 12)
+let: a = m + rint(-15, 15)
+let: v = norm_cdf(a, m, s)
+where: a != m and 0.03 < v < 0.97
+q: X ~ N({m}, {s*s}). Find P(X < {a}). Give your answer to 3 significant figures.
+step: M1 | z = ({a} − {m})/{s} = [{dp((a - m)/s, 3)}]
+or: Normal distribution on the calculator: lower −1E99, upper {a}, μ = {m}, σ = {s}
+a: P(X < {a}) = [{v} ; 3sf]
+slip: {1 - v} :: That is P(X > {a}). You need the area below {a}.
+x: z = {dp((a - m)/s, 3)}, and P(Z < z) = {sf(v, 3)}.
+
+s: Probability a score exceeds a value
+let: m = rint(40, 90)
+let: s = rint(5, 15)
+let: a = m + rint(3, 25)
+let: v = 1 - norm_cdf(a, m, s)
+where: 0.03 < v < 0.97
+q: Test scores are Normally distributed with mean {m} and standard deviation {s}. Find the probability that a score exceeds {a}. Give your answer to 3 significant figures.
+a: [{v} ; 3sf]
+slip: {1 - v} :: That is the probability of a score below {a}.
+x: Use the Normal distribution with μ = {m} and σ = {s}: P(score > {a}) = {sf(v, 3)}.
+
+s: P(X > a) with a diagram
+tier: exam
+let: m = rint(100, 200)
+let: s = rint(4, 12)
+let: a = m + rint(3, 20)
+let: z = (a - m) / s
+let: v = 1 - norm_cdf(a, m, s)
+where: 0.03 < v < 0.97
+dg: graph {m - 4*s} {m + 4*s} 0 {round(0.45/s, 4)}; plot exp(-(x - ({m}))^2/(2*({s})^2))/(({s})*sqrt(2*pi)); shade exp(-(x - ({m}))^2/(2*({s})^2))/(({s})*sqrt(2*pi)) from {a} to {m + 4*s}
+q: The random variable X ~ N({m}, {s*s}). The shaded region shows P(X > {a}). Find P(X > {a}). Give your answer to 3 significant figures.
+step: M1 | z = ({a} − {m})/{s} = [{dp(z, 3)}]
+step: A1 | P(Z > {dp(z, 3)}) = 1 − P(Z < {dp(z, 3)}) = 1 − [{dp(norm_cdf(z), 4)}]
+or: Normal distribution on the calculator: lower {a}, upper 1E99, μ = {m}, σ = {s}
+a: P(X > {a}) = [{v} ; 3sf]
+slip: {1 - v} :: That is P(X < {a}). The shaded area is above {a}.
+x: Standardise, then take P(Z > z) = 1 − P(Z < z) = {sf(v, 3)}.
+
+s: P(a < X < b)
+tier: exam
+let: m = rint(150, 180)
+let: s = rint(4, 10)
+let: a = m - rint(1, 10)
+let: b = m + rint(1, 12)
+let: v = norm_cdf(b, m, s) - norm_cdf(a, m, s)
+where: 0.1 < v < 0.95
+dg: graph {m - 4*s} {m + 4*s} 0 {round(0.45/s, 4)}; plot exp(-(x - ({m}))^2/(2*({s})^2))/(({s})*sqrt(2*pi)); shade exp(-(x - ({m}))^2/(2*({s})^2))/(({s})*sqrt(2*pi)) from {a} to {b}
+q: The random variable X ~ N({m}, {s*s}). Find P({a} < X < {b}). Give your answer to 3 significant figures.
+step: M1 | P({a} < X < {b}) = P(X < {b}) − P(X < {a})
+or: Normal distribution on the calculator: lower {a}, upper {b}, μ = {m}, σ = {s}
+step: A1 | = [{dp(norm_cdf(b, m, s), 4)}] − [{dp(norm_cdf(a, m, s), 4)}]
+a: P({a} < X < {b}) = [{v} ; 3sf]
+slip: {norm_cdf(b, m, s)} :: Subtract P(X < {a}) as well.
+
 i: The standard Normal distribution :: Z ~ N(0, 1) has mean 0 and standard deviation 1. It's symmetrical about 0, with P(Z < 0) = 0.5. Its probabilities are used for every Normal distribution after standardising.
 d: graph exp(-x^2/2) :: N(0, 1) @ -3.5 3.5 0 1.2 @ z @ density
-q: P(Z < 1) = 0.8413. Find P(Z < −1) (4 d.p.).
-= 0.1587
-alt: P(Z < 2) = 0.9772. Find P(Z < −2) (4 d.p.).
-= 0.0228
-alt: P(Z < 0.5) = 0.6915. Find P(Z < −0.5) (4 d.p.).
-= 0.3085
 mc: Which is true for Z ~ N(0, 1)?
 * P(Z > 0) = 0.5
 - P(Z > 0) = 1
@@ -363,56 +315,42 @@ alt: What are the mean and standard deviation of Z ~ N(0, 1)?
 - Mean 0 and standard deviation 0
 - Mean 0 and variance 0.5
 
+s: P(Z < −a) from P(Z < a)
+let: a = pick(0.5, 1, 1.5, 2, 2.5)
+let: v = round(norm_cdf(a), 4)
+q: Z ~ N(0, 1). Given that P(Z < {a}) = {v}, find P(Z < {-a}). Give your answer to 4 decimal places.
+a: P(Z < {-a}) = [{round(1 - v, 4)} ; 4dp]
+slip: {v} :: The distribution is symmetrical: P(Z < −{a}) = P(Z > {a}).
+x: By symmetry, P(Z < −{a}) = 1 − P(Z < {a}) = {round(1 - v, 4)}.
+
 i: Symmetry of the Normal distribution :: P(Z < −a) = P(Z > a) = 1 − P(Z < a), and P(Z < 0) = 0.5. P(−a < Z < a) = 2P(Z < a) − 1.
 d: eq P(−a < Z < a) = 2 P(Z < a) − 1 | P(Z < a) :: from the calculator | a :: positive value
-q: P(Z < 1.5) = 0.9332. Find P(Z < −1.5) (4 d.p.).
-= 0.0668
-alt: P(Z < 0.8) = 0.7881. Find P(Z < −0.8) (4 d.p.).
-= 0.2119
-alt: P(Z < 1.2) = 0.8849. Find P(Z < −1.2) (4 d.p.).
-= 0.1151
-q: P(Z < 1.96) = 0.975. Find P(Z > 1.96).
-= 0.025
-alt: P(Z < 1.645) = 0.95. Find P(Z > 1.645).
-= 0.05
-alt: P(Z < 2.326) = 0.99. Find P(Z > 2.326).
-= 0.01
-q: P(Z < 0.5) = 0.6915. Find P(−0.5 < Z < 0.5) (4 d.p.).
-= 0.383
-tol: 0.2%
-x: 2 × 0.6915 − 1 = 0.3830.
+
+s: P(Z > a) from P(Z < a)
+let: a = pick(1.28, 1.5, 1.645, 1.96, 2.33)
+let: v = round(norm_cdf(a), 4)
+q: Z ~ N(0, 1). Given that P(Z < {a}) = {v}, find P(Z > {a}). Give your answer to 4 decimal places.
+a: P(Z > {a}) = [{round(1 - v, 4)} ; 4dp]
+x: P(Z > {a}) = 1 − P(Z < {a}) = {round(1 - v, 4)}.
+
+s: P(−a < Z < a)
 tier: exam
-alt: P(Z < 1) = 0.8413. Find P(−1 < Z < 1) (4 d.p.).
-= 0.6826
-tol: 0.2%
-x: 2 × 0.8413 − 1 = 0.6826.
+let: a = pick(0.5, 1, 1.5, 2, 2.5)
+let: v = round(norm_cdf(a), 4)
+q: Z ~ N(0, 1). Given that P(Z < {a}) = {v}, find P({-a} < Z < {a}). Give your answer to 4 decimal places.
+step: M1 | P({-a} < Z < {a}) = P(Z < {a}) − P(Z < {-a}) = {v} − (1 − {v})
+or: 2 × {v} − 1
+a: [{round(2 * v - 1, 4)} ; 4dp]
+slip: {round(v - 0.5, 4)} :: Both tails are cut off: P(−a < Z < a) = 2P(Z < a) − 1.
+
+s: Symmetry about the mean
 tier: exam
-alt: P(Z < 0.25) = 0.5987. Find P(−0.25 < Z < 0.25) (4 d.p.).
-= 0.1974
-tol: 0.2%
-x: 2 × 0.5987 − 1 = 0.1974.
-tier: exam
-mc: X ~ N(μ, σ²) and P(X < μ − 5) = 0.2. What is P(X > μ + 5)?
-* 0.2
-- 0.8
-- 0.3
-- 0.4
-tier: exam
-x: By symmetry, the two tails the same distance from the mean have equal areas.
-alt: X ~ N(μ, σ²) and P(X > μ + 3) = 0.15. What is P(X < μ − 3)?
-* 0.15
-- 0.85
-- 0.3
-- 0.35
-tier: exam
-x: By symmetry, the two tails the same distance from the mean have equal areas.
-alt: X ~ N(μ, σ²) and P(X < μ − 5) = 0.2. What is P(μ − 5 < X < μ + 5)?
-* 0.6
-- 0.8
-- 0.4
-- 0.2
-tier: exam
-x: By symmetry the upper tail is also 0.2, so the middle is 1 − 0.2 − 0.2 = 0.6.
+let: p = pick(0.1, 0.15, 0.2, 0.25, 0.3)
+let: d = rint(2, 9)
+q: X ~ N(μ, σ²) and P(X < μ − {d}) = {p}. Find P(X > μ + {d}).
+a: [{p}]
+slip: {round(1 - p, 2)} :: The distribution is symmetrical about μ, so the tail above μ + {d} is the same size as the tail below μ − {d}.
+x: By symmetry the two tails have equal probability, so P(X > μ + {d}) = {p}.
 
 i: Inverse Normal in words :: An ordinary Normal question gives a value and asks for a probability. An inverse Normal question works backwards: it gives a probability (an area) and asks for the value, such as the score the top 10% beat.
 d: vs Normal | value → probability | find P(X < x) || Inverse Normal | probability → value | find x
@@ -431,57 +369,6 @@ x: It gives a probability (an area of 20%) and asks for the score; the others gi
 
 i: Inverse Normal :: To find x with P(X < x) = p, use inverse Normal with μ and σ, or find z and use x = μ + zσ. For an upper tail P(X > x) = p, use 1 − p.
 d: flow Probability p | Inverse Normal gives z | x = μ + zσ
-q: IQ scores are N(100, 15²). Find the score exceeded by the top 10% (3 s.f.).
-= 119
-tol: 0.2%
-calc
-x: P(X < x) = 0.9, z = 1.2816, x = 100 + 1.2816 × 15 = 119.2.
-alt: Marks are N(500, 80²). Find the mark exceeded by the top 5% (3 s.f.).
-= 632
-tol: 0.2%
-calc
-x: P(X < x) = 0.95, z = 1.6449, x = 500 + 1.6449 × 80 = 631.6.
-alt: Masses are N(70, 12²). Find the mass exceeded by the top 20% (3 s.f.).
-= 80.1
-tol: 0.2%
-calc
-x: P(X < x) = 0.8, z = 0.8416, x = 70 + 0.8416 × 12 = 80.1.
-q: X ~ N(80, 36). Find k such that P(X > k) = 0.2 (3 s.f.).
-= 85.0
-tol: 0.2%
-calc
-x: P(X < k) = 0.8, z = 0.8416, k = 80 + 6 × 0.8416 = 85.05.
-tier: exam
-alt: X ~ N(50, 25). Find k such that P(X > k) = 0.1 (3 s.f.).
-= 56.4
-tol: 0.2%
-calc
-x: P(X < k) = 0.9, z = 1.2816, k = 50 + 5 × 1.2816 = 56.4.
-tier: exam
-alt: X ~ N(200, 100). Find k such that P(X > k) = 0.3 (3 s.f.).
-= 205
-tol: 0.2%
-calc
-x: P(X < k) = 0.7, z = 0.5244, k = 200 + 10 × 0.5244 = 205.2.
-tier: exam
-q: For N(100, 15²), find the lower quartile (3 s.f.).
-= 89.9
-tol: 0.2%
-calc
-x: z = −0.6745, so Q₁ = 100 − 0.6745 × 15 = 89.9.
-tier: exam
-alt: For N(50, 8²), find the lower quartile (3 s.f.).
-= 44.6
-tol: 0.2%
-calc
-x: z = −0.6745, so Q₁ = 50 − 0.6745 × 8 = 44.6.
-tier: exam
-alt: For N(200, 20²), find the upper quartile (3 s.f.).
-= 213
-tol: 0.2%
-calc
-x: z = 0.6745, so Q₃ = 200 + 0.6745 × 20 = 213.5.
-tier: exam
 mc: To find x with P(X > x) = 0.05 for X ~ N(μ, σ²), the calculator inverse Normal should be given area...
 * 0.95
 - 0.05
@@ -504,93 +391,106 @@ alt: To find x with P(X > x) = 0.01 for X ~ N(μ, σ²), the calculator inverse 
 tier: exam
 x: Calculators give the lower tail, so use P(X < x) = 1 − 0.01 = 0.99.
 
+s: The score exceeded by the top p%
+let: m = rint(80, 120)
+let: s = rint(10, 20)
+let: t = pick(5, 10, 20, 25)
+let: k = inv_norm(1 - t / 100, m, s)
+q: IQ scores are Normally distributed with mean {m} and standard deviation {s}. Find the score exceeded by the top {t}% of people. Give your answer to 3 significant figures.
+a: [{k} ; 3sf]
+slip: {inv_norm(t / 100, m, s)} :: The top {t}% lie above the value with area {round(1 - t / 100, 2)} below it.
+x: Find k with P(X < k) = {round(1 - t / 100, 2)}: inverse Normal gives k = {sf(k, 3)}.
+
+s: P(X > k) = p
+tier: exam
+let: m = rint(50, 150)
+let: s = rint(4, 16)
+let: p = pick(0.05, 0.1, 0.15, 0.2, 0.3)
+let: z = inv_norm(1 - p)
+let: k = m + z * s
+q: X ~ N({m}, {s*s}). Find k such that P(X > k) = {p}. Give your answer to 3 significant figures.
+step: M1 | P(X < k) = [{round(1 - p, 2)}], so z = [{dp(z, 4)}]
+or: Inverse Normal with area {round(1 - p, 2)}, μ = {m}, σ = {s}
+a: k = [{k} ; 3sf]
+slip: {m - z * s} :: The area to the right is {p}, so k is above the mean.
+x: z = {dp(z, 4)}, so k = {m} + {dp(z, 4)} × {s} = {sf(k, 3)}.
+
+s: A quartile of a Normal distribution
+tier: exam
+let: m = rint(50, 150)
+let: s = rint(4, 16)
+let: low = pick(0, 1)
+let: z = inv_norm(0.25 if low == 0 else 0.75)
+let: k = m + z * s
+q: X ~ N({m}, {s*s}). Find the {'lower' if low == 0 else 'upper'} quartile of X. Give your answer to 3 significant figures.
+step: M1 | P(X < k) = [{0.25 if low == 0 else 0.75}], so z = [{dp(z, 4)}]
+a: k = [{k} ; 3sf]
+x: z = {dp(z, 4)} and k = {m} + z × {s} = {sf(k, 3)}.
+
 i: Finding μ or σ :: If a probability is given, convert it to a z-value using inverse Normal, then solve z = (x − μ)/σ. One condition gives one unknown; two conditions give simultaneous equations for μ and σ.
 d: flow P(X < x) = p | Inverse Normal gives z | Solve (x − μ)/σ = z | Two unknowns? Use two equations
-q: X ~ N(60, σ²) and P(X < 52) = 0.2. Find σ (3 s.f.).
-= 9.51
-tol: 0.3%
-calc
-x: z = −0.8416 = (52 − 60)/σ, so σ = 8/0.8416 = 9.51.
-alt: X ~ N(100, σ²) and P(X < 90) = 0.1. Find σ (3 s.f.).
-= 7.8
-tol: 0.3%
-calc
-x: z = −1.2816 = (90 − 100)/σ, so σ = 10/1.2816 = 7.80.
-alt: X ~ N(40, σ²) and P(X < 33) = 0.25. Find σ (3 s.f.).
-= 10.4
-tol: 0.3%
-calc
-x: z = −0.6745 = (33 − 40)/σ, so σ = 7/0.6745 = 10.4.
-q: X ~ N(μ, 5²) and P(X < 45) = 0.8. Find μ (1 d.p.).
-= 40.8
-tol: 0.3%
-calc
-x: z = 0.8416 = (45 − μ)/5, so μ = 45 − 4.208 = 40.79.
-tier: exam
-alt: X ~ N(μ, 4²) and P(X < 30) = 0.9. Find μ (1 d.p.).
-= 24.9
-tol: 0.3%
-calc
-x: z = 1.2816 = (30 − μ)/4, so μ = 30 − 5.126 = 24.87.
-tier: exam
-alt: X ~ N(μ, 3²) and P(X < 50) = 0.7. Find μ (1 d.p.).
-= 48.4
-tol: 0.3%
-calc
-x: z = 0.5244 = (50 − μ)/3, so μ = 50 − 1.573 = 48.43.
-tier: exam
-q: X ~ N(μ, σ²), P(X < 10) = 0.1 and P(X < 20) = 0.9. Find σ (3 s.f.).
-= 3.9
-tol: 0.5%
-calc
-x: By symmetry μ = 15. z = 1.2816 = (20 − 15)/σ, so σ = 3.90.
-tier: stretch
-alt: X ~ N(μ, σ²), P(X < 30) = 0.05 and P(X < 50) = 0.95. Find σ (3 s.f.).
-= 6.08
-tol: 0.5%
-calc
-x: By symmetry μ = 40. z = 1.6449 = (50 − 40)/σ, so σ = 6.08.
-tier: stretch
-alt: X ~ N(μ, σ²), P(X < 60) = 0.15 and P(X < 80) = 0.85. Find σ (3 s.f.).
-= 9.65
-tol: 0.5%
-calc
-x: By symmetry μ = 70. z = 1.0364 = (80 − 70)/σ, so σ = 9.65.
-tier: stretch
-q: X ~ N(μ, σ²), P(X < 20) = 0.2 and P(X > 35) = 0.1. Find μ (3 s.f.).
-= 25.9
-tol: 0.5%
-calc
-x: (20 − μ)/σ = −0.8416 and (35 − μ)/σ = 1.2816. Subtract: 15/σ = 2.1232, σ = 7.065; μ = 20 + 0.8416 × 7.065 = 25.9.
-tier: stretch
-alt: X ~ N(μ, σ²), P(X < 10) = 0.3 and P(X > 30) = 0.05. Find μ (3 s.f.).
-= 14.8
-tol: 0.5%
-calc
-x: (10 − μ)/σ = −0.5244 and (30 − μ)/σ = 1.6449. Subtract: 20/σ = 2.1693, σ = 9.220; μ = 10 + 0.5244 × 9.220 = 14.8.
-tier: stretch
-alt: X ~ N(μ, σ²), P(X < 40) = 0.1 and P(X > 70) = 0.2. Find μ (3 s.f.).
-= 58.1
-tol: 0.5%
-calc
-x: (40 − μ)/σ = −1.2816 and (70 − μ)/σ = 0.8416. Subtract: 30/σ = 2.1232, σ = 14.13; μ = 40 + 1.2816 × 14.13 = 58.1.
-tier: stretch
-q: X ~ N(μ, σ²) with P(X < 12) = 0.1587 and P(X > 20) = 0.0228. Find μ (3 s.f.).
-= 14.7
-tol: 0.5%
-x: 0.1587 corresponds to z = −1 and 0.0228 (upper tail) to z = 2: 12 = μ − σ, 20 = μ + 2σ. So σ = 8/3 and μ = 44/3 = 14.7.
-tier: stretch
-alt: X ~ N(μ, σ²) with P(X < 30) = 0.0228 and P(X > 50) = 0.1587. Find μ (3 s.f.).
-= 43.3
-tol: 0.5%
-x: 0.0228 corresponds to z = −2 and 0.1587 (upper tail) to z = 1: 30 = μ − 2σ, 50 = μ + σ. So σ = 20/3 and μ = 130/3 = 43.3.
-tier: stretch
-alt: X ~ N(μ, σ²) with P(X < 6) = 0.0228 and P(X > 14) = 0.1587. Find μ (3 s.f.).
-= 11.3
-tol: 0.5%
-x: 0.0228 corresponds to z = −2 and 0.1587 (upper tail) to z = 1: 6 = μ − 2σ, 14 = μ + σ. So σ = 8/3 and μ = 34/3 = 11.3.
-tier: stretch
 
+s: Finding σ
+let: m = rint(40, 100)
+let: a = m - rint(5, 25)
+let: p = pick(0.1, 0.15, 0.2, 0.25, 0.3)
+let: z = inv_norm(p)
+let: sg = (a - m) / z
+where: 2 <= sg <= 20
+q: X ~ N({m}, σ²) and P(X < {a}) = {p}. Find σ. Give your answer to 3 significant figures.
+step: M1 | P(Z < z) = {p}, so z = [{dp(z, 4)}]
+step: M1 | ({a} − {m})/σ = [{dp(z, 4)}]
+a: σ = [{sg} ; 3sf]
+slip: {(m - a) / z} :: z is negative, because {p} is less than 0.5.
+x: z = {dp(z, 4)}, so σ = ({a} − {m})/{dp(z, 4)} = {sf(sg, 3)}.
+
+s: Finding μ
+tier: exam
+let: sg = rint(3, 12)
+let: p = pick(0.65, 0.7, 0.75, 0.8, 0.85, 0.9)
+let: a = rint(40, 90)
+let: z = inv_norm(p)
+let: m = a - z * sg
+q: X ~ N(μ, {sg*sg}) and P(X < {a}) = {p}. Find μ. Give your answer to 3 significant figures.
+step: M1 | P(Z < z) = {p}, so z = [{dp(z, 4)}]
+step: M1 | ({a} − μ)/{sg} = {dp(z, 4)}, so μ = {a} − {dp(z, 4)} × {sg}
+a: μ = [{m} ; 3sf]
+slip: {a + z * sg} :: Rearrange ({a} − μ)/{sg} = z carefully: μ = {a} − zσ.
+x: z = {dp(z, 4)}, so μ = {a} − {dp(z, 4)} × {sg} = {sf(m, 3)}.
+
+s: Finding σ from two probabilities
+tier: stretch
+let: a = rint(5, 30)
+let: b = a + rint(8, 30)
+let: p1 = pick(0.05, 0.1, 0.15, 0.2, 0.25, 0.3)
+let: p2 = pick(0.7, 0.75, 0.8, 0.85, 0.9, 0.95)
+let: z1 = inv_norm(p1)
+let: z2 = inv_norm(p2)
+let: sg = (b - a) / (z2 - z1)
+let: m = a - z1 * sg
+q: X ~ N(μ, σ²), P(X < {a}) = {p1} and P(X < {b}) = {p2}. Find σ. Give your answer to 3 significant figures.
+step: M1 | z-values: P(Z < z₁) = {p1}, P(Z < z₂) = {p2}, so z₁ = [{dp(z1, 4)}] and z₂ = [{dp(z2, 4)}]
+step: M1 | {a} = μ + ({dp(z1, 4)})σ and {b} = μ + {dp(z2, 4)}σ
+step: A1 | Subtract: {b - a} = [{dp(z2 - z1, 4)}]σ
+a: σ = [{sg} ; 3sf]
+x: Subtracting the two equations gives {b - a} = ({dp(z2, 4)} − ({dp(z1, 4)}))σ, so σ = {sf(sg, 3)}.
+
+s: Finding μ from two probabilities
+tier: stretch
+let: a = rint(10, 40)
+let: b = a + rint(10, 40)
+let: p1 = pick(0.1, 0.15, 0.2, 0.25, 0.3)
+let: p2 = pick(0.05, 0.1, 0.15, 0.2, 0.25)
+let: z1 = inv_norm(p1)
+let: z2 = inv_norm(1 - p2)
+let: sg = (b - a) / (z2 - z1)
+let: m = a - z1 * sg
+q: X ~ N(μ, σ²), P(X < {a}) = {p1} and P(X > {b}) = {p2}. Find μ. Give your answer to 3 significant figures.
+step: M1 | z₁ = [{dp(z1, 4)}] from P(Z < z₁) = {p1}, and z₂ = [{dp(z2, 4)}] from P(Z < z₂) = {round(1 - p2, 2)}
+step: M1 | {a} = μ + ({dp(z1, 4)})σ and {b} = μ + {dp(z2, 4)}σ
+step: A1 | Solving: σ = [{dp(sg, 3)}]
+a: μ = [{m} ; 3sf]
+x: Subtract to find σ = {sf(sg, 3)}, then μ = {a} − ({dp(z1, 4)}) × {sf(sg, 3)} = {sf(m, 3)}.
 
 i: Standard critical z-values :: Useful values: P(Z < 1.645) = 0.95, P(Z < 1.96) = 0.975, P(Z < 2.326) = 0.99 and P(Z < 2.576) = 0.995. They're the critical values for common significance levels.
 d: grid Significance ; 1-tailed ; 2-tailed | 10% ; 1.282 ; 1.645 | 5% ; 1.645 ; 1.960 | 1% ; 2.326 ; 2.576
@@ -633,74 +533,27 @@ tier: exam
 
 i: Transforming Normal variables :: If X is Normal, Y = aX + b is Normal too, with mean aμ + b and standard deviation |a|σ.
 d: grid ; X ; Y = aX + b | Mean ; μ ; aμ + b | Standard deviation ; σ ; size of a × σ
-mc: X ~ N(20, 9). If Y = 2X + 5, what is the distribution of Y?
-* N(45, 36)
-- N(45, 18)
-- N(40, 9)
-- N(25, 36)
-alt: X ~ N(10, 4). If Y = 3X − 2, what is the distribution of Y?
-* N(28, 36)
-- N(28, 12)
-- N(30, 4)
-- N(8, 36)
-x: Mean 3 × 10 − 2 = 28; standard deviation 3 × 2 = 6, so variance 36.
-alt: X ~ N(50, 16). If Y = X/2 + 10, what is the distribution of Y?
-* N(35, 4)
-- N(35, 8)
-- N(25, 4)
-- N(60, 16)
-x: Mean 50/2 + 10 = 35; standard deviation 4/2 = 2, so variance 4.
-q: X ~ N(20, 9). Find the standard deviation of Y = 2X + 5.
-= 6
-x: The standard deviation is multiplied by 2: 3 × 2 = 6. (Variance 36.)
-alt: X ~ N(15, 16). Find the standard deviation of Y = 2.5X − 4.
-= 10
-x: The standard deviation is multiplied by 2.5: 4 × 2.5 = 10. (Variance 100.)
-alt: X ~ N(30, 9). Find the standard deviation of Y = 4X + 1.
-= 12
-x: The standard deviation is multiplied by 4: 3 × 4 = 12. (Variance 144.)
-mc: Heights in cm are N(170, 64). Heights in metres are H = X/100. What is the distribution of H?
-* N(1.7, 0.0064)
-- N(1.7, 0.64)
-- N(1.7, 0.8)
-- N(170, 0.0064)
-tier: exam
-x: The standard deviation becomes 8/100 = 0.08; the variance is 0.0064.
-alt: Masses in grams are N(500, 400). Masses in kilograms are K = X/1000. What is the distribution of K?
-* N(0.5, 0.0004)
-- N(0.5, 0.4)
-- N(0.5, 0.02)
-- N(500, 0.0004)
-tier: exam
-x: The standard deviation becomes 20/1000 = 0.02; the variance is 0.0004.
-alt: Times in seconds are N(90, 36). Times in minutes are M = X/60. What is the distribution of M?
-* N(1.5, 0.01)
-- N(1.5, 0.1)
-- N(1.5, 0.6)
-- N(90, 0.01)
-tier: exam
-x: The standard deviation becomes 6/60 = 0.1; the variance is 0.01.
-mc: A set of data has mean 20 and standard deviation 3. The data are coded as y = 5 − x. What is the standard deviation of y?
-* 3
-- −3
-- 2
-- 15
-tier: exam
-x: The standard deviation scales by |b| = 1, so it is unchanged; it can never be negative.
-alt: A set of data has mean 50 and standard deviation 8. The data are coded as y = 100 − 2x. What is the standard deviation of y?
-* 16
-- −16
-- 8
-- 0
-tier: exam
-x: The standard deviation scales by |b| = 2, so it is 16; it can never be negative.
-alt: A set of data has mean 12 and standard deviation 2.5. The data are coded as y = 10 − 4x. What is the standard deviation of y?
-* 10
-- −10
-- 2.5
-- 0
-tier: exam
-x: The standard deviation scales by |b| = 4, so it is 10; it can never be negative.
+
+s: Standard deviation of Y = aX + b
+let: m = rint(10, 60)
+let: sd = rint(2, 9)
+let: a = pick(2, 3, 4, 5, -2, -3)
+let: b = nz(-10, 10)
+q: X ~ N({m}, {sd*sd}) and Y = {c(a)}X {s(b)}. Find the standard deviation of Y.
+a: [{abs(a) * sd}]
+slip: {a * a * sd} :: The standard deviation is multiplied by |a|. It is the variance that is multiplied by a².
+x: Y has standard deviation |a|σ = {abs(a)} × {sd} = {abs(a) * sd}, whatever the sign of a and the value of b.
+
+s: Mean and variance of Y = aX + b
+let: m = rint(10, 60)
+let: sd = rint(2, 6)
+let: a = pick(2, 3, 4, 5)
+let: b = nz(-10, 10)
+q: X ~ N({m}, {sd*sd}) and Y = {a}X {s(b)}. Find E(Y) and Var(Y).
+step: M1 | E(Y) = {a} × {m} {s(b)} = [{a*m + b}]
+step: M1 | Var(Y) = {a}² × {sd*sd}
+a: E(Y) = [{a*m + b}] and Var(Y) = [{a*a*sd*sd}]
+slip: {a*sd*sd} :: The variance is multiplied by a², not by a.
 
 i: Is a Normal model suitable? :: A Normal model may not suit data that are skewed, bounded (can't go below 0 but μ − 3σ < 0), discrete with few values, or bimodal. Compare predictions with data and refine.
 d: list Skewed data | Bounded: μ − 3σ below 0 | Discrete with few values | Bimodal
@@ -794,6 +647,7 @@ alt: A sample mean is found from a Normal population with mean μ. What happens 
 - It becomes more variable
 - It tends towards σ
 x: The mean of larger and larger samples tends to the population mean.
+
 i: Binomial or Normal? :: B(n, p) counts successes (discrete). The Normal distribution models continuous measurements, but can approximate B(n, p) when the binomial is roughly symmetrical and bell-shaped, e.g. large n with p not near 0 or 1.
 d: vs Binomial | discrete counts | fixed n, p || Normal | continuous measurements | mean μ, sd σ
 mc: Which variable is more suitable for a Normal model than a binomial one?
@@ -853,42 +707,27 @@ alt: X is a discrete variable with integer values. With a continuity correction,
 - P(11 < Y < 13)
 - P(Y < 12.5)
 tier: exam
-q: X ~ B(40, 0.5) is approximated by Y ~ N(20, 10). Estimate P(X ≤ 18) using a continuity correction (3 s.f.).
-= 0.318
-tol: 0.5%
-calc
-x: P(Y < 18.5) = P(Z < −1.5/3.162) = P(Z < −0.474) = 0.3176. (Exact: 0.3179.)
+
+s: Continuity correction
 tier: stretch
-alt: X ~ B(60, 0.5) is approximated by Y ~ N(30, 15). Estimate P(X ≤ 27) using a continuity correction (3 s.f.).
-= 0.259
-tol: 0.5%
-calc
-x: P(Y < 27.5) = P(Z < −2.5/3.873) = P(Z < −0.6455) = 0.2593.
-tier: stretch
-alt: X ~ B(50, 0.5) is approximated by Y ~ N(25, 12.5). Estimate P(X ≥ 30) using a continuity correction (3 s.f.).
-= 0.102
-tol: 0.5%
-calc
-x: P(Y > 29.5) = P(Z > 4.5/3.536) = P(Z > 1.273) = 0.1015.
-tier: stretch
+let: n = pick(30, 40, 50, 60, 80)
+let: p = pick(0.4, 0.5, 0.6)
+let: mu = round(n * p, 1)
+let: v2 = round(n * p * (1 - p), 2)
+let: le = pick(0, 1)
+let: k = int(mu) + (rint(-4, -1) if le == 0 else rint(1, 4))
+let: cc = k + 0.5 if le == 0 else k - 0.5
+let: z = (cc - mu) / math.sqrt(v2)
+let: v = norm_cdf(cc, mu, math.sqrt(v2)) if le == 0 else 1 - norm_cdf(cc, mu, math.sqrt(v2))
+where: 0.05 < v < 0.95
+q: X ~ B({n}, {p}) is approximated by Y ~ N({mu}, {v2}). Use a continuity correction to estimate P(X {'≤' if le == 0 else '≥'} {k}). Give your answer to 3 significant figures.
+step: M1 | P(X {'≤' if le == 0 else '≥'} {k}) ≈ P(Y {'<' if le == 0 else '>'} [{cc}])
+step: A1 | z = ({cc} − {mu})/√{v2} = [{dp(z, 3)}]
+a: [{v} ; 3sf]
+slip: {norm_cdf(k, mu, math.sqrt(v2)) if le == 0 else 1 - norm_cdf(k, mu, math.sqrt(v2))} :: Use the continuity correction: {k} is represented by the interval {k - 0.5} to {k + 0.5}.
 
 i: Expected frequencies from a Normal model :: In a sample of N items from X ~ N(μ, σ²), the expected number between two values is N × P(a < X < b). Compare it with observed data to judge the model.
 d: eq expected number = N × P(a < X < b) | N :: sample size | P(a < X < b) :: from the Normal model
-q: Heights are N(170, 8²). In a sample of 500 people, how many would you expect to be taller than 182 cm (nearest whole number)?
-= 33
-x: P(X > 182) = 0.0668, and 500 × 0.0668 = 33.4.
-tol: 3%
-tier: exam
-alt: Masses are N(50, 5²). In a sample of 400, how many would you expect to be heavier than 60 (nearest whole number)?
-= 9
-x: P(X > 60) = 0.0228, and 400 × 0.0228 = 9.1.
-tol: 3%
-tier: exam
-alt: Scores are N(100, 15²). In a sample of 1000 people, how many would you expect to score above 120 (nearest whole number)?
-= 91
-x: P(X > 120) = 0.0912, and 1000 × 0.0912 = 91.2.
-tol: 3%
-tier: exam
 w: A Normal model predicts 12 values in a class but 30 are observed. State what this suggests.
 + The model may not be a good fit {not a good fit | poor fit | not suitable | inappropriate | not appropriate | doesn't fit}
 + The observed and expected frequencies differ greatly {differ* | different | far | large}
@@ -907,3 +746,17 @@ alt: A Normal model predicts 8 values in a class but 25 are observed. State what
 marks: 1
 tier: exam
 model: The observed frequency is very different from the expected frequency, which suggests that the Normal model is a poor fit for the data.
+
+s: Expected frequency
+tier: exam
+let: m = rint(150, 180)
+let: s = rint(5, 10)
+let: t = m + rint(5, 20)
+let: N = pick(200, 300, 400, 500, 800, 1000)
+let: p = 1 - norm_cdf(t, m, s)
+let: e = N * p
+where: abs(e - int(e) - 0.5) > 0.1 and p > 0.01
+q: Heights are Normally distributed with mean {m} cm and standard deviation {s} cm. In a sample of {N} people, how many would you expect to be taller than {t} cm? Give your answer to the nearest whole number.
+step: M1 | P(height > {t}) = [{dp(p, 4)}]
+a: [{round(e)}] people
+x: The expected number is {N} × P(X > {t}) = {N} × {dp(p, 4)} = {round(e)}, to the nearest whole number.

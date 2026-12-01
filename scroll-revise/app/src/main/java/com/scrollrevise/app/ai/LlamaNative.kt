@@ -42,6 +42,24 @@ object LlamaNative {
         presence: Float, seed: Int, thinkBudget: Int, listener: TextListener?,
     ): ByteArray
 
+    /** Where a picture goes in a prompt for [generateWithImage] (llama.cpp's mtmd marker). */
+    const val IMAGE = "<__media__>"
+
+    /**
+     * Load the model's vision part ([path], its mmproj file) so prompts can have a picture in them; [maxImageTokens]
+     * limits how many tokens a picture is read as (0: the model's own limit). False if it couldn't.
+     */
+    external fun loadVision(handle: Long, path: String, nThreads: Int, maxImageTokens: Int): Boolean
+
+    /**
+     * The reply to [prompt] (UTF-8, with [IMAGE] where the picture goes) and the picture: [rgb] is [width] × [height]
+     * pixels, three bytes each (red, green, blue), row by row. No reasoning. Needs [loadVision] first.
+     */
+    external fun generateWithImage(
+        handle: Long, prompt: ByteArray, rgb: ByteArray, width: Int, height: Int, maxTokens: Int, temp: Float, topK: Int,
+        topP: Float, minP: Float, presence: Float, seed: Int, listener: TextListener?,
+    ): ByteArray
+
     /** Read the start of a prompt to come now, and keep it: a later prompt beginning with it only reads the rest. */
     external fun prefill(handle: Long, prompt: ByteArray): Boolean
 

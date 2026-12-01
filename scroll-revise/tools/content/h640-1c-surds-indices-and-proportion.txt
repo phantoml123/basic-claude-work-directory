@@ -21,23 +21,23 @@ x: √7 is irrational, so it is a surd; the others equal 5, 6 and 2/3, which are
 
 i: Simplifying surds :: √(ab) = √a × √b and √(a/b) = √a/√b. Take out square factors: √50 = √25 × √2 = 5√2.
 d: flow √50 | √25 × √2 | 5√2
-mc: Simplify √72.
-* 6√2
-- 8√3
-- 36√2
-- 3√6
-alt: Write √48 in its simplest form.
-* 4√3
-- 16√3
-- 6√2
-- 8√6
-x: √48 = √16 × √3 = 4√3.
-alt: Express √200 in the form a√b with b as small as possible.
-* 10√2
-- 20√10
-- 100√2
-- 2√10
-x: √200 = √100 × √2 = 10√2.
+s: Simplifying a surd
+let: a = rint(2, 9)
+let: b = pick(2, 3, 5, 6, 7, 10, 11)
+q: Simplify √{a*a*b}.
+a: [{a}√{b} ; exact]
+slip: {a*a}√{b} :: Take the square root of the square factor: √{a*a} = {a}.
+x: √{a*a*b} = √{a*a} × √{b} = {a}√{b}.
+
+s: Simplifying a multiple of a surd
+let: k = rint(2, 5)
+let: a = rint(2, 6)
+let: b = pick(2, 3, 5, 6, 7)
+q: Simplify {k}√{a*a*b}.
+step: M1 | √{a*a*b} = [{a}√{b}]
+a: [{k*a}√{b} ; exact]
+slip: {a}√{b} :: Don't forget to multiply by the {k} in front.
+x: {k}√{a*a*b} = {k} × {a}√{b} = {k*a}√{b}.
 
 i: Surd errors to avoid :: √(a + b) ≠ √a + √b and √(a² + b²) ≠ a + b. Roots multiply and divide, but don't add: √(ab) = √a × √b. Test with numbers: √(9 + 16) = 5, not 3 + 4.
 d: grid Claim ; Check | √(9 + 16) = √9 + √16 ; 5 ≠ 7, false | √(9 × 16) = √9 × √16 ; 12 = 12, true | (√a)² = a ; (√7)² = 7
@@ -58,14 +58,6 @@ alt: For all a, b > 0, which of these holds?
 - √(a²b) = a²√b
 - √(a²b) = a + √b
 x: √(a²b) = √(a²) × √b = a√b.
-q: Evaluate √(64 + 36).
-= 10
-alt: Evaluate √(144 + 25).
-= 13
-x: √169 = 13.
-alt: Evaluate √(100 − 36).
-= 8
-x: √64 = 8.
 mc: Simplify 3√2 + 2√3.
 * It cannot be simplified further
 - 5√5
@@ -87,336 +79,240 @@ alt: Which of these sums cannot be written as a single term k√n?
 - 4√7 − √7
 tier: exam
 x: 2√3 + 5√3 = 7√3, √12 + √3 = 3√3 and 4√7 − √7 = 3√7. √2 and √5 are not like surds.
+s: Square root of a sum
+let: t = pick((3, 4), (5, 12), (8, 15), (6, 8), (7, 24), (20, 21))
+let: u = t[0]
+let: w = t[1]
+let: h = int(round(sqrt(u*u + w*w)))
+q: Evaluate √({u*u} + {w*w}).
+a: [{h}]
+slip: {u + w} :: √(a² + b²) is not a + b: add the squares first, then take the root.
 
 i: Collecting surds :: Collect like surds just like algebra: 3√2 + 5√2 = 8√2. And (a + √b)(a − √b) = a² − b, with no surd left.
 d: grid Expression ; Simplified | 3√2 + 5√2 ; 8√2 | √3 × √12 ; 6 | (4 + √3)(4 − √3) ; 13
-mc: Expand and simplify (3 + √2)(3 − √2).
-* 7
-- 9 − √2
-- 11
-- 9 + 2√2
-alt: Expand and simplify (5 + √3)(5 − √3).
-* 22
-- 28
-- 25 − √3
-- 25 + 2√3
-x: 25 − 3 = 22, and the surd terms cancel.
-alt: Expand and simplify (4 + √7)(4 − √7).
-* 9
-- 23
-- 16 − √7
-- 16
-x: 16 − 7 = 9, and the surd terms cancel.
+s: Collecting like surds
+let: n = pick(2, 3, 5, 6, 7)
+let: p = rint(2, 9)
+let: q = rint(2, 9)
+let: r = rint(1, 5)
+where: p + q - r > 0
+q: Simplify {p}√{n} + {q}√{n} − {r}√{n}.
+a: [{p+q-r}√{n} ; exact]
+
+s: Difference of two squares
+let: a = rint(2, 6)
+let: n = pick(2, 3, 5, 6, 7)
+q: Expand and simplify ({a} + √{n})({a} − √{n}).
+a: [{a*a-n}]
+slip: {a*a+n} :: The last term is (√{n})(−√{n}) = −{n}: subtract it.
+x: ({a} + √{n})({a} − √{n}) = {a*a} − {n}.
 
 i: Expanding with surds :: Expand as usual, using √a × √a = a and √a × √b = √(ab). Then collect like surds. (2 + √3)² = 4 + 4√3 + 3 = 7 + 4√3.
 d: flow (2 + √3)² | 4 + 2(2)(√3) + 3 | 7 + 4√3
-mc: Expand and simplify (1 + √5)².
-* 6 + 2√5
-- 6
-- 1 + 2√5
-- 6 + √5
-alt: Expand and simplify (3 + √2)².
-* 11 + 6√2
-- 11
-- 9 + 6√2
-- 11 + 3√2
-x: 9 + 6√2 + 2 = 11 + 6√2.
-alt: Expand and simplify (2 − √3)².
-* 7 − 4√3
-- 7
-- 7 + 4√3
-- 1 − 4√3
-x: 4 − 4√3 + 3 = 7 − 4√3.
-q: (3 − √5)² = a − b√5. Find a + b.
-= 20
+s: Squaring a bracket with a surd
+let: a = rint(1, 6)
+let: n = pick(2, 3, 5, 6, 7)
+let: o = pick('+', '-')
+let: t = 2*a if o == '+' else -2*a
+q: Expand and simplify ({a} {o} √{n})².
+step: M1 | ({a} {o} √{n})({a} {o} √{n}) = [{a*a}] {s(t)}√{n} + [{n}]
+a: [{a*a+n} {s(t)}√{n} ; exact]
+slip: {a*a+n} :: Don't forget the middle term from the two cross products.
+x: ({a} {o} √{n})² = {a*a} {s(t)}√{n} + {n}.
+
+s: Adding surds that need simplifying
+let: n = pick(2, 3, 5, 6, 7)
+let: p = rint(2, 5)
+let: q = rint(2, 6)
+q: Simplify √{p*p*n} + √{q*q*n}.
+step: M1 | √{p*p*n} + √{q*q*n} = [{p}√{n}] + [{q}√{n}]
+a: [{p+q}√{n} ; exact]
+x: Simplify each surd first, then collect the like terms.
+
+s: Surds multiplied by their conjugate
+let: m = rint(5, 14)
+let: n = rint(2, m - 2)
+q: Calculate (√{m} + √{n})(√{m} − √{n}).
+a: [{m-n}]
+x: (√{m})² − (√{n})² = {m} − {n}.
+
+s: Expanding two brackets with surds
 tier: exam
-x: 9 − 6√5 + 5 = 14 − 6√5.
-alt: (4 − √3)² = a − b√3. Find a + b.
-= 27
-tier: exam
-x: 16 − 8√3 + 3 = 19 − 8√3.
-alt: (2 − √7)² = a − b√7. Find a + b.
-= 15
-tier: exam
-x: 4 − 4√7 + 7 = 11 − 4√7.
-mc: Simplify √12 + √27.
-* 5√3
-- √39
-- 6√3
-- 5√6
-alt: Simplify √8 + √18.
-* 5√2
-- √26
-- 6√2
-- 5√10
-x: 2√2 + 3√2 = 5√2.
-alt: Simplify √50 + √32.
-* 9√2
-- √82
-- 10√2
-- 9√4
-x: 5√2 + 4√2 = 9√2.
-q: Calculate (√5 + √2)(√5 − √2).
-= 3
-alt: Calculate (√7 + √3)(√7 − √3).
-= 4
-x: 7 − 3 = 4.
-alt: Calculate (√11 + 2)(√11 − 2).
-= 7
-x: 11 − 4 = 7.
-q: (1 + √3)⁴ = a + b√3. Find a + b.
-= 44
+let: n = pick(2, 3, 5)
+let: p = rint(1, 4)
+let: q = rint(1, 3)
+let: r = rint(1, 4)
+let: u = rint(1, 3)
+where: q*r - p*u != 0
+q: Expand and simplify ({p} + {c(q)}√{n})({r} − {c(u)}√{n}), giving your answer in the form a + b√{n}.
+step: M1 | [{p*r}] − [{p*u}]√{n} + [{q*r}]√{n} − [{q*u*n}]
+step: A1 | Collect the whole numbers and the surds: a = [{p*r-q*u*n}]
+a: [{p*r-q*u*n} {s(q*r-p*u)}√{n} ; exact]
+x: The surd × surd term is −{q*u}(√{n})² = −{q*u*n}.
+
+s: Raising a surd bracket to the fourth power
 tier: stretch
-x: (1 + √3)² = 4 + 2√3. Squaring: 16 + 16√3 + 12 = 28 + 16√3.
-alt: (1 + √2)⁴ = a + b√2. Find a + b.
-= 29
-tier: stretch
-x: (1 + √2)² = 3 + 2√2. Squaring: 9 + 12√2 + 8 = 17 + 12√2.
-alt: (1 + √5)⁴ = a + b√5. Find a + b.
-= 80
-tier: stretch
-x: (1 + √5)² = 6 + 2√5. Squaring: 36 + 24√5 + 20 = 56 + 24√5.
+let: n = pick(2, 3, 5)
+q: (1 + √{n})⁴ = a + b√{n}, where a and b are integers. Find a + b.
+step: M1 | (1 + √{n})² = [{1+n}] + [2]√{n}
+step: M1 | Square again: ({1+n} + 2√{n})² = [{(1+n)**2 + 4*n}] + [{4*(1+n)}]√{n}
+step: A1 | a = [{(1+n)**2 + 4*n}] and b = [{4*(1+n)}]
+a: a + b = [{(1+n)**2 + 4*n + 4*(1+n)}]
+x: Square twice and collect the whole numbers and the surds separately.
 
 i: Rationalising a/√b :: To rationalise means to remove the surd from the denominator. For a/√b, multiply top and bottom by √b: 6/√3 = 6√3/3 = 2√3.
 d: flow 6/√3 | × √3/√3 | 6√3/3 | 2√3
-mc: Rationalise 6/√3.
-* 2√3
-- 6√3
-- √3/6
-- 3√2
-alt: Rationalise 8/√2.
-* 4√2
-- 8√2
-- √2/8
-- 2√2
-x: Multiply top and bottom by √2: 8√2/2 = 4√2.
-alt: Rationalise 14/√7.
-* 2√7
-- 14√7
-- √7/14
-- 7√2
-x: Multiply top and bottom by √7: 14√7/7 = 2√7.
+s: Rationalising a/√n
+let: n = pick(2, 3, 5, 6, 7)
+let: k = rint(2, 6)
+q: Rationalise {k*n}/√{n}.
+step: M1 | Multiply top and bottom by √{n}: [{k*n}√{n}]/[{n}]
+a: [{k}√{n} ; exact]
+slip: {k*n}√{n} :: Divide by the denominator {n} as well.
+x: {k*n}√{n}/{n} = {k}√{n}.
 
 i: Rationalising a/(b + √c) :: For a/(b + √c), multiply top and bottom by the conjugate (b − √c), since (b + √c)(b − √c) = b² − c, which has no surd.
 d: flow a/(b + √c) | × (b − √c)/(b − √c) | denominator b² − c | no surd left
-mc: Rationalise 1/(√5 − 2).
-* √5 + 2
-- √5 − 2
-- (√5 + 2)/9
-- 1/(√5 + 2)
-alt: Rationalise 1/(√7 − 2).
-* (√7 + 2)/3
-- (√7 − 2)/3
-- √7 + 2
-- (√7 + 2)/9
-x: Multiply by (√7 + 2)/(√7 + 2): the denominator is 7 − 4 = 3.
-alt: Rationalise 1/(√10 − 3).
-* √10 + 3
-- √10 − 3
-- (√10 + 3)/19
-- (√10 − 3)/19
-x: Multiply by (√10 + 3)/(√10 + 3): the denominator is 10 − 9 = 1.
+s: Rationalising 1/(a + √b)
+let: a = rint(2, 6)
+let: b = pick(2, 3, 5, 6, 7, 10, 11)
+let: d = a*a - b
+where: d > 1
+let: o = pick('+', '-')
+let: oo = '-' if o == '+' else '+'
+q: Rationalise the denominator of 1/({a} {o} √{b}).
+step: M1 | Multiply top and bottom by [{a} {oo} √{b}]
+step: A1 | The denominator becomes {a}² − {b} = [{d}]
+a: [({a} {oo} √{b})/{d} ; exact]
+slip: {a} {oo} √{b} :: Divide by the new denominator, {d}.
+x: (a + √b)(a − √b) = a² − b, so the denominator is {d}.
 
 i: Rationalising with conjugates :: To rationalise 1/(5 + √3), multiply by (5 − √3)/(5 − √3): the denominator becomes 25 − 3 = 22, giving (5 − √3)/22. For √a + √b use √a − √b.
 d: flow 1/(5 + √3) | × (5 − √3)/(5 − √3) | (5 − √3)/(25 − 3) | (5 − √3)/22
-mc: Rationalise 1/(√5 + √2).
-* (√5 − √2)/3
-- (√5 − √2)/7
-- (√5 + √2)/3
-- √5 − √2
-alt: Rationalise 1/(√7 + √3).
-* (√7 − √3)/4
-- (√7 − √3)/10
-- (√7 + √3)/4
-- √7 − √3
-x: Multiply by (√7 − √3)/(√7 − √3): the denominator is 7 − 3 = 4.
-alt: Rationalise 1/(√6 + √2).
-* (√6 − √2)/4
-- (√6 − √2)/8
-- (√6 + √2)/4
-- √6 − √2
-x: Multiply by (√6 − √2)/(√6 − √2): the denominator is 6 − 2 = 4.
-mc: Rationalise 3/(2 + √3).
-* 6 − 3√3
-- 6 + 3√3
-- 3(2 − √3)/7
-- (6 − 3√3)/7
+s: Rationalising 1/(√m + √n)
+let: m = pick(5, 6, 7, 10, 11, 13)
+let: n = pick(2, 3, 5)
+where: m - n > 1
+q: Rationalise 1/(√{m} + √{n}).
+step: M1 | Multiply top and bottom by [√{m} − √{n}]
+a: [(√{m} − √{n})/{m-n} ; exact]
+x: (√{m} + √{n})(√{m} − √{n}) = {m} − {n} = {m-n}.
+
+s: Rationalising k/(a + √c)
 tier: exam
-x: 3(2 − √3)/(4 − 3) = 6 − 3√3.
-alt: Rationalise 5/(3 + √5).
-* (15 − 5√5)/4
-- (15 + 5√5)/4
-- (15 − 5√5)/14
-- 5(3 − √5)
+let: a = rint(2, 5)
+let: c = pick(2, 3, 5, 6, 7)
+let: d = a*a - c
+where: d > 0
+let: m = rint(1, 4)
+let: o = pick('+', '-')
+let: oo = '-' if o == '+' else '+'
+let: qq = -m if o == '+' else m
+q: Express {m*d}/({a} {o} √{c}) in the form p + q√{c}, where p and q are integers.
+step: M1 | Multiply top and bottom by [{a} {oo} √{c}]
+step: A1 | The denominator becomes [{d}] and the numerator [{m*d*a}] {oo} [{m*d}]√{c}
+a: [{m*a}] + [{qq}]√{c}
+x: Divide the numerator by the denominator {d} to get {m*a} {s(qq)}√{c}.
+
+s: Rationalising a fraction with a surd on both lines
 tier: exam
-x: 5(3 − √5)/(9 − 5) = (15 − 5√5)/4.
-alt: Rationalise 2/(4 − √7).
-* (8 + 2√7)/9
-- (8 − 2√7)/9
-- (8 + 2√7)/23
-- 8 + 2√7
+let: a = rint(2, 5)
+let: c = a*a - 2
+q: Express ({a} + √{c})/({a} − √{c}) in the form p + q√{c}.
+step: M1 | Multiply top and bottom by [{a} + √{c}]
+step: A1 | The numerator is [{2*a*a-2}] + [{2*a}]√{c} and the denominator is [2]
+a: [{a*a-1}] + [{a}]√{c}
+x: ({a} + √{c})² = {a*a+c} + {2*a}√{c}, and {a}² − {c} = 2.
+
+s: Rationalising a/(b√n)
 tier: exam
-x: 2(4 + √7)/(16 − 7) = (8 + 2√7)/9.
-q: 6/(3 − √3) = a + b√3. Find a + b.
-= 4
-tier: exam
-x: 6(3 + √3)/(9 − 3) = 3 + √3.
-alt: 4/(2 − √2) = a + b√2. Find a + b.
-= 6
-tier: exam
-x: 4(2 + √2)/(4 − 2) = 2(2 + √2) = 4 + 2√2.
-alt: 6/(3 + √3) = a + b√3. Find a + b.
-= 2
-tier: exam
-x: 6(3 − √3)/(9 − 3) = 3 − √3, so a = 3 and b = −1.
-q: (2 + √3)/(2 − √3) = 7 + k√3. Find k.
-= 4
-tier: exam
-x: Multiply by (2 + √3)/(2 + √3): (2 + √3)²/1 = 7 + 4√3.
-alt: (1 + √2)/(√2 − 1) = 3 + k√2. Find k.
-= 2
-tier: exam
-x: Multiply by (√2 + 1)/(√2 + 1): (1 + √2)²/(2 − 1) = 3 + 2√2.
-alt: (√3 + 1)/(√3 − 1) = 2 + k√3. Find k.
-= 1
-tier: exam
-x: Multiply by (√3 + 1)/(√3 + 1): (√3 + 1)²/(3 − 1) = (4 + 2√3)/2 = 2 + √3.
-q: Find the exact value of 1/(1 + √2) + 1/(√2 + √3) + 1/(√3 + 2).
-= 1
+let: n = pick(2, 3, 5, 6, 7)
+let: b = rint(2, 4)
+let: k = rint(2, 5)
+q: Rationalise {k*b*n}/({b}√{n}).
+a: [{k}√{n} ; exact]
+x: Cancel the {b}, then multiply top and bottom by √{n}: {k*n}√{n}/{n} = {k}√{n}.
+
+s: A sum of rationalised fractions
 tier: stretch
-x: Rationalising gives (√2 − 1) + (√3 − √2) + (2 − √3), which telescopes to 1.
-alt: Find the value of 1/(1 + √2) + 1/(√2 + √3) + 1/(√3 + 2) + 1/(2 + √5) (3 s.f.).
-= 1.24
-tol: 0.5%
-calc
-tier: stretch
-x: Rationalising gives (√2 − 1) + (√3 − √2) + (2 − √3) + (√5 − 2), which telescopes to √5 − 1 = 1.236.
-alt: Find the value of 1/(√3 + 1) + 1/(√5 + √3) + 1/(√7 + √5) (3 s.f.).
-= 0.823
-tol: 0.5%
-calc
-tier: stretch
-x: Rationalising gives (√3 − 1)/2 + (√5 − √3)/2 + (√7 − √5)/2, which telescopes to (√7 − 1)/2 = 0.823.
-mc: Rationalise 12/√6.
-* 2√6
-- 12√6
-- √6/2
-- 6√2
-tier: exam
-alt: Rationalise 15/√5.
-* 3√5
-- 15√5
-- √5/3
-- 5√3
-tier: exam
-x: Multiply top and bottom by √5: 15√5/5 = 3√5.
-alt: Rationalise 20/√10.
-* 2√10
-- 20√10
-- √10/2
-- 10√2
-tier: exam
-x: Multiply top and bottom by √10: 20√10/10 = 2√10.
+let: j = rint(2, 3)
+let: l = j + rint(1, 2)
+q: Find the exact value of 1/(√{j*j} + √{j*j+1}) + 1/(√{j*j+1} + √{j*j+2}) + … + 1/(√{l*l-1} + √{l*l}).
+step: M1 | Rationalising 1/(√k + √(k + 1)) gives [√(k + 1) − √k]
+step: M1 | The terms cancel in pairs, leaving √{l*l} − √{j*j} = [{l}] − [{j}]
+a: [{l-j}]
+x: Every term is a difference of two roots, so the sum telescopes.
 
 i: Exact values :: Leave answers exact (surds, π) when asked, and simplify surds fully. x² = 12 gives x = ±2√3: always remember both signs.
 d: flow x² = 12 | x = ±√12 | x = ±2√3
-mc: Solve x² = 18.
-* x = ±3√2
-- x = 3√2 only
-- x = ±9
-- x = ±2√3
-alt: Solve x² = 20.
-* x = ±2√5
-- x = 2√5 only
-- x = ±10
-- x = ±5√2
-alt: Find the values of x for which x² = 75.
-* x = ±5√3
-- x = 5√3 only
-- x = ±25
-- x = ±3√5
-q: Find the area of a triangle with base 3 + √2 and height 3 − √2, as a decimal.
-= 3.5
+s: Solving x² = n exactly
+let: a = rint(2, 6)
+let: b = pick(2, 3, 5, 6, 7)
+q: Solve x² = {a*a*b}. Give your answers in simplified surd form.
+step: M1 | x = ±√{a*a*b} = ±[{a}√{b}]
+a: x = [{a}√{b} ; exact] or x = [-{a}√{b} ; exact]
+x: Take the square root and remember both signs.
+
+s: Area of a rectangle with surd sides
+let: x = pick(2, 3, 5, 6, 7)
+let: a = rint(2, 4)
+let: b = rint(2, 4)
+where: a != b
+q: A rectangle has sides √{a*a*x} and √{b*b*x}. Find its area.
+a: [{a*b*x}]
+x: √{a*a*x} × √{b*b*x} = {a}√{x} × {b}√{x} = {a*b*x}.
+
+s: Area of a triangle with surd lengths
 tier: exam
-x: ½(9 − 2) = 7/2.
-alt: Find the area of a triangle with base 4 + √3 and height 4 − √3, as a decimal.
-= 6.5
+let: a = rint(3, 6)
+let: n = pick(2, 3, 5, 6, 7)
+where: a*a > n
+q: A triangle has base {a} + √{n} and height {a} − √{n}. Find its area as a decimal.
+step: M1 | Area = ½({a} + √{n})({a} − √{n}) = ½([{a*a-n}])
+a: [{(a*a-n)/2}]
+x: ½ × ({a*a} − {n}).
+
+s: Perimeter of a triangle with surd sides
 tier: exam
-x: ½(16 − 3) = 13/2.
-alt: Find the area of a triangle with base 5 + √7 and height 5 − √7.
-= 9
-tier: exam
-x: ½(25 − 7) = 9.
-q: Find the area of a rectangle with sides √18 and √8.
-= 12
-x: √18 × √8 = √144.
-alt: Find the area of a rectangle with sides √12 and √27.
-= 18
-x: √12 × √27 = √324 = 18.
-alt: Find the area of a rectangle with sides √50 and √2.
-= 10
-x: √50 × √2 = √100 = 10.
-q: A triangle has sides √12, √27 and √48. Find its perimeter (3 s.f.).
-= 15.6
-tol: 0.5%
-calc
-tier: exam
-x: 2√3 + 3√3 + 4√3 = 9√3 = 15.59.
-alt: A triangle has sides √18, √32 and √50. Find its perimeter (3 s.f.).
-= 17
-tol: 0.5%
-calc
-tier: exam
-x: 3√2 + 4√2 + 5√2 = 12√2 = 16.97.
-alt: A triangle has sides √20, √45 and √125. Find its perimeter (3 s.f.).
-= 22.4
-tol: 0.5%
-calc
-tier: exam
-x: 2√5 + 3√5 + 5√5 = 10√5 = 22.36.
+let: x = pick(2, 3, 5, 6, 7)
+let: t = pick((2, 3, 4), (3, 4, 5), (4, 5, 6), (3, 3, 4), (2, 2, 3))
+let: a = t[0]
+let: b = t[1]
+let: c = t[2]
+q: A triangle has sides √{a*a*x}, √{b*b*x} and √{c*c*x}. Find its perimeter, correct to 3 significant figures.
+step: M1 | Simplify each side: [{a}√{x}], [{b}√{x}], [{c}√{x}]
+a: [{(a+b+c)*sqrt(x)} ; 3sf]
+x: The perimeter is {a+b+c}√{x}.
 
 i: What an index is :: An index (or power) says how many times to multiply a number by itself: 2³ = 2 × 2 × 2 = 8. In xⁿ, x is the base and n is the index.
 d: eq xⁿ = x × x × … × x | x :: the base | n :: the index: how many x's
-q: What is 2⁴?
-= 16
-= sixteen
-x: 2⁴ = 2 × 2 × 2 × 2 = 16.
-alt: What is 3³?
-= 27
-= twenty seven
-= twenty-seven
-x: 3³ = 3 × 3 × 3 = 27.
+s: Evaluating a power
+let: a = rint(2, 9)
+let: n = rint(2, 4)
+where: a**n <= 1000
+q: Evaluate {a}^{n}.
+a: [{a**n}]
+slip: {a*n} :: The index says how many times to multiply: {a}^{n} is not {a} × {n}.
 
 i: Multiplying and dividing powers :: For the same base a, add indices to multiply and subtract to divide: aᵐ × aⁿ = aᵐ⁺ⁿ and aᵐ ÷ aⁿ = aᵐ⁻ⁿ (m and n are indices).
 d: grid Rule ; Example | aᵐ × aⁿ = aᵐ⁺ⁿ ; x² × x³ = x⁵ | aᵐ ÷ aⁿ = aᵐ⁻ⁿ ; x⁷ ÷ x³ = x⁴
-q: Solve 2^(x+1) = 32 for x.
-= 4
-alt: Solve 3^(x−1) = 81 for x.
-= 5
-x: 81 = 3⁴, so x − 1 = 4.
-alt: Solve 2^(x−3) = 16 for x.
-= 7
-x: 16 = 2⁴, so x − 3 = 4.
+s: Solving a simple index equation
+let: b = pick(2, 3, 5)
+let: m = rint(2, 4)
+let: k = nz(-3, 4)
+q: Solve {b}^(x {s(k)}) = {b**m}.
+a: x = [{m-k}]
+x: {b**m} = {b}^{m}, so x {s(k)} = {m}.
 
 i: Powers of powers and products :: Multiply indices for a power of a power: (aᵐ)ⁿ = aᵐⁿ. A power of a product applies to each factor: (ab)ⁿ = aⁿbⁿ.
 d: grid Rule ; Example | (aᵐ)ⁿ = aᵐⁿ ; (x²)³ = x⁶ | (ab)ⁿ = aⁿbⁿ ; (3x)² = 9x²
-mc: Simplify (2x³)⁴.
-* 16x¹²
-- 8x¹²
-- 2x⁷
-- 16x⁷
-alt: Simplify (3x²)³.
-* 27x⁶
-- 9x⁶
-- 3x⁶
-- 27x⁵
-x: Cube the coefficient and multiply the index by 3.
-alt: Simplify (5x⁴)².
-* 25x⁸
-- 10x⁸
-- 5x⁶
-- 25x⁶
-x: Square the coefficient and multiply the index by 2.
+s: Power of a product
+let: a = rint(2, 4)
+let: p = rint(2, 5)
+let: n = rint(2, 4)
+q: Simplify ({a}x^{p})^{n}.
+a: [{a**n}x^{p*n}]
+slip: {a*n}x^{p*n} :: Raise the coefficient to the power {n}; don't multiply it by {n}.
 
 i: Index law errors :: Add indices only when multiplying the same base: x² × x³ = x⁵, not x⁶. (x²)³ = x⁶, not x⁵. 2³ × 2² = 2⁵ = 32, not 4⁵. And 3 × 2ⁿ ≠ 6ⁿ.
 d: grid Wrong ; Right | x² × x³ = x⁶ ; x² × x³ = x⁵ | (x²)³ = x⁵ ; (x²)³ = x⁶ | 2³ × 2² = 4⁵ ; 2³ × 2² = 2⁵ = 32
@@ -437,387 +333,268 @@ alt: Simplify 6x⁴ × 2x⁵.
 - 8x⁹
 - 12x
 x: Multiply the coefficients and add the indices.
-q: Evaluate 2⁵ × 2⁻² ÷ 2.
-= 4
+s: Multiplying terms with indices
+let: a = rint(2, 6)
+let: b = rint(2, 6)
+let: p = rint(2, 6)
+let: q = rint(2, 6)
+q: Simplify {a}x^{p} × {b}x^{q}.
+a: [{a*b}x^{p+q}]
+slip: {a*b}x^{p*q} :: Add the indices; don't multiply them.
+
+s: Combining powers of the same base
 tier: exam
-x: 2^(5 − 2 − 1) = 2².
-alt: Evaluate 3⁵ × 3⁻² ÷ 3.
-= 9
+let: b = pick(2, 3, 5)
+let: p = rint(3, 6)
+let: q = rint(1, 3)
+let: r = rint(1, 3)
+where: p - q - r >= 0
+q: Evaluate {b}^{p} × {b}^(−{q}) ÷ {b}^{r}.
+step: M1 | Add and subtract the indices: {b}^[{p-q-r}]
+a: [{b**(p-q-r)}]
+x: {p} − {q} − {r} = {p-q-r}.
+
+s: Using a given power
 tier: exam
-x: 3^(5 − 2 − 1) = 3².
-alt: Evaluate 5³ × 5⁻¹ ÷ 5².
-= 1
-tier: exam
-x: 5^(3 − 1 − 2) = 5⁰ = 1.
-q: 3ᵃ = 5. Find 3²ᵃ.
-= 25
-tier: exam
-x: 3²ᵃ = (3ᵃ)².
-alt: 2ᵇ = 7. Find 2²ᵇ.
-= 49
-tier: exam
-x: 2²ᵇ = (2ᵇ)².
-alt: 4ᵐ = 3. Find 4³ᵐ.
-= 27
-tier: exam
-x: 4³ᵐ = (4ᵐ)³.
-q: 2ˣ = 3. Find 8ˣ.
-= 27
+let: b = rint(2, 5)
+let: v = pick('a', 'b', 'm', 'n', 'k')
+let: k = rint(2, 9)
+let: e = rint(2, 3)
+q: {b}^{v} = {k}. Find {b}^({e}{v}).
+a: [{k**e}]
+slip: {k*e} :: {b}^({e}{v}) = ({b}^{v})^{e}, so raise {k} to the power {e}.
+
+s: Changing the base of a power
 tier: stretch
-x: 8ˣ = (2³)ˣ = (2ˣ)³.
-alt: 3ˣ = 2. Find 27ˣ.
-= 8
-tier: stretch
-x: 27ˣ = (3³)ˣ = (3ˣ)³.
-alt: 2ˣ = 5. Find 16ˣ.
-= 625
-tier: stretch
-x: 16ˣ = (2⁴)ˣ = (2ˣ)⁴.
+let: b = pick(2, 3)
+let: e = rint(2, 4)
+let: k = rint(2, 5)
+q: {b}^x = {k}. Find {b**e}^x.
+step: M1 | {b**e}^x = ({b}^[{e}])^x = ({b}^x)^[{e}]
+a: [{k**e}]
+x: {b**e}^x = ({b}^x)^{e} = {k}^{e}.
 
 i: Zero and negative indices :: Any number to the power 0 is 1: a⁰ = 1. A negative index means a reciprocal: a⁻ⁿ = 1/aⁿ, so 2⁻³ = 1/8.
 d: grid Rule ; Example | a⁰ = 1 ; 5⁰ = 1 | a⁻ⁿ = 1/aⁿ ; 2⁻³ = 1/8
-q: What is 2⁻² as a fraction?
-= 1/4
-= 0.25
-x: A negative index means a reciprocal: 2⁻² = 1/2² = 1/4.
-alt: What is 5⁻² as a fraction?
-= 1/25
-= 0.04
-x: A negative index means a reciprocal: 5⁻² = 1/5² = 1/25.
+s: Negative indices
+let: a = rint(2, 6)
+let: n = rint(1, 3)
+where: a**n <= 100
+q: Write {a}^(−{n}) as a fraction.
+a: [1/{a**n}]
+slip: -{a**n} :: A negative index means a reciprocal, not a negative number.
 
 i: Fractional indices :: A power 1/n means the nth root: a^(1/n) = ⁿ√a, so 8^(1/3) = 2. And a^(m/n) = (ⁿ√a)ᵐ. The index laws hold for all rational powers.
 d: grid Rule ; Example | a^(1/n) = ⁿ√a ; 8^(1/3) = 2 | a^(m/n) = (ⁿ√a)ᵐ ; 4^(3/2) = 8
-q: Evaluate 27^(2/3).
-= 9
-alt: Evaluate 125^(2/3).
-= 25
-x: 125^(1/3) = 5, then 5².
-alt: Evaluate 64^(2/3).
-= 16
-x: 64^(1/3) = 4, then 4².
-q: Evaluate 16^(−1/2) (as a fraction or decimal).
-= 1/4
-= 0.25
-alt: Evaluate 25^(−1/2) (as a fraction or decimal).
-= 1/5
-= 0.2
-alt: Evaluate 100^(−1/2) (as a fraction or decimal).
-= 1/10
-= 0.1
-q: Evaluate 32^(3/5).
-= 8
-x: 32^(1/5) = 2, then 2³.
-alt: Evaluate 243^(2/5).
-= 9
-x: 243^(1/5) = 3, then 3².
-alt: Evaluate 125^(4/3).
-= 625
-x: 125^(1/3) = 5, then 5⁴.
-mc: What is 4^(−1/2)?
-* 1/2
-- −2
-- −1/2
-- 2
-x: 4^(−1/2) = 1/√4 = 1/2.
-alt: What is 9^(−1/2)?
-* 1/3
-- −3
-- −1/3
-- 3
-x: 9^(−1/2) = 1/√9 = 1/3.
-alt: What is 125^(−1/3)?
-* 1/5
-- −5
-- −1/5
-- 5
-x: 125^(−1/3) = 1/∛125 = 1/5.
-q: Evaluate 81^(3/4).
-= 27
-alt: Evaluate 16^(3/2).
-= 64
-x: √16 = 4, then 4³.
-alt: Evaluate 8^(5/3).
-= 32
-x: ∛8 = 2, then 2⁵.
-q: Evaluate (−8)^(1/3).
-= -2
+s: Fractional indices
+let: n = pick(2, 3, 4)
+let: r = rint(2, 5) if n < 4 else rint(2, 3)
+let: m = rint(2, 4)
+where: gcd(m, n) == 1
+q: Evaluate {r**n}^({m}/{n}).
+a: [{r**m}]
+x: Take the root first: {r**n}^(1/{n}) = {r}, then raise to the power {m}.
+
+s: Negative unit fractional index
+let: n = pick(2, 3, 4)
+let: r = rint(2, 5) if n < 4 else rint(2, 3)
+q: Evaluate {r**n}^(−1/{n}) as a fraction.
+a: [1/{r}]
+x: {r**n}^(−1/{n}) = 1/{r**n}^(1/{n}) = 1/{r}.
+
+s: Cube root of a negative number
 tier: exam
-x: The cube root of −8 is −2.
-alt: Evaluate (−27)^(1/3).
-= -3
-tier: exam
-x: The cube root of −27 is −3.
-alt: Evaluate (−125)^(1/3).
-= -5
-tier: exam
-x: The cube root of −125 is −5.
+let: r = rint(2, 6)
+q: Evaluate (−{r**3})^(1/3).
+a: [-{r}]
+x: The cube root of −{r**3} is −{r}.
 
 i: Negative and fractional powers of fractions :: (a/b)⁻ⁿ = (b/a)ⁿ: flip the fraction, then apply the power. (2/3)⁻² = 9/4, and (8/27)^(−2/3) = (27/8)^(2/3) = (3/2)² = 9/4.
 d: flow (8/27)^(−2/3) | (27/8)^(2/3) | (3/2)² | 9/4
-q: Evaluate (2/3)⁻² as a decimal.
-= 2.25
-= 9/4
-alt: Evaluate (4/3)⁻² as a decimal.
-= 0.5625
-= 9/16
-x: (4/3)⁻² = (3/4)² = 9/16.
-alt: Evaluate (2/5)⁻² as a decimal.
-= 6.25
-= 25/4
-x: (2/5)⁻² = (5/2)² = 25/4.
-q: Evaluate (27/8)^(−2/3).
-= 4/9
-= 0.444
-tol: 1%
+s: Negative powers of fractions
+let: a = rint(2, 4)
+let: b = rint(2, 5)
+let: n = rint(2, 3)
+where: a != b and gcd(a, b) == 1
+q: Evaluate ({a}/{b})^(−{n}).
+a: [{b**n}/{a**n}]
+x: Turn the fraction upside down, then apply the power: ({b}/{a})^{n}.
+
+s: Fractional index of a fraction
 tier: exam
-x: (8/27)^(2/3) = (2/3)² = 4/9.
-alt: Evaluate (125/27)^(−2/3).
-= 9/25
-= 0.36
-tol: 1%
+let: n = pick(2, 3)
+let: m = 3 if n == 2 else 2
+let: r = rint(2, 4)
+let: t = rint(2, 5)
+where: r != t and gcd(r, t) == 1
+q: Evaluate ({r**n}/{t**n})^(−{m}/{n}).
+step: M1 | Turn it upside down: ([{t**n}]/[{r**n}])^({m}/{n})
+a: [{t**m}/{r**m}]
+x: Take the {n}th root of top and bottom, then raise to the power {m}.
+
+s: Negative fractional index
 tier: exam
-x: (27/125)^(2/3) = (3/5)² = 9/25.
-alt: Evaluate (16/81)^(−3/4).
-= 27/8
-= 3.375
-tol: 1%
-tier: exam
-x: (81/16)^(3/4) = (3/2)³ = 27/8.
-q: Evaluate 16^(−3/4).
-= 1/8
-= 0.125
-tier: exam
-alt: Evaluate 81^(−3/4).
-= 1/27
-= 0.037
-tol: 1%
-tier: exam
-x: 81^(−3/4) = 1/(81^(1/4))³ = 1/3³.
-alt: Evaluate 32^(−2/5).
-= 1/4
-= 0.25
-tier: exam
-x: 32^(−2/5) = 1/(32^(1/5))² = 1/2².
-q: Evaluate (0.25)^(−3/2).
-= 8
+let: n = pick(3, 4, 5)
+let: r = rint(2, 3)
+let: m = rint(2, 4)
+where: gcd(m, n) == 1
+q: Evaluate {r**n}^(−{m}/{n}).
+step: M1 | {r**n}^(1/{n}) = [{r}]
+a: [1/{r**m}]
+x: {r**n}^(−{m}/{n}) = 1/{r}^{m}.
+
+s: Negative fractional index of a decimal
 tier: stretch
-x: (1/4)^(−3/2) = 4^(3/2) = 2³.
-alt: Evaluate (0.04)^(−3/2).
-= 125
-tier: stretch
-x: (1/25)^(−3/2) = 25^(3/2) = 5³.
-alt: Evaluate (0.01)^(−3/2).
-= 1000
-tier: stretch
-x: (1/100)^(−3/2) = 100^(3/2) = 10³.
+let: r = pick(2, 4, 5, 10)
+let: m = pick(3, 5)
+q: Evaluate ({1/(r*r)})^(−{m}/2).
+step: M1 | As a fraction: (1/[{r*r}])^(−{m}/2) = [{r*r}]^({m}/2)
+a: [{r**m}]
+x: Write the decimal as 1/{r*r}, flip it, then take the square root and cube/raise to the power.
 
 i: Roots and reciprocals as powers :: √x = x^(1/2), ∛x = x^(1/3), 1/x = x⁻¹, 1/√x = x^(−1/2). Write each term as a multiple of a power of x before simplifying, differentiating or integrating.
 d: grid Expression ; As a power | √x ; x^(1/2) | 1/√x ; x^(−1/2) | ∛(x²) ; x^(2/3) | 3/x² ; 3x⁻²
-mc: Write 1/√x as a power of x.
-* x^(−1/2)
-- x^(−2)
-- x²
-- −x^(1/2)
-alt: Write 1/∛x as a power of x.
-* x^(−1/3)
-- x^(−3)
-- x³
-- −x^(1/3)
-x: ∛x = x^(1/3), and 1/x^(1/3) = x^(−1/3).
-alt: Which is x√x written as a single power of x?
-* x^(3/2)
-- x^(1/2)
-- x²
-- x^(−3/2)
-x: x√x = x¹ × x^(1/2) = x^(3/2).
-q: 4/∛(x²) = 4xᵖ. Find p.
-= -2/3
-= -0.667
-tol: 1%
+s: Reciprocal roots as powers
+let: n = pick(2, 3, 4)
+let: rt = ['', '', '√', '∛', '∜'][n]
+q: Write 1/{rt}x as a power of x.
+a: 1/{rt}x = [x^({-F(1,n)})]
+x: {rt}x = x^(1/{n}), so 1/{rt}x = x^(−1/{n}).
+
+s: Writing a root of a power as a single power
 tier: exam
-alt: 3/√(x³) = 3xᵖ. Find p.
-= -3/2
-= -1.5
-tol: 1%
+let: n = pick(2, 3, 4, 5)
+let: rt = ['', '', '√', '∛', '∜', '⁵√'][n]
+let: m = rint(1, 7)
+let: k = rint(2, 9)
+where: m % n != 0
+q: {k}/{rt}(x^{m}) = {k}x^p. Find p.
+step: M1 | {rt}(x^{m}) = x^[{F(m,n)}]
+a: p = [{-F(m,n)}]
+slip: {F(m,n)} :: The root is in the denominator, so the power is negative.
+
+s: Dividing roots of x
 tier: exam
-x: √(x³) = x^(3/2), so 3/x^(3/2) = 3x^(−3/2).
-alt: 5/∛(x⁴) = 5xᵖ. Find p.
-= -4/3
-= -1.333
-tol: 1%
-tier: exam
-x: ∛(x⁴) = x^(4/3), so 5/x^(4/3) = 5x^(−4/3).
-q: √x ÷ x^(1/3) = xᵖ. Find p.
-= 1/6
-= 0.1667
-tol: 1%
-tier: exam
-alt: x^(3/4) ÷ √x = xᵖ. Find p.
-= 1/4
-= 0.25
-tier: exam
-x: 3/4 − 1/2 = 1/4.
-alt: ∛x ÷ √x = xᵖ. Find p.
-= -1/6
-= -0.1667
-tol: 1%
-tier: exam
-x: 1/3 − 1/2 = −1/6.
-mc: Expand (x^(1/2) + x^(−1/2))².
-* x + 2 + 1/x
-- x + 1/x
-- x + 2
-- x² + 2 + x⁻²
+let: n1 = pick(2, 3, 4)
+let: n2 = pick(2, 3, 4)
+where: n1 != n2
+let: r1 = ['', '', '√', '∛', '∜'][n1]
+let: r2 = ['', '', '√', '∛', '∜'][n2]
+q: {r1}x ÷ {r2}x = x^p. Find p.
+step: M1 | As powers: x^[{F(1,n1)}] ÷ x^[{F(1,n2)}]
+a: p = [{F(1,n1) - F(1,n2)}]
+x: Subtract the indices: 1/{n1} − 1/{n2}.
+
+s: Expanding a bracket of powers of x
 tier: stretch
-x: x^(1/2) × x^(1/2) = x, the cross terms give 2, and x^(−1/2) × x^(−1/2) = x⁻¹.
-alt: Expand (x^(1/2) − x^(−1/2))².
-* x − 2 + 1/x
-- x − 1/x
-- x − 2
-- x² − 2 + x⁻²
-tier: stretch
-x: x^(1/2) × x^(1/2) = x, the cross terms give −2, and x^(−1/2) × x^(−1/2) = x⁻¹.
-alt: Expand (x^(1/3) + x^(−1/3))².
-* x^(2/3) + 2 + x^(−2/3)
-- x^(2/3) + x^(−2/3)
-- x^(1/9) + 2 + x^(−1/9)
-- x^(2/3) + 1 + x^(−2/3)
-tier: stretch
-x: x^(1/3) × x^(1/3) = x^(2/3), the cross terms give 2, and x^(−1/3) × x^(−1/3) = x^(−2/3).
+let: a = pick(F(1,2), F(1,3), F(1,4))
+let: o = pick('+', '-')
+let: t = 2 if o == '+' else -2
+q: Expand (x^({a}) {o} x^(−{a}))².
+step: M1 | (x^({a}))² = x^[{2*a}] and (x^(−{a}))² = x^[{-2*a}]
+step: B1 | The cross terms give [{t}]
+a: [x^({2*a}) {s(t)} + x^({-2*a})]
+x: Square each term and add twice the product of the two terms.
 
 i: Simplifying index expressions :: Apply the power to every factor, including the number: (8x⁶)^(1/3) = 2x² and (9x⁴)^(−3/2) = 1/(27x⁶). Take the root or power of the coefficient separately.
 d: flow (9x⁴)^(−3/2) | 9^(−3/2) × x^(−6) | 1/27 × 1/x⁶ | 1/(27x⁶)
-mc: Simplify (16x⁴)^(3/2).
-* 64x⁶
-- 24x⁶
-- 48x⁶
-- 16x⁶
-alt: Simplify (9x⁴)^(3/2).
-* 27x⁶
-- 9x⁶
-- 18x⁶
-- 27x⁴
-x: 9^(3/2) = 27 and (x⁴)^(3/2) = x⁶.
-alt: Simplify (25x⁶)^(3/2).
-* 125x⁹
-- 75x⁹
-- 25x⁹
-- 125x⁶
-x: 25^(3/2) = 125 and (x⁶)^(3/2) = x⁹.
-mc: Simplify (4x⁶y⁻²)^(1/2).
-* 2x³/y
-- 2x³y
-- 2x⁴/y
-- 4x³/y
+s: Power of a bracket with a fractional index
+let: n = pick(2, 3)
+let: r = rint(2, 4)
+let: m = pick(2, 3, 4)
+let: k = rint(1, 3)
+where: gcd(m, n) == 1
+q: Simplify ({r**n}x^{n*k})^({m}/{n}).
+step: M1 | {r**n}^({m}/{n}) = [{r**m}]
+a: [{r**m}x^{k*m}]
+x: Apply the power to the coefficient and to x separately.
+
+s: Simplifying a bracket with a negative index
 tier: exam
-alt: Simplify (9x⁸y⁻⁴)^(1/2).
-* 3x⁴/y²
-- 3x⁴y²
-- 3x⁶/y²
-- 9x⁴/y²
+let: r = rint(2, 5)
+let: a = rint(1, 4)
+let: b = rint(1, 3)
+q: Simplify ({r*r}x^{2*a}y^(−{2*b}))^(1/2).
+step: M1 | √{r*r} = [{r}]
+step: M1 | (x^{2*a})^(1/2) = x^[{a}]
+step: A1 | (y^(−{2*b}))^(1/2) = y^[{-b}]
+a: [{r}x^{a}/y^{b}]
+slip: {r}x^{a}y^{b} :: A negative index means a reciprocal: y^(−{b}) = 1/y^{b}.
+
+s: Negative fractional power of a bracket
 tier: exam
-x: √9 = 3, (x⁸)^(1/2) = x⁴ and (y⁻⁴)^(1/2) = y⁻².
-alt: Simplify (25x⁴y⁻⁶)^(1/2).
-* 5x²/y³
-- 5x²y³
-- 5x³/y³
-- 25x²/y³
+let: n = pick(2, 3)
+let: m = pick(3, 5) if n == 2 else pick(2, 4)
+let: r = rint(2, 3)
+let: k = rint(1, 3)
+q: Simplify ({r**n}x^{n*k})^(−{m}/{n}).
+step: M1 | {r**n}^(−{m}/{n}) = 1/[{r**m}]
+step: A1 | (x^{n*k})^(−{m}/{n}) = x^[{-k*m}]
+a: [1/({r**m}x^{k*m})]
+x: The negative sign means a reciprocal.
+
+s: Combining fractional indices
 tier: exam
-x: √25 = 5, (x⁴)^(1/2) = x² and (y⁻⁶)^(1/2) = y⁻³.
-mc: Simplify (8x⁶)^(2/3).
-* 4x⁴
-- 4x⁶
-- 2x⁴
-- 16x⁴
-tier: exam
-alt: Simplify (27x⁹)^(2/3).
-* 9x⁶
-- 3x⁶
-- 18x⁶
-- 9x⁹
-tier: exam
-x: 27^(2/3) = 9 and (x⁹)^(2/3) = x⁶.
-alt: Simplify (64x³)^(2/3).
-* 16x²
-- 8x²
-- 16x³
-- 32x²
-tier: exam
-x: 64^(2/3) = 16 and (x³)^(2/3) = x².
-q: (a^(3/2))² ÷ a^(1/2) = aᵏ. Find k.
-= 5/2
-= 2.5
-tier: exam
-alt: (a^(5/2))² ÷ a^(1/2) = aᵏ. Find k.
-= 9/2
-= 4.5
-tier: exam
-x: 5 − 1/2 = 9/2.
-alt: (a^(3/4))² ÷ a^(1/4) = aᵏ. Find k.
-= 5/4
-= 1.25
-tier: exam
-x: 3/2 − 1/4 = 5/4.
+let: d = pick(2, 3, 4)
+let: f = rint(1, 7)
+let: g = rint(1, 5)
+let: m = pick(2, 3)
+q: (a^({F(f,d)}))^{m} ÷ a^({F(g,d)}) = a^k. Find k.
+step: M1 | (a^({F(f,d)}))^{m} = a^[{m*F(f,d)}]
+a: k = [{m*F(f,d) - F(g,d)}]
+x: Multiply the indices for a power of a power, subtract for division.
 
 i: Solving index equations :: Write both sides with the same base, then equate indices: 4ˣ = 8 ⇒ 2²ˣ = 2³ ⇒ x = 1.5. For xᵖ = k, raise both sides to the power 1/p.
 d: flow 4ˣ = 8 | 2²ˣ = 2³ | 2x = 3 | x = 1.5
-q: Solve 5^(2x − 1) = 125.
-= 2
-alt: Solve 3^(2x + 1) = 81.
-= 1.5
-= 3/2
-x: 81 = 3⁴, so 2x + 1 = 4 and x = 1.5.
-alt: Solve 4^(x − 1) = 64.
-= 4
-x: 64 = 4³, so x − 1 = 3.
-q: Solve x^(3/2) = 27.
-= 9
+s: Solving an index equation with the same base
+let: b = pick(2, 3, 5)
+let: p = rint(2, 4)
+let: k = nz(-3, 3)
+let: m = rint(2, 4)
+q: Solve {b}^({p}x {s(k)}) = {b**m}.
+step: M1 | Same base, so equate the indices: {p}x {s(k)} = [{m}]
+a: x = [{F(m-k, p)}]
+x: Write the right-hand side as {b}^{m} and equate the indices.
+
+s: Solving x^(m/n) = k
 tier: exam
-x: x = 27^(2/3) = 9.
-alt: Solve x^(3/2) = 64.
-= 16
-tier: exam
-x: x = 64^(2/3) = 16.
-alt: Solve x^(5/2) = 32.
-= 4
-tier: exam
-x: x = 32^(2/5) = 4.
-q: Solve x^(2/3) = 16 for x > 0.
-= 64
-tier: exam
-x: x = 16^(3/2) = 4³.
-alt: Solve x^(2/3) = 9 for x > 0.
-= 27
-tier: exam
-x: x = 9^(3/2) = 3³.
-alt: Solve x^(3/4) = 8 for x > 0.
-= 16
-tier: exam
-x: x = 8^(4/3) = 2⁴.
-q: Solve 8ˣ = 4^(x + 1) ÷ 2.
-= 1
+let: n = pick(2, 3, 4)
+let: m = rint(2, 5)
+let: r = rint(2, 4)
+where: gcd(m, n) == 1
+q: Solve x^({m}/{n}) = {r**m}.
+step: M1 | x = ({r**m})^({n}/{m}) = ([{r}]^{m})^({n}/{m})
+a: x = [{r**n}]
+x: Raise both sides to the power {n}/{m}.
+
+s: Index equation with different bases
 tier: stretch
-x: 2^(3x) = 2^(2x + 2 − 1) = 2^(2x + 1), so 3x = 2x + 1.
-alt: Solve 9ˣ = 3^(x + 5) ÷ 9.
-= 3
+let: b = pick(2, 3)
+let: q1 = rint(1, 2)
+let: p = q1 + 1
+let: k = rint(1, 3)
+let: c = rint(1, 2)
+q: Solve {b**p}^x = {b**q1}^(x {s(k)}) ÷ {b**c}.
+step: M1 | Write each side as a power of {b}: {b}^([{p}x]) = {b}^([{q1}x {s(q1*k-c)}])
+step: M1 | Equate the indices and collect: [{p-q1}x] = [{q1*k-c}]
+a: x = [{q1*k-c}]
+x: Powers of {b} on both sides, so the indices are equal.
+
+s: A quadratic in a power
 tier: stretch
-x: 3^(2x) = 3^(x + 5 − 2), so 2x = x + 3.
-alt: Solve 4ˣ = 8^(x − 1) ÷ 2.
-= 4
-tier: stretch
-x: 2^(2x) = 2^(3x − 3 − 1), so 2x = 3x − 4.
-q: 2²ˣ − 5(2ˣ) + 4 = 0 has two solutions. What is the larger?
-= 2
-tier: stretch
-x: Let u = 2ˣ: u² − 5u + 4 = 0, u = 1 or 4, so x = 0 or 2.
-alt: 3²ˣ − 4(3ˣ) + 3 = 0 has two solutions. What is the larger?
-= 1
-tier: stretch
-x: Let u = 3ˣ: u² − 4u + 3 = 0, u = 1 or 3, so x = 0 or 1.
-alt: 2²ˣ − 10(2ˣ) + 16 = 0 has two solutions. What is the larger?
-= 3
-tier: stretch
-x: Let u = 2ˣ: u² − 10u + 16 = 0, u = 2 or 8, so x = 1 or 3.
+let: b = pick(2, 3)
+let: u = rint(0, 2)
+let: v = u + rint(1, 2)
+let: S = b**u + b**v
+let: P = b**(u+v)
+q: {b}^(2x) − {S}({b}^x) + {P} = 0 has two solutions. Find the larger solution.
+step: M1 | Let y = {b}^x, so y² − [{S}]y + [{P}] = 0
+or: y² − {S}y + {P} = 0 is a quadratic in y
+step: M1 | Factorise: (y − [{b**u}])(y − [{b**v}]) = 0
+or: y = ({S} ± √{S*S - 4*P})/2
+step: A1 | The larger root gives {b}^x = {b**v} = {b}^[{v}]
+a: x = [{v}]
+x: Substitute y = {b}^x, solve the quadratic, then solve {b}^x = y.
 
 i: Direct proportion :: y ∝ x means y is directly proportional to x: y = kx, with k a constant, so doubling x doubles y. The graph is a straight line through the origin. y ∝ x² means y = kx².
 d: graph 1.5*x :: y = kx ; 0.4*x^2 :: y = kx² @ 0 5 0 8 @ x @ y
@@ -856,115 +633,101 @@ alt: Which statement means y is proportional to √x?
 - y = √x + k
 - y = k/√x
 - y = kx²
-q: y ∝ x², and y = 12 when x = 2. Find y when x = 5.
-= 75
-alt: y ∝ x², and y = 18 when x = 3. Find y when x = 5.
-= 50
-x: k = 18/9 = 2, so y = 2 × 25.
-alt: y ∝ x², and y = 32 when x = 4. Find x when y = 50 (x > 0).
-= 5
-x: k = 32/16 = 2, so 50 = 2x² and x = 5.
-q: y ∝ x³. By what factor does y multiply when x doubles?
-= 8
-alt: y ∝ x². By what factor does y multiply when x triples?
-= 9
-x: 3² = 9.
-alt: y ∝ x⁴. By what factor does y multiply when x doubles?
-= 16
-x: 2⁴ = 16.
-q: y ∝ √x, and y = 6 when x = 4. Find y when x = 25.
-= 15
+s: Direct proportion to x²
+let: k = rint(2, 6)
+let: a = rint(2, 5)
+let: b = rint(2, 6)
+where: a != b
+q: y is directly proportional to x². When x = {a}, y = {k*a*a}. Find y when x = {b}.
+step: M1 | y = kx², so k = {k*a*a} ÷ {a*a} = [{k}]
+a: y = [{k*b*b}]
+x: Find k from the first pair of values, then use it.
+
+s: Scaling with a power
+let: n = rint(2, 4)
+let: m = pick(2, 3)
+q: y ∝ x^{n}. By what factor does y multiply when x is multiplied by {m}?
+a: [{m**n}]
+x: Multiplying x by {m} multiplies y by {m}^{n}.
+
+s: Proportional to a square root
 tier: exam
-x: k = 6/2 = 3, so y = 3 × 5.
-alt: y ∝ √x, and y = 8 when x = 16. Find y when x = 49.
-= 14
+let: k = rint(2, 5)
+let: r = rint(2, 6)
+let: t = rint(2, 9)
+where: r != t
+q: y is directly proportional to √x. When x = {r*r}, y = {k*r}. Find y when x = {t*t}.
+step: M1 | y = k√x, so k = {k*r} ÷ √{r*r} = [{k}]
+a: y = [{k*t}]
+x: Find k first, then use y = k√x.
+
+s: Percentage change in area or volume
 tier: exam
-x: k = 8/4 = 2, so y = 2 × 7.
-alt: y ∝ √x, and y = 10 when x = 25. Find y when x = 64.
-= 16
+let: n = pick(2, 3)
+let: p = pick(5, 10, 15, 20, 25, 30)
+q: The {'area of a circle' if n == 2 else 'volume of a sphere'} is proportional to r^{n}, where r is the radius. The radius is increased by {p}%. Find the percentage increase in the {'area' if n == 2 else 'volume'}, correct to 3 significant figures.
+step: M1 | The new {'area' if n == 2 else 'volume'} is multiplied by {1 + p/100}^{n} = [{(1+p/100)**n}]
+a: [{100*((1+p/100)**n - 1)} ; 3sf]%
+x: Multiply by (1 + {p}/100)^{n}, then subtract 1 and change to a percentage.
+
+s: Finding the power from data
 tier: exam
-x: k = 10/5 = 2, so y = 2 × 8.
-q: The volume of a sphere is proportional to r³. The radius increases by 10%. What is the percentage increase in volume (3 s.f.)?
-= 33.1
-tol: 0.5%
-calc
-tier: exam
-x: 1.1³ = 1.331.
-alt: The volume of a sphere is proportional to r³. The radius increases by 20%. What is the percentage increase in volume (3 s.f.)?
-= 72.8
-tol: 0.5%
-calc
-tier: exam
-x: 1.2³ = 1.728.
-alt: The area of a circle is proportional to r². The radius increases by 30%. What is the percentage increase in area?
-= 69
-tol: 0.5%
-calc
-tier: exam
-x: 1.3² = 1.69.
-q: y ∝ xⁿ. y = 2, 16 and 54 when x = 1, 2 and 3. Find n.
-= 3
-tier: exam
-x: 16/2 = 8 = 2³ and 54/2 = 27 = 3³.
-alt: y ∝ xⁿ. y = 3, 12 and 27 when x = 1, 2 and 3. Find n.
-= 2
-tier: exam
-x: 12/3 = 4 = 2² and 27/3 = 9 = 3².
-alt: y ∝ xⁿ. y = 3, 48 and 243 when x = 1, 2 and 3. Find n.
-= 4
-tier: exam
-x: 48/3 = 16 = 2⁴ and 243/3 = 81 = 3⁴.
+let: n = rint(2, 4)
+let: k = rint(2, 5)
+q: y ∝ x^n. y = {k}, {k*2**n} and {k*3**n} when x = 1, 2 and 3. Find n.
+step: M1 | {k*2**n} ÷ {k} = [{2**n}], which is 2 to the power n
+a: n = [{n}]
+x: Compare y when x = 2 with y when x = 1.
 
 i: Inverse proportion :: y ∝ 1/x means y is inversely proportional to x: y = k/x, with k a constant, so doubling x halves y. Find k from one pair of values, then use it.
 d: flow y = k / x² | y = 8 when x = 1 :: so k = 8 | x = 2 :: y = 8/4 = 2
-q: y is inversely proportional to x², and y = 5 when x = 2. Find y when x = 5.
-= 0.8
-calc
-alt: y is inversely proportional to x², and y = 18 when x = 2. Find y when x = 3.
-= 8
-calc
-x: k = 18 × 4 = 72, so y = 72/9.
-alt: y is inversely proportional to x², and y = 100 when x = 3. Find y when x = 10.
-= 9
-calc
-x: k = 100 × 9 = 900, so y = 900/100.
+s: Inverse proportion to x²
+let: a = rint(2, 4)
+let: b = rint(2, 4)
+where: a != b
+let: t = rint(1, 3)
+q: y is inversely proportional to x². When x = {a}, y = {t*b*b}. Find y when x = {b}.
+step: M1 | y = k/x², so k = {t*b*b} × {a*a} = [{t*a*a*b*b}]
+a: y = [{t*a*a}]
+x: k = yx², then y = k/x² with the new x.
 
 i: Hyperbolas and asymptotes :: y = k/x is a hyperbola. The axes are its asymptotes: lines the curve gets ever closer to but never touches, so y falls as x grows but never reaches 0.
 d: graph 4/x :: y = 4/x @ 0.5 5 0 6 @ x @ y
-q: y is inversely proportional to x, and y = 6 when x = 4. Find x when y = 8.
-= 3
-x: k = 24, so x = 24/8.
-alt: y is inversely proportional to x, and y = 10 when x = 3. Find x when y = 6.
-= 5
-x: k = 30, so x = 30/6.
-alt: y is inversely proportional to x, and y = 12 when x = 5. Find x when y = 15.
-= 4
-x: k = 60, so x = 60/15.
-q: Pressure P is inversely proportional to volume V. P = 100 kPa when V = 3 litres. Find P (in kPa) when V = 2.4 litres.
-= 125
+s: Inverse proportion
+let: a = rint(2, 9)
+let: y0 = rint(2, 9)
+let: k = a*y0
+let: y1 = pick(*[d for d in range(1, 82) if k % d == 0 and d != y0])
+q: y is inversely proportional to x. When x = {a}, y = {y0}. Find x when y = {y1}.
+step: M1 | xy = k, so k = {a} × {y0} = [{k}]
+a: x = [{k//y1}]
+x: xy is constant.
+
+s: Inverse proportion in context
 tier: exam
-x: k = 300, so P = 300/2.4.
-alt: The current I in a circuit is inversely proportional to the resistance R. I = 6 A when R = 4 Ω. Find I (in A) when R = 3 Ω.
-= 8
-tier: exam
-x: k = 24, so I = 24/3.
-alt: The time taken to fill a tank is inversely proportional to the number of pumps. Four pumps take 9 hours. How many hours do 6 pumps take?
-= 6
-tier: exam
-x: k = 36, so t = 36/6.
-q: y is inversely proportional to x. x increases by 25%. By what percentage does y decrease?
-= 20
+let: ctx = rint(0, 2)
+let: v0 = rint(2, 6)
+let: c0 = rint(2, 9)
+let: k = v0*c0
+let: v1 = pick(*[d for d in range(2, 37) if k % d == 0 and d != v0])
+let: t0 = 'The pressure, P kPa, of a gas is inversely proportional to its volume, V litres. When V = ' + str(v0) + ', P = ' + str(c0) + '. Find P when V = ' + str(v1) + '.'
+let: t1 = 'The current, I amps, in a circuit is inversely proportional to the resistance, R ohms. When R = ' + str(v0) + ', I = ' + str(c0) + '. Find I when R = ' + str(v1) + '.'
+let: t2 = 'The time, T hours, to fill a tank is inversely proportional to the number of pumps, N. When N = ' + str(v0) + ', T = ' + str(c0) + '. Find T when N = ' + str(v1) + '.'
+q: {[t0, t1, t2][ctx]}
+step: M1 | The product of the two quantities is constant: k = {v0} × {c0} = [{k}]
+a: [{k//v1}]
+x: Find the constant product, then divide it by the new value.
+
+s: Percentage change in inverse proportion
 tier: stretch
-x: y is multiplied by 1/1.25 = 0.8.
-alt: y is inversely proportional to x. x increases by 50%. By what percentage does y decrease (3 s.f.)?
-= 33.3
-tol: 1%
-tier: stretch
-x: y is multiplied by 1/1.5 = 0.667, a decrease of 33.3%.
-alt: y is inversely proportional to x. x decreases by 20%. By what percentage does y increase?
-= 25
-tier: stretch
-x: y is multiplied by 1/0.8 = 1.25.
+let: up = pick(True, False)
+let: p = pick(25, 100, 150, 300) if up else pick(20, 50, 60, 75)
+let: f = 1/(1 + p/100) if up else 1/(1 - p/100)
+let: ans = 100 - 10000/(100 + p) if up else 10000/(100 - p) - 100
+q: y is inversely proportional to x. x {'increases' if up else 'decreases'} by {p}%. Find the percentage {'decrease' if up else 'increase'} in y.
+step: M1 | y is multiplied by [{f}]
+a: [{ans}]%
+x: The new y is the old y divided by {1 + p/100 if up else 1 - p/100}.
 
 i: Other inverse relationships :: y ∝ 1/x² falls faster than y ∝ 1/x. A graph of y against 1/x is a straight line through the origin.
 d: graph 4/x :: y = 4/x ; 4/x^2 :: y = 4/x² @ 0.5 5 0 6 @ x @ y
@@ -986,30 +749,23 @@ alt: y = 6/x². What does a graph of y against 1/x² look like?
 - A straight line with y-intercept 6
 - A parabola
 tier: exam
-q: y ∝ 1/√x. By what factor does y multiply when x is multiplied by 4?
-= 0.5
+s: Scaling with a power law
 tier: exam
-x: 1/√4 = 1/2.
-alt: y ∝ √x. By what factor does y multiply when x is multiplied by 9?
-= 3
-tier: exam
-x: √9 = 3.
-alt: y ∝ 1/x². By what factor does y multiply when x doubles?
-= 0.25
-tier: exam
-x: 1/2² = 1/4.
-q: The period T of a pendulum is proportional to √l. The length l increases by 21%. By what percentage does T increase?
-= 10
+let: c = rint(0, 2)
+let: m = pick(4, 9, 16) if c < 2 else pick(2, 3)
+let: r = int(round(sqrt(m)))
+let: ans = r if c == 0 else F(1, r) if c == 1 else F(1, m*m)
+q: {['y ∝ √x', 'y ∝ 1/√x', 'y ∝ 1/x²'][c]}. By what factor does y multiply when x is multiplied by {m}?
+a: [{ans}]
+x: Replace x by {m}x in the formula.
+
+s: Percentage change with a root
 tier: stretch
-x: √1.21 = 1.1.
-alt: The period T of a pendulum is proportional to √l. The length l increases by 44%. By what percentage does T increase?
-= 20
-tier: stretch
-x: √1.44 = 1.2.
-alt: A quantity v is proportional to √h. h increases by 69%. By what percentage does v increase?
-= 30
-tier: stretch
-x: √1.69 = 1.3.
+let: k = rint(1, 6)
+q: The period T of a pendulum is proportional to √l, where l is its length. The length is increased by {20*k + k*k}%. Find the percentage increase in T.
+step: M1 | T is multiplied by √{1 + (20*k + k*k)/100} = [{1 + k/10}]
+a: [{10*k}]%
+x: √{1 + (20*k + k*k)/100} = {1 + k/10}.
 
 i: Testing proportionality from data :: To test y ∝ xⁿ, plot y against xⁿ: a straight line through the origin confirms it, and its gradient is k. For y ∝ 1/x, plot y against 1/x.
 d: grid Relationship ; Straight line when plotting | y ∝ x² ; y against x² | y ∝ √x ; y against √x | y ∝ 1/x ; y against 1/x
@@ -1028,15 +784,13 @@ alt: Data suggest y ∝ 1/x². Which graph should be a straight line through the
 - y against x²
 - y against 1/x
 - y against x
-q: A graph of y against x² is a straight line through the origin and the point (4, 20) in the form (x², y). Find k in y = kx².
-= 5
+s: Gradient of a graph of y against x²
 tier: exam
-alt: A graph of y against x² is a straight line through the origin and the point (9, 18) in the form (x², y). Find k in y = kx².
-= 2
-tier: exam
-alt: A graph of y against x² is a straight line through the origin and the point (25, 100) in the form (x², y). Find k in y = kx².
-= 4
-tier: exam
+let: k = rint(2, 7)
+let: X = rint(2, 9)
+q: A graph of y against x² is a straight line through the origin and the point ({X}, {k*X}) in the form (x², y). Find k in y = kx².
+a: k = [{k}]
+x: The gradient is y ÷ x² = {k*X} ÷ {X}.
 w: Explain how you would check from data that y is proportional to x².
 tier: exam
 marks: 2

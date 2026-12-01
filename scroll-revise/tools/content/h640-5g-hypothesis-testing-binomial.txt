@@ -93,7 +93,6 @@ alt: A spinner is claimed to land on red with probability 0.2. A player thinks i
 tier: exam
 x: "More often" is one direction, so the alternative is one-tailed with p > 0.2.
 
-
 i: Language of hypothesis testing :: The test statistic is the sample quantity tested (e.g. X). The critical (rejection) region is the set of values that lead to rejecting H₀, bounded by the critical value; the acceptance region is the rest.
 d: grid Term ; Meaning | Test statistic ; value from the sample | Critical region ; values leading to rejecting H₀ | Critical value ; boundary of the region | Acceptance region ; values not leading to rejection
 mc: Which describes the critical region?
@@ -330,6 +329,7 @@ alt: At the 5% level, a binomial critical region has probability 0.0271. Which c
 - 97.29%
 tier: stretch
 x: Either the intended significance level or the actual probability of the critical region is acceptable.
+
 i: The p-value :: The p-value is the probability, assuming H₀ is true, of a result at least as extreme as the one observed. A small p-value is evidence against H₀; reject H₀ if p-value ≤ significance level (one-tailed).
 d: flow Assume H₀ | Probability of result as extreme or more | Compare with significance level | Decide
 mc: A p-value of 0.02 means...
@@ -365,21 +365,6 @@ alt: Which of these p-values gives the weakest evidence against H₀?
 - 0.006
 - 0.16
 x: The larger the p-value, the more likely the result if H₀ were true.
-q: A one-tailed test gives p-value 0.0834. Is it significant at the 10% level? (yes or no)
-= yes
-= Yes
-tier: exam
-x: 0.0834 < 0.10, so H₀ is rejected at 10% but not at 5%.
-alt: A one-tailed test gives p-value 0.0834. Is it significant at the 5% level? (yes or no)
-= no
-= No
-x: 0.0834 > 0.05, so H₀ is not rejected at 5%.
-tier: exam
-alt: A one-tailed test gives p-value 0.0291. Is it significant at the 5% level? (yes or no)
-= yes
-= Yes
-x: 0.0291 < 0.05, so H₀ is rejected at 5%.
-tier: exam
 mc: A result is significant at the 1% level. What can be said about 5%?
 * It's also significant at 5%
 - It's not significant at 5%
@@ -402,6 +387,13 @@ alt: A one-tailed test has p-value 0.008. At which of these levels is the result
 tier: stretch
 x: 0.008 is below 0.01, 0.05 and 0.10.
 
+s: Is it significant?
+let: al = pick(0.05, 0.1, 0.01)
+let: pv = pick(round(al * rdec(0.3, 0.9, 1), 4), round(al * rdec(1.1, 2.5, 1), 4))
+q: A one-tailed hypothesis test gives a p-value of {pv}. The significance level is {round(al * 100)}%. What is the conclusion about H₀?
+a: [{'Reject' if pv <= al else 'Do not reject'} ; choose Reject|Do not reject] H₀
+slip: {'Do not reject' if pv <= al else 'Reject'} :: Reject H₀ when the p-value is less than or equal to the significance level.
+x: {pv} is {'smaller' if pv <= al else 'larger'} than {al}, so H₀ is {'rejected' if pv <= al else 'not rejected'}.
 
 i: A hypothesis test step by step :: 1 Define the parameter and state H₀ and H₁. 2 State the distribution under H₀. 3 Find the p-value or critical region. 4 Compare with the significance level. 5 Conclude in context, non-assertively.
 d: flow State H₀, H₁ | Distribution under H₀ | p-value or critical region | Compare with α | Conclusion in context
@@ -471,24 +463,6 @@ alt: A test at 5% gives a one-tailed p-value of 0.011 for H₁: p < 0.4. Which c
 - This proves that the proportion is less than 0.4
 - The proportion is definitely 0.3
 - H₀ is false
-mc: In a test of H₀: p = 0.3 against H₁: p > 0.3 from 20 trials with 9 successes, the p-value is...
-* P(X ≥ 9) assuming X ~ B(20, 0.3)
-- P(X = 9)
-- P(X ≤ 9)
-- P(X ≥ 9) assuming p = 9/20
-x: The p-value is the probability of a result at least as extreme as the one observed, assuming H₀.
-alt: In a test of H₀: p = 0.5 against H₁: p < 0.5 from 15 trials with 4 successes, the p-value is...
-* P(X ≤ 4) assuming X ~ B(15, 0.5)
-- P(X = 4)
-- P(X ≥ 4)
-- P(X ≤ 4) assuming p = 4/15
-x: The p-value is the probability of a result at least as extreme as the one observed, assuming H₀.
-alt: In a test of H₀: p = 0.2 against H₁: p > 0.2 from 25 trials with 9 successes, the p-value is...
-* P(X ≥ 9) assuming X ~ B(25, 0.2)
-- P(X = 9)
-- P(X ≤ 9)
-- P(X ≥ 9) assuming p = 9/25
-x: The p-value is the probability of a result at least as extreme as the one observed, assuming H₀.
 w: A manufacturer says 10% of items are faulty. In a random sample of 25, 6 are faulty. Test at the 5% level whether the proportion is higher, given P(X ≥ 6) = 0.0334 for X ~ B(25, 0.1).
 marks: 3
 tier: exam
@@ -510,39 +484,6 @@ tier: exam
 + 0.0556 > 0.05, so do not reject H₀ {0.0556 | greater than 0.05 | more than 0.05 | not reject* | not significant | insufficient}
 + Conclusion in context: insufficient evidence that the proportion of faulty items is higher than 10% {insufficient | not enough | no evidence | not sufficient}
 model: H₀: p = 0.1, H₁: p > 0.1 where p is the proportion of faulty items. P(X ≥ 4) = 0.0556 > 0.05, so do not reject H₀. There is insufficient evidence to suggest that the proportion of faulty items is higher than 10%.
-q: X ~ B(18, 0.2) under H₀: p = 0.2 with H₁: p > 0.2. An observation of 7 gives P(X ≥ 7) = 0.0513. At the 5% level, is H₀ rejected? Answer yes or no.
-= no
-= No
-x: 0.0513 > 0.05, so there is insufficient evidence to reject H₀.
-tier: exam
-alt: X ~ B(15, 0.25) under H₀: p = 0.25 with H₁: p > 0.25. An observation of 7 gives P(X ≥ 7) = 0.0566. At the 5% level, is H₀ rejected? Answer yes or no.
-= no
-= No
-x: 0.0566 > 0.05, so there is insufficient evidence to reject H₀.
-tier: exam
-alt: X ~ B(12, 0.3) under H₀: p = 0.3 with H₁: p > 0.3. An observation of 8 gives P(X ≥ 8) = 0.0095. At the 5% level, is H₀ rejected? Answer yes or no.
-= yes
-= Yes
-x: 0.0095 < 0.05, so H₀ is rejected.
-tier: exam
-q: X ~ B(10, 0.5) under H₀: p = 0.5 with H₁: p > 0.5. A sample gives X = 9. Find the p-value P(X ≥ 9) (4 d.p.).
-= 0.0107
-tol: 0.5%
-calc
-x: P(X ≥ 9) = 1 − P(X ≤ 8) = 1 − 0.9893 = 0.0107.
-tier: exam
-alt: X ~ B(12, 0.5) under H₀: p = 0.5 with H₁: p > 0.5. A sample gives X = 10. Find the p-value P(X ≥ 10) (4 d.p.).
-= 0.0193
-tol: 0.5%
-calc
-x: P(X ≥ 10) = 1 − P(X ≤ 9) = 1 − 0.9807 = 0.0193.
-tier: exam
-alt: X ~ B(8, 0.5) under H₀: p = 0.5 with H₁: p > 0.5. A sample gives X = 7. Find the p-value P(X ≥ 7) (4 d.p.).
-= 0.0352
-tol: 0.5%
-calc
-x: P(X ≥ 7) = 1 − P(X ≤ 6) = 1 − 0.9648 = 0.0352.
-tier: exam
 mc: A test of H₀: p = 0.4 against H₁: p < 0.4 has X = 3 out of 15, where P(X ≤ 3) = 0.0905. At 5%, the conclusion is...
 * Insufficient evidence that p < 0.4
 - Sufficient evidence that p < 0.4
@@ -565,63 +506,45 @@ alt: A test of H₀: p = 0.5 against H₁: p < 0.5 has X = 3 out of 12, where P(
 tier: exam
 x: 0.0730 > 0.05, so H₀ is not rejected.
 
+s: The p-value in an upper-tail test
+tier: exam
+let: n = rint(10, 25)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4, 0.5)
+let: x = int(n * p) + rint(2, 4)
+let: pv = 1 - binom_cdf(n, p, x - 1)
+where: x <= n and 0.003 < pv < 0.3
+q: In a test of H₀: p = {p} against H₁: p > {p}, a sample of {n} gives {x} successes. Under H₀, X ~ B({n}, {p}). Find the p-value P(X ≥ {x}). Give your answer to 4 decimal places.
+a: p-value = [{pv} ; 4dp]
+slip: {1 - binom_cdf(n, p, x)} :: P(X ≥ {x}) = 1 − P(X ≤ {x - 1}): {x} is included.
+x: P(X ≥ {x}) = 1 − P(X ≤ {x - 1}) = {dp(pv, 4)}.
+
+s: One-tailed binomial test
+tier: exam
+let: n = rint(12, 30)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4, 0.5)
+let: up = pick(0, 1)
+let: al = pick(0.05, 0.1)
+let: x = int(n * p) + rint(2, 4) if up == 1 else int(n * p) - rint(2, 3)
+let: pv = 1 - binom_cdf(n, p, x - 1) if up == 1 else binom_cdf(n, p, x)
+where: 0 < x <= n and 0.004 < pv < 0.2
+q: Under H₀: p = {p}, X ~ B({n}, {p}). In a test of H₀ against H₁: p {'>' if up == 1 else '<'} {p} at the {round(al * 100)}% significance level, the observed value is X = {x}. Find the p-value and state the conclusion.
+step: M1 | p-value = {'P(X ≥ ' + str(x) + ') = 1 − P(X ≤ ' + str(x - 1) + ')' if up == 1 else 'P(X ≤ ' + str(x) + ')'}
+or: Critical region method: find the largest region in the {'upper' if up == 1 else 'lower'} tail with probability at most {al}, and see whether {x} is in it
+step: A1 | p-value = [{dp(pv, 4)}] compared with {al}
+a: p-value = [{pv} ; 4dp], so [{'Reject' if pv <= al else 'Do not reject'} ; choose Reject|Do not reject] H₀
+x: Compare the p-value {dp(pv, 4)} with {al}: it is {'smaller, so reject' if pv <= al else 'larger, so do not reject'} H₀.
+
+s: Writing H₁
+tier: exam
+let: p = pick(0.1, 0.2, 0.3, 0.4, 0.5, 0.6)
+let: d = pick('>', '<', '≠')
+let: w = {'>': 'suspects the proportion is higher', '<': 'suspects the proportion is lower', '≠': 'suspects the proportion has changed'}[d]
+q: A company claims that the proportion of its customers who are satisfied is {p}. A researcher {w}. Let p be the population proportion who are satisfied. H₀: p = {p}. Complete H₁.
+a: H₁: p [{d} ; choose >|<|≠] {p}
+x: The researcher's suspicion, decided before seeing the data, gives the direction of H₁.
 
 i: Critical region for a one-tailed test :: Take the largest region with probability at most α under H₀: for H₁: p > p₀ the smallest c with P(X ≥ c) ≤ α; for p < p₀ the largest c with P(X ≤ c) ≤ α.
 d: flow Assume H₀: X ~ B(n, p₀) | Tabulate P(X ≥ c) or P(X ≤ c) | Largest region with probability ≤ α | Actual probability
-q: X ~ B(20, 0.3) under H₀, H₁: p > 0.3 at the 5% level. What is the smallest value of X in the critical region?
-= 10
-x: P(X ≥ 9) = 0.1133 > 0.05, but P(X ≥ 10) = 0.0480 ≤ 0.05. So the critical region is X ≥ 10.
-tier: exam
-alt: X ~ B(25, 0.2) under H₀, H₁: p > 0.2 at the 5% level. What is the smallest value of X in the critical region?
-= 9
-x: P(X ≥ 8) = 0.1091 > 0.05, but P(X ≥ 9) = 0.0468 ≤ 0.05. So the critical region is X ≥ 9.
-tier: exam
-alt: X ~ B(30, 0.1) under H₀, H₁: p > 0.1 at the 5% level. What is the smallest value of X in the critical region?
-= 7
-x: P(X ≥ 6) = 0.0732 > 0.05, but P(X ≥ 7) = 0.0258 ≤ 0.05. So the critical region is X ≥ 7.
-tier: exam
-q: X ~ B(20, 0.3) under H₀, H₁: p > 0.3 at the 5% level, with critical region X ≥ 10. What is the actual probability of rejecting H₀ when it is true? (3 s.f.)
-= 0.048
-tol: 0.5%
-calc
-x: P(X ≥ 10) = 0.0480.
-tier: exam
-alt: X ~ B(25, 0.2) under H₀, H₁: p > 0.2 at the 5% level, with critical region X ≥ 9. What is the actual probability of rejecting H₀ when it is true? (3 s.f.)
-= 0.0468
-tol: 0.5%
-calc
-x: P(X ≥ 9) = 0.0468.
-tier: exam
-alt: X ~ B(30, 0.1) under H₀, H₁: p > 0.1 at the 5% level, with critical region X ≥ 7. What is the actual probability of rejecting H₀ when it is true? (3 s.f.)
-= 0.0258
-tol: 0.5%
-calc
-x: P(X ≥ 7) = 0.0258.
-tier: exam
-q: X ~ B(15, 0.4) under H₀, H₁: p < 0.4 at the 5% level. What is the largest value of X in the critical region?
-= 2
-x: P(X ≤ 2) = 0.0271 ≤ 0.05, but P(X ≤ 3) = 0.0905 > 0.05.
-tier: exam
-alt: X ~ B(20, 0.5) under H₀, H₁: p < 0.5 at the 5% level. What is the largest value of X in the critical region?
-= 5
-x: P(X ≤ 5) = 0.0207 ≤ 0.05, but P(X ≤ 6) = 0.0577 > 0.05.
-tier: exam
-alt: X ~ B(25, 0.3) under H₀, H₁: p < 0.3 at the 5% level. What is the largest value of X in the critical region?
-= 3
-x: P(X ≤ 3) = 0.0332 ≤ 0.05, but P(X ≤ 4) = 0.0905 > 0.05.
-tier: exam
-q: X ~ B(50, 0.3) under H₀, H₁: p < 0.3 at the 10% level. What is the largest value of X in the critical region?
-= 10
-x: P(X ≤ 10) = 0.0789 ≤ 0.10, but P(X ≤ 11) = 0.1390 > 0.10.
-tier: stretch
-alt: X ~ B(40, 0.2) under H₀, H₁: p < 0.2 at the 10% level. What is the largest value of X in the critical region?
-= 4
-x: P(X ≤ 4) = 0.0759 ≤ 0.10, but P(X ≤ 5) = 0.1613 > 0.10.
-tier: stretch
-alt: X ~ B(60, 0.5) under H₀, H₁: p < 0.5 at the 5% level. What is the largest value of X in the critical region?
-= 23
-x: P(X ≤ 23) = 0.0462 ≤ 0.05, but P(X ≤ 24) = 0.0775 > 0.05.
-tier: stretch
 mc: Why isn't the critical region for X ~ B(20, 0.3), H₁: p > 0.3, chosen as X ≥ 9 at the 5% level?
 * P(X ≥ 9) = 0.1133 is larger than 0.05
 - 9 is not a possible value
@@ -643,6 +566,58 @@ alt: Why isn't the critical region for X ~ B(30, 0.1), H₁: p > 0.1, chosen as 
 - The region must have exactly probability 0.05
 tier: exam
 x: The critical region's probability must not exceed the significance level.
+
+s: Critical region, upper tail
+tier: exam
+let: n = rint(10, 30)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4, 0.5)
+let: al = pick(0.05, 0.1)
+let: c = min(c for c in range(1, n + 2) if 1 - binom_cdf(n, p, c - 1) <= al)
+where: c <= n and c >= 2
+q: X ~ B({n}, {p}) under H₀: p = {p}, with H₁: p > {p}, at the {round(al * 100)}% significance level. Find the smallest value of X in the critical region.
+step: M1 | P(X ≥ {c - 1}) = [{dp(1 - binom_cdf(n, p, c - 2), 4)}], which is more than {al}
+step: A1 | P(X ≥ {c}) = [{dp(1 - binom_cdf(n, p, c - 1), 4)}], which is at most {al}
+a: X ≥ [{c}]
+slip: {c - 1} :: P(X ≥ {c - 1}) is more than {al}, so {c - 1} is not in the critical region.
+x: Find the smallest c with P(X ≥ c) ≤ {al}: c = {c}.
+
+s: Actual significance level
+tier: exam
+let: n = rint(10, 30)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4, 0.5)
+let: c = int(n * p) + rint(3, 5)
+let: v = 1 - binom_cdf(n, p, c - 1)
+where: c <= n and 0.005 < v < 0.1
+q: X ~ B({n}, {p}) under H₀: p = {p}, with H₁: p > {p}. The critical region is X ≥ {c}. Find the probability of rejecting H₀ when it is true. Give your answer to 3 significant figures.
+a: [{v} ; 3sf]
+slip: {binom_cdf(n, p, c)} :: Find P(X ≥ {c}) = 1 − P(X ≤ {c - 1}).
+x: P(X ≥ {c}) = 1 − P(X ≤ {c - 1}) = {sf(v, 3)}.
+
+s: Critical region, lower tail
+tier: exam
+let: n = rint(10, 30)
+let: p = pick(0.3, 0.4, 0.5, 0.6)
+let: al = pick(0.05, 0.1)
+let: c = max(c for c in range(-1, n + 1) if binom_cdf(n, p, c) <= al)
+where: c >= 1
+q: X ~ B({n}, {p}) under H₀: p = {p}, with H₁: p < {p}, at the {round(al * 100)}% significance level. Find the largest value of X in the critical region.
+step: M1 | P(X ≤ {c + 1}) = [{dp(binom_cdf(n, p, c + 1), 4)}], which is more than {al}
+step: A1 | P(X ≤ {c}) = [{dp(binom_cdf(n, p, c), 4)}], which is at most {al}
+a: X ≤ [{c}]
+x: Find the largest c with P(X ≤ c) ≤ {al}: c = {c}.
+
+s: Critical region and its actual level
+tier: stretch
+let: n = rint(20, 50)
+let: p = pick(0.3, 0.4, 0.5)
+let: al = pick(0.05, 0.1)
+let: c = max(c for c in range(-1, n + 1) if binom_cdf(n, p, c) <= al)
+where: c >= 3
+q: X ~ B({n}, {p}) under H₀: p = {p}. A test of H₀ against H₁: p < {p} is carried out at the {round(al * 100)}% significance level. Find the critical region and the actual probability of rejecting H₀ when it is true (3 significant figures).
+step: B1 | H₁: p < {p}, so the critical region is in the lower tail
+step: M1 | P(X ≤ {c + 1}) = [{dp(binom_cdf(n, p, c + 1), 4)}] > {al}
+step: A1 | P(X ≤ {c}) = [{dp(binom_cdf(n, p, c), 4)}] ≤ {al}
+a: X ≤ [{c}], with actual level [{binom_cdf(n, p, c)} ; 3sf]
 
 i: Why the actual level is below α :: X is discrete, so cumulative probabilities jump in steps and rarely equal α exactly. The critical region is the largest one whose probability does not exceed α, so its probability is usually a little below α.
 d: flow X is discrete | Probabilities jump in steps | Cannot equal α exactly | Take the largest region with probability ≤ α
@@ -682,57 +657,6 @@ model: The test statistic is discrete, so the cumulative probabilities jump in s
 
 i: Two tails and critical regions :: For a 2-tailed test, compare with half the significance level in each tail. The critical region is the values that would lead to rejecting H₀; the acceptance region is the rest.
 d: grid B(20, 0.5), 2-tailed 5% ; Values of X | Lower critical region ; X ≤ 5 | Acceptance region ; 6 ≤ X ≤ 14 | Upper critical region ; X ≥ 15
-mc: In a 2-tailed binomial test at 10%, how much probability goes in each tail?
-* 5%
-- 10%
-- 2.5%
-- 20%
-alt: In a 2-tailed binomial test at 5%, how much probability goes in each tail?
-* 2.5%
-- 5%
-- 10%
-- 1.25%
-alt: In a 2-tailed binomial test at 1%, how much probability goes in each tail?
-* 0.5%
-- 1%
-- 0.1%
-- 2%
-q: X ~ B(30, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. Given P(X ≤ 9) = 0.0214 and P(X ≤ 10) = 0.0494, what is the largest value in the lower critical region?
-= 9
-x: Each tail must be at most 0.025. 0.0214 ≤ 0.025 but 0.0494 > 0.025.
-tier: exam
-alt: X ~ B(40, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. Given P(X ≤ 13) = 0.0192 and P(X ≤ 14) = 0.0403, what is the largest value in the lower critical region?
-= 13
-x: Each tail must be at most 0.025. 0.0192 ≤ 0.025 but 0.0403 > 0.025.
-tier: exam
-alt: X ~ B(16, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 10% level. Given P(X ≤ 4) = 0.0384 and P(X ≤ 5) = 0.1051, what is the largest value in the lower critical region?
-= 4
-x: Each tail must be at most 0.05. 0.0384 ≤ 0.05 but 0.1051 > 0.05.
-tier: exam
-q: X ~ B(30, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. The lower critical region is X ≤ 9, with P(X ≤ 9) = 0.0214. The upper critical region is X ≥ c. What is c?
-= 21
-x: By symmetry of B(30, 0.5), P(X ≥ 21) = P(X ≤ 9) = 0.0214, so c = 21.
-tier: exam
-alt: X ~ B(40, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. The lower critical region is X ≤ 13, with P(X ≤ 13) = 0.0192. The upper critical region is X ≥ c. What is c?
-= 27
-x: By symmetry of B(40, 0.5), P(X ≥ 27) = P(X ≤ 13) = 0.0192, so c = 40 − 13 = 27.
-tier: exam
-alt: X ~ B(16, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 10% level. The lower critical region is X ≤ 4, with P(X ≤ 4) = 0.0384. The upper critical region is X ≥ c. What is c?
-= 12
-x: By symmetry of B(16, 0.5), P(X ≥ 12) = P(X ≤ 4) = 0.0384, so c = 16 − 4 = 12.
-tier: exam
-q: X ~ B(12, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 10% level. What is the largest value in the lower critical region? (Given P(X ≤ 2) = 0.0193, P(X ≤ 3) = 0.0730.)
-= 2
-x: Each tail must be at most 0.05: P(X ≤ 2) = 0.0193 ≤ 0.05, P(X ≤ 3) = 0.0730 > 0.05.
-tier: exam
-alt: X ~ B(10, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 10% level. What is the largest value in the lower critical region? (Given P(X ≤ 1) = 0.0107, P(X ≤ 2) = 0.0547.)
-= 1
-x: Each tail must be at most 0.05: P(X ≤ 1) = 0.0107 ≤ 0.05, P(X ≤ 2) = 0.0547 > 0.05.
-tier: exam
-alt: X ~ B(14, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. What is the largest value in the lower critical region? (Given P(X ≤ 2) = 0.0065, P(X ≤ 3) = 0.0287.)
-= 2
-x: Each tail must be at most 0.025: P(X ≤ 2) = 0.0065 ≤ 0.025, P(X ≤ 3) = 0.0287 > 0.025.
-tier: exam
 mc: In a two-tailed test at 5%, a student compares the one-tail probability P(X ≤ 4) = 0.0059 with 0.05. What is the error?
 * It should be compared with 0.025, as the 5% is shared between two tails
 - It should be compared with 0.10
@@ -776,39 +700,37 @@ tier: exam
 + Insufficient evidence to suggest the probability of success is not 0.5 {insufficient | not enough | no evidence | not sufficient}
 model: H₀: p = 0.5, H₁: p ≠ 0.5. This is two-tailed, so compare with 0.025. P(X ≥ 9) = 0.0730 > 0.025, so do not reject H₀. There is insufficient evidence to suggest that p is not 0.5.
 
+s: Probability in each tail
+tier: exam
+let: al = pick(1, 2, 5, 10, 20)
+q: A two-tailed test is carried out at the {al}% significance level. What percentage of the probability is placed in each tail?
+a: [{al / 2}] %
+slip: {al} :: The significance level is shared between the two tails.
+x: {al}% ÷ 2 = {al / 2}% in each tail.
+
+s: Lower critical value, two-tailed
+tier: exam
+let: n = rint(12, 40)
+let: al = pick(0.05, 0.1, 0.02)
+let: c = max(c for c in range(-1, n + 1) if binom_cdf(n, 0.5, c) <= al / 2)
+where: c >= 1
+q: X ~ B({n}, 0.5) under H₀: p = 0.5, with H₁: p ≠ 0.5, at the {round(al * 100)}% significance level. Find the largest value of X in the lower critical region.
+step: M1 | Compare with {al / 2} in each tail: P(X ≤ {c + 1}) = [{dp(binom_cdf(n, 0.5, c + 1), 4)}] > {al / 2}
+step: A1 | P(X ≤ {c}) = [{dp(binom_cdf(n, 0.5, c), 4)}] ≤ {al / 2}
+a: X ≤ [{c}]
+slip: {max(cc for cc in range(-1, n + 1) if binom_cdf(n, 0.5, cc) <= al)} :: In a two-tailed test compare with half the significance level, {al / 2}.
+
+s: Upper critical region by symmetry
+tier: exam
+let: n = rint(12, 40)
+let: c = rint(3, n // 2 - 3)
+q: X ~ B({n}, 0.5) under H₀: p = 0.5, with H₁: p ≠ 0.5. The lower critical region is X ≤ {c}. Find the upper critical region.
+a: X ≥ [{n - c}]
+slip: {c + 1} :: B({n}, 0.5) is symmetrical about {n / 2}: P(X ≥ k) = P(X ≤ {n} − k).
+x: By symmetry, the upper region starts at {n} − {c} = {n - c}.
+
 i: Actual significance level, two tails :: For a two-tailed test, add the probabilities of both critical regions to find the probability of incorrectly rejecting H₀. For a symmetrical distribution this is twice one tail, and at most the intended level α.
 d: eq level = P(lower) + P(upper) | P(X ≤ 9) :: 0.0214 | P(X ≥ 21) :: 0.0214 | total :: 0.0428 ≤ 0.05
-tier: stretch
-q: X ~ B(30, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. The critical region is X ≤ 9 or X ≥ 21, and each tail has probability 0.0214. Find the probability of incorrectly rejecting H₀ when it is true (3 s.f.).
-= 0.0428
-tol: 0.5%
-calc
-x: 0.0214 + 0.0214 = 0.0428 (less than the 5% intended).
-tier: stretch
-alt: X ~ B(40, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 5% level. The critical region is X ≤ 13 or X ≥ 27, and each tail has probability 0.0192. Find the probability of incorrectly rejecting H₀ when it is true (3 s.f.).
-= 0.0384
-= 0.0385
-tol: 0.5%
-calc
-x: 0.0192 + 0.0192 = 0.0384 (less than the 5% intended).
-tier: stretch
-alt: X ~ B(16, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5, at the 10% level. The critical region is X ≤ 4 or X ≥ 12, and each tail has probability 0.0384. Find the probability of incorrectly rejecting H₀ when it is true (3 s.f.).
-= 0.0768
-tol: 0.5%
-calc
-x: 0.0384 + 0.0384 = 0.0768 (less than the 10% intended).
-tier: stretch
-q: X ~ B(20, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5 at the 1% level. Using P(X ≤ 3) = 0.0013 and P(X ≤ 4) = 0.0059, what is the largest value in the lower critical region?
-= 3
-x: Each tail must be at most 0.005: 0.0013 ≤ 0.005 but 0.0059 > 0.005.
-tier: stretch
-alt: X ~ B(30, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5 at the 1% level. Using P(X ≤ 7) = 0.0026 and P(X ≤ 8) = 0.0081, what is the largest value in the lower critical region?
-= 7
-x: Each tail must be at most 0.005: 0.0026 ≤ 0.005 but 0.0081 > 0.005.
-tier: stretch
-alt: X ~ B(16, 0.5) under H₀: p = 0.5, H₁: p ≠ 0.5 at the 1% level. Using P(X ≤ 2) = 0.0021 and P(X ≤ 3) = 0.0106, what is the largest value in the lower critical region?
-= 2
-x: Each tail must be at most 0.005: 0.0021 ≤ 0.005 but 0.0106 > 0.005.
 tier: stretch
 mc: A result is in the critical region of a 5% test. The test is repeated at 1% with the same data. Which is true?
 * It may or may not be in the critical region at 1%
@@ -832,6 +754,30 @@ alt: A result is in the critical region of a 10% test. The test is repeated at 5
 tier: stretch
 x: A smaller significance level needs stronger evidence, so a result significant at 10% need not be significant at 5%.
 
+s: Actual significance level, two tails
+tier: stretch
+let: n = rint(14, 40)
+let: al = pick(0.05, 0.1)
+let: c = max(c for c in range(-1, n + 1) if binom_cdf(n, 0.5, c) <= al / 2)
+let: v = 2 * binom_cdf(n, 0.5, c)
+where: c >= 2
+q: X ~ B({n}, 0.5) under H₀: p = 0.5, with H₁: p ≠ 0.5, at the {round(al * 100)}% significance level. Find the critical region, and the probability of incorrectly rejecting H₀ (3 significant figures).
+step: M1 | Lower tail: P(X ≤ {c}) = [{dp(binom_cdf(n, 0.5, c), 4)}] ≤ {al / 2}, but P(X ≤ {c + 1}) = {dp(binom_cdf(n, 0.5, c + 1), 4)} > {al / 2}
+step: A1 | Critical region: X ≤ [{c}] or X ≥ [{n - c}]
+step: M1 | Add both tails: 2 × {dp(binom_cdf(n, 0.5, c), 4)}
+a: [{v} ; 3sf]
+
+s: Probability of incorrectly rejecting H₀
+tier: exam
+let: n = rint(14, 40)
+let: c = rint(2, n // 2 - 4)
+let: v = 2 * binom_cdf(n, 0.5, c)
+where: 0.002 < v < 0.12
+q: X ~ B({n}, 0.5) under H₀: p = 0.5, with H₁: p ≠ 0.5. The critical region is X ≤ {c} or X ≥ {n - c}. Find the probability of incorrectly rejecting H₀. Give your answer to 4 decimal places.
+step: M1 | P(X ≤ {c}) + P(X ≥ {n - c}) = 2 × P(X ≤ {c})
+a: [{v} ; 4dp]
+slip: {binom_cdf(n, 0.5, c)} :: Both tails of the critical region count.
+
 i: Acceptance region :: The acceptance region (non-rejection region) is the set of values of the test statistic that don't lead to rejecting H₀. If the observed value lies in it, there is insufficient evidence to reject H₀.
 d: grid Observed X in… ; Decision | Critical region ; reject H₀ | Acceptance region ; insufficient evidence to reject H₀
 mc: The critical region for X ~ B(20, 0.5), H₁: p ≠ 0.5, at 5% is X ≤ 5 or X ≥ 15. Which of these observed values lies in the acceptance region?
@@ -851,18 +797,6 @@ alt: A one-tailed test has critical region X ≥ 8. Which of these observed valu
 - 8
 - 9
 - 12
-tier: exam
-q: The critical region for X ~ B(20, 0.5), H₁: p ≠ 0.5, at 5% is X ≤ 5 or X ≥ 15. How many values of X are in the acceptance region?
-= 9
-x: 6 to 14 inclusive is 9 values.
-tier: exam
-alt: The critical region for X ~ B(30, 0.5), H₁: p ≠ 0.5, at 5% is X ≤ 9 or X ≥ 21. How many values of X are in the acceptance region?
-= 11
-x: 10 to 20 inclusive is 11 values.
-tier: exam
-alt: The critical region for X ~ B(12, 0.5), H₁: p ≠ 0.5, at 10% is X ≤ 2 or X ≥ 10. How many values of X are in the acceptance region?
-= 7
-x: 3 to 9 inclusive is 7 values.
 tier: exam
 mc: A 1-tailed test has critical region X ≥ 10. The observed value is 9. Which is correct?
 * There is insufficient evidence to reject H₀
@@ -885,3 +819,12 @@ alt: A 1-tailed test has critical region X ≥ 15. The observed value is 15. Whi
 - The result is in the acceptance region
 tier: exam
 x: 15 is in the critical region, so H₀ is rejected.
+
+s: Size of the acceptance region
+tier: exam
+let: n = rint(12, 40)
+let: c = rint(2, n // 2 - 3)
+q: The critical region for a two-tailed test is X ≤ {c} or X ≥ {n - c}, for X ~ B({n}, 0.5). How many values of X lie in the acceptance region?
+a: [{n - 2 * c - 1}]
+slip: {n - 2 * c} :: The acceptance region is {c + 1} ≤ X ≤ {n - c - 1}: count both ends.
+x: The acceptance region is {c + 1} ≤ X ≤ {n - c - 1}, which has {n - 2 * c - 1} values.

@@ -1,6 +1,5 @@
 @subject Maths B MEI (H640)
 @id h640
-
 == Mechanics: Models and units
 >> Modelling assumptions, the particle model, SI units, derived units (Mp31–p35)
 
@@ -59,16 +58,17 @@ alt: A skater glides along ice and the model says no friction acts on her. How i
 - Inextensible
 x: No friction means the surface is smooth.
 
+
 i: Uniform bodies :: Uniform means the mass is spread evenly through the body. Its centre of mass, the balance point where its weight can be taken to act, is then in the middle, such as the midpoint of a rod.
 d: list Uniform :: mass spread evenly | Centre of mass :: the balance point | Uniform rod :: at its midpoint
-q: A uniform rod of length 2 m is modelled as having its mass at one point. At what distance from one end is that point (in m)?
-= 1
-alt: A uniform plank of length 5 m is modelled with its weight acting at a single point. How far is that point from one end (in m)?
-= 2.5
-x: Uniform, so the centre of mass is at the midpoint: 5 ÷ 2 = 2.5 m.
-alt: Where along a uniform beam of length 3 m is its mass modelled as acting, measured from one end (in m)?
-= 1.5
-x: The midpoint: 3 ÷ 2 = 1.5 m.
+s: Centre of mass of a uniform rod
+let: L = rdec(1, 9, 1)
+let: n = pick('rod', 'plank', 'beam')
+q: A uniform {n} of length {L} m is modelled as having its mass at one point. At what distance from one end is that point?
+a: [{L/2}] m
+slip: {L} :: A uniform body has its centre of mass at the midpoint, not at the end.
+x: Uniform, so the centre of mass is at the midpoint: {L} ÷ 2 = {L/2} m from either end.
+
 
 i: Rigid bodies :: A rigid body keeps its shape: it does not bend, stretch or squash, however it is pushed or pulled.
 d: term Rigid body | keeps its shape | doesn't bend | doesn't stretch
@@ -119,6 +119,7 @@ alt: A long wire is modelled as a thin rod. Which of its features is ignored?
 - Its mass
 - Its straightness
 x: A thin rod has negligible thickness and is treated as a line.
+
 i: When the particle model is valid :: A body can be modelled as a particle when its size is negligible compared with the distances involved and rotation does not matter. Its mass is then at one point and all forces act there.
 d: vs Particle OK | car on a long journey | size negligible || Particle not OK | turning of a rod | rotation matters
 mc: In which situation is the particle model least suitable?
@@ -324,20 +325,25 @@ alt: Moment is force multiplied by distance. Which unit does it have?
 - W
 x: N × m = N m.
 
+
 i: Mass and weight :: Mass is the amount of matter in a body (kg, scalar). Weight is the gravitational force on it: W = mg, in newtons (N), acting vertically downwards. One newton is 1 kg m s⁻².
 d: eq W = mg | W :: weight (N) | m :: mass (kg) | g :: 9.8 m s⁻²
-q: What is the weight of a 6 kg object (in N, 3 s.f.)? Use g = 9.8 m s⁻².
-= 58.8
-tol: 0.5%
-calc
-alt: Find the weight of a 7 kg object (in N, 3 s.f.). Use g = 9.8 m s⁻².
-= 68.6
-tol: 0.5%
-x: W = mg = 7 × 9.8 = 68.6 N.
-alt: A 4.5 kg bag has what weight (in N, 3 s.f.)? Use g = 9.8 m s⁻².
-= 44.1
-tol: 0.5%
-x: W = mg = 4.5 × 9.8 = 44.1 N.
+s: Weight of a body
+let: m = rdec(1, 20, 1)
+q: Find the weight of a body of mass {m} kg. Use g = 9.8 m s⁻².
+a: [{m*9.8} ; 3sf] N
+slip: {m} :: Weight is mass × g, in newtons.
+slip: {m/9.8} :: Multiply the mass by g = 9.8; don't divide.
+x: W = mg = {m} × 9.8 = {m*9.8} N.
+
+s: Mass from weight
+let: m = rint(2, 40)
+let: W = m*9.8
+q: A crate has weight {W} N on Earth. Find its mass. Use g = 9.8 m s⁻².
+a: [{m}] kg
+slip: {W*9.8} :: Mass = weight ÷ g.
+x: W = mg, so m = W ÷ g = {W} ÷ 9.8 = {m} kg.
+
 mc: What is 1 newton in SI base units?
 * kg m s⁻²
 - kg m s⁻¹
@@ -375,33 +381,52 @@ alt: A rock is moved from the Earth to a place where g is smaller. Which is true
 - Its mass and weight are both unchanged
 x: m is constant; W = mg falls with g.
 
+
 i: Converting units :: To convert km h⁻¹ to m s⁻¹ divide by 3.6 (× 1000 ÷ 3600). To go from m s⁻¹ to km h⁻¹, multiply by 3.6. Always convert to SI units before using formulae.
 d: flow km h⁻¹ | ÷ 3.6 | m s⁻¹
-q: Convert 108 km h⁻¹ to m s⁻¹.
-= 30
-alt: Convert 144 km h⁻¹ to m s⁻¹.
-= 40
-x: 144 ÷ 3.6 = 40.
-alt: Convert 90 km h⁻¹ to m s⁻¹.
-= 25
-x: 90 ÷ 3.6 = 25.
-q: Convert 15 m s⁻¹ to km h⁻¹.
-= 54
-alt: Convert 25 m s⁻¹ to km h⁻¹.
-= 90
-x: 25 × 3.6 = 90.
-alt: Convert 8 m s⁻¹ to km h⁻¹ (3 s.f.).
-= 28.8
-tol: 0.5%
-x: 8 × 3.6 = 28.8.
-q: A car brakes uniformly from 72 km h⁻¹ to rest in 4 s. Find the magnitude of its acceleration (in m s⁻²).
-= 5
-x: 72 km h⁻¹ = 20 m s⁻¹, so a = 20 ÷ 4 = 5. Using 72 directly is the trap.
+s: Converting km h⁻¹ to m s⁻¹
+let: j = rint(1, 12)
+let: k = 18*j
+q: Convert {k} km h⁻¹ to m s⁻¹.
+a: [{5*j}] m s⁻¹
+slip: {k*3.6} :: To go from km h⁻¹ to m s⁻¹, divide by 3.6.
+x: {k} ÷ 3.6 = {5*j} m s⁻¹.
+
+s: Converting m s⁻¹ to km h⁻¹
+let: v = rint(2, 40)
+q: Convert {v} m s⁻¹ to km h⁻¹.
+a: [{v*3.6}] km h⁻¹
+slip: {v/3.6} :: To go from m s⁻¹ to km h⁻¹, multiply by 3.6.
+x: {v} × 3.6 = {v*3.6} km h⁻¹.
+
+s: Braking from a speed in km h⁻¹
 tier: exam
+let: j = rint(2, 10)
+let: k = 18*j
+let: v = 5*j
+let: t = pick(2, 4, 5, 10)
+q: A car brakes uniformly from {k} km h⁻¹ to rest in {t} s. Find the magnitude of its acceleration, in m s⁻².
+step: M1 | Convert to SI units: {k} km h⁻¹ = [{v}] m s⁻¹
+step: M1 | v = u + at: 0 = {v} + {t}a, so a = [{-v/t}]
+or: a = (v − u) / t = (0 − {v}) ÷ {t} = [{-v/t}]
+a: Magnitude of acceleration = [{v/t}] m s⁻²
 f: v = u + at
-alt: A van brakes uniformly from 54 km h⁻¹ to rest in 6 s. Find the magnitude of its acceleration (in m s⁻²).
-= 2.5
-x: 54 km h⁻¹ = 15 m s⁻¹, so a = 15 ÷ 6 = 2.5.
-alt: A train slows uniformly from 126 km h⁻¹ to rest in 10 s. Find the magnitude of its deceleration (in m s⁻²).
-= 3.5
-x: 126 km h⁻¹ = 35 m s⁻¹, so a = 35 ÷ 10 = 3.5.
+slip: {k/t} :: Convert to m s⁻¹ first: divide the speed in km h⁻¹ by 3.6.
+x: {k} km h⁻¹ = {v} m s⁻¹, so a = {v} ÷ {t} = {v/t} m s⁻².
+
+s: Braking distance in km h⁻¹
+tier: exam
+let: j = rint(2, 14)
+let: k = 18*j
+let: v = 5*j
+let: a = pick(2.5, 4, 5, 8, 10)
+let: s = v*v/(2*a)
+q: A car travelling at {k} km h⁻¹ brakes uniformly and stops in a distance of {s} m. Find the magnitude of its deceleration, in m s⁻².
+step: M1 | Convert to SI units: {k} km h⁻¹ = [{v}] m s⁻¹
+step: M1 | v² = u² + 2as: 0 = {v}² + 2 × a × {s}, so {2*s}a = [{-v*v}]
+or: s = ½(u + v)t gives t = 2 × {s} ÷ {v} = {2*s/v} s, then a = (v − u)/t = (0 − {v}) ÷ t
+step: A1 | a = [{-a}]
+a: Magnitude of deceleration = [{a}] m s⁻²
+f: v² = u² + 2as
+slip: {k*k/(2*s)} :: Convert the speed to m s⁻¹ first (divide by 3.6).
+x: {k} km h⁻¹ = {v} m s⁻¹. Then 0 = {v}² − 2a × {s}, so a = {v*v} ÷ {2*s} = {a} m s⁻².

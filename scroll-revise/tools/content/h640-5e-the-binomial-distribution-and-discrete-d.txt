@@ -21,13 +21,16 @@ x: The number of customers changes by chance; the other values are fixed.
 
 i: Probability distributions :: A probability distribution lists each value a random variable can take, with its probability. P(X = 1) means "the probability that X is 1". The probabilities add up to 1.
 d: grid r ; 0 ; 1 ; 2 | P(X = r) ; 0.25 ; 0.5 ; 0.25 | ; ; ; total 1
-q: X takes the values 1, 2 and 3 with P(X = 1) = 0.2, P(X = 2) = 0.5 and P(X = 3) = k. What is k?
-= 0.3
-x: The probabilities add up to 1, so k = 1 − 0.2 − 0.5 = 0.3.
-alt: X takes the values 0, 1 and 2 with P(X = 0) = 0.15, P(X = 1) = 0.6 and P(X = 2) = k. What is k?
-= 0.25
-= 1/4
-x: The probabilities add up to 1, so k = 1 − 0.15 − 0.6 = 0.25.
+
+s: Missing probability
+let: a = rdec(0.1, 0.5, 1)
+let: b = rdec(0.1, 0.5, 1)
+let: k = round(1 - a - b, 1)
+where: k >= 0.1
+q: X takes the values 1, 2 and 3 with P(X = 1) = {a}, P(X = 2) = {b} and P(X = 3) = k. Find k.
+a: k = [{k}]
+slip: {round(a + b, 1)} :: The probabilities add up to 1, so k = 1 − {a} − {b}.
+x: The probabilities add up to 1, so k = 1 − {a} − {b} = {k}.
 
 i: Counting successes :: Some random variables count how often something happens in a fixed number of repeated trials, such as the number of sixes in 10 rolls of a die. These can follow a binomial distribution.
 d: flow Repeat a trial n times | Count the successes | X = number of successes
@@ -145,7 +148,6 @@ marks: 1
 tier: stretch
 model: Wet weather tends to last for several days, so one day's rain affects the next (the trials are not independent), and the probability of rain may vary through the month.
 
-
 i: Notation for distributions :: X is the random variable and x (or r) a value it takes. P(X = r) is a probability, P(X ≤ r) a cumulative probability. q = 1 − p, and "~" means "has the distribution".
 d: grid Symbol ; Meaning | X ~ B(n, p) ; X has a binomial distribution | P(X = r) ; probability of exactly r | P(X ≤ r) ; probability of at most r | q ; 1 − p
 mc: What does X ~ B(12, 0.3) say?
@@ -163,115 +165,28 @@ alt: Which statement is described by Y ~ B(20, 0.05)?
 - Y is the number of trials needed to get 20 successes
 - Y is 5% of 20 trials exactly
 - Y is the probability of 20 successes
-mc: If X ~ B(10, 0.2), what is q?
-* 0.8
-- 0.2
-- 8
-- 2
-alt: If X ~ B(15, 0.35), what is q?
-* 0.65
-- 0.35
-- 0.15
-- 5.25
-alt: If X ~ B(7, 0.9), what is q?
-* 0.1
-- 0.9
-- 6.3
-- 0.7
+
+s: The value of q
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.35, 0.4, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9)
+let: n = rint(6, 30)
+q: X ~ B({n}, {p}). Write down the value of q.
+a: q = [{round(1 - p, 2)}]
+slip: {p} :: q = 1 − p.
+x: q = 1 − p = {round(1 - p, 2)}.
 
 i: Building a binomial probability :: For exactly 2 heads in 3 tosses, the heads can come in ³C₂ = 3 orders (HHT, HTH, THH). Each order has probability 0.5 × 0.5 × 0.5 = 0.125, so the total is 3 × 0.125 = 0.375.
 d: grid Order ; Probability | HHT ; 0.125 | HTH ; 0.125 | THH ; 0.125 | Total ; 0.375
-q: In how many different orders can exactly 2 heads occur in 4 tosses?
-= 6
-= six
-x: There are ⁴C₂ = 6 orders (HHTT, HTHT, HTTH, THHT, THTH, TTHH).
-f: ⁿCᵣ = n!/(r!(n − r)!)
-alt: In how many different orders can exactly 2 sixes occur in 5 rolls of a die?
-= 10
-= ten
-x: There are ⁵C₂ = 10 orders.
+
+s: Counting orders
+let: n = rint(4, 9)
+let: r = rint(2, n - 2)
+q: In how many different orders can exactly {r} successes occur in {n} trials?
+a: [{comb(n, r)}]
+slip: {factorial(r)} :: Use the number of ways of choosing {r} places from {n}, ⁿCᵣ.
+x: The number of orders is ⁿCᵣ = {comb(n, r)}.
 
 i: Binomial probabilities :: For X ~ B(n, p), P(X = r) = ⁿCᵣ pʳ(1 − p)ⁿ⁻ʳ: ⁿCᵣ orders, each with r successes and n − r failures. Use your calculator's binomial functions for this and for P(X ≤ r).
 d: bars X = 0 :: 0.0625 | 1 :: 0.25 | 2 :: 0.375 | 3 :: 0.25 | 4 :: 0.0625 @ B(4, ½)
-q: X ~ B(5, 0.3). Find P(X = 2) to 4 d.p.
-= 0.3087
-tol: 0.05%
-calc
-x: ⁵C₂ × 0.3² × 0.7³ = 10 × 0.09 × 0.343 = 0.3087.
-f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
-alt: X ~ B(6, 0.4). Find P(X = 2) to 4 d.p.
-= 0.3110
-tol: 0.05%
-calc
-x: ⁶C₂ × 0.4² × 0.6⁴ = 15 × 0.16 × 0.1296 = 0.3110.
-alt: X ~ B(7, 0.25). Find P(X = 3) to 4 d.p.
-= 0.1730
-tol: 0.05%
-calc
-x: ⁷C₃ × 0.25³ × 0.75⁴ = 35 × 0.015625 × 0.31640625 = 0.1730.
-q: X ~ B(10, 0.5). Find P(X = 5) to 4 d.p.
-= 0.2461
-tol: 0.05%
-calc
-f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
-alt: X ~ B(8, 0.5). Find P(X = 4) to 4 d.p.
-= 0.2734
-tol: 0.05%
-calc
-x: ⁸C₄ × 0.5⁸ = 70/256 = 0.2734.
-alt: X ~ B(12, 0.5). Find P(X = 6) to 4 d.p.
-= 0.2256
-tol: 0.05%
-calc
-x: ¹²C₆ × 0.5¹² = 924/4096 = 0.2256.
-q: X ~ B(8, 0.4). Find P(X = 3) to 4 d.p.
-= 0.2787
-tol: 0.05%
-calc
-x: ⁸C₃ × 0.4³ × 0.6⁵ = 56 × 0.064 × 0.07776 = 0.2787.
-f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
-alt: X ~ B(9, 0.3). Find P(X = 4) to 4 d.p.
-= 0.1715
-tol: 0.05%
-calc
-x: ⁹C₄ × 0.3⁴ × 0.7⁵ = 126 × 0.0081 × 0.16807 = 0.1715.
-alt: X ~ B(6, 0.7). Find P(X = 4) to 4 d.p.
-= 0.3241
-tol: 0.05%
-calc
-x: ⁶C₄ × 0.7⁴ × 0.3² = 15 × 0.2401 × 0.09 = 0.3241.
-q: X ~ B(10, 0.2). Find P(X = 0) to 4 d.p.
-= 0.1074
-tol: 0.05%
-calc
-x: P(X = 0) = 0.8¹⁰ = 0.1074. With no successes, every trial is a failure, probability q = 0.8.
-f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
-alt: X ~ B(12, 0.1). Find P(X = 0) to 4 d.p.
-= 0.2824
-tol: 0.05%
-calc
-x: P(X = 0) = 0.9¹² = 0.2824. With no successes, every trial is a failure, probability q = 0.9.
-alt: X ~ B(15, 0.05). Find P(X = 0) to 4 d.p.
-= 0.4633
-tol: 0.05%
-calc
-x: P(X = 0) = 0.95¹⁵ = 0.4633. With no successes, every trial is a failure, probability q = 0.95.
-q: X ~ B(15, 0.3). Find P(X = 6) to 4 d.p.
-= 0.1472
-tol: 0.05%
-calc
-tier: exam
-f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
-alt: X ~ B(18, 0.4). Find P(X = 8) to 4 d.p.
-= 0.1734
-tol: 0.05%
-calc
-tier: exam
-alt: X ~ B(14, 0.35). Find P(X = 5) to 4 d.p.
-= 0.2178
-tol: 0.05%
-calc
-tier: exam
 mc: Which expression gives P(X = 2) for X ~ B(6, 0.25)?
 * ⁶C₂ × 0.25² × 0.75⁴
 - ⁶C₂ × 0.25⁴ × 0.75²
@@ -294,21 +209,99 @@ alt: Which expression gives P(X = 1) for X ~ B(5, 0.2)?
 tier: exam
 x: The coefficient counts the ways of placing 1 success among 5 trials; the powers are 1 success and 4 failures.
 
+s: P(X = r) on the calculator
+let: n = rint(5, 15)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8)
+let: r = rint(1, n - 1)
+let: v = binom_pdf(n, p, r)
+where: v > 0.02
+q: X ~ B({n}, {p}). Find P(X = {r}). Give your answer to 4 decimal places.
+a: P(X = {r}) = [{v} ; 4dp]
+slip: {binom_cdf(n, p, r)} :: That is P(X ≤ {r}). You need P(X = {r}) only.
+x: Use the binomial probability function with n = {n}, p = {p} and x = {r}: P(X = {r}) = {dp(v, 4)}.
+
+s: P(X = r) from the formula
+let: n = rint(4, 10)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8)
+let: r = rint(1, n - 1)
+let: q = round(1 - p, 2)
+let: v = binom_pdf(n, p, r)
+let: nCr = ''.join('⁰¹²³⁴⁵⁶⁷⁸⁹'[int(d)] for d in str(n)) + 'C' + ''.join('₀₁₂₃₄₅₆₇₈₉'[int(d)] for d in str(r))
+where: v > 0.02
+q: X ~ B({n}, {p}). Find P(X = {r}). Give your answer to 3 significant figures.
+f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
+step: M1 | P(X = {r}) = {nCr} × {p}^{r} × {q}^{n - r}
+or: P(X = {r}) = binompdf(n = {n}, p = {p}, x = {r})
+a: P(X = {r}) = [{v} ; 3sf]
+slip: {p**r * q**(n - r)} :: Multiply by the number of ways, ⁿCᵣ = {comb(n, r)}.
+slip: {comb(n, r) * p**(n - r) * q**r} :: The probability of success {p} goes with the {r} successes, and {q} with the {n - r} failures.
+x: P(X = {r}) = {nCr} × {p}^{r} × {q}^{n - r} = {sf(v, 3)}.
+
+s: P(X = 0)
+let: n = rint(5, 20)
+let: p = pick(0.05, 0.1, 0.15, 0.2, 0.25, 0.3)
+let: v = (1 - p) ** n
+where: v > 0.02
+q: X ~ B({n}, {p}). Find P(X = 0). Give your answer to 4 decimal places.
+a: P(X = 0) = [{v} ; 4dp]
+slip: {1 - v} :: That is P(X ≥ 1). For P(X = 0), every trial is a failure.
+x: With no successes every trial is a failure: P(X = 0) = {round(1 - p, 2)}^{n} = {dp(v, 4)}.
+
+s: Exactly r in context
+tier: exam
+let: n = rint(8, 20)
+let: p = pick(0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4)
+let: r = rint(2, 7)
+let: v = binom_pdf(n, p, r)
+where: v > 0.05 and r < n
+q: Each of {n} seeds, planted independently, germinates with probability {p}. Find the probability that exactly {r} seeds germinate. Give your answer to 3 significant figures.
+step: B1 | X ~ B([{n}], [{p}]), where X is the number that germinate
+a: P(X = {r}) = [{v} ; 3sf]
+slip: {binom_cdf(n, p, r)} :: Exactly {r} is P(X = {r}), not P(X ≤ {r}).
+x: Model the number germinating as X ~ B({n}, {p}). Then P(X = {r}) = {sf(v, 3)}.
+
+s: Two different probabilities
+tier: exam
+let: n = rint(8, 16)
+let: p = pick(0.2, 0.25, 0.3, 0.4, 0.5)
+let: r = rint(3, 6)
+let: v = binom_pdf(n, p, r)
+let: w = binom_pdf(n, p, r + 1)
+where: v > 0.05 and w > 0.05
+q: X ~ B({n}, {p}). Find P(X = {r}) and P(X = {r + 1}). Give each answer to 4 decimal places.
+step: M1 | P(X = {r}) = binompdf(n = {n}, p = {p}, x = {r})
+or: {comb(n, r)} × {p}^{r} × {round(1 - p, 2)}^{n - r}
+step: M1 | P(X = {r + 1}) = binompdf(n = {n}, p = {p}, x = {r + 1})
+or: {comb(n, r + 1)} × {p}^{r + 1} × {round(1 - p, 2)}^{n - r - 1}
+a: P(X = {r}) = [{v} ; 4dp] and P(X = {r + 1}) = [{w} ; 4dp]
 
 i: Cumulative probability :: A cumulative probability adds up everything up to a value: P(X ≤ r) is the probability of r successes or fewer. Your calculator's cumulative binomial function finds it directly.
 d: eq P(X ≤ r) = P(X = 0) + P(X = 1) + … + P(X = r) | P(X ≤ r) :: r or fewer successes
-q: X ~ B(8, 0.4). Find P(X ≤ 2) to 4 d.p.
-= 0.3154
-tol: 0.05%
-calc
-alt: X ~ B(10, 0.3). Find P(X ≤ 2) to 4 d.p.
-= 0.3828
-tol: 0.05%
-calc
-alt: X ~ B(15, 0.5). Find P(X ≤ 5) to 4 d.p.
-= 0.1509
-tol: 0.05%
-calc
+
+s: P(X ≤ r) on the calculator
+let: n = rint(8, 20)
+let: p = pick(0.1, 0.2, 0.3, 0.4, 0.5)
+let: r = rint(1, 6)
+let: v = binom_cdf(n, p, r)
+where: 0.03 < v < 0.97
+q: X ~ B({n}, {p}). Find P(X ≤ {r}). Give your answer to 4 decimal places.
+a: P(X ≤ {r}) = [{v} ; 4dp]
+slip: {binom_pdf(n, p, r)} :: That is P(X = {r}). P(X ≤ {r}) includes every value from 0 to {r}.
+x: Use the cumulative binomial function with n = {n}, p = {p} and x = {r}: P(X ≤ {r}) = {dp(v, 4)}.
+
+s: P(X ≤ 2) by adding
+let: n = rint(5, 12)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4, 0.5)
+let: a0 = binom_pdf(n, p, 0)
+let: a1 = binom_pdf(n, p, 1)
+let: a2 = binom_pdf(n, p, 2)
+let: v = a0 + a1 + a2
+where: 0.05 < v < 0.95
+q: X ~ B({n}, {p}). Find P(X ≤ 2) by adding probabilities. Give your answer to 4 decimal places.
+step: M1 | P(X ≤ 2) = P(X = 0) + P(X = 1) + P(X = 2)
+or: Cumulative binomial function with n = {n}, p = {p}, x = 2
+step: A1 | = [{dp(a0, 4)}] + [{dp(a1, 4)}] + [{dp(a2, 4)}]
+a: P(X ≤ 2) = [{v} ; 4dp]
 
 i: Strict inequalities and "at least" :: X is a whole number, so P(X < k) = P(X ≤ k − 1). "At least k" is everything except "k − 1 or fewer": P(X ≥ k) = 1 − P(X ≤ k − 1). Watch strict inequalities.
 d: grid Wanted ; Using P(X ≤ …) | P(X < 5) ; P(X ≤ 4) | P(X ≥ 5) ; 1 − P(X ≤ 4) | P(X > 5) ; 1 − P(X ≤ 5)
@@ -330,57 +323,6 @@ alt: P(X < 7) is equal to...
 - 1 − P(X ≤ 6)
 - 1 − P(X ≥ 7)
 x: For a discrete variable, "less than 7" means 6 or fewer.
-q: X ~ B(10, 0.2). Find P(X < 3) to 4 d.p.
-= 0.6778
-tol: 0.05%
-calc
-x: P(X < 3) = P(X ≤ 2) = 0.6778.
-alt: X ~ B(12, 0.3). Find P(X < 4) to 4 d.p.
-= 0.4925
-tol: 0.05%
-calc
-x: P(X < 4) = P(X ≤ 3) = 0.4925.
-alt: X ~ B(8, 0.5). Find P(X < 2) to 4 d.p.
-= 0.0352
-tol: 0.05%
-calc
-x: P(X < 2) = P(X ≤ 1) = 0.0352.
-q: X ~ B(10, 0.2). Find P(X ≥ 3) to 4 d.p.
-= 0.3222
-tol: 0.05%
-calc
-x: 1 − P(X ≤ 2) = 1 − 0.6778.
-tier: exam
-alt: X ~ B(12, 0.3). Find P(X ≥ 5) to 4 d.p.
-= 0.2763
-tol: 0.05%
-calc
-x: 1 − P(X ≤ 4) = 1 − 0.7237.
-tier: exam
-alt: X ~ B(15, 0.2). Find P(X ≥ 4) to 4 d.p.
-= 0.3518
-tol: 0.05%
-calc
-x: 1 − P(X ≤ 3) = 1 − 0.6482.
-tier: exam
-q: X ~ B(20, 0.3). Find P(X ≥ 8) to 4 d.p.
-= 0.2277
-tol: 0.05%
-calc
-x: 1 − P(X ≤ 7).
-tier: exam
-alt: X ~ B(25, 0.4). Find P(X ≥ 12) to 4 d.p.
-= 0.2677
-tol: 0.05%
-calc
-x: 1 − P(X ≤ 11).
-tier: exam
-alt: X ~ B(18, 0.25). Find P(X ≥ 7) to 4 d.p.
-= 0.139
-tol: 0.05%
-calc
-x: 1 − P(X ≤ 6).
-tier: exam
 mc: A student writes P(X > 5) = 1 − P(X ≤ 4) for a binomial X. What is the error?
 * It should be 1 − P(X ≤ 5), since "> 5" excludes 5 as well
 - No error
@@ -403,26 +345,62 @@ alt: A student writes P(X < 6) = P(X ≤ 6) for a binomial X. What is the error?
 tier: exam
 x: For a discrete variable, P(X < 6) = P(X ≤ 5).
 
+s: P(X < k)
+let: n = rint(8, 20)
+let: p = pick(0.1, 0.2, 0.3, 0.4, 0.5)
+let: k = rint(2, 6)
+let: v = binom_cdf(n, p, k - 1)
+where: 0.03 < v < 0.97
+q: X ~ B({n}, {p}). Find P(X < {k}). Give your answer to 4 decimal places.
+a: P(X < {k}) = [{v} ; 4dp]
+slip: {binom_cdf(n, p, k)} :: X is a whole number, so P(X < {k}) = P(X ≤ {k - 1}).
+x: P(X < {k}) = P(X ≤ {k - 1}) = {dp(v, 4)}.
+
+s: P(X ≥ k)
+tier: exam
+let: n = rint(10, 25)
+let: p = pick(0.1, 0.2, 0.3, 0.4, 0.5)
+let: k = rint(2, 9)
+let: v = 1 - binom_cdf(n, p, k - 1)
+where: 0.03 < v < 0.97
+q: X ~ B({n}, {p}). Find P(X ≥ {k}). Give your answer to 4 decimal places.
+step: M1 | P(X ≥ {k}) = 1 − P(X ≤ [{k - 1}])
+a: P(X ≥ {k}) = [{v} ; 4dp]
+slip: {1 - binom_cdf(n, p, k)} :: "At least {k}" includes {k}, so subtract P(X ≤ {k - 1}).
+x: P(X ≥ {k}) = 1 − P(X ≤ {k - 1}) = {dp(v, 4)}.
+
+s: More than k in context
+tier: exam
+let: n = rint(10, 25)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4)
+let: k = rint(2, 8)
+let: v = 1 - binom_cdf(n, p, k)
+where: 0.03 < v < 0.97
+q: A machine makes {n} items, each independently faulty with probability {p}. Find the probability that more than {k} of the items are faulty. Give your answer to 4 decimal places.
+step: B1 | X ~ B([{n}], [{p}]), where X is the number of faulty items
+step: M1 | P(X > {k}) = 1 − P(X ≤ [{k}])
+a: P(X > {k}) = [{v} ; 4dp]
+slip: {1 - binom_cdf(n, p, k - 1)} :: "More than {k}" does not include {k}: subtract P(X ≤ {k}).
+x: P(X > {k}) = 1 − P(X ≤ {k}) = {dp(v, 4)}.
+
 i: Between two values :: P(a ≤ X ≤ b) = P(X ≤ b) − P(X ≤ a − 1): take everything up to b, then subtract everything below a.
 d: grid Wanted ; Using P(X ≤ …) | P(3 ≤ X ≤ 6) ; P(X ≤ 6) − P(X ≤ 2) | P(4 ≤ X ≤ 7) ; P(X ≤ 7) − P(X ≤ 3)
-q: X ~ B(12, 0.5). Find P(4 ≤ X ≤ 7) to 4 d.p.
-= 0.7332
-tol: 0.05%
-calc
-x: P(X ≤ 7) − P(X ≤ 3) = 0.8062 − 0.0730 = 0.7332 (using more accurate values, 0.733154).
+
+s: Between two values
 tier: exam
-alt: X ~ B(15, 0.4). Find P(5 ≤ X ≤ 8) to 4 d.p.
-= 0.6877
-tol: 0.05%
-calc
-x: P(X ≤ 8) − P(X ≤ 4) = 0.9050 − 0.2173 = 0.6877.
-tier: exam
-alt: X ~ B(10, 0.3). Find P(2 ≤ X ≤ 5) to 4 d.p.
-= 0.8033
-tol: 0.05%
-calc
-x: P(X ≤ 5) − P(X ≤ 1) = 0.9527 − 0.1493 = 0.8033.
-tier: exam
+let: n = rint(10, 25)
+let: p = pick(0.2, 0.3, 0.4, 0.5)
+let: a = rint(2, 6)
+let: b = a + rint(2, 4)
+let: v = binom_cdf(n, p, b) - binom_cdf(n, p, a - 1)
+where: 0.1 < v < 0.95
+q: X ~ B({n}, {p}). Find P({a} ≤ X ≤ {b}). Give your answer to 4 decimal places.
+step: M1 | P({a} ≤ X ≤ {b}) = P(X ≤ {b}) − P(X ≤ [{a - 1}])
+or: P(X ≤ {b}) − P(X < {a})
+step: A1 | = [{dp(binom_cdf(n, p, b), 4)}] − [{dp(binom_cdf(n, p, a - 1), 4)}]
+a: P({a} ≤ X ≤ {b}) = [{v} ; 4dp]
+slip: {binom_cdf(n, p, b) - binom_cdf(n, p, a)} :: The value {a} is included, so subtract P(X ≤ {a - 1}).
+
 i: Shape of the binomial distribution :: B(n, p) is symmetrical when p = 0.5, positively skewed when p is small and negatively skewed when p is large. The most likely value is near np.
 d: bars 0 :: 0.5905 | 1 :: 0.3281 | 2 :: 0.0729 | 3 :: 0.0081 | 4 :: 0.0005 @ B(5, 0.1)
 mc: Which distribution is symmetrical?
@@ -458,52 +436,18 @@ alt: X ~ B(20, 0.05). What is the shape of its distribution?
 - Negatively skewed
 - Uniform
 tier: exam
-q: X ~ B(20, 0.25). What is the most likely value of X?
-= 5
-x: The mean is 5 and P(X = 5) = 0.2023 is the largest.
+
+s: The most likely value
 tier: stretch
-alt: X ~ B(30, 0.4). What is the most likely value of X?
-= 12
-x: The mean is 12 and P(X = 12) is the largest.
-tier: stretch
-alt: X ~ B(40, 0.1). What is the most likely value of X?
-= 4
-x: The mean is 4 and P(X = 4) is the largest.
-tier: stretch
+let: p = pick(0.1, 0.2, 0.25, 0.4, 0.5)
+let: m = rint(2, 10)
+let: n = int(round(m / p))
+q: X ~ B({n}, {p}). What is the most likely value of X?
+a: X = [{m}]
+x: The mean np = {n} × {p} = {m} is a whole number, and it is the most likely value.
 
 i: Mean of a binomial :: If X ~ B(n, p) then E(X) = np. This is the expected number of successes, and the expected frequency in N repeats of the experiment is N × np.
 d: eq E(X) = np | n :: number of trials | p :: probability of success
-q: X ~ B(20, 0.15). Find E(X).
-= 3
-f: Mean of X ~ B(n, p) is np
-alt: X ~ B(80, 0.15). Find E(X).
-= 12
-x: E(X) = np = 80 × 0.15 = 12.
-alt: X ~ B(45, 0.2). Find E(X).
-= 9
-x: E(X) = np = 45 × 0.2 = 9.
-q: X ~ B(50, 0.02). Find E(X).
-= 1
-f: Mean of X ~ B(n, p) is np
-alt: X ~ B(200, 0.03). Find E(X).
-= 6
-x: E(X) = 200 × 0.03 = 6.
-alt: X ~ B(80, 0.05). Find E(X).
-= 4
-x: E(X) = 80 × 0.05 = 4.
-q: Quality control: each batch has 12 items and each is faulty with probability 0.1. Out of 50 batches, how many faulty items would you expect in total?
-= 60
-x: Mean per batch 12 × 0.1 = 1.2, so 50 × 1.2 = 60.
-tier: exam
-f: Mean of X ~ B(n, p) is np
-alt: Each box has 8 eggs and each is cracked with probability 0.05. Out of 100 boxes, how many cracked eggs would you expect in total?
-= 40
-x: Mean per box 8 × 0.05 = 0.4, so 100 × 0.4 = 40.
-tier: exam
-alt: Each pack has 20 chips and each is faulty with probability 0.02. Out of 250 packs, how many faulty chips would you expect in total?
-= 100
-x: Mean per pack 20 × 0.02 = 0.4, so 250 × 0.4 = 100.
-tier: exam
 mc: X ~ B(30, 0.1) has mean 3. What does it mean?
 * In the long run the number of successes averages 3, but any one run can differ
 - Exactly 3 successes occur each time
@@ -522,26 +466,51 @@ alt: The expected number of sixes in 60 rolls of a fair die is 10. Which stateme
 - No set of 60 rolls can give fewer than 10 sixes
 - The probability of exactly 10 sixes is 1
 tier: exam
-q: X ~ B(n, 0.2) has mean 4. Find n, then P(X = 4) (3 s.f.).
-= 0.218
-tol: 0.5%
-calc
-x: np = 4 gives n = 20; P(X = 4) = ²⁰C₄ × 0.2⁴ × 0.8¹⁶ = 0.2182.
+
+s: Mean of a binomial
+let: p = pick(0.1, 0.2, 0.25, 0.4, 0.5)
+let: n = 20 * rint(1, 12)
+q: X ~ B({n}, {p}). Find E(X).
+f: Mean of X ~ B(n, p) is np
+a: E(X) = [{round(n * p, 2)}]
+slip: {round(n * (1 - p), 2)} :: E(X) = np, with p = {p}, the probability of success.
+x: E(X) = np = {n} × {p} = {round(n * p, 2)}.
+
+s: Expected number in a sample
+let: p = pick(0.02, 0.05, 0.1, 0.2, 0.25)
+let: n = 20 * rint(2, 15)
+q: Each of {n} bulbs is faulty with probability {p}, independently. How many faulty bulbs would you expect?
+f: Mean of X ~ B(n, p) is np
+a: [{round(n * p, 2)}]
+x: The expected number is np = {n} × {p} = {round(n * p, 2)}.
+
+s: Expected total over many batches
+tier: exam
+let: n = rint(5, 12)
+let: p = pick(0.05, 0.1, 0.2, 0.25)
+let: N = 20 * rint(2, 10)
+q: Each batch has {n} items and each item is faulty with probability {p}. In {N} batches, how many faulty items would you expect in total?
+f: Mean of X ~ B(n, p) is np
+step: M1 | Expected number per batch = {n} × {p} = [{round(n * p, 2)}]
+or: Treat the {N} batches as {n * N} items: {n * N} × {p}
+a: [{round(n * p * N, 2)}]
+x: Each batch has mean {round(n * p, 2)} faulty items, so {N} batches give {N} × {round(n * p, 2)} = {round(n * p * N, 2)}.
+
+s: Finding n from the mean
 tier: stretch
+let: p = pick(0.1, 0.2, 0.25, 0.4)
+let: r = rint(2, 6)
+let: n = int(round(r / p))
+let: v = binom_pdf(n, p, r)
+let: nCr = ''.join('⁰¹²³⁴⁵⁶⁷⁸⁹'[int(d)] for d in str(n)) + 'C' + ''.join('₀₁₂₃₄₅₆₇₈₉'[int(d)] for d in str(r))
+where: v > 0.05
+q: X ~ B(n, {p}) has mean {r}. Find P(X = {r}). Give your answer to 3 significant figures.
 f: Mean of X ~ B(n, p) is np
 f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
-alt: X ~ B(n, 0.1) has mean 3. Find n, then P(X = 3) (3 s.f.).
-= 0.236
-tol: 0.5%
-calc
-x: np = 3 gives n = 30; P(X = 3) = ³⁰C₃ × 0.1³ × 0.9²⁷ = 0.2361.
-tier: stretch
-alt: X ~ B(n, 0.4) has mean 4. Find n, then P(X = 4) (3 s.f.).
-= 0.251
-tol: 0.5%
-calc
-x: np = 4 gives n = 10; P(X = 4) = ¹⁰C₄ × 0.4⁴ × 0.6⁶ = 0.2508.
-tier: stretch
+step: M1 | np = {r} so n = {r} ÷ {p} = [{n}]
+step: M1 | P(X = {r}) = binompdf(n = {n}, p = {p}, x = {r})
+or: {nCr} × {p}^{r} × {round(1 - p, 2)}^{n - r}
+a: P(X = {r}) = [{v} ; 3sf]
 
 i: Changing n or p :: Increasing either n or p raises the mean np, so the distribution moves to the right. Increasing n also makes the distribution wider.
 d: vs Larger p | mean np rises | distribution moves right || Larger n | mean np rises | moves right and widens
@@ -560,42 +529,33 @@ x: The mean np goes from 10 × 0.4 = 4 to 30 × 0.4 = 12.
 
 i: Finding n for a probability :: To find the smallest n with P(X ≥ 1) > a, use P(X ≥ 1) = 1 − (1 − p)ⁿ. Solve 1 − (1 − p)ⁿ > a by trial with a calculator, or logs.
 d: flow 1 − (1 − p)ⁿ > a | (1 − p)ⁿ < 1 − a | Try values of n | Smallest n that works
-q: A die is rolled n times. Find the smallest n for which the probability of at least one 6 exceeds 0.99.
-= 26
-x: 1 − (5/6)ⁿ > 0.99 → (5/6)ⁿ < 0.01. n = 25 gives 0.0105; n = 26 gives 0.0087.
+
+s: Smallest n for at least one success
 tier: stretch
-alt: A die is rolled n times. Find the smallest n for which the probability of at least one 6 exceeds 0.9.
-= 13
-x: 1 − (5/6)ⁿ > 0.9 → (5/6)ⁿ < 0.1. n = 12 gives 0.1122; n = 13 gives 0.0935.
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4)
+let: a = pick(0.9, 0.95, 0.99)
+let: t = ln(1 - a) / ln(1 - p)
+let: n = int(math.floor(t)) + 1
+where: abs(t - round(t)) > 0.05
+q: Each trial has probability {round(p, 3)} of success. Find the smallest n for which the probability of at least one success is greater than {a}.
+step: M1 | 1 − (1 − {round(p, 3)})^n > {a}, so {round(1 - p, 3)}^n < [{round(1 - a, 3)}]
+or: Trial and improvement: P(X ≥ 1) = 1 − {round(1 - p, 3)}^n for different n
+step: M1 | n > ln {round(1 - a, 3)} ÷ ln {round(1 - p, 3)} = [{sf(t, 3)}]
+or: n = {n - 1} gives {round(1 - (1 - p) ** (n - 1), 4)} and n = {n} gives {round(1 - (1 - p) ** n, 4)}
+a: n = [{n}]
+slip: {n - 1} :: n must be a whole number with probability above {a}: {n - 1} is not enough.
+x: P(X ≥ 1) = 1 − {round(1 - p, 3)}^n > {a} gives n > {sf(t, 3)}, so the smallest whole number is {n}.
+
+s: Tossing a coin until a head is likely
 tier: stretch
-alt: A spinner lands on red with probability 0.25. It is spun n times. Find the smallest n for which the probability of at least one red exceeds 0.99.
-= 17
-x: 0.75ⁿ < 0.01. n = 16 gives 0.0100 (just above 0.01); n = 17 gives 0.0075.
-tier: stretch
-q: Each trial has success probability 0.1. Find the smallest n so that P(at least one success) > 0.95.
-= 29
-x: 0.9ⁿ < 0.05. n = 28 gives 0.0523; n = 29 gives 0.0471.
-tier: stretch
-alt: Each trial has success probability 0.2. Find the smallest n so that P(at least one success) > 0.99.
-= 21
-x: 0.8ⁿ < 0.01. n = 20 gives 0.0115; n = 21 gives 0.0092.
-tier: stretch
-alt: Each trial has success probability 0.05. Find the smallest n so that P(at least one success) > 0.9.
-= 45
-x: 0.95ⁿ < 0.1. n = 44 gives 0.1047; n = 45 gives 0.0994.
-tier: stretch
-q: A coin is tossed n times. Find the least n for which the probability of at least one head exceeds 0.999.
-= 10
-x: 1 − 0.5ⁿ > 0.999 → 0.5ⁿ < 0.001. 0.5⁹ = 0.00195 and 0.5¹⁰ = 0.00098.
-tier: stretch
-alt: A coin is tossed n times. Find the least n for which the probability of at least one head exceeds 0.99.
-= 7
-x: 1 − 0.5ⁿ > 0.99 → 0.5ⁿ < 0.01. 0.5⁶ = 0.0156 and 0.5⁷ = 0.0078.
-tier: stretch
-alt: A coin is tossed n times. Find the least n for which the probability of at least one head exceeds 0.9999.
-= 14
-x: 1 − 0.5ⁿ > 0.9999 → 0.5ⁿ < 0.0001. 0.5¹³ = 0.000122 and 0.5¹⁴ = 0.000061.
-tier: stretch
+let: a = pick(0.9, 0.99, 0.999, 0.9999)
+let: t = ln(1 - a) / ln(0.5)
+let: n = int(math.floor(t)) + 1
+where: abs(t - round(t)) > 0.05
+q: A fair coin is tossed n times. Find the least n for which the probability of at least one head exceeds {a}.
+step: M1 | 1 − 0.5^n > {a}, so 0.5^n < [{round(1 - a, 4)}]
+a: n = [{n}]
+x: 0.5^n < {round(1 - a, 4)} gives n > {sf(t, 3)}, so n = {n}.
 
 i: The binomial as a model for data :: The binomial distribution models the number of successes in a fixed number of trials. In context, check each condition, and critique the model: independence or constant p may fail, and consider how more realistic assumptions would change results.
 d: list Fixed n | Two outcomes | Constant p | Independent trials | Compare with data
@@ -672,18 +632,6 @@ x: Recognising whether the binomial shape is symmetrical and bell-shaped is what
 
 i: Discrete random variables :: A discrete random variable takes countable values, each with a probability, and the probabilities add up to 1. They're given as a formula or a table.
 d: grid r ; 1 ; 2 ; 3 | P(X = r) ; 0.2 ; 0.5 ; 0.3 | ; ; ; total 1
-q: P(X = r) = kr for r = 1, 2, 3, 4. Find k (fraction or decimal).
-= 1/10
-= 0.1
-alt: P(X = r) = kr for r = 1, 2, 3, 4, 5. Find k (fraction or decimal).
-= 1/15
-= 0.0667
-tol: 1%
-x: k(1 + 2 + 3 + 4 + 5) = 15k = 1.
-alt: P(X = r) = kr for r = 2, 4, 6, 8. Find k (fraction or decimal).
-= 1/20
-= 0.05
-x: k(2 + 4 + 6 + 8) = 20k = 1.
 mc: Which could be a probability distribution for X taking values 1, 2, 3?
 * P(X = 1) = 0.2, P(X = 2) = 0.5, P(X = 3) = 0.3
 - 0.3, 0.5, 0.3
@@ -702,53 +650,6 @@ alt: Which set of probabilities could be the distribution of X taking values 1, 
 - 0.4, 0.4, 0.4, −0.2
 - 0.2, 0.2, 0.2, 0.2
 x: Probabilities must be between 0 and 1 and sum to 1. Only the first set does.
-q: X takes the values 1, 2, 3 and 4 with probabilities 0.1, 0.2, k and 0.4. Find k.
-= 0.3
-alt: X takes the values 1, 2, 3 and 4 with probabilities 0.15, 0.25, k and 0.35. Find k.
-= 0.25
-x: 0.15 + 0.25 + k + 0.35 = 1, so k = 0.25.
-alt: X takes the values 1, 2, 3 and 4 with probabilities 0.05, k, 0.45 and 0.3. Find k.
-= 0.2
-x: 0.05 + k + 0.45 + 0.3 = 1, so k = 0.2.
-q: In the table X = 1, 2, 3 with P = 0.2, 0.5, 0.3, find P(X ≥ 2).
-= 0.8
-x: 0.5 + 0.3 = 0.8.
-alt: In the table X = 1, 2, 3, 4 with P = 0.1, 0.3, 0.4, 0.2, find P(X ≥ 3).
-= 0.6
-x: 0.4 + 0.2 = 0.6.
-alt: In the table X = 0, 1, 2 with P = 0.5, 0.3, 0.2, find P(X ≥ 1).
-= 0.5
-x: 0.3 + 0.2 = 0.5.
-q: P(X = x) = x/15 for x = 1, 2, 3, 4, 5. Find P(X > 3) (fraction or decimal).
-= 0.6
-= 3/5
-x: P(X = 4) + P(X = 5) = 4/15 + 5/15 = 9/15.
-tier: exam
-alt: P(X = x) = x/10 for x = 1, 2, 3, 4. Find P(X > 2) (fraction or decimal).
-= 0.7
-= 7/10
-x: P(X = 3) + P(X = 4) = 3/10 + 4/10 = 7/10.
-tier: exam
-alt: P(X = x) = x/6 for x = 1, 2, 3. Find P(X < 3) (fraction or decimal).
-= 0.5
-= 1/2
-x: P(X = 1) + P(X = 2) = 1/6 + 2/6 = 3/6.
-tier: exam
-q: P(X = r) = k(r + 1) for r = 0, 1, 2, 3. Find k (fraction or decimal).
-= 0.1
-= 1/10
-x: k(1 + 2 + 3 + 4) = 10k = 1.
-tier: exam
-alt: P(X = r) = k(2r + 1) for r = 0, 1, 2, 3. Find k (fraction or decimal).
-= 0.0625
-= 1/16
-x: k(1 + 3 + 5 + 7) = 16k = 1.
-tier: exam
-alt: P(X = r) = k(r + 2) for r = 0, 1, 2, 3, 4. Find k (fraction or decimal).
-= 0.05
-= 1/20
-x: k(2 + 3 + 4 + 5 + 6) = 20k = 1.
-tier: exam
 mc: The probability function is P(X = x) = k(5 − x) for x = 1, 2, 3, 4. Which equation finds k?
 * k(4 + 3 + 2 + 1) = 1
 - k(5 − 1) = 1
@@ -789,41 +690,62 @@ alt: Which of these random variables is discrete?
 tier: exam
 x: A discrete random variable takes separate, countable values.
 
+s: Probabilities in terms of k
+let: m = rint(4, 8)
+let: T = m * (m + 1) // 2
+q: P(X = r) = kr for r = 1, 2, …, {m}. Find k, giving your answer as a fraction.
+step: M1 | The probabilities add up to 1: k × (1 + 2 + … + {m}) = k × [{T}] = 1
+a: k = [{F(1, T)}]
+slip: {F(1, m)} :: Add up all the values of r: 1 + 2 + … + {m} = {T}.
+x: k(1 + 2 + … + {m}) = {T}k = 1, so k = 1/{T}.
+
+s: The missing probability in a table
+let: a = rdec(0.05, 0.4, 2)
+let: b = rdec(0.05, 0.4, 2)
+let: c0 = rdec(0.05, 0.4, 2)
+let: k = round(1 - a - b - c0, 2)
+where: k >= 0.05
+q: X takes the values 1, 2, 3 and 4 with probabilities {a}, {b}, k and {c0}. Find k.
+a: k = [{k}]
+slip: {round(a + b + c0, 2)} :: The probabilities add up to 1, so k = 1 − {a} − {b} − {c0}.
+x: k = 1 − {a} − {b} − {c0} = {k}.
+
+s: P(X ≥ x) from a table
+let: a = rdec(0.1, 0.3, 1)
+let: b = rdec(0.1, 0.4, 1)
+let: c0 = round(1 - a - b, 1)
+where: c0 >= 0.1
+let: lo = pick(2, 3)
+let: v = round(b + c0 if lo == 2 else c0, 1)
+q: X takes the values 1, 2 and 3 with probabilities {a}, {b} and {c0}. Find P(X ≥ {lo}).
+a: P(X ≥ {lo}) = [{v}]
+slip: {round(1 - v, 1)} :: "At least {lo}" includes {lo}: add the probabilities of {lo} and above.
+x: P(X ≥ {lo}) = {v}.
+
+s: Probability from a formula
+tier: exam
+let: m = rint(3, 6)
+let: T = m * (m + 1) // 2
+let: c0 = rint(1, m - 2)
+let: v = F(sum(range(c0 + 1, m + 1)), T)
+q: P(X = x) = x/{T} for x = 1, 2, …, {m}. Find P(X > {c0}), giving your answer as a fraction.
+step: M1 | P(X > {c0}) = P(X = {c0 + 1}) + … + P(X = {m})
+or: 1 − P(X ≤ {c0}) = 1 − ({sum(range(1, c0 + 1))}/{T})
+a: P(X > {c0}) = [{v}]
+slip: {F(sum(range(c0, m + 1)), T)} :: "More than {c0}" does not include {c0}.
+
+s: Finding k for a linear probability function
+tier: exam
+let: m = rint(3, 5)
+let: s0 = rint(1, 2)
+let: T = sum(r + s0 for r in range(0, m + 1))
+q: P(X = r) = k(r + {s0}) for r = 0, 1, …, {m}. Find k, giving your answer as a fraction.
+step: M1 | k × [{s0}] + k × [{s0 + 1}] + … + k × [{m + s0}] = 1
+a: k = [{F(1, T)}]
+x: The probabilities add up to 1: {T}k = 1, so k = 1/{T}.
+
 i: Discrete uniform distribution :: A discrete uniform distribution gives every value the same probability, like a fair die.
 d: bars 1 :: 1 | 2 :: 1 | 3 :: 1 | 4 :: 1 | 5 :: 1 | 6 :: 1 @ /6
-mc: A fair 8-sided die is rolled. What is P(X = 3)?
-* 1/8
-- 3/8
-- 1/3
-- 1/6
-alt: A fair 12-sided die is rolled. What is P(X = 7)?
-* 1/12
-- 7/12
-- 1/7
-- 1/6
-alt: A fair 20-sided die is rolled. What is P(X = 5)?
-* 1/20
-- 5/20
-- 1/5
-- 1/10
-q: X is uniform on 1, 2, 3, 4, 5. Find P(X ≥ 4) (fraction or decimal).
-= 2/5
-= 0.4
-alt: X is uniform on 1, 2, 3, ..., 8. Find P(X ≤ 3) (fraction or decimal).
-= 3/8
-= 0.375
-alt: X is uniform on 1, 2, 3, ..., 10. Find P(X > 7) (fraction or decimal).
-= 3/10
-= 0.3
-q: A fair spinner has equal sectors numbered 1 to 5. What is P(X = 2) (fraction or decimal)?
-= 1/5
-= 0.2
-alt: A fair spinner has equal sectors numbered 1 to 8. What is P(X = 3) (fraction or decimal)?
-= 1/8
-= 0.125
-alt: A fair spinner has equal sectors numbered 1 to 10. What is P(X = 6) (fraction or decimal)?
-= 1/10
-= 0.1
 mc: The random variable X has P(X = x) = 1/10 for x = 1, 2, …, 10. This is...
 * A discrete uniform distribution
 - A binomial distribution
@@ -881,3 +803,21 @@ alt: X is the number of heads when 3 fair coins are tossed. Why is X not a discr
 - The number of heads is not a whole number
 tier: stretch
 x: P(X = 1) = 3/8 but P(X = 0) = 1/8.
+
+s: Fair die probability
+let: n = pick(6, 8, 10, 12, 20)
+let: r = rint(1, n)
+q: A fair {n}-sided die is rolled. Find P(X = {r}), giving your answer as a fraction.
+a: P(X = {r}) = [{F(1, n)}]
+slip: {F(r, n)} :: Every score is equally likely, so each has probability 1/{n}.
+x: There are {n} equally likely scores, so P(X = {r}) = 1/{n}.
+
+s: Uniform probability of a range
+let: n = rint(5, 12)
+let: k = rint(2, n - 1)
+let: v = F(n - k + 1, n)
+q: X is uniform on 1, 2, …, {n}. Find P(X ≥ {k}), giving your answer as a fraction.
+step: M1 | The values {k}, …, {n}: there are [{n - k + 1}] of them, each with probability 1/{n}
+a: P(X ≥ {k}) = [{v}]
+slip: {F(n - k, n)} :: The value {k} is included, so there are {n - k + 1} values.
+x: {n - k + 1} of the {n} equally likely values are at least {k}.

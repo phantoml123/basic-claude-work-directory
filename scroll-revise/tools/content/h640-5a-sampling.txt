@@ -49,7 +49,6 @@ alt: Which of these populations can be described as finite?
 x: The cod in an area could in principle be counted, so the population is finite however large. The others have no end.
 tier: stretch
 
-
 i: Population and sample values :: A mean shows where the middle of the data is; a variance shows how spread out it is. For a whole population we write mean μ and variance σ². For a sample we write x̄ and s².
 d: vs Population | mean μ | variance σ² || Sample | mean x̄ | variance s²
 mc: A school records the exam mark of every one of its students and finds the variance. Which symbol is used for it?
@@ -67,14 +66,6 @@ x: The trees are only a sample, so their mean is x̄ (μ is for the whole popula
 
 i: Sample statistics as estimates :: A sample mean x̄ is used as an estimate of the population mean μ, and a sample variance s² as an estimate of the population variance σ². Different samples give different estimates.
 d: eq x̄ estimates μ, s² estimates σ² | x̄ :: sample mean | μ :: population mean | s² :: sample variance | σ² :: population variance
-q: A random sample of five students has heights (cm) 160, 165, 170, 175, 180. Estimate the population mean height (cm).
-= 170
-alt: A random sample of five plants has heights (cm) 150, 155, 160, 165, 175. Estimate the population mean height (cm).
-= 161
-x: x̄ = (150 + 155 + 160 + 165 + 175)/5 = 161 cm.
-alt: A random sample of five pupils has masses (kg) 62, 64, 68, 70, 71. Estimate the population mean mass (kg).
-= 67
-x: x̄ = (62 + 64 + 68 + 70 + 71)/5 = 67 kg.
 mc: Two random samples of 20 from the same population have means 52.1 and 49.8. What does this show?
 * Samples vary, so any conclusion about the population is uncertain
 - The population mean must be 51
@@ -115,6 +106,17 @@ marks: 2
 tier: exam
 model: A different random sample of voters would probably give a different mean age. The sample is only part of the population, so 47.3 is just an estimate and may not be exact.
 
+s: Estimating a population mean
+let: m = rint(150, 180)
+let: d = [rint(-12, 12) for _ in range(4)]
+let: d = d + [-sum(d)]
+let: xs = [m + v for v in d]
+where: max(xs) != min(xs)
+q: A random sample of five students has heights, in cm, {', '.join(str(v) for v in xs)}. Estimate the population mean height, in cm.
+a: Estimate = [{m}] cm
+slip: {sum(xs)} :: Divide the total by the number of students, 5.
+x: The sample mean estimates the population mean: add the five heights and divide by 5.
+
 i: Replacement :: When sampling from an infinite population, it doesn't matter whether sampling is with or without replacement. For a sample survey of individuals, sample without replacement so nobody is included twice.
 d: vs Infinite population | with or without replacement | no difference || Survey of people | without replacement | no one counted twice
 mc: A survey of 100 residents is taken from a list of 5,000. Why is sampling without replacement normally used?
@@ -135,6 +137,7 @@ alt: Which one is the reason for selecting individuals without replacement in a 
 - It makes the population infinite
 - It guarantees that the sample is stratified
 x: Without replacement, no individual is surveyed twice.
+
 i: Sample size and reliability :: A larger random sample usually gives estimates that vary less from sample to sample, but costs more time and money. Sample size can't correct a biased method.
 d: vs Larger sample | estimates vary less | costs more || Smaller sample | quicker, cheaper | estimates vary more
 mc: A researcher doubles the sample size of a random survey. What is the most likely effect?
@@ -297,48 +300,45 @@ alt: Which sampling method selects every kth item from a list after a random sta
 - Quota sampling
 - Opportunity sampling
 - Stratified sampling
-q: A list of 1200 names is sampled systematically to give 40 names. What is the sampling interval k?
-= 30
-x: k = 1200 ÷ 40 = 30. Choose a random start between 1 and 30, then every 30th name.
-alt: A list of 1500 names is sampled systematically to give 60 names. What is the sampling interval k?
-= 25
-x: k = 1500 ÷ 60 = 25.
-alt: A register of 840 people is sampled systematically to give a sample of 35. What is the sampling interval k?
-= 24
-x: k = 840 ÷ 35 = 24.
-q: A list of 500 is sampled systematically with interval 20 and random start 7. What is the number of the third person selected?
-= 47
-x: The selected numbers are 7, 27, 47, ...
+
+s: The sampling interval
+let: n = pick(20, 25, 30, 40, 50, 60)
+let: k = rint(4, 30)
+let: N = n * k
+q: A systematic sample of {n} names is taken from a list of {N} names. What is the sampling interval?
+a: Interval = [{k}]
+slip: {n} :: The interval is the population size divided by the sample size.
+x: k = population size ÷ sample size = {N} ÷ {n} = {k}.
+
+s: Last person in a systematic sample
 tier: exam
-alt: A list of 300 is sampled systematically with interval 15 and random start 4. What is the number of the third person selected?
-= 34
-x: The selected numbers are 4, 19, 34, ...
-tier: exam
-alt: A list of 400 is sampled systematically with interval 8 and random start 3. What is the number of the fifth person selected?
-= 35
-x: The selected numbers are 3, 11, 19, 27, 35, ...
-tier: exam
+let: n = rint(8, 30)
+let: k = rint(5, 25)
+let: N = n * k
+let: r = rint(1, k)
+q: A population of {N} people is listed and numbered 1 to {N}. A systematic sample of {n} people is taken, starting with person number {r}. Find the number of the last person chosen.
+step: M1 | Interval = {N} ÷ {n} = [{k}]
+or: {N}/{n} = {k}
+a: Last person = [{r + (n - 1) * k}]
+slip: {r + n * k} :: There are {n} people in the sample, so the last is {n} − 1 steps after the first.
+slip: {N} :: Start at {r} and add the interval {n - 1} times.
+x: The interval is {k}. The people chosen are {r}, {r + k}, {r + 2*k}, ... so the last is {r} + {n - 1} × {k}.
 
 i: Strata and stratified samples :: Stratified sampling splits the population into groups called strata, such as year groups, then takes a random sample from each group in proportion to its size.
 d: grid Year ; Students ; In a sample of 40 | Year 12 ; 300 ; 300/500 × 40 = 24 | Year 13 ; 200 ; 200/500 × 40 = 16
-mc: A school has 600 boys and 400 girls. A stratified sample of 50 is taken. How many girls should be in it?
-* 20
-- 25
-- 40
-- 30
-alt: A club has 700 men and 300 women. A stratified sample of 50 is taken. How many women should be in it?
-* 15
-- 20
-- 30
-- 35
-x: 300/1000 × 50 = 15.
-alt: A college has 480 boys and 320 girls. A stratified sample of 25 is taken. How many girls should be in it?
-* 10
-- 12
-- 15
-- 8
-x: 320/800 × 25 = 10.
 
+s: Stratified sample from two groups
+let: p = rint(2, 7)
+let: q = rint(2, 7)
+where: p != q
+let: u = rint(30, 90)
+let: w = rint(3, 8)
+let: n = (p + q) * w
+q: A school has {p * u} boys and {q * u} girls. A stratified sample of {n} students is taken. How many girls should be in the sample?
+a: Girls = [{q * w}]
+slip: {p * w} :: That is the number of boys. The question asks for the girls.
+slip: {n // 2} :: A stratified sample is in proportion to the group sizes, not equal numbers.
+x: Girls make up {q * u}/{(p + q) * u} of the school, so the sample has {q * u}/{(p + q) * u} × {n} = {q * w} girls.
 
 i: Strengths and weaknesses of systematic sampling :: Systematic sampling is quick and spreads the sample evenly through the list. It needs a sampling frame, and can be biased if the list has a pattern that matches the interval.
 d: vs Strength | quick, simple | even spread || Weakness | needs a list | a pattern may match the interval
@@ -381,27 +381,6 @@ x: The interval of 2 matches the alternating pattern, so every selected pupil is
 
 i: Stratified sampling :: Use stratified sampling when the population splits into distinct groups (strata). Number from each stratum = (stratum size ÷ population size) × sample size; then select randomly within each stratum.
 d: eq number = (stratum / N) × n | stratum :: members in the group | N :: whole population | n :: total sample wanted
-q: A school has 240 pupils in Year 10, 360 in Year 11 and 400 in Year 12. A stratified sample of 50 is taken. How many Year 11 pupils are included?
-= 18
-x: 360/1000 × 50 = 18.
-alt: A school has 200 pupils in Year 7, 320 in Year 8 and 480 in Year 9. A stratified sample of 50 is taken. How many Year 8 pupils are included?
-= 16
-x: 320/1000 × 50 = 16.
-alt: A club has 120 juniors, 180 seniors and 300 veterans. A stratified sample of 30 is taken. How many veterans are included?
-= 15
-x: 300/600 × 30 = 15.
-q: A school has 150 students in Year 12 and 130 in Year 13. A stratified sample of 56 is taken. How many Year 12 students are included?
-= 30
-x: 150/280 × 56 = 30.
-tier: exam
-alt: A sixth form has 90 students in Year 12 and 110 in Year 13. A stratified sample of 40 is taken. How many Year 13 students are included?
-= 22
-x: 110/200 × 40 = 22.
-tier: exam
-alt: A club has 180 adult members and 120 junior members. A stratified sample of 25 is taken. How many junior members are included?
-= 10
-x: 120/300 × 25 = 10.
-tier: exam
 mc: What is the main advantage of stratified sampling over simple random sampling?
 * It makes sure each group is represented in proportion to its size
 - It needs no sampling frame
@@ -435,27 +414,71 @@ alt: Give one drawback of stratified sampling compared with simple random sampli
 marks: 1
 model: It needs a complete list with enough information to divide the population into strata, so it takes more time and effort to organise.
 tier: exam
-mc: A stratified sample of 40 is taken from a school of 450 pupils with 130 in Year 7, 120 in Year 8 and 200 in Year 9. How many Year 9 pupils are included (nearest whole number)?
-* 18
-- 20
-- 16
-- 13
+
+s: Stratified sample from two year groups
+tier: exam
+let: p = rint(2, 9)
+let: q = rint(2, 9)
+where: p != q
+let: u = pick(10, 20, 30, 40)
+let: w = rint(2, 6)
+let: n = (p + q) * w
+q: A school has {p * u} students in Year 12 and {q * u} in Year 13. A stratified sample of {n} students is taken. How many Year 12 students are included?
+a: Year 12 students = [{p * w}]
+slip: {q * w} :: That is the number from Year 13.
+x: {p * u}/{(p + q) * u} × {n} = {p * w}.
+
+s: Stratified sample from three year groups
+let: p = rint(3, 10)
+let: q = rint(3, 10)
+let: r = rint(3, 10)
+where: len({p, q, r}) == 3
+let: u = pick(20, 30, 40)
+let: w = rint(2, 5)
+let: T = (p + q + r) * u
+let: n = (p + q + r) * w
+q: A school has {p * u} pupils in Year 10, {q * u} pupils in Year 11 and {r * u} pupils in Year 12. A stratified sample of {n} pupils is taken. How many Year 11 pupils are included?
+step: B1 | Total number of pupils = [{T}]
+step: M1 | Year 11 are {q * u}/{T} of the pupils, so the sample has {q * u}/{T} × {n} = [{q * w}] of them
+or: {n}/{T} × {q * u} = {q * w}
+a: Year 11 pupils = [{q * w}]
+slip: {p * w} :: That is the Year 10 figure. Use the Year 11 size, {q * u}.
+slip: {round(n / 3)} :: A stratified sample is in proportion to the group sizes, not equal.
+x: The total is {T}, so Year 11 is {q * u}/{T} of the school and {q * u}/{T} × {n} = {q * w} of the sample.
+
+s: Rounding in a stratified sample
 tier: stretch
-x: 200/450 × 40 = 17.8, so 18. (Rounded stratum sizes may not add exactly to the total, so adjust.)
-alt: A stratified sample of 50 is taken from a school of 420 pupils with 150 in Year 7, 110 in Year 8 and 160 in Year 9. How many Year 9 pupils are included (nearest whole number)?
-* 19
-- 18
-- 20
-- 13
-tier: stretch
-x: 160/420 × 50 = 19.05, so 19.
-alt: A stratified sample of 60 is taken from a club of 500 members with 160 juniors, 140 seniors and 200 veterans. How many seniors are included (nearest whole number)?
-* 17
-- 16
-- 18
-- 14
-tier: stretch
-x: 140/500 × 60 = 16.8, so 17.
+let: a = rint(100, 300)
+let: b = rint(100, 300)
+let: c = rint(100, 300)
+let: T = a + b + c
+let: n = rint(20, 60)
+let: v = c * n / T
+where: abs(v - math.floor(v) - 0.5) > 0.15
+q: A school has {a} pupils in Year 7, {b} in Year 8 and {c} in Year 9. A stratified sample of {n} pupils is taken. How many Year 9 pupils are included, to the nearest whole number?
+step: M1 | {c}/{T} × {n} = [{v} ; 2dp]
+or: {n}/{T} × {c}
+a: Year 9 pupils = [{round(v)}]
+slip: {math.floor(v)} :: Round to the nearest whole number, not down.
+x: The Year 9 share is {c}/{T} of {n}, which is {sf(v, 4)}; to the nearest whole number that is {round(v)}.
+
+s: Finding the size of a stratified sample
+tier: exam
+let: p = rint(2, 6)
+let: q = rint(2, 6)
+let: r = rint(2, 6)
+where: len({p, q, r}) == 3
+let: u = pick(20, 30, 40)
+let: w = rint(3, 8)
+let: n = (p + q + r) * w
+let: T = (p + q + r) * u
+q: A college has {p * u} students in Year 12, {q * u} in Year 13 and {r * u} in Year 14. A stratified sample is taken and it includes {p * w} students from Year 12. How many students are in the whole sample?
+step: B1 | Total number of students = [{T}]
+step: M1 | Year 12 share of the population = {p * u}/{T} = [{p * u / T} ; 3sf]
+step: M1 | Divide the Year 12 sample by that share: n = {p * w} × {T} ÷ {p * u} = [{n}]
+a: Sample size = [{n}]
+slip: {p * w * 3} :: Year 12 is not one third of the college: use its share {p * u}/{T}.
+x: Year 12 is {p * u}/{T} of the population, so it is the same fraction of the sample: n = {p * w} ÷ ({p * u}/{T}) = {n}.
 
 i: Strengths and weaknesses of stratified sampling :: Stratified sampling represents every group in proportion, which reduces bias and variation between samples. But it needs a sampling frame, knowledge of each member's group, and more effort.
 d: vs Strengths | every group represented | in proportion to its size || Weaknesses | needs a frame and groups known | more effort
@@ -599,7 +622,6 @@ alt: A newspaper asks readers to email their opinion on a new road, and 90% are 
 marks: 2
 tier: exam
 model: It is a self-selected sample: only readers who chose to email are included, and they probably have strong views. People who do not read the newspaper have no chance of responding.
-
 
 i: Sources of bias :: A sample is biased if it systematically over- or under-represents some of the population. Causes include an incomplete sampling frame, non-response, self-selection, convenience sampling and leading questions.
 d: list Incomplete sampling frame | Non-response | Self-selection | Convenience sampling | Leading questions

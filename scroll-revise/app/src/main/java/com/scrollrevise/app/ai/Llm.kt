@@ -10,6 +10,10 @@ import android.content.Context
  * can reason first, within a budget of tokens, so it works out what to say before it says it.
  */
 class Llm private constructor(private val handle: Long) {
+    /** How many threads it runs on. */
+    var threads = 4
+        private set
+
     /** Sampling settings. */
     data class Sampling(val temp: Float, val topK: Int, val topP: Float, val minP: Float, val presence: Float)
 
@@ -133,11 +137,34 @@ class Llm private constructor(private val handle: Long) {
         }
     }
 
+    private var seeing = false
+
+    /** Load the model's vision part ([path]) if it isn't already. False if it couldn't be. */
+    fun loadVision(path: String, threads: Int): Boolean {
+        if (!seeing) seeing = LlamaNative.loadVision(handle, path, threads, IMAGE_TOKENS)
+        return seeing
+    }
+
+    /**
+     * The reply to [user] (with [LlamaNative.IMAGE] where the picture goes) as the assistant given [system], about a
+     * picture ([rgb]: [width] × [height] pixels, RGB): no reasoning, always the likeliest words. Needs [loadVision].
+     */
+    fun see(system: String, user: String, rgb: ByteArray, width: Int, height: Int, maxTokens: Int): String {
+        val out = LlamaNative.generateWithImage(
+            handle, prompt(system, user).toByteArray(Charsets.UTF_8), rgb, width, height, maxTokens,
+            STEADY.temp, STEADY.topK, STEADY.topP, STEADY.minP, STEADY.presence, 0, null,
+        )
+        return String(out, Charsets.UTF_8).trim()
+    }
+
     fun close() = LlamaNative.free(handle)
 
     companion object {
         /** Room for the question, the card and the reply (the model's memory for them is small: most of its layers don't need one). */
         const val CONTEXT = 4096
+
+        /** The most tokens a picture is read as (see VisionMarkingTest): enough for handwriting, quick on a phone. */
+        const val IMAGE_TOKENS = 512
 
         /** The model card's settings for answering without reasoning: for explanations. */
         val EXPLAIN = Sampling(temp = 0.7f, topK = 20, topP = 0.8f, minP = 0f, presence = 1.5f)
@@ -211,8 +238,9 @@ class Llm private constructor(private val handle: Long) {
             LlamaNative.ensureLoaded(context.applicationInfo.nativeLibraryDir)
             // The number of threads the speed test found fastest on this phone, or else the fast cores.
             val tuned = com.scrollrevise.app.AppGraph.get(context).settings.aiThreads
-            val handle = LlamaNative.load(ModelStore.file(context, model).absolutePath, CONTEXT, if (tuned > 0) tuned else threads())
-            return if (handle == 0L) null else Llm(handle)
+            val n = if (tuned > 0) tuned else threads()
+            val handle = LlamaNative.load(ModelStore.file(context, model).absolutePath, CONTEXT, n)
+            return if (handle == 0L) null else Llm(handle).also { it.threads = n }
         }
     }
 }

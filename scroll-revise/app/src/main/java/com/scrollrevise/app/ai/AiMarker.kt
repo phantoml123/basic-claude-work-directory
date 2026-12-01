@@ -166,6 +166,52 @@ class AiMarker(private val context: Context) {
     }
 
     /**
+     * Marks a maths question's working from a picture of the scratch pad ([rgb]: [width] × [height] pixels): the
+     * method marks of [version]'s mark scheme, as an examiner would ([WorkingPrompt]). Returns each marked step's
+     * verdict by its index in [SkillVersion.steps], or null if it couldn't (no model, or one that can't read pictures).
+     */
+    suspend fun markWorking(
+        question: String, version: com.scrollrevise.app.data.SkillVersion, rgb: ByteArray, width: Int, height: Int,
+    ): Map<Int, Boolean>? = lock.withLock {
+        val model = ModelStore.chosen(context)
+        val vision = model.vision?.takeIf { ModelStore.isReady(context, it) } ?: return@withLock null
+        val marks = WorkingPrompt.marks(version)
+        if (marks.isEmpty()) return@withLock emptyMap()
+        val llm = loaded() ?: return@withLock null
+        try {
+            withContext(Dispatchers.Default) {
+                main.post { loading = true }
+                val ok = try {
+                    llm.loadVision(ModelStore.file(context, vision).absolutePath, llm.threads)
+                } finally {
+                    main.post { loading = false }
+                }
+                if (!ok) {
+                    problem = "The AI couldn't load its vision part. If this keeps happening, delete the model and download it again."
+                    return@withContext null
+                }
+                readTo(0f)
+                val reply = try {
+                    // First copy out the handwriting, then mark the copy (see WorkingPrompt).
+                    val working = llm.see(WorkingPrompt.READ_SYSTEM, WorkingPrompt.read(), rgb, width, height, WorkingPrompt.READ_TOKENS)
+                    if (WorkingPrompt.empty(working)) return@withContext marks.associateWith { false }
+                    llm.reply(WorkingPrompt.JUDGE_SYSTEM, WorkingPrompt.judge(question, version, working), Llm.STEADY,
+                        WorkingPrompt.judgeTokens(marks.size))
+                } finally {
+                    readTo(null)
+                }
+                val verdicts = MarkingPrompt.parse(reply, final = true)
+                problem = null
+                marks.withIndex().mapNotNull { (i, step) -> verdicts[i + 1]?.let { step to it } }.toMap()
+            }
+        } catch (t: Throwable) {
+            if (t is kotlinx.coroutines.CancellationException) throw t
+            problem = "Marking the working failed: ${shortError(t)}"
+            null
+        }
+    }
+
+    /**
      * Ask AI: the model's reply to [question] about [card], after the conversation so far ([earlier], oldest first). It
      * reasons first (for the chosen model's [ModelStore.Model.thinkTokens], or until [answerNow]), then answers. On a
      * question the student hasn't answered yet ([revealed] false) it gives hints only, and isn't told the answer; once

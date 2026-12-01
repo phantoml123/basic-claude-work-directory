@@ -125,6 +125,8 @@ fun CardScreen(
     systemInsets: Boolean = true,
     /** How well you know a question (its grade), shown with the result. */
     gradeOf: ((QuestionCard) -> QuestionGrade)? = null,
+    /** On-device AI marking of a maths question's scratch-pad working (needs a model that can read pictures). */
+    aiWorking: (suspend (String, com.scrollrevise.app.data.SkillVersion, ByteArray, Int, Int) -> Map<Int, Boolean>?)? = null,
 ) {
     // Whether the question has been answered (or given up on): until then Ask AI only gives hints.
     var answered by remember(card.id) { mutableStateOf(false) }
@@ -157,7 +159,7 @@ fun CardScreen(
                     is InfoCard -> InfoBody(card)
                     is QuestionCard ->
                         if (card.isWritten) WrittenBody(card, relatedInfo, armed, backPresses, doneLabel, onAnsweredHere, onRegrade, onDone, aiMark, aiWarmUp, onMarks, onWritten)
-                        else if (card.isSkill) SkillBody(card, relatedInfo, armed, doneLabel, onAnsweredHere, onDone)
+                        else if (card.isSkill) SkillBody(card, relatedInfo, armed, doneLabel, onAnsweredHere, onDone, aiWorking)
                         else QuestionBody(card, relatedInfo, armed, backPresses, doneLabel, onAnsweredHere, onDone)
                 }
                 AskAi(card, revealed = card !is QuestionCard || answered)

@@ -35,6 +35,11 @@ object ModelStore {
         val thinkTokens: Int = 256,
         /** Marks with a bare YES or NO per point, no reasons (see MarkingPrompt.SYSTEM_BRIEF): for a slow model. */
         val briefMarking: Boolean = false,
+        /**
+         * The model's vision part (its mmproj file), downloaded after it, so it can read a picture: the working on a
+         * maths question's scratch pad. Null for a model without one.
+         */
+        val vision: Model? = null,
     ) {
         /** [size] for people. */
         val sizeLabel: String get() = if (size >= 1_000_000_000L) "%.1f GB".format(java.util.Locale.UK, size / 1e9) else "${size / 1_000_000} MB"
@@ -42,12 +47,22 @@ object ModelStore {
 
     private fun hf(repo: String, revision: String, file: String) = "https://huggingface.co/prism-ml/$repo/resolve/$revision/$file"
 
+    /** Bonsai 2 4B's vision part (Qwen3.5's image encoder): it reads the scratch pad, to give method marks. */
+    val QUICK_VISION = Model(
+        "bonsai2-4b-vision", "Bonsai 2 4B vision", "Vision", "Ternary-Bonsai-2-4B-mmproj-Q8_0.gguf",
+        hf("Ternary-Bonsai-2-4B-gguf", "50ebba61be85e5be07e8083db468ace0fc1bac43", "Ternary-Bonsai-2-4B-mmproj-Q8_0.gguf"),
+        366_894_624L, "db939d5f9b7014137810205e91d05e5f54afd72b0b3af9d33bd7d82f7906a55d", 0L,
+        "Lets the quick model read the working on a maths question's scratch pad, to give method marks.",
+    )
+
     val QUICK = Model(
         "bonsai2-4b", "Bonsai 2 4B", "Quick", "Ternary-Bonsai-2-4B-PTQ1_0.gguf",
         hf("Ternary-Bonsai-2-4B-gguf", "50ebba61be85e5be07e8083db468ace0fc1bac43", "Ternary-Bonsai-2-4B-PTQ1_0.gguf"),
         949_549_920L, "56711263ec9a9ffeaa74a3a0e58dece8127cf9268404746c721113ca76994d60", 4_000_000_000L,
         "About 7 times as fast as the 27B: marking takes seconds, not minutes. In our marking test (20 answers to real " +
-            "questions, 44 decisions) it got every one right.",
+            "questions, 44 decisions) it got every one right. It can also read your scratch-pad working on maths " +
+            "questions, to give method marks.",
+        vision = QUICK_VISION,
     )
     val BEST = Model(
         "bonsai25-27b", "Bonsai 2.5 27B", "Best, slow", "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
@@ -112,10 +127,16 @@ object ModelStore {
     /** The models on the phone. */
     fun downloaded(context: Context): List<Model> = MODELS.filter { isReady(context, it) }
 
-    /** The model being downloaded, if any. */
+    /** Every file there is to download: the models, and their vision parts. */
+    private val FILES: List<Model> get() = MODELS + MODELS.mapNotNull { it.vision }
+
+    /** The model (or vision part) being downloaded, if any. */
     private fun downloading(settings: Settings): Model? =
         if (settings.modelDownloadId == -1L || settings.modelDownloadFor == OLD_BEST) null
-        else MODELS.firstOrNull { it.id == settings.modelDownloadFor } ?: BEST
+        else FILES.firstOrNull { it.id == settings.modelDownloadFor } ?: BEST
+
+    /** [model] can read pictures (its vision part is downloaded). */
+    fun canSee(context: Context, model: Model): Boolean = model.vision?.let { isReady(context, it) } == true
 
     /** A guess at [state] without asking the download manager or checking the file, for a first frame. */
     fun quickState(context: Context, settings: Settings, model: Model = chosen(settings)): State = when {
@@ -192,6 +213,8 @@ object ModelStore {
                 return State.Failed(lastFailure!!)
             }
             checked(context, model).writeText(model.sha256)
+            // A model with a vision part: download that next (it's small), so one tap gets both.
+            model.vision?.takeIf { !isReady(context, it) }?.let { start(context, settings, it) }
             State.Ready
         } finally {
             checking = false
@@ -238,12 +261,13 @@ object ModelStore {
         }
     }
 
-    /** Deletes [model] to free its space. */
+    /** Deletes [model] (and its vision part) to free its space. */
     fun delete(context: Context, settings: Settings, model: Model) {
-        if (downloading(settings) == model) cancel(context, settings)
+        if (downloading(settings) == model || (model.vision != null && downloading(settings) == model.vision)) cancel(context, settings)
         if (failedFor == model.id) lastFailure = null
         checked(context, model).delete()
         file(context, model).delete()
+        model.vision?.let { checked(context, it).delete(); file(context, it).delete() }
     }
 
     private fun paused(reason: Int) = when (reason) {
