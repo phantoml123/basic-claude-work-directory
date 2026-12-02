@@ -31,7 +31,6 @@ let: a = nz(-5, 5)
 let: k = nz(-5, 5)
 let: t0 = nz(-4, 5)
 q: For x = {c(p)}t {s(a)}, y = t^2 {s(k)}, what is y when x = {p*t0 + a}?
-step: M1 | {c(p)}t {s(a)} = {p*t0 + a}, so t = [{t0}]
 a: y = [{t0*t0 + k}]
 slip: {(p*t0 + a)**2 + k} :: Find t first, then use it in y = t² {s(k)}.
 x: x = {p*t0 + a} gives t = {t0}, so y = {t0}² {s(k)} = {t0*t0 + k}.
@@ -80,10 +79,11 @@ s: Eliminating the parameter
 let: p = pick(1, 2, 3)
 let: a = nz(-5, 5)
 let: k = nz(-6, 6)
+let: base = 'x ' + s(-a) if p == 1 else '(x ' + s(-a) + ')/' + str(p)
 q: Find the cartesian equation of the curve x = {c(p)}t {s(a)}, y = t^2 {s(k)}.
-step: M1 | Rearrange x for t: t = [(x {s(-a)})/{p}]
+step: M1 | Rearrange x for t: t = [{base}]
 or: Substitute x = {c(p)}t {s(a)} into your answer and check that it gives y = t^2 {s(k)}
-a: y = [((x {s(-a)})/{p})^2 {s(k)}]
+a: y = [({base})^2 {s(k)}]
 x: t = (x {s(-a)})/{p}, then substitute into y = t² {s(k)}.
 
 s: Gradient of a straight line in parametric form
@@ -98,23 +98,16 @@ x: As t increases by 1, y changes by {q0} and x by {p}.
 
 i: Eliminating θ :: For any angle θ, sin²θ + cos²θ = 1. So x = r cos θ, y = r sin θ gives x² + y² = r²(cos²θ + sin²θ) = r²: a circle of radius r.
 d: eq sin²θ + cos²θ = 1 | θ :: any angle | x = 3 cos θ, y = 3 sin θ :: x² + y² = 9
-mc: What curve is x = 3 cos θ, y = 3 sin θ?
-* A circle, centre (0, 0), radius 3
-- A circle, radius 9
-- An ellipse
-- A straight line
-alt: What curve is x = 5 cos θ, y = 5 sin θ?
-* A circle, centre (0, 0), radius 5
-- A circle, radius 25
-- An ellipse
-- A straight line
-x: x² + y² = 25(cos²θ + sin²θ) = 25.
-alt: What is the cartesian equation of x = 4 cos θ, y = 4 sin θ?
-* x² + y² = 16
-- x² + y² = 4
-- x + y = 4
-- y = x²/4
-x: x² + y² = 16(cos²θ + sin²θ) = 16.
+
+s: Cartesian equation of a circle from x = r cos θ, y = r sin θ
+let: r = rint(2, 12)
+let: sw = pick(0, 1)
+let: fx = 'cos' if sw == 0 else 'sin'
+let: fy = 'sin' if sw == 0 else 'cos'
+q: Find the cartesian equation of the curve x = {r} {fx} θ, y = {r} {fy} θ.
+a: x^2 + y^2 = [{r*r}]
+slip: {r} :: Square the radius: x² + y² = r².
+x: x² + y² = {r*r}(cos²θ + sin²θ) = {r*r}.
 
 i: Domain and range of the cartesian form :: The parameter's range can restrict x or y in the cartesian equation. Always check what values x and y can take, as the cartesian form may include points the parametric curve does not.
 d: graph 1 - 2*x^2 :: y = 1 − 2x² (x = sin t, y = cos 2t) @ -1.5 1.5 -2 1.5 @ x @ y
@@ -142,8 +135,8 @@ x: cos 2t = 1 − 2sin²t = 1 − 2x², so y = {a} {s(b)}(1 − 2x²). This hold
 
 s: Cartesian equation of an ellipse
 tier: stretch
-let: a = rint(2, 6)
-let: b = rint(2, 6)
+let: a = rint(2, 7)
+let: b = rint(2, 7)
 where: a != b
 q: Find the cartesian equation of x = {a} cos θ, y = {b} sin θ in the form (...) = 1.
 step: M1 | cos θ = [x/{a}] and sin θ = [y/{b}]
@@ -184,7 +177,6 @@ let: a = nz(-5, 5)
 let: b = nz(-5, 5)
 let: r = rint(2, 6)
 q: Find the cartesian equation of the circle x = {a} + {r} cos θ, y = {b} + {r} sin θ.
-step: M1 | (x {s(-a)})^2 + (y {s(-b)})^2 = {r*r}(cos^2 θ + sin^2 θ) = {r*r} × [1]
 a: (x {s(-a)})^2 + (y {s(-b)})^2 = [{r*r}]
 x: x {s(-a)} = {r} cos θ and y {s(-b)} = {r} sin θ, so the squares add to {r*r}.
 
@@ -244,28 +236,30 @@ let: p = nz(-4, 4)
 let: a = nz(-5, 5)
 let: m = nz(-4, 4)
 q: x = {c(p)}t {s(a)}, y = t^2 {s(2*m)}t. For what value of t is there a stationary point?
-step: M1 | dy/dt = [2t {s(2*m)}]
 a: t = [{-m}]
 x: Stationary means dy/dt = 0: 2t {s(2*m)} = 0.
 
 s: Gradient of a circle in parametric form
 tier: exam
-let: r = rint(2, 6)
+let: r = rint(2, 9)
 let: th = pick((45, 'π/4', -1), (135, '3π/4', 1), (225, '5π/4', -1), (315, '7π/4', 1))
-q: x = {r} cos θ, y = {r} sin θ. Find dy/dx when θ = {th[1]}.
+let: tl = th[1]
+let: tv = th[2]
+q: x = {r} cos θ, y = {r} sin θ. Find dy/dx when θ = {tl}.
 step: M1 | dx/dθ = [-{r} sin θ] and dy/dθ = [{r} cos θ]
 step: M1 | dy/dx = [-cos θ/sin θ]
-a: dy/dx = [{th[2]}]
-x: dy/dx = (dy/dθ) ÷ (dx/dθ) = −cot θ, which is {th[2]} at θ = {th[1]}.
+a: dy/dx = [{tv}]
+x: dy/dx = (dy/dθ) ÷ (dx/dθ) = −cot θ, which is {tv} at θ = {tl}.
 
 s: Gradient of an ellipse
 tier: stretch
 let: a = rint(2, 5)
 let: b = rint(2, 5)
-let: th = pick((60, 'π/3', 1), (30, 'π/6', 2), (120, '2π/3', 3))
+let: th = pick((60, 'π/3'), (30, 'π/6'), (120, '2π/3'))
+let: tl = th[1]
 let: ang = radians(th[0])
 let: val = -(b/a)*cos(ang)/sin(ang)
-q: x = {a} cos θ, y = {b} sin θ. Find dy/dx when θ = {th[1]} (3 s.f.).
+q: x = {a} cos θ, y = {b} sin θ. Find dy/dx when θ = {tl} (3 s.f.).
 step: M1 | dy/dx = [-{b}cos θ/({a}sin θ)]
 a: dy/dx = [{val} ; 3sf]
 x: dy/dx = ({b} cos θ)/(−{a} sin θ) = −{F(b, a)} cot θ.
@@ -275,7 +269,7 @@ d: flow Find t at the point | Find (x, y) | Find dy/dx = m | y − y₁ = m(x �
 
 s: Tangent to a parametric curve
 tier: exam
-let: k2 = rint(1, 3)
+let: k2 = rint(1, 4)
 let: u = pick(1, 2, 3, -1, -2, -3)
 let: t0 = k2*u
 let: x0 = t0*t0
@@ -284,13 +278,14 @@ let: m = F(k2, t0)
 let: c0 = y0 - m*x0
 q: x = t^2, y = {2*k2}t. The tangent at t = {t0} crosses the y-axis at y = c. Find c.
 step: M1 | dx/dt = [2t] and dy/dt = [{2*k2}], so dy/dx = {F(2*k2, 2)}/t
-step: M1 | At t = {t0} the point is ({x0}, {y0}) and dy/dx = [{m} ; exact]
+step: A1 | At t = {t0} the point is ({x0}, {y0}) and dy/dx = [{m} ; exact]
+step: M1 | Put x = 0 in y {s(-y0)} = {m}(x {s(-x0)}): y = {y0} + [{-m*x0}]
 a: c = [{c0}]
 x: Put the point and gradient into y − y₁ = m(x − x₁), then x = 0.
 
 s: Normal to a parametric curve
 tier: exam
-let: k2 = rint(1, 3)
+let: k2 = rint(1, 4)
 let: u = pick(1, 2, 3, -1, -2, -3)
 let: t0 = k2*u
 let: x0 = t0*t0
@@ -300,7 +295,7 @@ let: c0 = y0 - mn*x0
 q: For x = t^2, y = {2*k2}t, the normal at t = {t0} crosses the y-axis at y = c. Find c.
 step: M1 | dy/dx = {k2}/t = [{F(k2, t0)} ; exact] at t = {t0}
 step: A1 | The normal gradient is −1 ÷ ({F(k2, t0)}) = [{mn}]
-step: M1 | Put x = 0 in y {s(-y0)} = {mn}(x {s(-x0)}): y = {y0} {s(-mn*x0)}
+step: M1 | Put x = 0 in y {s(-y0)} = {mn}(x {s(-x0)}): y = {y0} + [{-mn*x0}]
 a: c = [{c0}]
 x: The normal has gradient {mn} and passes through ({x0}, {y0}).
 
@@ -309,7 +304,7 @@ d: grid Tangent ; Condition | Horizontal ; dy/dt = 0, dx/dt ≠ 0 | Vertical ; d
 
 s: Vertical tangents
 tier: stretch
-let: g = rint(1, 6)
+let: g = rint(1, 12)
 let: big = pick(0, 1)
 q: x = t^3 {s(-3*g*g)}t, y = t^2. Find the {'largest' if big == 0 else 'smallest'} x-coordinate of a point where the tangent is vertical.
 step: M1 | dx/dt = [3t^2 {s(-3*g*g)}] = 0
@@ -324,16 +319,14 @@ s: Meeting the x-axis
 let: a = nz(-6, 6)
 let: b = rint(2, 7)
 q: x = t^2 {s(a)}, y = t {s(-b)} meets the x-axis at x = k. Find k.
-step: M1 | y = 0 gives t = [{b}]
 a: k = [{b*b + a}]
 x: y = 0 gives t = {b}, so x = {b*b + a}.
 
 s: Meeting the x-axis twice
 tier: exam
 let: p = rint(1, 4)
-let: m = rint(2, 6)
+let: m = rint(2, 8)
 q: x = {c(p)}t, y = t^2 {s(-m*m)} meets the x-axis at two points. Find the positive x-coordinate.
-step: M1 | y = 0 gives t = ±[{m}]
 a: x = [{p*m}]
 x: t² = {m*m} gives t = ±{m}, and x = {p}t takes the positive value {p*m}.
 
@@ -344,7 +337,8 @@ let: t0 = rint(2, 5)
 let: cc = t0*t0 - t0 - a
 q: x = t {s(a)}, y = t^2 meets y = x {s(cc)}. Find the x-coordinate where t > 0.
 step: M1 | Substitute: [{poly((1, 2), (-1, 1), (-(a + cc), 0), var='t')}] = 0
-step: M1 | Solve: t = [{t0}] (t > 0)
+step: M1 | Solve: t = [{t0}] or t = [{1 - t0}]
+step: A1 | Since t > 0, t = [{t0}]
 a: x = [{t0 + a}]
 slip: {t0} :: That is t. Put it back into x = t {s(a)}.
 x: t² = t {s(a)} {s(cc)} gives t = {t0} (or {1 - t0}), so x = {t0 + a}.
@@ -377,6 +371,7 @@ q: For x = {u}t, y = {v}t - 4.9t^2, find the maximum height in metres (3 s.f.).
 step: M1 | dy/dt = [{v} - 9.8t]
 or: Complete the square or use symmetry: the maximum is half-way between the times when y = 0
 step: A1 | dy/dt = 0 gives t = [{v/9.8} ; 3sf]
+step: M1 | Substitute into y: {v}t = [{v*v/9.8} ; 3sf]
 a: height = [{v*v/19.6} ; 3sf]
 x: Substitute t = {v}/9.8 into y.
 
@@ -412,9 +407,10 @@ x: {'dx/dt' if hor == 0 else 'dy/dt'} = {'%s' % (poly((2*p, 1), (q0, 0), var='t'
 
 s: Speed
 tier: exam
-let: tr = pick((3, 4, 5), (6, 8, 10), (5, 12, 13), (8, 15, 17))
-let: a = tr[0]
-let: b = tr[1]
+let: tr = pick((3, 4, 5), (6, 8, 10), (5, 12, 13), (8, 15, 17), (9, 12, 15), (12, 16, 20), (7, 24, 25), (10, 24, 26), (15, 20, 25), (20, 21, 29), (16, 30, 34))
+let: sw = pick(0, 1)
+let: a = tr[sw]
+let: b = tr[1 - sw]
 let: sp = tr[2]
 q: x = {a}t, y = {b}t - 5t^2. What is the speed at t = 0, in m s⁻¹?
 step: M1 | dx/dt = [{a}] and dy/dt = [{b}] when t = 0

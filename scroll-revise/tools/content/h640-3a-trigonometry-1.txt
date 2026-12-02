@@ -252,9 +252,11 @@ d: grid Identity ; Rearranged | sin²θ + cos²θ = 1 ; cos²θ = 1 − sin²θ 
 s: Replacing cos²θ in an equation
 let: k = rint(2, 7)
 let: c0 = nz(-4, 4)
-q: Replace cos²θ using cos²θ = 1 − sin²θ in {k}cos²θ + sin θ = {c0}, and expand. What is the coefficient of sin²θ?
-a: Coefficient = [{-k}]
-x: {k}(1 − sin²θ) + sin θ = {c0} gives {k} − {k}sin²θ + sin θ = {c0}, so the coefficient is −{k}.
+where: c0 != k
+q: Write the equation {k}cos²θ + sin θ = {c0} as a quadratic equation in sin θ, in the form a sin²θ + b sin θ + c = 0.
+step: M1 | Use cos²θ = 1 − sin²θ: {k}(1 − sin²θ) + sin θ = {c0}
+a: [{k}sin^2 θ - sin θ {s(c0 - k)}] = 0
+x: Replace cos²θ with 1 − sin²θ, expand, and collect everything on one side: {k}sin²θ − sin θ {s(c0 - k)} = 0 (or the same multiplied by −1).
 
 i: Principal values :: sin⁻¹ x means the angle whose sine is x. A calculator gives one answer, the principal value: sin⁻¹ gives −90° to 90°, cos⁻¹ gives 0° to 180°, tan⁻¹ gives −90° to 90°.
 d: grid Function ; Principal values | sin⁻¹ ; −90° to 90° | cos⁻¹ ; 0° to 180° | tan⁻¹ ; −90° to 90°

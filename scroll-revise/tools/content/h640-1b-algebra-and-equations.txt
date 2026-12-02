@@ -42,8 +42,6 @@ s: Matching coefficients
 tier: exam
 let: a = nz(-9, 9)
 q: (x {s(a)})² ≡ x² + px + q for all x. Find the values of p and q.
-step: M1 | Expand: (x {s(a)})² = x² + [{2*a}]x + [{a*a}]
-or: (x {s(a)})(x {s(a)}) = x² {s(a)}x {s(a)}x {s(a*a)}
 a: p = [{2*a}] and q = [{a*a}]
 slip: {2*a + a*a} :: p and q are separate values: p is the coefficient of x and q the constant term.
 x: Expanding gives x² {s(2*a)}x {s(a*a)}, and matching coefficients gives p = {2*a} and q = {a*a}.
@@ -81,7 +79,8 @@ where: m != n and a*n != d*m and b != 0 and f != 0
 q: Solve ({c(a)}x {s(b)})/{m} = ({c(d)}x {s(f)})/{n}.
 step: M1 | Multiply both sides by {L}: [{L//m}]({c(a)}x {s(b)}) = [{L//n}]({c(d)}x {s(f)})
 or: Cross-multiply: {n}({c(a)}x {s(b)}) = {m}({c(d)}x {s(f)})
-step: M1 | Expand and collect: [{term((L//m)*a - (L//n)*d, 'x', 1)}] = [{(L//n)*f - (L//m)*b}]
+step: A1 | Expand: [{poly(((L//m)*a, 1), ((L//m)*b, 0))}] = [{poly(((L//n)*d, 1), ((L//n)*f, 0))}]
+step: M1 | Collect the x terms: [{term((L//m)*a - (L//n)*d, 'x', 1)}] = [{(L//n)*f - (L//m)*b}]
 a: x = [{x0}]
 x: Multiply both sides by {L}, expand, then collect the x terms on one side.
 
@@ -116,7 +115,8 @@ let: x0 = F(b*p - a*q0, a - b)
 where: a != b and p != q0 and x0.denominator == 1 and x0 + p != 0 and x0 + q0 != 0
 q: Solve {a}/(x {s(p)}) = {b}/(x {s(q0)}).
 step: M1 | Cross-multiply: {a}(x {s(q0)}) = {b}(x {s(p)})
-step: M1 | Expand and collect: [{term(a - b, 'x', 1)}] = [{b*p - a*q0}]
+step: M1 | Expand: [{poly((a, 1), (a*q0, 0))}] = [{poly((b, 1), (b*p, 0))}]
+step: M1 | Collect the x terms: [{term(a - b, 'x', 1)}] = [{b*p - a*q0}]
 a: x = [{x0}]
 slip: {F(a*q0 - b*p, a - b)} :: Check the signs when you collect the terms.
 x: Cross-multiplying gives {a}(x {s(q0)}) = {b}(x {s(p)}), so {a - b}x = {b*p - a*q0}.
@@ -129,7 +129,6 @@ let: b = pick(1, 1, 2, 3, 4)
 let: k = nz(-6, 6)
 let: ans = 'y² ' + s(-k) if b == 1 else '(y² ' + s(-k) + ')/' + str(b)
 q: Make x the subject of y = √({c(b)}x {s(k)}).
-step: M1 | Square both sides: y² = [{c(b)}x {s(k)}]
 a: x = [{ans}]
 slip: {'y ' + s(-k) if b == 1 else '(y ' + s(-k) + ')/' + str(b)} :: Square both sides first: the root disappears and y becomes y².
 x: Squaring removes the root: y² = {c(b)}x {s(k)}, so x = {ans}.
@@ -142,7 +141,6 @@ let: pw = ['r²', 'r²', 'r³', 'r²'][i]
 let: mid = ['A/(' + c(k) + 'π)', 'V/(' + c(k) + 'πh)', '3V/(' + c(k) + 'π)', '3V/(' + c(k) + 'πh)'][i]
 let: ans = ['√(' + mid + ')', '√(' + mid + ')', '(' + mid + ')^(1/3)', '√(' + mid + ')'][i]
 q: Make r the subject of {fq}.
-step: M1 | Divide to get {pw} on its own: {pw} = [{mid}]
 a: r = [{ans}]
 x: Get {pw} on its own: {pw} = {mid}. Then take the {'square' if pw == 'r²' else 'cube'} root of both sides.
 
@@ -154,6 +152,7 @@ let: b = nz(-5, 5)
 where: a - p*b != 0
 q: Make x the subject of y = ({c(p)}x {s(a)})/(x {s(b)}).
 step: M1 | Multiply by the denominator: y(x {s(b)}) = [{term(p, 'x', 1)} {s(a)}]
+step: A1 | Expand: [xy {sc(b)}y] = {term(p, 'x', 1)} {s(a)}
 step: M1 | Collect the x terms and factorise: x(y {s(-p)}) = [{poly((-b, 1), (a, 0), var='y')}]
 a: x = [({poly((-b, 1), (a, 0), var='y')})/(y {s(-p)})]
 slip: ({poly((b, 1), (a, 0), var='y')})/(y {s(-p)}) :: Watch the sign when you move {c(b)}y across.
@@ -223,8 +222,6 @@ s: Expanding a squared bracket
 let: a = nz(-5, 5)
 let: b = nz(-7, 7)
 q: Expand ({c(a)}x {s(b)})².
-step: M1 | The middle term is 2 × {br(a)}x × {br(b)} = [{term(2*a*b, 'x', 1)}]
-or: ({c(a)}x {s(b)})({c(a)}x {s(b)}) = {a*a}x² {sc(a*b)}x {sc(a*b)}x {s(b*b)}
 a: [{poly((a*a, 2), (2*a*b, 1), (b*b, 0))}]
 slip: {poly((a*a, 2), (b*b, 0))} :: Don't forget the middle term: (p + q)² = p² + 2pq + q².
 x: Square the first and last terms and add twice their product: {poly((a*a, 2), (2*a*b, 1), (b*b, 0))}.
@@ -237,7 +234,7 @@ let: a = rint(1, 7)
 let: b = rint(1, 9)
 where: gcd(a, b) == 1
 q: Factorise {c(a*a)}x² − {b*b}.
-a: [({c(a)}x - {b})({c(a)}x + {b})]
+a: [({c(a)}x - {b})({c(a)}x + {b}) ; factorised]
 x: {c(a*a)}x² = ({c(a)}x)² and {b*b} = {b}², so a² − b² = (a − b)(a + b) gives ({c(a)}x − {b})({c(a)}x + {b}).
 
 s: Evaluating with a difference of two squares
@@ -247,8 +244,6 @@ let: d = 2*rint(1, 12)
 let: m = (sm + d)//2
 let: n = (sm - d)//2
 q: Use a difference of two squares to evaluate {m}² − {n}².
-step: M1 | ({m} − {n})({m} + {n}) = [{d}] × [{sm}]
-or: {m}² = {m*m} and {n}² = {n*n}, then subtract
 a: [{d*sm}]
 x: a² − b² = (a − b)(a + b), so {m}² − {n}² = {d} × {sm} = {d*sm}.
 
@@ -260,8 +255,7 @@ s: Factorising x⁴ − a⁴ fully
 tier: stretch
 let: k = rint(1, 5)
 q: Factorise x⁴ − {k**4} fully over the real numbers.
-step: M1 | x⁴ − {k**4} = (x² − {k*k})(x² + {k*k})
-a: [(x - {k})(x + {k})(x^2 + {k*k})]
+a: [(x - {k})(x + {k})(x^2 + {k*k}) ; factorised]
 x: x⁴ − {k**4} = (x² − {k*k})(x² + {k*k}), and x² − {k*k} = (x − {k})(x + {k}). The factor x² + {k*k} has no real factors.
 
 i: Factorising quadratics :: Solve a quadratic by factorising: x² − 5x + 6 = 0 ⇒ (x − 2)(x − 3) = 0 ⇒ x = 2 or x = 3.
@@ -272,8 +266,6 @@ let: r1 = nz(-7, 7)
 let: r2 = nz(-7, 7)
 where: r1 < r2
 q: Solve {poly((1, 2), (-(r1 + r2), 1), (r1*r2, 0))} = 0. Give the smaller solution first.
-step: M1 | Factorise: (x {s(-r1)})(x {s(-r2)}) = 0
-or: x = ({r1 + r2} ± √{(r2 - r1)**2})/2 using the quadratic formula
 a: x = [{r1}] or x = [{r2}]
 x: Factorise as (x {s(-r1)})(x {s(-r2)}) = 0, so x = {r1} or x = {r2}.
 
@@ -287,8 +279,7 @@ let: b = nz(-5, 5)
 let: d = nz(-5, 5)
 where: a*c1 > 1 and gcd(a, b) == 1 and gcd(c1, d) == 1 and a*d + b*c1 != 0
 q: Factorise {poly((a*c1, 2), (a*d + b*c1, 1), (b*d, 0))}.
-step: M1 | Two numbers with product {a*c1*b*d} and sum {a*d + b*c1}: [{a*d}] and [{b*c1}]
-a: [({c(a)}x {s(b)})({c(c1)}x {s(d)})]
+a: [({c(a)}x {s(b)})({c(c1)}x {s(d)}) ; factorised]
 x: Split the middle term using {a*d} and {b*c1}, then factorise in pairs: ({c(a)}x {s(b)})({c(c1)}x {s(d)}).
 
 s: Solving a quadratic with leading coefficient greater than 1
@@ -337,7 +328,7 @@ let: k = nz(-12, 12)
 where: k != p*p
 q: Write {poly((1, 2), (2*p, 1), (k, 0))} in the form (x + p)² + q.
 step: M1 | Half the coefficient of x: p = [{p}]
-a: (x + [{p}])² + [{k - p*p}]
+a: [(x {s(p)})^2 {s(k - p*p)} ; square form]
 x: Half of {2*p} is {p}, so (x {s(p)})² = {poly((1, 2), (2*p, 1), (p*p, 0))}. Subtract the extra {p*p} to get (x {s(p)})² {s(k - p*p)}.
 
 i: Turning point from completed square form :: y = a(x + p)² + q has turning point (−p, q) and axis of symmetry x = −p. If a > 0 it is a minimum with value q; if a < 0 it is a maximum.
@@ -355,8 +346,6 @@ let: h = nz(-6, 6)
 let: k = nz(-9, 9)
 where: k != h
 q: Find the minimum value of y = {poly((1, 2), (-2*h, 1), (h*h + k, 0))}.
-step: M1 | Complete the square: y = (x {s(-h)})² {s(k)}
-or: dy/dx = {poly((2, 1), (-2*h, 0))} = 0 when x = {h}, then substitute this into y
 a: [{k}]
 slip: {h} :: {h} is the x-value of the minimum. The minimum value of y is the number added on after completing the square.
 x: y = (x {s(-h)})² {s(k)} and a square is never negative, so the least value of y is {k}.
@@ -366,7 +355,6 @@ tier: exam
 let: m = nz(-5, 5)
 let: c0 = nz(-9, 9)
 q: Find the maximum value of {c0} {sc(2*m)}x − x².
-step: M1 | Complete the square: {c0} {sc(2*m)}x − x² = [{c0 + m*m}] − (x {s(-m)})²
 a: [{c0 + m*m}]
 slip: {c0} :: Complete the square: −x² {sc(2*m)}x = {m*m} − (x {s(-m)})².
 x: −x² {sc(2*m)}x = −(x {s(-m)})² {s(m*m)}, so the expression is {c0 + m*m} − (x {s(-m)})², with greatest value {c0 + m*m}.
@@ -376,8 +364,6 @@ tier: exam
 let: h = nz(-6, 6)
 let: k = nz(-9, 9)
 q: The curve y = x² + bx + c has its minimum point at ({h}, {k}). Find the value of c.
-step: M1 | y = (x {s(-h)})² {s(k)}
-or: b = {-2*h} from x = −b/2, then substitute x = {h} and y = {k} into y = x² + bx + c
 a: c = [{h*h + k}]
 slip: {k} :: {k} is the y-coordinate of the minimum, not the constant c. Multiply out (x {s(-h)})² {s(k)}.
 x: y = (x {s(-h)})² {s(k)} = {poly((1, 2), (-2*h, 1), (h*h + k, 0))}, so c = {h*h + k}.
@@ -388,7 +374,6 @@ let: m = rint(1, 6)
 let: k = rint(-8, 8)
 where: k != m*m
 q: Find the coordinates of the maximum point of y = −x² {sc(2*m)}x {s(k - m*m)}.
-step: M1 | Complete the square: y = −(x {s(-m)})² {s(k)}
 a: ( [{m}] , [{k}] )
 x: −x² {sc(2*m)}x {s(k - m*m)} = −(x {s(-m)})² {s(k)}, so the maximum is at x = {m}, where y = {k}.
 
@@ -403,8 +388,9 @@ let: k = nz(-9, 9)
 let: c0 = k + a*p*p
 q: Write {poly((a, 2), (2*a*p, 1), (c0, 0))} in the form a(x + p)² + q.
 step: M1 | Take out the factor {a}: {a}(x² {sc(2*p)}x) {s(c0)}
-step: M1 | Complete the square: {a}[(x {s(p)})² − [{p*p}]] {s(c0)}
-a: [{a}](x + [{p}])² + [{k}]
+step: M1 | Complete the square: {a}((x {s(p)})² − [{p*p}]) {s(c0)}
+step: A1 | Multiply out the bracket: {a}(x {s(p)})² {s(c0)} − {a*p*p} = {a}(x {s(p)})² + [{k}]
+a: [{c(a)}(x {s(p)})^2 {s(k)} ; square form]
 x: Take out {a}, complete the square inside the bracket, then multiply the −{p*p} by {a} and add it to {c0}.
 
 s: Finding q in a completed square
@@ -423,8 +409,6 @@ let: a = pick(2, 3, 4, 5)
 let: p = nz(-5, 5)
 let: k = nz(-12, 12)
 q: Find the minimum value of {poly((a, 2), (2*a*p, 1), (k + a*p*p, 0))}.
-step: M1 | Complete the square: {a}(x {s(p)})² {s(k)}
-or: The minimum is at x = −b/(2a) = {-p}: substitute this value into the expression
 a: [{k}]
 slip: {-p} :: {-p} is where the minimum is. The minimum value is the number added on after completing the square.
 x: {poly((a, 2), (2*a*p, 1), (k + a*p*p, 0))} = {a}(x {s(p)})² {s(k)}, so the least value is {k}.
@@ -448,8 +432,6 @@ s: Solving by completing the square (exact answers)
 let: p = nz(-6, 6)
 let: n = pick(2, 3, 5, 6, 7, 10, 11, 13)
 q: Solve {poly((1, 2), (2*p, 1), (p*p - n, 0))} = 0. Give your answers exactly.
-step: M1 | Complete the square: (x {s(p)})² = [{n}]
-or: x = ({-2*p} ± √{4*n})/2 using the quadratic formula
 a: x = [{-p}] ± √[{n}]
 x: (x {s(p)})² = {n}, so x {s(p)} = ±√{n} and x = {-p} ± √{n}.
 
@@ -464,7 +446,7 @@ q: Solve {poly((1, 2), (2*p, 1), (p*p - N, 0))} = 0. Give your answers in the fo
 step: M1 | Complete the square: (x {s(p)})² = [{N}]
 step: A1 | √{N} = [{m}]√{k0}, so x {s(p)} = ±{m}√{k0}
 or: x = ({-2*p} ± √{4*N})/2 using the quadratic formula, then simplify the surd
-a: x = [{-p}] ± [{m}]√[{k0}]
+a: x = [{-p} - {m}√{k0} ; exact] or x = [{-p} + {m}√{k0} ; exact]
 x: (x {s(p)})² = {N}, and √{N} = {m}√{k0}, so x = {-p} ± {m}√{k0}.
 
 i: The quadratic formula :: The quadratic formula solves any quadratic ax² + bx + c = 0: x = (−b ± √(b² − 4ac)) / 2a.
@@ -515,7 +497,6 @@ let: D = b*b - 4*k
 let: cnt = 0 if D < 0 else (2 if k < 0 else (4 if b < 0 else 0))
 where: D != 0
 q: How many real solutions does {poly((1, 4), (b, 2), (k, 0))} = 0 have?
-step: M1 | Let u = x²: u² {sc(b)}u {s(k)} = 0 has discriminant [{D}]
 a: [{cnt}]
 x: With u = x², the quadratic in u has discriminant {D}. {'There are no real values of u' if D < 0 else 'The values of u are real'}{'' if D < 0 else (': one positive and one negative, so 2 solutions for x.' if k < 0 else (': both positive, so 4 solutions for x.' if b < 0 else ': both negative, so no solutions for x.'))}
 
@@ -538,7 +519,8 @@ let: u1 = rint(1, 4)
 let: u2 = rint(2, 5)
 where: u1 < u2
 q: x^(2/3) {sc(-(u1 + u2))}x^(1/3) {s(u1*u2)} = 0 has two solutions. Find their sum.
-step: M1 | Let u = x^(1/3): u = [{u1}] or u = [{u2}]
+step: M1 | Let u = x^(1/3): [{poly((1, 2), (-(u1 + u2), 1), (u1*u2, 0), var='u')}] = 0
+step: M1 | Solve for u: u = [{u1}] or u = [{u2}]
 step: A1 | Cube each value: x = [{u1**3}] or x = [{u2**3}]
 a: [{u1**3 + u2**3}]
 x: With u = x^(1/3) the equation is (u {s(-u1)})(u {s(-u2)}) = 0, so x = {u1}³ or {u2}³, with sum {u1**3 + u2**3}.
@@ -554,7 +536,7 @@ let: S = u1 + u2
 let: P = u1*u2
 let: G = 'x² ' + sc(-k) + 'x'
 let: big = max(m1, k - m1, m2, k - m2)
-where: u1 < u2 and S != 0 and P != 0
+where: u1 < u2 and S != 0 and P != 0 and 2*m1 != k and 2*m2 != k
 q: Solve ({G})² {sc(-S)}({G}) {s(P)} = 0. What is the largest solution?
 step: M1 | Let u = {G}: u² {sc(-S)}u {s(P)} = 0, so u = [{u1}] or u = [{u2}]
 step: M1 | Solve {G} = {u1} and {G} = {u2}: the solutions are x = {m1}, {k - m1}, {m2} and {k - m2}
@@ -630,7 +612,6 @@ let: t = rint(1, 4)
 let: c1 = a*t*t
 let: kk = 2*a*t
 q: {c(a)}x² + kx + {c1} = 0 has a repeated root. Find the possible values of k. Give the negative value first.
-step: M1 | b² − 4ac = 0 gives k² − 4({a})({c1}) = 0, so k² = [{4*a*c1}]
 a: k = [{-kk}] or k = [{kk}]
 x: A repeated root means b² − 4ac = 0, so k² = {4*a*c1} and k = ±{kk}.
 
@@ -658,7 +639,6 @@ let: ak = pick(2, 3, 5, 6, 7, 10)
 let: a = pick(*[d for d in (1, 2, 3) if ak % d == 0])
 let: c1 = ak//a
 q: {c(a)}x² + kx + {c1} = 0 has equal roots. Find the possible values of k, giving your answers as surds. Give the negative value first.
-step: M1 | b² − 4ac = 0 gives k² = 4 × {a} × {c1} = [{4*ak}]
 a: k = [-2√{ak}] or k = [2√{ak}]
 x: Equal roots mean b² − 4ac = 0, so k² = {4*ak} and k = ±√{4*ak} = ±2√{ak}.
 
@@ -666,7 +646,6 @@ s: No real roots: the smallest integer k
 tier: exam
 let: b = nz(-12, 12)
 q: x² {sc(b)}x + k = 0 has no real roots. What is the smallest integer value of k?
-step: M1 | b² − 4ac < 0 gives {b*b} − 4k < 0, so k > [{F(b*b, 4)}]
 a: [{b*b//4 + 1}]
 x: No real roots means b² − 4ac < 0, so k > {num(F(b*b, 4))}. The smallest integer is {b*b//4 + 1}.
 
@@ -674,8 +653,7 @@ s: Quadratic that is always positive
 tier: exam
 let: b = nz(-9, 9)
 q: x² {sc(b)}x + k > 0 for all real x. Find the range of values of k.
-step: M1 | There are no real roots, so b² − 4ac < 0: {b*b} − 4k < 0
-a: k > [{F(b*b, 4)} ; exact]
+a: [k > {F(b*b, 4)} ; inequality]
 x: The graph must stay above the x-axis, so the discriminant is negative: {b*b} − 4k < 0 and k > {num(F(b*b, 4))}.
 
 s: Two distinct roots when the x² coefficient is k
@@ -683,9 +661,9 @@ tier: stretch
 let: b = nz(-6, 6)
 let: c1 = nz(-4, 4)
 q: kx² {sc(b)}x {s(c1)} = 0 has two distinct real roots. Given that k ≠ 0, find the range of values of k.
-step: M1 | b² − 4ac > 0 gives {b*b} − 4k({br(c1)}) > 0
+step: M1 | b² − 4ac > 0 gives {b*b} − 4 × k × {br(c1)} > 0
 step: M1 | Rearrange: [{term(-4*c1, 'k', 1)}] > [{-b*b}]
-a: k [{'<' if c1 > 0 else '>'} ; choose <|>] [{F(b*b, 4*c1)} ; exact]
+a: [k {'<' if c1 > 0 else '>'} {F(b*b, 4*c1)} ; inequality]
 x: Two distinct roots need b² − 4ac > 0, so {b*b} − {4*c1}k > 0. Dividing by {-4*c1} gives k {'<' if c1 > 0 else '>'} {num(F(b*b, 4*c1))}.
 
 s: Equal roots: a quadratic in k
@@ -792,6 +770,7 @@ where: m*a1 - a2 != 0 and c1 != 0 and c2 != 0
 q: Solve the simultaneous equations {c(a1)}x {sc(b1)}y = {c1} and {c(a2)}x {sc(m*b1)}y = {c2}.
 step: M1 | Multiply the first equation by {br(m)} and subtract the second: [{term(m*a1 - a2, 'x', 1)}] = [{m*c1 - c2}]
 step: A1 | x = [{x0}]
+step: M1 | Substitute into the first equation: {b1}y = [{c1 - a1*x0}]
 a: x = [{x0}] and y = [{y0}]
 x: Multiplying the first equation by {br(m)} makes the y coefficients match. Subtracting gives x = {x0}, and then y = {y0}.
 
@@ -810,7 +789,7 @@ let: A = it[0]
 let: B = it[1]
 where: p1*q2 - p2*q1 != 0 and pa != pb
 q: {p1} {A}{'s' if p1 > 1 else ''} and {q1} {B}{'s' if q1 > 1 else ''} cost £{T1}. {p2} {A}{'s' if p2 > 1 else ''} and {q2} {B}{'s' if q2 > 1 else ''} cost £{T2}. What is the cost of one {A}, in £?
-step: M1 | Let an {A} cost £a and a {B} cost £b: {p1}a + {q1}b = [{T1}] and {p2}a + {q2}b = [{T2}]
+step: M1 | Let the cost of one {A} be £a and of one {B} be £b: {p1}a + {q1}b = [{T1}] and {p2}a + {q2}b = [{T2}]
 step: M1 | Eliminate b: [{p1*q2 - p2*q1}]a = [{T1*q2 - T2*q1}]
 a: £[{pa}]
 x: Form two equations, {p1}a + {q1}b = {T1} and {p2}a + {q2}b = {T2}, and eliminate b to find a = {pa}.
@@ -842,6 +821,7 @@ let: b = m - (r1 + r2)
 let: k = c0 + r1*r2
 let: which = pick('larger', 'smaller')
 let: ans = r2 if which == 'larger' else r1
+where: r1 != 0 and r2 != 0
 q: The line y = {poly((m, 1), (c0, 0))} meets the curve y = {poly((1, 2), (b, 1), (k, 0))}. Find the {which} x-coordinate of the points of intersection.
 step: M1 | Eliminate y: [{poly((1, 2), (b - m, 1), (k - c0, 0))}] = 0
 step: M1 | Factorise: (x {s(-r1)})(x {s(-r2)}) = 0, so x = [{r1}] or x = [{r2}]
@@ -882,7 +862,6 @@ let: c0 = nz(-5, 5)
 let: k = c0 + u
 where: m != 0
 q: How many points of intersection are there between the line y = {poly((m, 1), (c0, 0))} and the curve y = {poly((1, 2), (b, 1), (k, 0))}?
-step: M1 | Eliminate y: {poly((1, 2), (r, 1), (u, 0))} = 0 has discriminant [{r*r - 4*u}]
 a: [{t}]
 x: The discriminant of {poly((1, 2), (r, 1), (u, 0))} is {r*r - 4*u}, which is {'positive' if t == 2 else ('zero' if t == 1 else 'negative')}, so the number of intersections is {t}.
 
@@ -896,6 +875,7 @@ where: r != 0 and r % 2 == 0
 q: The line y = {c(m)}x + k is a tangent to the curve y = {poly((1, 2), (b, 1), (c0, 0))}. Find the value of k.
 step: M1 | Equate: [{poly((1, 2), (r, 1), (c0, 0))} − k] = 0
 step: M1 | A tangent means one repeated root, so b² − 4ac = 0: {br(r)}² − 4({c0} − k) = 0
+step: A1 | Simplify: [{r*r - 4*c0}] + 4k = 0
 a: k = [{c0 - r*r//4}]
 x: Setting the expressions equal gives {poly((1, 2), (r, 1), (c0, 0))} − k = 0. The discriminant is {r*r} − 4({c0} − k) = 0, so k = {c0 - r*r//4}.
 
@@ -938,6 +918,7 @@ let: dy = m*dx
 let: d = sqrt(dx*dx + dy*dy)
 q: The line y = {poly((m, 1), (c0, 0))} meets the curve y = {poly((1, 2), (b, 1), (k, 0))} at two points. Find the distance between the two points, giving your answer to 3 significant figures.
 step: M1 | Eliminate y and solve: x = [{r1}] or x = [{r2}]
+step: A1 | The points are ({r1}, [{m*r1 + c0}]) and ({r2}, [{m*r2 + c0}])
 step: M1 | The points differ by {dx} in x and {br(dy)} in y: d² = {dx}² + {br(dy)}² = [{dx*dx + dy*dy}]
 a: d = [{d} ; 3sf]
 x: The x-coordinates are {r1} and {r2}, and the points differ by {dx} across and {br(dy)} up. Then d = √({dx}² + {br(dy)}²) = {sf(d, 3)}.
@@ -954,8 +935,8 @@ let: fl = {'≥': '≤', '≤': '≥', '>': '<', '<': '>'}[op]
 let: cc = b - a*bnd
 let: lhs = poly((-a, 1), (b, 0)) if rint(0, 1) == 0 else str(b) + ' − ' + c(a) + 'x'
 q: Solve {lhs} {op} {cc}.
-step: M1 | Subtract {b} from both sides: {term(-a, 'x', 1)} {op} [{cc - b}]
-a: x [{fl} ; choose ≤|≥|<|>] [{bnd}]
+step: M1 | Subtract {br(b)} from both sides: {term(-a, 'x', 1)} {op} [{cc - b}]
+a: [x {fl} {bnd} ; inequality]
 slip: {-bnd} :: Dividing by −{a} reverses the sign of the number as well as the inequality.
 x: Subtract {b}, then divide by −{a}, which reverses the inequality: x {fl} {bnd}.
 
@@ -967,7 +948,6 @@ let: cc = rint(-12, -1)
 let: bound = F(b - cc, a)
 let: ans = math.ceil(bound) - 1
 q: What is the largest integer x satisfying {b} − {c(a)}x > {cc}?
-step: M1 | Rearrange: {c(a)}x < {b - cc}, so x < [{bound} ; exact]
 a: [{ans}]
 x: {b} − {c(a)}x > {cc} gives {c(a)}x < {b - cc}, so x < {num(bound)}. The largest integer less than {num(bound)} is {ans}.
 
@@ -979,7 +959,6 @@ let: cc = nz(-12, 12)
 let: bound = p - F(cc, a)
 let: ans = math.ceil(bound)
 q: What is the smallest integer x satisfying −{a}(x {s(-p)}) ≤ {cc}?
-step: M1 | Divide by −{a}, reversing the sign: x {s(-p)} ≥ [{F(-cc, a)} ; exact]
 a: [{ans}]
 x: Dividing by −{a} reverses the inequality: x {s(-p)} ≥ {num(F(-cc, a))}, so x ≥ {num(bound)}. The smallest integer is {ans}.
 
@@ -998,8 +977,9 @@ where: m != n and rhs % den == 0
 let: v = rhs//den
 q: Solve (x {s(a)})/{m} {op} (x {s(b)})/{n}.
 step: M1 | Multiply both sides by {L}: {L//m}(x {s(a)}) {op} {L//n}(x {s(b)})
+step: A1 | Expand: [{poly((L//m, 1), ((L//m)*a, 0))}] {op} [{poly((L//n, 1), ((L//n)*b, 0))}]
 step: M1 | Collect the x terms: [{term(den, 'x', 1)}] {op} [{rhs}]
-a: x [{fl} ; choose ≤|≥|<|>] [{v}]
+a: [x {fl} {v} ; inequality]
 x: Multiply by {L} (positive, so the sign stays), collect the x terms, then divide by {den}{' and reverse the sign' if den < 0 else ''}: x {fl} {v}.
 
 s: Linear inequality with brackets and x on both sides
@@ -1014,7 +994,7 @@ let: bound = F(a*p - d, a + c1)
 q: Solve {a}({p} − x) {op} {c1}x {s(d)}.
 step: M1 | Expand the bracket: {a*p} − {a}x {op} {c1}x {s(d)}
 step: M1 | Collect the x terms: [{a*p - d}] {op} [{a + c1}]x
-a: x [{fl} ; choose ≤|≥|<|>] [{bound} ; exact]
+a: [x {fl} {bound} ; inequality]
 x: Expand, then collect the x terms on the side where they are positive: {a*p - d} {op} {a + c1}x, which means x {fl} {num(bound)}.
 
 i: Graphical linear inequalities :: y > x + 1 is the region above the line y = x + 1. Use a dashed line for < or >, a solid line for ≤ or ≥, and state which region you mean.
@@ -1089,10 +1069,9 @@ let: r2 = r1 + rint(2, 7)
 let: strict = rint(0, 1)
 let: lo = '<' if strict else '≤'
 let: hi = '>' if strict else '≥'
+where: r1 != 0 and r2 != 0
 q: Solve {poly((1, 2), (-(r1 + r2), 1), (r1*r2, 0))} {hi} 0.
-step: M1 | Critical values: (x {s(-r1)})(x {s(-r2)}) = 0, so x = [{r1}] and x = [{r2}]
-or: x = ({r1 + r2} ± √{(r2 - r1)**2})/2 using the quadratic formula
-a: x [{lo} ; choose <|≤] [{r1}] or x [{hi} ; choose >|≥] [{r2}]
+a: [x {lo} {r1} or x {hi} {r2} ; inequality]
 x: The graph is ∪-shaped and crosses the axis at x = {r1} and x = {r2}, so it is {'above' if strict else 'on or above'} the axis outside these values.
 
 i: Squared inequalities :: x² > 9 means x < −3 or x > 3, not x > ±3. x² < 9 means −3 < x < 3. If a quadratic doesn't factorise, use the formula for the critical values.
@@ -1104,7 +1083,7 @@ let: strict = rint(0, 1)
 let: lo = '<' if strict else '≤'
 let: hi = '>' if strict else '≥'
 q: Solve x² {hi} {k*k}.
-a: x [{lo} ; choose <|≤] [{-k}] or x [{hi} ; choose >|≥] [{k}]
+a: [x {lo} {-k} or x {hi} {k} ; inequality]
 x: x² {hi} {k*k} means x is at least {k} away from 0: x {lo} {-k} or x {hi} {k}.
 
 s: Solving x² < k²
@@ -1112,7 +1091,7 @@ let: k = rint(2, 9)
 let: strict = rint(0, 1)
 let: lo = '<' if strict else '≤'
 q: Solve x² {lo} {k*k}.
-a: [{-k}] [{lo} ; choose <|≤] x [{lo} ; choose <|≤] [{k}]
+a: [{-k} {lo} x {lo} {k} ; inequality]
 x: x² {lo} {k*k} means x is within {k} of 0: {-k} {lo} x {lo} {k}.
 
 s: Counting integers satisfying a quadratic inequality
@@ -1122,9 +1101,8 @@ let: r2 = r1 + rint(2, 8)
 let: strict = rint(0, 1)
 let: op = '<' if strict else '≤'
 let: cnt = r2 - r1 - 1 if strict else r2 - r1 + 1
+where: r1 != 0 and r2 != 0
 q: How many integers satisfy {poly((1, 2), (-(r1 + r2), 1), (r1*r2, 0))} {op} 0?
-step: M1 | Solve: [{r1}] {op} x {op} [{r2}]
-or: Critical values x = {r1} and x = {r2} from (x {s(-r1)})(x {s(-r2)}) = 0, then take the values between them
 a: [{cnt}]
 x: The solution is {r1} {op} x {op} {r2}, which contains {cnt} integers.
 
@@ -1149,8 +1127,7 @@ s: Quadratic inequality with no constant term
 tier: exam
 let: k = nz(-8, 8)
 q: Solve {poly((1, 2), (-k, 1))} > 0.
-step: M1 | x(x {s(-k)}) = 0 at x = [{min(0, k)}] and x = [{max(0, k)}]
-a: x < [{min(0, k)}] or x > [{max(0, k)}]
+a: [x < {min(0, k)} or x > {max(0, k)} ; inequality]
 x: Factorise as x(x {s(-k)}). The graph is ∪-shaped, so it is positive outside the roots {min(0, k)} and {max(0, k)}.
 
 s: Quadratic inequality with a negative x² term
@@ -1159,7 +1136,6 @@ let: r1 = rint(-5, 2)
 let: r2 = r1 + rint(2, 8)
 let: ex = poly((-1, 2), (r1 + r2, 1), (-r1*r2, 0)) if rint(0, 1) == 0 else poly((-r1*r2, 0), (r1 + r2, 1), (-1, 2))
 q: Solve {ex} > 0.
-step: M1 | Rearrange: [{poly((1, 2), (-(r1 + r2), 1), (r1*r2, 0))}] < 0
 a: [{r1}] < x < [{r2}]
 x: Multiplying by −1 gives {poly((1, 2), (-(r1 + r2), 1), (r1*r2, 0))} < 0, which is (x {s(-r1)})(x {s(-r2)}) < 0, so {r1} < x < {r2}.
 
@@ -1246,7 +1222,7 @@ let: ll = '<' if opL == '>' else '≤'
 q: Find the values of x that satisfy both {a}x − {b} {opL} {a*L - b} and x² {opR} {k*k}.
 step: M1 | The linear inequality gives x {opL} [{L}]
 step: M1 | The quadratic gives [{-k}] {opR} x {opR} [{k}]
-a: [{L}] [{ll} ; choose <|≤] x [{opR} ; choose <|≤] [{k}]
+a: [{L} {ll} x {opR} {k} ; inequality]
 x: The first inequality gives x {opL} {L} and the second gives {-k} {opR} x {opR} {k}. Both hold when {L} {ll} x {opR} {k}.
 
 s: Largest integer satisfying two inequalities

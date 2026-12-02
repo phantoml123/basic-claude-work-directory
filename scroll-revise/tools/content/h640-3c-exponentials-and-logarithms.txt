@@ -798,7 +798,7 @@ let: a = rint(2, 5)
 let: N = rint(10, 200)
 q: Solve {a}^x > {N}. Give the critical value of x to 3 significant figures.
 calc
-a: x > [{log(N, a)} ; 3sf]
+a: [x > {log(N, a)} ; inequality, 3sf]
 x: Take logs: x > log {N} ÷ log {a}, and log {a} > 0 so the inequality keeps its direction.
 
 s: Smallest n with rⁿ < t
@@ -822,7 +822,7 @@ let: v = log(t)/log(r)
 q: Solve ({r})^x < {t}. Give the critical value to 3 significant figures.
 calc
 step: M1 | Take logs: x log {r} < log {t}
-a: x [> ; choose >|<] [{v} ; 3sf]
+a: [x > {v} ; inequality, 3sf]
 x: log {r} is negative, so dividing by it reverses the inequality: x > log {t} ÷ log {r}.
 
 i: Logs of both sides in a model :: If a quantity doubles every year, the model is y = A × 2ᵗ (t years). To find when it reaches a target, take logs of both sides and solve for t.

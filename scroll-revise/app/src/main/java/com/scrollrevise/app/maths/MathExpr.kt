@@ -95,12 +95,15 @@ sealed class MathExpr {
 
         private const val SUPERS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
 
+        /** Fraction characters, as some keyboards type them. */
+        private val VULGAR = mapOf('½' to "1/2", '⅓' to "1/3", '⅔' to "2/3", '¼' to "1/4", '¾' to "3/4", '⅕' to "1/5", '⅙' to "1/6", '⅛' to "1/8")
+
         /** Typographic forms into plain ones: − × ÷ ·, superscript powers, and spaces kept (they separate words). */
         internal fun normalise(text: String): String {
             val s = StringBuilder()
             var i = 0
             // As typed on a phone's keyboard too: sqrt( ) for a root, pi for π, ** for a power.
-            val t = text.replace('−', '-').replace('–', '-').replace('×', '*').replace('·', '*').replace('÷', '/')
+            val t = VULGAR.entries.fold(text) { acc, (c, v) -> acc.replace(c.toString(), "($v)") }.replace('−', '-').replace('–', '-').replace('×', '*').replace('·', '*').replace('÷', '/')
                 .replace(Regex("sqrt", RegexOption.IGNORE_CASE), "√").replace(Regex("pi", RegexOption.IGNORE_CASE), "π")
                 .replace("**", "^")
             while (i < t.length) {
@@ -140,6 +143,31 @@ sealed class MathExpr {
                     continue
                 }
                 if (abs(x - y) > 1e-6 * max(1.0, max(abs(x), abs(y)))) return false
+                compared++
+            }
+            return compared >= 3
+        }
+
+        /**
+         * Whether [a] is a constant (non-zero) multiple of [b]: the same equation "… = 0" written another way, e.g.
+         * 2x − 3y + 1 and −4x + 6y − 2.
+         */
+        fun proportional(a: MathExpr, b: MathExpr): Boolean {
+            val names = (a.variables() + b.variables()).toList()
+            var ratio = Double.NaN
+            var compared = 0
+            for (k in SAMPLES.indices) {
+                val vars = names.withIndex().associate { (j, n) -> n to SAMPLES[(k + 3 * j) % SAMPLES.size] }
+                val x = a.eval(vars)
+                val y = b.eval(vars)
+                if (x.isNaN() || y.isNaN() || x.isInfinite() || y.isInfinite()) continue
+                if (abs(y) < 1e-9) {
+                    if (abs(x) > 1e-6) return false
+                    continue
+                }
+                val r = x / y
+                if (abs(r) < 1e-9) return false
+                if (ratio.isNaN()) ratio = r else if (abs(r - ratio) > 1e-6 * max(1.0, abs(ratio))) return false
                 compared++
             }
             return compared >= 3
@@ -274,7 +302,8 @@ private class Parser(private val s: String) {
                     val p = if (peek() == '(') primary() else if (peek() == '-') { i++; MathExpr.Neg(primary()) } else primary()
                     if (p is MathExpr.Neg && p.a == MathExpr.Num(1.0)) fn = INVERSE[fn] ?: error("no inverse of $fn") else pow = p
                 }
-                val arg = if (peek() == '(') primary() else simple()
+                // ln(x), ln|x| or ln x
+                val arg = if (peek() == '(' || peek() == '|') primary() else simple()
                 val applied = MathExpr.Fn(fn, arg)
                 return if (pow != null) MathExpr.Bin('^', applied, pow) else applied
             }

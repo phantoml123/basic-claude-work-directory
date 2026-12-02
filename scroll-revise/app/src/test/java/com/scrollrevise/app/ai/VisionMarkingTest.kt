@@ -46,8 +46,10 @@ class VisionMarkingTest {
             val marks = c.getJSONArray("marks")
             val steps = (0 until marks.length()).map { k ->
                 val m = marks.getJSONArray(k)
-                val alts = m.getJSONArray(2)
-                BoxedLine(m.getString(1), emptyList(), mark = m.getString(0), alternatives = (0 until alts.length()).map { alts.getString(it) })
+                val answers = m.getJSONArray(2)
+                val alts = m.getJSONArray(3)
+                BoxedLine(m.getString(1), (0 until answers.length()).map { com.scrollrevise.app.data.AnswerBox(answers.getString(it), expression = true) },
+                    mark = m.getString(0), alternatives = (0 until alts.length()).map { alts.getString(it) })
             }
             val version = SkillVersion(c.getString("question"), null, steps, BoxedLine("", emptyList()), null, emptyList())
 
@@ -59,16 +61,16 @@ class VisionMarkingTest {
             val working = String(LlamaNative.generateWithImage(h, Llm.prompt(WorkingPrompt.READ_SYSTEM, WorkingPrompt.read()).toByteArray(),
                 rgb, w, hgt, WorkingPrompt.READ_TOKENS, 0f, 1, 1f, 0f, 0f, 0, null), Charsets.UTF_8).trim()
             val read = (System.nanoTime() - t) / 1e9
-            val out = if (WorkingPrompt.empty(working)) steps.indices.joinToString("\n") { "${it + 1}: none - NO" }
-            else String(LlamaNative.generate(h, Llm.prompt(WorkingPrompt.JUDGE_SYSTEM, WorkingPrompt.judge(c.getString("question"), version, working)).toByteArray(),
-                WorkingPrompt.judgeTokens(steps.size), 0f, 1, 1f, 0f, 0f, 0, 0, null), Charsets.UTF_8).trim()
+            val verdictsBySteps = WorkingMarker.mark(c.getString("question"), version, working) { system, user, max ->
+                String(LlamaNative.generate(h, Llm.prompt(system, user).toByteArray(), max, 0f, 1, 1f, 0f, 0f, 0, 0, null), Charsets.UTF_8).trim()
+            }
+            val out = verdictsBySteps.entries.joinToString(" ") { "${it.key + 1}:${if (it.value) "YES" else "NO"}" }
             val took = (System.nanoTime() - t) / 1e9
             println("VISION   read in %.1f s: %s".format(read, working.replace('\n', '|')))
             seconds += took
             n++
-            val got = MarkingPrompt.parse(out, final = true)
             val expect = c.getJSONArray("expect")
-            val verdicts = (0 until expect.length()).map { got[it + 1] }
+            val verdicts = (0 until expect.length()).map { verdictsBySteps[it] }
             val ok = (0 until expect.length()).count { verdicts[it] == (expect.getInt(it) == 1) }
             right += ok
             total += expect.length()

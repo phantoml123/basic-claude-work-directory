@@ -96,11 +96,21 @@ internal fun SkillBody(
         val marked = BoxMarker.markLine(answer.boxes.indices.map { typed[it].orEmpty() }, answer)
         // Something that can't be read, or a decimal where the exact form is wanted: say so and let them fix it.
         if (BoxMarker.Result.UNREADABLE in marked) {
-            nudge = "That can't be read as maths: check the brackets and signs."
+            nudge = if (answer.boxes.any { it.form == "inequality" }) "That can't be read as an inequality: write it like x < −2 or x > 3, or −1 ≤ x < 4."
+            else "That can't be read as maths: check the brackets and signs."
             return
         }
         if (BoxMarker.Result.NOT_EXACT in marked) {
             nudge = "Give it exactly (as a fraction, surd or in terms of π), not as a decimal."
+            return
+        }
+        if (BoxMarker.Result.WRONG_FORM in marked) {
+            val form = answer.boxes[marked.indexOf(BoxMarker.Result.WRONG_FORM)].form
+            nudge = when (form) {
+                "square" -> "That's equal, but give it in completed square form, as the question asks."
+                "rationalised" -> "That's equal, but rationalise it: no surd on the bottom."
+                else -> "That's equal, but give it factorised, as the question asks."
+            }
             return
         }
         nudge = null

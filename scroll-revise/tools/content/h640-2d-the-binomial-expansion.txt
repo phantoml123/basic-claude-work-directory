@@ -6,106 +6,97 @@
 
 i: Choosing :: ⁿCᵣ means “n choose r”: the number of ways to pick r things from n different things, when order doesn't matter. Picking 2 from A, B, C gives AB, AC, BC, so ³C₂ = 3.
 d: eq ³C₂ = 3 | ³C₂ :: ways to choose 2 from 3 | AB, AC, BC :: the 3 ways
-q: How many ways are there to choose 2 letters from A, B, C, D, when order does not matter?
-= 6
-= six
-x: AB, AC, AD, BC, BD, CD: 6 ways.
-alt: How many ways are there to choose 3 letters from A, B, C, D, when order does not matter?
-= 4
-= four
-x: ABC, ABD, ACD, BCD: 4 ways.
+
+s: Choosing letters
+let: n = rint(4, 10)
+let: k = rint(2, 5)
+where: k < n
+let: ls = ', '.join('ABCDEFGHIJ'[:n])
+q: How many ways are there to choose {k} letters from {ls}, when order does not matter?
+a: number of ways = [{comb(n, k)}]
+x: List them: there are {comb(n, k)} different selections.
 
 i: Factorials :: n! (n factorial) means multiply n by every whole number below it, down to 1. So 4! = 4 × 3 × 2 × 1 = 24. We define 0! = 1.
 d: eq 4! = 4 × 3 × 2 × 1 = 24 | n! :: n factorial | 0! :: defined as 1
-q: Evaluate 7!.
-= 5040
-calc
-alt: Evaluate 6!.
-= 720
-calc
-x: 6 × 5 × 4 × 3 × 2 × 1 = 720.
-alt: Evaluate 8!.
-= 40320
-calc
-x: 8 × 7 × 6 × 5 × 4 × 3 × 2 × 1 = 40320.
+
+s: Evaluating a factorial
+let: n = rint(3, 10)
+let: kind = pick(0, 1, 2)
+let: qt = ['Evaluate {}!.'.format(n), 'In how many different orders can {} runners finish a race, if there are no ties?'.format(n), 'In how many different ways can {} different books be arranged in a row on a shelf?'.format(n)][kind]
+q: {qt}
+a: answer = [{factorial(n)}]
 
 i: The formula for ⁿCᵣ :: The number of ways to choose r objects from n distinct objects is ⁿCᵣ = n!/(r!(n − r)!). For example ⁶C₂ = 720/(2 × 24) = 15.
 d: eq ⁿCᵣ = n! / r!(n − r)! | n :: objects to choose from | r :: how many are chosen
-q: Evaluate ⁶C₂.
-= 15
-calc
+
+s: Evaluating ⁿCᵣ
+let: sup = lambda n: ''.join('⁰¹²³⁴⁵⁶⁷⁸⁹'[int(d)] for d in str(n))
+let: sub = lambda n: ''.join('₀₁₂₃₄₅₆₇₈₉'[int(d)] for d in str(n))
+let: n = rint(5, 12)
+let: r = rint(2, 4)
+q: Evaluate {sup(n)}C{sub(r)}.
 f: ⁿCᵣ = n!/(r!(n − r)!)
-alt: Evaluate ⁸C₃.
-= 56
-calc
-x: 8!/(3! 5!) = (8 × 7 × 6)/6 = 56.
-alt: Evaluate ⁹C₄.
-= 126
-calc
-x: 9!/(4! 5!) = 126.
-q: How many ways are there to choose 3 students from a group of 10?
-= 120
-calc
+a: {sup(n)}C{sub(r)} = [{comb(n, r)}]
+x: {n}!/({r}! × {n - r}!) = {comb(n, r)}.
+
+s: Choosing from a group
+let: r = rint(2, 4)
+let: n = rint(8, 15)
+let: who = pick('students from a group of', 'players from a squad of', 'books from a shelf of', 'people from a team of')
+q: How many ways are there to choose {r} {who} {n}?
 f: ⁿCᵣ = n!/(r!(n − r)!)
-alt: How many ways are there to choose 4 players from a squad of 9?
-= 126
-calc
-x: ⁹C₄ = 126.
-alt: How many ways are there to choose 2 books from a shelf of 15?
-= 105
-calc
-x: ¹⁵C₂ = (15 × 14)/2 = 105.
+a: number of ways = [{comb(n, r)}]
 
 i: Properties of ⁿCᵣ :: ⁿC₀ = ⁿCₙ = 1, ⁿC₁ = n, and ⁿCᵣ = ⁿCₙ₋ᵣ, because choosing r objects to take is the same as choosing n − r to leave.
 d: list ⁿC₀ = ⁿCₙ = 1 | ⁿC₁ = n | ⁿCᵣ = ⁿCₙ₋ᵣ
-q: Evaluate ¹⁰C₇ using symmetry.
-= 120
-alt: Evaluate ¹²C₉ using symmetry.
-= 220
-x: ¹²C₉ = ¹²C₃ = (12 × 11 × 10)/6 = 220.
-alt: Evaluate ⁹C₇ using symmetry.
-= 36
-x: ⁹C₇ = ⁹C₂ = (9 × 8)/2 = 36.
+
+s: Using symmetry
+let: sup = lambda n: ''.join('⁰¹²³⁴⁵⁶⁷⁸⁹'[int(d)] for d in str(n))
+let: sub = lambda n: ''.join('₀₁₂₃₄₅₆₇₈₉'[int(d)] for d in str(n))
+let: n = rint(8, 18)
+let: r = n - rint(2, 3)
+q: Evaluate {sup(n)}C{sub(r)} using symmetry.
+a: {sup(n)}C{sub(r)} = [{comb(n, r)}]
+x: {sup(n)}C{sub(r)} = {sup(n)}C{sub(n - r)}.
 
 i: Simplifying ⁿCᵣ :: n!/(n − r)! = n(n − 1)…(n − r + 1), so ⁿC₂ = n(n − 1)/2! and ⁿC₃ = n(n − 1)(n − 2)/3!. To find n from a given value, form this equation and solve it.
 d: eq ⁿCᵣ = n(n − 1)…(n − r + 1) / r! | n :: objects to choose from | r :: how many are chosen
 tier: stretch
-q: ⁿC₂ = 45. Find n.
-= 10
+
+s: Finding n from ⁿC₂
 tier: stretch
-x: n(n − 1)/2 = 45, so n(n − 1) = 90 and n = 10.
+let: n = rint(5, 28)
+let: N = n*(n - 1)//2
+q: ⁿC₂ = {N}. Find n.
 f: ⁿCᵣ = n!/(r!(n − r)!)
-alt: ⁿC₂ = 66. Find n.
-= 12
-x: n(n − 1)/2 = 66, so n(n − 1) = 132 and n = 12.
-alt: ⁿC₂ = 105. Find n.
-= 15
-x: n(n − 1)/2 = 105, so n(n − 1) = 210 and n = 15.
+step: M1 | n(n − 1)/2 = {N}, so n(n − 1) = [{2*N}]
+a: n = [{n}]
+x: n(n − 1) = {2*N} = {n} × {n - 1}.
 
 i: Pascal's triangle :: Each entry in Pascal's triangle is the sum of the two above it, and row n lists ⁿC₀ … ⁿCₙ. The entries in row n add up to 2ⁿ, since (1 + 1)ⁿ = 2ⁿ.
 d: grid n ; Row | 4 ; 1  4  6  4  1 | 5 ; 1  5  10  10  5  1 | 6 ; 1  6  15  20  15  6  1
-q: What is the largest entry in row 6 of Pascal's triangle?
-= 20
-alt: What is the largest entry in row 8 of Pascal's triangle?
-= 70
-x: Row 8 is 1 8 28 56 70 56 28 8 1.
-alt: What is the largest entry in row 7 of Pascal's triangle?
-= 35
-x: Row 7 is 1 7 21 35 35 21 7 1.
-q: What is the sum of the entries in row 7?
-= 128
+
+s: Largest entry in a row of Pascal's triangle
+let: n = rint(4, 14)
+let: form = pick(0, 1)
+let: rw = 'row {}'.format(n) if form == 0 else 'the row that begins 1, {}, …'.format(n)
+q: What is the largest entry in {rw} of Pascal's triangle?
+a: largest entry = [{comb(n, n//2)}]
+x: The largest entry is in the middle of the row.
+
+s: Sum of a row of Pascal's triangle
 tier: exam
-x: 2⁷ = 128.
-alt: What is the sum of the entries in row 9?
-= 512
-x: 2⁹ = 512.
-alt: What is the sum of the entries in row 10?
-= 1024
-x: 2¹⁰ = 1024.
+let: n = rint(4, 14)
+let: form = pick(0, 1)
+let: rw = 'row {}'.format(n) if form == 0 else 'the row that begins 1, {}, …'.format(n)
+q: What is the sum of the entries in {rw} of Pascal's triangle?
+a: sum = [{2**n}]
+x: The sum of row n is 2ⁿ.
 
 i: Pascal's identity :: ⁿCᵣ + ⁿCᵣ₊₁ = ⁿ⁺¹Cᵣ₊₁: each entry is the sum of the two above it. Choosing r + 1 from n + 1 objects either includes a chosen object (ⁿCᵣ ways) or leaves it out (ⁿCᵣ₊₁ ways).
 d: eq ⁿCᵣ + ⁿCᵣ₊₁ = ⁿ⁺¹Cᵣ₊₁ | ⁿCᵣ, ⁿCᵣ₊₁ :: the two entries above | ⁿ⁺¹Cᵣ₊₁ :: the entry below
 tier: stretch
+
 mc: Which identity does Pascal's triangle show?
 * ⁿCᵣ + ⁿCᵣ₊₁ = ⁿ⁺¹Cᵣ₊₁
 - ⁿCᵣ + ⁿCᵣ₊₁ = ⁿCᵣ₊₂
@@ -127,124 +118,129 @@ x: ⁷C₃ + ⁷C₄ = ⁸C₄ (35 + 35 = 70).
 
 i: What a binomial expansion is :: A binomial is an expression with two terms, like (1 + x). Expanding (1 + x)³ means multiplying it out: 1 + 3x + 3x² + x³. The coefficients 1, 3, 3, 1 are a row of Pascal's triangle.
 d: eq (1 + x)³ = 1 + 3x + 3x² + x³ | (1 + x) :: a binomial (two terms) | 1, 3, 3, 1 :: the coefficients
-mc: Which is the result of multiplying out (1 + x)(1 + x)?
-* 1 + 2x + x²
-- 1 + x²
-- 1 + 2x
-- 1 + 2x + 2x²
-x: 1 + x + x + x² = 1 + 2x + x²; the coefficients 1, 2, 1 form a row of Pascal's triangle.
-alt: Which is the result of multiplying out (x + 1)(x + 1)?
-* x² + 2x + 1
-- x² + 1
-- x² + 2x
-- 2x² + 2x + 1
-x: x² + x + x + 1 = x² + 2x + 1; the coefficients 1, 2, 1 form a row of Pascal's triangle.
+
+s: Multiplying out two brackets
+let: a = nz(-3, 3)
+let: b = nz(-3, 3)
+q: Multiply out (1 {s(a)}x)(1 {s(b)}x).
+a: [{poly((1, 0), (a + b, 1), (a*b, 2))}]
+x: 1 + {a}x + {b}x + {a*b}x² = {poly((1, 0), (a + b, 1), (a*b, 2))}.
 
 i: Binomial expansion :: (a + b)ⁿ = aⁿ + ⁿC₁aⁿ⁻¹b + ⁿC₂aⁿ⁻²b² + … + bⁿ for positive integer n. The coefficients are also rows of Pascal's triangle.
 d: grid n ; Coefficients | 1 ; 1  1 | 2 ; 1  2  1 | 3 ; 1  3  3  1 | 4 ; 1  4  6  4  1
-q: Find the coefficient of x³ in the expansion of (1 + 2x)⁵.
-= 80
-calc
-x: ⁵C₃ × 2³ = 10 × 8 = 80.
+
+s: Coefficient in (1 + kx)ⁿ
+let: n = rint(4, 7)
+let: r = rint(2, 3)
+let: k = rint(2, 4)
+q: Find the coefficient of x^{r} in the expansion of (1 + {k}x)^{n}.
 f: (a + b)ⁿ = aⁿ + ⁿC₁aⁿ⁻¹b + ⁿC₂aⁿ⁻²b² + … + ⁿCᵣaⁿ⁻ʳbʳ + … + bⁿ (n ∈ ℕ)
-alt: Find the coefficient of x² in the expansion of (1 + 3x)⁶.
-= 135
-calc
-x: ⁶C₂ × 3² = 15 × 9 = 135.
-alt: Find the coefficient of x³ in the expansion of (1 + 4x)⁵.
-= 640
-calc
-x: ⁵C₃ × 4³ = 10 × 64 = 640.
+a: coefficient = [{comb(n, r)*k**r}]
+slip: {comb(n, r)} :: The term in x^{r} also has {k}^{r}: (kx)^{r} = {k**r}x^{r}.
+x: ⁿCᵣ × {k}^{r} = {comb(n, r)} × {k**r}.
 
 i: General term :: In (a + b)ⁿ the term in bʳ is ⁿCᵣ aⁿ⁻ʳ bʳ, the (r + 1)th term. The powers of a and b always add to n. Include any numbers and signs inside b.
 d: eq ⁿCᵣ aⁿ⁻ʳ bʳ | ⁿCᵣ :: coefficient | aⁿ⁻ʳ :: power of a | bʳ :: power of b
-q: Find the coefficient of x² in the expansion of (3 + x)⁵.
-= 270
-x: ⁵C₂ × 3³ = 10 × 27.
+
+s: Coefficient in (a + x)ⁿ
+let: a = rint(2, 4)
+let: n = rint(4, 7)
+let: r = rint(2, 3)
+q: Find the coefficient of x^{r} in the expansion of ({a} + x)^{n}.
 f: (a + b)ⁿ = aⁿ + ⁿC₁aⁿ⁻¹b + ⁿC₂aⁿ⁻²b² + … + ⁿCᵣaⁿ⁻ʳbʳ + … + bⁿ (n ∈ ℕ)
-alt: Find the coefficient of x² in the expansion of (2 + x)⁶.
-= 240
-x: ⁶C₂ × 2⁴ = 15 × 16.
-alt: Find the coefficient of x³ in the expansion of (2 + x)⁵.
-= 40
-x: ⁵C₃ × 2² = 10 × 4.
-q: Find the coefficient of x³ in the expansion of (2 − x)⁶.
-= -160
+a: coefficient = [{comb(n, r)*a**(n - r)}]
+slip: {comb(n, r)*a**r} :: The power of {a} is {n - r}, not {r}: the powers of {a} and x add to {n}.
+
+s: Coefficient in (a − x)ⁿ
 tier: exam
-x: ⁶C₃ × 2³ × (−1)³ = 20 × 8 × (−1).
+let: a = rint(2, 4)
+let: n = rint(4, 7)
+let: r = rint(2, 3)
+q: Find the coefficient of x^{r} in the expansion of ({a} - x)^{n}.
 f: (a + b)ⁿ = aⁿ + ⁿC₁aⁿ⁻¹b + ⁿC₂aⁿ⁻²b² + … + ⁿCᵣaⁿ⁻ʳbʳ + … + bⁿ (n ∈ ℕ)
-alt: Find the coefficient of x² in the expansion of (4 − x)⁵.
-= 640
-x: ⁵C₂ × 4³ × (−1)² = 10 × 64 × 1.
-alt: Find the coefficient of x³ in the expansion of (1 − 2x)⁵.
-= -80
-x: ⁵C₃ × (−2)³ = 10 × (−8).
-q: (1 + kx)⁸ has x² coefficient 112, with k > 0. Find k.
-= 2
+step: M1 | ⁿCᵣ = [{comb(n, r)}]
+step: A1 | {a}^{n - r} × (−1)^{r} = [{a**(n - r)*(-1)**r}]
+a: coefficient = [{comb(n, r)*a**(n - r)*(-1)**r}]
+slip: {comb(n, r)*a**(n - r)} :: The term is (−x)^{r}, which has the sign (−1)^{r}.
+x: ⁿCᵣ aⁿ⁻ʳ(−1)ʳ = {comb(n, r)} × {a**(n - r)} × {(-1)**r}.
+
+s: Finding k from a coefficient
 tier: exam
-x: ⁸C₂k² = 28k² = 112.
+let: n = rint(4, 8)
+let: k = rint(2, 5)
+let: C2 = comb(n, 2)
+q: (1 + kx)^{n} has x² coefficient {C2*k*k}, with k > 0. Find k.
 f: (a + b)ⁿ = aⁿ + ⁿC₁aⁿ⁻¹b + ⁿC₂aⁿ⁻²b² + … + ⁿCᵣaⁿ⁻ʳbʳ + … + bⁿ (n ∈ ℕ)
-alt: (1 + kx)⁶ has x² coefficient 135, with k > 0. Find k.
-= 3
-x: ⁶C₂k² = 15k² = 135.
-alt: (1 + kx)⁵ has x² coefficient 250, with k > 0. Find k.
-= 5
-x: ⁵C₂k² = 10k² = 250.
+step: M1 | {C2}k^2 = {C2*k*k}: ⁿC₂ = [{C2}]
+step: A1 | k^2 = [{k*k}]
+a: k = [{k}]
+x: The x² term is ⁿC₂k²x² = {C2}k²x².
 
 i: Constant term :: The constant term has no x. In ⁿCᵣ aⁿ⁻ʳ bʳ, add the powers of x and set the total to 0 to find r. For (x² + 1/x)⁶ the power is 12 − 3r, so r = 4.
 d: flow General term ⁿCᵣ aⁿ⁻ʳ bʳ | Add the powers of x | Set the total power to 0 | Solve for r, find the term
 tier: stretch
-q: Find the constant term in the expansion of (x + 1/x)⁶.
-= 20
+
+s: Constant term of (x + a/x)ⁿ
 tier: stretch
-x: The term in x³ × x⁻³ needs r = 3: ⁶C₃ = 20.
+let: a = rint(1, 4)
+let: n = pick(4, 6, 8, 10)
+let: sg = pick(1, -1)
+q: Find the constant term in the expansion of (x {'+' if sg == 1 else '-'} {a}/x)^{n}.
 f: (a + b)ⁿ = aⁿ + ⁿC₁aⁿ⁻¹b + ⁿC₂aⁿ⁻²b² + … + ⁿCᵣaⁿ⁻ʳbʳ + … + bⁿ (n ∈ ℕ)
-alt: Find the constant term in the expansion of (x + 1/x)⁸.
-= 70
-x: The term in x⁴ × x⁻⁴ needs r = 4: ⁸C₄ = 70.
-alt: Find the constant term in the expansion of (x² + 1/x)⁶.
-= 15
-x: The power of x in the general term is 12 − 3r, so r = 4: ⁶C₄ = 15.
-q: Find the constant term in the expansion of (x + 2/x)⁴.
-= 24
+step: M1 | The powers of x cancel when r = [{n//2}]
+a: constant term = [{comb(n, n//2)*(sg*a)**(n//2)}]
+slip: {comb(n, n//2)} :: Include the factor ({sg*a})^{n//2} from the second term.
+x: x^{n//2} × ({sg*a}/x)^{n//2} gives ⁿC_{n//2} × ({sg*a})^{n//2}.
+
+s: Constant term of (xᵖ + 1/x)ⁿ
 tier: stretch
-x: x² × (2/x)² gives ⁴C₂ × 2² = 6 × 4.
+let: pn = pick((2, 3), (2, 6), (2, 9), (2, 12), (3, 4), (3, 8), (3, 12), (4, 5), (4, 10), (5, 6), (5, 12))
+let: flip = pick(0, 1)
+let: ex = '(x^{} + 1/x)^{}'.format(pn[0], pn[1]) if flip == 0 else '(1/x + x^{})^{}'.format(pn[0], pn[1])
+let: p = pn[0]
+let: n = pn[1]
+let: r = p*n//(p + 1)
+q: Find the constant term in the expansion of {ex}.
 f: (a + b)ⁿ = aⁿ + ⁿC₁aⁿ⁻¹b + ⁿC₂aⁿ⁻²b² + … + ⁿCᵣaⁿ⁻ʳbʳ + … + bⁿ (n ∈ ℕ)
-alt: Find the constant term in the expansion of (x + 3/x)⁴.
-= 54
-x: x² × (3/x)² gives ⁴C₂ × 3² = 6 × 9.
-alt: Find the constant term in the expansion of (x + 2/x)⁶.
-= 160
-x: x³ × (2/x)³ gives ⁶C₃ × 2³ = 20 × 8.
+step: M1 | The power of x in the general term is [{p*n} - {p + 1}r]
+step: A1 | Setting this to 0 gives r = [{r}]
+step: M1 | ⁿCᵣ = [{comb(n, r)}]
+a: constant term = [{comb(n, r)}]
+x: The general term has x^({p*n} − {p + 1}r), which is constant when r = {r}.
 
 i: Alternating signs :: In (a − b)ⁿ the signs alternate: + − + − … So (1 − 2x)⁴ = 1 − 8x + 24x² − 32x³ + 16x⁴.
 d: flow (1 − 2x)⁴ | 1 − 8x + 24x² − 32x³ + 16x⁴ | signs alternate
-q: Find the coefficient of x² in the expansion of (1 − 2x)⁴.
-= 24
+
+s: Coefficient in (1 − kx)ⁿ
+let: n = rint(4, 6)
+let: r = rint(2, 3)
+let: k = rint(2, 5)
+q: Find the coefficient of x^{r} in the expansion of (1 - {k}x)^{n}.
 f: (a + b)ⁿ = aⁿ + ⁿC₁aⁿ⁻¹b + ⁿC₂aⁿ⁻²b² + … + ⁿCᵣaⁿ⁻ʳbʳ + … + bⁿ (n ∈ ℕ)
-alt: Find the coefficient of x² in the expansion of (1 − 3x)⁵.
-= 90
-x: ⁵C₂ × (−3)² = 10 × 9.
-alt: Find the coefficient of x³ in the expansion of (1 − 2x)⁴.
-= -32
-x: ⁴C₃ × (−2)³ = 4 × (−8).
+a: coefficient = [{comb(n, r)*(-k)**r}]
+slip: {comb(n, r)*k**r} :: The term is (−{k}x)^{r}, so the sign is (−1)^{r}.
 
 i: Products of brackets :: For a product such as (2 + x)(1 + 3x)⁴, expand the power first, then collect each way of making the term you need.
 d: flow (2 + x)(1 + 3x)⁴ | Expand (1 + 3x)⁴ | Collect each way to make the term | Add them up
-q: Find the coefficient of x² in (2 + x)(1 + 3x)⁴.
-= 120
+
+s: Coefficient in a product of brackets
 tier: exam
-x: (1 + 3x)⁴ = 1 + 12x + 54x² + …, so the x² term is 2 × 54 + 1 × 12 = 120.
+let: a = rint(2, 4)
+let: b = pick(1, -1)
+let: k = rint(2, 3)
+let: n = rint(4, 5)
+let: C2 = comb(n, 2)
+q: Find the coefficient of x² in ({a} {s(b)}x)(1 + {k}x)^{n}.
 f: (a + b)ⁿ = aⁿ + ⁿC₁aⁿ⁻¹b + ⁿC₂aⁿ⁻²b² + … + ⁿCᵣaⁿ⁻ʳbʳ + … + bⁿ (n ∈ ℕ)
-alt: Find the coefficient of x² in (3 + x)(1 + 2x)⁴.
-= 80
-x: (1 + 2x)⁴ = 1 + 8x + 24x² + …, so the x² term is 3 × 24 + 1 × 8 = 80.
-alt: Find the coefficient of x² in (2 − x)(1 + 2x)⁵.
-= 70
-x: (1 + 2x)⁵ = 1 + 10x + 40x² + …, so the x² term is 2 × 40 + (−1) × 10 = 70.
+step: B1 | The x term of (1 + {k}x)^{n} is [{n*k}]x
+step: B1 | The x² term of (1 + {k}x)^{n} is [{C2*k*k}]x²
+step: M1 | The x² terms: {a} × {C2*k*k} {s(b*n*k)} = [{a*C2*k*k + b*n*k}]
+a: coefficient = [{a*C2*k*k + b*n*k}]
+x: x² arises from {a} × (x² term) and {b}x × (x term).
 
 i: The binomial distribution B(n, p) :: A binomial situation has n independent trials, each a success (probability p) or a failure. X ~ B(n, p) means X is the number of successes, e.g. heads in 4 fair coin tosses: B(4, 0.5).
 d: eq X ~ B(n, p) | n :: number of trials | p :: chance of success each trial | X :: number of successes
+
 mc: A fair die is rolled 12 times and X is the number of sixes. Which describes X?
 * X ~ B(12, 1/6)
 - X ~ B(6, 1/12)
@@ -260,241 +256,157 @@ x: There are 10 trials, each with success probability 1/4.
 
 i: Link to binomial probabilities :: ⁿCᵣ counts the arrangements of r successes in n trials. So P(X = r), the probability of exactly r successes, is ⁿCᵣ pʳ(1 − p)ⁿ⁻ʳ, a term of (p + (1 − p))ⁿ = 1.
 d: eq P(X = r) = ⁿCᵣ pʳ (1 − p)ⁿ⁻ʳ | ⁿCᵣ :: ways to place r successes | p :: success probability
-q: X ~ B(4, 0.5). Find P(X = 2).
-= 0.375
+
+s: A binomial probability
 tier: exam
-x: ⁴C₂ × 0.5⁴ = 6/16.
+let: sup = lambda n: ''.join('⁰¹²³⁴⁵⁶⁷⁸⁹'[int(d)] for d in str(n))
+let: sub = lambda n: ''.join('₀₁₂₃₄₅₆₇₈₉'[int(d)] for d in str(n))
+let: n = rint(3, 6)
+let: r = rint(1, n - 1)
+let: p = rdec(0.1, 0.9, 1)
+q: X ~ B({n}, {p}). Find P(X = {r}).
 f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
-alt: X ~ B(3, 0.4). Find P(X = 1).
-= 0.432
-x: ³C₁ × 0.4 × 0.6² = 3 × 0.4 × 0.36.
-alt: X ~ B(5, 0.2). Find P(X = 2).
-= 0.2048
-x: ⁵C₂ × 0.2² × 0.8³ = 10 × 0.04 × 0.512.
+step: M1 | {sup(n)}C{sub(r)} = [{comb(n, r)}]
+a: P(X = {r}) = [{binom_pdf(n, p, r)} ; 4dp]
+x: {comb(n, r)} × {p}^{r} × {dp(1 - p, 1)}^{n - r}.
 
 i: Binomial expansion for rational n :: n can also be negative or a fraction. Then (1 + x)ⁿ = 1 + nx + n(n − 1)x²/2! + n(n − 1)(n − 2)x³/3! + …, an infinite series valid only for −1 < x < 1.
 d: eq (1 + x)ⁿ = 1 + nx + n(n−1)x²/2! + … | n :: any rational power | x :: must be between −1 and 1
-mc: The first three terms of (1 + x)^(−1) are…
-* 1 − x + x²
-- 1 + x + x²
-- 1 − x − x²
-- 1 + x − x²
+
+s: First three terms of (1 + x)ⁿ
+let: n = pick(F(-1), F(-2), F(-3), F(-4), F(1, 2), F(-1, 2), F(3, 2), F(-3, 2), F(1, 3), F(-1, 3), F(5, 2), F(-5, 2))
+let: eps = pick(1, -1)
+let: c2 = n*(n - 1)/2
+q: Write down the first three terms of the expansion of (1 {'+' if eps == 1 else '-'} x)^({num(n)}) in ascending powers of x.
 f: (1 + x)ⁿ = 1 + nx + n(n − 1)/2! x² + … + n(n − 1)…(n − r + 1)/r! xʳ + … (|x| < 1, n ∈ ℝ)
-alt: The first three terms of (1 + x)^(−2) are…
-* 1 − 2x + 3x²
-- 1 + 2x + 3x²
-- 1 − 2x − 3x²
-- 1 − 2x + 2x²
-x: 1 + (−2)x + (−2)(−3)x²/2! = 1 − 2x + 3x².
-alt: The first three terms of (1 − x)^(−1) are…
-* 1 + x + x²
-- 1 − x + x²
-- 1 + x − x²
-- 1 − x − x²
-x: Replace x by −x in 1 − x + x²: 1 + x + x².
+a: [1 {sc(n*eps)}x {sc(c2)}x^2]
+x: 1 + nx + n(n − 1)/2! x² with n = {num(n)}{'' if eps == 1 else ' and x replaced by −x'}.
 
 i: Terminating or infinite :: If n is a positive integer the series stops after n + 1 terms and is valid for all x. If n is negative or a fraction it never stops and is valid only for |x| < 1.
 d: vs n positive integer | n + 1 terms | valid for all x || n negative or fraction | infinite series | needs |x| < 1
-q: How many terms are in the expansion of (1 + x)⁸?
-= 9
-alt: How many terms are in the expansion of (1 + x)¹²?
-= 13
-x: A positive integer power n gives n + 1 terms.
-alt: How many terms are in the expansion of (1 + 2x)⁵?
-= 6
-x: A positive integer power n gives n + 1 terms.
-q: Find the coefficient of x³ in the expansion of (1 + x)^(−2).
-= -4
-x: (−2)(−3)(−4)/3! = −4.
+
+s: Number of terms
+let: n = rint(4, 15)
+let: b = rint(1, 4)
+q: How many terms are in the expansion of (1 + {c(b)}x)^{n}?
+a: number of terms = [{n + 1}]
+slip: {n} :: There are n + 1 terms, from the x⁰ term to the xⁿ term.
+
+s: Negative integer power
+let: m = rint(1, 6)
+let: r = rint(2, 5)
+let: cf = math.prod([-m - i for i in range(r)])//factorial(r)
+q: Find the coefficient of x^{r} in the expansion of (1 + x)^(-{m}).
 f: (1 + x)ⁿ = 1 + nx + n(n − 1)/2! x² + … + n(n − 1)…(n − r + 1)/r! xʳ + … (|x| < 1, n ∈ ℝ)
-alt: Find the coefficient of x² in the expansion of (1 + x)^(−3).
-= 6
-x: (−3)(−4)/2! = 6.
-alt: Find the coefficient of x³ in the expansion of (1 + x)^(−4).
-= -20
-x: (−4)(−5)(−6)/3! = −20.
-q: Find the coefficient of x³ in (1 + x)^(1/2). (decimal)
-= 0.0625
-= 1/16
+a: coefficient = [{cf}]
+x: n(n − 1)…/r! = {'(' + ')('.join(str(-m - i) for i in range(r)) + ')'}/{factorial(r)} = {cf}.
+
+s: Coefficient with a fractional power
 tier: exam
-x: (½)(−½)(−3/2)/6 = (3/8)/6 = 1/16.
+let: n = pick(F(1, 2), F(-1, 2), F(3, 2), F(-3, 2), F(5, 2), F(-5, 2), F(1, 3), F(-1, 3), F(2, 3), F(-2, 3), F(4, 3), F(-4, 3))
+let: r = rint(2, 3)
+let: pr = math.prod([n - i for i in range(r)])
+let: cf = pr/factorial(r)
+q: Find the coefficient of x^{r} in the expansion of (1 + x)^({num(n)}). Give your answer as a fraction.
 f: (1 + x)ⁿ = 1 + nx + n(n − 1)/2! x² + … + n(n − 1)…(n − r + 1)/r! xʳ + … (|x| < 1, n ∈ ℝ)
-alt: Find the coefficient of x³ in (1 + x)^(−1/2). (decimal)
-= -0.3125
-= -5/16
-x: (−½)(−3/2)(−5/2)/6 = (−15/8)/6 = −5/16.
-alt: Find the coefficient of x³ in (1 + x)^(3/2). (decimal)
-= -0.0625
-= -1/16
-x: (3/2)(½)(−½)/6 = (−3/8)/6 = −1/16.
-q: Find the coefficient of x² in (1 + x)^(−1/2). (decimal)
-= 0.375
-= 3/8
-tier: exam
-x: (−½)(−3/2)/2 = 3/8.
-f: (1 + x)ⁿ = 1 + nx + n(n − 1)/2! x² + … + n(n − 1)…(n − r + 1)/r! xʳ + … (|x| < 1, n ∈ ℝ)
-alt: Find the coefficient of x² in (1 + x)^(−3/2). (decimal)
-= 1.875
-= 15/8
-x: (−3/2)(−5/2)/2 = 15/8.
-alt: Find the coefficient of x² in (1 + x)^(1/2). (decimal)
-= -0.125
-= -1/8
-x: (½)(−½)/2 = −1/8.
+step: M1 | n(n − 1)… = [{pr} ; exact]
+a: coefficient = [{cf} ; exact]
+x: {pr}/{factorial(r)} = {cf}.
 
 i: Expanding (a + bx)ⁿ :: For (a + bx)ⁿ, take out the factor: aⁿ(1 + bx/a)ⁿ. It's valid when bx/a is between −1 and 1. Cutting the series short gives a polynomial approximation for small x.
 d: flow (a + bx)ⁿ | aⁿ(1 + bx/a)ⁿ | Expand with x → bx/a
-mc: For what values of x is the expansion of (2 + 3x)^(1/2) valid?
-* |x| < 2/3
-- |x| < 3/2
-- |x| < 1
-- All x
+
+s: Range of validity
+let: a = rint(1, 9)
+let: b = nz(-6, 6)
+let: n = pick(F(-1), F(1, 2), F(-1, 2), F(1, 3), F(-2))
+q: ({a} {s(b)}x)^({num(n)}) is valid for |x| < k. Find k.
 f: (1 + x)ⁿ = 1 + nx + n(n − 1)/2! x² + … + n(n − 1)…(n − r + 1)/r! xʳ + … (|x| < 1, n ∈ ℝ)
-alt: For what values of x is the expansion of (3 + 2x)^(−1) valid?
-* |x| < 3/2
-- |x| < 2/3
-- |x| < 1
-- All x
-x: 3 + 2x = 3(1 + 2x/3), so the condition is |2x/3| < 1.
-alt: For what values of x is the expansion of (5 − 10x)^(1/2) valid?
-* |x| < 1/2
-- |x| < 2
-- |x| < 1
-- |x| < 5
-x: 5 − 10x = 5(1 − 2x), so the condition is |2x| < 1.
-q: (4 − 2x)^(−1/2) is valid for |x| < k. Find k.
-= 2
-x: 4 − 2x = 4(1 − x/2), so the condition is |x/2| < 1.
-tier: exam
-f: (1 + x)ⁿ = 1 + nx + n(n − 1)/2! x² + … + n(n − 1)…(n − r + 1)/r! xʳ + … (|x| < 1, n ∈ ℝ)
-alt: (9 − 3x)^(1/2) is valid for |x| < k. Find k.
-= 3
-x: 9 − 3x = 9(1 − x/3), so the condition is |x/3| < 1.
-alt: (8 + 2x)^(−1/3) is valid for |x| < k. Find k.
-= 4
-x: 8 + 2x = 8(1 + x/4), so the condition is |x/4| < 1.
-q: (1 − 3x)^(1/2) is valid for |x| < k. Find k. (fraction or decimal)
-= 1/3
-= 0.333
-tol: 1%
-tier: exam
-f: (1 + x)ⁿ = 1 + nx + n(n − 1)/2! x² + … + n(n − 1)…(n − r + 1)/r! xʳ + … (|x| < 1, n ∈ ℝ)
-alt: (1 − 4x)^(−1) is valid for |x| < k. Find k. (fraction or decimal)
-= 1/4
-= 0.25
-x: The condition is |4x| < 1.
-alt: (1 + 5x)^(1/2) is valid for |x| < k. Find k. (fraction or decimal)
-= 1/5
-= 0.2
-x: The condition is |5x| < 1.
-q: Use (1 + x)^(1/2) ≈ 1 + x/2 − x²/8 with x = 0.02 to estimate √1.02 (to 5 d.p.).
-= 1.00995
-tol: 0.001%
-calc
-alt: Use (1 + x)^(1/2) ≈ 1 + x/2 − x²/8 with x = 0.06 to estimate √1.06 (to 5 d.p.).
-= 1.02955
-tol: 0.001%
-calc
-x: 1 + 0.03 − 0.0036/8 = 1 + 0.03 − 0.00045.
-alt: Use (1 + x)^(1/2) ≈ 1 + x/2 − x²/8 with x = −0.04 to estimate √0.96 (to 5 d.p.).
-= 0.9798
-= 0.97980
-tol: 0.001%
-calc
-x: 1 − 0.02 − 0.0016/8 = 1 − 0.02 − 0.0002.
+a: k = [{F(a, abs(b))} ; exact]
+slip: {F(abs(b), a)} :: Take out the {a}: ({a} {s(b)}x) = {a}(1 + ({F(b, a)})x), so |{F(b, a)}x| < 1.
+x: {a} {s(b)}x = {a}(1 + ({F(b, a)})x), which needs |{F(b, a)}x| < 1.
+
+s: A binomial approximation
+let: x0 = pick(1, -1)*rdec(0.01, 0.12, 2)
+q: Use (1 + x)^(1/2) ≈ 1 + x/2 − x²/8 with x = {x0} to estimate √{dp(1 + x0, 2)} (to 5 d.p.).
+step: M1 | 1 + [{x0/2}] − x²/8 with x² = [{x0*x0}]
+a: estimate = [{1 + x0/2 - x0*x0/8} ; 5dp]
+x: Substitute x = {x0}.
 
 i: Taking out the factor :: Always factorise aⁿ first, so the bracket starts with 1. The classic error is expanding (2 + x)⁻¹ as 1 − x + … instead of ½(1 + x/2)⁻¹.
 d: flow (2 + x)⁻¹ | ½(1 + x/2)⁻¹ | ½ − x/4 + x²/8 − …
-q: Find the coefficient of x² in the expansion of (2 + x)⁻¹. (decimal)
-= 0.125
-= 1/8
+
+s: Coefficient of x² in (a + bx)ⁿ
 tier: exam
-x: ½(1 − x/2 + x²/4) gives ½ × ¼ = 1/8.
+let: n = pick(F(-1), F(1, 2), F(-1, 2))
+let: a = pick(4, 9, 16) if n != -1 else pick(2, 3, 4, 5)
+let: b = nz(-3, 3)
+let: sa = int(sqrt(a))
+let: an = F(1, a) if n == -1 else (F(sa) if n == F(1, 2) else F(1, sa))
+let: u = F(b, a)
+let: cq = n*(n - 1)/2
+let: cf = an*cq*u*u
+q: Find the coefficient of x² in the expansion of ({a} {s(b)}x)^({num(n)}).
 f: (1 + x)ⁿ = 1 + nx + n(n − 1)/2! x² + … + n(n − 1)…(n − r + 1)/r! xʳ + … (|x| < 1, n ∈ ℝ)
-alt: Find the coefficient of x² in the expansion of (4 + x)⁻¹. (decimal)
-= 0.015625
-= 1/64
-x: ¼(1 + x/4)⁻¹ = ¼(1 − x/4 + x²/16 …), so ¼ × 1/16 = 1/64.
-alt: Find the coefficient of x² in the expansion of (5 + x)⁻¹. (decimal)
-= 0.008
-= 1/125
-x: ⅕(1 + x/5)⁻¹ = ⅕(1 − x/5 + x²/25 …), so ⅕ × 1/25 = 1/125.
-q: Find the coefficient of x² in the expansion of (4 + x)^(1/2). (decimal)
-= -0.015625
-= -1/64
-tier: exam
-x: 2(1 + x/4)^(1/2) = 2(1 + x/8 − x²/128 …).
-f: (1 + x)ⁿ = 1 + nx + n(n − 1)/2! x² + … + n(n − 1)…(n − r + 1)/r! xʳ + … (|x| < 1, n ∈ ℝ)
-alt: Find the coefficient of x² in the expansion of (4 + x)^(−1/2). (decimal)
-= 0.01171875
-= 3/256
-x: ½(1 + x/4)^(−1/2): the x² term is ½ × (3/8) × (1/16) = 3/256.
-alt: Find the coefficient of x² in the expansion of (16 + x)^(1/2). (decimal)
-= -0.001953125
-= -1/512
-x: 4(1 + x/16)^(1/2): the x² term is 4 × (−1/8) × (1/256) = −1/512.
-q: Find the coefficient of x² in the expansion of (3 − x)⁻². (fraction or decimal)
-= 1/27
-= 0.037
-tol: 1%
+step: M1 | Take out {a}: ({a} {s(b)}x)^({num(n)}) = [{an} ; exact] × (1 + ({u})x)^({num(n)})
+step: M1 | n(n − 1)/2! = [{cq} ; exact]
+step: A1 | The x² coefficient of (1 + ({u})x)^({num(n)}) is [{cq*u*u} ; exact]
+a: coefficient = [{cf} ; exact]
+x: {an} × {cq*u*u} = {cf}.
+
+s: Coefficient of x² in (a + bx)⁻²
 tier: stretch
-x: (1/9)(1 − x/3)⁻² = (1/9)(1 + 2x/3 + 3x²/9 …), so 3/81.
+let: a = rint(2, 6)
+let: b = nz(-3, 3)
+let: u = F(b, a)
+let: cf = F(1, a*a)*3*u*u
+q: Find the coefficient of x² in the expansion of ({a} {s(b)}x)^(-2).
 f: (1 + x)ⁿ = 1 + nx + n(n − 1)/2! x² + … + n(n − 1)…(n − r + 1)/r! xʳ + … (|x| < 1, n ∈ ℝ)
-alt: Find the coefficient of x² in the expansion of (2 − x)⁻². (fraction or decimal)
-= 3/16
-= 0.1875
-x: ¼(1 − x/2)⁻² = ¼(1 + x + (3/4)x² …), so ¼ × 3/4 = 3/16.
-alt: Find the coefficient of x² in the expansion of (4 − x)⁻². (fraction or decimal)
-= 3/256
-= 0.0117
-tol: 1%
-x: (1/16)(1 − x/4)⁻² = (1/16)(1 + x/2 + (3/16)x² …), so 3/256.
-q: Find the coefficient of x² in the expansion of (2 − x)(1 + x)⁻².
-= 8
+step: M1 | Take out {a}^(-2) = [{F(1, a*a)} ; exact]
+step: M1 | The x² coefficient of (1 + ({u})x)^(-2) is 3({u})^2 = [{3*u*u} ; exact]
+a: coefficient = [{cf} ; exact]
+
+s: Coefficient in a product with a negative power
 tier: stretch
-x: (1 + x)⁻² = 1 − 2x + 3x², so 2 × 3 + (−1)(−2) = 8.
+let: a = rint(2, 6)
+let: b = pick(1, -1)
+let: m = pick(-2, -3, -4)
+let: C2 = m*(m - 1)//2
+q: Find the coefficient of x² in the expansion of ({a} {s(b)}x)(1 + x)^({m}).
 f: (1 + x)ⁿ = 1 + nx + n(n − 1)/2! x² + … + n(n − 1)…(n − r + 1)/r! xʳ + … (|x| < 1, n ∈ ℝ)
-alt: Find the coefficient of x² in the expansion of (3 + x)(1 + x)⁻².
-= 7
-x: (1 + x)⁻² = 1 − 2x + 3x², so 3 × 3 + 1 × (−2) = 7.
-alt: Find the coefficient of x² in the expansion of (1 − 2x)(1 + x)⁻³.
-= 12
-x: (1 + x)⁻³ = 1 − 3x + 6x², so 1 × 6 + (−2)(−3) = 12.
+step: M1 | (1 + x)^({m}) = 1 + [{m}]x + [{C2}]x^2 + …
+step: M1 | The x² terms: {a} × {C2} {s(b*m)} = [{a*C2 + b*m}]
+a: coefficient = [{a*C2 + b*m}]
+x: x² comes from {a} × {C2}x² and {b}x × {m}x.
 
 i: Approximations :: Choose a small x inside the validity range. For √26, write 5(1 + 1/25)^(1/2) and use x = 0.04. Taking a few terms gives an approximation, and more terms give more accuracy.
 d: flow √26 = 5(1 + 0.04)^(1/2) | 5(1 + 0.02 − 0.0002) | ≈ 5.099
-q: Use the first three terms of (1 + x)^(1/2) with x = 0.04 to estimate √26 as 5(1 + x)^(1/2) (3 d.p.).
-= 5.099
+
+s: Approximating a square root
 tier: exam
-x: 5 × (1 + 0.02 − 0.0002) = 5 × 1.0198.
+let: c1 = pick(4, 5, 8, 10, 20, 25)
+let: d = pick(-2, -1, 1, 2)
+let: N = c1*c1 + d
+let: x0 = F(d, c1*c1)
+let: xf = d/(c1*c1)
+q: Use the first three terms of (1 + x)^(1/2) with x = {xf} to estimate √{N} as {c1}(1 + x)^(1/2) (3 d.p.).
 f: (1 + x)ⁿ = 1 + nx + n(n − 1)/2! x² + … + n(n − 1)…(n − r + 1)/r! xʳ + … (|x| < 1, n ∈ ℝ)
-alt: Use the first three terms of (1 + x)^(1/2) with x = 0.01 to estimate √101 as 10(1 + x)^(1/2) (3 d.p.).
-= 10.050
-= 10.05
-x: 10 × (1 + 0.005 − 0.0000125) = 10 × 1.0049875.
-alt: Use the first three terms of (1 + x)^(1/2) with x = −0.04 to estimate √24 as 5(1 + x)^(1/2) (3 d.p.).
-= 4.899
-x: 5 × (1 − 0.02 − 0.0002) = 5 × 0.9798.
-q: Use the first three terms of (1 + x)ⁿ to estimate 1.02⁵ (3 d.p.).
-= 1.104
-x: 1 + 5(0.02) + 10(0.02)² = 1.104.
+step: M1 | 1 + x/2 − x²/8 = [{1 + xf/2 - xf*xf/8} ; 5dp]
+a: estimate = [{c1*(1 + xf/2 - xf*xf/8)} ; 3dp]
+x: {c1} × (1 + {xf/2} − x²/8).
+
+s: Approximating a power
+let: n = rint(4, 8)
+let: x0 = rint(1, 5)/100
+let: eps = pick(1, -1)
+let: base = 1 + eps*x0
+let: est = 1 + n*eps*x0 + comb(n, 2)*x0*x0
+q: Use the first three terms of (1 {'+' if eps == 1 else '-'} x)^{n} with x = {x0} to estimate {dp(base, 2)}^{n} (3 d.p.).
 f: (1 + x)ⁿ = 1 + nx + n(n − 1)/2! x² + … + n(n − 1)…(n − r + 1)/r! xʳ + … (|x| < 1, n ∈ ℝ)
-alt: Use the first three terms of (1 + x)ⁿ to estimate 1.01⁷ (3 d.p.).
-= 1.072
-x: 1 + 7(0.01) + 21(0.01)² = 1.0721.
-alt: Use the first three terms of (1 + x)ⁿ to estimate 1.05⁴ (3 d.p.).
-= 1.215
-x: 1 + 4(0.05) + 6(0.05)² = 1.215.
-q: Use the first three terms of (1 − x)⁶ with x = 0.02 to estimate 0.98⁶ (3 d.p.).
-= 0.886
-x: 1 − 6(0.02) + 15(0.02)² = 0.886.
-f: (1 + x)ⁿ = 1 + nx + n(n − 1)/2! x² + … + n(n − 1)…(n − r + 1)/r! xʳ + … (|x| < 1, n ∈ ℝ)
-alt: Use the first three terms of (1 − x)⁵ with x = 0.04 to estimate 0.96⁵ (3 d.p.).
-= 0.816
-x: 1 − 5(0.04) + 10(0.04)² = 0.816.
-alt: Use the first three terms of (1 − x)⁸ with x = 0.01 to estimate 0.99⁸ (3 d.p.).
-= 0.923
-x: 1 − 8(0.01) + 28(0.01)² = 0.9228.
+step: M1 | 1 {s(eps*n*x0)} + {comb(n, 2)}x^2 with x = {x0}: the x term is [{eps*n*x0}]
+a: estimate = [{est} ; 3dp]
+x: 1 {s(eps*n*x0)} + {comb(n, 2)} × {x0}².
+
 mc: Which is a valid way to approximate √10 with the binomial expansion?
 * 3(1 + 1/9)^(1/2)
 - (1 + 9)^(1/2)
@@ -518,6 +430,7 @@ x: 7(1 + 1/49)^(1/2) = √(49 + 1) = √50, and 1/49 satisfies |x| < 1. In 5(1 +
 
 i: Geometric series and adding up :: A geometric series multiplies by a fixed ratio r each term, like 1 + ½ + ¼ + … (r = ½). It adds up to a fixed total only if the terms shrink: |r| < 1.
 d: flow 1 + ½ + ¼ + … | Ratio r = ½ | Terms shrink: |r| < 1 | The total settles at 2
+
 mc: Which series adds up to a fixed total?
 * 4 + 2 + 1 + …
 - 3 + 6 + 12 + …
@@ -533,6 +446,7 @@ x: Its ratio is ⅓, so |r| < 1 and the terms shrink.
 
 i: Why |x| < 1? :: For (1 + x)⁻¹ = 1 − x + x² − …, the terms are a geometric series with ratio −x. It converges only when |−x| < 1, which matches the validity condition |x| < 1.
 d: flow 1/(1 + x) = 1 − x + x² − … | Geometric, ratio r = −x | Converges if |x| < 1
+
 mc: When x = 2, the series 1 − x + x² − … for (1 + x)⁻¹…
 * Diverges, so it doesn't give 1/3
 - Converges to 1/3

@@ -408,14 +408,6 @@ x: e^(−{k}t) → 0 as t → ∞, so θ → {c}.
 
 i: Differential equations and kinematics :: Velocity v = dx/dt and acceleration a = dv/dt. If a depends on v, as in dv/dt = −kv, separate the variables. This gives v = v₀e^(−kt) (v₀ the initial velocity), and the distance travelled tends to v₀/k.
 d: flow dv/dt = −kv | ∫dv/v = −∫k dt | v = v₀e^(−kt) | x = (v₀/k)(1 − e^(−kt))
-s: Distance travelled as t → ∞
-tier: exam
-let: k = pick(0.2, 0.25, 0.4, 0.5, 2)
-let: v0 = rint(2, 9)*pick(1, 2)
-q: dv/dt = −{k}v with v = {v0} m s⁻¹ when t = 0. Find the total distance travelled as t → ∞.
-a: [{v0/k}] m
-x: v = {v0}e^(−{k}t), so the distance tends to v₀/k = {v0} ÷ {k}.
-
 s: Velocity from dv/dt = −kv
 let: k = pick(0.1, 0.2, 0.25, 0.5)
 let: v0 = rint(2, 9)*pick(1, 2)
@@ -424,6 +416,14 @@ q: dv/dt = −{k}v and v₀ = {v0} m s⁻¹. Find v after {t} s, giving your ans
 calc
 a: v = [{v0*exp(-k*t)} ; 3sf] m s⁻¹
 x: v = {v0}e^(−{k} × {t}).
+
+s: Distance travelled as t → ∞
+tier: exam
+let: k = pick(0.2, 0.25, 0.4, 0.5, 2)
+let: v0 = rint(2, 9)*pick(1, 2)
+q: dv/dt = −{k}v with v = {v0} m s⁻¹ when t = 0. Find the total distance travelled as t → ∞.
+a: [{v0/k}] m
+x: v = {v0}e^(−{k}t), so the distance tends to v₀/k = {v0} ÷ {k}.
 
 i: Interpreting and limiting a model :: State what the solution predicts in context, then comment on its limits: dP/dt = kP gives unbounded growth, so real populations will be limited by resources. A model may also give impossible values, such as negative quantities.
 d: vs Prediction | P = P₀e^(kt) | grows forever || Limitation | resources run out | model fails for large t

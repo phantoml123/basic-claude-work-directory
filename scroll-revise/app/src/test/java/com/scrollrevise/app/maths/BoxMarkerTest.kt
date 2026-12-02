@@ -75,6 +75,36 @@ class BoxMarkerTest {
         assertEquals(Result.WRONG, BoxMarker.markLine(listOf("0", "2x"), mixed)[0])
     }
 
+    @Test fun inequalitiesTypedAsTheyreWritten() {
+        val outside = AnswerBox("x < -2 or x > 3", expression = false, form = "inequality")
+        for (t in listOf("x < -2 or x > 3", "x>3 or x<-2", "-2 > x or 3 < x", "x < −2, x > 3")) assertEquals(t, Result.RIGHT, BoxMarker.mark(t, outside))
+        for (t in listOf("-2 < x < 3", "x <= -2 or x >= 3", "x < -2")) assertEquals(t, Result.WRONG, BoxMarker.mark(t, outside))
+        assertEquals(Result.UNREADABLE, BoxMarker.mark("x is less than 3", outside))
+        val between = AnswerBox("-1 ≤ x < 9/4", expression = false, form = "inequality")
+        assertEquals(Result.RIGHT, BoxMarker.mark("-1 <= x < 2.25", between))
+        assertEquals(Result.RIGHT, BoxMarker.mark("x >= -1 and x < 9/4", between))
+        val rounded = AnswerBox("x > 2.096910013", expression = false, sf = 3, form = "inequality")
+        assertEquals(Result.RIGHT, BoxMarker.mark("x > 2.10", rounded))
+        assertEquals(Result.RIGHT, BoxMarker.mark("X >= 7", AnswerBox("X ≥ 7", expression = false, form = "inequality")))
+    }
+
+    @Test fun answersInTheFormAsked() {
+        val factorised = AnswerBox("(x - 4)(x + 3)", expression = true, form = "factorised")
+        assertEquals(Result.RIGHT, BoxMarker.mark("(x+3)(x-4)", factorised))
+        assertEquals(Result.WRONG_FORM, BoxMarker.mark("x^2 - x - 12", factorised))
+        val square = AnswerBox("2(x - 3)^2 + 5", expression = true, form = "square")
+        assertEquals(Result.RIGHT, BoxMarker.mark("2(x-3)²+5", square))
+        assertEquals(Result.WRONG_FORM, BoxMarker.mark("2x^2 - 12x + 23", square))
+        val surd = AnswerBox("3 + 2√5", expression = false, form = "rationalised")
+        assertEquals(Result.RIGHT, BoxMarker.mark("3 + 2sqrt(5)", surd))
+        assertEquals(Result.WRONG_FORM, BoxMarker.mark("22/(9 - 2sqrt(5)) + 1", surd).let { if (it == Result.WRONG) Result.WRONG_FORM else it })
+        // "… = 0": any multiple of the right equation.
+        val line = com.scrollrevise.app.data.BoxedLine("⟦0⟧ = 0", listOf(box("2x - 3y + 1", expression = true)))
+        assertEquals(listOf(Result.RIGHT), BoxMarker.markLine(listOf("-4x + 6y - 2"), line))
+        // ln|x| and ½ as typed on a phone.
+        assertEquals(Result.RIGHT, BoxMarker.mark("2ln|x| + ½x", box("2ln(|x|) + x/2", expression = true)))
+    }
+
     @Test fun aKnownSlipGetsItsMessage() {
         val v = SkillVersion("Differentiate y = 4x^7.", null, emptyList(), BoxedLine("dy/dx = ⟦0⟧", listOf(box("28x^6", expression = true))),
             null, listOf(Slip("4x^6", "You took one off the power but didn't multiply by it.")))

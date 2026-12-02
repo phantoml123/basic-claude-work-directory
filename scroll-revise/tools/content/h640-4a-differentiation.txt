@@ -32,10 +32,10 @@ x: Gradient = (y₂ − y₁)/(x₂ − x₁) = ({r*r} − {br(p*p)})/({r} − {
 s: Chord gradient for a small step
 let: p = rint(1, 6)
 let: h = pick(0.1, 0.2, 0.05, 0.01)
-q: The chord from the point where x = {p} to the point where x = {p} + h on y = x² has gradient {2*p} + h. Find its gradient when h = {h}.
+q: Find the gradient of the chord joining the points on y = x² where x = {p} and x = {p + h}.
 a: [{round(2*p + h, 6)}]
-slip: {2*p} :: Substitute h = {h} as well: the gradient is {2*p} + {h}.
-x: Replace h by {h}: {2*p} + {h} = {round(2*p + h, 6)}.
+slip: {2*p} :: The second point is a distance {h} further along, so h = {h} matters.
+x: The chord from x = {p} to x = {p} + h has gradient {2*p} + h, and h = {h}, so the gradient is {round(2*p + h, 6)}.
 
 s: Limit of a chord gradient
 tier: exam
@@ -123,7 +123,8 @@ s: Gradient from the gradient function
 let: a = nz(-5, 5)
 let: n = pick(2, 3)
 let: p = nz(-4, 4)
-q: The gradient function of y = {term(a, 'x', n)} is {term(n*a, 'x', n-1)}. What is the gradient of the curve at x = {p}?
+q: Find the gradient of the curve y = {term(a, 'x', n)} at the point where x = {p}.
+step: M1 | dy/dx = [{term(n*a, 'x', n-1)}]
 a: [{n*a*p**(n-1)}]
 slip: {a*p**n} :: That is the value of y. Put x = {p} into the gradient function.
 x: Substitute x = {p} into {term(n*a, 'x', n-1)}: the gradient is {n*a*p**(n-1)}.
@@ -297,18 +298,18 @@ model: Gradient of chord = [(x + h)² + 2(x + h) − x² − 2x]/h = (2xh + h² 
 s: Chord gradient of x³
 let: x0 = rint(1, 5)
 let: h = pick(0.1, 0.2, 0.5)
-q: For y = x³ the chord gradient is 3x² + 3xh + h². Find its value at x = {x0} with h = {h}.
-a: [{round(3*x0**2 + 3*x0*h + h*h, 6)}]
-slip: {3*x0**2} :: Substitute h = {h} into 3xh + h² as well.
-x: {3*x0**2} + 3 × {x0} × {h} + {h}² = {round(3*x0**2 + 3*x0*h + h*h, 6)}.
+q: Find the gradient of the chord joining the points on y = x³ where x = {x0} and x = {round(x0 + h, 6)}.
+a: [{round(((x0 + h)**3 - x0**3)/h, 6)}]
+slip: {3*x0**2} :: The second point is a distance {h} further along: the chord is not the tangent.
+x: Gradient = ({round((x0 + h)**3, 6)} − {x0**3})/{h} = {round(((x0 + h)**3 - x0**3)/h, 6)}.
 
 s: Limit of a chord gradient from first principles
 tier: exam
 let: x0 = nz(-5, 5)
-q: For y = x³ the chord gradient is 3x² + 3xh + h². What does it tend to as h → 0, at x = {x0}?
+q: The chord joins the points on y = x³ where x = {x0} and x = {x0} + h. Find the value its gradient tends to as h → 0.
 a: [{3*x0**2}]
-slip: {x0**3} :: Let h → 0 in the chord gradient: only 3x² is left.
-x: As h → 0 the terms 3xh and h² vanish, leaving 3x² = 3 × {br(x0)}² = {3*x0**2}.
+slip: {x0**3} :: The limit is the gradient of the tangent, 3x² for y = x³.
+x: The chord gradient is 3x² + 3xh + h². As h → 0 the terms 3xh and h² vanish, leaving 3x² = 3 × {br(x0)}² = {3*x0**2}.
 
 i: Why simplify first :: Substituting h = 0 into [f(x + h) − f(x)]/h gives 0/0, which is undefined. So expand and cancel the factor h first, then let h → 0 in what remains.
 d: flow [f(x + h) − f(x)]/h | h = 0 gives 0/0 :: undefined | Expand and cancel h | Then let h → 0
@@ -561,10 +562,10 @@ let: f = pick('sin', 'cos')
 let: th = pick(0, 30, 45, 60, 120) if f == 'sin' else pick(30, 45, 60, 90, 150)
 let: v = math.pi/180*cos(radians(th)) if f == 'sin' else -math.pi/180*sin(radians(th))
 where: abs(v) > 0.001
-q: With x in degrees, d/dx({f} x) = {'(π/180) cos x' if f == 'sin' else '−(π/180) sin x'}. Evaluate this derivative at x = {th}, to 3 significant figures.
+q: With x in degrees, find the gradient of the curve y = {f} x at the point where x = {th}. Give your answer to 3 significant figures.
 a: [{v} ; 3sf]
 slip: {math.pi/180} :: Multiply by {'cos' if f == 'sin' else 'sin'} {th}° too.
-x: Put x = {th} into the derivative: {v}.
+x: With x in degrees, d/dx({f} x) = {'(π/180) cos x' if f == 'sin' else '−(π/180) sin x'}. At x = {th} this is {v}.
 
 i: The product rule :: When y = uv, a product of two functions of x, dy/dx = u dv/dx + v du/dx: first × derivative of second, plus second × derivative of first.
 d: eq dy/dx = u dv/dx + v du/dx | y = uv :: a product of two functions | u dv/dx :: first × derivative of second | v du/dx :: second × derivative of first
@@ -1192,7 +1193,7 @@ x: Taking logs: (1/y) dy/dx = ln {a}, so dy/dx = {a}^x ln {a} = {a**p} ln {a} = 
 s: Differentiating ln y
 tier: exam
 let: a = pick(2, 3, 5, 7, 10)
-q: y = {a}^x. Taking logarithms gives ln y = x ln {a}. Differentiating both sides with respect to x gives (1/y) dy/dx = …
+q: y = {a}^x. By taking logarithms of both sides and then differentiating implicitly, find (1/y) dy/dx.
 a: (1/y) dy/dx = [ln {a}]
 slip: x ln {a} :: ln {a} is a constant multiplier of x, so differentiate it to get ln {a}.
 x: d/dx(x ln {a}) = ln {a}.
@@ -1201,7 +1202,11 @@ i: Stationary points of implicit curves :: For an implicit curve, set dy/dx = 0 
 d: flow Find dy/dx | Numerator = 0 | Substitute into curve | Solve for points
 s: Stationary points of an implicit curve
 let: x0 = rint(1, 5)
-q: On the curve x² + xy + y² = {3*x0*x0} the stationary points have y = −2x. Find the positive x-coordinate of a stationary point.
+q: Find the positive x-coordinate of a stationary point on the curve x² + xy + y² = {3*x0*x0}.
+tier: exam
+step: M1 | 2x + y + (x + 2y) dy/dx = 0, so dy/dx = 0 when y = [-2x]
+step: M1 | Substituting: x² − 2x² + 4x² = [{3*x0*x0}]
+step: A1 | x² = [{x0*x0}]
 a: [{x0}]
 slip: {2*x0} :: Substitute y = −2x into the equation: x² − 2x² + 4x² = 3x².
 x: x² + x(−2x) + 4x² = 3x² = {3*x0*x0}, so x = ±{x0}.
@@ -1246,7 +1251,8 @@ let: sa = pick(1, -1)
 let: sb = pick(1, -1)
 let: a = tr[0]*sa
 let: b = tr[1]*sb
-q: Given that dy/dx = −x/y for x² + y² = {tr[2]**2}, find the gradient at ({a}, {b}). Give your answer as a fraction.
+q: Find the gradient of the curve x² + y² = {tr[2]**2} at the point ({a}, {b}). Give your answer as a fraction.
+step: M1 | 2x + 2y dy/dx = 0, so dy/dx = [-x/y]
 a: [{F(-a, b)} ; exact]
 slip: {F(a, b)} :: dy/dx = −x/y: keep the minus sign.
 slip: {F(b, -a)} :: Divide x by y, not y by x.
@@ -1386,9 +1392,10 @@ s: Minimising the surface area of an open box
 tier: exam
 let: m = pick(2, 4, 6, 8, 10)
 let: V = m**3//2
-q: An open box has a square base of side x cm and volume {V} cm³. Its surface area is S = x² + {4*V}/x. Find the value of x which minimises S.
-step: M1 | dS/dx = [2x - {4*V}/x^2]
-step: A1 | dS/dx = 0: x³ = [{2*V}]
+q: An open box has a square base of side x cm and volume {V} cm³. Find the value of x which minimises the surface area of the box.
+step: M1 | h = {V}/x², so S = x² + 4xh = [x^2 + {4*V}/x]
+step: M1 | dS/dx = 2x − {4*V}/x² = 0, so x³ = [{2*V}]
+step: A1 | Checking S″ > 0 for a minimum
 a: x = [{m}] cm
 slip: {2*V} :: That is x³. Take the cube root.
 x: 2x = {4*V}/x² gives x³ = {2*V}, so x = {m}. S″ > 0, so this is a minimum.
@@ -1398,9 +1405,9 @@ tier: exam
 let: V = pick(250, 500, 750, 1000)
 let: r = (V/(2*math.pi))**(1/3)
 let: A = 2*math.pi*r*r + 2*V/r
-q: A closed cylinder has volume {V} cm³ and surface area A = 2πr² + {2*V}/r. Find the minimum value of A, to 3 significant figures (cm²).
-step: M1 | dA/dr = [4πr - {2*V}/r^2]
-step: M1 | dA/dr = 0: r³ = [{V/(2*math.pi)}]
+q: A closed cylinder has volume {V} cm³. Find the minimum possible surface area of the cylinder, to 3 significant figures (cm²).
+step: M1 | h = {V}/(πr²), so A = 2πr² + 2πrh = [2πr^2 + {2*V}/r]
+step: M1 | dA/dr = 4πr − {2*V}/r² = 0, so r³ = [{V/(2*math.pi)}]
 step: A1 | r = [{r}]
 a: [{A} ; 3sf] cm²
 slip: {r} :: That is the value of r. Substitute it into A.
@@ -1448,7 +1455,7 @@ let: way = pick('increasing', 'decreasing')
 q: For which values of x is y = {poly((1, 2), (-2*h, 1), (k, 0))} {way}?
 step: M1 | dy/dx = [{poly((2, 1), (-2*h, 0))}]
 step: - | dy/dx = 0 when x = [{h}]
-a: x [{'>' if way == 'increasing' else '<'} ; choose >|<] [{h}]
+a: [x {'>' if way == 'increasing' else '<'} {h} ; inequality]
 x: It's increasing where dy/dx > 0, that is x > {h}, and decreasing where x < {h}.
 
 i: Solving f′(x) > 0 :: To find where f is increasing, solve the inequality f′(x) > 0. Factorise f′(x), find where it is zero, and use a sketch of f′ to decide the sign. Give the answer as intervals of x.
@@ -1462,7 +1469,7 @@ let: c1 = 3*al*be
 q: Find the values of x for which f(x) = {poly((1, 3), (b2, 2), (c1, 1))} is increasing.
 step: M1 | f′(x) = [{poly((3, 2), (2*b2, 1), (c1, 0))}]
 step: M1 | f′(x) = 3(x − {br(al)})(x − {be}) > 0 for x < [{al}] and x > [{be}]
-a: x < [{al}] or x > [{be}]
+a: [x < {al} or x > {be} ; inequality]
 slip: {be} :: The cubic is increasing where f′(x) > 0, outside the roots.
 x: f′(x) = 3(x − {br(al)})(x − {be}) is positive outside its roots, so x < {al} or x > {be}.
 
@@ -1699,7 +1706,7 @@ let: c1 = nz(-5, 5)
 let: down = pick(1, 0)
 q: Find the values of x for which the curve y = x³ {sc(-3*a)}x² {sc(c1)}x is concave {'downwards' if down == 1 else 'upwards'}.
 step: M1 | d²y/dx² = [{poly((6, 1), (-6*a, 0))}]
-a: x [{'<' if down == 1 else '>'} ; choose >|<] [{a}]
+a: [x {'<' if down == 1 else '>'} {a} ; inequality]
 slip: {a} :: Concave downwards needs y″ < 0, concave upwards y″ > 0.
 x: y″ = 6x − {6*a}, which is {'negative' if down == 1 else 'positive'} for x {'<' if down == 1 else '>'} {a}.
 

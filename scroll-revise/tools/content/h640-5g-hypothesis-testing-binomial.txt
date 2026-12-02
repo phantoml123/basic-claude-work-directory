@@ -577,7 +577,7 @@ where: c <= n and c >= 2
 q: X ~ B({n}, {p}) under H₀: p = {p}, with H₁: p > {p}, at the {round(al * 100)}% significance level. Find the smallest value of X in the critical region.
 step: M1 | P(X ≥ {c - 1}) = [{dp(1 - binom_cdf(n, p, c - 2), 4)}], which is more than {al}
 step: A1 | P(X ≥ {c}) = [{dp(1 - binom_cdf(n, p, c - 1), 4)}], which is at most {al}
-a: X ≥ [{c}]
+a: [X ≥ {c} ; inequality]
 slip: {c - 1} :: P(X ≥ {c - 1}) is more than {al}, so {c - 1} is not in the critical region.
 x: Find the smallest c with P(X ≥ c) ≤ {al}: c = {c}.
 
@@ -603,7 +603,7 @@ where: c >= 1
 q: X ~ B({n}, {p}) under H₀: p = {p}, with H₁: p < {p}, at the {round(al * 100)}% significance level. Find the largest value of X in the critical region.
 step: M1 | P(X ≤ {c + 1}) = [{dp(binom_cdf(n, p, c + 1), 4)}], which is more than {al}
 step: A1 | P(X ≤ {c}) = [{dp(binom_cdf(n, p, c), 4)}], which is at most {al}
-a: X ≤ [{c}]
+a: [X ≤ {c} ; inequality]
 x: Find the largest c with P(X ≤ c) ≤ {al}: c = {c}.
 
 s: Critical region and its actual level
@@ -617,7 +617,7 @@ q: X ~ B({n}, {p}) under H₀: p = {p}. A test of H₀ against H₁: p < {p} is 
 step: B1 | H₁: p < {p}, so the critical region is in the lower tail
 step: M1 | P(X ≤ {c + 1}) = [{dp(binom_cdf(n, p, c + 1), 4)}] > {al}
 step: A1 | P(X ≤ {c}) = [{dp(binom_cdf(n, p, c), 4)}] ≤ {al}
-a: X ≤ [{c}], with actual level [{binom_cdf(n, p, c)} ; 3sf]
+a: Critical region [X ≤ {c} ; inequality], actual significance level [{binom_cdf(n, p, c)} ; 3sf]
 
 i: Why the actual level is below α :: X is discrete, so cumulative probabilities jump in steps and rarely equal α exactly. The critical region is the largest one whose probability does not exceed α, so its probability is usually a little below α.
 d: flow X is discrete | Probabilities jump in steps | Cannot equal α exactly | Take the largest region with probability ≤ α
@@ -717,7 +717,7 @@ where: c >= 1
 q: X ~ B({n}, 0.5) under H₀: p = 0.5, with H₁: p ≠ 0.5, at the {round(al * 100)}% significance level. Find the largest value of X in the lower critical region.
 step: M1 | Compare with {al / 2} in each tail: P(X ≤ {c + 1}) = [{dp(binom_cdf(n, 0.5, c + 1), 4)}] > {al / 2}
 step: A1 | P(X ≤ {c}) = [{dp(binom_cdf(n, 0.5, c), 4)}] ≤ {al / 2}
-a: X ≤ [{c}]
+a: [X ≤ {c} ; inequality]
 slip: {max(cc for cc in range(-1, n + 1) if binom_cdf(n, 0.5, cc) <= al)} :: In a two-tailed test compare with half the significance level, {al / 2}.
 
 s: Upper critical region by symmetry
@@ -725,7 +725,7 @@ tier: exam
 let: n = rint(12, 40)
 let: c = rint(3, n // 2 - 3)
 q: X ~ B({n}, 0.5) under H₀: p = 0.5, with H₁: p ≠ 0.5. The lower critical region is X ≤ {c}. Find the upper critical region.
-a: X ≥ [{n - c}]
+a: [X ≥ {n - c} ; inequality]
 slip: {c + 1} :: B({n}, 0.5) is symmetrical about {n / 2}: P(X ≥ k) = P(X ≤ {n} − k).
 x: By symmetry, the upper region starts at {n} − {c} = {n - c}.
 
@@ -768,7 +768,7 @@ step: M1 | Add both tails: 2 × {dp(binom_cdf(n, 0.5, c), 4)}
 a: [{v} ; 3sf]
 
 s: Probability of incorrectly rejecting H₀
-tier: exam
+tier: stretch
 let: n = rint(14, 40)
 let: c = rint(2, n // 2 - 4)
 let: v = 2 * binom_cdf(n, 0.5, c)

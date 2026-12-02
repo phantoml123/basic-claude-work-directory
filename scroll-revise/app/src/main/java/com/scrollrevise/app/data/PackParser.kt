@@ -277,6 +277,7 @@ object PackParser {
                     dp = b.optInt("dp", 0),
                     tolerance = b.optString("tolerance").trim().removeSuffix("%").trim().toDoubleOrNull()?.let { it / 100 } ?: 0.0,
                     choices = stringList(b.optJSONArray("choices")),
+                    form = if (b.optString("kind") == "inequality") "inequality" else b.optString("form").ifBlank { null },
                 )
             })
         }

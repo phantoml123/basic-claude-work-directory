@@ -191,18 +191,15 @@ class AiMarker(private val context: Context) {
                     return@withContext null
                 }
                 readTo(0f)
-                val reply = try {
-                    // First copy out the handwriting, then mark the copy (see WorkingPrompt).
+                try {
+                    // Copy out the handwriting, then mark the copy (WorkingMarker: exactly where it can, the model
+                    // only for method marks carried forward).
                     val working = llm.see(WorkingPrompt.READ_SYSTEM, WorkingPrompt.read(), rgb, width, height, WorkingPrompt.READ_TOKENS)
-                    if (WorkingPrompt.empty(working)) return@withContext marks.associateWith { false }
-                    llm.reply(WorkingPrompt.JUDGE_SYSTEM, WorkingPrompt.judge(question, version, working), Llm.STEADY,
-                        WorkingPrompt.judgeTokens(marks.size))
+                    WorkingMarker.mark(question, version, working) { system, user, max -> llm.reply(system, user, Llm.STEADY, max) }
+                        .also { problem = null }
                 } finally {
                     readTo(null)
                 }
-                val verdicts = MarkingPrompt.parse(reply, final = true)
-                problem = null
-                marks.withIndex().mapNotNull { (i, step) -> verdicts[i + 1]?.let { step to it } }.toMap()
             }
         } catch (t: Throwable) {
             if (t is kotlinx.coroutines.CancellationException) throw t

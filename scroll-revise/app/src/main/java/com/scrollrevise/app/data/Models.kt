@@ -121,6 +121,8 @@ data class AnswerBox(
     val tolerance: Double = 0.0,
     /** A box you tap one of a few words or signs into (maximum / minimum, > / <): the options. Empty for typed boxes. */
     val choices: List<String> = emptyList(),
+    /** The form the answer must be in, besides being right: "factorised" or "square" (completed square), or null. */
+    val form: String? = null,
 )
 
 /** A line of a maths question with answer boxes in it: [text] has ⟦0⟧, ⟦1⟧... where they go. */

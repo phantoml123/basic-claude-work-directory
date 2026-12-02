@@ -41,6 +41,8 @@ class SkillError(Exception):
 # The expression reader, the same grammar as the app's MathExpr.kt (so what passes here reads there).
 
 SUPERS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
+# Fraction characters, as some keyboards type them.
+VULGAR = {"½": "1/2", "⅓": "1/3", "⅔": "2/3", "¼": "1/4", "¾": "3/4", "⅕": "1/5", "⅙": "1/6", "⅛": "1/8"}
 FUNCTIONS = ["arcsin", "arccos", "arctan", "cosec", "sqrt", "sin", "cos", "tan", "sec", "csc", "cot", "exp", "abs",
              "log", "ln"]
 INVERSE = {"sin": "arcsin", "cos": "arccos", "tan": "arctan"}
@@ -49,6 +51,8 @@ INVERSE = {"sin": "arcsin", "cos": "arccos", "tan": "arctan"}
 def normalise(text):
     t = text.replace("−", "-").replace("–", "-").replace("×", "*").replace("·", "*").replace("÷", "/")
     # As typed on a phone's keyboard too (as MathExpr.normalise): sqrt( ) for a root, pi for π, ** for a power.
+    for f, v in VULGAR.items():
+        t = t.replace(f, f"({v})")
     t = re.sub("sqrt", "√", t, flags=re.I)
     t = re.sub("pi", "π", t, flags=re.I).replace("**", "^")
     out, i = [], 0
@@ -248,7 +252,8 @@ class _Parser:
                         fn = INVERSE[fn]
                     else:
                         pw = p
-                arg = self.primary() if self.peek() == "(" else self.simple()
+                # ln(x), ln|x| or ln x
+                arg = self.primary() if self.peek() in ("(", "|") else self.simple()
                 e = Expr("fn", fn, arg)
                 return Expr("bin", "^", e, pw) if pw is not None else e
         c = self.s[self.i]
@@ -287,6 +292,89 @@ def parse(text):
 
 
 SAMPLES = [0.37, 1.29, 2.71828 / 1.9, 0.83, 1.71, 2.37, 0.61, 1.07, 3.19, 0.23]
+
+
+def inequality(text):
+    """As Inequality.parse in the app: (subject, [(lo, lo_in, hi, hi_in)]) for "x < -2 or x > 3", or None."""
+    t = text.replace("<=", "≤").replace(">=", "≥").replace("−", "-").strip()
+    ops = re.compile(r"(≤|≥|<|>)")
+    if not ops.search(t):
+        return None
+    subject, union = None, []
+    for clause in re.split(r"\s+or\s+|,|∪", t):
+        lo, lo_in, hi, hi_in = -math.inf, False, math.inf, False
+        for part in re.split(r"\s+and\s+|∩", clause):
+            bits = [b.strip() for b in ops.split(part)]
+            vals, signs = bits[0::2], bits[1::2]
+            if not signs or len(signs) > 2:
+                return None
+            nums = []
+            for v in vals:
+                e = parse(v)
+                nums.append(None if e is None or e.variables() else e.ev({}))
+            if nums.count(None) != 1:
+                return None
+            at = nums.index(None)
+            subject = subject or vals[at]
+            def bound(op, value, subject_left):
+                nonlocal lo, lo_in, hi, hi_in
+                upper = (op in "<≤") == subject_left
+                inc = op in "≤≥"
+                if upper:
+                    hi, hi_in = value, inc
+                else:
+                    lo, lo_in = value, inc
+            if at > 0:
+                bound(signs[at - 1], nums[at - 1], False)
+            if at < len(signs):
+                bound(signs[at], nums[at + 1], True)
+        if lo > hi:
+            return None
+        union.append((lo, lo_in, hi, hi_in))
+    return subject, sorted(union)
+
+
+def in_form(e, form):
+    """As BoxMarker.inForm in the app: factorised (a product or power, not a sum) or square (completed square)."""
+    top = e.args[0] if e.kind == "neg" else e
+    if form == "rationalised":
+        def has_root(x):
+            if x.kind == "fn":
+                return x.args[0] == "sqrt" or has_root(x.args[1])
+            if x.kind == "bin":
+                if x.args[0] == "^" and x.args[2].kind == "num" and x.args[2].args[0] != int(x.args[2].args[0]):
+                    return True
+                return has_root(x.args[1]) or has_root(x.args[2])
+            return x.kind == "neg" and has_root(x.args[0])
+        def below(x):
+            if x.kind == "bin":
+                return (x.args[0] == "/" and has_root(x.args[2])) or below(x.args[1]) or below(x.args[2])
+            if x.kind in ("neg",):
+                return below(x.args[0])
+            if x.kind == "fn":
+                return below(x.args[1])
+            return False
+        return not below(e)
+    if form == "factorised":
+        return top.kind == "bin" and top.args[0] in "*^/"
+    def terms(x):
+        if x.kind == "bin" and x.args[0] in "+-":
+            return terms(x.args[1]) + terms(x.args[2])
+        if x.kind == "neg":
+            return terms(x.args[0])
+        return [x]
+    def squared(x):
+        if x.kind == "neg":
+            return squared(x.args[0])
+        if x.kind == "bin" and x.args[0] == "^":
+            p = x.args[2]
+            return p.kind == "num" and p.args[0] == 2.0 and bool(x.args[1].variables())
+        if x.kind == "bin" and x.args[0] in "*/":
+            a, b = x.args[1], x.args[2]
+            return (not a.variables() and squared(b)) or (not b.variables() and squared(a))
+        return False
+    with_x = [t for t in terms(e) if t.variables()]
+    return len(with_x) == 1 and squared(with_x[0])
 
 
 def equivalent(a, b):
@@ -511,6 +599,23 @@ def _boxes(line, env, where):
                 raise SkillError(f"{where}: the box answer '{answer}' isn't one of its choices {choices}")
             boxes.append({"answer": answer, "kind": "choice", "choices": choices})
             return f"⟦{len(boxes) - 1}⟧"
+        options = [o.strip() for o in opts.split(",") if o.strip()]
+        if "inequality" in options:
+            # A whole inequality typed in one box: [x < {a} or x > {b} ; inequality].
+            if inequality(answer) is None:
+                raise SkillError(f"{where}: the box answer '{answer}' doesn't read as an inequality")
+            box = {"answer": display(answer), "kind": "inequality"}
+            for o in options:
+                if re.fullmatch(r"\d+sf", o):
+                    box["sf"] = int(o[:-2])
+                elif re.fullmatch(r"\d+dp", o):
+                    box["dp"] = int(o[:-2])
+                elif o.startswith("tol "):
+                    box["tolerance"] = o[4:].strip()
+                elif o not in ("inequality", "exact"):
+                    raise SkillError(f"{where}: unknown option '{o}' for an inequality")
+            boxes.append(box)
+            return f"⟦{len(boxes) - 1}⟧"
         e = parse(answer)
         if e is None:
             raise SkillError(f"{where}: the box answer '{answer}' doesn't read as maths")
@@ -524,8 +629,16 @@ def _boxes(line, env, where):
                 box["dp"] = int(o[:-2])
             elif o.startswith("tol "):
                 box["tolerance"] = o[4:].strip()
+            elif o == "rationalised":
+                box["form"] = "rationalised"
+            elif o in ("factorised", "square form"):
+                if not e.variables():
+                    raise SkillError(f"{where}: '{o}' is for an expression box, not '{answer}'")
+                box["form"] = "factorised" if o == "factorised" else "square"
             else:
                 raise SkillError(f"{where}: unknown box option '{o}'")
+        if box.get("form") and not in_form(e, box["form"]):
+            raise SkillError(f"{where}: the box answer '{answer}' isn't in the form it asks for ({box['form']})")
         boxes.append(box)
         return f"⟦{len(boxes) - 1}⟧"
 
@@ -592,7 +705,8 @@ def build(skill, where, seed):
             we = parse(w)
             if we is None:
                 raise SkillError(f"{where}: the slip '{w}' doesn't read as maths")
-            if len(inst["answer"]["boxes"]) == 1 and equivalent(we, parse(inst["answer"]["boxes"][0]["answer"])):
+            only = inst["answer"]["boxes"][0] if len(inst["answer"]["boxes"]) == 1 else None
+            if only and only["kind"] in ("number", "expression") and equivalent(we, parse(only["answer"])):
                 continue  # for these numbers the slip gives the right answer: leave it out
             slips.append({"answer": w, "message": display(tidy(_fill(message, env, where)))})
         if slips:

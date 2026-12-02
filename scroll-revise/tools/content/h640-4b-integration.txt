@@ -9,10 +9,10 @@ d: eq ∫2x dx = x² + c | ∫ :: integrate | dx :: the variable is x | c :: con
 s: Integrating a derivative
 let: a = nz(-6, 6)
 let: n = rint(2, 6)
-q: Differentiating y = {term(a, 'x', n)} gives dy/dx = {term(a*n, 'x', n-1)}. Hence find ∫ {term(a*n, 'x', n-1)} dx. (You need not include the constant.)
+q: Find ∫ {term(a*n, 'x', n-1)} dx. (You need not include the constant.)
 a: ∫ {term(a*n, 'x', n-1)} dx = [{term(a, 'x', n)}]
 slip: {term(a*n, 'x', n)} :: Integrating reverses differentiating: the answer is the y you started with.
-x: Integration undoes differentiation, so the integral is {term(a, 'x', n)} + c.
+x: Integration undoes differentiation: {term(a, 'x', n)} differentiates to {term(a*n, 'x', n-1)}, so the integral is {term(a, 'x', n)} + c.
 
 i: Integrating xⁿ :: Add 1 to the power, then divide by the new power: ∫xⁿ dx = xⁿ⁺¹/(n + 1) + c, for n ≠ −1.
 d: grid f(x) ; ∫f(x) dx | x³ ; ¼x⁴ + c | 5 ; 5x + c | x^(−2) ; −x^(−1) + c
@@ -1310,7 +1310,8 @@ let: b = a + rint(1, 3)
 let: A = nz(-4, 4)
 let: B = nz(-4, 4)
 let: val = A*math.log((1 + a)/a) + B*math.log((1 + b)/b)
-q: (px + q)/((x + {a})(x + {b})) = {A}/(x + {a}) + {B}/(x + {b}). Evaluate ∫ from 0 to 1 of (px + q)/((x + {a})(x + {b})) dx. Give your answer to 3 significant figures.
+q: Express ({poly((A + B, 1), (A*b + B*a, 0))})/((x + {a})(x + {b})) in partial fractions, and hence evaluate ∫ from 0 to 1 of ({poly((A + B, 1), (A*b + B*a, 0))})/((x + {a})(x + {b})) dx. Give your answer to 3 significant figures.
+step: M1 | Partial fractions: A = [{A}] and B = [{B}]
 step: M1 | ∫ = [{A} ln(|x + {a}|) + {B} ln(|x + {b}|)]
 step: A1 | At x = 1 and x = 0: {A} ln {1 + a} + {B} ln {1 + b} − {A} ln {a} − {B} ln {b}
 a: [{val} ; 3sf]
@@ -1436,7 +1437,8 @@ let: hi = lo + 1
 let: A = nz(-4, 4)
 let: B = nz(-4, 4)
 let: val = A*math.log((hi + a)/(lo + a)) + B*math.log((hi - c1)/(lo - c1))
-q: ({poly((A + B, 1), (-A*c1 + B*a, 0))})/((x + {a})(x − {c1})) = {A}/(x + {a}) + {B}/(x − {c1}). Evaluate ∫ from {lo} to {hi} of ({poly((A + B, 1), (-A*c1 + B*a, 0))})/((x + {a})(x − {c1})) dx. Give your answer to 3 significant figures.
+q: Express ({poly((A + B, 1), (-A*c1 + B*a, 0))})/((x + {a})(x − {c1})) in partial fractions, and hence evaluate ∫ from {lo} to {hi} of ({poly((A + B, 1), (-A*c1 + B*a, 0))})/((x + {a})(x − {c1})) dx. Give your answer to 3 significant figures.
+step: M1 | Partial fractions: A = [{A}] and B = [{B}]
 step: M1 | ∫ = [{A} ln(|x + {a}|) + {B} ln(|x - {c1}|)]
 a: [{val} ; 3sf]
 slip: {A*math.log(hi + a) + B*math.log(hi - c1)} :: Subtract the values at x = {lo} as well.
