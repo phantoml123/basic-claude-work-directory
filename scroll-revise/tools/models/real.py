@@ -180,7 +180,7 @@ class Tree:
         broken up the way dust lies."""
         h = self.remap(self.height(), ground + reach, ground, 0.0, 1.0, smooth=True)
         h = self.math("POWER", h, 1.6)
-        u = self.remap(self.up(), 0.3, 0.95, 0.0, top, smooth=True)
+        u = self.remap(self.up(), 0.3, 0.95, 0.0, top * 0.6, smooth=True)
         d = self.math("MAXIMUM", h, u)
         brk = self.remap(self.noise(1.6, 8.0, 0.6), 0.36, 0.66, 0.25, 1.0)
         fine = self.remap(self.noise(14.0, 4.0, 0.6), 0.3, 0.7, 0.7, 1.0)
@@ -193,7 +193,7 @@ class Tree:
         return self.m
 
 
-DUST = lin("#8b867d")
+DUST = lin("#65625d")
 
 
 # ---------------------------------------------------------------------------------------------------- materials
@@ -217,8 +217,8 @@ def seams(t, w, h, mortar=0.008):
         br.inputs["Mortar Smooth"].default_value = 0.2
         br.inputs["Brick Width"].default_value = w
         br.inputs["Row Height"].default_value = h
-        br.inputs["Color1"].default_value = (0.46, 0.46, 0.46, 1.0)
-        br.inputs["Color2"].default_value = (0.54, 0.54, 0.54, 1.0)
+        br.inputs["Color1"].default_value = (0.36, 0.36, 0.36, 1.0)
+        br.inputs["Color2"].default_value = (0.56, 0.56, 0.56, 1.0)
         br.inputs["Mortar"].default_value = (0.5, 0.5, 0.5, 1.0)
         t.nt.links.new(comb.outputs[0], br.inputs["Vector"])
         return br
@@ -828,7 +828,7 @@ def render(path, cam, res=(1280, 800), samples=128, night=False, exposure=0.0):
     sc.render.resolution_percentage = 100
     sc.view_settings.view_transform = "AgX"
     try:
-        sc.view_settings.look = "AgX - Base Contrast"
+        sc.view_settings.look = "AgX - Medium High Contrast"
     except Exception:
         pass
     sc.view_settings.exposure = exposure

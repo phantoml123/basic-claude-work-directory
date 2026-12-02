@@ -42,27 +42,33 @@ DECK = 9.0
 TRUSS_Y, CHORD_LO, CHORD_HI = 2.45, 9.32, 12.15
 SET_Y = 3.2                                          # face of the set-back wall
 UP_Y, UP_Z = 1.4, 12.5                               # face and underside of the upper block
+CH_Z, CH_D = 2.34, 0.13                              # top and depth of the pipe channel at the foot of the wall
+PIER_Y = -0.24                                       # face of the piers on the bay lines
+STRIP = (13.12, 14.08)                               # the recessed window strip on the upper block
+PIPES = ((1.98, 0.05, 0.035), (2.17, 0.032, 0.05))    # (height, radius, y) of the two pipes in the channel
+TRAY_Y = -0.42                                       # the cable tray, clear of the piers
 
 
 def materials():
     g = dict(ground=0.0)
     return {
-        "wall": R.paint("wall", "#727578", rough=0.55, seam=(2.5, 1.465), **g),
-        "slope": R.paint("slope", "#7f8285", rough=0.5, seam=(2.5, 0.9), **g),
-        "dormer": R.paint("dormer", "#76797c", rough=0.5, **g),
-        "skirt": R.paint("skirt", "#4a4d50", rough=0.6, seam=(2.5, 0.8), chip="#7d8186", **g),
-        "dark": R.paint("dark", "#2e3134", rough=0.45, chip="#8a8f94", chip_metal=0.9, mottle=0.03, **g),
-        "recess_wall": R.paint("recess_wall", "#303336", rough=0.6, seam=(1.25, 0.875), **g),
-        "upper": R.paint("upper", "#8e9193", rough=0.5, seam=(2.5, 1.25), **g),
-        "truss": R.paint("truss", "#4b4e51", rough=0.45, chip="#9aa0a5", chip_metal=0.9, metal=0.2, **g),
+        "wall": R.paint("wall", "#5d6064", rough=0.55, seam=(1.25, 0.78), **g),
+        "pier": R.paint("pier", "#505357", rough=0.5, chip="#7d8186", **g),
+        "slope": R.paint("slope", "#63666a", rough=0.5, seam=(1.25, 0.9), **g),
+        "dormer": R.paint("dormer", "#55585c", rough=0.5, **g),
+        "skirt": R.paint("skirt", "#3c3f42", rough=0.6, seam=(1.25, 0.8), chip="#6d7176", **g),
+        "dark": R.paint("dark", "#26292c", rough=0.45, chip="#7a7f84", chip_metal=0.9, mottle=0.03, **g),
+        "recess_wall": R.paint("recess_wall", "#2a2d30", rough=0.6, seam=(1.25, 0.875), **g),
+        "upper": R.paint("upper", "#686b6f", rough=0.5, seam=(1.25, 0.62), **g),
+        "truss": R.paint("truss", "#404346", rough=0.45, chip="#8a9095", chip_metal=0.9, metal=0.2, **g),
         "grate": R.plain("grate", "#26282a", rough=0.6, metal=0.5, bump=0.3),
         "steel": R.steel(),
         "alu": R.plain("alu", "#c9ccce", rough=0.18, metal=1.0),
         "chrome": R.plain("chrome", "#d8dadc", rough=0.08, metal=1.0),
         "fins_hs": R.plain("fins_hs", "#3a3d41", rough=0.4, metal=0.8),
-        "sinter": R.sinter(),
-        "regolith": R.regolith(colour="#727272"),
-        "rock": R.rock(colour="#7a7977"),
+        "sinter": R.sinter(colour="#4f4b47"),
+        "regolith": R.regolith(colour="#4e4e50"),
+        "rock": R.rock(colour="#58575a"),
         "glass": R.glass(),
         "frost": R.glass("frost", tint=(0.55, 0.68, 0.66, 1.0), rough=0.35),
         "backlight": R.emitter("backlight", (0.55, 1.0, 0.9, 1.0), day=0.25, night=2.2, base="#0a0d0c"),
@@ -78,9 +84,20 @@ def materials():
 # ---------------------------------------------------------------------------------------------------- the main masses
 def masses(M):
     ext = dict(bev=0.02, seg=2)
-    R.extrude("skirt", [(-1.0, -0.3), (-1.0, 0.1), (-0.2, WALL_Z0), (0.3, WALL_Z0), (0.3, -0.3)], X0, X1, M["skirt"], **ext)
+    # the skirt: separate angled plates, two to a bay, over a darker inner skirt that shows in the gaps
+    R.extrude("skirt_in", [(-0.86, -0.3), (-0.86, 0.1), (-0.14, WALL_Z0 - 0.04), (0.3, WALL_Z0 - 0.04), (0.3, -0.3)], X0, X1,
+              M["dark"], **ext)
+    for x0 in [x for xf in LINES[:-1] for x in (xf, xf + BAY / 2)]:
+        R.extrude(f"skirt{x0}", [(-1.0, -0.3), (-1.0, 0.06), (-0.92, 0.16), (-0.3, 1.38), (-0.16, WALL_Z0), (0.3, WALL_Z0),
+                                 (0.3, -0.3)], x0 + 0.05, x0 + BAY / 2 - 0.05, M["skirt"], bev=0.025, seg=3)
     wall = R.extrude("wall", [(0.0, WALL_Z0), (0.0, WALL_Z1), (0.6, WALL_Z1), (0.6, WALL_Z0)], X0, X1, M["wall"], **ext)
+    # a recessed channel along the foot of the wall for the pipes, and a shadow-line groove near the top
+    R.cutter("wall_cut", "channel", [(x, y, z) for x in (X0 - 1, X1 + 1) for y in (-0.1, CH_D) for z in (WALL_Z0 - 0.1, CH_Z)])
+    R.cutter("wall_cut", "groove", [(x, y, z) for x in (X0 - 1, X1 + 1) for y in (-0.1, 0.035) for z in (4.66, 4.70)])
+    R.box("channel_back", X0, X1, CH_D - 0.012, CH_D - 0.004, WALL_Z0, CH_Z, M["dark"], bev=0)
     R.cut(wall, "wall_cut")
+    for xf in LINES:
+        pier(xf, M)
     R.extrude("cornice", [(0.0, 5.84), (-0.14, 5.96), (-0.14, 6.18), (-0.02, 6.30), (0.45, 6.30), (0.45, 5.84)], X0, X1, M["dark"],
               bev=0.012, seg=2)
     slope = R.extrude("slope", [(SLOPE_A.y, SLOPE_A.z), (SLOPE_B.y, SLOPE_B.z), (3.4, DECK), (3.4, SLOPE_A.z)], X0, X1, M["slope"], **ext)
@@ -90,10 +107,36 @@ def masses(M):
     R.box("toe", X0, X1, SLOPE_B.y - 0.05, SLOPE_B.y - 0.03, DECK + 0.1, DECK + 0.25, M["dark"], bev=0.004)
     setb = R.box("setback", X0, X1, SET_Y, SET_Y + 0.6, DECK, UP_Z, M["recess_wall"], bev=0.01)
     R.cut(setb, "set_cut")
-    # the upper block, overhanging the truss, its top edge cut back
-    up = R.extrude("upper", [(UP_Y, UP_Z), (UP_Y, 15.0), (UP_Y + 1.0, 16.0), (8.0, 16.0), (8.0, UP_Z)], X0, X1, M["upper"], **ext)
+    # the upper block, overhanging the truss: a stepped crown, and a recessed window strip along its face
+    up = R.extrude("upper", [(UP_Y, UP_Z), (UP_Y, 14.7), (UP_Y + 0.35, 15.05), (UP_Y + 0.35, 15.35), (UP_Y + 1.2, 16.0),
+                             (8.0, 16.0), (8.0, UP_Z)], X0, X1, M["upper"], **ext)
+    R.cutter("upper_cut", "strip", [(x, y, z) for x in (X0 - 1, X1 + 1) for y in (UP_Y - 0.1, UP_Y + 0.1) for z in STRIP])
     R.cut(up, "upper_cut")
     R.box("drip", X0, X1, UP_Y - 0.06, UP_Y + 0.08, UP_Z - 0.08, UP_Z + 0.04, M["dark"], bev=0.008)
+    R.box("crown_drip", X0, X1, UP_Y + 0.29, UP_Y + 0.4, 15.33, 15.4, M["dark"], bev=0.006)
+    # dark ribs on the bay lines, crossing the window strip, their tops sloping back under the crown
+    sec = ((-0.17, UP_Y + 0.12), (0.17, UP_Y + 0.12), (-0.17, UP_Y - 0.09), (0.17, UP_Y - 0.09), (-0.12, UP_Y - 0.14),
+           (0.12, UP_Y - 0.14))
+    tops = (14.8, 14.8, 14.62, 14.62, 14.58, 14.58)
+    for xf in LINES:
+        R.hull(f"urib{xf}", [(xf + x, y, UP_Z - 0.1) for (x, y) in sec] + [(xf + x, y, z) for (x, y), z in zip(sec, tops)],
+               M["dark"], bev=0.012, seg=2)
+
+
+def pier(xf, M):
+    """A pier on a bay line: a chamfered column standing on the skirt, its top sloping back under the cornice.
+    The struts bolt to it and the pipes pass through it."""
+    prof = [(-0.35, CH_D), (-0.35, -0.15), (-0.26, PIER_Y), (0.26, PIER_Y), (0.35, -0.15), (0.35, CH_D)]
+    pts = [(xf + x, y, z) for (x, y) in prof for z in (1.42, 5.45)]
+    pts += [(xf + x, y, 5.84) for (x, y) in ((-0.35, CH_D), (0.35, CH_D), (-0.35, -0.03), (0.35, -0.03))]
+    p = R.hull(f"pier{xf}", pts, M["pier"], bev=0.02, seg=3)
+    # a groove part way up, in line with the wall's
+    R.cutter("pier_cut", f"piergr{xf}", [(xf + x, y, z) for x in (-0.5, 0.5) for y in (PIER_Y - 0.1, PIER_Y + 0.035) for z in (4.66, 4.70)])
+    R.cut(p, "pier_cut")
+    # collars where the pipes pass through
+    for (z, r, y) in PIPES:
+        for s in (-1, 1):
+            R.cyl(f"pcol{xf}{s}{z}", (xf + s * 0.35, y, z), (xf + s * 0.40, y, z), r + 0.022, M["dark"], verts=20, bev=0.004)
 
 
 # ---------------------------------------------------------------------------------------------------- dormers
@@ -144,13 +187,14 @@ def rib(x, M):
 def strut(xf, M):
     """A diagonal support strut: a clevis on a bolted wall plate, a chamfered box-section member, a clevis on a
     bolted pad on a footing in the regolith; a damper beside it."""
-    top, foot = Vector((xf, -0.30, 3.30)), Vector((xf, -2.40, 0.34))
-    R.box(f"stwp{xf}", xf - 0.38, xf + 0.38, -0.04, 0.0, 2.90, 3.95, M["dark"], bev=0.008)
-    for (dx, z) in ((-0.28, 3.05), (0.28, 3.05), (-0.28, 3.8), (0.28, 3.8), (-0.28, 3.42), (0.28, 3.42)):
-        R.bolt(f"stwb{xf}{dx}{z}", (xf + dx, -0.04, z), (0, -1, 0), M, size=0.022)
+    py = PIER_Y - 0.04
+    top, foot = Vector((xf, py - 0.26, 3.30)), Vector((xf, -2.40, 0.34))
+    R.box(f"stwp{xf}", xf - 0.3, xf + 0.3, py, PIER_Y, 2.90, 3.95, M["dark"], bev=0.008)
+    for (dx, z) in ((-0.22, 3.02), (0.22, 3.02), (-0.22, 3.83), (0.22, 3.83), (-0.22, 3.42), (0.22, 3.42)):
+        R.bolt(f"stwb{xf}{dx}{z}", (xf + dx, py, z), (0, -1, 0), M, size=0.022)
     for s in (-1, 1):
         R.hull(f"stcl{xf}{s}", [(xf + s * 0.17 + d, y, z) for d in (-0.025, 0.025) for (y, z) in
-                                ((-0.04, 3.05), (-0.04, 3.6), (-0.42, 3.45), (-0.42, 3.15))], M["dark"], bev=0.006)
+                                ((py, 3.05), (py, 3.6), (py - 0.38, 3.45), (py - 0.38, 3.15))], M["dark"], bev=0.006)
         R.hull(f"stfc{xf}{s}", [(xf + s * 0.17 + d, y, z) for d in (-0.025, 0.025) for (y, z) in
                                 ((-2.62, 0.08), (-2.18, 0.08), (-2.30, 0.48), (-2.52, 0.48))], M["dark"], bev=0.006)
     for (p, nm) in ((top, "t"), (foot, "f")):
@@ -166,36 +210,35 @@ def strut(xf, M):
         for y in (-2.73, -2.07):
             R.bolt(f"stpb{xf}{dx}{y}", (xf + dx, y, 0.1), (0, 0, 1), M, size=0.024)
     # damper: cylinder, polished rod, eyes on small brackets
-    d0, d1 = Vector((xf + 0.34, -0.12, 2.70)), Vector((xf + 0.34, -1.88, 0.30))
+    d0, d1 = Vector((xf + 0.52, -0.12, 2.70)), Vector((xf + 0.52, -1.88, 0.30))
     mid = d0 + (d1 - d0) * 0.55
     R.cyl(f"dmpc{xf}", d0, mid, 0.075, M["dark"], verts=20, bev=0.006)
     R.cyl(f"dmpr{xf}", mid, d1, 0.035, M["chrome"], verts=16)
     R.cyl(f"dmps{xf}", mid, mid + (d1 - d0).normalized() * 0.03, 0.05, M["rubber"], verts=16)
     for (p, nm) in ((d0, "a"), (d1, "b")):
         R.cyl(f"dmpe{nm}{xf}", (p.x - 0.05, p.y, p.z), (p.x + 0.05, p.y, p.z), 0.055, M["steel"], verts=16, bev=0.004)
-    R.box(f"dmpwb{xf}", xf + 0.22, xf + 0.46, -0.06, 0.0, 2.55, 2.85, M["dark"], bev=0.005)
-    R.box(f"dmpfb{xf}", xf + 0.24, xf + 0.44, -2.0, -1.76, 0.06, 0.3, M["dark"], bev=0.005)
+    R.box(f"dmpwb{xf}", xf + 0.40, xf + 0.64, -0.06, 0.0, 2.55, 2.85, M["dark"], bev=0.005)
+    R.box(f"dmpfb{xf}", xf + 0.42, xf + 0.62, -2.0, -1.76, 0.06, 0.3, M["dark"], bev=0.005)
 
 
 # ---------------------------------------------------------------------------------------------------- the lower wall's services
 def pipes(M):
     """A run of two pipes along the lower wall on standoffs, and a cable tray under the cornice."""
-    for (z, r, y) in ((2.05, 0.045, -0.10), (2.21, 0.03, -0.08)):
+    for (z, r, y) in PIPES:
         R.cyl(f"pipe{z}", (X0, y, z), (X1, y, z), r, M["steel"], verts=20)
-    x = X0 + 0.6
-    while x < X1:
-        R.box(f"pso{x}", x - 0.03, x + 0.03, -0.16, 0.0, 1.98, 2.28, M["dark"], bev=0.004)
-        R.cyl(f"psb{x}", (x - 0.06, -0.1, 2.05), (x + 0.06, -0.1, 2.05), 0.058, M["dark"], verts=16)
-        x += 1.25
+    for xc in BAYS:
+        for x in (xc - 1.75, xc + 0.25, xc + 1.75):
+            R.box(f"pso{x}", x - 0.03, x + 0.03, 0.04, CH_D, 1.86, 2.28, M["dark"], bev=0.004)
+            for (z, r, y) in PIPES:
+                R.cyl(f"psb{x}{z}", (x - 0.05, y, z), (x + 0.05, y, z), r + 0.013, M["dark"], verts=16)
     # cable tray: an open channel on triangular brackets
     R.sweep("tray", [(-0.09, -0.04), (0.09, -0.04), (0.09, 0.05), (0.08, 0.05), (0.08, -0.03), (-0.08, -0.03), (-0.08, 0.05),
-                     (-0.09, 0.05)], (X0, -0.2, 5.35), (X1, -0.2, 5.35), M["dark"], up=(0, 0, 1), bev=0.003, seg=1)
-    for k, yy in enumerate((-0.17, -0.2, -0.23)):
+                     (-0.09, 0.05)], (X0, TRAY_Y, 5.35), (X1, TRAY_Y, 5.35), M["dark"], up=(0, 0, 1), bev=0.003, seg=1)
+    for k, yy in enumerate((TRAY_Y + 0.03, TRAY_Y, TRAY_Y - 0.03)):
         R.cyl(f"cable{k}", (X0, yy, 5.34), (X1, yy, 5.34), 0.016, M["rubber"], verts=10)
-    x = X0 + 0.9
-    while x < X1:
-        R.hull(f"trb{x}", [(x + d, y, z) for d in (-0.02, 0.02) for (y, z) in ((0.0, 5.2), (0.0, 5.31), (-0.3, 5.31))], M["dark"], bev=0.003)
-        x += 1.5
+    for x, y0 in [(xf, PIER_Y) for xf in LINES] + [(xc, 0.0) for xc in BAYS]:
+        R.hull(f"trb{x}", [(x + d, y, z) for d in (-0.02, 0.02) for (y, z) in ((y0, 5.12), (y0, 5.31), (TRAY_Y - 0.1, 5.31))],
+               M["dark"], bev=0.003)
 
 
 def vent(xc, x, M):
@@ -236,7 +279,7 @@ def enclosure(xc, x, M):
     for (dx, z) in ((-0.155, 3.345), (0.155, 3.345), (-0.155, 3.755), (0.155, 3.755)):
         R.cyl(f"ens{xc}{dx}{z}", (x + dx, -0.215, z), (x + dx, -0.222, z), 0.008, M["steel"], verts=12)
     R.cyl(f"enled{xc}", (x + 0.12, -0.215, 3.72), (x + 0.12, -0.222, 3.72), 0.007, M["status"], verts=12)
-    R.tube(f"enc{xc}", [(x, -0.1, 3.3), (x, -0.1, 2.6), (x, -0.08, 2.24)], 0.02, M["steel"], bend=0.1)
+    R.tube(f"enc{xc}", [(x, -0.1, 3.3), (x, -0.1, 2.55), (x, 0.02, 2.3)], 0.02, M["steel"], bend=0.1)
 
 
 def camera_mount(xc, x, M):
@@ -331,12 +374,12 @@ def upper_details(M):
     for xc in BAYS:
         for k in range(4):
             x = xc - 1.8 + k * 1.2
-            R.cutter("upper_cut", f"uc{x}", [(xx, y, z) for xx in (x - 0.25, x + 0.25) for y in (UP_Y - 0.1, UP_Y + 0.4) for z in (13.3, 13.9)])
+            R.cutter("upper_cut", f"uc{x}", [(xx, y, z) for xx in (x - 0.25, x + 0.25) for y in (UP_Y, UP_Y + 0.45) for z in (13.3, 13.9)])
             for nm, q in (("l", (x - 0.25, x - 0.21, 13.3, 13.9)), ("r", (x + 0.21, x + 0.25, 13.3, 13.9)),
                           ("b", (x - 0.25, x + 0.25, 13.3, 13.34)), ("t", (x - 0.25, x + 0.25, 13.86, 13.9))):
-                R.box(f"uf{nm}{x}", q[0], q[1], UP_Y + 0.06, UP_Y + 0.12, q[2], q[3], M["dark"], bev=0.003)
-            R.box(f"ug{x}", x - 0.23, x + 0.23, UP_Y + 0.09, UP_Y + 0.1, 13.32, 13.88, M["glass"], bev=0)
-            R.box(f"ub{x}", x - 0.3, x + 0.3, UP_Y + 0.28, UP_Y + 0.29, 13.2, 14.0, M["backlight"], bev=0)
+                R.box(f"uf{nm}{x}", q[0], q[1], UP_Y + 0.16, UP_Y + 0.22, q[2], q[3], M["dark"], bev=0.003)
+            R.box(f"ug{x}", x - 0.23, x + 0.23, UP_Y + 0.19, UP_Y + 0.2, 13.32, 13.88, M["glass"], bev=0)
+            R.box(f"ub{x}", x - 0.3, x + 0.3, UP_Y + 0.38, UP_Y + 0.39, 13.2, 14.0, M["backlight"], bev=0)
         for xd in (xc - 1.25, xc + 1.25):
             R.cyl(f"dl{xd}", (xd, UP_Y + 0.5, UP_Z + 0.01), (xd, UP_Y + 0.5, UP_Z - 0.04), 0.08, M["dark"], verts=24, bev=0.004)
             R.cyl(f"dlg{xd}", (xd, UP_Y + 0.5, UP_Z - 0.038), (xd, UP_Y + 0.5, UP_Z - 0.042), 0.06, M["downlight"], verts=24)
@@ -479,7 +522,7 @@ def main():
     for name in args.only.split(","):
         loc, tgt, lens, night = SHOTS[name]
         cam = R.camera(loc, tgt, lens, name=f"cam_{name}")
-        R.render(os.path.join(args.out, f"{name}.png"), cam, res, samples, night=night, exposure=1.5 if night else -0.25)
+        R.render(os.path.join(args.out, f"{name}.png"), cam, res, samples, night=night, exposure=1.5 if night else 0.2)
         print("rendered", name, flush=True)
 
 

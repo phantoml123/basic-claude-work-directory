@@ -61,9 +61,13 @@ Every building is made in three layers of detail, so it reads from far away and 
 
 ## Materials and colour
 
-- **Cladding:** painted metal in mid greys (lower walls `#727578`, sloped bands `#7f8285`), dark greys for skirts,
-  frames, trims and set-back walls (`#2e3134` to `#4a4d50`), light grey only for upper blocks (`#8e9193`). Flush
-  seams every few metres, each section a slightly different shade.
+- **Cladding:** painted metal in mid to dark greys, never white or light grey: lower walls `#5d6064`, piers
+  `#505357`, sloped bands `#63666a`, upper blocks `#686b6f`; dark greys for skirts, frames, trims and set-back walls
+  (`#26292c` to `#3c3f42`). Flush seams every metre or so, and each section a clearly different shade, so a wall
+  reads as a patchwork of panels, not one flat sheet.
+- **No long flat masses:** break every long wall into layers: piers on the bay lines, a recessed channel for pipes,
+  shadow-line grooves, skirts as separate angled plates with gaps, ribs and recessed window strips on upper blocks,
+  stepped crowns.
 - **Steel:** galvanised for pipes, bolts and plates; dark painted I-beams and struts; polished damper rods.
 - **Footings:** sintered regolith.
 - **Windows:** clear glass, a frosted inner pane and a soft cyan-white glow behind; no rooms.
@@ -71,7 +75,7 @@ Every building is made in three layers of detail, so it reads from far away and 
   lights.
 - **Category accents:** only as small lights, in cool colours (white, cyan, blue, green, violet). Never orange,
   amber or copper.
-- **The ground around buildings:** grey regolith with fine grain, pebbles and small craters, drifted against the
+- **The ground around buildings:** dark grey regolith (`#4e4e50`) with fine grain, pebbles and small craters, drifted against the
   buildings, darker where rover tracks have disturbed it.
 
 ## Vehicles: rockets, not spaceships
