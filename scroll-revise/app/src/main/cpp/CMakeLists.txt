@@ -25,9 +25,13 @@ set(GGML_CPU_KLEIDIAI     ON  CACHE BOOL "" FORCE)
 set(GGML_OPENMP           ON  CACHE BOOL "" FORCE)
 set(GGML_LLAMAFILE        OFF CACHE BOOL "" FORCE)
 set(BUILD_SHARED_LIBS     ON  CACHE BOOL "" FORCE)
+# The vision part (llama.cpp's mtmd, in llama.cpp/tools/mtmd): the quick model reads the scratch pad with it. Images
+# only: no video (it would need ffmpeg) and no audio use.
+set(LLAMA_BUILD_MTMD      ON  CACHE BOOL "" FORCE)
+set(MTMD_VIDEO            OFF CACHE BOOL "" FORCE)
 
 add_subdirectory(llama.cpp build-llama)
 
 add_library(scrollrevise_llm SHARED llm_bridge.cpp)
-target_include_directories(scrollrevise_llm PRIVATE llama.cpp/include llama.cpp/ggml/include)
-target_link_libraries(scrollrevise_llm llama ggml android log)
+target_include_directories(scrollrevise_llm PRIVATE llama.cpp/include llama.cpp/ggml/include llama.cpp/tools/mtmd)
+target_link_libraries(scrollrevise_llm llama ggml mtmd android log)
