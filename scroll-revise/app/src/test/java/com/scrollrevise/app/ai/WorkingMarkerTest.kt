@@ -26,7 +26,7 @@ class WorkingMarkerTest {
     private val silent: (String, String, Int) -> String = { _, _, _ -> "1: 0\n2: 0" }
 
     @Test fun equationsAreFoundInWordsAndChains() {
-        val eqs = WorkingMarker.equations("x = -2: m = 4(-2) + 1 = -7")
+        val eqs = WorkingMarker.equations("x = -2: m = 4(-2) + 1 = -7").map { it.e }
         assertEquals(4, eqs.size) // x + 2, m − (4(−2) + 1), (4(−2) + 1) − (−7), m + 7
         assertEquals(2, WorkingMarker.equations("the smaller solution is x = −1 and the larger x = 3").size)
     }
@@ -46,8 +46,13 @@ class WorkingMarkerTest {
         val got = WorkingMarker.mark(question, tangent, "x = -2\ny = 2x^2 + x + 2", pushy)
         assertFalse(got.getValue(0))
         assertFalse(got.getValue(3))
-        // A wrong value never gets an accuracy mark, whatever the model says.
+        // A wrong value never gets an accuracy mark, whatever the model says, even after a right expression for it.
         assertFalse(WorkingMarker.mark(question, tangent, "dy/dx = 4x + 1\nm = -9\ny - 8 = -9(x + 2)", pushy).getValue(1))
+        assertFalse(WorkingMarker.mark(question, tangent, "dy/dx = 4x + 1\nm = 4(-2) + 1 = -9", silent).getValue(1))
+        // A line that can't be the method (the derivative, for the tangent's equation) can't be cited for it.
+        val wrongLine: (String, String, Int) -> String = { _, _, _ -> "1: 1" }
+        assertFalse(WorkingMarker.mark(question, tangent, "dy/dx = 4x + 1", wrongLine).getValue(3))
+        assertFalse(WorkingMarker.mark(question, tangent, "y = 8", wrongLine).getValue(3))
     }
 
     @Test fun aMethodCarriedForwardIsGivenWhereTheModelCitesARealLine() {
