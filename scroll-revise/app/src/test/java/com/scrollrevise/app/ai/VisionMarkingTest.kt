@@ -33,6 +33,7 @@ class VisionMarkingTest {
         check(LlamaNative.loadVision(h, mmproj!!.absolutePath, threads, maxTokens)) { "vision didn't load" }
         println("VISION loaded in %.1f s".format((System.nanoTime() - t) / 1e9))
         val fonts = System.getenv("VISION_FONTS")?.split(',')?.toSet()
+        val names = System.getenv("VISION_NAMES")?.split(',')
 
         val all = JSONArray(File(cases!!, "cases.json").readText())
         var right = 0
@@ -43,6 +44,7 @@ class VisionMarkingTest {
         for (i in 0 until all.length()) {
             val c = all.getJSONObject(i)
             if (fonts != null && c.getString("font") !in fonts) continue
+            if (names != null && names.none { c.getString("name").startsWith(it) }) continue
             val marks = c.getJSONArray("marks")
             val steps = (0 until marks.length()).map { k ->
                 val m = marks.getJSONArray(k)

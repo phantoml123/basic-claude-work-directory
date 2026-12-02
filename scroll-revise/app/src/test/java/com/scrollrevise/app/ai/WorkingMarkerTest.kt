@@ -65,6 +65,19 @@ class WorkingMarkerTest {
         assertEquals(mapOf(0 to true, 1 to false, 3 to true), got)
     }
 
+    @Test fun solvingWithoutWritingDyDxEqualsZero() {
+        val q = "Find the x-coordinates of the stationary points of y = x^3 − 3x^2 − 9x + 1."
+        val v = SkillVersion(q, null, listOf(
+            BoxedLine("dy/dx = ⟦0⟧", listOf(box("3x^2 - 6x - 9")), mark = "M1"),
+            BoxedLine("dy/dx = 0: the smaller solution is x = ⟦0⟧ and the larger x = ⟦1⟧", listOf(box("-1"), box("3")), mark = "M1"),
+        ), BoxedLine("x = ⟦0⟧ or x = ⟦1⟧", listOf(box("-1"), box("3"))), null, emptyList())
+        assertEquals(mapOf(0 to true, 1 to true),
+            WorkingMarker.mark(q, v, "dy/dx = 3x^2 - 6x - 9\n3x^2 - 6x - 9 = 0\n(x - 3)(x + 1) = 0\nx = 3 or x = -1", silent))
+        // Solving their own (wrong) dy/dx = 0: the model cites the line, and it has the letters the method has.
+        val cites3: (String, String, Int) -> String = { _, _, _ -> "1: 0\n2: 3" }
+        assertEquals(mapOf(0 to false, 1 to true), WorkingMarker.mark(q, v, "dy/dx = 3x^2 - 6x\n3x(x - 2) = 0\nx = 0 or x = 2", cites3))
+    }
+
     @Test fun citationsAreRead() {
         assertEquals(listOf(1 to 3, 3 to 2), WorkingMarker.citations("1: 3\n2: 0\n3: line 2"))
     }

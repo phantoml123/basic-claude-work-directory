@@ -55,7 +55,10 @@ object WorkingMarker {
         fun has(e: MathExpr) = written.any { MathExpr.proportional(it, e) }
         fun fresh(eqs: List<MathExpr>) = eqs.filter { e -> e.variables().isNotEmpty() && given.none { MathExpr.proportional(it, e) } }
         val own = fresh(equations(step.filled()).map { it.e })
-        if (own.isNotEmpty() && own.all(::has)) return true
+        // A method step's working may leave out one of its equations ("dy/dx = 0" before solving 3x² − 6x − 9 = 0);
+        // an accuracy mark needs all of them.
+        val needed = if (step.mark.startsWith("M") && own.size > 1) own.size - 1 else own.size
+        if (own.isNotEmpty() && own.count(::has) >= needed) return true
         return step.alternatives.any { alt -> fresh(equations(alt).map { it.e }).any(::has) }
     }
 
@@ -66,9 +69,10 @@ object WorkingMarker {
     internal fun fits(step: BoxedLine, cited: List<MathExpr>): Boolean {
         val has = cited.flatMap { it.variables() }.toSet()
         if (has.isEmpty()) return false
-        val ways = listOf(equations(step.filled())) + step.alternatives.map { equations(it) }
-        return ways.any { eqs -> val need = eqs.flatMap { it.e.variables() }.toSet(); need.isNotEmpty() && has.containsAll(need) } ||
-            ways.all { it.isEmpty() }
+        // Any one of its equations' letters (x for "x = … and x = …"; x and y for the tangent's line).
+        val ways = (listOf(equations(step.filled())) + step.alternatives.map { equations(it) }).flatten()
+        if (ways.isEmpty()) return true
+        return ways.any { eq -> val need = eq.e.variables(); need.isNotEmpty() && has.containsAll(need) }
     }
 
     /** A line of working that only says what the question says (every equation in it is one of the question's). */
