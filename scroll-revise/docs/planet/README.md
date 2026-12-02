@@ -45,6 +45,7 @@ Each document ends with what you decide, what the game does for you, and what yo
 | 14 | [The look](14-art-direction.md) | Realistic sci-fi buildings with lots of detail, terrain, lighting, levels of detail |
 | 15 | [Progression and balance](15-progression-balance.md) | What you do in hour 1, 5, 20 and 40 on each world; targets; the balance simulator |
 | 16 | [Building it](16-build-plan.md) | How it's made in the app: renderer, simulation, data, saves, phases, tests, risks |
+| 17 | [Buildings, part by part](17-buildings-by-component.md) | The component library and what each Moon building is made of |
 
 ## The rules this version keeps
 

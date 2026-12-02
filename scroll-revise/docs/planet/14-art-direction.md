@@ -162,8 +162,8 @@ The two-week lunar night is half the game on the Moon, so lighting matters:
 - Each part has its own script (`tools/models/part_*.py`). It renders the part close up by day and night, in
   place among copies of itself, for approval.
   - **Part 1, the wall bay** (`part_wall_bay.py`): the 5 m slice that repeats along a main building's front.
-- Approved parts are then assembled into whole buildings. Fine detail is baked into normal and ambient-occlusion
-  maps for the phone.
+- Approved parts are then assembled into whole buildings; document 17 lists every component and each building's
+  make-up. Fine detail is baked into normal and ambient-occlusion maps for the phone.
 
 ## In short
 
