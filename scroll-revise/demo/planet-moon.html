@@ -1,0 +1,1218 @@
+<title>Moon Colony Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a game, calm and technical
+   IDEA a colony console laid over a live globe of the Moon, like an orbital survey station's screen
+   PICTURE the Moon itself, full screen: real maria and polar craters, outposts, routes and scan overlays on it
+   COLOUR space black, regolith greys, console cyan #4fd8ff, amber #ffb347 for warnings, one colour per material
+   TYPE Chakra Petch for readouts and names + Inter for text
+   LAYOUT globe fills the screen; readouts in a strip on top, the goal under them; tools and their sheet at the bottom */
+:root{color-scheme:dark;--ink:#e8eef4;--dim:#93a6b8;--cy:#4fd8ff;--am:#ffb347;--bad:#ff6b5e;--ok:#7be38a;--glass:rgba(6,11,18,.82);--line:rgba(79,216,255,.35)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#010204;color:var(--ink);overflow:hidden}
+body{font:14px/1.4 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hd{font-family:"Chakra Petch",Inter,sans-serif}
+.panel{background:var(--glass);border:1px solid var(--line);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}
+#where{flex:1;padding:7px 12px}
+#where .n{font:600 16px/1.2 "Chakra Petch",sans-serif}
+#where .s{color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+#right{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#res{padding:6px 10px;font:600 14px "Chakra Petch",sans-serif;white-space:nowrap}
+#res b{color:var(--cy)}
+#speed{display:flex}
+#speed button{width:40px;height:32px;margin-left:-1px}
+button{font:600 13px "Chakra Petch",sans-serif;color:var(--ink);background:rgba(10,20,30,.85);border:1px solid var(--line);padding:0 10px;height:36px;cursor:pointer;border-radius:0}
+button:hover{border-color:var(--cy)}
+button.on{background:rgba(79,216,255,.18);border-color:var(--cy);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--cy);color:#031018;border-color:var(--cy)}
+button.go:disabled{background:rgba(79,216,255,.25);color:var(--ink)}
+#goal{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 70px);max-width:min(420px,calc(100% - 24px));padding:7px 12px;cursor:pointer}
+#goal .k{font:600 12px "Chakra Petch",sans-serif;color:var(--cy)}
+#goal .t{font-size:13px}
+#goal ol{margin:6px 0 2px;padding-left:20px;font-size:12.5px;color:var(--dim)}
+#goal li.d{color:var(--ok);text-decoration:line-through}
+#goal li.c{color:var(--ink)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 128px);padding:8px 14px;font:600 13px "Chakra Petch",sans-serif;opacity:0;transition:opacity .3s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+#toast.show{opacity:1}
+#bottom{position:fixed;left:0;right:0;bottom:0;padding:0 max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(8px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#bottom>*{pointer-events:auto;width:100%;max-width:640px;align-self:center}
+#sheet{max-height:min(44vh,380px);overflow-y:auto;padding:10px 12px;-webkit-user-select:none}
+#sheet[hidden]{display:none}
+#tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#tools button{height:44px;padding:0 2px;font-size:12.5px}
+h3{font:600 15px "Chakra Petch",sans-serif;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h3 .x{height:28px;width:32px;padding:0}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.muted{color:var(--dim);font-size:12.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.card{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);background:rgba(10,20,30,.6);cursor:pointer;text-align:left;height:auto;min-height:52px;font-family:Inter,sans-serif;font-weight:500}
+.card svg{flex:none;width:26px;height:26px;stroke:var(--cy);fill:none;stroke-width:1.6}
+.card .nm{font:600 13px "Chakra Petch",sans-serif;display:block}
+.card .c{font-size:11.5px;color:var(--dim);display:block;font-weight:400}
+.card.on{border-color:var(--cy);background:rgba(79,216,255,.14)}
+.card.no .c{color:var(--bad)}
+.stock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;margin:6px 0;font-variant-numeric:tabular-nums}
+.stock div{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;border-bottom:1px solid rgba(79,216,255,.12);padding:2px 0}
+.stock i{font-style:normal;color:var(--dim);font-size:11px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.bar{height:8px;background:rgba(255,255,255,.08);position:relative;margin:4px 0 2px}
+.bar>span{position:absolute;left:0;top:0;bottom:0;background:var(--cy)}
+.blist{font-size:12.5px;margin:4px 0 0;padding:0;list-style:none}
+.blist li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid rgba(79,216,255,.1)}
+.blist li span:last-child{color:var(--dim);text-align:right}
+.warn{color:var(--am)}.bad{color:var(--bad)}.good{color:var(--ok)}
+.chip{height:30px;font-size:12px;padding:0 8px}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;transform:translate(-50%,-100%);font:600 11.5px "Chakra Petch",sans-serif;white-space:nowrap;color:#dff6ff;text-shadow:0 0 3px #000,0 0 6px #000;padding-bottom:6px}
+.lab.dep{font-weight:500;font-size:11px}
+.lab.sel{color:var(--cy)}
+#quiz{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px}
+#quiz[hidden]{display:none}
+#quiz .panel{width:min(460px,100%);padding:16px}
+#quiz .q{font-size:16px;margin:8px 0 12px}
+#quiz .opts{display:grid;gap:6px}
+#quiz .opts button{height:auto;min-height:44px;text-align:left;font:500 14px Inter,sans-serif;padding:8px 12px}
+#quiz .opts button.r{border-color:var(--ok);background:rgba(123,227,138,.18)}
+#quiz .opts button.w{border-color:var(--bad);background:rgba(255,107,94,.16)}
+#load{position:fixed;inset:0;display:grid;place-items:center;font:600 15px "Chakra Petch",sans-serif;color:var(--cy);background:#010204}
+#load[hidden]{display:none}
+@media(max-width:420px){#where .n{font-size:15px}#tools button{font-size:11.5px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<div id="load">Mapping the Moon…</div>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+<div id="top">
+  <div id="where" class="panel"><div class="n">The Moon</div><div class="s">—</div></div>
+  <div id="right">
+    <div id="res" class="panel">Research <b>0</b></div>
+    <div id="speed"><button data-s="1" class="on">×1</button><button data-s="5">×5</button><button data-s="20">×20</button></div>
+  </div>
+</div>
+<div id="goal" class="panel"><div class="k">Goal</div><div class="t">—</div></div>
+<div id="toast" class="panel"></div>
+<div id="bottom">
+  <div id="sheet" class="panel" hidden></div>
+  <div id="tools">
+    <button data-m="survey">Survey</button><button data-m="build">Build</button><button data-m="routes">Routes</button><button data-m="bases">Bases</button><button data-m="study">Study</button>
+  </div>
+</div>
+<div id="quiz" hidden><div class="panel"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// ============================================================ basics
+const R_KM = 1737.4, D2R = Math.PI / 180;
+const SITE_KM = 140, PROBE_KM = 150, OUTPOST_GAP_KM = 220, BUILD_GAP_KM = 20;
+const DAY_MIN = 6;            // real minutes for one lunar day (29.5 Earth days) at ×1
+const TW = 1024, TH = 512;    // resource map size
+const $ = s => document.querySelector(s);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function rng(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rand = rng(20261202);
+function dir(lat, lon) { const a = lat * D2R, b = lon * D2R; return new THREE.Vector3(Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b)); }
+function latlon(v) { return [Math.asin(clamp(v.y, -1, 1)) / D2R, Math.atan2(v.x, v.z) / D2R]; }
+function kmBetween(a, b) { return Math.acos(clamp(a.dot(b), -1, 1)) * R_KM; }
+function fmtLL(lat, lon) { return `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}`; }
+function h3(x, y, z) { let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1440662683)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; }
+function vnoise(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  let u = x - xi, v = y - yi, w = z - zi; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); w = w * w * (3 - 2 * w);
+  const L = (a, b, t) => a + (b - a) * t;
+  return L(L(L(h3(xi, yi, zi), h3(xi + 1, yi, zi), u), L(h3(xi, yi + 1, zi), h3(xi + 1, yi + 1, zi), u), v),
+           L(L(h3(xi, yi, zi + 1), h3(xi + 1, yi, zi + 1), u), L(h3(xi, yi + 1, zi + 1), h3(xi + 1, yi + 1, zi + 1), u), v), w);
+}
+
+// ============================================================ the Moon's geography (real positions)
+const MARIA = [ // name, lat, lon, radius (deg), titanium
+  ['Oceanus Procellarum', 22, -52, 14, .55], ['Oceanus Procellarum', 2, -57, 11, .5], ['Mare Imbrium', 33, -16, 10, .45],
+  ['Mare Serenitatis', 28, 17.5, 6.5, .3], ['Mare Tranquillitatis', 8.5, 31, 7.5, 1], ['Mare Crisium', 17, 59, 5, .4],
+  ['Mare Fecunditatis', -7.8, 51.3, 6, .55], ['Mare Nectaris', -15, 35, 3.5, .4], ['Mare Nubium', -21, -17, 7, .45],
+  ['Mare Humorum', -24, -39, 4, .4], ['Mare Frigoris', 56, -5, 4, .3], ['Mare Frigoris', 57, 22, 4, .3],
+  ['Mare Frigoris', 55, -32, 4, .3], ['Mare Vaporum', 13.3, 3.6, 3, .5], ['Mare Cognitum', -10, -23, 3.5, .5],
+  ['Mare Moscoviense', 27.3, 147.9, 3.5, .4]];
+MARIA.forEach(m => { m.v = dir(m[1], m[2]); m.c = Math.cos(m[3] * D2R); });
+const SPA = dir(-53, -169);
+const PLACES = [['Shackleton crater', -89.9, 0], ['Shoemaker crater', -88.1, 44.9], ['Faustini crater', -87.3, 77], ['de Gerlache crater', -88.5, -87.1],
+  ['Cabeus crater', -85.3, -42.1], ['Malapert massif', -86, 0], ['Peary crater', 88.6, 33], ['Hermite crater', 86, -89.9], ['Tycho', -43.3, -11.2],
+  ['Copernicus', 9.6, -20.1], ['Kepler', 8.1, -38], ['Aristarchus', 23.7, -47.4], ['Plato', 51.6, -9.3], ['Tranquility Base', 0.7, 23.5],
+  ['Taurus–Littrow valley', 20.2, 30.8], ['Tsiolkovskiy crater', -20.4, 129.1], ['Korolev crater', -4, -157.4], ['Von Kármán crater', -44.4, 176.2],
+  ['Clavius', -58.4, -14.4], ['Grimaldi', -5.2, -68.6], ['Langrenus', -8.9, 61], ['Petavius', -25.1, 60.4], ['Mare Orientale', -19.4, -92.8],
+  ['Apollo basin', -36, -151], ['Hertzsprung basin', 2, -129], ['Mendeleev crater', 5.7, 140.9]].map(p => ({ n: p[0], v: dir(p[1], p[2]) }));
+function placeName(v) {
+  for (const m of MARIA) if (v.dot(m.v) > m.c) return m[0];
+  let best = null, bd = 1e9;
+  for (const p of PLACES) { const d = kmBetween(v, p.v); if (d < bd) { bd = d; best = p; } }
+  if (bd < 160) return best.n;
+  if (bd < 420) return 'near ' + best.n;
+  if (v.dot(SPA) > .6) return 'South Pole–Aitken basin';
+  return v.z > 0 ? 'Near side highlands' : 'Far side highlands';
+}
+
+// ---- hidden deposits
+const DEPOSITS = [];
+const RES_NAME = { ice: 'Water ice', ore: 'Ilmenite', he3: 'Helium-3' };
+function addDep(type, lat, lon, r, rich) { DEPOSITS.push({ id: DEPOSITS.length, type, lat, lon, v: dir(lat, lon), r, rich, found: false }); }
+const HUB0 = dir(-87.4, 10);       // Shackleton Base, on the sunlit rim
+function spread(type, n, lat0, lat1, r0, r1, q0, q1) {
+  for (let tries = 0; n > 0 && tries < 800; tries++) {
+    const lat = lat0 + rand() * (lat1 - lat0), lon = rand() * 360 - 180, v = dir(lat, lon), r = r0 + rand() * (r1 - r0);
+    if (kmBetween(v, HUB0) < r + 110 || DEPOSITS.some(d => d.type === type && kmBetween(d.v, v) < d.r + r + 70)) continue;
+    addDep(type, lat, lon, r, q0 + rand() * (q1 - q0)); n--;
+  }
+}
+addDep('ice', -89.85, 0, 55, .86);
+spread('ice', 8, -88.6, -80.5, 35, 70, .42, .92); spread('ice', 5, 80.5, 88.6, 30, 65, .4, .85);
+addDep('ore', 7.2, 29.5, 95, .93); addDep('ore', 3.4, 35.8, 70, .78);
+for (let i = 0; i < 15; i++) {
+  const m = MARIA[Math.floor(rand() * MARIA.length)];
+  const lat = m[1] + (rand() - .5) * 1.3 * m[3], lon = m[2] + (rand() - .5) * 1.3 * m[3] / Math.cos(m[1] * D2R);
+  addDep('ore', lat, lon, 50 + rand() * 70, clamp(.25 + .6 * m[4] * (.55 + .45 * rand()), .2, .9));
+}
+addDep('ore', -52, -160, 110, .45); addDep('ore', -58, -175, 90, .4);
+addDep('he3', 9.8, 26.5, 120, .88); addDep('he3', 23, -50, 140, .62); addDep('he3', -5, 52, 100, .55);
+for (let i = 0; i < 4; i++) {
+  const m = MARIA[[0, 1, 2, 6, 8, 13][Math.floor(rand() * 6)]];
+  addDep('he3', m[1] + (rand() - .5) * m[3], m[2] + (rand() - .5) * m[3], 80 + rand() * 60, .3 + rand() * .4);
+}
+// ---- resource fields over the whole globe
+const F = { ice: new Float32Array(TW * TH), ore: new Float32Array(TW * TH), he3: new Float32Array(TW * TH), light: new Float32Array(TW * TH) };
+const MASK = new Uint8Array(TW * TH * 4);
+function buildFields() {
+  const ices = DEPOSITS.filter(d => d.type === 'ice');
+  for (let py = 0; py < TH; py++) {
+    const lat = ((py + .5) / TH - .5) * 180, cl = Math.cos(lat * D2R), sl = Math.sin(lat * D2R), alat = Math.abs(lat);
+    for (let px = 0; px < TW; px++) {
+      const lon = ((px + .5) / TW - .5) * 360 * D2R;
+      const x = cl * Math.sin(lon), y = sl, z = cl * Math.cos(lon), i = py * TW + px;
+      let ti = 0;
+      const wx = (vnoise(x * 7, y * 7, z * 7) - .5) * .06, wy = (vnoise(x * 7 + 3.1, y * 7, z * 7) - .5) * .06;
+      for (const m of MARIA) { const d = (x + wx) * m.v.x + (y + wy) * m.v.y + z * m.v.z; const a = ss(m.c - .012, m.c + .012, d) * m[4]; if (a > ti) ti = a; }
+      let ore = ti * .2, he3 = ti * .09, ice = 0;
+      for (const d of DEPOSITS) {
+        const dt = x * d.v.x + y * d.v.y + z * d.v.z;
+        if (dt < .93) continue;
+        const k = Math.acos(clamp(dt, -1, 1)) * R_KM / d.r;
+        if (k > 1.2) continue;
+        const f = d.rich * ss(1.15, .35, k) * (.85 + .3 * vnoise(x * 90, y * 90, z * 90));
+        if (d.type === 'ice') ice = Math.max(ice, f); else if (d.type === 'ore') ore = Math.max(ore, f); else he3 = Math.max(he3, f);
+      }
+      let light = .5;
+      if (alat > 70) {
+        let L = .58 + .5 * (vnoise(x * 40, y * 40, z * 40) * 2 - 1);
+        for (const d of ices) {
+          const dt = x * d.v.x + y * d.v.y + z * d.v.z; if (dt < .97) continue;
+          const k = Math.acos(clamp(dt, -1, 1)) * R_KM / d.r;
+          L += .3 * ss(.9, 1.4, k) * ss(2.6, 1.5, k) - 1.3 * ss(1.1, .55, k);
+        }
+        const dh = Math.acos(clamp(x * HUB0.x + y * HUB0.y + z * HUB0.z, -1, 1)) * R_KM;
+        L += .45 * ss(70, 0, dh);
+        L = clamp(L, 0, .96);
+        if (L < .12 && alat > 80) ice = Math.max(ice, .06);
+        const w = ss(70, 80, alat); light = .5 * (1 - w) + L * w;
+      }
+      F.ice[i] = clamp(ice, 0, 1); F.ore[i] = clamp(ore, 0, 1); F.he3[i] = clamp(he3, 0, 1); F.light[i] = light;
+    }
+  }
+}
+function pix(v) { const [lat, lon] = latlon(v); return clamp(Math.floor((lat / 180 + .5) * TH), 0, TH - 1) * TW + clamp(Math.floor((lon / 360 + .5) * TW), 0, TW - 1); }
+function fieldAt(name, v) { return F[name][pix(v)]; }
+function probed(v) { return MASK[pix(v) * 4] > 0; }
+
+// ============================================================ renderer, scenes, camera
+const canvas = $('#gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.autoClear = false;
+const scene = new THREE.Scene(), bg = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, .001, 10), bgCam = new THREE.PerspectiveCamera(40, 1, 1, 2000);
+const sunDir = new THREE.Vector3(1, 0, 0);
+const sunLight = new THREE.DirectionalLight(0xfff4e6, 3.1); scene.add(sunLight, sunLight.target);
+scene.add(new THREE.HemisphereLight(0x9fb4d0, 0x3a3631, .55));
+const earthLight = new THREE.DirectionalLight(0x9db8ff, .12); earthLight.position.set(0, 0, 1); scene.add(earthLight);
+
+// ---- stars, Sun, Earth (drawn first, far away)
+{
+  const n = 2600, p = new Float32Array(n * 3), c = new Float32Array(n * 3), r = rng(7);
+  for (let i = 0; i < n; i++) {
+    const u = r() * 2 - 1, a = r() * Math.PI * 2, s = Math.sqrt(1 - u * u), b = .25 + Math.pow(r(), 3) * .9;
+    p.set([s * Math.cos(a) * 900, u * 900, s * Math.sin(a) * 900], i * 3);
+    const t = r(); c.set([b * (t > .8 ? 1 : .85), b * .9, b * (t < .2 ? .8 : 1)], i * 3);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  bg.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 1.6, sizeAttenuation: false, vertexColors: true })));
+}
+function glowTexture(stops) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d');
+  const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(s => gr.addColorStop(s[0], s[1])); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(cv);
+}
+const sun = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture([[0, 'rgba(255,255,255,1)'], [.08, 'rgba(255,250,235,1)'], [.2, 'rgba(255,220,160,.35)'], [1, 'rgba(255,200,120,0)']]), blending: THREE.AdditiveBlending, depthWrite: false }));
+sun.scale.setScalar(150); bg.add(sun);
+const NOISE_GLSL = `
+float hash13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+vec3 hash33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
+float vnoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(mix(hash13(i),hash13(i+vec3(1,0,0)),f.x),mix(hash13(i+vec3(0,1,0)),hash13(i+vec3(1,1,0)),f.x),f.y),
+  mix(mix(hash13(i+vec3(0,0,1)),hash13(i+vec3(1,0,1)),f.x),mix(hash13(i+vec3(0,1,1)),hash13(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vnoise(p);p*=2.03;a*=.5;}return s;}`;
+const earthMat = new THREE.ShaderMaterial({
+  uniforms: { uSun: { value: sunDir } },
+  vertexShader: `varying vec3 vN;varying vec3 vO;void main(){vN=normalize(mat3(modelMatrix)*normal);vO=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader: NOISE_GLSL + `uniform vec3 uSun;varying vec3 vN;varying vec3 vO;
+  void main(){vec3 n=normalize(vN);vec3 p=normalize(vO);float l=max(dot(n,uSun),0.);
+   float land=smoothstep(.56,.62,fbm(p*2.2+1.7));float cl=smoothstep(.52,.78,fbm(p*3.3+vec3(5.,1.,2.)));
+   vec3 c=mix(vec3(.01,.05,.18),vec3(.16,.22,.09),land);c=mix(c,vec3(.95),cl*.9);
+   float ice=smoothstep(.8,.9,abs(p.y));c=mix(c,vec3(.9),ice);
+   vec3 col=c*l*1.8+vec3(.03,.08,.2)*pow(1.-abs(dot(n,vec3(0,0,-1))),2.)*.5;
+   gl_FragColor=vec4(pow(col,vec3(1./2.2)),1.);}`
+});
+const earth = new THREE.Mesh(new THREE.SphereGeometry(3.67, 48, 32), earthMat);
+earth.position.set(-14, 9, 220); bg.add(earth);
+
+// ---- the Moon
+const resTex = new THREE.DataTexture(new Uint8Array(TW * TH * 4), TW, TH, THREE.RGBAFormat);
+const blurTex = new THREE.DataTexture(new Uint8Array(TW * TH * 4), TW, TH, THREE.RGBAFormat);
+const maskTex = new THREE.DataTexture(MASK, TW, TH, THREE.RGBAFormat);
+for (const t of [resTex, blurTex, maskTex]) { t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; }
+const MAX_SITES = 12;
+const U = {
+  uSun: { value: sunDir }, uMaria: { value: MARIA.map(m => new THREE.Vector4(m.v.x, m.v.y, m.v.z, m.c)) }, uMariaTi: { value: MARIA.map(m => m[4]) },
+  uSPA: { value: SPA }, tRes: { value: resTex }, tBlur: { value: blurTex }, tMask: { value: maskTex }, uMode: { value: 0 },
+  uSurv: { value: new THREE.Vector3(1, 0, 0) }, uSweep: { value: -1 }, uSites: { value: Array.from({ length: MAX_SITES }, () => new THREE.Vector4()) },
+  uSel: { value: -1 }, uPulse: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, uPulseA: { value: new THREE.Vector4() },
+  uGhost: { value: new THREE.Vector4() }, uGhostCol: { value: new THREE.Vector3(.4, 1, .5) }
+};
+const moonMat = new THREE.ShaderMaterial({
+  uniforms: U, extensions: { derivatives: true },
+  vertexShader: `varying vec3 vP;varying vec3 vW;void main(){vP=normalize(position);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader: NOISE_GLSL + `
+  #define PI 3.14159265
+  uniform vec3 uSun;uniform vec4 uMaria[16];uniform float uMariaTi[16];uniform vec3 uSPA;
+  uniform sampler2D tRes;uniform sampler2D tBlur;uniform sampler2D tMask;uniform int uMode;uniform vec3 uSurv;uniform float uSweep;
+  uniform vec4 uSites[${MAX_SITES}];uniform float uSel;uniform vec4 uPulse[4];uniform vec4 uPulseA;uniform vec4 uGhost;uniform vec3 uGhostCol;
+  varying vec3 vP;varying vec3 vW;
+  float crater(vec3 p,float freq,float dens,float fade,inout float rim){
+    if(fade<=.001) return 0.;
+    vec3 q=p*freq;vec3 i=floor(q);vec3 f=q-i;vec3 o=step(.5,f)*2.-1.;float h=0.;
+    for(int a=0;a<2;a++)for(int b=0;b<2;b++)for(int c=0;c<2;c++){
+      vec3 cell=i+vec3(float(a),float(b),float(c))*o;vec3 hh=hash33(cell);
+      if(hh.x>dens) continue;
+      vec3 ctr=cell+.25+.5*hash33(cell+17.17);float r=.1+.3*hh.y*hh.y;float d=length(q-ctr)/r;
+      if(d<1.8){float dp=r*.2;float bowl=d<1.?(d*d-1.)*dp*(1.-.5*hh.z):0.;
+        float rm=exp(-pow((d-1.)/.17,2.))*dp*.5+smoothstep(1.8,1.,d)*dp*.1;
+        h+=bowl+rm;rim+=rm/dp*fade*(.4+.6*hh.z)*.6;}
+    }
+    return h*fade/freq;
+  }
+  vec3 bump(vec3 N,vec3 pos,float h,float s){vec3 dx=dFdx(pos),dy=dFdy(pos);float hx=dFdx(h),hy=dFdy(h);
+    vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);vec3 g=sign(det)*(hx*r1+hy*r2);return normalize(abs(det)*N-s*g);}
+  void main(){
+    vec3 p=normalize(vP);float fw=length(fwidth(vW));
+    vec3 warp=(vec3(vnoise(p*7.),vnoise(p*7.+3.1),vnoise(p*7.+7.7))-.5)*.06;float mare=0.,ti=0.;
+    for(int k=0;k<16;k++){vec4 m=uMaria[k];float a=smoothstep(m.w-.012,m.w+.012,dot(normalize(p+warp),m.xyz));if(a>mare){mare=a;ti=uMariaTi[k];}}
+    float rim=0.;float h=0.;float soft=mix(1.,.35,mare);
+    h+=crater(p,9.,.55,1.,rim)*soft;
+    h+=crater(p,30.,.6,1.-smoothstep(.03,.16,fw*30.),rim)*soft;
+    h+=crater(p,100.,.65,1.-smoothstep(.03,.16,fw*100.),rim)*soft;
+    h+=crater(p,330.,.7,1.-smoothstep(.03,.16,fw*330.),rim);
+    h+=crater(p,1100.,.7,1.-smoothstep(.03,.16,fw*1100.),rim);
+    h+=(fbm(p*40.)-.5)*.004*(1.-mare*.6)+(fbm(p*2500.)-.5)*.00004*(1.-smoothstep(.03,.16,fw*2500.));
+    float spa=smoothstep(.45,.85,dot(p,uSPA));
+    float alb=mix(.165,.07,mare)-.025*spa;alb*=.82+.36*fbm(p*18.);alb+=rim*.035;
+    vec3 tint=mix(vec3(1.,.975,.94),mix(vec3(.97,.97,.98),vec3(.92,.94,1.),ti),mare);
+    vec3 N0=p;vec3 V=normalize(cameraPosition-vW);float ce=max(dot(N0,V),.05);
+    vec3 N=bump(N0,vW,h,1.6*smoothstep(.03,.3,ce));
+    float ci=max(dot(N,uSun),0.);
+    float lit=mix(ci/(ci+ce)*2.,ci,.4)*smoothstep(-.02,.03,dot(N0,uSun));
+    vec3 col=alb*tint*lit*3.3+alb*tint*.05*max(dot(N0,normalize(vec3(-14.,9.,220.))),0.);
+    vec2 uv=vec2(atan(p.x,p.z)/(2.*PI)+.5,asin(clamp(p.y,-1.,1.))/PI+.5);
+    if(uMode>0){
+      vec4 r=texture2D(tRes,uv);vec4 b=texture2D(tBlur,uv);float pm=texture2D(tMask,uv).r;float ex,bl,sv;vec3 oc;
+      if(uMode==1){ex=r.r;bl=b.r;sv=uSurv.x;oc=vec3(.45,.85,1.);}
+      else if(uMode==2){ex=r.g;bl=b.g;sv=uSurv.y;oc=vec3(1.,.56,.24);}
+      else if(uMode==3){ex=r.b;bl=b.b;sv=uSurv.z;oc=vec3(.78,.56,1.);}
+      else {ex=r.a;bl=r.a;sv=1.;pm=1.;oc=vec3(1.,.83,.32);}
+      float known=max(pm,step(uv.x,sv));
+      float v=pm>.5?ex:bl*known*1.25;
+      float a=smoothstep(.04,.32,v)*.85;
+      if(uMode==4){a=.75;v=ex;oc=mix(vec3(.08,.1,.35),vec3(1.,.83,.32),ex);}
+      float lines=1.-smoothstep(.0,1.5,abs(fract(v*6.)-.5)/max(fwidth(v*6.),1e-4));
+      col=mix(col,col*.45,(1.-known)*.6);
+      vec3 tinted=oc*(.25+.9*v)*(.35+1.6*dot(col,vec3(.33)));
+      col=mix(col,tinted,a*(pm>.5?.8:.5));
+      col+=oc*lines*a*.45*pm;
+      vec2 g=abs(fract(vec2(asin(clamp(p.y,-1.,1.)),atan(p.x,p.z))/PI*18.+.5)-.5)/max(fwidth(vec2(asin(clamp(p.y,-1.,1.)),atan(p.x,p.z))/PI*18.),1e-4);
+      col+=vec3(.3,.8,1.)*.05*(1.-smoothstep(0.,1.2,min(g.x,g.y)));
+    }
+    if(uSweep>=0.){float d=abs(uv.x-uSweep);col+=vec3(.3,.85,1.)*(1.-smoothstep(0.,.004,d))*.9+vec3(.3,.85,1.)*(1.-smoothstep(0.,.05,d))*.12;}
+    for(int k=0;k<${MAX_SITES};k++){vec4 s=uSites[k];if(s.w<=0.) continue;float ang=acos(clamp(dot(p,s.xyz),-1.,1.));
+      float ring=1.-smoothstep(fw*.7,fw*2.,abs(ang-s.w));float sel=abs(float(k)-uSel)<.5?1.:0.;
+      col=mix(col,vec3(.31,.85,1.),ring*(.45+.45*sel));col+=vec3(.31,.85,1.)*.03*(.5+sel)*step(ang,s.w);}
+    for(int k=0;k<4;k++){vec4 s=uPulse[k];float al=uPulseA[k];if(al<=0.) continue;float ang=acos(clamp(dot(p,s.xyz),-1.,1.));
+      col+=vec3(.4,.9,1.)*al*(1.-smoothstep(fw*.5,fw*3.+s.w*.04,abs(ang-s.w)));col+=vec3(.4,.9,1.)*al*.08*step(ang,s.w);}
+    if(uGhost.w>0.){float ang=acos(clamp(dot(p,uGhost.xyz),-1.,1.));col=mix(col,uGhostCol,(1.-smoothstep(fw*.7,fw*2.2,abs(ang-uGhost.w)))*.9);}
+    col=1.-exp(-col*1.3);gl_FragColor=vec4(pow(col,vec3(1./2.2)),1.);
+  }`
+});
+const moon = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 60), moonMat);
+scene.add(moon);
+
+// ============================================================ building models (1 unit = 1 km)
+function panelTex(base, seam, n, jitter, seed) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), r = rng(seed), s = 256 / n;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const c = new THREE.Color(base); c.offsetHSL(0, 0, (r() - .5) * jitter); x.fillStyle = '#' + c.getHexString(); x.fillRect(i * s, j * s, s, s); }
+  x.strokeStyle = seam; x.lineWidth = 2;
+  for (let i = 0; i <= n; i++) { x.beginPath(); x.moveTo(i * s, 0); x.lineTo(i * s, 256); x.moveTo(0, i * s); x.lineTo(256, i * s); x.stroke(); }
+  const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+}
+const M = {
+  white: new THREE.MeshStandardMaterial({ map: panelTex('#dadde0', 'rgba(55,60,66,.55)', 5, .06, 1), roughness: .55, metalness: .1 }),
+  panel: new THREE.MeshStandardMaterial({ map: panelTex('#a3a9b0', 'rgba(35,39,45,.7)', 4, .07, 2), roughness: .5, metalness: .3 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0x8d949c, roughness: .42, metalness: .3 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x3a3f46, roughness: .6, metalness: .25 }),
+  pad: new THREE.MeshStandardMaterial({ map: panelTex('#57554f', 'rgba(25,25,25,.45)', 6, .05, 3), roughness: .95, metalness: 0 }),
+  gold: new THREE.MeshStandardMaterial({ color: 0xd2a94c, roughness: .35, metalness: .45 }),
+  cell: new THREE.MeshStandardMaterial({ map: panelTex('#16294f', 'rgba(160,180,210,.6)', 8, .04, 4), roughness: .25, metalness: .35, emissive: 0x040a18 }),
+  glass: new THREE.MeshStandardMaterial({ color: 0x24394a, roughness: .15, metalness: .2, emissive: 0x0b2a3a }),
+  rad: new THREE.MeshStandardMaterial({ map: panelTex('#eceff1', 'rgba(120,128,136,.5)', 10, .02, 5), roughness: .3, metalness: .1 }),
+  glowC: new THREE.MeshBasicMaterial({ color: 0x8fefff }),
+  glowA: new THREE.MeshBasicMaterial({ color: 0xffb347 }),
+  hot: new THREE.MeshBasicMaterial({ color: 0xff7a2a }),
+};
+function part(geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); return m; }
+const box = (w, h, d, mat, x, y, z, ry = 0) => part(new THREE.BoxGeometry(w, h, d), mat, x, y + h / 2, z, 0, ry, 0);
+const cyl = (r, h, mat, x, y, z, seg = 20) => part(new THREE.CylinderGeometry(r, r, h, seg), mat, x, y + h / 2, z);
+const hcyl = (r, l, mat, x, y, z, ry = 0, seg = 20) => { const m = part(new THREE.CylinderGeometry(r, r, l, seg), mat, x, y, z, 0, ry, Math.PI / 2); return m; };
+function apron(g, r) { g.add(part(new THREE.CylinderGeometry(r, r * 1.05, .25, 40), M.pad, 0, .12, 0)); }
+function beacon(g, x, y, z, warm) { const b = part(new THREE.SphereGeometry(.35, 8, 6), warm ? M.glowA : M.glowC, x, y, z); b.userData.blink = true; g.add(b); }
+function radiator(g, x, z, ry, w = 6, h = 3.2) { g.add(box(w, h, .12, M.rad, x, 1.2, z, ry)); g.add(box(.25, 1.2, .25, M.steel, x, 0, z, ry)); }
+const MODELS = {
+  hub(g) {
+    g.add(part(new THREE.CylinderGeometry(7.5, 8, .5, 6), M.pad, -7, .25, 0));
+    g.add(part(new THREE.RingGeometry(4.6, 5.1, 6), M.rad, -7, .52, 0, -Math.PI / 2, 0, 0));
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; beacon(g, -7 + Math.cos(a) * 7.4, .7, Math.sin(a) * 7.4, true); }
+    apron(g, 7.5); g.children[g.children.length - 1].position.x = 6;
+    g.add(hcyl(2.3, 9, M.white, 6, 2.6, 0)); g.add(hcyl(2.35, .5, M.gold, 1.6, 2.6, 0)); g.add(hcyl(2.35, .5, M.gold, 10.4, 2.6, 0));
+    for (const x of [3.6, 6, 8.4]) g.add(part(new THREE.TorusGeometry(2.33, .1, 6, 24), M.steel, x, 2.6, 0, 0, Math.PI / 2, 0));
+    g.add(box(6.5, .22, .1, M.glowC, 6, 3.2, 2.28));
+    const lander = new THREE.Group(); lander.position.set(-7, .5, 0); g.add(lander);
+    lander.add(part(new THREE.CylinderGeometry(1.7, 2.2, 2.4, 8), M.gold, 0, 2.2, 0)); lander.add(part(new THREE.CylinderGeometry(1.2, 1.7, 2, 8), M.white, 0, 4.4, 0));
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .4; lander.add(part(new THREE.CylinderGeometry(.08, .08, 3, 5), M.steel, Math.cos(a) * 2.3, 1, Math.sin(a) * 2.3, Math.sin(a) * .5, 0, -Math.cos(a) * .5)); lander.add(part(new THREE.CylinderGeometry(.45, .45, .1, 8), M.steel, Math.cos(a) * 2.9, .05, Math.sin(a) * 2.9)); }
+    g.add(hcyl(2, 7, M.white, 6, 2.4, 0, Math.PI / 2)); g.add(part(new THREE.SphereGeometry(2.8, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.glass, 6, 4.6, 0));
+    radiator(g, 6, 5.6, 0, 7); radiator(g, 6, -5.6, 0, 7);
+    g.add(cyl(.18, 9, M.steel, 10, 0, 3)); g.add(part(new THREE.SphereGeometry(1.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 3), M.rad, 10, 9.6, 3, Math.PI * .8, 0, 0));
+    beacon(g, 10, 9.3, 3, false);
+  },
+  solar(g) {
+    apron(g, 6);
+    for (const x of [-3.6, 3.6]) {
+      g.add(cyl(.32, 11, M.steel, x, 0, 0)); g.add(box(1.6, 1.2, 1.6, M.dark, x, 0, 0));
+      const piv = new THREE.Group(); piv.position.set(x, 6.8, 0); piv.userData.sun = true;
+      piv.add(box(5.6, 9.5, .16, M.cell, 0, -4.75, .25)); piv.add(box(5.8, .2, .3, M.steel, 0, 4.7, .2)); piv.add(box(5.8, .2, .3, M.steel, 0, -4.9, .2));
+      for (let k = -2; k <= 2; k++) piv.add(box(.06, 9.5, .05, M.steel, k * 1.15, -4.75, .36));
+      g.add(piv);
+    }
+  },
+  battery(g) {
+    apron(g, 6.5);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { g.add(box(2.6, 2.4, 3.6, M.panel, -3.2 + i * 3.2, 0, -2.1 + j * 4.2)); g.add(box(2.62, .25, .15, M.glowC, -3.2 + i * 3.2, 1.8, -2.1 + j * 4.2 + 1.82)); }
+    radiator(g, 0, -5.4, 0, 8, 2);
+  },
+  fuelcell(g) {
+    apron(g, 6);
+    g.add(hcyl(1.6, 7, M.white, -1.5, 1.8, -2)); g.add(hcyl(1.6, 7, M.white, -1.5, 1.8, 2));
+    g.add(box(3.5, 3, 4, M.panel, 3.6, 0, 0)); g.add(box(3.6, .25, .2, M.glowC, 3.6, 2.2, 2.05)); radiator(g, 3.6, -4.5, 0, 4, 2.6);
+  },
+  icedrill(g) {
+    apron(g, 6.5);
+    for (const [x, z] of [[-1.8, -1.8], [1.8, -1.8], [-1.8, 1.8], [1.8, 1.8]]) g.add(part(new THREE.CylinderGeometry(.16, .22, 13, 6), M.steel, x * .8, 6.5, z * .8, x * .025, 0, -z * .025));
+    for (let y = 2; y < 13; y += 2.8) g.add(box(3.2, .18, 3.2, M.steel, 0, y, 0));
+    const head = cyl(.55, 9, M.dark, 0, 0, 0); head.userData.bob = true; g.add(head);
+    g.add(box(3.8, 2.6, 3.8, M.panel, 0, 0, 0)); g.add(box(1.6, 1.6, 1.6, M.gold, 0, 12.6, 0));
+    g.add(part(new THREE.SphereGeometry(2.3, 20, 14), M.white, 5.2, 2.4, 0)); g.add(cyl(.35, 2.2, M.steel, 5.2, 0, 0)); g.add(hcyl(.3, 3, M.steel, 3.2, 1.6, 0));
+    beacon(g, 0, 13.6, 0, true);
+  },
+  excavator(g) {
+    apron(g, 7);
+    g.add(box(8, .9, 1.4, M.dark, 0, 0, -2.2)); g.add(box(8, .9, 1.4, M.dark, 0, 0, 2.2));
+    g.add(box(6.5, 2.8, 5, M.panel, -.5, .9, 0)); g.add(box(2, 1.6, 2.4, M.glass, -2.6, 3.7, 0)); radiator(g, -1, 3.2, 0, 5, 2.2);
+    const boom = box(9, .7, .9, M.steel, 0, 0, 0); boom.position.set(5.5, 4.2, 0); boom.rotation.z = -.32; g.add(boom);
+    const wheel = new THREE.Group(); wheel.position.set(9.8, 2.6, 0); wheel.userData.spin = true;
+    wheel.add(part(new THREE.TorusGeometry(2.2, .28, 8, 24), M.gold, 0, 0, 0));
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; wheel.add(part(new THREE.BoxGeometry(.8, .8, 1.1), M.steel, Math.cos(a) * 2.3, Math.sin(a) * 2.3, 0, 0, 0, a)); }
+    wheel.add(part(new THREE.CylinderGeometry(.4, .4, 1.4, 10), M.dark, 0, 0, 0, Math.PI / 2, 0, 0)); g.add(wheel);
+    beacon(g, -2.6, 5.5, 0, true);
+  },
+  he3(g) {
+    apron(g, 7);
+    g.add(box(10, 3.2, 4.6, M.panel, 0, 0, 0)); g.add(hcyl(1.8, 8, M.steel, 0, 4.6, 0)); g.add(hcyl(1.85, .6, M.hot, -2, 4.6, 0)); g.add(hcyl(1.85, .6, M.hot, 2, 4.6, 0));
+    const ramp = box(8, .5, 1.4, M.dark, 0, 0, 0); ramp.position.set(-7.5, 2.2, 0); ramp.rotation.z = .35; g.add(ramp);
+    radiator(g, 0, 4.4, 0, 9, 3); radiator(g, 0, -4.4, 0, 9, 3); g.add(part(new THREE.SphereGeometry(1.4, 16, 10), M.gold, 5.4, 4.2, 0));
+  },
+  electrolyser(g) {
+    apron(g, 7);
+    g.add(part(new THREE.SphereGeometry(2.9, 22, 16), M.white, -3.4, 3.4, -2.2)); g.add(part(new THREE.SphereGeometry(2.4, 22, 16), M.white, -3.2, 2.9, 3.2));
+    g.add(cyl(.5, 1.2, M.steel, -3.4, 0, -2.2)); g.add(cyl(.5, 1, M.steel, -3.2, 0, 3.2));
+    g.add(box(5, 3.4, 4.4, M.panel, 3.2, 0, 0)); g.add(box(5.05, .3, .2, M.glowC, 3.2, 2.6, 2.25));
+    g.add(hcyl(.28, 4.5, M.gold, 0, 1.6, -1)); g.add(hcyl(.28, 4.5, M.gold, 0, 1.6, 1.4)); radiator(g, 3.2, -4.6, 0, 5, 3);
+  },
+  smelter(g) {
+    apron(g, 8);
+    const k = hcyl(2.1, 12, M.steel, 0, 3.4, 0); k.rotation.y = .12; g.add(k);
+    for (let i = -2; i <= 2; i++) g.add(part(new THREE.TorusGeometry(2.25, .22, 8, 20), M.dark, i * 2.6, 3.4, 0, 0, Math.PI / 2 + .12, 0));
+    g.add(part(new THREE.CylinderGeometry(2.0, 2.0, .3, 20), M.hot, 6.2, 3.3, -.75, 0, 0, Math.PI / 2));
+    for (const x of [-4.5, 0, 4.5]) g.add(box(1, 1.4, 3.4, M.dark, x, 0, 0));
+    radiator(g, 0, 5.6, 0, 11, 3.6); radiator(g, 0, -5.6, 0, 11, 3.6); g.add(cyl(.5, 7.5, M.panel, -5.5, 0, 2.4));
+  },
+  fabricator(g) {
+    apron(g, 8);
+    g.add(box(12, 4.6, 8, M.white, 0, 0, 0));
+    for (let i = 0; i < 6; i++) g.add(box(1.9, .5, 8.2, i % 2 ? M.panel : M.white, -5 + i * 2, 4.6, 0));
+    g.add(box(4.5, 3, .2, M.glowA, 0, 0, 4.05)); g.add(box(4.8, .3, .3, M.steel, 0, 3.2, 4.1));
+    for (const x of [-6.6, 6.6]) g.add(box(.4, 7, .4, M.steel, x, 0, 5.6)); g.add(box(13.6, .5, .5, M.steel, 0, 7, 5.6));
+    beacon(g, 6.6, 7.6, 5.6, true);
+  },
+  depot(g) {
+    apron(g, 6.5);
+    for (const [x, z] of [[-2.4, -2.4], [2.4, -2.4], [-2.4, 2.4], [2.4, 2.4]]) { g.add(cyl(2, 6, M.white, x, 0, z)); g.add(cyl(2.03, .5, M.gold, x, 4.2, z)); g.add(part(new THREE.SphereGeometry(2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.white, x, 6, z)); }
+  },
+  massdriver(g) {
+    const L = 60, ang = .09;
+    const track = new THREE.Group(); track.rotation.z = ang; g.add(track);
+    track.add(box(L, .6, 2.4, M.dark, L / 2 - 6, 0, 0));
+    for (let i = 0; i < 26; i++) { const x = -4 + i * 2.3; track.add(part(new THREE.TorusGeometry(1.7, .28, 6, 16), i % 6 ? M.steel : M.gold, x, 1.9, 0, 0, Math.PI / 2, 0)); }
+    for (let i = 0; i < 8; i++) { const x = i * 7.5; const h = Math.max(.2, Math.tan(ang) * (x + 6)); g.add(box(.6, h, .6, M.steel, x, 0, 0)); }
+    const pellet = part(new THREE.SphereGeometry(.7, 10, 8), M.glowC, -4, 1.9, 0); pellet.userData.pellet = L; track.add(pellet);
+    apron(g, 9); g.add(box(8, 3.5, 6, M.white, -8, 0, 0)); radiator(g, -8, 5, 0, 7, 3); beacon(g, -8, 4.4, 0, true);
+  },
+};
+const TYPES = {
+  hub: { name: 'Outpost', cost: { metal: 100, comp: 35 }, info: 'A landing pad and hub. Opens a 140 km site with its own store. The kit is flown from your best-stocked outpost.', power: 1 },
+  solar: { name: 'Solar array', cost: { metal: 20, comp: 4 }, gen: 10, info: 'Tall tracking panels. 10 power in sunlight, nothing at night.' },
+  battery: { name: 'Battery bank', cost: { metal: 15, comp: 6 }, store: 160, info: 'Stores 160 power-minutes for the night.' },
+  fuelcell: { name: 'Fuel cell', cost: { metal: 15, comp: 8 }, gen: 12, burn: 1, info: 'Makes 12 power when it\'s needed, burning 1 fuel a minute.' },
+  icedrill: { name: 'Ice drill', cost: { metal: 25, comp: 5 }, power: 4, out: { ice: 14 }, field: 'ice', info: 'Up to 14 ice a minute from an ice deposit (cold crater floors).' },
+  excavator: { name: 'Excavator', cost: { metal: 25, comp: 5 }, power: 4, out: { ore: 14 }, field: 'ore', info: 'Up to 14 ilmenite ore a minute, by the deposit\'s richness.' },
+  he3: { name: 'He-3 extractor', cost: { metal: 30, comp: 10 }, power: 6, out: { he3: 3 }, field: 'he3', info: 'Heats regolith for helium-3: up to 3 a minute.' },
+  electrolyser: { name: 'Electrolyser', cost: { metal: 20, comp: 8 }, power: 5, in: { ice: 8 }, out: { fuel: 4 }, info: 'Splits ice into hydrogen and oxygen fuel: 8 ice → 4 fuel a minute.' },
+  smelter: { name: 'Smelter', cost: { metal: 30, comp: 8 }, power: 6, in: { ore: 10 }, out: { metal: 5 }, info: 'Reduces ilmenite: 10 ore → 5 metal a minute (and oxygen).' },
+  fabricator: { name: 'Fabricator', cost: { metal: 30, comp: 10 }, power: 5, in: { metal: 6 }, out: { comp: 3 }, info: 'Machines parts: 6 metal → 3 components a minute.' },
+  depot: { name: 'Storage depot', cost: { metal: 20 }, cap: 400, info: '+400 storage of each material at this outpost.' },
+  massdriver: { name: 'Mass Driver', cost: { metal: 150, comp: 60, fuel: 30, he3: 10 }, power: 10, info: 'The Moon\'s great project: an electromagnetic launcher. Must be within 25° of the equator.' },
+};
+const ICON = {
+  hub: '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="3"/>',
+  solar: '<path d="M4 5h7v14H4zM13 5h7v14h-7zM7.5 5v14M16.5 5v14"/>',
+  battery: '<path d="M3 8h16v8H3zM19 11h2v2h-2M6 11h7"/>',
+  fuelcell: '<rect x="3" y="6" width="7" height="12" rx="3"/><rect x="13" y="6" width="7" height="12" rx="3"/>',
+  icedrill: '<path d="M8 3h8l-2 18h-4zM12 8v14M7 21h10"/>',
+  excavator: '<circle cx="17" cy="15" r="4"/><path d="M3 18h8v-5H5zM11 14l4-1"/>',
+  he3: '<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/><ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(60 12 12)"/>',
+  electrolyser: '<circle cx="8" cy="10" r="4"/><circle cx="16" cy="13" r="4"/><path d="M4 21h16"/>',
+  smelter: '<path d="M3 13h18M5 9h14v8H5zM12 4c2 2-1 3 0 5"/>',
+  fabricator: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+  depot: '<rect x="4" y="7" width="6" height="13" rx="2"/><rect x="14" y="7" width="6" height="13" rx="2"/>',
+  massdriver: '<path d="M3 20L21 6M6 19l1-3M10 16l1-3M14 13l1-3M18 10l1-3"/>',
+};
+const RES = { ice: ['Ice', '#7fd6ff'], ore: ['Ore', '#ff8c4c'], metal: ['Metal', '#cfd6dd'], fuel: ['Fuel', '#ff6fb0'], comp: ['Components', '#9be564'], he3: ['Helium-3', '#c79cff'] };
+const RES_KEYS = Object.keys(RES);
+const ROUTES = {
+  rover: { name: 'Rover track', cap: 8, speed: 260, max: 450, color: 0xd9c59a, cost: km => ({ metal: Math.ceil(km / 15) }), info: 'Cheap and slow, 8 loads a minute, up to 450 km.' },
+  rail: { name: 'Maglev rail', cap: 35, speed: 1800, max: 1e9, color: 0x7fe8ff, cost: km => ({ metal: Math.ceil(km / 12), comp: Math.ceil(km / 60) }), info: '35 loads a minute, any distance. Costs a lot per kilometre.' },
+  hopper: { name: 'Hopper', cap: 14, speed: 2600, max: 1e9, color: 0xffb347, cost: () => ({ metal: 15, comp: 15 }), info: 'Rocket hops: 14 loads a minute anywhere, burning fuel (1 per 3,000 km per load).' },
+  power: { name: 'Power line', cap: 25, speed: 0, max: 1e9, color: 0xffd25a, cost: km => ({ metal: Math.ceil(km / 20) }), info: 'Carries up to 25 power, losing 4% per 100 km.' },
+};
+function makeModel(type) {
+  const g = new THREE.Group(); MODELS[type](g); g.scale.setScalar(1 / R_KM); return g;
+}
+function orientOn(obj, v, yaw, lift = 0) {
+  obj.position.copy(v).multiplyScalar(1 + lift);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
+  obj.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw));
+}
+
+// ============================================================ game state (plain JSON, so it can be saved)
+const NEW_STATE = () => ({
+  v: 1, t: 0, speed: 1, research: 140, surveyed: { ice: 1, ore: 0, he3: 0 }, probes: [[-88.6, 5]], nextId: 2, qi: 0, done: 0, won: false,
+  outposts: [{ id: 1, name: 'Shackleton Base', lat: -87.4, lon: 10, stock: { ice: 0, ore: 0, metal: 320, fuel: 60, comp: 90, he3: 0 }, energy: 120 }],
+  buildings: [], routes: []
+});
+let S;
+const live = { o: {}, b: {}, r: {} };   // worked out each tick, not saved
+let mode = null, sel = null, placing = null, routeDraft = null, routeFrom = null, overlay = 0, sweep = null, sheetOpen = true, sheetBusy = false;
+
+function outpost(id) { return S.outposts.find(o => o.id === id); }
+function ovec(o) { return o._v || (o._v = dir(o.lat, o.lon)); }
+function bvec(b) { return b._v || (b._v = dir(b.lat, b.lon)); }
+function capOf(o) { return 400 + 400 * S.buildings.filter(b => b.o === o.id && b.type === 'depot').length; }
+function nearestOutpost(v, within) { let best = null, bd = 1e9; for (const o of S.outposts) { const d = kmBetween(v, ovec(o)); if (d < bd) { bd = d; best = o; } } return within && bd > within ? null : best; }
+function afford(stock, cost) { return Object.keys(cost).every(k => (stock[k] || 0) >= cost[k]); }
+function pay(stock, cost) { for (const k in cost) stock[k] -= cost[k]; }
+function costText(cost) { return Object.keys(cost).map(k => `${cost[k]} ${RES[k][0].toLowerCase()}`).join(' · '); }
+
+// ============================================================ the sun and the light
+function sunAngle() { return 1.75 - S.t / DAY_MIN * Math.PI * 2; }   // subsolar longitude (radians), moving west
+function updateSun() {
+  const a = sunAngle(), dec = -1.2 * D2R;
+  sunDir.set(Math.sin(a) * Math.cos(dec), Math.sin(dec), Math.cos(a) * Math.cos(dec)).normalize();
+  sunLight.position.copy(sunDir).multiplyScalar(5);
+}
+function solarAt(v) {
+  const lat = Math.asin(clamp(v.y, -1, 1)) / D2R;
+  if (Math.abs(lat) > 78) {
+    const L = fieldAt('light', v), sector = Math.floor((((sunAngle() / (Math.PI * 2)) % 1 + 1) % 1) * 16);
+    return h3(pix(v), sector, 7) < L ? 1 : 0;
+  }
+  return ss(-.01, .06, v.dot(sunDir));
+}
+
+// ============================================================ simulation
+function step(dt) {           // dt in game minutes
+  S.t += dt;
+  updateSun();
+  const net = {};
+  for (const o of S.outposts) {
+    const L = live.o[o.id] = { gen: 0, need: 0, s: 1, rate: {}, cap: capOf(o), batt: 0, fc: 0 };
+    RES_KEYS.forEach(k => L.rate[k] = 0);
+    L.need += 1;
+  }
+  // what each building wants this step
+  for (const b of S.buildings) {
+    const T = TYPES[b.type], o = outpost(b.o), L = live.o[b.o], B = live.b[b.id] = { k: 0, status: 'idle' };
+    if (T.gen && !T.burn) { const s = solarAt(bvec(b)); L.gen += T.gen * s; B.status = s > .5 ? 'sunlit' : 'dark'; B.k = s; continue; }
+    if (T.store) { L.batt += T.store; B.status = 'storing'; continue; }
+    if (T.burn) { L.fc += T.gen; B.status = 'standby'; continue; }
+    if (!T.power) { B.status = 'ok'; continue; }
+    let want = 1;
+    if (T.field) { const f = fieldAt(T.field, bvec(b)); B.field = f; if (f < .03) { B.status = 'nothing here'; continue; } }
+    if (T.in) for (const k in T.in) { const have = o.stock[k] / (T.in[k] * dt); if (have < want) { want = have; } if (want < .05) B.status = 'no ' + RES[k][0].toLowerCase(); }
+    if (T.out) for (const k in T.out) if (o.stock[k] >= L.cap - .5) { want = 0; B.status = RES[k][0] + ' store full'; }
+    if (b.type === 'massdriver') want = 1;
+    B.want = clamp(want, 0, 1); if (B.want > 0) L.need += T.power * B.want;
+  }
+  // power: sun, power lines, batteries, fuel cells
+  for (const o of S.outposts) { const L = live.o[o.id]; net[o.id] = L.gen - L.need; }
+  for (const r of S.routes) if (r.type === 'power') {
+    const a = r.a, b = r.b, km = live.r[r.id]?.km || kmBetween(ovec(outpost(a)), ovec(outpost(b))), keep = Math.pow(.96, km / 100);
+    let flow = 0;
+    if (net[a] > 0 && net[b] < 0) { flow = Math.min(net[a], -net[b] / keep, ROUTES.power.cap); net[a] -= flow; net[b] += flow * keep; }
+    else if (net[b] > 0 && net[a] < 0) { flow = -Math.min(net[b], -net[a] / keep, ROUTES.power.cap); net[b] += flow; net[a] -= flow * keep; }
+    live.r[r.id] = Object.assign(live.r[r.id] || {}, { util: Math.abs(flow) / ROUTES.power.cap });
+  }
+  for (const o of S.outposts) {
+    const L = live.o[o.id]; let n = net[o.id];
+    o.energy = clamp(o.energy || 0, 0, L.batt);
+    if (n >= 0) { o.energy = Math.min(L.batt, o.energy + n * dt); L.s = 1; continue; }
+    const fromBatt = Math.min(o.energy, -n * dt); o.energy -= fromBatt; n += fromBatt / dt;
+    if (n < 0 && L.fc > 0 && o.stock.fuel > 0) { const use = Math.min(L.fc, -n), burn = use / 12 * dt; if (o.stock.fuel >= burn) { o.stock.fuel -= burn; n += use; L.rate.fuel -= use / 12; } }
+    L.s = clamp(1 + n / Math.max(L.need, 1e-6), 0, 1);
+  }
+  // production
+  for (const b of S.buildings) {
+    const T = TYPES[b.type], B = live.b[b.id], o = outpost(b.o), L = live.o[b.o];
+    if (!T.power || !B || B.want === undefined || B.want <= 0) continue;
+    const k = B.want * L.s * (T.field ? B.field : 1); B.k = k;
+    if (L.s < .99) B.status = L.s < .2 ? 'no power' : 'low power'; else B.status = 'running';
+    if (T.in) for (const r in T.in) { const u = Math.min(o.stock[r], T.in[r] * k * dt); o.stock[r] -= u; L.rate[r] -= u / dt; }
+    if (T.out) for (const r in T.out) { const m = Math.min(T.out[r] * k * dt, L.cap - o.stock[r]); o.stock[r] += Math.max(0, m); L.rate[r] += Math.max(0, m) / dt; }
+  }
+  // routes
+  for (const r of S.routes) {
+    if (r.type === 'power') continue;
+    const R = ROUTES[r.type], a = outpost(r.a), b = outpost(r.b), info = live.r[r.id] || (live.r[r.id] = {});
+    const km = info.km || (info.km = kmBetween(ovec(a), ovec(b)));
+    let used = 0; info.blocked = '';
+    for (const [src, dst, c] of [[a, b, r.ab], [b, a, r.ba]]) {
+      if (!c) continue;
+      let amt = Math.min(R.cap * dt / (r.ab && r.ba ? 2 : 1), src.stock[c], live.o[dst.id].cap - dst.stock[c]);
+      if (r.type === 'hopper' && amt > 0) {
+        const fuelPer = km / 3000, byFuel = src.stock.fuel / (fuelPer + (c === 'fuel' ? 1 : 0));
+        amt = Math.min(amt, byFuel); src.stock.fuel -= Math.max(0, amt) * fuelPer;
+        if (amt <= 1e-4) info.blocked = 'no fuel to fly';
+      }
+      amt = Math.max(0, amt);
+      src.stock[c] -= amt; dst.stock[c] += amt; used += amt;
+      live.o[src.id].rate[c] -= amt / dt; live.o[dst.id].rate[c] += amt / dt;
+    }
+    info.util = used / (R.cap * dt);
+  }
+  for (const o of S.outposts) for (const k of RES_KEYS) o.stock[k] = clamp(o.stock[k], 0, live.o[o.id].cap);
+  checkGoals();
+}
+
+// ============================================================ goals
+const GOALS = [
+  { t: 'Survey the Moon for ilmenite (titanium ore)', h: 'Survey → Orbital survey: Ilmenite. Dark maria are where it lies.', ok: () => S.surveyed.ore >= 1 },
+  { t: 'Probe the maria to pin down a rich ilmenite deposit', h: 'Survey → tap the ground to drop a probe. Mare Tranquillitatis looks promising.', ok: () => DEPOSITS.some(d => d.type === 'ore' && d.found && d.rich >= .7) },
+  { t: 'Found an outpost on it, within 25° of the equator', h: 'Build → Outpost, then tap the deposit.', ok: () => S.outposts.some(o => Math.abs(o.lat) <= 25) },
+  { t: 'Link it to Shackleton Base with a route', h: 'Routes → Maglev rail or Hopper, then tap both outposts. Send it fuel and components.', ok: () => S.routes.some(r => r.type !== 'power' && [r.a, r.b].includes(1) && [r.a, r.b].some(id => Math.abs(outpost(id).lat) <= 25)) },
+  { t: 'Mine and smelt ore there, with power for the 14-day night', h: 'An Excavator on the deposit, a Smelter, Solar arrays, and Batteries or a Fuel cell.', ok: () => S.outposts.some(o => Math.abs(o.lat) <= 25 && ['excavator', 'smelter', 'solar'].every(t => S.buildings.some(b => b.o === o.id && b.type === t)) && S.buildings.some(b => b.o === o.id && (b.type === 'battery' || b.type === 'fuelcell'))) },
+  { t: 'Find helium-3 and gather 10 at the equatorial outpost', h: 'Survey for helium-3, probe it, then build an He-3 extractor on it.', ok: () => S.outposts.some(o => Math.abs(o.lat) <= 25 && o.stock.he3 >= 10) },
+  { t: 'Build the Mass Driver', h: 'Build → Mass Driver at the equatorial outpost.', ok: () => S.buildings.some(b => b.type === 'massdriver') },
+];
+function checkGoals() {
+  while (S.done < GOALS.length && GOALS[S.done].ok()) {
+    S.done++;
+    if (S.done === GOALS.length) { S.won = true; toast('The Mass Driver is built. The Moon can launch to the whole Solar System.'); }
+    else toast('Goal done. Next: ' + GOALS[S.done].t);
+    goalOpen = false; renderGoal();
+  }
+}
+
+// ============================================================ world objects in the scene
+const visB = {}, visR = {};
+const lightsGeo = new THREE.BufferGeometry();
+const lightsPts = new THREE.Points(lightsGeo, new THREE.PointsMaterial({ size: 3.2, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: .9, depthWrite: false }));
+scene.add(lightsPts);
+const PODS = 700, podPos = new Float32Array(PODS * 3), podCol = new Float32Array(PODS * 3);
+const podGeo = new THREE.BufferGeometry(); podGeo.setAttribute('position', new THREE.BufferAttribute(podPos, 3)); podGeo.setAttribute('color', new THREE.BufferAttribute(podCol, 3));
+scene.add(new THREE.Points(podGeo, new THREE.PointsMaterial({ size: 4, sizeAttenuation: false, vertexColors: true, depthWrite: false })));
+function rebuildLights() {
+  const p = [], c = [];
+  for (const b of S.buildings) { const v = bvec(b).clone().multiplyScalar(1.0045); p.push(v.x, v.y, v.z); const w = ['solar', 'battery', 'depot'].includes(b.type); c.push(w ? .5 : 1, w ? .9 : .72, w ? 1 : .35); }
+  lightsGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); lightsGeo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+}
+const visO = {};
+function addOutpostVis(o) { const g = makeModel('hub'); orientOn(g, ovec(o), o.id * 1.3); scene.add(g); visO[o.id] = g; }
+function addBuildingVis(b) {
+  const g = makeModel(b.type); orientOn(g, bvec(b), b.yaw); scene.add(g); visB[b.id] = g;
+}
+function arcPoints(a, b, type, n = 96) {
+  const out = [], ang = Math.acos(clamp(a.dot(b), -1, 1)), axis = new THREE.Vector3().crossVectors(a, b);
+  if (axis.lengthSq() < 1e-12) axis.set(0, 1, 0); axis.normalize();
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, v = a.clone().applyAxisAngle(axis, ang * t);
+    const lift = type === 'hopper' ? .0015 + Math.sin(Math.PI * t) * Math.min(.18, ang * .35) : .0018;
+    out.push(v.multiplyScalar(1 + lift));
+  }
+  return out;
+}
+function addRouteVis(r) {
+  const a = ovec(outpost(r.a)), b = ovec(outpost(r.b)), pts = arcPoints(a, b, r.type);
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  const line = new THREE.Line(g, new THREE.LineBasicMaterial({ color: ROUTES[r.type].color, transparent: true, opacity: r.type === 'hopper' ? .55 : .9 }));
+  scene.add(line); visR[r.id] = { line, pts };
+  live.r[r.id] = Object.assign(live.r[r.id] || {}, { km: kmBetween(a, b) });
+}
+function updateSites() {
+  S.outposts.forEach((o, i) => { if (i < MAX_SITES) { const v = ovec(o); U.uSites.value[i].set(v.x, v.y, v.z, SITE_KM / R_KM); } });
+  U.uSel.value = sel && sel.kind === 'o' ? S.outposts.findIndex(o => o.id === sel.id) : -1;
+}
+function rebuildWorld() {
+  for (const id in visB) { scene.remove(visB[id]); delete visB[id]; }
+  for (const id in visR) { scene.remove(visR[id].line); delete visR[id]; }
+  for (const id in visO) { scene.remove(visO[id]); delete visO[id]; }
+  S.outposts.forEach(addOutpostVis); S.buildings.forEach(addBuildingVis); S.routes.forEach(addRouteVis); rebuildLights(); updateSites();
+}
+
+// ============================================================ survey and probes
+function packTextures() {
+  const r = resTex.image.data;
+  for (let i = 0; i < TW * TH; i++) { r[i * 4] = F.ice[i] * 255; r[i * 4 + 1] = F.ore[i] * 255; r[i * 4 + 2] = F.he3[i] * 255; r[i * 4 + 3] = F.light[i] * 255; }
+  resTex.needsUpdate = true;
+  // a blurred copy: what an orbital survey can make out
+  const tmp = new Float32Array(TW * TH), out = blurTex.image.data;
+  ['ice', 'ore', 'he3'].forEach((name, ch) => {
+    let src = F[name].slice();
+    for (let pass = 0; pass < 2; pass++) {
+      const rx = 16, ry = 9;
+      for (let y = 0; y < TH; y++) { let s = 0; for (let k = -rx; k <= rx; k++) s += src[y * TW + ((k + TW) % TW)]; for (let x = 0; x < TW; x++) { tmp[y * TW + x] = s / (2 * rx + 1); s += src[y * TW + ((x + rx + 1) % TW)] - src[y * TW + ((x - rx + TW) % TW)]; } }
+      for (let x = 0; x < TW; x++) { let s = 0, n = 0; for (let k = -ry; k <= ry; k++) { const yy = clamp(k, 0, TH - 1); s += tmp[yy * TW + x]; n++; }
+        for (let y = 0; y < TH; y++) { src[y * TW + x] = s / n; const ya = clamp(y + ry + 1, 0, TH - 1), yb = clamp(y - ry, 0, TH - 1); s += tmp[ya * TW + x] - tmp[yb * TW + x]; } }
+    }
+    for (let i = 0; i < TW * TH; i++) out[i * 4 + ch] = clamp(src[i] * 2.2, 0, 1) * 255;
+  });
+  blurTex.needsUpdate = true;
+}
+function reveal(v, radiusKm) {
+  const [lat, lon] = latlon(v), dl = radiusKm / R_KM / D2R;
+  const y0 = clamp(Math.floor((lat - dl) / 180 * TH + TH / 2), 0, TH - 1), y1 = clamp(Math.ceil((lat + dl) / 180 * TH + TH / 2), 0, TH - 1);
+  const cosR = Math.cos(radiusKm / R_KM);
+  for (let y = y0; y <= y1; y++) {
+    const la = ((y + .5) / TH - .5) * 180, cl = Math.cos(la * D2R), sl = Math.sin(la * D2R);
+    const span = Math.abs(la) + dl > 89 ? 180 : Math.min(180, dl / Math.max(cl, .01));
+    const x0 = Math.floor((lon - span) / 360 * TW + TW / 2), x1 = Math.ceil((lon + span) / 360 * TW + TW / 2);
+    for (let xx = x0; xx <= x1; xx++) {
+      const x = ((xx % TW) + TW) % TW, lo = ((x + .5) / TW - .5) * 2 * Math.PI;
+      if (cl * Math.sin(lo) * v.x + sl * v.y + cl * Math.cos(lo) * v.z >= cosR) MASK[(y * TW + x) * 4] = 255;
+    }
+  }
+  maskTex.needsUpdate = true;
+  for (const d of DEPOSITS) if (!d.found && kmBetween(d.v, v) < radiusKm + d.r * .25) { d.found = true; foundNow.push(d); }
+}
+const foundNow = [];
+function dropProbe(v) {
+  if (S.research < 8) return toast('Not enough research: answer a card in Study.');
+  S.research -= 8; S.probes.push(latlon(v).map(x => +x.toFixed(3)));
+  probeFx.push({ from: camera.position.clone(), to: v.clone(), t: 0 });
+}
+function startSurvey(res) {
+  if (S.surveyed[res] >= 1 || sweep) return;
+  if (S.research < 30) return toast('Not enough research: answer a card in Study.');
+  S.research -= 30; sweep = { res, t: 0 }; overlay = { ice: 1, ore: 2, he3: 3 }[res]; U.uMode.value = overlay; renderSheet();
+}
+const probeFx = [], pulses = [];
+const streak = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture([[0, 'rgba(200,250,255,1)'], [.3, 'rgba(80,220,255,.6)'], [1, 'rgba(80,220,255,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, sizeAttenuation: false }));
+streak.scale.setScalar(.04); streak.visible = false; scene.add(streak);
+
+// ============================================================ placing buildings and outposts
+function bestSource(cost) {
+  let best = null; for (const o of S.outposts) if (afford(o.stock, cost) && (!best || o.stock.metal > best.stock.metal)) best = o; return best;
+}
+function placeCheck(type, v) {
+  const T = TYPES[type], [lat, lon] = latlon(v), res = { ok: true, lines: [] };
+  if (type === 'hub') {
+    const near = nearestOutpost(v);
+    if (near && kmBetween(near._v || ovec(near), v) < OUTPOST_GAP_KM) { res.ok = false; res.lines.push(`Too close to ${near.name} (outposts need ${OUTPOST_GAP_KM} km between them).`); }
+    const src = bestSource(T.cost);
+    if (!src) { res.ok = false; res.lines.push('No outpost has ' + costText(T.cost) + ' to send.'); }
+    else { const km = kmBetween(ovec(src), v), fuel = Math.round(6 + km / 150); res.src = src; res.fuel = fuel; res.lines.push(`Kit flown from ${src.name}: ${Math.round(km)} km, ${fuel} fuel.`); if (src.stock.fuel < fuel) { res.ok = false; res.lines.push(`${src.name} needs ${fuel} fuel.`); } }
+  } else {
+    const o = nearestOutpost(v, SITE_KM);
+    if (!o) { res.ok = false; res.lines.push('Build inside an outpost\'s site (the rings).'); return res; }
+    res.o = o;
+    for (const b of S.buildings) if (kmBetween(bvec(b), v) < (b.type === 'massdriver' || type === 'massdriver' ? 45 : BUILD_GAP_KM)) { res.ok = false; res.lines.push('Too close to another building.'); break; }
+    if (kmBetween(ovec(o), v) < 18) { res.ok = false; res.lines.push('Too close to the hub.'); }
+    if (!afford(o.stock, T.cost)) { res.ok = false; res.lines.push(`${o.name} needs ${costText(T.cost)}.`); }
+    if (type === 'massdriver' && Math.abs(lat) > 25) { res.ok = false; res.lines.push('The Mass Driver must be within 25° of the equator.'); }
+    if (T.field) {
+      const f = fieldAt(T.field, v);
+      if (probed(v)) res.lines.push(`${RES_NAME[T.field]} here: ${Math.round(f * 100)}% → ${(Object.values(T.out)[0] * f).toFixed(1)} a minute.`);
+      else res.lines.push(`Ground not probed: its ${RES_NAME[T.field].toLowerCase()} is unknown.`);
+    }
+    if (type === 'solar') { const L = fieldAt('light', v); res.lines.push(Math.abs(lat) > 78 ? `Sunlit ${Math.round(L * 100)}% of the time here.` : 'Sunlit half the time: 14-day days and nights.'); }
+  }
+  return res;
+}
+let ghost = null;
+function showGhost(type, v, ok) {
+  if (ghost) scene.remove(ghost);
+  ghost = makeModel(type);
+  const mat = new THREE.MeshBasicMaterial({ color: ok ? 0x6dff9a : 0xff6b5e, transparent: true, opacity: .55, depthWrite: false });
+  ghost.traverse(m => { if (m.isMesh) m.material = mat; });
+  orientOn(ghost, v, placing.yaw); scene.add(ghost);
+  U.uGhost.value.set(v.x, v.y, v.z, (type === 'hub' ? SITE_KM : 14) / R_KM); U.uGhostCol.value.set(ok ? .4 : 1, ok ? 1 : .4, ok ? .55 : .35);
+}
+function clearGhost() { if (ghost) scene.remove(ghost); ghost = null; U.uGhost.value.w = 0; }
+function confirmPlace() {
+  const { type, v } = placing, chk = placeCheck(type, v); if (!chk.ok) return;
+  const [lat, lon] = latlon(v);
+  if (type === 'hub') {
+    pay(chk.src.stock, TYPES.hub.cost); chk.src.stock.fuel -= chk.fuel;
+    const o = { id: S.nextId++, name: uniqueName(placeName(v)), lat, lon, stock: { ice: 0, ore: 0, metal: 40, fuel: 0, comp: 15, he3: 0 }, energy: 0 };
+    S.outposts.push(o); addOutpostVis(o); sel = { kind: 'o', id: o.id }; toast(`${o.name} founded.`); mode = null; syncTools();
+  } else {
+    pay(chk.o.stock, TYPES[type].cost);
+    const b = { id: S.nextId++, type, o: chk.o.id, lat, lon, yaw: placing.yaw }; S.buildings.push(b); addBuildingVis(b); rebuildLights();
+    toast(`${TYPES[type].name} built at ${chk.o.name}.`);
+  }
+  placing = null; clearGhost(); updateSites(); checkGoals(); renderSheet(); save();
+}
+function uniqueName(base) {
+  base = base.replace(/^near /, ''); let n = base.replace(/ crater$/, '') + ' Outpost';
+  let k = 2; while (S.outposts.some(o => o.name === n)) n = base + ' Outpost ' + k++; return n;
+}
+
+// ============================================================ camera: orbit, zoom, fly over
+let Q = new THREE.Quaternion(), alt = 3, altMin = .012, altMax = 4.5;
+let flyTo = null;
+function frameFor(v) {
+  const z = v.clone().normalize(); let x = new THREE.Vector3(0, 1, 0).cross(z);
+  if (x.lengthSq() < 1e-6) x.set(1, 0, 0); x.normalize(); const y = z.clone().cross(x);
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+}
+function placeCamera() {
+  const T = new THREE.Vector3(0, 0, 1).applyQuaternion(Q), Fw = new THREE.Vector3(0, 1, 0).applyQuaternion(Q);
+  const f = ss(.06, .7, alt), tilt = (1 - f) * 62 * D2R;
+  const P = T.clone().multiplyScalar(1 - f);
+  const back = T.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(Fw, -Math.sin(tilt));
+  camera.position.copy(P).addScaledVector(back, alt + f);
+  camera.up.copy(T.clone().multiplyScalar(Math.sin(tilt)).addScaledVector(Fw, Math.cos(tilt)));
+  camera.lookAt(P);
+  camera.near = Math.max(alt * .03, .0002); camera.far = alt + 4; camera.updateProjectionMatrix();
+  bgCam.quaternion.copy(camera.quaternion); bgCam.position.set(0, 0, 0);
+}
+function target() { return new THREE.Vector3(0, 0, 1).applyQuaternion(Q); }
+function fly(v, a) { flyTo = { q0: Q.clone(), q1: frameFor(v), a0: alt, a1: a ?? alt, t: 0 }; }
+function resize() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false);
+  camera.aspect = bgCam.aspect = w / h; camera.updateProjectionMatrix(); bgCam.updateProjectionMatrix();
+  const hf = Math.atan(Math.tan(20 * D2R) * Math.min(1, w / h));
+  altMax = 1 / Math.sin(hf) * 1.25 - 1;
+}
+addEventListener('resize', resize);
+const ptrs = new Map(); let pinch0 = 0, down = null;
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); flyTo = null;
+  if (ptrs.size === 1) down = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); down = null; } });
+canvas.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const prev = ptrs.get(e.pointerId), cur = [e.clientX, e.clientY]; ptrs.set(e.pointerId, cur);
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch0) zoomBy(pinch0 / d); pinch0 = d; return; }
+  const dx = cur[0] - prev[0], dy = cur[1] - prev[1]; if (down) down.moved += Math.abs(dx) + Math.abs(dy);
+  const focal = innerHeight / 2 / Math.tan(20 * D2R), k = Math.min(alt, 3) / focal;
+  Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -dx * k)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -dy * k)).normalize();
+});
+function endPtr(e) {
+  if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch0 = 0;
+  if (down && ptrs.size === 0 && down.moved < 10 && performance.now() - down.t < 600) tap(e.clientX, e.clientY);
+  if (ptrs.size === 0) down = null;
+}
+canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoomBy(Math.exp(e.deltaY * .0014)); flyTo = null; }, { passive: false });
+function zoomBy(f) { alt = clamp(alt * f, altMin, altMax); }
+const ray = new THREE.Raycaster(), sphere = new THREE.Sphere(new THREE.Vector3(), 1);
+function groundAt(x, y) { ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), camera); const p = new THREE.Vector3(); return ray.ray.intersectSphere(sphere, p) ? p.normalize() : null; }
+function screenOf(v) { const p = v.clone().project(camera); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight, p.z]; }
+function facing(v) { return v.dot(camera.position.clone().sub(v)) > 0; }
+function tap(x, y) {
+  // an outpost?
+  let hit = null, hd = 30;
+  for (const o of S.outposts) { const v = ovec(o); if (!facing(v)) continue; const [sx, sy] = screenOf(v), d = Math.hypot(sx - x, sy - y); if (d < hd) { hd = d; hit = o; } }
+  if (mode === 'routes' && routeDraft && routeDraft.stage < 2) { if (hit) pickRouteEnd(hit); else toast('Tap an outpost.'); return; }
+  const g = groundAt(x, y);
+  if (placing) { if (g) { placing.v = g; placing.yaw = Math.random() * Math.PI * 2; placing.chk = placeCheck(placing.type, g); showGhost(placing.type, g, placing.chk.ok); renderSheet(); } return; }
+  if (mode === 'survey' && g && !hit) { dropProbe(g); return; }
+  if (hit) { sel = { kind: 'o', id: hit.id }; if (alt > .5) fly(ovec(hit), .25); updateSites(); openSheet(); return; }
+  if (g && alt < .35) {
+    let hb = null, bd = 26; for (const b of S.buildings) { const [sx, sy] = screenOf(bvec(b)), d = Math.hypot(sx - x, sy - y); if (d < bd && facing(bvec(b))) { bd = d; hb = b; } }
+    if (hb) { sel = { kind: 'b', id: hb.id }; openSheet(); return; }
+  }
+  if (sel) { sel = null; updateSites(); renderSheet(); }
+}
+
+// ============================================================ routes
+function pickRouteEnd(o) {
+  if (routeDraft.stage === 0) { routeDraft.a = o.id; routeDraft.stage = 1; toast('Now tap the other outpost.'); }
+  else if (o.id !== routeDraft.a) {
+    routeDraft.b = o.id; routeDraft.stage = 2;
+    const km = kmBetween(ovec(outpost(routeDraft.a)), ovec(o)); routeDraft.km = km;
+    routeDraft.ab = routeDraft.type === 'power' ? null : 'metal'; routeDraft.ba = null;
+    if (draftLine) scene.remove(draftLine);
+    draftLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcPoints(ovec(outpost(routeDraft.a)), ovec(o), routeDraft.type)), new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: .01, gapSize: .008 }));
+    draftLine.computeLineDistances(); scene.add(draftLine);
+  }
+  renderSheet();
+}
+let draftLine = null;
+function buildRoute() {
+  const d = routeDraft, R = ROUTES[d.type], a = outpost(d.a), cost = R.cost(d.km);
+  if (d.km > R.max) return toast(`${R.name} reaches ${R.max} km at most.`);
+  if (!afford(a.stock, cost)) return toast(`${a.name} needs ${costText(cost)}.`);
+  pay(a.stock, cost);
+  const r = { id: S.nextId++, type: d.type, a: d.a, b: d.b, ab: d.ab, ba: d.ba }; S.routes.push(r); addRouteVis(r);
+  toast(`${R.name} built: ${Math.round(d.km)} km.`); cancelRoute(); checkGoals(); renderSheet(); save();
+}
+function cancelRoute() { routeDraft = null; if (draftLine) scene.remove(draftLine); draftLine = null; }
+
+// ============================================================ the user interface
+const sheet = $('#sheet');
+let goalOpen = false;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 3200); }
+function openSheet() { sheetOpen = true; renderSheet(); }
+function setMode(m) {
+  if (m === 'study') { openQuiz(); return; }
+  placing = null; clearGhost(); cancelRoute();
+  mode = mode === m ? null : m; sel = null; updateSites();
+  if (mode === 'survey' && !overlay) { overlay = S.surveyed.ore ? 2 : 1; U.uMode.value = overlay; }
+  if (mode !== 'survey' && mode !== 'build') { overlay = 0; U.uMode.value = 0; }
+  syncTools(); sheetOpen = true; renderSheet();
+}
+function syncTools() { document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.dataset.m === mode)); }
+document.querySelectorAll('#tools button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+document.querySelectorAll('#speed button').forEach(b => b.onclick = () => { S.speed = +b.dataset.s; document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', x === b)); });
+$('#goal').onclick = () => { goalOpen = !goalOpen; renderGoal(); };
+function renderGoal() {
+  const g = $('#goal');
+  if (S.won) { g.innerHTML = '<div class="k">Demo complete</div><div class="t">The Mass Driver stands. Keep building, or restart from Bases.</div>'; return; }
+  const cur = GOALS[S.done];
+  g.innerHTML = `<div class="k">Goal ${S.done + 1} of ${GOALS.length}</div><div class="t">${esc(cur.t)}</div>` +
+    (goalOpen ? `<div class="muted" style="margin-top:4px">${esc(cur.h)}</div><ol>${GOALS.map((x, i) => `<li class="${i < S.done ? 'd' : i === S.done ? 'c' : ''}">${esc(x.t)}</li>`).join('')}</ol>` : '');
+}
+function stockGrid(o) {
+  const L = live.o[o.id]; return '<div class="stock">' + RES_KEYS.map(k => {
+    const r = L ? L.rate[k] : 0, rt = Math.abs(r) < .05 ? '' : `<i class="${r > 0 ? 'good' : 'warn'}">${r > 0 ? '+' : '−'}${Math.abs(r).toFixed(1)}</i>`;
+    return `<div><span><span class="dot" style="background:${RES[k][1]}"></span>${RES[k][0]}</span><span>${Math.floor(o.stock[k])} ${rt}</span></div>`;
+  }).join('') + '</div>';
+}
+function powerLine(o) {
+  const L = live.o[o.id]; if (!L) return '';
+  const pct = L.batt ? Math.round(o.energy / L.batt * 100) : 0, st = L.s >= .99 ? '<span class="good">Powered</span>' : L.s > .2 ? '<span class="warn">Low power</span>' : '<span class="bad">No power</span>';
+  return `<div class="muted">${st} · sun ${L.gen.toFixed(0)} / use ${L.need.toFixed(0)}${L.batt ? ` · batteries ${pct}%` : ''}${L.fc ? ` · fuel cells ${L.fc}` : ''}</div>
+    <div class="bar"><span style="width:${Math.min(100, L.need ? (L.gen / L.need) * 100 : 100)}%;background:${L.s >= .99 ? 'var(--cy)' : 'var(--am)'}"></span></div>`;
+}
+function outpostPanel(o) {
+  const [lat, lon] = [o.lat, o.lon], bl = S.buildings.filter(b => b.o === o.id);
+  const routes = S.routes.filter(r => r.a === o.id || r.b === o.id);
+  return `<h3><span>${esc(o.name)}</span><button class="x" data-close>✕</button></h3>
+  <div class="muted">${fmtLL(lat, lon)} · ${esc(placeName(ovec(o)))} · ${sunText(ovec(o))}</div>
+  ${powerLine(o)}${stockGrid(o)}<div class="muted">Store ${capOf(o)} of each</div>
+  <ul class="blist">${bl.map(b => { const B = live.b[b.id] || {}; const bad = /no |full|nothing/.test(B.status || ''); return `<li><span>${TYPES[b.type].name}</span><span class="${bad ? 'warn' : ''}">${esc(B.status || '')}${B.field !== undefined && TYPES[b.type].field ? ` · ${Math.round(B.field * 100)}%` : ''}</span></li>`; }).join('') || '<li><span class="muted">No buildings yet</span></li>'}</ul>
+  ${routes.length ? `<ul class="blist">${routes.map(r => routeRow(r)).join('')}</ul>` : ''}
+  <div class="row"><button data-buildhere>Build here</button><button data-routehere>New route</button></div>`;
+}
+function routeRow(r) {
+  const R = ROUTES[r.type], a = outpost(r.a), b = outpost(r.b), L = live.r[r.id] || {};
+  const cargo = r.type === 'power' ? 'power' : [r.ab && `${RES[r.ab][0]} →`, r.ba && `← ${RES[r.ba][0]}`].filter(Boolean).join(' · ') || 'idle';
+  return `<li><span>${R.name}: ${esc(a.name)} – ${esc(b.name)}</span><span class="${L.util > .97 ? 'warn' : ''}">${cargo} · ${Math.round((L.util || 0) * 100)}%${L.blocked ? ' · ' + L.blocked : ''}</span></li>`;
+}
+function sunText(v) {
+  const lat = Math.asin(clamp(v.y, -1, 1)) / D2R;
+  if (Math.abs(lat) > 78) return `sunlit ${Math.round(fieldAt('light', v) * 100)}% of the time`;
+  const [, lon] = latlon(v), sub = sunAngle() / D2R;
+  let H = ((lon - sub) % 360 + 540) % 360 - 180;  // the Sun's hour angle here
+  const day = Math.abs(H) < 90, left = day ? (90 - H) : (H < -90 ? -90 - H : 270 - H);
+  return day ? `day: ${(left / 360 * 29.5).toFixed(1)} Earth days of sun left` : `night: sunrise in ${(left / 360 * 29.5).toFixed(1)} Earth days`;
+}
+function renderSheet() {
+  if (!sheetOpen) { sheet.hidden = true; return; }
+  let h = '';
+  if (sel && sel.kind === 'o' && outpost(sel.id) && !placing && !routeDraft) h = outpostPanel(outpost(sel.id));
+  else if (sel && sel.kind === 'b' && !placing) {
+    const b = S.buildings.find(x => x.id === sel.id), T = TYPES[b.type], B = live.b[b.id] || {};
+    h = `<h3><span>${T.name}</span><button class="x" data-close>✕</button></h3><div class="muted">${esc(outpost(b.o).name)} · ${fmtLL(b.lat, b.lon)}</div>
+      <p>${esc(T.info)}</p><div>Status: <b>${esc(B.status || '')}</b>${T.field ? ` · ${RES_NAME[T.field]} under it ${Math.round((B.field || 0) * 100)}%` : ''}</div>`;
+  } else if (placing) {
+    const T = TYPES[placing.type], c = placing.chk;
+    h = `<h3><span>Place: ${T.name}</span><button class="x" data-cancel>✕</button></h3><div class="muted">${esc(T.info)}</div>
+      ${c ? `<ul class="blist">${c.lines.map(l => `<li><span>${esc(l)}</span></li>`).join('')}</ul>
+      <div class="row"><button class="go" data-confirm ${c.ok ? '' : 'disabled'}>Build ${placing.type === 'hub' ? 'outpost' : 'here'}</button><button data-cancel>Cancel</button></div>`
+      : `<p class="muted">${placing.type === 'hub' ? 'Tap anywhere on the Moon to found an outpost.' : 'Tap the ground inside an outpost\'s site (the rings).'} Zoom in to place it exactly.</p>`}`;
+  } else if (mode === 'survey') {
+    const survRow = ['ore', 'he3', 'ice'].map(r => S.surveyed[r] >= 1 ? `<button class="chip on" data-ov="${{ ice: 1, ore: 2, he3: 3 }[r]}">${RES_NAME[r]} ✓</button>` : `<button class="chip" data-survey="${r}" ${sweep ? 'disabled' : ''}>${RES_NAME[r]} · 30</button>`).join('');
+    const counts = ['ice', 'ore', 'he3'].filter(r => S.surveyed[r] >= 1).map(r => `${RES_NAME[r]}: ${DEPOSITS.filter(d => d.type === r).length} signals, ${DEPOSITS.filter(d => d.type === r && d.found).length} pinned`).join(' · ');
+    h = `<h3><span>Survey</span><button class="x" data-hide>–</button></h3>
+      <div class="muted">An orbital survey shows roughly where a resource lies. Probes (8 research each) map 150 km around where you tap exactly, and pin any deposit.</div>
+      <div class="row">${survRow}</div>
+      <div class="row"><span class="muted" style="align-self:center">Show</span>${[[0, 'Nothing'], [1, 'Ice'], [2, 'Ilmenite'], [3, 'Helium-3'], [4, 'Sunlight']].map(([k, n]) => `<button class="chip ${overlay === k ? 'on' : ''}" data-ov="${k}">${n}</button>`).join('')}</div>
+      <div class="muted">${counts || 'No surveys yet.'}</div>`;
+  } else if (mode === 'build') {
+    const types = Object.keys(TYPES);
+    h = `<h3><span>Build</span><button class="x" data-hide>–</button></h3><div class="cards">${types.map(t => {
+      const T = TYPES[t];
+      return `<button class="card" data-place="${t}"><svg viewBox="0 0 24 24">${ICON[t]}</svg><span><span class="nm">${T.name}</span><span class="c">${costText(T.cost)}</span></span></button>`;
+    }).join('')}</div>`;
+  } else if (mode === 'routes') {
+    if (!routeDraft) {
+      h = `<h3><span>Routes</span><button class="x" data-hide>–</button></h3><div class="cards">${Object.keys(ROUTES).map(k => `<button class="card" data-route="${k}"><span><span class="nm" style="color:#${ROUTES[k].color.toString(16).padStart(6, '0')}">${ROUTES[k].name}</span><span class="c">${ROUTES[k].info}</span></span></button>`).join('')}</div>
+        ${S.routes.length ? `<ul class="blist">${S.routes.map(routeRow).join('')}</ul>` : '<div class="muted" style="margin-top:6px">No routes yet.</div>'}`;
+    } else {
+      const d = routeDraft, R = ROUTES[d.type];
+      h = `<h3><span>New ${R.name.toLowerCase()}</span><button class="x" data-rcancel>✕</button></h3>`;
+      if (d.stage < 2) h += `<div class="muted">${d.stage === 0 ? 'Tap the first outpost on the Moon, or pick it here.' : `From ${esc(outpost(d.a).name)}: tap the other outpost, or pick it here.`}</div>
+        <div class="row">${S.outposts.filter(o => o.id !== d.a).map(o => `<button class="chip" data-end="${o.id}">${esc(o.name)}</button>`).join('')}</div>`;
+      else {
+        const a = outpost(d.a), b = outpost(d.b), cost = R.cost(d.km), ok = d.km <= R.max && afford(a.stock, cost);
+        h += `<div>${esc(a.name)} – ${esc(b.name)}: <b>${Math.round(d.km)} km</b></div><div class="muted">Cost ${costText(cost)} from ${esc(a.name)}${d.km > R.max ? ` · <span class="bad">too long (${R.max} km at most)</span>` : ''}${d.type === 'hopper' ? ` · ${(d.km / 3000).toFixed(2)} fuel per load` : ''}</div>`;
+        if (d.type !== 'power') {
+          const chips = (dirn) => [['', 'Nothing'], ...RES_KEYS.map(k => [k, RES[k][0]])].map(([k, n]) => `<button class="chip ${(d[dirn] || '') === k ? 'on' : ''}" data-cargo="${dirn}:${k}">${n}</button>`).join('');
+          h += `<div class="muted" style="margin-top:6px">${esc(a.name)} sends</div><div class="row">${chips('ab')}</div><div class="muted">${esc(b.name)} sends</div><div class="row">${chips('ba')}</div>`;
+        }
+        h += `<div class="row"><button class="go" data-rbuild ${ok ? '' : 'disabled'}>Build route</button><button data-rcancel>Cancel</button></div>`;
+      }
+    }
+  } else if (mode === 'bases') {
+    h = `<h3><span>Bases</span><button class="x" data-hide>–</button></h3><ul class="blist">${S.outposts.map(o => { const L = live.o[o.id] || {}; return `<li data-goto="${o.id}" style="cursor:pointer"><span>${esc(o.name)}</span><span class="${L.s < .99 ? 'warn' : ''}">${S.buildings.filter(b => b.o === o.id).length} buildings · ${L.s >= .99 ? 'powered' : 'low power'}</span></li>`; }).join('')}</ul>
+      <div class="muted" style="margin-top:8px">Alerts</div><ul class="blist">${alerts().map(a => `<li><span class="warn">${esc(a)}</span></li>`).join('') || '<li><span class="muted">All quiet.</span></li>'}</ul>
+      <div class="row"><button data-restart>Restart demo</button></div>`;
+  }
+  const top = sheet.scrollTop; sheet.hidden = !h; if (sheet.innerHTML !== h) sheet.innerHTML = h; sheet.scrollTop = top;
+}
+sheet.addEventListener('pointerdown', () => { sheetBusy = true; });
+addEventListener('pointerup', () => setTimeout(() => { sheetBusy = false; }, 250));
+function alerts() {
+  const out = [];
+  for (const o of S.outposts) { const L = live.o[o.id]; if (!L) continue; if (L.s < .99) out.push(`${o.name}: not enough power`); for (const k of RES_KEYS) if (o.stock[k] >= L.cap - 1) out.push(`${o.name}: ${RES[k][0].toLowerCase()} store full`); }
+  for (const r of S.routes) { const L = live.r[r.id]; if (L && L.blocked) out.push(`${ROUTES[r.type].name} ${outpost(r.a).name} – ${outpost(r.b).name}: ${L.blocked}`); }
+  return out;
+}
+sheet.addEventListener('click', e => {
+  const t = e.target.closest('button,[data-goto]'); if (!t) return; const d = t.dataset;
+  if ('close' in d) { sel = null; updateSites(); renderSheet(); }
+  else if ('hide' in d) { mode = null; overlay = 0; U.uMode.value = 0; document.querySelectorAll('#tools button').forEach(b => b.classList.remove('on')); renderSheet(); }
+  else if (d.survey) startSurvey(d.survey);
+  else if (d.ov !== undefined) { overlay = +d.ov; U.uMode.value = overlay; renderSheet(); }
+  else if (d.place) { placing = { type: d.place, yaw: 0 }; clearGhost(); if (d.place === 'hub' && !overlay && S.surveyed.ore) { overlay = 2; U.uMode.value = 2; } renderSheet(); }
+  else if ('confirm' in d) confirmPlace();
+  else if ('cancel' in d) { placing = null; clearGhost(); renderSheet(); }
+  else if (d.route) { routeDraft = { type: d.route, stage: 0 }; if (routeFrom && outpost(routeFrom)) { const o = outpost(routeFrom); routeFrom = null; pickRouteEnd(o); } else renderSheet(); }
+  else if (d.end) pickRouteEnd(outpost(+d.end));
+  else if (d.cargo) { const [k, v] = d.cargo.split(':'); routeDraft[k] = v || null; renderSheet(); }
+  else if ('rbuild' in d) buildRoute();
+  else if ('rcancel' in d) { cancelRoute(); renderSheet(); }
+  else if ('buildhere' in d) { const o = outpost(sel.id); mode = 'build'; sel = null; syncTools(); updateSites(); renderSheet(); fly(ovec(o), Math.min(alt, .12)); }
+  else if ('routehere' in d) { routeFrom = sel.id; mode = 'routes'; sel = null; cancelRoute(); syncTools(); updateSites(); renderSheet(); toast('Pick a route type, then tap the other outpost.'); }
+  else if (d.goto) { const o = outpost(+d.goto); sel = { kind: 'o', id: o.id }; fly(ovec(o), .2); updateSites(); renderSheet(); }
+  else if ('restart' in d) { try { localStorage.removeItem(KEY); } catch (_) {} boot(null); }
+});
+
+// ---- Study: answering cards earns research (in the app these are your real revision cards)
+const QS = [
+  ['Physics', 'The Moon\'s surface gravity is 1.62 N kg⁻¹. What does a 50 kg rover weigh there?', ['81 N', '490 N', '30.9 N', '8.1 N']],
+  ['Maths', 'Differentiate y = 3x⁴ − 2x.', ['12x³ − 2', '12x³ − 2x', '3x³ − 2', '12x⁴ − 2']],
+  ['Computer Science', 'How many different values can 8 bits represent?', ['256', '255', '128', '512']],
+  ['Physics', 'Which gives the kinetic energy of a mass m moving at speed v?', ['½mv²', 'mv', 'mgh', '½mv']],
+  ['Maths', 'Solve 2ˣ = 32.', ['x = 5', 'x = 4', 'x = 6', 'x = 16']],
+  ['Computer Science', 'What does the ALU do?', ['Carries out arithmetic and logic operations', 'Holds the address of the next instruction', 'Decodes instructions', 'Holds data waiting to be written to memory']],
+  ['Physics', 'Radio signals travel at 3.0 × 10⁸ m s⁻¹. About how long do they take from the Moon to the Earth, 384,000 km away?', ['1.3 s', '8.3 min', '0.13 s', '13 s']],
+  ['Maths', '∫ 6x² dx =', ['2x³ + c', '12x + c', '3x³ + c', '6x³ + c']],
+  ['Computer Science', 'Which data structure is first in, first out?', ['A queue', 'A stack', 'A binary tree', 'A hash table']],
+  ['Physics', 'One watt is…', ['one joule per second', 'one newton metre', 'one joule second', 'one volt per ampere']],
+];
+function openQuiz() {
+  const q = QS[S.qi % QS.length], order = [0, 1, 2, 3].sort(() => Math.random() - .5), box = $('#quiz');
+  box.querySelector('.panel').innerHTML = `<h3><span>${q[0]} card</span><button class="x" data-qclose>✕</button></h3><div class="muted">In the app these are your own revision cards. A right answer earns 15 research.</div>
+    <div class="q">${esc(q[1])}</div><div class="opts">${order.map(i => `<button data-a="${i}">${esc(q[2][i])}</button>`).join('')}</div><div class="row" id="qnext"></div>`;
+  box.hidden = false;
+}
+$('#quiz').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if ('qclose' in t.dataset) { $('#quiz').hidden = true; return; }
+  if ('qnext' in t.dataset) { openQuiz(); return; }
+  if (t.dataset.a === undefined || $('#quiz').dataset.answered === String(S.qi)) return;
+  $('#quiz').dataset.answered = String(S.qi);
+  const right = t.dataset.a === '0';
+  document.querySelectorAll('#quiz .opts button').forEach(b => { if (b.dataset.a === '0') b.classList.add('r'); else if (b === t) b.classList.add('w'); });
+  if (right) { S.research += 15; toast('+15 research'); }
+  S.qi++;
+  $('#qnext').innerHTML = `<button class="go" data-qnext>Next card</button><button data-qclose>Back to the Moon</button>`;
+});
+
+// ============================================================ saving
+const KEY = 'moon-colony-demo-v1';
+function snapshot() { return JSON.parse(JSON.stringify(S, (k, v) => k === '_v' ? undefined : v)); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (_) {} }
+window.claude?.hot?.snapshot?.(() => snapshot());
+
+// ============================================================ frame loop
+let last = performance.now(), uiT = 0, saveT = 0;
+const tmpV = new THREE.Vector3();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const rdt = Math.min(.1, (now - last) / 1000); last = now;
+  // sim: speed × real time, in small steps
+  let gdt = rdt / 60 * S.speed; while (gdt > 0) { const d = Math.min(gdt, .02); step(d); gdt -= d; }
+  // survey sweep
+  if (sweep) {
+    sweep.t += rdt / 2.6; const k = Math.min(1, sweep.t);
+    U.uSweep.value = k; U.uSurv.value.set(S.surveyed.ice >= 1 ? 1 : 0, S.surveyed.ore >= 1 ? 1 : 0, S.surveyed.he3 >= 1 ? 1 : 0);
+    U.uSurv.value[{ ice: 'x', ore: 'y', he3: 'z' }[sweep.res]] = k;
+    if (k >= 1) { S.surveyed[sweep.res] = 1; U.uSweep.value = -1; toast(`${RES_NAME[sweep.res]} survey done: ${DEPOSITS.filter(d => d.type === sweep.res).length} signals. Probe the bright areas.`); sweep = null; checkGoals(); renderSheet(); save(); }
+  } else U.uSurv.value.set(S.surveyed.ice >= 1 ? 1 : 0, S.surveyed.ore >= 1 ? 1 : 0, S.surveyed.he3 >= 1 ? 1 : 0);
+  // probes in flight and their scan rings
+  for (let i = probeFx.length - 1; i >= 0; i--) {
+    const p = probeFx[i]; p.t += rdt / .7;
+    if (p.t >= 1) { probeFx.splice(i, 1); reveal(p.to, PROBE_KM); pulses.push({ v: p.to, t: 0 }); streak.visible = false;
+      if (foundNow.length) { const d = foundNow.splice(0).sort((a, b) => b.rich - a.rich)[0]; toast(`${RES_NAME[d.type]} deposit found: ${Math.round(d.rich * 100)}% rich.`); checkGoals(); } save(); continue; }
+    streak.visible = true; streak.position.lerpVectors(p.from, p.to, p.t * p.t);
+  }
+  for (let i = 0; i < 4; i++) { const p = pulses[i]; if (!p) { U.uPulseA.value.setComponent(i, 0); continue; } p.t += rdt / 1.4; U.uPulse.value[i].set(p.v.x, p.v.y, p.v.z, PROBE_KM / R_KM * Math.min(1, p.t * 1.6)); U.uPulseA.value.setComponent(i, Math.max(0, 1 - p.t)); }
+  for (let i = pulses.length - 1; i >= 0; i--) if (pulses[i].t >= 1) pulses.splice(i, 1);
+  // camera
+  if (flyTo) { flyTo.t = Math.min(1, flyTo.t + rdt / 1.4); const e = ss(0, 1, flyTo.t); Q.slerpQuaternions ? Q.slerpQuaternions(flyTo.q0, flyTo.q1, e) : THREE.Quaternion.slerp(flyTo.q0, flyTo.q1, Q, e); alt = flyTo.a0 * Math.pow(flyTo.a1 / flyTo.a0, e); if (flyTo.t >= 1) flyTo = null; }
+  placeCamera();
+  // animated parts
+  const tt = now / 1000;
+  for (const id in visO) visO[id].traverse(m => { if (m.userData.blink) m.visible = (tt + id * .51) % 1.6 < .8; });
+  for (const id in visB) visB[id].traverse(m => {
+    if (m.userData.sun) { tmpV.copy(sunDir).applyQuaternion(visB[id].quaternion.clone().invert()); m.rotation.y = Math.atan2(tmpV.x, tmpV.z); }
+    else if (m.userData.spin) m.rotation.z = -tt * 1.2;
+    else if (m.userData.bob) m.position.y = 3.6 + Math.sin(tt * 2) * .6;
+    else if (m.userData.blink) m.visible = (tt + id * .37) % 1.6 < .8;
+    else if (m.userData.pellet) { m.position.x = -4 + ((tt * 30) % 70); m.visible = m.position.x < m.userData.pellet - 6; }
+  });
+  // cargo moving along routes
+  let n = 0;
+  for (const r of S.routes) {
+    const V = visR[r.id], L = live.r[r.id]; if (!V || r.type === 'power' || !L) continue;
+    const count = Math.ceil(2 + 10 * (L.util || 0)), km = L.km || 1, sp = ROUTES[r.type].speed / km / 60 * Math.max(1, S.speed / 2);
+    for (const [c, dirn] of [[r.ab, 1], [r.ba, -1]]) {
+      if (!c || !(L.util > .01)) continue;
+      const col = new THREE.Color(RES[c][1]);
+      for (let k = 0; k < count && n < PODS; k++) {
+        let f = ((tt * sp + k / count) % 1); if (dirn < 0) f = 1 - f;
+        const pts = V.pts, x = f * (pts.length - 1), i0 = Math.floor(x), i1 = Math.min(pts.length - 1, i0 + 1);
+        tmpV.lerpVectors(pts[i0], pts[i1], x - i0); podPos.set([tmpV.x, tmpV.y, tmpV.z], n * 3); podCol.set([col.r, col.g, col.b], n * 3); n++;
+      }
+    }
+  }
+  podGeo.setDrawRange(0, n); podGeo.attributes.position.needsUpdate = true; podGeo.attributes.color.needsUpdate = true;
+  lightsPts.visible = alt > .18;
+  // background: the Sun where it is
+  sun.position.copy(sunDir).multiplyScalar(800);
+  renderer.clear(); renderer.render(bg, bgCam); renderer.clearDepth(); renderer.render(scene, camera);
+  labels();
+  uiT += rdt; if (uiT > .4) { uiT = 0; hud(); if (sheetOpen && !placing) renderSheetLive(); }
+  saveT += rdt; if (saveT > 8) { saveT = 0; save(); }
+}
+function renderSheetLive() { if (!sheetBusy && (sel || mode === 'bases' || (mode === 'routes' && !routeDraft))) renderSheet(); }
+const labBox = $('#labels'), labEls = new Map();
+function labels() {
+  const want = new Set();
+  const put = (key, v, text, cls) => {
+    if (!facing(v)) return; const [x, y, z] = screenOf(v.clone().multiplyScalar(1.004)); if (z > 1 || x < -50 || y < -20 || x > innerWidth + 50 || y > innerHeight + 20) return;
+    want.add(key); let el = labEls.get(key); if (!el) { el = document.createElement('div'); labBox.appendChild(el); labEls.set(key, el); }
+    if (el.textContent !== text) el.textContent = text; el.className = 'lab ' + cls; el.style.left = x + 'px'; el.style.top = y + 'px';
+  };
+  for (const o of S.outposts) put('o' + o.id, ovec(o), o.name, sel && sel.id === o.id ? 'sel' : '');
+  if (overlay || mode === 'survey') for (const d of DEPOSITS) if (d.found && (overlay === 0 || overlay === { ice: 1, ore: 2, he3: 3 }[d.type])) put('d' + d.id, d.v, `◆ ${RES_NAME[d.type]} ${Math.round(d.rich * 100)}%`, 'dep');
+  for (const [k, el] of labEls) if (!want.has(k)) { el.remove(); labEls.delete(k); }
+}
+function hud() {
+  const T = target(), [lat, lon] = latlon(T), km = alt * R_KM;
+  $('#where').innerHTML = `<div class="n">${esc(placeName(T))}</div><div class="s">${fmtLL(lat, lon)} · ${km < 1000 ? Math.round(km) + ' km up' : (km / 1000).toFixed(1) + ' thousand km up'} · ${sunText(T)}</div>`;
+  $('#res').innerHTML = `Research <b>${Math.floor(S.research)}</b>`;
+}
+
+// ============================================================ start
+function boot(data) {
+  for (const d of DEPOSITS) d.found = false;
+  MASK.fill(0);
+  S = data && data.v === 1 ? data : NEW_STATE();
+  S.outposts.forEach(o => delete o._v); S.buildings.forEach(b => delete b._v);
+  if (!S.buildings.length && !S.routes.length && S.outposts.length === 1) {
+    const o = S.outposts[0], mk = (type, lat, lon) => S.buildings.push({ id: S.nextId++, type, o: o.id, lat, lon, yaw: rand() * 6.28 });
+    mk('solar', -87.0, 30); mk('solar', -86.8, -8); mk('solar', -87.9, 52); mk('battery', -86.6, 14); mk('icedrill', -89.6, 25); mk('electrolyser', -88.4, 32);
+  }
+  for (const p of S.probes) reveal(dir(p[0], p[1]), PROBE_KM); foundNow.length = 0;
+  for (const k in live) for (const id in live[k]) delete live[k][id];
+  mode = null; sel = null; placing = null; cancelRoute(); clearGhost(); overlay = 0; U.uMode.value = 0;
+  document.querySelectorAll('#tools button').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('#speed button').forEach(b => b.classList.toggle('on', +b.dataset.s === S.speed));
+  rebuildWorld(); step(.001);
+  Q = frameFor(dir(-38, 22)); alt = altMax * .82;
+  sheetOpen = true; renderSheet(); renderGoal(); hud();
+}
+function start(hot) {
+  resize();
+  setTimeout(() => {
+    buildFields(); packTextures();
+    let data = hot && hot.v === 1 ? hot : null;
+    if (!data) try { data = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { data = null; }
+    boot(data);
+    $('#load').hidden = true;
+    requestAnimationFrame(t => { last = t; frame(t); });
+    if (!data || !data.t) setTimeout(() => toast('Drag to turn the Moon, pinch or scroll to zoom. Tap the goal for the steps.'), 800);
+  }, 30);
+}
+window.__demo = { F, screen: v => screenOf(v), get S() { return S; }, DEPOSITS, fly, dir, setMode, startSurvey, dropProbe, reveal, placeCheck, get live() { return live; },
+  place(type, v) { placing = { type, yaw: 0, v, chk: placeCheck(type, v) }; showGhost(type, v, placing.chk.ok); confirmPlace(); },
+  route(type, a, b, ab, ba) { routeDraft = { type, stage: 0 }; pickRouteEnd(outpost(a)); pickRouteEnd(outpost(b)); routeDraft.ab = ab; routeDraft.ba = ba; buildRoute(); },
+  setAlt(a) { alt = a; }, jump(v, a) { flyTo = null; Q = frameFor(v); alt = a; }, set overlay(v) { overlay = v; U.uMode.value = v; } };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
+}
+</script>
