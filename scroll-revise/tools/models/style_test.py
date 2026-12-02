@@ -64,7 +64,7 @@ def module(name, x0, x1, y, z, r, M, mat="hull_l", ribs=3, windows=None):
 def hub(M):
     """The Outpost Hub: an armoured command hull (sloped base, a lit window gallery under an overhang, a sloped
     crown with a wedge-shaped bridge), corner buttresses, an airlock, habitat modules, heat-sink fins, a hangar,
-    and a landing pad with an angular ship on it."""
+    and a landing pad with a rocket standing on it."""
     sec = lambda r: K.poly(4, r, math.pi / 4, 1.3, 1.0, 0.3)
     body = K.loft("cmd_hull", [(0, sec(17.6)), (2.4, sec(16.9)), (2.4, sec(16.0)), (5.2, sec(16.0)), (5.2, sec(17.3)),
                                (6.2, sec(17.3)), (8.6, sec(13.6)), (9.2, sec(12.8))], M["hull_l"], chamfer=.08)
@@ -137,56 +137,62 @@ def hub(M):
     for k in range(12):
         for yy in (-15.2, 15.2):
             K.box(f"elight{k}{yy}", (.35, .35, .15), (sx - 22 + k * 4, sy + yy, .4), M["light_c"], chamfer=0)
-    for (dx, dy, w, h) in ((0, 7, 24, .35), (0, -7, 24, .35), (12, 0, .35, 14), (-12, 0, .35, 14)):
-        K.box(f"mark{dx}{dy}", (w, h, .04), (sx + dx, sy + dy, .41), M["decal"], chamfer=0)
+    rx, ry = sx + 6, sy + 6   # where the rocket stands, inside a marked square
+    for (dx, dy, w, h) in ((0, 7, 14, .35), (0, -7, 14, .35), (7, 0, .35, 14), (-7, 0, .35, 14)):
+        K.box(f"mark{dx}{dy}", (w, h, .04), (rx + dx, ry + dy, .41), M["decal"], chamfer=0)
     K.label("PAD 1", (sx - 18, sy - 12.5, .42), (0, 0, 0), 2.0, M["decal"])
     for k in range(4):
         w = K.box(f"blast{k}", (1.8, 7, 3.2), (sx - 26.2, sy - 10.5 + k * 7.1, 0), M["hull_d"], chamfer=.12)
         w.rotation_euler = (0, math.radians(14), 0)
     for (cx, cy) in ((sx - 24, sy + 16), (sx + 24, sy + 16), (sx - 24, sy - 16), (sx + 24, sy - 16)):
         K.beam(f"pole{cx}{cy}", (cx, cy, 0), (cx, cy, 12), .3, M["steel"])
-        K.floodlight(f"flood{cx}{cy}", (cx, cy, 12.2), (sx, sy, 0), energy=260000, mats=M)
-    ship(M, sx + 7, sy + 1, math.radians(-30))
+        K.floodlight(f"flood{cx}{cy}", (cx, cy, 12.2), (rx, ry, 0), energy=260000, mats=M)
+    rocket(M, rx, ry)
     K.floodlight("hubflood1", (14, -20, 11), (2, -24, 0), energy=180000, mats=M)
     K.floodlight("hubflood2", (-18, -14, 11), (-30, -8, 0), energy=180000, mats=M)
     K.point_light("glow_in", (0, -10, 4), 2500, (.85, .92, 1.0))
     K.point_light("glow_hg", (-35, -8, 7.5), 1500, (.85, .92, 1.0))
 
 
-def ship(M, x, y, heading):
-    """A medium cargo ship: a flat angular wedge hull with a raised spine, a framed canopy, side engine pods and
-    landing legs, nose pointing along `heading`."""
-    root = bpy.data.objects.new("ship", None)
-    bpy.context.scene.collection.objects.link(root)
-    root.location = (x, y, 2.0)
-    root.rotation_euler = (0, 0, heading)
-    # plan outline at a few heights: (x along the ship, y across)
-    hullpts = []
-    for (z, sh, nose) in ((0.0, .7, 8.0), (.9, 1.0, 11.0), (1.7, .78, 9.0), (2.1, .45, 5.0)):
-        for (px, py) in ((-8.0, -5.6), (-8.0, 5.6), (-2.0, 6.2), (4.5, 2.6), (nose, .5), (nose, -.5), (4.5, -2.6), (-2.0, -6.2)):
-            hullpts.append((px, py * sh, z))
-    h = hull("ship_hull", hullpts, M["hull_l"], chamfer=.06, parent=root)
-    P.options(h, size=(.7, 2.2), lift=(.012, .018))
-    spine = hull("ship_spine", [(-7.8, -1.8, 1.9), (-7.8, 1.8, 1.9), (2.0, -1.2, 1.9), (2.0, 1.2, 1.9),
-                                (-7.4, -1.1, 2.8), (-7.4, 1.1, 2.8), (-.5, -.7, 2.6), (-.5, .7, 2.6)], M["hull_d"], chamfer=.05, parent=root)
-    P.options(spine, size=(.4, 1.2))
-    # canopy: dark glass with frame struts
-    cpts = [(3.2, -1.5, 1.95), (3.2, 1.5, 1.95), (7.0, -.7, 1.45), (7.0, .7, 1.45), (3.6, -1.1, 2.6), (3.6, 1.1, 2.6), (5.4, -.6, 2.15), (5.4, .6, 2.15)]
-    hull("ship_canopy", cpts, M["glass"], chamfer=.03, parent=root)
-    for (a, b) in (((3.6, 0, 2.65), (7.05, 0, 1.5)), ((3.6, -1.12, 2.62), (7.05, -.72, 1.48)), ((3.6, 1.12, 2.62), (7.05, .72, 1.48)),
-                   ((5.4, -1.3, 2.25), (5.4, 1.3, 2.25))):
-        K.beam(f"cstrut{a}{b}", a, b, .09, M["hull_d"], parent=root, round_=False)
-    # engine pods on the flanks, glowing at the back
-    for s in (-1, 1):
-        pod = hull(f"pod{s}", [(-8.6, s * 4.4, .2), (-8.6, s * 7.0, .2), (-8.6, s * 4.4, 1.5), (-8.6, s * 6.8, 1.4),
-                               (-2.5, s * 5.0, .4), (-2.5, s * 6.6, .4), (-2.5, s * 5.0, 1.2), (-2.5, s * 6.4, 1.15)], M["hull_d"], chamfer=.06, parent=root)
-        P.options(pod, size=(.4, 1.1))
-        K.box(f"thr{s}", (.08, 2.0, .9), (-8.7, s * 5.7, .85), M["thrust"], chamfer=0, parent=root, base=False)
-        K.sphere(f"wing_nav{s}", .14, (-2.6, s * 6.9, .8), M["light_r" if s < 0 else "light_g"], segs=8, parent=root)
-    for (fx, fy) in ((-5, -3.6), (-5, 3.6), (4, -2.2), (4, 2.2)):
-        K.beam(f"leg{fx}{fy}", (fx, fy, .2), (fx * 1.05, fy * 1.12, -1.8), .24, M["steel"], parent=root, round_=False)
-        K.box(f"foot{fx}{fy}", (1.1, .9, .14), (fx * 1.05, fy * 1.12, -1.95), M["hull_d"], chamfer=0, parent=root)
-    K.box("ship_lamp", (.4, .4, .1), (-2, 0, -.05), M["light_w"], chamfer=0, parent=root, base=False)
+def rocket(M, x, y):
+    """A lunar transport rocket standing on the pad: a plated round body (its sixteen flat sides carry long,
+    calm plates) with a crew deck near the top, a dark interstage band, an ogive nose, three engine bells under
+    a thrust skirt, four landing legs, and a service tower with a crew walkway on the far side."""
+    ring = lambda r: K.poly(16, r, math.pi / 16)
+    base, R = 2.6, 2.0
+    body = K.loft("rkt_body", [(base, ring(R)), (base + 12.0, ring(R)), (base + 14.0, ring(R * .86)), (base + 15.6, ring(R * .6)),
+                               (base + 16.6, ring(R * .3)), (base + 17.1, ring(.12))], M["hull_l"], loc=(x, y, 0), chamfer=.03)
+    P.options(body, windows=[(base + 10.4, base + 11.0)], window_w=.55, size=(1.2, 3.6), accent=0, recess=0, vent=0, double=.03)
+    K.loft("rkt_band", [(base + 6.8, ring(R + .05)), (base + 7.8, ring(R + .05))], M["hull_d"], loc=(x, y, 0), chamfer=.02)
+    K.loft("rkt_skirt", [(base - 1.1, ring(R * .92)), (base + .2, ring(R + .05))], M["hull_d"], loc=(x, y, 0), chamfer=.03)
+    P.options(bpy.data.objects["rkt_band"], off=True)
+    P.options(bpy.data.objects["rkt_skirt"], off=True)
+    for k in range(3):
+        a = k * 2 * math.pi / 3 + math.pi / 6
+        K.prism(f"bell{k}", 20, .72, .26, 1.2, (x + .9 * math.cos(a), y + .9 * math.sin(a), base - 2.3), M["steel"])
+    # four landing legs: a strut from the body down to a foot, and a brace back to the skirt
+    for k in range(4):
+        a = k * math.pi / 2 + math.pi / 4
+        c, s_ = math.cos(a), math.sin(a)
+        foot = (x + 5.0 * c, y + 5.0 * s_, .3)
+        K.beam(f"leg{k}", (x + 1.95 * c, y + 1.95 * s_, base + 4.5), foot, .26, M["hull_d"], round_=False)
+        K.beam(f"legb{k}", (x + 2.0 * c, y + 2.0 * s_, base + .3), (x + 4.0 * c, y + 4.0 * s_, 1.4), .16, M["steel"])
+        K.prism(f"foot{k}", 8, .75, .55, .3, (foot[0], foot[1], 0), M["hull_d"])
+    # small thruster pods near the top, a strobe on the nose, a name on the side
+    for k in range(4):
+        a = k * math.pi / 2
+        K.box(f"rcs{k}", (.4, .4, .6), (x + (R + .05) * math.cos(a), y + (R + .05) * math.sin(a), base + 12.4), M["hull_d"], chamfer=.04)
+    K.sphere("rkt_strobe", .16, (x, y, base + 17.2), M["light_r"], segs=8)
+    K.label("LT-4", (x + 1.45, y - 1.45, base + 4.6), (math.pi / 2, 0, math.radians(45)), .8, M["decal"])
+    # service tower behind it (from the camera) with a walkway to the hatch
+    tx, ty = x - 5.5, y + 1.0
+    K.lattice("svc_tower", (tx, ty, 0), base + 12.0, 1.8, M["steel"], bay=2.0, chord=.14, brace=.06)
+    h = base + 12.0
+    hull("svc_cab", [(tx - 1.1, ty - 1.1, h), (tx + 1.1, ty - 1.1, h), (tx - 1.1, ty + 1.1, h), (tx + 1.1, ty + 1.1, h),
+                     (tx - .85, ty - .85, h + 1.7), (tx + .85, ty - .85, h + 1.7), (tx - .85, ty + .85, h + 1.7), (tx + .85, ty + .85, h + 1.7)],
+         M["hull_d"], chamfer=.05)
+    K.beam("walkway", (tx + .8, ty - .7, base + 9.6), (x - 1.4, y + 1.2, base + 9.6), .8, M["steel"], round_=False)
+    K.sphere("svc_light", .16, (tx, ty, h + 1.85), M["light_r"], segs=8)
 
 
 def solar(M):

@@ -4,8 +4,16 @@
 
 The colony should look like a real one from the future: industrial, functional and full of detail, not cartoonish.
 The direction takes its cue from Elite Dangerous's surface settlements and industrial architecture (heavy modular
-structures, angular armour, hazard markings, lights everywhere) and from NASA's realistic base concepts (gold foil,
-radiators, regolith berms). It uses its own designs, not copies.
+structures, angular armour, hazard markings, lights everywhere) and from NASA's realistic base concepts (radiators,
+regolith berms). It uses its own designs, not copies.
+
+What you've asked for so far:
+
+- **No orange**, anywhere. A new style means new shapes, not new colours.
+- **Subtle panels:** flush plates with fine seams that you notice close up, never slabs sticking out.
+- **Sci-fi machines, not building-site ones:** no bulldozers, excavators or tracked crawlers; machines are gantries,
+  rails, masts and enclosed heads.
+- **Rockets, not spaceships:** see "Vehicles" below.
 
 ## The building language
 
@@ -20,7 +28,7 @@ Every building is made in three layers of detail, so it reads from far away and 
 
    Heavy and purposeful, never rounded or toy-like.
 2. **Middle detail:**
-   - panel seams;
+   - plated hulls: flush panels with thin seams, a few double panels and vents, lit window bands;
    - ribs and braces;
    - access hatches and doors;
    - stairs, walkways and railings (for scale);
@@ -41,18 +49,24 @@ Every building is made in three layers of detail, so it reads from far away and 
 
 ## Materials and colour
 
-- **Structure:** gunmetal and dark grey frames, brushed metal, off-white composite panels.
-- **Insulation:** gold foil on cryogenic tanks, sensors and some modules.
-- **Glass:** dark, with a warm glow from inside.
-- **Category accents:** a stripe colour and its lights per category, used sparingly:
-  - Power amber;
-  - Extraction orange;
-  - Refining copper red;
-  - Storage white;
-  - Logistics cyan;
-  - Survey green;
-  - Special violet.
+- **Structure:** light grey and dark gunmetal plating, steel frames and trusses.
+- **Insulation:** dark grey blankets on cryogenic tanks, sensors and some modules (no gold foil).
+- **Glass:** dark, with a cool white glow from inside.
+- **Markings:** pale grey and black hazard stripes, pale ID codes.
+- **Lights:** cool white floodlights, blue-white edge lights, red and green navigation lights.
+- **Category accents:** only as small lights and thin stripes, in cool colours (white, cyan, blue, green,
+  violet). Never orange, amber or copper.
 - **The ground around buildings:** levelled regolith, compacted tracks, dust, spoil heaps by mines.
+
+## Vehicles: rockets, not spaceships
+
+Craft are near-future rockets, not science-fiction ships:
+
+- round plated bodies, a nose cone, engine bells under a skirt, landing legs;
+- they stand upright on pads, beside a lattice service tower with a crew walkway;
+- no wings, wedge hulls, cockpit canopies or engine pods.
+
+The Outpost Hub's pad shows one (the LT-4 lander).
 
 ## No pads
 
@@ -108,9 +122,9 @@ The two-week lunar night is half the game on the Moon, so lighting matters:
 | Battery | Rows of armoured cabinets with status lights and cooling vents |
 | Fuel Cell | Gold-foiled tank pairs feeding a boxy plant with pipework |
 | Fission / Fusion Reactor | A heavy core building inside a regolith berm, radiator wings, warning markings |
-| Regolith Bore / Ore Mine | A drill rig or a terraced pit with a bucket-wheel excavator, conveyors to a hopper |
+| Regolith Bore / Ore Mine | A gantry bridge on two rails over a cut pit, a telescopic mast with a glowing cutter head, a covered conveyor to a refinery with silos |
 | Ice Miner | A dome sealed onto the crater floor, frost on its skirts, insulated pipes out |
-| Helium-3 Extractor | A huge tracked crawler with a heated drum glowing amber, slowly roaming |
+| Helium-3 Extractor | A rail-mounted processing gantry sweeping a strip of regolith, its heated drum glowing cool white inside |
 | Smelter | Long kilns in frames, glowing ends, conveyors and slag heaps |
 | Water Plant / Fuel Refinery | Tank farms with level gauges, pipe racks, frost and venting |
 | Assembler | A hangar with a gantry crane and robot arms visible through a lit bay door |
