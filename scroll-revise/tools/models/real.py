@@ -42,6 +42,7 @@ def reset():
     MATS.clear()
     NIGHT.clear()
     CUTTERS.clear()
+    GROUPS.clear()
 
 
 # ---------------------------------------------------------------------------------------------------- node helpers
@@ -434,6 +435,42 @@ def empty(name, matrix=None, parent=None, loc=None):
     return e
 
 
+GROUPS = []     # the components being built, innermost last
+
+
+def place_matrix(loc=(0.0, 0.0, 0.0), rot=0.0, scale=1.0):
+    """A placement: turned `rot` degrees about z, then moved to `loc`."""
+    return Matrix.Translation(Vector(loc)) @ Matrix.Rotation(math.radians(rot), 4, "Z") @ Matrix.Scale(scale, 4)
+
+
+class group:
+    """Build a component in its own frame:
+
+        with R.group("tank1", loc=(10, 4, 0), rot=30):
+            comp_tank.build(M, height=12)
+
+    The component is built at its own origin; every object made inside without a parent (meshes, lights,
+    cutters, inner groups) is parented to an empty at the placement, so it all moves together."""
+
+    def __init__(self, name, loc=(0.0, 0.0, 0.0), rot=0.0, matrix=None):
+        self.name = name
+        self.prefix = name + ":"
+        self.matrix = matrix if matrix is not None else place_matrix(loc, rot)
+
+    def __enter__(self):
+        self.before = set(bpy.data.objects)
+        self.empty = empty(self.name, self.matrix)
+        GROUPS.append(self)
+        return self.empty
+
+    def __exit__(self, *exc):
+        GROUPS.pop()
+        for o in bpy.data.objects:
+            if o.parent is None and o is not self.empty and o not in self.before:
+                o.parent = self.empty
+        return False
+
+
 def frame_matrix(origin, u, v, n):
     """A local frame: x along u, y along v, z along n, at origin."""
     m = Matrix.Identity(4)
@@ -578,6 +615,25 @@ def cyl(name, p0, p1, r, mat, parent=None, verts=24, r1=None, bev=0.0, cap=True)
     return o
 
 
+def lathe(name, profile, mat, centre=(0.0, 0.0, 0.0), parent=None, verts=48, closed=False, sharp=40.0, a0=0.0, a1=None):
+    """A solid of revolution about the vertical axis through `centre`: `profile` is [(r, z), ...] (r = 0 ends on
+    the axis); closed joins its last point to its first (for rings)."""
+    bm = bmesh.new()
+    vs = [bm.verts.new((max(r, 0.0), 0.0, z)) for (r, z) in profile]
+    es = [bm.edges.new((vs[i], vs[i + 1])) for i in range(len(vs) - 1)]
+    if closed:
+        es.append(bm.edges.new((vs[-1], vs[0])))
+    full = a1 is None
+    ang = 2 * math.pi if full else (a1 - a0)
+    if a0:
+        bmesh.ops.rotate(bm, verts=vs, cent=(0, 0, 0), matrix=Matrix.Rotation(a0, 3, "Z"))
+    bmesh.ops.spin(bm, geom=vs + es, cent=(0, 0, 0), axis=(0, 0, 1), steps=verts, angle=ang, use_merge=full)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bmesh.ops.translate(bm, vec=Vector(centre), verts=bm.verts[:])
+    return from_bm(name, bm, mat, parent, smooth=True, sharp=sharp)
+
+
 def sphere(name, r, loc, mat, parent=None, segs=24, half=False):
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=segs // 2, radius=r)
@@ -625,7 +681,9 @@ def bolt(name, at, normal, M, size=0.022, parent=None):
 
 
 def cutters(coll):
-    """The collection of boolean cutters called `coll` (hidden from the render)."""
+    """The collection of boolean cutters called `coll` (hidden from the render). Inside a `group`, each instance
+    has its own collections, so one component's cutters never touch another's."""
+    coll = "".join(g.prefix for g in GROUPS) + coll
     if coll not in CUTTERS:
         c = bpy.data.collections.new(coll)
         bpy.context.scene.collection.children.link(c)
@@ -687,6 +745,30 @@ def ground(height, x0, x1, y0, y1, step, M, disturb=None):
         at.data.foreach_set("value", [disturb(v[0], v[1]) for v in verts])
     me.materials.append(M["regolith"])
     return link(bpy.data.objects.new("ground", me))
+
+
+def axis(a0, a1, fine, coarse, near):
+    """Grid lines from a0 to a1: `fine` apart inside any (b0, b1) range in `near`, `coarse` apart elsewhere."""
+    xs, x = [], a0
+    while x < a1:
+        xs.append(x)
+        x += fine if any(b0 <= x <= b1 for (b0, b1) in near) else coarse
+    return xs + [a1]
+
+
+def ground_grid(height, xs, ys, M, disturb=None, name="ground"):
+    """Ground on an uneven grid (fine where the camera looks closely, coarse far off)."""
+    me = bpy.data.meshes.new(name)
+    verts = [(x, y, height(x, y)) for y in ys for x in xs]
+    nx = len(xs)
+    me.from_pydata(verts, [], [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i)
+                               for j in range(len(ys) - 1) for i in range(nx - 1)])
+    for p in me.polygons:
+        p.use_smooth = True
+    at = me.attributes.new("disturb", "FLOAT", "POINT")
+    at.data.foreach_set("value", [disturb(v[0], v[1]) if disturb else 0.0 for v in verts])
+    me.materials.append(M["regolith"])
+    return link(bpy.data.objects.new(name, me))
 
 
 def rocks(height, n, area, avoid, M, seed=3, max_size=0.35):

@@ -30,11 +30,20 @@ import bpy  # noqa: E402
 from mathutils import Vector, noise  # noqa: E402
 
 import real as R  # noqa: E402
+import palette  # noqa: E402
 
 BAY = 5.0
 BAYS = [-20.0, -15.0, -10.0, -5.0, 0.0, 5.0, 10.0]
 X0, X1 = BAYS[0] - BAY / 2, BAYS[-1] + BAY / 2
 LINES = [x - BAY / 2 for x in BAYS] + [X1]          # bay lines (struts, truss posts)
+
+
+def configure(n):
+    """Set the wing to n bays centred on x = 0 (for buildings; the part preview uses the default 7)."""
+    global BAYS, X0, X1, LINES
+    BAYS = [(i - (n - 1) / 2) * BAY for i in range(n)]
+    X0, X1 = BAYS[0] - BAY / 2, BAYS[-1] + BAY / 2
+    LINES = [x - BAY / 2 for x in BAYS] + [X1]
 
 WALL_Z0, WALL_Z1 = 1.6, 5.86                         # lower wall
 SLOPE_A, SLOPE_B = Vector((0, 0.05, 6.30)), Vector((0, 2.2, 9.0))   # the sloped band, bottom and top
@@ -50,35 +59,7 @@ TRAY_Y = -0.42                                       # the cable tray, clear of 
 
 
 def materials():
-    g = dict(ground=0.0)
-    return {
-        "wall": R.paint("wall", "#5d6064", rough=0.55, seam=(1.25, 0.78), **g),
-        "pier": R.paint("pier", "#505357", rough=0.5, chip="#7d8186", **g),
-        "slope": R.paint("slope", "#63666a", rough=0.5, seam=(1.25, 0.9), **g),
-        "dormer": R.paint("dormer", "#55585c", rough=0.5, **g),
-        "skirt": R.paint("skirt", "#3c3f42", rough=0.6, seam=(1.25, 0.8), chip="#6d7176", **g),
-        "dark": R.paint("dark", "#26292c", rough=0.45, chip="#7a7f84", chip_metal=0.9, mottle=0.03, **g),
-        "recess_wall": R.paint("recess_wall", "#2a2d30", rough=0.6, seam=(1.25, 0.875), **g),
-        "upper": R.paint("upper", "#686b6f", rough=0.5, seam=(1.25, 0.62), **g),
-        "truss": R.paint("truss", "#404346", rough=0.45, chip="#8a9095", chip_metal=0.9, metal=0.2, **g),
-        "grate": R.plain("grate", "#26282a", rough=0.6, metal=0.5, bump=0.3),
-        "steel": R.steel(),
-        "alu": R.plain("alu", "#c9ccce", rough=0.18, metal=1.0),
-        "chrome": R.plain("chrome", "#d8dadc", rough=0.08, metal=1.0),
-        "fins_hs": R.plain("fins_hs", "#3a3d41", rough=0.4, metal=0.8),
-        "sinter": R.sinter(colour="#4f4b47"),
-        "regolith": R.regolith(colour="#4e4e50"),
-        "rock": R.rock(colour="#58575a"),
-        "glass": R.glass(),
-        "frost": R.glass("frost", tint=(0.55, 0.68, 0.66, 1.0), rough=0.35),
-        "backlight": R.emitter("backlight", (0.55, 1.0, 0.9, 1.0), day=0.25, night=2.2, base="#0a0d0c"),
-        "rubber": R.plain("rubber", "#121314", rough=0.75),
-        "black": R.plain("black", "#121314", rough=0.8),
-        "led": R.emitter("led", (1.0, 0.96, 0.9, 1.0), day=0.0, night=40.0, base="#d6d6d0"),
-        "red": R.emitter("red", (1.0, 0.08, 0.05, 1.0), day=1.5, night=12.0, base="#5a0f0c"),
-        "status": R.emitter("status", (0.2, 1.0, 0.75, 1.0), day=2.0, night=3.0, base="#0c2a20"),
-        "downlight": R.emitter("downlight", (1.0, 0.96, 0.9, 1.0), day=0.0, night=25.0, base="#d8d8d4"),
-    }
+    return palette.materials()
 
 
 # ---------------------------------------------------------------------------------------------------- the main masses
@@ -482,10 +463,8 @@ SHOTS = {
 }
 
 
-def build():
-    R.reset()
-    M = materials()
-    R.world_black()
+def structure(M):
+    """One side of a main wing: every bay, from the skirt to the upper block (no ground, no lights)."""
     masses(M)
     for xc in BAYS:
         dormer(xc - 1.25, M)
@@ -499,6 +478,13 @@ def build():
     truss(M)
     setback_windows(M)
     upper_details(M)
+
+
+def build():
+    R.reset()
+    M = materials()
+    R.world_black()
+    structure(M)
     ground(M)
     R.sun(11.0, -35.0, strength=6.0)
     es = R.sun(4.0, 150.0, strength=0.05, name="earthshine", colour=(0.75, 0.85, 1.0), angle=2.0)
