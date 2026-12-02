@@ -349,56 +349,6 @@ private fun MarkLine(mark: String, line: BoxedLine, hit: Boolean, claim: (() -> 
     }
 }
 
-/**
- * A skill's worked example, as the card before its questions: the question (and its diagram), each step with the
- * numbers worked out picked out in green, the answer, and the method in a sentence.
- */
-@Composable
-internal fun WorkedExample(card: InfoCard, worked: SkillVersion) {
-    Text("WORKED EXAMPLE", color = Palette.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
-    Text(card.title?.removePrefix("Worked example:")?.trim().orEmpty(), color = Palette.Text, fontSize = 26.sp, lineHeight = 32.sp,
-        fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
-    Column(
-        Modifier.padding(top = 16.dp).fillMaxWidth().background(Palette.Surface, RoundedCornerShape(14.dp)).padding(14.dp)
-    ) {
-        MathText(worked.question, color = Palette.Text, fontSize = 19.sp, lineHeight = 27.sp)
-        worked.diagram?.let { DiagramView(it, Modifier.padding(top = 12.dp)) }
-    }
-    for ((k, step) in worked.steps.withIndex()) {
-        Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            StepNumber(k + 1)
-            Spacer(Modifier.width(10.dp))
-            FilledLineView(step, size = 18f, highlight = true)
-        }
-    }
-    Row(
-        Modifier
-            .padding(top = 18.dp)
-            .fillMaxWidth()
-            .background(Palette.Accent.copy(alpha = 0.10f), RoundedCornerShape(14.dp))
-            .border(BorderStroke(1.dp, Palette.Accent.copy(alpha = 0.45f)), RoundedCornerShape(14.dp))
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text("So", color = Palette.Accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.width(10.dp))
-        MathText(worked.answer.filled(), color = Palette.Text, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
-    }
-    worked.explanation?.let {
-        Text("How", color = Palette.Info, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
-        MathText(it, color = Palette.Text.copy(alpha = 0.85f), fontSize = 16.sp, lineHeight = 23.sp, modifier = Modifier.padding(top = 2.dp))
-    }
-}
-
-/** A step's number in a ring. */
-@Composable
-private fun StepNumber(n: Int) {
-    Box(
-        Modifier.size(28.dp).border(BorderStroke(1.5.dp, Palette.Outline), CircleShape),
-        contentAlignment = Alignment.Center,
-    ) { Text("$n", color = Palette.TextMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
-}
-
 /** A line of working with its results written in, picked out in green when [highlight]ed. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

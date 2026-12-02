@@ -226,7 +226,6 @@ private fun CardHeader(subject: String, section: String) {
 
 @Composable
 private fun InfoBody(card: InfoCard) {
-    card.worked?.let { WorkedExample(card, it); return }
     if (card.image != null) {
         AnimatedImage(card.image, Modifier.fillMaxWidth().padding(bottom = 20.dp))
     }

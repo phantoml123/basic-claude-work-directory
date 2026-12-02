@@ -20,8 +20,8 @@ within half a unit in the last place), "tol 1%", or "choose a|b|c" (a box you ta
 expression, checked by working both out at several values (so 3(2x + 1) and 6x + 3 are both right); otherwise it takes
 a number, which may be written as a calculation (12/5, 2√3).
 
-The steps teach the method: the first time a student meets the skill they see it worked (all steps filled in), then
-they fill in the last step, then the last two, and so on, and after that just the answer. A slip is a common wrong
+The steps are the mark scheme: each is a mark (M1, A1, B1, or - for working with no mark), shown with the answer after
+the question is answered, never before (the student does all the working). A slip is a common wrong
 final answer and what to say when it's given. Each skill is built into INSTANCES versions (fewer if there aren't that
 many different ones), every one checked here: its boxes must read as maths, and no slip may equal the answer.
 """
@@ -614,27 +614,3 @@ def _mark(step, where):
     if not m:
         return "M1", step
     return m.group(1), step[m.end():]
-
-
-def worked(skill_title, inst):
-    """A worked example from one version: the question, each step with its box filled in, and the answer."""
-    def filled(part):
-        # As BoxedLine.filled() in the app: a negative answer after a minus or times sign goes in brackets.
-        t = part["text"]
-        for k, b in enumerate(part["boxes"]):
-            v = display(b["answer"]).strip()
-            at = t.find(f"⟦{k}⟧")
-            if at < 0:
-                continue
-            if v.startswith(("−", "-")) and t[:at].rstrip().endswith(("−", "-", "×")):
-                v = f"({v})"
-            t = t[:at] + v + t[at + len(f"⟦{k}⟧"):]
-        return t
-    lines = [inst["question"]]
-    for k, st in enumerate(inst["steps"], 1):
-        lines.append(f"{k}. {filled(st)}")
-    lines.append("So " + filled(inst["answer"]))
-    # The text is for anything that only reads text (Ask AI, the written log); the app lays the example out from "worked".
-    worked = {k: inst[k] for k in ("question", "diagram", "steps", "answer", "explanation") if inst.get(k)}
-    return {"type": "info", "title": f"Worked example: {skill_title}", "text": "\n".join(lines), "example": True,
-            "worked": worked}

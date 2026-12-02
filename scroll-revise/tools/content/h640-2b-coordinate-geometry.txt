@@ -42,32 +42,27 @@ let: dx = nz(1, 4)
 let: y1 = rint(-6, 6)
 let: c0 = y1 - m*x1
 q: The line through ({x1}, {y1}) and ({x1 + dx}, {y1 + m*dx}) is y = mx + c. Find c.
-step: M1 | m = [{m}]
-or: Put both points into y = mx + c and subtract the equations to find m
 a: c = [{c0}]
 slip: {y1} :: That is y at the first point. Put the point and the gradient into y = mx + c.
 x: m = {m*dx}/{dx} = {m}. Then {y1} = {m} × {br(x1)} + c gives c = {c0}.
 
 i: Forms of a line's equation :: A line's equation can be written y = mx + c, y − y₁ = m(x − x₁) or ax + by + c = 0 (a, b, c are numbers). Rearrange to switch between forms.
 d: list y = mx + c | y − y₁ = m(x − x₁) | ax + by + c = 0
-mc: The line through (−1, 4) with gradient 2, written as ax + by + c = 0, is…
-* 2x − y + 6 = 0
-- 2x − y + 2 = 0
-- 2x − y − 6 = 0
-- 2x + y + 6 = 0
-x: y − 4 = 2(x + 1) gives y = 2x + 6.
-alt: The line through (2, −1) with gradient 3, written as ax + by + c = 0, is…
-* 3x − y − 7 = 0
-- 3x − y + 7 = 0
-- 3x − y − 5 = 0
-- 3x + y − 7 = 0
-x: y + 1 = 3(x − 2) gives y = 3x − 7.
-alt: The line through (−3, 2) with gradient −2, written as ax + by + c = 0, is…
-* 2x + y + 4 = 0
-- 2x + y − 4 = 0
-- 2x − y + 4 = 0
-- 2x + y + 8 = 0
-x: y − 2 = −2(x + 3) gives y = −2x − 4.
+
+s: Writing a line as ax + by + c = 0
+let: x1 = nz(-5, 5)
+let: y1 = nz(-6, 6)
+let: m = nz(-5, 5)
+let: c0 = y1 - m*x1
+where: c0 != 0
+let: a = m if m > 0 else -m
+let: b = -1 if m > 0 else 1
+let: cc = c0 if m > 0 else -c0
+q: The line through ({x1}, {y1}) with gradient {m} is written as ax + by + c = 0, where a, b and c are integers and a > 0. Find its equation in this form.
+step: M1 | y − y₁ = m(x − x₁) gives y = [{poly((m, 1), (c0, 0))}]
+or: Put ({x1}, {y1}) into y = {m}x + c and solve for c
+a: [{c(a)}x {sc(b)}y {s(cc)}] = 0
+x: y = {poly((m, 1), (c0, 0))}. Move every term to one side so that the x coefficient is positive.
 
 i: Line through two points :: The line through (x₁, y₁) and (x₂, y₂) is (y − y₁)/(y₂ − y₁) = (x − x₁)/(x₂ − x₁). Or find the gradient first, then use y − y₁ = m(x − x₁).
 d: eq (y − y₁)/(y₂ − y₁) = (x − x₁)/(x₂ − x₁) | (x₁, y₁) :: first point | (x₂, y₂) :: second point
@@ -87,34 +82,36 @@ a: y = [{m*t + c0}]
 
 i: Reading ax + by + c = 0 :: For ax + by + c = 0 the gradient is −a/b, the y-intercept is −c/b (put x = 0) and the x-intercept is −c/a (put y = 0). Use the intercepts to draw the line.
 d: list Gradient = −a/b | y-intercept = −c/b (x = 0) | x-intercept = −c/a (y = 0)
-q: Find the gradient of 3x + 4y − 12 = 0.
-= -3/4
-= -0.75
-alt: Find the gradient of 2x + 5y − 10 = 0.
-= -2/5
-= -0.4
-x: y = −(2/5)x + 2.
-alt: Find the gradient of 6x − 2y + 7 = 0.
-= 3
-x: y = 3x + 3.5.
-q: Where does 2x − 5y + 10 = 0 cross the x-axis? Give the x-coordinate.
-= -5
-alt: Where does 4x + 3y − 24 = 0 cross the x-axis? Give the x-coordinate.
-= 6
-x: Put y = 0: 4x = 24.
-alt: Where does 3x − 2y + 9 = 0 cross the x-axis? Give the x-coordinate.
-= -3
-x: Put y = 0: 3x = −9.
-q: The line 3x + 4y = 12 and the axes enclose a triangle. Find its area.
-= 6
+
+s: Gradient from ax + by + c = 0
+let: a = nz(-6, 6)
+let: b = nz(-6, 6)
+let: c0 = nz(-9, 9)
+q: Find the gradient of {c(a)}x {sc(b)}y {s(c0)} = 0.
+a: m = [{F(-a, b)} ; exact]
+slip: {F(a, b)} :: Rearrange to y = mx + c: the x term changes sign when it crosses the equals sign.
+x: y = {F(-a, b)}x {s(F(-c0, b))}.
+
+s: x-intercept of ax + by + c = 0
+let: a = nz(-5, 5)
+let: b = nz(-5, 5)
+let: x0 = nz(-8, 8)
+let: c0 = -a*x0
+q: Where does {c(a)}x {sc(b)}y {s(c0)} = 0 cross the x-axis? Give the x-coordinate.
+a: x = [{x0}]
+x: Put y = 0: {c(a)}x = {-c0}.
+
+s: Triangle formed by a line and the axes
 tier: exam
-x: Intercepts at x = 4 and y = 3, so area = ½ × 4 × 3.
-alt: The line 2x + 5y = 20 and the axes enclose a triangle. Find its area.
-= 20
-x: Intercepts at x = 10 and y = 4, so area = ½ × 10 × 4.
-alt: The line 3x + 2y = 18 and the axes enclose a triangle. Find its area.
-= 27
-x: Intercepts at x = 6 and y = 9, so area = ½ × 6 × 9.
+let: p = rint(2, 8)
+let: q0 = rint(2, 8)
+where: (p*q0) % 2 == 0
+q: The line {q0}x + {p}y = {p*q0} and the axes enclose a triangle. Find its area.
+dg: graph -1 {p + 2} -1 {q0 + 2}; line {p} 0 0 {q0}; polygon 0 0 {p} 0 0 {q0}
+step: M1 | x-intercept (put y = 0): x = [{p}]
+step: M1 | y-intercept (put x = 0): y = [{q0}]
+a: Area = [{p*q0//2}]
+x: The triangle has base {p} and height {q0}, so the area is ½ × {p} × {q0}.
 
 i: Parallel and perpendicular lines :: Parallel lines have equal gradients. Perpendicular lines' gradients multiply to −1: m₁m₂ = −1. Find where lines meet by solving simultaneously.
 d: graph 2*x - 1 :: m = 2 ; 2*x + 2 :: parallel ; -0.5*x + 3 :: perpendicular, m = −½ @ -2 5 -2 6 equal @ x @ y
@@ -136,7 +133,6 @@ let: x1 = nz(-5, 5)
 let: y1 = nz(-6, 6)
 let: c0 = y1 - m*x1
 q: A line through ({x1}, {y1}) is parallel to {c(m)}x - y = {k0}. Where does it cross the y-axis? Give the y-coordinate.
-step: M1 | The gradient is [{m}]
 step: M1 | Put the point into y = {m}x + c: {y1} = [{m*x1}] + c
 or: y {s(-y1)} = {m}(x {s(-x1)}), then put x = 0
 a: y = [{c0}]
@@ -163,18 +159,20 @@ d: eq d = √((x₂ − x₁)² + (y₂ − y₁)²) | d :: distance | x₂ − 
 
 s: Distance between two points
 let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10), (9, 12, 15))
+let: hyp = tr[2]
 let: sw = pick(0, 1)
 let: dx = tr[sw]*pick(1, -1)
 let: dy = tr[1 - sw]*pick(1, -1)
 let: x1 = rint(-5, 5)
 let: y1 = rint(-5, 5)
 q: What is the distance between ({x1}, {y1}) and ({x1 + dx}, {y1 + dy})?
-a: distance = [{tr[2]}]
-x: √({dx}² + {dy}²) = √{tr[2]**2} = {tr[2]}.
+a: distance = [{hyp}]
+x: √({dx}² + {dy}²) = √{hyp**2} = {hyp}.
 
 s: Finding an unknown coordinate from a distance
 tier: exam
-let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10))
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12, 15), (12, 16, 20), (15, 20, 25), (20, 21, 29))
+let: hyp = tr[2]
 let: dx = tr[0]*pick(1, -1)
 let: b = tr[1]
 let: L = tr[2]
@@ -182,7 +180,6 @@ let: y2 = rint(-(b - 1), b - 1)
 let: x1 = rint(-5, 5)
 q: A is ({x1}, k) and B is ({x1 + dx}, {y2}). AB = {L} and k > 0. Find k.
 step: M1 | AB^2 = {dx*dx} + ({y2} - k)^2 = {L*L}, so ({y2} - k)^2 = [{b*b}]
-step: A1 | k {s(-y2)} = ±[{b}]
 a: k = [{y2 + b}]
 x: ({y2} − k)² = {b*b} gives k = {y2 + b} or {y2 - b}; only {y2 + b} is positive.
 
@@ -204,27 +201,11 @@ let: ya = rint(-6, 6)
 let: xm = rint(-6, 6)
 let: ym = rint(-6, 6)
 q: The midpoint of AB is ({xm}, {ym}) and A is ({xa}, {ya}). Find the coordinates of B.
-step: M1 | ({xa} + x)/2 = {xm}, so x = [{2*xm - xa}]
 a: B = ( [{2*xm - xa}] , [{2*ym - ya}] )
 x: The midpoint's coordinates are the averages, so x = 2 × {br(xm)} − {br(xa)} and y = 2 × {br(ym)} − {br(ya)}.
 
 i: Perpendicular bisector :: The perpendicular bisector of AB cuts it in half at right angles: it passes through the midpoint of AB with gradient −1/(gradient of AB). Every point on it is equidistant from A and B.
 d: flow Midpoint of AB | Gradient of AB | Perpendicular gradient −1/m | y − y₁ = m(x − x₁)
-
-s: Perpendicular bisector meeting the x-axis
-tier: exam
-let: p = pick(1, 2)
-let: q = nz(-3, 3)
-let: Mx = nz(-4, 4)
-let: My = p*rint(1, 4)
-let: mp = F(-p, q)
-let: k = Mx + (My // p)*q
-q: A is ({Mx - p}, {My - q}) and B is ({Mx + p}, {My + q}). The perpendicular bisector of AB meets the x-axis at x = k. Find k.
-step: B1 | The midpoint of AB is ( [{Mx}] , [{My}] )
-step: M1 | The gradient of AB is {F(q, p)}, so the perpendicular gradient is [{mp} ; exact]
-step: M1 | Put y = 0 in y {s(-My)} = {mp}(x {s(-Mx)}): x {s(-Mx)} = [{(My // p)*q}]
-a: k = [{k}]
-x: The bisector passes through the midpoint ({Mx}, {My}) with gradient {mp}. Put y = 0.
 
 mc: Which point is equidistant from A(0, 0) and B(4, 0)?
 * (2, 7)
@@ -243,6 +224,21 @@ alt: Which point is equidistant from A(2, 0) and B(2, 8)?
 - (9, 8)
 - (2, 4.5)
 x: The perpendicular bisector of AB is y = 4, and (9, 4) lies on it.
+
+s: Perpendicular bisector meeting the x-axis
+tier: exam
+let: p = pick(1, 2)
+let: q = nz(-3, 3)
+let: Mx = nz(-4, 4)
+let: My = p*rint(1, 4)
+let: mp = F(-p, q)
+let: k = Mx + (My // p)*q
+q: A is ({Mx - p}, {My - q}) and B is ({Mx + p}, {My + q}). The perpendicular bisector of AB meets the x-axis at x = k. Find k.
+step: B1 | The midpoint of AB is ( [{Mx}] , [{My}] )
+step: M1 | The gradient of AB is {F(q, p)}, so the perpendicular gradient is [{mp} ; exact]
+step: M1 | Put y = 0 in y {s(-My)} = {mp}(x {s(-Mx)}): x {s(-Mx)} = [{(My // p)*q}]
+a: k = [{k}]
+x: The bisector passes through the midpoint ({Mx}, {My}) with gradient {mp}. Put y = 0.
 
 i: Parallelogram diagonals :: In a parallelogram the diagonals bisect each other (cut each other in half), so their midpoints coincide. For ABCD this gives D = A + C − B.
 d: list Diagonals share a midpoint | D = A + C − B for ABCD
@@ -277,9 +273,10 @@ let: R = (rx, ry)
 let: P = (rx + a, ry + b)
 let: Q = (rx - k*b, ry + k*a)
 let: ri = rint(0, 2)
+let: nmv = 'ABC'[ri]
 let: pts = [R if i == ri else (P if i == (ri + 1) % 3 else Q) for i in range(3)]
 q: Triangle ABC has vertices A({pts[0][0]}, {pts[0][1]}), B({pts[1][0]}, {pts[1][1]}) and C({pts[2][0]}, {pts[2][1]}). At which vertex is the right angle?
-a: The right angle is at [{'ABC'[ri]} ; choose A|B|C]
+a: The right angle is at [{nmv} ; choose A|B|C]
 x: Find the gradients of the two sides at the right angle: they multiply to −1.
 
 i: Intersection of lines and curves :: To find where two graphs meet, solve their equations simultaneously, by substitution. The x-values solve f(x) = g(x); substitute back to find each y.
@@ -311,7 +308,6 @@ let: s1 = a*x0 + b*y0
 q: {c(a)}x {sc(b)}y = {s1} and x - y = {d} meet at a point. Find its x-coordinate.
 step: M1 | Substitute x = y {s(d)}: {c(a)}(y {s(d)}) {sc(b)}y = {s1}
 or: Multiply x − y = {d} by {b} and add the equations to eliminate y
-step: A1 | [{a + b}]y = [{s1 - a*d}]
 a: x = [{x0}]
 x: Solve for y = {y0}, then x = y {s(d)} = {x0}.
 
@@ -435,37 +431,28 @@ x: Complete the square: (x {s(-a)})² + (y {s(-b)})² = {r*r}, so the centre is 
 s: Radius of a circle through the origin
 tier: exam
 let: tr = pick((3, 4, 5), (5, 12, 13), (6, 8, 10), (8, 15, 17), (9, 12, 15))
+let: hyp = tr[2]
 let: sw = pick(0, 1)
 let: a = tr[sw]*pick(1, -1)
 let: b = tr[1 - sw]*pick(1, -1)
 q: Find the radius of the circle x^2 + y^2 {s(-2*a)}x {s(-2*b)}y = 0.
 step: B1 | Complete the square: the centre is ( [{a}] , [{b}] )
 step: M1 | r^2 = {a*a} + {b*b} = [{a*a + b*b}]
-a: radius = [{tr[2]}]
-x: (x {s(-a)})² + (y {s(-b)})² = {a*a + b*b}, so r = {tr[2]}.
+a: radius = [{hyp}]
+x: (x {s(-a)})² + (y {s(-b)})² = {a*a + b*b}, so r = {hyp}.
 
 i: Is it a circle? :: For x² + y² + 2gx + 2fy + c = 0, a circle needs r² = g² + f² − c > 0. If r² = 0 it is one point; if r² < 0 there are none.
 d: grid r² ; The equation represents | > 0 ; a circle | = 0 ; a single point | < 0 ; no points
 tier: stretch
-mc: For which values of k does x² + y² − 4x + 2y + k = 0 represent a circle?
-* k < 5
-- k > 5
-- k = 5
-- k < −5
+
+s: Values of k for a circle
 tier: stretch
-x: (x − 2)² + (y + 1)² = 5 − k, which needs 5 − k > 0.
-alt: For which values of k does x² + y² + 6x − 2y + k = 0 represent a circle?
-* k < 10
-- k > 10
-- k = 10
-- k < −10
-x: (x + 3)² + (y − 1)² = 10 − k, which needs 10 − k > 0.
-alt: For which values of k does x² + y² − 8x + k = 0 represent a circle?
-* k < 16
-- k > 16
-- k = 16
-- k < −16
-x: (x − 4)² + y² = 16 − k, which needs 16 − k > 0.
+let: a = nz(-5, 5)
+let: b = nz(-5, 5)
+q: For what values of k does x^2 + y^2 {s(-2*a)}x {s(-2*b)}y + k = 0 represent a circle?
+step: M1 | Complete the square: (x {s(-a)})^2 + (y {s(-b)})^2 = [{a*a + b*b}] - k
+a: k [< ; choose >|<] [{a*a + b*b}]
+x: A circle needs r² = {a*a + b*b} − k > 0.
 
 i: Points and circles :: A point is inside a circle if its distance from the centre is less than r, on it if equal to r, and outside if greater. Check by substituting into (x − a)² + (y − b)².
 d: grid Distance from centre ; Position | < r ; inside | = r ; on the circle | > r ; outside
@@ -487,14 +474,15 @@ x: The point is inside if this is less than {R2}, on the circle if equal, outsid
 
 s: Radius from the centre and a point
 tier: exam
-let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10))
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12, 15), (12, 16, 20), (15, 20, 25), (20, 21, 29))
+let: hyp = tr[2]
 let: sw = pick(0, 1)
 let: dx = tr[sw]*pick(1, -1)
 let: dy = tr[1 - sw]*pick(1, -1)
 let: cx = rint(-5, 5)
 let: cy = rint(-5, 5)
 q: A circle has centre ({cx}, {cy}) and passes through ({cx + dx}, {cy + dy}). Find its radius.
-a: radius = [{tr[2]}]
+a: radius = [{hyp}]
 
 mc: x² + y² − 4x + 2y + 5 = 0 represents…
 * A single point, (2, −1)
@@ -520,18 +508,17 @@ i: Finding a circle's centre :: The centre is the midpoint of any diameter. It a
 d: list Midpoint of a diameter | On the perpendicular bisector of every chord | Right angle at the circle: hypotenuse is a diameter
 
 s: Radius from the ends of a diameter
-let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10))
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12, 15), (12, 16, 20), (15, 20, 25), (20, 21, 29))
+let: hyp = tr[2]
 let: sw = pick(0, 1)
 let: dx = tr[sw]*pick(1, -1)
 let: dy = tr[1 - sw]*pick(1, -1)
 let: x1 = rint(-5, 5)
 let: y1 = rint(-5, 5)
 q: A diameter has endpoints ({x1}, {y1}) and ({x1 + dx}, {y1 + dy}). Find the radius.
-step: M1 | The diameter has length [{tr[2]}]
-or: The centre is the midpoint of the endpoints, and the radius is its distance from an endpoint
-a: radius = [{tr[2]/2}]
-slip: {tr[2]} :: That is the diameter. The radius is half of it.
-x: The diameter is √({dx}² + {dy}²) = {tr[2]}, so the radius is {tr[2]/2}.
+a: radius = [{hyp/2}]
+slip: {hyp} :: That is the diameter. The radius is half of it.
+x: The diameter is √({dx}² + {dy}²) = {hyp}, so the radius is {hyp/2}.
 
 s: Circle through the origin and the axes
 tier: exam
@@ -601,7 +588,8 @@ x: A tangent is perpendicular to the radius at the point of contact.
 
 s: Distance from the centre to a chord
 tier: exam
-let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10))
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12, 15), (12, 16, 20), (15, 20, 25), (20, 21, 29))
+let: hyp = tr[2]
 let: sw = pick(0, 1)
 let: h = tr[sw]
 let: d = tr[1 - sw]
@@ -640,7 +628,8 @@ d: eq t = √(OP² − r²) | t :: tangent length | OP :: distance from P to the
 
 s: Length of a tangent
 tier: exam
-let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10))
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12, 15), (12, 16, 20), (15, 20, 25), (20, 21, 29))
+let: hyp = tr[2]
 let: sw = pick(0, 1)
 let: r = tr[sw]
 let: t = tr[1 - sw]
@@ -673,18 +662,19 @@ let: w = -k0 - u
 where: u != w
 let: R = u*u + (u + k0)**2
 q: The line y = x {s(k0)} meets the circle x^2 + y^2 = {R} at two points, A and B. Find the length AB (3 s.f.).
-step: M1 | The x-coordinates of A and B are [{u}] and [{w}]
 step: M1 | AB^2 = 2 × {abs(u - w)}^2 = [{2*(u - w)**2}]
 a: AB = [{sqrt(2*(u - w)**2)} ; 3sf]
 x: Both coordinates differ by {abs(u - w)}, so AB = √{2*(u - w)**2}.
 
 s: Line tangent to a circle
 tier: exam
-let: t = rint(1, 6)
+let: t = rint(1, 12)
 let: k = 2*t
 let: R = 2*t*t
-q: y = x + k is a tangent to x^2 + y^2 = {R}, with k > 0. Find k.
-step: M1 | The discriminant of 2x^2 + 2kx + (k^2 - {R}) is [-4k^2 + {8*R}]
+let: form = pick(0, 1)
+let: sg = '+' if form == 0 else '-'
+q: {'y = x + k' if form == 0 else 'y = k - x'} is a tangent to x^2 + y^2 = {R}, with k > 0. Find k.
+step: M1 | The discriminant of 2x^2 {sg} 2kx + (k^2 - {R}) is [-4k^2 + {8*R}]
 or: The distance from the centre (0, 0) to the line is the radius √{R}
 step: M1 | Tangent: the discriminant is 0, so k^2 = [{2*R}]
 a: k = [{k}]
@@ -710,6 +700,7 @@ where: abs(m*a) < base*s0
 let: R = base*s0*s0
 let: k = base*s0 - m*a
 q: y = {c(m)}x + k is a tangent to (x {s(-a)})^2 + y^2 = {R}. Find the positive value of k.
+step: M1 | Substitute y = {c(m)}x + k: [{base}]x^2 + ({2*m}k {s(-2*a)})x + (k^2 {s(a*a - R)}) = 0
 step: M1 | The discriminant is 0 when (k {s(m*a)})^2 = [{base*R}]
 or: The distance from the centre ({a}, 0) to the line equals the radius √{R}
 step: A1 | k {s(m*a)} = ±[{base*s0}]
@@ -719,7 +710,8 @@ x: (k {s(m*a)})² = {base*R} gives k {s(m*a)} = ±{base*s0}.
 
 s: Chord cut by a line
 tier: stretch
-let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10))
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12, 15), (12, 16, 20), (15, 20, 25), (20, 21, 29))
+let: hyp = tr[2]
 let: sw = pick(0, 1)
 let: h = tr[sw]
 let: w = tr[1 - sw]

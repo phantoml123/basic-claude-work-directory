@@ -30,7 +30,7 @@ on-device AI reads them off the scratch pad).
 ## A skill
 
 ```
-s: Equation of a tangent                      its name (also the worked example's title)
+s: Equation of a tangent                      its name
 tier: exam                                    optional
 let: a = nz(-3, 3)                            random values, in order (Python; helpers below)
 let: p = nz(-2, 3)
@@ -53,11 +53,12 @@ A blank line ends a skill. `{...}` is worked out with the version's values and w
 
 ### The mark scheme: `step:`, `or:` and `a:`
 
-- Each `step:` is a line of the worked example **and** a mark in the mark scheme, as in an OCR mark scheme:
+- Each `step:` is a mark in the mark scheme, as in an OCR mark scheme (the student never sees the steps before
+  answering: there are no worked examples or filled-in steps; they do all the working and see the mark scheme after):
   - `M1 |` a method mark (the default if you write no tag),
   - `A1 |` an accuracy mark (a correct value that depends on the method before it),
   - `B1 |` an independent mark (a correct fact or value, however it was got),
-  - `- |` a line of working with no mark of its own (it's still shown in the worked example).
+  - `- |` a line of working with no mark of its own (shown in the mark scheme as part of the working).
 - The `a:` line is the **answer line** the student types on, worth one more mark: A1 if any step has a mark, B1 if
   not. So the question's marks are (marked steps) + 1. **At most 4.**
 - `or:` lines, right after a step, give **other methods an examiner would accept for that mark**, filled in with the
@@ -66,9 +67,9 @@ A blank line ends a skill. `{...}` is worked out with the version's values and w
   order of working; a tree diagram instead of a formula; radians instead of degrees in a calculator check... The
   student ticks the mark if their working matches the step **or** any of its `or:` lines, and the on-device AI is
   told to accept any of them.
-- A one-mark question has no steps: just `q:` and `a:` (B1). It gets no worked example (its fact teaches it).
+- A one-mark question has no steps: just `q:` and `a:` (B1).
 - Keep steps short (one line each). Boxes `[...]` in steps hold the values worked out (they're picked out in the
-  worked example and the mark scheme); the student never types into steps, only into the answer line.
+  mark scheme); the student never types into steps, only into the answer line.
 
 ### The answer line and its boxes
 

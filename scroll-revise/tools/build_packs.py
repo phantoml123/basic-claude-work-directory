@@ -353,25 +353,19 @@ def finish(pack, src):
         if c["type"] != "skill":
             cards.append(c)
             continue
-        # A maths skill: its versions, and a worked example (from the first) that teaches it before it's asked.
+        # A maths skill: its versions (fresh numbers each time it's asked; its fact teaches the method).
         at = f"{c['file']}:{c['line']} ({c['title']})"
         try:
             versions = skills.build(c, at, int(hashlib.sha1((pack["id"] + c["title"]).encode()).hexdigest()[:8], 16))
         except skills.SkillError as e:
             raise BuildError(str(e))
-        # A worked example, if the skill has working to show (a one-mark question with no steps has just its fact).
-        example = skills.worked(c["title"], versions[0]) if versions[0]["steps"] else None
-        if example and c.get("tier"):
-            example["tier"] = c["tier"]
-        # The example is the first version; the student is asked the others (never the one they've just seen worked).
-        built = {"type": "skill", "title": c["title"], "question": c["title"],
-                 "instances": (versions[1:] or versions) if example else versions}
+        built = {"type": "skill", "title": c["title"], "question": c["title"], "instances": versions}
         for k in ("tier", "formulas", "calculator"):
             if k in c:
                 built[k] = c[k]
         if "own_formulas" in c:
             built["formulas"] = list(dict.fromkeys(built.get("formulas", []) + c["own_formulas"]))
-        cards += ([example] if example else []) + [built]
+        cards.append(built)
     for c in cards:
         c = dict(c)
         q = c.get("question", c.get("text", ""))[:50]
@@ -381,7 +375,7 @@ def finish(pack, src):
         elif rank[c.get("tier", "core")] < rank[fact_tier]:
             raise BuildError(f"{where}: '{q}' is {c.get('tier', 'core')} but its fact is a {fact_tier} fact; "
                              f"make the question {fact_tier} too, or move it under an earlier fact")
-        if c["type"] == "info" and not DRAFT and not c.get("example"):
+        if c["type"] == "info" and not DRAFT:
             if "image" not in c:
                 raise BuildError(f"{where}: '{q}' needs a diagram (d: or img:)")
             words = len(c["text"].split())

@@ -290,7 +290,6 @@ let: x0 = rdec(0.5, 1.5, 1)
 let: x1 = cos(x0)
 q: Use xₙ₊₁ = cos xₙ with x₀ = {x0} (radians) to find x₂. Give your answer to 3 significant figures.
 calc
-step: M1 | x₁ = cos {x0} = [{x1} ; 3sf]
 a: x₂ = [{cos(x1)} ; 3sf]
 x: x₁ = cos {x0}, then x₂ = cos x₁, with your calculator in radian mode.
 
@@ -385,7 +384,6 @@ let: al = rint(2, 5)
 let: a = al**3 - al
 q: For g(x) = ∛(x + {a}), the root of g(x) = x is α = {al}, and g′(x) = (x + {a})^(−2/3)/3. Find g′(α), giving your answer to 2 significant figures.
 calc
-step: M1 | α + {a} = [{al**3}], and {al**3}^(−2/3) = 1/[{al**2}]
 a: g′(α) = [{1/(3*al**2)} ; 2sf]
 x: g′({al}) = {al**3}^(−2/3)/3 = 1/(3 × {al**2}).
 
@@ -460,7 +458,6 @@ let: m = rint(1, 5)
 let: L = 4*m
 let: b = L*(1 - a)
 q: The iteration xₙ₊₁ = {a}xₙ + {b} converges. Find its limit.
-step: M1 | At the limit, L = {a}L + {b}
 a: [{L}]
 x: Put xₙ₊₁ = xₙ = L: L = {a}L + {b}, so {num(1 - a)}L = {b}.
 
@@ -497,10 +494,12 @@ let: q0 = rint(3, 9)
 let: x0 = rint(2, 3)
 let: fx = x0**3 - p*x0 - q0
 let: dfx = 3*x0**2 - p
+where: fx != 0
 q: Use the Newton–Raphson method with f(x) = x³ - {c(p)}x - {q0} and x₀ = {x0} to find x₁. Give your answer to 3 significant figures.
 calc
 step: M1 | f′(x) = 3x² − {p}
-step: M1 | x₁ = {x0} − f({x0})/f′({x0}) = {x0} − ([{fx}])/([{dfx}])
+step: B1 | f({x0}) = [{fx}] and f′({x0}) = [{dfx}]
+step: M1 | x₁ = {x0} − f({x0})/f′({x0})
 a: x₁ = [{x0 - fx/dfx} ; 3sf]
 slip: {x0 - fx} :: Divide by f′(x₀): x₁ = x₀ − f(x₀)/f′(x₀).
 x: f′(x) = 3x² − {p}. Then x₁ = x₀ − f(x₀)/f′(x₀).
@@ -513,7 +512,7 @@ let: q0 = rint(3, 9)
 let: x0 = rint(2, 3)
 let: x1 = x0 - (x0**3 - p*x0 - q0)/(3*x0**2 - p)
 let: x2 = x1 - (x1**3 - p*x1 - q0)/(3*x1**2 - p)
-where: 3*x1**2 - p != 0
+where: 3*x1**2 - p != 0 and x0**3 - p*x0 - q0 != 0
 q: Use the Newton–Raphson method with f(x) = x³ - {c(p)}x - {q0} and x₀ = {x0} to find x₂. Give your answer to 4 significant figures.
 calc
 step: M1 | f′(x) = 3x² − {p}
@@ -674,7 +673,6 @@ let: N = rint(1, 4)
 let: x0 = rdec(0.05, 0.3, 2)
 q: Use the Newton–Raphson method on f(x) = x² - {N} from x₀ = {x0}. Find x₁, giving your answer to 3 significant figures.
 calc
-step: M1 | f′({x0}) = [{2*x0}], which is small
 a: x₁ = [{x0 - (x0*x0 - N)/(2*x0)} ; 3sf]
 x: x₁ = {x0} − ({x0}² − {N})/(2 × {x0}), a long way from the root.
 
@@ -781,8 +779,9 @@ let: b = a + 2*h
 let: y0 = a**2 + c0
 let: y1 = (a + h)**2 + c0
 let: y2 = b**2 + c0
+let: ft = 'x^2' if c0 == 0 else '(x^2 + ' + str(c0) + ')'
 f: Trapezium rule: ∫ y dx from a to b ≈ ½h{(y₀ + yₙ) + 2(y₁ + y₂ + … + yₙ₋₁)}, where h = (b − a)/n
-q: Use the trapezium rule with 2 strips to estimate ∫ from {a} to {b} of {poly((1, 2), (c0, 0))} dx.
+q: Use the trapezium rule with 2 strips to estimate ∫ from {a} to {b} of {ft} dx.
 step: B1 | y₀ = [{y0}], y₁ = [{y1}], y₂ = [{y2}]
 step: M1 | ½ × {h} × ({y0} + {y2} + 2 × {y1})
 a: [{h/2*(y0 + y2 + 2*y1)}]
@@ -844,7 +843,8 @@ f: Trapezium rule: ∫ y dx from a to b ≈ ½h{(y₀ + yₙ) + 2(y₁ + y₂ + 
 q: Use the trapezium rule with 4 strips to estimate ∫ from 0 to {b} of {ft} dx. Give your answer to 4 significant figures.
 calc
 step: B1 | h = [{h}]
-step: M1 | ½ × {h} × ((y₀ + y₄) + 2(y₁ + y₂ + y₃)): {dp(Y0 + Y4, 4)} + 2 × {dp(Y1 + Y2 + Y3, 4)}
+step: B1 | y₀ + y₄ = [{dp(Y0 + Y4, 4)} ; 4dp]
+step: M1 | ½ × {h} × ((y₀ + y₄) + 2(y₁ + y₂ + y₃)) with 2(y₁ + y₂ + y₃) = {dp(2*(Y1 + Y2 + Y3), 4)}
 a: [{T} ; 4sf]
 x: Work out the five y-values with your calculator and put them into ½h((y₀ + y₄) + 2(y₁ + y₂ + y₃)).
 
@@ -998,7 +998,6 @@ let: Y2 = ys[2]
 let: Y3 = ys[3]
 let: Y4 = ys[4]
 q: Use 4 rectangles of equal width, with their tops touching the curve at their left-hand ends, to find a lower bound for the area under y = {c(k)}x^2 from x = {a} to x = {b}.
-step: M1 | Heights: y₀ + y₁ + y₂ + y₃ = [{Y0 + Y1 + Y2 + Y3}]
 a: lower bound = [{h*(Y0 + Y1 + Y2 + Y3)}]
 x: The curve is increasing, so left-end rectangles lie below it. Area = {h} × ({Y0} + {Y1} + {Y2} + {Y3}).
 
@@ -1014,7 +1013,6 @@ let: Y2 = ys[2]
 let: Y3 = ys[3]
 let: Y4 = ys[4]
 q: Use 4 rectangles of equal width, with their tops touching the curve at their right-hand ends, to find an upper bound for the area under y = {c(k)}x^2 from x = {a} to x = {b}.
-step: M1 | Heights: y₁ + y₂ + y₃ + y₄ = [{Y1 + Y2 + Y3 + Y4}]
 a: upper bound = [{h*(Y1 + Y2 + Y3 + Y4)}]
 x: The curve is increasing, so right-end rectangles lie above it. Area = {h} × ({Y1} + {Y2} + {Y3} + {Y4}).
 
@@ -1031,6 +1029,7 @@ q: Use 4 rectangles of equal width, with their tops touching the curve y = 1/x a
 calc
 step: B1 | h = [{h}]
 step: M1 | Heights: 1/1 + 1/{1 + h} + 1/{1 + 2*h} + 1/{1 + 3*h}
+step: B1 | The heights sum to [{sum(ys)} ; 3sf]
 a: upper bound = [{h*sum(ys)} ; 3sf]
 x: The curve is decreasing, so left-end rectangles lie above it. Area = h × (sum of the four heights).
 

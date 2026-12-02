@@ -6,6 +6,7 @@
 
 i: Parametric equations :: A parameter (a third variable such as t) can give x and y separately: x = f(t), y = g(t). Each t-value gives one point (x, y). Useful in modelling, e.g. a projectile with t as time.
 d: grid t ; x = t + 2 ; y = t² | −1 ; 1 ; 1 | 0 ; 2 ; 0 | 1 ; 3 ; 1 | 2 ; 4 ; 4
+
 mc: In x = 2t, y = t² − 1, what is the parameter?
 * t
 - x
@@ -23,35 +24,35 @@ alt: In x = 4s − 1, y = s², which letter is the parameter?
 - y
 - 4
 x: x and y are both given in terms of s.
-q: For x = t + 2, y = t², what is y when x = 5?
-= 9
-x: x = 5 gives t = 3, so y = 9.
-alt: For x = t − 1, y = t², what is y when x = 4?
-= 25
-x: x = 4 gives t = 5, so y = 25.
-alt: For x = 2t, y = t² + 1, what is y when x = 6?
-= 10
-x: x = 6 gives t = 3, so y = 10.
+
+s: Finding y from x for a parametric curve
+let: p = pick(1, 2, 3)
+let: a = nz(-5, 5)
+let: k = nz(-5, 5)
+let: t0 = nz(-4, 5)
+q: For x = {c(p)}t {s(a)}, y = t^2 {s(k)}, what is y when x = {p*t0 + a}?
+step: M1 | {c(p)}t {s(a)} = {p*t0 + a}, so t = [{t0}]
+a: y = [{t0*t0 + k}]
+slip: {(p*t0 + a)**2 + k} :: Find t first, then use it in y = t² {s(k)}.
+x: x = {p*t0 + a} gives t = {t0}, so y = {t0}² {s(k)} = {t0*t0 + k}.
 
 i: Sketching parametric curves :: Plot points for a table of t-values and join them in order of increasing t, which gives the direction. A restricted domain for t gives only part of the curve, with endpoints at the extreme t-values.
 d: flow Choose t-values | Find (x, y) for each | Join in order of t | Mark direction and endpoints
-q: x = t + 1, y = 2t − 1 for −1 ≤ t ≤ 2. Find the length of this line segment (3 s.f.).
-= 6.71
-tol: 0.2%
-calc
+
+s: Length of a line segment
 tier: exam
-x: Endpoints (0, −3) and (3, 3): √(9 + 36) = √45.
-alt: x = 2t + 1, y = t − 3 for −2 ≤ t ≤ 2. Find the length of this line segment (3 s.f.).
-= 8.94
-tol: 0.5%
-calc
-x: Endpoints (−3, −5) and (5, −1): √(64 + 16) = √80.
-alt: x = 3t, y = t + 2 for 0 ≤ t ≤ 4. Find the length of this line segment (3 s.f.).
-= 12.6
-= 12.65
-tol: 0.5%
-calc
-x: Endpoints (0, 2) and (12, 6): √(144 + 16) = √160.
+let: p = nz(-3, 3)
+let: q0 = nz(-3, 3)
+let: a = nz(-3, 3)
+let: b = nz(-3, 3)
+let: t1 = rint(-3, 0)
+let: t2 = rint(1, 4)
+q: The curve x = {c(p)}t {s(a)}, y = {c(q0)}t {s(b)} for {t1} ≤ t ≤ {t2} is a line segment. Find its length (3 s.f.).
+step: M1 | The end points are ( [{p*t1 + a}] , [{q0*t1 + b}] ) and ( [{p*t2 + a}] , [{q0*t2 + b}] )
+step: M1 | Length^2 = ({p*(t2 - t1)})^2 + ({q0*(t2 - t1)})^2 = [{(p*p + q0*q0)*(t2 - t1)**2}]
+a: length = [{sqrt((p*p + q0*q0)*(t2 - t1)**2)} ; 3sf]
+x: The end points are at t = {t1} and t = {t2}; the length is √({(p*p + q0*q0)*(t2 - t1)**2}).
+
 mc: x = t², y = 2t for t ≥ 0 is…
 * The upper half of the parabola y² = 4x
 - The whole parabola y² = 4x
@@ -74,33 +75,26 @@ x: y² = 4t² = 4x, and y = 2t takes both signs.
 
 i: Converting to cartesian form :: Cartesian form is an equation linking x and y only. To get it from parametric equations, eliminate the parameter: rearrange one equation for t, then substitute into the other.
 d: flow x = t + 2 ⇒ t = x − 2 | y = t² | y = (x − 2)²
-mc: Convert x = t + 1, y = t² to cartesian form.
-* y = (x − 1)²
-- y = x² + 1
-- y = (x + 1)²
-- y = x − 1
-alt: Convert x = t − 2, y = t² to cartesian form.
-* y = (x + 2)²
-- y = (x − 2)²
-- y = x² − 2
-- y = x + 2
-x: t = x + 2, so y = (x + 2)².
-alt: Convert x = 2t, y = t² + 1 to cartesian form.
-* y = x²/4 + 1
-- y = x²/2 + 1
-- y = 2x² + 1
-- y = x² + 1
-x: t = x/2, so y = (x/2)² + 1.
-q: x = 2t − 1, y = 3t + 2 is a straight line. Find its gradient.
-= 1.5
-x: t = (x + 1)/2, so y = 1.5x + 3.5.
-alt: x = 2t + 3, y = 8t − 1 is a straight line. Find its gradient.
-= 4
-x: t = (x − 3)/2, so y = 4x − 13. The gradient is 4.
-alt: x = 5t − 2, y = 2t + 7 is a straight line. Find its gradient.
-= 0.4
-= 2/5
-x: dy/dx = 2/5.
+
+s: Eliminating the parameter
+let: p = pick(1, 2, 3)
+let: a = nz(-5, 5)
+let: k = nz(-6, 6)
+q: Find the cartesian equation of the curve x = {c(p)}t {s(a)}, y = t^2 {s(k)}.
+step: M1 | Rearrange x for t: t = [(x {s(-a)})/{p}]
+or: Substitute x = {c(p)}t {s(a)} into your answer and check that it gives y = t^2 {s(k)}
+a: y = [((x {s(-a)})/{p})^2 {s(k)}]
+x: t = (x {s(-a)})/{p}, then substitute into y = t² {s(k)}.
+
+s: Gradient of a straight line in parametric form
+let: p = nz(-5, 5)
+let: q0 = nz(-5, 5)
+let: a = nz(-5, 5)
+let: b = nz(-5, 5)
+q: x = {c(p)}t {s(a)}, y = {c(q0)}t {s(b)} is a straight line. Find its gradient.
+a: gradient = [{F(q0, p)} ; exact]
+slip: {F(p, q0)} :: The gradient is the change in y divided by the change in x.
+x: As t increases by 1, y changes by {q0} and x by {p}.
 
 i: Eliminating θ :: For any angle θ, sin²θ + cos²θ = 1. So x = r cos θ, y = r sin θ gives x² + y² = r²(cos²θ + sin²θ) = r²: a circle of radius r.
 d: eq sin²θ + cos²θ = 1 | θ :: any angle | x = 3 cos θ, y = 3 sin θ :: x² + y² = 9
@@ -124,115 +118,76 @@ x: x² + y² = 16(cos²θ + sin²θ) = 16.
 
 i: Domain and range of the cartesian form :: The parameter's range can restrict x or y in the cartesian equation. Always check what values x and y can take, as the cartesian form may include points the parametric curve does not.
 d: graph 1 - 2*x^2 :: y = 1 − 2x² (x = sin t, y = cos 2t) @ -1.5 1.5 -2 1.5 @ x @ y
-q: x = t² + 3, y = 2t. What is the smallest possible value of x?
-= 3
+
+s: Smallest value of x
 tier: exam
-x: t² ≥ 0.
-alt: x = t² − 5, y = t + 1. What is the smallest possible value of x?
-= -5
-x: t² ≥ 0.
-alt: x = (t − 1)² + 4, y = 3t. What is the smallest possible value of x?
-= 4
-x: (t − 1)² ≥ 0, with equality when t = 1.
+let: h = nz(-4, 4)
+let: k = nz(-9, 9)
+q: x = (t {s(-h)})^2 {s(k)}, y = 2t. What is the smallest possible value of x?
+a: smallest x = [{k}]
+x: (t {s(-h)})² is never negative, so x ≥ {k}.
 
 i: Double angles in parametrics :: For a parameter in 2θ, use sin 2θ = 2 sin θ cos θ and cos 2θ = 1 − 2sin²θ = 2cos²θ − 1 to write x and y using sin θ or cos θ, then eliminate.
 d: list sin 2θ = 2 sin θ cos θ | cos 2θ = 1 − 2sin²θ | cos 2θ = 2cos²θ − 1 | cos 2θ = cos²θ − sin²θ
 tier: stretch
-mc: x = sin t, y = cos 2t has cartesian equation…
-* y = 1 − 2x², for −1 ≤ x ≤ 1
-- y = 1 − 2x², for all x
-- y = 2x² − 1, for −1 ≤ x ≤ 1
-- y = 1 − x², for −1 ≤ x ≤ 1
+
+s: Cartesian equation with a double angle
 tier: stretch
-x: cos 2t = 1 − 2sin²t, and sin t is only between −1 and 1.
-alt: x = cos t, y = cos 2t has cartesian equation…
-* y = 2x² − 1, for −1 ≤ x ≤ 1
-- y = 2x² − 1, for all x
-- y = 1 − 2x², for −1 ≤ x ≤ 1
-- y = x² − 1, for −1 ≤ x ≤ 1
-x: cos 2t = 2cos²t − 1, and cos t is only between −1 and 1.
-alt: x = sin t, y = 1 − cos 2t has cartesian equation…
-* y = 2x², for −1 ≤ x ≤ 1
-- y = 2x², for all x
-- y = 2 − 2x², for −1 ≤ x ≤ 1
-- y = x², for −1 ≤ x ≤ 1
-x: 1 − cos 2t = 2sin²t, and sin t is only between −1 and 1.
-mc: x = 2 cos θ, y = 3 sin θ has cartesian equation…
-* x²/4 + y²/9 = 1
-- x²/2 + y²/3 = 1
-- x² + y² = 13
-- x²/9 + y²/4 = 1
+let: a = nz(-5, 5)
+let: b = nz(-4, 4)
+q: Find the cartesian equation of x = sin t, y = {a} {s(b)}cos 2t.
+step: M1 | cos 2t = 1 − 2sin²t = [1 - 2x^2]
+a: y = [{a + b} {s(-2*b)}x^2]
+x: cos 2t = 1 − 2sin²t = 1 − 2x², so y = {a} {s(b)}(1 − 2x²). This holds for −1 ≤ x ≤ 1.
+
+s: Cartesian equation of an ellipse
 tier: stretch
-x: cos θ = x/2 and sin θ = y/3, then sin²θ + cos²θ = 1.
-alt: x = 5 cos θ, y = 4 sin θ has cartesian equation…
-* x²/25 + y²/16 = 1
-- x²/5 + y²/4 = 1
-- x²/16 + y²/25 = 1
-- x² + y² = 41
-x: cos θ = x/5 and sin θ = y/4, then sin²θ + cos²θ = 1.
-alt: x = 3 cos θ, y = sin θ has cartesian equation…
-* x²/9 + y² = 1
-- x²/3 + y² = 1
-- x² + y²/9 = 1
-- x² + y² = 10
-x: cos θ = x/3 and sin θ = y, then sin²θ + cos²θ = 1.
+let: a = rint(2, 6)
+let: b = rint(2, 6)
+where: a != b
+q: Find the cartesian equation of x = {a} cos θ, y = {b} sin θ in the form (...) = 1.
+step: M1 | cos θ = [x/{a}] and sin θ = [y/{b}]
+a: [x^2/{a*a} + y^2/{b*b}] = 1
+x: Use sin²θ + cos²θ = 1 with cos θ = x/{a} and sin θ = y/{b}.
 
 i: Cartesian to parametric :: To write y = f(x) parametrically, let x be a simple function of t, and substitute for y. Any choice gives the same curve if it covers the same x-values. Questions usually say which parameter to use.
 d: flow y = x² | Let x = 2t | y = (2t)² = 4t² | x = 2t, y = 4t²
-mc: Which pair is a parametrisation of y = x² when x = 2t?
-* x = 2t, y = 4t²
-- x = 2t, y = 2t²
-- x = 2t, y = 2t
-- x = 2t, y = t²
-alt: Which pair is a parametrisation of y = x² when x = 3t?
-* x = 3t, y = 9t²
-- x = 3t, y = 3t²
-- x = 3t, y = 3t
-- x = 3t, y = 6t²
-x: y = (3t)² = 9t².
-alt: Which pair is a parametrisation of y = x² when x = t + 1?
-* x = t + 1, y = (t + 1)²
-- x = t + 1, y = t² + 1
-- x = t + 1, y = t²
-- x = t + 1, y = t + 1
-x: Substitute x = t + 1 into y = x².
-q: y = x² − 3 is written with x = t + 1. What is y when t = 2?
-= 6
-x: x = 3, so y = 9 − 3.
-alt: y = x² + 1 is written with x = t − 2. What is y when t = 5?
-= 10
-x: x = 3, so y = 9 + 1.
-alt: y = x² − 1 is written with x = 2t. What is y when t = 3?
-= 35
-x: x = 6, so y = 36 − 1.
+
+s: Writing y in terms of t
+let: p = pick(1, 2, 3)
+let: a = nz(-4, 4)
+q: A curve has equation y = x^2. Write y in terms of t when x = {c(p)}t {s(a)}.
+a: y = [({c(p)}t {s(a)})^2]
+
+s: Evaluating a parametrised curve
+let: p = pick(1, 2, 3)
+let: a = nz(-4, 4)
+let: k = nz(-9, 9)
+let: t0 = nz(-4, 4)
+q: y = x^2 {s(k)} is written with x = {c(p)}t {s(a)}. What is y when t = {t0}?
+a: y = [{(p*t0 + a)**2 + k}]
+slip: {t0*t0 + k} :: First find x = {p*t0 + a}, then y = x² {s(k)}.
+x: x = {p*t0 + a}, so y = {p*t0 + a}² {s(k)}.
 
 i: Circles in parametric form :: x = a + r cos θ, y = b + r sin θ gives a circle with centre (a, b) and radius r, traced anticlockwise as θ goes from 0 to 2π. A smaller θ range gives an arc.
 d: eq x = a + r cos θ, y = b + r sin θ | (a, b) :: centre | r :: radius | θ :: parameter
-q: What is the radius of x = −2 + 5 cos θ, y = 4 + 5 sin θ?
-= 5
-alt: What is the radius of x = 1 + 4 cos θ, y = 2 + 4 sin θ?
-= 4
-x: The radius is the coefficient of cos θ and sin θ.
-alt: What is the x-coordinate of the centre of x = 7 + 3 cos θ, y = −2 + 3 sin θ?
-= 7
-x: The centre is (a, b) = (7, −2).
-mc: x = 3 + 2 cos θ, y = −1 + 2 sin θ has cartesian equation…
-* (x − 3)² + (y + 1)² = 4
-- (x + 3)² + (y − 1)² = 4
-- (x − 3)² + (y + 1)² = 2
-- (x − 3)² + (y − 1)² = 4
-alt: x = −2 + 3 cos θ, y = 4 + 3 sin θ has cartesian equation…
-* (x + 2)² + (y − 4)² = 9
-- (x − 2)² + (y + 4)² = 9
-- (x + 2)² + (y − 4)² = 3
-- (x + 2)² + (y + 4)² = 9
-x: (x + 2)² + (y − 4)² = 9(cos²θ + sin²θ) = 9.
-alt: x = 1 + 5 cos θ, y = 2 + 5 sin θ has cartesian equation…
-* (x − 1)² + (y − 2)² = 25
-- (x + 1)² + (y + 2)² = 25
-- (x − 1)² + (y − 2)² = 5
-- (x − 1)² + (y − 2)² = 10
-x: (x − 1)² + (y − 2)² = 25(cos²θ + sin²θ) = 25.
+
+s: Centre and radius of a parametric circle
+let: a = nz(-6, 6)
+let: b = nz(-6, 6)
+let: r = rint(2, 9)
+q: Find the centre and the radius of the circle x = {a} + {r} cos θ, y = {b} + {r} sin θ.
+a: centre ( [{a}] , [{b}] ), radius [{r}]
+
+s: Cartesian equation of a circle
+let: a = nz(-5, 5)
+let: b = nz(-5, 5)
+let: r = rint(2, 6)
+q: Find the cartesian equation of the circle x = {a} + {r} cos θ, y = {b} + {r} sin θ.
+step: M1 | (x {s(-a)})^2 + (y {s(-b)})^2 = {r*r}(cos^2 θ + sin^2 θ) = {r*r} × [1]
+a: (x {s(-a)})^2 + (y {s(-b)})^2 = [{r*r}]
+x: x {s(-a)} = {r} cos θ and y {s(-b)} = {r} sin θ, so the squares add to {r*r}.
+
 mc: x = 3 cos θ, y = 3 sin θ for 0 ≤ θ ≤ π is…
 * The upper semicircle of x² + y² = 9
 - The whole circle x² + y² = 9
@@ -251,6 +206,7 @@ alt: x = 2 cos θ, y = 2 sin θ for π ≤ θ ≤ 2π is…
 - The upper semicircle of x² + y² = 4
 - The right semicircle of x² + y² = 4
 x: sin θ ≤ 0 on this range, so y ≤ 0.
+
 mc: x = cos t, y = −sin t, as t increases from 0, moves…
 * Clockwise from (1, 0)
 - Anticlockwise from (1, 0)
@@ -272,166 +228,158 @@ x: At t = 0 the point is (0, 1) and dx/dt = −cos 0 = −1 < 0, so it moves lef
 
 i: Differentiating parametric equations :: dy/dt and dx/dt are how fast y and x change as t changes. The gradient is dy/dx = (dy/dt) ÷ (dx/dt). Stationary points are where dy/dt = 0, as long as dx/dt ≠ 0.
 d: eq dy/dx = (dy/dt) ÷ (dx/dt) | dy/dt :: differentiate y in t | dx/dt :: differentiate x in t
-q: x = t², y = t³. Find dy/dx when t = 2.
-= 3
-x: dy/dx = 3t²/(2t) = 3t/2 = 3.
-alt: x = t², y = t⁴. Find dy/dx when t = 3.
-= 18
-x: dy/dx = 4t³/(2t) = 2t² = 18.
-alt: x = t³, y = t⁴. Find dy/dx when t = 3.
-= 4
-x: dy/dx = 4t³/(3t²) = 4t/3 = 4.
-q: x = 2t + 1, y = t² − 4t. For what value of t is there a stationary point?
-= 2
-alt: x = 3t − 2, y = t² − 6t. For what value of t is there a stationary point?
-= 3
-x: dy/dt = 2t − 6 = 0.
-alt: x = t + 5, y = 2t² + 8t. For what value of t is there a stationary point?
-= -2
-x: dy/dt = 4t + 8 = 0.
-q: x = 3 cos θ, y = 3 sin θ. Find dy/dx when θ = π/4.
-= -1
+
+s: Gradient of a parametric curve
+let: p = pick(1, 2, 3)
+let: q0 = nz(-4, 4)
+let: t0 = nz(-4, 4)
+q: x = {c(p)}t^2, y = {c(q0)}t^3. Find dy/dx when t = {t0}.
+step: M1 | dx/dt = [{2*p}t] and dy/dt = [{3*q0}t^2]
+a: dy/dx = [{F(3*q0*t0, 2*p)} ; exact]
+slip: {F(2*p*t0, 3*q0*t0*t0)} :: dy/dx = (dy/dt) ÷ (dx/dt), not the other way up.
+x: dy/dx = {3*q0}t²/({2*p}t) = {F(3*q0, 2*p)}t.
+
+s: Stationary point of a parametric curve
+let: p = nz(-4, 4)
+let: a = nz(-5, 5)
+let: m = nz(-4, 4)
+q: x = {c(p)}t {s(a)}, y = t^2 {s(2*m)}t. For what value of t is there a stationary point?
+step: M1 | dy/dt = [2t {s(2*m)}]
+a: t = [{-m}]
+x: Stationary means dy/dt = 0: 2t {s(2*m)} = 0.
+
+s: Gradient of a circle in parametric form
 tier: exam
-x: dy/dx = 3 cos θ/(−3 sin θ) = −cot θ.
-alt: x = 5 cos θ, y = 5 sin θ. Find dy/dx when θ = 3π/4.
-= 1
-x: dy/dx = −cot θ = −cot(3π/4) = 1.
-alt: x = 2 cos θ, y = 2 sin θ. Find dy/dx when θ = π/2.
-= 0
-x: dy/dx = −cot θ = 0 at θ = π/2 (horizontal tangent at the top).
-q: x = 2 cos θ, y = 3 sin θ. Find dy/dx at θ = π/3 (3 s.f.).
-= -0.866
-tol: 0.2%
+let: r = rint(2, 6)
+let: th = pick((45, 'π/4', -1), (135, '3π/4', 1), (225, '5π/4', -1), (315, '7π/4', 1))
+q: x = {r} cos θ, y = {r} sin θ. Find dy/dx when θ = {th[1]}.
+step: M1 | dx/dθ = [-{r} sin θ] and dy/dθ = [{r} cos θ]
+step: M1 | dy/dx = [-cos θ/sin θ]
+a: dy/dx = [{th[2]}]
+x: dy/dx = (dy/dθ) ÷ (dx/dθ) = −cot θ, which is {th[2]} at θ = {th[1]}.
+
+s: Gradient of an ellipse
 tier: stretch
-x: dy/dx = −(3/2)cot θ = −1.5/√3.
-alt: x = 4 cos θ, y = 3 sin θ. Find dy/dx at θ = π/3 (3 s.f.).
-= -0.433
-tol: 0.5%
-x: dy/dx = 3 cos θ/(−4 sin θ) = −(3/4)cot θ = −0.75/√3.
-alt: x = 3 cos θ, y = 2 sin θ. Find dy/dx at θ = π/6 (3 s.f.).
-= -1.15
-tol: 0.5%
-x: dy/dx = 2 cos θ/(−3 sin θ) = −(2/3)cot θ = −(2/3)√3.
+let: a = rint(2, 5)
+let: b = rint(2, 5)
+let: th = pick((60, 'π/3', 1), (30, 'π/6', 2), (120, '2π/3', 3))
+let: ang = radians(th[0])
+let: val = -(b/a)*cos(ang)/sin(ang)
+q: x = {a} cos θ, y = {b} sin θ. Find dy/dx when θ = {th[1]} (3 s.f.).
+step: M1 | dy/dx = [-{b}cos θ/({a}sin θ)]
+a: dy/dx = [{val} ; 3sf]
+x: dy/dx = ({b} cos θ)/(−{a} sin θ) = −{F(b, a)} cot θ.
 
 i: Tangents and normals to parametric curves :: Find t at the point, then (x, y), then dy/dx = m. The tangent has gradient m. The normal is at right angles to it, with gradient −1/m.
 d: flow Find t at the point | Find (x, y) | Find dy/dx = m | y − y₁ = m(x − x₁)
-q: x = t², y = 2t. The tangent at t = 1 crosses the y-axis at y = c. Find c.
-= 1
+
+s: Tangent to a parametric curve
 tier: exam
-x: Point (1, 2), dy/dx = 2/(2t) = 1, tangent y = x + 1.
-alt: x = t², y = t³. The tangent at t = 2 crosses the y-axis at y = c. Find c.
-= -4
-x: Point (4, 8), dy/dx = 3t/2 = 3, tangent y − 8 = 3(x − 4), so y = 3x − 4.
-alt: x = 2t, y = t². The tangent at t = 3 crosses the y-axis at y = c. Find c.
-= -9
-x: Point (6, 9), dy/dx = 2t/2 = 3, tangent y − 9 = 3(x − 6), so y = 3x − 9.
-q: For x = t², y = 2t, the normal at t = 1 crosses the y-axis at y = c. Find c.
-= 3
+let: k2 = rint(1, 3)
+let: u = pick(1, 2, 3, -1, -2, -3)
+let: t0 = k2*u
+let: x0 = t0*t0
+let: y0 = 2*k2*t0
+let: m = F(k2, t0)
+let: c0 = y0 - m*x0
+q: x = t^2, y = {2*k2}t. The tangent at t = {t0} crosses the y-axis at y = c. Find c.
+step: M1 | dx/dt = [2t] and dy/dt = [{2*k2}], so dy/dx = {F(2*k2, 2)}/t
+step: M1 | At t = {t0} the point is ({x0}, {y0}) and dy/dx = [{m} ; exact]
+a: c = [{c0}]
+x: Put the point and gradient into y − y₁ = m(x − x₁), then x = 0.
+
+s: Normal to a parametric curve
 tier: exam
-x: Normal gradient −1 through (1, 2): y = −x + 3.
-alt: For x = t², y = 2t, the normal at t = 2 crosses the y-axis at y = c. Find c.
-= 12
-x: Point (4, 4), dy/dx = 1/t = ½, normal gradient −2: y − 4 = −2(x − 4), so y = −2x + 12.
-alt: For x = 2t, y = t², the normal at t = 3 crosses the y-axis at y = c. Find c.
-= 11
-x: Point (6, 9), dy/dx = t = 3, normal gradient −1/3: y − 9 = −(1/3)(x − 6), so y = −x/3 + 11.
+let: k2 = rint(1, 3)
+let: u = pick(1, 2, 3, -1, -2, -3)
+let: t0 = k2*u
+let: x0 = t0*t0
+let: y0 = 2*k2*t0
+let: mn = -u
+let: c0 = y0 - mn*x0
+q: For x = t^2, y = {2*k2}t, the normal at t = {t0} crosses the y-axis at y = c. Find c.
+step: M1 | dy/dx = {k2}/t = [{F(k2, t0)} ; exact] at t = {t0}
+step: A1 | The normal gradient is −1 ÷ ({F(k2, t0)}) = [{mn}]
+step: M1 | Put x = 0 in y {s(-y0)} = {mn}(x {s(-x0)}): y = {y0} {s(-mn*x0)}
+a: c = [{c0}]
+x: The normal has gradient {mn} and passes through ({x0}, {y0}).
 
 i: Horizontal and vertical tangents :: A horizontal tangent needs dy/dt = 0 (with dx/dt ≠ 0). A vertical tangent needs dx/dt = 0 (with dy/dt ≠ 0). If both are zero, investigate further.
 d: grid Tangent ; Condition | Horizontal ; dy/dt = 0, dx/dt ≠ 0 | Vertical ; dx/dt = 0, dy/dt ≠ 0
-q: x = t³ − 3t, y = t². Find the largest x-coordinate of a point where the tangent is vertical.
-= 2
+
+s: Vertical tangents
 tier: stretch
-x: dx/dt = 3t² − 3 = 0 gives t = ±1, and dy/dt = 2t ≠ 0. t = −1 gives x = −1 + 3 = 2.
-alt: x = t³ − 12t, y = t². Find the largest x-coordinate of a point where the tangent is vertical.
-= 16
-x: dx/dt = 3t² − 12 = 0 gives t = ±2, and dy/dt = 2t ≠ 0. t = −2 gives x = −8 + 24 = 16.
-alt: x = t³ − 27t, y = t². Find the smallest x-coordinate of a point where the tangent is vertical.
-= -54
-x: dx/dt = 3t² − 27 = 0 gives t = ±3, and dy/dt = 2t ≠ 0. t = 3 gives x = 27 − 81 = −54.
+let: g = rint(1, 6)
+let: big = pick(0, 1)
+q: x = t^3 {s(-3*g*g)}t, y = t^2. Find the {'largest' if big == 0 else 'smallest'} x-coordinate of a point where the tangent is vertical.
+step: M1 | dx/dt = [3t^2 {s(-3*g*g)}] = 0
+step: A1 | t = ±[{g}], and dy/dt = 2t is not 0 there
+a: x = [{2*g**3 if big == 0 else -2*g**3}]
+x: t = ±{g} give x = ∓{2*g**3}.
 
 i: Intersections with axes and lines :: To find where a parametric curve meets an axis, set y = 0 (or x = 0), solve for t, then find the other coordinate. For a line, substitute x and y into its equation.
 d: flow Set y = 0 | Solve for t | Put t into x
-q: x = t² + 1, y = t − 3 meets the x-axis at x = k. Find k.
-= 10
-x: y = 0 gives t = 3, and x = 10.
-alt: x = t² + 2, y = t − 4 meets the x-axis at x = k. Find k.
-= 18
-x: y = 0 gives t = 4, and x = 18.
-alt: x = t² − 1, y = t − 5 meets the x-axis at x = k. Find k.
-= 24
-x: y = 0 gives t = 5, and x = 24.
-q: x = 2t, y = t² − 4 meets the x-axis at two points. Find the positive x-coordinate.
-= 4
+
+s: Meeting the x-axis
+let: a = nz(-6, 6)
+let: b = rint(2, 7)
+q: x = t^2 {s(a)}, y = t {s(-b)} meets the x-axis at x = k. Find k.
+step: M1 | y = 0 gives t = [{b}]
+a: k = [{b*b + a}]
+x: y = 0 gives t = {b}, so x = {b*b + a}.
+
+s: Meeting the x-axis twice
 tier: exam
-x: t² = 4, so t = ±2 and x = ±4.
-alt: x = 3t, y = t² − 9 meets the x-axis at two points. Find the positive x-coordinate.
-= 9
-x: t² = 9, so t = ±3 and x = ±9.
-alt: x = t + 2, y = t² − 9 meets the x-axis at two points. Find the positive x-coordinate.
-= 5
-x: t = ±3 gives x = 5 or −1.
-q: x = t + 1, y = t² meets y = x + 5. Find the x-coordinate where t > 0.
-= 4
+let: p = rint(1, 4)
+let: m = rint(2, 6)
+q: x = {c(p)}t, y = t^2 {s(-m*m)} meets the x-axis at two points. Find the positive x-coordinate.
+step: M1 | y = 0 gives t = ±[{m}]
+a: x = [{p*m}]
+x: t² = {m*m} gives t = ±{m}, and x = {p}t takes the positive value {p*m}.
+
+s: Meeting a line
 tier: exam
-x: t² = t + 6 gives t = 3 (or −2). x = 4.
-alt: x = t − 1, y = t² meets y = x + 3. Find the x-coordinate where t > 0.
-= 1
-x: t² = t + 2 gives t = 2 (or −1). x = 1.
-alt: x = 2t, y = t² meets y = x + 3. Find the x-coordinate where t > 0.
-= 6
-x: t² = 2t + 3 gives t = 3 (or −1). x = 6.
+let: a = rint(-3, 3)
+let: t0 = rint(2, 5)
+let: cc = t0*t0 - t0 - a
+q: x = t {s(a)}, y = t^2 meets y = x {s(cc)}. Find the x-coordinate where t > 0.
+step: M1 | Substitute: [{poly((1, 2), (-1, 1), (-(a + cc), 0), var='t')}] = 0
+step: M1 | Solve: t = [{t0}] (t > 0)
+a: x = [{t0 + a}]
+slip: {t0} :: That is t. Put it back into x = t {s(a)}.
+x: t² = t {s(a)} {s(cc)} gives t = {t0} (or {1 - t0}), so x = {t0 + a}.
 
 i: Parametric modelling :: A projectile launched from the origin at speed v, angle α has x = vt cos α, y = vt sin α − ½gt² (t ≥ 0): a parabola, ending when y = 0. Use g = 9.8 m s⁻².
 d: eq x = vt cos α, y = vt sin α − ½gt² | v :: launch speed | α :: launch angle | g :: 9.8 m s⁻²
-q: A ball has x = 20t, y = 15t − 4.9t² (metres, t ≥ 0). Find its time of flight in seconds (3 s.f.).
-= 3.06
-tol: 0.2%
-calc
-x: y = 0 gives t = 15/4.9.
-alt: A ball has x = 8t, y = 30t − 4.9t² (metres, t ≥ 0). Find its time of flight in seconds (3 s.f.).
-= 6.12
-tol: 0.2%
-calc
-x: y = 0 gives t = 30/4.9.
-alt: A ball has x = 15t, y = 10t − 4.9t² (metres, t ≥ 0). Find its time of flight in seconds (3 s.f.).
-= 2.04
-tol: 0.2%
-calc
-x: y = 0 gives t = 10/4.9.
-q: For x = 20t, y = 15t − 4.9t², find the horizontal range in metres (3 s.f.).
-= 61.2
-tol: 0.2%
-calc
+
+s: Time of flight
+let: u = rint(5, 30)
+let: v = rint(8, 40)
+q: A ball has x = {u}t, y = {v}t - 4.9t^2 (metres, t ≥ 0). Find its time of flight in seconds (3 s.f.).
+a: time = [{v/4.9} ; 3sf]
+slip: {v/9.8} :: The ball lands when y = 0, not when it reaches its highest point.
+x: y = 0 gives t({v} − 4.9t) = 0, so t = {v}/4.9.
+
+s: Horizontal range
 tier: exam
-x: t = 15/4.9 = 3.0612, so x = 61.2 m.
-alt: For x = 8t, y = 30t − 4.9t², find the horizontal range in metres (3 s.f.).
-= 49.0
-= 49
-tol: 0.2%
-calc
-x: t = 30/4.9 = 6.1224, so x = 49.0 m.
-alt: For x = 15t, y = 10t − 4.9t², find the horizontal range in metres (3 s.f.).
-= 30.6
-tol: 0.2%
-calc
-x: t = 10/4.9 = 2.0408, so x = 30.6 m.
-q: For x = 20t, y = 15t − 4.9t², find the maximum height in metres (3 s.f.).
-= 11.5
-tol: 0.2%
-calc
+let: u = rint(5, 30)
+let: v = rint(8, 40)
+q: For x = {u}t, y = {v}t - 4.9t^2, find the horizontal range in metres (3 s.f.).
+step: M1 | y = 0 gives t = [{v/4.9} ; 3sf]
+a: range = [{u*v/4.9} ; 3sf]
+x: The ball lands at t = {v}/4.9, when x = {u} × {v}/4.9.
+
+s: Maximum height
 tier: exam
-x: dy/dt = 15 − 9.8t = 0 gives t = 1.531, and y = 11.48.
-alt: For x = 8t, y = 30t − 4.9t², find the maximum height in metres (3 s.f.).
-= 45.9
-tol: 0.2%
-calc
-x: dy/dt = 30 − 9.8t = 0 gives t = 3.061, and y = 45.9.
-alt: For x = 15t, y = 10t − 4.9t², find the maximum height in metres (3 s.f.).
-= 5.10
-= 5.1
-tol: 0.2%
-calc
-x: dy/dt = 10 − 9.8t = 0 gives t = 1.0204, and y = 5.10.
+let: u = rint(5, 30)
+let: v = rint(8, 40)
+q: For x = {u}t, y = {v}t - 4.9t^2, find the maximum height in metres (3 s.f.).
+step: M1 | dy/dt = [{v} - 9.8t]
+or: Complete the square or use symmetry: the maximum is half-way between the times when y = 0
+step: A1 | dy/dt = 0 gives t = [{v/9.8} ; 3sf]
+a: height = [{v*v/19.6} ; 3sf]
+x: Substitute t = {v}/9.8 into y.
+
 w: Why is the domain of t restricted in a parametric model of a thrown ball?
 + Time cannot be negative so t ≥ 0 {t ≥ 0 | negative | start | begins}
 + The model stops when the ball lands (y = 0) {lands | ground | y = 0 | hits}
@@ -451,21 +399,24 @@ model: The stone is thrown at t = 0, so t cannot be negative. At t = 2.04 it hit
 
 i: Velocity and speed from parametric equations :: If x and y are position coordinates against time t, the velocity components are dx/dt and dy/dt. The speed is √((dx/dt)² + (dy/dt)²).
 d: eq speed = √((dx/dt)² + (dy/dt)²) | dx/dt :: horizontal velocity | dy/dt :: vertical velocity
-q: x = 3t, y = 4t − 5t². What is the speed at t = 0, in m s⁻¹?
-= 5
+
+s: Velocity components
+let: p = nz(-4, 4)
+let: q0 = nz(-5, 5)
+let: r = nz(-9, 9)
+let: t0 = rint(1, 4)
+let: hor = pick(0, 1)
+q: A particle has x = {c(p)}t^2 {s(q0)}t and y = {r}t - 5t^2. Find its {'horizontal' if hor == 0 else 'vertical'} velocity at t = {t0}, in m s⁻¹.
+a: velocity = [{2*p*t0 + q0 if hor == 0 else r - 10*t0}]
+x: {'dx/dt' if hor == 0 else 'dy/dt'} = {'%s' % (poly((2*p, 1), (q0, 0), var='t') if hor == 0 else poly((-10, 1), (r, 0), var='t'))}.
+
+s: Speed
 tier: exam
-x: dx/dt = 3 and dy/dt = 4 at t = 0.
-alt: x = 6t, y = 8t − 5t². What is the speed at t = 0, in m s⁻¹?
-= 10
-x: dx/dt = 6 and dy/dt = 8 at t = 0, so the speed is √(36 + 64) = 10.
-alt: x = 5t, y = 12t − 5t². What is the speed at t = 0, in m s⁻¹?
-= 13
-x: dx/dt = 5 and dy/dt = 12 at t = 0, so the speed is √(25 + 144) = 13.
-q: A particle has x = 3t and y = 4t − 5t². Find its horizontal velocity at t = 2, in m s⁻¹.
-= 3
-alt: A particle has x = 5t and y = 2t − 5t². Find its horizontal velocity at t = 3, in m s⁻¹.
-= 5
-x: dx/dt = 5, a constant.
-alt: A particle has x = 3t and y = 4t − 5t². Find its vertical velocity at t = 2, in m s⁻¹.
-= -16
-x: dy/dt = 4 − 10t = 4 − 20 = −16.
+let: tr = pick((3, 4, 5), (6, 8, 10), (5, 12, 13), (8, 15, 17))
+let: a = tr[0]
+let: b = tr[1]
+let: sp = tr[2]
+q: x = {a}t, y = {b}t - 5t^2. What is the speed at t = 0, in m s⁻¹?
+step: M1 | dx/dt = [{a}] and dy/dt = [{b}] when t = 0
+a: speed = [{sp}]
+x: speed = √({a}² + {b}²) = {sp}.

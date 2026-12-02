@@ -15,6 +15,7 @@ let: th = degrees(asin(o/h))
 q: A right-angled triangle has opposite side {o} cm and hypotenuse {h} cm, as shown. Find the angle θ (in degrees, 3 s.f.).
 dg: space {-0.2*m} {adj + 0.5*m} {-0.2*m} {o + 0.3*m}; polygon 0 0 {adj} 0 {adj} {o}; label {0.22*adj} {0.05*m} "θ"; label {adj/2 - 0.12*m} {o/2 + 0.1*m} "{h} cm"; label {adj + 0.15*m} {o/2} "{o} cm"
 calc
+step: M1 | sin θ = {o}/{h} = [{o/h} ; 3sf]
 a: θ = [{th} ; 3sf]°
 slip: {degrees(acos(o/h))} :: You used cos. The opposite side and the hypotenuse go with sin.
 x: sin θ = opposite/hypotenuse = {o}/{h}, so θ = sin⁻¹({o}/{h}).
@@ -164,6 +165,7 @@ let: m = max(a, b)
 q: Find the area of the triangle, in cm².
 dg: space {-0.3*m} {max(a, bx) + 0.4*m} {-0.3*m} {by + 0.3*m}; polygon 0 0 {a} 0 {bx} {by}; label {a/2} {-0.12*m} "{a} cm"; label {bx/2 - 0.2*m} {by/2 + 0.05*m} "{b} cm"; label {0.22*m*1.2} {0.06*m} "{C}°"
 calc
+step: M1 | Area = ½ × {a} × {b} × sin {C}° = ½ × {a} × {b} × [{sin(radians(C))} ; 3sf]
 a: Area = [{ar} ; 3sf] cm²
 slip: {a*b*sin(radians(C))} :: Don't forget the ½ in ½ab sin C.
 x: Area = ½ab sin C = ½ × {a} × {b} × sin {C}°.
@@ -183,6 +185,7 @@ q: In triangle ABC, b = {b}, c = {c} and A = {A}°. Find a (3 s.f.).
 dg: space {-0.3*m} {max(c, bx) + 0.5*m} {-0.3*m} {by + 0.4*m}; polygon 0 0 {c} 0 {bx} {by}; label {-0.12*m} {-0.12*m} "A"; label {c + 0.1*m} {-0.12*m} "B"; label {bx} {by + 0.12*m} "C"; label {c/2} {-0.12*m} "c = {c}"; label {bx/2 - 0.25*m} {by/2 + 0.1*m} "b = {b}"; label {0.3*m} {0.07*m} "{A}°"
 calc
 step: M1 | a² = {b}² + {c}² − 2 × {b} × {c} × cos {A}°
+step: M1 | a² = [{b*b + c*c}] − [{2*b*c*cos(radians(A))} ; 3sf]
 step: A1 | a² = [{v} ; 3sf]
 a: a = [{a} ; 3sf]
 slip: {sqrt(b*b + c*c)} :: There's an angle in the triangle that isn't 90°: use a² = b² + c² − 2bc cos A.
@@ -651,7 +654,7 @@ let: m = r
 let: bx = q2*cv
 let: by = q2*sin(radians(th))
 q: A triangle has sides {p} cm, {q2} cm and {r} cm. Find its largest angle (in degrees, 3 s.f.).
-dg: space {-0.3*m} {max(r, bx) + 0.4*m} {-0.3*m} {by + 0.4*m}; polygon 0 0 {p} 0 {bx} {by}; label {p/2} {-0.12*m} "{p} cm"; label {bx/2 - 0.25*m} {by/2 + 0.1*m} "{q2} cm"
+dg: space {-0.3*m} {max(r, bx) + 0.4*m} {-0.3*m} {by + 0.4*m}; polygon 0 0 {p} 0 {bx} {by}; label {p/2} {-0.12*m} "{p} cm"; label {bx/2 - 0.25*m} {by/2 + 0.1*m} "{q2} cm"; label {(p + bx)/2 + 0.2*m} {by/2 + 0.1*m} "{r} cm"
 calc
 step: M1 | The largest angle is opposite the longest side: cos θ = ({p}² + {q2}² − {r}²)/(2 × {p} × {q2})
 step: A1 | cos θ = [{cv} ; 3sf]
@@ -856,10 +859,10 @@ let: d2 = rint(6, 15)
 let: t1 = rint(1, 12)*10
 let: dl = rint(4, 12)*10
 let: t2 = t1 + dl
-let: px = d1*sin(radians(t1))
-let: py = d1*cos(radians(t1))
-let: qx = px + d2*sin(radians(t2))
-let: qy = py + d2*cos(radians(t2))
+let: px = round(d1*sin(radians(t1)), 3)
+let: py = round(d1*cos(radians(t1)), 3)
+let: qx = round(px + d2*sin(radians(t2)), 3)
+let: qy = round(py + d2*cos(radians(t2)), 3)
 let: ang = 180 - dl
 let: v = d1*d1 + d2*d2 - 2*d1*d2*cos(radians(ang))
 let: m = max(abs(qx), abs(qy), abs(px), abs(py))
@@ -967,7 +970,8 @@ let: top = sols[-1]
 q: Solve sin {k}θ = {v} for 0° ≤ θ ≤ 360°. Find the largest solution (in degrees, 1 d.p.).
 calc
 step: M1 | The range for {k}θ is 0° to [{360*k}]°
-step: A1 | The largest value of {k}θ is [{top} ; 1dp]°
+step: A1 | The calculator gives {k}θ = [{al} ; 1dp]°
+step: B1 | The largest value of {k}θ is [{top} ; 1dp]°
 a: θ = [{top/k} ; 1dp]°
 x: Solve for {k}θ over 0° to {360*k}°: the largest value is {round(top, 1)}°. Then divide by {k}.
 
@@ -999,7 +1003,8 @@ let: lo = min(xs) + c0
 q: Solve cos(θ − {c0}°) = {v} for 0° ≤ θ ≤ 360°. Find the larger solution (in degrees, 1 d.p.).
 calc
 step: M1 | The range for θ − {c0}° is [{-c0}]° to [{360 - c0}]°
-step: A1 | cos⁻¹({v}) = [{al} ; 1dp]°, and the solutions for θ − {c0}° are ±{round(al, 1)}°
+step: A1 | cos⁻¹({v}) = [{al} ; 1dp]°
+step: B1 | The solutions for θ − {c0}° in the range are [{min(xs)} ; 1dp]° and [{max(xs)} ; 1dp]°
 a: θ = [{top} ; 1dp]°
 x: Solve for θ − {c0}° between {-c0}° and {360 - c0}°, then add {c0}° to each. The solutions are {round(lo, 1)}° and {round(top, 1)}°.
 
@@ -1038,7 +1043,7 @@ let: fn = pick('sin', 'cos')
 let: kk = pick((1, 2), (-1, 2), (1, 1), (-1, 1), (3, 2), (1, 3), (-2, 3))
 let: m = kk[0]
 let: k = kk[1]
-let: cnt = lambda f, w: (3 if f == 'sin' else 2) if w == 0 else (0 if abs(w) > 1 else ((1 if w == 1 else 2) if f == 'sin' else (2 if w == 1 else 1)) if abs(w) == 1 else 2)
+let: cnt = lambda f, w: (3 if f == 'sin' else 2) if w == 0 else (0 if abs(w) > 1 else (1 if f == 'sin' else (2 if w == 1 else 1)) if abs(w) == 1 else 2)
 let: total = cnt(fn, 0) + cnt(fn, F(m, k))
 q: Solve {fn} θ({k if k > 1 else ''}{fn} θ {s(-m)}) = 0 for 0° ≤ θ ≤ 360°. How many solutions are there?
 a: [{total}] solutions
@@ -1049,7 +1054,7 @@ tier: stretch
 let: pr = pick((2, 1), (2, -1), (1, -1), (1, 1), (3, 2), (2, 3))
 let: a = pr[0]
 let: b = pr[1]
-let: cnt = lambda f, w: (3 if f == 'sin' else 2) if w == 0 else (0 if abs(w) > 1 else ((1 if w == 1 else 2) if f == 'sin' else (2 if w == 1 else 1)) if abs(w) == 1 else 2)
+let: cnt = lambda f, w: (3 if f == 'sin' else 2) if w == 0 else (0 if abs(w) > 1 else (1 if f == 'sin' else (2 if w == 1 else 1)) if abs(w) == 1 else 2)
 let: w2 = F(-b, a)
 let: total = cnt('sin', 0) + cnt('sin', w2)
 q: How many solutions does {c(a)}sin²θ {sc(b)}sin θ = 0 have for 0° ≤ θ ≤ 360°?

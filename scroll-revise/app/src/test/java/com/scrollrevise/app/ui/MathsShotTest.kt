@@ -50,12 +50,6 @@ class MathsShotTest {
 
     private val on = System.getenv("SHOTS") == "1"
 
-    @Test @Config(qualifiers = "w411dp-h1450dp-xxhdpi") fun workedExample() {
-        if (!on) return
-        show(info("Worked example: Equation of a tangent"))
-        rule.shot("maths-1-worked-example")
-    }
-
     @Test @Config(qualifiers = "w411dp-h1250dp-xxhdpi") fun question() {
         if (!on) return
         show(skill("tangent").withVariant(4))

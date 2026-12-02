@@ -23,203 +23,174 @@ alt: Which one of these expressions is not a polynomial in x?
 - x⁶
 - 0.5
 x: √x = x^(1/2) is not a non-negative whole-number power of x.
-q: What is the degree of (x² + 1)(x³ − 2x)?
-= 5
-alt: What is the degree of (x⁴ − 1)(x² + 3)?
-= 6
-x: The highest powers multiply: x⁴ × x² = x⁶.
-alt: What is the degree of (x³ + 2)(x⁴ − x)?
-= 7
-x: The highest powers multiply: x³ × x⁴ = x⁷.
-q: What is the leading coefficient of (2x² − 1)(3x³ + x)?
-= 6
-alt: What is the leading coefficient of (4x³ − x)(5x² + 2)?
-= 20
-x: The leading term is 4x³ × 5x² = 20x⁵.
-alt: What is the leading coefficient of (3x² − 2)(−2x³ + x)?
-= -6
-x: The leading term is 3x² × (−2x³) = −6x⁵.
-q: Find the coefficient of x in (2x − 1)(x² + 3x − 4).
-= -11
+s: Degree of a product
+let: a = rint(2, 6)
+let: b = rint(2, 6)
+let: p = nz(-5, 5)
+let: q = nz(-5, 5)
+q: What is the degree of ({poly((1,a),(p,0))})({poly((1,b),(q,1))})?
+a: [{a+b}]
+x: The highest powers multiply: x^{a} × x^{b} = x^{a+b}.
+
+s: Leading coefficient of a product
+let: m = nz(-6, 6)
+let: n = nz(-6, 6)
+let: a = rint(2, 5)
+let: b = rint(2, 5)
+let: p = nz(-5, 5)
+let: q = nz(-5, 5)
+q: What is the leading coefficient of ({poly((m,a),(p,0))})({poly((n,b),(q,1))})?
+a: [{m*n}]
+x: The leading term is the product of the leading terms: {m} × {br(n)}.
+
+s: Coefficient of x in a product
 tier: exam
-x: Terms in x: 2x × (−4) = −8x and (−1) × 3x = −3x.
-alt: Find the coefficient of x in (3x − 2)(x² + x − 5).
-= -17
+let: p = nz(-4, 4)
+let: q = nz(-5, 5)
+let: r = nz(-5, 5)
+let: u = nz(-5, 5)
+where: p*u + q*r != 0
+q: Find the coefficient of x in the expansion of ({poly((p,1),(q,0))})({poly((1,2),(r,1),(u,0))}).
+step: M1 | The terms in x: {c(p)}x × {br(u)} and {br(q)} × {c(r)}x, which are [{p*u}]x and [{q*r}]x
+a: [{p*u+q*r}]
+x: Pick the pairs of terms that multiply to give x.
+
+s: Coefficient of x² in a cube
 tier: exam
-x: Terms in x: 3x × (−5) = −15x and (−2) × x = −2x.
-alt: Find the coefficient of x in (x − 3)(x² + 2x + 5).
-= -1
-tier: exam
-x: Terms in x: x × 5 = 5x and (−3) × 2x = −6x.
-q: Find the coefficient of x² in the expansion of (x + 2)³.
-= 6
-tier: exam
-x: Choose x from two brackets and 2 from one: 3 × 2 = 6.
-alt: Find the coefficient of x² in the expansion of (x + 3)³.
-= 9
-tier: exam
-x: Choose x from two brackets and 3 from one: 3 × 3 = 9.
-alt: Find the coefficient of x² in the expansion of (x − 1)³.
-= -3
-tier: exam
-x: Choose x from two brackets and −1 from one: 3 × (−1) = −3.
+let: a = nz(-6, 6)
+q: Find the coefficient of x² in the expansion of (x {s(a)})³.
+a: [{3*a}]
+x: Choose x from two brackets and {a} from one: 3 × {br(a)}.
 
 i: Equating coefficients :: If two polynomials are identical (≡) for all x, the coefficients of each power of x match. E.g. 2x² + 8x + 3 ≡ a(x + p)² + q gives a = 2, p = 2, q = −5.
 d: flow 2x² + 8x + 3 ≡ a(x + p)² + q | ax² + 2apx + ap² + q | a = 2, 2ap = 8 :: p = 2 | q = 3 − 8 = −5
-mc: x² − 6x + 1 ≡ (x + p)² + q. Find p and q.
-* p = −3, q = −8
-- p = −6, q = 1
-- p = 3, q = −8
-- p = −3, q = 10
-alt: x² + 8x + 3 ≡ (x + p)² + q. What are p and q?
-* p = 4, q = −13
-- p = 8, q = 3
-- p = −4, q = −13
-- p = 4, q = 19
-x: (x + 4)² = x² + 8x + 16, so q = 3 − 16 = −13.
-alt: x² − 4x − 1 ≡ (x + p)² + q. What are p and q?
-* p = −2, q = −5
-- p = −4, q = −1
-- p = 2, q = −5
-- p = −2, q = 3
-x: (x − 2)² = x² − 4x + 4, so q = −1 − 4 = −5.
-q: ax² + bx + c ≡ 2(x − 1)² + 3(x − 1) + 4. Find c.
-= 3
+s: Completing the square by equating coefficients
+let: p = nz(-6, 6)
+let: r = nz(-9, 9)
+q: {poly((1,2),(2*p,1),(p*p+r,0))} ≡ (x + p)² + q. Find p and q.
+step: M1 | (x + p)² + q = x² + 2px + p² + q, so 2p = {2*p}, giving p = [{p}]
+a: p = [{p}] and q = [{r}]
+x: Compare the coefficients of x, then the constant terms.
+
+s: Equating coefficients with brackets
 tier: exam
-x: Expand: 2x² − 4x + 2 + 3x − 3 + 4 = 2x² − x + 3.
-alt: ax² + bx + c ≡ 3(x + 1)² − 2(x + 1) + 5. Find c.
-= 6
+let: A = rint(2, 4)
+let: h = nz(-3, 3)
+let: B = nz(-4, 4)
+let: C = nz(-5, 5)
+q: ax² + bx + c ≡ {A}(x {s(h)})² {sc(B)}(x {s(h)}) {s(C)}. Find c.
+step: M1 | The constant term of {A}(x {s(h)})² is {A} × {br(h)}² = [{A*h*h}]
+or: Put x = 0 in both sides: c = {A}({br(h)})² {sc(B)}({br(h)}) {s(C)}
+step: M1 | The constant term of {c(B)}(x {s(h)}) is [{B*h}]
+a: c = [{A*h*h + B*h + C}]
+x: Add the constant terms: {A*h*h} {s(B*h)} {s(C)}.
+
+s: Finding unknown coefficients in a product
 tier: exam
-x: Expand: 3x² + 6x + 3 − 2x − 2 + 5 = 3x² + 4x + 6.
-alt: ax² + bx + c ≡ 2(x − 2)² + (x − 2) + 1. Find b.
-= -7
-tier: exam
-x: Expand: 2x² − 8x + 8 + x − 2 + 1 = 2x² − 7x + 7.
-q: (x − 2)(x² + ax + b) ≡ x³ + 3x² − 4x − 12. Find a + b.
-= 11
-tier: exam
-x: Expanding gives x³ + (a − 2)x² + (b − 2a)x − 2b. So a = 5 and b = 6.
-alt: (x − 1)(x² + ax + b) ≡ x³ + 3x² − 9x + 5. Find a + b.
-= -1
-tier: exam
-x: Expanding gives x³ + (a − 1)x² + (b − a)x − b. So a = 4 and b = −5.
-alt: (x + 3)(x² + ax + b) ≡ x³ + 2x² − 5x − 6. Find a + b.
-= -3
-tier: exam
-x: Expanding gives x³ + (a + 3)x² + (b + 3a)x + 3b. So a = −1 and b = −2.
-q: 3x² + 12x + 7 ≡ a(x + b)² + c. Find a + b + c.
-= 0
+let: r = nz(-4, 4)
+let: a = nz(-5, 5)
+let: b = nz(-6, 6)
+q: (x {s(-r)})(x² + ax + b) ≡ {poly((1,3),(a-r,2),(b-r*a,1),(-r*b,0))}. Find a + b.
+step: M1 | The x² terms: a {s(-r)} = {a-r}, so a = [{a}]
+step: A1 | The constant terms: {-r}b = {-r*b}, so b = [{b}]
+a: a + b = [{a+b}]
+x: Compare the coefficients of x² and then the constant terms.
+
+s: Completing the square with a leading coefficient
 tier: stretch
-x: a = 3, so 2ab = 12 gives b = 2, and 3(4) + c = 7 gives c = −5. So a + b + c = 0.
-alt: 2x² + 8x + 3 ≡ a(x + b)² + c. Find a + b + c.
-= -1
-tier: stretch
-x: a = 2, so 2ab = 8 gives b = 2, and 2(4) + c = 3 gives c = −5. So a + b + c = −1.
-alt: 5x² − 30x + 40 ≡ a(x + b)² + c. Find a + b + c.
-= -3
-tier: stretch
-x: a = 5, so 10b = −30 gives b = −3, and 5(9) + c = 40 gives c = −5. So a + b + c = −3.
+let: A = rint(2, 5)
+let: b = nz(-4, 4)
+let: C = nz(-6, 6)
+q: {poly((A,2),(2*A*b,1),(A*b*b+C,0))} ≡ a(x + b)² + c. Find a + b + c.
+step: B1 | The x² terms: a = [{A}]
+step: M1 | The x terms: 2ab = {2*A*b}, so b = [{b}]
+step: A1 | The constants: {A*b*b+C} = {A}×{br(b)}² + c, so c = [{C}]
+a: a + b + c = [{A+b+C}]
+x: Expand a(x + b)² and compare each coefficient.
 
 i: Algebraic division :: Divide a polynomial by a linear factor using long division or by comparing coefficients: f(x) = (x − a)q(x) + r, where q(x) is the quotient and r the remainder. If r = 0, (x − a) is a factor.
 d: flow x³ − 4x² + x + 6 ÷ (x − 2) | quotient x² − 2x − 3 | remainder 0 | (x − 2)(x − 3)(x + 1)
-mc: What is the quotient when x³ + 2x² − 5x − 6 is divided by (x − 2)?
-* x² + 4x + 3
-- x² − 4x + 3
-- x² + 4x − 3
-- x² + 2x + 1
-x: (x − 2)(x² + 4x + 3) = x³ + 2x² − 5x − 6, so the remainder is 0.
-alt: What is the quotient when x³ − x² − 10x − 8 is divided by (x + 2)?
-* x² − 3x − 4
-- x² + 3x − 4
-- x² − 3x + 4
-- x² − x − 10
-x: (x + 2)(x² − 3x − 4) = x³ − x² − 10x − 8, so the remainder is 0.
-alt: What is the quotient when x³ − 6x² + 11x − 6 is divided by (x − 3)?
-* x² − 3x + 2
-- x² + 3x + 2
-- x² − 3x − 2
-- x² − 6x + 11
-x: (x − 3)(x² − 3x + 2) = x³ − 6x² + 11x − 6, so the remainder is 0.
-mc: What is the quotient when 2x³ + x² − 13x + 6 is divided by (x − 2)?
-* 2x² + 5x − 3
-- 2x² − 3x − 7
-- 2x² + 5x + 3
-- 2x² + 3x − 7
+s: Finding a quotient
+let: a = nz(-3, 3)
+let: u = nz(-5, 5)
+let: v = nz(-6, 6)
+q: Find the quotient when {poly((1,3),(u-a,2),(v-a*u,1),(-a*v,0))} is divided by (x {s(-a)}).
+step: M1 | The quotient is x² + ux + v. Comparing x²: u {s(-a)} = {u-a}, so u = [{u}]
+or: Long division: x³ ÷ x = x², then subtract x²(x {s(-a)}) and divide the remainder's first term by x
+step: A1 | Comparing constants: {-a}v = {-a*v}, so v = [{v}]
+a: [{poly((1,2),(u,1),(v,0))}]
+x: Divide term by term, or compare coefficients with (x {s(-a)})(x² + ux + v).
+
+s: Dividing by a linear factor with a leading coefficient
 tier: exam
-x: Check: (x − 2)(2x² + 5x − 3) = 2x³ + x² − 13x + 6.
-alt: What is the quotient when 3x³ − 4x² − 17x + 6 is divided by (x − 3)?
-* 3x² + 5x − 2
-- 3x² − 5x − 2
-- 3x² + 5x + 2
-- 3x² − 4x − 17
+let: a = nz(-3, 3)
+let: P = pick(2, 3)
+let: u = nz(-5, 5)
+let: v = nz(-6, 6)
+q: Find the quotient when {poly((P,3),(u-a*P,2),(v-a*u,1),(-a*v,0))} is divided by (x {s(-a)}).
+step: M1 | The quotient is {P}x² + ux + v. Comparing x²: u {s(-a*P)} = {u-a*P}, so u = [{u}]
+step: A1 | Comparing constants: {-a}v = {-a*v}, so v = [{v}]
+a: [{poly((P,2),(u,1),(v,0))}]
+x: The first term is {P}x³ ÷ x = {P}x²; then continue the division.
+
+s: Finding a remainder from a division statement
 tier: exam
-x: Check: (x − 3)(3x² + 5x − 2) = 3x³ − 4x² − 17x + 6.
-alt: What is the quotient when 2x³ − 5x² − 4x + 3 is divided by (x − 3)?
-* 2x² + x − 1
-- 2x² − x − 1
-- 2x² + x + 1
-- 2x² − 5x − 4
-tier: exam
-x: Check: (x − 3)(2x² + x − 1) = 2x³ − 5x² − 4x + 3.
-q: x³ + 2x − 5 = (x − 2)(x² + 2x + 6) + r. Find r.
-= 7
-tier: exam
-x: Put x = 2: 8 + 4 − 5 = 7.
-alt: x³ + 3x − 7 = (x − 1)(x² + x + 4) + r. Find r.
-= -3
-tier: exam
-x: Put x = 1: 1 + 3 − 7 = −3.
-alt: x³ − x² + 4 = (x + 1)(x² − 2x + 2) + r. Find r.
-= 2
-tier: exam
-x: Put x = −1: −1 − 1 + 4 = 2.
+let: b = nz(-4, 4)
+let: d0 = nz(-8, 8)
+let: t = nz(-3, 3)
+q: {poly((1,3),(b,1),(d0,0))} = (x {s(-t)})(x² {sc(t)}x {s(t*t+b)}) + r. Find r.
+a: r = [{t**3 + b*t + d0}]
+x: Put x = {t}: the bracket (x {s(-t)}) is zero, so r = f({t}).
 
 i: Polynomials :: Polynomials can be added, subtracted and multiplied, and divided by long division or by comparing coefficients.
 d: flow (x − 1)(x² + x − 6) | x³ + x² − 6x − x² − x + 6 | x³ − 7x + 6
-q: Expand and simplify (x + 1)(x + 2). Give the coefficient of x.
-= 3
-= three
-x: (x + 1)(x + 2) = x² + 2x + x + 2 = x² + 3x + 2, so the coefficient of x is 3.
-alt: Expand and simplify (x + 2)(x + 5). Give the coefficient of x.
-= 7
-= seven
-x: (x + 2)(x + 5) = x² + 5x + 2x + 10 = x² + 7x + 10, so the coefficient of x is 7.
+s: Expanding a product of polynomials
+let: p = nz(-4, 4)
+let: q = nz(-5, 5)
+let: r = nz(-5, 5)
+where: q != p and r != p*q
+q: Expand and simplify (x {s(-p)})({poly((1,2),(q,1),(r,0))}).
+step: M1 | Multiply by x and by {-p}: [{poly((1,3),(q,2),(r,1))}] and [{poly((-p,2),(-p*q,1),(-p*r,0))}]
+a: [{poly((1,3),(q-p,2),(r-p*q,1),(-p*r,0))}]
+x: Multiply every term of the quadratic by x, then by {-p}, and collect like terms.
 
 i: The factor theorem :: If f(a) = 0 then (x − a) is a factor of f(x), and vice versa. Try factors of the constant term, then divide to find the remaining quadratic.
 d: grid x ; f(x) = x³ − 7x + 6 | 1 ; 0 → (x − 1) is a factor | 2 ; 0 → (x − 2) is a factor | −3 ; 0 → (x + 3) is a factor
-q: f(x) = x³ − 2x² − 5x + 6. Show (x − 1) is a factor: what is f(1)?
-= 0
-alt: f(x) = x³ − 4x² + x + 6. Show (x − 2) is a factor: what is f(2)?
-= 0
-x: f(2) = 8 − 16 + 2 + 6 = 0.
-alt: f(x) = x³ − 2x² − 5x + 6. To test whether (x − 2) is a factor, find f(2).
-= -4
-x: f(2) = 8 − 8 − 10 + 6 = −4, which is not 0, so (x − 2) is not a factor.
-mc: Fully factorise x³ − 2x² − 5x + 6.
-* (x − 1)(x − 3)(x + 2)
-- (x + 1)(x + 3)(x − 2)
-- (x − 1)(x + 3)(x − 2)
-- (x − 1)²(x + 6)
-alt: Factorise x³ − x² − 4x + 4 fully.
-* (x − 1)(x − 2)(x + 2)
-- (x + 1)(x − 2)(x + 2)
-- (x − 1)(x + 2)²
-- (x − 1)(x − 4)(x + 1)
-x: f(1) = 0, f(2) = 0 and f(−2) = 0, so the factors are (x − 1), (x − 2) and (x + 2).
-alt: Factorise x³ + x² − 10x + 8 completely.
-* (x − 1)(x − 2)(x + 4)
-- (x + 1)(x + 2)(x − 4)
-- (x − 1)(x + 2)(x + 4)
-- (x − 1)(x − 2)(x − 4)
-x: f(1) = 0, f(2) = 0 and f(−4) = 0, so the factors are (x − 1), (x − 2) and (x + 4).
-q: Find the remainder when x³ + 2x − 5 is divided by (x − 2). (Hint: evaluate f(2).)
-= 7
-alt: Find the remainder when x³ − 3x + 4 is divided by (x − 2). (Hint: evaluate f(2).)
-= 6
-x: f(2) = 8 − 6 + 4.
-alt: Find the remainder when 2x³ + x − 1 is divided by (x − 1).
-= 2
-x: f(1) = 2 + 1 − 1.
+s: Evaluating a cubic
+let: b = nz(-4, 4)
+let: c1 = nz(-6, 6)
+let: d = nz(-9, 9)
+let: t = nz(-3, 3)
+q: f(x) = {poly((1,3),(b,2),(c1,1),(d,0))}. Find f({br(t)}).
+a: [{t**3 + b*t*t + c1*t + d}]
+x: Substitute x = {t} into f(x).
+
+s: Testing for a factor
+let: t = nz(-4, 4)
+let: u = nz(-5, 5)
+let: v = nz(-6, 6)
+let: fac = pick(True, False)
+let: rr = 0 if fac else nz(-5, 5)
+q: f(x) = {poly((1,3),(u-t,2),(v-t*u,1),(rr-t*v,0))}. Is (x {s(-t)}) a factor of f(x)?
+step: M1 | f({t}) = [{rr}]
+a: [{'Yes' if fac else 'No'} ; choose Yes|No]
+x: (x {s(-t)}) is a factor only if f({t}) = 0.
+
+s: Factorising a cubic fully
+let: r1 = nz(-4, 4)
+let: r2 = nz(-4, 4)
+let: r3 = nz(-4, 4)
+where: r1 != r2 and r1 != r3 and r2 != r3
+q: Fully factorise {poly((1,3),(-(r1+r2+r3),2),(r1*r2+r1*r3+r2*r3,1),(-r1*r2*r3,0))}.
+step: M1 | Try factors of {-r1*r2*r3}: f({r1}) = [0], so (x {s(-r1)}) is a factor
+or: f({r2}) = 0, so (x {s(-r2)}) is a factor
+or: f({r3}) = 0, so (x {s(-r3)}) is a factor
+step: A1 | Divide: f(x) = (x {s(-r1)})([{poly((1,2),(-(r2+r3),1),(r2*r3,0))}])
+or: f(x) = (x {s(-r2)})({poly((1,2),(-(r1+r3),1),(r1*r3,0))})
+or: f(x) = (x {s(-r3)})({poly((1,2),(-(r1+r2),1),(r1*r2,0))})
+step: M1 | Factorise the quadratic: ([x {s(-r2)}])([x {s(-r3)}])
+a: [(x {s(-r1)})(x {s(-r2)})(x {s(-r3)})]
+x: Find one root by trial, divide, then factorise the quadratic.
 
 i: The remainder theorem :: When f(x) is divided by (x − a) the remainder is f(a). When divided by (ax − b) the remainder is f(b/a). A zero remainder means (x − a) is a factor.
 d: grid Divisor ; Remainder | x − 2 ; f(2) | x + 1 ; f(−1) | 2x − 1 ; f(1/2)
@@ -239,97 +210,65 @@ alt: When f(x) is divided by (2x − 3), what is the remainder?
 - f(3)
 - f(2/3)
 x: The remainder is f(b/a) when dividing by (ax − b), here f(3/2).
-q: Find the remainder when 2x³ − x + 4 is divided by (x + 1).
-= 3
-alt: Find the remainder when x³ + 3x² − 2 is divided by (x + 2).
-= 2
-x: f(−2) = −8 + 12 − 2.
-alt: Find the remainder when 3x³ − x² + x − 1 is divided by (x + 1).
-= -6
-x: f(−1) = −3 − 1 − 1 − 1.
-q: Find the remainder when x³ − 2x² + 5 is divided by (x − 3).
-= 14
+s: Remainder when dividing by x − a
+let: A = nz(-4, 4)
+let: B = nz(-5, 5)
+let: C = nz(-6, 6)
+let: t = nz(-3, 3)
+q: Find the remainder when {poly((A,3),(B,1),(C,0))} is divided by (x {s(-t)}).
+a: [{A*t**3 + B*t + C}]
+x: The remainder is f({t}).
+
+s: Remainder with a quadratic term
 tier: exam
-x: f(3) = 27 − 18 + 5.
-alt: Find the remainder when x³ + x² − 4 is divided by (x − 2).
-= 8
+let: b = nz(-4, 4)
+let: c1 = nz(-5, 5)
+let: d = nz(-6, 6)
+let: t = nz(-4, 4)
+q: Find the remainder when {poly((1,3),(b,2),(c1,1),(d,0))} is divided by (x {s(-t)}).
+a: [{t**3 + b*t*t + c1*t + d}]
+x: The remainder is f({t}).
+
+s: Finding k from a remainder
 tier: exam
-x: f(2) = 8 + 4 − 4.
-alt: Find the remainder when 2x³ − x² + 1 is divided by (x − 2).
-= 13
+let: t = nz(-3, 3)
+let: k = nz(-4, 4)
+let: c1 = nz(-5, 5)
+let: d = nz(-6, 6)
+let: R = t**3 + k*t*t + c1*t + d
+q: x³ + kx² {sc(c1)}x {s(d)} leaves remainder {R} when divided by (x {s(-t)}). Find k.
+step: M1 | f({t}) = {R}: [{t*t}]k {s(t**3 + c1*t + d)} = {R}
+a: k = [{k}]
+x: Substitute x = {t} and solve for k.
+
+s: Remainder on dividing by a non-monic factor
 tier: exam
-x: f(2) = 16 − 4 + 1.
-q: x³ + kx² − 2x + 1 leaves remainder 9 when divided by (x − 2). Find k.
-= 1
-tier: exam
-x: f(2) = 8 + 4k − 4 + 1 = 9, so 4k = 4.
-alt: x³ + kx² + x − 3 leaves remainder 15 when divided by (x − 2). Find k.
-= 2
-tier: exam
-x: f(2) = 8 + 4k + 2 − 3 = 7 + 4k = 15, so k = 2.
-alt: x³ − kx² + 3x + 4 leaves remainder 2 when divided by (x + 1). Find k.
-= -2
-tier: exam
-x: f(−1) = −1 − k − 3 + 4 = −k = 2, so k = −2.
-q: Find the remainder when 4x³ − 2x + 1 is divided by (2x − 1).
-= 0.5
-tier: exam
-x: Evaluate f(1/2) = 0.5 − 1 + 1.
-alt: Find the remainder when 8x³ + 2x − 3 is divided by (2x − 1).
-= -1
-tier: exam
-x: Evaluate f(1/2) = 1 + 1 − 3.
-alt: Find the remainder when 4x³ − 6x + 5 is divided by (2x + 1).
-= 7.5
-tier: exam
-x: Evaluate f(−1/2) = −0.5 + 3 + 5.
-q: f(x) = x³ + ax + b leaves remainder 4 when divided by (x − 1) and −2 when divided by (x + 1). Find a.
-= 2
+let: A = nz(-4, 4)
+let: B = nz(-5, 5)
+let: C = nz(-6, 6)
+let: m = nz(-5, 5)
+where: m % 2 != 0
+q: Find the remainder when {poly((A,3),(B,1),(C,0))} is divided by (2x {s(-m)}).
+step: M1 | The remainder is f([{F(m,2)}])
+a: [{A*F(m,2)**3 + B*F(m,2) + C}]
+x: For (2x − {m}) the remainder is f({m}/2).
+
+s: Two remainders
 tier: stretch
-x: f(1) = 1 + a + b = 4 and f(−1) = −1 − a + b = −2. Adding the rearranged equations gives b = 1, so a = 2.
-alt: f(x) = x³ + ax + b leaves remainder 2 when divided by (x − 1) and −6 when divided by (x + 1). Find a.
-= 3
-tier: stretch
-x: f(1) = 1 + a + b = 2 and f(−1) = −1 − a + b = −6. Adding gives 2b = −4, so b = −2 and a = 3.
-alt: f(x) = x³ + ax + b leaves remainder 4 when divided by (x − 1) and 10 when divided by (x − 2). Find b.
-= 4
-tier: stretch
-x: f(1) = 1 + a + b = 4 and f(2) = 8 + 2a + b = 10. Subtracting gives a + 7 = 6, so a = −1 and b = 4.
+let: a = nz(-5, 5)
+let: b = nz(-6, 6)
+let: s1 = pick(1, 2)
+let: R1 = s1**3 + a*s1 + b
+let: R2 = -s1**3 - a*s1 + b
+q: f(x) = x³ + ax + b leaves remainder {R1} when divided by (x {s(-s1)}) and remainder {R2} when divided by (x {s(s1)}). Find a.
+step: M1 | f({s1}) = {R1}: {s1**3} + {s1}a + b = [{R1}]
+step: M1 | f({-s1}) = {R2}: {-s1**3} − {s1}a + b = [{R2}]
+step: A1 | Adding gives 2b = [{R1+R2}]
+a: a = [{a}]
+x: Form two equations from the two remainders and solve them.
 
 i: Finding unknowns with the factor theorem :: If (x − a) is a factor then f(a) = 0, giving an equation for the unknown. With two unknowns use two factors (or a factor and a remainder) to form simultaneous equations.
 d: flow x³ + ax² − x − 6 has factor (x + 2) | f(−2) = 0 | −8 + 4a + 2 − 6 = 0 | a = 3
-q: (x + 2) is a factor of x³ + ax² − x − 6. Find a.
-= 3
-alt: (x − 1) is a factor of x³ + ax² − 4x + 1. Find a.
-= 2
-x: f(1) = 1 + a − 4 + 1 = 0, so a = 2.
-alt: (x + 3) is a factor of x³ + 2x² + ax + 6. Find a.
-= -1
-x: f(−3) = −27 + 18 − 3a + 6 = −3 − 3a = 0, so a = −1.
-q: (x − 3) is a factor of x³ − kx² + 2x + 3. Find k.
-= 4
-tier: exam
-x: f(3) = 27 − 9k + 6 + 3 = 36 − 9k = 0.
-alt: (x + 1) is a factor of x³ + kx² − 3x − 7. Find k.
-= 5
-tier: exam
-x: f(−1) = −1 + k + 3 − 7 = k − 5 = 0.
-alt: (x − 2) is a factor of x³ + 3x² − kx − 6. Find k.
-= 7
-tier: exam
-x: f(2) = 8 + 12 − 2k − 6 = 14 − 2k = 0.
-q: x³ + ax² + bx + 6 has factors (x − 1) and (x + 2). Find b.
-= -5
-tier: stretch
-x: f(1) = 0: a + b = −7. f(−2) = 0: 4a − 2b = 2. Solving gives a = −2, b = −5.
-alt: x³ + ax² + bx − 12 has factors (x − 2) and (x + 1). Find b.
-= -8
-tier: stretch
-x: f(2) = 0: 2a + b = 2. f(−1) = 0: a − b = 13. Solving gives a = 5, b = −8.
-alt: x³ + ax² + bx + 8 has factors (x − 1) and (x + 4). Find a.
-= 1
-tier: stretch
-x: f(1) = 0: a + b = −9. f(−4) = 0: 4a − b = 14. Solving gives a = 1, b = −10.
 mc: If (2x + 1) is a factor of f(x), which value must be zero?
 * f(−1/2)
 - f(1/2)
@@ -345,74 +284,47 @@ alt: If (2x − 5) is a factor of f(x), which value must be zero?
 - f(−5/2)
 - f(5)
 - f(2/5)
+s: Finding a coefficient from a factor
+let: t = nz(-4, 4)
+let: k = nz(-4, 4)
+let: c1 = nz(-5, 5)
+let: d = -(t**3 + k*t*t + c1*t)
+where: d != 0
+q: (x {s(-t)}) is a factor of x³ + kx² {sc(c1)}x {s(d)}. Find k.
+step: M1 | f({t}) = 0: [{t*t}]k {s(t**3 + c1*t + d)} = 0
+a: k = [{k}]
+x: Substitute x = {t} and solve for k.
+
+s: Finding the coefficient of x
+tier: exam
+let: t = nz(-4, 4)
+let: a = nz(-4, 4)
+let: k = nz(-5, 5)
+let: d = -(t**3 + a*t*t + k*t)
+where: d != 0
+q: (x {s(-t)}) is a factor of x³ {sc(a)}x² + kx {s(d)}. Find k.
+step: M1 | f({t}) = 0: {t**3 + a*t*t + d} + [{t}]k = 0
+a: k = [{k}]
+x: Substitute x = {t} and solve for k.
+
+s: Two unknown coefficients
+tier: stretch
+let: t1 = nz(-3, 3)
+let: t2 = nz(-3, 3)
+let: t3 = nz(-3, 3)
+where: t1 != t2
+let: a = -(t1+t2+t3)
+let: b = t1*t2 + t1*t3 + t2*t3
+let: d = -t1*t2*t3
+q: x³ + ax² + bx {s(d)} has factors (x {s(-t1)}) and (x {s(-t2)}). Find b.
+step: M1 | f({t1}) = 0: [{t1*t1}]a {sc(t1)}b = [{-(t1**3 + d)}]
+step: M1 | f({t2}) = 0: [{t2*t2}]a {sc(t2)}b = [{-(t2**3 + d)}]
+step: A1 | Solving the two equations: a = [{a}]
+a: b = [{b}]
+x: Use f({t1}) = 0 and f({t2}) = 0 as simultaneous equations.
 
 i: Solving polynomial equations :: Use the factor theorem to find one root, divide to get a quadratic, then solve it. A cubic has between 1 and 3 distinct real roots; a quartic between 0 and 4. A repeated factor gives a repeated root.
 d: flow x³ − x² − 4x + 4 = 0 | f(1) = 0, so (x − 1) is a factor | (x − 1)(x² − 4) = 0 | x = 1, 2 or −2
-q: Find the sum of the roots of x³ − x² − 4x + 4 = 0.
-= 1
-alt: Find the sum of the roots of x³ − 2x² − 5x + 6 = 0.
-= 2
-x: The roots are 1, 3 and −2, which sum to 2.
-alt: Find the sum of the roots of x³ + x² − 4x − 4 = 0.
-= -1
-x: x²(x + 1) − 4(x + 1) = (x + 1)(x − 2)(x + 2), so the roots are −1, 2 and −2, which sum to −1.
-q: How many real roots does x³ − 1 = 0 have?
-= 1
-tier: exam
-x: x³ − 1 = (x − 1)(x² + x + 1) and the quadratic has discriminant −3.
-alt: How many real roots does x³ + 8 = 0 have?
-= 1
-tier: exam
-x: x³ + 8 = (x + 2)(x² − 2x + 4) and the quadratic has discriminant −12.
-alt: How many real roots does x³ − 4x = 0 have?
-= 3
-tier: exam
-x: x(x − 2)(x + 2) = 0 gives x = 0, 2 or −2.
-mc: Solve 2x³ − 3x² − 3x + 2 = 0.
-* x = 2, 1/2 or −1
-- x = −2, −1/2 or 1
-- x = 2, −1/2 or 1
-- x = 1, −1 or 2 only
-tier: exam
-x: f(2) = 0, giving (x − 2)(2x² + x − 1) = (x − 2)(2x − 1)(x + 1).
-alt: Solve 3x³ − 2x² − 3x + 2 = 0.
-* x = 1, −1 or 2/3
-- x = 1, −1 or −2/3
-- x = 1, −1 or 3/2
-- x = 1, −1 or 2
-tier: exam
-x: f(1) = 0 and 3x³ − 2x² − 3x + 2 = x²(3x − 2) − (3x − 2) = (3x − 2)(x − 1)(x + 1).
-alt: Solve 2x³ + 3x² − 8x + 3 = 0.
-* x = 1, 1/2 or −3
-- x = 1, −1/2 or −3
-- x = −1, 1/2 or 3
-- x = 1, 1/2 or 3
-tier: exam
-x: f(1) = 0, giving (x − 1)(2x² + 5x − 3) = (x − 1)(2x − 1)(x + 3).
-q: How many distinct real roots does x³ − 3x − 2 = 0 have?
-= 2
-tier: stretch
-x: f(−1) = 0 and x³ − 3x − 2 = (x + 1)²(x − 2), so −1 is repeated.
-alt: How many distinct real roots does x³ − 6x² + 12x − 8 = 0 have?
-= 1
-tier: stretch
-x: x³ − 6x² + 12x − 8 = (x − 2)³, so x = 2 is the only root.
-alt: How many distinct real roots does x³ − 7x + 6 = 0 have?
-= 3
-tier: stretch
-x: f(1) = 0 and x³ − 7x + 6 = (x − 1)(x − 2)(x + 3).
-q: x⁴ + x³ − 7x² − x + 6 = 0 has four integer roots. Find their sum.
-= -1
-tier: stretch
-x: The roots are 1, −1, 2 and −3.
-alt: x⁴ − 2x³ − 7x² + 8x + 12 = 0 has four integer roots. Find their sum.
-= 2
-tier: stretch
-x: The roots are −2, −1, 2 and 3.
-alt: x⁴ − 15x² − 10x + 24 = 0 has four integer roots. Find their sum.
-= 0
-tier: stretch
-x: The roots are −3, −2, 1 and 4.
 mc: Which number of distinct real roots is impossible for a cubic?
 * 0
 - 1
@@ -434,6 +346,79 @@ alt: What is the least number of real roots a cubic equation can have?
 - 3
 tier: exam
 x: A cubic goes from −∞ to +∞ (or vice versa), so it crosses the x-axis at least once.
+s: Sum of the roots of a cubic
+let: r1 = nz(-4, 4)
+let: r2 = nz(-4, 4)
+let: r3 = nz(-4, 4)
+where: r1 != r2 and r1 != r3 and r2 != r3
+q: Find the sum of the roots of {poly((1,3),(-(r1+r2+r3),2),(r1*r2+r1*r3+r2*r3,1),(-r1*r2*r3,0))} = 0.
+step: M1 | Try a root: f([{r1}]) = 0, so (x {s(-r1)}) is a factor
+step: M1 | The quadratic factor is [{poly((1,2),(-(r2+r3),1),(r2*r3,0))}]
+a: [{r1+r2+r3}]
+x: Find the three roots, {r1}, {r2} and {r3}, and add them.
+
+s: Counting real roots
+tier: exam
+let: kind = rint(0, 3)
+let: a = rint(1, 5)
+let: cc = nz(-9, 9)
+let: p = nz(-4, 4)
+let: q = nz(-4, 4)
+let: r = nz(-4, 4)
+where: p != q and p != r and q != r
+let: ft = [poly((1,3),(cc,0)), poly((1,3),(-a*a,1)), poly((1,3),(a*a,1)), poly((1,3),(-(p+q+r),2),(p*q+p*r+q*r,1),(-p*q*r,0))][kind]
+let: ans = [1, 3, 1, 3][kind]
+q: How many distinct real roots does {ft} = 0 have?
+a: [{ans}]
+x: Factorise, or think about the shape of the graph.
+
+s: Solving a cubic with a non-monic factor
+tier: exam
+let: r1 = nz(-3, 3)
+let: r3 = nz(-3, 3)
+let: n = pick(-5, -3, -1, 1, 3, 5)
+where: r1 != r3 and 2*r1 != n and 2*r3 != n
+let: lo = min(F(n, 2), r1, r3)
+q: Solve {poly((2,3),(-(2*r1+2*r3+n),2),(r1*n+r1*r3*2+r3*n,1),(-r1*r3*n,0))} = 0, giving the smallest solution.
+step: M1 | Try a root: f([{r1}]) = 0, so (x {s(-r1)}) is a factor
+or: f({r3}) = 0, so (x {s(-r3)}) is a factor
+step: A1 | Divide: f(x) = (x {s(-r1)})([{poly((2,2),(-(2*r3+n),1),(n*r3,0))}])
+step: M1 | Factorise the quadratic: ([2x {s(-n)}])([x {s(-r3)}])
+a: x = [{lo}]
+x: Find one root, divide, then factorise the quadratic factor.
+
+s: Counting repeated roots
+tier: stretch
+let: kind = rint(0, 2)
+let: p = nz(-4, 4)
+let: q = nz(-4, 4)
+let: r = nz(-4, 4)
+where: p != q and p != r and q != r
+let: ft = [poly((1,3),(-3*p,2),(3*p*p,1),(-p**3,0)), poly((1,3),(-(2*p+q),2),(p*p+2*p*q,1),(-p*p*q,0)), poly((1,3),(-(p+q+r),2),(p*q+p*r+q*r,1),(-p*q*r,0))][kind]
+let: ans = [1, 2, 3][kind]
+q: How many distinct real roots does {ft} = 0 have?
+a: [{ans}]
+x: Factorise fully and count the different roots.
+
+s: Largest root of a quartic
+tier: stretch
+let: r1 = nz(-4, 4)
+let: r2 = nz(-4, 4)
+let: r3 = nz(-4, 4)
+let: r4 = nz(-4, 4)
+where: len([r1, r2, r3, r4]) == 4 and r1 != r2 and r1 != r3 and r1 != r4 and r2 != r3 and r2 != r4 and r3 != r4
+let: lst = sorted([r1, r2, r3, r4])
+let: x1 = lst[0]
+let: x2 = lst[1]
+let: x3 = lst[2]
+let: x4 = lst[3]
+q: {poly((1,4),(-(x1+x2+x3+x4),3),(x1*x2+x1*x3+x1*x4+x2*x3+x2*x4+x3*x4,2),(-(x1*x2*x3+x1*x2*x4+x1*x3*x4+x2*x3*x4),1),(x1*x2*x3*x4,0))} = 0 has four distinct integer roots. Find the largest root.
+step: M1 | Try a root: f([{x1}]) = 0, so (x {s(-x1)}) is a factor
+or: f({x2}) = 0, so (x {s(-x2)}) is a factor
+step: A1 | Divide: f(x) = (x {s(-x1)})([{poly((1,3),(-(x2+x3+x4),2),(x2*x3+x2*x4+x3*x4,1),(-x2*x3*x4,0))}])
+step: M1 | Try a root of the cubic: g([{x2}]) = 0
+a: [{x4}]
+x: Find roots by the factor theorem, dividing each time.
 
 i: Repeated roots :: A repeated factor (x − a)² means the graph touches the x-axis at x = a instead of crossing. A factor (x − a)³ crosses with a flat point.
 d: graph (x - 1)^2*(x + 2) :: y = (x − 1)²(x + 2) @ -3 2.5 -3 6 @ x @ y
@@ -454,87 +439,58 @@ alt: y = (x + 3)²(x − 1). What does the graph do at x = −3?
 - Has an asymptote
 - Passes through the origin
 x: A repeated factor (x + 3)² makes the graph touch the axis at x = −3.
-q: Find the y-intercept of y = (x − 1)²(x + 2).
-= 2
-x: At x = 0: (−1)² × 2.
-alt: Find the y-intercept of y = (x + 1)²(x − 3).
-= -3
-x: At x = 0: 1² × (−3).
-alt: Find the y-intercept of y = (x − 2)²(x + 1).
-= 4
-x: At x = 0: (−2)² × 1.
+s: The y-intercept of a repeated-root cubic
+let: a = nz(-5, 5)
+let: b = nz(-5, 5)
+q: Find the y-intercept of y = (x {s(-a)})²(x {s(b)}).
+a: [{a*a*b}]
+x: At x = 0: {br(-a)}² × {br(b)}.
 
 i: Functions :: A function maps each input in its domain to exactly one output; the set of outputs is the range. f(x) = x² + 1 can be written f: x ↦ x² + 1, x ∈ ℝ.
 d: flow Domain :: inputs | f | Range :: outputs
-mc: What is the range of f(x) = x² + 3, x ∈ ℝ?
-* f(x) ≥ 3
-- f(x) > 3
-- f(x) ∈ ℝ
-- f(x) ≥ 0
-alt: What is the range of f(x) = x² − 5, x ∈ ℝ?
-* f(x) ≥ −5
-- f(x) > −5
-- f(x) ≥ 0
-- f(x) ∈ ℝ
-alt: What is the range of f(x) = 2 − x², x ∈ ℝ?
-* f(x) ≤ 2
-- f(x) < 2
-- f(x) ≥ 2
-- f(x) ≤ 0
+s: The range of a quadratic function
+let: up = pick(True, False)
+let: k = nz(-6, 6)
+q: What is the range of f(x) = {poly((1 if up else -1, 2),(k, 0))}, x ∈ ℝ?
+a: f(x) [{'≥' if up else '≤'} ; choose ≥|≤] [{k}]
+x: {'x² is never negative, so f(x) ≥ ' + str(k) if up else '−x² is never positive, so f(x) ≤ ' + str(k)}.
 
 i: Function notation :: f(x) = 3x − 2 and f: x ↦ 3x − 2 mean the same. To find f(a), substitute a for x. Solving f(x) = k means finding the inputs x whose output is k.
 d: flow f(x) = 3x − 2 | f(−4) = 3(−4) − 2 | = −14
-q: f(x) = 3x − 2. Find f(−4).
-= -14
-alt: f(x) = 2x + 5. Find f(−3).
-= -1
-alt: f(x) = 4 − 3x. Find f(5).
-= -11
-q: For f(x) = 3x − 2, solve f(x) = 19.
-= 7
-alt: For f(x) = 2x + 5, solve f(x) = 17.
-= 6
-alt: For f(x) = 5 − 3x, solve f(x) = −10.
-= 5
-mc: f(x) = x² − 1. What is f(a + 1)?
-* a² + 2a
-- a²
-- a² + 1
-- a² − 1
+s: Evaluating a function
+let: p = nz(-5, 5)
+let: q = nz(-9, 9)
+let: t = nz(-6, 6)
+q: f(x) = {poly((p,1),(q,0))}. Find f({br(t)}).
+a: [{p*t+q}]
+x: Substitute x = {t}.
+
+s: Solving f(x) = k
+let: p = nz(-5, 5)
+let: q = nz(-9, 9)
+let: x0 = nz(-8, 8)
+q: For f(x) = {poly((p,1),(q,0))}, solve f(x) = {p*x0+q}.
+a: x = [{x0}]
+x: {poly((p,1),(q,0))} = {p*x0+q}, so x = {x0}.
+
+s: Substituting an expression
 tier: exam
-x: (a + 1)² − 1 = a² + 2a.
-alt: f(x) = x² + 2. What is f(a − 1)?
-* a² − 2a + 3
-- a² + 3
-- a² + 1
-- a² − 2a + 1
+let: k = nz(-3, 3)
+let: cc = nz(-5, 5)
+q: f(x) = x² {s(cc)}. Find f(a {s(k)}) in terms of a.
+step: M1 | f(a {s(k)}) = (a {s(k)})² {s(cc)} = [a^2 {sc(2*k)}a {s(k*k)}] {s(cc)}
+a: [{poly((1,2),(2*k,1),(k*k+cc,0)).replace('x', 'a')}]
+x: Expand (a {s(k)})² and add {cc}.
+
+s: Equating two functions
 tier: exam
-x: (a − 1)² + 2 = a² − 2a + 1 + 2.
-alt: f(x) = x² + x. What is f(a + 1)?
-* a² + 3a + 2
-- a² + a + 2
-- a² + 2a + 1
-- a² + a
-tier: exam
-x: (a + 1)² + (a + 1) = a² + 2a + 1 + a + 1.
-q: f(x) = 2x + 1 and g(x) = x². Solve f(x) = g(x) and give the larger solution (3 s.f.).
-= 2.41
-tol: 0.5%
-calc
-tier: exam
-x: x² − 2x − 1 = 0 gives x = 1 ± √2.
-alt: f(x) = 3x + 2 and g(x) = x². Solve f(x) = g(x) and give the larger solution (3 s.f.).
-= 3.56
-tol: 0.5%
-calc
-tier: exam
-x: x² − 3x − 2 = 0 gives x = (3 ± √17)/2.
-alt: f(x) = x + 4 and g(x) = x². Solve f(x) = g(x) and give the larger solution (3 s.f.).
-= 2.56
-tol: 0.5%
-calc
-tier: exam
-x: x² − x − 4 = 0 gives x = (1 ± √17)/2.
+let: p = nz(-4, 4)
+let: q = nz(-6, 6)
+where: p*p + 4*q > 0 and int(round(sqrt(p*p+4*q)))**2 != p*p+4*q
+q: f(x) = {poly((p,1),(q,0))} and g(x) = x². Solve f(x) = g(x) and give the larger solution, correct to 3 significant figures.
+step: M1 | x² = {poly((p,1),(q,0))}, so [x² {s(-p)}... ]
+a: x = [{(p + sqrt(p*p+4*q))/2} ; 3sf]
+x: Rearrange to x² − {p}x − {q} = 0 and use the quadratic formula.
 
 i: Is it a function? :: A mapping is a function if every input has exactly one output (vertical line test). A one-to-many mapping, like x ↦ ±√x, is not a function. One-to-one and many-to-one mappings are functions.
 d: vs Function | one-to-one: x ↦ 2x | many-to-one: x ↦ x² || Not a function | one-to-many: x ↦ ±√x | one input, two outputs
@@ -579,81 +535,50 @@ x: The input 1 has two outputs, so it is one-to-many and not a function.
 
 i: Finding domain and range :: Domains exclude division by zero and square roots of negatives: 1/(x − 3) has domain x ≠ 3 and √(x − 2) has domain x ≥ 2. For the range, use a graph or complete the square.
 d: grid f(x) ; Domain ; Range | 1/(x − 3) ; x ≠ 3 ; f(x) ≠ 0 | √(x − 2) ; x ≥ 2 ; f(x) ≥ 0 | x² − 4x + 7 ; x ∈ ℝ ; f(x) ≥ 3
-mc: What is the largest domain of f(x) = √(3 − x)?
-* x ≤ 3
-- x ≥ 3
-- x < 3
-- x ≥ 0
-alt: What is the largest domain of f(x) = √(2x − 6)?
-* x ≥ 3
-- x ≤ 3
-- x > 3
-- x ≥ 6
-x: 2x − 6 ≥ 0 gives x ≥ 3.
-alt: What is the largest domain of f(x) = 1/√(x + 4)?
-* x > −4
-- x ≥ −4
-- x ≠ −4
-- x > 4
-x: The root needs x + 4 ≥ 0 and the denominator cannot be 0, so x + 4 > 0.
-q: f(x) = x² for 1 ≤ x < 3. The range is 1 ≤ f(x) < k. Find k.
-= 9
-alt: f(x) = x² for 2 ≤ x < 5. The range is 4 ≤ f(x) < k. Find k.
-= 25
-alt: f(x) = x² + 1 for 0 ≤ x < 4. The range is 1 ≤ f(x) < k. Find k.
-= 17
-x: f(4) = 17 but x = 4 is not included.
-q: What is the minimum value of f(x) = x² − 4x + 7 for x ∈ ℝ?
-= 3
-x: (x − 2)² + 3.
-alt: What is the minimum value of f(x) = x² + 6x + 4 for x ∈ ℝ?
-= -5
-x: (x + 3)² − 5.
-alt: What is the minimum value of f(x) = x² − 10x + 30 for x ∈ ℝ?
-= 5
-x: (x − 5)² + 5.
-mc: f(x) = 5 − 2x for 0 ≤ x ≤ 4. What is the range?
-* −3 ≤ f(x) ≤ 5
-- 5 ≤ f(x) ≤ −3
-- 0 ≤ f(x) ≤ 4
-- −3 < f(x) < 5
+s: Domain of a square root
+let: p = nz(-3, 3)
+let: x0 = nz(-6, 6)
+q: What is the largest possible domain of f(x) = √({poly((p,1),(-p*x0,0))})?
+a: x [{'≥' if p > 0 else '≤'} ; choose ≥|≤] [{x0}]
+x: The expression under the root must not be negative.
+
+s: Range of x² on an interval
+let: lo = rint(0, 4)
+let: hi = rint(lo+1, 7)
+q: f(x) = x² for {lo} ≤ x < {hi}. The range is {lo*lo} ≤ f(x) < k. Find k.
+a: k = [{hi*hi}]
+x: x = {hi} is not included, so f(x) stays below {hi}² = {hi*hi}.
+
+s: Minimum of a quadratic
+let: h = nz(-6, 6)
+let: k = nz(-9, 9)
+q: What is the minimum value of f(x) = {poly((1,2),(2*h,1),(h*h+k,0))} for x ∈ ℝ?
+step: M1 | Complete the square: f(x) = (x {s(h)})² + [{k}]
+a: [{k}]
+x: f(x) = (x {s(h)})² {s(k)}, which is least when the bracket is zero.
+
+s: Range of a linear function
 tier: exam
-x: The function decreases from f(0) = 5 to f(4) = −3.
-alt: f(x) = 3x + 1 for 1 ≤ x ≤ 5. What is the range?
-* 4 ≤ f(x) ≤ 16
-- 16 ≤ f(x) ≤ 4
-- 1 ≤ f(x) ≤ 5
-- 4 < f(x) < 16
+let: p = nz(-5, 5)
+let: q = nz(-9, 9)
+let: lo = nz(-4, 4)
+let: hi = lo + rint(1, 6)
+let: v1 = p*lo + q
+let: v2 = p*hi + q
+q: f(x) = {poly((p,1),(q,0))} for {lo} ≤ x ≤ {hi}. What is the range?
+step: M1 | f({lo}) = [{v1}] and f({hi}) = [{v2}]
+a: [{min(v1, v2)}] ≤ f(x) ≤ [{max(v1, v2)}]
+x: A linear function takes its extreme values at the ends of the interval.
+
+s: Range of a restricted quadratic
 tier: exam
-x: The function increases from f(1) = 4 to f(5) = 16.
-alt: f(x) = 10 − 3x for −1 ≤ x ≤ 3. What is the range?
-* 1 ≤ f(x) ≤ 13
-- 13 ≤ f(x) ≤ 1
-- −1 ≤ f(x) ≤ 3
-- 1 < f(x) < 13
-tier: exam
-x: The function decreases from f(−1) = 13 to f(3) = 1.
-mc: f(x) = (x − 1)² + 4 for x ≤ 1. What is the range?
-* f(x) ≥ 4
-- f(x) ≤ 4
-- f(x) ≥ 1
-- f(x) ≤ 1
-tier: exam
-x: On x ≤ 1 the function decreases to its minimum of 4 at x = 1 and rises without limit as x → −∞.
-alt: f(x) = (x + 2)² − 3 for x ≥ −2. What is the range?
-* f(x) ≥ −3
-- f(x) ≤ −3
-- f(x) ≥ −2
-- f(x) ≤ −2
-tier: exam
-x: On x ≥ −2 the function rises from its minimum of −3 at x = −2 without limit.
-alt: f(x) = 7 − (x − 2)² for x ≥ 2. What is the range?
-* f(x) ≤ 7
-- f(x) ≥ 7
-- f(x) ≤ 2
-- f(x) ≥ 2
-tier: exam
-x: On x ≥ 2 the function falls from its maximum of 7 at x = 2 without limit.
+let: up = pick(True, False)
+let: h = nz(-4, 4)
+let: k = nz(-6, 6)
+let: side = pick(1, -1)
+q: f(x) = {('(x ' + s(-h) + ')^2 ' + s(k)) if up else (num(k) + ' − (x ' + s(-h) + ')^2')} for x {'≥' if side == 1 else '≤'} {h}. What is the range of f?
+a: f(x) [{'≥' if up else '≤'} ; choose ≥|≤] [{k}]
+x: The turning point is at x = {h}, where f = {k}, and it is the end of the domain.
 
 i: One-to-one and many-to-one :: A one-to-one function gives each output from only one input. A many-to-one function, like x², doesn't. Models restrict domains to sensible values.
 d: vs One-to-one | e.g. 2x + 1 | each output once || Many-to-one | e.g. x² | 2 and −2 both give 4
@@ -694,199 +619,157 @@ alt: Which function has an inverse defined over the whole of ℝ?
 - f(x) = x⁴
 - f(x) = |x|
 x: A straight line with non-zero gradient passes the horizontal line test. The others are many-to-one.
-q: f(x) = x² − 6x + 5 is one-to-one for x ≥ a. What is the smallest such a?
-= 3
+s: Restricting a quadratic to be one-to-one
 tier: exam
-x: The turning point is at x = 3 (since (x − 3)² − 4).
-alt: f(x) = x² + 8x + 3 is one-to-one for x ≥ a. What is the smallest such a?
-= -4
-tier: exam
-x: The turning point is at x = −4 (since (x + 4)² − 13).
-alt: f(x) = x² − 10x + 3 is one-to-one for x ≥ a. What is the smallest such a?
-= 5
-tier: exam
-x: The turning point is at x = 5 (since (x − 5)² − 22).
+let: h = nz(-5, 5)
+let: k = nz(-9, 9)
+q: f(x) = {poly((1,2),(-2*h,1),(h*h+k,0))} is one-to-one for x ≥ a. What is the smallest such a?
+a: a = [{h}]
+x: The turning point is at x = {h}, since f(x) = (x {s(-h)})² {s(k)}.
 
 i: Composite functions :: fg(x) means f(g(x)): apply g first, then f. In general fg ≠ gf. fg's domain is the x values in g's domain whose g(x) is in f's domain.
 d: flow x = 4 | g(x) = 2x :: 8 | f(x) = x + 3 :: 11
-q: f(x) = 2x + 1 and g(x) = x². Find fg(3).
-= 19
-alt: f(x) = 3x − 1 and g(x) = x² + 2. Find fg(2).
-= 17
-x: g(2) = 6, then f(6) = 17.
-alt: f(x) = x² − 1 and g(x) = 2x + 3. Find fg(1).
-= 24
-x: g(1) = 5, then f(5) = 24.
-q: f(x) = 2x + 1 and g(x) = x². Find gf(3).
-= 49
-alt: f(x) = 4x − 3 and g(x) = x² + 1. Find gf(2).
-= 26
-x: f(2) = 5, then g(5) = 26.
-alt: f(x) = x² + 2 and g(x) = 3x − 1. Find gf(−1).
-= 8
-x: f(−1) = 3, then g(3) = 8.
-mc: With f(x) = 2x + 1 and g(x) = x², what is fg(x)?
-* 2x² + 1
-- (2x + 1)²
-- 4x² + 1
-- 2x² + 2x
-alt: With f(x) = 3x − 1 and g(x) = x² + 2, what is fg(x)?
-* 3x² + 5
-- (3x − 1)² + 2
-- 3x² + 1
-- 3x² + 6
-x: fg(x) = f(x² + 2) = 3(x² + 2) − 1.
-alt: With f(x) = x² − 1 and g(x) = 2x + 3, what is fg(x)?
-* 4x² + 12x + 8
-- 4x² + 8
-- 2x² + 1
-- 2x² + 2
-x: fg(x) = (2x + 3)² − 1 = 4x² + 12x + 8.
+s: Evaluating a composite function
+let: p = nz(-4, 4)
+let: q = nz(-6, 6)
+let: cc = nz(-5, 5)
+let: t = nz(-4, 4)
+let: ord = pick(0, 1)
+let: nm = 'fg' if ord == 0 else 'gf'
+let: ans = p*(t*t + cc) + q if ord == 0 else (p*t + q)**2 + cc
+q: f(x) = {poly((p,1),(q,0))} and g(x) = x² {s(cc)}. Find {nm}({br(t)}).
+a: [{ans}]
+x: Apply the right-hand function first: {nm}(x) means {'f(g(x))' if ord == 0 else 'g(f(x))'}.
+
+s: Finding a composite function
+let: p = nz(-4, 4)
+let: q = nz(-6, 6)
+let: cc = nz(-5, 5)
+let: ord = pick(0, 1)
+let: nm = 'fg' if ord == 0 else 'gf'
+let: sub = c(p) + '(x^2 ' + s(cc) + ') ' + s(q) if ord == 0 else '(' + poly((p,1),(q,0)) + ')^2 ' + s(cc)
+let: ans = poly((p,2),(p*cc+q,0)) if ord == 0 else poly((p*p,2),(2*p*q,1),(q*q+cc,0))
+q: f(x) = {poly((p,1),(q,0))} and g(x) = x² {s(cc)}. Find {nm}(x).
+step: M1 | {nm}(x) = {'f(g(x))' if ord == 0 else 'g(f(x))'} = [{sub}]
+a: {nm}(x) = [{ans}]
+x: Substitute the inner function into the outer one, then expand.
 
 i: Domain of a composite :: For fg(x), x must be in the domain of g and g(x) in the domain of f. If f(x) = √x and g(x) = x − 4, fg(x) = √(x − 4) needs x ≥ 4.
 d: flow g(x) = x − 4 | f = √ needs input ≥ 0 | x − 4 ≥ 0 | domain of fg: x ≥ 4
-q: f(x) = √x and g(x) = x − 4. What is the smallest x in the domain of fg?
-= 4
-alt: f(x) = √x and g(x) = x + 5. What is the smallest x in the domain of fg?
-= -5
-x: fg(x) = √(x + 5) needs x ≥ −5.
-alt: f(x) = √x and g(x) = 3x − 6. What is the smallest x in the domain of fg?
-= 2
-x: fg(x) = √(3x − 6) needs x ≥ 2.
-mc: f(x) = 1/x (x ≠ 0) and g(x) = x − 2. What is the domain of fg?
-* x ≠ 2
-- x ≠ 0
-- x ≠ −2
-- x ≠ 0 and x ≠ 2
+s: Smallest x in the domain of a composite
+let: p = rint(1, 4)
+let: x0 = nz(-6, 6)
+q: f(x) = √x and g(x) = {poly((p,1),(-p*x0,0))}. What is the smallest value of x in the domain of fg?
+a: x = [{x0}]
+x: fg(x) = √({poly((p,1),(-p*x0,0))}) needs {poly((p,1),(-p*x0,0))} ≥ 0.
+
+s: Excluded value of a composite
 tier: exam
-x: fg(x) = 1/(x − 2). x = 0 is allowed because g(0) = −2 is in f's domain.
-alt: f(x) = 1/x (x ≠ 0) and g(x) = x + 3. What is the domain of fg?
-* x ≠ −3
-- x ≠ 0
-- x ≠ 3
-- x ≠ 0 and x ≠ −3
+let: cc = nz(-6, 6)
+q: f(x) = 1/x (x ≠ 0) and g(x) = x {s(cc)}. The domain of fg is all real x except x = k. Find k.
+a: k = [{-cc}]
+x: fg(x) = 1/(x {s(cc)}), which is undefined when x {s(cc)} = 0.
+
+s: Excluded values of a quadratic composite
 tier: exam
-x: fg(x) = 1/(x + 3). x = 0 is allowed because g(0) = 3 is in f's domain.
-alt: f(x) = 1/x (x ≠ 0) and g(x) = x² − 1. What is the domain of fg?
-* x ≠ 1 and x ≠ −1
-- x ≠ 0
-- x ≠ 1
-- x ≠ 0 and x ≠ ±1
-tier: exam
-x: fg(x) = 1/(x² − 1), which needs x² ≠ 1.
-mc: f(x) = √x and g(x) = x² − 9. What is the largest domain of fg?
-* x ≤ −3 or x ≥ 3
-- x ≥ 3
-- −3 ≤ x ≤ 3
-- x ≥ 0
+let: a = rint(1, 6)
+q: f(x) = 1/x (x ≠ 0) and g(x) = x² − {a*a}. The domain of fg is x ≠ k and x ≠ −k, where k > 0. Find k.
+step: M1 | fg(x) = 1/(x² − {a*a}), so x² − {a*a} ≠ 0, giving x² ≠ [{a*a}]
+a: k = [{a}]
+x: x² = {a*a} gives x = ±{a}.
+
+s: Domain of the root of a quadratic
 tier: stretch
-x: fg(x) = √(x² − 9) needs x² ≥ 9.
-alt: f(x) = √x and g(x) = x² − 16. What is the largest domain of fg?
-* x ≤ −4 or x ≥ 4
-- x ≥ 4
-- −4 ≤ x ≤ 4
-- x ≥ 0
-tier: stretch
-x: fg(x) = √(x² − 16) needs x² ≥ 16.
-alt: f(x) = √x and g(x) = 4 − x². What is the largest domain of fg?
-* −2 ≤ x ≤ 2
-- x ≤ −2 or x ≥ 2
-- x ≤ 2
-- x ≥ 0
-tier: stretch
-x: fg(x) = √(4 − x²) needs 4 − x² ≥ 0, so x² ≤ 4.
+let: a = rint(1, 6)
+let: up = pick(True, False)
+q: f(x) = √x and g(x) = {('x² − ' + str(a*a)) if up else (str(a*a) + ' − x²')}. What is the largest domain of fg?
+step: M1 | fg(x) = √g(x) needs {('x² − ' + str(a*a)) if up else (str(a*a) + ' − x²')} ≥ 0, so x² {'≥' if up else '≤'} [{a*a}]
+a: {'x ≤ [' + str(-a) + '] or x ≥ [' + str(a) + ']' if up else '[' + str(-a) + '] ≤ x ≤ [' + str(a) + ']'}
+x: Solve the inequality for x².
 
 i: Composite equations and repeated functions :: ff(x) means f(f(x)). To solve fg(x) = k, find fg(x) first, then solve. fg and gf are usually different.
 d: flow f(x) = 2x + 3, g(x) = x² − 1 | fg(x) = 2(x² − 1) + 3 = 2x² + 1 | 2x² + 1 = 19 | x = ±3
-q: f(x) = 2x + 3 and g(x) = x² − 1. Solve fg(x) = 19 and give the positive solution.
-= 3
-alt: f(x) = 2x − 1 and g(x) = x² + 3. Solve fg(x) = 37 and give the positive solution.
-= 4
-x: fg(x) = 2(x² + 3) − 1 = 2x² + 5 = 37, so x² = 16.
-alt: f(x) = x + 4 and g(x) = 2x² − 1. Solve fg(x) = 53 and give the positive solution.
-= 5
-x: fg(x) = 2x² − 1 + 4 = 2x² + 3 = 53, so x² = 25.
-q: f(x) = 2x + 3 and g(x) = x² − 1. Solve gf(x) = 15. What is the larger solution?
-= 0.5
+s: Applying a function twice
+let: p = nz(-4, 4)
+let: q = nz(-6, 6)
+let: t = nz(-4, 4)
+q: f(x) = {poly((p,1),(q,0))}. Find ff({br(t)}).
+a: [{p*(p*t+q)+q}]
+x: f({t}) = {p*t+q}, then f({p*t+q}) = {p*(p*t+q)+q}.
+
+s: Solving fg(x) = k
+let: p = nz(-4, 4)
+let: q = nz(-6, 6)
+let: cc = nz(-5, 5)
+let: x0 = rint(1, 5)
+let: N = p*(x0*x0 + cc) + q
+q: f(x) = {poly((p,1),(q,0))} and g(x) = x² {s(cc)}. Solve fg(x) = {N}. Give the positive solution.
+step: M1 | fg(x) = {c(p)}(x² {s(cc)}) {s(q)} = [{poly((p,2),(p*cc+q,0))}]
+step: A1 | x² = [{x0*x0}]
+a: x = [{x0}]
+x: Find fg(x), set it equal to {N}, then solve for x².
+
+s: Solving gf(x) = k
 tier: exam
-x: (2x + 3)² − 1 = 15 gives 2x + 3 = ±4, so x = 0.5 or −3.5.
-alt: f(x) = 3x − 1 and g(x) = x² + 2. Solve gf(x) = 18. What is the larger solution (3 s.f.)?
-= 1.67
-= 5/3
-tol: 1%
+let: p = pick(1, 2, 3)
+let: q = nz(-5, 5)
+let: cc = nz(-5, 5)
+let: x1 = rint(1, 5)
+let: sv = p*x1 + q
+where: sv > 0
+let: N = sv*sv + cc
+q: f(x) = {poly((p,1),(q,0))} and g(x) = x² {s(cc)}. Solve gf(x) = {N}. Give the larger solution.
+step: M1 | gf(x) = [({poly((p,1),(q,0))})^2 {s(cc)}]
+step: M1 | ({poly((p,1),(q,0))})² = {N-cc}, so {poly((p,1),(q,0))} = ±[{sv}]
+a: x = [{x1}]
+x: The larger solution comes from the positive root.
+
+s: Solving ff(x) = x
 tier: exam
-x: (3x − 1)² + 2 = 18 gives 3x − 1 = ±4, so x = 5/3 or −1.
-alt: f(x) = x + 2 and g(x) = x² − 3. Solve gf(x) = 13. What is the smaller solution?
-= -6
+let: p = pick(2, 3, 4, -2, -3)
+let: x0 = nz(-4, 4)
+let: q = (1 - p)*x0
+q: f(x) = {poly((p,1),(q,0))}. Solve ff(x) = x.
+step: M1 | ff(x) = {p}({poly((p,1),(q,0))}) {s(q)} = [{poly((p*p,1),(p*q+q,0))}]
+a: x = [{x0}]
+x: Set {poly((p*p,1),(p*q+q,0))} = x and solve.
+
+s: Finding ff(x)
 tier: exam
-x: (x + 2)² − 3 = 13 gives x + 2 = ±4, so x = 2 or −6.
-q: f(x) = 2x + 1. Find ff(2).
-= 11
-alt: f(x) = 3x − 1. Find ff(2).
-= 14
-x: f(2) = 5, then f(5) = 14.
-alt: f(x) = x² − 2. Find ff(3).
-= 47
-x: f(3) = 7, then f(7) = 47.
-q: f(x) = 3x − 4. Solve ff(x) = x.
-= 2
-tier: exam
-x: ff(x) = 9x − 16 = x.
-alt: f(x) = 2x + 3. Solve ff(x) = x.
-= -3
-tier: exam
-x: ff(x) = 2(2x + 3) + 3 = 4x + 9 = x.
-alt: f(x) = 2x − 5. Solve ff(x) = x.
-= 5
-tier: exam
-x: ff(x) = 2(2x − 5) − 5 = 4x − 15 = x.
-mc: f(x) = 1/x for x ≠ 0. What is ff(x)?
-* x
-- 1/x²
-- 1/x
-- x²
-tier: exam
-alt: f(x) = 6/x for x ≠ 0. What is ff(x)?
-* x
-- 36/x²
-- 6/x
-- x²
-tier: exam
-x: ff(x) = 6/(6/x) = x.
-alt: f(x) = x + 5. What is ff(x)?
-* x + 10
-- x + 25
-- 2x + 5
-- x²
-tier: exam
-x: ff(x) = (x + 5) + 5 = x + 10.
-q: f(x) = x + 3 and g(x) = 2x. How many solutions does fg(x) = gf(x) have?
-= 0
+let: kind = rint(0, 2)
+let: k = rint(2, 9)
+let: cc = nz(-6, 6)
+let: p = pick(2, 3, 4, 5)
+let: ft = [str(k) + '/x for x ≠ 0', 'x ' + s(cc), str(p) + 'x'][kind]
+let: ans = ['x', 'x ' + s(2*cc), str(p*p) + 'x'][kind]
+q: f(x) = {ft}. Find ff(x).
+a: ff(x) = [{ans}]
+x: Substitute f(x) into f.
+
+s: Comparing fg and gf
 tier: stretch
-x: fg(x) = 2x + 3 and gf(x) = 2x + 6, which are never equal.
-alt: f(x) = x² and g(x) = x + 1. How many solutions does fg(x) = gf(x) have?
-= 1
+let: kind = rint(0, 1)
+let: k = pick(2, 3, 4, -2)
+let: a = nz(-5, 5)
+let: ft = ['x ' + s(a), 'x²'][kind]
+let: gt = [str(k) + 'x', 'x ' + s(a)][kind]
+let: fgs = [poly((k,1),(a,0)), '(x ' + s(a) + ')^2'][kind]
+let: gfs = [poly((k,1),(k*a,0)), 'x^2 ' + s(a)][kind]
+let: ans = [0, 1][kind]
+q: f(x) = {ft} and g(x) = {gt}. How many solutions does fg(x) = gf(x) have?
+step: M1 | fg(x) = [{fgs}]
+step: M1 | gf(x) = [{gfs}]
+a: [{ans}]
+x: Set fg(x) = gf(x) and solve.
+
+s: A function applied twice with a fraction
 tier: stretch
-x: fg(x) = (x + 1)² and gf(x) = x² + 1. Equating gives 2x = 0, so x = 0 only.
-alt: f(x) = x + 1 and g(x) = 2x. How many solutions does fg(x) = gf(x) have?
-= 0
-tier: stretch
-x: fg(x) = 2x + 1 and gf(x) = 2x + 2, which are never equal.
-q: f(x) = x/(x + 1). Find ff(1) as a decimal (3 s.f.).
-= 0.333
-tol: 1%
-tier: stretch
-x: f(1) = 1/2 and f(1/2) = (1/2)/(3/2) = 1/3.
-alt: f(x) = x/(x + 2). Find ff(1) as a decimal (3 s.f.).
-= 0.143
-tol: 1%
-tier: stretch
-x: f(1) = 1/3 and f(1/3) = (1/3)/(7/3) = 1/7.
-alt: f(x) = x/(2x + 1). Find ff(2) as a decimal (3 s.f.).
-= 0.222
-tol: 1%
-tier: stretch
-x: f(2) = 2/5 and f(2/5) = (2/5)/(9/5) = 2/9.
+let: a = rint(1, 5)
+let: t = rint(1, 3)
+q: f(x) = x/(x + {a}). Find ff({t}) as a fraction.
+step: M1 | f({t}) = [{F(t, t+a)}]
+a: [{F(t, t + a*t + a*a)}]
+x: f(f({t})) = f({F(t, t+a)}).
 
 i: Inverse functions :: The inverse f⁻¹ undoes f. Only one-to-one functions have inverses, so restrict the domain if needed. f⁻¹'s domain is f's range, and vice versa.
 d: flow x | f | f(x) | f⁻¹ | back to x
@@ -920,76 +803,45 @@ model: f is many-to-one, for example f(0) = f(4) = 0, so an inverse would not kn
 
 i: Restricting the domain :: Restrict the domain to a one-to-one part to give an inverse. For f(x) = (x − 2)² + 1: x ≥ 2 gives f⁻¹(x) = 2 + √(x − 1); x ≤ 2 gives 2 − √(x − 1).
 d: vs f(x) = (x − 2)² + 1, x ≥ 2 | range f(x) ≥ 1 | f⁻¹(x) = 2 + √(x − 1) || x ≤ 2 | range f(x) ≥ 1 | f⁻¹(x) = 2 − √(x − 1)
-q: f(x) = (x − 2)² + 1 for x ≥ 2. Find f⁻¹(10).
-= 5
-x: 2 + √9 = 5.
-alt: f(x) = (x − 3)² + 2 for x ≥ 3. Find f⁻¹(11).
-= 6
-x: 3 + √(11 − 2) = 3 + 3 = 6.
-alt: f(x) = (x + 1)² − 4 for x ≥ −1. Find f⁻¹(5).
-= 2
-x: −1 + √(5 + 4) = −1 + 3 = 2.
-q: f(x) = x² + 1 for x ≥ 0. The domain of f⁻¹ is x ≥ a. Find a.
-= 1
-alt: f(x) = x² + 5 for x ≥ 0. The domain of f⁻¹ is x ≥ a. Find a.
-= 5
-alt: f(x) = (x − 1)² + 2 for x ≥ 1. The domain of f⁻¹ is x ≥ a. Find a.
-= 2
-x: The domain of f⁻¹ is the range of f, which is f(x) ≥ 2.
-q: f(x) = 2x + 3 for 1 ≤ x ≤ 4. What is the largest value in the domain of f⁻¹?
-= 11
+s: Finding an inverse value
+let: h = nz(-4, 4)
+let: k = nz(-6, 6)
+let: r = rint(1, 6)
+let: side = pick(1, -1)
+let: N = k + r*r
+q: f(x) = (x {s(-h)})² {s(k)} for x {'≥' if side == 1 else '≤'} {h}. Find f⁻¹({N}).
+step: M1 | (x {s(-h)})² = {N} − {br(k)} = [{r*r}]
+a: [{h + side*r}]
+x: Solve f(x) = {N}, and choose the root that satisfies x {'≥' if side == 1 else '≤'} {h}.
+
+s: Domain of an inverse
+let: h = rint(0, 4)
+let: k = nz(-6, 6)
+q: f(x) = {'x^2 ' + s(k) if h == 0 else '(x ' + s(-h) + ')^2 ' + s(k)} for x ≥ {h}. The domain of f⁻¹ is x ≥ a. Find a.
+a: a = [{k}]
+x: The domain of f⁻¹ is the range of f, which is f(x) ≥ {k}.
+
+s: Domain of the inverse of a linear function
 tier: exam
-x: The domain of f⁻¹ is the range of f: 5 ≤ f(x) ≤ 11.
-alt: f(x) = 3x − 1 for 0 ≤ x ≤ 5. What is the largest value in the domain of f⁻¹?
-= 14
+let: p = nz(-5, 5)
+let: q = nz(-6, 6)
+let: lo = nz(-3, 3)
+let: hi = lo + rint(2, 5)
+let: v1 = p*lo + q
+let: v2 = p*hi + q
+q: f(x) = {poly((p,1),(q,0))} for {lo} ≤ x ≤ {hi}. What is the largest value in the domain of f⁻¹?
+a: [{max(v1, v2)}]
+x: The domain of f⁻¹ is the range of f: {min(v1, v2)} ≤ f(x) ≤ {max(v1, v2)}.
+
+s: Finding an inverse with its domain
 tier: exam
-x: The domain of f⁻¹ is the range of f: −1 ≤ f(x) ≤ 14.
-alt: f(x) = 5 − 2x for 1 ≤ x ≤ 4. What is the largest value in the domain of f⁻¹?
-= 3
-tier: exam
-x: The domain of f⁻¹ is the range of f: −3 ≤ f(x) ≤ 3.
-mc: f(x) = x² − 4x for x ≥ 2. What is f⁻¹(x)?
-* 2 + √(x + 4), x ≥ −4
-- 2 − √(x + 4), x ≥ −4
-- 2 + √(x − 4), x ≥ 4
-- 2 + √(x + 4), x ≥ 2
-tier: exam
-x: f(x) = (x − 2)² − 4 has range f(x) ≥ −4, so f⁻¹ has domain x ≥ −4.
-alt: f(x) = x² − 6x for x ≥ 3. What is f⁻¹(x)?
-* 3 + √(x + 9), x ≥ −9
-- 3 − √(x + 9), x ≥ −9
-- 3 + √(x − 9), x ≥ 9
-- 3 + √(x + 9), x ≥ 3
-tier: exam
-x: f(x) = (x − 3)² − 9 has range f(x) ≥ −9, so f⁻¹ has domain x ≥ −9.
-alt: f(x) = x² + 2x for x ≥ −1. What is f⁻¹(x)?
-* −1 + √(x + 1), x ≥ −1
-- −1 − √(x + 1), x ≥ −1
-- 1 + √(x + 1), x ≥ −1
-- −1 + √(x − 1), x ≥ 1
-tier: exam
-x: f(x) = (x + 1)² − 1 has range f(x) ≥ −1, so f⁻¹ has domain x ≥ −1.
-w: f(x) = x² − 4x for x ≥ k. Find the least k for which f has an inverse, and give f⁻¹(x) and its domain.
-tier: stretch
-marks: 3
-+ k = 2, the turning point {2 | k = 2 | turning point | minimum}
-+ f⁻¹(x) = 2 + √(x + 4) {2 + √(x + 4) | 2 + sqrt(x + 4) | 2 + root}
-+ Domain of f⁻¹ is x ≥ −4 {x ≥ -4 | x ≥ −4 | −4 | -4}
-model: f(x) = (x − 2)² − 4 is one-to-one for x ≥ 2, so k = 2. Then x = 2 + √(y + 4), so f⁻¹(x) = 2 + √(x + 4). Its domain is the range of f, x ≥ −4.
-alt: f(x) = x² − 6x for x ≥ k. Find the least k for which f has an inverse, and give f⁻¹(x) and its domain.
-tier: stretch
-marks: 3
-+ k = 3, the turning point {3 | k = 3 | turning point | minimum}
-+ f⁻¹(x) = 3 + √(x + 9) {3 + √(x + 9) | 3 + sqrt(x + 9) | 3 + root}
-+ Domain of f⁻¹ is x ≥ −9 {x ≥ -9 | x ≥ −9 | −9 | -9}
-model: f(x) = (x − 3)² − 9 is one-to-one for x ≥ 3, so k = 3. Then x = 3 + √(y + 9), so f⁻¹(x) = 3 + √(x + 9). Its domain is the range of f, x ≥ −9.
-alt: f(x) = x² + 2x for x ≥ k. Find the least k for which f has an inverse, and give f⁻¹(x) and its domain.
-tier: stretch
-marks: 3
-+ k = −1, the turning point {−1 | -1 | k = −1 | k = -1 | turning point | minimum}
-+ f⁻¹(x) = −1 + √(x + 1) {−1 + √(x + 1) | -1 + √(x + 1) | −1 + root | -1 + root | √(x + 1) − 1}
-+ Domain of f⁻¹ is x ≥ −1 {x ≥ -1 | x ≥ −1 | −1 | -1}
-model: f(x) = (x + 1)² − 1 is one-to-one for x ≥ −1, so k = −1. Then x = −1 + √(y + 1), so f⁻¹(x) = −1 + √(x + 1). Its domain is the range of f, x ≥ −1.
+let: h = nz(-4, 4)
+q: f(x) = {poly((1,2),(2*h,1))} for x ≥ {-h}. Find f⁻¹(x) and state its domain.
+step: M1 | Complete the square: f(x) = (x {s(h)})² − [{h*h}]
+step: M1 | y + {h*h} = (x {s(h)})², so x = [{-h}] + √(y + {h*h})
+step: B1 | The domain of f⁻¹ is the range of f: x ≥ [{-h*h}]
+a: f⁻¹(x) = [{-h} + √(x + {h*h})]
+x: Complete the square, rearrange for x, and use the range of f as the domain of f⁻¹.
 mc: f(x) = eˣ has domain x ∈ ℝ and range f(x) > 0. What is the domain of f⁻¹(x) = ln x?
 * x > 0
 - x ∈ ℝ
@@ -1011,25 +863,19 @@ alt: f(x) = √(x − 1) has domain x ≥ 1 and range f(x) ≥ 0. What is the do
 tier: exam
 x: The domain of f⁻¹ is the range of f, so x ≥ 0.
 
+s: Least k for an inverse to exist
+tier: stretch
+let: h = nz(-4, 4)
+let: cc = nz(-6, 6)
+q: f(x) = {poly((1,2),(2*h,1),(cc,0))} for x ≥ k. Find the least k for which f has an inverse, and find f⁻¹(x).
+step: M1 | Complete the square: f(x) = (x {s(h)})² {s(cc-h*h)}
+step: B1 | f is one-to-one from the turning point, so k = [{-h}]
+step: M1 | y {s(h*h-cc)} = (x {s(h)})², so x = [{-h}] + √(y {s(h*h-cc)})
+a: k = [{-h}] and f⁻¹(x) = [{-h} + √(x {s(h*h-cc)})]
+x: The least k is the x-coordinate of the turning point.
+
 i: Finding an inverse :: Write y = f(x), swap x and y, and rearrange for y. The graph of y = f⁻¹(x) is the reflection of y = f(x) in the line y = x.
 d: graph 2*x + 1 :: y = 2x + 1 ; (x - 1)/2 :: inverse ; x :: y = x @ -3 5 -3 5 equal @ x @ y
-mc: Find the inverse of f(x) = 3x − 5.
-* f⁻¹(x) = (x + 5)/3
-- f⁻¹(x) = 3x + 5
-- f⁻¹(x) = (x − 5)/3
-- f⁻¹(x) = 1/(3x − 5)
-alt: Find the inverse of f(x) = 2x + 7.
-* f⁻¹(x) = (x − 7)/2
-- f⁻¹(x) = (x + 7)/2
-- f⁻¹(x) = 2x − 7
-- f⁻¹(x) = 1/(2x + 7)
-x: y = 2x + 7, swap: x = 2y + 7, so y = (x − 7)/2.
-alt: Find the inverse of f(x) = (x − 4)/3.
-* f⁻¹(x) = 3x + 4
-- f⁻¹(x) = 3x − 4
-- f⁻¹(x) = (x + 4)/3
-- f⁻¹(x) = 3/(x − 4)
-x: y = (x − 4)/3, swap: x = (y − 4)/3, so y = 3x + 4.
 mc: The graph of y = f⁻¹(x) is the reflection of y = f(x) in…
 * The line y = x
 - The x-axis
@@ -1046,41 +892,16 @@ alt: If (a, b) lies on y = f(x), which point lies on y = f⁻¹(x)?
 - (a, −b)
 - (−b, −a)
 x: The inverse swaps inputs and outputs.
+s: Finding the inverse of a linear function
+let: p = nz(-5, 5)
+let: q = nz(-9, 9)
+q: f(x) = {poly((p,1),(q,0))}. Find f⁻¹(x).
+step: M1 | Swap x and y: x = {c(p)}y {s(q)}
+a: f⁻¹(x) = [(x {s(-q)})/{p}]
+x: Write y = f(x), swap x and y, then make y the subject.
 
 i: Inverses with x on both sides :: For y = (x + 1)/(x − 2), clear the fraction, collect x terms and factorise: x = (2y + 1)/(y − 1). If f⁻¹ = f the function is self-inverse, like f(x) = 1/x.
 d: flow y = (x + 1)/(x − 2) | y(x − 2) = x + 1 | x(y − 1) = 2y + 1 | f⁻¹(x) = (2x + 1)/(x − 1)
-mc: What is the inverse of f(x) = (x + 1)/(x − 2), x ≠ 2?
-* (2x + 1)/(x − 1)
-- (2x − 1)/(x − 1)
-- (2x + 1)/(x + 1)
-- (x − 2)/(x + 1)
-tier: exam
-alt: Find the inverse of f(x) = (2x + 1)/(x − 3), x ≠ 3.
-* (3x + 1)/(x − 2)
-- (3x − 1)/(x − 2)
-- (3x + 1)/(x + 2)
-- (x − 3)/(2x + 1)
-tier: exam
-x: y(x − 3) = 2x + 1 gives yx − 2x = 3y + 1, so x(y − 2) = 3y + 1.
-alt: Find the inverse of f(x) = (x − 1)/(x + 4), x ≠ −4.
-* (4x + 1)/(1 − x)
-- (4x − 1)/(1 − x)
-- (4x + 1)/(x − 1)
-- (x + 4)/(x − 1)
-tier: exam
-x: y(x + 4) = x − 1 gives yx − x = −4y − 1, so x(y − 1) = −(4y + 1), giving x = (4y + 1)/(1 − y).
-q: f(x) = (x + 1)/(x − 2) for x ≠ 2. Find f⁻¹(3).
-= 3.5
-tier: exam
-x: f⁻¹(x) = (2x + 1)/(x − 1), so f⁻¹(3) = 7/2.
-alt: f(x) = (2x + 1)/(x − 3) for x ≠ 3. Find f⁻¹(4).
-= 6.5
-tier: exam
-x: f⁻¹(x) = (3x + 1)/(x − 2), so f⁻¹(4) = 13/2.
-alt: f(x) = (3x + 1)/(x + 2) for x ≠ −2. Find f⁻¹(5).
-= -4.5
-tier: exam
-x: y(x + 2) = 3x + 1 gives x(y − 3) = 1 − 2y, so f⁻¹(x) = (1 − 2x)/(x − 3) and f⁻¹(5) = −9/2.
 mc: Which function is self-inverse?
 * f(x) = 1/x for x ≠ 0
 - f(x) = x²
@@ -1119,64 +940,73 @@ alt: Which one of these functions is its own inverse?
 - f(x) = (x + 5)/(2x − 2), x ≠ 1
 tier: stretch
 x: For y = (2x + 5)/(x − 2), x(y − 2) = 2y + 5, so f⁻¹(x) = (2x + 5)/(x − 2) = f(x).
+s: Inverse of a rational function
+tier: exam
+let: a = nz(-4, 4)
+let: b = nz(-5, 5)
+let: c0 = nz(-4, 4)
+where: -a*c0 - b != 0
+q: f(x) = ({poly((a,1),(b,0))})/(x {s(-c0)}), x ≠ {c0}. Find f⁻¹(x).
+step: M1 | y(x {s(-c0)}) = {poly((a,1),(b,0))}, so x(y {s(-a)}) = [{poly((c0,1),(b,0)).replace('x', 'y')}]
+step: M1 | Make x the subject: x = [({poly((c0,1),(b,0)).replace('x', 'y')})/(y {s(-a)})]
+a: f⁻¹(x) = [({poly((c0,1),(b,0))})/(x {s(-a)})]
+x: Clear the fraction, collect the x terms, and factorise.
+
+s: Value of an inverse of a rational function
+tier: exam
+let: a = nz(-4, 4)
+let: b = nz(-5, 5)
+let: c0 = nz(-4, 4)
+let: t = nz(-6, 6)
+where: -a*c0 - b != 0 and t != a
+q: f(x) = ({poly((a,1),(b,0))})/(x {s(-c0)}), x ≠ {c0}. Find f⁻¹({br(t)}).
+step: M1 | f⁻¹(x) = [({poly((c0,1),(b,0))})/(x {s(-a)})]
+a: [{F(c0*t + b, t - a)}]
+x: Find f⁻¹(x) first, then substitute x = {t}.
 
 i: Graphs of inverses :: If (a, b) lies on y = f(x), then (b, a) lies on y = f⁻¹(x). Where the graph of f meets the line y = x it also meets f⁻¹, so solve f(x) = x.
 d: flow (2, 5) on y = f(x) | f(2) = 5 | (5, 2) on y = f⁻¹(x) | reflect in y = x
-q: The point (3, 7) lies on y = f(x). What is the y-coordinate of the point on y = f⁻¹(x) with x-coordinate 7?
-= 3
-alt: The point (2, 9) lies on y = f(x). What is the y-coordinate of the point on y = f⁻¹(x) with x-coordinate 9?
-= 2
-x: Reflecting in y = x swaps the coordinates: (9, 2).
-alt: The point (−1, 4) lies on y = f⁻¹(x). What is the y-coordinate of the point on y = f(x) with x-coordinate 4?
-= -1
-x: Reflecting in y = x swaps the coordinates: (4, −1) lies on y = f(x).
-q: f(x) = 3x − 4. Find the x-coordinate where y = f(x) meets y = x.
-= 2
+s: Coordinates on an inverse graph
+let: a = nz(-9, 9)
+let: b = nz(-9, 9)
+q: The point ({a}, {b}) lies on y = f(x). What is the y-coordinate of the point on y = f⁻¹(x) with x-coordinate {b}?
+a: [{a}]
+x: Reflecting in y = x swaps the coordinates: ({b}, {a}).
+
+s: Where a function meets y = x
 tier: exam
-x: 3x − 4 = x gives x = 2.
-alt: f(x) = 2x − 5. Find the x-coordinate where y = f(x) meets y = x.
-= 5
+let: p = pick(2, 3, 4, -2, -3)
+let: x0 = nz(-6, 6)
+let: q = (1 - p)*x0
+q: f(x) = {poly((p,1),(q,0))}. Find the x-coordinate where y = f(x) meets y = x.
+a: [{x0}]
+x: {poly((p,1),(q,0))} = x gives x = {x0}.
+
+s: Gradient of an inverse
 tier: exam
-x: 2x − 5 = x gives x = 5.
-alt: f(x) = x/2 + 3. Find the x-coordinate where y = f(x) meets y = x.
-= 6
-tier: exam
-x: x/2 + 3 = x gives x = 6.
-q: y = 2x + 1 is reflected in y = x to give y = f⁻¹(x). What is the gradient of f⁻¹?
-= 0.5
-tier: exam
-x: f⁻¹(x) = (x − 1)/2.
-alt: y = 4x − 3 is reflected in y = x to give y = f⁻¹(x). What is the gradient of f⁻¹?
-= 0.25
-tier: exam
-x: f⁻¹(x) = (x + 3)/4.
-alt: y = x/3 + 2 is reflected in y = x to give y = f⁻¹(x). What is the gradient of f⁻¹?
-= 3
-tier: exam
-x: f⁻¹(x) = 3x − 6.
-q: f(x) = x² − 2 for x ≥ 0. Find the x-coordinate where f and f⁻¹ intersect.
-= 2
+let: p = pick(2, 4, 5, -2, -3, 10)
+let: q = nz(-9, 9)
+q: y = {poly((p,1),(q,0))} is reflected in the line y = x to give y = f⁻¹(x). What is the gradient of f⁻¹?
+a: [{F(1, p)}]
+x: f⁻¹(x) = (x {s(-q)})/{p}.
+
+s: Where f and its inverse meet
 tier: stretch
-x: They meet on y = x: x² − 2 = x gives x = 2 or −1, and x ≥ 0 gives x = 2.
-alt: f(x) = x² − 6 for x ≥ 0. Find the x-coordinate where f and f⁻¹ intersect.
-= 3
-tier: stretch
-x: They meet on y = x: x² − 6 = x gives x = 3 or −2, and x ≥ 0 gives x = 3.
-alt: f(x) = x² − 12 for x ≥ 0. Find the x-coordinate where f and f⁻¹ intersect.
-= 4
-tier: stretch
-x: They meet on y = x: x² − 12 = x gives x = 4 or −3, and x ≥ 0 gives x = 4.
+let: r = rint(1, 6)
+let: cc = r*(r+1)
+q: f(x) = x² − {cc} for x ≥ 0. Find the x-coordinate where f and f⁻¹ intersect.
+step: M1 | They meet on y = x: x² − {cc} = x, so [{poly((1,2),(-1,1),(-cc,0))}] = 0
+step: A1 | (x {s(-(r+1))})(x {s(r)}) = 0, so x = [{r+1}] or x = [{-r}]
+a: x = [{r+1}]
+x: Reject the negative root because x ≥ 0.
 
 i: The modulus :: |x| is the size of x, ignoring its sign: |x| = x if x ≥ 0, and −x if x < 0. So |5| = 5 and |−5| = 5.
 d: flow |−5| | ignore the sign | 5
-q: What is |−7|?
-= 7
-= seven
-x: The modulus ignores the sign, so |−7| = 7.
-alt: What is |−12|?
-= 12
-= twelve
-x: The modulus ignores the sign, so |−12| = 12.
+s: The modulus of a negative number
+let: n = rint(2, 30)
+q: What is |−{n}|?
+a: [{n}]
+x: The modulus ignores the sign.
 
 i: Graph of a modulus function :: The graph of y = |f(x)| reflects the parts of y = f(x) that are below the x-axis upwards, so every y-value is non-negative.
 d: graph x^2 - 4 :: y = x² − 4 ; abs(x^2 - 4) :: its modulus @ -3.2 3.2 -5 6 @ x @ y
@@ -1195,82 +1025,51 @@ x: Every y-value of |f(x)| is non-negative, so the graph never goes below the x-
 
 i: Evaluating the modulus :: |x| is the non-negative distance of x from 0. |−5| = 5, |3 − 7| = 4 and |x| = |−x|. |a − b| is the distance between a and b on the number line.
 d: flow |3 − 7| | |−4| | 4
-q: Evaluate |2 − 9|.
-= 7
-alt: Evaluate |3 − 11|.
-= 8
-alt: Evaluate |−8 + 3|.
-= 5
-q: Evaluate |−3| + |4 − 10|.
-= 9
-alt: Evaluate |−5| + |2 − 9|.
-= 12
-alt: Evaluate |−6| + |3 − 8|.
-= 11
-mc: What is −|−3|?
-* −3
-- 3
-- 0
-- ±3
+s: Evaluating a modulus
+let: a = rint(-9, 9)
+let: b = rint(-9, 9)
+where: a != b
+q: Evaluate |{a} − {br(b)}|.
+a: [{abs(a-b)}]
+x: Work out {a} − {br(b)} = {a-b}, then ignore the sign.
+
+s: Evaluating a sum of moduli
+let: a = rint(2, 9)
+let: b = rint(1, 9)
+let: cc = rint(1, 9)
+where: b != cc
+q: Evaluate |−{a}| + |{b} − {cc}|.
+a: [{a + abs(b-cc)}]
+x: |−{a}| = {a} and |{b} − {cc}| = {abs(b-cc)}.
+
+s: A number minus a modulus
 tier: exam
-alt: What is −|−7|?
-* −7
-- 7
-- 0
-- ±7
+let: a = rint(1, 9)
+let: b = rint(1, 9)
+q: What is {a} − |−{b}|?
+a: [{a-b}]
+x: |−{b}| = {b}, so {a} − {b}.
+
+s: Counting modulus solutions
 tier: exam
-alt: What is 3 − |−5|?
-* −2
-- 8
-- 2
-- −8
+let: p = rint(1, 4)
+let: q = nz(-5, 5)
+let: N = pick(-5, -3, -1, 0, 0, 2, 3, 7, 9)
+q: How many solutions does |{poly((p,1),(q,0))}| = {N} have?
+a: [{0 if N < 0 else 1 if N == 0 else 2}]
+x: A modulus is never negative; it is zero for one value, and equals a positive number for two values.
+
+s: Distance on the number line
 tier: exam
-x: |−5| = 5, so 3 − 5 = −2.
-mc: How many solutions does |x| = −2 have?
-* None
-- One
-- Two
-- Infinitely many
-tier: exam
-x: A modulus is never negative.
-alt: How many solutions does |2x − 1| = 7 have?
-* Two
-- None
-- One
-- Infinitely many
-tier: exam
-x: 2x − 1 = 7 or 2x − 1 = −7, giving x = 4 or −3.
-alt: How many solutions does |x − 3| = 0 have?
-* One
-- None
-- Two
-- Infinitely many
-tier: exam
-x: |x − 3| = 0 only when x − 3 = 0, so x = 3.
-q: What is the distance between x = −2 and x = 5 on the number line?
-= 7
-tier: exam
-alt: What is the distance between x = −6 and x = 3 on the number line?
-= 9
-tier: exam
-alt: What is the distance between x = 4 and x = −1.5 on the number line?
-= 5.5
-tier: exam
+let: a = rint(-9, 9)
+let: b = rint(-9, 9)
+where: a != b
+q: What is the distance between x = {a} and x = {b} on the number line?
+a: [{abs(a-b)}]
+x: The distance is |{a} − {br(b)}|.
 
 i: Graphs of |ax + b| :: y = |ax + b| is a V with vertex on the x-axis at x = −b/a: the part below the axis is reflected up. y = |2x − 4| meets the y-axis at 4.
 d: graph abs(2*x - 4) :: y = |2x − 4| ; 2*x - 4 :: y = 2x − 4 @ -2 6 -5 8 @ x @ y
-q: Find the y-intercept of y = |3x − 6|.
-= 6
-alt: Find the y-intercept of y = |2x − 8|.
-= 8
-alt: Find the y-intercept of y = |4x + 12|.
-= 12
-q: Find the x-coordinate of the vertex of y = |3x − 6|.
-= 2
-alt: Find the x-coordinate of the vertex of y = |2x − 8|.
-= 4
-alt: Find the x-coordinate of the vertex of y = |5x + 10|.
-= -2
 mc: Which equation gives a V shape with vertex (−1, 0)?
 * y = |x + 1|
 - y = |x − 1|
@@ -1286,265 +1085,183 @@ alt: Which equation gives a V shape with vertex (0, 2)?
 - y = |x + 2|
 - y = |x| − 2
 - y = |x − 2|
-q: What is the minimum value of y = |x + 2| − 3?
-= -3
+s: The y-intercept of a modulus graph
+let: p = nz(-5, 5)
+let: q = nz(-9, 9)
+q: Find the y-intercept of y = |{poly((p,1),(q,0))}|.
+a: [{abs(q)}]
+x: At x = 0, y = |{q}| = {abs(q)}.
+
+s: The vertex of a modulus graph
+let: p = nz(-5, 5)
+let: x0 = nz(-6, 6)
+q: Find the x-coordinate of the vertex of y = |{poly((p,1),(-p*x0,0))}|.
+a: [{x0}]
+x: The vertex is where {poly((p,1),(-p*x0,0))} = 0.
+
+s: Minimum of a shifted modulus
 tier: exam
-x: |x + 2| ≥ 0, with equality at x = −2.
-alt: What is the minimum value of y = |x − 4| + 5?
-= 5
-tier: exam
-x: |x − 4| ≥ 0, with equality at x = 4.
-alt: What is the minimum value of y = |2x + 1| − 6?
-= -6
-tier: exam
-x: |2x + 1| ≥ 0, with equality at x = −1/2.
-q: Find the area enclosed by y = |x| and y = 4.
-= 16
+let: h = nz(-6, 6)
+let: k = nz(-8, 8)
+q: What is the minimum value of y = |x {s(h)}| {s(k)}?
+a: [{k}]
+x: |x {s(h)}| ≥ 0, with equality at x = {-h}.
+
+s: Area enclosed by a modulus graph
 tier: stretch
-x: A triangle with base 8 (from x = −4 to 4) and height 4: ½ × 8 × 4.
-alt: Find the area enclosed by y = |x| and y = 6.
-= 36
-tier: stretch
-x: A triangle with base 12 (from x = −6 to 6) and height 6: ½ × 12 × 6.
-alt: Find the area enclosed by y = |x| and y = 3.
-= 9
-tier: stretch
-x: A triangle with base 6 (from x = −3 to 3) and height 3: ½ × 6 × 3.
+let: h = nz(-4, 4)
+let: k = rint(2, 8)
+q: Find the area enclosed by y = |x {s(-h)}| and y = {k}.
+step: M1 | A triangle with base [{2*k}] and height {k}
+a: [{k*k}]
+x: Area = ½ × {2*k} × {k}.
 
 i: Solving modulus equations :: |f(x)| = k (k ≥ 0) means f(x) = k or f(x) = −k. For |f(x)| = g(x), solve f(x) = g(x) and f(x) = −g(x), then reject any solution with g(x) < 0.
 d: flow |x − 2| = 2x + 1 | x − 2 = 2x + 1 gives x = −3: rejected | 2 − x = 2x + 1 gives x = 1/3 | only x = 1/3
-q: Solve |2x − 1| = 5. What is the larger solution?
-= 3
-alt: Solve |2x + 3| = 9. What is the smaller solution?
-= -6
-x: 2x + 3 = 9 gives x = 3, and 2x + 3 = −9 gives x = −6.
-alt: Solve |x + 4| = 6. What is the larger solution?
-= 2
-x: x + 4 = 6 gives x = 2, and x + 4 = −6 gives x = −10.
-q: Solve |x − 2| = 2x + 1.
-= 1/3
-= 0.333
-tol: 1%
+s: Solving a modulus equation
+let: p = rint(1, 4)
+let: q = nz(-5, 5)
+let: N = rint(1, 9)
+q: Solve |{poly((p,1),(q,0))}| = {N}. Give the larger solution.
+step: M1 | The other case, {poly((p,1),(q,0))} = −{N}, gives x = [{F(-N-q, p)}]
+a: x = [{F(N-q, p)}]
+x: Solve {poly((p,1),(q,0))} = {N} and {poly((p,1),(q,0))} = −{N}.
+
+s: A modulus equation with x on both sides
 tier: exam
-x: x = −3 gives |−5| = 5 but 2x + 1 = −5, so it is rejected.
-alt: Solve |x − 1| = 2x + 4.
-= -1
-tier: exam
-x: x − 1 = 2x + 4 gives x = −5, which makes 2x + 4 negative, so it is rejected. 1 − x = 2x + 4 gives x = −1.
-alt: Solve |x + 3| = 3x − 1.
-= 2
-tier: exam
-x: x + 3 = 3x − 1 gives x = 2. −(x + 3) = 3x − 1 gives x = −1/2, which makes 3x − 1 negative, so it is rejected.
-q: Solve |x − 4| = 3x − 2.
-= 1.5
-tier: exam
-x: x − 4 = 3x − 2 gives x = −1, which makes 3x − 2 negative. 4 − x = 3x − 2 gives x = 1.5.
-alt: Solve |x − 3| = 2x − 1.
-= 4/3
-= 1.333
-tol: 1%
-tier: exam
-x: x − 3 = 2x − 1 gives x = −2, which makes 2x − 1 negative. 3 − x = 2x − 1 gives x = 4/3.
-alt: Solve |2x + 1| = 4x − 5.
-= 3
-tier: exam
-x: 2x + 1 = 4x − 5 gives x = 3. −(2x + 1) = 4x − 5 gives x = 2/3, which makes 4x − 5 negative, so it is rejected.
-q: How many solutions does |x − 2| = x² have?
-= 2
+let: a = nz(-4, 4)
+let: m = rint(2, 4)
+let: n = nz(-4, 4)
+let: x1 = F(a + n, 1 - m)
+let: x2 = F(a - n, 1 + m)
+let: v1 = m*x1 + n >= 0
+let: v2 = m*x2 + n >= 0
+where: v1 != v2
+let: good = x1 if v1 else x2
+let: bad = x2 if v1 else x1
+q: Solve |x {s(-a)}| = {poly((m,1),(n,0))}.
+step: M1 | x {s(-a)} = {poly((m,1),(n,0))} gives x = [{x1}]
+step: M1 | −(x {s(-a)}) = {poly((m,1),(n,0))} gives x = [{x2}]
+step: A1 | Reject x = [{bad}], since {poly((m,1),(n,0))} is negative there
+a: x = [{good}]
+x: Check each answer: the right-hand side must not be negative.
+
+s: Counting solutions of a modulus equation
 tier: stretch
-x: x − 2 = x² has no real solutions. 2 − x = x² gives x = 1 or −2, both valid.
-alt: How many solutions does |x − 3| = x² have?
-= 2
-tier: stretch
-x: x − 3 = x² has no real solutions. 3 − x = x² gives x² + x − 3 = 0, with two roots (both below 3, so valid).
-alt: How many solutions does |x| = x² + 1 have?
-= 0
-tier: stretch
-x: x = x² + 1 and −x = x² + 1 both have negative discriminants (−3), so there are no solutions.
-w: Solve |2x + 3| = x + 5.
-tier: exam
-marks: 3
-+ 2x + 3 = x + 5 gives x = 2 {x = 2 | 2}
-+ 2x + 3 = −(x + 5) gives x = −8/3 {-8/3 | −8/3 | −2.67 | -2.67}
-+ Check both are valid, since x + 5 > 0 for each {check* | valid | both}
-model: 2x + 3 = x + 5 gives x = 2. 2x + 3 = −(x + 5) gives 3x = −8, x = −8/3. Both make x + 5 positive (7 and 7/3), so both solutions are valid.
-alt: Solve |2x − 1| = x + 4.
-tier: exam
-marks: 3
-+ 2x − 1 = x + 4 gives x = 5 {x = 5 | 5}
-+ 2x − 1 = −(x + 4) gives x = −1 {-1 | −1 | x = -1}
-+ Check both are valid, since x + 4 > 0 for each {check* | valid | both}
-model: 2x − 1 = x + 4 gives x = 5. 2x − 1 = −(x + 4) gives 3x = −3, x = −1. Both make x + 4 positive (9 and 3), so both solutions are valid.
-alt: Solve |x + 4| = 2x + 1.
-tier: exam
-marks: 3
-+ x + 4 = 2x + 1 gives x = 3 {x = 3 | 3}
-+ x + 4 = −(2x + 1) gives x = −5/3 {-5/3 | −5/3 | −1.67 | -1.67}
-+ Reject x = −5/3, since 2x + 1 is negative there {reject* | negative | not valid | invalid | check*}
-model: x + 4 = 2x + 1 gives x = 3. x + 4 = −(2x + 1) gives 3x = −5, x = −5/3. At x = −5/3, 2x + 1 is negative, so that solution is rejected. The only solution is x = 3.
+let: a = rint(1, 4)
+let: k = rint(0, 3)
+let: d1 = 1 - 4*(a + k)
+let: d2 = 1 + 4*a - 4*k
+let: cnt = (2 if d1 > 0 else 1 if d1 == 0 else 0) + (2 if d2 > 0 else 1 if d2 == 0 else 0)
+q: How many solutions does |x {s(-a)}| = x² {s(k)} have?
+step: M1 | x {s(-a)} = x² {s(k)} has discriminant [{d1}]
+step: M1 | −(x {s(-a)}) = x² {s(k)} has discriminant [{d2}]
+a: [{cnt}]
+x: Count the real roots of each quadratic; the right-hand side is positive, so all of them are valid.
 
 i: Equations with two moduli :: |f(x)| = |g(x)| means f(x) = g(x) or f(x) = −g(x). Both sides are non-negative, so neither case needs a sign check, but checking is still good practice.
 d: vs Same sign | f(x) = g(x) | solve || Opposite sign | f(x) = −g(x) | solve
 tier: stretch
-q: Solve |x + 1| = |2x − 3|. What is the larger solution?
-= 4
+s: An equation with two moduli
 tier: stretch
-x: x + 1 = 2x − 3 gives 4; x + 1 = −(2x − 3) gives 2/3. Both work.
-alt: Solve |x + 2| = |3x − 4|. What is the larger solution?
-= 3
-tier: stretch
-x: x + 2 = 3x − 4 gives 3; x + 2 = −(3x − 4) gives 1/2. Both work.
-alt: Solve |2x − 1| = |x + 5|. What is the larger solution?
-= 6
-tier: stretch
-x: 2x − 1 = x + 5 gives 6; 2x − 1 = −(x + 5) gives −4/3. Both work.
+let: a = nz(-4, 4)
+let: p = pick(2, 3, -2, -3)
+let: q = nz(-6, 6)
+let: F1 = F(q - a, 1 - p)
+let: F2 = F(-a - q, 1 + p)
+q: Solve |x {s(a)}| = |{poly((p,1),(q,0))}|. Give the larger solution.
+step: M1 | x {s(a)} = {poly((p,1),(q,0))} gives x = [{F1}]
+step: M1 | x {s(a)} = −({poly((p,1),(q,0))}) gives x = [{F2}]
+a: x = [{max(F1, F2)}]
+x: Solve the equation with both signs, and take the larger solution.
 
 i: Modulus inequalities :: |x − a| < b means a − b < x < a + b. |x − a| > b means x < a − b or x > a + b.
 d: vs Modulus < b | a − b < x < a + b | one interval || Modulus > b | x < a − b or x > a + b | two parts
-mc: Solve |x − 3| < 2.
-* 1 < x < 5
-- x < 1 or x > 5
-- −1 < x < 5
-- x < 5
-alt: Solve |x − 4| < 3.
-* 1 < x < 7
-- x < 1 or x > 7
-- −1 < x < 7
-- x < 7
-x: −3 < x − 4 < 3, so 1 < x < 7.
-alt: Find the values of x for which |x + 2| < 5.
-* −7 < x < 3
-- x < −7 or x > 3
-- −3 < x < 7
-- x < 3
-x: −5 < x + 2 < 5, so −7 < x < 3.
-mc: Solve |2x + 1| > 5.
-* x < −3 or x > 2
-- −3 < x < 2
-- x > 2 only
-- x < −2 or x > 3
-alt: Solve |3x − 2| > 7.
-* x < −5/3 or x > 3
-- −5/3 < x < 3
-- x > 3 only
-- x < −3 or x > 5/3
-x: 3x − 2 > 7 gives x > 3, and 3x − 2 < −7 gives x < −5/3.
-alt: Find the values of x for which |x + 4| > 6.
-* x < −10 or x > 2
-- −10 < x < 2
-- x > 2 only
-- x < −2 or x > 10
-x: x + 4 > 6 gives x > 2, and x + 4 < −6 gives x < −10.
-mc: Which modulus inequality is equivalent to 2 ≤ x ≤ 8?
-* |x − 5| ≤ 3
-- |x + 5| ≤ 3
-- |x − 5| ≤ 6
-- |x − 3| ≤ 5
+s: Solving |x − a| < b
+let: a = nz(-6, 6)
+let: b = rint(1, 7)
+let: st = pick(True, False)
+let: lt = '<' if st else '≤'
+q: Solve |x {s(-a)}| {lt} {b}.
+step: M1 | −{b} {lt} x {s(-a)} {lt} {b}
+a: [{a-b}] {lt} x {lt} [{a+b}]
+x: Remove the modulus: −{b} {lt} x {s(-a)} {lt} {b}, then add {a}.
+
+s: Solving |ax + b| > c
+let: p = rint(1, 4)
+let: q = nz(-6, 6)
+let: N = rint(1, 9)
+let: st = pick(True, False)
+let: lt = '<' if st else '≤'
+let: gt = '>' if st else '≥'
+q: Solve |{poly((p,1),(q,0))}| {gt} {N}.
+step: M1 | {poly((p,1),(q,0))} {gt} {N} or {poly((p,1),(q,0))} {lt} −{N}
+a: x {lt} [{F(-N-q, p)}] or x {gt} [{F(N-q, p)}]
+x: Split into two inequalities, then solve each.
+
+s: A limit on a measurement
+let: a = rint(5, 40)
+let: b = rint(1, 9)
+let: hi = pick(True, False)
+q: A measurement T satisfies |T − {a}| ≤ {b}. What is the {'greatest' if hi else 'least'} possible value of T?
+a: [{a+b if hi else a-b}]
+x: −{b} ≤ T − {a} ≤ {b}, so {a-b} ≤ T ≤ {a+b}.
+
+s: Writing an interval with a modulus
 tier: exam
-x: The midpoint is 5 and the half-width is 3.
-alt: Which modulus inequality is equivalent to 1 ≤ x ≤ 9?
-* |x − 5| ≤ 4
-- |x + 5| ≤ 4
-- |x − 5| ≤ 8
-- |x − 4| ≤ 5
+let: lo = rint(1, 6)
+let: w = rint(1, 5)
+let: st = pick(True, False)
+let: lt = '<' if st else '≤'
+q: Write {lo} {lt} x {lt} {lo + 2*w} in the form |x − a| {lt} b.
+a: |x − [{lo+w}]| {lt} [{w}]
+x: The midpoint is {lo+w} and the half-width is {w}.
+
+s: Counting integers in an interval
 tier: exam
-x: The midpoint is 5 and the half-width is 4.
-alt: Which modulus inequality is equivalent to −3 < x < 7?
-* |x − 2| < 5
-- |x + 2| < 5
-- |x − 2| < 10
-- |x − 4| < 7
-tier: exam
-x: The midpoint is 2 and the half-width is 5.
-q: How many integers satisfy |x − 2| < 3.5?
-= 7
-tier: exam
-x: −1.5 < x < 5.5 gives −1, 0, 1, 2, 3, 4, 5.
-alt: How many integers satisfy |x − 1| < 2.5?
-= 5
-tier: exam
-x: −1.5 < x < 3.5 gives −1, 0, 1, 2, 3.
-alt: How many integers satisfy |x − 0.5| < 4?
-= 8
-tier: exam
-x: −3.5 < x < 4.5 gives −3, −2, −1, 0, 1, 2, 3, 4.
-mc: Solve |2x − 1| ≥ 3.
-* x ≤ −1 or x ≥ 2
-- −1 ≤ x ≤ 2
-- x ≥ 2
-- x ≤ −2 or x ≥ 1
-tier: exam
-x: 2x − 1 ≥ 3 or 2x − 1 ≤ −3.
-alt: Solve |2x + 3| ≥ 7.
-* x ≤ −5 or x ≥ 2
-- −5 ≤ x ≤ 2
-- x ≥ 2
-- x ≤ −2 or x ≥ 5
-tier: exam
-x: 2x + 3 ≥ 7 or 2x + 3 ≤ −7.
-alt: Solve |4x + 1| ≥ 7.
-* x ≤ −2 or x ≥ 3/2
-- −2 ≤ x ≤ 3/2
-- x ≥ 3/2
-- x ≤ −3/2 or x ≥ 2
-tier: exam
-x: 4x + 1 ≥ 7 or 4x + 1 ≤ −7.
-q: The temperature T satisfies |T − 20| ≤ 5. What is the highest possible T?
-= 25
-alt: The mass M kg of a parcel satisfies |M − 2.5| ≤ 0.2. What is the greatest possible M?
-= 2.7
-x: −0.2 ≤ M − 2.5 ≤ 0.2, so M ≤ 2.7.
-alt: The temperature T satisfies |T − 8| ≤ 6. What is the lowest possible T?
-= 2
-x: −6 ≤ T − 8 ≤ 6, so 2 ≤ T ≤ 14.
+let: a2 = rint(-3, 6)
+let: r2 = rint(3, 9)
+let: lo = F(a2 - r2, 2)
+let: hi = F(a2 + r2, 2)
+let: cnt = math.ceil(hi) - 1 - math.floor(lo)
+where: r2 % 2 == 1
+q: How many integers satisfy |x − {a2/2}| < {r2/2}?
+step: M1 | {float(lo)} < x < [{float(hi)}]
+a: [{cnt}]
+x: List the integers between {float(lo)} and {float(hi)}.
 
 i: Modulus inequalities with x on both sides :: |f(x)| < g(x) means −g(x) < f(x) < g(x), which needs g(x) > 0. Alternatively square both sides, which is valid only when both sides are non-negative.
 d: vs Modulus below g(x) | modulus of f(x) < g(x) | same as −g(x) < f(x) < g(x) || Condition | g(x) > 0 needed | otherwise no solutions
 tier: stretch
-mc: Solve |x − 1| < 2x.
-* x > 1/3
-- x > −1
-- −1 < x < 1/3
-- x > 1
+s: Solving |x − a| < mx
 tier: stretch
-x: Squaring (valid as both sides are non-negative when x > 0): 3x² + 2x − 1 > 0 gives x > 1/3 or x < −1, and x > 0 is needed.
-alt: Solve |x − 2| < 3x.
-* x > 1/2
-- x > −1
-- −1 < x < 1/2
-- x > 2
-tier: stretch
-x: Need 3x > 0 and −3x < x − 2 < 3x. The right side gives x > −1 and the left gives 4x > 2, so x > 1/2.
-alt: Solve |x − 4| < 2x.
-* x > 4/3
-- x > −4
-- −4 < x < 4/3
-- x > 4
-tier: stretch
-x: Need 2x > 0 and −2x < x − 4 < 2x. The right side gives x > −4 and the left gives 3x > 4, so x > 4/3.
+let: a = rint(1, 6)
+let: m = rint(2, 4)
+q: Solve |x − {a}| < {m}x.
+step: M1 | −{m}x < x − {a} < {m}x
+step: A1 | The left inequality gives {a} < {m+1}x, so x > [{F(a, m+1)}]
+a: x > [{F(a, m+1)}]
+x: The right inequality gives x > −{a}/{m-1}, which is weaker for positive x.
 
 i: Modelling with functions :: A model fits only over a sensible domain. Give limitations, such as negative values or unrealistic long-term growth, and suggest refinements: restrict the domain, add terms, or choose a different function.
 d: list Choose a function | Set a sensible domain | Compare with the data | Refine the model
-q: A ball's height is h = 20t − 5t² metres after t seconds. After how many seconds does it land?
-= 4
-alt: A ball's height is h = 30t − 5t² metres after t seconds. After how many seconds does it land?
-= 6
-x: 30t − 5t² = 0 gives 5t(6 − t) = 0, so t = 6.
-alt: A stone's height is h = 15t − 5t² metres after t seconds. After how many seconds does it land?
-= 3
-x: 15t − 5t² = 0 gives 5t(3 − t) = 0, so t = 3.
-q: What is the ball's maximum height in metres?
-= 20
+s: When a projectile lands
+let: b = pick(2, 4, 5)
+let: T = rint(2, 8)
+q: A ball's height is h = {b*T}t − {b}t² metres after t seconds. After how many seconds does it land?
+step: M1 | h = 0: {b}t({T} − t) = 0
+a: t = [{T}]
+x: The ball lands when h = 0, other than at t = 0.
+
+s: Maximum height of a projectile
 tier: exam
-x: h = 20 − 5(t − 2)² has maximum 20 at t = 2.
-alt: A ball's height is h = 30t − 5t² metres after t seconds. What is its maximum height in metres?
-= 45
-tier: exam
-x: h = 45 − 5(t − 3)² has maximum 45 at t = 3.
-alt: A stone's height is h = 8t − 4t² metres after t seconds. What is its maximum height in metres?
-= 4
-tier: exam
-x: h = 4 − 4(t − 1)² has maximum 4 at t = 1.
+let: b = pick(2, 4, 5)
+let: m = rint(1, 4)
+let: T = 2*m
+q: A ball's height is h = {b*T}t − {b}t² metres after t seconds. What is its maximum height in metres?
+step: M1 | The maximum is halfway between the roots t = 0 and t = {T}: t = [{m}]
+a: [{b*m*m}]
+x: h = {b*T*m} − {b*m*m}... at t = {m}.
 w: For the ball in the model h = 20t − 5t², state a suitable domain and one limitation of the model.
 tier: exam
 marks: 2
