@@ -12,7 +12,7 @@ import math
 
 import bpy
 import bmesh
-from mathutils import Vector, Matrix, noise
+from mathutils import Vector, Matrix, Quaternion, noise
 
 _mats = {}
 
@@ -150,7 +150,7 @@ def plain(name, colour, metal=0.0, rough=0.5, emit=0.0, emit_colour=None):
 
 
 def hazard(name="hazard"):
-    """Yellow and black chevron stripes, at 45° in any direction."""
+    """Pale grey and black chevron stripes, at 45° in any direction."""
     if name in _mats:
         return _mats[name]
     m, nt, b = _new(name)
@@ -163,7 +163,7 @@ def hazard(name="hazard"):
     nt.links.new(tc.outputs["Object"], wave.inputs["Vector"])
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.interpolation = "CONSTANT"
-    ramp.color_ramp.elements[0].color = lin("#e8b419")
+    ramp.color_ramp.elements[0].color = lin("#c9ccd0")
     ramp.color_ramp.elements[1].position = 0.5
     ramp.color_ramp.elements[1].color = lin("#151515")
     nt.links.new(wave.outputs["Fac"], ramp.inputs["Fac"])
@@ -374,6 +374,185 @@ def lunar_ground(name="lunar_ground"):
     return m
 
 
+def hull(name, base="#3d4147", plate2="#575c63", rough=0.42, metal=0.55, cell=(0.42, 0.42, 0.42), ground=0.0):
+    """Ship-style armour plating: dark metal plates in two tones with recessed seams, worn bright on the edges
+    (Cycles' bevel normal against the true one), dirt in the recesses (ambient occlusion) and dust low down."""
+    key = (name, ground)
+    if key in _mats:
+        return _mats[key]
+    m, nt, b = _new(name)
+    seam, cellv = _seams(nt, cell, width=0.014)
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(cellv.outputs["Color"], sep.inputs["Color"])
+    tone = _math(nt, "GREATER_THAN", sep.outputs["Green"], 0.62)
+    shade = _math(nt, "MULTIPLY_ADD", sep.outputs["Red"], 0.12)
+    shade.node.inputs[2].default_value = 0.94
+    col = _mix(nt, tone, lin(base), lin(plate2))
+    col = _mix(nt, seam, lin("#15171a"), col)
+    # edge wear: where the rounded (bevel) normal leaves the true normal, the paint is worn to bare metal
+    bev = nt.nodes.new("ShaderNodeBevel")
+    bev.inputs["Radius"].default_value = 0.06
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    dot = nt.nodes.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    nt.links.new(bev.outputs["Normal"], dot.inputs[0])
+    nt.links.new(geo.outputs["Normal"], dot.inputs[1])
+    wear = nt.nodes.new("ShaderNodeMapRange")
+    wear.inputs["From Min"].default_value = 0.995
+    wear.inputs["From Max"].default_value = 0.93
+    nt.links.new(dot.outputs["Value"], wear.inputs["Value"])
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 3.0
+    wearn = _math(nt, "MULTIPLY", wear.outputs["Result"], nz.outputs["Fac"])
+    wearc = _math(nt, "MULTIPLY", wearn, 1.6, clamp=True)
+    col = _mix(nt, wearc, col, lin("#9aa0a6"))
+    # dirt in the recesses
+    ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.inputs["Distance"].default_value = 0.8
+    dirt = nt.nodes.new("ShaderNodeMapRange")
+    dirt.inputs["From Min"].default_value = 0.35
+    dirt.inputs["From Max"].default_value = 1.0
+    dirt.inputs["To Min"].default_value = 0.55
+    nt.links.new(ao.outputs["AO"], dirt.inputs["Value"])
+    col = _mix(nt, dirt.outputs["Result"], lin("#1a1a1a"), col)
+    col = _mix(nt, _dust(nt, None, ground, 1.6), col, lin("#77736d"))
+    nt.links.new(col, b.inputs["Base Color"])
+    b.inputs["Metallic"].default_value = metal
+    rr = _math(nt, "MULTIPLY_ADD", wearc, -0.15)
+    rr.node.inputs[2].default_value = rough
+    nt.links.new(rr, b.inputs["Roughness"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.7
+    bump.inputs["Distance"].default_value = 0.025
+    nt.links.new(seam, bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
+    _mats[key] = m
+    return m
+
+
+def plate_paint(name, mid, light, rough=0.4, metal=0.3, ground=0.0):
+    """Painted armour plates (tools/models/plating.py): each plate a slightly different shade between `mid` and
+    `light` (its "tone"), paint worn to bare metal on the edges, grime in the grooves and dust low down."""
+    key = (name, ground)
+    if key in _mats:
+        return _mats[key]
+    m, nt, b = _new(name)
+    at = nt.nodes.new("ShaderNodeAttribute")
+    at.attribute_type = "GEOMETRY"
+    at.attribute_name = "tone"
+    col = _mix(nt, at.outputs["Fac"], lin(mid), lin(light))
+    # faint streaks of grime down the plates
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (4.0, 4.0, 0.35)
+    nt.links.new(geo.outputs["Position"], mp.inputs["Vector"])
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 1.8
+    nz.inputs["Detail"].default_value = 6.0
+    nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
+    streak = nt.nodes.new("ShaderNodeMapRange")
+    streak.inputs["From Min"].default_value = 0.45
+    streak.inputs["From Max"].default_value = 0.75
+    streak.inputs["To Max"].default_value = 0.22
+    nt.links.new(nz.outputs["Fac"], streak.inputs["Value"])
+    col = _mix(nt, streak.outputs["Result"], col, lin("#3a3c3f"))
+    # edge wear: where the rounded (bevel) normal leaves the true normal, the paint is worn to bare metal
+    bev = nt.nodes.new("ShaderNodeBevel")
+    bev.inputs["Radius"].default_value = 0.03
+    dot = nt.nodes.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    nt.links.new(bev.outputs["Normal"], dot.inputs[0])
+    nt.links.new(geo.outputs["Normal"], dot.inputs[1])
+    wear = nt.nodes.new("ShaderNodeMapRange")
+    wear.inputs["From Min"].default_value = 0.998
+    wear.inputs["From Max"].default_value = 0.95
+    nt.links.new(dot.outputs["Value"], wear.inputs["Value"])
+    wn = nt.nodes.new("ShaderNodeTexNoise")
+    wn.inputs["Scale"].default_value = 6.0
+    wearc = _math(nt, "MULTIPLY", wear.outputs["Result"], wn.outputs["Fac"])
+    wearc = _math(nt, "MULTIPLY", wearc, 1.5, clamp=True)
+    col = _mix(nt, wearc, col, lin("#b8bcc0"))
+    ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.inputs["Distance"].default_value = 0.5
+    dirt = nt.nodes.new("ShaderNodeMapRange")
+    dirt.inputs["From Min"].default_value = 0.3
+    dirt.inputs["From Max"].default_value = 1.0
+    dirt.inputs["To Min"].default_value = 0.45
+    nt.links.new(ao.outputs["AO"], dirt.inputs["Value"])
+    col = _mix(nt, dirt.outputs["Result"], lin("#151618"), col)
+    col = _mix(nt, _math(nt, "MULTIPLY", _dust(nt, None, ground, 1.4), 0.8), col, lin("#7a766f"))
+    nt.links.new(col, b.inputs["Base Color"])
+    mt = _math(nt, "MULTIPLY_ADD", wearc, 0.5)
+    mt.node.inputs[2].default_value = metal
+    nt.links.new(mt, b.inputs["Metallic"])
+    rr = _math(nt, "MULTIPLY_ADD", streak.outputs["Result"], 0.6)
+    rr.node.inputs[2].default_value = rough
+    nt.links.new(rr, b.inputs["Roughness"])
+    _mats[key] = m
+    return m
+
+
+def loft(name, sections, mat, loc=(0, 0, 0), rot=(0, 0, 0), parent=None, chamfer=0.12, cap=True):
+    """A faceted hull through cross-sections [(z, [(x, y), ...]), ...] (each with the same number of corners),
+    like a ship's armoured hull: flat plates meeting at sharp, slightly chamfered edges."""
+    bm = bmesh.new()
+    rings = []
+    for z, pts in sections:
+        rings.append([bm.verts.new((x, y, z)) for (x, y) in pts])
+    n = len(rings[0])
+    for a, b2 in zip(rings, rings[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((a[i], a[j], b2[j], b2[i]))
+    if cap:
+        bm.faces.new(list(reversed(rings[0])))
+        bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    if chamfer > 0:
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=chamfer, segments=1, affect="EDGES", profile=0.5, clamp_overlap=True)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    return _obj(name, me, mat, loc, rot, parent)
+
+
+def poly(n, r, rot=0.0, sx=1.0, sy=1.0, cut=0.0):
+    """n corners on a circle of radius r (squashed by sx, sy); with cut > 0, every corner chamfered off (2n corners)."""
+    pts = []
+    for i in range(n):
+        a = rot + i * 2 * math.pi / n
+        if cut > 0:
+            for d in (-cut, cut):
+                pts.append((r * math.cos(a + d) * sx, r * math.sin(a + d) * sy))
+        else:
+            pts.append((r * math.cos(a) * sx, r * math.sin(a) * sy))
+    return pts
+
+
+def greebles(name, centre, normal, u, v, w, h, count, mats, seed=1, parent=None, tall=0.6):
+    """Hard-surface detail scattered on a flat face: boxes, vents, pipes and little lights, all aligned to it."""
+    import random
+    r = random.Random(seed)
+    c, nrm, uu, vv = Vector(centre), Vector(normal).normalized(), Vector(u).normalized(), Vector(v).normalized()
+    rot = Matrix((uu, vv, nrm)).transposed().to_quaternion()
+    for k in range(count):
+        a, b2 = (r.random() - .5) * w * .9, (r.random() - .5) * h * .9
+        p = c + uu * a + vv * b2
+        kind = r.random()
+        if kind < 0.6:
+            sz = (0.3 + r.random() * 1.6, 0.3 + r.random() * 1.2, 0.1 + r.random() * tall)
+            o = box(f"{name}_g{k}", sz, (0, 0, 0), mats["hull_d"] if r.random() < .6 else mats["hull_l"], chamfer=.04, parent=parent)
+        elif kind < 0.8:
+            o = cyl(f"{name}_g{k}", 0.12 + r.random() * .3, 0.3 + r.random() * 1.2, (0, 0, 0), mats["steel"], verts=10, parent=parent)
+        elif kind < 0.93:
+            o = box(f"{name}_g{k}", (1.2, .5, .08), (0, 0, 0), mats["dark"], chamfer=0, parent=parent)
+        else:
+            o = box(f"{name}_g{k}", (.25, .25, .1), (0, 0, 0), mats["light_c"] if r.random() < .4 else mats["light_w"], chamfer=0, parent=parent)
+        o.rotation_mode = "QUATERNION"
+        o.rotation_quaternion = rot @ Quaternion((0, 0, 1), r.choice((0, math.pi / 2)))
+        o.location = p
+
+
 def palette(ground=0.0):
     """The standard set: hull white, gunmetal, steel, dark, accents and lights."""
     return {
@@ -381,20 +560,26 @@ def palette(ground=0.0):
         "hull_alt": panel("hull_alt", "#b9bcbf", 0.1, 0.5, (0.42, 0.42, 0.6), ground=ground),
         "gunmetal": panel("gunmetal", "#4a4f56", 0.35, 0.45, (0.33, 0.33, 0.5), ground=ground, vary=0.1),
         "dark": plain("dark", "#26292e", 0.3, 0.55),
+        "under": plain("under", "#1d1f22", 0.55, 0.5),
         "steel": plain("steel", "#8d939a", 0.85, 0.35),
         "rubber": plain("rubber", "#1c1d20", 0.0, 0.8),
         "hazard": hazard(),
         "foil": foil(),
         "cells": cells(),
         "slab": sintered(ground=ground),
-        "glass": plain("glass", "#1a242c", 0.2, 0.08, emit=2.2, emit_colour="#ffcf8a"),
-        "screen": plain("screen", "#0f1d24", 0.0, 0.2, emit=3.0, emit_colour="#7fe8ff"),
-        "light_w": plain("light_w", "#ffffff", 0, 0.3, emit=12.0, emit_colour="#fff1d8"),
-        "light_c": plain("light_c", "#7fe8ff", 0, 0.3, emit=8.0),
-        "light_a": plain("light_a", "#ffb347", 0, 0.3, emit=8.0),
+        "glass": plain("glass", "#0e1419", 0.2, 0.08, emit=1.3, emit_colour="#cfe2ff"),
+        "screen": plain("screen", "#0f1d24", 0.0, 0.2, emit=3.0, emit_colour="#9fd8ff"),
+        "light_w": plain("light_w", "#ffffff", 0, 0.3, emit=12.0, emit_colour="#f2f6ff"),
+        "light_c": plain("light_c", "#9fdcff", 0, 0.3, emit=9.0),
         "light_r": plain("light_r", "#ff3b2f", 0, 0.3, emit=10.0),
-        "accent_o": panel("accent_o", "#d9661f", 0.1, 0.5, (0.5, 0.5, 0.5), ground=ground),
+        "light_g": plain("light_g", "#38ff7a", 0, 0.3, emit=10.0),
         "paint": plain("paint", "#2b2e33", 0.0, 0.6),
+        # armour plates: a light grey and a dark grey scheme (each plate its own shade)
+        "hull_l": plate_paint("hull_l", "#868b91", "#979ca1", ground=ground),
+        "hull_d": plate_paint("hull_d", "#44484e", "#4f545a", rough=0.45, metal=0.35, ground=ground),
+        "slit": plain("slit", "#0e1419", 0.0, 0.2, emit=5.0, emit_colour="#dcebff"),
+        "thrust": plain("thrust", "#8fd0ff", 0, 0.2, emit=16.0),
+        "decal": plain("decal", "#d9dcdf", 0.0, 0.55),
     }
 
 
@@ -633,7 +818,7 @@ def vents(name, loc, heading, n, mat, parent=None):
         box(f"{name}_{k}", (.12, 1.2, .06), p, mat, chamfer=0, rot=(0, 0, heading), parent=parent)
 
 
-def floodlight(name, loc, target, energy=60000, colour=(1, .93, .82), spot=1.2, parent=None, mats=None):
+def floodlight(name, loc, target, energy=60000, colour=(1, .98, .95), spot=1.2, parent=None, mats=None):
     """A light mast's lamp head (with a real spot light for night renders)."""
     ld = bpy.data.lights.new(name, "SPOT")
     ld.energy = energy
