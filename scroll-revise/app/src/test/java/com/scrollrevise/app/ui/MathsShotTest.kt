@@ -35,7 +35,7 @@ class MathsShotTest {
         PackParser.parse(f.readText(), builtIn = true, imageRoot = "file:" + dir.absolutePath + "/")
     }
 
-    private fun skill(name: String) = pack.cards.filterIsInstance<QuestionCard>().first { it.isSkill && it.skillVersions.first().question.contains(name) }
+    private fun skill(title: String) = pack.cards.filterIsInstance<QuestionCard>().first { it.isSkill && it.prompt == title }
     private fun info(title: String) = pack.cards.filterIsInstance<InfoCard>().first { it.title == title }
 
     private fun show(card: com.scrollrevise.app.data.Card, related: InfoCard? = null) {
@@ -52,7 +52,7 @@ class MathsShotTest {
 
     @Test @Config(qualifiers = "w411dp-h1250dp-xxhdpi") fun question() {
         if (!on) return
-        show(skill("tangent").withVariant(4))
+        show(skill("Equation of a tangent").withVariant(4))
         rule.shot("maths-2-question")
     }
 
@@ -63,7 +63,7 @@ class MathsShotTest {
 
     @Test @Config(qualifiers = "w411dp-h1250dp-xxhdpi") fun fullMarks() {
         if (!on) return
-        val q = skill("tangent").withVariant(4)
+        val q = skill("Equation of a tangent").withVariant(4)
         show(q)
         typeAndCheck(q, q.skillVersion!!.answer.boxes.first().answer)
         rule.shot("maths-3-full-marks")
@@ -71,7 +71,7 @@ class MathsShotTest {
 
     @Test @Config(qualifiers = "w411dp-h1450dp-xxhdpi") fun wrongThenTickTheWorking() {
         if (!on) return
-        val q = skill("tangent").withVariant(4)
+        val q = skill("Equation of a tangent").withVariant(4)
         show(q, related = info("Tangent to a curve"))
         // The tangent through (a, f(a)) with the right gradient but y = mx + f(a): a known slip.
         typeAndCheck(q, q.skillVersion!!.slips.first().answer)
@@ -81,9 +81,17 @@ class MathsShotTest {
         rule.shot("maths-4-wrong-ticked")
     }
 
+    @Test @Config(qualifiers = "w411dp-h1100dp-xxhdpi") fun inequality() {
+        if (!on) return
+        val q = skill("Where a cubic is increasing").withVariant(2)
+        show(q)
+        typeAndCheck(q, "x>0 or x<-2")
+        rule.shot("maths-6-inequality")
+    }
+
     @Test fun typing() {
         if (!on) return
-        val q = skill("Differentiate y =").withVariant(2)
+        val q = skill("Power rule").withVariant(2)
         show(q)
         rule.onAllNodes(hasSetTextAction())[0].performTextInput("-20x^3")
         rule.shot("maths-5-typing")
