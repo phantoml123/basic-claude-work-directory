@@ -10,7 +10,10 @@ regolith berms). It uses its own designs, not copies.
 What you've asked for so far:
 
 - **No orange**, anywhere. A new style means new shapes, not new colours.
-- **Subtle panels:** flush plates with fine seams that you notice close up, never slabs sticking out.
+- **No panels:** surfaces are plain. The detail is in the structure (frames, trusses, tanks, pipes, stairs, lit
+  interiors), as in the reference you sent: a lunar industrial base with a tall dark tower whose open, X-braced
+  front shows lit floors, a long raised deck with a truss along it, tanks, pipes, a big painted letter on a light
+  panel, red warning lights on the tops.
 - **Sci-fi machines, not building-site ones:** no bulldozers, excavators or tracked crawlers; machines are gantries,
   rails, masts and enclosed heads.
 - **Rockets, not spaceships:** see "Vehicles" below.
@@ -28,7 +31,7 @@ Every building is made in three layers of detail, so it reads from far away and 
 
    Heavy and purposeful, never rounded or toy-like.
 2. **Middle detail:**
-   - plated hulls: flush panels with thin seams, a few double panels and vents, lit window bands;
+   - open fronts: a steel frame (X-braced, or window mullions) over lit floors, with lamps and equipment inside;
    - ribs and braces;
    - access hatches and doors;
    - stairs, walkways and railings (for scale);
@@ -49,9 +52,10 @@ Every building is made in three layers of detail, so it reads from far away and 
 
 ## Materials and colour
 
-- **Structure:** light grey and dark gunmetal plating, steel frames and trusses.
+- **Structure:** plain dark grey blocks with a few large light-grey faces carrying big painted ID marks ("01",
+  "ORE 02"); dark steel frames and trusses; white tanks and process columns.
 - **Insulation:** dark grey blankets on cryogenic tanks, sensors and some modules (no gold foil).
-- **Glass:** dark, with a cool white glow from inside.
+- **Lit interiors:** soft warm-white light from inside (not orange), floors and equipment seen through the frames.
 - **Markings:** pale grey and black hazard stripes, pale ID codes.
 - **Lights:** cool white floodlights, blue-white edge lights, red and green navigation lights.
 - **Category accents:** only as small lights and thin stripes, in cool colours (white, cyan, blue, green,
@@ -117,12 +121,12 @@ The two-week lunar night is half the game on the Moon, so lighting matters:
 
 | Building | Look |
 |---|---|
-| Outpost Hub | A low armoured command block with a glazed control deck, a comms mast, airlocks and a marked landing strip with blast walls beside it |
+| Outpost Hub | A tall command tower with an open, lit, X-braced front, a raised operations deck with a glazed control room, tanks and a small process plant, a marked landing pad with a rocket and blast walls beside it |
 | Solar Array | Tall vertical panels on a lattice mast, turning on a heavy base; cable trays to the hub |
 | Battery | Rows of armoured cabinets with status lights and cooling vents |
 | Fuel Cell | Gold-foiled tank pairs feeding a boxy plant with pipework |
 | Fission / Fusion Reactor | A heavy core building inside a regolith berm, radiator wings, warning markings |
-| Regolith Bore / Ore Mine | A gantry bridge on two rails over a cut pit, a telescopic mast with a glowing cutter head, a covered conveyor to a refinery with silos |
+| Regolith Bore / Ore Mine | A truss gantry bridge on two rails over a cut pit, a telescopic mast with a glowing cutter head, a covered truss conveyor to a process plant (an open-fronted block, process columns, silos) |
 | Ice Miner | A dome sealed onto the crater floor, frost on its skirts, insulated pipes out |
 | Helium-3 Extractor | A rail-mounted processing gantry sweeping a strip of regolith, its heated drum glowing cool white inside |
 | Smelter | Long kilns in frames, glowing ends, conveyors and slag heaps |

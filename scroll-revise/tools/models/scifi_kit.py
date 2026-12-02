@@ -431,8 +431,9 @@ def hull(name, base="#3d4147", plate2="#575c63", rough=0.42, metal=0.55, cell=(0
 
 
 def plate_paint(name, mid, light, rough=0.4, metal=0.3, ground=0.0):
-    """Painted armour plates (tools/models/plating.py): each plate a slightly different shade between `mid` and
-    `light` (its "tone"), paint worn to bare metal on the edges, grime in the grooves and dust low down."""
+    """Painted metal: a shade between `mid` and `light` (by a "tone" face attribute, if the mesh has one), paint
+    worn to bare metal on the edges, faint grime streaks, dirt in the corners and dust low down. With mid == light
+    it is a plain paint (tools/models/industrial.py)."""
     key = (name, ground)
     if key in _mats:
         return _mats[key]

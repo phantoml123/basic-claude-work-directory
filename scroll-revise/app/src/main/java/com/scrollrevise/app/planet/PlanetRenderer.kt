@@ -27,6 +27,7 @@ import com.google.android.filament.android.DisplayHelper
 import com.google.android.filament.android.TextureHelper
 import com.google.android.filament.android.UiHelper
 import com.google.android.filament.filamat.MaterialBuilder
+import com.google.android.filament.utils.Utils
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -113,7 +114,14 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         override fun doFrame(frameTimeNanos: Long) {
             if (!running || destroyed) return
             choreographer.postFrameCallback(this)
-            frame(frameTimeNanos)
+            try {
+                frame(frameTimeNanos)
+            } catch (e: Throwable) {
+                // a test screen: show what went wrong rather than crash the app
+                Log.w(TAG, "Frame failed", e)
+                status = "Drawing failed: ${e.javaClass.simpleName}: ${e.message}"
+                running = false
+            }
         }
     }
 
@@ -481,6 +489,11 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
     }
 
     companion object {
+        init {
+            // load Filament's native libraries before the first Engine is made (as WorldRenderer does)
+            Utils.init()
+        }
+
         private const val TAG = "PlanetRenderer"
         const val FOV = 45.0
         private const val NOISE = 128

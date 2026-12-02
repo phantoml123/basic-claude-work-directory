@@ -57,7 +57,14 @@ class PlanetLabActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         val sv = SurfaceView(this)
-        val r = PlanetRenderer(this, sv)
+        val r = try {
+            PlanetRenderer(this, sv)
+        } catch (e: Throwable) {
+            // a test screen: if the renderer can't start, say why instead of crashing the app
+            android.util.Log.w("PlanetLab", "Couldn't start the renderer", e)
+            setContent { ScrollReviseTheme { Failed("${e.javaClass.simpleName}: ${e.message}", onClose = ::finish) } }
+            return
+        }
         planet = r
         sv.setOnTouchListener(Gestures(r))
         setContent {
@@ -84,6 +91,18 @@ class PlanetLabActivity : ComponentActivity() {
         planet?.destroy()
         planet = null
         super.onDestroy()
+    }
+}
+
+@Composable
+private fun Failed(why: String, onClose: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black).safeDrawingPadding().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("The planet test couldn't start on this phone.", color = androidx.compose.ui.graphics.Color(0xFFDCE8F2), fontSize = 16.sp)
+        Text(why, color = androidx.compose.ui.graphics.Color(0xFF9FB0C0), fontSize = 13.sp)
+        Button(onClick = onClose, shape = RoundedCornerShape(12.dp)) { Text("Back") }
     }
 }
 
