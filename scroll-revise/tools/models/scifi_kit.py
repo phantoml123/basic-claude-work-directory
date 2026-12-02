@@ -818,8 +818,9 @@ def vents(name, loc, heading, n, mat, parent=None):
         box(f"{name}_{k}", (.12, 1.2, .06), p, mat, chamfer=0, rot=(0, 0, heading), parent=parent)
 
 
-def floodlight(name, loc, target, energy=60000, colour=(1, .98, .95), spot=1.2, parent=None, mats=None):
-    """A light mast's lamp head (with a real spot light for night renders)."""
+def floodlight(name, loc, target, energy=60000, colour=(1, .98, .95), spot=1.2, parent=None, mats=None, pole_from=0.0):
+    """A light mast's lamp head (with a real spot light for night renders), on a pole from height pole_from
+    (None: no pole, for a lamp fixed to something)."""
     ld = bpy.data.lights.new(name, "SPOT")
     ld.energy = energy
     ld.color = colour
@@ -834,6 +835,8 @@ def floodlight(name, loc, target, energy=60000, colour=(1, .98, .95), spot=1.2, 
     lo.rotation_quaternion = Vector((0, 0, -1)).rotation_difference(d.normalized())
     lo["night"] = True
     if mats:
+        if pole_from is not None and parent is None and loc[2] - pole_from > 0.6:
+            beam(f"{name}_pole", (loc[0], loc[1], pole_from), (loc[0], loc[1], loc[2] - .1), .2, mats["steel"])
         box(f"{name}_head", (.8, .5, .35), (loc[0], loc[1], loc[2] - .1), mats["dark"], chamfer=.04, parent=parent)
         box(f"{name}_lens", (.7, .45, .05), (loc[0], loc[1], loc[2] - .14), mats["light_w"], chamfer=0, parent=parent)
     return lo

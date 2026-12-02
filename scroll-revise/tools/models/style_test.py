@@ -233,8 +233,8 @@ def solar(M):
     for k in range(6):
         K.box(f"trayleg{k}", (.16, .16, .7), (8.5 + k * 5, -4.8, 0), M["steel"], chamfer=0)
     K.box("tray", (28, .6, .18), (21, -4.8, .7), M["hull_d"], chamfer=0)
-    K.floodlight("solflood", (9, -9, 7), (0, 0, 2), energy=160000, mats=M)
-    K.floodlight("solflood2", (-8, -10, 6), (0, 2, 12), energy=120000, mats=M)
+    for (nm, x, y, z, tgt, en) in (("solflood", 9, -9, 7, (0, 0, 2), 160000), ("solflood2", -8, -10, 6, (0, 2, 12), 120000)):
+        K.floodlight(nm, (x, y, z), tgt, energy=en, mats=M)
 
 
 def tower(name, x, y, M, cab=False):
@@ -337,7 +337,7 @@ def mine(M, pit=(-18.0, 6.0)):
         cx = rx - 8 + (k % 4) * 3.4 + (1.7 if k >= 4 else 0)
         cz = 0.2 if k < 4 else 2.4
         K.loft(f"can{k}", [(cz, K.poly(6, 1.5, 0.0)), (cz + 2.2, K.poly(6, 1.5, 0.0))], M["hull_l" if k % 3 else "hull_d"], loc=(cx, ry - 15, 0), chamfer=.08)
-    K.floodlight("gflood", (xr - 3, py - 8, 22), (tx, py, -7), energy=260000, mats=M)
+    K.floodlight("gflood", (xr - 2.5, py - 2.5, 23.2), (tx, py, -7), energy=260000, mats=M, pole_from=21.8)
     K.floodlight("rflood", (rx - 14, ry - 12, 10), (rx - 6, ry - 14, 0), energy=160000, mats=M)
     K.point_light("ref_glow", (rx - 13, ry, 2.5), 1500, (.85, .92, 1.0))
 
