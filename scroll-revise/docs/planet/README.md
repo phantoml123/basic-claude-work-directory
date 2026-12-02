@@ -6,20 +6,36 @@ under the ground, choose where to build, and move materials and power between yo
 takes planning, and each world's real geography decides what it's good for.
 
 This folder plans **every part of the game** before any of it is built, so no part gets skipped and ends up dull.
-Each document covers one system: what it's for, how it plays, its rules, the decisions it gives you, how it looks
-on screen, and how it ties into the others.
+Each document covers one system: what it's for, how it plays, the decisions it gives you, how it looks on screen,
+and how it ties into the others.
+
+## Fun first: interesting choices, simple controls
+
+The game should be rich to play but never complicated for the sake of it. Every system follows these rules:
+
+- **Depth comes from decisions, not from operating things.** Where to build, what to look for, what to link, what
+  to risk. The game does the operating: satellites fly themselves, drones scan by themselves, trucks drive
+  themselves, supplies route themselves.
+- **Every action is one or two taps** (or a drag on the globe).
+- **What you see is what you get.** No hidden ranges or fiddly maths: a 3-star deposit is a 3-star deposit.
+- **No busywork.** You never have to draw paths, tune instruments, manage individual vehicles or fill in forms.
+- **Something is always on its way** (a strip being mapped, a scan, a building going up, a train), so short
+  sessions between cards always have something to check.
+- **The world shows how things are going** (heaps, tanks, trains, lights). Numbers are one tap away.
+
+Each document ends with what you decide, what the game does for you, and what you never have to do.
 
 ## The documents
 
 | # | Part | What it covers |
 |---|---|---|
 | 1 | [Globe, camera and terrain](01-globe-camera-terrain.md) | Real terrain from NASA data, zooming from orbit to the ground, the tilt, controls |
-| 2 | [Surveying](02-surveying.md) | Finding resources: satellites and their orbits, instruments, reading spectra, survey flights, rovers, drill cores, seismic lines, how sure you are |
+| 2 | [Surveying](02-surveying.md) | Finding resources: satellites that map a strip at a time, scan drones, test drills, discoveries |
 | 3 | [Geology and deposits](03-geology-deposits.md) | Where resources really are on each world, what a deposit is, how it runs out |
 | 4 | [Materials](04-materials.md) | Every material, how it's stored, how you see it in the world and on screen |
 | 5 | [Buildings and production](05-buildings-production.md) | Placing on real ground, construction, extraction, refining chains, levels and specialisations |
-| 6 | [Power and heat](06-power-heat.md) | Making, storing and moving power; the night; radiators |
-| 7 | [Logistics](07-logistics.md) | Roads, rail, pipelines, power lines, hoppers; vehicles; orders; bottlenecks |
+| 6 | [Power](06-power-heat.md) | Making, storing and moving power; the night |
+| 7 | [Logistics](07-logistics.md) | Roads, rail, hoppers and power lines; automatic supply; bottlenecks |
 | 8 | [Outposts and expansion](08-outposts-expansion.md) | Founding outposts, sites, construction drones, wear and repairs |
 | 9 | [The worlds](09-worlds.md) | The Moon, Mercury, Venus and Mars in detail, and how the later worlds fit |
 | 10 | [Research and revision](10-research-revision.md) | Bits, Sparks and Proofs, the tech tree, Study, overclock and crates (kept as they are) |
@@ -81,8 +97,6 @@ These come up in the documents. Each has a suggested answer, which the plan foll
    planning happens between sites (document 5).
 2. **How many outposts?** Suggested: two at the start, more through research, up to about eight per world
    (document 8).
-3. **How long do survey jobs take?** Suggested: a satellite's first full map takes about 2 to 3 hours of play,
-   a survey flight 5 to 15 minutes, and a drill core 20 to 40 minutes (document 2).
-4. **Real map data size.** Suggested: about 15 to 25 MB per world, downloaded when you first reach that world, like the
+3. **Real map data size.** Suggested: about 15 to 25 MB per world, downloaded when you first reach that world, like the
    AI model (document 16).
-5. **Portrait or landscape?** Suggested: portrait as now, with the globe filling the screen (document 13).
+4. **Portrait or landscape?** Suggested: portrait as now, with the globe filling the screen (document 13).

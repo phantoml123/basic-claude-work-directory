@@ -34,13 +34,12 @@ vehicle or a rule (more outposts, bigger sites).
 
 | Branch | Unlocks (Moon examples, roughly in order) |
 |---|---|
-| **Survey** | Data Centre, survey satellite, multispectral camera, neutron spectrometer → survey hopper, radar → prospecting rover, drill rig, thermal radiometer → germanium detector, laser altimeter → gravity pair, seismic line, magnetometer → deep drill, more satellites |
-| **Extraction** | Regolith Excavator → Ice Mine → Ilmenite Mine → Helium-3 Harvester → KREEP Mine → Deep Bore |
-| **Processing** | Ice Plant, Electrolyser → Smelter → Sinter Works → Assembler → Fuel Plant → Titanium Refinery → Thorium Works |
-| **Power** | Solar Tower, Battery Bank → Solar Field → Fuel Cell Plant → Radiator Array → Fission Reactor → Fusion Reactor |
-| **Logistics** | Road, Truck Depot → Power line → Hopper Port → Pipeline → Rail, Rail Terminal → Relay Tower → bigger vehicles |
-| **Storage** | Stockyard, Tank Farm → Cryo Tanks, cryocoolers → Warehouse → Vault |
-| **Command** | More outposts (command capacity), bigger sites, Drone Bay, Maintenance Depot, Control Centre |
+| **Survey** | Launch Complex and the first satellite (ice) → Survey Hangar, scan drone → metals and helium-3 surveys → test drill → more drones, longer range → wider strips, faster mapping → rare-materials survey → more satellites → deep scan |
+| **Extraction** | Regolith Bore, Ice Miner → Ore Mine → Helium-3 Extractor → Titanium Mine → Platinum Bore |
+| **Refining** | Water Plant, Smelter → Fuel Refinery → Assembler |
+| **Power** | Solar Array, Battery → Fuel Cell → power lines → Fission Reactor → Fusion Reactor |
+| **Logistics** | Road → Hopper Port → link levels 2 to 4 → Rail |
+| **Command** | More outposts, bigger sites, Drone Bay |
 | **Great project** | The world's great project and its stages |
 
 - **Each world's tree** is its own (as now), with its own buildings, instruments and rules (document 9).
@@ -52,12 +51,18 @@ vehicle or a rule (more outposts, bigger sites).
 ## How revision and the game fit together
 
 - **Short sessions:** a typical visit is a few cards in Study, then a look at the colony. The long-running jobs
-  (satellite passes, flights, drill cores, construction, trains on long routes) are what make coming back worth it.
+  (satellite strips, scans, test drills, construction, trains on long routes) are what make coming back worth it.
 - **Long sessions** are always useful: Study pays research, and the colony runs while the game is open (no idle,
   no speed-up).
 - **What research buys** is capability: new instruments, buildings, link types, outposts. Materials and time decide
   how fast you use them, so a good player turns the same revision into a better colony, never into more revision
   value.
+
+## In short
+
+- **You decide:** which card subjects to revise for which research, and what to unlock next.
+- **The game does:** pays research for right answers, exactly as now.
+- **You never:** lose research value to buildings or tricks; revision is always worth the same.
 
 ## Ties to the other parts
 

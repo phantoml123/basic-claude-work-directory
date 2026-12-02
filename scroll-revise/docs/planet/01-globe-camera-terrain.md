@@ -45,7 +45,6 @@ uses the same heights as the picture.
   Moon's real polar sunlight maps are used: Shackleton's rim is lit about 90% of the time, and its floor never.
 - **Temperature.** It follows from sunlight. Permanently shadowed floors are about −230 °C, which matters for ice and for
   machines (document 9).
-- **Line of sight.** Hills and the horizon block radio. A far-side outpost on the Moon needs a relay (document 7).
 
 ### How it's drawn
 
@@ -99,10 +98,15 @@ The globe can show one layer at a time, picked from a small switch on the side o
 Layers are drawn onto the terrain in the shader, so they follow the ground, and they fade out close up where
 the buildings take over.
 
+## In short
+
+- **You decide:** where to look and how close to go.
+- **The game does:** real terrain at every distance, the tilt as you descend, keeping the camera out of the ground.
+- **You never:** fight the camera. It always turns round what you're looking at.
+
 ## Ties to the other parts
 
-- Surveying adds to what the terrain shows. The laser altimeter instrument sharpens the terrain where it has
-  mapped (document 2).
+- Surveying draws its signals and deposits on the terrain (document 2).
 - Placing buildings and routes reads slope and sunlight from here (documents 5 and 7).
 - Events show on the globe:
   - Mars's dust storms move across it;

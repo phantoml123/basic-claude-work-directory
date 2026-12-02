@@ -46,6 +46,12 @@ Regolith is everywhere, so a basic Regolith Excavator works anywhere, as now. De
   surveying and expanding going all game.
 - Worked ground shows: pits widen and spoil heaps grow.
 
+## In short
+
+- **You decide:** which deposits to develop, and when to move on from one that's running out.
+- **The game does:** placing deposits from the real geology, tracking what's left, showing worked ground.
+- **You never:** read grades, depths or tonnages; a deposit is its stars and its size.
+
 ## Ties to the other parts
 
 - Finding deposits: document 2. Mines: document 5. Each world's resources: document 9.

@@ -2,60 +2,48 @@
 
 ## What it's for
 
-Each world is best at something, so the worlds trade, and a colony that gives each world a job does better. Trade
-stays **optional but worthwhile**, as roadmap.md says: every world must be able to stand on its own.
+Each world is best at something, so the worlds trade, and giving each world a job makes the whole colony
+stronger. Trade stays **optional but worthwhile**, as roadmap.md says: every world must be able to stand on its own.
 
 ## Each world's role
 
-| World | Best at | Wants |
+| World | Best at | Short of |
 |---|---|---|
-| Moon | Rocket fuel (oxygen-rich), helium-3, titanium; the cheapest launches (low gravity, no air) | Lithium, carbon, silicon |
-| Mercury | Power (beamed), silicon, metals from rich bodies | Ice-derived fuel, components |
-| Venus | Carbon and composites, chemicals | Metals, heavy parts it can't lift itself |
-| Mars | Argon, computing (the Data Core), fuel from carbon dioxide | Titanium, power in storm seasons |
+| Moon | Rocket fuel, helium-3, titanium; the cheapest launches | Lithium, carbon, silicon |
+| Mercury | Power (beamed), silicon, metals | Fuel, components |
+| Venus | Carbon | Metals |
+| Mars | Argon, the Data Core's fabrication, fuel | Titanium, power in storm seasons |
 
-## Launch sites and landing zones
+## Launching and landing
 
-On a globe, **where** you launch from matters:
+- Rockets and the Mass Driver launch from **the outpost where they're built**. Near the equator is cheapest, so
+  choosing your launch site matters.
+- Cargo from another world lands at **the outpost you choose** as each route's destination. Landing it where it's
+  needed saves a long haul across the globe.
+- The **system map** stays as now: worlds on their orbits, relays, asteroids, beams and rockets in flight. Its
+  **Trade** tab keeps transfer windows (shut while the Sun is between two worlds), cargo routes and beams.
 
-- A **Launch Complex** (rockets) or the **Mass Driver** has to be at an outpost. Near the equator and facing
-  east is cheapest. On Mars, high ground (Tharsis) is cheaper still, with thinner air above. Venus launches from a
-  platform.
-- Cargo from other worlds lands at an outpost you choose as the **landing zone** (it needs a landing site or a
-  spaceport there). Choosing a landing zone near where the cargo is needed saves a long haul.
-- The **system map** stays as now: worlds on their orbits, the next to found, relays, asteroids, beams and rockets
-  in flight. Its **Trade** tab keeps transfer windows (shut while the Sun is between two worlds), cargo routes and
-  beams. Each route now names its launch outpost and landing outpost.
+## Power beams (kept)
 
-## Power beams
-
-The current transmitters and receivers stay, with their losses by distance. A beam needs **line of sight**, so a
-receiver has to be on the side of the world facing the sender at the time. On a globe, that means a receiver at
-each pole, or a relay satellite. Mercury's Helios Array extends their range, as now.
+Transmitters and receivers work as now, with losses over distance. A receiver goes at whichever outpost needs the
+power. Mercury's Helios Array extends their reach, as now.
 
 ## The relays, asteroids and epics (kept)
 
-- The **three relay satellites** stay as now, opening after the Moon's Mass Driver in the same order:
-  1. the **Asteroid Tracker**;
-  2. the **Transfer Relay**;
-  3. the **Weather Relay**.
+- The **three relays** open after the Moon's Mass Driver, in the same order and with the same jobs as now:
+  - the **Asteroid Tracker** (it also gives warning of impacts, document 11);
+  - the **Transfer Relay**;
+  - the **Weather Relay** (forecasting storms, flares and Mercury's dawn).
+- **Asteroids** work as now: the Tracker finds them, rockets wait, answered questions mine them, and the loot
+  (including epics) lands at the outpost you choose.
+- **Epics** stay rare, from asteroids only, and are needed for final levels.
 
-  Each gains a planet-version use:
-  - the Tracker also watches for impacts (document 11);
-  - the Transfer Relay carries comms for far-side and remote outposts (document 7);
-  - the Weather Relay forecasts storms, flares and the terminator.
-- **Asteroids** stay as now: the Tracker finds them (hidden types), rockets wait for them, mining them takes
-  answered questions, and loot (including epics) comes home. Their loot lands at the outpost you choose.
-- **Epics** stay rare, from asteroids only, kept in vaults and shipped like anything else. They're needed for final
-  levels as now.
+## In short
 
-## Why it's interesting
-
-- Giving each world a job makes the whole system stronger, and trade routes are the links between your colonies.
-- Launch and landing sites add a planning layer on every world: build the spaceport where it's cheapest to launch,
-  or where the cargo is needed.
+- **You decide:** which world does what, where each world launches from, and where cargo lands.
+- **The game does:** windows, flights and landings, as now.
+- **You never:** plan trajectories.
 
 ## Ties to the other parts
 
-- Each world's resources and great project: document 9. Fuel and launches: documents 4 and 7.
-- Events the relays forecast: document 11.
+- Each world: document 9. Fuel and launch sites: documents 5 and 7. Events the relays warn about: document 11.
