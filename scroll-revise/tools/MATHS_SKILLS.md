@@ -73,7 +73,7 @@ A blank line ends a skill. `{...}` is worked out with the version's values and w
 
 ### The answer line and its boxes
 
-The answer line is written as the answer is written in the exam, with a box `[...]` for each thing typed:
+The answer line is written as the answer is written in the exam, with a box `[...]` for each whole answer typed (never boxes inside an expression, like `(x + [..])² + [..]` or `[..]i + [..]j`: the student types the whole expression in one box, `[(x {s(p)})^2 {s(q)} ; square form]`, `[{a}i {s(b)}j]`):
 `dy/dx = [...]`, `y = [...]`, `x = [...] or x = [...]`, `( [...] , [...] )`, `P(X ≤ 3) = [...]`, `[...] m s⁻¹`.
 Units and labels go outside the boxes. A box is `[answer]` or `[answer ; options]`:
 
@@ -84,6 +84,11 @@ Units and labels go outside the boxes. A box is `[answer]` or `[answer ; options
     answers: probabilities `4dp` or `3sf`, lengths `3sf`...); give the answer itself unrounded, e.g. `[{p} ; 3sf]`,
   - `tol 1%`: within 1% (readings from graphs, approximations),
   - `exact`: a decimal is sent back to be given exactly (fractions, surds, π);
+- `inequality`: the whole box is an inequality, typed as written (`[x < {a} or x > {b} ; inequality]`,
+  `[{lo} ≤ x < {hi} ; inequality]`, `[X ≥ {c} ; inequality]`, `[x̄ ≤ {k} ; inequality, 3sf]`) and compared as the set of
+  values it allows (`3sf`/`2dp`/`tol` apply to its ends). Never lay out an inequality as boxes (`x [<|>] [..]`).
+- `factorised`, `square form`, `rationalised`: the answer must be in that form as well as equal (a product of
+  brackets; a(x + p)² + q; no surd on the bottom of a fraction), so typing back the question's expression doesn't pass.
 - `choose a|b|c`: one of a few words or signs, typed (`[{'minimum' if d > 0 else 'maximum'} ; choose maximum|minimum]`,
   `[{'>' if up else '<'} ; choose >|<]`, `[{'Reject' if p < 0.05 else 'Do not reject'} ; choose Reject|Do not reject]`).
   The first three letters are enough when only one choice starts with them.
