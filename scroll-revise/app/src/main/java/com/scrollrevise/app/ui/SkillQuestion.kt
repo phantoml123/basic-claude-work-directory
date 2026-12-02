@@ -363,20 +363,42 @@ private fun MarkLine(mark: String, line: BoxedLine, hit: Boolean, claim: (() -> 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FilledLineView(line: BoxedLine, size: Float, highlight: Boolean) {
-    val parts = Regex("⟦(\\d+)⟧").split(line.text)
-    val boxes = Regex("⟦(\\d+)⟧").findAll(line.text).map { it.groupValues[1].toInt() }.toList()
-    FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        for ((k, text) in parts.withIndex()) {
-            if (text.isNotBlank()) {
-                MathText(text.trim(), color = Palette.Text.copy(alpha = 0.92f), fontSize = size.sp,
-                    lineHeight = (size * 1.45f).sp, modifier = Modifier.align(Alignment.CenterVertically))
+    // The line's text and its answers (written as an examiner would: "x + 2" for "x − (−2)", see BoxedLine.segments), in
+    // groups that are written with no space between them: "(x + 2)" keeps its bracket against the 2.
+    val groups = remember(line) {
+        val out = ArrayList<MutableList<Pair<String, Boolean>>>()
+        var tight = false // the last thing written was an answer, with nothing between it and what comes next
+        for ((text, filled) in line.segments()) {
+            var rest = text
+            val wasTight = tight
+            // What touches the answer before it (the ")" of "(x + 2)") goes with it.
+            if (tight && out.isNotEmpty() && rest.isNotEmpty() && !rest.first().isWhitespace()) {
+                val lead = rest.takeWhile { !it.isWhitespace() }
+                out.last() += lead to false
+                rest = rest.drop(lead.length)
             }
-            val b = boxes.getOrNull(k) ?: continue
-            var value = line.boxes.getOrNull(b)?.answer?.trim()?.replace("-", "−") ?: continue
-            // A negative number after a minus or times sign goes in brackets: "x − (−2)".
-            if (value.startsWith("−") && text.trimEnd().let { it.endsWith("−") || it.endsWith("-") || it.endsWith("×") }) value = "($value)"
-            Box(Modifier.align(Alignment.CenterVertically)) {
-                SafeMathText(value, if (highlight) Palette.Accent else Palette.Text, size, bold = true)
+            val value = filled?.takeIf { it.isNotEmpty() }
+            // What touches the next answer (the "−8(" of "−8(x + 2)"... or "x^(") goes with that.
+            val tail = if (value != null && rest.isNotEmpty() && !rest.last().isWhitespace()) rest.takeLastWhile { !it.isWhitespace() } else ""
+            val middle = rest.dropLast(tail.length).trim()
+            if (middle.isNotEmpty()) out += mutableListOf(middle to false)
+            tight = value != null
+            if (value == null) continue
+            when {
+                tail.isNotEmpty() -> out += mutableListOf(tail to false, value to true)
+                rest.isEmpty() && wasTight && out.isNotEmpty() -> out.last() += value to true // ")(" between two answers
+                else -> out += mutableListOf(value to true)
+            }
+        }
+        out
+    }
+    FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        for (group in groups) {
+            Row(Modifier.align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically) {
+                for ((piece, isValue) in group) {
+                    if (isValue) SafeMathText(piece, if (highlight) Palette.Accent else Palette.Text, size, bold = true)
+                    else MathText(piece, color = Palette.Text.copy(alpha = 0.92f), fontSize = size.sp, lineHeight = (size * 1.45f).sp)
+                }
             }
         }
     }

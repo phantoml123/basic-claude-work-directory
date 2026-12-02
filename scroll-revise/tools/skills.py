@@ -553,8 +553,23 @@ HELPERS = {"rint": rint, "nz": nz, "pick": pick, "F": F, "Fraction": Fraction, "
 def tidy(text):
     """Written-in values made tidy: + − becomes −, a coefficient of 1 goes, ^1 goes, and minus signs are real ones."""
     t = text
-    t = re.sub(r"\+\s*-\s*", "- ", t)
-    t = re.sub(r"-\s*-\s*", "+ ", t)
+    # x − (−2) → x + 2, x + (−3) → x − 3 (after something it's taken from or added to; × (−2) keeps its brackets)
+    # (not when it's squared: + (−8)² is + 64; a fraction before a letter keeps its brackets: − (1/2)x)
+    def flip(m):
+        sign = "-" if m.group(2) == "+" else "+"
+        n = m.group(3)
+        return f"{m.group(1)}{sign} ({n})" if "/" in n and re.match(r"[\w(]", m.group(4)) else f"{m.group(1)}{sign} {n}"
+    # A negative number raised to a power after a sign is bracketed first: − −1² is − (−1)², which is − 1.
+    t = re.sub(r"([-−+])\s*[-−](\d[\d.]*)(?=[\^²³])", r"\1 (-\2)", t)
+    # Something it's taken from: a number, a bracket, a power, or a lone letter (x, not a word like "is").
+    operand = r"(?:(?<=[\d)²³])|(?<![A-Za-z][A-Za-z])(?<=[A-Za-zθπσμλ]))"
+    t = re.sub(operand + r"(\s*)([-−+])\s*\([-−](\d[\d.]*(?:/\d[\d.]*)?)\)(?![\^²³])(?=(.?))", flip, t)
+    t = re.sub(r"\+\s*[-−]\s*", "- ", t)
+    t = re.sub(r"[-−]\s*[-−]\s*", "+ ", t)
+    # x − 0 → x, then 3(x + 2)(x) → 3(x + 2)x and (x)² → x² (but f(x), f′(x) and (m) stay)
+    t = re.sub(r"(?<=[a-zθ])\s*[-−+]\s*0(?![\w.(√π])", "", t)
+    t = re.sub(r"(?<=[\d)])\(([a-zθ])\)", r"\1", t)
+    t = re.sub(r"(?<![^\s=+\-−(])\(([a-zθ])\)(?=[\^²³(])", r"\1", t)
     t = re.sub(r"(?<![\d.^/])1(?=[a-zA-Zπθ√(])(?!\s*\))", "", t)
     t = re.sub(r"\^1(?!\d|\.\d)", "", t)
     t = re.sub(r"(^|=\s*)\+\s*", r"\1", t)
@@ -564,7 +579,7 @@ def tidy(text):
 def display(text):
     """For the screen: real minus signs where a hyphen is a minus."""
     t = re.sub(r"(?<=\S) - (?=\S)", " − ", text)
-    return re.sub(r"(^|(?<=[\s=(\[^×]))-(?=[\d\w(√π])", "−", t)
+    return re.sub(r"(^|(?<=[\s=(\[^×|]))-(?=[\d\w(√π])", "−", t)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -577,9 +592,13 @@ def _fill(template, env, where):
     """{...} in template worked out with env."""
     def one(m):
         try:
-            return num(eval(m.group(1), env))
+            v = num(eval(m.group(1), env))
         except Exception as e:  # a mistake in the content file
             raise SkillError(f"{where}: can't work out {{{m.group(1)}}}: {e}")
+        # A negative value raised to a power is bracketed: {h}² with h = −2 is (−2)², not −2².
+        if v.startswith("-") and m.string[m.end():m.end() + 1] in ("²", "³", "^"):
+            v = f"({v})"
+        return v
     return re.sub(r"\{([^{}]+)\}", one, template)
 
 

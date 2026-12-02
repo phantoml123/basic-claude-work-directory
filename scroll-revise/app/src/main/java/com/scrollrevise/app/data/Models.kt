@@ -134,14 +134,68 @@ data class BoxedLine(
     /** Other ways to earn the same mark, as a mark scheme lists them ("or y = mx + c through the point"). */
     val alternatives: List<String> = emptyList(),
 ) {
-    /** The line with its answers written in (a negative one in brackets after a minus or times sign: "x − (−2)"). */
-    fun filled(): String = boxes.foldIndexed(text) { k, t, b ->
-        val at = t.indexOf("⟦$k⟧")
-        if (at < 0) return@foldIndexed t
-        val value = b.answer.trim().replace("-", "−")
-        val before = t.substring(0, at).trimEnd()
-        val bracket = value.startsWith("−") && (before.endsWith("−") || before.endsWith("-") || before.endsWith("×"))
-        t.replaceRange(at, at + "⟦$k⟧".length, if (bracket) "($value)" else value)
+    /** The line with its answers written in, as [segments] sets them out. */
+    fun filled(): String = segments().joinToString("") { it.first + (it.second ?: "") }
+
+    /**
+     * The line in pieces: each bit of its text, and the answer written in after it (null after the last bit). They're
+     * written as an examiner would: "x − (−2)" as "x + 2", "x + −3" as "x − 3", "(x − 0)" as "x", "1x" as "x"; a
+     * negative number after a times or divide sign in brackets, "−8 × (−2)".
+     */
+    fun segments(): List<Pair<String, String?>> {
+        val parts = Regex("⟦\\d+⟧").split(text).toMutableList()
+        val values: MutableList<String?> = Regex("⟦(\\d+)⟧").findAll(text)
+            .map { boxes.getOrNull(it.groupValues[1].toInt())?.answer?.trim()?.replace("-", "−") ?: "" }.toMutableList<String?>()
+        values += null
+        for (k in 0 until values.size - 1) {
+            var v = values[k] ?: continue
+            val before = parts[k].trimEnd()
+            val after = parts[k + 1]
+            // What's written before it, the answers before it included ("⟦0⟧ − ⟦1⟧").
+            val written = buildString { for (j in 0 until k) append(parts[j]).append(values[j]); append(before) }
+            val sign = before.lastOrNull()?.takeIf { it == '−' || it == '-' || it == '+' }
+            // The sign joins two things ("x − ⟦0⟧"), rather than being the sign of the answer ("= −⟦0⟧").
+            val joins = sign != null && written.dropLast(1).trimEnd().lastOrNull()?.let { it.isLetterOrDigit() || it in ")²³]|" } == true
+            // + (−8)² is + 64: a negative that's raised to a power keeps its brackets.
+            val raised = after.firstOrNull()?.let { it == '^' || it == '²' || it == '³' } == true
+            when {
+                v.startsWith("−") && raised -> v = "($v)"
+                // x − (−2) → x + 2; x + −3 → x − 3
+                v.startsWith("−") && joins -> {
+                    parts[k] = before.dropLast(1) + (if (sign == '+') "− " else "+ ")
+                    v = v.drop(1)
+                    // − (1/2)x, not − 1/2x
+                    if ('/' in v && after.firstOrNull()?.let { it.isLetter() || it == '(' } == true) v = "($v)"
+                }
+                // = −(−3) → = 3
+                v.startsWith("−") && sign == '−' -> {
+                    val rest = before.dropLast(1).trimEnd()
+                    parts[k] = if (rest.isEmpty() || rest.last() in "^(") rest else "$rest "
+                    v = v.drop(1)
+                }
+                v.startsWith("−") && (sign != null || before.endsWith("×") || before.endsWith("/")) -> v = "($v)"
+                // (x − 0) → x; y + 0 → y
+                v == "0" && joins && before.dropLast(1).trimEnd().lastOrNull()?.let { it.isLetter() || it == ')' } == true &&
+                    after.firstOrNull()?.let { it.isLetter() || it in "(√." } != true -> {
+                    parts[k] = before.dropLast(1).trimEnd()
+                    v = ""
+                    // 3(x + 2)(x) → 3(x + 2)x and (x)² → x², but f(x) and f′(x) stay.
+                    val bracket = Regex("(^|.)\\(([A-Za-zθ])$").find(parts[k])
+                    val by = bracket?.groupValues?.get(1)?.firstOrNull()
+                    val loose = by == null || by.isDigit() || by == ')' ||
+                        ((by.isWhitespace() || by in "=+−-(") && after.drop(1).firstOrNull()?.let { it in "^²³" } == true)
+                    if (bracket != null && after.startsWith(")") && loose) {
+                        parts[k] = parts[k].dropLast(2) + bracket.groupValues[2]
+                        parts[k + 1] = after.drop(1)
+                    }
+                }
+            }
+            // 1x → x; −1x → −x (a number before a letter is its coefficient)
+            if ((v == "1" || v == "−1") && parts[k + 1].firstOrNull()?.let { it.isLetter() } == true &&
+                !Regex("^[A-Za-z]{2}").containsMatchIn(parts[k + 1])) v = v.dropLast(1)
+            values[k] = v
+        }
+        return parts.zip(values)
     }
 }
 

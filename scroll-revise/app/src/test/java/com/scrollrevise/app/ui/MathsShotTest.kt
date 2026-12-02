@@ -29,13 +29,20 @@ import java.io.File
 class MathsShotTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private val pack by lazy {
+    private val file by lazy {
         val dir = listOf(File("src/main/assets/packs"), File("app/src/main/assets/packs")).first { it.isDirectory }
-        val f = dir.listFiles { f -> f.name.contains("differentiation") }!!.single()
-        PackParser.parse(f.readText(), builtIn = true, imageRoot = "file:" + dir.absolutePath + "/")
+        dir.listFiles { f -> f.name.contains("differentiation") }!!.single()
     }
+    private val pack by lazy { PackParser.parse(file.readText(), builtIn = true, imageRoot = "file:" + file.parentFile!!.absolutePath + "/") }
 
-    private fun skill(title: String) = pack.cards.filterIsInstance<QuestionCard>().first { it.isSkill && it.prompt == title }
+    /** The skill with this title (a card's prompt is its first version's question). */
+    private fun skill(title: String): QuestionCard {
+        val cards = org.json.JSONObject(file.readText()).getJSONArray("cards")
+        val first = (0 until cards.length()).map { cards.getJSONObject(it) }
+            .first { it.optString("type") == "skill" && it.optString("title") == title }
+            .getJSONArray("instances").getJSONObject(0).getString("question")
+        return pack.cards.filterIsInstance<QuestionCard>().first { it.isSkill && it.prompt == first }
+    }
     private fun info(title: String) = pack.cards.filterIsInstance<InfoCard>().first { it.title == title }
 
     private fun show(card: com.scrollrevise.app.data.Card, related: InfoCard? = null) {

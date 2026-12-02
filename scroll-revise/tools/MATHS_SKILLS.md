@@ -112,6 +112,9 @@ them as `[...]i + [...]j` or as a column `( [...] , [...] )`. Inequalities: `x [
   `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `radians`, `degrees`, `exp`, `ln`/`log`, `math`, `gcd`, `pi`, `e`.
 - Writing them in: `num(v)` (tidy number), `c(v)` (a coefficient: 1 left out, −1 as −), `s(v)` (+ 3 or − 3),
   `sc(v)`, `br(v)` (a negative number in brackets), `term(coef, 'x', n)`, `poly((a, 2), (b, 1), (k, 0))`.
+- The text is tidied as an examiner would write it, so a line can follow the formula: `(x − {br(a)})` with a = −2
+  shows as (x + 2), `{p} + {q}` with q = −3 as 1 − 3, `(x − {a})` with a = 0 as x, `1x` as x, and a negative value
+  before a power is bracketed (`{h}²` with h = −2 is (−2)²). A negative after × keeps its brackets: × (−2).
 - Choose ranges that give **nice working** (whole numbers where an exam would have them) and **enough variety** (at
   least 20 different versions). Use `where:` to rule out degenerate cases (a zero gradient, a repeated root, a
   probability of 0 or 1, a negative length...). A `let:` that divides by 0 or takes the root of a negative number
