@@ -171,7 +171,7 @@ class _Plater:
             inner = self._corners(c, rect, Lu, Lv, self.gap / 2 + fw)
             for i in range(4):
                 j = (i + 1) % 4
-                self.m.slab([outer[i], outer[j], inner[j], inner[i]], n, lift + 0.04, 0.03, mat, tone)
+                self.m.slab([outer[i], outer[j], inner[j], inner[i]], n, lift + 0.015, 0.01, mat, tone)
             along_u = wu >= wv
             k = max(1, min(4, int(small / 0.38)))
             pr = min(0.13, small / (k * 3.2))
@@ -198,11 +198,11 @@ class _Plater:
                     sl = (u0, u1, v0 + (v1 - v0) * (t - 0.18 / nslat), v0 + (v1 - v0) * (t + 0.18 / nslat))
                 self.m.slab(self._corners(c, sl, Lu, Lv, 0.08), n, lift * 0.7, 0.0, mat, tone)
             return
-        self.m.slab(pts, n, lift, min(0.07, small * 0.12), mat, tone)
+        self.m.slab(pts, n, lift, min(0.015, small * 0.05), mat, tone)
         if small > 0.9 and roll < self.p_recess + self.p_vent + self.p_double:
             # a panel within the panel
             inner = self._corners(c, rect, Lu, Lv, self.gap / 2 + r.uniform(0.18, 0.32))
-            self.m.slab([p + n * lift for p in inner], n, r.choice((0.025, 0.04)), 0.02, mat, tone)
+            self.m.slab([p + n * lift for p in inner], n, 0.012, 0.008, mat, tone)
 
     def window_row(self, c, n, rect, Lu, Lv):
         """Recessed lit windows between mullions, with a sill and a header."""
@@ -214,7 +214,7 @@ class _Plater:
         k = max(1, round(L / self.window_w))
         mull = 0.34 / L
         sill = min(0.32, H * 0.22) / H
-        lift = max(self.lift) + 0.05
+        lift = max(self.lift) + 0.04
 
         def sub(a, b, s, t):  # a..b along the band, s..t across it (0 = bottom)
             if along_v:
@@ -292,8 +292,8 @@ class _Plater:
                 self.plate(corners, n, rc, Lu, Lv)
 
 
-def plate(obj, mats, seed=1, size=(1.1, 3.4), gap=0.06, lift=(0.06, 0.09, 0.13), accent=0.05, recess=0.06,
-          double=0.14, vent=0.04, windows=(), window_w=1.7, skip=None, under=True, alt=None):
+def plate(obj, mats, seed=1, size=(1.6, 4.6), gap=0.03, lift=(0.018, 0.025, 0.032), accent=0.02, recess=0.02,
+          double=0.05, vent=0.02, windows=(), window_w=1.7, skip=None, under=True, alt=None):
     """Cover obj's faces with plates (a new mesh parented to obj). obj's own material is used for the plates;
     `alt` (default: the matching contrast tone) for a share of them; obj itself turns dark underneath.
     windows: world-height bands [(z0, z1)] that become rows of lit windows on the walls.
@@ -362,11 +362,11 @@ def plate_all(mats, kinds=("hull_l", "hull_d"), min_size=1.4, seed=1, **kw):
     for i, o in enumerate(objs):
         d = max(o.dimensions)
         if d < 4:
-            sz = (0.45, 1.2)
+            sz = (0.6, 1.6)
         elif d < 12:
-            sz = (0.8, 2.4)
+            sz = (1.1, 3.2)
         else:
-            sz = (1.1, 3.4)
+            sz = (1.6, 4.6)
         opts = dict(size=sz)
         opts.update(kw)
         opts.update(_opts.get(o.name, {}))

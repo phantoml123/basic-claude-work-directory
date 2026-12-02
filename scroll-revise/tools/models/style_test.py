@@ -166,7 +166,7 @@ def ship(M, x, y, heading):
         for (px, py) in ((-8.0, -5.6), (-8.0, 5.6), (-2.0, 6.2), (4.5, 2.6), (nose, .5), (nose, -.5), (4.5, -2.6), (-2.0, -6.2)):
             hullpts.append((px, py * sh, z))
     h = hull("ship_hull", hullpts, M["hull_l"], chamfer=.06, parent=root)
-    P.options(h, size=(.5, 1.6), lift=(.04, .06, .08), recess=.08)
+    P.options(h, size=(.7, 2.2), lift=(.012, .018))
     spine = hull("ship_spine", [(-7.8, -1.8, 1.9), (-7.8, 1.8, 1.9), (2.0, -1.2, 1.9), (2.0, 1.2, 1.9),
                                 (-7.4, -1.1, 2.8), (-7.4, 1.1, 2.8), (-.5, -.7, 2.6), (-.5, .7, 2.6)], M["hull_d"], chamfer=.05, parent=root)
     P.options(spine, size=(.4, 1.2))
@@ -222,7 +222,7 @@ def solar(M):
         for (nm, sz, loc) in (("O", (.6, .6, 30.4), (xe, -.05, 3.4)), ("T", (11.2, .6, .6), (x0 + side * 5.6, -.05, 33.5)),
                               ("B", (11.2, .6, .6), (x0 + side * 5.6, -.05, 3.0))):
             fr = K.box(f"frame{nm}{side}", sz, loc, M["hull_d"], chamfer=.05, parent=head)
-            P.options(fr, size=(.5, 1.4), lift=(.03, .05))
+            P.options(fr, size=(.7, 2.0), lift=(.012, .018))
         K.sphere(f"tip{side}", .25, (xe, -.4, 34.3), M["light_r"], segs=8, parent=head)
     K.sphere("beacon", .3, (0, 0, 34.6), M["light_w"], segs=10, parent=head)
     cab = K.loft("cabinet", [(0, sq(1.3)), (1.8, sq(1.2)), (2.3, sq(.8))], M["hull_l"], loc=(6.8, -4.8, 0), chamfer=.04)
@@ -237,91 +237,109 @@ def solar(M):
     K.floodlight("solflood2", (-8, -10, 6), (0, 2, 12), energy=120000, mats=M)
 
 
-def mine(M, pit=(-18.0, 6.0)):
-    """The Ore Mine: a terraced pit worked by an armoured bucket-wheel excavator, an armoured conveyor up to a
-    hopper and an angular loading hangar."""
-    px, py = pit
-    ang = math.radians(210)
-    base = Vector((px + 17 * math.cos(ang), py + 17 * math.sin(ang), -3.0))
+def tower(name, x, y, M, cab=False):
+    """One end of the mining gantry: a bogie on a magnetic rail, an armoured A-frame and a machinery house."""
+    K.box(f"{name}_found", (6, 12, 3.2), (x, y, -2.7), M["hull_d"], chamfer=.1)
+    K.box(f"{name}_bogie", (5.4, 11, 2.2), (x, y, .5), M["hull_d"], chamfer=.12)
     for s_ in (-1, 1):
-        o = Vector((-math.sin(ang), math.cos(ang), 0)) * (s_ * 3.6)
-        tr = K.box(f"track{s_}", (13, 2.8, 2.2), (base.x + o.x, base.y + o.y, base.z), M["hull_d"], chamfer=.5)
-        tr.rotation_euler = (0, 0, ang)
-        P.options(tr, size=(.6, 1.4), lift=(.05, .08))
-    K.cyl("turntable", 4.6, 1.2, (base.x, base.y, base.z + 2.8), M["steel"], verts=40)
-    upper = bpy.data.objects.new("roll_upper", None)
-    bpy.context.scene.collection.objects.link(upper)
-    upper.location = (base.x, base.y, base.z + 3.4)
-    upper.rotation_euler = (0, 0, ang)
-    hs = [(-6, -4), (5, -4), (6.5, -2.5), (6.5, 2.5), (5, 4), (-6, 4)]
-    K.loft("house", [(0, [(x * .94, y * .9) for x, y in hs]), (1.2, hs), (4.5, hs), (6.0, [(x * .85, y * .8) for x, y in hs])], M["hull_l"], parent=upper, chamfer=.1)
-    cab = K.loft("cab", [(0, [(-1.5, -1.6), (1.5, -1.6), (1.9, 0), (1.5, 1.6), (-1.5, 1.6)]), (2.4, [(-1.3, -1.4), (1.3, -1.4), (1.6, 0), (1.3, 1.4), (-1.3, 1.4)]),
-                         (2.9, [(-1.0, -1.1), (.9, -1.1), (1.1, 0), (.9, 1.1), (-1.0, 1.1)])], M["hull_d"], loc=(6.6, -2.4, 3.0), parent=upper, chamfer=.06)
-    P.options(cab, windows=[(4.15, 5.05)], window_w=.9, size=(.4, 1.0))
-    K.greebles("house_top", (0, 0, 6.06), (0, 0, 1), (1, 0, 0), (0, 1, 0), 8, 5, 14, M, seed=4, parent=upper)
-    K.label("EX-3", (-1.0, -4.25, 2.6), (math.pi / 2, 0, 0), 1.1, M["decal"], parent=upper)
-    K.truss_beam("cwboom", (-4, 0, 5.5), (-15, 0, 7.5), 1.6, M["steel"], parent=upper)
-    K.loft("cw", [(0, [(-2.4, -2), (2.4, -2), (2.4, 2), (-2.4, 2)]), (3.4, [(-2.0, -1.6), (2.0, -1.6), (2.0, 1.6), (-2.0, 1.6)])], M["hull_d"], loc=(-16.5, 0, 5.2), parent=upper, chamfer=.1)
-    wheel_c = Vector((10.5, 0, 0.3))
-    K.truss_beam("boom", (5, 0, 5), wheel_c + Vector((-1.5, 0, 1.0)), 2.0, M["steel"], parent=upper)
-    K.beam("boom_belt", (5, 0, 4.4), wheel_c + Vector((-2, 0, 0.6)), .5, M["rubber"], parent=upper, round_=False)
-    K.lattice("pylon", (2, 0, 6.0), 8.5, 1.6, M["steel"], bay=2.2, chord=.16, brace=.07, parent=upper, taper=.6)
-    K.beam("stay_a", (2, 0, 14.5), wheel_c + Vector((-1.5, 0, 1.6)), .1, M["steel"], parent=upper)
-    K.beam("stay_b", (2, 0, 14.5), (-15, 0, 9.2), .1, M["steel"], parent=upper)
-    K.sphere("pylon_strobe", .25, (2, 0, 14.8), M["light_r"], segs=8, parent=upper)
-    wheel = bpy.data.objects.new("roll_wheel", None)
-    bpy.context.scene.collection.objects.link(wheel)
-    wheel.parent = upper
-    wheel.location = wheel_c
-    K.ring("wheel_rim", 4.2, .35, (0, 0, 0), M["hull_d"], axis="Y", parent=wheel, segs=48)
-    K.ring("wheel_rim2", 3.6, .2, (0, 0, 0), M["steel"], axis="Y", parent=wheel, segs=48)
-    for k in range(12):
-        a = k * math.pi / 6
-        bk = K.box(f"bucket{k}", (1.5, 1.6, 1.2), (4.5 * math.cos(a), 0, 4.5 * math.sin(a) - .6), M["hull_l"], chamfer=.15, parent=wheel)
-        bk.rotation_euler = (0, -a, 0)
-        K.beam(f"spoke{k}", (0, 0, 0), (3.6 * math.cos(a), 0, 3.6 * math.sin(a)), .18, M["steel"], parent=wheel)
-    K.cyl("hub_w", .9, 1.8, (0, 0, 0), M["hull_d"], axis="Y", parent=wheel)
-    K.floodlight("boomflood", (base.x + 4, base.y - 7, base.z + 13), (base.x - 8, base.y - 6, -1), energy=220000, mats=M)
-    K.floodlight("pitflood", (base.x + 8, base.y + 2, base.z + 14), (px, py, -6), energy=200000, mats=M)
-    # --- armoured conveyor gallery from the pit up to the hopper
-    c0 = Vector((px + 17.9, py + 6.5, -1.6))
-    c1 = Vector((20, 4, 12))
-    n = 6
-    for k in range(n + 1):
-        p = c0 + (c1 - c0) * (k / n)
-        inside = math.hypot(p.x - px, p.y - py) < 24
+        hull(f"{name}_leg{s_}", [(x - 2.2, y + s_ * 5.2, 2.6), (x + 2.2, y + s_ * 5.2, 2.6), (x - 2.2, y + s_ * 2.8, 2.6), (x + 2.2, y + s_ * 2.8, 2.6),
+                                 (x - 1.5, y + s_ * 2.0, 17.5), (x + 1.5, y + s_ * 2.0, 17.5), (x - 1.5, y + s_ * .6, 17.5), (x + 1.5, y + s_ * .6, 17.5)],
+             M["hull_l"], chamfer=.06)
+    hull(f"{name}_brace", [(x - 1.2, y - 4.0, 8.4), (x + 1.2, y - 4.0, 8.4), (x - 1.2, y + 4.0, 8.4), (x + 1.2, y + 4.0, 8.4),
+                           (x - 1.2, y - 3.6, 9.6), (x + 1.2, y - 3.6, 9.6), (x - 1.2, y + 3.6, 9.6), (x + 1.2, y + 3.6, 9.6)], M["hull_d"], chamfer=.05)
+    hs = [(-3.4, -4.2), (3.4, -4.2), (4.2, -3.0), (4.2, 3.0), (3.4, 4.2), (-3.4, 4.2), (-4.2, 3.0), (-4.2, -3.0)]
+    h = K.loft(f"{name}_house", [(0, [(a * .9, b * .9) for a, b in hs]), (.8, hs), (3.4, hs), (4.4, [(a * .72, b * .78) for a, b in hs])],
+               M["hull_d" if cab else "hull_l"], loc=(x, y, 17.5), chamfer=.06)
+    if cab:
+        P.options(h, windows=[(19.0, 20.3)], window_w=1.1)
+    K.sphere(f"{name}_strobe", .25, (x, y, 22.2), M["light_r"], segs=8)
+
+
+def mine(M, pit=(-18.0, 6.0)):
+    """The Ore Mine: a gantry spanning the pit on two towers that ride magnetic rails; a trolley on the bridge
+    lowers a telescopic mast to a cutter head working the pit floor. Ore goes up a covered conveyor to a refinery
+    with silos and stacked ore canisters."""
+    px, py = pit
+    xl, xr = -56.0, 21.0
+    # magnetic rails both sides of the pit
+    for xx in (xl, xr):
+        K.box(f"rail{xx}", (2.4, 64, .9), (xx, py - 4, -.3), M["hull_d"], chamfer=.1)
+        for k in range(8):
+            K.box(f"rail_l{xx}{k}", (.12, 2.2, .1), (xx + 1.21, py - 34 + k * 8, .25), M["light_c"], chamfer=0)
+    tower("twl", xl, py, M)
+    tower("twr", xr, py, M, cab=True)
+    # the bridge: a plated box girder with a truss underneath
+    sec = [(0, -2.2), (0, 2.2), (2.4, 2.9), (3.6, 2.0), (3.6, -2.0), (2.4, -2.9)]
+    br = along_x("bridge", xl + 2, xr - xl - 4, py, 18.2, [(0, sec), (xr - xl - 4, sec)], M["hull_l"], chamfer=.06)
+    n = 18
+    for k in range(n):
+        xa = xl + 3 + k * (xr - xl - 6) / n
+        xb = xa + (xr - xl - 6) / n
         for s_ in (-1, 1):
-            K.beam(f"cleg{k}{s_}", (p.x - s_ * .5, p.y + s_ * 1.4, -5.0 if inside else -1.5), (p.x, p.y + s_ * .6, p.z), .26, M["dark"], round_=False)
+            K.beam(f"tr{k}{s_}", (xa, py + s_ * 1.8, 18.2), (xb, py + s_ * 1.8, 16.6), .14, M["steel"], round_=False)
+            K.beam(f"trb{k}{s_}", (xb, py + s_ * 1.8, 16.6), (xb, py + s_ * 1.8, 18.2), .12, M["steel"], round_=False)
+        K.beam(f"trc{k}", (xb, py - 1.8, 16.6), (xb, py + 1.8, 16.6), .12, M["steel"], round_=False)
+    for k in range(9):
+        K.box(f"brl{k}", (.5, .1, .14), (xl + 6 + k * 8, py - 2.95, 20.4), M["light_w"], chamfer=0)
+    # the trolley and its telescopic mast down to the cutter head
+    tx = px - 4
+    hull("trolley", [(tx - 3.5, py - 3.6, 21.6), (tx + 3.5, py - 3.6, 21.6), (tx - 3.5, py + 3.6, 21.6), (tx + 3.5, py + 3.6, 21.6),
+                     (tx - 3.0, py - 3.0, 24.4), (tx + 3.0, py - 3.0, 24.4), (tx - 3.0, py + 3.0, 24.4), (tx + 3.0, py + 3.0, 24.4),
+                     (tx - 3.5, py - 3.6, 16.0), (tx + 3.5, py - 3.6, 16.0), (tx - 3.5, py + 3.6, 16.0), (tx + 3.5, py + 3.6, 16.0)],
+         M["hull_d"], chamfer=.08)
+    sq = lambda r: K.poly(4, r, math.pi / 4, 1.0, 1.0, 0.22)
+    for (r, z0, z1, mat) in ((1.6, 9.0, 16.2, "hull_l"), (1.25, 1.0, 9.4, "hull_d"), (.95, -6.2, 1.4, "hull_l")):
+        K.loft(f"mast{r}", [(z0, sq(r)), (z1, sq(r))], M[mat], loc=(tx, py, 0), chamfer=.05)
+        K.loft(f"collar{r}", [(z1 - .5, sq(r + .25)), (z1, sq(r + .25))], M["hull_d"], loc=(tx, py, 0), chamfer=.04)
+    hexs = lambda rr: K.poly(6, rr, 0.0)
+    K.loft("cutter", [(-8.4, hexs(1.0)), (-7.4, hexs(2.4)), (-6.2, hexs(2.2))], M["hull_d"], loc=(tx, py, 0), chamfer=.06)
+    for k in range(6):
+        a = k * math.pi / 3 + math.pi / 6
+        K.box(f"emit{k}", (.5, .5, .12), (tx + 2.0 * math.cos(a), py + 2.0 * math.sin(a), -8.15), M["light_c"], chamfer=0)
+    K.cyl("beam_glow", .9, .1, (tx, py, -8.95), M["thrust"], verts=24)
+    K.point_light("cut_glow", (tx, py, -7.0), 6000, (.75, .88, 1.0))
+    # covered conveyor from the right tower to the refinery
+    c0 = Vector((xr + 3, py - 3, 2.6))
+    c1 = Vector((33.0, -2.0, 9.0))
     d = c1 - c0
-    gal = K.loft("gallery", [(0, [(-1.2, -1.0), (1.2, -1.0), (1.2, .6), (.7, 1.1), (-.7, 1.1), (-1.2, .6)]),
-                             (d.length, [(-1.2, -1.0), (1.2, -1.0), (1.2, .6), (.7, 1.1), (-.7, 1.1), (-1.2, .6)])], M["hull_l"], chamfer=.06)
-    gal.rotation_mode = "QUATERNION"
-    gal.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized()) @ Vector((0, 0, 1)).rotation_difference(Vector((0, 0, 1)))
-    # keep the gallery's flat side down: turn it so its local y is up
+    gsec = [(-1.2, -1.0), (1.2, -1.0), (1.2, .6), (.7, 1.1), (-.7, 1.1), (-1.2, .6)]
+    gal = K.loft("gallery", [(0, gsec), (d.length, gsec)], M["hull_l"], chamfer=.05)
     fwd = d.normalized()
-    up = Vector((0, 0, 1))
-    side = fwd.cross(up).normalized()
-    up2 = side.cross(fwd)
+    side = fwd.cross(Vector((0, 0, 1))).normalized()
     from mathutils import Matrix
-    gal.rotation_quaternion = Matrix((side, up2, fwd)).transposed().to_quaternion()
-    gal.location = c0 + Vector((0, 0, .6))
-    P.options(gal, size=(.7, 2.2))
-    # --- hopper and an angular loading hangar
-    hx, hy = 26, 4
-    K.prism("hopper", 4, 6.5, 2.0, 7, (hx, hy, 7.5), M["hull_d"], rot=(math.pi, 0, 0), phase=math.pi / 4)
-    K.box("hopper_top", (9.6, 9.6, 1.0), (hx, hy, 7.5), M["hull_l"])
-    for (dx, dy) in ((-4, -4), (4, -4), (-4, 4), (4, 4)):
-        K.beam(f"hleg{dx}{dy}", (hx + dx, hy + dy, -1), (hx + dx, hy + dy, 7.6), .45, M["dark"], round_=False)
-    sh = K.loft("shed", [(0, [(-11, -8), (11, -8), (11, 8), (-11, 8)]), (1.6, [(-10.6, -7.6), (10.6, -7.6), (10.6, 7.6), (-10.6, 7.6)]),
-                         (8, [(-10, -7), (10, -7), (10, 7), (-10, 7)]), (10.5, [(-6, -4), (6, -4), (6, 4), (-6, 4)])], M["hull_l"], loc=(hx + 16, hy - 2, -.5), chamfer=.1)
-    P.options(sh, windows=[(5.6, 6.6)], window_w=1.5)
-    K.box("shed_frame", (.5, 9, 6.6), (hx + 4.8, hy - 2, -.5), M["hazard"], chamfer=0)
-    K.box("shed_door", (.3, 8, 6.0), (hx + 4.6, hy - 2, -.5), M["hull_d"], chamfer=0)
-    K.box("shed_lamp", (.1, 7.5, .16), (hx + 4.9, hy - 2, 6.4), M["light_w"], chamfer=0)
-    K.label("ORE-02", (hx + 18, hy - 10.25, 2.4), (math.pi / 2, 0, 0), 1.3, M["decal"])
-    K.greebles("shed_roof", (hx + 16, hy - 2, 10.12), (0, 0, 1), (1, 0, 0), (0, 1, 0), 11, 7, 16, M, seed=8)
-    K.floodlight("shedflood", (hx - 2, hy - 12, 12), (hx - 6, hy - 4, 0), energy=200000, mats=M)
-    K.point_light("shed_glow", (hx + 16, hy - 2, 4), 2000, (.85, .92, 1.0))
+    gal.rotation_mode = "QUATERNION"
+    gal.rotation_quaternion = Matrix((side, side.cross(fwd), fwd)).transposed().to_quaternion()
+    gal.location = c0
+    for k in range(1, 4):
+        p = c0 + d * (k / 4)
+        hull(f"gleg{k}", [(p.x - .5, p.y - .9, 0), (p.x + .5, p.y - .9, 0), (p.x - .5, p.y + .9, 0), (p.x + .5, p.y + .9, 0),
+                          (p.x - .35, p.y - .6, p.z - 1), (p.x + .35, p.y - .6, p.z - 1), (p.x - .35, p.y + .6, p.z - 1), (p.x + .35, p.y + .6, p.z - 1)],
+             M["hull_d"], chamfer=.04)
+    # the refinery: sloped armoured walls, a lit window band, roof plant
+    rx, ry = 44, 2
+    plan = lambda f: [(x * f, y * f) for x, y in [(-10, -7), (10, -7), (12, -4), (12, 4), (10, 7), (-10, 7), (-12, 4), (-12, -4)]]
+    rf = K.loft("refinery", [(0, plan(1.0)), (2.2, plan(.96)), (2.2, plan(.92)), (4.6, plan(.92)), (4.6, plan(.98)), (5.4, plan(.98)), (8.6, plan(.74))],
+                M["hull_l"], loc=(rx, ry, 0), chamfer=.06)
+    P.options(rf, windows=[(2.7, 4.1)], window_w=1.5)
+    K.greebles("ref_roof", (rx, ry, 8.65), (0, 0, 1), (1, 0, 0), (0, 1, 0), 12, 7, 14, M, seed=8)
+    K.box("ref_door", (.3, 6.0, 4.0), (rx - 12.1, ry, 0), M["dark"], chamfer=0)
+    K.box("ref_frame", (.4, 6.6, 4.4), (rx - 11.95, ry, 0), M["hazard"], chamfer=0)
+    K.box("ref_lamp", (.1, 5.6, .14), (rx - 12.35, ry, 4.15), M["light_w"], chamfer=0)
+    K.label("ORE-02", (rx - 4, ry - 7.2, 5.55), (math.pi / 2, 0, 0), 1.0, M["decal"])
+    # silos: tall hexagonal tanks with faceted tops
+    for k, (sx_, sy_) in enumerate(((rx - 6, ry + 13), (rx + 2, ry + 13), (rx + 10, ry + 13))):
+        K.loft(f"silo{k}", [(0, K.poly(6, 3.6, 0.0)), (12, K.poly(6, 3.6, 0.0)), (14.2, K.poly(6, 1.4, 0.0))], M["hull_d"], loc=(sx_, sy_, 0), chamfer=.06)
+        K.loft(f"siloband{k}", [(3.0, K.poly(6, 3.75, 0.0)), (3.6, K.poly(6, 3.75, 0.0))], M["hull_l"], loc=(sx_, sy_, 0), chamfer=.03)
+    K.beam("silo_pipe", (rx - 6, ry + 13, 14.6), (rx + 10, ry + 13, 14.6), .35, M["steel"])
+    # loading apron with stacked ore canisters
+    K.box("apron", (16, 10, .3), (rx - 2, ry - 15, -.1), M["slab"], chamfer=.05)
+    for k in range(7):
+        cx = rx - 8 + (k % 4) * 3.4 + (1.7 if k >= 4 else 0)
+        cz = 0.2 if k < 4 else 2.4
+        K.loft(f"can{k}", [(cz, K.poly(6, 1.5, 0.0)), (cz + 2.2, K.poly(6, 1.5, 0.0))], M["hull_l" if k % 3 else "hull_d"], loc=(cx, ry - 15, 0), chamfer=.08)
+    K.floodlight("gflood", (xr - 3, py - 8, 22), (tx, py, -7), energy=260000, mats=M)
+    K.floodlight("rflood", (rx - 14, ry - 12, 10), (rx - 6, ry - 14, 0), energy=160000, mats=M)
+    K.point_light("ref_glow", (rx - 13, ry, 2.5), 1500, (.85, .92, 1.0))
 
 
 SCENES = {
@@ -330,9 +348,9 @@ SCENES = {
             (50, -66, 17), (-6, -8, 4.5), 14, -35, 28),
     "solar": (solar, dict(flats=[(10, -3, 24, 9, 0.0, 14)], craters=[(-70, 60, 25, 5), (50, 80, 14, 3)], seed=8, amp=2.5),
               (21, -33, 5), (0, 0, 15), 7, -110, 22),
-    "mine": (mine, dict(flats=[(40, 2, 26, 14, 0.0, 22)], pits=[(-18, 6, 34, 9, 3)], heaps=[(-62, -24, 16, 7), (20, -9, 6, 3.0)],
-                        craters=[(-120, -90, 24, 5)], seed=11),
-             (14, -46, 18), (-22, 0, -1), 20, -70, 26),
+    "mine": (mine, dict(flats=[(36, 2, 32, 22, 0.0, 22), (-56, 6, 4, 34, 0.0, 10), (21, 6, 4, 34, 0.0, 10)], pits=[(-18, 6, 34, 9, 3)],
+                        heaps=[(-80, -30, 16, 7)], craters=[(-120, -90, 24, 5)], seed=11),
+             (48, -60, 26), (-8, 2, 6), 20, -70, 26),
 }
 
 

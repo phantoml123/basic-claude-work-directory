@@ -52,6 +52,10 @@ data class TileKey(val face: Int, val level: Int, val ix: Int, val iy: Int) {
     val centre: V3 get() = CubeSphere.dir(face, (u0 + u1) / 2, (v0 + v1) / 2)
     /** Roughly how wide it is, in metres on the ground. */
     val size: Double get() = PI / 2 * MoonTerrain.RADIUS / n * 1.15
+    fun parent(): TileKey? = if (level == 0) null else TileKey(face, level - 1, ix shr 1, iy shr 1)
+    /** True if this tile is [o] or lies inside it. */
+    fun isWithin(o: TileKey) = face == o.face && level >= o.level &&
+        (ix shr (level - o.level)) == o.ix && (iy shr (level - o.level)) == o.iy
     fun children() = listOf(
         TileKey(face, level + 1, ix * 2, iy * 2), TileKey(face, level + 1, ix * 2 + 1, iy * 2),
         TileKey(face, level + 1, ix * 2, iy * 2 + 1), TileKey(face, level + 1, ix * 2 + 1, iy * 2 + 1),

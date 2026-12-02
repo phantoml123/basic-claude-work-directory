@@ -811,6 +811,12 @@ private fun MoonBaseCard(@Suppress("UNUSED_PARAMETER") graph: AppGraph) {
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             shape = RoundedCornerShape(14.dp),
         ) { Text("Play", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = { context.startActivity(android.content.Intent(context, com.scrollrevise.app.planet.PlanetLabActivity::class.java)) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+        ) { Text("Planet version test: the whole Moon", fontSize = 14.sp) }
     }
 }
 
