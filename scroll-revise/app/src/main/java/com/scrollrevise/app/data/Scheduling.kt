@@ -48,7 +48,8 @@ data class CardProgress(
  * [MAX_GAP] at most. (How well you know each question, as a grade, is [Knowledge].)
  *
  * Get one wrong and you relearn it: the question comes back [RETRY] cards later, and if you keep getting it wrong, a
- * little later each time ([retryGap]: 3, 9, 27, 81 cards), so one you can't do yet doesn't crowd out everything else.
+ * little later each time ([retryGap]: 3, 9, 27, then every 40 cards), so one you can't do yet doesn't crowd out
+ * everything else, but still comes back often enough (about every half hour of revision) to be learnt.
  * Its fact comes back first if it's been a while since you read it (the answer screen shows it anyway). A slip on a
  * question you knew doesn't throw that away: once it's right again it carries on from half its gap (Anki's lapse), and
  * its ease drops a little, so a question that keeps slipping comes back more often from then on. Answering again before
@@ -75,10 +76,10 @@ object Spacing {
     const val RECENT_WEIGHT = 0.3
     /** A wrong answer: the question comes back this many cards later; wrong again, three times as long ([retryGap]). */
     const val RETRY = 3L
-    /** The longest wait after wrong answers in a row. */
-    const val RETRY_MAX = 81L
+    /** The longest wait after wrong answers in a row: about half an hour of revision. */
+    const val RETRY_MAX = 40L
 
-    /** How long a question waits after [misses] wrong answers in a row: 3, 9, 27, then 81 cards. */
+    /** How long a question waits after [misses] wrong answers in a row: 3, 9, 27, then 40 cards. */
     fun retryGap(misses: Int): Long {
         var g = RETRY
         repeat((misses - 1).coerceIn(0, 10)) { g *= 3 }

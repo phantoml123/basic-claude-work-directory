@@ -378,7 +378,7 @@ class SchedulerTest {
     }
 
     @Test fun aQuestionGotWrongAgainAndAgainWaitsLongerEachTime() {
-        // One they can't do yet comes back after 3, 9, 27 and then 81 cards, not every few cards for ever.
+        // One they can't do yet comes back after 3, 9, 27 and then every 40 cards: not every few cards, nor only rarely.
         var p = CardProgress()
         var t = 100L
         val waits = ArrayList<Long>()
@@ -387,7 +387,7 @@ class SchedulerTest {
             waits += p.dueAt - t
             t = p.dueAt
         }
-        assertEquals(listOf(3L, 9L, 27L, 81L, 81L, 81L), waits)
+        assertEquals(listOf(3L, 9L, 27L, 40L, 40L, 40L), waits)
         // Right at last: the next slip starts again from 3.
         p = Spacing.answered(p, correct = true, now = t)
         assertEquals(0, p.misses)
