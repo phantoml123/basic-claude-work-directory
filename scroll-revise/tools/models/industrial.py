@@ -48,12 +48,18 @@ def materials(ground=0.0):
         "body": K.plate_paint("body", "#2d3034", "#2d3034", rough=0.55, metal=0.3, ground=ground),
         "light": K.plate_paint("light", "#a7abb0", "#a7abb0", rough=0.5, metal=0.15, ground=ground),
         "white": K.plate_paint("white", "#c4c7ca", "#c4c7ca", rough=0.38, metal=0.1, ground=ground),
-        "frame": K.plain("frame", "#3c4046", 0.7, 0.45),
+        "frame": K.plain("frame", "#5f646a", 0.65, 0.45),
         "grate": K.plain("grate", "#34373b", 0.6, 0.55),
         "floor": K.plain("floor", "#141517", 0.2, 0.7),
         "ink": K.plain("ink", "#222529", 0.0, 0.6),
-        "interior": interior(),
-        "lamp_in": K.plain("lamp_in", "#fff3e2", 0.0, 0.3, emit=7.0),
+        "interior": interior(colour="#eef4ff", strength=2.0),
+        "lamp_in": K.plain("lamp_in", "#f4f8ff", 0.0, 0.3, emit=7.0),
+        # the fortress language: light and mid greys, black recesses, cyan glass
+        "conc": K.plate_paint("conc", "#8c9094", "#8c9094", rough=0.62, metal=0.12, ground=ground),
+        "conc_l": K.plate_paint("conc_l", "#a9acaf", "#a9acaf", rough=0.6, metal=0.1, ground=ground),
+        "conc_d": K.plate_paint("conc_d", "#575b60", "#575b60", rough=0.55, metal=0.25, ground=ground),
+        "recess": K.plain("recess", "#0c0d0f", 0.2, 0.8),
+        "glass_c": interior("glass_c", colour="#86e8e0", strength=2.2),
     })
     return M
 
@@ -297,3 +303,184 @@ def rover(name, loc, heading, M):
     K.beam(f"{name}_ant", (-2.2, 0.8, 2.6), (-2.2, 0.8, 4.0), 0.05, M["steel"], parent=p)
     red_light(f"{name}_antl", (-2.2, 0.8, 4.05), p, r=0.08)
     return p
+
+
+# ---------------------------------------------------------------------------------------------------- the fortress language
+# Long light-grey buildings whose lower walls slope out to the ground, with angled buttress fins and slanted cyan
+# window slots between them, a recessed middle band with a truss and a row of windows, an upper tier with an angled
+# top edge, lamp clusters along the walls, square towers, lattice masts with red lights, rows of tank modules.
+
+def batter_block(name, x0, x1, y0, y1, z0, z1, mat, p=None, front=0.0, back=0.0, ends=0.0, top_chamfer=0.0, chamfer=0.05):
+    """A block whose walls slope out towards the bottom (by `front`, `back` and `ends` metres at z0), with the top
+    front edge cut at an angle (`top_chamfer`)."""
+    pts = [(x0 - ends, y0 - front, z0), (x1 + ends, y0 - front, z0), (x0 - ends, y1 + back, z0), (x1 + ends, y1 + back, z0)]
+    if top_chamfer > 0:
+        pts += [(x0, y0, z1 - top_chamfer), (x1, y0, z1 - top_chamfer), (x0, y0 + top_chamfer, z1), (x1, y0 + top_chamfer, z1)]
+    else:
+        pts += [(x0, y0, z1), (x1, y0, z1)]
+    pts += [(x0, y1, z1), (x1, y1, z1)]
+    return hull(name, pts, mat, p, chamfer)
+
+
+def quad(name, pts, mat, p=None):
+    """A single flat face (glass in a frame)."""
+    bm = bmesh.new()
+    vs = [bm.verts.new(tuple(q)) for q in pts]
+    bm.faces.new(vs)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    return K._obj(name, me, mat, parent=p)
+
+
+def rbox(name, x0, x1, y0, y1, z0, z1, mat, p=None, radius=0.8, segments=4):
+    """A box with rounded edges (a habitat module, a cabin)."""
+    size = (x1 - x0, y1 - y0, z1 - z0)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=Vector(size), verts=bm.verts)
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=min(radius, min(size) * 0.45), segments=segments, affect="EDGES",
+                    profile=0.5, clamp_overlap=True)
+    for f in bm.faces:
+        f.smooth = True
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    try:
+        me.set_sharp_from_angle(angle=math.radians(30))
+    except Exception:
+        pass
+    return K._obj(name, me, mat, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), parent=p)
+
+
+def _slope_point(y0, z0, z1, front, x, z, e):
+    """A point on a wall sloping out from (y0, z1) at the top to (y0 - front, z0) at the bottom, pushed out by e."""
+    H = z1 - z0
+    n = Vector((0, -H, front)).normalized()
+    return Vector((x, y0 - front * (z1 - z) / H, z)) + n * e
+
+
+def fins(name, xs, y0, z0, z1, front, M, p=None, t=0.6, out=1.2, rise=0.6, mat="conc"):
+    """Buttress fins standing out of a sloped front wall, rising a little above its top."""
+    for k, xf in enumerate(xs):
+        pts = []
+        for x in (xf - t / 2, xf + t / 2):
+            pts += [(x, y0 - front + 0.4, z0), (x, y0 - front - out, z0), (x, y0 - front - out, z0 + 1.2),
+                    (x, y0 - 0.5, z1 + rise), (x, y0 + 0.4, z1 + rise), (x, y0 + 0.4, z0 + 0.5)]
+        hull(f"{name}{k}", pts, M[mat], p, chamfer=0.05)
+
+
+def slope_windows(name, xs, y0, z0, z1, front, za, zb, M, p=None, w=1.8, mullions=2):
+    """Slanted window slots on a sloped wall: cyan glass in a deep frame, with cross bars."""
+    sp = lambda x, z, e: _slope_point(y0, z0, z1, front, x, z, e)
+    for k, xc in enumerate(xs):
+        xa, xb = xc - w / 2, xc + w / 2
+        quad(f"{name}{k}_g", [sp(xa, za, .03), sp(xb, za, .03), sp(xb, zb, .03), sp(xa, zb, .03)], M["glass_c"], p)
+        quad(f"{name}{k}_r", [sp(xa - .25, za - .3, .02), sp(xb + .25, za - .3, .02), sp(xb + .25, zb + .3, .02),
+                              sp(xa - .25, zb + .3, .02)], M["recess"], p)
+        for z in (za, zb):
+            bar(f"{name}{k}_h{z}", sp(xa - .2, z, .16), sp(xb + .2, z, .16), .3, .26, M["conc_d"], p)
+        for x in (xa, xb):
+            bar(f"{name}{k}_v{x}", sp(x, za, .16), sp(x, zb, .16), .26, .3, M["conc_d"], p)
+        for j in range(1, mullions + 1):
+            z = za + (zb - za) * j / (mullions + 1)
+            bar(f"{name}{k}_m{j}", sp(xa, z, .1), sp(xb, z, .1), .1, .1, M["frame"], p)
+
+
+def window_row(name, x0, x1, y, za, zb, M, p=None, w=1.2, gap=0.6, mat="glass_c"):
+    """A row of windows in a vertical face (the plane y, facing -y), each in a dark recess."""
+    n = max(1, int((x1 - x0 + gap) / (w + gap)))
+    span = n * w + (n - 1) * gap
+    xs = x0 + (x1 - x0 - span) / 2
+    for k in range(n):
+        xa = xs + k * (w + gap)
+        blk(f"{name}{k}_r", xa - .15, xa + w + .15, y - .03, y + .01, za - .15, zb + .15, M["recess"], p, ch=0)
+        blk(f"{name}{k}", xa, xa + w, y - .06, y - .02, za, zb, M[mat], p, ch=0)
+
+
+def lamp_cluster(name, loc, facing, M, n=2, energy=30000, down=6.0, reach=8.0):
+    """A bracket with `n` floodlamps on a wall (world coordinates), facing out, lighting the ground below at night."""
+    f = Vector(facing).normalized()
+    q = part(name, loc, math.atan2(f.x, -f.y))
+    blk(f"{name}_br", -.28 * n - .08, .28 * n + .08, -.05, .35, -.12, .26, M["body"], q, ch=.02)
+    for i in range(n):
+        x = (i - (n - 1) / 2) * .56
+        blk(f"{name}_l{i}", x - .22, x + .22, -.13, -.05, 0, .2, M["light_w"], q, ch=0)
+    tgt = Vector(loc) + f * reach + Vector((0, 0, -down))
+    K.floodlight(f"{name}_spot", tuple(loc), tuple(tgt), energy=energy, spot=1.3, mats=None)
+    return q
+
+
+def mast(name, x, y, z, h, M, p=None):
+    """A thin antenna mast with cross arms and a red light on top."""
+    K.beam(f"{name}_m", (x, y, z), (x, y, z + h), .12, M["steel"], parent=p)
+    for k in range(2):
+        zz = z + h * (.55 + .25 * k)
+        K.beam(f"{name}_a{k}", (x - .6, y, zz), (x + .6, y, zz), .05, M["steel"], parent=p)
+    red_light(f"{name}_rl", (x, y, z + h + .1), p, r=.16)
+
+
+def csq(hw, c):
+    """A square of half-width hw with its corners cut by c."""
+    return [(-hw + c, -hw), (hw - c, -hw), (hw, -hw + c), (hw, hw - c), (hw - c, hw), (-hw + c, hw), (-hw, hw - c), (-hw, -hw + c)]
+
+
+def square_tower(name, x, y, w, h, M, lattice_side=-1, windows=True):
+    """A tall square tower: a sloped foot, a chamfered shaft with vertical fins and slot windows, a step, a
+    narrower light upper shaft, a crown with lamps, a lattice running up one side, a mast with a red light."""
+    q = part(name, (x, y, 0))
+    hw = w / 2
+    batter_block(f"{name}_foot", -hw, hw, -hw, hw, 0, 5.0, M["conc"], q, front=2.0, back=2.0, ends=2.0)
+    zs = h * .62
+    K.loft(f"{name}_shaft", [(5.0, csq(hw, .8)), (zs, csq(hw, .8))], M["conc"], parent=q, chamfer=.05)
+    K.loft(f"{name}_step", [(zs, csq(hw + .45, .95)), (zs + 1.1, csq(hw + .45, .95))], M["conc_d"], parent=q, chamfer=.04)
+    K.loft(f"{name}_upper", [(zs + 1.1, csq(hw * .78, .6)), (h, csq(hw * .78, .6))], M["conc_l"], parent=q, chamfer=.05)
+    K.loft(f"{name}_crown", [(h, csq(hw * .78 + .35, .7)), (h + 1.3, csq(hw * .78 + .35, .7))], M["conc_d"], parent=q, chamfer=.04)
+    for s in (-1, 1):
+        blk(f"{name}_fin{s}", s * hw * .55 - .22, s * hw * .55 + .22, -hw - .7, -hw + .1, 5.0, zs, M["conc_d"], q)
+        blk(f"{name}_fins{s}", hw - .1, hw + .7, s * hw * .55 - .22, s * hw * .55 + .22, 5.0, zs, M["conc_d"], q)
+    if windows:
+        for k in range(int((zs - 8.0) / 3.2)):
+            z = 7.5 + k * 3.2
+            blk(f"{name}_w{k}", -.55, .55, -hw - .06, -hw + .02, z, z + 1.9, M["glass_c"], q, ch=0)
+            blk(f"{name}_ws{k}", hw - .02, hw + .06, -.5, .5, z + .6, z + 1.6, M["glass_c"], q, ch=0)
+        window_row(f"{name}_uw", -hw * .78 + .5, hw * .78 - .5, -hw * .78, h - 2.4, h - 1.4, M, q, w=.8, gap=.5)
+    if lattice_side:
+        K.lattice(f"{name}_lat", (lattice_side * (hw + 1.3), 0, 0), zs + 4.0, 2.2, M["frame"], bay=2.2, chord=.14,
+                  brace=.06, parent=q)
+    mast(f"{name}_mast", hw * .3, hw * .2, h + 1.3, 7.0, M, q)
+    for s in (-1, 1):
+        red_light(f"{name}_crl{s}", (s * (hw * .78 + .2), -hw * .78 - .2, h + 1.4), q)
+    return q
+
+
+def tank_modules(name, x0, y0, n, M, w=4.4, d=6.0, h=6.0, gap=0.8):
+    """A row of tank modules: sloped-front housings, each carrying a pressure tank, with pipes between them."""
+    for k in range(n):
+        xa = x0 + k * (w + gap)
+        batter_block(f"{name}{k}", xa, xa + w, y0, y0 + d, 0, h, M["conc_l"], front=1.6, top_chamfer=1.0)
+        capsule_tank(f"{name}{k}_t", (xa + w / 2, y0 + d / 2 + .4, h + .95), d - 1.0, 1.2, M, heading=math.pi / 2)
+        # a louvred vent on the sloped front (which runs from y0 - 1.6 at the ground to y0 at h - 1)
+        sp = lambda x, z, e: _slope_point(y0, 0, h - 1.0, 1.6, x, z, e)
+        quad(f"{name}{k}_vent", [sp(xa + .8, h - 3.0, .02), sp(xa + w - .8, h - 3.0, .02), sp(xa + w - .8, h - 1.8, .02),
+                                 sp(xa + .8, h - 1.8, .02)], M["recess"])
+        for j in range(4):
+            z = h - 2.85 + j * .3
+            bar(f"{name}{k}_sl{j}", sp(xa + .8, z, .06), sp(xa + w - .8, z, .06), .1, .08, M["conc_d"])
+        if k < n - 1:
+            for j, yy in enumerate((y0 + 1.5, y0 + 3.0)):
+                K.cyl(f"{name}{k}_p{j}", .22, h - .5, (xa + w + gap / 2, yy, (h - .5) / 2), M["steel"], verts=12)
+
+
+def sphere_frame(name, x, y, M, r=2.0):
+    """Two spherical tanks side by side inside a box frame."""
+    ex, ey, ez = 2 * r + .7, r + .5, 2 * r + 1.6
+    for s in (-1, 1):
+        K.sphere(f"{name}_s{s}", r, (x + s * (r + .3), y, r + .9), M["white"], segs=32)
+        blk(f"{name}_sad{s}", x + s * (r + .3) - .9, x + s * (r + .3) + .9, y - r * .7, y + r * .7, 0, 1.0, M["conc_d"], ch=.05)
+    c = [(x + sx * ex, y + sy * ey) for sx in (-1, 1) for sy in (-1, 1)]
+    for (cx, cy) in c:
+        K.beam(f"{name}_c{cx}{cy}", (cx, cy, 0), (cx, cy, ez), .22, M["frame"], round_=False)
+    for z in (ez, ez * .5):
+        for (a, b) in (((-1, -1), (1, -1)), ((-1, 1), (1, 1)), ((-1, -1), (-1, 1)), ((1, -1), (1, 1))):
+            K.beam(f"{name}_b{z}{a}{b}", (x + a[0] * ex, y + a[1] * ey, z), (x + b[0] * ex, y + b[1] * ey, z), .16, M["frame"], round_=False)

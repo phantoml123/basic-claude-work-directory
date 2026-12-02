@@ -9,14 +9,25 @@ regolith berms). It uses its own designs, not copies.
 
 What you've asked for so far:
 
+- **Realistic, and close to the references.** The main one is an Elite Dangerous surface base: a long mid-grey
+  building whose section, from the ground up, is:
+  - a dark skirt sloping into the regolith, held by diagonal struts;
+  - a lower wall carrying services (pipes, vents, hatches, enclosures, lamps);
+  - a sloped band of window dormers;
+  - a dark set-back level behind a big diagonal truss, with lamp pairs along it;
+  - a lighter upper block.
+- **Mid and dark greys, not white.** Light grey only on the upper blocks.
+- **Detail, not blocky masses.** The realism comes from many small working parts on every surface, and from flush
+  seams between cladding sections.
+- **No panels that pop out.** Seams are cut-in lines; nothing raised.
+- **No text** anywhere: no ID codes, letters or numbers on buildings or vehicles.
+- **No interiors.** Windows glow softly from behind frosted glass; there are no modelled rooms.
 - **No orange**, anywhere. A new style means new shapes, not new colours.
-- **No panels:** surfaces are plain. The detail is in the structure (frames, trusses, tanks, pipes, stairs, lit
-  interiors), as in the reference you sent: a lunar industrial base with a tall dark tower whose open, X-braced
-  front shows lit floors, a long raised deck with a truss along it, tanks, pipes, a big painted letter on a light
-  panel, red warning lights on the tops.
 - **Sci-fi machines, not building-site ones:** no bulldozers, excavators or tracked crawlers; machines are gantries,
   rails, masts and enclosed heads.
 - **Rockets, not spaceships:** see "Vehicles" below.
+- **One part at a time.** Each part of a building is modelled with care, rendered close up for approval, and only
+  then used in whole buildings (see "How it's made").
 
 ## The building language
 
@@ -31,7 +42,9 @@ Every building is made in three layers of detail, so it reads from far away and 
 
    Heavy and purposeful, never rounded or toy-like.
 2. **Middle detail:**
-   - open fronts: a steel frame (X-braced, or window mullions) over lit floors, with lamps and equipment inside;
+   - set-back levels behind big diagonal trusses, with lamp pairs along them;
+   - window dormers on sloped bands, glowing from behind frosted glass;
+   - diagonal struts and dampers at the foot of walls;
    - ribs and braces;
    - access hatches and doors;
    - stairs, walkways and railings (for scale);
@@ -41,26 +54,25 @@ Every building is made in three layers of detail, so it reads from far away and 
    - loading bays.
 3. **Fine detail:**
    - vents and grilles;
-   - bolts;
-   - small antennas;
-   - warning lights;
-   - hazard chevrons;
-   - painted ID codes ("SHK-02");
-   - arrows;
-   - the colony's own emblem (invented, no real brands);
-   - weathering: dust settled on lower surfaces, scorch marks by engines.
+   - bolts, pins and clevises;
+   - small antennas and cameras;
+   - warning lights and status lights;
+   - weathering: dust settled low down and on upward faces, grime in corners, worn edges.
 
 ## Materials and colour
 
-- **Structure:** plain dark grey blocks with a few large light-grey faces carrying big painted ID marks ("01",
-  "ORE 02"); dark steel frames and trusses; white tanks and process columns.
-- **Insulation:** dark grey blankets on cryogenic tanks, sensors and some modules (no gold foil).
-- **Lit interiors:** soft warm-white light from inside (not orange), floors and equipment seen through the frames.
-- **Markings:** pale grey and black hazard stripes, pale ID codes.
-- **Lights:** cool white floodlights, blue-white edge lights, red and green navigation lights.
-- **Category accents:** only as small lights and thin stripes, in cool colours (white, cyan, blue, green,
-  violet). Never orange, amber or copper.
-- **The ground around buildings:** levelled regolith, compacted tracks, dust, spoil heaps by mines.
+- **Cladding:** painted metal in mid greys (lower walls `#727578`, sloped bands `#7f8285`), dark greys for skirts,
+  frames, trims and set-back walls (`#2e3134` to `#4a4d50`), light grey only for upper blocks (`#8e9193`). Flush
+  seams every few metres, each section a slightly different shade.
+- **Steel:** galvanised for pipes, bolts and plates; dark painted I-beams and struts; polished damper rods.
+- **Footings:** sintered regolith.
+- **Windows:** clear glass, a frosted inner pane and a soft cyan-white glow behind; no rooms.
+- **Lights:** cool white floodlamps (LED arrays in finned housings), red obstruction lights, small green status
+  lights.
+- **Category accents:** only as small lights, in cool colours (white, cyan, blue, green, violet). Never orange,
+  amber or copper.
+- **The ground around buildings:** grey regolith with fine grain, pebbles and small craters, drifted against the
+  buildings, darker where rover tracks have disturbed it.
 
 ## Vehicles: rockets, not spaceships
 
@@ -121,10 +133,10 @@ The two-week lunar night is half the game on the Moon, so lighting matters:
 
 | Building | Look |
 |---|---|
-| Outpost Hub | A tall command tower with an open, lit, X-braced front, a raised operations deck with a glazed control room, tanks and a small process plant, a marked landing pad with a rocket and blast walls beside it |
+| Outpost Hub | A long main building in the reference's section (skirt and struts, service wall, dormer band, set-back truss level, upper block), a tall tower, tanks and a small process plant, a marked landing strip with a rocket and blast walls beside it |
 | Solar Array | Tall vertical panels on a lattice mast, turning on a heavy base; cable trays to the hub |
 | Battery | Rows of armoured cabinets with status lights and cooling vents |
-| Fuel Cell | Gold-foiled tank pairs feeding a boxy plant with pipework |
+| Fuel Cell | Insulated tank pairs (dark grey blankets) feeding a boxy plant with pipework |
 | Fission / Fusion Reactor | A heavy core building inside a regolith berm, radiator wings, warning markings |
 | Regolith Bore / Ore Mine | A truss gantry bridge on two rails over a cut pit, a telescopic mast with a glowing cutter head, a covered truss conveyor to a process plant (an open-fronted block, process columns, silos) |
 | Ice Miner | A dome sealed onto the crater floor, frost on its skirts, insulated pipes out |
@@ -140,18 +152,17 @@ The two-week lunar night is half the game on the Moon, so lighting matters:
 
 ## How it's made
 
-- The existing Blender pipeline (`tools/models`) gets a new **kit of detailed parts**:
-  - panels, vents, pipes, trusses, stairs, railings;
-  - lights, decals, foundations.
-
-  Each building is assembled from the kit, so everything shares one language.
-- Fine detail is baked into **normal and ambient-occlusion maps**, keeping the polygon count phone-friendly.
-- Materials are proper metal and roughness PBR, lit by the sun and an environment map, so metal looks like metal.
-- **You approve the style first:** three buildings (the Hub, the Ore Mine and the Solar Array) are made and rendered
-  as preview sheets in daylight and at night. You approve or redirect them before the rest are made.
+- Parts are modelled one at a time in Blender with `tools/models/real.py`, a kit of realistic materials (painted
+  cladding with seams, dust and worn edges; galvanised steel; sintered regolith; lunar ground) and construction
+  helpers (beams, I-beams, bolts, conduits, boolean cuts, rounded edges).
+- Each part has its own script (`tools/models/part_*.py`). It renders the part close up by day and night, in
+  place among copies of itself, for approval.
+  - **Part 1, the wall bay** (`part_wall_bay.py`): the 5 m slice that repeats along a main building's front.
+- Approved parts are then assembled into whole buildings. Fine detail is baked into normal and ambient-occlusion
+  maps for the phone.
 
 ## In short
 
 - **The goal:** a believable future colony you want to zoom in on.
 - **The rule:** one shared industrial language, readable from orbit, detailed up close.
-- **The check:** your approval of the first three buildings before the rest.
+- **The check:** your approval of each part, then of the first buildings, before the rest.
