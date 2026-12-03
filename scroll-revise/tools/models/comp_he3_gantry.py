@@ -72,11 +72,12 @@ def build(M, span=14.0):
         y = sy * (yl + 0.25)
         R.box(f"hood{sy}", -1.6, 1.6, min(y, y + sy * 1.1), max(y, y + sy * 1.1), DZ + 0.78, zd + 1.6, M["armour"], bev=0.04)
         yf = y + sy * 1.11
-        R.box(f"grille{sy}", -1.0, 1.0, min(yf, yf + sy * 0.02), max(yf, yf + sy * 0.02), zd - 0.9, zd + 0.9, M["glow"], bev=0.0)
-        for k in range(7):
-            x = -0.9 + 0.3 * k
-            R.box(f"gb{sy}{k}", x - 0.03, x + 0.03, min(yf, yf + sy * 0.06), max(yf, yf + sy * 0.06), zd - 0.95, zd + 0.95, M["dark"], bev=0.0)
-        R.spot(f"hl{sy}", (0.0, yf + sy * 0.1, zd), (0, sy * 0.6, -0.8), 250, size_deg=120, blend=0.9, radius=0.5, colour=(0.8, 0.92, 1.0))
+        R.box(f"gframe{sy}", -0.75, 0.75, min(yf, yf + sy * 0.05), max(yf, yf + sy * 0.05), zd - 0.6, zd + 0.6, M["dark"], bev=0.01)
+        R.box(f"grille{sy}", -0.6, 0.6, min(yf, yf + sy * 0.06), max(yf, yf + sy * 0.06), zd - 0.45, zd + 0.45, M["backlight"], bev=0.0)
+        for k in range(5):
+            x = -0.48 + 0.24 * k
+            R.box(f"gb{sy}{k}", x - 0.035, x + 0.035, min(yf, yf + sy * 0.09), max(yf, yf + sy * 0.09), zd - 0.5, zd + 0.5, M["dark"], bev=0.0)
+        R.spot(f"hl{sy}", (0.0, yf + sy * 0.15, zd), (0, sy * 0.6, -0.8), 80, size_deg=120, blend=0.9, radius=0.4, colour=(0.8, 0.92, 1.0))
     # bucket wheel at the front on a boom, and the elevator up to the drum's feed
     wx = 4.9
     R.box("boom", 2.6, wx + 0.3, -0.35, 0.35, 2.6, 3.3, M["pier"], bev=0.02)
