@@ -159,6 +159,33 @@ Each building's own components, then the shared ones it uses.
 - **Capsule loader** (new): the building at the track's foot.
 - L4 power buildings, L14.
 
+## Scripts
+
+Every building has its script in `tools/models/`; its new components are beside it.
+
+| Building | Script | New components |
+|---|---|---|
+| Outpost Hub | `bld_outpost_hub.py` | `comp_tower`, `comp_tank`, `comp_column`, `comp_pipe_rack`, `comp_service_block`, `comp_roof`, `comp_wing_end`, `comp_airlock`, `comp_rocket`, `comp_blast_wall`, `comp_lamp_mast`, `comp_landing_strip` |
+| Solar Array | `bld_solar_array.py` | `comp_slew_base`, `comp_solar_mast`, `comp_panel_wing`, `comp_cable_run` |
+| Battery | `bld_battery.py` | `comp_battery_cabinet`, `comp_cabinet_canopy`, `comp_cooling_unit`, `comp_radiator_wing` |
+| Fuel Cell | `bld_fuel_cell.py` | `comp_fc_stack` |
+| Fission Reactor | `bld_fission.py` | `comp_core_building`, `comp_berm` |
+| Fusion Reactor | `bld_fusion.py` | `comp_torus_hall` |
+| Regolith Bore / Ore Mine | `bld_regolith_bore.py` | `comp_rail_track`, `comp_gantry_bridge`, `comp_cutter_mast`, `comp_process_plant`, `comp_conveyor`, `comp_silo` |
+| Ice Miner | `bld_ice_miner.py` | `comp_ice_dome` |
+| Helium-3 Extractor | `bld_he3_extractor.py` | `comp_he3_gantry` |
+| Smelter | `bld_smelter.py` | `comp_kiln` |
+| Water Plant / Fuel Refinery | `bld_water_plant.py` | `comp_htank`, `comp_vent_stack` |
+| Assembler | `bld_assembler.py` | `comp_hangar`, `comp_vehicle_door`, `comp_goliath_crane`, `comp_robot_arm` |
+| Storage Silo and Vault | `bld_storage.py` | `comp_vault` |
+| Launch Complex | `bld_launch_complex.py` | `comp_launch_platform`, `comp_service_tower` |
+| Survey Hangar | `bld_survey_hangar.py` | `comp_opening_hangar`, `comp_scan_drone`, `comp_antenna_mast` |
+| Hopper Port | `bld_hopper_port.py` | `comp_hopper`, `comp_cargo_container`, `comp_jib_crane` |
+| Mass Driver | `bld_mass_driver.py` | `comp_coil_segment`, `comp_track_pylon`, `comp_capsule_loader` |
+
+The ground is shaped by `scene.py`: footprints levelled, rover tracks, terraced pits (the bore), scraped bands and
+spoil ridges (the helium-3 gantry), heaps (slag, stockyards).
+
 ## Order
 
 1. The framework: placing components, the shared palette, the preview and building scripts.
