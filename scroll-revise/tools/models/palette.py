@@ -37,6 +37,7 @@ MAKERS = {
     "steel": lambda: R.steel(),
     "galv": lambda: R.steel("galv", colour="#7a7e82", rough=0.52),
     "alu": lambda: R.plain("alu", "#c9ccce", rough=0.18, metal=1.0),
+    "machined": lambda: R.plain("machined", "#6c7074", rough=0.32, metal=1.0, bump=0.05),
     "chrome": lambda: R.plain("chrome", "#d8dadc", rough=0.08, metal=1.0),
     "fins_hs": lambda: R.plain("fins_hs", "#3a3d41", rough=0.4, metal=0.8),
     "radiator": lambda: R.plain("radiator", "#2b2e31", rough=0.35, metal=0.6, bump=0.15),

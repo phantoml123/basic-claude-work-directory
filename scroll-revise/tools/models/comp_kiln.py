@@ -43,18 +43,18 @@ def build(M, length=22.0):
     stations = [length * f for f in (0.14, 0.42, 0.7, 0.93)]
     for j, x in enumerate(stations):
         c = axis(x, length)
-        R.cyl(f"tyre{j}", c - d * 0.3, c + d * 0.3, RK + 0.25, M["steel"], verts=48, bev=0.01)
+        R.cyl(f"tyre{j}", c - d * 0.3, c + d * 0.3, RK + 0.25, M["machined"], verts=48, bev=0.01)
         R.box(f"pier{j}", x - 1.0, x + 1.0, -2.0, 2.0, -0.3, 0.9, M["printed"], bev=0.02)
         R.box(f"frame{j}", x - 0.8, x + 0.8, -1.9, 1.9, 0.9, c.z - RK - 0.55, M["truss"], bev=0.02)
         for sy in (-1, 1):
             a = math.radians(30.0) * sy
             p = c + Vector((0, math.sin(a) * (RK + 0.25 + 0.3), -math.cos(a) * (RK + 0.25 + 0.3)))
-            R.cyl(f"roll{j}{sy}", p - d * 0.35, p + d * 0.35, 0.3, M["galv"], verts=24, bev=0.01)
+            R.cyl(f"roll{j}{sy}", p - d * 0.35, p + d * 0.35, 0.3, M["machined"], verts=24, bev=0.01)
             R.box(f"brg{j}{sy}", x - 0.6, x + 0.6, p.y - 0.2 + sy * 0.15, p.y + 0.2 + sy * 0.15, c.z - RK - 0.55, p.z - 0.05, M["dark"], bev=0.01)
     # girth gear and drive
     gx = length * 0.56
     g = axis(gx, length)
-    R.cyl("girth", g - d * 0.18, g + d * 0.18, RK + 0.45, M["galv"], verts=64, bev=0.006)
+    R.cyl("girth", g - d * 0.18, g + d * 0.18, RK + 0.45, M["machined"], verts=64, bev=0.006)
     R.box("gguard", gx - 0.4, gx + 0.4, -RK - 0.8, -RK + 0.2, g.z - RK - 0.6, g.z + 0.3, M["armour"], bev=0.03)
     R.box("gbox", gx - 0.7, gx + 0.7, -RK - 2.4, -RK - 0.8, 0.9, 2.3, M["dark"], bev=0.03)
     R.cyl("gmot", (gx + 0.7, -RK - 1.6, 1.6), (gx + 2.0, -RK - 1.6, 1.6), 0.4, M["dark"], verts=24, bev=0.01)
@@ -80,11 +80,12 @@ def build(M, length=22.0):
     R.box("hood", -3.2, 0.4, -RK - 0.9, RK + 0.9, 0.0, h0.z + RK + 1.6, M["armour"], bev=0.05)
     R.box("hoodr", -3.35, 0.55, -RK - 1.05, RK + 1.05, h0.z + RK + 1.6, h0.z + RK + 1.8, M["dark"], bev=0.02)
     R.cyl("seal", h0 - d * 0.0, h0 + d * 0.45, RK + 0.3, M["dark"], verts=48, bev=0.01)
-    R.box("grille", -1.9, -0.7, -RK - 0.93, -RK - 0.91, h0.z - 0.7, h0.z + 0.7, M["glow"], bev=0.0)
-    for k in range(5):
-        x = -1.85 + k * 0.28
-        R.box(f"grb{k}", x - 0.03, x + 0.03, -RK - 0.96, -RK - 0.9, h0.z - 0.75, h0.z + 0.75, M["dark"], bev=0.0)
-    R.spot("glowlight", (-1.3, -RK - 1.3, h0.z), (0, -1, -0.4), 400, size_deg=120, blend=0.9, radius=0.4, colour=(0.8, 0.92, 1.0))
+    R.box("grframe", -1.85, -0.75, -RK - 0.95, -RK - 0.9, h0.z - 0.45, h0.z + 0.45, M["dark"], bev=0.01)
+    R.box("grille", -1.72, -0.88, -RK - 0.96, -RK - 0.95, h0.z - 0.32, h0.z + 0.32, M["backlight"], bev=0.0)
+    for k in range(4):
+        x = -1.62 + k * 0.21
+        R.box(f"grb{k}", x - 0.03, x + 0.03, -RK - 0.99, -RK - 0.94, h0.z - 0.36, h0.z + 0.36, M["dark"], bev=0.0)
+    R.spot("glowlight", (-1.3, -RK - 1.2, h0.z), (0, -1, -0.4), 60, size_deg=120, blend=0.9, radius=0.3, colour=(0.8, 0.92, 1.0))
     R.box("cooler", -5.6, -3.2, -1.2, 1.2, 0.0, 1.8, M["armour"], bev=0.03)
     R.hull("cchute", [Vector((-5.6 + dx, dy, z)) for dx in (0.0, -0.9) for dy in (-0.6, 0.6) for z in (1.0, 0.5 if dx < 0 else 1.0)], M["dark"], bev=0.01)
     F.platform("hplat", -3.1, 0.3, RK + 0.9, RK + 2.0, 2.4, M, legs=True)
