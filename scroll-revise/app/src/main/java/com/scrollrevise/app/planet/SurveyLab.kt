@@ -36,6 +36,22 @@ object SurveyLook {
     }
 }
 
+/** What the survey's cards do when they're in the game (scans cost fuel, launches cost materials, and so on). */
+interface SurveyActions {
+    fun scan(sig: Signal): String?
+    fun drill(d: Deposit): String?
+    fun drill(d: Discovery): String?
+    fun launch(normal: V3, focus: Focus): String?
+    fun refocus(sat: Satellite, f: Focus): String?
+    fun focusOpen(f: Focus): Boolean
+    fun canLaunch(): Boolean
+    fun hangarName(h: Hangar): String
+    /** Start building the right mine on a deposit (or say why it can't be). */
+    fun buildMine(d: Deposit)
+    /** Where a launch takes its cost from, for the strip panel ("50 metal and 30 fuel from Shackleton Base"). */
+    fun launchNote(): String
+}
+
 /**
  * The survey layer's state on the planet screen (docs/planet/02-surveying.md, "On screen"): the [Survey] itself, what's
  * selected, the strip being dragged, and the notification chips. [tick] runs it in real time (times [speed] on the test
@@ -44,8 +60,12 @@ object SurveyLook {
  * [ground] gives the ground's height (m) under a direction, so marks sit on the terrain when you're close (null while
  * the terrain is still loading).
  */
-class SurveyLab(seed: Long = 7L, val ground: (V3) -> Double? = { 0.0 }, setUp: Boolean = true) {
-    val survey = Survey(Geology.moon(seed), seed = seed)
+class SurveyLab(val survey: Survey, val ground: (V3) -> Double?, val actions: SurveyActions?) {
+    /** The test screen's own survey (it runs the survey itself, sped up). */
+    constructor(seed: Long = 7L, ground: (V3) -> Double? = { 0.0 }, setUp: Boolean = true) :
+        this(Survey(Geology.moon(seed), seed = seed), ground, null) {
+        if (setUp) setUpLab()
+    }
 
     sealed interface Sel {
         data class Sat(val id: Int) : Sel
@@ -80,9 +100,6 @@ class SurveyLab(seed: Long = 7L, val ground: (V3) -> Double? = { 0.0 }, setUp: B
     /** The last frame's camera (for actions that start from the middle of the view). */
     var lastView: GlobeView? = null
 
-    init {
-        if (setUp) setUpLab()
-    }
 
     /**
      * The test screen's starting point: hangars at Shackleton and in Mare Tranquillitatis (two drones each), a polar
@@ -120,7 +137,7 @@ class SurveyLab(seed: Long = 7L, val ground: (V3) -> Double? = { 0.0 }, setUp: B
         return d * (GlobeView.R + h + lift)
     }
 
-    fun hangarName(h: Hangar) = hangarNames[h.id] ?: "Outpost ${h.id}"
+    fun hangarName(h: Hangar) = actions?.hangarName(h) ?: hangarNames[h.id] ?: "Outpost ${h.id}"
 
     /** The ground in the middle of the view. */
     fun viewCentre(): V3 = lastView?.let { it.pick(it.width / 2, it.height / 2) ?: it.eye.norm() } ?: Geology.dir(-35.0, 20.0)
@@ -130,7 +147,15 @@ class SurveyLab(seed: Long = 7L, val ground: (V3) -> Double? = { 0.0 }, setUp: B
     fun tick(realSeconds: Double) {
         val dt = realSeconds.coerceIn(0.0, 0.25)
         clock += dt
-        for (e in survey.advance(dt * speed)) when (e) {
+        // in the game, the game runs the survey and hands its events to [handle]
+        if (actions == null) for (e in survey.advance(dt * speed)) handle(e)
+        chips.removeAll { clock - it.time > CHIP_SECONDS }
+        version++
+    }
+
+    /** What happened in the survey: pings for new signals, and chips for what finished. */
+    fun handle(e: SurveyEvent) {
+        when (e) {
             is SurveyEvent.SignalFound -> born[e.signal.id] = clock
             is SurveyEvent.StripMapped -> {
                 val s = survey.satellites.first { it.id == e.satellite }
@@ -153,10 +178,7 @@ class SurveyLab(seed: Long = 7L, val ground: (V3) -> Double? = { 0.0 }, setUp: B
                 e.discovery?.let { chip(shortName(it.kind) + " identified", SurveyLook.Unusual, it.centre, Sel.Disc(it.id)) }
                 e.deposit?.let { chip("Sweet spot found · ★ +1", SurveyLook.of(it.resource), it.sweetSpot, Sel.Dep(it.id)) }
             }
-            is SurveyEvent.SignalFound -> {}
         }
-        chips.removeAll { clock - it.time > CHIP_SECONDS }
-        version++
     }
 
     /** Show a notification chip (tapping it selects [sel] and flies to [at]). */
@@ -174,12 +196,16 @@ class SurveyLab(seed: Long = 7L, val ground: (V3) -> Double? = { 0.0 }, setUp: B
         selected = s
     }
 
-    fun scan(sig: Signal) { refusal = survey.scan(sig)?.why; version++ }
-    fun drill(d: Deposit) { refusal = survey.drill(d)?.why; version++ }
-    fun drill(d: Discovery) { refusal = survey.drill(d)?.why; version++ }
-    fun refocus(sat: Satellite, f: Focus) { if (sat.focus != f) survey.refocus(sat, f); version++ }
+    fun scan(sig: Signal) { refusal = actions?.scan(sig) ?: survey.scan(sig)?.why; version++ }
+    fun drill(d: Deposit) { refusal = if (actions != null) actions.drill(d) else survey.drill(d)?.why; version++ }
+    fun drill(d: Discovery) { refusal = if (actions != null) actions.drill(d) else survey.drill(d)?.why; version++ }
+    fun refocus(sat: Satellite, f: Focus) {
+        refusal = if (actions != null) actions.refocus(sat, f) else { if (sat.focus != f) survey.refocus(sat, f); null }
+        version++
+    }
+    fun focusOpen(f: Focus) = actions?.focusOpen(f) ?: true
 
-    val canLaunch get() = true
+    val canLaunch get() = actions?.canLaunch() ?: true
 
     /** Start placing a new satellite's strip, through [through] (the middle of the view) and running north there. */
     fun startLaunch(through: V3) {
@@ -202,8 +228,15 @@ class SurveyLab(seed: Long = 7L, val ground: (V3) -> Double? = { 0.0 }, setUp: B
 
     fun confirmEdit() {
         val e = editing ?: return
-        val s = survey.launch(e.normal, e.focus)
-        selected = Sel.Sat(s.id)
+        if (actions != null) {
+            val why = actions.launch(e.normal, e.focus)
+            refusal = why
+            if (why != null) { version++; return }
+            survey.satellites.lastOrNull()?.let { selected = Sel.Sat(it.id) }
+        } else {
+            val s = survey.launch(e.normal, e.focus)
+            selected = Sel.Sat(s.id)
+        }
         editing = null
         version++
     }

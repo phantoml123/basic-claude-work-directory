@@ -27,6 +27,7 @@ object ColonySave {
         o.put("next", c.nextIdForSave())
         o.put("techs", JSONArray(c.techs.toList()))
         o.put("wishes", JSONArray(c.wishes.toList()))
+        o.put("facts", JSONArray(c.rewardedFacts.toList()))
         o.put("research", JSONObject().also { r -> for ((k, n) in c.research) r.put(k.name, n) })
         o.put("earned", JSONObject().also { r -> for ((k, n) in c.earned) r.put(k.name, n) })
         o.put("reserves", JSONObject().also { r -> for ((k, n) in c.reserves) r.put(k.toString(), n) })
@@ -64,6 +65,7 @@ object ColonySave {
         c.setNextIdFromSave(o.getInt("next"))
         o.getJSONArray("techs").let { a -> for (i in 0 until a.length()) c.techs += a.getString(i) }
         o.optJSONArray("wishes")?.let { a -> for (i in 0 until a.length()) c.wishes += a.getString(i) }
+        o.optJSONArray("facts")?.let { a -> for (i in 0 until a.length()) c.rewardedFacts += a.getString(i) }
         o.getJSONObject("research").let { r -> for (k in r.keys()) c.research[Research.valueOf(k)] = r.getDouble(k) }
         o.getJSONObject("earned").let { r -> for (k in r.keys()) c.earned[Research.valueOf(k)] = r.getDouble(k) }
         o.getJSONObject("reserves").let { r -> for (k in r.keys()) c.reserves[k.toInt()] = r.getDouble(k) }

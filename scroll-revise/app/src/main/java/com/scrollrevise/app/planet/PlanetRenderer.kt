@@ -12,6 +12,8 @@ import com.google.android.filament.ColorGrading
 import com.google.android.filament.Engine
 import com.google.android.filament.EntityManager
 import com.google.android.filament.IndexBuffer
+import com.google.android.filament.IndirectLight
+import com.google.android.filament.LightManager
 import com.google.android.filament.Material
 import com.google.android.filament.MaterialInstance
 import com.google.android.filament.RenderableManager
@@ -27,6 +29,11 @@ import com.google.android.filament.android.DisplayHelper
 import com.google.android.filament.android.TextureHelper
 import com.google.android.filament.android.UiHelper
 import com.google.android.filament.filamat.MaterialBuilder
+import com.google.android.filament.gltfio.AssetLoader
+import com.google.android.filament.gltfio.FilamentAsset
+import com.google.android.filament.gltfio.FilamentInstance
+import com.google.android.filament.gltfio.ResourceLoader
+import com.google.android.filament.gltfio.UbershaderProvider
 import com.google.android.filament.utils.Utils
 import java.io.File
 import java.nio.ByteBuffer
@@ -37,29 +44,51 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 import kotlin.math.PI
+import kotlin.math.asin
 import kotlin.math.atan
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.ln
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
 
 /**
- * Draws the Moon from orbit down to the ground (docs/planet/01-globe-camera-terrain.md).
+ * Draws the Moon and the colony on it (docs/planet/01, 14): the whole globe from real NASA heights, and each outpost's
+ * buildings standing on levelled ground, lit by the same Sun as the ground as it goes round through the lunar day.
  *
- * Each frame the [TileSelector] picks the tiles the camera needs; missing ones are built on background threads
- * ([TileMesh.build]) and uploaded a few a frame. Until a tile is ready its nearest ready parent is drawn instead
- * (or, zooming out, the children that were already there), so the ground never has holes. Everything is drawn
- * relative to the camera (the camera sits at the origin and each tile is moved by its centre minus the eye, worked
- * out in double precision), so nothing shakes a few metres from the ground on a 1,737 km Moon.
+ * Two views:
+ * - **Moon**: the whole globe; drag to turn it, pinch to zoom a little. Outposts, links and the survey are drawn on top
+ *   by the screen.
+ * - **Base**: an orbit camera round an outpost, like the old game's: drag to go round, pinch to zoom in and out, two
+ *   fingers to slide across the site. Flying between the two is animated.
  *
- * The terrain material is compiled on the phone the first time and kept in the app's files. It lights the ground
- * from the real data's slopes and adds fine bumps from a tileable noise near the camera, faded out with distance.
+ * Ground tiles are built on background threads ([TileMesh.build]) and uploaded a few a frame, as before. Everything is
+ * drawn relative to the camera (the camera sits at the origin) so nothing shakes on a 1,737 km Moon.
+ *
+ * Buildings are the models made by tools/models/export_planet.py: a near version (every triangle) and a far one,
+ * sharing textures baked from the renders' materials (colour with the dust and grime, roughness and metal, and a normal
+ * map), loaded compressed ([TexFile]). Each kind is loaded once and drawn as many times as it's built.
  */
-class PlanetRenderer(private val context: Context, private val surfaceView: SurfaceView) {
+/** What the game screen needs from the 3D view (an interface, so the screen can be drawn in tests without a GPU). */
+interface MoonView3D {
+    val mode: PlanetRenderer.Mode
+    val flying: Boolean
+    val ready: Boolean
+    val status: String
+    val baseOutpost: Int
+    val base: BaseCam
+    var placing: PlanetRenderer.Ghost?
+    fun view(): GlobeView?
+    fun pickGround(x: Float, y: Float): V3?
+    fun panTo(at: V3)
+    fun groundHeight(d: V3): Double
+}
+
+class PlanetRenderer(private val context: Context, private val surfaceView: SurfaceView, val terrain: MoonTerrain) : MoonView3D {
     private val engine: Engine = Engine.create()
     private val renderer = engine.createRenderer()
     private val scene = engine.createScene()
@@ -75,16 +104,23 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
     private var running = false
     @Volatile private var destroyed = false
 
-    /** Set once the Moon's data and the material are loaded. */
-    var terrain: MoonTerrain? = null; private set
-    var camera: OrbitCamera? = null; private set
-    var status = "Loading the Moon…"; private set
+    override var status = "Loading the Moon…"; private set
+    override var ready = false; private set
     private var material: Material? = null
+    private var ghostMaterial: Material? = null
     private var colour: Texture? = null
     private var noise: Texture? = null
     private var indices: IndexBuffer? = null
 
-    private class Gpu(val key: TileKey, val origin: V3, val entity: Int, val vb: VertexBuffer, val mi: MaterialInstance) {
+    // ---- what to draw (set by the game screen)
+    /** The game whose buildings are drawn and whose clock moves the Sun. */
+    var colony: Colony? = null
+    /** A building being placed: drawn as a hologram, green where it can go and red where it can't. */
+    override var placing: Ghost? = null
+    class Ghost(val spec: Spec, val at: V3, val heading: Double, val ok: Boolean)
+
+    // ---- the ground
+    private class Gpu(val key: TileKey, val origin: V3, val entity: Int, val vb: VertexBuffer, val mi: MaterialInstance, val gen: Int) {
         var inScene = false
         var lastUsed = 0L
     }
@@ -98,17 +134,45 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
     }
     private var frameNo = 0L
 
-    /** What the screen shows: for the overlay. */
-    var tilesShown = 0; private set
+    // ---- levelled ground under buildings
+    private val padFor = HashMap<Int, MoonTerrain.Pad>()
+    /** Pads that changed, with the generation they changed in (tiles built before it, near them, are rebuilt). */
+    private val padChanges = ArrayList<Pair<Int, MoonTerrain.Pad>>()
+
+    // ---- light
+    private val sun = EntityManager.get().create()
+    private var ambient: IndirectLight? = null
+    private var ambientLevel = -1f
+    var sunDir = Sky.sunAt(0.0); private set
+    /** 0 by day at the place in view, 1 at night (glows brighten, the fill light becomes Earthshine). */
+    var darkness = 0.0; private set
+
+    // ---- buildings
+    private val materials = UbershaderProvider(engine)
+    private val assetLoader = AssetLoader(engine, materials, EntityManager.get())
+    private val resourceLoader = ResourceLoader(engine)
+    private val kinds = HashMap<String, Kind>()
+    private val shown = HashMap<Int, Shown>()
+    private val ghostMi = HashMap<Int, MaterialInstance>()
+    private var placingShown: Shown? = null
+    private var placingModel = ""
+    private val loadQueue = ConcurrentLinkedQueue<() -> Unit>()
+
+    // ---- cameras
+    enum class Mode { GLOBE, BASE }
+    override var mode = Mode.GLOBE; private set
+    val globe = GlobeCam()
+    override val base = BaseCam { d -> terrain.height(d.x, d.y, d.z, 20.0) }
+    private var flight: CamFlight? = null
+    override val flying get() = flight != null
+    /** The outpost the base view is round. */
+    override var baseOutpost = 0; private set
+    var eye = V3(0.0, 0.0, MoonTerrain.RADIUS * 3); private set
+    var look = V3(0.0, 0.0, 0.0); private set
+    var up = V3(0.0, 1.0, 0.0); private set
+
     var fps = 0.0; private set
     private var lastFrameNanos = 0L
-
-    /** The Sun's direction (planet space): low over the south pole, as it really is there. */
-    var sun = V3(sin(Math.toRadians(35.0)), sin(Math.toRadians(-1.2)), cos(Math.toRadians(35.0))).norm()
-
-    // a smooth flight to somewhere: start/end frame and altitude, start time and length
-    private var flight: Flight? = null
-    private class Flight(val q0: Quat, val q1: Quat, val a0: Double, val a1: Double, val lift: Double, val t0: Long, val dur: Double)
 
     private val frameCallback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
@@ -117,7 +181,6 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
             try {
                 frame(frameTimeNanos)
             } catch (e: Throwable) {
-                // a test screen: show what went wrong rather than crash the app
                 Log.w(TAG, "Frame failed", e)
                 status = "Drawing failed: ${e.javaClass.simpleName}: ${e.message}"
                 running = false
@@ -135,6 +198,22 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         view.antiAliasing = View.AntiAliasing.FXAA
         view.colorGrading = ColorGrading.Builder().toneMapper(ToneMapper.Linear()).build(engine)
         view.setShadowType(View.ShadowType.PCF)
+        LightManager.Builder(LightManager.Type.DIRECTIONAL)
+            .color(1.0f, 0.98f, 0.95f)
+            .intensity(SUN_LUX)
+            .direction(0f, -1f, 0f)
+            .castShadows(true)
+            .shadowOptions(LightManager.ShadowOptions().apply {
+                mapSize = 2048
+                shadowCascades = 3
+                shadowFar = 2500f
+                constantBias = 0.05f
+                normalBias = 1.0f
+            })
+            .build(engine, sun)
+        scene.addEntity(sun)
+        setAmbient(0f)
+        globe.frame = OrbitCamera.frameFor(Geology.dir(-35.0, 20.0))
         load()
     }
 
@@ -145,26 +224,23 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         val api = if (engine.backend == Engine.Backend.VULKAN) MaterialBuilder.TargetApi.VULKAN else MaterialBuilder.TargetApi.OPENGL
         thread(name = "planet-load") {
             try {
-                val t = context.assets.open("planet/moon_global.bin").use { g ->
-                    context.assets.open("planet/moon_south.bin").use { s -> MoonTerrain.load(g, s) }
-                }
                 status = "Preparing the ground…"
-                val pkg = compileMaterial(api)
+                val (pkg, ghostPkg) = compileMaterials(api)
                 val bmp = context.assets.open("planet/moon_color.jpg").use { BitmapFactory.decodeStream(it) }
                 val raw = context.assets.open("planet/noise.bin").use { it.readBytes() }
-                // the coarsest tiles first, so there's always something to draw
                 val roots = ArrayList<TileMesh>()
                 for (f in 0 until 6) {
                     val k0 = TileKey(f, 0, 0, 0)
-                    roots += TileMesh.build(k0, t)
-                    for (c in k0.children()) roots += TileMesh.build(c, t)
+                    roots += TileMesh.build(k0, terrain)
+                    for (c in k0.children()) roots += TileMesh.build(c, terrain)
                 }
                 surfaceView.post {
                     if (destroyed) return@post
                     try {
-                        finishLoading(t, pkg, bmp, raw)
+                        finishLoading(pkg, ghostPkg, bmp, raw)
                         roots.forEach(::upload)
                         status = ""
+                        ready = true
                     } catch (e: Throwable) {
                         Log.w(TAG, "Couldn't set up the planet", e)
                         status = "Couldn't set up the Moon: ${e.javaClass.simpleName}: ${e.message}"
@@ -177,53 +253,69 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         }
     }
 
-    private fun compileMaterial(api: MaterialBuilder.TargetApi): ByteArray {
-        val file = File(context.filesDir, "planet_ground_${Integer.toHexString((VERTEX + FRAGMENT).hashCode())}.filamat")
-        if (file.exists()) return file.readBytes()
+    private fun compileMaterials(api: MaterialBuilder.TargetApi): Pair<ByteArray, ByteArray> {
+        val ground = File(context.filesDir, "planet_ground_lit_${Integer.toHexString(GROUND.hashCode())}_${api.name}.filamat")
+        val ghost = File(context.filesDir, "planet_ghost_${Integer.toHexString(GHOST.hashCode())}_${api.name}.filamat")
+        if (ground.exists() && ghost.exists()) return ground.readBytes() to ghost.readBytes()
         try {
             MaterialBuilder.init()
-            val pkg = MaterialBuilder()
+            val g = MaterialBuilder()
                 .name("planet_ground")
                 .require(MaterialBuilder.VertexAttribute.UV0)
-                .require(MaterialBuilder.VertexAttribute.CUSTOM0)
-                .variable(MaterialBuilder.Variable.CUSTOM0, "normalP")
-                .variable(MaterialBuilder.Variable.CUSTOM1, "detailP")
-                .uniformParameter(MaterialBuilder.UniformType.FLOAT3, "sunDir")
-                .uniformParameter(MaterialBuilder.UniformType.FLOAT3, "sunColor")
-                .uniformParameter(MaterialBuilder.UniformType.FLOAT3, "originMod")
-                .uniformParameter(MaterialBuilder.UniformType.FLOAT, "bump")
+                .uniformParameter(MaterialBuilder.UniformType.FLOAT3, "eyeMod")
                 .samplerParameter(MaterialBuilder.SamplerType.SAMPLER_2D, MaterialBuilder.SamplerFormat.FLOAT,
                     MaterialBuilder.ParameterPrecision.DEFAULT, "colour")
                 .samplerParameter(MaterialBuilder.SamplerType.SAMPLER_3D, MaterialBuilder.SamplerFormat.FLOAT,
                     MaterialBuilder.ParameterPrecision.DEFAULT, "noise")
-                .shading(MaterialBuilder.Shading.UNLIT)
+                .shading(MaterialBuilder.Shading.LIT)
                 .culling(MaterialBuilder.CullingMode.BACK)
                 .flipUV(false)
-                .materialVertex(VERTEX)
-                .material(FRAGMENT)
+                .material(GROUND)
                 .platform(MaterialBuilder.Platform.MOBILE)
                 .targetApi(api)
                 .optimization(MaterialBuilder.Optimization.PERFORMANCE)
                 .build()
-            check(pkg.isValid) { "the ground material didn't compile" }
-            val buf = pkg.buffer
-            val bytes = ByteArray(buf.remaining())
-            buf.get(bytes)
-            val tmp = File(file.parentFile, file.name + ".tmp")
-            tmp.writeBytes(bytes)
-            tmp.renameTo(file)
-            return bytes
+            check(g.isValid) { "the ground material didn't compile" }
+            val h = MaterialBuilder()
+                .name("planet_ghost")
+                .uniformParameter(MaterialBuilder.UniformType.FLOAT4, "tint")
+                .shading(MaterialBuilder.Shading.UNLIT)
+                .blending(MaterialBuilder.BlendingMode.TRANSPARENT)
+                .culling(MaterialBuilder.CullingMode.NONE)
+                .depthWrite(false)
+                .material(GHOST)
+                .platform(MaterialBuilder.Platform.MOBILE)
+                .targetApi(api)
+                .optimization(MaterialBuilder.Optimization.PERFORMANCE)
+                .build()
+            check(h.isValid) { "the hologram material didn't compile" }
+            fun bytes(p: com.google.android.filament.filamat.MaterialPackage): ByteArray {
+                val buf = p.buffer
+                return ByteArray(buf.remaining()).also { buf.get(it) }
+            }
+            val a = bytes(g)
+            val b = bytes(h)
+            for ((f, data) in listOf(ground to a, ghost to b)) {
+                val tmp = File(f.parentFile, f.name + ".tmp")
+                tmp.writeBytes(data)
+                tmp.renameTo(f)
+            }
+            return a to b
         } finally {
             runCatching { MaterialBuilder.shutdown() }
         }
     }
 
-    private fun finishLoading(t: MoonTerrain, pkg: ByteArray, bmp: android.graphics.Bitmap, raw: ByteArray) {
+    private fun materialOf(pkg: ByteArray): Material {
         val payload = ByteBuffer.allocateDirect(pkg.size).order(ByteOrder.nativeOrder()).put(pkg)
         payload.flip()
-        val m = Material.Builder().payload(payload, payload.remaining()).build(engine)
+        return Material.Builder().payload(payload, payload.remaining()).build(engine)
+    }
+
+    private fun finishLoading(pkg: ByteArray, ghostPkg: ByteArray, bmp: android.graphics.Bitmap, raw: ByteArray) {
+        material = materialOf(pkg)
+        ghostMaterial = materialOf(ghostPkg)
         val levels = 1 + (ln(max(bmp.width, bmp.height).toDouble()) / ln(2.0)).toInt()
-        // (Filament only makes the smaller copies of a texture that's marked for it.)
         val tex = Texture.Builder().width(bmp.width).height(bmp.height).levels(levels)
             .sampler(Texture.Sampler.SAMPLER_2D).format(Texture.InternalFormat.SRGB8_A8)
             .usage(Texture.Usage.DEFAULT or Texture.Usage.GEN_MIPMAPPABLE).build(engine)
@@ -239,43 +331,35 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         TileMesh.INDICES.forEach { ibuf.putShort(it) }
         ibuf.flip()
         ib.setBuffer(engine, ibuf)
-        material = m
         colour = tex
         noise = n
         indices = ib
-        terrain = t
-        val cam = OrbitCamera { d -> t.height(d.x, d.y, d.z, 50.0) }
-        cam.frame = OrbitCamera.frameFor(dirOf(-35.0, 20.0))
-        cam.altitude = 3_800_000.0
-        camera = cam
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Tiles
+    // Ground tiles
 
     private fun upload(m: TileMesh) {
         pending.remove(m.key)
         if (gpu.containsKey(m.key) || destroyed) return
         val mat = material ?: return
         val ib = indices ?: return
+        // built before a pad near it changed: build it again
+        if (padChanges.any { (gen, p) -> gen > m.padGeneration && near(m.key, p) }) return
         val vb = VertexBuffer.Builder().vertexCount(m.vertexCount).bufferCount(3)
             .attribute(VertexBuffer.VertexAttribute.POSITION, 0, VertexBuffer.AttributeType.FLOAT3, 0, 12)
-            .attribute(VertexBuffer.VertexAttribute.UV0, 1, VertexBuffer.AttributeType.FLOAT2, 0, 8)
-            .attribute(VertexBuffer.VertexAttribute.CUSTOM0, 2, VertexBuffer.AttributeType.FLOAT3, 0, 12)
+            .attribute(VertexBuffer.VertexAttribute.TANGENTS, 1, VertexBuffer.AttributeType.FLOAT4, 0, 16)
+            .attribute(VertexBuffer.VertexAttribute.UV0, 2, VertexBuffer.AttributeType.FLOAT2, 0, 8)
             .build(engine)
         vb.setBufferAt(engine, 0, direct(m.positions))
-        vb.setBufferAt(engine, 1, direct(m.uvs))
-        vb.setBufferAt(engine, 2, direct(m.normals))
+        vb.setBufferAt(engine, 1, direct(m.tangents))
+        vb.setBufferAt(engine, 2, direct(m.uvs))
         val mi = mat.createInstance()
         val sampler = TextureSampler(TextureSampler.MinFilter.LINEAR_MIPMAP_LINEAR, TextureSampler.MagFilter.LINEAR, TextureSampler.WrapMode.REPEAT)
         sampler.anisotropy = 4f
         mi.setParameter("colour", colour!!, sampler)
         mi.setParameter("noise", noise!!, TextureSampler(TextureSampler.MinFilter.LINEAR, TextureSampler.MagFilter.LINEAR, TextureSampler.WrapMode.REPEAT))
-        mi.setParameter("sunDir", sun.x.toFloat(), sun.y.toFloat(), sun.z.toFloat())
-        mi.setParameter("sunColor", 2.4f, 2.36f, 2.3f)
-        mi.setParameter("bump", 1f)
-        fun wrap(a: Double) = (a - floor(a / PERIOD) * PERIOD).toFloat()
-        mi.setParameter("originMod", wrap(m.origin.x), wrap(m.origin.y), wrap(m.origin.z))
+        mi.setParameter("eyeMod", 0f, 0f, 0f)
         val e = EntityManager.get().create()
         val cx = (m.min[0] + m.max[0]) / 2
         val cy = (m.min[1] + m.max[1]) / 2
@@ -285,11 +369,13 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
             .geometry(0, RenderableManager.PrimitiveType.TRIANGLES, vb, ib, 0, TileMesh.INDICES.size)
             .material(0, mi)
             .castShadows(false)
-            .receiveShadows(false)
+            .receiveShadows(true)
             .build(engine, e)
         engine.transformManager.create(e)
-        gpu[m.key] = Gpu(m.key, m.origin, e, vb, mi)
+        gpu[m.key] = Gpu(m.key, m.origin, e, vb, mi, m.padGeneration)
     }
+
+    private fun near(k: TileKey, p: MoonTerrain.Pad) = k.level >= 5 && (k.centre - p.at).length() * MoonTerrain.RADIUS < k.size * 0.8 + p.reach
 
     private fun direct(a: FloatArray): ByteBuffer {
         val b = ByteBuffer.allocateDirect(a.size * 4).order(ByteOrder.nativeOrder())
@@ -306,12 +392,11 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         engine.destroyMaterialInstance(g.mi)
     }
 
-    private fun updateTiles(cam: OrbitCamera, t: MoonTerrain) {
+    private fun updateTiles() {
         val aspect = width.toDouble() / height
         val halfDiag = atan(tan(Math.toRadians(FOV / 2)) * sqrt(1 + aspect * aspect))
-        val keys = TileSelector.select(cam.eye, cam.lookAt - cam.eye, halfDiag, { d -> t.height(d.x, d.y, d.z, 2000.0) })
+        val keys = TileSelector.select(eye, look - eye, halfDiag, { d -> terrain.height(d.x, d.y, d.z, 2000.0) })
         wanted = keys.toHashSet()
-        // what to draw: each tile, or its nearest ready parent, or (zooming out) what was there before
         val show = LinkedHashSet<TileKey>()
         val missing = ArrayList<TileKey>()
         for (k in keys) {
@@ -323,61 +408,502 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
             else for (s in lastShown) if (s.isWithin(k) && gpu.containsKey(s)) show += s
         }
         show.removeAll { s -> generateSequence(s.parent()) { it.parent() }.any { it in show } }
-        // ask for the missing ones, coarsest first
         missing.sortBy { it.level }
         for (k in missing) {
             if (pending.size >= MAX_PENDING) break
             if (!pending.add(k)) continue
             pool.execute {
                 if (destroyed || k !in wanted) { pending.remove(k); return@execute }
-                try { built.add(TileMesh.build(k, t)) } catch (e: Throwable) { pending.remove(k); Log.w(TAG, "tile $k", e) }
+                try { built.add(TileMesh.build(k, terrain)) } catch (e: Throwable) { pending.remove(k); Log.w(TAG, "tile $k", e) }
             }
         }
-        // upload a few finished ones
         var n = 0
         while (n < UPLOADS_PER_FRAME) {
             val m = built.poll() ?: break
             upload(m)
             n++
         }
-        // put the right ones in the scene, each moved relative to the eye
         val tm = engine.transformManager
-        val eye = cam.eye
         val mat = FloatArray(16).also { it[0] = 1f; it[5] = 1f; it[10] = 1f; it[15] = 1f }
+        fun wrap(a: Double) = (a - floor(a / PERIOD) * PERIOD).toFloat()
+        val ex = wrap(eye.x)
+        val ey = wrap(eye.y)
+        val ez = wrap(eye.z)
         for (k in show) {
             val g = gpu[k] ?: continue
             g.lastUsed = frameNo
             val o = g.origin - eye
             mat[12] = o.x.toFloat(); mat[13] = o.y.toFloat(); mat[14] = o.z.toFloat()
             tm.setTransform(tm.getInstance(g.entity), mat)
+            g.mi.setParameter("eyeMod", ex, ey, ez)
             if (!g.inScene) { scene.addEntity(g.entity); g.inScene = true }
         }
         for (g in gpu.values) if (g.inScene && g.key !in show) { scene.removeEntity(g.entity); g.inScene = false }
         lastShown = show
-        tilesShown = show.size
-        // forget the longest-unused tiles when there are too many
         if (gpu.size > MAX_TILES) {
             val old = gpu.values.filter { !it.inScene }.sortedBy { it.lastUsed }.take(gpu.size - MAX_TILES)
             for (g in old) { gpu.remove(g.key); drop(g) }
         }
     }
 
-    private fun placeCamera(cam: OrbitCamera) {
-        val look = (cam.lookAt - cam.eye).norm()
-        val up = cam.up
-        fcam.lookAt(0.0, 0.0, 0.0, look.x, look.y, look.z, up.x, up.y, up.z)
-        val r = cam.eye.length()
-        val ground = MoonTerrain.RADIUS + (terrain?.height(cam.eye.x / r, cam.eye.y / r, cam.eye.z / r, 200.0) ?: 0.0)
-        val above = max(1.0, r - ground)
-        val near = (above * 0.15).coerceIn(0.3, 20_000.0)
-        val R = MoonTerrain.RADIUS
-        val horizon = sqrt(max(0.0, r * r - R * R)) + sqrt((R + 11_000.0) * (R + 11_000.0) - R * R)
-        val far = max(horizon, cam.viewDistance * 2) + 1000.0
-        fcam.setProjection(FOV, width.toDouble() / height, near, far, Camera.Fov.VERTICAL)
+    /** Level the ground under every building, and rebuild the tiles round any that changed. */
+    private fun syncPads(c: Colony) {
+        val ids = c.buildings.map { it.id }.toSet()
+        var changed = false
+        for (b in c.buildings) if (b.id !in padFor) {
+            val f = b.spec.foot
+            val p = MoonTerrain.Pad(b.at.norm(), f.x0, f.x1, f.y0, f.y1, b.heading, b.ground)
+            padFor[b.id] = p
+            padChanges += (terrain.padGeneration + 1) to p
+            changed = true
+        }
+        for (id in padFor.keys.toList()) if (id !in ids) {
+            padChanges += (terrain.padGeneration + 1) to padFor.getValue(id)
+            padFor.remove(id)
+            changed = true
+        }
+        if (!changed) return
+        terrain.pads = padFor.values.toList()
+        val gen = terrain.padGeneration
+        val recent = padChanges.filter { it.first == gen }.map { it.second }
+        for (g in gpu.values.toList()) if (recent.any { near(g.key, it) }) { gpu.remove(g.key); drop(g) }
+        built.removeAll { m -> recent.any { near(m.key, it) } }
+        if (padChanges.size > 400) padChanges.subList(0, padChanges.size - 400).clear()
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Frames, touch and flights
+    // Buildings
+
+    /** One kind of building's models and textures, loaded once. */
+    private inner class Kind(val model: String) {
+        var near: FilamentAsset? = null
+        var far: FilamentAsset? = null
+        var nearFirst: FilamentInstance? = null
+        var farFirst: FilamentInstance? = null
+        var textures: List<Texture>? = null
+        var failed = false
+        val ready get() = near != null && far != null
+        val freeNear = ArrayDeque<FilamentInstance>()
+        val freeFar = ArrayDeque<FilamentInstance>()
+        val freeGhost = ArrayDeque<FilamentInstance>()
+
+        fun take(lod: Int): FilamentInstance? {
+            val asset = (if (lod == 0) near else far) ?: return null
+            val pool = when (lod) { 0 -> freeNear; 1 -> freeFar; else -> freeGhost }
+            pool.removeFirstOrNull()?.let { return it }
+            val first = if (lod == 0) nearFirst else if (lod == 1) farFirst else null
+            val inst = if (first != null) {
+                if (lod == 0) nearFirst = null else farFirst = null
+                first
+            } else assetLoader.createInstance(asset) ?: return null
+            if (lod == 2) ghostify(inst) else dress(inst, this)
+            return inst
+        }
+
+        fun give(lod: Int, i: FilamentInstance) {
+            scene.removeEntities(i.entities)
+            when (lod) { 0 -> freeNear; 1 -> freeFar; else -> freeGhost }.addLast(i)
+        }
+    }
+
+    /** A building on screen: its near, far and hologram versions (only one is in the scene at a time). */
+    private class Shown(val kind: String) {
+        var near: FilamentInstance? = null
+        var far: FilamentInstance? = null
+        var ghost: FilamentInstance? = null
+        var showing = -1
+        var tint = -1
+        val glows = ArrayList<Pair<MaterialInstance, FloatArray>>()
+    }
+
+    private fun kind(model: String): Kind {
+        kinds[model]?.let { return it }
+        val k = Kind(model)
+        kinds[model] = k
+        thread(name = "planet-model-$model") {
+            try {
+                fun read(name: String): ByteBuffer {
+                    val bytes = context.assets.open("planet/models/$name").use { it.readBytes() }
+                    return ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes).also { it.flip() }
+                }
+                val nearBuf = read("$model.glb")
+                val farBuf = read("${model}_far.glb")
+                val tex = listOf("base", "orm", "normal").map { n -> runCatching { TexFile.read(context.assets.open("planet/models/${model}_$n.tex")) }.getOrNull() }
+                loadQueue += {
+                    try {
+                        val a = arrayOfNulls<FilamentInstance>(1)
+                        val near = assetLoader.createInstancedAsset(nearBuf, a)!!
+                        resourceLoader.loadResources(near)
+                        near.releaseSourceData()
+                        val b = arrayOfNulls<FilamentInstance>(1)
+                        val far = assetLoader.createInstancedAsset(farBuf, b)!!
+                        resourceLoader.loadResources(far)
+                        far.releaseSourceData()
+                        if (tex.all { it != null } && TexFile.supported(engine)) {
+                            k.textures = listOf(tex[0]!!.upload(engine, srgb = true), tex[1]!!.upload(engine, srgb = false), tex[2]!!.upload(engine, srgb = false))
+                        }
+                        k.near = near
+                        k.far = far
+                        k.nearFirst = a[0]
+                        k.farFirst = b[0]
+                    } catch (e: Throwable) {
+                        Log.w(TAG, "Couldn't load the $model model", e)
+                        k.failed = true
+                    }
+                }
+            } catch (e: Throwable) {
+                Log.w(TAG, "No $model model", e)
+                k.failed = true
+            }
+        }
+        return k
+    }
+
+    /** Put the full baked textures on a building's material, and note its glowing parts. */
+    private fun dress(inst: FilamentInstance, k: Kind) {
+        val rm = engine.renderableManager
+        for (e in inst.entities) {
+            if (!rm.hasComponent(e)) continue
+            val ri = rm.getInstance(e)
+            rm.setCastShadows(ri, true)
+            rm.setReceiveShadows(ri, true)
+        }
+        val t = k.textures ?: return
+        val sampler = TextureSampler(TextureSampler.MinFilter.LINEAR_MIPMAP_LINEAR, TextureSampler.MagFilter.LINEAR, TextureSampler.WrapMode.CLAMP_TO_EDGE)
+        sampler.anisotropy = 8f
+        for (mi in inst.materialInstances) {
+            if (mi.name != "baked") continue
+            runCatching {
+                mi.setParameter("baseColorMap", t[0], sampler)
+                mi.setParameter("metallicRoughnessMap", t[1], sampler)
+                mi.setParameter("normalMap", t[2], sampler)
+            }.onFailure { Log.w(TAG, "Couldn't set textures on ${k.model}", it) }
+        }
+    }
+
+    /** Turn an instance into a hologram: every part drawn see-through in one colour, casting no shadow. */
+    private fun ghostify(inst: FilamentInstance) {
+        val rm = engine.renderableManager
+        val mi = ghostTint(0)
+        for (e in inst.entities) {
+            if (!rm.hasComponent(e)) continue
+            val ri = rm.getInstance(e)
+            for (p in 0 until rm.getPrimitiveCount(ri)) rm.setMaterialInstanceAt(ri, p, mi)
+            rm.setCastShadows(ri, false)
+            rm.setReceiveShadows(ri, false)
+        }
+    }
+
+    private fun setGhostTint(inst: FilamentInstance, tint: Int) {
+        val rm = engine.renderableManager
+        val mi = ghostTint(tint)
+        for (e in inst.entities) {
+            if (!rm.hasComponent(e)) continue
+            val ri = rm.getInstance(e)
+            for (p in 0 until rm.getPrimitiveCount(ri)) rm.setMaterialInstanceAt(ri, p, mi)
+        }
+    }
+
+    /** Hologram colours: 0 being built (cyan), 1 can go here (green), 2 can't (red). */
+    private fun ghostTint(tint: Int): MaterialInstance = ghostMi.getOrPut(tint) {
+        val mi = ghostMaterial!!.createInstance()
+        val (r, g, b) = when (tint) { 1 -> Triple(0.25f, 1.0f, 0.6f); 2 -> Triple(1.0f, 0.25f, 0.3f); else -> Triple(0.35f, 0.85f, 1.0f) }
+        val a = 0.32f
+        mi.setParameter("tint", r * a, g * a, b * a, a)
+        mi
+    }
+
+    private val glowColours = mapOf(
+        "p_frost" to floatArrayOf(0.55f, 1f, 0.9f), "p_backlight" to floatArrayOf(0.55f, 1f, 0.9f), "p_led" to floatArrayOf(1f, 0.96f, 0.9f),
+        "p_red" to floatArrayOf(1f, 0.08f, 0.05f), "p_status" to floatArrayOf(0.2f, 1f, 0.75f), "p_downlight" to floatArrayOf(1f, 0.96f, 0.9f),
+        "p_strip" to floatArrayOf(0.75f, 0.95f, 1f), "p_edge" to floatArrayOf(0.85f, 0.95f, 1f), "p_glow" to floatArrayOf(0.7f, 0.9f, 1f),
+    )
+    private var glowLevel = -1.0
+
+    private fun noteGlows(s: Shown, inst: FilamentInstance) {
+        for (mi in inst.materialInstances) glowColours[mi.name]?.let { s.glows += mi to it }
+    }
+
+    private fun place(inst: FilamentInstance, at: V3, ground: Double, heading: Double) {
+        val d = at.norm()
+        val (east, north) = Sky.frame(d)
+        val c = cos(Math.toRadians(heading))
+        val s = sin(Math.toRadians(heading))
+        val e2 = east * c - north * s
+        val n2 = east * s + north * c
+        val o = d * (MoonTerrain.RADIUS + ground) - eye
+        val m = floatArrayOf(
+            e2.x.toFloat(), e2.y.toFloat(), e2.z.toFloat(), 0f,
+            d.x.toFloat(), d.y.toFloat(), d.z.toFloat(), 0f,
+            (-n2.x).toFloat(), (-n2.y).toFloat(), (-n2.z).toFloat(), 0f,
+            o.x.toFloat(), o.y.toFloat(), o.z.toFloat(), 1f,
+        )
+        val tm = engine.transformManager
+        tm.setTransform(tm.getInstance(inst.root), m)
+    }
+
+    /** Which version a building at [dist] metres should show: 0 near, 1 far, -1 none (too far to see). */
+    private fun lodFor(dist: Double) = when {
+        dist < NEAR_M -> 0
+        dist < DRAW_M -> 1
+        else -> -1
+    }
+
+    private fun updateBuildings() {
+        while (true) (loadQueue.poll() ?: break).invoke()
+        val c = colony
+        val present = HashSet<Int>()
+        if (c != null) for (b in c.buildings) {
+            present += b.id
+            val k = kind(b.spec.model)
+            if (!k.ready) continue
+            val s = shown.getOrPut(b.id) { Shown(b.spec.model) }
+            val dist = (b.at * (MoonTerrain.RADIUS + b.ground) - eye).length()
+            var want = lodFor(dist)
+            if (want >= 0 && !b.done && b.state == BuildState.CONSTRUCTING) want = 2
+            show(s, k, want, b.at, b.ground, b.heading, 0)
+        }
+        for (id in shown.keys.toList()) if (id !in present) {
+            val s = shown.remove(id)!!
+            kinds[s.kind]?.let { k -> hide(s, k) }
+        }
+        // the hologram of a building being placed
+        val g = placing
+        if (g == null || g.spec.model != placingModel) {
+            placingShown?.let { s -> kinds[s.kind]?.let { hide(s, it) } }
+            placingShown = null
+            placingModel = g?.spec?.model ?: ""
+        }
+        if (g != null) {
+            val k = kind(g.spec.model)
+            if (k.ready) {
+                val s = placingShown ?: Shown(g.spec.model).also { placingShown = it }
+                val ground = c?.levelHeight(g.at, g.spec.foot, g.heading) ?: terrain.height(g.at.x, g.at.y, g.at.z, 20.0)
+                show(s, k, 2, g.at, ground, g.heading, if (g.ok) 1 else 2)
+            }
+        }
+        // glows: dim by day, bright at night
+        val level = GLOW_DAY + (GLOW_NIGHT - GLOW_DAY) * darkness
+        if (kotlin.math.abs(level - glowLevel) > 0.02) {
+            glowLevel = level
+            for (s in shown.values) for ((mi, col) in s.glows) mi.setParameter("emissiveFactor", col[0] * level.toFloat(), col[1] * level.toFloat(), col[2] * level.toFloat())
+        }
+    }
+
+    private fun show(s: Shown, k: Kind, want: Int, at: V3, ground: Double, heading: Double, tint: Int) {
+        if (s.showing != want) {
+            when (s.showing) {
+                0 -> s.near?.let { scene.removeEntities(it.entities) }
+                1 -> s.far?.let { scene.removeEntities(it.entities) }
+                2 -> s.ghost?.let { scene.removeEntities(it.entities) }
+            }
+            val inst = when (want) {
+                0 -> s.near ?: k.take(0)?.also { s.near = it; noteGlows(s, it); glowLevel = -1.0 }
+                1 -> s.far ?: k.take(1)?.also { s.far = it; noteGlows(s, it); glowLevel = -1.0 }
+                2 -> s.ghost ?: k.take(2)?.also { s.ghost = it }
+                else -> null
+            }
+            inst?.let { scene.addEntities(it.entities) }
+            s.showing = want
+        }
+        val inst = when (want) { 0 -> s.near; 1 -> s.far; 2 -> s.ghost; else -> null } ?: return
+        if (want == 2 && s.tint != tint) { setGhostTint(inst, tint); s.tint = tint }
+        place(inst, at, ground, heading)
+    }
+
+    private fun hide(s: Shown, k: Kind) {
+        s.near?.let { k.give(0, it) }
+        s.far?.let { k.give(1, it) }
+        s.ghost?.let { k.give(2, it) }
+        s.near = null; s.far = null; s.ghost = null
+        s.showing = -1
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Light
+
+    private fun setAmbient(dark: Float) {
+        val q = (dark * 10).toInt() / 10f
+        if (q == ambientLevel) return
+        ambientLevel = q
+        // a grey fill from the sunlit ground round about by day; Earthshine (a little blue) at night
+        val r = 0.42f * (1 - q) + 0.22f * q
+        val g = 0.42f * (1 - q) + 0.26f * q
+        val b = 0.42f * (1 - q) + 0.34f * q
+        val old = ambient
+        ambient = IndirectLight.Builder().irradiance(1, floatArrayOf(r, g, b)).intensity(AMBIENT * (1 - q * 0.6f)).build(engine)
+        scene.indirectLight = ambient
+        old?.let(engine::destroyIndirectLight)
+    }
+
+    private fun updateLight() {
+        colony?.let { sunDir = Sky.sunAt(it.time) }
+        val s = sunDir
+        val lm = engine.lightManager
+        val li = lm.getInstance(sun)
+        lm.setDirection(li, (-s.x).toFloat(), (-s.y).toFloat(), (-s.z).toFloat())
+        // how dark it is where we're looking
+        val t = (if (mode == Mode.BASE) base.target else eye).norm()
+        val elev = Math.toDegrees(asin(t.dot(s).coerceIn(-1.0, 1.0)))
+        darkness = MoonTerrain.smoothstep(2.0, -2.0, elev)
+        setAmbient(darkness.toFloat())
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Cameras
+
+    private fun updateCamera(now: Long) {
+        val f = flight
+        if (f != null) {
+            val x = ((now - f.t0) / 1e9 / f.seconds).coerceIn(0.0, 1.0)
+            val s = x * x * (3 - 2 * x)
+            val (e, l, u) = f.at(s)
+            eye = e; look = l; up = u
+            if (x >= 1.0) {
+                flight = null
+                mode = f.to
+            }
+            return
+        }
+        when (mode) {
+            Mode.GLOBE -> { globe.update(); eye = globe.eye; look = globe.look; up = globe.up }
+            Mode.BASE -> { base.update(); eye = base.eye; look = base.look; up = base.up }
+        }
+    }
+
+    private fun placeCamera() {
+        val dir = (look - eye).norm()
+        fcam.lookAt(0.0, 0.0, 0.0, dir.x, dir.y, dir.z, up.x, up.y, up.z)
+        val r = eye.length()
+        val ground = MoonTerrain.RADIUS + terrain.height(eye.x / r, eye.y / r, eye.z / r, 200.0)
+        val above = max(1.0, r - ground)
+        val near = (above * 0.12).coerceIn(0.3, 20_000.0)
+        val R = MoonTerrain.RADIUS
+        val horizon = sqrt(max(0.0, r * r - R * R)) + sqrt((R + 11_000.0) * (R + 11_000.0) - R * R)
+        val far = max(horizon, (look - eye).length() * 2) + 1000.0
+        fcam.setProjection(FOV, width.toDouble() / height, near, far, Camera.Fov.VERTICAL)
+    }
+
+    /** Fly down from the whole Moon into the base view round [o]. */
+    fun enterBase(o: Outpost, siteRadius: Double) {
+        base.centre = o.at.norm()
+        base.target = o.at.norm()
+        base.siteRadius = siteRadius
+        base.dist = BaseCam.START_DIST
+        base.pitch = BaseCam.START_PITCH
+        base.update()
+        baseOutpost = o.id
+        flight = CamFlight(eye, look, up, base.eye, base.look, base.up, System.nanoTime(), 2.6, Mode.BASE)
+    }
+
+    /** Back up to the whole Moon, over where we were. */
+    fun enterGlobe() {
+        val t = (if (mode == Mode.BASE) base.target else eye).norm()
+        globe.frame = OrbitCamera.frameFor(t)
+        if (globe.altitude < GlobeCam.MIN_ALT) globe.altitude = GlobeCam.START_ALT
+        globe.update()
+        flight = CamFlight(eye, look, up, globe.eye, globe.look, globe.up, System.nanoTime(), 2.2, Mode.GLOBE)
+    }
+
+    /** In the Moon view, turn the globe to look straight down at [at]. */
+    fun lookAt(at: V3) {
+        if (mode != Mode.GLOBE || flight != null) return
+        val from = globe.frame
+        globe.frame = OrbitCamera.frameFor(at.norm())
+        globe.update()
+        val to = Triple(globe.eye, globe.look, globe.up)
+        globe.frame = from
+        globe.update()
+        flight = CamFlight(globe.eye, globe.look, globe.up, to.first, to.second, to.third, System.nanoTime(), 1.2, Mode.GLOBE)
+        globe.frame = OrbitCamera.frameFor(at.norm())
+    }
+
+    /** In the base view, slide over to [at] (within the site). */
+    override fun panTo(at: V3) {
+        if (mode != Mode.BASE || flight != null) return
+        val e0 = eye; val l0 = look; val u0 = up
+        base.target = at.norm()
+        base.clampToSite()
+        base.update()
+        flight = CamFlight(e0, l0, u0, base.eye, base.look, base.up, System.nanoTime(), 0.8, Mode.BASE)
+    }
+
+    fun stopFlight() {
+        val f = flight ?: return
+        // finish where it was going, at once
+        flight = null
+        mode = f.to
+    }
+
+    fun drag(dx: Float, dy: Float) {
+        if (flight != null) return
+        when (mode) {
+            Mode.GLOBE -> globe.drag(dx.toDouble(), dy.toDouble(), height.toDouble(), Math.toRadians(FOV))
+            Mode.BASE -> base.orbit(dx.toDouble(), dy.toDouble(), width.toDouble(), height.toDouble())
+        }
+    }
+
+    fun pinch(scale: Float) {
+        if (flight != null) return
+        when (mode) {
+            Mode.GLOBE -> globe.altitude = (globe.altitude / scale).coerceIn(GlobeCam.MIN_ALT, GlobeCam.MAX_ALT)
+            Mode.BASE -> base.dist = (base.dist / scale).coerceIn(BaseCam.MIN_DIST, BaseCam.MAX_DIST)
+        }
+    }
+
+    fun pan(dx: Float, dy: Float) {
+        if (flight != null || mode != Mode.BASE) return
+        base.pan(dx.toDouble(), dy.toDouble(), height.toDouble(), Math.toRadians(FOV))
+    }
+
+    fun twist(angle: Float) {
+        if (flight != null || mode != Mode.BASE) return
+        base.yaw += angle
+    }
+
+    /** This frame's camera, for drawing on top of the 3D view (null until the Moon has loaded). */
+    override fun view(): GlobeView? = if (!ready) null else GlobeView(eye, look - eye, up, FOV, width.toFloat(), height.toFloat())
+
+    /**
+     * The ground under a screen point (a direction on the Moon), or null if it's sky. In the base view this follows the
+     * real terrain, not just the round Moon.
+     */
+    override fun pickGround(x: Float, y: Float): V3? {
+        val v = view() ?: return null
+        if (mode == Mode.GLOBE) return v.pick(x, y)
+        val dir = v.ray(x, y)
+        val R = MoonTerrain.RADIUS
+        fun above(t: Double): Double {
+            val p = eye + dir * t
+            val r = p.length()
+            return r - (R + terrain.height(p.x / r, p.y / r, p.z / r, 20.0))
+        }
+        var t = 0.0
+        var prev = above(0.0)
+        if (prev < 0) return null
+        while (t < 80_000.0) {
+            val step = max(3.0, min(prev * 0.8, t * 0.03 + 5.0))
+            val t2 = t + step
+            val h = above(t2)
+            if (h <= 0) {
+                var lo = t
+                var hi = t2
+                repeat(14) {
+                    val mid = (lo + hi) / 2
+                    if (above(mid) > 0) lo = mid else hi = mid
+                }
+                return (eye + dir * hi).norm()
+            }
+            t = t2
+            prev = h
+        }
+        return null
+    }
+
+    override fun groundHeight(d: V3) = terrain.height(d.x, d.y, d.z, 20.0)
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Frames
 
     private fun frame(frameTimeNanos: Long) {
         frameNo++
@@ -386,55 +912,19 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
             if (dt > 0) fps = fps * 0.9 + (1 / dt) * 0.1
         }
         lastFrameNanos = frameTimeNanos
-        val t = terrain
-        val cam = camera
-        if (t != null && cam != null) {
-            fly(cam, frameTimeNanos)
-            cam.update()
-            updateTiles(cam, t)
-            placeCamera(cam)
+        if (ready) {
+            colony?.let(::syncPads)
+            updateCamera(System.nanoTime())
+            updateLight()
+            updateTiles()
+            updateBuildings()
+            placeCamera()
         }
         val sc = swapChain ?: return
         if (renderer.beginFrame(sc, frameTimeNanos)) {
             renderer.render(view)
             renderer.endFrame()
         }
-    }
-
-    private fun fly(cam: OrbitCamera, now: Long) {
-        val f = flight ?: return
-        val x = ((now - f.t0) / 1e9 / f.dur).coerceIn(0.0, 1.0)
-        val s = x * x * (3 - 2 * x)
-        cam.frame = Quat.slerp(f.q0, f.q1, s)
-        cam.altitude = exp(ln(f.a0) + (ln(f.a1) - ln(f.a0)) * s + f.lift * sin(PI * s))
-        if (x >= 1.0) flight = null
-    }
-
-    /** Fly smoothly to look at [lat], [lon] from [altitude] metres up. */
-    fun flyTo(lat: Double, lon: Double, altitude: Double, seconds: Double = 4.0) {
-        val cam = camera ?: return
-        val q1 = OrbitCamera.frameFor(dirOf(lat, lon))
-        val ang = kotlin.math.acos(cam.target.dot(dirOf(lat, lon)).coerceIn(-1.0, 1.0))
-        val top = ang * MoonTerrain.RADIUS * 0.7
-        val lift = max(0.0, ln(max(1.0, top / max(cam.altitude, altitude))))
-        flight = Flight(cam.frame, q1, cam.altitude, altitude, lift, System.nanoTime(), seconds)
-    }
-
-    fun stopFlight() { flight = null }
-    fun drag(dx: Float, dy: Float) { stopFlight(); camera?.drag(dx.toDouble(), dy.toDouble(), height.toDouble(), Math.toRadians(FOV)) }
-    fun pinch(scale: Float) { stopFlight(); camera?.pinch(scale.toDouble(), null) }
-    fun tilt(dy: Float) { stopFlight(); camera?.tilt(dy.toDouble(), height.toDouble()) }
-    fun twist(angle: Float) { stopFlight(); camera?.twist(angle.toDouble()) }
-    fun faceNorth() { camera?.faceNorth() }
-
-    /** This frame's camera, for drawing on top of the globe (null until the Moon has loaded). */
-    fun view(): GlobeView? = camera?.let { GlobeView.of(it, width.toFloat(), height.toFloat()) }
-
-    /** Where the camera is looking, for the overlay: latitude, longitude, altitude. */
-    fun where(): Triple<Double, Double, Double>? {
-        val cam = camera ?: return null
-        val (lat, lon) = CubeSphere.latLon(cam.target)
-        return Triple(lat, lon, cam.altitude)
     }
 
     fun resume() {
@@ -472,7 +962,7 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         }
     }
 
-    /** Free everything (material instances before the material, the engine last). */
+    /** Free everything (material instances before their materials, the engine last). */
     fun destroy() {
         if (destroyed) return
         pause()
@@ -481,10 +971,24 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         uiHelper.detach()
         for (g in gpu.values) drop(g)
         gpu.clear()
+        for (k in kinds.values) {
+            k.near?.let(assetLoader::destroyAsset)
+            k.far?.let(assetLoader::destroyAsset)
+            k.textures?.forEach(engine::destroyTexture)
+        }
+        kinds.clear()
+        resourceLoader.destroy()
+        assetLoader.destroy()
+        materials.destroyMaterials()
+        materials.destroy()
+        ghostMi.values.forEach(engine::destroyMaterialInstance)
+        ghostMaterial?.let(engine::destroyMaterial)
         indices?.let { engine.destroyIndexBuffer(it) }
         material?.let { engine.destroyMaterial(it) }
         colour?.let { engine.destroyTexture(it) }
         noise?.let { engine.destroyTexture(it) }
+        ambient?.let(engine::destroyIndirectLight)
+        engine.destroyEntity(sun)
         engine.destroyRenderer(renderer)
         engine.destroyView(view)
         engine.destroyScene(scene)
@@ -495,18 +999,26 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
 
     companion object {
         init {
-            // load Filament's native libraries before the first Engine is made (as WorldRenderer does)
             Utils.init()
         }
 
         private const val TAG = "PlanetRenderer"
         const val FOV = 45.0
         private const val NOISE = 128
-        /** Fine detail repeats every PERIOD metres (a multiple of every detail size, so tiles join up). */
+        /** Fine detail repeats every PERIOD metres. */
         private const val PERIOD = 64.0
         private const val MAX_PENDING = 8
         private const val UPLOADS_PER_FRAME = 6
         private const val MAX_TILES = 900
+        /** The Sun's light (lux, with the camera's exposure at 1): ground of 0.5 albedo comes out a bright grey. */
+        private const val SUN_LUX = 4.5f
+        private const val AMBIENT = 0.35f
+        /** Windows, strips and beacons: how bright by day and at night. */
+        private const val GLOW_DAY = 0.25
+        private const val GLOW_NIGHT = 1.6
+        /** Buildings closer than this show every triangle; out to [DRAW_M] the lighter version. */
+        private const val NEAR_M = 700.0
+        private const val DRAW_M = 30_000.0
 
         fun dirOf(lat: Double, lon: Double): V3 {
             val a = Math.toRadians(lat)
@@ -514,55 +1026,154 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
             return V3(cos(a) * sin(b), sin(a), cos(a) * cos(b))
         }
 
-        private val VERTEX = """
-            void materialVertex(inout MaterialVertexInputs material) {
-                material.normalP = vec4(getCustom0().xyz, 0.0);
-                material.detailP = vec4(getPosition().xyz + materialParams.originMod, 0.0);
+        /**
+         * Lit ground: the Moon's colour map, with a little variation from tileable noise close to the camera so the ground
+         * doesn't look flat when you're low over it. All positions are worked out in full precision (on a phone the
+         * default is half precision, which can't hold a camera thousands of km out).
+         */
+        private val GROUND = """
+            void material(inout MaterialInputs material) {
+                prepareMaterial(material);
+                vec3 albedo = texture(materialParams_colour, getUV0()).rgb;
+                highp vec3 wp = getWorldPosition();
+                highp float d = length(wp);
+                float k = 1.0 - smoothstep(400.0, 4000.0, d);
+                if (k > 0.0) {
+                    highp vec3 p = wp + materialParams.eyeMod;
+                    float a = texture(materialParams_noise, p / 16.0).r - 0.5;
+                    float b = texture(materialParams_noise, p / 3.0).r - 0.5;
+                    albedo *= 1.0 + k * (a * 0.35 + b * 0.2);
+                }
+                material.baseColor = vec4(albedo, 1.0);
+                material.roughness = 1.0;
+                material.metallic = 0.0;
+                material.reflectance = 0.25;
             }
         """.trimIndent()
 
-        /**
-         * Lighting for airless dusty ground: part Lambert, part Lommel-Seeliger (the Moon's flat, bright look),
-         * with bumps from four sizes of tileable noise (8 m down to 12 cm) wherever they're big enough on screen.
-         * The bumps tilt the normal using screen-space derivatives, so no tangents are needed.
-         */
-        private val FRAGMENT = """
+        /** A see-through hologram in one colour (premultiplied). */
+        private val GHOST = """
             void material(inout MaterialInputs material) {
                 prepareMaterial(material);
-                vec3 n = normalize(variable_normalP.xyz);
-                highp vec3 p = variable_detailP.xyz;
-                float fw = max(length(fwidth(p)), 1e-4);
-                float h = 0.0;
-                float scale = 8.0;
-                float amp = 0.5;
-                for (int i = 0; i < 4; i++) {
-                    float vis = 1.0 - smoothstep(scale * 0.04, scale * 0.2, fw);
-                    h += vis * amp * (texture(materialParams_noise, p / scale).r - 0.5);
-                    scale *= 0.25;
-                    amp *= 0.3;
-                }
-                h *= materialParams.bump;
-                vec3 dpdx = dFdx(p);
-                vec3 dpdy = dFdy(p);
-                float dhdx = dFdx(h);
-                float dhdy = dFdy(h);
-                vec3 r1 = cross(dpdy, n);
-                vec3 r2 = cross(n, dpdx);
-                float det = dot(dpdx, r1);
-                vec3 grad = sign(det) * (dhdx * r1 + dhdy * r2);
-                vec3 nb = normalize(abs(det) * n - grad);
-                if (dot(nb, nb) < 0.5) nb = n;
-                vec3 L = materialParams.sunDir;
-                vec3 V = normalize(getWorldCameraPosition() - getWorldPosition());
-                float mu0 = max(dot(nb, L), 0.0);
-                float mu = max(dot(nb, V), 0.05);
-                float lit = mix(mu0, 2.0 * mu0 / (mu0 + mu), 0.6);
-                // the planet's own shadow: no light on the night side even where a slope faces the Sun
-                lit *= smoothstep(-0.02, 0.03, dot(n, L));
-                vec3 albedo = texture(materialParams_colour, getUV0()).rgb;
-                albedo *= 0.9 + h * 0.6;
-                material.baseColor = vec4(albedo * (materialParams.sunColor * lit + vec3(0.012, 0.014, 0.018)), 1.0);
+                material.baseColor = materialParams.tint;
             }
         """.trimIndent()
+    }
+}
+
+/** The whole-Moon camera: looking straight down at the globe from [altitude], north up. */
+class GlobeCam {
+    var frame: Quat = OrbitCamera.frameFor(V3(0.0, -0.6, 0.8).norm())
+    var altitude = START_ALT
+    var eye = V3(0.0, 0.0, 0.0); private set
+    var look = V3(0.0, 0.0, 0.0); private set
+    var up = V3(0.0, 1.0, 0.0); private set
+    val target get() = frame.rotate(V3(0.0, 0.0, 1.0))
+
+    fun update() {
+        val t = target
+        eye = t * (MoonTerrain.RADIUS + altitude)
+        look = V3(0.0, 0.0, 0.0)
+        up = frame.rotate(V3(0.0, 1.0, 0.0))
+    }
+
+    /** One finger: the globe turns with it. */
+    fun drag(dx: Double, dy: Double, height: Double, fovY: Double) {
+        val mpp = 2 * tan(fovY / 2) * altitude / height
+        val k = mpp / MoonTerrain.RADIUS
+        frame = (frame * Quat.axisAngle(V3(0.0, 1.0, 0.0), -dx * k) * Quat.axisAngle(V3(1.0, 0.0, 0.0), dy * k)).norm()
+    }
+
+    companion object {
+        const val MIN_ALT = 700_000.0
+        const val MAX_ALT = 7_000_000.0
+        const val START_ALT = 3_200_000.0
+    }
+}
+
+/**
+ * The base camera (like the old game's): it looks at a point on the ground from [dist] metres away, [pitch] above the
+ * horizontal and facing [yaw] (clockwise from north). Drag to go round, pinch to zoom, two fingers to slide the point
+ * across the site.
+ */
+class BaseCam(private val ground: (V3) -> Double) {
+    var centre = V3(0.0, 0.0, 1.0)
+    var target = V3(0.0, 0.0, 1.0)
+    var siteRadius = 20_000.0
+    var yaw = 0.6
+    var pitch = START_PITCH
+    var dist = START_DIST
+    var eye = V3(0.0, 0.0, 0.0); private set
+    var look = V3(0.0, 0.0, 0.0); private set
+    var up = V3(0.0, 1.0, 0.0); private set
+
+    fun update() {
+        val t = target.norm()
+        val g = MoonTerrain.RADIUS + ground(t)
+        val (east, north) = Sky.frame(t)
+        val fwd = north * cos(yaw) + east * sin(yaw)
+        look = t * g
+        var e = look + (t * sin(pitch) - fwd * cos(pitch)) * dist
+        // never in the ground
+        val er = e.length()
+        val floor = MoonTerrain.RADIUS + ground(e * (1 / er)) + 12.0
+        if (er < floor) e = e * (floor / er)
+        eye = e
+        up = (t * cos(pitch) + fwd * sin(pitch)).norm()
+    }
+
+    fun orbit(dx: Double, dy: Double, width: Double, height: Double) {
+        yaw += dx / width * PI
+        pitch = (pitch + dy / height * PI * 0.5).coerceIn(MIN_PITCH, MAX_PITCH)
+    }
+
+    fun pan(dx: Double, dy: Double, height: Double, fovY: Double) {
+        val mpp = 2 * tan(fovY / 2) * dist / height
+        val (east, north) = Sky.frame(target)
+        val fwd = north * cos(yaw) + east * sin(yaw)
+        val right = east * cos(yaw) - north * sin(yaw)
+        val move = (right * (-dx) + fwd * (dy / max(0.35, sin(pitch)))) * (mpp / MoonTerrain.RADIUS)
+        target = (target + move).norm()
+        clampToSite()
+    }
+
+    fun clampToSite() {
+        val d = Sky.metres(centre, target)
+        if (d <= siteRadius) return
+        val f = siteRadius / d
+        target = (centre + (target - centre) * f).norm()
+    }
+
+    companion object {
+        const val MIN_DIST = 90.0
+        const val MAX_DIST = 6_000.0
+        const val START_DIST = 900.0
+        val MIN_PITCH = Math.toRadians(12.0)
+        val MAX_PITCH = Math.toRadians(85.0)
+        val START_PITCH = Math.toRadians(38.0)
+    }
+}
+
+/** An animated flight between two camera placements (eye, look-at point, up), arcing out and back for long ones. */
+class CamFlight(
+    private val e0: V3, private val l0: V3, private val u0: V3,
+    private val e1: V3, private val l1: V3, private val u1: V3,
+    val t0: Long, val seconds: Double, val to: PlanetRenderer.Mode,
+) {
+    fun at(s: Double): Triple<V3, V3, V3> {
+        val R = MoonTerrain.RADIUS
+        val a0 = max(1.0, e0.length() - R)
+        val a1 = max(1.0, e1.length() - R)
+        val d0 = e0.norm()
+        val d1 = e1.norm()
+        val ang = kotlin.math.acos(d0.dot(d1).coerceIn(-1.0, 1.0))
+        val dir = if (ang < 1e-6) d0 else (d0 * (sin((1 - s) * ang) / sin(ang)) + d1 * (sin(s * ang) / sin(ang))).norm()
+        // altitude: smooth in log space, lifted a little mid-way on long flights
+        val lift = ang * R * 0.25 * sin(PI * s)
+        val alt = exp(ln(a0) + (ln(a1) - ln(a0)) * s) + lift
+        val eye = dir * (R + alt)
+        val look = l0 + (l1 - l0) * s
+        val up = (u0 * (1 - s) + u1 * s).let { if (it.length() < 1e-6) u1 else it.norm() }
+        return Triple(eye, look, up)
     }
 }

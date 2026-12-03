@@ -46,6 +46,9 @@ class GlobeView(val eye: V3, look: V3, up: V3, fovYDeg: Double, val width: Float
     /** Screen pixels per kilometre on the ground at [p] (for sizing marks to the ground). */
     fun pxPerKm(p: V3): Float = (focal / max((p - eye).dot(f), 1.0) * 1000.0).toFloat()
 
+    /** The direction a screen point looks along (a unit vector from the eye). */
+    fun ray(x: Float, y: Float): V3 = (f + r * ((x - width / 2) / focal) + u * (-(y - height / 2) / focal)).norm()
+
     /** The direction (unit vector) of the ground under a screen point, or null if it misses the Moon. */
     fun pick(x: Float, y: Float): V3? {
         val dir = (f + r * ((x - width / 2) / focal) + u * (-(y - height / 2) / focal)).norm()

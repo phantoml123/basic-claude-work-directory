@@ -162,7 +162,7 @@ private fun TopBar(lab: SurveyLab, readout: () -> String, onBack: () -> Unit, te
 
 /** The whole of a message from the top bar, with a button to copy it. */
 @Composable
-private fun FullText(text: String, onClose: () -> Unit) {
+internal fun FullText(text: String, onClose: () -> Unit) {
     val clip = androidx.compose.ui.platform.LocalClipboardManager.current
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onClose,
@@ -180,7 +180,7 @@ private fun FullText(text: String, onClose: () -> Unit) {
 }
 
 @Composable
-private fun Chips(lab: SurveyLab, nav: GlobeNav) {
+internal fun Chips(lab: SurveyLab, nav: GlobeNav) {
     lab.version
     Column(Modifier.fillMaxWidth().padding(start = 64.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (c in lab.chips) key(c.id) {
@@ -236,7 +236,7 @@ private fun altitudeFor(s: SurveyLab.Sel?): Double = when (s) {
 // ---------------------------------------------------------------------------------------------------- side rails
 
 @Composable
-private fun LayerTile(label: String, on: Boolean, glyph: DrawScope.(Color) -> Unit, onClick: () -> Unit) {
+internal fun LayerTile(label: String, on: Boolean, glyph: DrawScope.(Color) -> Unit, onClick: () -> Unit) {
     val shape = cut(8.dp)
     val c = if (on) Ui.Line else Ui.Grey
     Column(
@@ -254,7 +254,7 @@ private fun LayerTile(label: String, on: Boolean, glyph: DrawScope.(Color) -> Un
 }
 
 @Composable
-private fun GlyphButton(glyph: DrawScope.(Color) -> Unit, onClick: () -> Unit) {
+internal fun GlyphButton(glyph: DrawScope.(Color) -> Unit, onClick: () -> Unit) {
     val shape = cut(7.dp)
     Box(
         Modifier.size(44.dp).background(Color(0xD90A111B), shape).border(1.dp, Ui.Line.copy(alpha = 0.6f), shape).clickable(onClick = onClick),
@@ -262,7 +262,7 @@ private fun GlyphButton(glyph: DrawScope.(Color) -> Unit, onClick: () -> Unit) {
     ) { Canvas(Modifier.size(24.dp)) { glyph(Ui.Line) } }
 }
 
-private fun DrawScope.terrainGlyph(c: Color) {
+internal fun DrawScope.terrainGlyph(c: Color) {
     val r = size.minDimension / 2
     drawCircle(c, r * 0.9f, center, style = Stroke(1.5f.dp.toPx()))
     drawCircle(c.copy(alpha = 0.45f), r * 0.25f, center + Offset(-r * 0.3f, -r * 0.2f), style = Stroke(1.dp.toPx()))
@@ -270,7 +270,7 @@ private fun DrawScope.terrainGlyph(c: Color) {
     drawCircle(c.copy(alpha = 0.45f), r * 0.12f, center + Offset(-r * 0.1f, r * 0.5f), style = Stroke(1.dp.toPx()))
 }
 
-private fun DrawScope.surveyGlyph(c: Color) {
+internal fun DrawScope.surveyGlyph(c: Color) {
     val r = size.minDimension / 2
     drawCircle(c, r * 0.9f, center, style = Stroke(1.5f.dp.toPx()))
     rotate(-30f, center) {
@@ -281,7 +281,7 @@ private fun DrawScope.surveyGlyph(c: Color) {
     drawCircle(Color.White, 1.6f.dp.toPx(), center + Offset(r * 0.35f, -r * 0.55f))
 }
 
-private fun DrawScope.compassGlyph(c: Color, angle: Float) {
+internal fun DrawScope.compassGlyph(c: Color, angle: Float) {
     val r = size.minDimension / 2
     drawCircle(c.copy(alpha = 0.5f), r * 0.95f, center, style = Stroke(1.dp.toPx()))
     rotate(Math.toDegrees(angle.toDouble()).toFloat(), center) {
@@ -292,7 +292,7 @@ private fun DrawScope.compassGlyph(c: Color, angle: Float) {
     }
 }
 
-private fun DrawScope.orbitGlyph(c: Color) {
+internal fun DrawScope.orbitGlyph(c: Color) {
     val r = size.minDimension / 2
     drawCircle(c, r * 0.45f, center, style = Stroke(1.5f.dp.toPx()))
     rotate(-25f, center) {
@@ -301,7 +301,7 @@ private fun DrawScope.orbitGlyph(c: Color) {
     drawCircle(Color.White, 1.8f.dp.toPx(), center + Offset(r * 0.8f, -r * 0.35f))
 }
 
-private fun DrawScope.homeGlyph(c: Color) {
+internal fun DrawScope.homeGlyph(c: Color) {
     val r = size.minDimension / 2
     val p = Path().apply {
         moveTo(center.x - r * 0.7f, center.y + r * 0.7f); lineTo(center.x - r * 0.7f, center.y - r * 0.1f)
@@ -338,7 +338,7 @@ private fun Bottom(lab: SurveyLab, nav: GlobeNav) {
 }
 
 @Composable
-private fun SatelliteBar(lab: SurveyLab, nav: GlobeNav) {
+internal fun SatelliteBar(lab: SurveyLab, nav: GlobeNav) {
     lab.version
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         for (s in lab.survey.satellites) {
@@ -376,7 +376,7 @@ private fun SatelliteBar(lab: SurveyLab, nav: GlobeNav) {
 }
 
 @Composable
-private fun ProgressRing(f: Double, colour: Color, size: androidx.compose.ui.unit.Dp, moving: Boolean = false) {
+internal fun ProgressRing(f: Double, colour: Color, size: androidx.compose.ui.unit.Dp, moving: Boolean = false) {
     Canvas(Modifier.size(size)) {
         val w = 3.dp.toPx()
         val r = this.size.minDimension / 2 - w
@@ -395,7 +395,7 @@ private fun ProgressRing(f: Double, colour: Color, size: androidx.compose.ui.uni
 // ---------------------------------------------------------------------------------------------------- cards
 
 @Composable
-private fun Card(accent: Color, glyph: @Composable () -> Unit, title: String, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+internal fun Card(accent: Color, glyph: @Composable () -> Unit, title: String, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     GamePanel(Modifier.fillMaxWidth(), corner = 12.dp, accent = accent.copy(alpha = 0.8f), padding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) { glyph() }
@@ -409,7 +409,7 @@ private fun Card(accent: Color, glyph: @Composable () -> Unit, title: String, on
 }
 
 @Composable
-private fun Status(text: String, colour: Color) {
+internal fun Status(text: String, colour: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Canvas(Modifier.size(8.dp)) { drawCircle(colour) }
         Spacer(Modifier.width(6.dp))
@@ -418,7 +418,7 @@ private fun Status(text: String, colour: Color) {
 }
 
 @Composable
-private fun Figure(label: String, value: String, modifier: Modifier = Modifier) {
+internal fun Figure(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier) {
         GameText(label, size = 10.sp, color = Ui.InkFaint, caps = true, lineHeight = 11.sp)
         GameText(value, size = 15.sp, weight = FontWeight.SemiBold, lineHeight = 17.sp, maxLines = 1)
@@ -426,21 +426,21 @@ private fun Figure(label: String, value: String, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun Refusal(lab: SurveyLab) {
+internal fun Refusal(lab: SurveyLab) {
     lab.refusal?.let {
         Spacer(Modifier.height(4.dp))
         GameText(it, size = 13.sp, color = Ui.Bad)
     }
 }
 
-private fun focusIcon(f: Focus) = when (f) {
+internal fun focusIcon(f: Focus) = when (f) {
     Focus.ICE -> R.drawable.icon_ice
     Focus.METALS -> R.drawable.icon_metal
     Focus.HELIUM3 -> R.drawable.icon_helium3
     Focus.RARE -> R.drawable.icon_platinum
 }
 
-private fun resourceIcon(r: Resource) = when (r) {
+internal fun resourceIcon(r: Resource) = when (r) {
     Resource.ICE -> R.drawable.icon_ice
     Resource.ORE -> R.drawable.icon_metal
     Resource.HELIUM3 -> R.drawable.icon_helium3
@@ -449,7 +449,7 @@ private fun resourceIcon(r: Resource) = when (r) {
 }
 
 @Composable
-private fun SatGlyph(colour: Color) {
+internal fun SatGlyph(colour: Color) {
     Canvas(Modifier.size(30.dp)) {
         val u = size.minDimension / 30
         rotate(-35f, center) {
@@ -465,7 +465,7 @@ private fun SatGlyph(colour: Color) {
 }
 
 @Composable
-private fun SignalGlyph(colour: Color, unusual: Boolean) {
+internal fun SignalGlyph(colour: Color, unusual: Boolean) {
     Canvas(Modifier.size(32.dp)) {
         drawCircle(Brush.radialGradient(listOf(colour.copy(alpha = 0.7f), colour.copy(alpha = 0.15f), Color.Transparent), center, size.minDimension / 2))
         if (unusual) {
@@ -477,7 +477,7 @@ private fun SignalGlyph(colour: Color, unusual: Boolean) {
 }
 
 @Composable
-private fun FocusChip(f: Focus, on: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun FocusChip(f: Focus, on: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val col = SurveyLook.of(f)
     val shape = cut(6.dp)
     Column(
@@ -493,14 +493,14 @@ private fun FocusChip(f: Focus, on: Boolean, onClick: () -> Unit, modifier: Modi
 }
 
 @Composable
-private fun FocusRow(chosen: Focus, onPick: (Focus) -> Unit) {
+internal fun FocusRow(chosen: Focus, onPick: (Focus) -> Unit, open: (Focus) -> Boolean = { true }) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        for (f in Focus.entries) FocusChip(f, f == chosen, { onPick(f) }, Modifier.weight(1f))
+        for (f in Focus.entries) FocusChip(f, f == chosen, { if (open(f)) onPick(f) }, Modifier.weight(1f).alpha(if (open(f)) 1f else 0.35f))
     }
 }
 
 @Composable
-private fun SatCard(lab: SurveyLab, nav: GlobeNav, s: Satellite) {
+internal fun SatCard(lab: SurveyLab, nav: GlobeNav, s: Satellite) {
     lab.version
     val col = SurveyLook.of(s.focus)
     Card(col, { SatGlyph(col) }, "Survey satellite ${s.id}", { lab.select(null) }) {
@@ -517,7 +517,7 @@ private fun SatCard(lab: SurveyLab, nav: GlobeNav, s: Satellite) {
             Column(Modifier.weight(1f)) {
                 GameText("Looking for", size = 10.sp, color = Ui.InkFaint, caps = true)
                 Spacer(Modifier.height(3.dp))
-                FocusRow(s.focus) { lab.refocus(s, it) }
+                FocusRow(s.focus, { lab.refocus(s, it) }, lab::focusOpen)
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -535,7 +535,7 @@ private fun SatCard(lab: SurveyLab, nav: GlobeNav, s: Satellite) {
 }
 
 @Composable
-private fun SignalCard(lab: SurveyLab, nav: GlobeNav, g: Signal) {
+internal fun SignalCard(lab: SurveyLab, nav: GlobeNav, g: Signal) {
     lab.version
     val sv = lab.survey
     val col = if (g.unusual) SurveyLook.Unusual else SurveyLook.of(g.focus)
@@ -596,7 +596,7 @@ private fun SignalCard(lab: SurveyLab, nav: GlobeNav, g: Signal) {
 }
 
 @Composable
-private fun Stars(n: Int, bonus: Boolean, colour: Color) {
+internal fun Stars(n: Int, bonus: Boolean, colour: Color) {
     Row {
         for (i in 0 until 5) {
             val c = when {
@@ -610,7 +610,7 @@ private fun Stars(n: Int, bonus: Boolean, colour: Color) {
 }
 
 @Composable
-private fun DepositCard(lab: SurveyLab, nav: GlobeNav, d: Deposit) {
+internal fun DepositCard(lab: SurveyLab, nav: GlobeNav, d: Deposit) {
     lab.version
     val col = SurveyLook.of(d.resource)
     Card(col, { Icon3D(resourceIcon(d.resource), 34.dp) }, "${d.resource.label} deposit", { lab.select(null) }) {
@@ -645,13 +645,15 @@ private fun DepositCard(lab: SurveyLab, nav: GlobeNav, d: Deposit) {
             val busy = lab.survey.drillProgress(d) != null
             TechButton(if (d.drilled) "Drilled" else "Test drill · ${(Survey.DRILL_SECONDS[d.size.ordinal] / 60).toInt()} min", Modifier.weight(1.3f),
                 colour = Ui.Green, height = 44.dp, enabled = !d.drilled && !busy) { lab.drill(d) }
-            TechButton("Fly to", Modifier.weight(0.7f), colour = Ui.Line, height = 44.dp) { nav.flyTo(d.centre, GROUND_ALT) }
+            val act = lab.actions
+            if (act != null) TechButton("Build mine", Modifier.weight(1f), colour = Ui.Blue, height = 44.dp) { act.buildMine(d) }
+            else TechButton("Fly to", Modifier.weight(0.7f), colour = Ui.Line, height = 44.dp) { nav.flyTo(d.centre, GROUND_ALT) }
         }
     }
 }
 
 @Composable
-private fun DiscoveryCard(lab: SurveyLab, nav: GlobeNav, d: Discovery) {
+internal fun DiscoveryCard(lab: SurveyLab, nav: GlobeNav, d: Discovery) {
     lab.version
     val col = SurveyLook.Unusual
     Card(col, { SignalGlyph(col, true) }, if (d.identified) SurveyLab.shortName(d.kind) else "Something unusual", { lab.select(null) }) {
@@ -673,7 +675,7 @@ private fun DiscoveryCard(lab: SurveyLab, nav: GlobeNav, d: Discovery) {
 }
 
 @Composable
-private fun HangarCard(lab: SurveyLab, nav: GlobeNav, h: Hangar) {
+internal fun HangarCard(lab: SurveyLab, nav: GlobeNav, h: Hangar) {
     lab.version
     val sv = lab.survey
     Card(Ui.Line, {
@@ -705,24 +707,29 @@ private fun HangarCard(lab: SurveyLab, nav: GlobeNav, h: Hangar) {
 }
 
 @Composable
-private fun EditPanel(lab: SurveyLab, e: SurveyLab.Edit) {
+internal fun EditPanel(lab: SurveyLab, e: SurveyLab.Edit) {
+    lab.version
     val col = SurveyLook.of(e.focus)
     GamePanel(Modifier.fillMaxWidth(), corner = 12.dp, accent = col.copy(alpha = 0.8f), padding = androidx.compose.foundation.layout.PaddingValues(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SatGlyph(col)
             Spacer(Modifier.width(8.dp))
-            GameText(if (e.sat == null) "New survey satellite" else "Move satellite ${e.sat.id}", size = 16.sp, weight = FontWeight.Bold, caps = true)
+            GameText("New survey satellite", size = 16.sp, weight = FontWeight.Bold, caps = true)
         }
         Spacer(Modifier.height(4.dp))
-        GameText("Drag the globe to swing the strip round. It maps the band all the way round the Moon.", size = 13.sp, color = Ui.InkSoft)
-        if (e.sat == null) {
-            Spacer(Modifier.height(8.dp))
-            FocusRow(e.focus) { lab.editFocus(it) }
+        GameText("Drag the globe to swing the strip round. It maps the band all the way round the Moon, and stays on it: " +
+            "for another strip, launch another satellite.", size = 13.sp, color = Ui.InkSoft)
+        Spacer(Modifier.height(8.dp))
+        FocusRow(e.focus, { lab.editFocus(it) }, lab::focusOpen)
+        lab.actions?.let {
+            Spacer(Modifier.height(6.dp))
+            GameText(it.launchNote(), size = 12.sp, color = Ui.InkSoft)
         }
+        Refusal(lab)
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TechButton("Cancel", Modifier.weight(0.7f), colour = Ui.Grey, height = 44.dp) { lab.cancelEdit() }
-            TechButton(if (e.sat == null) "Launch" else "Move here · 4 min", Modifier.weight(1.3f), colour = Ui.Green, height = 44.dp) { lab.confirmEdit() }
+            TechButton("Launch", Modifier.weight(1.3f), colour = Ui.Green, height = 44.dp) { lab.confirmEdit() }
         }
     }
 }

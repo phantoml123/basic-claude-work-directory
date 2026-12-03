@@ -380,6 +380,8 @@ class Colony(val seed: Long, val terrain: Ground) {
     /** Which outpost each scan-drone hangar belongs to. */
     val hangarOf = HashMap<Int, Int>()
     val news = ArrayList<News>()
+    /** The survey's own events (new signals and the rest), for the screen to show. */
+    val surveyEvents = ArrayList<SurveyEvent>()
     /** Seconds of play so far (the Sun's clock). */
     var time = 0.0
     var overclockUntil = 0.0
@@ -393,6 +395,8 @@ class Colony(val seed: Long, val terrain: Ground) {
     internal fun setNextIdFromSave(n: Int) { nextId = n }
     /** Things saved for in the Study screen's saving list. */
     val wishes = LinkedHashSet<String>()
+    /** Facts already paid for (a fact pays once). */
+    val rewardedFacts = HashSet<String>()
 
     // ------------------------------------------------------------------------------------------------ setting up
 
@@ -1148,7 +1152,9 @@ class Colony(val seed: Long, val terrain: Ground) {
 
     private fun surveyStep(dt: Double) {
         survey.upgrades = surveyUpgrades()
-        for (e in survey.advance(dt)) when (e) {
+        val evs = survey.advance(dt)
+        surveyEvents += evs
+        for (e in evs) when (e) {
             is SurveyEvent.StripMapped -> news += News("Strip mapped · ${e.signals} signal${if (e.signals == 1) "" else "s"}", News.Kind.SURVEY,
                 survey.satellites.firstOrNull { it.id == e.satellite }?.let { survey.track(it, 0.98) })
             is SurveyEvent.ScanDone -> {
