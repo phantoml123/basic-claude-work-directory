@@ -30,6 +30,7 @@ MAKERS = {
     "blanket": lambda: R.paint("blanket", "#2f3133", rough=0.85, seam=(0.6, 0.6), mottle=0.08, chip="#3a3c3e", **G),
     "frosted": lambda: R.frosted(),
     "frosted_ring": lambda: R.frosted("frosted_ring", colour="#4f4b47", reach=1.2),
+    "frosted_tip": lambda: R.frosted("frosted_tip", colour="#5a5d61", reach=3.0, above=20.0),
     "rocket": lambda: R.paint("rocket", "#5b5e62", rough=0.46, chip="#9aa0a5", chip_metal=0.9, mottle=0.04, **G),
     # metals and plain finishes
     "grate": lambda: R.plain("grate", "#26282a", rough=0.6, metal=0.5, bump=0.3),

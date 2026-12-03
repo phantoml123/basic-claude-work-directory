@@ -472,7 +472,7 @@ def pv(name="pv_cells", cell=0.156, colour="#0f151d"):
     return t.done(name)
 
 
-def frosted(name="frosted", colour="#3a3d40", frost="#8d959c", reach=2.4):
+def frosted(name="frosted", colour="#3a3d40", frost="#8d959c", reach=2.4, above=None):
     """A dark insulated skin that frosts near the cold ground: a crystalline cool-grey rime, thickest at the bottom
     and thinning upward in patches, slightly sparkly (never white)."""
     if name in MATS:
@@ -480,7 +480,10 @@ def frosted(name="frosted", colour="#3a3d40", frost="#8d959c", reach=2.4):
     t = Tree(name)
     base = lin(colour)
     col = t.mix(t.remap(t.noise(0.6, 4.0, 0.6), 0.3, 0.7), scale_col(base, 0.9), scale_col(base, 1.1))
-    f = t.remap(t.height(), reach, 0.2, 0.0, 1.0, smooth=True)
+    if above is None:
+        f = t.remap(t.height(), reach, 0.2, 0.0, 1.0, smooth=True)
+    else:
+        f = t.remap(t.height(), above, above + reach, 0.0, 1.0, smooth=True)
     f = t.math("MULTIPLY", f, t.remap(t.noise(1.8, 6.0, 0.65), 0.3, 0.62, 0.35, 1.0))
     grain = t.remap(t.voronoi(90.0), 0.0, 0.3, 1.0, 0.6)
     col = t.mix(t.math("MULTIPLY", f, 0.9), col, lin(frost))
