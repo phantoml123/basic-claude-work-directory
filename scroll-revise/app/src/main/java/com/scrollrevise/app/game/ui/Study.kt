@@ -52,8 +52,8 @@ import com.scrollrevise.app.data.Card
 import com.scrollrevise.app.data.CardProgress
 import com.scrollrevise.app.data.InfoCard
 import com.scrollrevise.app.data.QuestionCard
-import com.scrollrevise.app.game.GameEngine
-import com.scrollrevise.app.game.GameSession
+import com.scrollrevise.app.game.StudyHost
+import com.scrollrevise.app.game.SavingItem
 import com.scrollrevise.app.game.Research
 import com.scrollrevise.app.game.Rewards
 import com.scrollrevise.app.ui.CardLook
@@ -71,8 +71,7 @@ import kotlin.math.roundToInt
  * daily revision time.
  */
 @Composable
-internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Unit) {
-    session.watch()
+fun StudyPanel(session: StudyHost, graph: AppGraph, onClose: () -> Unit, backLabel: String = "Base") {
     @Suppress("UNUSED_VARIABLE") val version = session.version
     val context = LocalContext.current
     // Pick the research you want to earn, and you get that subject's next card (the card system picks which card and how
@@ -132,9 +131,9 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
                 Modifier.fillMaxWidth().padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                for (r in Research.entries) ResearchCounter(r, session.game.research.getValue(r))
+                for (r in Research.entries) ResearchCounter(r, session.research(r))
                 Spacer(Modifier.weight(1f))
-                TechButton("Base", colour = Ui.Line, height = 36.dp, textSize = 12.sp, onClick = onClose)
+                TechButton(backLabel, colour = Ui.Line, height = 36.dp, textSize = 12.sp, onClick = onClose)
             }
             BoostRow(session, graph)
             GameText("Earn", Modifier.padding(top = 8.dp), size = 11.sp, color = Ui.InkSoft, caps = true)
@@ -165,7 +164,7 @@ internal fun StudyPanel(session: GameSession, graph: AppGraph, onClose: () -> Un
  */
 @Composable
 internal fun TerminalCard(
-    session: GameSession, graph: AppGraph, c: Card, before: CardProgress, context: android.content.Context,
+    session: StudyHost, graph: AppGraph, c: Card, before: CardProgress, context: android.content.Context,
     paidNow: () -> Int, setPaid: (Int) -> Unit, onNext: () -> Unit,
     doneLabel: String = "Next", onResult: (Boolean) -> Unit = {},
 ) {
@@ -254,22 +253,22 @@ private fun ResearchCounter(r: Research, value: Double) {
 
 /** What right answers are doing for your bases: the overclock, today's revision, and the next supply crate. */
 @Composable
-private fun BoostRow(session: GameSession, graph: AppGraph) {
-    session.watch()
-    val game = session.game
+private fun BoostRow(session: StudyHost, graph: AppGraph) {
+    @Suppress("UNUSED_VARIABLE") val version = session.version
     val now = System.currentTimeMillis()
     Row(
         Modifier.horizontalScroll(rememberScrollState()),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        val over = session.engine.overclocked(now)
+        val left = session.overclockLeft(now)
+        val over = left > 0
         HudPill(border = if (over) Ui.Good else null) {
             Spacer(Modifier.width(5.dp))
             if (over) {
                 GameText("Overclock ×1.5", size = 12.sp, weight = FontWeight.Bold, color = Ui.Good, caps = true)
-                GameText("  ${clock((game.overclockUntil - now) / 1000.0)}", size = 12.sp, color = Ui.InkSoft)
+                GameText("  ${clock(left)}", size = 12.sp, color = Ui.InkSoft)
             } else {
-                GameText("Right answers overclock every base", size = 12.sp, color = Ui.InkSoft)
+                GameText("Right answers overclock every outpost", size = 12.sp, color = Ui.InkSoft)
             }
         }
         // Today's revision against your daily goal (with the card that's up now, so it counts up as you go).
@@ -285,8 +284,8 @@ private fun BoostRow(session: GameSession, graph: AppGraph) {
         HudPill {
             Spacer(Modifier.width(5.dp))
             GameText("Crate ", size = 12.sp, color = Ui.InkSoft, caps = true)
-            GameBar(game.correctSinceCrate.toDouble() / GameEngine.CRATE_EVERY, Ui.Warn, Modifier.width(40.dp))
-            GameText("  ${game.correctSinceCrate}/${GameEngine.CRATE_EVERY}", size = 12.sp, color = Ui.InkSoft)
+            GameBar(session.correctSinceCrate.toDouble() / session.crateEvery, Ui.Warn, Modifier.width(40.dp))
+            GameText("  ${session.correctSinceCrate}/${session.crateEvery}", size = 12.sp, color = Ui.InkSoft)
         }
     }
 }
@@ -311,70 +310,47 @@ private fun MaterialTile(r: Research, subject: String, on: Boolean, modifier: Mo
 }
 
 /**
- * What you're saving up for (★ in the tech tree, the build tray or a building's card): each with its picture, and every
- * price as what you have against what it costs, so you can see when it's ready. Folds away to one line.
+ * What you're saving up for (★ in the research sheet, the build tray or a building's card): each with its picture, and
+ * every price as what you have against what it costs, so you can see when it's ready. Folds away to one line.
  */
 @Composable
-private fun SavingList(session: GameSession) {
-    session.watch()
-    val views = session.game.wishes.mapNotNull { com.scrollrevise.app.game.Wishlist.view(session.engine, it) }
-    if (views.isEmpty()) return
+private fun SavingList(session: StudyHost) {
+    @Suppress("UNUSED_VARIABLE") val version = session.version
+    val items = session.saving()
+    if (items.isEmpty()) return
     var open by remember { mutableStateOf(true) }
-    val ready = views.count { it.ready }
+    val ready = items.count { it.ready }
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).consoleFrame(8.dp).padding(horizontal = 8.dp, vertical = 6.dp)) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
             GameText("★ Saving for", size = 12.sp, weight = FontWeight.Bold, color = Ui.Warn, caps = true)
-            GameText("  ${views.size}" + if (ready > 0) " · $ready ready" else "", Modifier.weight(1f), size = 12.sp,
+            GameText("  ${items.size}" + if (ready > 0) " · $ready ready" else "", Modifier.weight(1f), size = 12.sp,
                 color = if (ready > 0) Ui.Good else Ui.InkSoft)
             GameText(if (open) "▴" else "▾", size = 14.sp, color = Ui.InkSoft)
         }
         if (open) Column(Modifier.heightIn(max = 168.dp).verticalScroll(rememberScrollState()).padding(top = 4.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (v in views) WishRow(session, v)
+            for (v in items) WishRow(session, v)
         }
     }
 }
 
 @Composable
-private fun WishRow(session: GameSession, v: com.scrollrevise.app.game.WishView) {
-    val engine = session.engine
-    val w = engine.world(v.wish.world)
+private fun WishRow(session: StudyHost, v: SavingItem) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        val pic = v.thumbType?.let(::buildingThumb) ?: v.cost?.research?.let(::researchIcon)
-        if (pic != null) Icon3D(pic, 32.dp)
+        v.picture?.let { Icon3D(it, 32.dp) }
         Spacer(Modifier.width(6.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 GameText(v.name, size = 13.sp, weight = FontWeight.SemiBold, maxLines = 1)
-                if (v.wish.world != session.game.active) GameText("  · ${w.def.name.removePrefix("The ")}", size = 11.sp, color = Ui.InkFaint, maxLines = 1)
                 if (v.ready) GameText("  READY", size = 11.sp, weight = FontWeight.Bold, color = Ui.Good)
             }
             // Every price as what you have / what it costs, green once there's enough.
             Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                v.cost?.research?.let { r ->
-                    val have = session.game.research.getValue(r)
-                    Have(researchIcon(r), have, v.cost.amount)
-                }
-                v.cost?.resources?.forEach { (r, n) -> Have(r, w.state.resources.getValue(r), n) }
-                if (v.cost == null) GameText("Can't be done any more", size = 11.sp, color = Ui.InkFaint)
+                for (p in v.prices) Have(p.icon, p.have, p.need)
             }
         }
-        Text("✕", color = Ui.InkFaint, fontSize = 14.sp, modifier = Modifier.clickable {
-            session.game.wishes.remove(v.wish)
-            session.changed()
-        }.padding(6.dp))
-    }
-}
-
-/** What you have against what's needed, by its icon: "34/50", green once there's enough. */
-@Composable
-private fun Have(r: com.scrollrevise.app.game.Res, have: Double, need: Double) {
-    val enough = have >= need - 1e-9
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        MaterialIcon(r, 16.dp)
-        GameText("${fmt(have)}/${fmt(need)}", size = 11.sp, weight = FontWeight.SemiBold,
-            color = if (enough) Ui.Good else Ui.InkSoft, maxLines = 1)
+        Text("✕", color = Ui.InkFaint, fontSize = 14.sp, modifier = Modifier.clickable { session.forget(v) }.padding(6.dp))
     }
 }
 
@@ -385,5 +361,24 @@ private fun Have(icon: Int, have: Double, need: Double) {
         Icon3D(icon, 16.dp)
         GameText("${fmt(have)}/${fmt(need)}", size = 11.sp, weight = FontWeight.SemiBold,
             color = if (enough) Ui.Good else Ui.InkSoft, maxLines = 1)
+    }
+}
+
+/** Short messages over the game (research earned, why something can't be done), fading after a few seconds. */
+@Composable
+fun Toasts(session: StudyHost, modifier: Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (t in session.toasts.toList()) {
+            key(t.id) {
+                LaunchedEffect(t.id) {
+                    kotlinx.coroutines.delay(2800)
+                    session.toasts.remove(t)
+                }
+                HudPill(border = t.research?.let(::researchColor)?.copy(alpha = 0.7f)) {
+                    t.research?.let { Icon3D(researchIcon(it), 26.dp) } ?: Spacer(Modifier.width(8.dp))
+                    GameText(t.text, size = 15.sp, weight = FontWeight.SemiBold, color = t.research?.let(::researchColor) ?: Ui.Ink)
+                }
+            }
+        }
     }
 }

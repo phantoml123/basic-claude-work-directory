@@ -71,8 +71,6 @@ class Satellite(val id: Int, normal: V3, focus: Focus) {
     var focus: Focus = focus; internal set
     /** 0 → 1 round the current strip. */
     var progress = 0.0; internal set
-    /** Seconds left moving to a new strip (no mapping meanwhile). */
-    var moving = 0.0; internal set
     val done get() = progress >= 1.0
 }
 
@@ -94,7 +92,6 @@ sealed class SurveyEvent {
     data class StripMapped(val satellite: Int, val signals: Int) : SurveyEvent()
     data class ScanDone(val signal: Signal, val deposits: List<Deposit>, val unusual: Discovery?) : SurveyEvent()
     data class DrillDone(val deposit: Deposit?, val discovery: Discovery?, val platinum: Deposit?) : SurveyEvent()
-    data class Moved(val satellite: Int) : SurveyEvent()
 }
 
 /** The geology of one save: the deposits, discoveries and false leads, placed from the Moon's real layout. */
@@ -242,24 +239,25 @@ class Survey(val geology: Geology, var upgrades: SurveyUpgrades = SurveyUpgrades
         return s
     }
 
-    /** Move a satellite to a new strip: it costs fuel and a few minutes, then it maps the new strip from the start. */
-    fun move(sat: Satellite, inclinationDeg: Double, nodeLonDeg: Double) = move(sat, orbitNormal(inclinationDeg, nodeLonDeg))
-
-    /** Move a satellite to the strip round the great circle with this normal (dragged on the globe). */
-    fun move(sat: Satellite, normal: V3) {
-        sat.normal = normal.norm()
-        sat.progress = 0.0
-        sat.moving = MOVE_SECONDS
-        fuelSpent += MOVE_FUEL
-    }
-
     /** Look for something else on the same strip (it maps it again). */
     fun refocus(sat: Satellite, focus: Focus) {
         sat.focus = focus
         sat.progress = 0.0
     }
 
-    fun addHangar(at: V3): Hangar = Hangar(hangars.size + 1, at.norm()).also { hangars += it }
+    fun addHangar(at: V3): Hangar = Hangar((hangars.maxOfOrNull { it.id } ?: 0) + 1, at.norm()).also { hangars += it }
+
+    fun removeHangar(h: Hangar) {
+        scans.removeAll { it.hangar == h }
+        hangars.remove(h)
+    }
+
+    /** A signal already known when the game starts (the first ice signal by the landing site). */
+    fun mark(at: V3, focus: Focus, strength: Strength): Signal {
+        val g = Signal(signals.size + 1, at.norm(), focus, strength, unusual = false)
+        signals += g
+        return g
+    }
 
     sealed class Refusal(val why: String) {
         object AlreadyScanned : Refusal("Already scanned")
@@ -330,11 +328,6 @@ class Survey(val geology: Geology, var upgrades: SurveyUpgrades = SurveyUpgrades
     fun advance(seconds: Double): List<SurveyEvent> {
         val ev = ArrayList<SurveyEvent>()
         for (s in satellites) {
-            if (s.moving > 0) {
-                s.moving -= seconds
-                if (s.moving <= 0) { s.moving = 0.0; ev += SurveyEvent.Moved(s.id) }
-                continue
-            }
             if (s.done) continue
             val before = s.progress
             s.progress = min(1.0, s.progress + seconds / stripSeconds)
@@ -421,10 +414,96 @@ class Survey(val geology: Geology, var upgrades: SurveyUpgrades = SurveyUpgrades
         return out
     }
 
+    // ------------------------------------------------------------------------------------------------ saving
+
+    /** Everything that changes as you play (the geology itself comes back from the seed). */
+    fun save(): org.json.JSONObject {
+        val o = org.json.JSONObject()
+        fun v(p: V3) = org.json.JSONArray().put(p.x).put(p.y).put(p.z)
+        o.put("sats", org.json.JSONArray().also { a ->
+            for (s in satellites) a.put(org.json.JSONObject().put("id", s.id).put("n", v(s.normal)).put("f", s.focus.name).put("p", s.progress))
+        })
+        o.put("hangars", org.json.JSONArray().also { a -> for (h in hangars) a.put(org.json.JSONObject().put("id", h.id).put("at", v(h.at))) })
+        o.put("signals", org.json.JSONArray().also { a ->
+            for (g in signals) a.put(org.json.JSONObject().put("id", g.id).put("at", v(g.at)).put("f", g.focus?.name ?: "")
+                .put("st", g.strength.name).put("u", g.unusual).put("sc", g.scanned)
+                .put("found", org.json.JSONArray(g.found.map { it.id })).put("odd", g.oddity?.id ?: 0))
+        })
+        o.put("deposits", org.json.JSONArray().also { a ->
+            for (d in geology.deposits) if (d.revealed || d.drilled || d.resource == Resource.PLATINUM) a.put(org.json.JSONObject()
+                .put("id", d.id).put("r", d.revealed).put("d", d.drilled).put("res", d.resource.name).put("c", v(d.centre))
+                .put("rad", d.radiusKm).put("st", d.stars).put("sz", d.size.name))
+        })
+        o.put("odd", org.json.JSONArray().also { a ->
+            for (d in geology.discoveries) a.put(org.json.JSONObject().put("id", d.id).put("n", d.noticed).put("i", d.identified))
+        })
+        fun jobs(js: List<Job>) = org.json.JSONArray().also { a ->
+            for (j in js) a.put(org.json.JSONObject().put("sig", j.signal?.id ?: 0).put("dep", j.deposit?.id ?: 0)
+                .put("disc", j.discovery?.id ?: 0).put("h", j.hangar?.id ?: 0).put("left", j.left).put("total", j.total))
+        }
+        o.put("scans", jobs(scans))
+        o.put("drills", jobs(drills))
+        o.put("signalled", org.json.JSONArray(signalled.toList()))
+        return o
+    }
+
+    fun restore(o: org.json.JSONObject) {
+        fun v(a: org.json.JSONArray) = V3(a.getDouble(0), a.getDouble(1), a.getDouble(2))
+        satellites.clear(); hangars.clear(); signals.clear(); scans.clear(); drills.clear(); signalled.clear()
+        val ds = o.getJSONArray("deposits")
+        for (i in 0 until ds.length()) {
+            val d = ds.getJSONObject(i)
+            var dep = geology.deposits.firstOrNull { it.id == d.getInt("id") }
+            if (dep == null) {
+                dep = Deposit(d.getInt("id"), Resource.valueOf(d.getString("res")), v(d.getJSONArray("c")), d.getDouble("rad"),
+                    d.getInt("st"), DepositSize.valueOf(d.getString("sz")), v(d.getJSONArray("c")), false)
+                geology.deposits += dep
+            }
+            dep.revealed = d.getBoolean("r")
+            dep.drilled = d.getBoolean("d")
+        }
+        val od = o.getJSONArray("odd")
+        for (i in 0 until od.length()) {
+            val d = od.getJSONObject(i)
+            geology.discoveries.firstOrNull { it.id == d.getInt("id") }?.let { it.noticed = d.getBoolean("n"); it.identified = d.getBoolean("i") }
+        }
+        val ss = o.getJSONArray("sats")
+        for (i in 0 until ss.length()) {
+            val s = ss.getJSONObject(i)
+            satellites += Satellite(s.getInt("id"), v(s.getJSONArray("n")), Focus.valueOf(s.getString("f"))).also { it.progress = s.getDouble("p") }
+        }
+        val hs = o.getJSONArray("hangars")
+        for (i in 0 until hs.length()) { val h = hs.getJSONObject(i); hangars += Hangar(h.getInt("id"), v(h.getJSONArray("at"))) }
+        val gs = o.getJSONArray("signals")
+        for (i in 0 until gs.length()) {
+            val g = gs.getJSONObject(i)
+            val f = g.getString("f")
+            val sig = Signal(g.getInt("id"), v(g.getJSONArray("at")), if (f.isEmpty()) null else Focus.valueOf(f), Strength.valueOf(g.getString("st")), g.getBoolean("u"))
+            sig.scanned = g.getBoolean("sc")
+            val fa = g.getJSONArray("found")
+            sig.found = (0 until fa.length()).mapNotNull { k -> geology.deposits.firstOrNull { it.id == fa.getInt(k) } }
+            val odd = g.getInt("odd")
+            sig.oddity = geology.discoveries.firstOrNull { it.id == odd }
+            signals += sig
+        }
+        fun loadJobs(a: org.json.JSONArray, into: MutableList<Job>) {
+            for (i in 0 until a.length()) {
+                val j = a.getJSONObject(i)
+                val job = Job(signals.firstOrNull { it.id == j.getInt("sig") }, geology.deposits.firstOrNull { it.id == j.getInt("dep") },
+                    geology.discoveries.firstOrNull { it.id == j.getInt("disc") }, hangars.firstOrNull { it.id == j.getInt("h") }, j.getDouble("total"))
+                job.left = j.getDouble("left")
+                into += job
+            }
+        }
+        loadJobs(o.getJSONArray("scans"), scans)
+        loadJobs(o.getJSONArray("drills"), drills)
+        val sd = o.getJSONArray("signalled")
+        for (i in 0 until sd.length()) signalled += sd.getString(i)
+    }
+
     companion object {
         /** A whole strip: about 17 minutes of play. */
         const val STRIP_SECONDS = 17 * 60.0
-        const val MOVE_SECONDS = 4 * 60.0
         const val SCAN_MIN = 5 * 60.0
         const val SCAN_MAX = 10 * 60.0
         /** Small, medium and large deposits: 10, 15 and 20 minutes. */
@@ -435,7 +514,6 @@ class Survey(val geology: Geology, var upgrades: SurveyUpgrades = SurveyUpgrades
         const val SIGNAL_SPREAD_KM = 18.0
         /** A mine this close to a drilled sweet spot gets the extra star. */
         const val SWEET_KM = 2.0
-        const val MOVE_FUEL = 40.0
         const val SCAN_FUEL = 10.0
 
         /** The half-width of a strip, as an angle at the Moon's centre. */

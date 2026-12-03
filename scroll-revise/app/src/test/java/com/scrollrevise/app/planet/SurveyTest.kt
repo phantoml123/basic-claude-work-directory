@@ -118,23 +118,21 @@ class SurveyTest {
         assertEquals(Resource.PLATINUM, dd.platinum?.resource)
     }
 
-    @Test fun movingSatellitesKeepsFindingNewGround() {
-        // A simple player: one metals satellite, moved to a fresh strip each time one finishes.
+    @Test fun newSatellitesKeepFindingNewGround() {
+        // A simple player: a new metals satellite on a fresh strip each time one finishes (strips can't be moved).
         val g = Geology.moon(21)
         val sv = Survey(g)
-        val s = sv.launch(90.0, 0.0, Focus.METALS)
         var node = 0.0
         val perStrip = ArrayList<Int>()
         var last = 0
         repeat(8) {
+            val s = sv.launch(90.0, node, Focus.METALS)
             while (!s.done) sv.advance(30.0)
             perStrip += sv.signals.size - last
             last = sv.signals.size
             node += 22.5
-            sv.move(s, 90.0, node)
-            while (s.moving > 0) sv.advance(30.0)
         }
-        println("signals per strip: $perStrip, fuel ${sv.fuelSpent}")
+        println("signals per strip: $perStrip")
         assertTrue("strips found nothing new: $perStrip", perStrip.count { it > 0 } >= 6)
         // and plenty of the world is still unmapped
         val ore = g.deposits.filter { it.resource == Resource.ORE && !it.deep }

@@ -185,15 +185,6 @@ class SurveyShotTest {
         show(lab, camera(lat, lon, GROUND_ALT), "survey-deposit")
     }
 
-    @Test fun movingAStrip() {
-        val lab = SurveyLab()
-        run(lab, 1.0)
-        val s = lab.survey.satellites[0]
-        lab.startMove(s)
-        lab.dragEdit(Geology.dir(0.0, 0.0), Geology.dir(0.0, -55.0))
-        show(lab, camera(-10.0, 10.0, ORBIT_ALT), "survey-move")
-    }
-
     @Test fun tranquillitatis() {
         val lab = SurveyLab()
         lab.speed = 300

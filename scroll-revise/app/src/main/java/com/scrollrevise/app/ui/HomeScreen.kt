@@ -794,29 +794,23 @@ private fun DetectionLogDialog(onCopy: () -> Unit, onDismiss: () -> Unit) {
     )
 }
 
-/** The way into the base-building game. */
+/** The way into the game: colonising the Moon. */
 @Composable
 private fun MoonBaseCard(@Suppress("UNUSED_PARAMETER") graph: AppGraph) {
     val context = LocalContext.current
-    Section("Bases across the Solar System", highlight = Color(0xFF5CE1F0)) {
+    Section("Colonise the Moon", highlight = Color(0xFF5CE1F0)) {
         Text(
-            "Revise inside the game to build bases on the Moon, then Mercury, Venus and Mars, and link them with a Relay " +
-                "Network (more worlds are coming). Computer " +
-                "Science earns Bits, Physics earns Sparks, Maths earns Proofs. (Shorts are separate: they don't count here.)",
+            "Revise inside the game to survey the whole Moon, found outposts on what you find, link them and build the " +
+                "Mass Driver. Computer Science earns Bits, Physics earns Sparks, Maths earns Proofs. (Shorts are separate: " +
+                "they don't count here.)",
             color = Palette.TextMuted, fontSize = 13.sp, lineHeight = 18.sp,
         )
         Spacer(Modifier.height(10.dp))
         Button(
-            onClick = { context.startActivity(android.content.Intent(context, com.scrollrevise.app.game.GameActivity::class.java)) },
+            onClick = { context.startActivity(android.content.Intent(context, com.scrollrevise.app.planet.MoonActivity::class.java)) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             shape = RoundedCornerShape(14.dp),
         ) { Text("Play", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
-        Spacer(Modifier.height(8.dp))
-        OutlinedButton(
-            onClick = { context.startActivity(android.content.Intent(context, com.scrollrevise.app.planet.PlanetLabActivity::class.java)) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-        ) { Text("Planet version test: the whole Moon", fontSize = 14.sp) }
     }
 }
 

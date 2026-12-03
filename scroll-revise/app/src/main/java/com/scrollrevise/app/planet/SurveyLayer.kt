@@ -181,9 +181,9 @@ private fun DrawScope.strip(v: GlobeView, lab: SurveyLab, s: Satellite, chosen: 
     val col = SurveyLook.of(s.focus)
     val sh = shape(lab, s.normal, lab.survey.upgrades.stripWidthKm, terrain = true)
     val k = (if (chosen) 1f else 0.7f) * (if (dim) 0.45f else 1f)
-    val mapped = if (s.moving > 0) 0.0 else s.progress
+    val mapped = s.progress
     val cut = (mapped * N).toInt().coerceIn(0, N)
-    val mapping = s.moving <= 0 && !s.done
+    val mapping = !s.done
     // close to the ground the band covers the whole view: keep it a light tint there
     val near = (v.altitude / 400_000.0).toFloat().coerceIn(0.35f, 1f)
     // the mapped part: a translucent band, brightest just behind the sweep, with scan lines across it
@@ -203,7 +203,7 @@ private fun DrawScope.strip(v: GlobeView, lab: SurveyLab, s: Satellite, chosen: 
     val dash = floatArrayOf(3.dp.toPx(), 5.dp.toPx())
     for (edge in listOf(sh.a, sh.b)) {
         polyline(visibleRuns(v, edge.subList(0, cut + 1)), col.copy(alpha = 0.95f * k), w)
-        polyline(visibleRuns(v, edge.subList(cut, N + 1)), col.copy(alpha = (if (s.moving > 0) 0.7f else 0.5f) * k), w, dash)
+        polyline(visibleRuns(v, edge.subList(cut, N + 1)), col.copy(alpha = 0.5f * k), w, dash)
     }
     if (chosen) polyline(visibleRuns(v, sh.mid), col.copy(alpha = 0.22f), 1.dp.toPx(), floatArrayOf(1.dp.toPx(), 6.dp.toPx()))
     // the sweep: a bright line across the strip where it's mapping now
@@ -244,12 +244,6 @@ private fun DrawScope.strip(v: GlobeView, lab: SurveyLab, s: Satellite, chosen: 
             drawRect(col, Offset(so.x - 2.5f * u, y0), Size(5 * u, 9 * u), style = Stroke(1f * u))
             drawLine(col, Offset(so.x, so.y + sd * 3.5f * u), Offset(so.x, so.y + sd * 5f * u), 1f * u)
         }
-    }
-    if (s.moving > 0) {
-        // on its way to a new strip: a ring that fills as it goes
-        val f = (1 - s.moving / Survey.MOVE_SECONDS).toFloat()
-        val r = 13.dp.toPx()
-        drawArc(Color.White.copy(alpha = 0.85f), -90f, 360f * f, false, so - Offset(r, r), Size(2 * r, 2 * r), style = Stroke(1.6f.dp.toPx(), cap = StrokeCap.Round))
     }
 }
 

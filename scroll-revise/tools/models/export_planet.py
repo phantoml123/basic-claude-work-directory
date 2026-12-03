@@ -51,6 +51,10 @@ PLAIN = {
 }
 
 
+PACK_MARGIN = 0.0006
+PACK_SHAPE = "AABB"
+
+
 def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
@@ -203,6 +207,11 @@ def unwrap(o):
     with bpy.context.temp_override(active_object=o, object=o, edit_object=o, selected_objects=[o], selected_editable_objects=[o]):
         bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.0015, area_weight=0.0,
                                  correct_aspect=True, scale_to_bounds=False)
+        # the same pixels per metre everywhere, then packed tightly
+        bpy.ops.uv.select_all(action="SELECT")
+        bpy.ops.uv.average_islands_scale()
+        bpy.ops.uv.pack_islands(udim_source="CLOSEST_UDIM", rotate=True, rotate_method="CARDINAL", scale=True,
+                                merge_overlap=False, margin_method="FRACTION", margin=PACK_MARGIN, shape_method=PACK_SHAPE)
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
@@ -370,7 +379,12 @@ def main():
     ap.add_argument("--texel", type=float, default=0.03)
     ap.add_argument("--samples", type=int, default=8)
     ap.add_argument("--far", type=float, default=0.2)
+    ap.add_argument("--unwrap-only", action="store_true")
+    ap.add_argument("--shape", default="AABB")
+    ap.add_argument("--margin", type=float, default=0.0006)
     a = ap.parse_args(argv)
+    global PACK_MARGIN, PACK_SHAPE
+    PACK_MARGIN, PACK_SHAPE = a.margin, a.shape
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
 
     R.reset()
@@ -401,6 +415,8 @@ def main():
     size = texture_size(o, a.texel)
     fill, texel = uv_stats(o)
     log(a.module, f"unwrapped; {area(o):.0f} m2, textures {size}px; islands fill {fill:.0%}, big faces {texel * 100:.1f} cm/px at 4096")
+    if a.unwrap_only:
+        return
 
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"

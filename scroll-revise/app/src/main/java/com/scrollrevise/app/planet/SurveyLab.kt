@@ -153,10 +153,7 @@ class SurveyLab(seed: Long = 7L, val ground: (V3) -> Double? = { 0.0 }, setUp: B
                 e.discovery?.let { chip(shortName(it.kind) + " identified", SurveyLook.Unusual, it.centre, Sel.Disc(it.id)) }
                 e.deposit?.let { chip("Sweet spot found · ★ +1", SurveyLook.of(it.resource), it.sweetSpot, Sel.Dep(it.id)) }
             }
-            is SurveyEvent.Moved -> {
-                val s = survey.satellites.first { it.id == e.satellite }
-                chip("Satellite ${s.id} is on its new strip", SurveyLook.of(s.focus), survey.track(s, 0.0), Sel.Sat(s.id))
-            }
+            is SurveyEvent.SignalFound -> {}
         }
         chips.removeAll { clock - it.time > CHIP_SECONDS }
         version++
@@ -182,7 +179,7 @@ class SurveyLab(seed: Long = 7L, val ground: (V3) -> Double? = { 0.0 }, setUp: B
     fun drill(d: Discovery) { refusal = survey.drill(d)?.why; version++ }
     fun refocus(sat: Satellite, f: Focus) { if (sat.focus != f) survey.refocus(sat, f); version++ }
 
-    val canLaunch get() = survey.satellites.size < MAX_SATELLITES
+    val canLaunch get() = true
 
     /** Start placing a new satellite's strip, through [through] (the middle of the view) and running north there. */
     fun startLaunch(through: V3) {
@@ -191,7 +188,6 @@ class SurveyLab(seed: Long = 7L, val ground: (V3) -> Double? = { 0.0 }, setUp: B
         selected = null
     }
 
-    fun startMove(sat: Satellite) { editing = Edit(sat, sat.normal, sat.focus) }
 
     fun editFocus(f: Focus) { editing?.let { editing = Edit(it.sat, it.normal, f) } }
 
@@ -206,13 +202,8 @@ class SurveyLab(seed: Long = 7L, val ground: (V3) -> Double? = { 0.0 }, setUp: B
 
     fun confirmEdit() {
         val e = editing ?: return
-        if (e.sat == null) {
-            val s = survey.launch(e.normal, e.focus)
-            selected = Sel.Sat(s.id)
-        } else {
-            survey.move(e.sat, e.normal)
-            selected = Sel.Sat(e.sat.id)
-        }
+        val s = survey.launch(e.normal, e.focus)
+        selected = Sel.Sat(s.id)
         editing = null
         version++
     }
@@ -229,7 +220,6 @@ class SurveyLab(seed: Long = 7L, val ground: (V3) -> Double? = { 0.0 }, setUp: B
 
     /** Where the satellite is drawn round its orbit (0 → 1): at the sweep while mapping, otherwise just circling. */
     fun satAngle(s: Satellite): Double = when {
-        s.moving > 0 -> (clock / 40.0) % 1.0
         !s.done -> s.progress
         else -> (s.id * 0.37 + clock / 90.0) % 1.0
     }

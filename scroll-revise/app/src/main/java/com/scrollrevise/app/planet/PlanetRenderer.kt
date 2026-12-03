@@ -151,7 +151,7 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
                 status = "Preparing the ground…"
                 val pkg = compileMaterial(api)
                 val bmp = context.assets.open("planet/moon_color.jpg").use { BitmapFactory.decodeStream(it) }
-                val raw = context.assets.open("game/venus_noise.bin").use { it.readBytes() }
+                val raw = context.assets.open("planet/noise.bin").use { it.readBytes() }
                 // the coarsest tiles first, so there's always something to draw
                 val roots = ArrayList<TileMesh>()
                 for (f in 0 until 6) {

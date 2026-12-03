@@ -349,12 +349,12 @@ private fun SatelliteBar(lab: SurveyLab, nav: GlobeNav) {
                 nav.flyTo(lab.survey.track(s, lab.satAngle(s)), 4_000_000.0)
             }) {
                 Spacer(Modifier.width(4.dp))
-                ProgressRing(if (s.moving > 0) 1 - s.moving / Survey.MOVE_SECONDS else s.progress, col, 30.dp, moving = s.moving > 0)
+                ProgressRing(s.progress, col, 30.dp)
                 Spacer(Modifier.width(6.dp))
                 Column {
                     GameText("Sat ${s.id}", size = 11.sp, weight = FontWeight.Bold, caps = true, color = col, lineHeight = 12.sp)
                     GameText(
-                        when { s.moving > 0 -> "Moving"; s.done -> "Mapped"; else -> "${(s.progress * 100).toInt()}%" },
+                        when { s.done -> "Mapped"; else -> "${(s.progress * 100).toInt()}%" },
                         size = 12.sp, color = Ui.InkSoft, lineHeight = 13.sp,
                     )
                 }
@@ -505,14 +505,13 @@ private fun SatCard(lab: SurveyLab, nav: GlobeNav, s: Satellite) {
     val col = SurveyLook.of(s.focus)
     Card(col, { SatGlyph(col) }, "Survey satellite ${s.id}", { lab.select(null) }) {
         when {
-            s.moving > 0 -> Status("Moving to its new strip · ${SurveyLab.clockText(s.moving)}", Ui.Line)
             s.done -> Status("Strip mapped · ${lab.survey.signals.count { lab.survey.inStrip(s, it.at) && (it.focus == s.focus || it.unusual) }} signals", Ui.Good)
             else -> Status("Mapping ${s.focus.label.lowercase()} · ${(s.progress * 100).toInt()}%", col)
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(contentAlignment = Alignment.Center) {
-                ProgressRing(if (s.moving > 0) 1 - s.moving / Survey.MOVE_SECONDS else s.progress, col, 58.dp, moving = s.moving > 0)
+                ProgressRing(s.progress, col, 58.dp)
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
@@ -524,16 +523,12 @@ private fun SatCard(lab: SurveyLab, nav: GlobeNav, s: Satellite) {
         Spacer(Modifier.height(6.dp))
         val left = (1 - s.progress) * lab.survey.stripSeconds
         GameText(
-            if (s.done || s.moving > 0) "300 km strip · switch what it looks for to map it again"
+            if (s.done) "300 km strip · switch what it looks for to map it again"
             else "${SurveyLab.clockText(left)} to finish the strip · switching starts it again",
             size = 12.sp, color = Ui.InkSoft,
         )
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TechButton("Move strip", Modifier.weight(1f), colour = Ui.Blue, height = 44.dp, enabled = s.moving <= 0) {
-                lab.startMove(s)
-                nav.flyTo(lab.viewCentre(), ORBIT_ALT)
-            }
             TechButton("Fly to", Modifier.weight(1f), colour = Ui.Line, height = 44.dp) { nav.flyTo(lab.survey.track(s, lab.satAngle(s)), 4_000_000.0) }
         }
     }

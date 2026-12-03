@@ -63,7 +63,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.scrollrevise.app.R
-import com.scrollrevise.app.game.Res
 import com.scrollrevise.app.game.Research
 
 /*
@@ -347,127 +346,10 @@ fun Icon3D(res: Int, size: Dp, modifier: Modifier = Modifier, grey: Boolean = fa
         colorFilter = if (grey) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.1f) }) else null)
 }
 
-/** A material's rarity colour: grey for common, yellow for rare, purple for epic (behind its icon everywhere). */
-fun rarityColor(r: com.scrollrevise.app.game.Rarity): Color = when (r) {
-    com.scrollrevise.app.game.Rarity.COMMON -> Color(0xFF8C95A3)
-    com.scrollrevise.app.game.Rarity.RARE -> Color(0xFFFFC83D)
-    com.scrollrevise.app.game.Rarity.EPIC -> Color(0xFFB45CFF)
-}
-
-/** A material's icon on its rarity's background (grey, yellow or purple). */
-@Composable
-fun MaterialIcon(r: Res, size: Dp, modifier: Modifier = Modifier, grey: Boolean = false) {
-    val c = rarityColor(r.rarity)
-    val shape = cut(size * 0.22f)
-    Box(
-        modifier.size(size).background(Brush.radialGradient(listOf(c.copy(alpha = 0.42f), c.copy(alpha = 0.14f))), shape)
-            .border(1.dp, c.copy(alpha = 0.75f), shape),
-        contentAlignment = Alignment.Center,
-    ) { Icon3D(resIcon(r), size * 0.92f, grey = grey) }
-}
-
-/** A material's icon (on its rarity's background) and an amount, red when there isn't [enough]. */
-@Composable
-fun MaterialAmount(r: Res, text: String, enough: Boolean = true, size: Dp = 22.dp, textSize: TextUnit = 15.sp, colour: Color = Ui.Ink) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        MaterialIcon(r, size)
-        Spacer(Modifier.width(3.dp))
-        GameText(text, size = textSize, weight = FontWeight.SemiBold, color = if (enough) colour else Ui.Bad, maxLines = 1)
-    }
-}
-
-fun resIcon(r: Res): Int = when (r) {
-    Res.REGOLITH -> R.drawable.icon_regolith
-    Res.ICE -> R.drawable.icon_ice
-    Res.WATER -> R.drawable.icon_water
-    Res.METAL -> R.drawable.icon_metal
-    Res.HELIUM3 -> R.drawable.icon_helium3
-    Res.FUEL -> R.drawable.icon_fuel
-    Res.COMPONENTS -> R.drawable.icon_components
-    Res.TITANIUM -> R.drawable.icon_titanium
-    Res.LITHIUM -> R.drawable.icon_lithium
-    Res.PLATINUM -> R.drawable.icon_platinum
-    Res.CARBON -> R.drawable.icon_carbon
-    Res.SILICON -> R.drawable.icon_silicon
-    Res.ARGON -> R.drawable.icon_argon
-    Res.AXIOMITE -> R.drawable.icon_axiomite
-    Res.QUANTIUM -> R.drawable.icon_quantium
-    Res.LOGICITE -> R.drawable.icon_logicite
-}
-
 fun researchIcon(r: Research): Int = when (r) {
     Research.BITS -> R.drawable.icon_bits
     Research.SPARKS -> R.drawable.icon_sparks
     Research.PROOFS -> R.drawable.icon_proofs
-}
-
-/**
- * Every building's picture (its model, rendered by tools/models/ui_icons.py), listed by name: the release build drops
- * resources nothing refers to, so they can't be looked up by name at run time.
- */
-private val thumbs: Map<String, Int> = mapOf(
-    "acid_condenser" to R.drawable.thumb_acid_condenser,
-    "assembler" to R.drawable.thumb_assembler,
-    "brine_well" to R.drawable.thumb_brine_well,
-    "battery" to R.drawable.thumb_battery,
-    "carbon_cracker" to R.drawable.thumb_carbon_cracker,
-    "concentrator" to R.drawable.thumb_concentrator,
-    "cryo_vault" to R.drawable.thumb_cryo_vault,
-    "data_core" to R.drawable.thumb_data_core,
-    "deep_bore" to R.drawable.thumb_deep_bore,
-    "defence" to R.drawable.thumb_defence,
-    "dredge" to R.drawable.thumb_dredge,
-    "drill" to R.drawable.thumb_drill,
-    "drone_bay" to R.drawable.thumb_drone_bay,
-    "fission" to R.drawable.thumb_fission,
-    "flux_tap" to R.drawable.thumb_flux_tap,
-    "fuel_cell" to R.drawable.thumb_fuel_cell,
-    "fuel_refinery" to R.drawable.thumb_fuel_refinery,
-    "fusion" to R.drawable.thumb_fusion,
-    "helios" to R.drawable.thumb_helios,
-    "ice_miner" to R.drawable.thumb_ice_miner,
-    "lab" to R.drawable.thumb_lab,
-    "landing_pad" to R.drawable.thumb_landing_pad,
-    "launch_pad" to R.drawable.thumb_launch_pad,
-    "lift_cell" to R.drawable.thumb_lift_cell,
-    "mass_driver" to R.drawable.thumb_mass_driver,
-    "radiator" to R.drawable.thumb_radiator,
-    "receiver" to R.drawable.thumb_receiver,
-    "ring_station" to R.drawable.thumb_ring_station,
-    "sabatier" to R.drawable.thumb_sabatier,
-    "shipyard" to R.drawable.thumb_shipyard,
-    "silicon_works" to R.drawable.thumb_silicon_works,
-    "sky_foundry" to R.drawable.thumb_sky_foundry,
-    "smelter" to R.drawable.thumb_smelter,
-    "solar" to R.drawable.thumb_solar,
-    "storage" to R.drawable.thumb_storage,
-    "thermal_storage" to R.drawable.thumb_thermal_storage,
-    "ti_refinery" to R.drawable.thumb_ti_refinery,
-    "transmitter" to R.drawable.thumb_transmitter,
-    "water_plant" to R.drawable.thumb_water_plant,
-)
-
-/** A building's picture, or null if there isn't one. */
-fun buildingThumb(type: String): Int? = thumbs[type]
-
-private val globes = HashMap<String, ImageBitmap?>()
-
-/** A world's little globe, from the Solar System map's pictures. */
-fun worldGlobe(context: Context, id: String): ImageBitmap? = globes.getOrPut(id) {
-    runCatching { context.assets.open("game/map/$id.png").use { BitmapFactory.decodeStream(it).asImageBitmap() } }.getOrNull()
-}
-
-/** A world's globe as an icon. */
-@Composable
-fun WorldIcon(id: String, size: Dp) {
-    val context = LocalContext.current
-    val bmp = remember(id) { worldGlobe(context, id) }
-    if (bmp != null) {
-        val painter = remember(bmp) { BitmapPainter(bmp, filterQuality = FilterQuality.High) }
-        Image(painter, null, Modifier.size(size))
-    } else {
-        WorldGlobe(id, size)
-    }
 }
 
 /** A cost or amount: a 3D icon and a number, red where you're short. */
@@ -505,3 +387,37 @@ fun SheetTitle(title: String, icon: Int?, onClose: () -> Unit, sub: String? = nu
         RoundButton("✕", onClick = onClose)
     }
 }
+
+/** Each research's tint: Bits cyan-blue, Sparks amber, Proofs lavender. */
+fun researchColor(r: Research) = when (r) {
+    Research.BITS -> Color(0xFF5CC8F0)
+    Research.SPARKS -> Color(0xFFF2B85C)
+    Research.PROOFS -> Color(0xFFAE9CF5)
+}
+
+/** Bits, Sparks and Proofs: their 3D icons. */
+@Composable
+fun ResearchIcon(r: Research, size: Dp = 18.dp) = Icon3D(researchIcon(r), size * 1.35f)
+
+/** A number for the console: 3.5, 340, 12.4k, 1.2M. */
+fun fmt(x: Double): String = when {
+    x < 10 -> String.format(java.util.Locale.UK, "%.1f", x).removeSuffix(".0")
+    x < 10_000 -> x.toInt().toString()
+    x < 1_000_000 -> String.format(java.util.Locale.UK, "%.1fk", x / 1000)
+    else -> String.format(java.util.Locale.UK, "%.1fM", x / 1_000_000)
+}
+
+/** Seconds as m:ss (or h:mm:ss). */
+fun clock(seconds: Double): String {
+    val s = kotlin.math.round(seconds.coerceAtLeast(0.0)).toInt()
+    val h = s / 3600
+    val m = (s % 3600) / 60
+    val sec = (s % 60).toString().padStart(2, '0')
+    return if (h > 0) "$h:${m.toString().padStart(2, '0')}:$sec" else "$m:$sec"
+}
+
+fun Color.lighten(f: Float) = Color(red + (1 - red) * f, green + (1 - green) * f, blue + (1 - blue) * f, alpha)
+fun Color.darken(f: Float) = Color(red * (1 - f), green * (1 - f), blue * (1 - f), alpha)
+
+@Composable
+fun Dot(color: Color, size: Dp = 10.dp) = Box(Modifier.size(size).background(color, CircleShape))
