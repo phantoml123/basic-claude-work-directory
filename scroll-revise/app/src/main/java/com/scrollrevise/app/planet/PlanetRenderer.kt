@@ -425,6 +425,9 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
     fun twist(angle: Float) { stopFlight(); camera?.twist(angle.toDouble()) }
     fun faceNorth() { camera?.faceNorth() }
 
+    /** This frame's camera, for drawing on top of the globe (null until the Moon has loaded). */
+    fun view(): GlobeView? = camera?.let { GlobeView.of(it, width.toFloat(), height.toFloat()) }
+
     /** Where the camera is looking, for the overlay: latitude, longitude, altitude. */
     fun where(): Triple<Double, Double, Double>? {
         val cam = camera ?: return null

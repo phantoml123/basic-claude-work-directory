@@ -27,7 +27,7 @@ MAKERS = {
     "truss": lambda: R.paint("truss", "#404346", rough=0.45, chip="#8a9095", chip_metal=0.9, metal=0.2, **G),
     "tank": lambda: R.paint("tank", "#5a5d61", rough=0.45, seam=(1.6, 1.2), chip="#8a8f94", chip_metal=0.9, **G),
     "blanket": lambda: R.paint("blanket", "#2f3133", rough=0.85, seam=(0.6, 0.6), mottle=0.08, chip="#3a3c3e", **G),
-    "rocket": lambda: R.paint("rocket", "#6a6d71", rough=0.4, seam=(0.9, 1.1), chip="#9aa0a5", chip_metal=0.9, **G),
+    "rocket": lambda: R.paint("rocket", "#5b5e62", rough=0.46, chip="#9aa0a5", chip_metal=0.9, mottle=0.04, **G),
     # metals and plain finishes
     "grate": lambda: R.plain("grate", "#26282a", rough=0.6, metal=0.5, bump=0.3),
     "steel": lambda: R.steel(),

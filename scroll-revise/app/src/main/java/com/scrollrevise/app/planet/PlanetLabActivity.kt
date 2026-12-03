@@ -66,12 +66,25 @@ class PlanetLabActivity : ComponentActivity() {
             return
         }
         planet = r
-        sv.setOnTouchListener(Gestures(r))
+        val lab = SurveyLab(ground = { d -> r.terrain?.height(d.x, d.y, d.z, 4000.0) })
+        sv.setOnTouchListener(Gestures(r, lab, resources.displayMetrics.density))
+        val nav = object : GlobeNav {
+            override fun flyTo(at: V3, altitude: Double) {
+                val (lat, lon) = CubeSphere.latLon(at)
+                r.flyTo(lat, lon, altitude, 3.0)
+            }
+            override fun faceNorth() = r.faceNorth()
+            override fun orbit() {
+                val (lat, lon) = r.where()?.let { it.first to it.second } ?: (-35.0 to 20.0)
+                r.flyTo(lat, lon, ORBIT_ALT, 4.0)
+            }
+            override fun home() = r.flyTo(-89.4, 140.0, 9_000.0, 6.0)
+        }
         setContent {
             ScrollReviseTheme {
                 Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) {
                     AndroidView({ sv }, Modifier.fillMaxSize())
-                    Overlay(r, onClose = ::finish)
+                    SurveyScreen(lab, { r.view() }, nav, { readout(r) }, onBack = ::finish)
                 }
             }
         }
@@ -106,46 +119,26 @@ private fun Failed(why: String, onClose: () -> Unit) {
     }
 }
 
-@Composable
-private fun Overlay(r: PlanetRenderer, onClose: () -> Unit) {
-    var info by remember { mutableStateOf("") }
-    LaunchedEffect(r) {
-        while (true) {
-            val w = r.where()
-            info = if (r.status.isNotEmpty() || w == null) r.status else {
-                val (lat, lon, alt) = w
-                val a = if (alt >= 10_000) "%,.0f km".format(alt / 1000) else "%,.0f m".format(alt)
-                "%.2f°%s %.2f°%s   %s up\n%d tiles · %.0f fps".format(
-                    abs(lat), if (lat < 0) "S" else "N", abs(lon), if (lon < 0) "W" else "E", a, r.tilesShown, r.fps,
-                )
-            }
-            delay(250)
-        }
-    }
-    val chip = ButtonDefaults.buttonColors(
-        containerColor = androidx.compose.ui.graphics.Color(0xCC101418),
-        contentColor = androidx.compose.ui.graphics.Color(0xFFDCE8F2),
-    )
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.SpaceBetween) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-            Button(onClick = onClose, colors = chip, shape = RoundedCornerShape(12.dp)) { Text("Back") }
-            Text(
-                info, color = androidx.compose.ui.graphics.Color(0xFFDCE8F2), fontSize = 13.sp, lineHeight = 17.sp,
-                modifier = Modifier.background(androidx.compose.ui.graphics.Color(0x99101418), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
-            )
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { r.flyTo(-35.0, 20.0, 3_800_000.0, 5.0) }, colors = chip, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) { Text("Orbit") }
-            Button(onClick = { r.flyTo(-89.4, 140.0, 9_000.0, 6.0) }, colors = chip, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) { Text("Shackleton") }
-            Button(onClick = { r.faceNorth() }, colors = chip, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) { Text("North") }
-        }
-    }
+/** Where the camera is looking (or what's loading), for the top bar. */
+private fun readout(r: PlanetRenderer): String {
+    val w = r.where()
+    if (r.status.isNotEmpty() || w == null) return r.status
+    val (lat, lon, alt) = w
+    val a = if (alt >= 10_000) "%,.0f km".format(alt / 1000) else "%,.0f m".format(alt)
+    return "%.1f°%s %.1f°%s · %s".format(abs(lat), if (lat < 0) "S" else "N", abs(lon), if (lon < 0) "W" else "E", a)
 }
 
-/** One finger drags; two pinch (zoom), turn (rotate) and slide up or down together (tilt). */
-private class Gestures(private val r: PlanetRenderer) : View.OnTouchListener {
+/**
+ * One finger drags (or, while a survey strip is being placed, swings the strip round); two pinch (zoom), turn (rotate)
+ * and slide up or down together (tilt). A quick touch that doesn't move is a tap: it selects what's under it.
+ */
+private class Gestures(private val r: PlanetRenderer, private val lab: SurveyLab, private val dp: Float) : View.OnTouchListener {
     private var lastX = 0f
     private var lastY = 0f
+    private var downX = 0f
+    private var downY = 0f
+    private var downAt = 0L
+    private var moved = false
     private var lastDist = 0f
     private var lastAngle = 0f
     private var lastMidY = 0f
@@ -163,9 +156,10 @@ private class Gestures(private val r: PlanetRenderer) : View.OnTouchListener {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 lastX = e.x; lastY = e.y; two = false
+                downX = e.x; downY = e.y; downAt = e.eventTime; moved = false
                 r.stopFlight()
             }
-            MotionEvent.ACTION_POINTER_DOWN -> if (e.pointerCount >= 2) startTwo(e)
+            MotionEvent.ACTION_POINTER_DOWN -> if (e.pointerCount >= 2) { startTwo(e); moved = true }
             MotionEvent.ACTION_POINTER_UP -> {
                 if (e.pointerCount == 2) {
                     val keep = if (e.actionIndex == 0) 1 else 0
@@ -188,11 +182,21 @@ private class Gestures(private val r: PlanetRenderer) : View.OnTouchListener {
                     if (abs(d - lastDist) < 6f) r.tilt(my - lastMidY)
                     lastDist = d; lastAngle = a; lastMidY = my
                 } else if (!two) {
-                    r.drag(e.x - lastX, e.y - lastY)
+                    if (hypot(e.x - downX, e.y - downY) > 10 * dp) moved = true
+                    val v = if (lab.editing != null) r.view() else null
+                    val a = v?.pick(lastX, lastY)
+                    val b = v?.pick(e.x, e.y)
+                    if (a != null && b != null) lab.dragEdit(a, b) else r.drag(e.x - lastX, e.y - lastY)
                     lastX = e.x; lastY = e.y
                 }
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> two = false
+            MotionEvent.ACTION_UP -> {
+                if (!moved && !two && e.eventTime - downAt < 400 && lab.editing == null) {
+                    r.view()?.let { v -> lab.select(lab.hit(v, e.x, e.y, dp)) }
+                }
+                two = false
+            }
+            MotionEvent.ACTION_CANCEL -> two = false
         }
         return true
     }

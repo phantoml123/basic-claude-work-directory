@@ -60,6 +60,9 @@ class Discovery(val id: Int, val kind: Oddity, val centre: V3) {
 /** A glowing patch on a mapped strip: where to look, not what you'll find (it may turn out to be nothing). */
 class Signal(val id: Int, val at: V3, val focus: Focus?, val strength: Strength, val unusual: Boolean) {
     var scanned = false; internal set
+    /** What its scan turned up (once [scanned]). */
+    var found: List<Deposit> = emptyList(); internal set
+    var oddity: Discovery? = null; internal set
 }
 
 /** A survey satellite: its strip is the band either side of its orbit, which it maps round in [Survey.stripSeconds]. */
@@ -217,7 +220,12 @@ class Survey(val geology: Geology, var upgrades: SurveyUpgrades = SurveyUpgrades
     private val signalled = HashSet<String>()
     var fuelSpent = 0.0; private set
 
-    private class Job(val signal: Signal?, val deposit: Deposit?, val discovery: Discovery?, val hangar: Hangar?, var left: Double)
+    private class Job(val signal: Signal?, val deposit: Deposit?, val discovery: Discovery?, val hangar: Hangar?, var left: Double) {
+        val total = left
+    }
+
+    /** A job under way, for drawing it: where from, and how far through (0 → 1). */
+    class Progress(val hangar: Hangar?, val done: Double, val left: Double)
 
     val stripSeconds get() = STRIP_SECONDS / upgrades.mapSpeed
     private val halfWidth get() = upgrades.stripWidthKm / 2 / Geology.R_KM
@@ -225,15 +233,21 @@ class Survey(val geology: Geology, var upgrades: SurveyUpgrades = SurveyUpgrades
     // ------------------------------------------------------------------------------------------------ actions
 
     /** Launch a satellite whose orbit is tilted [inclinationDeg] from the equator and crosses it northbound at [nodeLonDeg]. */
-    fun launch(inclinationDeg: Double, nodeLonDeg: Double, focus: Focus): Satellite {
-        val s = Satellite(satellites.size + 1, orbitNormal(inclinationDeg, nodeLonDeg), focus)
+    fun launch(inclinationDeg: Double, nodeLonDeg: Double, focus: Focus): Satellite = launch(orbitNormal(inclinationDeg, nodeLonDeg), focus)
+
+    /** Launch a satellite whose orbit has the given normal (the strip is the band round the great circle it defines). */
+    fun launch(normal: V3, focus: Focus): Satellite {
+        val s = Satellite(satellites.size + 1, normal.norm(), focus)
         satellites += s
         return s
     }
 
     /** Move a satellite to a new strip: it costs fuel and a few minutes, then it maps the new strip from the start. */
-    fun move(sat: Satellite, inclinationDeg: Double, nodeLonDeg: Double) {
-        sat.normal = orbitNormal(inclinationDeg, nodeLonDeg)
+    fun move(sat: Satellite, inclinationDeg: Double, nodeLonDeg: Double) = move(sat, orbitNormal(inclinationDeg, nodeLonDeg))
+
+    /** Move a satellite to the strip round the great circle with this normal (dragged on the globe). */
+    fun move(sat: Satellite, normal: V3) {
+        sat.normal = normal.norm()
         sat.progress = 0.0
         sat.moving = MOVE_SECONDS
         fuelSpent += MOVE_FUEL
@@ -288,6 +302,24 @@ class Survey(val geology: Geology, var upgrades: SurveyUpgrades = SurveyUpgrades
     fun mineStars(deposit: Deposit, at: V3): Int =
         if (deposit.drilled && Geology.km(at.norm(), deposit.sweetSpot) <= SWEET_KM) min(5, deposit.stars + 1) else deposit.stars
 
+    /** Which hangar would send a drone to [signal] and how long the scan would take; null if none is in range. */
+    fun scanPlan(signal: Signal): Pair<Hangar, Double>? {
+        val h = hangars.filter { Geology.km(it.at, signal.at) <= upgrades.droneRangeKm }.minByOrNull { Geology.km(it.at, signal.at) }
+            ?: return null
+        val d = Geology.km(h.at, signal.at)
+        return h to (SCAN_MIN + (SCAN_MAX - SCAN_MIN) * (d / upgrades.droneRangeKm)) / upgrades.scanSpeed
+    }
+
+    /** The nearest hangar to a point, and how far it is (km), whether or not it's in range. */
+    fun nearestHangar(p: V3): Pair<Hangar, Double>? = hangars.map { it to Geology.km(it.at, p) }.minByOrNull { it.second }
+
+    fun dronesFree(h: Hangar) = upgrades.dronesPerHangar - scans.count { it.hangar == h }
+
+    fun scanProgress(signal: Signal): Progress? = scans.firstOrNull { it.signal == signal }?.let { Progress(it.hangar, 1 - it.left / it.total, it.left) }
+    fun drillProgress(deposit: Deposit): Progress? = drills.firstOrNull { it.deposit == deposit }?.let { Progress(null, 1 - it.left / it.total, it.left) }
+    fun drillProgress(d: Discovery): Progress? = drills.firstOrNull { it.discovery == d }?.let { Progress(null, 1 - it.left / it.total, it.left) }
+    val scansUnderWay: List<Signal> get() = scans.mapNotNull { it.signal }
+
     fun scanning(signal: Signal) = scans.any { it.signal == signal }
     fun scanLeft(signal: Signal) = scans.firstOrNull { it.signal == signal }?.left
     val revealedDeposits get() = geology.deposits.filter { it.revealed }
@@ -322,6 +354,8 @@ class Survey(val geology: Geology, var upgrades: SurveyUpgrades = SurveyUpgrades
             found.forEach { it.revealed = true }
             val odd = geology.discoveries.firstOrNull { Geology.km(it.centre, sig.at) <= SCAN_RADIUS_KM }
             odd?.noticed = true
+            sig.found = found
+            sig.oddity = odd
             ev += SurveyEvent.ScanDone(sig, found, odd)
         }
         for (j in drills.toList()) {
@@ -356,6 +390,9 @@ class Survey(val geology: Geology, var upgrades: SurveyUpgrades = SurveyUpgrades
         if (a < 0) a += 2 * PI
         return a / (2 * PI)
     }
+
+    /** A point on the satellite's orbit (ground track), [frac] of the way round from the northbound node. */
+    fun track(s: Satellite, frac: Double): V3 = trackOf(s.normal, frac)
 
     /** Has this point been mapped by [s] so far? */
     fun mapped(s: Satellite, p: V3) = inStrip(s, p) && along(s, p) <= s.progress
@@ -400,6 +437,17 @@ class Survey(val geology: Geology, var upgrades: SurveyUpgrades = SurveyUpgrades
         const val SWEET_KM = 2.0
         const val MOVE_FUEL = 40.0
         const val SCAN_FUEL = 10.0
+
+        /** The half-width of a strip, as an angle at the Moon's centre. */
+        fun halfAngle(widthKm: Double) = widthKm / 2 / Geology.R_KM
+
+        /** A point on the great circle with this normal, [frac] of the way round from where it crosses the equator northbound. */
+        fun trackOf(normal: V3, frac: Double): V3 {
+            val node = V3(0.0, 1.0, 0.0).cross(normal).let { if (it.length() < 1e-9) V3(0.0, 0.0, 1.0) else it.norm() }
+            val b = normal.cross(node)
+            val a = frac * 2 * PI
+            return (node * cos(a) + b * sin(a)).norm()
+        }
 
         fun orbitNormal(inclinationDeg: Double, nodeLonDeg: Double): V3 {
             val node = Geology.dir(0.0, nodeLonDeg)
