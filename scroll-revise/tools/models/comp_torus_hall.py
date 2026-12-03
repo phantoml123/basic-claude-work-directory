@@ -96,10 +96,10 @@ def build(M, door_bay=12):
             am = a + math.pi / N
             with R.group(f"slot{i}", matrix=wall_frame(am, 2.9)):
                 R.box(f"sf{i}", -0.36, 0.36, -1.35, 1.35, -0.05, 0.05, M["dark"], bev=0.01)
-                R.box(f"sbl{i}", -0.26, 0.26, -1.25, 1.25, 0.03, 0.05, M["backlight"], bev=0.0)
-                R.box(f"sfr{i}", -0.26, 0.26, -1.25, 1.25, 0.05, 0.07, M["frost"], bev=0.0)
+                R.box(f"sbl{i}", -0.26, 0.26, -1.25, 1.25, 0.055, 0.065, M["backlight"], bev=0.0)
+                R.box(f"sfr{i}", -0.26, 0.26, -1.25, 1.25, 0.07, 0.085, M["frost"], bev=0.0)
                 for y in (-0.42, 0.42):
-                    R.box(f"smul{i}{y}", -0.26, 0.26, y - 0.025, y + 0.025, 0.05, 0.08, M["dark"], bev=0.0)
+                    R.box(f"smul{i}{y}", -0.26, 0.26, y - 0.025, y + 0.025, 0.05, 0.09, M["dark"], bev=0.0)
         am = a + math.pi / N
         nm = Vector((math.cos(am), math.sin(am), 0))
         tm = Vector((-nm.y, nm.x, 0))

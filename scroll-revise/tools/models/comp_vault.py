@@ -53,10 +53,10 @@ def build(M):
             n = Vector((0, sy, BAT / H)).normalized()
             with R.group(f"slot{i}{sy}", matrix=R.frame_matrix(Vector((xc, y, zs)), Vector((1, 0, 0)), Vector((0, -sy * BAT / H, 1)).normalized(), n)):
                 R.box(f"sfr{i}{sy}", -1.25, 1.25, -0.28, 0.28, -0.06, 0.06, M["dark"], bev=0.01)
-                R.box(f"sbl{i}{sy}", -1.1, 1.1, -0.15, 0.15, 0.03, 0.05, M["backlight"], bev=0.0)
-                R.box(f"sfg{i}{sy}", -1.1, 1.1, -0.15, 0.15, 0.05, 0.07, M["frost"], bev=0.0)
+                R.box(f"sbl{i}{sy}", -1.1, 1.1, -0.15, 0.15, 0.065, 0.075, M["backlight"], bev=0.0)
+                R.box(f"sfg{i}{sy}", -1.1, 1.1, -0.15, 0.15, 0.08, 0.095, M["frost"], bev=0.0)
                 for x in (-0.37, 0.37):
-                    R.box(f"sm{i}{sy}{x}", x - 0.03, x + 0.03, -0.15, 0.15, 0.05, 0.08, M["dark"], bev=0.0)
+                    R.box(f"sm{i}{sy}{x}", x - 0.03, x + 0.03, -0.15, 0.15, 0.06, 0.1, M["dark"], bev=0.0)
     # vehicle door on +x, personnel door on -x
     with R.group("vdoor", matrix=R.frame_matrix(Vector((hl, 0, ZP)), Vector((0, 1, 0)), Vector((-1, 0, 0)), Vector((0, 0, 1)))):
         VD.build(M, w=5.0, h=3.8, z0=0.0, depth=0.9)
