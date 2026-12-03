@@ -14,8 +14,8 @@ android {
         applicationId = "com.scrollrevise.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 45
-        versionName = "0.20.4"
+        versionCode = 46
+        versionName = "0.21.0"
         // The on-device AI engine is native code; phones are arm64.
         ndk { abiFilters += listOf("arm64-v8a") }
         externalNativeBuild {
@@ -68,7 +68,7 @@ android {
     }
 
     // 3D models load faster when they aren't compressed inside the APK.
-    androidResources { noCompress += listOf("glb") }
+    androidResources { noCompress += listOf("glb", "tex") }
 
     buildFeatures {
         compose = true

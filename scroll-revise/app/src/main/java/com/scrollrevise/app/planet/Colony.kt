@@ -49,7 +49,7 @@ class Spec(
     val blurb: String,
     val category: Category,
     val model: String,
-    val foot: Foot,
+    guess: Foot,
     val cost: Map<Mat, Double>,
     val seconds: Double,
     val power: Double = 0.0,
@@ -70,6 +70,8 @@ class Spec(
     val maxLevel: Int = 3,
 ) {
     val makes: Set<Mat> get() = recipes.flatMap { it.outputs.keys }.toSet()
+    /** Its footprint: from its model when there is one. */
+    val foot: Foot = ModelFoot.of[model] ?: guess
 }
 
 /** A great project stage: what it needs delivered, and how long the drones then take. */

@@ -165,7 +165,7 @@ fun DrawScope.drawFounding(v: GlobeView, s: MoonSession) {
  * Round a base: the site's edge, the deposits you've found nearby (where mines go), rings filling on whatever's being
  * built, the picked building, and the reticle while placing.
  */
-fun DrawScope.drawBase(v: GlobeView, s: MoonSession, height: (V3) -> Double, text: TextMeasurer) {
+fun DrawScope.drawBase(v: GlobeView, s: MoonSession, height: (V3) -> Double, text: TextMeasurer, hasModel: (String) -> Boolean = { true }) {
     val c = s.colony
     val dp = density
     val o = s.nav?.baseOutpost?.let(c::outpost) ?: return
@@ -187,6 +187,13 @@ fun DrawScope.drawBase(v: GlobeView, s: MoonSession, height: (V3) -> Double, tex
         if (!v.facing(top)) continue
         val q = v.project(top) ?: continue
         val picked = (s.picked as? MoonSession.Pick.Bld)?.id == b.id
+        if (!hasModel(b.spec.model)) {
+            // no model yet: its name on a marker, so it's still there to see and tap
+            val layout = text.measure(b.spec.name, TextStyle(color = Ui.Ink, fontSize = 11.sp, fontFamily = GameFont, fontWeight = FontWeight.SemiBold))
+            drawCircle(Ui.Line, 5f * dp, q)
+            drawRect(Color(0xC00A111B), Offset(q.x - layout.size.width / 2f - 4 * dp, q.y + 8 * dp), Size(layout.size.width + 8 * dp, layout.size.height.toFloat()))
+            drawText(layout, topLeft = Offset(q.x - layout.size.width / 2f, q.y + 8 * dp))
+        }
         if (b.state != BuildState.RUNNING) {
             val r = 15f * dp
             drawCircle(Color(0xC00A111B), r + 3 * dp, q)

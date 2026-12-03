@@ -86,6 +86,8 @@ interface MoonView3D {
     fun pickGround(x: Float, y: Float): V3?
     fun panTo(at: V3)
     fun groundHeight(d: V3): Double
+    /** Whether a building model has loaded (false while loading, or if it's missing). */
+    fun hasModel(model: String): Boolean
 }
 
 class PlanetRenderer(private val context: Context, private val surfaceView: SurfaceView, val terrain: MoonTerrain) : MoonView3D {
@@ -534,11 +536,9 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
                         val a = arrayOfNulls<FilamentInstance>(1)
                         val near = assetLoader.createInstancedAsset(nearBuf, a)!!
                         resourceLoader.loadResources(near)
-                        near.releaseSourceData()
                         val b = arrayOfNulls<FilamentInstance>(1)
                         val far = assetLoader.createInstancedAsset(farBuf, b)!!
                         resourceLoader.loadResources(far)
-                        far.releaseSourceData()
                         if (tex.all { it != null } && TexFile.supported(engine)) {
                             k.textures = listOf(tex[0]!!.upload(engine, srgb = true), tex[1]!!.upload(engine, srgb = false), tex[2]!!.upload(engine, srgb = false))
                         }
@@ -573,11 +573,11 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         sampler.anisotropy = 8f
         for (mi in inst.materialInstances) {
             if (mi.name != "baked") continue
-            runCatching {
-                mi.setParameter("baseColorMap", t[0], sampler)
-                mi.setParameter("metallicRoughnessMap", t[1], sampler)
-                mi.setParameter("normalMap", t[2], sampler)
-            }.onFailure { Log.w(TAG, "Couldn't set textures on ${k.model}", it) }
+            val m = mi.material
+            // (setting a parameter a material doesn't have stops the engine, so ask first)
+            if (m.hasParameter("baseColorMap")) mi.setParameter("baseColorMap", t[0], sampler)
+            if (m.hasParameter("metallicRoughnessMap")) mi.setParameter("metallicRoughnessMap", t[1], sampler)
+            if (m.hasParameter("normalMap")) mi.setParameter("normalMap", t[2], sampler)
         }
     }
 
@@ -686,7 +686,9 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         val level = GLOW_DAY + (GLOW_NIGHT - GLOW_DAY) * darkness
         if (kotlin.math.abs(level - glowLevel) > 0.02) {
             glowLevel = level
-            for (s in shown.values) for ((mi, col) in s.glows) mi.setParameter("emissiveFactor", col[0] * level.toFloat(), col[1] * level.toFloat(), col[2] * level.toFloat())
+            for (s in shown.values) for ((mi, col) in s.glows) {
+                if (mi.material.hasParameter("emissiveFactor")) mi.setParameter("emissiveFactor", col[0] * level.toFloat(), col[1] * level.toFloat(), col[2] * level.toFloat())
+            }
         }
     }
 
@@ -901,6 +903,7 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
     }
 
     override fun groundHeight(d: V3) = terrain.height(d.x, d.y, d.z, 20.0)
+    override fun hasModel(model: String) = kinds[model]?.ready == true
 
     // ------------------------------------------------------------------------------------------------------------
     // Frames

@@ -120,7 +120,7 @@ fun MoonScreen(session: MoonSession, renderer: MoonView3D, graph: AppGraph?, onE
                 drawOutposts(v, session, text)
                 drawFounding(v, session)
             } else if (!renderer.flying) {
-                drawBase(v, session, renderer::groundHeight, text)
+                drawBase(v, session, renderer::groundHeight, text, renderer::hasModel)
             }
         }
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 10.dp, vertical = 8.dp)) {

@@ -55,6 +55,7 @@ class MoonShotTest {
         override fun pickGround(x: Float, y: Float): V3? = view().pick(x, y)
         override fun panTo(at: V3) {}
         override fun groundHeight(d: V3) = terrain.height(d.x, d.y, d.z, 20.0)
+        override fun hasModel(model: String) = false
     }
 
     private fun lin(c: Int) = (c / 255.0).pow(2.2)
