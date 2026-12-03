@@ -111,7 +111,7 @@ class ColonyTest {
         val c = newGame()
         val t = Techs.get("r_water")
         assertNotNull(c.buy(t))
-        c.earn(Research.BITS, 10.0)
+        c.earn(Research.BITS, t.cost.getValue(Research.BITS))
         assertNull(c.buy(t))
         assertTrue(c.unlocked(Specs.WATER_PLANT))
         assertEquals(0.0, c.research.getValue(Research.BITS), 1e-9)

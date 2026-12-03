@@ -174,7 +174,14 @@ object Techs {
     private val B = Research.BITS
     private val S = Research.SPARKS
     private val P = Research.PROOFS
-    private fun c(vararg p: Pair<Research, Number>) = p.associate { it.first to it.second.toDouble() }
+    /**
+     * A price. Cheap first unlocks stay cheap so you can build within minutes; the rest are scaled up to two and a half
+     * times, so the Moon takes the 35 to 45 hours of revision the plan aims at (docs/planet/15).
+     */
+    private fun c(vararg p: Pair<Research, Number>) = p.associate { (r, n) ->
+        val x = n.toDouble()
+        r to Math.round(x * (1 + 1.5 * minOf(1.0, x / 60.0))).toDouble()
+    }
 
     val ALL = listOf(
         // survey
