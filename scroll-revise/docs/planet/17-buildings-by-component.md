@@ -107,8 +107,8 @@ Each building's own components, then the shared ones it uses.
 ### 9. Helium-3 Extractor
 
 - **Processing gantry** (new): a gantry on L19 rails with a heated drum, glowing cool white inside.
-- **Spoil chute** (new): returns processed regolith behind the gantry.
-- L13, L4.
+- **Spoil chute** (new): returns processed regolith behind the gantry, in a ridge.
+- A bucket wheel at the front; a hose reel paying out into a trough along the rail to the gas plant (L4).
 
 ### 10. Smelter
 

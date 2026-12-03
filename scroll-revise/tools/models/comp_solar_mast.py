@@ -132,6 +132,8 @@ def build(M, height=7.2):
         c = corner(2, z) + out * 0.05
         R.box(f"cc{z:.1f}", c.x - 0.05, c.x + 0.05, c.y - 0.05, c.y + 0.05, z - 0.025, z + 0.025, M["truss"], bev=0.004)
         z += 1.2
+    F.floodlamp("baselamp", (0.75, py1 - 0.15, zp - 0.3), (0.25, 0.35, -1.0), M, energy=1200, size_deg=80)
+    R.box("baselampb", 0.7, 0.8, py1 - 0.2, py1 - 0.05, zp - 0.25, zp - 0.16, M["dark"], bev=0.004)
     sp = Vector((-(B1 + 0.06), B1 + 0.06, H + 0.1))
     R.cyl("spike", sp, sp + Vector((0, 0, TUBE_Z + 0.9)), 0.035, M["truss"], verts=10)
     F.beacon("beacon", sp + Vector((0, 0, TUBE_Z + 0.9)), M, size=1.3)

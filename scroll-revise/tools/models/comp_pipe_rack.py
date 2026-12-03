@@ -27,7 +27,7 @@ def VIEWS(length=24.0, **_):
 PIPES = [(-1.0, 0.16, "blanket"), (-0.45, 0.12, "steel"), (0.0, 0.09, "steel"), (0.4, 0.07, "steel"), (0.75, 0.05, "steel")]
 
 
-def build(M, length=24.0, spacing=6.0, h=4.4, w=2.6, ends=True):
+def build(M, length=24.0, spacing=6.0, h=4.4, w=2.6, ends=True, pipes=None):
     n = max(1, round(length / spacing))
     xs = [length * i / n for i in range(n + 1)]
     zb, zt = h, h + 1.6           # pipe beam and tray beam
@@ -56,7 +56,7 @@ def build(M, length=24.0, spacing=6.0, h=4.4, w=2.6, ends=True):
             R.cyl(f"xb{s}{xa}", (xa, s * w / 2, 0.4), (xb, s * w / 2, zb - 0.3), 0.03, M["steel"], verts=8)
             R.cyl(f"xc{s}{xa}", (xb, s * w / 2, 0.4), (xa, s * w / 2, zb - 0.3), 0.03, M["steel"], verts=8)
     # pipes on shoes
-    for (y, r, mat) in PIPES:
+    for (y, r, mat) in (pipes or PIPES):
         z = zb + 0.15 + r + (0.06 if mat == "blanket" else 0.0)
         R.cyl(f"pipe{y}", (-0.6, y, z), (length + 0.6, y, z), r + (0.06 if mat == "blanket" else 0.0), M[mat], verts=24)
         if mat == "blanket":

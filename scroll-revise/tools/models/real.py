@@ -461,12 +461,35 @@ def pv(name="pv_cells", cell=0.156, colour="#0f151d"):
     d = t.dust(ground=0.0, reach=0.2, top=0.8, amount=0.5)
     col = t.mix(t.math("MULTIPLY", d, 0.5), col, DUST)
     t.set(t.b.inputs["Base Color"], col)
-    t.b.inputs["Roughness"].default_value = 0.3
-    t.b.inputs["Metallic"].default_value = 0.2
+    t.b.inputs["Roughness"].default_value = 0.55
+    t.b.inputs["Metallic"].default_value = 0.0
+    if "Specular IOR Level" in t.b.inputs:
+        t.b.inputs["Specular IOR Level"].default_value = 0.25
     if "Coat Weight" in t.b.inputs:
-        t.b.inputs["Coat Weight"].default_value = 1.0
-        t.b.inputs["Coat Roughness"].default_value = 0.04
+        t.b.inputs["Coat Weight"].default_value = 0.5
+        t.b.inputs["Coat Roughness"].default_value = 0.02
     t.set(t.b.inputs["Normal"], t.bump(t.math("MULTIPLY", gap, -1.0), 0.2, 0.002))
+    return t.done(name)
+
+
+def frosted(name="frosted", colour="#3a3d40", frost="#8d959c", reach=2.4):
+    """A dark insulated skin that frosts near the cold ground: a crystalline cool-grey rime, thickest at the bottom
+    and thinning upward in patches, slightly sparkly (never white)."""
+    if name in MATS:
+        return MATS[name]
+    t = Tree(name)
+    base = lin(colour)
+    col = t.mix(t.remap(t.noise(0.6, 4.0, 0.6), 0.3, 0.7), scale_col(base, 0.9), scale_col(base, 1.1))
+    f = t.remap(t.height(), reach, 0.2, 0.0, 1.0, smooth=True)
+    f = t.math("MULTIPLY", f, t.remap(t.noise(1.8, 6.0, 0.65), 0.3, 0.62, 0.35, 1.0))
+    grain = t.remap(t.voronoi(90.0), 0.0, 0.3, 1.0, 0.6)
+    col = t.mix(t.math("MULTIPLY", f, 0.9), col, lin(frost))
+    col = t.mix(t.math("MULTIPLY", t.math("MULTIPLY", f, grain), 0.3), col, scale_col(lin(frost), 1.15))
+    t.set(t.b.inputs["Base Color"], col)
+    t.set(t.b.inputs["Roughness"], t.math("SUBTRACT", 0.8, t.math("MULTIPLY", f, 0.35)))
+    nrm = t.bump(t.math("MULTIPLY", f, t.noise(40.0, 6.0, 0.7)), 0.6, 0.004)
+    nrm = t.bump(t.noise(0.9, 3.0, 0.5), 0.08, 0.02, nrm)
+    t.set(t.b.inputs["Normal"], nrm)
     return t.done(name)
 
 

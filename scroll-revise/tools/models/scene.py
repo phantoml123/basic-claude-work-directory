@@ -40,7 +40,37 @@ def _inside(x, y, rects, margin):
     return best
 
 
-def height_fn(rects, craters=(), level=0.0, margin=1.5, blend=8.0, rough=1.0, tracks=()):
+def pit_depth(x, y, pit):
+    """How far below the surrounding ground a terraced pit (x0, x1, y0, y1, depth, benches) cuts at (x, y): benches
+    stepping down the walls at about 40 degrees, and the floor scored by cutter passes along x."""
+    x0, x1, y0, y1, depth, benches = pit
+    d = min(x - x0, x1 - x, y - y0, y1 - y)
+    if d <= 0.0:
+        return 0.0
+    wall = depth * 1.6
+    t = min(d / wall, 1.0)
+    step = t * benches
+    k = math.floor(step)
+    f = step - k
+    ramp = 0.45
+    part = 0.0 if f < 1 - ramp else (f - (1 - ramp)) / ramp
+    part = part * part * (3 - 2 * part)
+    z = depth * min(1.0, (k + part) / benches)
+    if t >= 1.0:
+        z = depth + 0.035 * (0.5 + 0.5 * math.cos(y * 2 * math.pi / 1.25)) + 0.02 * noise.noise(Vector((x * 0.6, y * 0.6, 2.2)))
+    return z
+
+
+def band(x, y, a, b):
+    """(distance across, fraction along) for the segment a-b."""
+    a, b = Vector((a[0], a[1], 0)), Vector((b[0], b[1], 0))
+    ab = b - a
+    t = (Vector((x, y, 0)) - a).dot(ab) / ab.length_squared
+    p = a + ab * max(0.0, min(1.0, t))
+    return (Vector((x, y, 0)) - p).length, t
+
+
+def height_fn(rects, craters=(), level=0.0, margin=1.5, blend=8.0, rough=1.0, tracks=(), pits=(), ridges=(), scrapes=()):
     """Lunar ground levelled to `level` on the footprints, rising into rough ground over `blend` metres. `tracks`
     is a list of ((x0, y0), (x1, y1)) rover track centre lines (pairs of ruts 2.2 m apart)."""
     def track(x, y):
@@ -78,6 +108,19 @@ def height_fn(rects, craters=(), level=0.0, margin=1.5, blend=8.0, rough=1.0, tr
         if 0.0 < d < 1.5:
             z += 0.12 * (1 - d / 1.5) ** 1.6 * (0.7 + 0.3 * noise.noise(Vector((x * 1.3, y * 1.3, 0.5))))
         z += track(x, y)[0]
+        for p in pits:
+            z -= pit_depth(x, y, p)
+        for (a, b, depth, width) in scrapes:
+            d, t = band(x, y, a, b)
+            if d < width / 2 and 0.0 <= t <= 1.0:
+                e = 1.0 - (d / (width / 2)) ** 8
+                z -= depth * e
+                z += 0.02 * math.cos(math.hypot(x - a[0], y - a[1]) * 2 * math.pi / 0.6) * e
+        for (a, b, hgt, width) in ridges:
+            d, t = band(x, y, a, b)
+            if d < width and 0.0 <= t <= 1.0:
+                q = d / width
+                z += hgt * (1 - q * q) ** 1.5 * (0.85 + 0.15 * noise.noise(Vector((x * 0.7, y * 0.7, 4.1))))
         for (cx, cy, r, dep) in craters:
             q = math.hypot(x - cx, y - cy) / r
             if q < 1.0:
@@ -91,7 +134,7 @@ def height_fn(rects, craters=(), level=0.0, margin=1.5, blend=8.0, rough=1.0, tr
 
 
 def stage(M, rects, extent=60.0, focus=None, fine=0.08, coarse=0.5, craters=None, tracks=(), seed=4, rocks=2500,
-          level=0.0, rough=1.0):
+          level=0.0, rough=1.0, pits=(), ridges=(), scrapes=()):
     """Ground, rocks and lights. `focus` (x0, x1, y0, y1) is where the grid is fine (default: the footprints and
     10 m round them)."""
     if focus is None:
@@ -105,7 +148,7 @@ def stage(M, rects, extent=60.0, focus=None, fine=0.08, coarse=0.5, craters=None
             r = 0.3 + (1 - rnd.random()) ** -0.6 * 0.4
             if _inside(cx, cy, rects, 3.0 + r) > 0:
                 craters.append((cx, cy, min(r, 5.0), min(r, 5.0) * 0.14))
-    h = height_fn(rects, craters, level=level, tracks=tracks, rough=rough)
+    h = height_fn(rects, craters, level=level, tracks=tracks, rough=rough, pits=pits, ridges=ridges, scrapes=scrapes)
     xs = R.axis(-extent * 2.5, extent * 2.5, fine, coarse, [(focus[0], focus[1])])
     ys = R.axis(-extent * 2.5, extent * 2.5, fine, coarse, [(focus[2], focus[3])])
     xs = _thin(xs, -extent, extent, 2.0)
@@ -113,7 +156,7 @@ def stage(M, rects, extent=60.0, focus=None, fine=0.08, coarse=0.5, craters=None
     R.ground_grid(h, xs, ys, M, disturb=lambda x, y: h.track(x, y)[1])
 
     def avoid(x, y):
-        return _inside(x, y, rects, 0.6) <= 0.0
+        return _inside(x, y, rects, 0.6) <= 0.0 or any(pit_depth(x, y, p) > 0.0 for p in pits)
 
     R.rocks(h, rocks, focus, avoid, M, seed=seed, max_size=0.3)
     R.rocks(h, rocks // 8, (-extent * 1.5, extent * 1.5, -extent * 1.5, extent * 1.5), avoid, M, seed=seed + 5, max_size=0.9)
