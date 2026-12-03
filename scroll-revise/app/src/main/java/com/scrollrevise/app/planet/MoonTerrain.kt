@@ -98,7 +98,57 @@ class MoonTerrain(private val global: Grid, private val south: PolarGrid?) {
     fun height(x: Double, y: Double, z: Double, finest: Double): Double {
         val lat = Math.toDegrees(asin(y.coerceIn(-1.0, 1.0)))
         val lon = Math.toDegrees(atan2(x, z))
-        return dataHeight(lat, lon) + detail(x, y, z, finest)
+        val h = dataHeight(lat, lon) + detail(x, y, z, finest)
+        val ps = pads
+        if (ps.isEmpty()) return h
+        return levelled(V3(x, y, z), h, ps)
+    }
+
+    /**
+     * Ground levelled flat under each building (docs/planet/05: "a foundation the game fits to the slope"): inside the
+     * footprint and a little round it the ground is at the pad's height, then it blends back over [PAD_FALL] metres.
+     */
+    class Pad(val at: V3, val x0: Double, val x1: Double, val y0: Double, val y1: Double, val heading: Double, val height: Double) {
+        private val east: V3
+        private val north: V3
+        private val c = kotlin.math.cos(Math.toRadians(heading))
+        private val s = kotlin.math.sin(Math.toRadians(heading))
+        val reach = maxOf(kotlin.math.hypot(x0, y0), kotlin.math.hypot(x1, y1), kotlin.math.hypot(x0, y1), kotlin.math.hypot(x1, y0)) + PAD_MARGIN + PAD_FALL
+
+        init {
+            val d = at.norm()
+            val e = V3(0.0, 1.0, 0.0).cross(d).let { if (it.length() < 1e-9) V3(1.0, 0.0, 0.0) else it.norm() }
+            east = e
+            north = d.cross(e).norm()
+        }
+
+        /** 1 on the pad, falling to 0 at its edge (p a unit direction). */
+        fun weight(p: V3): Double {
+            val off = (p - at) * RADIUS
+            if (off.dot(off) > reach * reach) return 0.0
+            val e = off.dot(east)
+            val n = off.dot(north)
+            val x = e * c - n * s
+            val y = e * s + n * c
+            val dx = maxOf(x0 - PAD_MARGIN - x, 0.0, x - x1 - PAD_MARGIN)
+            val dy = maxOf(y0 - PAD_MARGIN - y, 0.0, y - y1 - PAD_MARGIN)
+            val d = kotlin.math.hypot(dx, dy)
+            return 1.0 - smoothstep(0.0, PAD_FALL, d)
+        }
+    }
+
+    /** The pads the ground is levelled for (set when buildings are placed or removed). */
+    @Volatile var pads: List<Pad> = emptyList()
+        set(v) { field = v; padGeneration++ }
+    @Volatile var padGeneration = 0; private set
+
+    private fun levelled(d: V3, h: Double, ps: List<Pad>): Double {
+        var out = h
+        for (p in ps) {
+            val w = p.weight(d)
+            if (w > 0) out = out * (1 - w) + p.height * w
+        }
+        return out
     }
 
     /** Generated detail (metres): craters in sizes from a few kilometres down to [finest], and rolling ground. */
@@ -129,6 +179,8 @@ class MoonTerrain(private val global: Grid, private val south: PolarGrid?) {
 
     companion object {
         const val RADIUS = 1737400.0
+        const val PAD_MARGIN = 6.0
+        const val PAD_FALL = 30.0
 
         /** Crater sizes (cell size in metres) and how often a cell has one: sparse, like the real ground. */
         val LAYERS = listOf(

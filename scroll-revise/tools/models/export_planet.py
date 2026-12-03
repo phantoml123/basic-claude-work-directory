@@ -220,10 +220,10 @@ def area(o):
 
 
 def texture_size(o, texel):
-    """A power of two giving about `texel` metres per pixel (the packing fills roughly 60%), 1024 to 4096."""
-    side = math.sqrt(area(o) / 0.6) / texel
-    s = 1024
-    while s < side and s < 4096:
+    """A power of two giving about `texel` metres per pixel (the packing fills roughly half), 2048 to 8192."""
+    side = math.sqrt(area(o) / 0.5) / texel
+    s = 2048
+    while s < side and s < 8192:
         s *= 2
     return s
 
@@ -376,7 +376,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("module")
     ap.add_argument("out", help="path without extension")
-    ap.add_argument("--texel", type=float, default=0.03)
+    ap.add_argument("--texel", type=float, default=0.02)
     ap.add_argument("--samples", type=int, default=8)
     ap.add_argument("--far", type=float, default=0.2)
     ap.add_argument("--unwrap-only", action="store_true")

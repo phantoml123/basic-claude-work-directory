@@ -107,7 +107,10 @@ object TileSelector {
     }
 }
 
-/** A tile's mesh: positions relative to its own centre (floats are fine there), normals, map coordinates. */
+/**
+ * A tile's mesh: positions relative to its own centre (floats are fine there), normals (and the same as the tangent
+ * frames the lit ground material wants), map coordinates.
+ */
 class TileMesh(
     val key: TileKey,
     /** The tile's centre in planet space (metres, double precision). */
@@ -120,6 +123,24 @@ class TileMesh(
     val max: FloatArray,
 ) {
     val vertexCount get() = positions.size / 3
+    /** Which levelled pads the ground was built with (see [MoonTerrain.padGeneration]). */
+    var padGeneration = 0
+
+    /** Each vertex's tangent frame as a quaternion (x, y, z, w) whose z axis is the normal, for a lit material. */
+    val tangents: FloatArray by lazy {
+        val out = FloatArray(vertexCount * 4)
+        for (i in 0 until vertexCount) {
+            val n = V3(normals[i * 3].toDouble(), normals[i * 3 + 1].toDouble(), normals[i * 3 + 2].toDouble()).norm()
+            val ref = if (kotlin.math.abs(n.y) < 0.9) V3(0.0, 1.0, 0.0) else V3(1.0, 0.0, 0.0)
+            val t = ref.cross(n).norm()
+            val b = n.cross(t)
+            var q = Quat.fromAxes(t, b, n)
+            if (q.w < 0) q = Quat(-q.w, -q.x, -q.y, -q.z)
+            out[i * 4] = q.x.toFloat(); out[i * 4 + 1] = q.y.toFloat(); out[i * 4 + 2] = q.z.toFloat()
+            out[i * 4 + 3] = maxOf(q.w, 1e-4).toFloat()
+        }
+        out
+    }
 
     companion object {
         /** Segments along each edge. */
@@ -158,6 +179,7 @@ class TileMesh(
         )
 
         fun build(key: TileKey, terrain: MoonTerrain): TileMesh {
+            val gen = terrain.padGeneration
             val R = MoonTerrain.RADIUS
             val spacing = key.size / SEG
             // heights on a grid one wider all round, for normals
@@ -209,7 +231,7 @@ class TileMesh(
                 val d = p.norm()
                 put(GRID * GRID + k * GRID + i, p - d * drop, normals[gi]!!, d)
             }
-            return TileMesh(key, origin, pos, nor, uv, lo, hi)
+            return TileMesh(key, origin, pos, nor, uv, lo, hi).also { it.padGeneration = gen }
         }
     }
 }
