@@ -16,7 +16,7 @@ import fittings as F
 import comp_airlock
 
 L, W, H = 24.0, 15.0, 7.0
-OPEN = 104.0        # how far the leaves stand open (degrees; past upright, so the bay is clear)
+OPEN = 150.0        # how far the leaves stand open (degrees): folded back outward like a clamshell, the bay clear
 
 
 def FOOT(**_):
@@ -76,7 +76,9 @@ def build(M, pads=3):
             for x in (-hl - 0.1, hl + 0.1):
                 F.beacon(f"lbc{sy}{x:.0f}", (x, lw - 0.15, 0.65), M, size=1.2)
         for x in (-hl * 0.5, hl * 0.5):
-            base = Vector((x, sy * (hw - 1.2), H - 1.8))
+            base = Vector((x, sy * (hw + 0.85), H - 2.4))
+            a, b = sorted((sy * hw, sy * (hw + 1.0)))
+            R.box(f"rbr{sy}{x:.0f}", x - 0.25, x + 0.25, a, b, H - 2.75, H - 2.25, M["truss"], bev=0.01)
             tip = hinge + across * (lw * 0.45)
             R.cyl(f"ram{sy}{x:.0f}", base, base + (tip - base) * 0.55, 0.12, M["dark"], verts=16, bev=0.01)
             R.cyl(f"rod{sy}{x:.0f}", base + (tip - base) * 0.55, tip, 0.06, M["chrome"], verts=12)
