@@ -38,6 +38,27 @@ Real time, only while the game is open, with no speed-up, as now.
 
 The other worlds get the same hour-by-hour plan when their detailed pages are written (document 9).
 
+## Room to grow: what fills a world
+
+A whole globe holds far more play than one base did, so a world doesn't have to end when its great project is built.
+The **main path** (above) stays at 35 to 45 hours. On top of it, each world gets enough content that staying on is
+worth it, and what you do there pays back on the worlds after it. Every item is a new goal or decision, never a new
+control.
+
+| Content | What it adds | Per world |
+|---|---|---|
+| **Regions** | Named areas with their own character (the Moon: south pole, north pole, the near-side maria, the highlands, the far side). Opening each one is a goal: an outpost there, linked to the rest. | 4–6 |
+| **Network tiers** | Roads, hopper links, rail, then the mass driver. Each tier carries more; upgrading routes as output grows keeps coming back. | 3–4 tiers |
+| **Production tiers** | Later products need materials from several regions (alloys, electronics, propellant), so the world has to work as one. | 2–3 tiers above raw materials |
+| **Side projects** | Smaller builds with lasting effects: a far-side observatory (better research from one subject), a polar power ring (no night at the poles), a fuel depot in orbit (cheaper launches to the next world). | 2–3 |
+| **Events** | Impacts, solar storms and quakes that need repairs, and the chances they bring (a fresh crater with rich ground). | A handful, each with its own look |
+| **Mastery** | Three stars for a world: self-sufficient through the night, every region linked, every side project built. Each star gives a small lasting bonus on every later world. | 3 stars |
+| **Exports** | Supplying the next world from this one (fuel, components, rare metals) by rocket or mass driver, so an established world keeps working for the new one. | From the second world on |
+
+With all of it, a world can hold another **15 to 25 hours** for players who stay, and the game runs out of things to
+do later than it runs out of revision. The simulator's virtual players get a "stays on" profile to check that the
+extra content never feels like padding: the same fun checks apply to it as to the main path.
+
 ## The balance simulator
 
 The current `BalanceSim` is extended, so the game is tuned before you play it:
