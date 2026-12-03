@@ -336,6 +336,99 @@ def sinter(name="sinter", colour="#6e6a63"):
     return t.done(name)
 
 
+def printed(name="printed", colour="#57534e", layer=0.032, scorch=False):
+    """Regolith printed in layers (sintered walls laid down by a printer): sinter with horizontal layer beads, each
+    layer a slightly different shade and not quite level. scorch=True darkens the faces that look along the
+    object's -y (a blast wall's pad side) in rising streaks, as engine exhaust leaves them."""
+    if name in MATS:
+        return MATS[name]
+    t = Tree(name)
+    base = lin(colour)
+    z = t.height()
+    zz = t.math("ADD", z, t.math("MULTIPLY", t.math("SUBTRACT", t.noise(0.9, 2.0, 0.5), 0.5), layer * 0.5))
+    q = t.math("DIVIDE", zz, layer)
+    ph = t.math("FRACT", q)
+    bead = t.math("SINE", t.math("MULTIPLY", ph, math.pi))           # 0 at a layer joint, 1 mid-bead
+    joint = t.remap(bead, 0.0, 0.45, 1.0, 0.0, smooth=True)
+    wn = t.nt.nodes.new("ShaderNodeTexWhiteNoise")
+    wn.noise_dimensions = "1D"
+    t.nt.links.new(t.math("FLOOR", q), wn.inputs["W"])
+    col = t.mix(t.remap(t.noise(0.35, 4.0, 0.6), 0.3, 0.7), scale_col(base, 0.88), scale_col(base, 1.08))
+    col = t.mix(t.math("MULTIPLY", wn.outputs["Value"], 0.5), col, scale_col(base, 0.9))
+    col = t.mix(t.math("MULTIPLY", joint, 0.45), col, scale_col(base, 0.62))
+    pits = t.remap(t.voronoi(26.0), 0.0, 0.1, 1.0, 0.0)
+    pits = t.math("MULTIPLY", pits, t.remap(t.noise(3.0), 0.45, 0.6))
+    col = t.mix(t.math("MULTIPLY", pits, 0.4), col, scale_col(base, 0.55))
+    if scorch:
+        vt = t.nt.nodes.new("ShaderNodeVectorTransform")
+        vt.vector_type = "NORMAL"
+        vt.convert_from = "WORLD"
+        vt.convert_to = "OBJECT"
+        t.nt.links.new(t.geo.outputs["Normal"], vt.inputs["Vector"])
+        sep = t.nt.nodes.new("ShaderNodeSeparateXYZ")
+        t.nt.links.new(vt.outputs["Vector"], sep.inputs["Vector"])
+        face = t.remap(sep.outputs["Y"], -0.4, -0.85, 0.0, 1.0, smooth=True)
+        tc = t.nt.nodes.new("ShaderNodeTexCoord")
+        blot = t.remap(t.noise(0.7, 6.0, 0.62, vec=tc.outputs["Object"], stretch=(1.4, 1.4, 0.75)), 0.4, 0.66)
+        fine = t.remap(t.noise(6.0, 4.0, 0.6, vec=tc.outputs["Object"]), 0.3, 0.7, 0.75, 1.0)
+        rise = t.remap(t.height(), 0.5, 4.8, 1.0, 0.2, smooth=True)
+        s = t.math("MULTIPLY", t.math("MULTIPLY", t.math("MULTIPLY", face, blot), rise), fine, clamp=True)
+        col = t.mix(t.math("MULTIPLY", s, 0.7), col, lin("#2a2a29"))
+    d = t.dust(ground=0.0, reach=0.7, top=0.9, amount=0.9)
+    col = t.mix(d, col, DUST)
+    t.set(t.b.inputs["Base Color"], col)
+    t.b.inputs["Roughness"].default_value = 0.92
+    if "Diffuse Roughness" in t.b.inputs:
+        t.b.inputs["Diffuse Roughness"].default_value = 1.0
+    h = t.math("SUBTRACT", t.math("POWER", bead, 0.5), t.math("MULTIPLY", pits, 0.5))
+    nrm = t.bump(h, 0.55, 0.006)
+    nrm = t.bump(t.noise(30.0, 8.0, 0.6), 0.25, 0.004, nrm)
+    nrm = t.bump(t.noise(1.5, 3.0, 0.5), 0.1, 0.02, nrm)
+    t.set(t.b.inputs["Normal"], nrm)
+    return t.done(name)
+
+
+def apron(name="apron", colour="#4b4a49", scorch=9.0):
+    """A landing apron's sintered slabs, ground flat: sinter grain, and round the origin of the object's frame (the
+    touchdown point) exhaust scorch in rays, swept clean of dust. Give the slabs and the flush markings on them
+    the same `scorch` so the markings are burnt with the slabs."""
+    if name in MATS:
+        return MATS[name]
+    t = Tree(name)
+    base = lin(colour)
+    tc = t.nt.nodes.new("ShaderNodeTexCoord")
+    ob = tc.outputs["Object"]
+    sep = t.nt.nodes.new("ShaderNodeSeparateXYZ")
+    t.nt.links.new(ob, sep.inputs["Vector"])
+    x, y = sep.outputs["X"], sep.outputs["Y"]
+    r = t.math("SQRT", t.math("ADD", t.math("MULTIPLY", x, x), t.math("MULTIPLY", y, y)))
+    ang = t.math("ARCTAN2", y, x)
+    pol = t.nt.nodes.new("ShaderNodeCombineXYZ")
+    t.nt.links.new(t.math("MULTIPLY", ang, 2.5), pol.inputs["X"])
+    t.nt.links.new(t.math("MULTIPLY", r, 0.06), pol.inputs["Y"])
+    rays = t.remap(t.noise(3.0, 4.0, 0.55, vec=pol.outputs[0]), 0.4, 0.68)
+    fall = t.remap(r, scorch * 0.2, scorch * 1.3, 1.0, 0.0, smooth=True)
+    blot = t.remap(t.noise(0.4, 5.0, 0.6, vec=ob), 0.35, 0.65, 0.7, 1.0)
+    s = t.math("MULTIPLY", t.math("POWER", fall, 0.7), t.math("ADD", 0.6, t.math("MULTIPLY", rays, 0.4)))
+    s = t.math("MULTIPLY", s, blot, clamp=True)
+    col = t.mix(t.remap(t.noise(0.25, 4.0, 0.6), 0.3, 0.7), scale_col(base, 0.9), scale_col(base, 1.07))
+    col = t.mix(t.math("MULTIPLY", t.remap(t.noise(4.0, 6.0, 0.6), 0.4, 0.7), 0.5), col, scale_col(base, 0.86))
+    pits = t.math("MULTIPLY", t.remap(t.voronoi(30.0), 0.0, 0.08, 1.0, 0.0), t.remap(t.noise(3.0), 0.5, 0.62))
+    col = t.mix(t.math("MULTIPLY", pits, 0.35), col, scale_col(base, 0.6))
+    col = t.mix(s, col, lin("#1b1b1a"))
+    d = t.dust(ground=0.0, reach=0.3, top=0.55, amount=0.75)
+    d = t.math("MULTIPLY", d, t.math("SUBTRACT", 1.0, t.math("MULTIPLY", fall, 0.85)))
+    col = t.mix(d, col, DUST)
+    t.set(t.b.inputs["Base Color"], col)
+    t.set(t.b.inputs["Roughness"], t.math("ADD", 0.86, t.math("MULTIPLY", s, -0.12)))
+    if "Diffuse Roughness" in t.b.inputs:
+        t.b.inputs["Diffuse Roughness"].default_value = 1.0
+    nrm = t.bump(t.math("SUBTRACT", t.noise(40.0, 6.0, 0.6), pits), 0.25, 0.004)
+    nrm = t.bump(t.noise(1.2, 3.0, 0.5), 0.06, 0.02, nrm)
+    t.set(t.b.inputs["Normal"], nrm)
+    return t.done(name)
+
+
 def regolith(name="regolith", colour="#6c6964"):
     """Lunar soil. Flat, dusty reflection; fine grain; darker and smoother where tracks have disturbed it."""
     if name in MATS:

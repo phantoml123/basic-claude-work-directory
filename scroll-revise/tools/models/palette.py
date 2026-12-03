@@ -31,6 +31,7 @@ MAKERS = {
     # metals and plain finishes
     "grate": lambda: R.plain("grate", "#26282a", rough=0.6, metal=0.5, bump=0.3),
     "steel": lambda: R.steel(),
+    "galv": lambda: R.steel("galv", colour="#7a7e82", rough=0.52),
     "alu": lambda: R.plain("alu", "#c9ccce", rough=0.18, metal=1.0),
     "chrome": lambda: R.plain("chrome", "#d8dadc", rough=0.08, metal=1.0),
     "fins_hs": lambda: R.plain("fins_hs", "#3a3d41", rough=0.4, metal=0.8),
@@ -41,6 +42,10 @@ MAKERS = {
     "pv": lambda: R.plain("pv", "#0d1218", rough=0.12, metal=0.3),
     # ground
     "sinter": lambda: R.sinter(colour="#4f4b47"),
+    "printed": lambda: R.printed(colour="#555556"),
+    "printed_blast": lambda: R.printed("printed_blast", colour="#555556", scorch=True),
+    "apron": lambda: R.apron(colour="#4b4b4b"),
+    "apron_mark": lambda: R.apron("apron_mark", colour="#636567"),
     "regolith": lambda: R.regolith(colour="#4e4e50"),
     "rock": lambda: R.rock(colour="#58575a"),
     # glass and lights

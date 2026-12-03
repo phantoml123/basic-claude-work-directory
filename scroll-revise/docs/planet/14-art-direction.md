@@ -70,6 +70,11 @@ Every building is made in three layers of detail, so it reads from far away and 
   stepped crowns.
 - **Steel:** galvanised for pipes, bolts and plates; dark painted I-beams and struts; polished damper rods.
 - **Footings:** sintered regolith.
+- **Printed regolith** (blast walls, mast footings): mid grey (`#555556`) in fine horizontal print layers, each layer
+  a slightly different shade; soot in blotches on faces that see rocket exhaust.
+- **Landing strips:** sintered slabs ground flat (`#4b4b4b`) with sealed joints, scorched dark in rays round the
+  touchdown point and swept clean of dust there; flush markings in a lighter grey, burnt with the slabs.
+- **Lattice masts:** galvanised mid grey (`#7a7e82`), never bright silver.
 - **Windows:** clear glass, a frosted inner pane and a soft cyan-white glow behind; no rooms.
 - **Lights:** cool white floodlamps (LED arrays in finned housings), red obstruction lights, small green status
   lights.
