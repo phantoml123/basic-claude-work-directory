@@ -61,7 +61,7 @@ def build(M, span=14.0):
     for y in (-yl * 0.55, yl * 0.55):
         R.cyl(f"tyre{y:.1f}", (0.0, y - 0.18, zd), (0.0, y + 0.18, zd), 1.42, M["dark"], verts=40, bev=0.01)
         for x in (-0.95, 0.95):
-            R.cyl(f"roll{y:.1f}{x}", (x, y - 0.16, DZ + 1.15), (x, y + 0.16, DZ + 1.15), 0.32, M["steel"], verts=20)
+            R.cyl(f"roll{y:.1f}{x}", (x, y - 0.16, DZ + 1.15), (x, y + 0.16, DZ + 1.15), 0.32, M["machined"], verts=20)
             R.box(f"rollb{y:.1f}{x}", x - 0.3, x + 0.3, y - 0.3, y + 0.3, DZ + 0.78, DZ + 0.95, M["truss"], bev=0.008)
     R.cyl("ring_gear", (0.0, -0.15, zd), (0.0, 0.15, zd), 1.5, M["galv"], verts=48)
     R.box("drive", 1.2, 2.2, -0.5, 0.5, DZ + 0.78, DZ + 1.7, M["dark"], bev=0.02)
@@ -89,7 +89,7 @@ def build(M, span=14.0):
         tang = Vector((-math.sin(a), 0, math.cos(a)))
         out = Vector((math.cos(a), 0, math.sin(a)))
         R.hull(f"bucket{k}", [c + out * o + tang * t + Vector((0, y, 0)) for o in (-0.15, 0.35) for t in (-0.3, 0.3 if o < 0 else 0.05)
-                              for y in (-0.6, 0.6)], M["steel"], bev=0.01)
+                              for y in (-0.6, 0.6)], M["machined"], bev=0.01)
     R.hull("elev", [Vector((x, y, z)) for (x, z) in ((wx - 1.8, 2.8), (wx - 1.2, 2.8), (1.4, zd + 1.2), (0.8, zd + 1.2)) for y in (-0.45, 0.45)],
            M["armour"], bev=0.03)
     R.hull("feed", [Vector((x, y, z)) for (x, z) in ((1.4, zd + 1.2), (0.8, zd + 1.2), (0.6, zd + 0.6), (1.2, zd + 0.6)) for y in (-yl - 0.4, -yl + 0.6)],
