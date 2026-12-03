@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -130,15 +131,18 @@ fun SurveyScreen(
 
 @Composable
 private fun TopBar(lab: SurveyLab, readout: () -> String, onBack: () -> Unit, testSpeed: Boolean, frame: Long) {
+    // tapping the readout shows all of it (a long message, such as why the Moon couldn't load, doesn't fit the bar)
+    var full by remember { mutableStateOf<String?>(null) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         RoundButton("‹", size = 38.dp, onClick = onBack)
         Spacer(Modifier.width(8.dp))
-        HudPill(Modifier.height(38.dp)) {
+        frame
+        val text = readout()
+        HudPill(Modifier.height(38.dp).weight(1f, fill = false), onClick = { full = text }) {
             Spacer(Modifier.width(6.dp))
             GameText("Moon", size = 13.sp, weight = FontWeight.Bold, color = Ui.Line, caps = true)
             StripDivider()
-            frame
-            GameText(readout(), size = 13.sp, color = Ui.Ink, maxLines = 1)
+            GameText(text, size = 13.sp, color = Ui.Ink, maxLines = 1)
         }
         Spacer(Modifier.weight(1f))
         if (testSpeed) {
@@ -153,6 +157,26 @@ private fun TopBar(lab: SurveyLab, readout: () -> String, onBack: () -> Unit, te
             }
         }
     }
+    full?.let { FullText(it) { full = null } }
+}
+
+/** The whole of a message from the top bar, with a button to copy it. */
+@Composable
+private fun FullText(text: String, onClose: () -> Unit) {
+    val clip = androidx.compose.ui.platform.LocalClipboardManager.current
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onClose,
+        containerColor = Color(0xF00A111B),
+        text = { androidx.compose.foundation.text.selection.SelectionContainer { GameText(text, size = 14.sp, color = Ui.Ink) } },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { clip.setText(androidx.compose.ui.text.AnnotatedString(text)) }) {
+                GameText("Copy", size = 14.sp, weight = FontWeight.Bold, color = Ui.Line, caps = true)
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onClose) { GameText("Close", size = 14.sp, color = Ui.InkSoft, caps = true) }
+        },
+    )
 }
 
 @Composable

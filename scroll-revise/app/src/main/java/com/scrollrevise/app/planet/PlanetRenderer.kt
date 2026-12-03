@@ -167,12 +167,12 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
                         status = ""
                     } catch (e: Throwable) {
                         Log.w(TAG, "Couldn't set up the planet", e)
-                        status = "Couldn't set up the Moon: ${e.message}"
+                        status = "Couldn't set up the Moon: ${e.javaClass.simpleName}: ${e.message}"
                     }
                 }
             } catch (e: Throwable) {
                 Log.w(TAG, "Couldn't load the Moon", e)
-                status = "Couldn't load the Moon: ${e.message}"
+                status = "Couldn't load the Moon: ${e.javaClass.simpleName}: ${e.message}"
             }
         }
     }
@@ -223,8 +223,10 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         payload.flip()
         val m = Material.Builder().payload(payload, payload.remaining()).build(engine)
         val levels = 1 + (ln(max(bmp.width, bmp.height).toDouble()) / ln(2.0)).toInt()
+        // (Filament only makes the smaller copies of a texture that's marked for it.)
         val tex = Texture.Builder().width(bmp.width).height(bmp.height).levels(levels)
-            .sampler(Texture.Sampler.SAMPLER_2D).format(Texture.InternalFormat.SRGB8_A8).build(engine)
+            .sampler(Texture.Sampler.SAMPLER_2D).format(Texture.InternalFormat.SRGB8_A8)
+            .usage(Texture.Usage.DEFAULT or Texture.Usage.GEN_MIPMAPPABLE).build(engine)
         TextureHelper.setBitmap(engine, tex, 0, bmp)
         tex.generateMipmaps(engine)
         val n = Texture.Builder().width(NOISE).height(NOISE).depth(NOISE).levels(1)
