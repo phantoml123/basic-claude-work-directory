@@ -35,7 +35,7 @@ object ColonySave {
         o.put("outposts", JSONArray().also { a ->
             for (p in c.outposts) a.put(JSONObject().put("id", p.id).put("name", p.name).put("at", v(p.at)).put("store", mats(p.store))
                 .put("supply", JSONObject().also { s -> for ((k, n) in p.supply) if (n != Supply.SHARE) s.put(k.name, n.name) })
-                .put("priority", p.priority).put("charge", p.charge))
+                .put("priority", p.priority).put("charge", p.charge).put("ground", p.ground))
         })
         o.put("buildings", JSONArray().also { a ->
             for (b in c.buildings) a.put(JSONObject().put("id", b.id).put("spec", b.spec.id).put("outpost", b.outpost).put("at", v(b.at))
@@ -78,6 +78,7 @@ object ColonySave {
             p.getJSONObject("supply").let { s -> for (k in s.keys()) op.supply[Mat.valueOf(k)] = Supply.valueOf(s.getString(k)) }
             op.priority = p.getBoolean("priority")
             op.charge = p.getDouble("charge")
+            op.ground = if (p.has("ground")) p.getDouble("ground") else c.siteHeight(op.at)
             c.outposts += op
         }
         val bs = o.getJSONArray("buildings")

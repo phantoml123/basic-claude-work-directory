@@ -95,7 +95,6 @@ fun MoonScreen(session: MoonSession, renderer: MoonView3D, graph: AppGraph?, onE
             val t = session.tool
             renderer.placing = if (t is MoonSession.Tool.Place && t.at != null) PlanetRenderer.Ghost(t.spec, t.at!!, t.heading, t.check?.ok == true) else null
             // a mine to place: slide over to its deposit once the view has arrived
-            if (!renderer.flying && renderer.mode == PlanetRenderer.Mode.BASE) session.pendingPan?.let { renderer.panTo(it); session.pendingPan = null }
         }
     }
     BackHandler {
@@ -234,7 +233,7 @@ private fun MoonChips(session: MoonSession, renderer: MoonView3D) {
                 if (n.building != 0 || n.outpost != 0) {
                     if (o != null) {
                         if (!nav.inBase || nav.baseOutpost != o.id) nav.enterBase(o)
-                        if (n.building != 0) { session.pick(MoonSession.Pick.Bld(n.building)); n.at?.let { session.pendingPan = it } }
+                        if (n.building != 0) { session.pick(MoonSession.Pick.Bld(n.building)) }
                         else session.pick(MoonSession.Pick.Out(o.id))
                     }
                 } else n.at?.let { at -> if (nav.inBase) nav.enterGlobe(); nav.lookAt(at) }
@@ -574,7 +573,7 @@ private fun PlacePanel(session: MoonSession, t: MoonSession.Tool.Place) {
             }
         }
         Spacer(Modifier.height(4.dp))
-        GameText("Drag to look round, two fingers to slide the view: the building goes in the middle.", size = 11.sp, color = Ui.InkFaint)
+        GameText("Drag the hologram to move it (the view follows), or drag elsewhere to look round.", size = 11.sp, color = Ui.InkFaint)
         Spacer(Modifier.height(4.dp))
         CostRow(session, t.spec.cost.ifEmpty { Specs.MASS_DRIVER_STAGES[0].needs }, p?.outpost ?: session.focusOutpost())
         Spacer(Modifier.height(8.dp))

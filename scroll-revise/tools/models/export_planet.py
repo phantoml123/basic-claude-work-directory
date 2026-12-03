@@ -31,6 +31,7 @@ sys.path.insert(0, HERE)
 
 import bpy  # noqa: E402
 import bmesh  # noqa: E402
+import numpy as np  # noqa: E402
 
 import real as R  # noqa: E402
 import palette  # noqa: E402
@@ -292,6 +293,48 @@ def bake(o, img, kind, samples):
             nt.links.new(was, surf)
 
 
+TILE = 4096
+
+
+def bake_tiled(o, kind, size, samples, path):
+    """
+    Bake one map of `size` pixels to `path`. Above TILE pixels it's baked a square at a time (the UVs are scaled so each
+    square in turn fills 0..1, and the squares are put together after): the same picture, in a quarter of the memory, as
+    a whole 8192 bake needs more than the machine has.
+    """
+    from PIL import Image
+    colour = kind == "base"
+    n = max(1, size // TILE)
+    if n == 1:
+        img = new_image(kind, size, colour)
+        bake(o, img, kind, samples)
+        save(img, path)
+        bpy.data.images.remove(img)
+        return
+    part = size // n
+    uv = o.data.uv_layers.active.data
+    orig = np.empty(len(uv) * 2, dtype=np.float32)
+    uv.foreach_get("uv", orig)
+    canvas = Image.new("RGB", (size, size))
+    try:
+        for i in range(n):
+            for j in range(n):
+                uv.foreach_set("uv", (orig.reshape(-1, 2) * n - np.array([i, j], dtype=np.float32)).ravel())
+                o.data.update()
+                img = new_image(f"{kind}_{i}{j}", part, colour)
+                bake(o, img, kind, samples)
+                tmp = f"{path}.{i}{j}.png"
+                save(img, tmp)
+                bpy.data.images.remove(img)
+                # UV v runs up the picture: square (i, j) is i across, j up from the bottom
+                canvas.paste(Image.open(tmp).convert("RGB"), (i * part, (n - 1 - j) * part))
+                os.remove(tmp)
+    finally:
+        uv.foreach_set("uv", orig)
+        o.data.update()
+    canvas.save(path)
+
+
 def new_image(name, size, colour):
     img = bpy.data.images.new(name, size, size, alpha=False, float_buffer=False)
     img.colorspace_settings.name = "sRGB" if colour else "Non-Color"
@@ -423,11 +466,13 @@ def main():
     sc.cycles.device = "CPU"
     sc.cycles.use_denoising = False
     R.world_black()
-    imgs = {"base": new_image("base", size, True), "orm": new_image("orm", size // 2, False), "normal": new_image("normal", size, False)}
+    sizes = {"base": size, "orm": size // 2, "normal": size}
+    imgs = {}
     for kind, n in (("base", a.samples), ("orm", max(2, a.samples // 2)), ("normal", max(2, a.samples // 2))):
         t0 = time.time()
-        bake(o, imgs[kind], kind, n)
-        save(imgs[kind], f"{a.out}_{kind}.png")
+        path = f"{a.out}_{kind}.png"
+        bake_tiled(o, kind, sizes[kind], n, path)
+        imgs[kind] = bpy.data.images.load(path)
         log(a.module, f"baked {kind} in {time.time() - t0:.0f}s")
 
     # small copies for the GLB (the phone loads the full ones)

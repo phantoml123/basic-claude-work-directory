@@ -161,7 +161,8 @@ private fun Failed(why: String, onClose: () -> Unit) {
 /**
  * Touch on the 3D view. On the whole Moon: one finger turns the globe (or swings a new satellite's strip), two pinch to
  * zoom; a tap picks what's under it: an outpost (which flies down into its base), a survey mark or a link. In a base:
- * one finger goes round, two pinch to zoom, slide to move across the site and turn; a tap picks a building.
+ * one finger goes round, two pinch to zoom; a tap picks a building. While placing, one finger on the hologram drags it
+ * over the ground, and the view follows it when you let go.
  */
 private class Gestures(private val r: PlanetRenderer, private val s: MoonSession, private val dp: Float) : View.OnTouchListener {
     private var lastX = 0f
@@ -175,6 +176,20 @@ private class Gestures(private val r: PlanetRenderer, private val s: MoonSession
     private var lastMidX = 0f
     private var lastMidY = 0f
     private var two = false
+    /** Dragging the hologram of a building being placed (one finger that started on it). */
+    private var dragging = false
+
+    /** Did a touch start on the hologram of the building being placed? */
+    private fun grabbingGhost(x: Float, y: Float): Boolean {
+        if (r.mode != PlanetRenderer.Mode.BASE || r.flying) return false
+        val t = s.tool as? MoonSession.Tool.Place ?: return false
+        val at = t.at ?: return false
+        val v = r.view() ?: return false
+        val p = at * (MoonTerrain.RADIUS + r.groundHeight(at) + 5.0)
+        val q = v.project(p) ?: return false
+        val reach = maxOf(60 * dp, v.pxPerKm(p) * t.spec.foot.radius.toFloat() / 1000f)
+        return hypot(q.x - x, q.y - y) <= reach
+    }
 
     private fun startTwo(e: MotionEvent) {
         lastDist = hypot(e.getX(1) - e.getX(0), e.getY(1) - e.getY(0))
@@ -191,6 +206,7 @@ private class Gestures(private val r: PlanetRenderer, private val s: MoonSession
             MotionEvent.ACTION_DOWN -> {
                 lastX = e.x; lastY = e.y; two = false
                 downX = e.x; downY = e.y; downAt = e.eventTime; moved = false
+                dragging = grabbingGhost(e.x, e.y)
             }
             MotionEvent.ACTION_POINTER_DOWN -> if (e.pointerCount >= 2) { startTwo(e); moved = true }
             MotionEvent.ACTION_POINTER_UP -> if (e.pointerCount == 2) {
@@ -210,13 +226,15 @@ private class Gestures(private val r: PlanetRenderer, private val s: MoonSession
                     if (da > Math.PI) da -= (2 * Math.PI).toFloat()
                     if (da < -Math.PI) da += (2 * Math.PI).toFloat()
                     r.twist(-da)
-                    r.pan(mx - lastMidX, my - lastMidY)
                     lastDist = d; lastAngle = a; lastMidX = mx; lastMidY = my
                 } else if (!two) {
                     if (hypot(e.x - downX, e.y - downY) > 10 * dp) moved = true
                     if (moved) {
                         val view = r.view()
-                        if (s.lab.editing != null && view != null && r.mode == PlanetRenderer.Mode.GLOBE) {
+                        if (dragging) {
+                            // the hologram follows the finger over the ground
+                            r.pickGround(e.x, e.y)?.let { at -> (s.tool as? MoonSession.Tool.Place)?.let { t -> t.at = at; s.recheck() } }
+                        } else if (s.lab.editing != null && view != null && r.mode == PlanetRenderer.Mode.GLOBE) {
                             val a = view.pick(lastX, lastY)
                             val b = view.pick(e.x, e.y)
                             if (a != null && b != null) s.lab.dragEdit(a, b)
@@ -226,8 +244,10 @@ private class Gestures(private val r: PlanetRenderer, private val s: MoonSession
                 }
             }
             MotionEvent.ACTION_UP -> {
-                if (!moved && !two && e.eventTime - downAt < 400) tap(e.x, e.y)
+                if (dragging && moved) (s.tool as? MoonSession.Tool.Place)?.at?.let { r.panTo(it) }
+                else if (!moved && !two && e.eventTime - downAt < 400) tap(e.x, e.y)
                 two = false
+                dragging = false
             }
             MotionEvent.ACTION_CANCEL -> two = false
         }

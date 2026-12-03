@@ -96,6 +96,9 @@ sealed class SurveyEvent {
 
 /** The geology of one save: the deposits, discoveries and false leads, placed from the Moon's real layout. */
 class Geology(val deposits: MutableList<Deposit>, val discoveries: List<Discovery>, val decoys: List<Pair<V3, Focus>>) {
+    /** How many deposits the seed placed (any after these were added in play, and are saved). */
+    val placed = deposits.size
+
     companion object {
         const val R_KM = MoonTerrain.RADIUS / 1000.0
 
@@ -180,7 +183,9 @@ class Geology(val deposits: MutableList<Deposit>, val discoveries: List<Discover
             repeat(14) { add(Resource.TITANIUM, randomIn(HIGH_TI, rnd), 6.0 + rnd.nextDouble() * 8, stars(rnd, 0.1), size(rnd), rnd.nextDouble() < 0.3) }
             // discoveries: asteroid remains anywhere, lava tubes at the real pits, ice pockets far from the poles
             val disc = ArrayList<Discovery>()
-            repeat(4) {
+            // two in the maria (where you'll be working anyway), three anywhere
+            repeat(2) { disc += Discovery(disc.size + 1, Oddity.ASTEROID_REMAINS, randomIn(MARIA, rnd)) }
+            repeat(3) {
                 val lat = Math.toDegrees(asin(rnd.nextDouble() * 1.6 - 0.8))
                 disc += Discovery(disc.size + 1, Oddity.ASTEROID_REMAINS, dir(lat, rnd.nextDouble() * 360 - 180))
             }
@@ -408,7 +413,12 @@ class Survey(val geology: Geology, var upgrades: SurveyUpgrades = SurveyUpgrades
         }
         for (dc in geology.discoveries) {
             if (!passed(dc.centre) || !signalled.add("o${dc.id}")) continue
-            out += Signal(signals.size + out.size + 1, Geology.near(dc.centre, SIGNAL_SPREAD_KM * 0.5, rnd), null, Strength.CLEAR, unusual = true)
+            // a rare-materials satellite picks out an old asteroid's platinum from orbit: it's noticed at once, ready to
+            // test-drill, with no scan from a nearby outpost needed
+            val seen = s.focus == Focus.RARE && dc.kind == Oddity.ASTEROID_REMAINS
+            if (seen) dc.noticed = true
+            out += Signal(signals.size + out.size + 1, Geology.near(dc.centre, SIGNAL_SPREAD_KM * 0.5, rnd), null,
+                if (seen) Strength.STRONG else Strength.CLEAR, unusual = true).also { if (seen) it.oddity = dc }
         }
         signals += out
         return out
@@ -430,7 +440,7 @@ class Survey(val geology: Geology, var upgrades: SurveyUpgrades = SurveyUpgrades
                 .put("found", org.json.JSONArray(g.found.map { it.id })).put("odd", g.oddity?.id ?: 0))
         })
         o.put("deposits", org.json.JSONArray().also { a ->
-            for (d in geology.deposits) if (d.revealed || d.drilled || d.resource == Resource.PLATINUM) a.put(org.json.JSONObject()
+            for (d in geology.deposits) if (d.revealed || d.drilled || d.resource == Resource.PLATINUM || d.id > geology.placed) a.put(org.json.JSONObject()
                 .put("id", d.id).put("r", d.revealed).put("d", d.drilled).put("res", d.resource.name).put("c", v(d.centre))
                 .put("rad", d.radiusKm).put("st", d.stars).put("sz", d.size.name))
         })

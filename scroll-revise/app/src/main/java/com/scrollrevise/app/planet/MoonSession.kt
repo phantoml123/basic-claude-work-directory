@@ -190,8 +190,9 @@ class MoonSession(context: Context, private val graph: AppGraph?, val terrain: M
     fun aim(centre: V3?) {
         when (val t = tool) {
             is Tool.Place -> {
-                t.at = centre
-                t.check = centre?.let { colony.check(t.spec, it, t.heading) }
+                // it starts on the nearest free ground to the middle of the view, then stays where it's dragged to
+                if (t.at == null && centre != null) t.at = freeSpot(t.spec, centre) ?: centre
+                recheck()
             }
             is Tool.Found -> {
                 t.at = centre
@@ -199,6 +200,28 @@ class MoonSession(context: Context, private val graph: AppGraph?, val terrain: M
             }
             else -> {}
         }
+    }
+
+    /** The nearest spot to [near] where [spec] fits (the research may still be short), or null. */
+    fun freeSpot(spec: Spec, near: V3): V3? {
+        val o = colony.outposts.minByOrNull { Sky.metres(it.at, near) } ?: return null
+        val from = if (Sky.metres(o.at, near) <= colony.siteRadius) near else o.at
+        for (r in listOf(0.0, 50.0, 80.0, 110.0, 140.0, 170.0, 200.0, 240.0, 280.0, 320.0, 380.0, 440.0, 500.0)) {
+            val n = if (r == 0.0) 1 else 16
+            for (k in 0 until n) {
+                val a = 2 * Math.PI * k / n
+                val p = Sky.offset(from, r * kotlin.math.cos(a), r * kotlin.math.sin(a))
+                val c = colony.check(spec, p, 0.0)
+                if (c.ok || c.short > 0) return p
+            }
+        }
+        return null
+    }
+
+    /** Whether the building being placed can go where its hologram is. */
+    fun recheck() {
+        val t = tool as? Tool.Place ?: return
+        t.check = t.at?.let { colony.check(t.spec, it, t.heading) }
     }
 
     fun confirmPlace() {
@@ -258,24 +281,28 @@ class MoonSession(context: Context, private val graph: AppGraph?, val terrain: M
         override fun buildMine(d: Deposit) {
             val spec = Specs.ALL.firstOrNull { it.deposit == d.resource } ?: return
             if (!colony.unlocked(spec)) { toast("Research the ${spec.name} first"); return }
+            val want = if (d.drilled) d.sweetSpot else d.centre
             val o = colony.outposts.filter { Sky.metres(it.at, d.centre) <= colony.siteRadius + d.radiusKm * 1000 }
                 .minByOrNull { Sky.metres(it.at, d.centre) }
+            lab.select(null)
             if (o == null) {
-                toast("No outpost's site reaches this deposit: found an outpost by it first")
+                // no site reaches it: found an outpost on it (the plan shows where, and what it costs)
+                startFounding()
+                (tool as? Tool.Found)?.let { it.at = want; it.check = colony.foundCheck(want) }
+                nav?.lookAt(want)
+                toast("No outpost reaches this deposit: found one on it, then build the ${spec.name}")
                 return
             }
-            lab.select(null)
             colony.focus = o.id
             nav?.enterBase(o)
-            tool = Tool.Place(spec)
-            // aim at the sweet spot if drilled, else the middle (within the site)
-            val spot = if (d.drilled) d.sweetSpot else d.centre
-            pendingPan = spot
+            // its hologram goes on the sweet spot if drilled (else the middle), pulled inside the site if it's beyond it
+            val r = colony.siteRadius - spec.foot.radius * 0.5 - 5
+            val dist = Sky.metres(o.at, want)
+            val spot = if (dist <= r) want else (o.at + (want - o.at) * (r / dist)).norm()
+            tool = Tool.Place(spec).also { it.at = spot; it.check = colony.check(spec, spot, 0.0) }
         }
     }
 
-    /** Where to slide the base view once it's arrived (a mine's deposit). */
-    var pendingPan: V3? = null
 
     // ------------------------------------------------------------------------------------------------ research from revision (StudyHost)
 

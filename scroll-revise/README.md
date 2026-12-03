@@ -262,7 +262,7 @@ A right answer earns 10 (exam-tier 15, stretch 22), written answers pay per mark
 ### Two views
 
 - **The whole Moon:** drag to turn the globe, pinch to zoom a little. Your outposts show as markers (a name, dots for what they make, and a light: green fine, amber short of power), with the links between them and loads moving along them. The **Survey** layer shows satellite strips, signals and deposits. Tap an outpost to fly down into it.
-- **A base:** an orbit camera round the outpost. Drag to go round and tilt, pinch to zoom in and out, two fingers to slide across the site or turn. Tap a building for its card. The round button goes back up to the whole Moon.
+- **A base:** an orbit camera round the outpost. Drag to go round and tilt, pinch to zoom in and out. Tap a building for its card. While placing a building, drag its hologram to move it (the view follows it when you let go). The round button goes back up to the whole Moon.
 
 ### Surveying
 
@@ -270,7 +270,7 @@ A **satellite** (from a Launch Complex) maps one strip round the whole Moon, loo
 
 ### Building
 
-**Build** opens the tray by category. Pick a building and the base view shows it as a hologram where the middle of the screen is: green where it can go, red with the reason where it can't (too steep, in the way, not on a deposit you've found, outside the site). **Turn** rotates it, **Place** puts it down, and the ground is levelled under it. Its materials come from the outpost's store (or are brought there by links), then the outpost's drones build it. Mines go on deposits and make more for more stars; solar arrays want a spot that's lit (on a polar rim that's most of the day; on a crater floor, never). Buildings upgrade to level 2 with components and level 3 with titanium or platinum. **New outpost** (under Special) flies a kit to a new site, paid in metal and fuel by distance.
+**Build** opens the tray by category. Pick a building and the base view shows it as a hologram (drag it to move it): green where it can go, red with the reason where it can't (too steep, in the way, not on a deposit you've found, outside the site). **Turn** rotates it, **Place** puts it down, and the ground is levelled under it. Its materials come from the outpost's store (or are brought there by links), then the outpost's drones build it. Mines go on deposits and make more for more stars; solar arrays want a spot that's lit (on a polar rim that's most of the day; on a crater floor, never). Buildings upgrade to level 2 with components and level 3 with titanium or platinum. **New outpost** (under Special) flies a kit to a new site, paid in metal and fuel by distance.
 
 ### Outposts, power and links
 

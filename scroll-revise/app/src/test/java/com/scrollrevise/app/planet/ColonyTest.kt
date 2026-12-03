@@ -26,7 +26,7 @@ class ColonyTest {
     private fun newGame(seed: Long = 7L) = Colony(seed, ground).also { it.start() }
 
     /** A spot near [o] that a building of this kind can go on (searching a ring outwards), or null. */
-    private fun spotFor(c: Colony, spec: Spec, near: V3, from: Double = 150.0, to: Double = 6000.0): V3? {
+    private fun spotFor(c: Colony, spec: Spec, near: V3, from: Double = 60.0, to: Double = 600.0): V3? {
         var r = from
         while (r <= to) {
             for (k in 0 until 16) {
@@ -34,7 +34,7 @@ class ColonyTest {
                 val p = Sky.offset(near, r * kotlin.math.cos(a), r * kotlin.math.sin(a))
                 if (c.check(spec, p, 0.0).ok) return p
             }
-            r *= 1.4
+            r *= 1.25
         }
         return null
     }
@@ -72,7 +72,7 @@ class ColonyTest {
         val c = newGame()
         val o = c.outposts[0]
         assertEquals("Not researched yet", c.check(Specs.SMELTER, o.at, 0.0).why)
-        assertEquals("Outside your outposts' sites", c.check(Specs.SOLAR, Geology.dir(0.0, 0.0), 0.0).why)
+        assertEquals("Outside the outpost's site", c.check(Specs.SOLAR, Geology.dir(0.0, 0.0), 0.0).why)
         assertTrue(c.check(Specs.SOLAR, o.at, 0.0).why!!.startsWith("In the way"))
         val p = spotFor(c, Specs.SOLAR, o.at)
         assertNotNull("somewhere near the hub for a solar array", p)
@@ -110,6 +110,7 @@ class ColonyTest {
     fun researchCostsAndUnlocks() {
         val c = newGame()
         val t = Techs.get("r_water")
+        c.research[Research.BITS] = 0.0
         assertNotNull(c.buy(t))
         c.earn(Research.BITS, t.cost.getValue(Research.BITS))
         assertNull(c.buy(t))
@@ -121,6 +122,7 @@ class ColonyTest {
     fun linksCarrySupplies() {
         val c = newGame()
         c.techs += listOf("l_road", "c_out3")
+        for (r in Research.entries) c.earn(r, 500.0)
         val home = c.outposts[0]
         home.store[Mat.METAL] = 500.0
         home.store[Mat.FUEL] = 200.0
@@ -157,7 +159,7 @@ class ColonyTest {
         val back = ColonySave.fromJson(JSONObject(json), ground)
         assertEquals(json, ColonySave.toJson(back).toString())
         assertEquals(c.buildings.size, back.buildings.size)
-        assertEquals(33.0, back.research.getValue(Research.SPARKS), 1e-9)
+        assertEquals(c.research.getValue(Research.SPARKS), back.research.getValue(Research.SPARKS), 1e-9)
     }
 
     /**
@@ -185,7 +187,7 @@ class ColonyTest {
             if (t % 30 == 0) {
                 if (c.buildings.count { it.spec == Specs.SOLAR } < 2 + t / 1800) spotFor(c, Specs.SOLAR, o.at)?.let { c.place(Specs.SOLAR, it, 0.0) }
                 tryBuild(Specs.BORE)
-                val ice = c.survey.revealedDeposits.firstOrNull { it.resource == Resource.ICE }
+                val ice = c.survey.revealedDeposits.firstOrNull { it.resource == Resource.ICE && Geology.km(it.centre, o.at) < it.radiusKm }
                 if (ice != null && c.buildings.none { it.spec == Specs.ICE_MINER }) tryBuild(Specs.ICE_MINER, ice.centre, 50.0)
                 if (c.unlocked(Specs.WATER_PLANT)) tryBuild(Specs.WATER_PLANT)
                 if (c.unlocked(Specs.SMELTER)) tryBuild(Specs.SMELTER)

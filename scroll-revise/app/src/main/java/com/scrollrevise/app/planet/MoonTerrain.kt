@@ -108,12 +108,15 @@ class MoonTerrain(private val global: Grid, private val south: PolarGrid?) {
      * Ground levelled flat under each building (docs/planet/05: "a foundation the game fits to the slope"): inside the
      * footprint and a little round it the ground is at the pad's height, then it blends back over [PAD_FALL] metres.
      */
-    class Pad(val at: V3, val x0: Double, val x1: Double, val y0: Double, val y1: Double, val heading: Double, val height: Double) {
+    class Pad(val at: V3, val x0: Double, val x1: Double, val y0: Double, val y1: Double, val heading: Double, val height: Double,
+              /** A round pad of this radius instead (an outpost's site), blending back over [fall] metres. */
+              val round: Double = 0.0, val fall: Double = PAD_FALL) {
         private val east: V3
         private val north: V3
         private val c = kotlin.math.cos(Math.toRadians(heading))
         private val s = kotlin.math.sin(Math.toRadians(heading))
-        val reach = maxOf(kotlin.math.hypot(x0, y0), kotlin.math.hypot(x1, y1), kotlin.math.hypot(x0, y1), kotlin.math.hypot(x1, y0)) + PAD_MARGIN + PAD_FALL
+        val reach = if (round > 0) round + fall
+            else maxOf(kotlin.math.hypot(x0, y0), kotlin.math.hypot(x1, y1), kotlin.math.hypot(x0, y1), kotlin.math.hypot(x1, y0)) + PAD_MARGIN + fall
 
         init {
             val d = at.norm()
@@ -126,6 +129,7 @@ class MoonTerrain(private val global: Grid, private val south: PolarGrid?) {
         fun weight(p: V3): Double {
             val off = (p - at) * RADIUS
             if (off.dot(off) > reach * reach) return 0.0
+            if (round > 0) return 1.0 - smoothstep(0.0, fall, kotlin.math.sqrt(off.dot(off)) - round)
             val e = off.dot(east)
             val n = off.dot(north)
             val x = e * c - n * s
@@ -133,7 +137,7 @@ class MoonTerrain(private val global: Grid, private val south: PolarGrid?) {
             val dx = maxOf(x0 - PAD_MARGIN - x, 0.0, x - x1 - PAD_MARGIN)
             val dy = maxOf(y0 - PAD_MARGIN - y, 0.0, y - y1 - PAD_MARGIN)
             val d = kotlin.math.hypot(dx, dy)
-            return 1.0 - smoothstep(0.0, PAD_FALL, d)
+            return 1.0 - smoothstep(0.0, fall, d)
         }
     }
 

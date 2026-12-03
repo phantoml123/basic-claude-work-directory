@@ -63,8 +63,9 @@ import kotlin.math.tan
  * Two views:
  * - **Moon**: the whole globe; drag to turn it, pinch to zoom a little. Outposts, links and the survey are drawn on top
  *   by the screen.
- * - **Base**: an orbit camera round an outpost, like the old game's: drag to go round, pinch to zoom in and out, two
- *   fingers to slide across the site. Flying between the two is animated.
+ * - **Base**: an orbit camera round an outpost, like the old game's: drag to go round, pinch to zoom in and out. It
+ *   moves across the site only when the game sends it (to a deposit, or following a building being placed). Flying
+ *   between the two is animated.
  *
  * Ground tiles are built on background threads ([TileMesh.build]) and uploaded a few a frame, as before. Everything is
  * drawn relative to the camera (the camera sits at the origin) so nothing shakes on a 1,737 km Moon.
@@ -137,7 +138,7 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
     private var frameNo = 0L
 
     // ---- levelled ground under buildings
-    private val padFor = HashMap<Int, MoonTerrain.Pad>()
+    private val padFor = HashMap<String, MoonTerrain.Pad>()
     /** Pads that changed, with the generation they changed in (tiles built before it, near them, are rebuilt). */
     private val padChanges = ArrayList<Pair<Int, MoonTerrain.Pad>>()
 
@@ -449,25 +450,26 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
     }
 
     /** Level the ground under every building, and rebuild the tiles round any that changed. */
+    /**
+     * The ground is levelled under every outpost's site (a round, flat area a little wider than the site, blending back into
+     * the terrain), and under any building that stands outside one (from an older save).
+     */
     private fun syncPads(c: Colony) {
-        val ids = c.buildings.map { it.id }.toSet()
-        var changed = false
-        for (b in c.buildings) if (b.id !in padFor) {
+        val r = c.siteRadius
+        val want = HashMap<String, () -> MoonTerrain.Pad>()
+        for (o in c.outposts) want["o${o.id}:$r:${o.ground}"] = { MoonTerrain.Pad(o.at.norm(), 0.0, 0.0, 0.0, 0.0, 0.0, o.ground, round = r + SITE_EDGE, fall = SITE_FALL) }
+        for (b in c.buildings) {
+            val o = c.outpost(b.outpost)
+            if (o != null && Sky.metres(o.at, b.at) + b.spec.foot.radius <= r + SITE_EDGE) continue
             val f = b.spec.foot
-            val p = MoonTerrain.Pad(b.at.norm(), f.x0, f.x1, f.y0, f.y1, b.heading, b.ground)
-            padFor[b.id] = p
-            padChanges += (terrain.padGeneration + 1) to p
-            changed = true
+            want["b${b.id}"] = { MoonTerrain.Pad(b.at.norm(), f.x0, f.x1, f.y0, f.y1, b.heading, b.ground) }
         }
-        for (id in padFor.keys.toList()) if (id !in ids) {
-            padChanges += (terrain.padGeneration + 1) to padFor.getValue(id)
-            padFor.remove(id)
-            changed = true
-        }
-        if (!changed) return
+        if (want.keys == padFor.keys) return
+        val gen = terrain.padGeneration + 1
+        for ((k, make) in want) if (k !in padFor) make().also { padFor[k] = it; padChanges += gen to it }
+        for (k in padFor.keys.toList()) if (k !in want) padChanges += gen to padFor.remove(k)!!
         terrain.pads = padFor.values.toList()
-        val gen = terrain.padGeneration
-        val recent = padChanges.filter { it.first == gen }.map { it.second }
+        val recent = padChanges.filter { it.first == terrain.padGeneration }.map { it.second }
         for (g in gpu.values.toList()) if (recent.any { near(g.key, it) }) { gpu.remove(g.key); drop(g) }
         built.removeAll { m -> recent.any { near(m.key, it) } }
         if (padChanges.size > 400) padChanges.subList(0, padChanges.size - 400).clear()
@@ -678,7 +680,8 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
             val k = kind(g.spec.model)
             if (k.ready) {
                 val s = placingShown ?: Shown(g.spec.model).also { placingShown = it }
-                val ground = c?.levelHeight(g.at, g.spec.foot, g.heading) ?: terrain.height(g.at.x, g.at.y, g.at.z, 20.0)
+                val site = c?.outposts?.firstOrNull { Sky.metres(it.at, g.at) <= c.siteRadius + SITE_EDGE }
+                val ground = site?.ground ?: terrain.height(g.at.x, g.at.y, g.at.z, 20.0)
                 show(s, k, 2, g.at, ground, g.heading, if (g.ok) 1 else 2)
             }
         }
@@ -748,8 +751,14 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         val t = (if (mode == Mode.BASE) base.target else eye).norm()
         val elev = Math.toDegrees(asin(t.dot(s).coerceIn(-1.0, 1.0)))
         darkness = MoonTerrain.smoothstep(2.0, -2.0, elev)
-        setAmbient(darkness.toFloat())
+        // The fill light: from the whole Moon it's always the same (only Earthshine, so the night side is dark wherever you
+        // look from); in a base, the sunlit ground round about by day. It eases between the two as the camera flies.
+        val inBase = (mode == Mode.BASE && flight == null) || flight?.to == Mode.BASE
+        val want = if (inBase) darkness else 1.0
+        ambientNow += (want - ambientNow).coerceIn(-0.04, 0.04)
+        setAmbient(ambientNow.toFloat())
     }
+    private var ambientNow = 1.0
 
     // ------------------------------------------------------------------------------------------------------------
     // Cameras
@@ -791,7 +800,7 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         base.centre = o.at.norm()
         base.target = o.at.norm()
         base.siteRadius = siteRadius
-        base.dist = BaseCam.START_DIST
+        base.dist = base.startDist
         base.pitch = BaseCam.START_PITCH
         base.update()
         baseOutpost = o.id
@@ -820,15 +829,8 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         globe.frame = OrbitCamera.frameFor(at.norm())
     }
 
-    /** In the base view, slide over to [at] (within the site). */
-    override fun panTo(at: V3) {
-        if (mode != Mode.BASE || flight != null) return
-        val e0 = eye; val l0 = look; val u0 = up
-        base.target = at.norm()
-        base.clampToSite()
-        base.update()
-        flight = CamFlight(e0, l0, u0, base.eye, base.look, base.up, System.nanoTime(), 0.8, Mode.BASE)
-    }
+    /** The base view stays on the site's middle (the whole site is always in reach), so there's nothing to slide to. */
+    override fun panTo(at: V3) {}
 
     fun stopFlight() {
         val f = flight ?: return
@@ -849,13 +851,8 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         if (flight != null) return
         when (mode) {
             Mode.GLOBE -> globe.altitude = (globe.altitude / scale).coerceIn(GlobeCam.MIN_ALT, GlobeCam.MAX_ALT)
-            Mode.BASE -> base.dist = (base.dist / scale).coerceIn(BaseCam.MIN_DIST, BaseCam.MAX_DIST)
+            Mode.BASE -> base.zoom(scale.toDouble())
         }
-    }
-
-    fun pan(dx: Float, dy: Float) {
-        if (flight != null || mode != Mode.BASE) return
-        base.pan(dx.toDouble(), dy.toDouble(), height.toDouble(), Math.toRadians(FOV))
     }
 
     fun twist(angle: Float) {
@@ -1021,6 +1018,9 @@ class PlanetRenderer(private val context: Context, private val surfaceView: Surf
         private const val GLOW_NIGHT = 1.6
         /** Buildings closer than this show every triangle; out to [DRAW_M] the lighter version. */
         private const val NEAR_M = 700.0
+        /** The levelled ground reaches this far past a site's edge, then blends back into the terrain over [SITE_FALL]. */
+        const val SITE_EDGE = 60.0
+        const val SITE_FALL = 220.0
         private const val DRAW_M = 30_000.0
 
         fun dirOf(lat: Double, lon: Double): V3 {
@@ -1084,7 +1084,8 @@ class GlobeCam {
     fun drag(dx: Double, dy: Double, height: Double, fovY: Double) {
         val mpp = 2 * tan(fovY / 2) * altitude / height
         val k = mpp / MoonTerrain.RADIUS
-        frame = (frame * Quat.axisAngle(V3(0.0, 1.0, 0.0), -dx * k) * Quat.axisAngle(V3(1.0, 0.0, 0.0), dy * k)).norm()
+        // the ground under the finger follows it: right drags the view's middle left, down drags it up
+        frame = (frame * Quat.axisAngle(V3(0.0, 1.0, 0.0), -dx * k) * Quat.axisAngle(V3(1.0, 0.0, 0.0), -dy * k)).norm()
     }
 
     companion object {
@@ -1096,13 +1097,12 @@ class GlobeCam {
 
 /**
  * The base camera (like the old game's): it looks at a point on the ground from [dist] metres away, [pitch] above the
- * horizontal and facing [yaw] (clockwise from north). Drag to go round, pinch to zoom, two fingers to slide the point
- * across the site.
+ * horizontal and facing [yaw] (clockwise from north). Drag to go round, pinch to zoom.
  */
 class BaseCam(private val ground: (V3) -> Double) {
     var centre = V3(0.0, 0.0, 1.0)
     var target = V3(0.0, 0.0, 1.0)
-    var siteRadius = 20_000.0
+    var siteRadius = Colony.SITE_M
     var yaw = 0.6
     var pitch = START_PITCH
     var dist = START_DIST
@@ -1130,29 +1130,23 @@ class BaseCam(private val ground: (V3) -> Double) {
         pitch = (pitch + dy / height * PI * 0.5).coerceIn(MIN_PITCH, MAX_PITCH)
     }
 
-    fun pan(dx: Double, dy: Double, height: Double, fovY: Double) {
-        val mpp = 2 * tan(fovY / 2) * dist / height
-        val (east, north) = Sky.frame(target)
-        val fwd = north * cos(yaw) + east * sin(yaw)
-        val right = east * cos(yaw) - north * sin(yaw)
-        val move = (right * (-dx) + fwd * (dy / max(0.35, sin(pitch)))) * (mpp / MoonTerrain.RADIUS)
-        target = (target + move).norm()
-        clampToSite()
-    }
+    /**
+     * How near and far the camera can go: the old game's range (4 to 30 of its units, starting at 10), scaled so the far end
+     * shows the whole site. A bigger site lets you pull back a little further.
+     */
+    private val scale get() = siteRadius / Colony.SITE_M
+    val minDist get() = MIN_DIST * scale
+    val maxDist get() = MAX_DIST * scale
+    val startDist get() = START_DIST * scale
 
-    fun clampToSite() {
-        val d = Sky.metres(centre, target)
-        if (d <= siteRadius) return
-        val f = siteRadius / d
-        target = (centre + (target - centre) * f).norm()
-    }
+    fun zoom(by: Double) { dist = (dist / by).coerceIn(minDist, maxDist) }
 
     companion object {
-        const val MIN_DIST = 90.0
-        const val MAX_DIST = 6_000.0
-        const val START_DIST = 900.0
-        val MIN_PITCH = Math.toRadians(12.0)
-        val MAX_PITCH = Math.toRadians(85.0)
+        const val MIN_DIST = 150.0
+        const val MAX_DIST = 1_120.0
+        const val START_DIST = 560.0
+        val MIN_PITCH = Math.toRadians(9.0)
+        val MAX_PITCH = Math.toRadians(80.0)
         val START_PITCH = Math.toRadians(38.0)
     }
 }

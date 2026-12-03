@@ -72,10 +72,24 @@ class Spec(
     val makes: Set<Mat> get() = recipes.flatMap { it.outputs.keys }.toSet()
     /** Its footprint: from its model when there is one. */
     val foot: Foot = ModelFoot.of[model] ?: guess
+
+    /**
+     * The research it costs, paid when you place it (as in the old game, every building costs one subject's research, so
+     * Study is what builds the base): power is physics (Sparks), mines and stores are maths (Proofs), and the automated
+     * plants, survey and logistics are computer science (Bits). About a quarter of its material cost, rounded to 5.
+     */
+    val research: Research get() = when (category) {
+        Category.POWER -> Research.SPARKS
+        Category.EXTRACTION, Category.STORAGE -> Research.PROOFS
+        else -> Research.BITS
+    }
+    val study: Double get() = if (!buildable) 0.0 else max(10.0, Math.round(cost.values.sum() * 0.25 / 5) * 5.0)
+    /** The research a level-up to [level] costs: twice the building's for level 2, four times for level 3. */
+    fun studyFor(level: Int) = study * if (level <= 2) 2 else 4
 }
 
 /** A great project stage: what it needs delivered, and how long the drones then take. */
-class Stage(val name: String, val needs: Map<Mat, Double>, val seconds: Double)
+class Stage(val name: String, val needs: Map<Mat, Double>, val seconds: Double, /** The research it needs before it can start. */ val tech: String)
 
 object Specs {
     private fun m(vararg p: Pair<Mat, Number>) = p.associate { it.first to it.second.toDouble() }
@@ -154,9 +168,9 @@ object Specs {
 
     /** The Mass Driver goes up in three stages, each a big delivery to one place (docs/planet/09-worlds.md). */
     val MASS_DRIVER_STAGES = listOf(
-        Stage("Foundations and track bed", m(Mat.METAL to 600, Mat.REGOLITH to 1500, Mat.COMPONENTS to 100), 20 * 60.0),
-        Stage("Coils and pylons", m(Mat.METAL to 1000, Mat.COMPONENTS to 400, Mat.TITANIUM to 40), 30 * 60.0),
-        Stage("Capsule loader and power", m(Mat.COMPONENTS to 600, Mat.FUEL to 500, Mat.PLATINUM to 20, Mat.HELIUM3 to 50), 40 * 60.0),
+        Stage("Foundations and track bed", m(Mat.METAL to 600, Mat.REGOLITH to 1500, Mat.COMPONENTS to 100), 20 * 60.0, "g_md"),
+        Stage("Coils and pylons", m(Mat.METAL to 1000, Mat.COMPONENTS to 400, Mat.TITANIUM to 40), 30 * 60.0, "g_coils"),
+        Stage("Capsule loader and power", m(Mat.COMPONENTS to 600, Mat.FUEL to 500, Mat.PLATINUM to 20, Mat.HELIUM3 to 50), 40 * 60.0, "g_loader"),
     )
 }
 
@@ -175,12 +189,14 @@ object Techs {
     private val S = Research.SPARKS
     private val P = Research.PROOFS
     /**
-     * A price. Cheap first unlocks stay cheap so you can build within minutes; the rest are scaled up to two and a half
-     * times, so the Moon takes the 35 to 45 hours of revision the plan aims at (docs/planet/15).
+     * A price. Cheap first unlocks stay cheap so you can build within minutes; the rest are scaled up to twice their base,
+     * so the Moon takes the 35 to 45 hours of revision the plan aims at (docs/planet/15, checked by MoonBalanceTest).
      */
+    /** How much dearer the bigger technologies are made (tuned with MoonBalanceTest). */
+    const val PRICE_SCALE = 1.2
     private fun c(vararg p: Pair<Research, Number>) = p.associate { (r, n) ->
         val x = n.toDouble()
-        r to Math.round(x * (1 + 1.5 * minOf(1.0, x / 60.0))).toDouble()
+        r to Math.round(x * (1 + PRICE_SCALE * minOf(1.0, x / 60.0))).toDouble()
     }
 
     val ALL = listOf(
@@ -195,7 +211,8 @@ object Techs {
         Tech("s_range", "Longer range", "Scan drones fly up to 450 km.", Branch.SURVEY, c(P to 150), listOf("s_drones")),
         Tech("s_wide", "Wider strips", "Satellites map strips 450 km wide.", Branch.SURVEY, c(P to 200), listOf("s_metals")),
         Tech("s_fast", "Faster mapping", "Satellites map their strips 60% faster.", Branch.SURVEY, c(B to 250), listOf("s_wide")),
-        Tech("s_rare", "Rare survey", "Satellites can look for rare materials: titanium and platinum.", Branch.SURVEY, c(S to 300), listOf("s_he3")),
+        Tech("s_rare", "Rare survey", "Satellites can look for rare materials: titanium, and the platinum in old asteroids' remains (spotted from orbit, ready to test-drill).",
+            Branch.SURVEY, c(S to 300), listOf("s_he3")),
         Tech("s_deep", "Deep scan", "Scans find deposits buried too deep before: strips mapped early are worth sweeping again.",
             Branch.SURVEY, c(P to 500), listOf("s_rare", "s_range")),
         // extraction
@@ -226,15 +243,19 @@ object Techs {
         Tech("c_level2", "Level 2 buildings", "Upgrade buildings to level 2 with components: 60% more.", Branch.COMMAND, c(B to 150), listOf("r_asm")),
         Tech("c_level3", "Level 3 buildings", "Upgrade buildings to level 3 with titanium or platinum: two and a half times level 1.",
             Branch.COMMAND, c(B to 500), listOf("c_level2")),
-        Tech("c_out3", "Third outpost", "Found a third outpost.", Branch.COMMAND, c(B to 150)),
+        Tech("c_out3", "Fourth outpost", "Found a fourth outpost.", Branch.COMMAND, c(B to 150)),
         Tech("c_drones", "More construction drones", "Every outpost has three construction drones.", Branch.COMMAND, c(P to 120)),
-        Tech("c_site", "Bigger sites", "Every outpost's site is twice as wide.", Branch.COMMAND, c(P to 250), listOf("c_out3")),
-        Tech("c_out4", "Fourth outpost", "Found a fourth outpost.", Branch.COMMAND, c(B to 300), listOf("c_out3")),
+        Tech("c_site", "Bigger sites", "Every outpost's site reaches 550 m from its hub, not 350 m.", Branch.COMMAND, c(P to 250), listOf("c_out3")),
+        Tech("c_out4", "Fifth outpost", "Found a fifth outpost.", Branch.COMMAND, c(B to 300), listOf("c_out3")),
         Tech("c_out6", "Six outposts", "Found up to six outposts.", Branch.COMMAND, c(B to 500), listOf("c_out4")),
         Tech("c_out8", "Eight outposts", "Found up to eight outposts.", Branch.COMMAND, c(B to 800), listOf("c_out6")),
         // the great project
-        Tech("g_md", "Mass Driver", "Plan the Mass Driver: an electromagnetic launcher near the equator, built in three big stages.",
-            Branch.PROJECT, c(B to 600, S to 600, P to 600), listOf("l_hopper", "c_level2", "e_ti")),
+        Tech("g_md", "Mass Driver", "Plan the Mass Driver: an electromagnetic launcher near the equator, built in three big stages. " +
+            "This starts the first: its foundations and track bed.", Branch.PROJECT, c(B to 300, S to 300, P to 300), listOf("l_hopper", "c_level2", "e_ti")),
+        Tech("g_coils", "Driver coils", "The Mass Driver's second stage: the coils and pylons that throw the capsules (titanium).",
+            Branch.PROJECT, c(S to 450), listOf("g_md")),
+        Tech("g_loader", "Capsule loader", "The Mass Driver's last stage: the capsule loader and its power (platinum and helium-3).",
+            Branch.PROJECT, c(B to 300, P to 300), listOf("g_coils", "e_pt")),
     )
     private val byId = ALL.associateBy { it.id }
     fun get(id: String) = byId.getValue(id)
@@ -273,8 +294,8 @@ enum class LinkKind(val label: String, val tech: String) {
         POWER -> mapOf(Mat.METAL to 0.04 * km * toLevel, Mat.COMPONENTS to 5.0 * toLevel)
     }
 
-    /** Hoppers burn fuel for every unit they carry, more on a longer hop. */
-    fun fuelPerUnit(km: Double) = if (this == HOPPER) 0.01 + km * 0.00005 else 0.0
+    /** Hoppers burn fuel for every unit they carry, more on a longer hop (they fill up at either end). */
+    fun fuelPerUnit(km: Double) = if (this == HOPPER) 0.01 + km * 0.00002 else 0.0
 
     /** A power line loses a little over distance: the share that arrives. */
     fun delivered(km: Double) = if (this == POWER) max(0.4, 1 - km * 0.0003) else 1.0
@@ -324,6 +345,8 @@ class Building(
 }
 
 class Outpost(val id: Int, var name: String, val at: V3) {
+    /** The height the whole site is levelled to (m): every building stands on it. */
+    var ground = 0.0
     val store = EnumMap<Mat, Double>(Mat::class.java).apply { for (m in Mat.entries) put(m, 0.0) }
     val supply = EnumMap<Mat, Supply>(Mat::class.java).apply { for (m in Mat.entries) put(m, Supply.SHARE) }
     var priority = false
@@ -409,29 +432,49 @@ class Colony(val seed: Long, val terrain: Ground) {
 
     // ------------------------------------------------------------------------------------------------ setting up
 
-    /** A new game: the lander on the lit rim of Shackleton crater, with the first ice signal marked below it. */
+    /**
+     * A new game: the lander on the best-lit spot of Shackleton crater's rim, by a small dark hollow holding ice (a cold
+     * trap like the real ones dotted round the rim), its signal already marked so the first scan and mine come quickly.
+     */
     fun start() {
         val shackleton = Geology.dir(-89.67, 129.78)
-        // the best-lit flat spot on the rim
         var best: V3 = Geology.dir(-89.45, 135.0)
         var bestLit = -1.0
-        for (k in 0 until 12) {
-            val a = 2 * Math.PI * k / 12
-            val p = Sky.offset(shackleton, 11_500 * cos(a), 11_500 * sin(a))
-            if (slope(p, Specs.HUB.foot, 0.0) > MAX_SLOPE) continue
+        for (r in listOf(10_800.0, 11_600.0, 12_500.0)) for (k in 0 until 16) {
+            val a = 2 * Math.PI * k / 16
+            val p = Sky.offset(shackleton, r * cos(a), r * sin(a))
             val lit = sky.litShare(p)
             if (lit > bestLit) { bestLit = lit; best = p }
         }
         val o = newOutpost(best, "Shackleton Base")
-        val hub = Building(nextId++, Specs.HUB, o.id, best, 0.0, levelHeight(best, Specs.HUB.foot, 0.0))
+        o.ground = siteHeight(best)
+        val hub = Building(nextId++, Specs.HUB, o.id, best, 0.0, o.ground)
         hub.state = BuildState.RUNNING
         buildings += hub
         hangarOf[survey.addHangar(best).id] = o.id
         for ((m, n) in START) o.store[m] = n
-        val ice = survey.geology.deposits.first { it.resource == Resource.ICE && Geology.km(it.centre, shackleton) < 15 }
-        survey.mark(Geology.near(ice.centre, 3.0, kotlin.random.Random(seed)), Focus.ICE, Strength.STRONG)
+        for (r in Research.entries) research[r] = START_RESEARCH
+        // the ice: inside the site, its middle a little way from the hub
+        val ice = Sky.offset(best, 170.0, -120.0)
+        val dep = Deposit(survey.geology.deposits.maxOf { it.id } + 1, Resource.ICE, ice, 1.2, 3, DepositSize.LARGE,
+            Sky.offset(best, 210.0, -150.0), false)
+        survey.geology.deposits += dep
+        survey.mark(Sky.offset(best, 400.0, -300.0), Focus.ICE, Strength.STRONG)
         focus = o.id
-        news += News("Landed at Shackleton. An ice signal is marked in the crater below: scan it.", News.Kind.INFO, best, outpost = o.id)
+        news += News("Landed at Shackleton. An ice signal is marked right by the base: scan it.", News.Kind.INFO, best, outpost = o.id)
+    }
+
+    /** The height a site is levelled to: the average of the ground across it. */
+    fun siteHeight(at: V3): Double {
+        val r = siteRadius
+        val pts = ArrayList<V3>()
+        pts += at
+        for (k in 0 until 12) {
+            val a = 2 * Math.PI * k / 12
+            pts += Sky.offset(at, r * 0.5 * cos(a), r * 0.5 * sin(a))
+            pts += Sky.offset(at, r * cos(a), r * sin(a))
+        }
+        return pts.map { terrain.height(it, 200.0) }.average()
     }
 
     private fun newOutpost(at: V3, name: String): Outpost {
@@ -450,13 +493,13 @@ class Colony(val seed: Long, val terrain: Ground) {
 
     fun has(tech: String) = tech in techs
     fun unlocked(s: Spec) = s.tech == null || has(s.tech)
-    val siteRadius get() = if (has("c_site")) SITE_M * 2 else SITE_M
+    val siteRadius get() = if (has("c_site")) SITE_BIG_M else SITE_M
     val maxOutposts get() = when {
         has("c_out8") -> 8
         has("c_out6") -> 6
-        has("c_out4") -> 4
-        has("c_out3") -> 3
-        else -> 2
+        has("c_out4") -> 5
+        has("c_out3") -> 4
+        else -> 3
     }
     fun drones(o: Outpost) = if (has("c_drones")) 3 else 2
     val maxLevel get() = if (has("c_level3")) 3 else if (has("c_level2")) 2 else 1
@@ -495,27 +538,19 @@ class Colony(val seed: Long, val terrain: Ground) {
         return out
     }
 
-    /** How uneven the ground is under a footprint: the rise across it over its width (0 flat, 0.1 a 1 in 10 slope). */
-    fun slope(at: V3, foot: Foot, heading: Double): Double {
-        val hs = footPoints(at, foot, heading).map(ground)
-        val w = max(20.0, minOf(foot.x1 - foot.x0, foot.y1 - foot.y0))
-        return (hs.max() - hs.min()) / w
-    }
-
-    /** The height the ground under a footprint is levelled to. */
-    fun levelHeight(at: V3, foot: Foot, heading: Double) = footPoints(at, foot, heading).map(ground).average()
-
     // ------------------------------------------------------------------------------------------------ placing
 
     /** What placing a building somewhere would mean: where it goes, or why it can't. */
-    class Placement(val ok: Boolean, val why: String?, val outpost: Outpost?, val deposit: Deposit?, val stars: Int, val lit: Double?)
+    class Placement(val ok: Boolean, val why: String?, val outpost: Outpost?, val deposit: Deposit?, val stars: Int, val lit: Double?,
+                    /** Only research is missing: this much more of it (the spot itself is fine). */
+                    val short: Double = 0.0)
 
     fun check(spec: Spec, at: V3, heading: Double): Placement {
         fun no(why: String, o: Outpost? = null) = Placement(false, why, o, null, 0, null)
         if (!unlocked(spec)) return no("Not researched yet")
         if (spec == Specs.MASS_DRIVER && buildings.any { it.spec == Specs.MASS_DRIVER }) return no("There's already a Mass Driver")
-        val o = outposts.filter { Sky.metres(it.at, at) <= siteRadius }.minByOrNull { Sky.metres(it.at, at) }
-            ?: return no("Outside your outposts' sites")
+        val o = outposts.filter { Sky.metres(it.at, at) + spec.foot.radius * 0.5 <= siteRadius }.minByOrNull { Sky.metres(it.at, at) }
+            ?: return no("Outside the outpost's site")
         if (spec.onePerOutpost && buildingsAt(o).any { it.spec == spec }) return no("One per outpost", o)
         if (spec == Specs.MASS_DRIVER) {
             val (lat, _) = CubeSphere.latLon(at)
@@ -525,7 +560,6 @@ class Colony(val seed: Long, val terrain: Ground) {
             if (Sky.metres(b.at, at) > b.spec.foot.radius + spec.foot.radius) continue
             if (overlaps(b.at, b.spec.foot, b.heading, at, spec.foot, heading)) return no("In the way of the ${b.spec.name}", o)
         }
-        if (slope(at, spec.foot, heading) > MAX_SLOPE) return no("Too steep here", o)
         var dep: Deposit? = null
         var stars = 0
         if (spec.deposit != null) {
@@ -535,9 +569,13 @@ class Colony(val seed: Long, val terrain: Ground) {
             if ((reserves[dep.id] ?: 1.0) <= 0) return no("That deposit is worked out", o)
             stars = survey.mineStars(dep, at)
         }
+        val short = spec.study - research.getValue(spec.research)
+        if (short > 1e-9) return Placement(false, "Needs ${fmtR(short)} more ${spec.research.label}: Study to earn them", o, dep, stars, null, short)
         val lit = if (spec.solar) sky.litShare(at) else null
         return Placement(true, null, o, dep, stars, lit)
     }
+
+    private fun fmtR(n: Double) = Math.ceil(n - 1e-9).toInt().toString()
 
     /** Two footprints overlap (separating-axis test on the turned rectangles, in metres on the local ground). */
     private fun overlaps(a: V3, fa: Foot, ha: Double, b: V3, fb: Foot, hb: Double): Boolean {
@@ -570,10 +608,11 @@ class Colony(val seed: Long, val terrain: Ground) {
         val p = check(spec, at, heading)
         if (!p.ok) return p.why
         val o = p.outpost!!
-        val b = Building(nextId++, spec, o.id, at.norm(), heading, levelHeight(at, spec.foot, heading))
+        val b = Building(nextId++, spec, o.id, at.norm(), heading, o.ground)
         b.deposit = p.deposit?.id ?: 0
         b.stars = p.stars
         if (spec == Specs.MASS_DRIVER) b.needs.putAll(Specs.MASS_DRIVER_STAGES[0].needs) else b.needs.putAll(spec.cost)
+        research[spec.research] = research.getValue(spec.research) - spec.study
         buildings += b
         return null
     }
@@ -584,6 +623,7 @@ class Colony(val seed: Long, val terrain: Ground) {
         val o = outpost(b.outpost) ?: return null
         val paid = if (b.state == BuildState.CONSTRUCTING) b.spec.cost.mapValues { (m, n) -> n - (b.needs[m] ?: 0.0) } else b.spec.cost
         for ((m, n) in paid) add(o, m, n * if (b.state == BuildState.CONSTRUCTING) 1.0 else 0.5)
+        research[b.spec.research] = research.getValue(b.spec.research) + b.spec.study * if (b.state == BuildState.CONSTRUCTING) 1.0 else 0.5
         if (b.spec == Specs.HANGAR) survey.hangars.firstOrNull { h -> hangarOf[h.id] == o.id && Sky.metres(h.at, b.at) < 1.0 }?.let {
             survey.removeHangar(it)
             hangarOf.remove(it.id)
@@ -605,6 +645,10 @@ class Colony(val seed: Long, val terrain: Ground) {
     fun upgrade(b: Building): String? {
         if (b.state != BuildState.RUNNING) return "Wait until it's finished"
         val cost = upgradeCost(b) ?: return if (b.level >= b.spec.maxLevel) "Already at its top level" else "Research the next level first"
+        val r = b.spec.research
+        val need = b.spec.studyFor(b.level + 1)
+        if (research.getValue(r) < need - 1e-9) return "Needs ${fmtR(need - research.getValue(r))} more ${r.label}: Study to earn them"
+        research[r] = research.getValue(r) - need
         b.state = BuildState.UPGRADING
         b.progress = 0.0
         b.needs.clear()
@@ -621,12 +665,13 @@ class Colony(val seed: Long, val terrain: Ground) {
         fun no(why: String) = Founding(false, why, null, 0.0, 0.0)
         if (outposts.size >= maxOutposts) return no("Research more outposts first")
         val near = outposts.minByOrNull { Sky.metres(it.at, at) }!!
-        if (Sky.metres(near.at, at) < siteRadius) return no("Too close to ${near.name}")
-        if (slope(at, Specs.HUB.foot, 0.0) > MAX_SLOPE) return no("Too steep here")
+        if (Sky.metres(near.at, at) < siteRadius * 2 + 200) return no("Too close to ${near.name}")
         val km = Geology.km(near.at, at)
         val fuel = Math.round(KIT_FUEL + km * KIT_FUEL_PER_KM).toDouble()
         val from = outposts.filter { it.has(Mat.METAL) >= KIT_METAL && it.has(Mat.FUEL) >= fuel }.minByOrNull { Geology.km(it.at, at) }
             ?: return Founding(false, "Needs ${KIT_METAL.toInt()} metal and ${fuel.toInt()} fuel at one outpost", null, fuel, km)
+        val short = FOUND_STUDY - research.getValue(Research.BITS)
+        if (short > 1e-9) return Founding(false, "Needs ${fmtR(short)} more Bits: Study to earn them", from, fuel, Geology.km(from.at, at))
         return Founding(true, null, from, fuel, Geology.km(from.at, at))
     }
 
@@ -636,14 +681,45 @@ class Colony(val seed: Long, val terrain: Ground) {
         val from = f.from!!
         take(from, Mat.METAL, KIT_METAL)
         take(from, Mat.FUEL, f.fuel)
+        research[Research.BITS] = research.getValue(Research.BITS) - FOUND_STUDY
         val o = newOutpost(at, Places.nameFor(at, outposts.map { it.name }))
-        val hub = Building(nextId++, Specs.HUB, o.id, at.norm(), 0.0, levelHeight(at, Specs.HUB.foot, 0.0))
+        o.ground = siteHeight(at)
+        val hub = Building(nextId++, Specs.HUB, o.id, at.norm(), 0.0, o.ground)
         buildings += hub
         news += News("The kit for ${o.name} is on its way.", News.Kind.INFO, at, outpost = o.id)
         return null
     }
 
     fun rename(o: Outpost, name: String) { if (name.isNotBlank()) o.name = name.trim().take(24) }
+
+    /** Why an outpost can't be closed, or null if it can. */
+    fun closeCheck(o: Outpost): String? = when {
+        o == outposts.firstOrNull() -> "${o.name} is your first base: it stays"
+        buildingsAt(o).any { it.spec == Specs.MASS_DRIVER } -> "The Mass Driver is here"
+        else -> null
+    }
+
+    /**
+     * Close an outpost (its deposits worked out, or it was only there to scan): its drones pack up its store and half of
+     * what its buildings cost and fly it to the nearest other outpost (what doesn't fit is lost), and its links come down.
+     * The research it cost isn't returned. Frees a place for a new outpost.
+     */
+    fun close(o: Outpost): String? {
+        closeCheck(o)?.let { return it }
+        val to = outposts.filter { it != o }.minByOrNull { Geology.km(it.at, o.at) } ?: return "Nowhere to send its store"
+        val goods = EnumMap<Mat, Double>(Mat::class.java)
+        for (m in Mat.entries) goods[m] = o.has(m)
+        for (b in buildingsAt(o)) if (b.done) for ((m, n) in b.spec.cost) goods[m] = (goods[m] ?: 0.0) + n * 0.5
+        for ((m, n) in goods) if (n > 0) add(to, m, n)
+        for (h in survey.hangars.filter { hangarOf[it.id] == o.id }) { survey.removeHangar(h); hangarOf.remove(h.id) }
+        buildings.removeAll { it.outpost == o.id }
+        links.removeAll { it.a == o.id || it.b == o.id }
+        shipments.removeAll { it.from == o.id || it.to == o.id }
+        outposts.remove(o)
+        if (focus == o.id) focus = outposts.first().id
+        news += News("${o.name} closed: its drones flew its store to ${to.name}", News.Kind.INFO, to.at, outpost = to.id)
+        return null
+    }
 
     // ------------------------------------------------------------------------------------------------ links
 
@@ -826,6 +902,10 @@ class Colony(val seed: Long, val terrain: Ground) {
             var free = drones(o)
             for (b in buildingsAt(o).sortedBy { it.id }) {
                 if (b.state == BuildState.RUNNING) continue
+                if (b.spec == Specs.MASS_DRIVER && !has(Specs.MASS_DRIVER_STAGES[b.stage.coerceAtMost(2)].tech)) {
+                    b.status = "Research ${Techs.get(Specs.MASS_DRIVER_STAGES[b.stage.coerceAtMost(2)].tech).name} for the next stage"
+                    continue
+                }
                 val hubJob = b.spec == Specs.HUB
                 for (m in b.needs.keys.toList()) {
                     val got = take(o, m, b.needs.getValue(m))
@@ -1062,10 +1142,23 @@ class Colony(val seed: Long, val terrain: Ground) {
             if (b.done && !b.paused) for (r in b.spec.recipes.take(1)) r.inputs[m]?.let { w += it * levelFactor(b.level) * BUFFER_SECONDS }
             if (b.done && b.spec.backup) if (m == Mat.FUEL) w += FUEL_CELL_FUEL * BUFFER_SECONDS
         }
-        for (l in links) if (!l.built || l.upgrading) if (l.a == o.id) w += l.needs[m] ?: 0.0
+        // a link being built takes its materials from whichever end the rest of the network can reach
+        for (l in links) if (!l.built || l.upgrading) if (buildEnd(l) == o.id) w += l.needs[m] ?: 0.0
+        // a stock of fuel for the scan drones, and for a satellite where there's a Launch Complex
+        if (m == Mat.FUEL) {
+            if (survey.hangars.any { hangarOf[it.id] == o.id }) w += SCAN_FUEL * 4
+            if (buildingsAt(o).any { it.spec == Specs.LAUNCH && it.done }) w += SAT_FUEL
+        }
+        if (m == Mat.METAL && buildingsAt(o).any { it.spec == Specs.LAUNCH && it.done }) w += SAT_METAL
         if (o.supply[m] == Supply.GATHER) w = max(w, o.capacity)
         val coming = shipments.filter { it.to == o.id && it.mat == m }.sumOf { it.amount }
         return max(0.0, w - o.has(m) - coming)
+    }
+
+    /** The end of a link its materials are delivered to: the end already joined to another outpost, if only one is. */
+    fun buildEnd(l: Link): Int {
+        fun joined(o: Int) = links.any { it !== l && it.built && it.kind != LinkKind.POWER && (it.a == o || it.b == o) }
+        return if (!joined(l.a) && joined(l.b)) l.b else l.a
     }
 
     /** What an outpost can send of a material: what it holds beyond its own needs (nothing if it keeps or gathers it). */
@@ -1090,22 +1183,28 @@ class Colony(val seed: Long, val terrain: Ground) {
         for (o in order) for (m in Mat.entries) {
             var want = wants(o, m)
             if (want <= 1e-6) continue
-            // nearest outposts with spare, by travel time over the links that still have room
+            // nearest outposts with spare, by travel time over the links that still have room; where a hopper's
+            // sender is out of fuel, the same over roads alone
             val paths = routes(o.id, room)
-            for ((src, path) in paths) {
+            val roads by lazy { routes(o.id, room, hoppers = false).toMap() }
+            for ((src, fast) in paths) {
                 if (want <= 1e-6) break
                 val s = outpost(src) ?: continue
                 val spare = spare(s, m)
                 if (spare <= 1e-6) continue
+                fun fuelFor(p: List<Int>) = p.sumOf { id -> link(id)!!.let { it.kind.fuelPerUnit(it.km) } }
+                // hoppers burn fuel for every unit, filling up at whichever end has more
+                val tank = if (o.has(Mat.FUEL) > s.has(Mat.FUEL) && m != Mat.FUEL) o else s
+                val fuelHave0 = tank.has(Mat.FUEL) - (if (m == Mat.FUEL && tank == s) min(want, spare) else 0.0)
+                val path = if (fuelFor(fast) > 0 && fuelHave0 < fuelFor(fast) * min(want, spare) * 0.5) roads[src] ?: fast else fast
                 var amount = minOf(want, spare, path.minOf { room.getValue(it) })
                 if (amount <= 1e-6) continue
-                // hoppers burn fuel at the sending end for every unit
-                val fuel = path.sumOf { id -> link(id)!!.let { it.kind.fuelPerUnit(it.km) } }
+                val fuel = fuelFor(path)
                 if (fuel > 0) {
-                    val fuelHave = s.has(Mat.FUEL) - (if (m == Mat.FUEL) amount else 0.0)
+                    val fuelHave = tank.has(Mat.FUEL) - (if (m == Mat.FUEL && tank == s) amount else 0.0)
                     amount = min(amount, max(0.0, fuelHave) / fuel)
                     if (amount <= 1e-6) continue
-                    take(s, Mat.FUEL, amount * fuel)
+                    take(tank, Mat.FUEL, amount * fuel)
                 }
                 take(s, m, amount)
                 for (id in path) room[id] = room.getValue(id) - amount
@@ -1121,7 +1220,7 @@ class Colony(val seed: Long, val terrain: Ground) {
     }
 
     /** Every outpost reachable from [to] over built carrying links with room left, quickest first: (outpost, links from it to [to]). */
-    private fun routes(to: Int, room: Map<Int, Double>): List<Pair<Int, List<Int>>> {
+    private fun routes(to: Int, room: Map<Int, Double>, hoppers: Boolean = true): List<Pair<Int, List<Int>>> {
         val best = HashMap<Int, Double>()
         val via = HashMap<Int, List<Int>>()
         best[to] = 0.0
@@ -1132,7 +1231,7 @@ class Colony(val seed: Long, val terrain: Ground) {
             val (at, t) = queue.poll()
             if (t > (best[at] ?: Double.MAX_VALUE)) continue
             for (l in links) {
-                if (l.kind == LinkKind.POWER || !l.built || (room[l.id] ?: 0.0) <= 1e-6) continue
+                if (l.kind == LinkKind.POWER || !l.built || (room[l.id] ?: 0.0) <= 1e-6 || (!hoppers && l.kind == LinkKind.HOPPER)) continue
                 if (l.a != at && l.b != at) continue
                 val nb = l.other(at)
                 val nt = t + l.km / l.kind.speed
@@ -1199,9 +1298,9 @@ class Colony(val seed: Long, val terrain: Ground) {
     fun roles(o: Outpost): List<Mat> = buildingsAt(o).filter { it.done && it.spec != Specs.HUB }.flatMap { it.spec.makes }.distinct()
 
     companion object {
-        /** A site: how far from its hub an outpost's buildings may go (m). */
-        const val SITE_M = 20_000.0
-        const val MAX_SLOPE = 0.3
+        /** A site: how far from its hub an outpost's buildings may go (m): a small, levelled area, like the old game's base. */
+        const val SITE_M = 350.0
+        const val SITE_BIG_M = 550.0
         const val SUPPLY_PERIOD = 2.0
         const val BUFFER_SECONDS = 60.0
         const val KIT_METAL = 150.0
@@ -1216,6 +1315,10 @@ class Colony(val seed: Long, val terrain: Ground) {
         const val OVERCLOCK_MAX = 600.0
         const val CRATE_EVERY = 10
         val START = mapOf(Mat.REGOLITH to 150.0, Mat.METAL to 120.0, Mat.FUEL to 40.0, Mat.COMPONENTS to 10.0)
+        /** Research of each kind at the start: enough for the first solar array, bore and ice miner. */
+        const val START_RESEARCH = 40.0
+        /** The Bits a new outpost costs (its hub's systems). */
+        const val FOUND_STUDY = 60.0
         val CRATE = mapOf(Mat.METAL to 40.0, Mat.REGOLITH to 60.0, Mat.FUEL to 10.0, Mat.COMPONENTS to 5.0)
     }
 }
