@@ -66,14 +66,15 @@ Each building's own components, then the shared ones it uses.
 - **Panel wing** (new): tall vertical panels on a torque tube, with frames and junction boxes.
 - **Lattice mast** (new): a square lattice mast carrying the wing.
 - **Slewing base** (new): a heavy drum turning on a sintered footing, with drive motors and a cable loop.
-- L17 to the nearest building.
+- L17 to a combiner box, and on to the nearest building.
 
 ### 3. Battery
 
-- **Battery cabinet** (new): an armoured cabinet with vents, doors, status lights and cable glands.
-- **Cabinet canopy** (new): steel portals over a row of cabinets, carrying cable trays.
-- **Cooling unit** (new): a boxy unit with fans under grilles.
-- L4 (control room), L17.
+- **Battery cabinet** (new): an armoured cabinet with doors, status lights and cable glands, and a radiator deck on
+  its roof (in vacuum, vents and fans would cool nothing).
+- **Cabinet canopy** (new): steel portals over a row of cabinets, carrying a shade roof, cable trays and downlights.
+- **Cooling unit** (new): a coolant pump skid (pumps, heat exchanger, expansion tank, valves) feeding L14.
+- L14 (two wings), L4 (control room), L17.
 
 ### 4. Fuel Cell
 

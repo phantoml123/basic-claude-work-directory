@@ -69,7 +69,7 @@ def place(rects, name, mod, loc, rot=0.0, **opts):
 
 
 M_ = None
-STRIP = (36.0, -48.0)       # the landing strip's touchdown point
+STRIP = (58.0, -40.0)       # the landing strip's touchdown point
 
 
 def hub(M):
@@ -81,10 +81,10 @@ def hub(M):
     place(rects, "column_a", comp_column, (24.0, 18.5), h=18.0, turn=200.0)
     place(rects, "column_b", comp_column, (24.5, 25.0), r=0.75, h=14.0, turn=40.0)
     place(rects, "rack_wing", comp_pipe_rack, (14.0, 9.2), rot=90.0, length=7.0, spacing=3.5, ends=False)
-    place(rects, "rack_tanks", comp_pipe_rack, (27.0, 21.8), length=18.0)
-    place(rects, "tank_a", comp_tank, (50.0, 16.5), ladder_angle=200.0)
-    place(rects, "tank_b", comp_tank, (50.5, 26.0), insulated=True, ladder_angle=160.0)
-    place(rects, "tank_c", comp_tank, (57.5, 21.0), r=2.4, h=7.0, ladder_angle=10.0)
+    place(rects, "rack_tanks", comp_pipe_rack, (27.0, 21.8), length=10.0)
+    place(rects, "tank_a", comp_tank, (41.0, 16.5), ladder_angle=200.0)
+    place(rects, "tank_b", comp_tank, (41.5, 26.0), insulated=True, ladder_angle=160.0)
+    place(rects, "tank_c", comp_tank, (48.5, 21.0), r=2.4, h=7.0, ladder_angle=10.0)
     place(rects, "mast_w", comp_lamp_mast, (-35.0, -15.5), rot=200.0)
     place(rects, "mast_e", comp_lamp_mast, (33.0, -15.0), rot=160.0)
     place(rects, "strip", comp_landing_strip, STRIP)
@@ -92,10 +92,10 @@ def hub(M):
 
 
 VIEWS = {
-    "day": ((58.0, -122.0, 34.0), (12.0, -10.0, 5.0), 30, False),
-    "night": ((58.0, -122.0, 34.0), (12.0, -10.0, 5.0), 30, True),
+    "day": ((62.0, -122.0, 34.0), (16.0, -8.0, 5.0), 28, False),
+    "night": ((62.0, -122.0, 34.0), (16.0, -8.0, 5.0), 28, True),
     "close": ((30.0, -22.0, 2.2), (18.0, -9.0, 5.0), 28, False),
-    "strip": ((66.0, -72.0, 3.5), (30.0, -30.0, 8.0), 26, False),
+    "strip": ((88.0, -64.0, 3.5), (52.0, -22.0, 8.0), 26, False),
     "west": ((-62.0, -48.0, 6.0), (-6.0, 6.0, 10.0), 28, False),
 }
 
@@ -106,9 +106,9 @@ def main():
     M = palette.materials()
     R.world_black()
     rects = hub(M)
-    tracks = [((29.5, -7.0), (62.0, -24.0)), ((62.0, -24.0), (62.0, -50.0)), ((62.0, -50.0), (55.0, -48.6)),
-              ((-62.0, -25.0), (29.5, -7.0)), ((62.0, -24.0), (60.0, 12.0))]
-    scene.stage(M, rects, extent=120.0, focus=(-45.0, 66.0, -64.0, 34.0), fine=0.15, coarse=0.8, rocks=5000, tracks=tracks)
+    tracks = [((29.5, -7.0), (81.0, -18.0)), ((81.0, -18.0), (81.0, -46.0)), ((81.0, -46.0), (77.5, -46.6)),
+              ((-62.0, -25.0), (29.5, -7.0)), ((81.0, -18.0), (52.0, 14.0))]
+    scene.stage(M, rects, extent=120.0, focus=(-45.0, 90.0, -80.0, 34.0), fine=0.15, coarse=0.8, rocks=5000, tracks=tracks)
     scene.shoot(VIEWS, a)
 
 

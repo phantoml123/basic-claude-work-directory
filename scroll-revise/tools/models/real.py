@@ -429,6 +429,47 @@ def apron(name="apron", colour="#4b4a49", scorch=9.0):
     return t.done(name)
 
 
+def pv(name="pv_cells", cell=0.156, colour="#0f151d"):
+    """Solar cells under a glass cover, for a module built in the x-z plane of its object's frame: square cells
+    with thin light gaps between them, three faint busbars each, a slightly different shade per cell, and a glossy
+    coat that mirrors the sky (black) and the Sun."""
+    if name in MATS:
+        return MATS[name]
+    t = Tree(name)
+    base = lin(colour)
+    tc = t.nt.nodes.new("ShaderNodeTexCoord")
+    sep = t.nt.nodes.new("ShaderNodeSeparateXYZ")
+    t.nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
+    u = t.math("DIVIDE", sep.outputs["X"], cell)
+    v = t.math("DIVIDE", sep.outputs["Z"], cell)
+    fu, fv = t.math("FRACT", u), t.math("FRACT", v)
+
+    def near_edge(f, w):
+        return t.math("LESS_THAN", t.math("MINIMUM", f, t.math("SUBTRACT", 1.0, f)), w)
+
+    gap = t.math("MAXIMUM", near_edge(fu, 0.018), near_edge(fv, 0.018))
+    bus = t.math("LESS_THAN", t.math("ABSOLUTE", t.math("SUBTRACT", t.math("FRACT", t.math("MULTIPLY", fu, 3.0)), 0.5)), 0.012)
+    wn = t.nt.nodes.new("ShaderNodeTexWhiteNoise")
+    wn.noise_dimensions = "3D"
+    cc = t.nt.nodes.new("ShaderNodeCombineXYZ")
+    t.nt.links.new(t.math("FLOOR", u), cc.inputs["X"])
+    t.nt.links.new(t.math("FLOOR", v), cc.inputs["Y"])
+    t.nt.links.new(cc.outputs[0], wn.inputs["Vector"])
+    col = t.mix(t.math("MULTIPLY", wn.outputs["Value"], 0.6), scale_col(base, 0.85), scale_col(base, 1.2))
+    col = t.mix(t.math("MULTIPLY", bus, 0.35), col, lin("#4a5058"))
+    col = t.mix(gap, col, lin("#2e3339"))
+    d = t.dust(ground=0.0, reach=0.2, top=0.8, amount=0.5)
+    col = t.mix(t.math("MULTIPLY", d, 0.5), col, DUST)
+    t.set(t.b.inputs["Base Color"], col)
+    t.b.inputs["Roughness"].default_value = 0.3
+    t.b.inputs["Metallic"].default_value = 0.2
+    if "Coat Weight" in t.b.inputs:
+        t.b.inputs["Coat Weight"].default_value = 1.0
+        t.b.inputs["Coat Roughness"].default_value = 0.04
+    t.set(t.b.inputs["Normal"], t.bump(t.math("MULTIPLY", gap, -1.0), 0.2, 0.002))
+    return t.done(name)
+
+
 def regolith(name="regolith", colour="#6c6964"):
     """Lunar soil. Flat, dusty reflection; fine grain; darker and smoother where tracks have disturbed it."""
     if name in MATS:

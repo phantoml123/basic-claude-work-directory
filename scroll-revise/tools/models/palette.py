@@ -25,6 +25,7 @@ MAKERS = {
     "marking": lambda: R.paint("marking", "#7c7e80", rough=0.8, mottle=0.15, dust=1.4, **G),
     "roof": lambda: R.paint("roof", "#4c4f53", rough=0.65, seam=(2.5, 1.25), **G),
     "truss": lambda: R.paint("truss", "#404346", rough=0.45, chip="#8a9095", chip_metal=0.9, metal=0.2, **G),
+    "armour": lambda: R.paint("armour", "#585b5f", rough=0.55, seam=(1.4, 1.1), chip="#7d8186", **G),
     "tank": lambda: R.paint("tank", "#5a5d61", rough=0.45, seam=(1.6, 1.2), chip="#8a8f94", chip_metal=0.9, **G),
     "blanket": lambda: R.paint("blanket", "#2f3133", rough=0.85, seam=(0.6, 0.6), mottle=0.08, chip="#3a3c3e", **G),
     "rocket": lambda: R.paint("rocket", "#5b5e62", rough=0.46, chip="#9aa0a5", chip_metal=0.9, mottle=0.04, **G),
@@ -40,6 +41,8 @@ MAKERS = {
     "rubber": lambda: R.plain("rubber", "#121314", rough=0.75),
     "black": lambda: R.plain("black", "#121314", rough=0.8),
     "pv": lambda: R.plain("pv", "#0d1218", rough=0.12, metal=0.3),
+    "pv_cells": lambda: R.pv(cell=1.0 / 6.0),
+    "backsheet": lambda: R.paint("backsheet", "#3b3e42", rough=0.7, mottle=0.04),
     # ground
     "sinter": lambda: R.sinter(colour="#4f4b47"),
     "printed": lambda: R.printed(colour="#555556"),
