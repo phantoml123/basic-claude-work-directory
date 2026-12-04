@@ -129,16 +129,17 @@ class MoonShotTest {
     private fun builtUp(s: MoonSession) {
         val c = s.colony
         val o = c.outposts[0]
-        c.techs += listOf("r_water", "r_smelt", "p_battery", "s_hangar", "s_launch")
+        c.techs += listOf("r_water", "r_smelt", "p_battery", "s_hangar", "s_launch", "r_store")
+        for (r in Research.entries) c.earn(r, 400.0)
         o.store[Mat.METAL] = 400.0
         o.store[Mat.REGOLITH] = 400.0
-        for (spec in listOf(Specs.SOLAR, Specs.SOLAR, Specs.BORE, Specs.WATER_PLANT, Specs.SMELTER)) {
-            for (r in listOf(250.0, 400.0, 600.0, 900.0, 1300.0)) {
-                val p = (0 until 12).map { k -> Sky.offset(o.at, r * kotlin.math.cos(k * 0.52), r * kotlin.math.sin(k * 0.52)) }.firstOrNull { c.check(spec, it, 0.0).ok }
-                if (p != null) { c.place(spec, p, 0.0); break }
-            }
+        c.scan(c.survey.signals[0])
+        repeat(700) { c.tick(1.0) }
+        for (spec in listOf(Specs.SOLAR, Specs.SOLAR, Specs.BORE, Specs.ICE_MINER, Specs.WATER_PLANT, Specs.SMELTER, Specs.BATTERY)) {
+            s.freeSpot(spec, o.at)?.let { c.place(spec, it, 0.0) }
         }
-        repeat(240) { c.tick(1.0) }
+        repeat(400) { c.tick(1.0) }
+        o.supply[Mat.WATER] = Supply.KEEP
         for (r in Research.entries) c.earn(r, 37.0)
     }
 
@@ -173,12 +174,35 @@ class MoonShotTest {
         show(s, view, "moon-placing")
     }
 
-    @Test fun theOutpostCard() {
+    @Test fun theOutpostSheet() {
         val s = session()
         builtUp(s)
         val o = s.colony.outposts[0]
-        s.pick(MoonSession.Pick.Out(o.id))
-        show(s, FakeView(PlanetRenderer.Mode.BASE, baseCam(s, o, 2500.0), o.id), "moon-outpost-card")
+        s.openOutpost(o)
+        show(s, FakeView(PlanetRenderer.Mode.BASE, baseCam(s, o), o.id), "moon-outpost-sheet")
+    }
+
+    @Test fun theStores() {
+        val s = session()
+        builtUp(s)
+        val c = s.colony
+        c.techs += listOf("l_road")
+        c.earn(Research.BITS, 200.0)
+        val far = Sky.offset(c.outposts[0].at, 60_000.0, 30_000.0)
+        c.outposts[0].store[Mat.FUEL] = 300.0
+        c.found(far)
+        repeat(300) { c.tick(1.0) }
+        c.buildLink(LinkKind.ROAD, c.outposts[0], c.outposts[1])
+        repeat(600) { c.tick(1.0) }
+        s.sheet = MoonSession.Sheet.STORES
+        show(s, FakeView(PlanetRenderer.Mode.GLOBE, globeCam(-62.0, 135.0, 3_000_000.0)), "moon-stores")
+    }
+
+    @Test fun theSurveyList() {
+        val s = session()
+        builtUp(s)
+        s.sheet = MoonSession.Sheet.SURVEY
+        show(s, FakeView(PlanetRenderer.Mode.GLOBE, globeCam(-62.0, 135.0, 3_000_000.0)), "moon-survey-list")
     }
 
     @Test fun theBuildTray() {

@@ -587,8 +587,7 @@ internal fun SignalCard(lab: SurveyLab, nav: GlobeNav, g: Signal) {
             Refusal(lab)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TechButton("Scan", Modifier.weight(1f), colour = Ui.Green, height = 44.dp,
-                    enabled = plan != null && sv.dronesFree(plan.first) > 0) { lab.scan(g) }
+                TechButton("Scan", Modifier.weight(1f), colour = if (plan != null && sv.dronesFree(plan.first) > 0) Ui.Green else Ui.Grey, height = 44.dp) { lab.scan(g) }
                 TechButton("Fly to", Modifier.weight(1f), colour = Ui.Line, height = 44.dp) { nav.flyTo(g.at, SIGNAL_ALT) }
             }
         }
@@ -644,7 +643,7 @@ internal fun DepositCard(lab: SurveyLab, nav: GlobeNav, d: Deposit) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val busy = lab.survey.drillProgress(d) != null
             TechButton(if (d.drilled) "Drilled" else "Test drill · ${(Survey.DRILL_SECONDS[d.size.ordinal] / 60).toInt()} min", Modifier.weight(1.3f),
-                colour = Ui.Green, height = 44.dp, enabled = !d.drilled && !busy) { lab.drill(d) }
+                colour = if (!d.drilled && !busy) Ui.Green else Ui.Grey, height = 44.dp) { lab.drill(d) }
             val act = lab.actions
             if (act != null) TechButton("Build mine", Modifier.weight(1f), colour = Ui.Blue, height = 44.dp) { act.buildMine(d) }
             else TechButton("Fly to", Modifier.weight(0.7f), colour = Ui.Line, height = 44.dp) { nav.flyTo(d.centre, GROUND_ALT) }
@@ -668,7 +667,7 @@ internal fun DiscoveryCard(lab: SurveyLab, nav: GlobeNav, d: Discovery) {
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TechButton(if (d.identified) "Identified" else "Test drill · 15 min", Modifier.weight(1.3f), colour = Ui.Green, height = 44.dp,
-                enabled = !d.identified && pr == null) { lab.drill(d) }
+                ) { lab.drill(d) }
             TechButton("Fly to", Modifier.weight(0.7f), colour = Ui.Line, height = 44.dp) { nav.flyTo(d.centre, GROUND_ALT) }
         }
     }

@@ -78,8 +78,18 @@ class MoonSession(context: Context, private val graph: AppGraph?, val terrain: M
     }
     var tool by mutableStateOf<Tool?>(null)
 
-    enum class Sheet { BUILD, RESEARCH, STUDY }
+    /** A sheet over the view: the build tray, research, Study, an outpost's store and power, every store, or the survey. */
+    enum class Sheet { BUILD, RESEARCH, STUDY, OUTPOST, STORES, SURVEY }
     var sheet by mutableStateOf<Sheet?>(null)
+    /** The outpost the OUTPOST sheet shows. */
+    var sheetOutpost by mutableStateOf<Int?>(null)
+
+    fun openOutpost(o: Outpost) {
+        sheetOutpost = o.id
+        colony.focus = o.id
+        sheet = Sheet.OUTPOST
+        version++
+    }
 
     /** A notification chip (survey ones come from [lab]). */
     class Chip(val id: Long, val text: String, val colour: Color, val news: News, val time: Double)
@@ -124,8 +134,15 @@ class MoonSession(context: Context, private val graph: AppGraph?, val terrain: M
         }
         saveClock += dt
         if (saveClock > 30) { saveClock = 0.0; runCatching { save() } }
-        version++
+        // the screen's figures refresh four times a second (a tap refreshes them at once, through act)
+        uiClock += dt
+        if (uiClock >= 0.25) {
+            uiClock = 0.0
+            (tool as? Tool.Place)?.let { if (it.at != null) recheck() }
+            version++
+        }
     }
+    private var uiClock = 0.0
 
     private fun chip(n: News) {
         val c = when (n.kind) { News.Kind.GOOD -> Ui.Good; News.Kind.WARN -> Ui.Warn; News.Kind.INFO -> Ui.Line; News.Kind.SURVEY -> SurveyLook.Ice }
@@ -177,26 +194,48 @@ class MoonSession(context: Context, private val graph: AppGraph?, val terrain: M
         tool = Tool.Found()
     }
 
-    fun startLinking(kind: LinkKind) {
+    fun startLinking(kind: LinkKind, from: Outpost? = null) {
         sheet = null
         pick(null)
         nav?.let { if (it.inBase) it.enterGlobe() }
-        tool = Tool.Join(kind)
+        tool = Tool.Join(kind).also { t -> from?.let { t.from = it.id } }
+        version++
     }
 
-    fun cancelTool() { tool = null }
+    /** The technology the research tree opens on (the one you came to see). */
+    var focusTech by mutableStateOf<String?>(null)
+
+    fun closeOutpost(o: Outpost) {
+        val name = o.name
+        val n = nav
+        if (n != null && n.inBase && n.baseOutpost == o.id) n.enterGlobe()
+        if (act(colony.close(o))) {
+            sheet = null
+            pick(null)
+            toast("$name closed: its store went to the nearest outpost")
+            runCatching { save() }
+        }
+    }
+
+    fun cancelTool() { tool = null; version++ }
 
     /** Each frame while a tool is out: where it's pointing (the middle of the screen) and what that would mean. */
     fun aim(centre: V3?) {
         when (val t = tool) {
             is Tool.Place -> {
                 // it starts on the nearest free ground to the middle of the view, then stays where it's dragged to
-                if (t.at == null && centre != null) t.at = freeSpot(t.spec, centre) ?: centre
-                recheck()
+                if (t.at == null && centre != null) {
+                    t.at = freeSpot(t.spec, centre) ?: centre
+                    recheck()
+                }
             }
             is Tool.Found -> {
-                t.at = centre
-                t.check = centre?.let { colony.foundCheck(it) }
+                // only when the view has moved (a check every frame would redraw the panel every frame)
+                val was = t.at
+                if (centre != null && (was == null || Sky.metres(was, centre) > 500.0)) {
+                    t.at = centre
+                    t.check = colony.foundCheck(centre)
+                }
             }
             else -> {}
         }
@@ -226,7 +265,7 @@ class MoonSession(context: Context, private val graph: AppGraph?, val terrain: M
 
     fun confirmPlace() {
         val t = tool as? Tool.Place ?: return
-        val at = t.at ?: return
+        val at = t.at ?: run { act("Move the view to choose a spot"); return }
         if (act(colony.place(t.spec, at, t.heading))) {
             toast("${t.spec.name} placed: drones are on it")
             tool = null
@@ -236,7 +275,7 @@ class MoonSession(context: Context, private val graph: AppGraph?, val terrain: M
 
     fun confirmFound() {
         val t = tool as? Tool.Found ?: return
-        val at = t.at ?: return
+        val at = t.at ?: run { act("Turn the globe to choose a spot"); return }
         if (act(colony.found(at))) {
             tool = null
             colony.outposts.lastOrNull()?.let { colony.focus = it.id }
@@ -253,8 +292,8 @@ class MoonSession(context: Context, private val graph: AppGraph?, val terrain: M
 
     fun confirmLink() {
         val t = tool as? Tool.Join ?: return
-        val a = t.from?.let(colony::outpost) ?: return
-        val b = t.to?.let(colony::outpost) ?: return
+        val a = t.from?.let(colony::outpost) ?: run { act("Tap the outpost it starts from"); return }
+        val b = t.to?.let(colony::outpost) ?: run { act("Tap the outpost it goes to"); return }
         if (act(colony.buildLink(t.kind, a, b))) {
             toast("${t.kind.label} under way")
             tool = null
