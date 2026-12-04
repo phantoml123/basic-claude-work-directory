@@ -10,6 +10,8 @@ and, for the Moon game, `scroll-revise/docs/planet/`.
   or delete branches.
 - Before submitting, `scroll-revise/tools/agent/check.sh` must print `CHECK PASSED`. While working,
   `check.sh --quick` runs just the Moon tests. Never skip, disable or delete a test to make it pass.
+- On Windows use the PowerShell versions: `powershell -ExecutionPolicy Bypass -File tools\agent\check.ps1 [-Quick]`
+  and `... -File tools\agent\submit.ps1 <topic> "<summary>"` (run from `scroll-revise\`).
 - Keep each change small and about one thing. Don't touch `tools/models/` (3D model pipeline), `app/src/main/assets/`
   or binary files unless asked.
 - Screenshot tests write PNGs to `scroll-revise/app/build/shots/`: look at them after UI changes.
